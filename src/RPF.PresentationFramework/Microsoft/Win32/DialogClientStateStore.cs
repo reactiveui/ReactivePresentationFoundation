@@ -25,7 +25,7 @@ internal sealed class DialogClientStateStore
     /// <summary>Rejects malformed UTF-8 and invalid input characters.</summary>
     private static readonly UTF8Encoding StrictUtf8 = new(false, true);
 
-    /// <summary>Serializes fallback reconciliation and writes.</summary>
+    /// <summary>Serializes fallback reconciliation and operation registration.</summary>
     private readonly Lock _gate = new();
 
     /// <summary>Failed writes and the first valid disk value observed after each failure.</summary>
@@ -40,11 +40,11 @@ internal sealed class DialogClientStateStore
     /// <summary>Reads persistent state outside the reconciliation gate.</summary>
     private readonly Func<Guid, string?> _read;
 
-    /// <summary>Writes persistent state while holding the reconciliation gate.</summary>
+    /// <summary>Writes persistent state outside the reconciliation gate.</summary>
     private readonly Func<Guid, string, bool> _write;
 
-    /// <summary>Tracks sample versions only for clients with reads in flight.</summary>
-    private readonly Dictionary<Guid, ActiveReadState> _activeReads = new();
+    /// <summary>Tracks sample versions and write gates only for clients with operations in flight.</summary>
+    private readonly Dictionary<Guid, ActiveOperationState> _activeOperations = new();
 
     /// <summary>Initializes a new instance of the <see cref="DialogClientStateStore"/> class.</summary>
     /// <param name="storageRoot">Root directory, or null for the platform default.</param>
@@ -88,7 +88,7 @@ internal sealed class DialogClientStateStore
         }
         finally
         {
-            EndRead(client, state);
+            EndOperation(client, state);
         }
     }
 
@@ -114,23 +114,49 @@ internal sealed class DialogClientStateStore
             return;
         }
 
-        lock (_gate)
+        var state = BeginWrite(client);
+        try
         {
-            // Even a failed attempt invalidates in-flight samples of persistent state.
-            _ = _activeReads.TryGetValue(client, out var state);
-            if (state is not null)
+            lock (state.WriteGate)
             {
-                state.Version++;
-            }
+                // Invalidate samples begun before this write without holding the shared gate during I/O.
+                lock (_gate)
+                {
+                    state.Version++;
+                }
 
-            if (_write(client, directory))
-            {
-                _ = _fallback.Remove(client);
+                try
+                {
+                    var succeeded = _write(client, directory);
+                    lock (_gate)
+                    {
+                        if (succeeded)
+                        {
+                            _ = _fallback.Remove(client);
+                        }
+                        else
+                        {
+                            _fallback[client] = (directory, null);
+                        }
+
+                        // Samples taken during the write must not reconcile against its result.
+                        state.Version++;
+                    }
+                }
+                catch
+                {
+                    lock (_gate)
+                    {
+                        state.Version++;
+                    }
+
+                    throw;
+                }
             }
-            else
-            {
-                _fallback[client] = (directory, null);
-            }
+        }
+        finally
+        {
+            EndOperation(client, state);
         }
     }
 
@@ -192,15 +218,29 @@ internal sealed class DialogClientStateStore
     /// <summary>Registers an in-flight read and captures its recovery state.</summary>
     /// <param name="client">The client identifier.</param>
     /// <returns>The shared read state, its version and any initial fallback.</returns>
-    private (ActiveReadState State, ulong Version, string? InitialFallback) BeginRead(Guid client)
+    private (ActiveOperationState State, ulong Version, string? InitialFallback) BeginRead(Guid client)
     {
         lock (_gate)
         {
-            ref var entry = ref CollectionsMarshal.GetValueRefOrAddDefault(_activeReads, client, out _);
+            ref var entry = ref CollectionsMarshal.GetValueRefOrAddDefault(_activeOperations, client, out _);
             var state = entry ??= new();
             state.Active++;
             var initialFallback = _fallback.TryGetValue(client, out var pending) ? pending.Directory : null;
             return (state, state.Version, initialFallback);
+        }
+    }
+
+    /// <summary>Retains a client's write gate while a write is queued or in flight.</summary>
+    /// <param name="client">The client identifier.</param>
+    /// <returns>The shared operation state.</returns>
+    private ActiveOperationState BeginWrite(Guid client)
+    {
+        lock (_gate)
+        {
+            ref var entry = ref CollectionsMarshal.GetValueRefOrAddDefault(_activeOperations, client, out _);
+            var state = entry ??= new();
+            state.Active++;
+            return state;
         }
     }
 
@@ -211,7 +251,7 @@ internal sealed class DialogClientStateStore
     /// <param name="initialFallback">The fallback visible when the read began.</param>
     /// <param name="current">The sampled disk value.</param>
     /// <returns>The remembered directory.</returns>
-    private string? ReconcileRead(Guid client, ActiveReadState state, ulong version, string? initialFallback, string? current)
+    private string? ReconcileRead(Guid client, ActiveOperationState state, ulong version, string? initialFallback, string? current)
     {
         var hasPending = _fallback.TryGetValue(client, out var pending);
         if (version != state.Version)
@@ -247,17 +287,17 @@ internal sealed class DialogClientStateStore
         return current;
     }
 
-    /// <summary>Releases an in-flight read and removes idle per-client state.</summary>
+    /// <summary>Releases an in-flight operation and removes idle per-client state.</summary>
     /// <param name="client">The client identifier.</param>
-    /// <param name="state">The registered active read state.</param>
-    private void EndRead(Guid client, ActiveReadState state)
+    /// <param name="state">The registered active operation state.</param>
+    private void EndOperation(Guid client, ActiveOperationState state)
     {
         lock (_gate)
         {
             state.Active--;
             if (state.Active == 0)
             {
-                _ = _activeReads.Remove(client);
+                _ = _activeOperations.Remove(client);
             }
         }
     }
@@ -381,13 +421,16 @@ internal sealed class DialogClientStateStore
         return Path.Combine(_storageRoot, "RPF", "dialog-state", identity, $"{client:N}.txt");
     }
 
-    /// <summary>Shares invalidation state among concurrent reads of one client.</summary>
-    private sealed class ActiveReadState
+    /// <summary>Shares invalidation and write serialization state for one client.</summary>
+    private sealed class ActiveOperationState
     {
-        /// <summary>Gets or sets the number of reads in flight.</summary>
+        /// <summary>Gets or sets the number of operations in flight.</summary>
         internal int Active { get; set; }
 
         /// <summary>Gets or sets the version of the client's reconciliation state.</summary>
         internal ulong Version { get; set; }
+
+        /// <summary>Gets the per-client write serialization gate.</summary>
+        internal Lock WriteGate { get; } = new();
     }
 }

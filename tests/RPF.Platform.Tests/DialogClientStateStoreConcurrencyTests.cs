@@ -32,6 +32,9 @@ public sealed class DialogClientStateStoreConcurrencyTests
     /// <summary>Number of writes by each concurrent store.</summary>
     private const int IterationCount = 20;
 
+    /// <summary>Time allowed for an incorrectly overlapping writer to enter.</summary>
+    private const int OverlapProbeMilliseconds = 250;
+
     /// <summary>Independent native history fixtures can still construct the store with two null arguments.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
@@ -101,6 +104,238 @@ public sealed class DialogClientStateStoreConcurrencyTests
         await Assert.That(delayedValue).IsEqualTo(Value(Fallback));
         _ = storage.Disk.TryRemove(client, out _);
         await Assert.That(storage.Store.Read(client)).IsNull();
+    }
+
+    /// <summary>A stalled write for one client must not hold up another client's write or read.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task BlockedWriteDoesNotBlockAnotherClient()
+    {
+        using var entered = new ManualResetEventSlim();
+        using var release = new ManualResetEventSlim();
+        var first = Guid.NewGuid();
+        var second = Guid.NewGuid();
+        var disk = new ConcurrentDictionary<Guid, string>();
+        bool Write(Guid client, string value)
+        {
+            if (client == first)
+            {
+                entered.Set();
+                _ = release.Wait(ControlledStorage.Timeout);
+            }
+
+            disk[client] = value;
+            return true;
+        }
+
+        var store = new DialogClientStateStore(null, null, client => disk.GetValueOrDefault(client), Write);
+        var blocked = Task.Run(() => store.Write(first, Value(nameof(first))));
+        try
+        {
+            await Assert.That(entered.Wait(ControlledStorage.Timeout)).IsTrue();
+            await Task.Run(() => store.Write(second, Value(nameof(second)))).WaitAsync(ControlledStorage.Timeout);
+            await Assert.That(store.Read(second)).IsEqualTo(Value(nameof(second)));
+        }
+        finally
+        {
+            release.Set();
+            await blocked.WaitAsync(ControlledStorage.Timeout);
+        }
+    }
+
+    /// <summary>A read sampled during a write cannot establish its failed-write recovery baseline.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task ReadDuringFailedWriteCannotEstablishItsBaseline()
+    {
+        using var writing = new ManualResetEventSlim();
+        using var finishWrite = new ManualResetEventSlim();
+        using var reading = new ManualResetEventSlim();
+        using var finishRead = new ManualResetEventSlim();
+        var client = Guid.NewGuid();
+        var disk = Value("old");
+        string? Read(Guid ignored)
+        {
+            _ = ignored;
+            var sample = disk;
+            reading.Set();
+            _ = finishRead.Wait(ControlledStorage.Timeout);
+            return sample;
+        }
+
+        bool Write(Guid ignored, string directory)
+        {
+            _ = ignored;
+            _ = directory;
+            writing.Set();
+            _ = finishWrite.Wait(ControlledStorage.Timeout);
+            return false;
+        }
+
+        var store = new DialogClientStateStore(null, null, Read, Write);
+        var write = Task.Run(() => store.Write(client, Value(Fallback)));
+        Task<string?>? read = null;
+        try
+        {
+            await Assert.That(writing.Wait(ControlledStorage.Timeout)).IsTrue();
+            read = Task.Run(() => store.Read(client));
+            await Assert.That(reading.Wait(ControlledStorage.Timeout)).IsTrue();
+            finishWrite.Set();
+            await write.WaitAsync(ControlledStorage.Timeout);
+            finishRead.Set();
+            await Assert.That(await read.WaitAsync(ControlledStorage.Timeout)).IsEqualTo(Value(Fallback));
+            disk = Value(NewBaseline);
+            await Assert.That(store.Read(client)).IsEqualTo(Value(Fallback));
+            disk = Value(FirstExternal);
+            await Assert.That(store.Read(client)).IsEqualTo(Value(FirstExternal));
+        }
+        finally
+        {
+            finishWrite.Set();
+            finishRead.Set();
+            await write.WaitAsync(ControlledStorage.Timeout);
+            if (read is not null)
+            {
+                _ = await read.WaitAsync(ControlledStorage.Timeout);
+            }
+        }
+    }
+
+    /// <summary>Queued writes for one client do not overlap and the last completed write is retained.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task WritesForOneClientAreSerialized()
+    {
+        using var firstEntered = new ManualResetEventSlim();
+        using var secondStarted = new ManualResetEventSlim();
+        using var secondEntered = new ManualResetEventSlim();
+        using var release = new ManualResetEventSlim();
+        var client = Guid.NewGuid();
+        var disk = string.Empty;
+        bool Write(Guid ignored, string directory)
+        {
+            _ = ignored;
+            if (directory == Value(FirstFallback))
+            {
+                firstEntered.Set();
+                _ = release.Wait(ControlledStorage.Timeout);
+            }
+            else
+            {
+                secondEntered.Set();
+            }
+
+            disk = directory;
+            return true;
+        }
+
+        var store = new DialogClientStateStore(null, null, _ => disk, Write);
+        var first = Task.Run(() => store.Write(client, Value(FirstFallback)));
+        Task? second = null;
+        try
+        {
+            await Assert.That(firstEntered.Wait(ControlledStorage.Timeout)).IsTrue();
+            second = Task.Run(() =>
+            {
+                secondStarted.Set();
+                store.Write(client, Value(NewFallback));
+            });
+            await Assert.That(secondStarted.Wait(ControlledStorage.Timeout)).IsTrue();
+            await Assert.That(secondEntered.Wait(TimeSpan.FromMilliseconds(OverlapProbeMilliseconds))).IsFalse();
+        }
+        finally
+        {
+            release.Set();
+            await first.WaitAsync(ControlledStorage.Timeout);
+            if (second is not null)
+            {
+                await second.WaitAsync(ControlledStorage.Timeout);
+            }
+        }
+
+        await Assert.That(secondEntered.IsSet).IsTrue();
+        await Assert.That(store.Read(client)).IsEqualTo(Value(NewFallback));
+    }
+
+    /// <summary>A writer exception releases the client gate and invalidates an overlapping sample.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task ThrowingWriteReleasesGateAndInvalidatesRead()
+    {
+        using var reading = new ManualResetEventSlim();
+        using var releaseRead = new ManualResetEventSlim();
+        var client = Guid.NewGuid();
+        var disk = Value(FirstExternal);
+        var writes = 0;
+        string? Read(Guid ignored)
+        {
+            _ = ignored;
+            var sample = disk;
+            reading.Set();
+            _ = releaseRead.Wait(ControlledStorage.Timeout);
+            return sample;
+        }
+
+        bool Write(Guid ignored, string directory)
+        {
+            _ = ignored;
+            if (Interlocked.Increment(ref writes) == 1)
+            {
+                throw new IOException("controlled write failure");
+            }
+
+            disk = directory;
+            return false;
+        }
+
+        var store = new DialogClientStateStore(null, null, Read, Write);
+        var read = Task.Run(() => store.Read(client));
+        try
+        {
+            await Assert.That(reading.Wait(ControlledStorage.Timeout)).IsTrue();
+            await Assert.That(() => store.Write(client, Value(FirstFallback))).Throws<IOException>();
+            await Task.Run(() => store.Write(client, Value(NewFallback))).WaitAsync(ControlledStorage.Timeout);
+        }
+        finally
+        {
+            releaseRead.Set();
+        }
+
+        await Assert.That(await read.WaitAsync(ControlledStorage.Timeout)).IsEqualTo(Value(NewFallback));
+    }
+
+    /// <summary>A read can finish while a same-client write is blocked, before its fallback is published.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task ReadCanFinishBeforeFailedWrite()
+    {
+        using var writing = new ManualResetEventSlim();
+        using var release = new ManualResetEventSlim();
+        var client = Guid.NewGuid();
+        bool Write(Guid ignored, string directory)
+        {
+            _ = ignored;
+            _ = directory;
+            writing.Set();
+            _ = release.Wait(ControlledStorage.Timeout);
+            return false;
+        }
+
+        var store = new DialogClientStateStore(null, null, static _ => Value(FirstExternal), Write);
+        var write = Task.Run(() => store.Write(client, Value(NewFallback)));
+        try
+        {
+            await Assert.That(writing.Wait(ControlledStorage.Timeout)).IsTrue();
+            var read = Task.Run(() => store.Read(client));
+            await Assert.That(await read.WaitAsync(ControlledStorage.Timeout)).IsEqualTo(Value(FirstExternal));
+        }
+        finally
+        {
+            release.Set();
+            await write.WaitAsync(ControlledStorage.Timeout);
+        }
+
+        await Assert.That(store.Read(client)).IsEqualTo(Value(NewFallback));
     }
 
     /// <summary>A delayed read cannot establish or remove the baseline of a newer failed write.</summary>
