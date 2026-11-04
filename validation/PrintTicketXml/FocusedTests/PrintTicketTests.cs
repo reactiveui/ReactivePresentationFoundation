@@ -32,6 +32,156 @@ public sealed class PrintTicketTests
     /// <summary>The private extension namespace used by test tickets.</summary>
     private const string VendorNamespace = "urn:vendor";
 
+    /// <summary>Resolution setters retain identity until serialization and then expose fresh parsed snapshots.</summary>
+    /// <param name="numeric">Whether numeric dimensions are present.</param>
+    /// <param name="quality">The optional quality.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(true, null)]
+    [Arguments(true, PageQualitativeResolution.Unknown)]
+    [Arguments(true, PageQualitativeResolution.High)]
+    [Arguments(false, PageQualitativeResolution.Unknown)]
+    [Arguments(false, PageQualitativeResolution.Default)]
+    [Arguments(false, PageQualitativeResolution.Draft)]
+    [Arguments(false, PageQualitativeResolution.High)]
+    [Arguments(false, PageQualitativeResolution.Normal)]
+    [Arguments(false, PageQualitativeResolution.Other)]
+    public async Task PageResolutionCachesIdentityAndRoundTrips(bool numeric, PageQualitativeResolution? quality)
+    {
+        const int X = 600;
+        const int Y = 1200;
+        var numericResolution = quality is null ? new PageResolution(X, Y) : new(X, Y, quality.Value);
+        var resolution = numeric ? numericResolution : new(quality!.Value);
+
+        var ticket = new PrintTicket();
+        var observed = new List<PageResolution?>();
+        var names = new List<string?>();
+        ticket.PropertyChanged += (_, args) =>
+        {
+            observed.Add(ticket.PageResolution);
+            names.Add(args.PropertyName);
+        };
+        ticket.PageResolution = resolution;
+        ticket.PageResolution = resolution;
+        await Assert.That(ticket.PageResolution).IsSameReferenceAs(resolution);
+        await Assert.That(observed[0]).IsSameReferenceAs(resolution);
+        await Assert.That(names.SequenceEqual([nameof(PrintTicket.PageResolution), nameof(PrintTicket.PageResolution)])).IsTrue();
+        var clone = ticket.Clone();
+        var parsed = clone.PageResolution;
+        if (!numeric && quality == PageQualitativeResolution.Unknown)
+        {
+            await Assert.That(parsed).IsNull();
+            return;
+        }
+
+        await Assert.That(ReferenceEquals(ticket.PageResolution, resolution)).IsFalse();
+        await Assert.That(ReferenceEquals(ticket.PageResolution, ticket.PageResolution)).IsFalse();
+        await Assert.That(parsed!.X).IsEqualTo(numeric ? X : null);
+        await Assert.That(parsed.Y).IsEqualTo(numeric ? Y : null);
+        await Assert.That(parsed.QualitativeResolution).IsEqualTo(quality == PageQualitativeResolution.Unknown ? null : quality);
+    }
+
+    /// <summary>Invalid dimensions and quality labels are rejected before replacing a cached snapshot or notifying.</summary>
+    /// <param name="x">The horizontal component.</param>
+    /// <param name="y">The vertical component.</param>
+    /// <param name="quality">The quality enum.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(0, 600, PageQualitativeResolution.High)]
+    [Arguments(600, 0, PageQualitativeResolution.High)]
+    [Arguments(-1, 600, PageQualitativeResolution.High)]
+    [Arguments(600, -1, PageQualitativeResolution.High)]
+    [Arguments(600, 600, (PageQualitativeResolution)(-1))]
+    [Arguments(600, 600, (PageQualitativeResolution)6)]
+    public async Task PageResolutionValidatesAssignments(int x, int y, PageQualitativeResolution quality)
+    {
+        var original = new PageResolution(1, 1);
+        var ticket = new PrintTicket { PageResolution = original };
+        var names = new List<string?>();
+        ticket.PropertyChanged += (_, args) => names.Add(args.PropertyName);
+        var value = new PageResolution(x, y, quality);
+        var exception = await Assert.That(() => ticket.PageResolution = value).Throws<ArgumentOutOfRangeException>();
+        await Assert.That(exception!.ParamName).IsEqualTo(nameof(value));
+        await Assert.That(ticket.PageResolution).IsSameReferenceAs(original);
+        await Assert.That(names.Count).IsEqualTo(0);
+    }
+
+    /// <summary>Resolution XML ignores option names and uses valid paired dimensions or a qualitative QName.</summary>
+    /// <param name="x">The raw horizontal Value content, or null for absent.</param>
+    /// <param name="y">The raw vertical Value content, or null for absent.</param>
+    /// <param name="quality">The raw quality Value content, or null for absent.</param>
+    /// <param name="expectedX">The expected horizontal resolution.</param>
+    /// <param name="expectedY">The expected vertical resolution.</param>
+    /// <param name="expectedQuality">The expected quality.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments("600", "1200", null, 600, 1200, null)]
+    [Arguments("600", "1200", "k:High", 600, 1200, PageQualitativeResolution.High)]
+    [Arguments("600", null, "k:High", null, null, PageQualitativeResolution.High)]
+    [Arguments(null, "1200", null, null, null, null)]
+    [Arguments("0", "1200", null, null, null, null)]
+    [Arguments("invalid", "1200", "k:High", null, null, PageQualitativeResolution.High)]
+    [Arguments("2147483648", "1200", null, null, null, null)]
+    [Arguments("<![CDATA[600]]>", "1200", null, null, null, null)]
+    [Arguments(null, null, "v:High", null, null, PageQualitativeResolution.Unknown)]
+    [Arguments(null, null, "k:Future", null, null, PageQualitativeResolution.Unknown)]
+    [Arguments(null, null, " k:High ", null, null, PageQualitativeResolution.Unknown)]
+    [Arguments(null, null, "<![CDATA[k:High]]>", null, null, null)]
+    [Arguments(null, null, "", null, null, null)]
+    public async Task PageResolutionReadsPrivateAndMalformedXml(
+        string? x,
+        string? y,
+        string? quality,
+        int? expectedX,
+        int? expectedY,
+        PageQualitativeResolution? expectedQuality)
+    {
+        var content = ResolutionProperty("ResolutionX", x) + ResolutionProperty("ResolutionY", y) + ResolutionProperty("QualitativeResolution", quality);
+        await using var input = TicketXml($"<psf:Feature name='k:PageResolution'><psf:Option name='v:Private'>{content}</psf:Option></psf:Feature>");
+        var ticket = new PrintTicket(input);
+        var resolution = ticket.PageResolution;
+        await Assert.That(resolution?.X).IsEqualTo(expectedX);
+        await Assert.That(resolution?.Y).IsEqualTo(expectedY);
+        await Assert.That(resolution?.QualitativeResolution).IsEqualTo(expectedQuality);
+        await Assert.That(resolution is null).IsEqualTo(expectedX is null && expectedQuality is null);
+    }
+
+    /// <summary>Unknown-only resolution does not alter XML, while null and standard replacements clear all public duplicates.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task PageResolutionUnknownPreservesXmlAndReplacementClearsDuplicates()
+    {
+        const int Resolution = 600;
+        await using var input = TicketXml("""
+            <psf:Feature name='k:PageResolution'><psf:Option><v:Discard/>
+              <psf:ScoredProperty name='k:QualitativeResolution'><psf:Value>v:Private</psf:Value></psf:ScoredProperty>
+            </psf:Option></psf:Feature>
+            <psf:Feature name='k:PageResolution'><psf:Option/></psf:Feature>
+            <psf:Feature name='v:PageResolution'><v:Keep/></psf:Feature>
+            """);
+        var ticket = new PrintTicket(input);
+        await using var before = ticket.GetXmlStream();
+        ticket.PageResolution = null;
+        ticket.PageResolution = new(PageQualitativeResolution.Unknown);
+        await using var unchanged = ticket.GetXmlStream();
+        await Assert.That(unchanged.ToArray().SequenceEqual(before.ToArray())).IsTrue();
+        await Assert.That(ticket.PageResolution!.QualitativeResolution).IsEqualTo(PageQualitativeResolution.Unknown);
+        ticket.PageResolution = new(Resolution, Resolution, PageQualitativeResolution.Unknown);
+        ticket.OutputColor = OutputColor.Color;
+        ticket.CopyCount = 1;
+        await using var replaced = ticket.GetXmlStream();
+        var document = new XmlDocument();
+        document.Load(replaced);
+        await Assert.That(document.DocumentElement!.ChildNodes[1]!.LocalName).IsEqualTo(ParameterElement);
+        await Assert.That(document.GetElementsByTagName("Discard", VendorNamespace).Count).IsEqualTo(0);
+        await Assert.That(document.GetElementsByTagName("Keep", VendorNamespace).Count).IsEqualTo(1);
+        await Assert.That(ticket.PageResolution!.QualitativeResolution).IsNull();
+        ticket.PageResolution = null;
+        await Assert.That(ticket.PageResolution).IsNull();
+        await using var cleared = ticket.GetXmlStream();
+        await Assert.That(ticket.PageResolution).IsNull();
+    }
+
     /// <summary>Every standard direction serializes as a nested feature beside the numeric N-up option.</summary>
     /// <param name="direction">The requested logical page order.</param>
     /// <returns>The asynchronous assertions.</returns>
@@ -868,6 +1018,14 @@ public sealed class PrintTicketTests
         var ticket = new PrintTicket();
         await Assert.That(() => ticket.SaveTo(null!)).Throws<ArgumentNullException>();
     }
+
+    /// <summary>Creates a resolution scored property, optionally omitting it entirely.</summary>
+    /// <param name="name">The standard scored property name.</param>
+    /// <param name="content">The raw Value content or null.</param>
+    /// <returns>The scored property XML.</returns>
+    private static string ResolutionProperty(string name, string? content) => content is null
+        ? string.Empty
+        : $"<psf:ScoredProperty name='k:{name}'><psf:Value>{content}</psf:Value></psf:ScoredProperty>";
 
     /// <summary>Creates a root with standard and private keyword namespace declarations.</summary>
     /// <param name="content">The feature subtrees.</param>

@@ -18,6 +18,7 @@ using PageBorderlessValue = System.Printing.PageBorderless;
 using PageMediaTypeValue = System.Printing.PageMediaType;
 using PageOrderValue = System.Printing.PageOrder;
 using PageOrientationValue = System.Printing.PageOrientation;
+using PageQualitativeResolutionValue = System.Printing.PageQualitativeResolution;
 using PagesPerSheetDirectionValue = System.Printing.PagesPerSheetDirection;
 using PhotoPrintingIntentValue = System.Printing.PhotoPrintingIntent;
 using StaplingValue = System.Printing.Stapling;
@@ -89,6 +90,9 @@ public sealed class PrintTicket : INotifyPropertyChanged
     /// <summary>The framework parameter value element.</summary>
     private const string ValueElement = "Value";
 
+    /// <summary>The XML Schema integer type.</summary>
+    private const string IntegerSchemaType = "integer";
+
     /// <summary>The page scaling feature keyword.</summary>
     private const string ScalingFeature = "PageScaling";
 
@@ -122,6 +126,15 @@ public sealed class PrintTicket : INotifyPropertyChanged
     /// <summary>The nested N-up presentation direction feature keyword.</summary>
     private const string DirectionFeature = "PresentationDirection";
 
+    /// <summary>The horizontal resolution scored property keyword.</summary>
+    private const string ResolutionXProperty = "ResolutionX";
+
+    /// <summary>The vertical resolution scored property keyword.</summary>
+    private const string ResolutionYProperty = "ResolutionY";
+
+    /// <summary>The qualitative resolution scored property keyword.</summary>
+    private const string ResolutionQualityProperty = "QualitativeResolution";
+
     /// <summary>The framework feature element name.</summary>
     private const string FeatureElement = "Feature";
 
@@ -131,8 +144,8 @@ public sealed class PrintTicket : INotifyPropertyChanged
     /// <summary>The common standard option for disabling a feature.</summary>
     private const string NoneOption = "None";
 
-    /// <summary>Pending enum setters, applied when XML is requested.</summary>
-    private readonly Dictionary<string, int?> _setterCache = [];
+    /// <summary>Pending setters, applied in assignment order when XML is requested.</summary>
+    private readonly Dictionary<string, object?> _setterCache = [];
 
     /// <summary>The preserved ticket document.</summary>
     private readonly XmlDocument _document = new();
@@ -263,6 +276,24 @@ public sealed class PrintTicket : INotifyPropertyChanged
     {
         get => (PageOrder?)GetSetting(PageOrderFeature);
         set => SetSetting(PageOrderFeature, (int?)value, (int)PageOrderValue.Reverse, nameof(PageOrder));
+    }
+
+    /// <summary>Gets or sets numeric resolution, qualitative resolution, or both.</summary>
+    /// <remarks>The assigned object is returned until serialization applies the deferred change.</remarks>
+    public PageResolution? PageResolution
+    {
+        get => _setterCache.TryGetValue(nameof(PageResolution), out var cached) ? (PageResolution?)cached : ReadResolution();
+        set
+        {
+            if (value is not null)
+            {
+                ValidateResolution(value);
+            }
+
+            _ = _setterCache.Remove(nameof(PageResolution));
+            _setterCache.Add(nameof(PageResolution), value);
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(PageResolution)));
+        }
     }
 
     /// <summary>Gets or sets the positive page scaling percentage.</summary>
@@ -414,6 +445,32 @@ public sealed class PrintTicket : INotifyPropertyChanged
     private static FormatException InvalidXml(string detail, Exception? innerException = null) =>
         new($"PrintTicket XML is not well-formed. {detail}", innerException);
 
+    /// <summary>Gets standard qualitative resolution names in enum order, excluding Unknown.</summary>
+    /// <returns>The standard quality names.</returns>
+    private static string[] ResolutionQualityNames() => ["Default", "Draft", "High", "Normal", "Other"];
+
+    /// <summary>Validates the resolution components before caching an assignment.</summary>
+    /// <param name="value">The proposed resolution.</param>
+    private static void ValidateResolution(PageResolution value)
+    {
+        if (value.QualitativeResolution is null && (value.X is null || value.Y is null))
+        {
+            throw new ArgumentOutOfRangeException(nameof(value));
+        }
+
+        if (value.QualitativeResolution is < PageQualitativeResolutionValue.Unknown or > PageQualitativeResolutionValue.Other)
+        {
+            throw new ArgumentOutOfRangeException(nameof(value));
+        }
+
+        if (value.X is not <= 0 && value.Y is not <= 0)
+        {
+            return;
+        }
+
+        throw new ArgumentOutOfRangeException(nameof(value), PositiveValueMessage);
+    }
+
     /// <summary>Checks recognized root children without rejecting private extensions.</summary>
     /// <param name="root">The ticket root.</param>
     private static void ValidateChildren(XmlElement root)
@@ -491,7 +548,7 @@ public sealed class PrintTicket : INotifyPropertyChanged
     /// <param name="featureName">The standard feature name.</param>
     /// <returns>The enum value, or null for an unspecified feature.</returns>
     private int? GetSetting(string featureName) =>
-        _setterCache.TryGetValue(featureName, out var cached) ? cached : GetXmlSetting(featureName);
+        _setterCache.TryGetValue(featureName, out var cached) ? (int?)cached : GetXmlSetting(featureName);
 
     /// <summary>Reads a feature's first option directly from the persisted XML.</summary>
     /// <param name="featureName">The standard feature name.</param>
@@ -542,8 +599,15 @@ public sealed class PrintTicket : INotifyPropertyChanged
     /// <summary>Applies pending assignments, treating Unknown as a serialization no-op.</summary>
     private void ApplySettings()
     {
-        foreach (var (name, value) in _setterCache)
+        foreach (var (name, cached) in _setterCache)
         {
+            if (name == nameof(PageResolution))
+            {
+                WriteResolution((PageResolution?)cached);
+                continue;
+            }
+
+            var value = (int?)cached;
             if (value == 0 || (value is not null && GetXmlSetting(name) == value))
             {
                 continue;
@@ -709,7 +773,7 @@ public sealed class PrintTicket : INotifyPropertyChanged
         property = AppendSchemaElement(option, ScoredPropertyElement, nameof(PagesPerSheet));
         var valueElement = _document.CreateElement(_document.DocumentElement!.Prefix, ValueElement, FrameworkNamespace);
         var schemaPrefix = _document.DocumentElement.GetPrefixOfNamespace(SchemaNamespace);
-        _ = valueElement.SetAttribute("type", InstanceNamespace, schemaPrefix is null ? "integer" : $"{schemaPrefix}:integer");
+        _ = valueElement.SetAttribute("type", InstanceNamespace, schemaPrefix is null ? IntegerSchemaType : $"{schemaPrefix}:integer");
         valueElement.InnerText = value.Value.ToString(CultureInfo.InvariantCulture);
         _ = property.AppendChild(valueElement);
     }
@@ -756,7 +820,7 @@ public sealed class PrintTicket : INotifyPropertyChanged
 
         var valueElement = _document.CreateElement(_document.DocumentElement!.Prefix, ValueElement, FrameworkNamespace);
         var schemaPrefix = _document.DocumentElement.GetPrefixOfNamespace(SchemaNamespace);
-        _ = valueElement.SetAttribute("type", InstanceNamespace, schemaPrefix is null ? "integer" : $"{schemaPrefix}:integer");
+        _ = valueElement.SetAttribute("type", InstanceNamespace, schemaPrefix is null ? IntegerSchemaType : $"{schemaPrefix}:integer");
         valueElement.InnerText = value.Value.ToString(CultureInfo.InvariantCulture);
         _ = parameter.AppendChild(valueElement);
     }
@@ -825,6 +889,101 @@ public sealed class PrintTicket : INotifyPropertyChanged
         var property = AppendSchemaElement(option, ScoredPropertyElement, ScaleProperty);
         _ = AppendSchemaElement(property, ParameterReferenceElement, ScalingParameter);
         WriteParameter(ScalingParameter, value);
+    }
+
+    /// <summary>Reads numeric and qualitative resolution from the first standard option.</summary>
+    /// <returns>A fresh resolution snapshot, or null when no usable setting exists.</returns>
+    private PageResolution? ReadResolution()
+    {
+        var feature = FindFeature(nameof(PageResolution));
+        var option = feature is null ? null : FindOption(feature);
+        if (option is null)
+        {
+            return null;
+        }
+
+        var horizontalProperty = FindSchemaChild(option, ScoredPropertyElement, ResolutionXProperty);
+        var verticalProperty = FindSchemaChild(option, ScoredPropertyElement, ResolutionYProperty);
+        var x = horizontalProperty is null ? null : ReadPositiveValue(horizontalProperty);
+        var y = verticalProperty is null ? null : ReadPositiveValue(verticalProperty);
+        var quality = ReadResolutionQuality(option);
+        if (x is not null && y is not null)
+        {
+            return quality is null ? new(x.Value, y.Value) : new(x.Value, y.Value, quality.Value);
+        }
+
+        return quality is null ? null : new(quality.Value);
+    }
+
+    /// <summary>Reads the first qualitative scored value, reporting private or unrecognized QNames as Unknown.</summary>
+    /// <param name="option">The resolution option.</param>
+    /// <returns>The standard quality, Unknown, or null for an unspecified value.</returns>
+    private PageQualitativeResolution? ReadResolutionQuality(XmlElement option)
+    {
+        var property = FindSchemaChild(option, ScoredPropertyElement, ResolutionQualityProperty);
+        var value = property is null ? null : FindSchemaChild(property, ValueElement);
+        if (value?.FirstChild is not XmlText text)
+        {
+            return null;
+        }
+
+        var names = ResolutionQualityNames();
+        return IsKeyword(text.Value!, out var localName)
+            ? (PageQualitativeResolution)(Array.IndexOf(names, localName) + 1)
+            : PageQualitativeResolutionValue.Unknown;
+    }
+
+    /// <summary>Applies a cached resolution, treating an Unknown-only assignment as a no-op.</summary>
+    /// <param name="resolution">The validated snapshot, or null to remove all standard resolution features.</param>
+    private void WriteResolution(PageResolution? resolution)
+    {
+        if (resolution is not null && resolution.X is null && resolution.Y is null && resolution.QualitativeResolution == PageQualitativeResolutionValue.Unknown)
+        {
+            return;
+        }
+
+        ClearEnumSetting(nameof(PageResolution));
+        if (resolution is null)
+        {
+            return;
+        }
+
+        var feature = AppendSchemaElement(_document.DocumentElement!, FeatureElement, nameof(PageResolution));
+        var option = _document.CreateElement(_document.DocumentElement!.Prefix, OptionElement, FrameworkNamespace);
+        _ = feature.AppendChild(option);
+        if (resolution.X is not null)
+        {
+            AppendResolutionValue(option, ResolutionXProperty, resolution.X.Value.ToString(CultureInfo.InvariantCulture), IntegerSchemaType);
+        }
+
+        if (resolution.Y is not null)
+        {
+            AppendResolutionValue(option, ResolutionYProperty, resolution.Y.Value.ToString(CultureInfo.InvariantCulture), IntegerSchemaType);
+        }
+
+        if (resolution.QualitativeResolution is null or PageQualitativeResolutionValue.Unknown)
+        {
+            return;
+        }
+
+        var names = ResolutionQualityNames();
+        var qualityName = names[(int)resolution.QualitativeResolution.Value - 1];
+        AppendResolutionValue(option, ResolutionQualityProperty, KeywordQName(qualityName), "QName");
+    }
+
+    /// <summary>Appends a typed resolution scored property.</summary>
+    /// <param name="option">The resolution option.</param>
+    /// <param name="keyword">The standard property name.</param>
+    /// <param name="text">The serialized value.</param>
+    /// <param name="schemaType">The XML Schema type name.</param>
+    private void AppendResolutionValue(XmlElement option, string keyword, string text, string schemaType)
+    {
+        var property = AppendSchemaElement(option, ScoredPropertyElement, keyword);
+        var value = _document.CreateElement(_document.DocumentElement!.Prefix, ValueElement, FrameworkNamespace);
+        var prefix = _document.DocumentElement.GetPrefixOfNamespace(SchemaNamespace);
+        _ = value.SetAttribute("type", InstanceNamespace, prefix is null ? schemaType : $"{prefix}:{schemaType}");
+        value.InnerText = text;
+        _ = property.AppendChild(value);
     }
 
     /// <summary>Appends a named framework element with the root's standard keyword prefix.</summary>
