@@ -25,11 +25,17 @@ internal sealed class GtkFolderNameEntry
     /// <summary>Keeps the entry callback alive.</summary>
     private readonly SignalHandler _entryChanged;
 
+    /// <summary>Keeps the folder navigation callback alive.</summary>
+    private readonly SignalHandler _folderChanged;
+
     /// <summary>The selection callback connection.</summary>
     private readonly nuint _selectionSignal;
 
     /// <summary>The entry callback connection.</summary>
     private readonly nuint _entrySignal;
+
+    /// <summary>The folder navigation callback connection.</summary>
+    private readonly nuint _folderSignal;
 
     /// <summary>A failure caught at the unmanaged callback boundary.</summary>
     private ExceptionDispatchInfo? _failure;
@@ -42,6 +48,9 @@ internal sealed class GtkFolderNameEntry
 
     /// <summary>The last child reflected in the name entry.</summary>
     private string? _lastSelected;
+
+    /// <summary>The last folder reported by GTK.</summary>
+    private string? _currentFolder;
 
     /// <summary>Whether a native selection change is caused by editing the entry.</summary>
     private bool _clearingSelection;
@@ -65,8 +74,10 @@ internal sealed class GtkFolderNameEntry
         _useEntry = name.Length != 0;
         _selectionChanged = OnSelectionChanged;
         _entryChanged = OnEntryChanged;
+        _folderChanged = OnFolderChanged;
         _selectionSignal = NativeMethods.Connect(chooser, "selection-changed", Marshal.GetFunctionPointerForDelegate(_selectionChanged), 0, 0, 0);
         _entrySignal = NativeMethods.Connect(_entry, "changed", Marshal.GetFunctionPointerForDelegate(_entryChanged), 0, 0, 0);
+        _folderSignal = NativeMethods.Connect(chooser, "current-folder-changed", Marshal.GetFunctionPointerForDelegate(_folderChanged), 0, 0, 0);
     }
 
     /// <summary>A native GTK signal callback.</summary>
@@ -81,8 +92,10 @@ internal sealed class GtkFolderNameEntry
     {
         NativeMethods.Disconnect(chooser, _selectionSignal);
         NativeMethods.Disconnect(_entry, _entrySignal);
+        NativeMethods.Disconnect(chooser, _folderSignal);
         GC.KeepAlive(_selectionChanged);
         GC.KeepAlive(_entryChanged);
+        GC.KeepAlive(_folderChanged);
     }
 
     /// <summary>Rethrows a callback failure on the managed event pump.</summary>
@@ -201,6 +214,45 @@ internal sealed class GtkFolderNameEntry
                 }
 
                 NativeMethods.FreeList(list);
+            }
+        }
+        catch (Exception exception)
+        {
+            _failure ??= ExceptionDispatchInfo.Capture(exception);
+        }
+    }
+
+    /// <summary>Updates the displayed name when the user navigates to another folder.</summary>
+    /// <param name="chooser">The native chooser.</param>
+    /// <param name="data">The unused callback data.</param>
+    private void OnFolderChanged(nint chooser, nint data)
+    {
+        try
+        {
+            var folder = CurrentFolder(chooser);
+            if (folder is null || string.Equals(folder, _currentFolder, StringComparison.Ordinal))
+            {
+                return;
+            }
+
+            var previous = _currentFolder;
+            _currentFolder = folder;
+            if (previous is null)
+            {
+                return;
+            }
+
+            var name = Path.GetFileName(Path.TrimEndingDirectorySeparator(folder));
+            _updating = true;
+            try
+            {
+                NativeMethods.SetEntryText(_entry, name.Length == 0 ? folder : name);
+                _lastSelected = null;
+                _useEntry = false;
+            }
+            finally
+            {
+                _updating = false;
             }
         }
         catch (Exception exception)

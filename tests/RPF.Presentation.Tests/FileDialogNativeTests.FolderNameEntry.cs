@@ -10,6 +10,9 @@ namespace RPF.Presentation.Tests;
 /// <summary>Exercises real GTK chooser windows on an isolated Linux display.</summary>
 public sealed partial class FileDialogNativeTests
 {
+    /// <summary>The native filename-selection method.</summary>
+    private const string SetFileNameMethod = "SetFileName";
+
     /// <summary>Starts the native path scenarios on the GTK owner thread.</summary>
     /// <param name="root">The temporary root.</param>
     /// <param name="initialName">An existing folder outside the displayed directory.</param>
@@ -43,6 +46,8 @@ public sealed partial class FileDialogNativeTests
         var entered = ExerciseTypedFolderName(initialName, initialDirectory, Path.GetFileName(child), enter: true);
         var cleared = ExerciseSelectionThenClear(initialName, initialDirectory, child, clearEntry: true);
         var deselected = ExerciseSelectionThenClear(initialName, initialDirectory, child, clearEntry: false);
+        var navigated = ExerciseSelectionThenNavigate(initialDirectory, child, initialName, selectChild: true);
+        var navigatedHint = ExerciseSelectionThenNavigate(initialDirectory, child, initialName, selectChild: false);
 
         foreach (var observation in new[] { accepted, selected, retry, cancelled, multiple })
         {
@@ -79,6 +84,101 @@ public sealed partial class FileDialogNativeTests
         await Assert.That(entered.Observed).IsEqualTo(child);
         await Assert.That(cleared).IsEqualTo(initialDirectory);
         await Assert.That(deselected).IsEqualTo(child);
+        await Assert.That(navigated.SelectedText).IsEqualTo(Path.GetFileName(child));
+        await AssertNavigation(navigated, initialName);
+        await AssertNavigation(navigatedHint, initialName);
+    }
+
+    /// <summary>Asserts the destination's displayed and accepted folder.</summary>
+    /// <param name="observation">The navigation observations.</param>
+    /// <param name="destination">The expected destination.</param>
+    /// <returns>The asynchronous assertion task.</returns>
+    private static async Task AssertNavigation((bool? Result, bool NavigationAccepted, string? SelectedText, string? NavigatedText, string Name, string? Observed) observation, string destination)
+    {
+        await Assert.That(observation.NavigationAccepted).IsTrue();
+        await Assert.That(observation.NavigatedText).IsEqualTo(Path.GetFileName(destination));
+        await Assert.That(observation.Result).IsTrue();
+        await Assert.That(observation.Name).IsEqualTo(destination);
+        await Assert.That(observation.Observed).IsEqualTo(destination);
+    }
+
+    /// <summary>Checks the folder name after selecting a child and navigating to a sibling.</summary>
+    /// <param name="directory">The initial directory.</param>
+    /// <param name="child">The child to select before navigating.</param>
+    /// <param name="sibling">The sibling directory to navigate to and accept.</param>
+    /// <param name="selectChild">Whether to select the child instead of setting an initial hint.</param>
+    /// <returns>The selection, navigation, and acceptance observations.</returns>
+    private static (bool? Result, bool NavigationAccepted, string? SelectedText, string? NavigatedText, string Name, string? Observed) ExerciseSelectionThenNavigate(
+        string directory,
+        string child,
+        string sibling,
+        bool selectChild)
+    {
+        const int Navigating = 1;
+        const int ReadyToAccept = 2;
+        const int Submitted = 3;
+        var dialog = new OpenFolderDialog { InitialDirectory = directory, FolderName = selectChild ? string.Empty : child, AddToRecent = false };
+        string? selectedText = null;
+        string? navigatedText = null;
+        string? observed = null;
+        dialog.FolderOk += (_, _) => observed = dialog.FolderName;
+        var stage = 0;
+        var navigationAccepted = false;
+        var messageShown = false;
+        var result = Drive(() => dialog.ShowDialog(), (window, message, tick) =>
+        {
+            if (message)
+            {
+                messageShown = true;
+                NativeMethods.Respond(window, Okay);
+                return;
+            }
+
+            if (messageShown)
+            {
+                NativeMethods.Respond(window, Cancel);
+                return;
+            }
+
+            var entry = FindFolderNameEntry(window);
+            if (tick < SelectionTick || entry == 0)
+            {
+                return;
+            }
+
+            if (stage == 0 && CurrentFolder(window) == directory)
+            {
+                if (selectChild && !SelectChild(window, child))
+                {
+                    return;
+                }
+
+                selectedText = EntryText(entry);
+                navigationAccepted = NativeMethods.SetCurrentFolder(window, sibling) != 0;
+                stage = Navigating;
+            }
+            else if (stage == Navigating && CurrentFolder(window) == sibling)
+            {
+                stage = ReadyToAccept;
+            }
+            else if (stage == ReadyToAccept)
+            {
+                navigatedText = EntryText(entry);
+                stage = Submitted;
+                ClickFolderSelect(window);
+            }
+        });
+        return (result, navigationAccepted, selectedText, navigatedText, dialog.FolderName, observed);
+    }
+
+    /// <summary>Selects the child and reports whether GTK has applied the selection.</summary>
+    /// <param name="window">The chooser window.</param>
+    /// <param name="child">The child folder.</param>
+    /// <returns>Whether the child is selected.</returns>
+    private static bool SelectChild(nint window, string child)
+    {
+        _ = Call(SetFileNameMethod, window, child);
+        return SelectedNames(window).Contains(child, StringComparer.Ordinal);
     }
 
     /// <summary>Checks editing or deselecting after a native child selection.</summary>
@@ -103,7 +203,7 @@ public sealed partial class FileDialogNativeTests
                 return;
             }
 
-            _ = Call("SetFileName", window, child);
+            _ = Call(SetFileNameMethod, window, child);
             if (!SelectedNames(window).Contains(child, StringComparer.Ordinal))
             {
                 return;
@@ -217,7 +317,7 @@ public sealed partial class FileDialogNativeTests
 
             if (selectChild)
             {
-                _ = Call("SetFileName", window, child);
+                _ = Call(SetFileNameMethod, window, child);
                 if (!SelectedNames(window).Contains(child, StringComparer.Ordinal))
                 {
                     return;
