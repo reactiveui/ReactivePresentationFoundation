@@ -27,16 +27,37 @@ public sealed partial class FileDialogNativeTests
             var delayed = VerifyDelayedFolderNameEvents(root.FullName);
             var pending = VerifyPendingFolderNavigation(root.FullName);
             var relative = VerifyRelativeInitialFolders(root.FullName);
+            var trailingLink = VerifyTrailingFolderLink(root.FullName);
             await names;
             await multipleNames;
             await delayed;
             await pending;
             await relative;
+            await trailingLink;
         }
         finally
         {
             root.Delete(recursive: true);
         }
+    }
+
+    /// <summary>Checks a typed directory link with a trailing separator in both link modes.</summary>
+    /// <param name="root">The temporary root.</param>
+    /// <returns>The assertion task.</returns>
+    private static async Task VerifyTrailingFolderLink(string root)
+    {
+        var target = Directory.CreateDirectory(Path.Combine(root, "link target")).FullName;
+        var link = Path.Combine(root, "typed link");
+        _ = Directory.CreateSymbolicLink(link, target);
+        var entered = link + Path.DirectorySeparatorChar;
+        var resolved = ExerciseTypedFolderName(string.Empty, root, entered, enter: false);
+        var preserved = ExerciseTypedFolderName(string.Empty, root, entered, enter: false, dereference: false);
+        await Assert.That(resolved.Result).IsTrue();
+        await Assert.That(resolved.Name).IsEqualTo(target);
+        await Assert.That(resolved.Observed).IsEqualTo(target);
+        await Assert.That(preserved.Result).IsTrue();
+        await Assert.That(preserved.Name).IsEqualTo(entered);
+        await Assert.That(preserved.Observed).IsEqualTo(entered);
     }
 
     /// <summary>Starts the native path scenarios on the GTK owner thread.</summary>
@@ -53,6 +74,7 @@ public sealed partial class FileDialogNativeTests
         var delayed = VerifyDelayedFolderNameEvents(root);
         var pending = VerifyPendingFolderNavigation(root);
         var relative = VerifyRelativeInitialFolders(root);
+        var trailingLink = VerifyTrailingFolderLink(root);
         await names;
         await paths;
         await recent;
@@ -60,6 +82,7 @@ public sealed partial class FileDialogNativeTests
         await delayed;
         await pending;
         await relative;
+        await trailingLink;
     }
 
     /// <summary>Verifies that the initial name and displayed directory remain independent.</summary>
@@ -268,10 +291,11 @@ public sealed partial class FileDialogNativeTests
     /// <param name="directory">The chooser's initial directory.</param>
     /// <param name="relativeName">The relative folder to type.</param>
     /// <param name="enter">Whether to activate the entry instead of clicking Select.</param>
+    /// <param name="dereference">Whether to resolve selected links.</param>
     /// <returns>The accepted name and callback observation.</returns>
-    private static (bool? Result, string Name, string? Observed) ExerciseTypedFolderName(string initialName, string directory, string relativeName, bool enter)
+    private static (bool? Result, string Name, string? Observed) ExerciseTypedFolderName(string initialName, string directory, string relativeName, bool enter, bool dereference = true)
     {
-        var dialog = new OpenFolderDialog { InitialDirectory = directory, FolderName = initialName, AddToRecent = false };
+        var dialog = new OpenFolderDialog { InitialDirectory = directory, FolderName = initialName, AddToRecent = false, DereferenceLinks = dereference };
         string? observed = null;
         dialog.FolderOk += (_, _) => observed = dialog.FolderName;
         var result = Drive(() => dialog.ShowDialog(), (window, message, tick) =>

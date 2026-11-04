@@ -8,6 +8,12 @@ namespace RPF.Platform.Tests;
 /// <summary>Checks filesystem link handling for native folder-dialog results.</summary>
 public sealed class FolderDialogSelectionTests
 {
+    /// <summary>The prefix for isolated selection directories.</summary>
+    private const string DirectoryPrefix = "rpf-folder-selection-";
+
+    /// <summary>The target directory name.</summary>
+    private const string TargetName = "target";
+
     /// <summary>Ordinary and missing directory names remain unchanged in both modes.</summary>
     /// <param name="dereference">Whether selected links are resolved.</param>
     /// <returns>The assertion task.</returns>
@@ -16,7 +22,7 @@ public sealed class FolderDialogSelectionTests
     [Arguments(true)]
     public async Task OrdinaryAndMissingPathsRemainUnchanged(bool dereference)
     {
-        var root = Directory.CreateTempSubdirectory("rpf-folder-selection-");
+        var root = Directory.CreateTempSubdirectory(DirectoryPrefix);
         try
         {
             var missing = Path.Combine(root.FullName, "missing");
@@ -42,10 +48,10 @@ public sealed class FolderDialogSelectionTests
             return;
         }
 
-        var root = Directory.CreateTempSubdirectory("rpf-folder-selection-");
+        var root = Directory.CreateTempSubdirectory(DirectoryPrefix);
         try
         {
-            var target = Directory.CreateDirectory(Path.Combine(root.FullName, "target")).FullName;
+            var target = Directory.CreateDirectory(Path.Combine(root.FullName, TargetName)).FullName;
             var intermediate = Path.Combine(root.FullName, "intermediate");
             var link = Path.Combine(root.FullName, "link");
             _ = Directory.CreateSymbolicLink(intermediate, target);
@@ -57,6 +63,45 @@ public sealed class FolderDialogSelectionTests
             FolderDialogSelection.ResolveLinks(paths, true);
             await Assert.That(paths[0]).IsEqualTo(target);
             await Assert.That(paths[1]).IsEqualTo(target);
+        }
+        finally
+        {
+            root.Delete(recursive: true);
+        }
+    }
+
+    /// <summary>A trailing separator does not hide a selected directory link from dereferencing.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task DirectoryLinkWithTrailingSeparatorsRespectsDereferenceOption()
+    {
+        if (OperatingSystem.IsWindows())
+        {
+            Skip.Test("This test creates Unix symbolic links without requiring Windows developer mode.");
+            return;
+        }
+
+        var root = Directory.CreateTempSubdirectory(DirectoryPrefix);
+        try
+        {
+            var target = Directory.CreateDirectory(Path.Combine(root.FullName, TargetName)).FullName;
+            var intermediate = Path.Combine(root.FullName, "intermediate");
+            var link = Path.Combine(root.FullName, "link");
+            var dangling = Path.Combine(root.FullName, "dangling");
+            _ = Directory.CreateSymbolicLink(intermediate, TargetName);
+            _ = Directory.CreateSymbolicLink(link, intermediate);
+            _ = Directory.CreateSymbolicLink(dangling, "missing");
+            var supplied = link + Path.DirectorySeparatorChar + Path.DirectorySeparatorChar;
+            var ordinary = target + Path.DirectorySeparatorChar;
+            var missing = dangling + Path.DirectorySeparatorChar;
+            var paths = new[] { supplied, ordinary, Path.GetPathRoot(target)!, missing };
+            FolderDialogSelection.ResolveLinks(paths, false);
+            await Assert.That(paths[0]).IsEqualTo(supplied);
+            FolderDialogSelection.ResolveLinks(paths, true);
+            await Assert.That(paths[0]).IsEqualTo(target);
+            await Assert.That(paths[1]).IsEqualTo(ordinary);
+            await Assert.That(paths[2]).IsEqualTo(Path.GetPathRoot(target));
+            await Assert.That(paths[3]).IsEqualTo(missing);
         }
         finally
         {

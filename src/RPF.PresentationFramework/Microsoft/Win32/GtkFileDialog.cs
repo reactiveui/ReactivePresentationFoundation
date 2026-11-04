@@ -462,7 +462,7 @@ internal sealed class GtkFileDialog : IDisposable
             var name = names[index];
             if (Directory.Exists(name))
             {
-                names[index] = Directory.ResolveLinkTarget(name, returnFinalTarget: true)?.FullName ?? name;
+                names[index] = UnixFileSystemPath.ResolveDirectoryLink(name);
             }
         }
     }

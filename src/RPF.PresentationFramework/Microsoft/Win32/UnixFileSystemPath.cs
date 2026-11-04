@@ -30,4 +30,24 @@ internal static class UnixFileSystemPath
             throw new IOException("The filesystem path cannot be represented as a .NET UTF-8 path.", exception);
         }
     }
+
+    /// <summary>Resolves a directory link without changing non-link path spelling.</summary>
+    /// <param name="path">An existing directory path.</param>
+    /// <returns>The final link target, or the original path when it is not a link.</returns>
+    internal static string ResolveDirectoryLink(string path)
+    {
+        var lookup = path;
+        while (Path.EndsInDirectorySeparator(lookup))
+        {
+            var trimmed = Path.TrimEndingDirectorySeparator(lookup);
+            if (trimmed.Length == lookup.Length)
+            {
+                break;
+            }
+
+            lookup = trimmed;
+        }
+
+        return Directory.ResolveLinkTarget(lookup, returnFinalTarget: true)?.FullName ?? path;
+    }
 }
