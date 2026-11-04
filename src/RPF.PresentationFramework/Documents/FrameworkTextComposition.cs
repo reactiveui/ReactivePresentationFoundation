@@ -1,0 +1,96 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+using System.Windows.Input;
+
+namespace System.Windows.Documents;
+
+/// <summary>Describes text composition positions in a framework text editor.</summary>
+public class FrameworkTextComposition : TextComposition
+{
+    /// <summary>The captured document offset.</summary>
+    private int _offset;
+
+    /// <summary>The captured symbol length.</summary>
+    private int _length;
+
+    /// <summary>Initializes a new instance of the <see cref="FrameworkTextComposition"/> class.</summary>
+    /// <param name="inputManager">The input manager.</param>
+    /// <param name="source">The receiving input element.</param>
+    /// <param name="owner">The composition provider.</param>
+    internal FrameworkTextComposition(InputManager inputManager, IInputElement source, object owner)
+        : base(inputManager, source, string.Empty, TextCompositionAutoComplete.Off) => Owner = owner;
+
+    /// <summary>Gets the document offset of the committed text, or -1 during composition.</summary>
+    public int ResultOffset => ResultStartPosition is null ? -1 : _offset;
+
+    /// <summary>Gets the committed text length, or -1 during composition.</summary>
+    public int ResultLength => ResultStartPosition is null ? -1 : _length;
+
+    /// <summary>Gets the document offset of the composing text, or -1 after commitment.</summary>
+    public int CompositionOffset => CompositionStartPosition is null ? -1 : _offset;
+
+    /// <summary>Gets the composing text length, or -1 after commitment.</summary>
+    public int CompositionLength => CompositionStartPosition is null ? -1 : _length;
+
+    /// <summary>Gets the start of committed text.</summary>
+    internal TextPointer? ResultStartPosition { get; private set; }
+
+    /// <summary>Gets the end of committed text.</summary>
+    internal TextPointer? ResultEndPosition { get; private set; }
+
+    /// <summary>Gets the start of composing text.</summary>
+    internal TextPointer? CompositionStartPosition { get; private set; }
+
+    /// <summary>Gets the end of composing text.</summary>
+    internal TextPointer? CompositionEndPosition { get; private set; }
+
+    /// <summary>Gets whether completion was requested.</summary>
+    internal bool PendingComplete { get; private set; }
+
+    /// <summary>Gets the composition provider.</summary>
+    internal object Owner { get; }
+
+    /// <summary>Requests that the composition provider finalize this composition.</summary>
+    public override void Complete() => PendingComplete = true;
+
+    /// <summary>Captures the provider text and document positions.</summary>
+    /// <param name="start">The start position.</param>
+    /// <param name="end">The end position.</param>
+    /// <param name="text">The provider text.</param>
+    internal void SetResultPositions(TextPointer start, TextPointer end, string text)
+    {
+        ArgumentNullException.ThrowIfNull(start);
+        ArgumentNullException.ThrowIfNull(end);
+        ArgumentNullException.ThrowIfNull(text);
+        var length = start.GetOffsetToPosition(end);
+        ResultStartPosition = start.GetPositionAtOffset(0, LogicalDirection.Backward);
+        ResultEndPosition = end.GetPositionAtOffset(0, LogicalDirection.Forward);
+        CompositionStartPosition = null;
+        CompositionEndPosition = null;
+        Text = text;
+        CompositionText = string.Empty;
+        _offset = start.SymbolOffset;
+        _length = length;
+    }
+
+    /// <summary>Captures the provider text and document positions.</summary>
+    /// <param name="start">The start position.</param>
+    /// <param name="end">The end position.</param>
+    /// <param name="text">The provider text.</param>
+    internal void SetCompositionPositions(TextPointer start, TextPointer end, string text)
+    {
+        ArgumentNullException.ThrowIfNull(start);
+        ArgumentNullException.ThrowIfNull(end);
+        ArgumentNullException.ThrowIfNull(text);
+        var length = start.GetOffsetToPosition(end);
+        CompositionStartPosition = start.GetPositionAtOffset(0, LogicalDirection.Backward);
+        CompositionEndPosition = end.GetPositionAtOffset(0, LogicalDirection.Forward);
+        ResultStartPosition = null;
+        ResultEndPosition = null;
+        Text = string.Empty;
+        CompositionText = text;
+        _offset = start.SymbolOffset;
+        _length = length;
+    }
+}

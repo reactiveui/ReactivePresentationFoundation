@@ -3,6 +3,7 @@
 <ItemGroup><ProjectReference Include="../../src/RPF.PresentationFramework/RPF.PresentationFramework.csproj"/><PackageReference Include="TUnit"/><PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage"/><Using Include="TUnit.Core"/><Using Include="TUnit.Assertions"/><Using Include="TUnit.Assertions.Extensions"/><Using Include="System.Windows"/><Using Include="System.Windows.Controls"/><Using Include="System.Windows.Data"/><Using Include="System.ComponentModel"/><Using Include="RPF.Core"/></ItemGroup>
 <ItemGroup>
     <ProjectReference Include="../RPF.Xaml.NamespaceFixture/RPF.Xaml.NamespaceFixture.csproj" />
+    <Compile Include="../../validation/PrintTicketXml/FocusedTests/PrintTicketTests.cs" Link="PrintTicketTests.cs" />
     <None Update="Fixtures/RichDocuments/**" CopyToOutputDirectory="PreserveNewest" />
   <Using Include="System.Collections.ObjectModel" />
   <Using Include="System.Windows.Controls.Primitives" />
