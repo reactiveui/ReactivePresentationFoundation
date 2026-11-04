@@ -31,6 +31,11 @@ public sealed class PrintTicketTests
     [Arguments(nameof(PrintTicket.OutputQuality), "PageOutputQuality", (int)OutputQuality.Text)]
     [Arguments(nameof(PrintTicket.PageBorderless), nameof(PrintTicket.PageBorderless), (int)PageBorderless.None)]
     [Arguments(nameof(PrintTicket.PageMediaType), nameof(PrintTicket.PageMediaType), (int)PageMediaType.None)]
+    [Arguments(nameof(PrintTicket.DeviceFontSubstitution), "PageDeviceFontSubstitution", (int)DeviceFontSubstitution.On)]
+    [Arguments(nameof(PrintTicket.PageOrder), "JobPageOrder", (int)PageOrder.Reverse)]
+    [Arguments(nameof(PrintTicket.PhotoPrintingIntent), "PagePhotoPrintingIntent", (int)PhotoPrintingIntent.PhotoStandard)]
+    [Arguments(nameof(PrintTicket.Stapling), "JobStapleAllDocuments", (int)Stapling.None)]
+    [Arguments(nameof(PrintTicket.TrueTypeFontMode), "PageTrueTypeFontMode", (int)TrueTypeFontMode.RenderAsBitmap)]
     public async Task SimpleEnumSettingsRoundTripAllValues(string propertyName, string featureName, int maximum)
     {
         var (set, get) = EnumAccessors(propertyName);
@@ -75,6 +80,25 @@ public sealed class PrintTicketTests
         var clearedDocument = new XmlDocument();
         clearedDocument.Load(clearedXml);
         await Assert.That(clearedDocument.GetElementsByTagName(FeatureElement, FrameworkNamespace).Count).IsEqualTo(0);
+    }
+
+    /// <summary>Assigning the parsed value preserves the existing option's keyword alias.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task EqualEnumAssignmentPreservesOptionAlias()
+    {
+        await using var input = new MemoryStream("""
+            <psf:PrintTicket xmlns:psf='http://schemas.microsoft.com/windows/2003/08/printing/printschemaframework'
+                xmlns:first='http://schemas.microsoft.com/windows/2003/08/printing/printschemakeywords'
+                xmlns:second='http://schemas.microsoft.com/windows/2003/08/printing/printschemakeywords' version='1'>
+                <psf:Feature name='second:PageOutputColor'><psf:Option name='second:Color'/></psf:Feature>
+            </psf:PrintTicket>
+            """u8.ToArray());
+        var ticket = new PrintTicket(input);
+        await using var before = ticket.GetXmlStream();
+        ticket.OutputColor = OutputColor.Color;
+        await using var after = ticket.GetXmlStream();
+        await Assert.That(after.ToArray().SequenceEqual(before.ToArray())).IsTrue();
     }
 
     /// <summary>Enum assignments are visible before serialization and survive clone independently.</summary>
@@ -373,10 +397,18 @@ public sealed class PrintTicketTests
     private static (Action<PrintTicket, int?> Set, Func<PrintTicket, int?> Get) EnumAccessors(string propertyName) => propertyName switch
     {
         nameof(PrintTicket.Collation) => (static (ticket, value) => ticket.Collation = (Collation?)value, static ticket => (int?)ticket.Collation),
+        nameof(PrintTicket.DeviceFontSubstitution) =>
+            (static (ticket, value) => ticket.DeviceFontSubstitution = (DeviceFontSubstitution?)value, static ticket => (int?)ticket.DeviceFontSubstitution),
         nameof(PrintTicket.Duplexing) => (static (ticket, value) => ticket.Duplexing = (Duplexing?)value, static ticket => (int?)ticket.Duplexing),
         nameof(PrintTicket.OutputQuality) => (static (ticket, value) => ticket.OutputQuality = (OutputQuality?)value, static ticket => (int?)ticket.OutputQuality),
         nameof(PrintTicket.PageBorderless) => (static (ticket, value) => ticket.PageBorderless = (PageBorderless?)value, static ticket => (int?)ticket.PageBorderless),
         nameof(PrintTicket.PageMediaType) => (static (ticket, value) => ticket.PageMediaType = (PageMediaType?)value, static ticket => (int?)ticket.PageMediaType),
+        nameof(PrintTicket.PageOrder) => (static (ticket, value) => ticket.PageOrder = (PageOrder?)value, static ticket => (int?)ticket.PageOrder),
+        nameof(PrintTicket.PhotoPrintingIntent) =>
+            (static (ticket, value) => ticket.PhotoPrintingIntent = (PhotoPrintingIntent?)value, static ticket => (int?)ticket.PhotoPrintingIntent),
+        nameof(PrintTicket.Stapling) => (static (ticket, value) => ticket.Stapling = (Stapling?)value, static ticket => (int?)ticket.Stapling),
+        nameof(PrintTicket.TrueTypeFontMode) =>
+            (static (ticket, value) => ticket.TrueTypeFontMode = (TrueTypeFontMode?)value, static ticket => (int?)ticket.TrueTypeFontMode),
         _ => throw new ArgumentOutOfRangeException(nameof(propertyName)),
     };
 
@@ -387,10 +419,15 @@ public sealed class PrintTicketTests
     private static string EnumOptionName(string propertyName, int value) => propertyName switch
     {
         nameof(PrintTicket.Collation) => ((Collation)value).ToString(),
+        nameof(PrintTicket.DeviceFontSubstitution) => ((DeviceFontSubstitution)value).ToString(),
         nameof(PrintTicket.Duplexing) => ((Duplexing)value).ToString(),
         nameof(PrintTicket.OutputQuality) => ((OutputQuality)value).ToString(),
         nameof(PrintTicket.PageBorderless) => ((PageBorderless)value).ToString(),
         nameof(PrintTicket.PageMediaType) => ((PageMediaType)value).ToString(),
+        nameof(PrintTicket.PageOrder) => ((PageOrder)value).ToString(),
+        nameof(PrintTicket.PhotoPrintingIntent) => ((PhotoPrintingIntent)value).ToString(),
+        nameof(PrintTicket.Stapling) => ((Stapling)value).ToString(),
+        nameof(PrintTicket.TrueTypeFontMode) => ((TrueTypeFontMode)value).ToString(),
         _ => throw new ArgumentOutOfRangeException(nameof(propertyName)),
     };
 

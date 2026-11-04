@@ -9,12 +9,17 @@ using System.Globalization;
 using System.IO;
 using System.Xml;
 using CollationValue = System.Printing.Collation;
+using DeviceFontSubstitutionValue = System.Printing.DeviceFontSubstitution;
 using DuplexingValue = System.Printing.Duplexing;
 using OutputColorValue = System.Printing.OutputColor;
 using OutputQualityValue = System.Printing.OutputQuality;
 using PageBorderlessValue = System.Printing.PageBorderless;
 using PageMediaTypeValue = System.Printing.PageMediaType;
+using PageOrderValue = System.Printing.PageOrder;
 using PageOrientationValue = System.Printing.PageOrientation;
+using PhotoPrintingIntentValue = System.Printing.PhotoPrintingIntent;
+using StaplingValue = System.Printing.Stapling;
+using TrueTypeFontModeValue = System.Printing.TrueTypeFontMode;
 
 namespace System.Printing;
 
@@ -49,8 +54,26 @@ public sealed class PrintTicket : INotifyPropertyChanged
     /// <summary>The output quality feature keyword.</summary>
     private const string OutputQualityFeature = "PageOutputQuality";
 
+    /// <summary>The device font substitution feature keyword.</summary>
+    private const string DeviceFontFeature = "PageDeviceFontSubstitution";
+
+    /// <summary>The page order feature keyword.</summary>
+    private const string PageOrderFeature = "JobPageOrder";
+
+    /// <summary>The photo printing intent feature keyword.</summary>
+    private const string PhotoIntentFeature = "PagePhotoPrintingIntent";
+
+    /// <summary>The stapling feature keyword.</summary>
+    private const string StaplingFeature = "JobStapleAllDocuments";
+
+    /// <summary>The TrueType font handling feature keyword.</summary>
+    private const string TrueTypeFeature = "PageTrueTypeFontMode";
+
     /// <summary>The framework feature element name.</summary>
     private const string FeatureElement = "Feature";
+
+    /// <summary>The common standard option for disabling a feature.</summary>
+    private const string NoneOption = "None";
 
     /// <summary>Pending enum setters, applied when XML is requested.</summary>
     private readonly Dictionary<string, int?> _setterCache = [];
@@ -106,6 +129,13 @@ public sealed class PrintTicket : INotifyPropertyChanged
         set => SetSetting(CollationFeature, (int?)value, (int)CollationValue.Uncollated, nameof(Collation));
     }
 
+    /// <summary>Gets or sets whether device fonts substitute for computer fonts.</summary>
+    public DeviceFontSubstitution? DeviceFontSubstitution
+    {
+        get => (DeviceFontSubstitution?)GetSetting(DeviceFontFeature);
+        set => SetSetting(DeviceFontFeature, (int?)value, (int)DeviceFontSubstitutionValue.On, nameof(DeviceFontSubstitution));
+    }
+
     /// <summary>Gets or sets whether and how sheets are printed on both sides.</summary>
     public Duplexing? Duplexing
     {
@@ -146,6 +176,34 @@ public sealed class PrintTicket : INotifyPropertyChanged
     {
         get => (PageOrientation?)GetSetting(nameof(PageOrientation));
         set => SetSetting(nameof(PageOrientation), (int?)value, (int)PageOrientationValue.ReversePortrait, nameof(PageOrientation));
+    }
+
+    /// <summary>Gets or sets the order in which pages are printed.</summary>
+    public PageOrder? PageOrder
+    {
+        get => (PageOrder?)GetSetting(PageOrderFeature);
+        set => SetSetting(PageOrderFeature, (int?)value, (int)PageOrderValue.Reverse, nameof(PageOrder));
+    }
+
+    /// <summary>Gets or sets the intended photographic output quality.</summary>
+    public PhotoPrintingIntent? PhotoPrintingIntent
+    {
+        get => (PhotoPrintingIntent?)GetSetting(PhotoIntentFeature);
+        set => SetSetting(PhotoIntentFeature, (int?)value, (int)PhotoPrintingIntentValue.PhotoStandard, nameof(PhotoPrintingIntent));
+    }
+
+    /// <summary>Gets or sets how the printed output is stapled.</summary>
+    public Stapling? Stapling
+    {
+        get => (Stapling?)GetSetting(StaplingFeature);
+        set => SetSetting(StaplingFeature, (int?)value, (int)StaplingValue.None, nameof(Stapling));
+    }
+
+    /// <summary>Gets or sets how TrueType fonts are sent to the printer.</summary>
+    public TrueTypeFontMode? TrueTypeFontMode
+    {
+        get => (TrueTypeFontMode?)GetSetting(TrueTypeFeature);
+        set => SetSetting(TrueTypeFeature, (int?)value, (int)TrueTypeFontModeValue.RenderAsBitmap, nameof(TrueTypeFontMode));
     }
 
     /// <summary>Creates an independent copy of this ticket.</summary>
@@ -228,16 +286,25 @@ public sealed class PrintTicket : INotifyPropertyChanged
     private static string[] GetOptions(string featureName) => featureName switch
     {
         CollationFeature => ["Collated", "Uncollated"],
+        DeviceFontFeature => ["Off", "On"],
         DuplexingFeature => ["OneSided", "TwoSidedShortEdge", "TwoSidedLongEdge"],
         OutputColorFeature => ["Color", "Grayscale", "Monochrome"],
         OutputQualityFeature => ["Automatic", "Draft", "Fax", "High", "Normal", "Photographic", "Text"],
-        nameof(PageBorderless) => ["Borderless", "None"],
+        nameof(PageBorderless) => ["Borderless", NoneOption],
+        PageOrderFeature => ["Standard", "Reverse"],
+        PhotoIntentFeature => [NoneOption, "PhotoBest", "PhotoDraft", "PhotoStandard"],
+        StaplingFeature =>
+        [
+            "SaddleStitch", "StapleBottomLeft", "StapleBottomRight", "StapleDualLeft", "StapleDualRight", "StapleDualTop",
+            "StapleDualBottom", "StapleTopLeft", "StapleTopRight", NoneOption,
+        ],
+        TrueTypeFeature => ["Automatic", "DownloadAsOutlineFont", "DownloadAsRasterFont", "DownloadAsNativeTrueTypeFont", "RenderAsBitmap"],
         nameof(PageMediaType) =>
         [
             "AutoSelect", "Archival", "BackPrintFilm", "Bond", "CardStock", "Continuous", "EnvelopePlain", "EnvelopeWindow",
             "Fabric", "HighResolution", "Label", "MultiLayerForm", "MultiPartForm", "Photographic", "PhotographicFilm",
             "PhotographicGlossy", "PhotographicHighGloss", "PhotographicMatte", "PhotographicSatin", "PhotographicSemiGloss",
-            "Plain", "Screen", "ScreenPaged", "Stationery", "TabStockFull", "TabStockPreCut", "Transparency", "TShirtTransfer", "None",
+            "Plain", "Screen", "ScreenPaged", "Stationery", "TabStockFull", "TabStockPreCut", "Transparency", "TShirtTransfer", NoneOption,
         ],
         _ => ["Landscape", "Portrait", "ReverseLandscape", "ReversePortrait"],
     };
@@ -245,13 +312,14 @@ public sealed class PrintTicket : INotifyPropertyChanged
     /// <summary>Reads the pending setting or the first XML option.</summary>
     /// <param name="featureName">The standard feature name.</param>
     /// <returns>The enum value, or null for an unspecified feature.</returns>
-    private int? GetSetting(string featureName)
-    {
-        if (_setterCache.TryGetValue(featureName, out var cached))
-        {
-            return cached;
-        }
+    private int? GetSetting(string featureName) =>
+        _setterCache.TryGetValue(featureName, out var cached) ? cached : GetXmlSetting(featureName);
 
+    /// <summary>Reads a feature's first option directly from the persisted XML.</summary>
+    /// <param name="featureName">The standard feature name.</param>
+    /// <returns>The parsed enum value or null for an unspecified feature.</returns>
+    private int? GetXmlSetting(string featureName)
+    {
         var feature = FindFeature(featureName);
         var option = feature is null ? null : FindOption(feature);
         if (option is null)
@@ -285,7 +353,7 @@ public sealed class PrintTicket : INotifyPropertyChanged
     {
         foreach (var (name, value) in _setterCache)
         {
-            if (value == 0)
+            if (value == 0 || (value is not null && GetXmlSetting(name) == value))
             {
                 continue;
             }
