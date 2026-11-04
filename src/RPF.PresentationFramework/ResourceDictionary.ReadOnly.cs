@@ -98,13 +98,14 @@ public partial class ResourceDictionary
     {
         lock (_gate)
         {
-            if (index >= _mergedDictionaries.Count)
+            ResourceDictionary[] merged = _mergedDictionaries.GetSnapshot();
+            if (index >= merged.Length)
             {
                 dictionary = null;
                 return false;
             }
 
-            dictionary = _mergedDictionaries[index];
+            dictionary = merged[index];
             return true;
         }
     }
@@ -113,10 +114,10 @@ public partial class ResourceDictionary
     private void SealValues()
     {
         object[] values;
-        lock (_gate)
+        using (var storage = LockStorage())
         {
-            values = new object[_values.Count];
-            _values.Values.CopyTo(values, 0);
+            values = new object[storage.Values.Count];
+            storage.Values.Values.CopyTo(values, 0);
         }
 
         foreach (var value in values)

@@ -118,10 +118,8 @@ public partial class ResourceDictionary : IUriContext
         foreach (var entry in entries)
         {
             var key = GetCompiledKey(entry.Key, content.ServiceProvider);
-            lock (_gate)
-            {
-                _values.Add(key, new DeferredResource(() => ReadCompiledResource(entry, lease), entry.Shared, lease.OnSharedInflated, retainSharedValue: false));
-            }
+            using var storage = LockStorage();
+            storage.Values.Add(key, new DeferredResource(() => ReadCompiledResource(entry, lease), entry.Shared, lease.OnSharedInflated, retainSharedValue: false));
         }
 
         // Native additionally updates implicit-style/template owner flags with a

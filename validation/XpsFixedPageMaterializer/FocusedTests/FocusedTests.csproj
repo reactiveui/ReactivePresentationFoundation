@@ -10,6 +10,7 @@
     <Compile Include="../../../tests/RPF.Presentation.Tests/PageContentPackageSourceTests.cs" Link="PageContentPackageSourceTests.cs" />
     <Compile Include="../../../tests/RPF.Presentation.Tests/DocumentReferencePackageSourceTests.cs" Link="DocumentReferencePackageSourceTests.cs" />
     <Compile Include="../../../tests/RPF.Presentation.Tests/FixedDocumentSequencePackageTests.cs" Link="FixedDocumentSequencePackageTests.cs" />
+    <Compile Include="../../../tests/RPF.Presentation.Tests/XpsResourceDictionaryPackageTests.cs" Link="XpsResourceDictionaryPackageTests.cs" />
     <Compile Include="../../../tests/RPF.Presentation.Tests/PageContentSourceBoundaryTests.cs" Link="PageContentSourceBoundaryTests.cs" />
     <Compile Include="../../../tests/RPF.Presentation.Tests/PageContentSourceTests.cs" Link="PageContentSourceTests.cs" />
     <Compile Include="../../../tests/RPF.Presentation.Tests/MaterializerProbeExtension.cs" Link="MaterializerProbeExtension.cs" />

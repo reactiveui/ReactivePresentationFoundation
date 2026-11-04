@@ -13,7 +13,7 @@ public partial class ResourceDictionary
     bool ICollection.IsSynchronized => false;
 
     /// <summary>Gets the existing storage synchronization object.</summary>
-    object ICollection.SyncRoot => _gate;
+    object ICollection.SyncRoot => GetStorageSyncRoot();
 
     /// <summary>Gets the generic extension's local key snapshot.</summary>
     ICollection<object> IDictionary<object, object>.Keys => (ICollection<object>)Keys;
@@ -64,10 +64,10 @@ public partial class ResourceDictionary
     {
         bool removed;
         var publish = false;
-        lock (_gate)
+        using (var storage = LockStorage())
         {
             ThrowIfReadOnly();
-            removed = _values.Remove(key);
+            removed = storage.Values.Remove(key);
             if (removed)
             {
                 publish = _gate.RecordMutation();
@@ -90,10 +90,10 @@ public partial class ResourceDictionary
     {
         bool removed;
         var publish = false;
-        lock (_gate)
+        using (var storage = LockStorage())
         {
             ThrowIfReadOnly();
-            removed = _values.TryGetValue(key, out var accepted) && ReferenceEquals(accepted, value) && _values.Remove(key);
+            removed = storage.Values.TryGetValue(key, out var accepted) && ReferenceEquals(accepted, value) && storage.Values.Remove(key);
             if (removed)
             {
                 publish = _gate.RecordMutation();

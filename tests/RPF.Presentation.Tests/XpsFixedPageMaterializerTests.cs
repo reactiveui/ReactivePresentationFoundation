@@ -204,7 +204,7 @@ public sealed class XpsFixedPageMaterializerTests
         await Assert.That(invalid.IsPackageOpen()).IsTrue();
     }
 
-    /// <summary>A remote dictionary is rejected before an exact registered source factory can execute.</summary>
+    /// <summary>An XPS dictionary loads from the package without invoking a registered source factory.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
     public async Task RemoteDictionaryCannotInvokeCompiledSourceFactory()
@@ -218,9 +218,30 @@ public sealed class XpsFixedPageMaterializerTests
         });
         using var fixture = new Fixture($"<FixedPage xmlns='{FixedNamespace}' Width='100' Height='200' xml:lang='en-US'>" +
             $"<FixedPage.Resources><ResourceDictionary Source='{name}'/></FixedPage.Resources></FixedPage>");
-        fixture.AddRequiredDictionary(name);
-        var failure = CaptureException(() => fixture.Load());
-        await Assert.That(ContainsNotSupported(failure)).IsTrue();
+        fixture.AddDictionary(name, $"<ResourceDictionary xmlns='{FixedNamespace}'/>", true);
+        var page = fixture.Load();
+        await Assert.That(page.Resources.Source).IsEqualTo(new(name, UriKind.Relative));
+        await Assert.That(calls).IsEqualTo(0);
+    }
+
+    /// <summary>Replacing an explicit XPS dictionary does not invoke a compiled source factory.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task DictionaryReplacementCannotInvokeCompiledSourceFactory()
+    {
+        var name = $"replacement-guard-{Guid.NewGuid():N}.xaml";
+        var calls = 0;
+        ResourceDictionary.RegisterSource(new(name, UriKind.Relative), () =>
+        {
+            calls++;
+            return new();
+        });
+        using var fixture = new Fixture($"<FixedPage xmlns='{FixedNamespace}' Width='100' Height='200' xml:lang='en-US'>" +
+            "<FixedPage.Resources><ResourceDictionary/></FixedPage.Resources></FixedPage>");
+        fixture.AddDictionary(name, $"<ResourceDictionary xmlns='{FixedNamespace}'/>", false);
+        var dictionary = fixture.Load().Resources;
+        dictionary.Source = new(name, UriKind.Relative);
+        await Assert.That(dictionary.Source).IsEqualTo(new(name, UriKind.Relative));
         await Assert.That(calls).IsEqualTo(0);
     }
 
@@ -294,23 +315,6 @@ public sealed class XpsFixedPageMaterializerTests
         }
     }
 
-    /// <summary>Finds the source guard failure in an exception chain.</summary>
-    /// <param name="failure">The outer failure.</param>
-    /// <returns>Whether the source guard fired.</returns>
-    private static bool ContainsNotSupported(Exception? failure)
-    {
-        while (failure is not null)
-        {
-            if (failure is NotSupportedException)
-            {
-                return true;
-            }
-
-            failure = failure.InnerException;
-        }
-
-        return false;
-    }
 #endif
 
     /// <summary>Gets the active XPS package for the current execution context.</summary>
@@ -398,6 +402,32 @@ public sealed class XpsFixedPageMaterializerTests
         /// <param name="markup">The fixed-document XML.</param>
         public void AddDocument(string name, string markup) =>
             WritePage(new($"/Pages/{name}", UriKind.Relative), markup, "application/vnd.ms-package.xps-fixeddocument+xml");
+
+        /// <summary>Adds a resource dictionary part and optionally declares it as a page resource.</summary>
+        /// <param name="name">The dictionary's relative file name.</param>
+        /// <param name="markup">The dictionary XML.</param>
+        /// <param name="required">Whether to add a required-resource relationship.</param>
+        public void AddDictionary(string name, string markup, bool required) =>
+            AddDictionary(name, markup, required, "application/vnd.ms-package.xps-resourcedictionary+xml");
+
+        /// <summary>Adds a dictionary with a specified media type and optional relationship.</summary>
+        /// <param name="name">The dictionary's relative file name.</param>
+        /// <param name="markup">The dictionary XML.</param>
+        /// <param name="required">Whether to add a required-resource relationship.</param>
+        /// <param name="contentType">The dictionary media type.</param>
+        public void AddDictionary(string name, string markup, bool required, string contentType)
+        {
+            WritePage(new($"/Pages/{name}", UriKind.Relative), markup, contentType);
+            if (!required)
+            {
+                return;
+            }
+
+            _ = _package.GetPart(PartUri).CreateRelationship(
+                new(name, UriKind.Relative),
+                TargetMode.Internal,
+                "http://schemas.microsoft.com/xps/2005/06/required-resource");
+        }
 
         /// <summary>Adds a fixed-document-sequence part next to the original page.</summary>
         /// <param name="name">The sequence's relative file name.</param>
@@ -498,17 +528,6 @@ public sealed class XpsFixedPageMaterializerTests
         /// <summary>Checks whether the package remains usable.</summary>
         /// <returns>Whether its page part remains present.</returns>
         public bool IsPackageOpen() => _package.PartExists(PartUri);
-
-        /// <summary>Adds a required resource dictionary relationship.</summary>
-        /// <param name="name">The relative dictionary part name.</param>
-        public void AddRequiredDictionary(string name)
-        {
-            _ = _package.CreatePart(new($"/Pages/{name}", UriKind.Relative), "application/vnd.ms-package.xps-resourcedictionary+xml");
-            _ = _package.GetPart(PartUri).CreateRelationship(
-                new(name, UriKind.Relative),
-                TargetMode.Internal,
-                "http://schemas.microsoft.com/xps/2005/06/required-resource");
-        }
 
         /// <summary>Adds a required obfuscated font resource relationship.</summary>
         /// <param name="name">The relative font part name.</param>

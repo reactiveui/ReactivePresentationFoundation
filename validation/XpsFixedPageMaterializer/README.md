@@ -16,10 +16,10 @@ the seeded composition, not the unmodified shipping loader.
 materializer. Its caller must register the same package instance in
 `PackageStore` and owns the package and registration lifetime. The public
 `PageContent.Source` and `DocumentReference.Source` paths support fixed-page and
-fixed-document parts respectively in registered packages; other source transports
-remain unsupported. The materializer rejects remote `ResourceDictionary.Source` before consulting
-the compiled-source registry, and rejects unresolved `Glyphs` rather than
-constructing a substitute. The exact XPS namespace metadata follows pinned
+fixed-document parts respectively in registered packages. They also support
+restricted local `.xaml` sources, covered separately in
+`validation/XpsLocalFileSource`. The materializer rejects unresolved `Glyphs`
+rather than constructing a substitute. The exact XPS namespace metadata follows pinned
 WPF `OtherAssemblyAttrs.cs` in WindowsBase, PresentationCore, and
 PresentationFramework. These checks do not establish Native AOT or macOS
 support.
@@ -44,8 +44,31 @@ not implement public `XpsDocument.GetFixedDocumentSequence` package opening:
 that WPF API separately locates the starting part and enforces its root type,
 and its validation behavior differs from this internal loader.
 
-The supported source paths require an existing `PackageStore` registration
-and never fall back to network, file, or unrestricted loose-XAML loading.
-BAML, non-fixed-page/document MIME types, remote dictionaries, unresolved `Glyphs`,
+An external dictionary referenced during a packaged page load must be a
+declared required resource. An unsafe-provenance dictionary then uses the
+restrictive generic XAML path without invoking a compiled-source factory. Its
+later source assignments retain the package base and containment but do not
+retain the original page's required-resource set. Nested dictionary contents
+use the generic loading path rather than the page's XPS schema validator, and
+non-cyclic source chains are allowed. The supported package converters accept
+dictionary, XAML, fixed-page, fixed-document and fixed-document-sequence MIME
+types, including their parameters. File, HTTP, BAML, HTML and image converter
+fallbacks are not implemented for this dictionary path, and ordinary default
+dictionaries retain their existing Source behavior. Shared entry and
+merged-collection behavior is covered in `validation/XpsDictionaryAlias`.
+The user selected explicit cycle rejection and restoration after failed resource
+loads for RPF; the active source chain and package origin unwind on failure.
+Cycle tests are isolated in `validation/XpsDictionaryCycle`.
+
+Package source paths require an existing `PackageStore` registration. HTTP,
+BAML, unsupported MIME types, loose dictionary sources, unresolved `Glyphs`,
 navigation-service URI context, and WPF's application-level inheritance
 boundary remain outside this slice. The public API inventory remains open.
+
+The current analyzer-enabled packaged suite passes 66/66 cases against the
+seeded WPF composition and 80/80 cases against RPF on both Windows and Linux.
+The separate isolated alias test passes on WPF, Windows RPF and Linux RPF; the
+three RPF cycle tests pass on Windows and Linux. These results do not establish
+macOS or Native AOT support.
+ICC profile family limitations remain as documented by the color validation;
+the missing-profile exception tested here does not establish general ICC parity.

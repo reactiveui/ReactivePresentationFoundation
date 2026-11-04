@@ -21,7 +21,8 @@ namespace System.Windows.Documents;
 /// <remarks>
 /// Registered package-backed PageContent and DocumentReference sources share this validation pipeline.
 /// The caller owns the package and PackageStore registration for the lifetime of resource use.
-/// External resource dictionary loading is explicitly unsupported; unknown types fail in the writer.
+/// Marked dictionaries use registered package source conversion with restrictive nodes; unknown types fail in the writer.
+/// Resource declarations remain local to each strict load and package origin is restored on failures.
 /// This managed implementation has not established Native AOT support.
 /// </remarks>
 internal static class XpsFixedPageMaterializer
@@ -146,9 +147,8 @@ internal static class XpsFixedPageMaterializer
             };
             using XamlXmlReader nodes = new(validated, System.Windows.Markup.XamlReader.GetWpfSchemaContext(), settings);
             using NodeReader restricted = RestrictiveXamlNodeReader.Create(nodes);
-            using ResourceSourceGuard guarded = new(restricted);
             RuntimeHelpers.RunClassConstructor(typeof(Application).TypeHandle);
-            return WpfXamlLoader.Load(guarded, absolutePartUri);
+            return WpfXamlLoader.Load(restricted, absolutePartUri, true);
         }
         catch (Exception exception) when (!PresentationXamlErrors.IsCritical(exception) && PresentationXamlErrors.ShouldRewrap(exception, absolutePartUri))
         {
@@ -166,63 +166,4 @@ internal static class XpsFixedPageMaterializer
     [SuppressMessage("Design", "SST2409", Justification = "Pinned WPF PageContent._LoadPageImpl throws ApplicationException for an unexpected root type.")]
     private static FixedPage? ThrowUnsupportedPageType(Type resultType) =>
         throw new ApplicationException(string.Format(CultureInfo.CurrentCulture, UnsupportedPageFormat, resultType));
-
-    /// <summary>Rejects Source assignments that would invoke the compiled dictionary source registry.</summary>
-    /// <param name="reader">The owned restrictive node stream.</param>
-    private sealed class ResourceSourceGuard(NodeReader reader) : NodeReader, IXamlLineInfo
-    {
-        /// <inheritdoc/>
-        public override XamlNodeType NodeType => reader.NodeType;
-
-        /// <inheritdoc/>
-        public override bool IsEof => reader.IsEof;
-
-        /// <inheritdoc/>
-        public override NamespaceDeclaration Namespace => reader.Namespace;
-
-        /// <inheritdoc/>
-        public override XamlType Type => reader.Type;
-
-        /// <inheritdoc/>
-        public override object Value => reader.Value;
-
-        /// <inheritdoc/>
-        public override XamlMember Member => reader.Member;
-
-        /// <inheritdoc/>
-        public override XamlSchemaContext SchemaContext => reader.SchemaContext;
-
-        /// <inheritdoc/>
-        public bool HasLineInfo => (reader as IXamlLineInfo)?.HasLineInfo ?? false;
-
-        /// <inheritdoc/>
-        public int LineNumber => (reader as IXamlLineInfo)?.LineNumber ?? 0;
-
-        /// <inheritdoc/>
-        public int LinePosition => (reader as IXamlLineInfo)?.LinePosition ?? 0;
-
-        /// <inheritdoc/>
-        public override bool Read()
-        {
-            bool result = reader.Read();
-            if (result && NodeType == XamlNodeType.StartMember && Member.Name == nameof(ResourceDictionary.Source) &&
-                Member.DeclaringType?.UnderlyingType == typeof(ResourceDictionary))
-            {
-                throw new NotSupportedException("XPS resource dictionary Source loading is not implemented.");
-            }
-
-            return result;
-        }
-
-        /// <inheritdoc/>
-        protected override void Dispose(bool disposing)
-        {
-            if (disposing)
-            {
-                reader.Close();
-            }
-
-            base.Dispose(disposing);
-        }
-    }
 }

@@ -18,6 +18,9 @@ internal sealed class ResourceDictionaryCollection : ObservableCollection<Resour
     /// <summary>Relays notifications without making the retained collection keep its owner alive.</summary>
     private OwnerListener? _ownerListener;
 
+    /// <summary>Retains the source event owner when its collection is shared by source adoption.</summary>
+    private ResourceDictionary? _sourceOwner;
+
     /// <summary>The immutable merged-scope snapshot visible to concurrent lookups.</summary>
     private ResourceDictionary[] _snapshot = [];
 
@@ -44,6 +47,15 @@ internal sealed class ResourceDictionaryCollection : ObservableCollection<Resour
     /// <summary>Reads the published snapshot without exposing the mutable collection storage.</summary>
     /// <returns>The immutable lookup snapshot.</returns>
     internal ResourceDictionary[] GetSnapshot() => Volatile.Read(ref _snapshot);
+
+    /// <summary>Preserves the original event owner while an adopted source collection remains alive.</summary>
+    internal void PreserveSourceOwner()
+    {
+        lock (_gate)
+        {
+            _sourceOwner ??= _ownerListener?.GetOwner();
+        }
+    }
 
     /// <inheritdoc/>
     protected override void InsertItem(int index, ResourceDictionary item)
@@ -160,6 +172,10 @@ internal sealed class ResourceDictionaryCollection : ObservableCollection<Resour
     {
         /// <summary>The owner without extending its lifetime through a retained merged collection.</summary>
         private readonly WeakReference<ResourceDictionary> _owner = new(owner);
+
+        /// <summary>Obtains the event target before source adoption extends the collection's sharing lifetime.</summary>
+        /// <returns>The live event owner, or null when it has already been collected.</returns>
+        internal ResourceDictionary? GetOwner() => _owner.TryGetTarget(out var target) ? target : null;
 
         /// <summary>Invalidates resource expressions before public property observers can throw.</summary>
         /// <param name="change">The committed collection mutation.</param>

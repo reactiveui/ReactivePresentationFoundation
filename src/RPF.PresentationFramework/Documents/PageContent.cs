@@ -14,7 +14,7 @@ namespace System.Windows.Documents;
 /// <remarks>
 /// Registered package-backed fixed pages use the validated restrictive materializer. File .xaml sources use
 /// generic restrictive parsing, including filesystem-supported UNC locations. Other source transports,
-/// BAML, external resource dictionaries, and the WPF application-level inheritance boundary remain unsupported.
+/// BAML, non-package resource dictionary sources, and the WPF application-level inheritance boundary remain unsupported.
 /// </remarks>
 [ContentProperty(nameof(Child))]
 public sealed partial class PageContent : FrameworkElement, IAddChild, IUriContext

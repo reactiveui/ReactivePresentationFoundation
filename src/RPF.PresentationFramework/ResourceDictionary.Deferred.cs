@@ -47,9 +47,9 @@ public partial class ResourceDictionary
         }
 
         object? current;
-        lock (_gate)
+        using (var storage = LockStorage())
         {
-            _ = _values.TryGetValue(key, out current);
+            _ = storage.Values.TryGetValue(key, out current);
         }
 
         if (Equals(current, value))
@@ -62,9 +62,9 @@ public partial class ResourceDictionary
             ResourceDictionaryInheritanceContextHelpers.ReconcileContext(this, owner, dependencyObject);
         }
 
-        lock (_gate)
+        using (var storage = LockStorage())
         {
-            _values[key] = value;
+            storage.Values[key] = value;
         }
 
         // Native cache inflation retains contexts assigned to objects

@@ -16,14 +16,17 @@ public partial class ResourceDictionary : IDictionary, IDictionary<object, objec
     /// <summary>Tracks mutations even when subscribers belong to another UI thread.</summary>
     private static long _version;
 
-    /// <summary>Stores local entries.</summary>
-    private readonly Dictionary<object, object> _values = [];
-
     /// <summary>Synchronizes local storage and publication of merged lookup snapshots.</summary>
     private readonly ResourceDictionaryState _gate = new();
 
+    /// <summary>Stores the shareable local entry backing independently of instance state.</summary>
+    private SharedStorage _storage = new();
+
     /// <summary>Stores merged scopes and their immutable lookup snapshots.</summary>
-    private readonly ResourceDictionaryCollection _mergedDictionaries;
+    private ResourceDictionaryCollection _mergedDictionaries;
+
+    /// <summary>Whether a merged collection has escaped through its public getter.</summary>
+    private bool _mergedDictionariesCreated;
 
     /// <summary>Stores whether local entries reject mutation.</summary>
     private bool _isReadOnly;
@@ -42,12 +45,22 @@ public partial class ResourceDictionary : IDictionary, IDictionary<object, objec
     {
         get
         {
-            _mergedDictionaries.AttachOwner(this);
-            return _mergedDictionaries;
+            ResourceDictionaryCollection merged;
+            lock (_gate)
+            {
+                merged = _mergedDictionaries;
+                if (!_mergedDictionariesCreated)
+                {
+                    merged.AttachOwner(this);
+                    _mergedDictionariesCreated = true;
+                }
+            }
+
+            return merged;
         }
     }
 
-    /// <summary>Gets or sets the registered compiled source.</summary>
+    /// <summary>Gets or sets a compiled source, or a registered package XAML source for restrictive dictionaries.</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public Uri? Source
     {
@@ -59,8 +72,8 @@ public partial class ResourceDictionary : IDictionary, IDictionary<object, objec
             if (IsUnsafe)
             {
                 field = value;
-                Clear();
-                throw new NotSupportedException("Restrictive resource dictionary Source loading is not implemented.");
+                LoadPackageSource(value);
+                return;
             }
 
             lock (_gate)
@@ -90,12 +103,10 @@ public partial class ResourceDictionary : IDictionary, IDictionary<object, objec
     {
         get
         {
-            lock (_gate)
-            {
-                var keys = new object[_values.Count];
-                _values.Keys.CopyTo(keys, 0);
-                return keys;
-            }
+            using var storage = LockStorage();
+            var keys = new object[storage.Values.Count];
+            storage.Values.Keys.CopyTo(keys, 0);
+            return keys;
         }
     }
 
@@ -127,10 +138,8 @@ public partial class ResourceDictionary : IDictionary, IDictionary<object, objec
     {
         get
         {
-            lock (_gate)
-            {
-                return _values.Count;
-            }
+            using var storage = LockStorage();
+            return storage.Values.Count;
         }
     }
 
@@ -159,10 +168,10 @@ public partial class ResourceDictionary : IDictionary, IDictionary<object, objec
         {
             PrepareResourceValue(value);
             bool publish;
-            lock (_gate)
+            using (var storage = LockStorage())
             {
                 ThrowIfReadOnly();
-                _values[key] = value;
+                storage.Values[key] = value;
                 publish = _gate.RecordMutation();
             }
 
@@ -189,10 +198,10 @@ public partial class ResourceDictionary : IDictionary, IDictionary<object, objec
     {
         PrepareResourceValue(value);
         bool publish;
-        lock (_gate)
+        using (var storage = LockStorage())
         {
             ThrowIfReadOnly();
-            _values.Add(key, value);
+            storage.Values.Add(key, value);
             publish = _gate.RecordMutation();
         }
 
@@ -207,10 +216,10 @@ public partial class ResourceDictionary : IDictionary, IDictionary<object, objec
     public void Clear()
     {
         bool publish;
-        lock (_gate)
+        using (var storage = LockStorage())
         {
             ThrowIfReadOnly();
-            _values.Clear();
+            storage.Values.Clear();
             publish = _gate.RecordMutation();
         }
 
@@ -228,9 +237,9 @@ public partial class ResourceDictionary : IDictionary, IDictionary<object, objec
     bool ICollection<KeyValuePair<object, object>>.Contains(KeyValuePair<object, object> item)
     {
         object value;
-        lock (_gate)
+        using (var storage = LockStorage())
         {
-            if (!_values.TryGetValue(item.Key, out value!))
+            if (!storage.Values.TryGetValue(item.Key, out value!))
             {
                 return false;
             }
@@ -272,10 +281,10 @@ public partial class ResourceDictionary : IDictionary, IDictionary<object, objec
     bool ICollection<KeyValuePair<object, object>>.Remove(KeyValuePair<object, object> item)
     {
         object value;
-        lock (_gate)
+        using (var storage = LockStorage())
         {
             ThrowIfReadOnly();
-            if (!_values.TryGetValue(item.Key, out value!))
+            if (!storage.Values.TryGetValue(item.Key, out value!))
             {
                 return false;
             }
@@ -288,10 +297,10 @@ public partial class ResourceDictionary : IDictionary, IDictionary<object, objec
         }
 
         object current;
-        lock (_gate)
+        using (var storage = LockStorage())
         {
             ThrowIfReadOnly();
-            if (!_values.TryGetValue(item.Key, out current!))
+            if (!storage.Values.TryGetValue(item.Key, out current!))
             {
                 return false;
             }
@@ -476,17 +485,15 @@ public partial class ResourceDictionary : IDictionary, IDictionary<object, objec
         var mutationStarted = false;
         try
         {
-            lock (_gate)
+            using var storage = LockStorage();
+            ThrowIfReadOnly();
+            storage.Values.Clear();
+            mutationStarted = true;
+            publish = _gate.RecordMutation();
+            foreach (var item in entries)
             {
-                ThrowIfReadOnly();
-                _values.Clear();
-                mutationStarted = true;
-                publish = _gate.RecordMutation();
-                foreach (var item in entries)
-                {
-                    _values.Add(item.Key, item.Value);
-                    publish |= _gate.RecordMutation();
-                }
+                storage.Values.Add(item.Key, item.Value);
+                publish |= _gate.RecordMutation();
             }
         }
         catch
@@ -519,9 +526,9 @@ public partial class ResourceDictionary : IDictionary, IDictionary<object, objec
         ArgumentNullException.ThrowIfNull(key);
         ResourceDictionary[] merged;
         bool found;
-        lock (_gate)
+        using (var storage = LockStorage())
         {
-            found = _values.TryGetValue(key, out value!);
+            found = storage.Values.TryGetValue(key, out value!);
             merged = _mergedDictionaries.GetSnapshot();
         }
 
@@ -570,9 +577,9 @@ public partial class ResourceDictionary : IDictionary, IDictionary<object, objec
 
         ResourceDictionary[] merged;
         bool found;
-        lock (_gate)
+        using (var storage = LockStorage())
         {
-            found = _values.TryGetValue(key, out value!);
+            found = storage.Values.TryGetValue(key, out value!);
             merged = _mergedDictionaries.GetSnapshot();
         }
 
@@ -609,11 +616,9 @@ public partial class ResourceDictionary : IDictionary, IDictionary<object, objec
     /// <returns>The stable local entry snapshot.</returns>
     private KeyValuePair<object, object>[] GetEntriesSnapshot()
     {
-        lock (_gate)
-        {
-            var entries = new KeyValuePair<object, object>[_values.Count];
-            ((ICollection<KeyValuePair<object, object>>)_values).CopyTo(entries, 0);
-            return entries;
-        }
+        using var storage = LockStorage();
+        var entries = new KeyValuePair<object, object>[storage.Values.Count];
+        ((ICollection<KeyValuePair<object, object>>)storage.Values).CopyTo(entries, 0);
+        return entries;
     }
 }
