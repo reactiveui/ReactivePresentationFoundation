@@ -180,8 +180,8 @@ internal static class GtkRecentFolders
         /// <summary>The native signal connection.</summary>
         private readonly nuint _signal;
 
-        /// <summary>The monotonic start time.</summary>
-        private readonly long _started = Stopwatch.GetTimestamp();
+        /// <summary>The monotonic time of the first dispatcher pump.</summary>
+        private long? _started;
 
         /// <summary>Whether at least one item was registered.</summary>
         private bool _added;
@@ -243,11 +243,13 @@ internal static class GtkRecentFolders
         {
             try
             {
-                if (_dispatcher.HasShutdownStarted || !RecentFilesEnabled() || Stopwatch.GetElapsedTime(_started) >= TimeSpan.FromSeconds(TimeoutSeconds))
+                if (_dispatcher.HasShutdownStarted || !RecentFilesEnabled())
                 {
                     Dispose();
                     return;
                 }
+
+                _started ??= Stopwatch.GetTimestamp();
 
                 for (var count = 0; count < EventBurst && !_changed; count++)
                 {
@@ -257,7 +259,7 @@ internal static class GtkRecentFolders
                     }
                 }
 
-                if (_changed)
+                if (_changed || Stopwatch.GetElapsedTime(_started.Value) >= TimeSpan.FromSeconds(TimeoutSeconds))
                 {
                     Dispose();
                 }

@@ -21,6 +21,9 @@ public sealed partial class FileDialogNativeTests
     /// <summary>The Wayland display environment variable.</summary>
     private const string WaylandVariable = "WAYLAND_DISPLAY";
 
+    /// <summary>The isolated data directory environment variable.</summary>
+    private const string DataHomeVariable = "XDG_DATA_HOME";
+
     /// <summary>The native acceptance response.</summary>
     private const int Accept = -3;
 
@@ -65,7 +68,7 @@ public sealed partial class FileDialogNativeTests
             return;
         }
 
-        var dataDirectory = Environment.GetEnvironmentVariable("XDG_DATA_HOME");
+        var dataDirectory = Environment.GetEnvironmentVariable(DataHomeVariable);
         if (!IsIsolatedRecentDirectory(dataDirectory, Path.GetTempPath()) || !GlibUsesRecentDirectory(dataDirectory!))
         {
             Skip.Test("Set XDG_DATA_HOME to a fresh, empty rpf-dialog-test-* directory directly under the system temporary directory.");
@@ -136,6 +139,13 @@ public sealed partial class FileDialogNativeTests
             return VerifyFocusedFolderFailure();
         }
 
+        if (Environment.GetEnvironmentVariable("RPF_FOLDER_RECENT_FOCUSED_TESTS") == "1")
+        {
+            var dataDirectory = Environment.GetEnvironmentVariable(DataHomeVariable)!;
+            SeedFolderRecentPersistence(dataDirectory);
+            return VerifyFolderRecentPersistence(dataDirectory);
+        }
+
         var tests = ExecuteNativeScenarios();
         VerifyApplicationOwners();
         return tests;
@@ -145,7 +155,7 @@ public sealed partial class FileDialogNativeTests
     /// <returns>The folder assertions to await after the GTK thread exits.</returns>
     private static Task ExecuteNativeScenarios()
     {
-        var dataDirectory = Environment.GetEnvironmentVariable("XDG_DATA_HOME")!;
+        var dataDirectory = Environment.GetEnvironmentVariable(DataHomeVariable)!;
         SeedFolderRecentPersistence(dataDirectory);
         VerifyDependencyFailuresAndRetry();
         var recentPersistence = VerifyFolderRecentPersistence(dataDirectory);

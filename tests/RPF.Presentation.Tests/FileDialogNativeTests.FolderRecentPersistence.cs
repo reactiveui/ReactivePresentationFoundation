@@ -23,6 +23,7 @@ public sealed partial class FileDialogNativeTests
     /// <returns>The assertion task, which can be awaited after the GTK thread exits.</returns>
     private static async Task VerifyFolderRecentPersistence(string dataDirectory)
     {
+        const int OwnerBlockMilliseconds = 2300;
         var root = Directory.CreateTempSubdirectory("rpf-recent-persistence-");
         try
         {
@@ -33,6 +34,10 @@ public sealed partial class FileDialogNativeTests
             var sentinel = new Uri(dataDirectory).AbsoluteUri;
 
             var accepted = SelectFolderForPersistence(root.FullName, enabled, addToRecent: true, veto: false);
+
+            // Simulate application work that blocks the owner thread after the dialog returns.
+            using var blocked = new ManualResetEventSlim();
+            _ = blocked.Wait(TimeSpan.FromMilliseconds(OwnerBlockMilliseconds));
 
             // This frame pumps only RPF work. The test never calls a GLib iteration API.
             var afterAccepted = ObservePersistedBookmarks(file);
