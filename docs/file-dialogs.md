@@ -78,7 +78,7 @@ The opt-in native GTK test requires separate, fresh `rpf-dialog-test-*` director
 Set `RPF_FOLDER_NAME_FOCUSED_TESTS=1` with `RPF_FILE_DIALOG_NATIVE_TESTS=1` to run the native folder-name and multiple-name scenarios independently of the other GTK scenarios.
 
 Set `RPF_ROOT_SYNC_FOCUSED_TESTS=1` with the same isolation and `GSETTINGS_BACKEND=memory` to check root-tree synchronization with hidden folders both excluded and included.
-On Fedora X11 the focused synchronization test passes in both modes; the full native suite still stalls in a later tree-refresh scenario when hidden folders are enabled.
+Set `RPF_ROOT_REFRESH_FOCUSED_TESTS=1` under the same conditions to check tree refresh and selection preservation in both modes. Both focused tests and the full native suite passed on Fedora X11.
 
 The GTK navigation test also accepts as soon as the chooser reports its destination, after either selecting a child or supplying an initial name. On the tested X11 session both cases display and accept the destination folder; other GTK event orderings remain unverified.
 

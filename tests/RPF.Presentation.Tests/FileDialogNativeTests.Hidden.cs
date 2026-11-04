@@ -13,6 +13,33 @@ public sealed partial class FileDialogNativeTests
     /// <summary>The GTK hidden-items preference and action name.</summary>
     private const string HiddenSetting = "show-hidden";
 
+    /// <summary>Resets the isolated hidden preference before a focused native test.</summary>
+    private static void ResetFocusedHiddenPreference()
+    {
+        if (Environment.GetEnvironmentVariable("GSETTINGS_BACKEND") != "memory")
+        {
+            throw new InvalidOperationException("Focused hidden-visibility tests require GSETTINGS_BACKEND=memory.");
+        }
+
+        var settings = NativeMethods.HiddenSettingsNew("org.gtk.Settings.FileChooser");
+        if (settings == 0)
+        {
+            throw new InvalidOperationException("Could not open isolated GTK chooser settings.");
+        }
+
+        try
+        {
+            if (NativeMethods.HiddenSettingsSet(settings, HiddenSetting, 0) == 0)
+            {
+                throw new InvalidOperationException("Could not initialize isolated GTK chooser settings.");
+            }
+        }
+        finally
+        {
+            NativeMethods.HiddenSettingsUnref(settings);
+        }
+    }
+
     /// <summary>Checks native hidden-file preference and refresh observations.</summary>
     /// <param name="observations">The isolated GTK observations.</param>
     /// <returns>The assertion task.</returns>

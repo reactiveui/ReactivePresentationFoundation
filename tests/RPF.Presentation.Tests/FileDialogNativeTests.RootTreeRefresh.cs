@@ -31,6 +31,32 @@ public sealed partial class FileDialogNativeTests
     /// <summary>The selected nested folder when its parent is the first child.</summary>
     private const string RefreshSelectedFirstChildPath = "0:0:0";
 
+    /// <summary>The offset of the second row following a visible hidden folder.</summary>
+    private const int RefreshSecondRowOffset = 2;
+
+    /// <summary>Checks tree refresh with hidden folders both excluded and included.</summary>
+    /// <returns>The assertion task.</returns>
+    private static async Task VerifyFocusedRootRefresh()
+    {
+        var root = Directory.CreateTempSubdirectory("rpf-native-root-refresh-");
+        try
+        {
+            ResetFocusedHiddenPreference();
+            var first = Directory.CreateDirectory(Path.Combine(root.FullName, "off")).FullName;
+            var second = Directory.CreateDirectory(Path.Combine(root.FullName, "on")).FullName;
+            var hiddenOff = ExerciseFolderRootTreeRefresh(first, false, out var offVisible);
+            var hiddenOn = ExerciseFolderRootTreeRefresh(second, true, out var onVisible);
+            await Assert.That(offVisible).IsFalse();
+            await Assert.That(onVisible).IsTrue();
+            await VerifyFolderRootTreeRefresh(hiddenOff);
+            await VerifyFolderRootTreeRefresh(hiddenOn);
+        }
+        finally
+        {
+            root.Delete(recursive: true);
+        }
+    }
+
     /// <summary>Runs all folder-root scenarios on the GTK owner thread.</summary>
     /// <param name="parent">The temporary parent directory.</param>
     /// <returns>The combined native observations.</returns>
@@ -44,20 +70,27 @@ public sealed partial class FileDialogNativeTests
     /// <summary>Exercises live root-tree changes while a sibling subtree is selected.</summary>
     /// <param name="parent">The temporary parent directory.</param>
     /// <returns>The observations from the GTK thread.</returns>
-    private static (bool? Result, bool Created, bool Renamed, bool Deleted, bool Preserved) ExerciseFolderRootTreeRefresh(string parent)
+    private static (bool? Result, bool Created, bool Renamed, bool Deleted, bool Preserved) ExerciseFolderRootTreeRefresh(string parent) =>
+        ExerciseFolderRootTreeRefresh(parent, false, out _);
+
+    /// <summary>Exercises refresh with a chosen hidden-folder option.</summary>
+    /// <param name="parent">The temporary parent directory.</param>
+    /// <param name="showHidden">Whether to force hidden folders visible.</param>
+    /// <param name="hiddenVisible">The chooser's effective hidden-folder visibility.</param>
+    /// <returns>The observations from the GTK thread.</returns>
+    private static (bool? Result, bool Created, bool Renamed, bool Deleted, bool Preserved) ExerciseFolderRootTreeRefresh(
+        string parent,
+        bool showHidden,
+        out bool hiddenVisible)
     {
-        var root = Directory.CreateDirectory(Path.Combine(parent, "refresh-root")).FullName;
-        var kept = Directory.CreateDirectory(Path.Combine(root, "m-kept")).FullName;
-        var selected = Directory.CreateDirectory(Path.Combine(kept, "nested")).FullName;
-        var created = Path.Combine(root, "a-created");
-        var renamed = Path.Combine(root, "z-renamed");
-        var hidden = Path.Combine(root, ".hidden");
-        var dialog = new OpenFolderDialog { RootDirectory = root, InitialDirectory = selected, AddToRecent = false };
+        var (root, kept, selected, created, renamed, hidden) = CreateRefreshPaths(parent);
+        var dialog = new OpenFolderDialog { RootDirectory = root, InitialDirectory = selected, ShowHiddenItems = showHidden, AddToRecent = false };
         var stage = RefreshInitialStage;
         var sawCreated = false;
         var sawRenamed = false;
         var sawDeleted = false;
         var preserved = true;
+        var effectiveHidden = false;
         var result = Drive(() => dialog.ShowDialog(), (window, message, tick) =>
         {
             if (tick >= RefreshTimeoutTick)
@@ -65,12 +98,7 @@ public sealed partial class FileDialogNativeTests
                 throw new InvalidOperationException($"Folder tree refresh stalled at stage {stage}, folder {CurrentFolder(window)}.");
             }
 
-            if (message || tick < SelectionTick)
-            {
-                return;
-            }
-
-            var tree = FindRootTree(NativeMethods.ExtraWidget(window));
+            var tree = FindRefreshTree(window, message, tick);
             if (tree == 0)
             {
                 return;
@@ -78,34 +106,84 @@ public sealed partial class FileDialogNativeTests
 
             if (stage == RefreshInitialStage && CurrentFolder(window) == selected && IsOnlyTreePathSelected(tree, RefreshSelectedFirstChildPath) && IsExpanded(tree, "0:0"))
             {
+                effectiveHidden = NativeMethods.HiddenChooserGet(window) != 0;
                 _ = Directory.CreateDirectory(hidden);
                 _ = Directory.CreateDirectory(created);
                 stage = RefreshCreatedStage;
             }
-            else if (stage == RefreshCreatedStage && TreeRowFolder(tree, "0:0") == created && TreeRowFolder(tree, "0:1") == kept && TreeRowFolder(tree, "0:2") is null)
+            else if (stage == RefreshCreatedStage && RefreshRowsMatch(tree, hidden, effectiveHidden, created, kept))
             {
                 sawCreated = true;
-                preserved &= CurrentFolder(window) == selected && IsOnlyTreePathSelected(tree, "0:1:0") && IsExpanded(tree, "0:1");
+                preserved &= RefreshSelectionPreserved(tree, window, selected, effectiveHidden ? RefreshSecondRowOffset : 1);
                 Directory.Move(created, renamed);
                 stage = RefreshRenamedStage;
             }
-            else if (stage == RefreshRenamedStage && TreeRowFolder(tree, "0:0") == kept && TreeRowFolder(tree, "0:1") == renamed && TreeRowFolder(tree, "0:2") is null)
+            else if (stage == RefreshRenamedStage && RefreshRowsMatch(tree, hidden, effectiveHidden, kept, renamed))
             {
                 sawRenamed = true;
-                preserved &= CurrentFolder(window) == selected && IsOnlyTreePathSelected(tree, RefreshSelectedFirstChildPath) && IsExpanded(tree, "0:0");
+                preserved &= RefreshSelectionPreserved(tree, window, selected, effectiveHidden ? 1 : 0);
                 Directory.Delete(renamed);
                 stage = RefreshDeletedStage;
             }
-            else if (stage == RefreshDeletedStage && TreeRowFolder(tree, "0:0") == kept && TreeRowFolder(tree, "0:1") is null)
+            else if (stage == RefreshDeletedStage && RefreshRowsMatch(tree, hidden, effectiveHidden, kept, null))
             {
                 sawDeleted = true;
-                preserved &= CurrentFolder(window) == selected && IsOnlyTreePathSelected(tree, RefreshSelectedFirstChildPath) && IsExpanded(tree, "0:0");
+                preserved &= RefreshSelectionPreserved(tree, window, selected, effectiveHidden ? 1 : 0);
                 NativeMethods.Respond(window, Cancel);
                 stage = RefreshCompletedStage;
             }
         });
+        hiddenVisible = effectiveHidden;
         return (result, sawCreated, sawRenamed, sawDeleted, preserved);
     }
+
+    /// <summary>Creates the initial refresh scenario and its later child paths.</summary>
+    /// <param name="parent">The temporary parent directory.</param>
+    /// <returns>The root, retained child, selected child, and paths for changes.</returns>
+    private static (string Root, string Kept, string Selected, string Created, string Renamed, string Hidden) CreateRefreshPaths(string parent)
+    {
+        var root = Directory.CreateDirectory(Path.Combine(parent, "refresh-root")).FullName;
+        var kept = Directory.CreateDirectory(Path.Combine(root, "m-kept")).FullName;
+        var selected = Directory.CreateDirectory(Path.Combine(kept, "nested")).FullName;
+        return (root, kept, selected, Path.Combine(root, "a-created"), Path.Combine(root, "z-renamed"), Path.Combine(root, ".hidden"));
+    }
+
+    /// <summary>Checks the complete visible row order after a refresh.</summary>
+    /// <param name="tree">The tree widget.</param>
+    /// <param name="hidden">The hidden child.</param>
+    /// <param name="showHidden">Whether hidden children are visible.</param>
+    /// <param name="first">The first non-hidden child.</param>
+    /// <param name="second">The optional second non-hidden child.</param>
+    /// <returns>Whether the loaded rows match exactly.</returns>
+    private static bool RefreshRowsMatch(nint tree, string hidden, bool showHidden, string first, string? second)
+    {
+        if (showHidden && TreeRowFolder(tree, "0:0") != hidden)
+        {
+            return false;
+        }
+
+        var index = showHidden ? 1 : 0;
+        return TreeRowFolder(tree, $"0:{index}") == first &&
+            TreeRowFolder(tree, $"0:{index + 1}") == second &&
+            (second is null || TreeRowFolder(tree, $"0:{index + RefreshSecondRowOffset}") is null);
+    }
+
+    /// <summary>Finds the root tree once the chooser is ready.</summary>
+    /// <param name="window">The current native window.</param>
+    /// <param name="message">Whether the window is a message dialog.</param>
+    /// <param name="tick">The current timer tick.</param>
+    /// <returns>The tree widget, or zero while unavailable.</returns>
+    private static nint FindRefreshTree(nint window, bool message, int tick) =>
+        message || tick < SelectionTick ? 0 : FindRootTree(NativeMethods.ExtraWidget(window));
+
+    /// <summary>Checks that a selected subtree remains selected and expanded.</summary>
+    /// <param name="tree">The tree widget.</param>
+    /// <param name="window">The chooser.</param>
+    /// <param name="selected">The selected directory.</param>
+    /// <param name="index">The parent's current row index.</param>
+    /// <returns>Whether the subtree state remains intact.</returns>
+    private static bool RefreshSelectionPreserved(nint tree, nint window, string selected, int index) =>
+        CurrentFolder(window) == selected && IsOnlyTreePathSelected(tree, $"0:{index}:0") && IsExpanded(tree, $"0:{index}");
 
     /// <summary>Verifies the live refresh observations.</summary>
     /// <param name="observed">The native observations.</param>

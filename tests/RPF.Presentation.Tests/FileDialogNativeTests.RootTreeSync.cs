@@ -17,6 +17,7 @@ public sealed partial class FileDialogNativeTests
         var root = Directory.CreateTempSubdirectory("rpf-native-root-sync-");
         try
         {
+            ResetFocusedHiddenPreference();
             var hiddenOff = new FolderTreeSyncProbe(root.FullName);
             var offResult = Drive(() => hiddenOff.Dialog.ShowDialog(), hiddenOff.Step);
             var hiddenOn = new FolderTreeSyncProbe(root.FullName, showHidden: true);
