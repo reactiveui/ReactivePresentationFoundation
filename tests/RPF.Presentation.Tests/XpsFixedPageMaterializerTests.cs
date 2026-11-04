@@ -332,6 +332,11 @@ public sealed class XpsFixedPageMaterializerTests
         /// <summary>The fixed-page content type.</summary>
         private const string PageType = "application/vnd.ms-package.xps-fixedpage+xml";
 
+#if WPF_REFERENCE
+        /// <summary>The WPF package loader's internal type name.</summary>
+        private const string WpfLoaderTypeName = "System.Windows.Documents.XpsValidatingLoader";
+#endif
+
         /// <summary>The page's path in its package.</summary>
         private static readonly Uri PartUri = new("/Pages/page.fpage", UriKind.Relative);
 
@@ -371,7 +376,7 @@ public sealed class XpsFixedPageMaterializerTests
             PackageStore.AddPackage(_packageUri, _package);
 #if WPF_REFERENCE
             InitializeWpfSchema();
-            var loaderType = typeof(XamlReader).Assembly.GetType("System.Windows.Documents.XpsValidatingLoader", true)!;
+            var loaderType = typeof(XamlReader).Assembly.GetType(WpfLoaderTypeName, true)!;
             _wpfResourceScopes = (Stack<Hashtable>)loaderType.GetField("_validResources", BindingFlags.Static | BindingFlags.NonPublic)!.GetValue(null)!;
             _wpfResourceScopeCount = _wpfResourceScopes.Count;
             var preloaded = typeof(Visual).Assembly.GetType("MS.Internal.IO.Packaging.PreloadedPackages", true)!;
@@ -393,6 +398,90 @@ public sealed class XpsFixedPageMaterializerTests
         /// <param name="markup">The fixed-document XML.</param>
         public void AddDocument(string name, string markup) =>
             WritePage(new($"/Pages/{name}", UriKind.Relative), markup, "application/vnd.ms-package.xps-fixeddocument+xml");
+
+        /// <summary>Adds a fixed-document-sequence part next to the original page.</summary>
+        /// <param name="name">The sequence's relative file name.</param>
+        /// <param name="markup">The sequence XML.</param>
+        public void AddSequence(string name, string markup) =>
+            WritePage(new($"/Pages/{name}", UriKind.Relative), markup, "application/vnd.ms-package.xps-fixeddocumentsequence+xml");
+
+        /// <summary>Adds two package thumbnail relationships.</summary>
+        public void AddDuplicatePackageThumbnails()
+        {
+            const string thumbnailRelationship = "http://schemas.openxmlformats.org/package/2006/relationships/metadata/thumbnail";
+            var first = new Uri("/first-thumbnail.png", UriKind.Relative);
+            var second = new Uri("/second-thumbnail.png", UriKind.Relative);
+            _ = _package.CreatePart(first, "image/png");
+            _ = _package.CreatePart(second, "image/png");
+            _ = _package.CreateRelationship(first, TargetMode.Internal, thumbnailRelationship);
+            _ = _package.CreateRelationship(second, TargetMode.Internal, thumbnailRelationship);
+        }
+
+        /// <summary>Adds two print-ticket relationships to a sequence part.</summary>
+        /// <param name="name">The sequence part's relative name.</param>
+        public void AddDuplicateSequencePrintTickets(string name)
+        {
+            const string ticketType = "application/vnd.ms-printing.printticket+xml";
+            const string relationship = "http://schemas.microsoft.com/xps/2005/06/printticket";
+            var first = new Uri("/Pages/first-ticket.xml", UriKind.Relative);
+            var second = new Uri("/Pages/second-ticket.xml", UriKind.Relative);
+            _ = _package.CreatePart(first, ticketType);
+            _ = _package.CreatePart(second, ticketType);
+            var sequencePart = _package.GetPart(new($"/Pages/{name}", UriKind.Relative));
+            _ = sequencePart.CreateRelationship(first, TargetMode.Internal, relationship);
+            _ = sequencePart.CreateRelationship(second, TargetMode.Internal, relationship);
+        }
+
+        /// <summary>Loads a fixed-document-sequence part from the package.</summary>
+        /// <param name="name">The sequence part's relative file name.</param>
+        /// <returns>The materialized sequence.</returns>
+        public FixedDocumentSequence LoadSequence(string name) => (FixedDocumentSequence)LoadSequenceObject(name);
+
+        /// <summary>Loads a sequence-designated part without imposing a root-object type.</summary>
+        /// <param name="name">The sequence part's relative file name.</param>
+        /// <returns>The object produced by the internal loader.</returns>
+        public object LoadSequenceObject(string name) => LoadSequenceObject(name, null);
+
+        /// <summary>Loads a sequence-designated part with a specified parent URI.</summary>
+        /// <param name="name">The sequence part's relative file name.</param>
+        /// <param name="parentUri">The referring part, or null.</param>
+        /// <returns>The object produced by the internal loader.</returns>
+        public object LoadSequenceObject(string name, Uri? parentUri)
+        {
+            var part = new Uri($"/Pages/{name}", UriKind.Relative);
+#if WPF_REFERENCE
+            const string sequenceType = "application/vnd.ms-package.xps-fixeddocumentsequence+xml";
+            var loaderType = typeof(XamlReader).Assembly.GetType(WpfLoaderTypeName, true)!;
+            var loader = Activator.CreateInstance(loaderType, true)!;
+            _ = loaderType.GetMethod("AssertDocumentMode", BindingFlags.Static | BindingFlags.NonPublic)!.Invoke(null, null);
+            var contentType = typeof(DependencyObject).Assembly.GetType("MS.Internal.ContentType", true)!;
+            var mime = Activator.CreateInstance(contentType, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic, null, [sequenceType], null)!;
+            var context = new ParserContext { BaseUri = PackUriHelper.Create(_packageUri, part) };
+            var method = loaderType.GetMethod(nameof(Load), BindingFlags.Instance | BindingFlags.NonPublic, null, [typeof(Stream), typeof(Uri), typeof(ParserContext), contentType], null)!;
+            using var stream = _package.GetPart(part).GetStream(FileMode.Open, FileAccess.Read);
+            try
+            {
+                return method.Invoke(loader, [stream, parentUri, context, mime])!;
+            }
+            catch (TargetInvocationException exception) when (exception.InnerException is not null)
+            {
+                ExceptionDispatchInfo.Capture(exception.InnerException).Throw();
+                throw;
+            }
+#else
+            var type = typeof(XamlReader).Assembly.GetType("System.Windows.Documents.XpsFixedPageMaterializer", true)!;
+            var method = type.GetMethod(nameof(LoadSequence), BindingFlags.Static | BindingFlags.NonPublic)!;
+            try
+            {
+                return method.Invoke(null, [_package, _packageUri, part, parentUri])!;
+            }
+            catch (TargetInvocationException exception) when (exception.InnerException is not null)
+            {
+                ExceptionDispatchInfo.Capture(exception.InnerException).Throw();
+                throw;
+            }
+#endif
+        }
 
 #if !WPF_REFERENCE
         /// <summary>Removes this fixture's package registration.</summary>
@@ -443,7 +532,7 @@ public sealed class XpsFixedPageMaterializerTests
         public FixedPage Load(Uri? parentUri)
         {
 #if WPF_REFERENCE
-            var loaderType = typeof(XamlReader).Assembly.GetType("System.Windows.Documents.XpsValidatingLoader", true)!;
+            var loaderType = typeof(XamlReader).Assembly.GetType(WpfLoaderTypeName, true)!;
             var loader = Activator.CreateInstance(loaderType, true)!;
             _ = loaderType.GetMethod("AssertDocumentMode", BindingFlags.Static | BindingFlags.NonPublic)!.Invoke(null, null);
             var contentType = typeof(DependencyObject).Assembly.GetType("MS.Internal.ContentType", true)!;

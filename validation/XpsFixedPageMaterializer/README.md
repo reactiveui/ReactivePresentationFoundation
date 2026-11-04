@@ -37,8 +37,15 @@ until a forced reload; `SetDocument` clears it. An explicit document takes
 precedence even for a forced request. The first source-backed page loads during
 document initialization, while later pages remain deferred.
 
+The internal registered-package sequence factory is tested against the seeded
+WPF `XpsValidatingLoader` composition. It validates sequence MIME and
+relationships and returns the raw object produced by XAML loading. This does
+not implement public `XpsDocument.GetFixedDocumentSequence` package opening:
+that WPF API separately locates the starting part and enforces its root type,
+and its validation behavior differs from this internal loader.
+
 The supported source paths require an existing `PackageStore` registration
-and never falls back to network, file, or unrestricted loose-XAML loading.
+and never fall back to network, file, or unrestricted loose-XAML loading.
 BAML, non-fixed-page/document MIME types, remote dictionaries, unresolved `Glyphs`,
 navigation-service URI context, and WPF's application-level inheritance
 boundary remain outside this slice. The public API inventory remains open.

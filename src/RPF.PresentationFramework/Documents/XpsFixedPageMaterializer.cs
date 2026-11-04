@@ -40,7 +40,7 @@ internal static class XpsFixedPageMaterializer
     /// <returns>The materialized fixed page, or null if no root object was produced.</returns>
     internal static FixedPage? Load(Package package, Uri packageUri, Uri partUri, Uri? parentUri)
     {
-        object? result = LoadFixedPayload(package, packageUri, partUri, parentUri, true);
+        object? result = LoadFixedPayload(package, packageUri, partUri, parentUri, "application/vnd.ms-package.xps-fixedpage+xml");
         return result is null or FixedPage ? (FixedPage?)result : ThrowUnsupportedPageType(result.GetType());
     }
 
@@ -51,16 +51,25 @@ internal static class XpsFixedPageMaterializer
     /// <param name="parentUri">The referring part URI.</param>
     /// <returns>The root object, preserving DocumentReference's root-cast behavior.</returns>
     internal static object? LoadDocument(Package package, Uri packageUri, Uri partUri, Uri? parentUri) =>
-        LoadFixedPayload(package, packageUri, partUri, parentUri, false);
+        LoadFixedPayload(package, packageUri, partUri, parentUri, "application/vnd.ms-package.xps-fixeddocument+xml");
+
+    /// <summary>Loads a fixed-document-sequence part without imposing a public packaging API's root-cast policy.</summary>
+    /// <param name="package">The registered open package.</param>
+    /// <param name="packageUri">The package location.</param>
+    /// <param name="partUri">The fixed-document-sequence part location.</param>
+    /// <param name="parentUri">The referring part URI.</param>
+    /// <returns>The root object, as in the internal WPF validating loader.</returns>
+    internal static object? LoadSequence(Package package, Uri packageUri, Uri partUri, Uri? parentUri) =>
+        LoadFixedPayload(package, packageUri, partUri, parentUri, "application/vnd.ms-package.xps-fixeddocumentsequence+xml");
 
     /// <summary>Validates a supported fixed payload while preserving the active package origin.</summary>
     /// <param name="package">The registered open package.</param>
     /// <param name="packageUri">The package location.</param>
     /// <param name="partUri">The fixed payload location.</param>
     /// <param name="parentUri">The referring part URI.</param>
-    /// <param name="fixedPage">Whether the entry point requires a fixed page rather than a document.</param>
+    /// <param name="contentType">The exact MIME type required by this internal entry point.</param>
     /// <returns>The root object.</returns>
-    private static object? LoadFixedPayload(Package package, Uri packageUri, Uri partUri, Uri? parentUri, bool fixedPage)
+    private static object? LoadFixedPayload(Package package, Uri packageUri, Uri partUri, Uri? parentUri, string contentType)
     {
         ArgumentNullException.ThrowIfNull(package);
         Uri absolutePartUri = PackUriHelper.Create(packageUri, partUri);
@@ -80,7 +89,7 @@ internal static class XpsFixedPageMaterializer
         {
             PackagePart part = package.GetPart(partUri);
             XpsPartPolicy policy = XpsPartPolicy.Create(part.ContentType);
-            ContentType expected = new(fixedPage ? "application/vnd.ms-package.xps-fixedpage+xml" : "application/vnd.ms-package.xps-fixeddocument+xml");
+            ContentType expected = new(contentType);
             if (!expected.AreTypeAndSubTypeEqual(new(part.ContentType)))
             {
                 throw new FileFormatException(XpsValidationMessages.UnsupportedMimeType);
