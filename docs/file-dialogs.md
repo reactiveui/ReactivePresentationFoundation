@@ -44,6 +44,8 @@ When `ShowHiddenItems` is false, GTK can use its existing hidden-file preference
 
 GTK window-manager close requests cancel the dialog while leaving widget destruction to RPF's owner-thread cleanup. Isolated X11 and headless Weston Wayland tests issue GTK close requests and check that the chooser remains alive until the backend is disposed; compositor-originated close timing remains unverified.
 
+GTK modal loops retain the first response, including when multiple responses arrive before the current callback unwinds, and stop starting further GTK event iterations after the dispatcher frame ends. Owner-close cancellation still takes precedence over a response. A single native iteration may itself dispatch more than one callback.
+
 ```csharp
 var dialog = new Microsoft.Win32.OpenFileDialog
 {

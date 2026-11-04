@@ -13,6 +13,27 @@ public sealed partial class FileDialogNativeTests
     /// <summary>The GTK hidden-items preference and action name.</summary>
     private const string HiddenSetting = "show-hidden";
 
+    /// <summary>Checks native hidden-file preference and refresh observations.</summary>
+    /// <param name="observations">The isolated GTK observations.</param>
+    /// <returns>The assertion task.</returns>
+    private static async Task VerifyHiddenObservations((bool Initial, bool Changed, bool Restored, bool Persisted)[] observations)
+    {
+        foreach (var observation in observations)
+        {
+            await Assert.That(observation.Initial).IsTrue();
+            await Assert.That(observation.Changed).IsTrue();
+            await Assert.That(observation.Restored).IsTrue();
+        }
+
+        if (observations.Length == 0)
+        {
+            return;
+        }
+
+        await Assert.That(observations[0].Persisted).IsFalse();
+        await Assert.That(observations[1].Persisted).IsTrue();
+    }
+
     /// <summary>Observes the chooser's initial preference and live tree updates.</summary>
     /// <param name="parent">The owned temporary directory.</param>
     /// <param name="initial">The isolated GTK preference.</param>

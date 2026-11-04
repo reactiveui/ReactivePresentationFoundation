@@ -37,51 +37,39 @@ internal static class GtkDialogLoop
     /// <returns>The selected response identifier.</returns>
     internal static int Run(nint dialog, Action? checkCallback = null, GtkDialogOwnerLifetime? lifetime = null)
     {
-        var response = 0;
         var frame = new DispatcherFrame();
         lifetime?.AddFrame(frame);
-        ResponseHandler handler = (_, value, _) =>
-        {
-            response = value;
-            frame.Continue = false;
-        };
+        var state = new ResponseState(frame);
+        ResponseHandler handler = (_, value, _) => state.OnResponse(value);
         var signal = NativeMethods.Connect(dialog, "response", Marshal.GetFunctionPointerForDelegate(handler), 0, 0, 0);
         DeleteHandler preventDestroy = static (_, _, _) => 1;
         var deleteSignal = NativeMethods.Connect(dialog, "delete-event", Marshal.GetFunctionPointerForDelegate(preventDestroy), 0, 0, 0);
         var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(PumpInterval) };
-        timer.Tick += (_, _) =>
-        {
-            checkCallback?.Invoke();
-            if (Application.CurrentOrNull is { } app && app.CheckAccess())
-            {
-                app.PumpWindows();
-            }
-
-            for (var count = 0; count < EventBurst && lifetime?.IsCancelled != true && NativeMethods.EventsPending() != 0; count++)
-            {
-                _ = NativeMethods.Iterate(0);
-                checkCallback?.Invoke();
-            }
-        };
+        timer.Tick += (_, _) => Pump(frame, lifetime, checkCallback);
         try
         {
-            if (lifetime?.IsCancelled == true)
+            if (!CanContinue(frame, lifetime))
             {
-                return response;
+                return state.Response;
             }
 
             NativeMethods.ShowAll(dialog);
             checkCallback?.Invoke();
-            if (lifetime?.IsCancelled == true)
+            if (!CanContinue(frame, lifetime))
             {
-                return response;
+                return state.Response;
             }
 
             NativeMethods.Present(dialog);
             checkCallback?.Invoke();
+            if (!CanContinue(frame, lifetime))
+            {
+                return state.Response;
+            }
+
             timer.Start();
             Dispatcher.PushFrame(frame);
-            return response;
+            return state.Response;
         }
         finally
         {
@@ -91,6 +79,57 @@ internal static class GtkDialogLoop
             lifetime?.RemoveFrame(frame);
             GC.KeepAlive(handler);
             GC.KeepAlive(preventDestroy);
+        }
+    }
+
+    /// <summary>Checks whether the modal frame can continue processing events.</summary>
+    /// <param name="frame">The nested dispatcher frame.</param>
+    /// <param name="lifetime">The optional owner lifetime.</param>
+    /// <returns>Whether the frame and owner remain active.</returns>
+    private static bool CanContinue(DispatcherFrame frame, GtkDialogOwnerLifetime? lifetime) =>
+        frame.Continue && lifetime?.IsCancelled != true;
+
+    /// <summary>Processes a bounded native event burst until the modal frame ends.</summary>
+    /// <param name="frame">The nested dispatcher frame.</param>
+    /// <param name="lifetime">The optional owner lifetime.</param>
+    /// <param name="checkCallback">Checks for failures from native callbacks.</param>
+    private static void Pump(DispatcherFrame frame, GtkDialogOwnerLifetime? lifetime, Action? checkCallback)
+    {
+        checkCallback?.Invoke();
+        if (CanContinue(frame, lifetime) && Application.CurrentOrNull is { } app && app.CheckAccess())
+        {
+            app.PumpWindows();
+        }
+
+        for (var count = 0; count < EventBurst && CanContinue(frame, lifetime) && NativeMethods.EventsPending() != 0; count++)
+        {
+            _ = NativeMethods.Iterate(0);
+            checkCallback?.Invoke();
+        }
+    }
+
+    /// <summary>Retains the first response for one modal invocation.</summary>
+    /// <param name="frame">The frame to stop after a response.</param>
+    private sealed class ResponseState(DispatcherFrame frame)
+    {
+        /// <summary>Whether a response has already been captured.</summary>
+        private bool _hasResponse;
+
+        /// <summary>Gets the first native response, or zero before a response.</summary>
+        internal int Response { get; private set; }
+
+        /// <summary>Captures the first response and stops the modal frame.</summary>
+        /// <param name="value">The native response.</param>
+        internal void OnResponse(int value)
+        {
+            if (_hasResponse)
+            {
+                return;
+            }
+
+            _hasResponse = true;
+            Response = value;
+            frame.Continue = false;
         }
     }
 }
