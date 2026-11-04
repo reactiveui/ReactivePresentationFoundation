@@ -280,17 +280,22 @@ public abstract class CommonDialog
     private bool ShowCore(Window owner, IntPtr? capturedHandle = null)
     {
         using var lifetime = RPF.Threading.DispatcherLifetime.PreventShutdown(Dispatcher.CurrentDispatcher);
-        var enabled = owner?.IsEnabled ?? false;
+        var manageOwnerInput = owner is not null && !OperatingSystem.IsWindows();
+        var enabled = manageOwnerInput && owner!.IsEnabled;
         var previousOwner = DialogOwner;
-        if (owner is not null)
+        if (manageOwnerInput)
         {
-            EnterOwnerScope(owner);
+            EnterOwnerScope(owner!);
         }
 
         DialogOwner = owner;
         try
         {
-            owner?.SetCurrentValue(UIElement.IsEnabledProperty, false);
+            if (manageOwnerInput)
+            {
+                owner!.SetCurrentValue(UIElement.IsEnabledProperty, false);
+            }
+
             var hwndOwner = capturedHandle ?? (owner?.NativeHost is RPF.Presentation.IWin32WindowHost { IsOpen: true } host
                 ? host.WindowHandle
                 : IntPtr.Zero);
@@ -308,15 +313,15 @@ public abstract class CommonDialog
         finally
         {
             DialogOwner = previousOwner;
-            if (owner is not null)
+            if (manageOwnerInput)
             {
                 try
                 {
-                    owner.SetCurrentValue(UIElement.IsEnabledProperty, enabled);
+                    owner!.SetCurrentValue(UIElement.IsEnabledProperty, enabled);
                 }
                 finally
                 {
-                    ExitOwnerScope(owner);
+                    ExitOwnerScope(owner!);
                 }
             }
         }

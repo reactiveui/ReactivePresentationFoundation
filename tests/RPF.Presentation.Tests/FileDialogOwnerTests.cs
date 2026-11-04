@@ -32,11 +32,18 @@ public sealed class FileDialogOwnerTests
             await Assert.That(dialog.Hook(0)).IsEqualTo(IntPtr.Zero);
             await Assert.That(dialog.Hook(ProbeDialog.InitializeMessage)).IsEqualTo(new(1));
             owner.Show();
-            dialog.Operation = () => !owner.IsEnabled;
+            var observedEnabled = false;
+            dialog.Operation = () =>
+            {
+                observedEnabled = owner.IsEnabled;
+                return true;
+            };
             await Assert.That(dialog.ShowDialog(owner)).IsTrue();
+            await Assert.That(observedEnabled).IsEqualTo(OperatingSystem.IsWindows());
             await Assert.That(owner.IsEnabled).IsTrue();
             owner.IsEnabled = false;
             await Assert.That(dialog.ShowDialog(owner)).IsTrue();
+            await Assert.That(observedEnabled).IsFalse();
             await Assert.That(owner.IsEnabled).IsFalse();
             owner.IsEnabled = true;
             dialog.Operation = static () => throw new IOException("dialog callback failed");
