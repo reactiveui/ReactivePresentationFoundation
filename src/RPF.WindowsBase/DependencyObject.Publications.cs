@@ -215,7 +215,7 @@ public partial class DependencyObject
             return reported;
         }
 
-        if (UsesIndirectInheritedStorage(property) || TryReadPromotedInheritedSnapshot(property, out _))
+        if (HasRetainedBoundaryValue(property) || UsesIndirectInheritedStorage(property) || TryReadPromotedInheritedSnapshot(property, out _))
         {
             return reported;
         }
@@ -233,7 +233,7 @@ public partial class DependencyObject
             return imported;
         }
 
-        if (UsesIndirectInheritedStorage(property) || TryReadPromotedInheritedSnapshot(property, out _))
+        if (HasRetainedBoundaryValue(property) || UsesIndirectInheritedStorage(property) || TryReadPromotedInheritedSnapshot(property, out _))
         {
             return GetValue(property);
         }

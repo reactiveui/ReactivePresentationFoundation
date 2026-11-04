@@ -14,7 +14,8 @@ namespace System.Windows.Documents;
 /// <remarks>
 /// Registered package-backed fixed pages use the validated restrictive materializer. File .xaml sources use
 /// generic restrictive parsing, including filesystem-supported UNC locations. Other source transports,
-/// BAML, non-package resource dictionary sources, and the WPF application-level inheritance boundary remain unsupported.
+/// BAML and non-package resource dictionary sources remain unsupported. The WPF application-level
+/// property and resource inheritance boundary is applied.
 /// </remarks>
 [ContentProperty(nameof(Child))]
 public sealed partial class PageContent : FrameworkElement, IAddChild, IUriContext
@@ -37,6 +38,9 @@ public sealed partial class PageContent : FrameworkElement, IAddChild, IUriConte
 
     /// <summary>Stores the outstanding page request.</summary>
     private PageRequest _request;
+
+    /// <summary>Initializes a new instance of the <see cref="PageContent"/> class.</summary>
+    public PageContent() => InheritanceBehavior = InheritanceBehavior.SkipToAppNow;
 
     /// <summary>Occurs when a page-root request completes.</summary>
     [SuppressMessage("Design", "RCS1159:Use EventHandler<T>", Justification = "WPF exposes its named delegate on this event.")]

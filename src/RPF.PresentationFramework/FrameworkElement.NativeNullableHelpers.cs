@@ -12,6 +12,19 @@ public partial class FrameworkElement
     /// <summary>Retains implementation nullable contracts without contributing native API metadata defaults.</summary>
     private static class ComposedStatics
     {
+        /// <summary>Refreshes compressed descendant routes only when a retained child edge owns the inherited entry.</summary>
+        /// <param name="element">The owner retaining the inherited entry.</param>
+        /// <param name="property">The retained inherited identity.</param>
+        internal static void RefreshRetainedBoundaryChildren(FrameworkElement element, DependencyProperty property)
+        {
+            if (!element.HasFrozenChildBoundary())
+            {
+                return;
+            }
+
+            element.RefreshContextChildren(property);
+        }
+
         /// <summary>Captures the actual loaded subtree without changing normal deferred lifetime state.</summary>
         /// <param name="visual">The originally queued subtree.</param>
         /// <param name="snapshot">The parent-first loaded element snapshot.</param>

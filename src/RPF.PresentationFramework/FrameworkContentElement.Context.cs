@@ -67,7 +67,20 @@ public partial class FrameworkContentElement
     internal override bool HasFrameworkInheritanceParent => GetContentContextParent() is not null;
 
     /// <inheritdoc/>
+    internal override bool PreservesInheritedModifiers => true;
+
+    /// <inheritdoc/>
     internal override DependencyObject? ValueSourceInheritanceParent => GetContentContextParent();
+
+    /// <inheritdoc/>
+    internal override bool UsesCachedDetachedBoundaryInheritance => true;
+
+    /// <inheritdoc/>
+    internal override InheritanceBoundaryFlags CaptureInheritanceBoundary(DependencyObject parent) => InheritanceBoundary.Capture(this, parent);
+
+    /// <inheritdoc/>
+    internal override bool AllowsCapturedInheritanceBoundary(DependencyProperty property, Type parentType, InheritanceBoundaryFlags boundary) =>
+        InheritanceBoundary.Allows(this, parentType, property, boundary);
 
     /// <inheritdoc/>
     internal override bool ShouldProvideInheritanceContext(DependencyObject target, DependencyProperty? property) => target is not FrameworkElement and not FrameworkContentElement;
@@ -128,6 +141,17 @@ public partial class FrameworkContentElement
     /// <param name="property">The inherited identity.</param>
     internal void RefreshContentInheritedValue(DependencyProperty property)
     {
+        if (PreservesUnnotifiedInheritedBoundaryValue(property))
+        {
+            return;
+        }
+
+        SynchronizeInheritedParentRoute();
+        if (HasRetainedBoundaryValue(property))
+        {
+            return;
+        }
+
         var context = BeginInheritedValueUpdate(property);
         var parent = GetContentContextParent();
         if (parent is null)
@@ -136,7 +160,8 @@ public partial class FrameworkContentElement
             return;
         }
 
-        var contributes = parent.TryReadInheritedValue(property, out var value);
+        object? value = null;
+        var contributes = CanInheritFromParent(property, parent) && parent.TryReadInheritedValue(property, out value);
         if (!IsInheritedValueSourceCurrent(property, context) || !ReferenceEquals(parent, GetContentContextParent()))
         {
             return;

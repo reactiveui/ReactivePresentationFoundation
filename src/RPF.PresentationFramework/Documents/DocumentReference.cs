@@ -11,7 +11,8 @@ namespace System.Windows.Documents;
 /// <remarks>
 /// Registered sources use schema validation and restrictive object construction. Loose sources
 /// in .xaml files use generic restrictive parsing, including filesystem-supported UNC locations.
-/// BAML, other source transports, non-package dictionary sources, and WPF's inheritance isolation remain unsupported.
+/// The application-level inheritance boundary is applied. BAML, other source transports, and non-package
+/// dictionary sources remain unsupported.
 /// </remarks>
 [UsableDuringInitialization(false)]
 public sealed partial class DocumentReference : FrameworkElement, IUriContext
@@ -28,6 +29,9 @@ public sealed partial class DocumentReference : FrameworkElement, IUriContext
 
     /// <summary>The strong identity of the most recently source-loaded document.</summary>
     private FixedDocument? _documentIdentity;
+
+    /// <summary>Initializes a new instance of the <see cref="DocumentReference"/> class.</summary>
+    public DocumentReference() => InheritanceBehavior = InheritanceBehavior.SkipToAppNow;
 
     /// <summary>Gets or sets the URI of an external fixed document.</summary>
     /// <remarks>Assigning a different URI discards the explicitly attached document.</remarks>

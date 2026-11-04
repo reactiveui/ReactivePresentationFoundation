@@ -184,6 +184,7 @@ public partial class DependencyObject
         bool invalidate = false,
         ValuePublicationPhase? admittedPhase = null)
     {
+        CaptureDetachedInheritedChildBoundary(property);
         using var ownedPhase = BeginOwnedValuePublication(property, admittedPhase);
         var phase = admittedPhase ?? ownedPhase!;
         if (!CanUseAdmittedPublication(property, admittedPhase))

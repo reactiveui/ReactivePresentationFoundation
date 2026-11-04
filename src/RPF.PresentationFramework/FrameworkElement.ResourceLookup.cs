@@ -30,7 +30,8 @@ public partial class FrameworkElement
         ArgumentNullException.ThrowIfNull(resourceKey);
         owner.VerifyAccess();
         var scopesCanCache = true;
-        for (DependencyObject? ancestor = owner; ancestor is not null; ancestor = GetResourceParent(ancestor))
+        var boundary = InheritanceBehavior.Default;
+        for (DependencyObject? ancestor = owner; ancestor is not null; ancestor = InheritanceBoundary.GetNextResourceScope(ancestor, out boundary))
         {
             var resources = ancestor switch
             {
@@ -63,7 +64,14 @@ public partial class FrameworkElement
             }
         }
 
-        return FindApplicationResource(resourceKey, scopesCanCache, out canCache, out found);
+        if (InheritanceBoundary.IncludesApplicationResources(boundary))
+        {
+            return FindApplicationResource(resourceKey, scopesCanCache, out canCache, out found);
+        }
+
+        canCache = scopesCanCache;
+        found = false;
+        return null;
     }
 
     /// <summary>Selects an applicable style while excluding a starting owner's Style dependency.</summary>
@@ -192,16 +200,22 @@ public partial class FrameworkElement
         /// <summary>Weak scopes avoid retaining detached owners through a resource miss.</summary>
         private readonly List<(WeakReference<DependencyObject> Owner, ulong Version, WeakReference<object>? LocalStyle, WeakReference<FrameworkTemplate>? Template)> _scopes = [];
 
+        /// <summary>The behavior governing fallback after the last captured scope.</summary>
+        private readonly InheritanceBehavior _boundary;
+
         /// <summary>Initializes a new instance of the <see cref="ResourceStyleSelectionCache"/> class.</summary>
         /// <param name="owner">The implicit style consumer.</param>
         internal ResourceStyleSelectionCache(DependencyObject owner)
         {
-            for (DependencyObject? current = owner; current is not null; current = GetResourceParent(current))
+            var boundary = InheritanceBehavior.Default;
+            for (DependencyObject? current = owner; current is not null; current = InheritanceBoundary.GetNextResourceScope(current, out boundary))
             {
                 var local = current.ReadLocalStorageValue(StyleProperty);
                 var template = GetResourceLookupTemplate(owner, current, StyleProperty);
                 _scopes.Add((new(current), GetParentVersion(current), local is null ? null : new(local), template is null ? null : new(template)));
             }
+
+            _boundary = boundary;
         }
 
         /// <summary>Gets or sets the selected resource or metadata fallback.</summary>
@@ -252,6 +266,16 @@ public partial class FrameworkElement
             return (recorded is null || recorded.TryGetTarget(out value)) && ReferenceEquals(value, GetResourceLookupTemplate(owner, owner, property));
         }
 
+        /// <summary>Checks a captured raw style identity without resolving property value hooks.</summary>
+        /// <param name="recorded">The captured local style identity.</param>
+        /// <param name="owner">The resource scope.</param>
+        /// <returns>Whether the local style identity is unchanged.</returns>
+        private static bool IsLocalStyleCurrent(WeakReference<object>? recorded, DependencyObject owner)
+        {
+            object? value = null;
+            return (recorded is null || recorded.TryGetTarget(out value)) && ReferenceEquals(value, owner.ReadLocalStorageValue(StyleProperty));
+        }
+
         /// <summary>Checks one scope's existing ownership and raw style storage.</summary>
         /// <param name="index">The captured scope index.</param>
         /// <param name="allowExpressions">Whether reusable expression caching is unnecessary.</param>
@@ -264,8 +288,7 @@ public partial class FrameworkElement
                 return false;
             }
 
-            object? local = null;
-            if ((entry.LocalStyle is not null && !entry.LocalStyle.TryGetTarget(out local)) || !ReferenceEquals(local, owner.ReadLocalStorageValue(StyleProperty)))
+            if (!IsLocalStyleCurrent(entry.LocalStyle, owner))
             {
                 return false;
             }
@@ -275,7 +298,8 @@ public partial class FrameworkElement
                 return false;
             }
 
-            return IsParentCurrent(index, GetResourceParent(owner));
+            var parent = InheritanceBoundary.GetNextResourceScope(owner, out var boundary);
+            return IsParentCurrent(index, parent) && (index + 1 < _scopes.Count || boundary == _boundary);
         }
 
         /// <summary>Checks an ownership edge against the next weak captured scope.</summary>

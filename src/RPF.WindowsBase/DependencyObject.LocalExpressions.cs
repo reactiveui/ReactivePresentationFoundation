@@ -430,6 +430,11 @@ public partial class DependencyObject
     private void ClearLocalValue(DependencyProperty dependencyProperty)
     {
         VerifyMutationAccess();
+        if (TryClearRetainedBoundaryValue(dependencyProperty))
+        {
+            return;
+        }
+
         var previous = ReadCurrentValueModifier(dependencyProperty)?.Deferred is { Factory: not null } deferred ? deferred.Reference : null;
         var source = CaptureCurrentValueSource();
         var retired = ReadLocalExpression(dependencyProperty);
@@ -437,6 +442,7 @@ public partial class DependencyObject
         var removed = _localValues?.Remove(dependencyProperty) == true;
         if (!removed && ReadCurrentValueModifier(dependencyProperty) is null)
         {
+            RecoerceClearedInheritedAlias(dependencyProperty);
             return;
         }
 
@@ -454,5 +460,19 @@ public partial class DependencyObject
         TryReleaseLocalExpression(retired, ref failure);
         TryRefreshLocalExpression(dependencyProperty, localPhase!, ref failure, previous);
         failure?.Throw();
+    }
+
+    /// <summary>Reevaluates a metadata-coerced inherited alias even when native element storage retained no local modifier.</summary>
+    /// <param name="property">The cleared identity.</param>
+    private void RecoerceClearedInheritedAlias(DependencyProperty property)
+    {
+        if (PreservesInheritedModifiers || !UsesIndirectInheritedStorage(property) ||
+            ReadStoredBaseValueSource(property) != BaseValueSourceInternal.Inherited ||
+            property.GetMetadata(GetType()).CoerceValueCallback is null)
+        {
+            return;
+        }
+
+        SetAdmittedValue(property, null, current: true, recoerce: true);
     }
 }

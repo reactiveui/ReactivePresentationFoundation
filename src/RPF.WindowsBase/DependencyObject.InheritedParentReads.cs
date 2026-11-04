@@ -92,17 +92,40 @@ public partial class DependencyObject
     /// <summary>Synchronizes the native ancestor link during an actual framework inheritance refresh.</summary>
     internal void SynchronizeInheritedParentRoute()
     {
+        CaptureDetachedChildBoundary();
         var parent = ValueSourceInheritanceParent;
         var state = _inheritedParentState ??= new();
         if (parent is null)
         {
+            ClearRetainedChildBoundary();
             state.Parent = null;
+            state.Route = null;
+            state.DirectParentType = null;
+            state.DirectBoundary = InheritanceBoundaryFlags.None;
             return;
         }
 
-        state.Parent = parent._localValues is CurrentValueStorage { IsSelfInheritanceParent: true }
-            ? parent
-            : parent._inheritedParentState?.Parent;
+        var boundary = CaptureInheritanceBoundary(parent);
+        SynchronizeRetainedChildBoundary(parent, boundary);
+        var parentType = parent.GetType();
+        state.DirectParentType = parentType;
+        state.DirectBoundary = boundary;
+        if (RestoreRetainedChildBoundaryRoute(parent))
+        {
+            return;
+        }
+
+        var isSelfParent = IsInheritedRouteOwner(parent);
+        state.Parent = isSelfParent ? parent : parent._inheritedParentState?.Parent;
+        var next = isSelfParent ? null : parent._inheritedParentState?.Route;
+        if (state.Parent is null)
+        {
+            state.Route = null;
+        }
+        else
+        {
+            state.Route = boundary == InheritanceBoundaryFlags.None ? next : new(this, parentType, boundary, next);
+        }
     }
 
     /// <summary>Captures a parent's genuine prior accepted source for this specific child invalidation.</summary>
@@ -151,11 +174,30 @@ public partial class DependencyObject
         {
             value = null;
             return _localValues is not CurrentValueStorage { IsSelfInheritanceParent: true } &&
-                _inheritedParentState.Parent is { } inheritedParent && inheritedParent.TryReadInheritedValue(property, out value);
+                _inheritedParentState.Parent is { } inheritedParent && AllowsInheritedRoute(property, _inheritedParentState.Route) &&
+                inheritedParent.TryReadInheritedValue(property, out value);
         }
 
         value = null;
-        return ValueSourceInheritanceParent is { } structuralParent && structuralParent.TryReadInheritedValue(property, out value);
+        return ValueSourceInheritanceParent is { } structuralParent && CanInheritFromParent(property, structuralParent) &&
+            structuralParent.TryReadInheritedValue(property, out value);
+    }
+
+    /// <summary>Checks the captured boundary edges retained by a synchronized compressed ancestor route.</summary>
+    /// <param name="property">The inherited identity.</param>
+    /// <param name="route">The boundary edges represented by the ancestor.</param>
+    /// <returns>Whether every edge permits inheritance.</returns>
+    private static bool AllowsInheritedRoute(DependencyProperty property, InheritedParentRoute? route)
+    {
+        for (var edge = route; edge is not null; edge = edge.Next)
+        {
+            if (!edge.Child.AllowsCapturedInheritanceBoundary(property, edge.ParentType, edge.Boundary))
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /// <summary>Collects inherited identities already owned by an actual accepted store or import.</summary>
@@ -181,6 +223,14 @@ public partial class DependencyObject
                 _ = properties.Add(property);
             }
         }
+
+        if (owner._inheritedParentState?.BoundaryValues is { } retained)
+        {
+            foreach (var property in retained.Keys)
+            {
+                _ = properties.Add(property);
+            }
+        }
     }
 
     /// <summary>Checks accepted inherited ownership without evaluating an application provider.</summary>
@@ -197,9 +247,16 @@ public partial class DependencyObject
     /// <returns>Whether a native inherited route supplied the read.</returns>
     private bool TryReadInheritedParentValue(DependencyProperty property, out object? value)
     {
+        if (TryReadRetainedBoundarySnapshot(property, out var retained))
+        {
+            value = ResolveRetainedBoundaryValue(property, retained);
+            return true;
+        }
+
         if (UsesIndirectInheritedStorage(property))
         {
-            value = _inheritedParentState?.Parent is { } parent && parent.TryReadInheritedValue(property, out var inherited)
+            value = _inheritedParentState?.Parent is { } parent && AllowsInheritedRoute(property, _inheritedParentState.Route) &&
+                parent.TryReadInheritedValue(property, out var inherited)
                 ? inherited
                 : property.GetMetadata(GetType()).ResolveDefault(this, property);
             return true;
@@ -224,9 +281,15 @@ public partial class DependencyObject
     private bool TryReadInheritedParentSource(DependencyProperty property, out BaseValueSourceInternal source)
     {
         InheritanceContribution contribution;
-        if (UsesIndirectInheritedStorage(property))
+        if (TryReadRetainedBoundarySnapshot(property, out var retained))
         {
-            contribution = _inheritedParentState?.Parent?.ReadInheritanceContribution(property) ?? InheritanceContribution.Absent;
+            contribution = retained.Contribution;
+        }
+        else if (UsesIndirectInheritedStorage(property))
+        {
+            contribution = _inheritedParentState?.Parent is { } parent && AllowsInheritedRoute(property, _inheritedParentState.Route)
+                ? parent.ReadInheritanceContribution(property)
+                : InheritanceContribution.Absent;
         }
         else if (TryReadPromotedInheritedSnapshot(property, out var snapshot))
         {
@@ -272,6 +335,18 @@ public partial class DependencyObject
     private bool TryResolveIndirectInheritedValue(DependencyProperty property, out object? value)
     {
         value = null;
+        if (TryReadRetainedBoundaryBaseSnapshot(property, out var retained))
+        {
+            value = ResolveRetainedBoundaryValue(property, retained, rawBase: true);
+            StageResolvedValueSource(property, retained.Contribution switch
+            {
+                InheritanceContribution.Unknown => BaseValueSourceInternal.Unknown,
+                InheritanceContribution.Absent => BaseValueSourceInternal.Default,
+                _ => BaseValueSourceInternal.Inherited,
+            });
+            return true;
+        }
+
         if (!UsesIndirectInheritedStorage(property))
         {
             return false;
@@ -408,7 +483,7 @@ public partial class DependencyObject
     /// <param name="phase">The actual accepting lexical publication.</param>
     private void AcceptInheritedPublicationState(DependencyProperty property, ValuePublicationPhase phase)
     {
-        _ = _inheritedParentState?.PromotedValues?.Remove(property);
+        RetireInheritedSnapshots(property);
         phase.HasAcceptedInheritedChange = !phase.IsStorageInitialization && property.GetMetadata(GetType()).IsInherited;
         if (!property.GetMetadata(GetType()).IsInherited)
         {
@@ -500,6 +575,11 @@ public partial class DependencyObject
     /// <returns>The parent's genuine prior contribution or the child's own metadata default.</returns>
     private object? ReadInheritedRefreshPreviousValue(DependencyProperty property, object? reported)
     {
+        if (TryReadBoundarySnapshot(property, out var retained))
+        {
+            return ReadRetainedBoundaryPreviousValue(property, retained);
+        }
+
         if (!UsesIndirectInheritedStorage(property))
         {
             return reported;
@@ -517,7 +597,7 @@ public partial class DependencyObject
         {
             if (ReferenceEquals(route.Owner, this))
             {
-                return route.Parent is { } parent && parent.TryReadInheritedValue(property, out var previous)
+                return route.Parent is { } parent && AllowsInheritedRoute(property, route.Route) && parent.TryReadInheritedValue(property, out var previous)
                     ? previous
                     : property.GetMetadata(GetType()).ResolveDefault(this, property);
             }
@@ -531,6 +611,11 @@ public partial class DependencyObject
     /// <returns>The contribution before this owner's pending Core write.</returns>
     private InheritanceContribution ReadPreviousInheritanceContribution(DependencyProperty property)
     {
+        if (TryReadBoundarySnapshot(property, out var retained))
+        {
+            return retained.Contribution;
+        }
+
         if (UsesIndirectInheritedStorage(property))
         {
             if (TryReadInheritedChildRefresh(property, out var refresh))
@@ -543,7 +628,9 @@ public partial class DependencyObject
             {
                 if (ReferenceEquals(route.Owner, this))
                 {
-                    return route.Parent?.ReadInheritanceContribution(property) ?? InheritanceContribution.Absent;
+                    return route.Parent is { } parent && AllowsInheritedRoute(property, route.Route)
+                        ? parent.ReadInheritanceContribution(property)
+                        : InheritanceContribution.Absent;
                 }
             }
         }
@@ -623,7 +710,9 @@ public partial class DependencyObject
         Dictionary<DependencyProperty, InheritedParentSnapshot>? promoted = null;
         foreach (var property in properties)
         {
-            var snapshot = _inheritedParentState.Parent?.CaptureAcceptedInheritedSnapshot(property) ?? new(InheritanceContribution.Absent, null);
+            var snapshot = _inheritedParentState.Parent is { } inheritedParent && AllowsInheritedRoute(property, _inheritedParentState.Route)
+                ? inheritedParent.CaptureAcceptedInheritedSnapshot(property)
+                : new InheritedParentSnapshot(InheritanceContribution.Absent, null);
             RecordImportedInheritedSnapshot(property, acceptingProperty, snapshot, ref inherited, ref promoted);
         }
 
@@ -668,6 +757,11 @@ public partial class DependencyObject
     /// <returns>The accepted effective parent contribution.</returns>
     private InheritedParentSnapshot CaptureAcceptedInheritedSnapshot(DependencyProperty property)
     {
+        if (TryReadRetainedBoundarySnapshot(property, out var retained))
+        {
+            return retained;
+        }
+
         if (TryReadPromotedInheritedSnapshot(property, out var imported))
         {
             return imported;
@@ -766,8 +860,23 @@ public partial class DependencyObject
     /// <summary>Composes sparse native alias and imported-entry ownership state.</summary>
     private sealed class InheritedParentState
     {
+        /// <summary>Stores accepted inherited entries retained by initialization boundary changes.</summary>
+        private Dictionary<DependencyProperty, InheritedParentSnapshot>? _boundaryValues;
+
         /// <summary>Gets or sets the last synchronized self inheritance ancestor.</summary>
         internal DependencyObject? Parent { get; set; }
+
+        /// <summary>Gets or sets the immediate parent's type at synchronization.</summary>
+        internal Type? DirectParentType { get; set; }
+
+        /// <summary>Gets or sets the immediate edge's captured boundary.</summary>
+        internal InheritanceBoundaryFlags DirectBoundary { get; set; }
+
+        /// <summary>Gets or sets a preexisting edge retained when its parent introduces a SkipNow boundary.</summary>
+        internal RetainedChildBoundary? RetainedChildBoundary { get; set; }
+
+        /// <summary>Gets or sets the boundary edges represented by the compressed ancestor.</summary>
+        internal InheritedParentRoute? Route { get; set; }
 
         /// <summary>Gets or sets actual accepted identities imported by sticky self promotion.</summary>
         internal Dictionary<DependencyProperty, InheritedParentSnapshot>? PromotedValues { get; set; }
@@ -777,6 +886,18 @@ public partial class DependencyObject
 
         /// <summary>Gets or sets per-identity acceptance revisions requested by explicit refresh scopes.</summary>
         internal Dictionary<DependencyProperty, ulong>? AcceptedRevisions { get; set; }
+
+        /// <summary>Gets accepted inherited entries retained by initialization boundary changes.</summary>
+        internal Dictionary<DependencyProperty, InheritedParentSnapshot>? BoundaryValues => _boundaryValues;
+
+        /// <summary>Replaces the lazily allocated boundary snapshot after a complete callback-free capture.</summary>
+        /// <param name="values">The captured accepted entries, or null when none exist.</param>
+        internal void ReplaceBoundaryValues(Dictionary<DependencyProperty, InheritedParentSnapshot>? values) => _boundaryValues = values;
+
+        /// <summary>Retains a direct boundary identity after its inherited child value is actually accepted.</summary>
+        /// <param name="property">The accepted inherited identity.</param>
+        /// <param name="snapshot">The actual accepted child entry.</param>
+        internal void SetBoundaryValue(DependencyProperty property, InheritedParentSnapshot snapshot) => (_boundaryValues ??= [])[property] = snapshot;
     }
 
     /// <summary>Owns a demanded projection of one exact imported deferred reference.</summary>
@@ -827,6 +948,7 @@ public partial class DependencyObject
         {
             Owner = owner;
             Parent = owner._inheritedParentState?.Parent;
+            Route = owner._inheritedParentState?.Route;
             Previous = _inheritedRouteSynchronization;
         }
 
@@ -835,6 +957,9 @@ public partial class DependencyObject
 
         /// <summary>Gets the originally synchronized ancestor.</summary>
         internal DependencyObject? Parent { get; }
+
+        /// <summary>Gets the original structural edges represented by the ancestor.</summary>
+        internal InheritedParentRoute? Route { get; }
 
         /// <summary>Gets the enclosing lexical context refresh.</summary>
         internal InheritedRouteSynchronization? Previous { get; }
@@ -868,6 +993,8 @@ public partial class DependencyObject
             Child = child;
             Property = property;
             Phase = phase;
+            PreviousParentType = child._inheritedParentState?.DirectParentType ?? parent.GetType();
+            PreviousBoundary = child._inheritedParentState?.DirectBoundary ?? InheritanceBoundaryFlags.None;
             _previous = _inheritedChildRefresh;
         }
 
@@ -882,6 +1009,8 @@ public partial class DependencyObject
             Child = child;
             Property = property;
             Scope = scope;
+            PreviousParentType = child._inheritedParentState?.DirectParentType ?? parent.GetType();
+            PreviousBoundary = child._inheritedParentState?.DirectBoundary ?? InheritanceBoundaryFlags.None;
             _previous = _inheritedChildRefresh;
         }
 
@@ -896,6 +1025,12 @@ public partial class DependencyObject
 
         /// <summary>Gets the live actual parent publication.</summary>
         internal ValuePublicationPhase? Phase { get; }
+
+        /// <summary>Gets the immediate parent's type captured by the prior synchronization.</summary>
+        private Type PreviousParentType { get; }
+
+        /// <summary>Gets the immediate edge boundary captured by the prior synchronization.</summary>
+        private InheritanceBoundaryFlags PreviousBoundary { get; }
 
         /// <summary>Gets independent accepted history for an explicit batch refresh.</summary>
         private InheritedPropagationScope? Scope { get; }
@@ -925,16 +1060,18 @@ public partial class DependencyObject
         {
             if (Phase is { } phase && phase.IsCurrent(Parent, property))
             {
-                contribution = phase.PreviousInheritanceContribution;
-                value = phase.InheritedPreviousValue;
+                var allowed = Child.AllowsCapturedInheritanceBoundary(property, PreviousParentType, PreviousBoundary);
+                contribution = allowed ? phase.PreviousInheritanceContribution : InheritanceContribution.Absent;
+                value = allowed ? phase.InheritedPreviousValue : null;
                 return true;
             }
 
             if (Scope is { } scope && scope.TryReadNotification(property, out var certificate))
             {
-                contribution = certificate.Contribution;
-                value = certificate.Value;
-                return contribution != InheritanceContribution.Unknown;
+                var allowed = Child.AllowsCapturedInheritanceBoundary(property, PreviousParentType, PreviousBoundary);
+                contribution = allowed ? certificate.Contribution : InheritanceContribution.Absent;
+                value = allowed ? certificate.Value : null;
+                return certificate.Contribution != InheritanceContribution.Unknown;
             }
 
             contribution = default;
@@ -955,9 +1092,17 @@ public partial class DependencyObject
                 _ = scope.TryReadNotification(property, out certificate);
             }
 
-            contribution = certificate?.NextContribution ?? InheritanceContribution.Unknown;
-            value = certificate?.NextValue;
-            return contribution != InheritanceContribution.Unknown;
+            if (certificate is null)
+            {
+                contribution = InheritanceContribution.Unknown;
+                value = null;
+                return false;
+            }
+
+            var allowed = Child.CanInheritFromParent(property, Parent);
+            contribution = allowed ? certificate.NextContribution : InheritanceContribution.Absent;
+            value = allowed ? certificate.NextValue : null;
+            return certificate.NextContribution != InheritanceContribution.Unknown;
         }
     }
 
@@ -987,4 +1132,11 @@ public partial class DependencyObject
         /// <summary>Records a real native notification exception after actual storage acceptance.</summary>
         internal void RecordNativeFailure() => _nativeCallbacksFailed = true;
     }
+
+    /// <summary>Preserves one boundary edge in a synchronized ancestor route.</summary>
+    /// <param name="Child">The child whose edge is represented.</param>
+    /// <param name="ParentType">The captured immediate inheritance parent's type.</param>
+    /// <param name="Boundary">The immutable boundary flags for this edge.</param>
+    /// <param name="Next">The next boundary edge toward the compressed ancestor.</param>
+    private sealed record InheritedParentRoute(DependencyObject Child, Type ParentType, InheritanceBoundaryFlags Boundary, InheritedParentRoute? Next);
 }

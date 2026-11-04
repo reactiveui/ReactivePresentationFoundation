@@ -257,9 +257,10 @@ internal sealed class ResourceReferenceExpression(object resourceKey) : Expressi
     {
         List<ResourceDictionary> scopes = [];
         var owner = FrameworkMentorResolver.Find(ExpressionTarget);
+        var boundary = InheritanceBehavior.Default;
         for (DependencyObject? ancestor = owner;
              ancestor is not null;
-             ancestor = FrameworkElement.GetResourceParent(ancestor))
+             ancestor = InheritanceBoundary.GetNextResourceScope(ancestor, out boundary))
         {
             if (ancestor is FrameworkElement element)
             {
@@ -274,7 +275,7 @@ internal sealed class ResourceReferenceExpression(object resourceKey) : Expressi
             FrameworkElement.GetResourceLookupTemplate(owner!, ancestor, _property)?.CaptureResourceScopes(scopes);
         }
 
-        if (Application.CurrentOrNull is { } application)
+        if (InheritanceBoundary.IncludesApplicationResources(boundary) && Application.CurrentOrNull is { } application)
         {
             scopes.Add(application.Resources);
         }

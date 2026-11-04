@@ -29,6 +29,29 @@ public partial class DependencyObject
     /// <summary>Gets the trusted framework route used only when this owner has no accepted property entry.</summary>
     internal virtual DependencyObject? ValueSourceInheritanceParent => null;
 
+    /// <summary>Gets whether a detached initialization boundary preserves this owner's accepted inherited cache.</summary>
+    internal virtual bool UsesCachedDetachedBoundaryInheritance => false;
+
+    /// <summary>Determines whether an inherited property can cross this owner's edge to its parent.</summary>
+    /// <param name="property">The inherited property identity.</param>
+    /// <param name="parent">The immediate inheritance parent.</param>
+    /// <returns>Whether the property can cross the edge.</returns>
+    internal virtual bool CanInheritFromParent(DependencyProperty property, DependencyObject parent) =>
+        AllowsCapturedInheritanceBoundary(property, parent.GetType(), CaptureInheritanceBoundary(parent)) ||
+        CanReadRetainedChildBoundary(property, parent);
+
+    /// <summary>Captures the property-independent boundary on an actual parent edge.</summary>
+    /// <param name="parent">The immediate inheritance parent.</param>
+    /// <returns>The boundary flags observed at synchronization.</returns>
+    internal virtual InheritanceBoundaryFlags CaptureInheritanceBoundary(DependencyObject parent) => InheritanceBoundaryFlags.None;
+
+    /// <summary>Checks a captured boundary without reading mutable behavior from either endpoint.</summary>
+    /// <param name="property">The inherited property identity.</param>
+    /// <param name="parentType">The captured immediate parent's type.</param>
+    /// <param name="boundary">The captured boundary flags.</param>
+    /// <returns>Whether the property may cross the captured edge.</returns>
+    internal virtual bool AllowsCapturedInheritanceBoundary(DependencyProperty property, Type parentType, InheritanceBoundaryFlags boundary) => true;
+
     /// <summary>Reads accepted or structural uncached source identity without evaluating a value provider.</summary>
     /// <param name="property">The property identity.</param>
     /// <param name="modifiers">Only this owner's accepted modifiers, never the ancestor's modifiers.</param>
@@ -58,7 +81,7 @@ public partial class DependencyObject
             return BaseValueSourceInternal.Unknown;
         }
 
-        return property.GetMetadata(GetType()).IsInherited && ValueSourceInheritanceParent is { } parent
+        return property.GetMetadata(GetType()).IsInherited && ValueSourceInheritanceParent is { } parent && CanInheritFromParent(property, parent)
             ? parent.ReadInheritanceContribution(property) switch
             {
                 InheritanceContribution.Present => BaseValueSourceInternal.Inherited,

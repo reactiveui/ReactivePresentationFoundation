@@ -916,12 +916,24 @@ public partial class FrameworkElement : UIElement
             return;
         }
 
-        _contextTreeChange?.RecordInheritedRefresh(this);
+        if (PreservesUnnotifiedInheritedBoundaryValue(property))
+        {
+            return;
+        }
+
         SynchronizeInheritedParentRoute();
+        if (HasRetainedBoundaryValue(property))
+        {
+            ComposedStatics.RefreshRetainedBoundaryChildren(this, property);
+            return;
+        }
+
+        _contextTreeChange?.RecordInheritedRefresh(this);
         var context = BeginInheritedValueUpdate(property);
         if (GetInheritanceParent() is { } parent)
         {
-            var contributes = parent.TryReadInheritedValue(property, out var value);
+            object? value = null;
+            var contributes = CanInheritFromParent(property, parent) && parent.TryReadInheritedValue(property, out value);
             if (IsInheritedValueSourceCurrent(property, context) && ReferenceEquals(GetInheritanceParent(), parent))
             {
                 if (contributes)

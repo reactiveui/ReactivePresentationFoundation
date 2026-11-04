@@ -9,6 +9,9 @@ public partial class DependencyObject
     /// <summary>Gets whether this framework owner currently delegates inherited values to an actual parent.</summary>
     internal virtual bool HasFrameworkInheritanceParent => false;
 
+    /// <summary>Gets whether native content ownership preserves modifiers applied to inherited bases.</summary>
+    internal virtual bool PreservesInheritedModifiers => false;
+
     /// <summary>Receives an actual write to this owner's effective store before post-storage Core equality or reactive delivery.</summary>
     /// <param name="storage">The exact Core property key; compare by reference with the dependency property's Storage.</param>
     /// <param name="previous">The actual stored value immediately before acceptance, or the Core default when storage was absent.</param>
@@ -87,9 +90,24 @@ public partial class DependencyObject
 
         var modified = phase.HasMetadataCoercion || ReadSnapshotCurrentValueModifier(property, storage) is not null || TryReadAnimationOutput(property, out _);
         return source.Source == BaseValueSourceInternal.Inherited
-            ? phase.AcceptedRawPriority == ExpressionValuePriority.Inherited && modified
+            ? OwnsInheritedModifier(property, phase) && modified
             : source.Source != BaseValueSourceInternal.Default || modified;
     }
+
+    /// <summary>Checks native content ownership or a retained child edge before promoting an inherited modifier.</summary>
+    /// <param name="property">The accepting inherited identity.</param>
+    /// <param name="phase">The exact accepting publication.</param>
+    /// <returns>Whether a modifier must establish self-owned inherited storage.</returns>
+    private bool OwnsInheritedModifier(DependencyProperty property, ValuePublicationPhase phase) =>
+        phase.AcceptedRawPriority == ExpressionValuePriority.Inherited || PreservesInheritedModifier(property, phase);
+
+    /// <summary>Checks whether content ownership or retained ancestry preserves an inherited candidate's modifier.</summary>
+    /// <param name="property">The inherited candidate identity.</param>
+    /// <param name="phase">The exact accepting publication and prepared modifier composition.</param>
+    /// <returns>Whether native storage must preserve the prepared modifier.</returns>
+    private bool PreservesInheritedModifier(DependencyProperty property, ValuePublicationPhase phase) =>
+        PreservesRetainedChildModifier(property) ||
+        (PreservesInheritedModifiers && phase.HasMetadataCoercion && phase.Candidate is { HasCurrent: false, BaseReference: null });
 
     /// <summary>Preserves native inherited reads independently of a prepared current-value notification.</summary>
     /// <param name="property">The accepting property.</param>
@@ -101,6 +119,7 @@ public partial class DependencyObject
         if (phase?.Candidate is not { IsCurrent: true } candidate ||
             phase.ResolvedSource is not { Source: BaseValueSourceInternal.Inherited } ||
             !property.GetMetadata(GetType()).IsInherited || !HasFrameworkInheritanceParent ||
+            PreservesInheritedModifier(property, phase) ||
             (_localValues is CurrentValueStorage storage && storage.IsSelfInheritanceParent))
         {
             return value;

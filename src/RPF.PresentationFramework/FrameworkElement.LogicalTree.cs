@@ -514,6 +514,7 @@ public partial class FrameworkElement : IParentContext, IVisualParentContext
         }
 
         CaptureVisualContextChildren(this, ref children);
+        CaptureExistingBoundaryChildren(ref children);
         return children;
     }
 
