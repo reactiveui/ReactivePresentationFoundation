@@ -41,8 +41,8 @@ public sealed class CommonDialogModalTests
         var trace = await RunOnThread(() =>
         {
             var events = new List<string>();
-            ComponentDispatcher.EnterThreadModal += (_, _) => events.Add("enter");
-            ComponentDispatcher.LeaveThreadModal += (_, _) => events.Add("leave");
+            ComponentDispatcher.EnterThreadModal += (_, _) => events.Add("enter-nested");
+            ComponentDispatcher.LeaveThreadModal += (_, _) => events.Add("leave-nested");
             var inner = new ProbeDialog(() =>
             {
                 events.Add($"inner:{ComponentDispatcher.IsThreadModal}");
@@ -58,7 +58,40 @@ public sealed class CommonDialogModalTests
             return string.Join(',', events);
         });
 
-        await Assert.That(trace).IsEqualTo("enter,inner:True,outer:True,leave");
+        await Assert.That(trace).IsEqualTo("enter-nested,inner:True,outer:True,leave-nested");
+    }
+
+    /// <summary>The same dialog can be presented recursively without losing the outer modal state.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task SameDialogCanBeShownDuringRunDialog()
+    {
+        var (trace, result, modal) = await RunOnThread(() =>
+        {
+            var events = new List<string>();
+            ComponentDispatcher.EnterThreadModal += (_, _) => events.Add("enter");
+            ComponentDispatcher.LeaveThreadModal += (_, _) => events.Add("leave");
+            var depth = 0;
+            ProbeDialog? dialog = null;
+            dialog = new(() =>
+            {
+                var currentDepth = ++depth;
+                events.Add($"run{currentDepth}:{ComponentDispatcher.IsThreadModal}");
+                if (currentDepth == 1)
+                {
+                    events.Add($"inner-result:{dialog!.ShowDialog()}");
+                    events.Add($"outer-modal:{ComponentDispatcher.IsThreadModal}");
+                }
+
+                return currentDepth == 1;
+            });
+            var accepted = dialog.ShowDialog();
+            return (string.Join(',', events), accepted, ComponentDispatcher.IsThreadModal);
+        });
+
+        await Assert.That(trace).IsEqualTo("enter,run1:True,run2:True,inner-result:False,outer-modal:True,leave");
+        await Assert.That(result).IsTrue();
+        await Assert.That(modal).IsFalse();
     }
 
     /// <summary>A dialog failure still ends modal state and preserves the exception.</summary>

@@ -17,7 +17,7 @@ namespace RPF.Presentation.Tests;
 [NotInParallel]
 public sealed class FileDialogOwnerTests
 {
-    /// <summary>Owner input is restored on success and failure; hidden owners and reentrancy are rejected.</summary>
+    /// <summary>Owner input is restored on success and failure; hidden owners are rejected.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
     public async Task CommonDialogOwnersAndHooksAreCorrect()
@@ -42,20 +42,6 @@ public sealed class FileDialogOwnerTests
             dialog.Operation = static () => throw new IOException("dialog callback failed");
             await Assert.That(() => dialog.ShowDialog(owner)).Throws<IOException>();
             await Assert.That(owner.IsEnabled).IsTrue();
-            dialog.Operation = () =>
-            {
-                try
-                {
-                    _ = dialog.ShowDialog();
-                }
-                catch (InvalidOperationException)
-                {
-                    return true;
-                }
-
-                return false;
-            };
-            await Assert.That(dialog.ShowDialog()).IsTrue();
             dialog.Operation = static () => false;
             await Assert.That(dialog.ShowDialog(null)).IsFalse();
             dialog.Tag = "tag";

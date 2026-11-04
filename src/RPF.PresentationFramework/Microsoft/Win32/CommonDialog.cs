@@ -12,11 +12,12 @@ namespace Microsoft.Win32;
 /// <summary>Provides the canonical base contract for modal system dialogs.</summary>
 public abstract class CommonDialog
 {
+    /// <summary>Tracks nested modal use of managed owners on their dispatcher thread.</summary>
+    [ThreadStatic]
+    private static Dictionary<Window, int> _ownerScopes;
+
     /// <summary>The thread that constructed this dialog.</summary>
     private readonly Thread _thread = Thread.CurrentThread;
-
-    /// <summary>Prevents a second presentation of the same dialog during callbacks.</summary>
-    private bool _showing;
 
     /// <summary>Gets or sets application data attached to this dialog.</summary>
     public object Tag { get; set; }
@@ -207,6 +208,30 @@ public abstract class CommonDialog
         return null;
     }
 
+    /// <summary>Records a modal owner before disabling it can invoke application callbacks.</summary>
+    /// <param name="owner">The managed owner.</param>
+    private static void EnterOwnerScope(Window owner)
+    {
+        _ownerScopes ??= [];
+        _ = _ownerScopes.TryGetValue(owner, out var count);
+        _ownerScopes[owner] = count + 1;
+    }
+
+    /// <summary>Refreshes an owner's binding only when its last modal scope has ended.</summary>
+    /// <param name="owner">The managed owner.</param>
+    private static void ExitOwnerScope(Window owner)
+    {
+        var remaining = _ownerScopes[owner] - 1;
+        if (remaining != 0)
+        {
+            _ownerScopes[owner] = remaining;
+            return;
+        }
+
+        _ = _ownerScopes.Remove(owner);
+        System.Windows.Data.BindingOperations.GetBindingExpressionBase(owner, UIElement.IsEnabledProperty)?.UpdateTarget();
+    }
+
     /// <summary>Uses the active HWND or a temporary hidden window for an ownerless Windows dialog.</summary>
     /// <returns>The platform result.</returns>
     private bool ShowWithWindowsDefaultOwner()
@@ -241,14 +266,14 @@ public abstract class CommonDialog
     /// <returns>The platform result.</returns>
     private bool ShowCore(Window owner, IntPtr? capturedHandle = null)
     {
-        if (_showing)
-        {
-            throw new InvalidOperationException("The dialog is already showing.");
-        }
-
         using var lifetime = RPF.Threading.DispatcherLifetime.PreventShutdown(Dispatcher.CurrentDispatcher);
         var enabled = owner?.IsEnabled ?? false;
-        _showing = true;
+        var previousOwner = DialogOwner;
+        if (owner is not null)
+        {
+            EnterOwnerScope(owner);
+        }
+
         DialogOwner = owner;
         try
         {
@@ -268,12 +293,17 @@ public abstract class CommonDialog
         }
         finally
         {
-            DialogOwner = null;
-            _showing = false;
+            DialogOwner = previousOwner;
             if (owner is not null)
             {
-                owner.SetCurrentValue(UIElement.IsEnabledProperty, enabled);
-                System.Windows.Data.BindingOperations.GetBindingExpressionBase(owner, UIElement.IsEnabledProperty)?.UpdateTarget();
+                try
+                {
+                    owner.SetCurrentValue(UIElement.IsEnabledProperty, enabled);
+                }
+                finally
+                {
+                    ExitOwnerScope(owner);
+                }
             }
         }
     }

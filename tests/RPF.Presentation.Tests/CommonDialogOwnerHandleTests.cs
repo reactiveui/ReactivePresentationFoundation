@@ -3,6 +3,8 @@
 // See the LICENSE file in the project root for full license information.
 using System.Reflection;
 using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Data;
 using System.Windows.Interop;
 using Microsoft.Win32;
 using RPF.Presentation;
@@ -48,6 +50,124 @@ public sealed class CommonDialogOwnerHandleTests
         await Assert.That(during).IsTrue();
         await Assert.That(after).IsNull();
         await Assert.That(restored).IsTrue();
+    }
+
+    /// <summary>Nested presentation restores the enclosing owner even when the inner call fails.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task NestedPresentationRestoresOwnerAfterFailure()
+    {
+        var (innerOwned, outerRestored, disabledAfterInner, ownerAfter, enabledAfter) = await RunWithOwner(new Win32Host { Handle = new(InitialHandle) }, (owner, host) =>
+        {
+            const int nestedDepth = 2;
+            var property = typeof(CommonDialog).GetProperty("DialogOwner", BindingFlags.Instance | BindingFlags.NonPublic)!;
+            var depth = 0;
+            var innerOwned = false;
+            var outerRestored = false;
+            var disabledAfterInner = false;
+            ProbeDialog? dialog = null;
+            dialog = new(handle =>
+            {
+                depth++;
+                if (depth == nestedDepth)
+                {
+                    innerOwned = ReferenceEquals(property.GetValue(dialog), owner) && !owner.IsEnabled;
+                    throw new InvalidOperationException("inner failure");
+                }
+
+                try
+                {
+                    _ = dialog!.ShowDialog(owner);
+                }
+                catch (InvalidOperationException exception) when (exception.Message == "inner failure")
+                {
+                    outerRestored = ReferenceEquals(property.GetValue(dialog), owner);
+                    disabledAfterInner = !owner.IsEnabled;
+                }
+
+                return true;
+            });
+            _ = dialog.ShowDialog(owner);
+            return (innerOwned, outerRestored, disabledAfterInner, property.GetValue(dialog), owner.IsEnabled);
+        });
+
+        await Assert.That(innerOwned).IsTrue();
+        await Assert.That(outerRestored).IsTrue();
+        await Assert.That(disabledAfterInner).IsTrue();
+        await Assert.That(ownerAfter).IsNull();
+        await Assert.That(enabledAfter).IsTrue();
+    }
+
+    /// <summary>A bound owner stays disabled until the last nested dialog returns.</summary>
+    /// <param name="sameDialog">Whether the inner and outer presentations share a dialog.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task NestedPresentationDefersOwnerBindingRefresh(bool sameDialog)
+    {
+        var (disabledAfterInner, enabledAfter) = await RunWithOwner(new Win32Host { Handle = new(InitialHandle) }, (owner, host) =>
+        {
+            var source = new Button();
+            _ = BindingOperations.SetBinding(owner, UIElement.IsEnabledProperty, new Binding(nameof(UIElement.IsEnabled)) { Source = source });
+            var disabledAfterInner = false;
+            var depth = 0;
+            ProbeDialog? outer = null;
+            var inner = new ProbeDialog(static handle => false);
+            outer = new(handle =>
+            {
+                depth++;
+                if (depth != 1)
+                {
+                    return true;
+                }
+
+                _ = (sameDialog ? outer! : inner).ShowDialog(owner);
+                disabledAfterInner = !owner.IsEnabled;
+                return true;
+            });
+            _ = outer.ShowDialog(owner);
+            return (disabledAfterInner, owner.IsEnabled);
+        });
+
+        await Assert.That(disabledAfterInner).IsTrue();
+        await Assert.That(enabledAfter).IsTrue();
+    }
+
+    /// <summary>Owner restoration callbacks may open another dialog without corrupting modal scopes.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task OwnerRestorationCanReenterDialog()
+    {
+        const int expectedRuns = 2;
+        var (runs, restored, after) = await RunWithOwner(new Win32Host { Handle = new(InitialHandle) }, (owner, host) =>
+        {
+            var runs = 0;
+            var reentered = false;
+            var restored = false;
+            var dialog = new ProbeDialog(handle =>
+            {
+                runs++;
+                return true;
+            });
+            owner.IsEnabledChanged += (sender, args) =>
+            {
+                if (args.NewValue is not true || reentered)
+                {
+                    return;
+                }
+
+                reentered = true;
+                _ = dialog.ShowDialog(owner);
+                restored = owner.IsEnabled;
+            };
+            _ = dialog.ShowDialog(owner);
+            return (runs, restored, owner.IsEnabled);
+        });
+
+        await Assert.That(runs).IsEqualTo(expectedRuns);
+        await Assert.That(restored).IsTrue();
+        await Assert.That(after).IsTrue();
     }
 
     /// <summary>Resolves the owner handle before modal callbacks, as WPF does.</summary>
