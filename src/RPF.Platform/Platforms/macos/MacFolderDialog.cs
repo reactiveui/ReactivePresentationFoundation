@@ -2,7 +2,6 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
-using System.IO;
 using System.Windows.Threading;
 using AppKit;
 using Foundation;
@@ -97,12 +96,8 @@ internal static class MacFolderDialog
     /// <param name="model">The folder dialog options.</param>
     /// <param name="client">The identifier captured when configuring the dialog.</param>
     /// <returns>An existing initial directory, or null.</returns>
-    private static string? InitialDirectory(OpenFolderDialog model, Guid? client)
-    {
-        return Directory.Exists(model.InitialDirectory)
-            ? Path.GetFullPath(model.InitialDirectory)
-            : History.ChooseInitial(client, model.InitialDirectory, model.DefaultDirectory);
-    }
+    private static string? InitialDirectory(OpenFolderDialog model, Guid? client) =>
+        History.ChooseInitial(client, model.InitialDirectory, model.DefaultDirectory);
 
     /// <summary>Runs a panel without starving the managed dispatcher.</summary>
     /// <param name="panel">The configured panel.</param>

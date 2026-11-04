@@ -46,6 +46,7 @@ internal static class FolderDialogPlaces
             var path = KnownFolders.TryGetValue(place.KnownFolder, out var folder)
                 ? Environment.GetFolderPath(folder, Environment.SpecialFolderOption.DoNotVerify)
                 : place.Path;
+            UnixFileSystemPath.Validate(path);
             if (Directory.Exists(path))
             {
                 paths.Add(Path.IsPathFullyQualified(path) ? path : Path.GetFullPath(path));

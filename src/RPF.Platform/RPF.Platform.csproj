@@ -20,6 +20,7 @@
   <ItemGroup>
     <Compile Include="../RPF.PresentationFramework/Microsoft/Win32/DialogClientStateStore.cs" Link="DialogClientStateStore.cs" />
     <Compile Include="../RPF.PresentationFramework/Microsoft/Win32/FolderDialogNameSyntax.cs" Link="FolderDialogNameSyntax.cs" />
+    <Compile Include="../RPF.PresentationFramework/Microsoft/Win32/UnixFileSystemPath.cs" Link="UnixFileSystemPath.cs" />
     <ProjectReference Include="../RPF.Platform.Input/RPF.Platform.Input.csproj" />
     <ProjectReference Include="../RPF.Gpu/RPF.Gpu.csproj" />
     <Using Include="RPF.Gpu" />

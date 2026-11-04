@@ -15,22 +15,7 @@ internal static class GtkFileSystemPath
 
     /// <summary>Rejects managed paths that would change when encoded for the Unix filesystem.</summary>
     /// <param name="path">The managed path to validate, if any.</param>
-    internal static void Validate(string? path)
-    {
-        if (string.IsNullOrEmpty(path))
-        {
-            return;
-        }
-
-        try
-        {
-            _ = StrictUtf8.GetByteCount(path);
-        }
-        catch (EncoderFallbackException exception)
-        {
-            throw new IOException("The filesystem path cannot be represented as a .NET UTF-8 path.", exception);
-        }
-    }
+    internal static void Validate(string? path) => UnixFileSystemPath.Validate(path);
 
     /// <summary>Decodes a borrowed, null-terminated native path.</summary>
     /// <param name="path">The native filesystem bytes.</param>

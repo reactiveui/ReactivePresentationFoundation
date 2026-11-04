@@ -39,6 +39,7 @@ internal sealed class FolderDialogNameState
     /// <param name="multiselect">Whether multiple folder names can be submitted.</param>
     internal FolderDialogNameState(string hint, string? initialDirectory, bool multiselect = false)
     {
+        UnixFileSystemPath.Validate(hint);
         Text = hint;
         _folder = initialDirectory;
         _multiselect = multiselect;
@@ -51,6 +52,7 @@ internal sealed class FolderDialogNameState
     /// <param name="folder">The chooser's current folder.</param>
     internal void FolderChanged(string? folder)
     {
+        UnixFileSystemPath.Validate(folder);
         if (folder is null || SamePath(_folder, folder))
         {
             return;
@@ -69,6 +71,12 @@ internal sealed class FolderDialogNameState
     internal void SelectionChanged(string? currentFolder, string[] selected)
     {
         ArgumentNullException.ThrowIfNull(selected);
+        UnixFileSystemPath.Validate(currentFolder);
+        foreach (var path in selected)
+        {
+            UnixFileSystemPath.Validate(path);
+        }
+
         if (selected.Length == 1 && SamePath(selected[0], currentFolder))
         {
             return;
@@ -111,12 +119,18 @@ internal sealed class FolderDialogNameState
     internal bool TryResolve(string? currentFolder, string[] nativeSelection, out string[] names)
     {
         ArgumentNullException.ThrowIfNull(nativeSelection);
+        UnixFileSystemPath.Validate(currentFolder);
         if (_source == Selection && SamePath(_selectionFolder, currentFolder))
         {
             return TryResolveSelection(nativeSelection, out names);
         }
 
         names = [];
+        if (_source == Entry)
+        {
+            UnixFileSystemPath.Validate(Text);
+        }
+
         try
         {
             var path = ResolveEntryPath(currentFolder);
@@ -214,6 +228,7 @@ internal sealed class FolderDialogNameState
         var selection = nativeSelection.Length > 0 ? nativeSelection : _selection;
         foreach (var name in selection)
         {
+            UnixFileSystemPath.Validate(name);
             if (!Directory.Exists(name))
             {
                 names = [];

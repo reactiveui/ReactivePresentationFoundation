@@ -2,6 +2,7 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.IO;
+using Microsoft.Win32;
 
 namespace RPF.Platform;
 
@@ -22,6 +23,7 @@ internal static class FolderDialogSelection
         for (var index = 0; index < names.Length; index++)
         {
             var name = names[index];
+            UnixFileSystemPath.Validate(name);
             if (Directory.Exists(name))
             {
                 names[index] = Directory.ResolveLinkTarget(name, returnFinalTarget: true)?.FullName ?? name;

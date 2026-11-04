@@ -2,6 +2,7 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Collections.Concurrent;
+using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using Microsoft.Win32;
 
@@ -59,7 +60,7 @@ internal sealed class FolderDialogHistory
     /// <returns>The absolute directory path, or null when no hint exists.</returns>
     internal string? ChooseInitial(Guid? client, string initial, string fallback)
     {
-        if (Directory.Exists(initial))
+        if (DirectoryExists(initial))
         {
             return Path.GetFullPath(initial);
         }
@@ -70,11 +71,20 @@ internal sealed class FolderDialogHistory
             _ = _directories.TryGetValue(value, out remembered);
         }
 
-        if (Directory.Exists(remembered))
+        if (DirectoryExists(remembered))
         {
             return Path.GetFullPath(remembered);
         }
 
-        return Directory.Exists(fallback) ? Path.GetFullPath(fallback) : null;
+        return DirectoryExists(fallback) ? Path.GetFullPath(fallback) : null;
+    }
+
+    /// <summary>Checks a used directory without allowing lossy Unix path conversion.</summary>
+    /// <param name="path">The directory path, if any.</param>
+    /// <returns>Whether the directory exists.</returns>
+    private static bool DirectoryExists([NotNullWhen(true)] string? path)
+    {
+        UnixFileSystemPath.Validate(path);
+        return Directory.Exists(path);
     }
 }
