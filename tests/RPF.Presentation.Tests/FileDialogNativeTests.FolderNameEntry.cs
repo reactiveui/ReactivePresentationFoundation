@@ -28,17 +28,43 @@ public sealed partial class FileDialogNativeTests
             var pending = VerifyPendingFolderNavigation(root.FullName);
             var relative = VerifyRelativeInitialFolders(root.FullName);
             var trailingLink = VerifyTrailingFolderLink(root.FullName);
+            var ancestorLink = VerifyAncestorFolderLink(root.FullName);
             await names;
             await multipleNames;
             await delayed;
             await pending;
             await relative;
             await trailingLink;
+            await ancestorLink;
         }
         finally
         {
             root.Delete(recursive: true);
         }
+    }
+
+    /// <summary>Checks a relative link target beneath a symlinked ancestor in the real chooser.</summary>
+    /// <param name="root">The temporary root.</param>
+    /// <returns>The assertion task.</returns>
+    private static async Task VerifyAncestorFolderLink(string root)
+    {
+        const string TargetName = "actual target";
+        var actual = Directory.CreateDirectory(Path.Combine(root, "physical ancestor")).FullName;
+        var parent = Directory.CreateDirectory(Path.Combine(actual, "parent")).FullName;
+        var target = Directory.CreateDirectory(Path.Combine(actual, TargetName)).FullName;
+        _ = Directory.CreateDirectory(Path.Combine(root, TargetName));
+        var alias = Path.Combine(root, "parent alias");
+        _ = Directory.CreateSymbolicLink(alias, parent);
+        _ = Directory.CreateSymbolicLink(Path.Combine(parent, "leaf"), Path.Combine("..", TargetName));
+        var selected = Path.Combine(alias, "leaf");
+        var resolved = ExerciseTypedFolderName(string.Empty, root, selected, enter: false);
+        var retained = ExerciseTypedFolderName(string.Empty, root, selected, enter: false, dereference: false);
+        await Assert.That(resolved.Result).IsTrue();
+        await Assert.That(resolved.Name).IsEqualTo(target);
+        await Assert.That(resolved.Observed).IsEqualTo(target);
+        await Assert.That(retained.Result).IsTrue();
+        await Assert.That(retained.Name).IsEqualTo(selected);
+        await Assert.That(retained.Observed).IsEqualTo(selected);
     }
 
     /// <summary>Checks a typed directory link with a trailing separator in both link modes.</summary>
@@ -75,6 +101,7 @@ public sealed partial class FileDialogNativeTests
         var pending = VerifyPendingFolderNavigation(root);
         var relative = VerifyRelativeInitialFolders(root);
         var trailingLink = VerifyTrailingFolderLink(root);
+        var ancestorLink = VerifyAncestorFolderLink(root);
         await names;
         await paths;
         await recent;
@@ -83,6 +110,7 @@ public sealed partial class FileDialogNativeTests
         await pending;
         await relative;
         await trailingLink;
+        await ancestorLink;
     }
 
     /// <summary>Verifies that the initial name and displayed directory remain independent.</summary>

@@ -1,13 +1,15 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.ComponentModel;
 using System.IO;
+using System.Runtime.InteropServices;
 using System.Text;
 
 namespace Microsoft.Win32;
 
 /// <summary>Validates managed paths before Unix filesystem or native string conversion.</summary>
-internal static class UnixFileSystemPath
+internal static partial class UnixFileSystemPath
 {
     /// <summary>Rejects UTF-16 that cannot round-trip as UTF-8.</summary>
     private static readonly UTF8Encoding StrictUtf8 = new(false, true);
@@ -36,6 +38,27 @@ internal static class UnixFileSystemPath
     /// <returns>The final link target, or the original path when it is not a link.</returns>
     internal static string ResolveDirectoryLink(string path)
     {
+        var lookup = TrimDirectorySeparators(path);
+        if (new DirectoryInfo(lookup).LinkTarget is null)
+        {
+            return path;
+        }
+
+        if (OperatingSystem.IsWindows())
+        {
+            return Directory.ResolveLinkTarget(lookup, returnFinalTarget: true)?.FullName ?? path;
+        }
+
+        var actual = ResolveCanonicalPath(lookup, out var error)
+            ?? throw new IOException("The selected directory link could not be resolved.", new Win32Exception(error));
+        return PreserveEquivalentSpelling(lookup, actual);
+    }
+
+    /// <summary>Removes trailing separators without changing a filesystem root.</summary>
+    /// <param name="path">The path used for link lookup.</param>
+    /// <returns>The trimmed path.</returns>
+    private static string TrimDirectorySeparators(string path)
+    {
         var lookup = path;
         while (Path.EndsInDirectorySeparator(lookup))
         {
@@ -48,6 +71,71 @@ internal static class UnixFileSystemPath
             lookup = trimmed;
         }
 
-        return Directory.ResolveLinkTarget(lookup, returnFinalTarget: true)?.FullName ?? path;
+        return lookup;
+    }
+
+    /// <summary>Retains the previous link spelling only when it identifies the same physical target.</summary>
+    /// <param name="path">The selected link.</param>
+    /// <param name="actual">The successfully resolved physical target.</param>
+    /// <returns>The equivalent original spelling or the physical target.</returns>
+    private static string PreserveEquivalentSpelling(string path, string actual)
+    {
+        try
+        {
+            var candidate = Directory.ResolveLinkTarget(path, returnFinalTarget: true)?.FullName;
+            return candidate is not null && string.Equals(ResolveCanonicalPath(candidate, out _), actual, StringComparison.Ordinal)
+                ? candidate
+                : actual;
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            // The optional lexical candidate can traverse an unrelated, invalid path.
+            return actual;
+        }
+    }
+
+    /// <summary>Resolves an existing Unix path using filesystem component semantics.</summary>
+    /// <param name="path">The path to resolve.</param>
+    /// <param name="error">The native error if resolution fails.</param>
+    /// <returns>The strictly decoded path, or null when the native call fails.</returns>
+    private static unsafe string? ResolveCanonicalPath(string path, out int error)
+    {
+        var resolved = NativeMethods.RealPath(path, 0);
+        error = resolved == 0 ? Marshal.GetLastPInvokeError() : 0;
+        if (resolved == 0)
+        {
+            return null;
+        }
+
+        try
+        {
+            return StrictUtf8.GetString(MemoryMarshal.CreateReadOnlySpanFromNullTerminated((byte*)resolved));
+        }
+        catch (DecoderFallbackException exception)
+        {
+            throw new IOException("The filesystem path cannot be represented as a .NET UTF-8 path.", exception);
+        }
+        finally
+        {
+            NativeMethods.Free(resolved);
+        }
+    }
+
+    /// <summary>Declares Unix path-resolution and buffer-lifetime operations.</summary>
+    private static partial class NativeMethods
+    {
+        /// <summary>Resolves a path into an allocated native buffer.</summary>
+        /// <param name="path">The path to resolve.</param>
+        /// <param name="buffer">Zero requests an allocated result.</param>
+        /// <returns>The allocated result or zero on failure.</returns>
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libc", EntryPoint = "realpath", StringMarshalling = StringMarshalling.Utf8, SetLastError = true)]
+        internal static partial nint RealPath(string path, nint buffer);
+
+        /// <summary>Frees a buffer returned by path resolution.</summary>
+        /// <param name="buffer">The native buffer.</param>
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libc", EntryPoint = "free")]
+        internal static partial void Free(nint buffer);
     }
 }

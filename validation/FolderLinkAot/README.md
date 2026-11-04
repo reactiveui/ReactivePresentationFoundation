@@ -1,0 +1,10 @@
+# Folder-link Native AOT validation
+
+This focused TUnit fixture links the production Unix path and folder-selection code. It checks a relative symbolic-link target beneath a linked ancestor with `DereferenceLinks` enabled and disabled, and verifies that dynamic code is unavailable.
+
+```sh
+dotnet publish validation/FolderLinkAot/FolderLinkAot.csproj -c Release -r linux-x64 --self-contained true
+./validation/FolderLinkAot/bin/Release/net10.0/linux-x64/publish/FolderLinkAot
+```
+
+The strict Linux Native AOT executable passed on Fedora 45 WSL. The fixture also built as managed code on Windows. The macOS target cross-compiled as part of `RPF.Platform`, but native macOS and Windows Native AOT execution were not tested. This focused fixture does not establish Native AOT support for the full folder-dialog application; see the [GTK folder-dialog smoke test](../FileDialogs/AotSmoke/README.md).
