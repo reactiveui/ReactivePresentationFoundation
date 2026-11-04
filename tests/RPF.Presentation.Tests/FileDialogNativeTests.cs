@@ -85,19 +85,7 @@ public sealed partial class FileDialogNativeTests
         {
             try
             {
-                if (Environment.GetEnvironmentVariable("RPF_ROOT_TREE_FOCUSED_TESTS") == "1")
-                {
-                    folderTests = VerifyFolderRootTreeScenario();
-                }
-                else if (Environment.GetEnvironmentVariable("RPF_FOLDER_NAME_FOCUSED_TESTS") == "1")
-                {
-                    folderTests = VerifyFocusedFolderNames();
-                }
-                else
-                {
-                    folderTests = ExecuteNativeScenarios();
-                    VerifyApplicationOwners();
-                }
+                folderTests = ExecuteSelectedNativeScenarios();
             }
             catch (Exception exception)
             {
@@ -117,6 +105,30 @@ public sealed partial class FileDialogNativeTests
         }
 
         ExceptionDispatchInfo.Capture(failure).Throw();
+    }
+
+    /// <summary>Runs the selected native scenarios on the GTK owner thread.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    private static Task ExecuteSelectedNativeScenarios()
+    {
+        if (Environment.GetEnvironmentVariable("RPF_ROOT_SYNC_FOCUSED_TESTS") == "1")
+        {
+            return VerifyFocusedRootSync();
+        }
+
+        if (Environment.GetEnvironmentVariable("RPF_ROOT_TREE_FOCUSED_TESTS") == "1")
+        {
+            return VerifyFolderRootTreeScenario();
+        }
+
+        if (Environment.GetEnvironmentVariable("RPF_FOLDER_NAME_FOCUSED_TESTS") == "1")
+        {
+            return VerifyFocusedFolderNames();
+        }
+
+        var tests = ExecuteNativeScenarios();
+        VerifyApplicationOwners();
+        return tests;
     }
 
     /// <summary>Runs every native scenario on one dedicated GTK owner thread.</summary>

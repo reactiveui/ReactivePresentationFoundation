@@ -10,6 +10,28 @@ namespace RPF.Presentation.Tests;
 /// <summary>Exercises real GTK chooser windows on an isolated Linux display.</summary>
 public sealed partial class FileDialogNativeTests
 {
+    /// <summary>Checks synchronization with hidden folders both excluded and included.</summary>
+    /// <returns>The assertion task.</returns>
+    private static async Task VerifyFocusedRootSync()
+    {
+        var root = Directory.CreateTempSubdirectory("rpf-native-root-sync-");
+        try
+        {
+            var hiddenOff = new FolderTreeSyncProbe(root.FullName);
+            var offResult = Drive(() => hiddenOff.Dialog.ShowDialog(), hiddenOff.Step);
+            var hiddenOn = new FolderTreeSyncProbe(root.FullName, showHidden: true);
+            var onResult = Drive(() => hiddenOn.Dialog.ShowDialog(), hiddenOn.Step);
+            await Assert.That(hiddenOff.ShowHidden).IsFalse();
+            await Assert.That(hiddenOn.ShowHidden).IsTrue();
+            await VerifyFolderRootTreeSync(hiddenOff.Observations(offResult));
+            await VerifyFolderRootTreeSync(hiddenOn.Observations(onResult));
+        }
+        finally
+        {
+            root.Delete(recursive: true);
+        }
+    }
+
     /// <summary>Navigates the chooser externally and then navigates through its root tree.</summary>
     /// <param name="parent">The temporary parent directory.</param>
     /// <returns>The native synchronization observations.</returns>
@@ -17,7 +39,7 @@ public sealed partial class FileDialogNativeTests
     {
         var probe = new FolderTreeSyncProbe(parent);
         var result = Drive(() => probe.Dialog.ShowDialog(), probe.Step);
-        return (result, probe.InitialDeep, probe.RootSelected, probe.DeepSelected, probe.OutsideCleared, probe.HiddenCleared, probe.TreeNavigation);
+        return probe.Observations(result);
     }
 
     /// <summary>Checks observations after navigation from both chooser and tree.</summary>
@@ -142,7 +164,8 @@ public sealed partial class FileDialogNativeTests
 
         /// <summary>Initializes a new instance of the <see cref="FolderTreeSyncProbe"/> class.</summary>
         /// <param name="parent">The test parent folder.</param>
-        internal FolderTreeSyncProbe(string parent)
+        /// <param name="showHidden">Whether to force hidden folders visible.</param>
+        internal FolderTreeSyncProbe(string parent, bool showHidden = false)
         {
             _parent = parent;
             _root = Directory.CreateDirectory(Path.Combine(parent, "sync-root")).FullName;
@@ -150,7 +173,7 @@ public sealed partial class FileDialogNativeTests
             _deep = Directory.CreateDirectory(Path.Combine(_child, "deep")).FullName;
             _hidden = Directory.CreateDirectory(Path.Combine(_root, ".hidden")).FullName;
             _outside = Directory.CreateDirectory(Path.Combine(parent, "outside")).FullName;
-            Dialog = new() { RootDirectory = _root, InitialDirectory = _deep, ShowHiddenItems = false, AddToRecent = false };
+            Dialog = new() { RootDirectory = _root, InitialDirectory = _deep, ShowHiddenItems = showHidden, AddToRecent = false };
         }
 
         /// <summary>Gets the dialog under test.</summary>
@@ -168,11 +191,20 @@ public sealed partial class FileDialogNativeTests
         /// <summary>Gets whether navigation outside the root cleared selection.</summary>
         internal bool OutsideCleared { get; private set; }
 
-        /// <summary>Gets whether a hidden folder cleared selection.</summary>
-        internal bool HiddenCleared { get; private set; }
+        /// <summary>Gets whether hidden-folder selection matches chooser visibility.</summary>
+        internal bool HiddenSelectionMatchesVisibility { get; private set; }
+
+        /// <summary>Gets the chooser's effective hidden-folder visibility.</summary>
+        internal bool ShowHidden { get; private set; }
 
         /// <summary>Gets whether tree navigation remained stable.</summary>
         internal bool TreeNavigation { get; private set; }
+
+        /// <summary>Collects the navigation observations.</summary>
+        /// <param name="result">The dialog result.</param>
+        /// <returns>The observations.</returns>
+        internal (bool? Result, bool InitialDeep, bool Root, bool Deep, bool Outside, bool Hidden, bool TreeNavigation) Observations(bool? result) =>
+            (result, InitialDeep, RootSelected, DeepSelected, OutsideCleared, HiddenSelectionMatchesVisibility, TreeNavigation);
 
         /// <summary>Advances the native chooser probe.</summary>
         /// <param name="window">The chooser window.</param>
@@ -188,33 +220,39 @@ public sealed partial class FileDialogNativeTests
             var current = CurrentFolder(window);
             if (tick == DiagnosticTick)
             {
-                throw new InvalidOperationException($"Folder tree synchronization stalled at stage {_stage}, folder {current}.");
+                var diagnosticTree = FindRootTree(NativeMethods.ExtraWidget(window));
+                var first = diagnosticTree == 0 ? null : TreeRowFolder(diagnosticTree, "0:0");
+                var second = diagnosticTree == 0 ? null : TreeRowFolder(diagnosticTree, "0:1");
+                throw new InvalidOperationException(
+                    $"Folder tree synchronization stalled at stage {_stage}, folder {current}, " +
+                    $"show-hidden {NativeMethods.HiddenChooserGet(window)}, first {first}, second {second}.");
             }
 
             var tree = FindRootTree(NativeMethods.ExtraWidget(window));
-            if (tree == 0 || tick < SelectionTick)
+            if (tree == 0 || tick < SelectionTick || ChildTreePath(tree) is not { } childPath)
             {
                 return;
             }
 
-            Advance(window, tree, current);
+            Advance(window, tree, current, childPath);
         }
 
         /// <summary>Handles each navigation stage after the GTK chooser is ready.</summary>
         /// <param name="window">The chooser.</param>
         /// <param name="tree">The tree widget.</param>
         /// <param name="current">The current folder.</param>
-        private void Advance(nint window, nint tree, string? current)
+        /// <param name="childPath">The current tree path of the visible child.</param>
+        private void Advance(nint window, nint tree, string? current, string childPath)
         {
             if (_stage > DeepRequested)
             {
-                AdvanceAfterDeep(window, tree, current);
+                AdvanceAfterDeep(window, tree, current, childPath);
                 return;
             }
 
             if (_stage == 0 && SettleAt(current, _deep, ref _settled, SettleTicks))
             {
-                InitialDeep = IsOnlyTreePathSelected(tree, "0:0:0");
+                InitialDeep = IsOnlyTreePathSelected(tree, $"{childPath}:0");
                 _ = NativeMethods.SetCurrentFolder(window, _parent);
                 _stage = ParentRequested;
             }
@@ -231,7 +269,7 @@ public sealed partial class FileDialogNativeTests
             }
             else if (_stage == DeepRequested && SettleAt(current, _deep, ref _settled, SettleTicks))
             {
-                DeepSelected = IsOnlyTreePathSelected(tree, "0:0:0");
+                DeepSelected = IsOnlyTreePathSelected(tree, $"{childPath}:0");
                 _ = NativeMethods.SetCurrentFolder(window, _outside);
                 _stage = OutsideRequested;
             }
@@ -241,7 +279,8 @@ public sealed partial class FileDialogNativeTests
         /// <param name="window">The chooser.</param>
         /// <param name="tree">The tree widget.</param>
         /// <param name="current">The current folder.</param>
-        private void AdvanceAfterDeep(nint window, nint tree, string? current)
+        /// <param name="childPath">The current tree path of the visible child.</param>
+        private void AdvanceAfterDeep(nint window, nint tree, string? current, string childPath)
         {
             if (_stage == OutsideRequested && SettleAt(current, _outside, ref _settled, SettleTicks))
             {
@@ -251,15 +290,31 @@ public sealed partial class FileDialogNativeTests
             }
             else if (_stage == HiddenRequested && SettleAt(current, _hidden, ref _settled, SettleTicks))
             {
-                HiddenCleared = NativeMethods.CountSelectedTreeRows(NativeMethods.TreeSelection(tree)) == 0;
-                ExpandAndSelect(tree, "0", "0:0");
+                ShowHidden = NativeMethods.HiddenChooserGet(window) != 0;
+                HiddenSelectionMatchesVisibility = ShowHidden
+                    ? TreeRowFolder(tree, "0:0") == _hidden && IsOnlyTreePathSelected(tree, "0:0")
+                    : NativeMethods.CountSelectedTreeRows(NativeMethods.TreeSelection(tree)) == 0;
+                ExpandAndSelect(tree, "0", childPath);
                 _stage = TreeRequested;
             }
             else if (_stage == TreeRequested && SettleAt(current, _child, ref _settled, SettleTicks))
             {
-                TreeNavigation = IsOnlyTreePathSelected(tree, "0:0");
+                TreeNavigation = IsOnlyTreePathSelected(tree, childPath);
                 NativeMethods.Respond(window, Cancel);
             }
+        }
+
+        /// <summary>Finds the child row regardless of hidden-folder visibility.</summary>
+        /// <param name="tree">The tree widget.</param>
+        /// <returns>The child tree path when its row has loaded.</returns>
+        private string? ChildTreePath(nint tree)
+        {
+            if (TreeRowFolder(tree, "0:0") == _child)
+            {
+                return "0:0";
+            }
+
+            return TreeRowFolder(tree, "0:1") == _child ? "0:1" : null;
         }
     }
 }
