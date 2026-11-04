@@ -39,12 +39,12 @@ public sealed class RepeatBehaviorConverter : TypeConverter
 
             if (stringValue.Length > 0 && stringValue[^1] == 'x')
             {
-                var count = (double)TypeDescriptor.GetConverter(typeof(double)).ConvertFrom(td, cultureInfo, stringValue.TrimEnd('x'));
+                var count = (double)RPF.RuntimeTypeRegistry.GetConverter(typeof(double)).ConvertFrom(td, cultureInfo, stringValue.TrimEnd('x'));
                 return new RepeatBehavior(count);
             }
         }
 
-        var duration = (TimeSpan)TypeDescriptor.GetConverter(typeof(TimeSpan)).ConvertFrom(td, cultureInfo, stringValue);
+        var duration = (TimeSpan)RPF.RuntimeTypeRegistry.GetConverter(typeof(TimeSpan)).ConvertFrom(td, cultureInfo, stringValue);
         return new RepeatBehavior(duration);
     }
 

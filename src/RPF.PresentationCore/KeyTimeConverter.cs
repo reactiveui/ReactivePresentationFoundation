@@ -89,7 +89,7 @@ public class KeyTimeConverter : TypeConverter
         // Deliberately indexes empty text to preserve the source-guided exception.
         if (text[^1] == '%')
         {
-            var percent = (double)TypeDescriptor.GetConverter(typeof(double)).ConvertFrom(
+            var percent = (double)RPF.RuntimeTypeRegistry.GetConverter(typeof(double)).ConvertFrom(
                 typeDescriptorContext,
                 cultureInfo,
                 text.TrimEnd('%'));
@@ -101,7 +101,7 @@ public class KeyTimeConverter : TypeConverter
             return KeyTime.FromPercent(percent == PercentScale ? 1.0 : percent / PercentScale);
         }
 
-        var timeSpan = (TimeSpan)TypeDescriptor.GetConverter(typeof(TimeSpan)).ConvertFrom(
+        var timeSpan = (TimeSpan)RPF.RuntimeTypeRegistry.GetConverter(typeof(TimeSpan)).ConvertFrom(
             typeDescriptorContext,
             cultureInfo,
             text);
@@ -149,7 +149,7 @@ public class KeyTimeConverter : TypeConverter
 
         if (keyTime.Type == KeyTimeType.Percent)
         {
-            var percent = (string)TypeDescriptor.GetConverter(typeof(double)).ConvertTo(
+            var percent = (string)RPF.RuntimeTypeRegistry.GetConverter(typeof(double)).ConvertTo(
                 typeDescriptorContext,
                 cultureInfo,
                 keyTime.Percent * PercentScale,
@@ -157,7 +157,7 @@ public class KeyTimeConverter : TypeConverter
             return $"{percent}%";
         }
 
-        return TypeDescriptor.GetConverter(typeof(TimeSpan)).ConvertTo(
+        return RPF.RuntimeTypeRegistry.GetConverter(typeof(TimeSpan)).ConvertTo(
             typeDescriptorContext,
             cultureInfo,
             keyTime.TimeSpan,

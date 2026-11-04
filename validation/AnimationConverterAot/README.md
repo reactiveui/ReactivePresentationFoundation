@@ -1,0 +1,12 @@
+# Animation converter Native AOT validation
+
+This TUnit fixture links the production `KeyTime` and `RepeatBehavior` converters, their value types, and the runtime type registry. It verifies culture-sensitive number and duration conversions, late `TypeDescriptionProvider` installation and removal, and forwarding of the caller's context and culture. The fixture disables the assembly-wide registration generator so it can exercise this bounded converter path independently of the remaining full-application AOT regression.
+
+```sh
+dotnet publish validation/AnimationConverterAot/AnimationConverterAot.csproj -c Release -r linux-x64 --self-contained true
+./validation/AnimationConverterAot/bin/Release/net10.0/linux-x64/publish/AnimationConverterAot
+dotnet run --project validation/AnimationConverterAot/AnimationConverterAot.csproj -c Release -p:PublishAot=false -p:IsAotCompatible=false
+dotnet run --project validation/AnimationConverterAot/AnimationConverterAot.csproj -c Release -p:PublishAot=false -p:IsAotCompatible=false -p:DefineConstants=RPF_REGISTERED_TYPES_ONLY
+```
+
+The strict `linux-x64` Native AOT executable passed on Fedora 45 WSL, and both managed modes passed on Windows. The Windows Native AOT publish could not run because the C++ platform linker was unavailable. A `net10.0-macos` platform build cross-compiled on Windows; native macOS execution was not verified. This fixture does not establish Native AOT support for the full framework or folder-dialog application.

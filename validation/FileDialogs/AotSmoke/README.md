@@ -4,6 +4,8 @@ This opt-in TUnit executable exercises `OpenFolderDialog.ShowDialog` with a real
 
 The strict Native AOT publish currently fails on `main`. A clean Linux source snapshot of `a533219fa` reproduces trimming and AOT analysis errors after the runtime-registration generator change, so the earlier passing run below does not establish current Native AOT support. The generated registrations root converter metadata and reflection-dependent paths; restoring this gate requires preserving converter and provider behavior as well as addressing the remaining diagnostics.
 
+The `KeyTime` and `RepeatBehavior` converters now use registered built-in converters for their number and duration lookups; a separate [focused Native AOT fixture](../../AnimationConverterAot/README.md) checks those paths and custom providers. The complete folder smoke publish still requires the other registration and reflection diagnostics to be resolved.
+
 ```sh
 dotnet publish validation/FileDialogs/AotSmoke/RPF.FileDialogs.AotSmoke.csproj -c Release -f net10.0 -r linux-x64 --self-contained true -p:IlcTreatWarningsAsErrors=true
 data=$(mktemp -d /tmp/rpf-dialog-test-data-XXXXXX)
