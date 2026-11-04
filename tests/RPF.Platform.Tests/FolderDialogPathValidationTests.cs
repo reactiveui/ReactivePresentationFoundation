@@ -23,6 +23,10 @@ public sealed class FolderDialogPathValidationTests
             entry.EntryChanged(invalid);
             await Assert.That(() => entry.TryResolve(folders.Root, [], out _)).Throws<IOException>();
 
+            var edited = new FolderDialogNameState(folders.Valid, folders.Root);
+            await Assert.That(() => edited.EntryChanged("other", path)).Throws<IOException>();
+            await Assert.That(edited.Text).IsEqualTo(folders.Valid);
+
             var relative = new FolderDialogNameState("child", folders.Root);
             await Assert.That(() => relative.TryResolve(path, [], out _)).Throws<IOException>();
 

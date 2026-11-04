@@ -209,7 +209,7 @@ internal sealed partial class MacFolderDialogAccessory : IDisposable
             return;
         }
 
-        Capture(() => _state.EntryChanged(_entry.StringValue));
+        Capture(() => _state.EntryChanged(_entry.StringValue, _panel.DirectoryUrl?.Path));
     }
 
     /// <summary>Reflects the panel selection in the name entry.</summary>

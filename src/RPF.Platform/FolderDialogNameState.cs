@@ -99,8 +99,15 @@ internal sealed class FolderDialogNameState
 
     /// <summary>Records a user edit to the entry.</summary>
     /// <param name="text">The edited text.</param>
-    internal void EntryChanged(string text)
+    /// <param name="currentFolder">The panel folder when the edit was made, if known.</param>
+    internal void EntryChanged(string text, string? currentFolder = null)
     {
+        UnixFileSystemPath.Validate(currentFolder);
+        if (currentFolder is not null)
+        {
+            _folder = currentFolder;
+        }
+
         Text = text;
         _source = Entry;
         _selection = [];
@@ -216,12 +223,13 @@ internal sealed class FolderDialogNameState
         return true;
     }
 
-    /// <summary>Reconciles a selected child with the folder observed at acceptance.</summary>
+    /// <summary>Reconciles the entry and selection with the folder observed at acceptance.</summary>
     /// <param name="folder">The current folder.</param>
     /// <param name="selection">The current native selection.</param>
     private void ReconcileNavigation(string? folder, string[] selection)
     {
-        if (_source != Selection || folder is null || SamePath(_selectionFolder, folder))
+        var previous = _source == Selection ? _selectionFolder : _folder;
+        if (folder is null || SamePath(previous, folder))
         {
             return;
         }

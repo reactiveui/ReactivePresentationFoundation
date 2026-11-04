@@ -195,10 +195,77 @@ public sealed class FolderDialogNameStateTests
         await Assert.That(names).IsEquivalentTo(new[] { folders.Second });
         await Assert.That(state.Text).IsEqualTo(SecondName);
 
+        var selected = new FolderDialogNameState(FirstName, folders.Root);
+        var child = Path.Combine(folders.Second, FirstName);
+        await Assert.That(selected.TryResolve(folders.Second, [child], out names)).IsTrue();
+        await Assert.That(names).IsEquivalentTo(new[] { child });
+
         state.SelectionChanged(folders.Root, [folders.First]);
         await Assert.That(state.TryResolve(folders.Second, [sameName], out names)).IsTrue();
         await Assert.That(names).IsEquivalentTo(new[] { sameName });
         await Assert.That(state.Text).IsEqualTo(FirstName);
+    }
+
+    /// <summary>Navigation observed at acceptance replaces an older hint or edit.</summary>
+    /// <param name="edited">Whether the entry was edited in the old folder.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task AcceptanceReconcilesNavigationForOlderEntry(bool edited)
+    {
+        using var folders = new TestFolders();
+        _ = Directory.CreateDirectory(Path.Combine(folders.Second, FirstName));
+        var state = new FolderDialogNameState(FirstName, folders.Root);
+        if (edited)
+        {
+            state.EntryChanged(FirstName);
+        }
+
+        await Assert.That(state.TryResolve(folders.Second, [], out var names)).IsTrue();
+        await Assert.That(names).IsEquivalentTo(new[] { folders.Second });
+        await Assert.That(state.Text).IsEqualTo(SecondName);
+    }
+
+    /// <summary>An edit made after navigation survives its delayed directory notification.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task EditInNewFolderSurvivesDelayedNavigation()
+    {
+        using var folders = new TestFolders();
+        var nested = Directory.CreateDirectory(Path.Combine(folders.Second, FirstName)).FullName;
+        var state = new FolderDialogNameState(string.Empty, folders.Root);
+        state.EntryChanged(FirstName, folders.Second);
+        await Assert.That(state.TryResolve(folders.Second, [], out var names)).IsTrue();
+        await Assert.That(names).IsEquivalentTo(new[] { nested });
+        state.FolderChanged(folders.Second);
+        await Assert.That(state.Text).IsEqualTo(FirstName);
+        await Assert.That(state.TryResolve(folders.Second, [], out names)).IsTrue();
+        await Assert.That(names).IsEquivalentTo(new[] { nested });
+
+        var notifiedFirst = new FolderDialogNameState(string.Empty, folders.Root);
+        notifiedFirst.EntryChanged(FirstName, folders.Second);
+        notifiedFirst.FolderChanged(folders.Second);
+        await Assert.That(notifiedFirst.Text).IsEqualTo(FirstName);
+        await Assert.That(notifiedFirst.TryResolve(folders.Second, [], out names)).IsTrue();
+        await Assert.That(names).IsEquivalentTo(new[] { nested });
+    }
+
+    /// <summary>Acceptance with an initially unknown folder follows the normal first-navigation behavior.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task AcceptanceReconcilesInitiallyUnknownFolder()
+    {
+        using var folders = new TestFolders();
+        var state = new FolderDialogNameState(FirstName, null);
+        await Assert.That(state.TryResolve(folders.Root, [], out var names)).IsTrue();
+        await Assert.That(names).IsEquivalentTo(new[] { folders.Root });
+        await Assert.That(state.Text).IsEqualTo(Path.GetFileName(folders.Root));
+
+        var edited = new FolderDialogNameState(string.Empty, null);
+        edited.EntryChanged(FirstName, folders.Root);
+        await Assert.That(edited.TryResolve(folders.Root, [], out names)).IsTrue();
+        await Assert.That(names).IsEquivalentTo(new[] { folders.First });
     }
 
     /// <summary>Navigation replaces an untouched initial hint with the destination.</summary>
