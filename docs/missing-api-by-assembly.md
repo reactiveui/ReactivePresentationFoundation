@@ -180,7 +180,7 @@ Missing types: 167. Missing members (including on missing types): 2300.
 - `System.Windows.Documents.FrameworkRichTextComposition` (class) - 4 members (partial: position accessors are implemented; editor and IME integration remain)
 - `System.Windows.Documents.FrameworkTextComposition` (class) - 5 members (partial: cached offsets, position transitions and completion requests are implemented; editor and IME integration remain)
 - `System.Windows.Documents.Glyphs` (class) - 29 members
-- `System.Windows.Documents.PageContent` (class) - 11 members
+- `System.Windows.Documents.PageContent` (class) - 11 members (partial: inline page hosting, logical ownership, URI context and dispatcher-based page requests are implemented; Source loading and the application inheritance boundary remain)
 - `System.Windows.Documents.PageContentCollection` (class) - 4 members
 
 ### System.Windows.Documents.Serialization
