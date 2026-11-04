@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.ComponentModel;
 using System.Runtime.InteropServices;
 using System.Runtime.InteropServices.Marshalling;
 using System.Runtime.Versioning;
@@ -13,6 +14,12 @@ internal static unsafe class WindowsFolderDialog
 {
     /// <summary>The HRESULT returned when the user cancels.</summary>
     private const int Cancelled = unchecked((int)0x800704C7);
+
+    /// <summary>The Shell result for a missing file.</summary>
+    private const int FileNotFound = unchecked((int)0x80070002);
+
+    /// <summary>The Shell result for a missing path.</summary>
+    private const int PathNotFound = unchecked((int)0x80070003);
 
     /// <summary>STA initialization with obsolete OLE 1 DDE disabled.</summary>
     private const uint ApartmentFlags = 6;
@@ -31,6 +38,9 @@ internal static unsafe class WindowsFolderDialog
 
     /// <summary>The Shell folder item interface.</summary>
     private static readonly Guid ShellItemId = new("43826d1e-e718-42ee-bc55-a1e261c37bfe");
+
+    /// <summary>The interface requested by WPF when parsing a Shell path.</summary>
+    private static readonly Guid ShellItem2Id = new("7e9fb0d3-919f-4307-ab2e-9b1860310c93");
 
     /// <summary>Shows the picker on the calling apartment thread.</summary>
     /// <param name="model">The options and selection callback.</param>
@@ -105,6 +115,33 @@ internal static unsafe class WindowsFolderDialog
     /// <param name="dialog">The IFileDialog pointer.</param>
     internal static void CloseAfterCallbackFailure(nint dialog) =>
         ((delegate* unmanaged[Stdcall]<nint, int, int>)Table(dialog)[23])(dialog, Cancelled);
+
+    /// <summary>Applies WPF's Shell-path error handling and owns failed results.</summary>
+    /// <param name="result">The Shell parsing HRESULT.</param>
+    /// <param name="item">The returned interface pointer.</param>
+    /// <returns>The successful item, or zero for a missing path.</returns>
+    internal static nint HandleParseResult(int result, nint item)
+    {
+        if (result >= 0)
+        {
+            return item;
+        }
+
+        Release(item);
+        if (result is FileNotFound or PathNotFound)
+        {
+            return 0;
+        }
+
+        const uint win32Facility = 7;
+        var error = Marshal.GetExceptionForHR(result, (nint)(-1))!;
+        if (error.GetType() == typeof(COMException) && ((uint)result >> 16 & 0x1fff) == win32Facility)
+        {
+            throw new Win32Exception(result & 0xffff);
+        }
+
+        throw error;
+    }
 
     /// <summary>Subscribes for selection validation until the modal call returns.</summary>
     /// <param name="dialog">The dialog argument.</param>
@@ -287,14 +324,8 @@ internal static unsafe class WindowsFolderDialog
             return 0;
         }
 
-        var result = NativeMethods.CreateItem(path, 0, in ShellItemId, out var item);
-        if (result >= 0)
-        {
-            return item;
-        }
-
-        Release(item);
-        return 0;
+        var result = NativeMethods.CreateItem(path, 0, in ShellItem2Id, out var item);
+        return HandleParseResult(result, item);
     }
 
     /// <summary>Passes a UTF-16 string directly to the Shell interface.</summary>
