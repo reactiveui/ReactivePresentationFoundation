@@ -16,6 +16,11 @@ internal static class FolderDialogRootEntries
     /// <returns>Whether enumeration succeeded, including a folder removed during the read.</returns>
     internal static bool Read(string folder, bool showHidden, out string[] children, out bool hasLinks)
     {
+        if (OperatingSystem.IsLinux() || OperatingSystem.IsMacOS())
+        {
+            return UnixFolderDialogRootEntries.Read(folder, showHidden, out children, out hasLinks);
+        }
+
         hasLinks = false;
         try
         {

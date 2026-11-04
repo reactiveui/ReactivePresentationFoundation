@@ -82,7 +82,10 @@ public sealed class FolderDialogRootPathTests
             await Assert.That(FolderDialogRootEntries.Read(root.FullName, true, out var children, out _)).IsTrue();
             await Assert.That(children.Length).IsEqualTo(0);
             _ = Directory.CreateDirectory(destination);
-            await Assert.That(FolderDialogRootEntries.Read(root.FullName, true, out children, out _)).IsTrue();
+            var cycle = Path.Combine(root.FullName, "cycle");
+            _ = Directory.CreateSymbolicLink(cycle, cycle);
+            await Assert.That(FolderDialogRootEntries.Read(root.FullName, true, out children, out var hasLinks)).IsTrue();
+            await Assert.That(hasLinks).IsTrue();
             await Assert.That(children).IsEquivalentTo(new[] { link });
             Directory.Delete(destination);
             await Assert.That(FolderDialogRootEntries.Read(root.FullName, true, out children, out _)).IsTrue();
