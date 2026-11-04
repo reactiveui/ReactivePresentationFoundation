@@ -15,6 +15,12 @@ public sealed class GtkFolderSnapshotSchedulerTests
     /// <summary>The maximum number of simultaneous reads.</summary>
     private const int WorkerLimit = 2;
 
+    /// <summary>The first snapshot folder name.</summary>
+    private const string FirstFolder = "first";
+
+    /// <summary>The second snapshot folder name.</summary>
+    private const string SecondFolder = "second";
+
     /// <summary>The number of distinct paths used to exercise churn.</summary>
     private const int ChurnCount = 256;
 
@@ -29,8 +35,8 @@ public sealed class GtkFolderSnapshotSchedulerTests
         using var reader = new BlockingReader();
         using var scheduler = new GtkFolderSnapshotScheduler(reader.Read, false);
         var root = Path.Combine(Path.GetTempPath(), "rpf-snapshot-root");
-        var first = Path.Combine(root, "first");
-        var second = Path.Combine(root, "second");
+        var first = Path.Combine(root, FirstFolder);
+        var second = Path.Combine(root, SecondFolder);
         var third = Path.Combine(root, "third");
         scheduler.Request(first);
         scheduler.Request(second);
@@ -107,8 +113,8 @@ public sealed class GtkFolderSnapshotSchedulerTests
         using var second = new GtkFolderSnapshotScheduler(secondReader.Read, false);
         using var live = new GtkFolderSnapshotScheduler(laterReader.Read, false);
         var root = Path.Combine(Path.GetTempPath(), "rpf-snapshot-global-limit");
-        first.Request(Path.Combine(root, "first"));
-        second.Request(Path.Combine(root, "second"));
+        first.Request(Path.Combine(root, FirstFolder));
+        second.Request(Path.Combine(root, SecondFolder));
         laterReader.Release();
         try
         {
@@ -147,6 +153,7 @@ public sealed class GtkFolderSnapshotSchedulerTests
         {
             firstReader.Release();
             secondReader.Release();
+            _ = SpinWait.SpinUntil(() => firstReader.Finished == firstReader.Started && secondReader.Finished == secondReader.Started, Timeout);
         }
     }
 
@@ -219,6 +226,93 @@ public sealed class GtkFolderSnapshotSchedulerTests
             finishApplying.Set();
             reader.Release();
         }
+    }
+
+    /// <summary>A failed delivery still admits work waiting behind the completed snapshot.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task DeliveryFailureStartsPendingWork()
+    {
+        using var reader = new BlockingReader();
+        using var scheduler = new GtkFolderSnapshotScheduler(reader.Read, false);
+        var root = Path.Combine(Path.GetTempPath(), "rpf-snapshot-delivery-failure");
+        var pending = Path.Combine(root, "pending");
+        scheduler.Request(Path.Combine(root, FirstFolder));
+        scheduler.Request(Path.Combine(root, SecondFolder));
+        scheduler.Request(pending);
+        try
+        {
+            await Assert.That(SpinWait.SpinUntil(() => reader.Started == WorkerLimit, Timeout)).IsTrue();
+            reader.Release();
+            await Assert.That(SpinWait.SpinUntil(() => HasQueuedCompletion(scheduler), Timeout)).IsTrue();
+            await Assert.That(() => scheduler.TryDeliver(static (_, _) => throw new InvalidOperationException("delivery"))).Throws<InvalidOperationException>();
+            await Assert.That(SpinWait.SpinUntil(() => reader.Count(pending) == 1, Timeout)).IsTrue();
+        }
+        finally
+        {
+            reader.Release();
+        }
+    }
+
+    /// <summary>Invalidations before enumeration starts do not make the later snapshot stale.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task InvalidationWhileGloballyQueuedPrecedesSnapshot()
+    {
+        using var firstReader = new BlockingReader();
+        using var secondReader = new BlockingReader();
+        using var waitingReader = new BlockingReader();
+        using var first = new GtkFolderSnapshotScheduler(firstReader.Read, false);
+        using var second = new GtkFolderSnapshotScheduler(secondReader.Read, false);
+        using var waiting = new GtkFolderSnapshotScheduler(waitingReader.Read, false);
+        var root = Path.Combine(Path.GetTempPath(), "rpf-snapshot-before-read");
+        var path = Path.Combine(root, "waiting");
+        first.Request(Path.Combine(root, FirstFolder));
+        second.Request(Path.Combine(root, SecondFolder));
+        waitingReader.Release();
+        try
+        {
+            await Assert.That(SpinWait.SpinUntil(() => firstReader.Started == 1 && secondReader.Started == 1, Timeout)).IsTrue();
+            waiting.Request(path);
+            waiting.Invalidate(root);
+            firstReader.Release();
+            List<(string Folder, bool Current)> results = [];
+            await Assert.That(SpinWait.SpinUntil(() => DrainResults(waiting, results, 1), Timeout)).IsTrue();
+            await Assert.That(results[0]).IsEqualTo((path, true));
+            await Assert.That(waitingReader.Count(path)).IsEqualTo(1);
+        }
+        finally
+        {
+            firstReader.Release();
+            secondReader.Release();
+            _ = SpinWait.SpinUntil(() => firstReader.Finished == firstReader.Started && secondReader.Finished == secondReader.Started, Timeout);
+        }
+    }
+
+    /// <summary>A forgotten path remains stale even if its read was dequeued but not started.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task ForgottenDequeuedWorkCannotBecomeCurrent()
+    {
+        using var reader = new BlockingReader();
+        using var scheduler = new GtkFolderSnapshotScheduler(reader.Read, false);
+        var folder = Path.Combine(Path.GetTempPath(), "rpf-snapshot-dequeued-forget");
+        var gate = SchedulerGate(scheduler);
+        var dequeued = false;
+        reader.Release();
+        lock (gate)
+        {
+            scheduler.Request(folder);
+            dequeued = SpinWait.SpinUntil(() => IsDequeued(scheduler, folder), Timeout);
+            scheduler.ForgetTree(folder);
+            scheduler.Request(folder);
+        }
+
+        await Assert.That(dequeued).IsTrue();
+        List<(string Folder, bool Current)> results = [];
+        await Assert.That(SpinWait.SpinUntil(() => DrainResults(scheduler, results, WorkerLimit), Timeout)).IsTrue();
+        await Assert.That(results[0]).IsEqualTo((folder, false));
+        await Assert.That(results[1]).IsEqualTo((folder, true));
     }
 
     /// <summary>Failed reads and unexpected exceptions are delivered to the owner.</summary>
@@ -330,11 +424,33 @@ public sealed class GtkFolderSnapshotSchedulerTests
     private static bool HasQueuedCompletion(GtkFolderSnapshotScheduler scheduler)
     {
         var type = typeof(GtkFolderSnapshotScheduler);
-        var gate = (Lock)type.GetField("_gate", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(scheduler)!;
+        var gate = SchedulerGate(scheduler);
         lock (gate)
         {
             var queue = (ICollection)type.GetField("_completed", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(scheduler)!;
             return queue.Count != 0;
+        }
+    }
+
+    /// <summary>Gets the scheduler gate for deterministic race setup.</summary>
+    /// <param name="scheduler">The scheduler.</param>
+    /// <returns>The scheduler gate.</returns>
+    private static Lock SchedulerGate(GtkFolderSnapshotScheduler scheduler) =>
+        (Lock)typeof(GtkFolderSnapshotScheduler).GetField("_gate", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(scheduler)!;
+
+    /// <summary>Checks whether a scheduled path has left the executor queue.</summary>
+    /// <param name="scheduler">The scheduler whose gate is held by the caller.</param>
+    /// <param name="folder">The scheduled path.</param>
+    /// <returns>Whether a worker has selected the operation.</returns>
+    private static bool IsDequeued(GtkFolderSnapshotScheduler scheduler, string folder)
+    {
+        var active = (IDictionary)typeof(GtkFolderSnapshotScheduler).GetField("_active", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(scheduler)!;
+        var work = active[folder]!;
+        var ticket = work.GetType().GetProperty("Ticket", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(work)!;
+        var gate = (Lock)typeof(GtkFolderSnapshotExecutor).GetField("Gate", BindingFlags.Static | BindingFlags.NonPublic)!.GetValue(null)!;
+        lock (gate)
+        {
+            return ticket.GetType().GetProperty("Node", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(ticket) is null;
         }
     }
 

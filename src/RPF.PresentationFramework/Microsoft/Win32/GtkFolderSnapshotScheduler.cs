@@ -148,8 +148,15 @@ internal sealed class GtkFolderSnapshotScheduler : IDisposable
             }
 
             _ = _active.Remove(completed.Result.Folder);
-            deliver(completed.Result, !completed.Work.Stale);
-            StartReady();
+            try
+            {
+                deliver(completed.Result, !completed.Work.Stale);
+            }
+            finally
+            {
+                StartReady();
+            }
+
             return true;
         }
     }
@@ -162,8 +169,13 @@ internal sealed class GtkFolderSnapshotScheduler : IDisposable
         List<string> cancelled = [];
         foreach (var work in _active.Values)
         {
-            if ((string.Equals(work.Folder, folder, StringComparison.Ordinal) || work.Folder.StartsWith(prefix, StringComparison.Ordinal))
-                && work.Ticket?.Cancel() == true)
+            if (!string.Equals(work.Folder, folder, StringComparison.Ordinal) && !work.Folder.StartsWith(prefix, StringComparison.Ordinal))
+            {
+                continue;
+            }
+
+            work.Retired = true;
+            if (work.Ticket?.Cancel() == true)
             {
                 cancelled.Add(work.Folder);
             }
@@ -205,6 +217,13 @@ internal sealed class GtkFolderSnapshotScheduler : IDisposable
             {
                 return;
             }
+
+            // An invalidation while waiting in the shared queue predates enumeration.
+            // Only changes observed after this point make the new snapshot stale.
+            if (!work.Retired)
+            {
+                work.Stale = false;
+            }
         }
 
         Result result;
@@ -236,6 +255,9 @@ internal sealed class GtkFolderSnapshotScheduler : IDisposable
 
         /// <summary>Gets or sets whether the result was invalidated.</summary>
         internal bool Stale { get; set; }
+
+        /// <summary>Gets or sets whether the original subtree has been forgotten.</summary>
+        internal bool Retired { get; set; }
 
         /// <summary>Gets or sets the shared executor ticket for work not yet started.</summary>
         internal GtkFolderSnapshotExecutor.Ticket? Ticket { get; set; }
