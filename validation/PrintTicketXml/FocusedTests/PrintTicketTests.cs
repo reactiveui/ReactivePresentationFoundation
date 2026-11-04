@@ -23,6 +23,122 @@ public sealed class PrintTicketTests
     /// <summary>The job input bin schema keyword.</summary>
     private const string JobInputBinFeature = "JobInputBin";
 
+    /// <summary>The framework parameter initializer element.</summary>
+    private const string ParameterElement = "ParameterInit";
+
+    /// <summary>The framework value element.</summary>
+    private const string ValueElement = "Value";
+
+    /// <summary>Copy count updates happen immediately and notify even when the same value is assigned.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task CopyCountUpdatesImmediatelyWithoutFlushingEnumSettings()
+    {
+        const int InitialCount = 2;
+        var ticket = new PrintTicket { OutputColor = OutputColor.Color };
+        var counts = new List<int?>();
+        var names = new List<string?>();
+        ticket.PropertyChanged += (_, args) =>
+        {
+            counts.Add(ticket.CopyCount);
+            names.Add(args.PropertyName);
+        };
+        ticket.CopyCount = InitialCount;
+        ticket.CopyCount = InitialCount;
+        await using var output = ticket.GetXmlStream();
+        var document = new XmlDocument();
+        document.Load(output);
+        await Assert.That(document.DocumentElement!.FirstChild!.LocalName).IsEqualTo(ParameterElement);
+        var parameter = (XmlElement)document.GetElementsByTagName(ParameterElement, FrameworkNamespace)[0]!;
+        var value = (XmlElement)parameter.FirstChild!;
+        await Assert.That(value.InnerText).IsEqualTo("2");
+        await Assert.That(value.GetAttribute("type", "http://www.w3.org/2001/XMLSchema-instance")).IsEqualTo("xsd:integer");
+        ticket.CopyCount = int.MaxValue;
+        await Assert.That(ticket.Clone().CopyCount).IsEqualTo(int.MaxValue);
+        ticket.CopyCount = null;
+        await Assert.That(ticket.Clone().CopyCount).IsNull();
+        await Assert.That(counts.SequenceEqual([InitialCount, InitialCount, int.MaxValue, null])).IsTrue();
+        foreach (var name in names)
+        {
+            await Assert.That(name).IsEqualTo(nameof(PrintTicket.CopyCount));
+        }
+    }
+
+    /// <summary>Nonpositive counts are rejected without notification or changing the existing count.</summary>
+    /// <param name="value">The invalid count.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(0)]
+    [Arguments(-1)]
+    [Arguments(int.MinValue)]
+    public async Task CopyCountRejectsNonpositiveValues(int value)
+    {
+        var ticket = new PrintTicket { CopyCount = 1 };
+        var names = new List<string?>();
+        ticket.PropertyChanged += (_, args) => names.Add(args.PropertyName);
+        var exception = await Assert.That(() => ticket.CopyCount = value).Throws<ArgumentOutOfRangeException>();
+        await Assert.That(exception!.ParamName).IsEqualTo(nameof(value));
+        await Assert.That(ticket.CopyCount).IsEqualTo(1);
+        await Assert.That(names.Count).IsEqualTo(0);
+    }
+
+    /// <summary>The first Value's first text node is parsed; invalid and nonpositive counts are unspecified.</summary>
+    /// <param name="content">The parameter's child XML.</param>
+    /// <param name="expected">The resulting count or null.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments("", null)]
+    [Arguments("<psf:Value/>", null)]
+    [Arguments("<psf:Value>0</psf:Value>", null)]
+    [Arguments("<psf:Value>-1</psf:Value>", null)]
+    [Arguments("<psf:Value>2147483648</psf:Value>", null)]
+    [Arguments("<psf:Value>invalid</psf:Value>", null)]
+    [Arguments("<psf:Value>1.5</psf:Value>", null)]
+    [Arguments("<psf:Value><![CDATA[2]]></psf:Value>", null)]
+    [Arguments("<psf:Value><!--ignored-->2</psf:Value>", null)]
+    [Arguments("<psf:Value> +002 </psf:Value>", 2)]
+    [Arguments("<psf:Value>2<v:child/>3</psf:Value>", 2)]
+    [Arguments("<psf:Value>invalid</psf:Value><psf:Value>3</psf:Value>", null)]
+    [Arguments("<v:Value>9</v:Value><psf:Value>3</psf:Value>", 3)]
+    public async Task CopyCountReadsMalformedParameterValues(string content, int? expected)
+    {
+        await using var input = TicketXml($"<psf:ParameterInit name='k:JobCopiesAllDocuments'>{content}</psf:ParameterInit>");
+        var ticket = new PrintTicket(input);
+        await Assert.That(ticket.CopyCount).IsEqualTo(expected);
+    }
+
+    /// <summary>Equal assignments preserve lexical XML; unequal assignments replace all first-parameter Values.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task CopyCountPreservesEqualXmlAndClearsDuplicateParameters()
+    {
+        const int InitialCount = 2;
+        const int ChangedCount = 3;
+        await using var input = TicketXml("""
+            <psf:ParameterInit name='k:JobCopiesAllDocuments'><v:Keep/><psf:Value>+002</psf:Value><psf:Value>9</psf:Value></psf:ParameterInit>
+            <psf:ParameterInit name='k:JobCopiesAllDocuments'><psf:Value>4</psf:Value></psf:ParameterInit>
+            <psf:ParameterInit name='v:JobCopiesAllDocuments'><psf:Value>8</psf:Value></psf:ParameterInit>
+            """);
+        var ticket = new PrintTicket(input);
+        await using var before = ticket.GetXmlStream();
+        ticket.CopyCount = InitialCount;
+        await using var equal = ticket.GetXmlStream();
+        await Assert.That(equal.ToArray().SequenceEqual(before.ToArray())).IsTrue();
+        ticket.CopyCount = ChangedCount;
+        await using var changed = ticket.GetXmlStream();
+        var document = new XmlDocument();
+        document.Load(changed);
+        var first = (XmlElement)document.GetElementsByTagName(ParameterElement, FrameworkNamespace)[0]!;
+        await Assert.That(first.GetElementsByTagName(ValueElement, FrameworkNamespace).Count).IsEqualTo(1);
+        await Assert.That(first.GetElementsByTagName("Keep", "urn:vendor").Count).IsEqualTo(1);
+        await Assert.That(ticket.CopyCount).IsEqualTo(ChangedCount);
+        ticket.CopyCount = null;
+        await using var cleared = ticket.GetXmlStream();
+        document.Load(cleared);
+        await Assert.That(document.GetElementsByTagName(ParameterElement, FrameworkNamespace).Count).IsEqualTo(1);
+        await Assert.That(ticket.CopyCount).IsNull();
+    }
+
     /// <summary>Every supported standard value round-trips with exact schema keywords and notifications.</summary>
     /// <param name="propertyName">The public property.</param>
     /// <param name="featureName">The Print Schema feature keyword.</param>
@@ -122,7 +238,7 @@ public sealed class PrintTicketTests
     public async Task InputBinUsesScopePrecedence(string? job, string? document, string? page, InputBin? expected)
     {
         var content = InputBinFeature(JobInputBinFeature, job) + InputBinFeature("DocumentInputBin", document) + InputBinFeature("PageInputBin", page);
-        await using var input = InputBinXml(content);
+        await using var input = TicketXml(content);
         var ticket = new PrintTicket(input);
         await Assert.That(ticket.InputBin).IsEqualTo(expected);
     }
@@ -144,7 +260,7 @@ public sealed class PrintTicketTests
         var jobs = hasJob ? InputBinFeature(JobInputBinFeature, "Manual") + InputBinFeature(JobInputBinFeature, "Tractor") : string.Empty;
         var lowerScopes = InputBinFeature("DocumentInputBin", "Cassette") + InputBinFeature("PageInputBin", "Tractor");
         var privateFeature = InputBinFeature("v:JobInputBin", "v:Manual");
-        await using var input = InputBinXml(jobs + lowerScopes + lowerScopes + privateFeature);
+        await using var input = TicketXml(jobs + lowerScopes + lowerScopes + privateFeature);
         var ticket = new PrintTicket(input);
         var observed = new List<InputBin?>();
         ticket.PropertyChanged += (_, _) => observed.Add(ticket.InputBin);
@@ -460,7 +576,7 @@ public sealed class PrintTicketTests
     /// <summary>Creates a root with standard and private keyword namespace declarations.</summary>
     /// <param name="content">The feature subtrees.</param>
     /// <returns>The input XML stream.</returns>
-    private static MemoryStream InputBinXml(string content) => new(Encoding.UTF8.GetBytes(
+    private static MemoryStream TicketXml(string content) => new(Encoding.UTF8.GetBytes(
         $"<psf:PrintTicket xmlns:psf='{FrameworkNamespace}' xmlns:k='{KeywordNamespace}' xmlns:v='urn:vendor' version='1'>{content}</psf:PrintTicket>"));
 
     /// <summary>Creates a scoped input bin feature with an optional option.</summary>

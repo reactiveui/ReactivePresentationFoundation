@@ -79,6 +79,15 @@ public sealed class PrintTicket : INotifyPropertyChanged
     /// <summary>The page-scoped input bin feature keyword.</summary>
     private const string PageInputBinFeature = "PageInputBin";
 
+    /// <summary>The job copy count parameter keyword.</summary>
+    private const string CopyCountParameter = "JobCopiesAllDocuments";
+
+    /// <summary>The framework parameter initializer element.</summary>
+    private const string ParameterElement = "ParameterInit";
+
+    /// <summary>The framework parameter value element.</summary>
+    private const string ValueElement = "Value";
+
     /// <summary>The framework feature element name.</summary>
     private const string FeatureElement = "Feature";
 
@@ -137,6 +146,22 @@ public sealed class PrintTicket : INotifyPropertyChanged
     {
         get => (Collation?)GetSetting(CollationFeature);
         set => SetSetting(CollationFeature, (int?)value, (int)CollationValue.Uncollated, nameof(Collation));
+    }
+
+    /// <summary>Gets or sets a positive number of copies, or null to remove the setting.</summary>
+    public int? CopyCount
+    {
+        get => ReadCopyCount();
+        set
+        {
+            if (value is <= 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(value), "Value must be positive.");
+            }
+
+            WriteCopyCount(value);
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(CopyCount)));
+        }
     }
 
     /// <summary>Gets or sets whether device fonts substitute for computer fonts.</summary>
@@ -286,7 +311,7 @@ public sealed class PrintTicket : INotifyPropertyChanged
                 continue;
             }
 
-            if (child is not XmlElement element || child.LocalName is not (FeatureElement or "ParameterInit" or "Property"))
+            if (child is not XmlElement element || child.LocalName is not (FeatureElement or ParameterElement or "Property"))
             {
                 throw InvalidXml($"'{child.Name}' is not a valid child element of root element.");
             }
@@ -433,6 +458,108 @@ public sealed class PrintTicket : INotifyPropertyChanged
         }
 
         return null;
+    }
+
+    /// <summary>Finds the first standard job copy count parameter initializer.</summary>
+    /// <returns>The parameter element or null.</returns>
+    private XmlElement? FindCopyCountParameter()
+    {
+        foreach (XmlNode node in _document.DocumentElement!.ChildNodes)
+        {
+            if (node is XmlElement element && element.LocalName == ParameterElement && element.NamespaceURI == FrameworkNamespace &&
+                IsKeyword(element.GetAttribute("name"), out var localName) && localName == CopyCountParameter)
+            {
+                return element;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>Reads the first Value element's first text node as a positive XML integer.</summary>
+    /// <returns>The positive copy count or null for absent or invalid content.</returns>
+    private int? ReadCopyCount()
+    {
+        var parameter = FindCopyCountParameter();
+        if (parameter is null)
+        {
+            return null;
+        }
+
+        foreach (XmlNode node in parameter.ChildNodes)
+        {
+            if (node is not XmlElement element || element.LocalName != ValueElement || element.NamespaceURI != FrameworkNamespace)
+            {
+                continue;
+            }
+
+            if (element.FirstChild is not XmlText text)
+            {
+                return null;
+            }
+
+            try
+            {
+                var count = XmlConvert.ToInt32(text.Value!);
+                return count > 0 ? count : null;
+            }
+            catch (FormatException)
+            {
+                return null;
+            }
+            catch (OverflowException)
+            {
+                return null;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>Immediately updates the copy count XML without flushing pending enum setters.</summary>
+    /// <param name="value">The positive count, or null to remove all matching parameters.</param>
+    private void WriteCopyCount(int? value)
+    {
+        var parameter = FindCopyCountParameter();
+        if (value is null)
+        {
+            while (parameter is not null)
+            {
+                _ = _document.DocumentElement!.RemoveChild(parameter);
+                parameter = FindCopyCountParameter();
+            }
+
+            return;
+        }
+
+        if (ReadCopyCount() == value)
+        {
+            return;
+        }
+
+        if (parameter is null)
+        {
+            parameter = _document.CreateElement(_document.DocumentElement!.Prefix, ParameterElement, FrameworkNamespace);
+            parameter.SetAttribute("name", KeywordQName(CopyCountParameter));
+            _ = _document.DocumentElement.AppendChild(parameter);
+        }
+
+        for (var child = parameter.FirstChild; child is not null;)
+        {
+            var next = child.NextSibling;
+            if (child.LocalName == ValueElement && child.NamespaceURI == FrameworkNamespace)
+            {
+                _ = parameter.RemoveChild(child);
+            }
+
+            child = next;
+        }
+
+        var valueElement = _document.CreateElement(_document.DocumentElement!.Prefix, ValueElement, FrameworkNamespace);
+        var schemaPrefix = _document.DocumentElement.GetPrefixOfNamespace(SchemaNamespace);
+        _ = valueElement.SetAttribute("type", InstanceNamespace, schemaPrefix is null ? "integer" : $"{schemaPrefix}:integer");
+        valueElement.InnerText = value.Value.ToString(CultureInfo.InvariantCulture);
+        _ = parameter.AppendChild(valueElement);
     }
 
     /// <summary>Resolves a Print Schema QName against root namespace declarations.</summary>
