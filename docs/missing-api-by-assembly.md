@@ -178,7 +178,7 @@ Missing types: 161. Missing members (including on missing types): 2233.
 - `System.Windows.Documents.FrameworkRichTextComposition` (class) - 4 members (partial: position accessors preserve identity for matching public text pointers; editor and IME integration remain)
 - `System.Windows.Documents.FrameworkTextComposition` (class) - 5 members (partial: cached offsets, position transitions and completion requests are implemented; editor and IME integration remain)
 - `System.Windows.Documents.Glyphs` (class) - 29 members (internal managed font-source, SFNT character-map, metrics, metadata, name-table, raw TrueType glyph-graph and bounded unhinted contour foundations are available but are not yet connected to glyph APIs or rendering)
-- `System.Windows.Documents.PageContent` (class) - 11 members (partial: inline page hosting, Source cache invalidation, logical ownership, URI context and dispatcher-based page requests are implemented; external Source loading and the application inheritance boundary remain)
+- `System.Windows.Documents.PageContent` (class) - 11 members (partial: inline page hosting, Source cache invalidation, logical ownership, URI context and dispatcher-based page requests are implemented; an internal validated package fixed-page materializer is not connected to Source, and external Source loading and the application inheritance boundary remain)
 
 ### System.Windows.Documents.Serialization
 - `System.Windows.Documents.Serialization.SerializerDescriptor` (class) - 13 members (partial: factory-created metadata, validation, equality and hash behavior are implemented; registry-created descriptors and loadability depend on the serializer provider)

@@ -4,6 +4,7 @@
 using System.IO;
 using System.Reflection;
 using System.Windows;
+using System.Windows.Markup;
 using System.Xml;
 
 namespace RPF.Presentation.Tests;
@@ -321,6 +322,6 @@ public sealed class XmlCompatibilityReaderTests
     private static Type GetReaderType()
     {
         const string typeName = "System.Windows.Markup.XmlCompatibilityReader";
-        return typeof(DependencyObject).Assembly.GetType(typeName) ?? typeof(System.Windows.Markup.XamlReader).Assembly.GetType(typeName, true)!;
+        return typeof(DependencyObject).Assembly.GetType(typeName) ?? typeof(XamlReader).Assembly.GetType(typeName, true)!;
     }
 }

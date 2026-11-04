@@ -46,4 +46,10 @@ internal static class XpsValidationMessages
 
     /// <summary>The invalid discard-control target diagnostic.</summary>
     internal const string IncorrectDiscardControl = "PackagePart references a Discard Control that has an incorrect content type.";
+
+    /// <summary>The package-boundary violation diagnostic.</summary>
+    internal const string OutsidePackage = "URI in the XPS document points outside the Package.";
+
+    /// <summary>The PageContent root-type diagnostic.</summary>
+    internal const string UnsupportedPageType = "PageContent can reference only FixedPage stream. The current stream is type '{0}'.";
 }
