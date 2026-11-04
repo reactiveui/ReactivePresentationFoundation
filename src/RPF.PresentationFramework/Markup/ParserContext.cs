@@ -53,7 +53,7 @@ public class ParserContext : IUriContext
     {
         ArgumentNullException.ThrowIfNull(xmlParserContext);
         _xmlLang = xmlParserContext.XmlLang;
-        var converter = TypeDescriptor.GetConverter(typeof(XmlSpace));
+        var converter = RPF.RuntimeTypeRegistry.GetConverter(typeof(XmlSpace));
         _xmlSpace = converter is null ? string.Empty : converter.ConvertToString(null, EnglishCulture, xmlParserContext.XmlSpace);
         _xmlnsDictionary = new();
         if (!string.IsNullOrEmpty(xmlParserContext.BaseURI))
@@ -237,7 +237,7 @@ public class ParserContext : IUriContext
             return System.Xml.XmlSpace.None;
         }
 
-        var converter = TypeDescriptor.GetConverter(typeof(XmlSpace));
+        var converter = RPF.RuntimeTypeRegistry.GetConverter(typeof(XmlSpace));
         if (converter is null)
         {
             return System.Xml.XmlSpace.None;
