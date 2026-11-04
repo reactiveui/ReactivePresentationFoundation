@@ -1,0 +1,7 @@
+bin/
+obj/
+results/
+*.log
+observations.txt
+source-*.txt
+source-paths.txt

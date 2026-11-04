@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="TUnit" />
+    <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />
+    <ProjectReference Include="../../../src/RPF.PresentationCore/RPF.PresentationCore.csproj" />
+    <Compile Include="../Fixtures/ControlledTrueTypeFont.cs" Link="ControlledTrueTypeFont.cs" />
+    <Compile Include="../Tests/PolygonGeometryTests.cs" Link="PolygonGeometryTests.cs" />
+    <Compile Include="../../../src/RPF.PresentationCore/Media/OpenTypeFontMetrics*.cs" Link="%(Filename)%(Extension)" />
+    <Compile Include="../../../src/RPF.PresentationCore/Media/OpenTypeGlyphGraph*.cs" Link="%(Filename)%(Extension)" />
+    <Compile Include="../../../src/RPF.PresentationCore/Media/OpenTypePolygonGeometry.cs" Link="OpenTypePolygonGeometry.cs" />
+    <Using Include="TUnit.Core" />
+    <Using Include="TUnit.Assertions" />
+    <Using Include="TUnit.Assertions.Extensions" />
+  </ItemGroup>
+</Project>

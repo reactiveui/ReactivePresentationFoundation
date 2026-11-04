@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <RuntimeFrameworkVersion>10.0.13</RuntimeFrameworkVersion>
+    <RollForward>Disable</RollForward>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="TUnit" />
+    <Using Include="TUnit.Core" />
+    <Using Include="System.IO" />
+    <Using Include="TUnit.Assertions" />
+    <Using Include="TUnit.Assertions.Extensions" />
+    <Compile Include="../Fixtures/ControlledTrueTypeFont.cs" Link="ControlledTrueTypeFont.cs" />
+    <Compile Include="../Tests/PolygonGeometryTests.cs" Link="PolygonGeometryTests.cs" />
+    <Compile Include="../../../src/RPF.PresentationCore/Media/OpenTypeFontMetrics*.cs" Link="%(Filename)%(Extension)" />
+    <Compile Include="../../../src/RPF.PresentationCore/Media/OpenTypeGlyphGraph*.cs" Link="%(Filename)%(Extension)" />
+    <Compile Include="../../../src/RPF.PresentationCore/Media/OpenTypePolygonGeometry.cs" Link="OpenTypePolygonGeometry.cs" />
+  </ItemGroup>
+</Project>
