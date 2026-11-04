@@ -13,7 +13,19 @@ public sealed class RuntimeRegistrationGeneratorTests
 {
     /// <summary>The minimal runtime contract understood by the generator.</summary>
     private const string Contracts = """
-        namespace System.Windows { public class DependencyObject { } }
+        namespace System.Windows
+        {
+            public class DependencyObject { }
+            public class DependencyProperty { public static DependencyProperty Parse(string text) => new(); }
+            public class DependencyPropertyKey { public static DependencyPropertyKey Parse(string text) => new(); }
+            public class RoutedEvent { public static RoutedEvent Parse(string text) => new(); }
+        }
+        namespace External
+        {
+            public class FieldValue { public static FieldValue Parse(string text) => new(); }
+            public class StaticFieldValue { public static StaticFieldValue Parse(string text) => new(); }
+            public class PropertyValue { public static PropertyValue Parse(string text) => new(); }
+        }
         namespace RPF
         {
             public static class RuntimeTypeRegistry
@@ -78,6 +90,49 @@ public sealed class RuntimeRegistrationGeneratorTests
         await Assert.That(result.Source.Contains("global::RPF.RuntimeTypeRegistration<global::ParsedValue>.RegisterConverter();", StringComparison.Ordinal)).IsTrue();
     }
 
+    /// <summary>Framework identity fields retain their owner without adding unrelated conversion registrations.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task StaticFrameworkIdentityFieldsAreNotConversionTargets()
+    {
+        var result = Generate("""
+            public class Owner
+            {
+                public static System.Windows.DependencyProperty Property = new();
+                public static System.Windows.DependencyPropertyKey Key = new();
+                public static System.Windows.RoutedEvent Event = new();
+                public External.FieldValue Field = new();
+                public static External.StaticFieldValue StaticField = new();
+                public External.PropertyValue Value { get; set; } = new();
+            }
+            """);
+        await Assert.That(result.Errors).IsEqualTo(string.Empty);
+        await Assert.That(result.Source.Contains("RegisterInitializer(typeof(global::Owner))", StringComparison.Ordinal)).IsTrue();
+        await Assert.That(result.Source.Contains("RuntimeTypeRegistration<global::System.Windows.DependencyProperty>", StringComparison.Ordinal)).IsFalse();
+        await Assert.That(result.Source.Contains("RuntimeTypeRegistration<global::System.Windows.DependencyPropertyKey>", StringComparison.Ordinal)).IsFalse();
+        await Assert.That(result.Source.Contains("RuntimeTypeRegistration<global::System.Windows.RoutedEvent>", StringComparison.Ordinal)).IsFalse();
+        await Assert.That(result.Source.Contains("RuntimeTypeRegistration<global::External.FieldValue>", StringComparison.Ordinal)).IsTrue();
+        await Assert.That(result.Source.Contains("RuntimeTypeRegistration<global::External.StaticFieldValue>", StringComparison.Ordinal)).IsTrue();
+        await Assert.That(result.Source.Contains("RuntimeTypeRegistration<global::External.PropertyValue>", StringComparison.Ordinal)).IsTrue();
+    }
+
+    /// <summary>Framework identity types used as instance values or properties remain conversion targets.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task FrameworkIdentityInstanceMembersRemainConversionTargets()
+    {
+        var result = Generate("""
+            public class Consumer
+            {
+                public System.Windows.DependencyProperty Field = new();
+                public System.Windows.RoutedEvent Value { get; set; } = new();
+            }
+            """);
+        await Assert.That(result.Errors).IsEqualTo(string.Empty);
+        await Assert.That(result.Source.Contains("RuntimeTypeRegistration<global::System.Windows.DependencyProperty>", StringComparison.Ordinal)).IsTrue();
+        await Assert.That(result.Source.Contains("RuntimeTypeRegistration<global::System.Windows.RoutedEvent>", StringComparison.Ordinal)).IsTrue();
+    }
+
     /// <summary>Ref-like parsing types cannot be boxed or supplied to converter registration and must not break compilation.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
@@ -106,9 +161,22 @@ public sealed class RuntimeRegistrationGeneratorTests
             references.Add(MetadataReference.CreateFromFile(path));
         }
 
+        var contracts = CSharpCompilation.Create(
+            "GeneratorContracts",
+            [CSharpSyntaxTree.ParseText(Contracts)],
+            references,
+            new(OutputKind.DynamicallyLinkedLibrary));
+        using var contractStream = new MemoryStream();
+        var contractResult = contracts.Emit(contractStream);
+        if (!contractResult.Success)
+        {
+            throw new InvalidOperationException(string.Join(Environment.NewLine, contractResult.Diagnostics));
+        }
+
+        references.Add(MetadataReference.CreateFromImage(contractStream.ToArray()));
         var compilation = CSharpCompilation.Create(
             "GeneratorConsumer",
-            [CSharpSyntaxTree.ParseText(Contracts + Environment.NewLine + source)],
+            [CSharpSyntaxTree.ParseText(source)],
             references,
             new(OutputKind.DynamicallyLinkedLibrary));
         GeneratorDriver driver = CSharpGeneratorDriver.Create(new RuntimeRegistrationGenerator().AsSourceGenerator());

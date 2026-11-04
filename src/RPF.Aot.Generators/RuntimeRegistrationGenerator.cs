@@ -100,7 +100,7 @@ public sealed class RuntimeRegistrationGenerator : IIncrementalGenerator
             {
                 AddConversionType(property.Type, converters);
             }
-            else if (member is IFieldSymbol field)
+            else if (member is IFieldSymbol field && !IsFrameworkIdentityField(field))
             {
                 AddConversionType(field.Type, converters);
             }
@@ -120,9 +120,14 @@ public sealed class RuntimeRegistrationGenerator : IIncrementalGenerator
             }
         }
 
-        return type.GetMembers().Any(static member => member is IFieldSymbol field && field.IsStatic
-            && field.Type.ToDisplayString() is "System.Windows.DependencyProperty" or "System.Windows.DependencyPropertyKey" or "System.Windows.RoutedEvent");
+        return type.GetMembers().Any(static member => member is IFieldSymbol field && IsFrameworkIdentityField(field));
     }
+
+    /// <summary>Identifies static framework registration identities rather than conversion targets.</summary>
+    /// <param name="field">The candidate field.</param>
+    /// <returns>Whether the field holds a framework identity.</returns>
+    private static bool IsFrameworkIdentityField(IFieldSymbol field) => field.IsStatic
+        && field.Type.ToDisplayString() is "System.Windows.DependencyProperty" or "System.Windows.DependencyPropertyKey" or "System.Windows.RoutedEvent";
 
     /// <summary>Retains enum conversion and converter attributes on property, field, and declared types.</summary>
     /// <param name="type">The candidate conversion type.</param>
