@@ -2,17 +2,46 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.IO;
+using System.Runtime.InteropServices;
 
 namespace Microsoft.Win32;
 
 /// <summary>Enumerates the immediate navigable folders under a GTK navigation root.</summary>
-internal static class GtkFolderRootEntries
+internal static partial class GtkFolderRootEntries
 {
     /// <summary>Gets the immediate child directories without resolving symbolic links.</summary>
     /// <param name="folder">The parent folder.</param>
     /// <param name="showHidden">Whether to include dot-prefixed names.</param>
     /// <returns>The accessible directory paths. Names that cannot be represented in .NET are skipped.</returns>
     internal static string[] GetChildren(string folder, bool showHidden)
+    {
+        _ = GetChildrenCore(folder, showHidden, ignoreInaccessible: true, out var children);
+        return children;
+    }
+
+    /// <summary>Attempts to get the immediate child directories.</summary>
+    /// <param name="folder">The parent folder.</param>
+    /// <param name="showHidden">Whether to include dot-prefixed names.</param>
+    /// <param name="children">The accessible paths, or an empty array if enumeration failed.</param>
+    /// <returns>Whether the folder was enumerated successfully.</returns>
+    internal static bool TryGetChildren(string folder, bool showHidden, out string[] children)
+    {
+        if (GetChildrenCore(folder, showHidden, ignoreInaccessible: false, out children))
+        {
+            return true;
+        }
+
+        children = [];
+        return false;
+    }
+
+    /// <summary>Enumerates children while preserving any results collected before an error.</summary>
+    /// <param name="folder">The parent folder.</param>
+    /// <param name="showHidden">Whether to include dot-prefixed names.</param>
+    /// <param name="ignoreInaccessible">Whether managed enumeration ignores inaccessible entries.</param>
+    /// <param name="result">The collected child paths.</param>
+    /// <returns>Whether enumeration completed.</returns>
+    private static bool GetChildrenCore(string folder, bool showHidden, bool ignoreInaccessible, out string[] result)
     {
         ArgumentException.ThrowIfNullOrEmpty(folder);
         if (folder.Contains('\0'))
@@ -23,13 +52,14 @@ internal static class GtkFolderRootEntries
         GtkFileSystemPath.Validate(folder);
         if (OperatingSystem.IsLinux())
         {
-            return GetUnixChildren(folder, showHidden);
+            return GetUnixChildren(folder, showHidden, ignoreInaccessible, out result);
         }
 
         var children = new List<string>();
+        var success = true;
         try
         {
-            foreach (var path in Directory.EnumerateDirectories(folder, "*", new EnumerationOptions { AttributesToSkip = 0 }))
+            foreach (var path in Directory.EnumerateDirectories(folder, "*", new EnumerationOptions { AttributesToSkip = 0, IgnoreInaccessible = ignoreInaccessible }))
             {
                 if (showHidden || !Path.GetFileName(path).StartsWith('.'))
                 {
@@ -40,53 +70,51 @@ internal static class GtkFolderRootEntries
         catch (IOException)
         {
             // A folder can disappear or become inaccessible while it is being listed.
+            success = false;
         }
         catch (UnauthorizedAccessException)
         {
             // A folder can become inaccessible while it is being listed.
+            success = false;
         }
 
         children.Sort(StringComparer.Ordinal);
-        return [.. children];
+        result = [.. children];
+        return success;
     }
 
     /// <summary>Reads raw Linux names so malformed UTF-8 cannot alias another path.</summary>
     /// <param name="folder">The parent folder.</param>
     /// <param name="showHidden">Whether to include dot-prefixed names.</param>
-    /// <returns>The representable child directory paths.</returns>
-    private static string[] GetUnixChildren(string folder, bool showHidden)
+    /// <param name="ignoreInaccessible">Whether to retain the original best-effort behavior.</param>
+    /// <param name="result">The representable child directory paths.</param>
+    /// <returns>Whether the directory stream was read successfully.</returns>
+    private static bool GetUnixChildren(string folder, bool showHidden, bool ignoreInaccessible, out string[] result)
     {
         var directory = NativeMethods.OpenDirectory(folder, 0, 0);
         if (directory == 0)
         {
-            return [];
+            result = [];
+            return false;
         }
 
         var children = new List<string>();
+        var success = true;
         try
         {
-            nint name;
-            while ((name = NativeMethods.ReadDirectoryName(directory)) != 0)
+            while (true)
             {
-                string decoded;
-                try
+                var name = ReadDirectoryNameWithError(directory);
+                if (name == 0)
                 {
-                    decoded = GtkFileSystemPath.Decode(name);
-                }
-                catch (IOException)
-                {
-                    continue;
+                    success = Marshal.GetLastPInvokeError() == 0;
+                    break;
                 }
 
-                if (!showHidden && decoded.StartsWith('.'))
+                if (!TryAddUnixChild(folder, name, showHidden, ignoreInaccessible, children))
                 {
-                    continue;
-                }
-
-                var child = Path.Combine(folder, decoded);
-                if (Directory.Exists(child))
-                {
-                    children.Add(child);
+                    success = false;
+                    break;
                 }
             }
         }
@@ -96,6 +124,107 @@ internal static class GtkFolderRootEntries
         }
 
         children.Sort(StringComparer.Ordinal);
-        return [.. children];
+        result = [.. children];
+        return success;
     }
+
+    /// <summary>Decodes and classifies one raw directory entry.</summary>
+    /// <param name="folder">The parent folder.</param>
+    /// <param name="name">The borrowed native filename.</param>
+    /// <param name="showHidden">Whether hidden entries are included.</param>
+    /// <param name="ignoreInaccessible">Whether classification is best-effort.</param>
+    /// <param name="children">The collected directory paths.</param>
+    /// <returns>Whether the entry was safely classified.</returns>
+    private static bool TryAddUnixChild(string folder, nint name, bool showHidden, bool ignoreInaccessible, List<string> children)
+    {
+        string decoded;
+        try
+        {
+            decoded = GtkFileSystemPath.Decode(name);
+        }
+        catch (IOException)
+        {
+            return true;
+        }
+
+        if (!showHidden && decoded.StartsWith('.'))
+        {
+            return true;
+        }
+
+        var child = Path.Combine(folder, decoded);
+        var isDirectory = false;
+        if (!ignoreInaccessible && !TryClassifyDirectory(child, out isDirectory))
+        {
+            return false;
+        }
+
+        if (!(ignoreInaccessible ? Directory.Exists(child) : isDirectory))
+        {
+            return true;
+        }
+
+        children.Add(child);
+        return true;
+    }
+
+    /// <summary>Classifies a child without treating access failures as an absent folder.</summary>
+    /// <param name="path">The child path.</param>
+    /// <param name="isDirectory">Whether it identifies a directory.</param>
+    /// <returns>Whether the entry was classified or disappeared during enumeration.</returns>
+    private static bool TryClassifyDirectory(string path, out bool isDirectory)
+    {
+        isDirectory = false;
+        try
+        {
+            return ClassifyDirectory(path, out isDirectory);
+        }
+        catch (FileNotFoundException)
+        {
+            return true;
+        }
+        catch (DirectoryNotFoundException)
+        {
+            return true;
+        }
+        catch (IOException)
+        {
+            return false;
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return false;
+        }
+    }
+
+    /// <summary>Reads a child's attributes, following a non-directory link if needed.</summary>
+    /// <param name="path">The child path.</param>
+    /// <param name="isDirectory">Whether the child identifies a directory.</param>
+    /// <returns>Whether the child could be classified.</returns>
+    private static bool ClassifyDirectory(string path, out bool isDirectory)
+    {
+        var attributes = File.GetAttributes(path);
+        if ((attributes & FileAttributes.ReparsePoint) == 0 || (attributes & FileAttributes.Directory) != 0)
+        {
+            isDirectory = (attributes & FileAttributes.Directory) != 0;
+            return true;
+        }
+
+        var target = File.ResolveLinkTarget(path, returnFinalTarget: true);
+        if (target is null)
+        {
+            isDirectory = false;
+            return false;
+        }
+
+        isDirectory = (File.GetAttributes(target.FullName) & FileAttributes.Directory) != 0;
+        return true;
+    }
+
+    /// <summary>Reads a raw directory name and captures a Linux read error.</summary>
+    /// <param name="directory">The directory stream.</param>
+    /// <returns>The filename or zero at the end of the stream or on error.</returns>
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    [LibraryImport("libglib-2.0.so.0", EntryPoint = "g_dir_read_name", SetLastError = true)]
+    private static partial nint ReadDirectoryNameWithError(nint directory);
 }

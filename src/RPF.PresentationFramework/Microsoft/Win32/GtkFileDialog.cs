@@ -178,7 +178,7 @@ internal sealed class GtkFileDialog : IDisposable
         {
             _navigationRoot?.Disconnect(_dialog);
             _folderNameEntry?.Disconnect(_dialog);
-            _folderRootTree?.Disconnect();
+            _folderRootTree?.Dispose();
             NativeMethods.Destroy(_dialog);
             _dialog = 0;
             GC.KeepAlive(_handlers);

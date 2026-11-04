@@ -131,6 +131,15 @@ internal static unsafe partial class UnsafeNativeMethods
     [LibraryImport(Gtk, EntryPoint = "gtk_tree_store_append")]
     internal static partial void TreeStoreAppend(nint store, out TreeIter iter, TreeIter* parent);
 
+    /// <summary>Inserts a row before a sibling in a tree store.</summary>
+    /// <param name="store">The tree store.</param>
+    /// <param name="iter">The inserted row.</param>
+    /// <param name="parent">The parent row.</param>
+    /// <param name="sibling">The following row, or null to append.</param>
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    [LibraryImport(Gtk, EntryPoint = "gtk_tree_store_insert_before")]
+    internal static partial void TreeStoreInsertBefore(nint store, out TreeIter iter, TreeIter* parent, TreeIter* sibling);
+
     /// <summary>Invokes the native TreeStoreSetValue operation.</summary>
     /// <param name="store">The store argument.</param>
     /// <param name="iter">The iter argument.</param>

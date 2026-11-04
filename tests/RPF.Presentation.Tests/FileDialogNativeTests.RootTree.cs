@@ -19,8 +19,10 @@ public sealed partial class FileDialogNativeTests
         {
             var tree = ExerciseFolderRootTree(root.FullName);
             var sync = ExerciseFolderRootTreeSync(root.FullName);
+            var refresh = ExerciseFolderRootTreeRefresh(root.FullName);
             await VerifyFolderRootTree(tree);
             await VerifyFolderRootTreeSync(sync);
+            await VerifyFolderRootTreeRefresh(refresh);
         }
         finally
         {

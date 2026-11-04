@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Collections.Concurrent;
 using System.IO;
 using System.Runtime.ExceptionServices;
 using System.Runtime.InteropServices;
@@ -8,7 +9,7 @@ using System.Runtime.InteropServices;
 namespace Microsoft.Win32;
 
 /// <summary>A supplemental, lazily populated local folder tree for a GTK chooser.</summary>
-internal sealed class GtkFolderRootTree
+internal sealed partial class GtkFolderRootTree : IDisposable
 {
     /// <summary>The requested tree width.</summary>
     private const int TreeWidth = 180;
@@ -49,8 +50,23 @@ internal sealed class GtkFolderRootTree
     /// <summary>The chooser navigation callback.</summary>
     private readonly FolderChangedHandler _folderChanged;
 
-    /// <summary>Folders whose children have been loaded.</summary>
+    /// <summary>Folders whose rows have been expanded and need monitoring.</summary>
     private readonly HashSet<string> _loaded = [];
+
+    /// <summary>Earliest retry times for temporarily unavailable snapshots or watches.</summary>
+    private readonly Dictionary<string, long> _retryAt = [];
+
+    /// <summary>Directories invalidated by background filesystem notifications.</summary>
+    private readonly ConcurrentDictionary<string, byte> _dirty = [];
+
+    /// <summary>The filesystem invalidation monitor, if initialized.</summary>
+    private GtkFolderRootMonitor? _monitor;
+
+    /// <summary>Whether all loaded directories need rescanning after a monitor error.</summary>
+    private int _dirtyAll;
+
+    /// <summary>Whether teardown has begun.</summary>
+    private int _closed;
 
     /// <summary>The row expansion signal identifier.</summary>
     private nuint _expandedSignal;
@@ -161,6 +177,9 @@ internal sealed class GtkFolderRootTree
     /// <summary>Gets the owned scrolled window to add to the dialog's layout.</summary>
     internal nint Widget => _widget;
 
+    /// <inheritdoc />
+    public void Dispose() => Disconnect();
+
     /// <summary>Disconnects callbacks and destroys the widget on its creating GTK thread.</summary>
     internal void Disconnect()
     {
@@ -168,6 +187,9 @@ internal sealed class GtkFolderRootTree
         {
             throw new InvalidOperationException("The GTK folder tree must be disconnected on its creating thread.");
         }
+
+        _ = Interlocked.Exchange(ref _closed, 1);
+        _monitor?.Dispose();
 
         if (_folderChangedSignal != 0)
         {
@@ -200,11 +222,17 @@ internal sealed class GtkFolderRootTree
     }
 
     /// <summary>Rethrows any exception captured at a native callback boundary.</summary>
-    internal void ThrowIfFailed() => _failure?.Throw();
+    internal void ThrowIfFailed()
+    {
+        _failure?.Throw();
+        DrainInvalidations();
+        _failure?.Throw();
+    }
 
     /// <summary>Connects tree and chooser notifications for the widget lifetime.</summary>
     private void ConnectSignals()
     {
+        _monitor = new(InvalidateFolder);
         _expandedSignal = NativeMethods.Connect(_tree, "row-expanded", Marshal.GetFunctionPointerForDelegate(_expanded), 0, 0, 0);
         _changedSignal = NativeMethods.Connect(_selection, "changed", Marshal.GetFunctionPointerForDelegate(_changed), 0, 0, 0);
         _folderChangedSignal = NativeMethods.Connect(_chooser, "current-folder-changed", Marshal.GetFunctionPointerForDelegate(_folderChanged), 0, 0, 0);
@@ -213,10 +241,11 @@ internal sealed class GtkFolderRootTree
     /// <summary>Adds a folder and its expansion placeholder.</summary>
     /// <param name="folder">The folder path.</param>
     /// <param name="parent">The parent iterator, or null for a root row.</param>
-    private unsafe void AddFolder(string folder, UnsafeNativeMethods.TreeIter* parent)
+    /// <param name="before">The next sibling, or null to append.</param>
+    private unsafe void AddFolder(string folder, UnsafeNativeMethods.TreeIter* parent, UnsafeNativeMethods.TreeIter* before = null)
     {
         GtkFileSystemPath.Validate(folder);
-        UnsafeNativeMethods.TreeStoreAppend(_model, out var iter, parent);
+        UnsafeNativeMethods.TreeStoreInsertBefore(_model, out var iter, parent, before);
         var name = Path.GetFileName(Path.TrimEndingDirectorySeparator(folder));
         SetString(ref iter, 0, name.Length == 0 ? folder : name);
         SetString(ref iter, 1, folder);
@@ -273,24 +302,13 @@ internal sealed class GtkFolderRootTree
         {
             var iter = *(UnsafeNativeMethods.TreeIter*)iterPointer;
             var folder = GetFolder(ref iter);
-            if (folder.Length == 0 || _loaded.Contains(folder))
+            if (folder.Length == 0)
             {
                 return;
             }
 
-            // GetChildren completes enumeration before the model is changed.
-            foreach (var child in GtkFolderRootEntries.GetChildren(folder, _showHidden))
-            {
-                AddFolder(child, &iter);
-            }
-
-            // Retain the placeholder until children are added so GTK does not collapse the row.
-            if (UnsafeNativeMethods.TreeModelIterChildren(_model, out var placeholder, ref iter) != 0)
-            {
-                _ = UnsafeNativeMethods.TreeStoreRemove(_model, ref placeholder);
-            }
-
             _ = _loaded.Add(folder);
+            ProcessFolder(folder, ref iter);
         }
         catch (Exception exception)
         {
@@ -430,6 +448,16 @@ internal sealed class GtkFolderRootTree
             UnsafeNativeMethods.TreePathFree(treePath);
         }
 
+        return FindChild(ref parent, path, out child);
+    }
+
+    /// <summary>Finds an existing child without changing expansion state.</summary>
+    /// <param name="parent">The parent iterator.</param>
+    /// <param name="path">The child's lexical path.</param>
+    /// <param name="child">The matching iterator, when found.</param>
+    /// <returns>Whether a matching child exists.</returns>
+    private bool FindChild(ref UnsafeNativeMethods.TreeIter parent, string path, out UnsafeNativeMethods.TreeIter child)
+    {
         if (UnsafeNativeMethods.TreeModelIterChildren(_model, out child, ref parent) == 0)
         {
             return false;

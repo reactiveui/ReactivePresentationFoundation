@@ -1,0 +1,279 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+using System.IO;
+
+namespace Microsoft.Win32;
+
+/// <content>Refreshes loaded folder rows on the GTK owner thread.</content>
+internal sealed partial class GtkFolderRootTree
+{
+    /// <summary>Limits the number of directories reconciled in one event-pump tick.</summary>
+    private const int RefreshBatchSize = 8;
+
+    /// <summary>Delays retries after a temporarily unavailable watch or snapshot.</summary>
+    private const int RetryDelayMilliseconds = 1000;
+
+    /// <summary>Queues a directory invalidation without accessing GTK from the watcher thread.</summary>
+    /// <param name="folder">The watched folder, or null when all watches need reconciliation.</param>
+    private void InvalidateFolder(string? folder)
+    {
+        if (Volatile.Read(ref _closed) != 0)
+        {
+            return;
+        }
+
+        if (folder is null)
+        {
+            _ = Interlocked.Exchange(ref _dirtyAll, 1);
+        }
+        else
+        {
+            _ = _dirty.TryAdd(folder, 0);
+        }
+    }
+
+    /// <summary>Applies coalesced changes from the GTK event pump.</summary>
+    private void DrainInvalidations()
+    {
+        if (Volatile.Read(ref _closed) != 0)
+        {
+            return;
+        }
+
+        QueueDueRetries();
+
+        if (Interlocked.Exchange(ref _dirtyAll, 0) != 0)
+        {
+            foreach (var folder in _loaded)
+            {
+                _ = _dirty.TryAdd(folder, 0);
+            }
+        }
+
+        var processed = 0;
+        foreach (var entry in _dirty)
+        {
+            if (processed >= RefreshBatchSize)
+            {
+                break;
+            }
+
+            var folder = entry.Key;
+            if (_dirty.TryRemove(folder, out _) && _loaded.Contains(folder) && TryFindLoadedFolder(folder, out var parent))
+            {
+                RebindSubtree(folder);
+                ProcessFolder(folder, ref parent);
+                processed++;
+            }
+        }
+    }
+
+    /// <summary>Moves due retries into the coalesced invalidation queue.</summary>
+    private void QueueDueRetries()
+    {
+        var now = Environment.TickCount64;
+        List<string> due = [];
+        foreach (var entry in _retryAt)
+        {
+            if (entry.Value <= now)
+            {
+                due.Add(entry.Key);
+            }
+        }
+
+        foreach (var folder in due)
+        {
+            _ = _retryAt.Remove(folder);
+            _ = _dirty.TryAdd(folder, 0);
+        }
+    }
+
+    /// <summary>Reopens descendant watches after a possible same-path replacement.</summary>
+    /// <param name="folder">The changed folder.</param>
+    private void RebindSubtree(string folder)
+    {
+        var prefix = Path.EndsInDirectorySeparator(folder) ? folder : $"{folder}{Path.DirectorySeparatorChar}";
+        foreach (var loaded in _loaded)
+        {
+            if (loaded.StartsWith(prefix, StringComparison.Ordinal))
+            {
+                _ = _dirty.TryAdd(loaded, 0);
+            }
+        }
+
+        _monitor?.ForgetTree(folder);
+    }
+
+    /// <summary>Starts monitoring before scanning and retries transient failures.</summary>
+    /// <param name="folder">The folder path.</param>
+    /// <param name="parent">The folder row.</param>
+    private void ProcessFolder(string folder, ref UnsafeNativeMethods.TreeIter parent)
+    {
+        var watched = _monitor?.Watch(folder) == true;
+        var scanned = RefreshFolder(folder, ref parent);
+        if (watched && scanned)
+        {
+            _ = _retryAt.Remove(folder);
+        }
+        else
+        {
+            _ = _retryAt.TryAdd(folder, Environment.TickCount64 + RetryDelayMilliseconds);
+        }
+    }
+
+    /// <summary>Finds an already-populated folder without expanding new rows.</summary>
+    /// <param name="folder">The loaded folder path.</param>
+    /// <param name="iter">The matching row.</param>
+    /// <returns>Whether the row is still present.</returns>
+    private bool TryFindLoadedFolder(string folder, out UnsafeNativeMethods.TreeIter iter)
+    {
+        if (UnsafeNativeMethods.TreeModelIterFirst(_model, out iter) == 0)
+        {
+            return false;
+        }
+
+        var relative = Path.GetRelativePath(_root, folder);
+        if (relative == ".")
+        {
+            return true;
+        }
+
+        if (relative == ".." || relative.StartsWith("../", StringComparison.Ordinal) || Path.IsPathRooted(relative))
+        {
+            return false;
+        }
+
+        var path = _root;
+        foreach (var segment in relative.Split(Path.DirectorySeparatorChar, StringSplitOptions.RemoveEmptyEntries))
+        {
+            path = Path.Combine(path, segment);
+            if (!FindChild(ref iter, path, out var child))
+            {
+                return false;
+            }
+
+            iter = child;
+        }
+
+        return true;
+    }
+
+    /// <summary>Reconciles a loaded row when its directory can be read successfully.</summary>
+    /// <param name="folder">The folder path.</param>
+    /// <param name="parent">The parent row.</param>
+    /// <returns>Whether the directory was scanned successfully.</returns>
+    private bool RefreshFolder(string folder, ref UnsafeNativeMethods.TreeIter parent)
+    {
+        if (!GtkFolderRootEntries.TryGetChildren(folder, _showHidden, out var paths))
+        {
+            return false;
+        }
+
+        var previous = _synchronizing;
+        _synchronizing = true;
+        var changed = false;
+        try
+        {
+            changed = ReconcileChildren(ref parent, paths);
+        }
+        finally
+        {
+            _synchronizing = previous;
+        }
+
+        if (!changed || previous)
+        {
+            return true;
+        }
+
+        SynchronizeCurrentFolder();
+        return true;
+    }
+
+    /// <summary>Retains unchanged rows and their subtrees while applying additions and removals.</summary>
+    /// <param name="parent">The parent row.</param>
+    /// <param name="paths">The sorted current child paths.</param>
+    /// <returns>Whether the model changed.</returns>
+    private bool ReconcileChildren(ref UnsafeNativeMethods.TreeIter parent, string[] paths)
+    {
+        HashSet<string> remaining = [.. paths];
+        var changed = false;
+        var valid = UnsafeNativeMethods.TreeModelIterChildren(_model, out var child, ref parent) != 0;
+        while (valid)
+        {
+            var path = GetFolder(ref child);
+            if (path.Length == 0 || remaining.Remove(path))
+            {
+                valid = UnsafeNativeMethods.TreeModelIterNext(_model, ref child) != 0;
+                continue;
+            }
+
+            ForgetSubtree(path);
+            valid = UnsafeNativeMethods.TreeStoreRemove(_model, ref child) != 0;
+            changed = true;
+        }
+
+        foreach (var path in paths)
+        {
+            if (remaining.Contains(path))
+            {
+                InsertChildInOrder(ref parent, path);
+                changed = true;
+            }
+        }
+
+        if (UnsafeNativeMethods.TreeModelIterChildren(_model, out var first, ref parent) != 0 && GetFolder(ref first).Length == 0)
+        {
+            _ = UnsafeNativeMethods.TreeStoreRemove(_model, ref first);
+            changed = true;
+        }
+
+        return changed;
+    }
+
+    /// <summary>Inserts a new child before its first lexically greater sibling.</summary>
+    /// <param name="parent">The parent row.</param>
+    /// <param name="path">The new child path.</param>
+    private unsafe void InsertChildInOrder(ref UnsafeNativeMethods.TreeIter parent, string path)
+    {
+        var parentCopy = parent;
+        if (UnsafeNativeMethods.TreeModelIterChildren(_model, out var child, ref parent) != 0)
+        {
+            do
+            {
+                var existing = GetFolder(ref child);
+                if (existing.Length != 0 && string.CompareOrdinal(existing, path) > 0)
+                {
+                    AddFolder(path, &parentCopy, &child);
+                    return;
+                }
+            }
+            while (UnsafeNativeMethods.TreeModelIterNext(_model, ref child) != 0);
+        }
+
+        AddFolder(path, &parentCopy);
+    }
+
+    /// <summary>Releases cached descendants and watches for a removed subtree.</summary>
+    /// <param name="folder">The removed subtree root.</param>
+    private void ForgetSubtree(string folder)
+    {
+        _monitor?.ForgetTree(folder);
+        var prefix = Path.EndsInDirectorySeparator(folder) ? folder : $"{folder}{Path.DirectorySeparatorChar}";
+        _ = _loaded.RemoveWhere(path => string.Equals(path, folder, StringComparison.Ordinal) || path.StartsWith(prefix, StringComparison.Ordinal));
+        List<string> retries = [];
+        foreach (var entry in _retryAt)
+        {
+            if (string.Equals(entry.Key, folder, StringComparison.Ordinal) || entry.Key.StartsWith(prefix, StringComparison.Ordinal))
+            {
+                retries.Add(entry.Key);
+            }
+        }
+
+        foreach (var path in retries)
+        {
+            _ = _retryAt.Remove(path);
+        }
+    }
+}
