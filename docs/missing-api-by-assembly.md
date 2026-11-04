@@ -172,7 +172,7 @@ Missing types: 166. Missing members (including on missing types): 2296.
 - `System.Windows.Diagnostics.ResourceDictionaryDiagnostics` (class) - 10 members
 
 ### System.Windows.Documents
-- `System.Windows.Documents.DocumentReference` (class) - 5 members (partial: inline document attachment, Source invalidation, URI context and logical ownership are implemented; source loading and the application inheritance boundary remain)
+- `System.Windows.Documents.DocumentReference` (class) - 5 members (partial: inline document attachment, Source invalidation, URI context and logical ownership are implemented; a package-boundary helper exists but is not connected to a loader; source loading and the application inheritance boundary remain)
 - `System.Windows.Documents.DocumentReferenceCollection` (class) - 6 members
 - `System.Windows.Documents.FixedDocument` (class) - 7 members (partial: inline page ownership and synchronous and asynchronous pagination are implemented; fixed-text positions and services, automation, navigation and XPS loading remain)
 - `System.Windows.Documents.FixedDocumentSequence` (class) - 7 members
