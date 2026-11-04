@@ -20,6 +20,9 @@ public sealed class PrintTicketTests
     /// <summary>The Print Schema feature element name.</summary>
     private const string FeatureElement = "Feature";
 
+    /// <summary>The job input bin schema keyword.</summary>
+    private const string JobInputBinFeature = "JobInputBin";
+
     /// <summary>Every supported standard value round-trips with exact schema keywords and notifications.</summary>
     /// <param name="propertyName">The public property.</param>
     /// <param name="featureName">The Print Schema feature keyword.</param>
@@ -36,6 +39,7 @@ public sealed class PrintTicketTests
     [Arguments(nameof(PrintTicket.PhotoPrintingIntent), "PagePhotoPrintingIntent", (int)PhotoPrintingIntent.PhotoStandard)]
     [Arguments(nameof(PrintTicket.Stapling), "JobStapleAllDocuments", (int)Stapling.None)]
     [Arguments(nameof(PrintTicket.TrueTypeFontMode), "PageTrueTypeFontMode", (int)TrueTypeFontMode.RenderAsBitmap)]
+    [Arguments(nameof(PrintTicket.InputBin), JobInputBinFeature, (int)InputBin.Manual)]
     public async Task SimpleEnumSettingsRoundTripAllValues(string propertyName, string featureName, int maximum)
     {
         var (set, get) = EnumAccessors(propertyName);
@@ -99,6 +103,68 @@ public sealed class PrintTicketTests
         ticket.OutputColor = OutputColor.Color;
         await using var after = ticket.GetXmlStream();
         await Assert.That(after.ToArray().SequenceEqual(before.ToArray())).IsTrue();
+    }
+
+    /// <summary>Input bin lookup prefers job, then document, then page and stops at Unknown.</summary>
+    /// <param name="job">The job option, empty for no option and null for no feature.</param>
+    /// <param name="document">The document option or null.</param>
+    /// <param name="page">The page option or null.</param>
+    /// <param name="expected">The expected effective bin.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments("Manual", "Cassette", "Tractor", InputBin.Manual)]
+    [Arguments(null, "Cassette", "Tractor", InputBin.Cassette)]
+    [Arguments(null, null, "Tractor", InputBin.Tractor)]
+    [Arguments(null, null, null, null)]
+    [Arguments("", "Cassette", "Tractor", InputBin.Cassette)]
+    [Arguments("FutureBin", "Cassette", "Tractor", InputBin.Unknown)]
+    [Arguments("v:Manual", "Cassette", "Tractor", InputBin.Unknown)]
+    public async Task InputBinUsesScopePrecedence(string? job, string? document, string? page, InputBin? expected)
+    {
+        var content = InputBinFeature(JobInputBinFeature, job) + InputBinFeature("DocumentInputBin", document) + InputBinFeature("PageInputBin", page);
+        await using var input = InputBinXml(content);
+        var ticket = new PrintTicket(input);
+        await Assert.That(ticket.InputBin).IsEqualTo(expected);
+    }
+
+    /// <summary>Assignments clear all lower scopes; Unknown leaves existing job scope untouched.</summary>
+    /// <param name="assignment">The assigned bin or null.</param>
+    /// <param name="hasJob">Whether duplicate job features exist initially.</param>
+    /// <param name="expected">The effective bin after serialization.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(InputBin.Unknown, true, InputBin.Manual)]
+    [Arguments(InputBin.Unknown, false, null)]
+    [Arguments(null, true, null)]
+    [Arguments(null, false, null)]
+    [Arguments(InputBin.Cassette, true, InputBin.Cassette)]
+    [Arguments(InputBin.Cassette, false, InputBin.Cassette)]
+    public async Task InputBinAssignmentsClearLowerScopes(InputBin? assignment, bool hasJob, InputBin? expected)
+    {
+        var jobs = hasJob ? InputBinFeature(JobInputBinFeature, "Manual") + InputBinFeature(JobInputBinFeature, "Tractor") : string.Empty;
+        var lowerScopes = InputBinFeature("DocumentInputBin", "Cassette") + InputBinFeature("PageInputBin", "Tractor");
+        var privateFeature = InputBinFeature("v:JobInputBin", "v:Manual");
+        await using var input = InputBinXml(jobs + lowerScopes + lowerScopes + privateFeature);
+        var ticket = new PrintTicket(input);
+        var observed = new List<InputBin?>();
+        ticket.PropertyChanged += (_, _) => observed.Add(ticket.InputBin);
+        ticket.InputBin = assignment;
+        await Assert.That(ticket.InputBin).IsEqualTo(assignment);
+        await Assert.That(observed.Count).IsEqualTo(1);
+        await Assert.That(observed[0]).IsEqualTo(assignment);
+        var clone = ticket.Clone();
+        await Assert.That(clone.InputBin).IsEqualTo(expected);
+        await using var serialized = ticket.GetXmlStream();
+        var document = new XmlDocument();
+        document.Load(serialized);
+        foreach (XmlElement feature in document.GetElementsByTagName(FeatureElement, FrameworkNamespace))
+        {
+            var name = feature.GetAttribute("name");
+            await Assert.That(name.EndsWith(":DocumentInputBin", StringComparison.Ordinal)).IsFalse();
+            await Assert.That(name.EndsWith(":PageInputBin", StringComparison.Ordinal)).IsFalse();
+        }
+
+        await Assert.That(document.OuterXml.Contains("v:JobInputBin", StringComparison.Ordinal)).IsTrue();
     }
 
     /// <summary>Enum assignments are visible before serialization and survive clone independently.</summary>
@@ -391,6 +457,29 @@ public sealed class PrintTicketTests
         await Assert.That(() => ticket.SaveTo(null!)).Throws<ArgumentNullException>();
     }
 
+    /// <summary>Creates a root with standard and private keyword namespace declarations.</summary>
+    /// <param name="content">The feature subtrees.</param>
+    /// <returns>The input XML stream.</returns>
+    private static MemoryStream InputBinXml(string content) => new(Encoding.UTF8.GetBytes(
+        $"<psf:PrintTicket xmlns:psf='{FrameworkNamespace}' xmlns:k='{KeywordNamespace}' xmlns:v='urn:vendor' version='1'>{content}</psf:PrintTicket>"));
+
+    /// <summary>Creates a scoped input bin feature with an optional option.</summary>
+    /// <param name="scope">The scope keyword, optionally privately qualified.</param>
+    /// <param name="option">The option, null for no feature and empty for no option.</param>
+    /// <returns>The feature subtree.</returns>
+    private static string InputBinFeature(string scope, string? option)
+    {
+        if (option is null)
+        {
+            return string.Empty;
+        }
+
+        var featureName = scope.Contains(':', StringComparison.Ordinal) ? scope : $"k:{scope}";
+        var optionName = option.Contains(':', StringComparison.Ordinal) ? option : $"k:{option}";
+        var optionXml = option.Length == 0 ? string.Empty : $"<psf:Option name='{optionName}'/>";
+        return $"<psf:Feature name='{featureName}'>{optionXml}</psf:Feature>";
+    }
+
     /// <summary>Gets explicitly typed accessors without reflection so the test also works under Native AOT.</summary>
     /// <param name="propertyName">The supported property.</param>
     /// <returns>The integer-based setter and getter.</returns>
@@ -400,6 +489,7 @@ public sealed class PrintTicketTests
         nameof(PrintTicket.DeviceFontSubstitution) =>
             (static (ticket, value) => ticket.DeviceFontSubstitution = (DeviceFontSubstitution?)value, static ticket => (int?)ticket.DeviceFontSubstitution),
         nameof(PrintTicket.Duplexing) => (static (ticket, value) => ticket.Duplexing = (Duplexing?)value, static ticket => (int?)ticket.Duplexing),
+        nameof(PrintTicket.InputBin) => (static (ticket, value) => ticket.InputBin = (InputBin?)value, static ticket => (int?)ticket.InputBin),
         nameof(PrintTicket.OutputQuality) => (static (ticket, value) => ticket.OutputQuality = (OutputQuality?)value, static ticket => (int?)ticket.OutputQuality),
         nameof(PrintTicket.PageBorderless) => (static (ticket, value) => ticket.PageBorderless = (PageBorderless?)value, static ticket => (int?)ticket.PageBorderless),
         nameof(PrintTicket.PageMediaType) => (static (ticket, value) => ticket.PageMediaType = (PageMediaType?)value, static ticket => (int?)ticket.PageMediaType),
@@ -421,6 +511,7 @@ public sealed class PrintTicketTests
         nameof(PrintTicket.Collation) => ((Collation)value).ToString(),
         nameof(PrintTicket.DeviceFontSubstitution) => ((DeviceFontSubstitution)value).ToString(),
         nameof(PrintTicket.Duplexing) => ((Duplexing)value).ToString(),
+        nameof(PrintTicket.InputBin) => ((InputBin)value).ToString(),
         nameof(PrintTicket.OutputQuality) => ((OutputQuality)value).ToString(),
         nameof(PrintTicket.PageBorderless) => ((PageBorderless)value).ToString(),
         nameof(PrintTicket.PageMediaType) => ((PageMediaType)value).ToString(),

@@ -11,6 +11,7 @@ using System.Xml;
 using CollationValue = System.Printing.Collation;
 using DeviceFontSubstitutionValue = System.Printing.DeviceFontSubstitution;
 using DuplexingValue = System.Printing.Duplexing;
+using InputBinValue = System.Printing.InputBin;
 using OutputColorValue = System.Printing.OutputColor;
 using OutputQualityValue = System.Printing.OutputQuality;
 using PageBorderlessValue = System.Printing.PageBorderless;
@@ -68,6 +69,15 @@ public sealed class PrintTicket : INotifyPropertyChanged
 
     /// <summary>The TrueType font handling feature keyword.</summary>
     private const string TrueTypeFeature = "PageTrueTypeFontMode";
+
+    /// <summary>The job-scoped input bin feature keyword.</summary>
+    private const string JobInputBinFeature = "JobInputBin";
+
+    /// <summary>The document-scoped input bin feature keyword.</summary>
+    private const string DocumentInputBinFeature = "DocumentInputBin";
+
+    /// <summary>The page-scoped input bin feature keyword.</summary>
+    private const string PageInputBinFeature = "PageInputBin";
 
     /// <summary>The framework feature element name.</summary>
     private const string FeatureElement = "Feature";
@@ -141,6 +151,14 @@ public sealed class PrintTicket : INotifyPropertyChanged
     {
         get => (Duplexing?)GetSetting(DuplexingFeature);
         set => SetSetting(DuplexingFeature, (int?)value, (int)DuplexingValue.TwoSidedLongEdge, nameof(Duplexing));
+    }
+
+    /// <summary>Gets or sets the input bin, reading job, document, then page scope in priority order.</summary>
+    /// <remarks>Assignments set job scope and clear document and page scope settings when serialized.</remarks>
+    public InputBin? InputBin
+    {
+        get => (InputBin?)(GetSetting(JobInputBinFeature) ?? GetSetting(DocumentInputBinFeature) ?? GetSetting(PageInputBinFeature));
+        set => SetSetting(JobInputBinFeature, (int?)value, (int)InputBinValue.Manual, nameof(InputBin));
     }
 
     /// <summary>Gets or sets how the printer handles color.</summary>
@@ -288,6 +306,7 @@ public sealed class PrintTicket : INotifyPropertyChanged
         CollationFeature => ["Collated", "Uncollated"],
         DeviceFontFeature => ["Off", "On"],
         DuplexingFeature => ["OneSided", "TwoSidedShortEdge", "TwoSidedLongEdge"],
+        JobInputBinFeature or DocumentInputBinFeature or PageInputBinFeature => ["AutoSelect", "Cassette", "Tractor", "AutoSheetFeeder", "Manual"],
         OutputColorFeature => ["Color", "Grayscale", "Monochrome"],
         OutputQualityFeature => ["Automatic", "Draft", "Fax", "High", "Normal", "Photographic", "Text"],
         nameof(PageBorderless) => ["Borderless", NoneOption],
@@ -345,6 +364,14 @@ public sealed class PrintTicket : INotifyPropertyChanged
 
         _ = _setterCache.Remove(featureName);
         _setterCache.Add(featureName, value);
+        if (featureName == JobInputBinFeature)
+        {
+            _ = _setterCache.Remove(DocumentInputBinFeature);
+            _setterCache.Add(DocumentInputBinFeature, null);
+            _ = _setterCache.Remove(PageInputBinFeature);
+            _setterCache.Add(PageInputBinFeature, null);
+        }
+
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
     }
 
