@@ -4,18 +4,21 @@
 // Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
 // Adapted from pinned dotnet/wpf 4726a1a94599e1c2aa090f5326e2ca930f016c7d.
+using System.ComponentModel;
 using System.Globalization;
 using System.IO;
 using System.Xml;
+using OutputColorValue = System.Printing.OutputColor;
+using PageOrientationValue = System.Printing.PageOrientation;
 
 namespace System.Printing;
 
 /// <summary>Stores and serializes an XML PrintTicket.</summary>
 /// <remarks>
 /// This initial portable implementation supports XML loading, preservation, validation,
-/// cloning, and serialization. Strongly typed printing settings are not yet implemented.
+/// cloning, serialization, output color, and page orientation.
 /// </remarks>
-public sealed class PrintTicket
+public sealed class PrintTicket : INotifyPropertyChanged
 {
     /// <summary>The Print Schema framework namespace.</summary>
     private const string FrameworkNamespace = "http://schemas.microsoft.com/windows/2003/08/printing/printschemaframework";
@@ -28,6 +31,15 @@ public sealed class PrintTicket
 
     /// <summary>The XML Schema namespace.</summary>
     private const string SchemaNamespace = "http://www.w3.org/2001/XMLSchema";
+
+    /// <summary>The output color feature keyword.</summary>
+    private const string OutputColorFeature = "PageOutputColor";
+
+    /// <summary>The framework feature element name.</summary>
+    private const string FeatureElement = "Feature";
+
+    /// <summary>Pending enum setters, applied when XML is requested.</summary>
+    private readonly Dictionary<string, int?> _setterCache = [];
 
     /// <summary>The preserved ticket document.</summary>
     private readonly XmlDocument _document = new();
@@ -70,6 +82,23 @@ public sealed class PrintTicket
         AddNamespace("xsd", SchemaNamespace);
     }
 
+    /// <summary>Occurs whenever a supported setting is assigned, including repeated values.</summary>
+    public event PropertyChangedEventHandler? PropertyChanged;
+
+    /// <summary>Gets or sets how the printer handles color.</summary>
+    public OutputColor? OutputColor
+    {
+        get => (OutputColor?)GetSetting(OutputColorFeature, ["Color", "Grayscale", "Monochrome"]);
+        set => SetSetting(OutputColorFeature, (int?)value, (int)OutputColorValue.Monochrome, nameof(OutputColor));
+    }
+
+    /// <summary>Gets or sets the page orientation.</summary>
+    public PageOrientation? PageOrientation
+    {
+        get => (PageOrientation?)GetSetting(nameof(PageOrientation), ["Landscape", "Portrait", "ReverseLandscape", "ReversePortrait"]);
+        set => SetSetting(nameof(PageOrientation), (int?)value, (int)PageOrientationValue.ReversePortrait, nameof(PageOrientation));
+    }
+
     /// <summary>Creates an independent copy of this ticket.</summary>
     /// <returns>The copied ticket.</returns>
     public PrintTicket Clone()
@@ -82,6 +111,7 @@ public sealed class PrintTicket
     /// <returns>An independent UTF-8 XML stream with a publicly accessible backing buffer.</returns>
     public MemoryStream GetXmlStream()
     {
+        ApplySettings();
         var stream = new MemoryStream();
         _document.Save(stream);
         stream.Position = 0;
@@ -92,8 +122,25 @@ public sealed class PrintTicket
     /// <param name="outStream">The output stream; its position is not reset.</param>
     public void SaveTo(Stream outStream)
     {
+        ApplySettings();
         ArgumentNullException.ThrowIfNull(outStream);
         _document.Save(outStream);
+    }
+
+    /// <summary>Finds the first standard option, preserving other children.</summary>
+    /// <param name="feature">The feature element.</param>
+    /// <returns>The first option or null.</returns>
+    private static XmlElement? FindOption(XmlElement feature)
+    {
+        foreach (XmlNode node in feature.ChildNodes)
+        {
+            if (node is XmlElement element && element.LocalName == "Option" && element.NamespaceURI == FrameworkNamespace)
+            {
+                return element;
+            }
+        }
+
+        return null;
     }
 
     /// <summary>Creates a PrintTicket format exception.</summary>
@@ -114,7 +161,7 @@ public sealed class PrintTicket
                 continue;
             }
 
-            if (child is not XmlElement element || child.LocalName is not ("Feature" or "ParameterInit" or "Property"))
+            if (child is not XmlElement element || child.LocalName is not (FeatureElement or "ParameterInit" or "Property"))
             {
                 throw InvalidXml($"'{child.Name}' is not a valid child element of root element.");
             }
@@ -124,6 +171,128 @@ public sealed class PrintTicket
                 throw InvalidXml($"'{child.Name}' child element of root element is missing the required 'name' attribute.");
             }
         }
+    }
+
+    /// <summary>Reads the pending setting or the first XML option.</summary>
+    /// <param name="featureName">The standard feature name.</param>
+    /// <param name="options">The standard options in enum order, excluding Unknown.</param>
+    /// <returns>The enum value, or null for an unspecified feature.</returns>
+    private int? GetSetting(string featureName, string[] options)
+    {
+        if (_setterCache.TryGetValue(featureName, out var cached))
+        {
+            return cached;
+        }
+
+        var feature = FindFeature(featureName);
+        var option = feature is null ? null : FindOption(feature);
+        if (option is null)
+        {
+            return null;
+        }
+
+        var name = option.GetAttribute("name");
+        return IsKeyword(name, out var localName) ? Array.IndexOf(options, localName) + 1 : 0;
+    }
+
+    /// <summary>Validates and caches a setting before notifying listeners.</summary>
+    /// <param name="featureName">The standard feature name.</param>
+    /// <param name="value">The enum value or null.</param>
+    /// <param name="maximum">The last defined enum value.</param>
+    /// <param name="propertyName">The public property name.</param>
+    private void SetSetting(string featureName, int? value, int maximum, string propertyName)
+    {
+        if (value is < 0 || value > maximum)
+        {
+            throw new ArgumentOutOfRangeException(nameof(value));
+        }
+
+        _ = _setterCache.Remove(featureName);
+        _setterCache.Add(featureName, value);
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+    }
+
+    /// <summary>Applies pending assignments, treating Unknown as a serialization no-op.</summary>
+    private void ApplySettings()
+    {
+        foreach (var (name, value) in _setterCache)
+        {
+            if (value == 0)
+            {
+                continue;
+            }
+
+            var feature = FindFeature(name);
+            if (value is null)
+            {
+                while (feature is not null)
+                {
+                    _ = _document.DocumentElement!.RemoveChild(feature);
+                    feature = FindFeature(name);
+                }
+
+                continue;
+            }
+
+            if (feature is null)
+            {
+                feature = _document.CreateElement(_document.DocumentElement!.Prefix, FeatureElement, FrameworkNamespace);
+                feature.SetAttribute(nameof(name), KeywordQName(name));
+                _ = _document.DocumentElement.AppendChild(feature);
+            }
+
+            var option = FindOption(feature);
+            if (option is null)
+            {
+                option = _document.CreateElement(_document.DocumentElement!.Prefix, "Option", FrameworkNamespace);
+                _ = feature.AppendChild(option);
+            }
+
+            string[] options = name == OutputColorFeature
+                ? ["Color", "Grayscale", "Monochrome"]
+                : ["Landscape", "Portrait", "ReverseLandscape", "ReversePortrait"];
+            option.SetAttribute(nameof(name), KeywordQName(options[value.Value - 1]));
+        }
+
+        _setterCache.Clear();
+    }
+
+    /// <summary>Finds the first standard feature by its qualified name.</summary>
+    /// <param name="featureName">The standard feature local name.</param>
+    /// <returns>The feature or null.</returns>
+    private XmlElement? FindFeature(string featureName)
+    {
+        foreach (XmlNode node in _document.DocumentElement!.ChildNodes)
+        {
+            if (node is XmlElement element && element.LocalName == FeatureElement && element.NamespaceURI == FrameworkNamespace &&
+                IsKeyword(element.GetAttribute("name"), out var localName) && localName == featureName)
+            {
+                return element;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>Resolves a Print Schema QName against root namespace declarations.</summary>
+    /// <param name="name">The qualified name.</param>
+    /// <param name="localName">The local portion of the name.</param>
+    /// <returns>Whether the name belongs to the standard keywords namespace.</returns>
+    private bool IsKeyword(string name, out string localName)
+    {
+        var colon = name.IndexOf(':', StringComparison.Ordinal);
+        localName = name[(colon + 1)..];
+        var prefix = colon < 0 ? string.Empty : name[..colon];
+        return _document.DocumentElement!.GetNamespaceOfPrefix(prefix) == KeywordNamespace;
+    }
+
+    /// <summary>Creates a QName with an existing root keyword namespace prefix.</summary>
+    /// <param name="localName">The local name.</param>
+    /// <returns>The qualified keyword name.</returns>
+    private string KeywordQName(string localName)
+    {
+        var prefix = _document.DocumentElement!.GetPrefixOfNamespace(KeywordNamespace);
+        return prefix is null ? localName : $"{prefix}:{localName}";
     }
 
     /// <summary>Checks the ticket root and version.</summary>

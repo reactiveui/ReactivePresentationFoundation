@@ -14,6 +14,179 @@ public sealed class PrintTicketTests
     /// <summary>The canonical framework namespace.</summary>
     private const string FrameworkNamespace = "http://schemas.microsoft.com/windows/2003/08/printing/printschemaframework";
 
+    /// <summary>The canonical keyword namespace.</summary>
+    private const string KeywordNamespace = "http://schemas.microsoft.com/windows/2003/08/printing/printschemakeywords";
+
+    /// <summary>Enum assignments are visible before serialization and survive clone independently.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task EnumSettingsRoundTripAndCloneIndependently()
+    {
+        var ticket = new PrintTicket();
+        await Assert.That(ticket.OutputColor).IsNull();
+        await Assert.That(ticket.PageOrientation).IsNull();
+        ticket.OutputColor = OutputColor.Monochrome;
+        ticket.PageOrientation = PageOrientation.ReverseLandscape;
+        await Assert.That(ticket.OutputColor).IsEqualTo(OutputColor.Monochrome);
+        var clone = ticket.Clone();
+        await Assert.That(clone.OutputColor).IsEqualTo(OutputColor.Monochrome);
+        await Assert.That(clone.PageOrientation).IsEqualTo(PageOrientation.ReverseLandscape);
+        ticket.OutputColor = null;
+        ticket.PageOrientation = null;
+        await using var xml = ticket.GetXmlStream();
+        var restored = new PrintTicket(xml);
+        await Assert.That(restored.OutputColor).IsNull();
+        await Assert.That(restored.PageOrientation).IsNull();
+        await Assert.That(clone.OutputColor).IsEqualTo(OutputColor.Monochrome);
+    }
+
+    /// <summary>Each assignment notifies after updating the cache, including equal and null values.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task EnumSettingsNotifyOnEveryValidAssignment()
+    {
+        const OutputColor InvalidColor = (OutputColor)4;
+        const PageOrientation InvalidOrientation = (PageOrientation)5;
+        const int ExpectedNotifications = 4;
+        var ticket = new PrintTicket();
+        var names = new List<string?>();
+        var observed = new List<OutputColor?>();
+        var senders = new List<object?>();
+        ticket.PropertyChanged += (source, args) =>
+        {
+            senders.Add(source);
+            names.Add(args.PropertyName);
+            observed.Add(ticket.OutputColor);
+        };
+        ticket.OutputColor = OutputColor.Color;
+        ticket.OutputColor = OutputColor.Color;
+        ticket.OutputColor = null;
+        ticket.PageOrientation = null;
+        await Assert.That(names.SequenceEqual([nameof(PrintTicket.OutputColor), nameof(PrintTicket.OutputColor), nameof(PrintTicket.OutputColor), nameof(PrintTicket.PageOrientation)])).IsTrue();
+        await Assert.That(observed.SequenceEqual([OutputColor.Color, OutputColor.Color, null, null])).IsTrue();
+        await Assert.That(senders[0]).IsSameReferenceAs(ticket);
+        await Assert.That(() => ticket.OutputColor = (OutputColor)(-1)).Throws<ArgumentOutOfRangeException>();
+        await Assert.That(() => ticket.OutputColor = InvalidColor).Throws<ArgumentOutOfRangeException>();
+        await Assert.That(() => ticket.PageOrientation = (PageOrientation)(-1)).Throws<ArgumentOutOfRangeException>();
+        await Assert.That(() => ticket.PageOrientation = InvalidOrientation).Throws<ArgumentOutOfRangeException>();
+        await Assert.That(names.Count).IsEqualTo(ExpectedNotifications);
+    }
+
+    /// <summary>Unknown is temporarily cached and serialization leaves existing XML untouched.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task UnknownEnumAssignmentIsDeferredNoOp()
+    {
+        var ticket = new PrintTicket { OutputColor = OutputColor.Color, PageOrientation = PageOrientation.Portrait };
+        await using var original = ticket.GetXmlStream();
+        ticket.OutputColor = OutputColor.Unknown;
+        ticket.PageOrientation = PageOrientation.Unknown;
+        await Assert.That(ticket.OutputColor).IsEqualTo(OutputColor.Unknown);
+        await Assert.That(ticket.PageOrientation).IsEqualTo(PageOrientation.Unknown);
+        await using var serialized = ticket.GetXmlStream();
+        await Assert.That(serialized.ToArray().SequenceEqual(original.ToArray())).IsTrue();
+        await Assert.That(ticket.OutputColor).IsEqualTo(OutputColor.Color);
+        await Assert.That(ticket.PageOrientation).IsEqualTo(PageOrientation.Portrait);
+        ticket.OutputColor = null;
+        ticket.OutputColor = OutputColor.Unknown;
+        await using var replacement = ticket.GetXmlStream();
+        await Assert.That(ticket.OutputColor).IsEqualTo(OutputColor.Color);
+    }
+
+    /// <summary>Standard keyword aliases work and edits preserve option properties and private features.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task EnumXmlUpdatesPreserveExtensionsAndRemoveDuplicateFeatures()
+    {
+        await using var input = new MemoryStream("""
+            <psf:PrintTicket xmlns:psf='http://schemas.microsoft.com/windows/2003/08/printing/printschemaframework'
+                xmlns:k='http://schemas.microsoft.com/windows/2003/08/printing/printschemakeywords' xmlns:v='urn:vendor' version='1'>
+            <psf:Feature name='k:PageOutputColor'><psf:Option name='k:Color'><psf:ScoredProperty name='v:Keep'><psf:Value>42</psf:Value></psf:ScoredProperty></psf:Option></psf:Feature>
+            <psf:Feature name='k:PageOutputColor'><psf:Option name='k:Grayscale'/></psf:Feature>
+            <psf:Feature name='v:PageOutputColor'><psf:Option name='v:Color'/></psf:Feature></psf:PrintTicket>
+            """u8.ToArray());
+        var ticket = new PrintTicket(input);
+        await Assert.That(ticket.OutputColor).IsEqualTo(OutputColor.Color);
+        ticket.OutputColor = OutputColor.Monochrome;
+        await using var edited = ticket.GetXmlStream();
+        var document = new XmlDocument();
+        document.Load(edited);
+        await Assert.That(document.GetElementsByTagName("ScoredProperty", FrameworkNamespace).Count).IsEqualTo(1);
+        await Assert.That(ticket.OutputColor).IsEqualTo(OutputColor.Monochrome);
+        ticket.OutputColor = null;
+        await using var removed = ticket.GetXmlStream();
+        document.Load(removed);
+        await Assert.That(document.GetElementsByTagName("Feature", FrameworkNamespace).Count).IsEqualTo(1);
+        await Assert.That(ticket.OutputColor).IsNull();
+    }
+
+    /// <summary>Missing options are unspecified while unsupported options report Unknown.</summary>
+    /// <param name="option">The XML option subtree.</param>
+    /// <param name="expected">The expected enum integer, or null.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments("", null)]
+    [Arguments("<psf:Option/>", 0)]
+    [Arguments("<psf:Option name='k:FutureColor'/>", 0)]
+    [Arguments("<psf:Option name='v:Color'/>", 0)]
+    [Arguments("<psf:Option name='k:Grayscale'/>", 2)]
+    public async Task EnumXmlReadsMissingAndUnknownOptions(string option, int? expected)
+    {
+        await using var input = new MemoryStream(Encoding.UTF8.GetBytes(
+            $"<psf:PrintTicket xmlns:psf='{FrameworkNamespace}' xmlns:k='{KeywordNamespace}' xmlns:v='urn:vendor' version='1'>" +
+            $"<psf:Feature name='k:PageOutputColor'>{option}</psf:Feature></psf:PrintTicket>"));
+        var ticket = new PrintTicket(input);
+        await Assert.That((int?)ticket.OutputColor).IsEqualTo(expected);
+    }
+
+    /// <summary>WPF deliberately resolves Print Schema QNames against the root declarations.</summary>
+    /// <param name="feature">The feature subtree with local namespace declarations.</param>
+    /// <param name="expected">The expected output color integer, or null.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments("<psf:Feature xmlns:local='http://schemas.microsoft.com/windows/2003/08/printing/printschemakeywords' name='local:PageOutputColor'><psf:Option name='k:Color'/></psf:Feature>", null)]
+    [Arguments("<psf:Feature xmlns:k='urn:vendor' name='k:PageOutputColor'><psf:Option name='k:Color'/></psf:Feature>", 1)]
+    [Arguments("<psf:Feature name='k:PageOutputColor'><psf:Option xmlns:local='http://schemas.microsoft.com/windows/2003/08/printing/printschemakeywords' name='local:Color'/></psf:Feature>", 0)]
+    [Arguments("<psf:Feature name='k:PageOutputColor'><psf:Option xmlns:k='urn:vendor' name='k:Color'/></psf:Feature>", 1)]
+    public async Task EnumQNameResolutionUsesRootDeclarations(string feature, int? expected)
+    {
+        await using var input = new MemoryStream(Encoding.UTF8.GetBytes(
+            $"<psf:PrintTicket xmlns:psf='{FrameworkNamespace}' xmlns:k='{KeywordNamespace}' version='1'>{feature}</psf:PrintTicket>"));
+        var ticket = new PrintTicket(input);
+        await Assert.That((int?)ticket.OutputColor).IsEqualTo(expected);
+    }
+
+    /// <summary>Even a failed null-stream save flushes cached enum assignments in WPF.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task NullStreamSaveFlushesPendingUnknownSetting()
+    {
+        var ticket = new PrintTicket { OutputColor = OutputColor.Color };
+        await using var persisted = ticket.GetXmlStream();
+        ticket.OutputColor = OutputColor.Unknown;
+        await Assert.That(() => ticket.SaveTo(null!)).Throws<ArgumentNullException>();
+        await Assert.That(ticket.OutputColor).IsEqualTo(OutputColor.Color);
+    }
+
+    /// <summary>WPF retains its empty-prefix QName format when keywords use the default namespace.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task DefaultKeywordNamespaceUsesWpfQNameFormat()
+    {
+        await using var input = new MemoryStream("""
+            <psf:PrintTicket xmlns:psf='http://schemas.microsoft.com/windows/2003/08/printing/printschemaframework'
+                xmlns='http://schemas.microsoft.com/windows/2003/08/printing/printschemakeywords' version='1'/>
+            """u8.ToArray());
+        var ticket = new PrintTicket(input) { OutputColor = OutputColor.Color };
+        await using var output = ticket.GetXmlStream();
+        var document = new XmlDocument();
+        document.Load(output);
+        var feature = (XmlElement)document.GetElementsByTagName("Feature", FrameworkNamespace)[0]!;
+        var option = (XmlElement)document.GetElementsByTagName("Option", FrameworkNamespace)[0]!;
+        await Assert.That(feature.GetAttribute("name")).IsEqualTo(":PageOutputColor");
+        await Assert.That(option.GetAttribute("name")).IsEqualTo(":Color");
+    }
+
     /// <summary>Empty tickets expose independent writable XML streams at position zero.</summary>
     /// <returns>The asynchronous assertion operation.</returns>
     [Test]
