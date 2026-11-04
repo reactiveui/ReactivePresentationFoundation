@@ -37,7 +37,7 @@ public sealed partial class DocumentReference
         XpsLoadingContext.EnforcePackageRelativeUri(parentUri, source);
         if (source.IsFile)
         {
-            var loaded = XpsLooseFileMaterializer.Load(source) as FixedDocument;
+            var loaded = XpsLooseFileMaterializer.Load(source, ThrowUnsupportedDocumentMimeType) as FixedDocument;
             loaded!.DocumentReference = this;
             return loaded;
         }

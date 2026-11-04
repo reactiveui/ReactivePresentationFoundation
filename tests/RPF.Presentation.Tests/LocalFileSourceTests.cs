@@ -299,7 +299,7 @@ public sealed class LocalFileSourceTests
     {
         using var fixture = new Fixture();
         _ = fixture.Write("exists.txt", $"<FixedPage xmlns='{Presentation}' Width='1' Height='1'/>");
-        await Assert.That(() => fixture.CreatePage("exists.txt").GetPageRoot(false)).Throws<NotSupportedException>();
+        await Assert.That(() => fixture.CreatePage("exists.txt").GetPageRoot(false)).Throws<ApplicationException>();
         await Assert.That(() => fixture.CreatePage("missing.txt").GetPageRoot(false)).Throws<WebException>();
     }
 

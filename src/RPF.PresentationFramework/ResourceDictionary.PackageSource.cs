@@ -102,7 +102,10 @@ public partial class ResourceDictionary
         object? result;
         if (resolved.IsFile)
         {
-            result = XpsLooseFileMaterializer.Load(resolved);
+            result = XpsLooseFileMaterializer.Load(
+                resolved,
+                static () => null,
+                static () => throw new InvalidOperationException("Navigation to BAML outside of the application is not supported."));
         }
         else
         {

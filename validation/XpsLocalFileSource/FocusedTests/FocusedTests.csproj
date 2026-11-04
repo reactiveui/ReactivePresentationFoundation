@@ -7,6 +7,7 @@
   <ItemGroup>
     <ProjectReference Include="../../../src/RPF.PresentationFramework/RPF.PresentationFramework.csproj" />
     <Compile Include="../../../tests/RPF.Presentation.Tests/LocalFileSourceTests.cs" Link="LocalFileSourceTests.cs" />
+    <Compile Include="../../../tests/RPF.Presentation.Tests/LocalFileMimeSourceTests.cs" Link="LocalFileMimeSourceTests.cs" />
     <Compile Include="../../../tests/RPF.Presentation.Tests/LocalFileProbeButton.cs" Link="LocalFileProbeButton.cs" />
     <Compile Include="../../../tests/RPF.Presentation.Tests/DispatcherTestExecutor.cs" Link="DispatcherTestExecutor.cs" />
     <PackageReference Include="TUnit" />

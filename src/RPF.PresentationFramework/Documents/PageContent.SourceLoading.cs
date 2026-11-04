@@ -63,7 +63,7 @@ public sealed partial class PageContent
         XpsLoadingContext.EnforcePackageRelativeUri(baseUri, source);
         if (source.IsFile)
         {
-            object? result = XpsLooseFileMaterializer.Load(source);
+            object? result = XpsLooseFileMaterializer.Load(source, ThrowUnsupportedPageMimeType);
             return result is null or FixedPage ? (FixedPage?)result : ThrowUnsupportedPageType(result.GetType());
         }
 

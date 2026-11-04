@@ -26,13 +26,23 @@ internal static class XpsLooseFileMaterializer
 
     /// <summary>Loads a local .xaml file while retaining its original URI as the object base.</summary>
     /// <param name="source">The resolved absolute file URI.</param>
+    /// <param name="unsupportedMimeType">The document or page loader's unsupported-stream failure, when supplied.</param>
+    /// <param name="unsupportedBaml">The dictionary loader's external BAML rejection, when supplied.</param>
     /// <returns>The root object produced by the restrictive writer.</returns>
-    internal static object? Load(Uri source)
+    internal static object? Load(Uri source, Func<object?>? unsupportedMimeType = null, Func<object?>? unsupportedBaml = null)
     {
         Uri requestUri = new(source.GetLeftPart(UriPartial.Path));
         using Stream stream = OpenLocalFile(requestUri);
-        if (!Path.GetExtension(requestUri.LocalPath).Equals(".xaml", StringComparison.OrdinalIgnoreCase))
+        string extension = Path.GetExtension(requestUri.LocalPath);
+        if (!extension.Equals(".xaml", StringComparison.OrdinalIgnoreCase))
         {
+            // BAML is recognized by WPF but has no loose-source reader here yet.
+            Func<object?>? unsupported = extension.Equals(".baml", StringComparison.OrdinalIgnoreCase) ? unsupportedBaml : unsupportedMimeType;
+            if (unsupported is not null)
+            {
+                return unsupported();
+            }
+
             throw new NotSupportedException("Loose document sources support only local .xaml files.");
         }
 

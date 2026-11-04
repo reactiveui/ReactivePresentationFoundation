@@ -11,8 +11,8 @@ namespace System.Windows.Documents;
 /// <remarks>
 /// Registered sources use schema validation and restrictive object construction. Loose sources
 /// in .xaml files use generic restrictive parsing, including filesystem-supported UNC locations.
-/// The application-level inheritance boundary is applied. BAML, other source transports, and non-package
-/// dictionary sources remain unsupported.
+/// Restrictive dictionaries support registered package and loose filesystem XAML sources. The application-level
+/// inheritance boundary is applied. BAML, other source transports and nonrestrictive dictionary loading remain unsupported.
 /// </remarks>
 [UsableDuringInitialization(false)]
 public sealed partial class DocumentReference : FrameworkElement, IUriContext
