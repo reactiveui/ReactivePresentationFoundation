@@ -51,6 +51,8 @@ public sealed class FolderDialogSmokeTests
 
         var root = Directory.CreateTempSubdirectory("rpf-aot-folder-");
         var selected = Directory.CreateDirectory(Path.Combine(root.FullName, "selected 日本語 100%")).FullName;
+        var loop = Path.Combine(root.FullName, "loop");
+        _ = Directory.CreateSymbolicLink(loop, loop);
         Exception? failure = null;
         bool? result = null;
         string? observed = null;

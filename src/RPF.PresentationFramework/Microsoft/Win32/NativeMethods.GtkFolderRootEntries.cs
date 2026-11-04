@@ -21,7 +21,7 @@ internal static partial class NativeMethods
     /// <param name="directory">The directory stream.</param>
     /// <returns>The filename or zero at end of stream.</returns>
     [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
-    [LibraryImport(GLib, EntryPoint = "g_dir_read_name")]
+    [LibraryImport(GLib, EntryPoint = "g_dir_read_name", SetLastError = true)]
     internal static partial nint ReadDirectoryName(nint directory);
 
     /// <summary>Closes a GLib directory stream.</summary>
@@ -29,4 +29,18 @@ internal static partial class NativeMethods
     [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
     [LibraryImport(GLib, EntryPoint = "g_dir_close")]
     internal static partial void CloseDirectory(nint directory);
+
+    /// <summary>Resolves a path while retaining the native failure code.</summary>
+    /// <param name="path">The UTF-8 path.</param>
+    /// <param name="buffer">Zero to request an allocated result.</param>
+    /// <returns>The allocated path, or zero on failure.</returns>
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    [LibraryImport("libc", EntryPoint = "realpath", StringMarshalling = StringMarshalling.Utf8, SetLastError = true)]
+    internal static partial nint ResolveRealPath(string path, nint buffer);
+
+    /// <summary>Releases a path allocated by realpath.</summary>
+    /// <param name="path">The allocated path.</param>
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    [LibraryImport("libc", EntryPoint = "free")]
+    internal static partial void FreeResolvedPath(nint path);
 }

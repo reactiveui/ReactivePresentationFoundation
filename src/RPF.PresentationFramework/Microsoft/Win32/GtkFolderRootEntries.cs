@@ -7,7 +7,7 @@ using System.Runtime.InteropServices;
 namespace Microsoft.Win32;
 
 /// <summary>Enumerates the immediate navigable folders under a GTK navigation root.</summary>
-internal static partial class GtkFolderRootEntries
+internal static class GtkFolderRootEntries
 {
     /// <summary>Gets the immediate child directories without resolving symbolic links.</summary>
     /// <param name="folder">The parent folder.</param>
@@ -104,7 +104,7 @@ internal static partial class GtkFolderRootEntries
         {
             while (true)
             {
-                var name = ReadDirectoryNameWithError(directory);
+                var name = NativeMethods.ReadDirectoryName(directory);
                 if (name == 0)
                 {
                     success = Marshal.GetLastPInvokeError() == 0;
@@ -189,12 +189,30 @@ internal static partial class GtkFolderRootEntries
         }
         catch (IOException)
         {
-            return false;
+            // ResolveLinkTarget reports a cycle as a general IOException. A native
+            // lookup distinguishes that unusable entry from an uncertain I/O failure.
+            return HasTooManySymbolicLinks(path);
         }
         catch (UnauthorizedAccessException)
         {
             return false;
         }
+    }
+
+    /// <summary>Recognizes an entry the OS cannot navigate because of a symbolic-link loop.</summary>
+    /// <param name="path">The entry path.</param>
+    /// <returns>Whether resolution failed specifically because of too many links.</returns>
+    private static bool HasTooManySymbolicLinks(string path)
+    {
+        const int tooManySymbolicLinks = 40;
+        var resolved = NativeMethods.ResolveRealPath(path, 0);
+        if (resolved == 0)
+        {
+            return Marshal.GetLastPInvokeError() == tooManySymbolicLinks;
+        }
+
+        NativeMethods.FreeResolvedPath(resolved);
+        return false;
     }
 
     /// <summary>Reads a child's attributes, following a non-directory link if needed.</summary>
@@ -220,11 +238,4 @@ internal static partial class GtkFolderRootEntries
         isDirectory = (File.GetAttributes(target.FullName) & FileAttributes.Directory) != 0;
         return true;
     }
-
-    /// <summary>Reads a raw directory name and captures a Linux read error.</summary>
-    /// <param name="directory">The directory stream.</param>
-    /// <returns>The filename or zero at the end of the stream or on error.</returns>
-    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
-    [LibraryImport("libglib-2.0.so.0", EntryPoint = "g_dir_read_name", SetLastError = true)]
-    private static partial nint ReadDirectoryNameWithError(nint directory);
 }

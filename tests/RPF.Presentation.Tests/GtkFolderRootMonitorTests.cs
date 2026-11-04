@@ -24,6 +24,27 @@ public sealed class GtkFolderRootMonitorTests
     /// <summary>Polling interval for expected notifications.</summary>
     private const int PollMilliseconds = 25;
 
+    /// <summary>File-name notifications cover symbolic-link entry changes.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task WatchesFileNameChanges()
+    {
+        var root = Directory.CreateTempSubdirectory(TempPrefix);
+        var changes = new ConcurrentQueue<string?>();
+        using var monitor = new Monitor(changes.Enqueue);
+        try
+        {
+            await Assert.That(monitor.Watch(root.FullName)).IsTrue();
+            await File.WriteAllTextAsync(Path.Combine(root.FullName, "entry"), string.Empty);
+            await Assert.That(await WaitForAsync(changes, root.FullName)).IsTrue();
+        }
+        finally
+        {
+            monitor.Dispose();
+            root.Delete(true);
+        }
+    }
+
     /// <summary>Changes identify the watched parent and removed subtrees can be watched again.</summary>
     /// <returns>The assertion task.</returns>
     [Test]

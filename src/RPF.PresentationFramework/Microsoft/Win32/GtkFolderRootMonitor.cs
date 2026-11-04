@@ -91,7 +91,7 @@ internal sealed class GtkFolderRootMonitor : IDisposable
                 {
                     var watch = new WatchState(watcher);
                     watcher.IncludeSubdirectories = false;
-                    watcher.NotifyFilter = NotifyFilters.DirectoryName;
+                    watcher.NotifyFilter = NotifyFilters.DirectoryName | NotifyFilters.FileName;
                     watcher.Created += (_, _) => QueueChange(path, watch);
                     watcher.Deleted += (_, _) => QueueChange(path, watch);
                     watcher.Renamed += (_, _) => QueueChange(path, watch);
