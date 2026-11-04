@@ -59,6 +59,11 @@ public abstract class CommonDialog
             capturedHandle = host.WindowHandle;
         }
 
+        if (capturedHandle.GetValueOrDefault() == IntPtr.Zero && OperatingSystem.IsWindows())
+        {
+            throw new InvalidOperationException();
+        }
+
         if (!owner.IsVisible && capturedHandle.GetValueOrDefault() == IntPtr.Zero)
         {
             throw new InvalidOperationException("The dialog owner must have an available native window.");

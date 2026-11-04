@@ -249,8 +249,11 @@ public sealed class FileDialogOwnerTests
     }
 
     /// <summary>A lifecycle-correct owner host for input and dispatcher tests.</summary>
-    private sealed class Host : IWindowHost
+    private sealed class Host : IWin32WindowHost
     {
+        /// <inheritdoc/>
+        IntPtr IWin32WindowHost.WindowHandle => OperatingSystem.IsWindows() && IsOpen ? new IntPtr(1) : IntPtr.Zero;
+
         /// <inheritdoc/>
         public bool IsOpen { get; private set; }
 

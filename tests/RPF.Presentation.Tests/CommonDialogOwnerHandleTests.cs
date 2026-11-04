@@ -24,7 +24,7 @@ public sealed class CommonDialogOwnerHandleTests
     [Test]
     public async Task ManagedOwnerIsScopedToDialogPresentation()
     {
-        var (during, after, restored) = await RunWithOwner(new Host(), (owner, host) =>
+        var (during, after, restored) = await RunWithOwner(new Win32Host { Handle = new(InitialHandle) }, (owner, host) =>
         {
             var property = typeof(CommonDialog).GetProperty("DialogOwner", BindingFlags.Instance | BindingFlags.NonPublic)!;
             var observed = false;
@@ -219,7 +219,7 @@ public sealed class CommonDialogOwnerHandleTests
         await Assert.That(open).IsFalse();
     }
 
-    /// <summary>Explicit hosts without HWNDs pass zero; ownerless Windows dialogs use a native fallback.</summary>
+    /// <summary>Windows rejects explicit owners without HWNDs; ownerless dialogs use the platform fallback.</summary>
     /// <param name="showOwner">Whether to supply a shown owner.</param>
     /// <returns>The assertion task.</returns>
     [Test]
@@ -227,7 +227,7 @@ public sealed class CommonDialogOwnerHandleTests
     [Arguments(false)]
     public async Task ShowDialogWithoutNativeCapabilityUsesPlatformFallback(bool showOwner)
     {
-        var handle = await RunWithOwner(new Host(), (owner, host) =>
+        var (handle, rejected, enabled, modal) = await RunWithOwner(new Host(), (owner, host) =>
         {
             IntPtr received = new(-1);
             var dialog = new ProbeDialog(value =>
@@ -235,18 +235,70 @@ public sealed class CommonDialogOwnerHandleTests
                 received = value;
                 return true;
             });
-            _ = dialog.ShowDialog(showOwner ? owner : null);
-            return received;
+            var rejected = false;
+            try
+            {
+                _ = dialog.ShowDialog(showOwner ? owner : null);
+            }
+            catch (InvalidOperationException exception) when (exception.Message == new InvalidOperationException().Message)
+            {
+                rejected = true;
+            }
+
+            return (received, rejected, owner.IsEnabled, ComponentDispatcher.IsThreadModal);
         });
 
-        if (OperatingSystem.IsWindows() && !showOwner)
+        if (OperatingSystem.IsWindows() && showOwner)
         {
+            await Assert.That(rejected).IsTrue();
+            await Assert.That(handle).IsEqualTo((IntPtr)(-1));
+        }
+        else if (OperatingSystem.IsWindows())
+        {
+            await Assert.That(rejected).IsFalse();
             await Assert.That(handle).IsNotEqualTo(IntPtr.Zero);
         }
         else
         {
+            await Assert.That(rejected).IsFalse();
             await Assert.That(handle).IsEqualTo(IntPtr.Zero);
         }
+
+        await Assert.That(enabled).IsTrue();
+        await Assert.That(modal).IsFalse();
+    }
+
+    /// <summary>A visible Win32 host whose HWND is zero is rejected before entering modal state on Windows.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task VisibleOwnerWithZeroHandleFollowsPlatformPolicy()
+    {
+        var (rejected, ran, enabled, modal, reads) = await RunWithOwner(new Win32Host(), (owner, host) =>
+        {
+            var ran = false;
+            var dialog = new ProbeDialog(_ =>
+            {
+                ran = true;
+                return true;
+            });
+            var rejected = false;
+            try
+            {
+                _ = dialog.ShowDialog(owner);
+            }
+            catch (InvalidOperationException exception) when (exception.Message == new InvalidOperationException().Message)
+            {
+                rejected = true;
+            }
+
+            return (rejected, ran, owner.IsEnabled, ComponentDispatcher.IsThreadModal, ((Win32Host)host).Reads);
+        });
+
+        await Assert.That(rejected).IsEqualTo(OperatingSystem.IsWindows());
+        await Assert.That(ran).IsEqualTo(!OperatingSystem.IsWindows());
+        await Assert.That(enabled).IsTrue();
+        await Assert.That(modal).IsFalse();
+        await Assert.That(reads).IsEqualTo(1);
     }
 
     /// <summary>A handle-provider failure still restores the managed owner and modal state.</summary>
