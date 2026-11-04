@@ -154,6 +154,11 @@ internal static class MacFolderDialog
     /// <returns>Whether the user selected the accept button.</returns>
     private static bool Run(NSOpenPanel panel, NSWindow? owner, MacFolderDialogAccessory accessory, CancellationToken ownerClosed)
     {
+        if (owner is null)
+        {
+            return RunApplicationModal(panel, accessory, ownerClosed);
+        }
+
         var frame = new DispatcherFrame();
         var completion = new FolderDialogCompletion(() => frame.Continue = false);
         using var registration = ownerClosed.Register(static state => ((DispatcherFrame)state!).Continue = false, frame);
@@ -175,14 +180,7 @@ internal static class MacFolderDialog
             }
 
             started = true;
-            if (owner is null)
-            {
-                panel.Begin(Complete);
-            }
-            else
-            {
-                panel.BeginSheet(owner, Complete);
-            }
+            panel.BeginSheet(owner, Complete);
 
             timer.Start();
             Dispatcher.PushFrame(frame);
@@ -207,6 +205,46 @@ internal static class MacFolderDialog
                 }
             }
         }
+    }
+
+    /// <summary>Runs an ownerless panel in AppKit's application-modal event loop.</summary>
+    /// <param name="panel">The configured panel.</param>
+    /// <param name="accessory">The panel accessory.</param>
+    /// <param name="ownerClosed">The cancellation signal.</param>
+    /// <returns>Whether the panel was accepted.</returns>
+    private static bool RunApplicationModal(NSOpenPanel panel, MacFolderDialogAccessory accessory, CancellationToken ownerClosed)
+    {
+        if (ownerClosed.IsCancellationRequested)
+        {
+            return false;
+        }
+
+        var application = NSApplication.SharedApplication;
+        var work = new FolderDialogModalPanelWork(
+            accessory.ThrowIfFailed,
+            static () => PresentationRuntime.PumpNativeModalDispatcher(ModalOperationBurst),
+            accessory.PumpRootProbe,
+            ownerClosed);
+        var pump = new FolderDialogModalPump(
+            () => application.ModalWindow?.Handle == panel.Handle,
+            work.Run,
+            application.AbortModal,
+            ownerClosed);
+        using var timer = NSTimer.CreateRepeatingTimer(TimeSpan.FromMilliseconds(PumpInterval), _ => pump.Tick());
+        NSRunLoop.Main.AddTimer(timer, NSRunLoopMode.ModalPanel);
+        nint response;
+        try
+        {
+            response = panel.RunModal();
+        }
+        finally
+        {
+            timer.Invalidate();
+            panel.OrderOut(null);
+        }
+
+        pump.ThrowIfFailed();
+        return response == (nint)NSModalResponse.OK && !ownerClosed.IsCancellationRequested;
     }
 
     /// <summary>Processes one panel tick and delivers a pending root check.</summary>
