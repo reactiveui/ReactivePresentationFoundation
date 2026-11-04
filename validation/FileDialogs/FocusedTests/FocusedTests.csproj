@@ -28,6 +28,7 @@
     <Compile Include="../../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFolderSnapshotScheduler.cs" Link="GtkFolderSnapshotScheduler.cs" />
     <Compile Include="../../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFolderSnapshotExecutor.cs" Link="GtkFolderSnapshotExecutor.cs" />
     <Compile Include="../../../tests/RPF.Presentation.Tests/GtkFolderSnapshotSchedulerTests.cs" Link="GtkFolderSnapshotSchedulerTests.cs" />
+    <Compile Include="../../../tests/RPF.Presentation.Tests/GtkFolderPortableEntriesTests.cs" Link="GtkFolderPortableEntriesTests.cs" />
   </ItemGroup>
   <PropertyGroup Condition="'$(TargetFramework)' == 'net10.0'">
     <DefineConstants>$(DefineConstants);FILE_DIALOG_CALLER_TESTS</DefineConstants>

@@ -63,19 +63,39 @@ internal static class GtkFolderRootEntries
         }
 
         GtkFileSystemPath.Validate(folder);
-        if (OperatingSystem.IsLinux())
-        {
-            return GetUnixChildren(folder, showHidden, ignoreInaccessible, out result, out hasLinks);
-        }
+        return OperatingSystem.IsLinux()
+            ? GetUnixChildren(folder, showHidden, ignoreInaccessible, out result, out hasLinks)
+            : GetPortableChildren(folder, showHidden, ignoreInaccessible, out result, out hasLinks);
+    }
 
+    /// <summary>Enumerates managed entries on platforms without the Linux directory reader.</summary>
+    /// <param name="folder">The parent directory.</param>
+    /// <param name="showHidden">Whether dot-prefixed entries are included.</param>
+    /// <param name="ignoreInaccessible">Whether inaccessible entries are ignored.</param>
+    /// <param name="result">The collected directory paths.</param>
+    /// <param name="hasLinks">Whether a visible symbolic link was observed, including dangling links.</param>
+    /// <returns>Whether enumeration completed successfully.</returns>
+    private static bool GetPortableChildren(string folder, bool showHidden, bool ignoreInaccessible, out string[] result, out bool hasLinks)
+    {
         hasLinks = false;
         var children = new List<string>();
         var success = true;
         try
         {
-            foreach (var path in Directory.EnumerateDirectories(folder, "*", new EnumerationOptions { AttributesToSkip = 0, IgnoreInaccessible = ignoreInaccessible }))
+            foreach (var path in Directory.EnumerateFileSystemEntries(folder, "*", new EnumerationOptions { AttributesToSkip = 0, IgnoreInaccessible = ignoreInaccessible }))
             {
-                if (showHidden || !Path.GetFileName(path).StartsWith('.'))
+                if (!showHidden && Path.GetFileName(path).StartsWith('.'))
+                {
+                    continue;
+                }
+
+                var attributes = File.GetAttributes(path);
+                if ((attributes & FileAttributes.ReparsePoint) != 0)
+                {
+                    hasLinks = true;
+                }
+
+                if (Directory.Exists(path))
                 {
                     children.Add(path);
                 }

@@ -55,6 +55,8 @@ The opt-in native GTK test requires separate, fresh `rpf-dialog-test-*` director
 
 The GTK navigation test also accepts as soon as the chooser reports its destination, after either selecting a child or supplying an initial name. On the tested X11 session both cases display and accept the destination folder; other GTK event orderings remain unverified.
 
+The portable GTK tree reader also reports visible symbolic links, including dangling links, so the tree's existing periodic refresh can notice changes to their targets. Its managed path enumeration and link detection have been exercised on Linux, but the GTK tree has not been run on a non-Linux host; native macOS filename encoding, hidden metadata, and link behavior remain unverified.
+
 The focused suite exercises actual GTK dialogs on Fedora 45 under Xvfb/X11 and the desktop Wayland session, plus public API contracts, stream behavior, validation, ownership and failures. A caller compiled against official WPF 10.0.13 references runs unchanged against RPF. See [validation instructions](../validation/FileDialogs/README.md) for the isolated package consumer and coverage gates. These checks cover this dialog slice; they do not establish full WPF application compatibility.
 
 The Linux X11 Native AOT folder-dialog smoke test passed on an earlier revision, but its strict publish currently fails after the runtime-registration generator change. See the [smoke test instructions](../validation/FileDialogs/AotSmoke/README.md) for the regression and the earlier verification scope.
