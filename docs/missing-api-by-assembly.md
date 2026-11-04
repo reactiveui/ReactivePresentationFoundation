@@ -182,7 +182,7 @@ Missing types: 162. Missing members (including on missing types): 2236.
 - `System.Windows.Documents.PageContent` (class) - 11 members (partial: inline page hosting, logical ownership, URI context and dispatcher-based page requests are implemented; Source loading and the application inheritance boundary remain)
 
 ### System.Windows.Documents.Serialization
-- `System.Windows.Documents.Serialization.SerializerDescriptor` (class) - 13 members
+- `System.Windows.Documents.Serialization.SerializerDescriptor` (class) - 13 members (partial: factory-created metadata, validation, equality and hash behavior are implemented; registry-created descriptors and loadability depend on the serializer provider)
 - `System.Windows.Documents.Serialization.SerializerProvider` (class) - 5 members
 
 ### System.Windows.Input
