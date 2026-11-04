@@ -1,0 +1,54 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+using System.Diagnostics;
+using System.IO;
+using System.Runtime.CompilerServices;
+using Microsoft.Win32;
+using RPF.Platform;
+
+namespace RPF.FolderLinkAot;
+
+/// <summary>Exercises portable Cocoa startup work under Native AOT.</summary>
+public sealed class FolderStartupTests
+{
+    /// <summary>Delay between worker completion checks.</summary>
+    private const int PollMilliseconds = 20;
+
+    /// <summary>Maximum time to await the worker.</summary>
+    private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(10);
+
+    /// <summary>Resolves an initial directory and a custom place without dynamic code.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task ResolvesStartupWithoutDynamicCode()
+    {
+        await Assert.That(RuntimeFeature.IsDynamicCodeSupported).IsFalse();
+        var root = Directory.CreateTempSubdirectory("rpf-startup-aot-");
+        var shortcut = Directory.CreateDirectory(Path.Combine(root.FullName, "place")).FullName;
+        var client = Guid.NewGuid();
+        var history = new FolderDialogHistory(new DialogClientStateStore(root.FullName, "folder-startup-aot"));
+        history.Remember(client, [shortcut]);
+        var snapshot = FolderDialogPreflightSnapshot.Capture(client, string.Empty, root.FullName, [new FileDialogCustomPlace(shortcut)]);
+        using var preflight = new FolderDialogPreflight(snapshot, history);
+        try
+        {
+            var start = Stopwatch.GetTimestamp();
+            FolderDialogPreflightResult? result = null;
+            while (Stopwatch.GetElapsedTime(start) < Timeout && !preflight.TryTake(out result))
+            {
+                await Task.Delay(PollMilliseconds);
+            }
+
+            await Assert.That(result is not null).IsTrue();
+            await Assert.That(result!.InitialDirectory).IsEqualTo(shortcut);
+            await Assert.That(result.Places.Length).IsEqualTo(1);
+            await Assert.That(result.Places[0]).IsEqualTo(shortcut);
+        }
+        finally
+        {
+            preflight.Dispose();
+            root.Delete(recursive: true);
+        }
+    }
+}

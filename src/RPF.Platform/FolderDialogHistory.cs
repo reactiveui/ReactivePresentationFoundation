@@ -57,20 +57,61 @@ internal sealed class FolderDialogHistory
     /// <param name="initial">The explicit initial directory.</param>
     /// <param name="fallback">The default directory.</param>
     /// <returns>The absolute directory path, or null when no hint exists.</returns>
-    internal string? ChooseInitial(Guid? client, string initial, string fallback)
+    internal string? ChooseInitial(Guid? client, string initial, string fallback) =>
+        ChooseInitial(client, initial, fallback, UnixFileSystemPath.ResolveDirectoryHint);
+
+    /// <summary>Chooses a hint with a caller-supplied resolver and cancellation between reads.</summary>
+    /// <param name="client">The captured client identifier.</param>
+    /// <param name="initial">The captured initial directory.</param>
+    /// <param name="fallback">The captured default directory.</param>
+    /// <param name="resolve">The directory resolver.</param>
+    /// <param name="cancelled">Whether further filesystem work should stop.</param>
+    /// <returns>The first existing directory, or null.</returns>
+    internal string? ChooseInitial(Guid? client, string initial, string fallback, Func<string?, string?> resolve, Func<bool>? cancelled = null)
     {
-        var candidate = UnixFileSystemPath.ResolveDirectoryHint(initial);
+        if (IsCancelled(cancelled))
+        {
+            return null;
+        }
+
+        var candidate = resolve(initial);
         if (candidate is not null)
         {
             return candidate;
         }
 
+        if (IsCancelled(cancelled))
+        {
+            return null;
+        }
+
+        var remembered = ReadRemembered(client);
+
+        if (IsCancelled(cancelled))
+        {
+            return null;
+        }
+
+        candidate = resolve(remembered);
+        return candidate ?? (IsCancelled(cancelled) ? null : resolve(fallback));
+    }
+
+    /// <summary>Checks whether further startup work was cancelled.</summary>
+    /// <param name="cancelled">The optional cancellation check.</param>
+    /// <returns>Whether the request was cancelled.</returns>
+    private static bool IsCancelled(Func<bool>? cancelled) => cancelled?.Invoke() == true;
+
+    /// <summary>Reads the persisted or in-memory folder for a client.</summary>
+    /// <param name="client">The explicit client identifier.</param>
+    /// <returns>The remembered directory, or null.</returns>
+    private string? ReadRemembered(Guid? client)
+    {
         var remembered = _persistent?.Read(client);
         if (remembered is null && client is Guid value)
         {
             _ = _directories.TryGetValue(value, out remembered);
         }
 
-        return UnixFileSystemPath.ResolveDirectoryHint(remembered) ?? UnixFileSystemPath.ResolveDirectoryHint(fallback);
+        return remembered;
     }
 }

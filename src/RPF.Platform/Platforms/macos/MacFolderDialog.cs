@@ -42,25 +42,60 @@ internal static class MacFolderDialog
         }
 
         MacWindow.EnsureApplication();
+        var options = new StartupOptions(model.DereferenceLinks, model.Multiselect, model.ShowHiddenItems, model.Title, model.FolderName, model.RootDirectory, model.ClientGuid);
+        var snapshot = FolderDialogPreflightSnapshot.Capture(options.Client, model.InitialDirectory, model.DefaultDirectory, model.CustomPlaces);
+        using var preflight = new FolderDialogPreflight(snapshot, History, ownerClosed: ownerClosed);
+        FolderDialogPreflightResult? prepared = null;
+        if (!FolderDialogStartupWait.Run(
+            () => preflight.TryTake(out prepared),
+            () => PumpStartup(ownerClosed),
+            ownerClosed) || prepared is null || ownerClosed.IsCancellationRequested)
+        {
+            return false;
+        }
+
+        return ShowPrepared(options, prepared, owner, tryAccept, ownerClosed);
+    }
+
+    /// <summary>Reads the complete set of selected local paths from the panel.</summary>
+    /// <param name="panel">The completed panel.</param>
+    /// <returns>The selected filesystem paths.</returns>
+    internal static string[] ReadSelection(NSOpenPanel panel)
+    {
+        var urls = panel.Urls ?? [];
+        var names = new string[urls.Length];
+        for (var index = 0; index < urls.Length; index++)
+        {
+            names[index] = urls[index].Path ?? throw new InvalidOperationException("The selected Cocoa URL is not a filesystem path.");
+        }
+
+        return names;
+    }
+
+    /// <summary>Shows the panel using startup values captured before dispatcher reentry.</summary>
+    /// <param name="options">The captured managed options.</param>
+    /// <param name="prepared">The resolved initial folder and shortcuts.</param>
+    /// <param name="owner">The optional Cocoa owner.</param>
+    /// <param name="tryAccept">The managed acceptance callback.</param>
+    /// <param name="ownerClosed">The committed owner-closure token.</param>
+    /// <returns>Whether a selection was accepted.</returns>
+    private static bool ShowPrepared(StartupOptions options, FolderDialogPreflightResult prepared, NSWindow? owner, Func<string[], bool> tryAccept, CancellationToken ownerClosed)
+    {
         using var panel = NSOpenPanel.OpenPanel;
-        var dereferenceLinks = model.DereferenceLinks;
         panel.CanChooseDirectories = true;
         panel.CanChooseFiles = false;
-        panel.AllowsMultipleSelection = model.Multiselect;
-        panel.ResolvesAliases = dereferenceLinks;
-        panel.ShowsHiddenFiles = model.ShowHiddenItems;
-        panel.Title = model.Title;
-
-        var client = model.ClientGuid;
-        var directory = InitialDirectory(model, client);
+        panel.AllowsMultipleSelection = options.Multiselect;
+        panel.ResolvesAliases = options.DereferenceLinks;
+        panel.ShowsHiddenFiles = options.ShowHiddenItems;
+        panel.Title = options.Title;
+        var directory = prepared.InitialDirectory;
 
         if (directory is not null)
         {
             panel.DirectoryUrl = NSUrl.FromFilename(directory);
         }
 
-        var places = FolderDialogPlaces.Resolve(model.CustomPlaces);
-        using var accessory = new MacFolderDialogAccessory(panel, model.FolderName, directory, places, model.Multiselect, model.RootDirectory, model.ShowHiddenItems);
+        using var accessory = new MacFolderDialogAccessory(panel, options.FolderName, directory, prepared.Places, options.Multiselect, options.RootDirectory, options.ShowHiddenItems);
 
         while (!ownerClosed.IsCancellationRequested)
         {
@@ -83,8 +118,8 @@ internal static class MacFolderDialog
                 continue;
             }
 
-            FolderDialogSelection.ResolveLinks(names, dereferenceLinks);
-            if (History.TryAccept(client, names, tryAccept, ownerClosed))
+            FolderDialogSelection.ResolveLinks(names, options.DereferenceLinks);
+            if (History.TryAccept(options.Client, names, tryAccept, ownerClosed))
             {
                 return true;
             }
@@ -93,27 +128,18 @@ internal static class MacFolderDialog
         return false;
     }
 
-    /// <summary>Reads the complete set of selected local paths from the panel.</summary>
-    /// <param name="panel">The completed panel.</param>
-    /// <returns>The selected filesystem paths.</returns>
-    internal static string[] ReadSelection(NSOpenPanel panel)
+    /// <summary>Services platform events while startup filesystem work is pending.</summary>
+    /// <param name="ownerClosed">Signals committed owner closure.</param>
+    private static void PumpStartup(CancellationToken ownerClosed)
     {
-        var urls = panel.Urls ?? [];
-        var names = new string[urls.Length];
-        for (var index = 0; index < urls.Length; index++)
+        PresentationRuntime.PumpApplicationWindows();
+        if (ownerClosed.IsCancellationRequested || Dispatcher.CurrentDispatcher.HasShutdownStarted)
         {
-            names[index] = urls[index].Path ?? throw new InvalidOperationException("The selected Cocoa URL is not a filesystem path.");
+            return;
         }
 
-        return names;
+        MacWindow.PumpEvents();
     }
-
-    /// <summary>Chooses the first available directory hint.</summary>
-    /// <param name="model">The folder dialog options.</param>
-    /// <param name="client">The identifier captured when configuring the dialog.</param>
-    /// <returns>An existing initial directory, or null.</returns>
-    private static string? InitialDirectory(OpenFolderDialog model, Guid? client) =>
-        History.ChooseInitial(client, model.InitialDirectory, model.DefaultDirectory);
 
     /// <summary>Shows an application-modal error while servicing managed dispatcher work.</summary>
     /// <param name="ownerClosed">The token signalled when the managed owner commits to closing.</param>
@@ -264,4 +290,14 @@ internal static class MacFolderDialog
 
         accessory.PumpRootProbe();
     }
+
+    /// <summary>Options captured before startup can pump dispatcher work.</summary>
+    /// <param name="DereferenceLinks">Whether directory links are resolved.</param>
+    /// <param name="Multiselect">Whether multiple folders may be selected.</param>
+    /// <param name="ShowHiddenItems">Whether hidden folders are shown.</param>
+    /// <param name="Title">The panel title.</param>
+    /// <param name="FolderName">The initial name entry.</param>
+    /// <param name="RootDirectory">The optional navigation root.</param>
+    /// <param name="Client">The captured history client.</param>
+    private sealed record StartupOptions(bool DereferenceLinks, bool Multiselect, bool ShowHiddenItems, string Title, string FolderName, string RootDirectory, Guid? Client);
 }

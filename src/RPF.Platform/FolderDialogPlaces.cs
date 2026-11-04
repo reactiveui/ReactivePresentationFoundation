@@ -2,6 +2,7 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.IO;
+using System.Runtime.ExceptionServices;
 using Microsoft.Win32;
 
 namespace RPF.Platform;
@@ -30,6 +31,44 @@ internal static class FolderDialogPlaces
         [FileDialogCustomPlaces.ProgramFilesCommon.KnownFolder] = Environment.SpecialFolder.CommonProgramFiles,
     };
 
+    /// <summary>Resolves one immutable descriptor against the captured process directory.</summary>
+    /// <param name="place">The detached descriptor.</param>
+    /// <param name="currentDirectory">The captured process directory.</param>
+    /// <returns>The existing absolute directory, or null.</returns>
+    internal static string? Resolve(FolderDialogPlaceSnapshot place, string currentDirectory)
+        => Resolve(place, currentDirectory, null);
+
+    /// <summary>Resolves a shortcut while preserving unavailable-process-directory existence behavior.</summary>
+    /// <param name="place">The detached descriptor.</param>
+    /// <param name="currentDirectory">The captured process directory.</param>
+    /// <param name="currentDirectoryError">A deferred process-directory failure.</param>
+    /// <returns>The existing absolute directory, or null.</returns>
+    internal static string? Resolve(FolderDialogPlaceSnapshot place, string currentDirectory, ExceptionDispatchInfo? currentDirectoryError)
+    {
+        place.Error?.Throw();
+        var path = KnownFolders.TryGetValue(place.KnownFolder, out var folder)
+            ? Environment.GetFolderPath(folder, Environment.SpecialFolderOption.DoNotVerify)
+            : place.Path;
+        UnixFileSystemPath.Validate(path);
+        if (string.IsNullOrEmpty(path))
+        {
+            return null;
+        }
+
+        if (!Path.IsPathFullyQualified(path) && currentDirectoryError is not null)
+        {
+            return null;
+        }
+
+        var anchored = Path.IsPathFullyQualified(path) ? path : Path.Combine(currentDirectory, path);
+        if (!Directory.Exists(anchored))
+        {
+            return null;
+        }
+
+        return Path.IsPathFullyQualified(path) ? path : Path.GetFullPath(anchored);
+    }
+
     /// <summary>Returns existing directories in the order supplied by the caller.</summary>
     /// <param name="places">The custom places, or null for no places.</param>
     /// <returns>The available directory paths.</returns>
@@ -55,6 +94,13 @@ internal static class FolderDialogPlaces
 
         return [.. paths];
     }
+
+    /// <summary>Anchors a relative hint without erasing Unix parent traversal.</summary>
+    /// <param name="path">The supplied hint.</param>
+    /// <param name="currentDirectory">The captured process directory.</param>
+    /// <returns>The resolved existing directory, or null.</returns>
+    internal static string? ResolveHint(string? path, string currentDirectory) =>
+        UnixFileSystemPath.ResolveDirectoryHint(string.IsNullOrEmpty(path) || Path.IsPathFullyQualified(path) ? path : Path.Combine(currentDirectory, path));
 
     /// <summary>Maps a menu selection to a place, excluding the menu's title item.</summary>
     /// <param name="paths">The resolved places in menu order.</param>

@@ -1,0 +1,106 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+using System.Collections.ObjectModel;
+using System.Runtime.ExceptionServices;
+using Microsoft.Win32;
+
+namespace RPF.Platform;
+
+/// <summary>Owns only immutable startup values, never the dialog or its collection.</summary>
+internal sealed class FolderDialogPreflightSnapshot
+{
+    /// <summary>Initializes a new instance of the <see cref="FolderDialogPreflightSnapshot"/> class.</summary>
+    /// <param name="client">The client identifier.</param>
+    /// <param name="initial">The initial hint.</param>
+    /// <param name="fallback">The fallback hint.</param>
+    /// <param name="currentDirectory">The captured process directory.</param>
+    /// <param name="currentDirectoryError">The deferred process-directory error.</param>
+    /// <param name="places">The captured shortcuts.</param>
+    private FolderDialogPreflightSnapshot(Guid? client, string initial, string fallback, string currentDirectory, ExceptionDispatchInfo? currentDirectoryError, List<FolderDialogPlaceSnapshot> places)
+    {
+        Client = client;
+        Initial = initial;
+        Fallback = fallback;
+        CurrentDirectory = currentDirectory;
+        CurrentDirectoryError = currentDirectoryError;
+        Places = places.AsReadOnly();
+    }
+
+    /// <summary>Gets the captured client identifier.</summary>
+    internal Guid? Client { get; }
+
+    /// <summary>Gets the captured initial hint.</summary>
+    internal string Initial { get; }
+
+    /// <summary>Gets the captured default hint.</summary>
+    internal string Fallback { get; }
+
+    /// <summary>Gets the process directory captured before dispatching work.</summary>
+    internal string CurrentDirectory { get; }
+
+    /// <summary>Gets a process-directory failure deferred until a relative directory hint needs it.</summary>
+    internal ExceptionDispatchInfo? CurrentDirectoryError { get; }
+
+    /// <summary>Gets ordered immutable shortcut descriptors and deferred failures.</summary>
+    internal ReadOnlyCollection<FolderDialogPlaceSnapshot> Places { get; }
+
+    /// <summary>Copies startup values without resolving any filesystem locations.</summary>
+    /// <param name="client">The client identifier.</param>
+    /// <param name="initial">The initial hint.</param>
+    /// <param name="fallback">The default hint.</param>
+    /// <param name="places">The caller-owned shortcuts.</param>
+    /// <param name="currentDirectory">An optional captured process directory.</param>
+    /// <param name="getCurrentDirectory">An optional process-directory reader for testing capture failures.</param>
+    /// <returns>The detached immutable request.</returns>
+    internal static FolderDialogPreflightSnapshot Capture(
+        Guid? client,
+        string initial,
+        string fallback,
+        IList<FileDialogCustomPlace>? places,
+        string? currentDirectory = null,
+        Func<string>? getCurrentDirectory = null)
+    {
+        var copied = new List<FolderDialogPlaceSnapshot>();
+        try
+        {
+            if (places is not null)
+            {
+                foreach (var place in places)
+                {
+                    copied.Add(new(place.KnownFolder, place.Path, null));
+                }
+            }
+        }
+        catch (Exception exception)
+        {
+            copied.Add(new(default, null, ExceptionDispatchInfo.Capture(exception)));
+        }
+
+        if (HasNoWork(client, initial, fallback, copied.Count))
+        {
+            return new(client, initial, fallback, currentDirectory ?? string.Empty, null, copied);
+        }
+
+        ExceptionDispatchInfo? currentDirectoryError = null;
+        try
+        {
+            currentDirectory ??= getCurrentDirectory is null ? Environment.CurrentDirectory : getCurrentDirectory();
+        }
+        catch (Exception exception)
+        {
+            currentDirectoryError = ExceptionDispatchInfo.Capture(exception);
+        }
+
+        return new(client, initial, fallback, currentDirectory ?? string.Empty, currentDirectoryError, copied);
+    }
+
+    /// <summary>Checks whether startup requires no history, hint or shortcut work.</summary>
+    /// <param name="client">The optional history client.</param>
+    /// <param name="initial">The initial hint.</param>
+    /// <param name="fallback">The fallback hint.</param>
+    /// <param name="placeCount">The number of captured shortcuts.</param>
+    /// <returns>Whether no filesystem work is required.</returns>
+    private static bool HasNoWork(Guid? client, string initial, string fallback, int placeCount) =>
+        client is null && string.IsNullOrEmpty(initial) && string.IsNullOrEmpty(fallback) && placeCount == 0;
+}

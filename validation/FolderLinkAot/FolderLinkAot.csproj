@@ -23,6 +23,14 @@
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkKnownFolders.cs" Link="Production/GtkKnownFolders.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFolderCustomPlacesExecutor.cs" Link="Production/GtkFolderCustomPlacesExecutor.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFolderCustomPlacesProbe.cs" Link="Production/GtkFolderCustomPlacesProbe.cs" />
+    <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/DialogClientStateStore.cs" Link="Production/DialogClientStateStore.cs" />
+    <Compile Include="../../src/RPF.Platform/FolderDialogHistory.cs" Link="Production/FolderDialogHistory.cs" />
+    <Compile Include="../../src/RPF.Platform/FolderDialogPlaces.cs" Link="Production/FolderDialogPlaces.cs" />
+    <Compile Include="../../src/RPF.Platform/FolderDialogPlaceSnapshot.cs" Link="Production/FolderDialogPlaceSnapshot.cs" />
+    <Compile Include="../../src/RPF.Platform/FolderDialogPreflightSnapshot.cs" Link="Production/FolderDialogPreflightSnapshot.cs" />
+    <Compile Include="../../src/RPF.Platform/FolderDialogPreflightResult.cs" Link="Production/FolderDialogPreflightResult.cs" />
+    <Compile Include="../../src/RPF.Platform/FolderDialogPreflightExecutor.cs" Link="Production/FolderDialogPreflightExecutor.cs" />
+    <Compile Include="../../src/RPF.Platform/FolderDialogPreflight.cs" Link="Production/FolderDialogPreflight.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFolderMaintenanceExecutor.cs" Link="Production/GtkFolderMaintenanceExecutor.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFolderIdentity.cs" Link="Production/GtkFolderIdentity.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFolderWatchExecutor.cs" Link="Production/GtkFolderWatchExecutor.cs" />
@@ -30,6 +38,7 @@
     <Compile Include="../../src/RPF.Platform/FolderDialogSelection.cs" Link="Production/FolderDialogSelection.cs" />
     <PackageReference Include="TUnit" />
     <Using Include="System.Diagnostics.CodeAnalysis" />
+    <Using Include="System.Reflection.Assembly" Alias="Assembly" />
     <Using Include="TUnit.Core" />
     <Using Include="TUnit.Assertions" />
     <Using Include="TUnit.Assertions.Extensions" />
