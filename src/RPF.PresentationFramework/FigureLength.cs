@@ -11,7 +11,7 @@ namespace System.Windows;
 [SuppressMessage("Compatibility", "SST1305", Justification = "Preserve canonical public parameter names.")]
 [SuppressMessage("Compatibility", "SST1318", Justification = "Preserve canonical public parameter names.")]
 [SuppressMessage("Compatibility", "SST1473", Justification = "Canonical lengths compare numeric values exactly.")]
-[TypeConverter("System.Windows.FigureLengthConverter")]
+[TypeConverter(typeof(FigureLengthConverter))]
 public struct FigureLength : IEquatable<FigureLength>
 {
     /// <summary>The maximum size in pixels.</summary>
