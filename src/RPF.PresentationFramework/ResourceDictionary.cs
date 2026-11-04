@@ -60,7 +60,7 @@ public partial class ResourceDictionary : IDictionary, IDictionary<object, objec
         }
     }
 
-    /// <summary>Gets or sets a compiled source, or a package or local file XAML source for restrictive dictionaries.</summary>
+    /// <summary>Gets or sets a registered compiled source or a package or local file XAML source.</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public Uri? Source
     {
@@ -69,12 +69,14 @@ public partial class ResourceDictionary : IDictionary, IDictionary<object, objec
         {
             ValidateSource(value);
 
-            if (IsUnsafe)
+            if (IsUnsafe || !Sources.TryGetValue(value.OriginalString, out var factory))
             {
                 field = value;
                 LoadPackageSource(value);
                 return;
             }
+
+            EnforceCompiledSourceBoundary(value);
 
             lock (_gate)
             {
@@ -85,7 +87,7 @@ public partial class ResourceDictionary : IDictionary, IDictionary<object, objec
                 }
             }
 
-            bool publish = LoadSource(value);
+            bool publish = LoadSource(value, factory);
             lock (_gate)
             {
                 field = value;
@@ -464,14 +466,10 @@ public partial class ResourceDictionary : IDictionary, IDictionary<object, objec
 
     /// <summary>Loads an explicitly registered compiled source.</summary>
     /// <param name="source">The source URI.</param>
+    /// <param name="factory">The exact registered factory selected before source mutation.</param>
     /// <returns>Whether an accepted raw edit permits immediate publication.</returns>
-    private bool LoadSource(Uri source)
+    private bool LoadSource(Uri source, Func<ResourceDictionary> factory)
     {
-        if (!Sources.TryGetValue(source.OriginalString, out var factory))
-        {
-            throw new InvalidOperationException($"No compiled dictionary is registered for '{source}'.");
-        }
-
         var loaded = CreateSource(source.OriginalString, factory);
         ArgumentNullException.ThrowIfNull(loaded);
         if (ReferenceEquals(loaded, this))

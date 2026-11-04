@@ -14,10 +14,10 @@ using NodeReader = System.Xaml.XamlReader;
 
 namespace System.Windows.Documents;
 
-/// <summary>Materializes filesystem loose XAML with restrictive node filtering and no XPS schema assumptions.</summary>
+/// <summary>Materializes filesystem loose XAML with the caller's trusted reader policy and no XPS schema assumptions.</summary>
 /// <remarks>
 /// File URIs can access filesystem-supported UNC shares. HTTP, BAML and non-XAML file extensions
-/// are unsupported. Dictionary sources retain restrictive loading.
+/// are unsupported. Document sources retain restrictive loading; dictionary sources supply their reader policy.
 /// </remarks>
 internal static class XpsLooseFileMaterializer
 {
@@ -28,8 +28,9 @@ internal static class XpsLooseFileMaterializer
     /// <param name="source">The resolved absolute file URI.</param>
     /// <param name="unsupportedMimeType">The document or page loader's unsupported-stream failure, when supplied.</param>
     /// <param name="unsupportedBaml">The dictionary loader's external BAML rejection, when supplied.</param>
-    /// <returns>The root object produced by the restrictive writer.</returns>
-    internal static object? Load(Uri source, Func<object?>? unsupportedMimeType = null, Func<object?>? unsupportedBaml = null)
+    /// <param name="isUnsafe">Whether the caller requires restrictive nodes and dictionary provenance.</param>
+    /// <returns>The root object produced by the selected writer.</returns>
+    internal static object? Load(Uri source, Func<object?>? unsupportedMimeType = null, Func<object?>? unsupportedBaml = null, bool isUnsafe = true)
     {
         Uri requestUri = new(source.GetLeftPart(UriPartial.Path));
         using Stream stream = OpenLocalFile(requestUri);
@@ -57,8 +58,13 @@ internal static class XpsLooseFileMaterializer
                 IgnoreUidsOnPropertyElements = true,
             };
             using XamlXmlReader nodes = new(xml, Markup.XamlReader.GetWpfSchemaContext(), settings);
-            using NodeReader restricted = RestrictiveXamlNodeReader.Create(nodes);
             RuntimeHelpers.RunClassConstructor(typeof(Application).TypeHandle);
+            if (!isUnsafe)
+            {
+                return WpfXamlLoader.Load(nodes, source);
+            }
+
+            using NodeReader restricted = RestrictiveXamlNodeReader.Create(nodes);
             return WpfXamlLoader.Load(restricted, source, true);
         }
         catch (Exception exception) when (!PresentationXamlErrors.IsCritical(exception) && PresentationXamlErrors.ShouldRewrap(exception, source))

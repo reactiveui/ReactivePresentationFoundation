@@ -9,15 +9,16 @@ namespace System.Windows;
 /// <summary>Rejects cyclic dictionary sources without retaining completed source visits.</summary>
 public partial class ResourceDictionary
 {
-    /// <summary>The immutable active source chain for the current execution flow.</summary>
-    private static readonly AsyncLocal<SourceFrame?> ActiveSourceChain = new();
+    /// <summary>The synchronous parser's active chain, excluded from independently scheduled execution contexts.</summary>
+    [ThreadStatic]
+    private static SourceFrame? _activeSourceChain;
 
     /// <summary>Checks resource identity before entering a source conversion.</summary>
     /// <param name="source">The resolved absolute source URI.</param>
     /// <returns>The scope that restores the previous source chain.</returns>
     private static SourceChainLease EnterSourceChain(Uri source)
     {
-        SourceFrame? previous = ActiveSourceChain.Value;
+        SourceFrame? previous = _activeSourceChain;
         for (SourceFrame? frame = previous; frame is not null; frame = frame.Parent)
         {
             if (IsSameSource(frame.Source, source))
@@ -61,11 +62,11 @@ public partial class ResourceDictionary
         internal SourceChainLease(SourceFrame? previous, Uri source)
         {
             _previous = previous;
-            ActiveSourceChain.Value = new(source, previous);
+            _activeSourceChain = new(source, previous);
         }
 
         /// <inheritdoc/>
-        public void Dispose() => ActiveSourceChain.Value = _previous;
+        public void Dispose() => _activeSourceChain = _previous;
     }
 
     /// <summary>Represents one immutable source URI and the previously active conversion.</summary>
