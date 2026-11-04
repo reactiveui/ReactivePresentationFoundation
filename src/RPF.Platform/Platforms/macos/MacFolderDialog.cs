@@ -43,10 +43,11 @@ internal static class MacFolderDialog
 
         MacWindow.EnsureApplication();
         using var panel = NSOpenPanel.OpenPanel;
+        var dereferenceLinks = model.DereferenceLinks;
         panel.CanChooseDirectories = true;
         panel.CanChooseFiles = false;
         panel.AllowsMultipleSelection = model.Multiselect;
-        panel.ResolvesAliases = model.DereferenceLinks;
+        panel.ResolvesAliases = dereferenceLinks;
         panel.ShowsHiddenFiles = model.ShowHiddenItems;
         panel.Title = model.Title;
 
@@ -82,7 +83,7 @@ internal static class MacFolderDialog
                 continue;
             }
 
-            FolderDialogSelection.ResolveLinks(names, model.DereferenceLinks);
+            FolderDialogSelection.ResolveLinks(names, dereferenceLinks);
             if (History.TryAccept(client, names, tryAccept, ownerClosed))
             {
                 return true;

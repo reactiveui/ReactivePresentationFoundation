@@ -65,6 +65,9 @@ internal sealed class GtkFileDialog : IDisposable
     /// <summary>The recent-history option captured when the chooser is configured.</summary>
     private readonly bool _addToRecent;
 
+    /// <summary>The link-resolution option captured for this native chooser.</summary>
+    private readonly bool _dereferenceLinks;
+
     /// <summary>The filters retained by the native chooser.</summary>
     private readonly List<nint> _filters = [];
 
@@ -106,6 +109,7 @@ internal sealed class GtkFileDialog : IDisposable
         _model = model;
         _clientGuid = model.ClientGuid;
         _addToRecent = model.AddToRecent;
+        _dereferenceLinks = model.DereferenceLinks;
         _deleteHandler = OnDelete;
         _ownerLifetime = new(model.DialogOwner);
         try
@@ -448,7 +452,7 @@ internal sealed class GtkFileDialog : IDisposable
     /// <param name="names">The native selected paths.</param>
     private void ResolveSelectedFolderLinks(List<string> names)
     {
-        if (_model is not OpenFolderDialog { DereferenceLinks: true })
+        if (_model is not OpenFolderDialog || !_dereferenceLinks)
         {
             return;
         }
