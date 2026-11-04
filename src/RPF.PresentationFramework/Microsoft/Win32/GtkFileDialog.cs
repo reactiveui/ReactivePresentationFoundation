@@ -562,6 +562,7 @@ internal sealed class GtkFileDialog : IDisposable
         var directory = ChooseDirectory();
         if (DirectoryExists(directory))
         {
+            directory = Path.GetFullPath(directory);
             _ = NativeMethods.CurrentFolder(_dialog, directory);
         }
 
