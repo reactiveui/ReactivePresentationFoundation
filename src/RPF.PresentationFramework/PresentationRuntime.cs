@@ -30,6 +30,12 @@ public static class PresentationRuntime
         application.PumpWindows();
     }
 
+    /// <summary>Processes a bounded amount of dispatcher work inside a native modal event loop.</summary>
+    /// <param name="maxOperations">The maximum number of dispatcher operations to execute.</param>
+    /// <remarks>Call on the dialog's dispatcher thread. The native loop remains responsible for filtering native events.</remarks>
+    public static void PumpNativeModalDispatcher(int maxOperations) =>
+        System.Windows.Threading.Dispatcher.CurrentDispatcher.PumpNativeModalSlice(maxOperations);
+
     /// <summary>Publishes a completed application on its owner thread before resources and pages are initialized.</summary>
     /// <param name="application">The application whose constructor has completed.</param>
     public static void ActivateApplication(Application application)

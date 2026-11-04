@@ -15,6 +15,9 @@ internal static class MacFolderDialog
     /// <summary>The event-pump interval in milliseconds.</summary>
     private const int PumpInterval = 10;
 
+    /// <summary>Limits managed work performed by one native modal timer tick.</summary>
+    private const int ModalOperationBurst = 32;
+
     /// <summary>The folder locations accepted for explicit client identifiers.</summary>
     private static readonly FolderDialogHistory History = new(new DialogClientStateStore());
 
@@ -75,8 +78,7 @@ internal static class MacFolderDialog
                     return false;
                 }
 
-                using var alert = new NSAlert { MessageText = "Path does not exist." };
-                _ = alert.RunModal();
+                ShowValidationAlert(ownerClosed);
                 continue;
             }
 
@@ -111,6 +113,37 @@ internal static class MacFolderDialog
     /// <returns>An existing initial directory, or null.</returns>
     private static string? InitialDirectory(OpenFolderDialog model, Guid? client) =>
         History.ChooseInitial(client, model.InitialDirectory, model.DefaultDirectory);
+
+    /// <summary>Shows an application-modal error while servicing managed dispatcher work.</summary>
+    /// <param name="ownerClosed">The token signalled when the managed owner commits to closing.</param>
+    private static void ShowValidationAlert(CancellationToken ownerClosed)
+    {
+        if (ownerClosed.IsCancellationRequested)
+        {
+            return;
+        }
+
+        using var alert = new NSAlert { MessageText = "Path does not exist." };
+        var application = NSApplication.SharedApplication;
+        var window = alert.Window;
+        var pump = new FolderDialogModalPump(
+            () => application.ModalWindow?.Handle == window.Handle,
+            static () => PresentationRuntime.PumpNativeModalDispatcher(ModalOperationBurst),
+            application.AbortModal,
+            ownerClosed);
+        using var timer = NSTimer.CreateRepeatingTimer(TimeSpan.FromMilliseconds(PumpInterval), _ => pump.Tick());
+        NSRunLoop.Main.AddTimer(timer, NSRunLoopMode.ModalPanel);
+        try
+        {
+            _ = alert.RunModal();
+        }
+        finally
+        {
+            timer.Invalidate();
+        }
+
+        pump.ThrowIfFailed();
+    }
 
     /// <summary>Runs a panel without starving the managed dispatcher.</summary>
     /// <param name="panel">The configured panel.</param>
