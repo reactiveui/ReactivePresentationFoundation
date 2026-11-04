@@ -20,6 +20,11 @@
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/UnixFileSystemPath.cs" Link="UnixFileSystemPath.cs" />
     <Compile Include="../../validation/PrintTicketXml/FocusedTests/PrintTicketTests*.cs" Link="%(Filename)%(Extension)" />
     <Compile Include="../../validation/FixedDocumentSequenceInline/SequenceOracleTests.cs" Link="SequenceOracleTests.cs" />
+    <Compile Include="../../src/RPF.PresentationFramework/Documents/Serialization/ISerializerCatalog.cs" Link="SerializerCatalog/ISerializerCatalog.cs" />
+    <Compile Include="../../src/RPF.PresentationFramework/Documents/Serialization/SerializerMetadataSetter.cs" Link="SerializerCatalog/SerializerMetadataSetter.cs" />
+    <Compile Include="../../src/RPF.PresentationFramework/Documents/Serialization/SerializerCatalogEntry.cs" Link="SerializerCatalog/SerializerCatalogEntry.cs" />
+    <Compile Include="../../src/RPF.PresentationFramework/Documents/Serialization/PortableSerializerCatalog.cs" Link="SerializerCatalog/PortableSerializerCatalog.cs" />
+    <Compile Include="../../src/RPF.PresentationFramework/Documents/Serialization/SerializerCatalogRegistration.cs" Link="SerializerCatalog/SerializerCatalogRegistration.cs" />
     <None Update="Fixtures/RichDocuments/**" CopyToOutputDirectory="PreserveNewest" />
   <Using Include="System.Collections.ObjectModel" />
   <Using Include="System.Windows.Controls.Primitives" />

@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Buffers.Binary;
 using System.IO;
 using System.Security.Cryptography;
 using System.Text;
@@ -17,6 +18,24 @@ internal sealed class PortableSerializerCatalog : ISerializerCatalog
 
     /// <summary>The registration identity attribute name.</summary>
     private const string KeyAttribute = "key";
+
+    /// <summary>The document root element.</summary>
+    private const string RootElement = "serializers";
+
+    /// <summary>The document format version attribute.</summary>
+    private const string VersionAttribute = "version";
+
+    /// <summary>The original XML-text format version.</summary>
+    private const string LegacyVersion = "1";
+
+    /// <summary>The lossless UTF-16 format version.</summary>
+    private const string CurrentVersion = "2";
+
+    /// <summary>The document encoding attribute.</summary>
+    private const string EncodingAttribute = "encoding";
+
+    /// <summary>The explicit little-endian UTF-16 code-unit representation.</summary>
+    private const string MetadataEncoding = "base64-utf16le";
 
     /// <summary>The absolute catalog file path.</summary>
     private readonly string _path;
@@ -64,39 +83,68 @@ internal sealed class PortableSerializerCatalog : ISerializerCatalog
     });
 
     /// <inheritdoc/>
-    public void Register(SerializerCatalogEntry entry, bool overwrite) => WithLock(() =>
+    public void Register(SerializerCatalogEntry entry, bool overwrite)
     {
-        var document = ReadDocument();
-        var existing = FindEntry(document, entry.Key);
-        if (existing is not null && !overwrite)
+        ArgumentNullException.ThrowIfNull(entry);
+        Register(entry.Key, overwrite, setValue =>
         {
-            throw entry.AlreadyRegistered();
-        }
-
-        var element = new XElement(SerializerElement, new XAttribute(KeyAttribute, entry.Key));
-        foreach (var name in SerializerCatalogEntry.ValueNames)
-        {
-            element.Add(new XElement(name, entry[name]));
-        }
-
-        if (existing is null)
-        {
-            document.Root!.Add(element);
-        }
-        else
-        {
-            existing.ReplaceWith(element);
-        }
-
-        WriteDocument(document);
-        return true;
-    });
+            foreach (var name in SerializerCatalogEntry.ValueNames)
+            {
+                setValue(name, entry[name]);
+            }
+        });
+    }
 
     /// <inheritdoc/>
-    public void Unregister(SerializerCatalogEntry entry) => WithLock(() =>
+    public void Register(string registrationKey, bool overwrite, Action<SerializerMetadataSetter> writeMetadata)
+    {
+        ArgumentNullException.ThrowIfNull(registrationKey);
+        ArgumentNullException.ThrowIfNull(writeMetadata);
+        _ = WithLock(() =>
+        {
+            var document = ReadDocument();
+            var existing = FindEntry(document, registrationKey);
+            if (existing is not null && !overwrite)
+            {
+                throw SerializerCatalogEntry.AlreadyRegistered(registrationKey);
+            }
+
+            var element = existing is null
+                ? new XElement(SerializerElement, new XAttribute(KeyAttribute, Encode(registrationKey)))
+                : new XElement(existing);
+            writeMetadata((name, value) =>
+            {
+                ArgumentNullException.ThrowIfNull(value);
+                var encoded = Encode(value.ToString()!);
+                if (element.Element(name) is { } field)
+                {
+                    SetEncodedValue(field, encoded);
+                }
+                else
+                {
+                    element.Add(new XElement(name, encoded));
+                }
+            });
+
+            if (existing is null)
+            {
+                document.Root!.Add(element);
+            }
+            else
+            {
+                existing.ReplaceWith(element);
+            }
+
+            WriteDocument(document);
+            return true;
+        });
+    }
+
+    /// <inheritdoc/>
+    public void Unregister(string registrationKey) => WithLock(() =>
     {
         var document = ReadDocument();
-        var existing = FindEntry(document, entry.Key) ?? throw entry.NotRegistered();
+        var existing = FindEntry(document, registrationKey) ?? throw SerializerCatalogEntry.NotRegistered(registrationKey);
         existing.Remove();
         WriteDocument(document);
         return true;
@@ -110,7 +158,7 @@ internal sealed class PortableSerializerCatalog : ISerializerCatalog
     {
         foreach (var element in document.Root!.Elements(SerializerElement))
         {
-            if (string.Equals((string?)element.Attribute(KeyAttribute), registrationKey, StringComparison.OrdinalIgnoreCase))
+            if (element.Attribute(KeyAttribute) is { } key && string.Equals(Decode(key.Value), registrationKey, StringComparison.OrdinalIgnoreCase))
             {
                 return element;
             }
@@ -124,8 +172,7 @@ internal sealed class PortableSerializerCatalog : ISerializerCatalog
     /// <returns>The snapshot, or null when a required value is absent.</returns>
     private static SerializerCatalogEntry? ReadEntry(XElement element)
     {
-        var registrationKey = (string?)element.Attribute(KeyAttribute);
-        if (registrationKey is null)
+        if (element.Attribute(KeyAttribute) is not { } key)
         {
             return null;
         }
@@ -139,10 +186,144 @@ internal sealed class PortableSerializerCatalog : ISerializerCatalog
                 return null;
             }
 
-            values.Add(name, value.Value);
+            values.Add(name, Decode(value.Value));
         }
 
-        return new(values, registrationKey);
+        return new(values, Decode(key.Value));
+    }
+
+    /// <summary>Encodes raw UTF-16 code units without replacement of unpaired surrogates.</summary>
+    /// <param name="value">The exact metadata or registration identity.</param>
+    /// <returns>Base64 of little-endian UTF-16 code units.</returns>
+    private static string Encode(string value)
+    {
+        ArgumentNullException.ThrowIfNull(value);
+        var bytes = new byte[checked(value.Length * sizeof(char))];
+        for (var index = 0; index < value.Length; index++)
+        {
+            BinaryPrimitives.WriteUInt16LittleEndian(bytes.AsSpan(index * sizeof(char)), value[index]);
+        }
+
+        return Convert.ToBase64String(bytes);
+    }
+
+    /// <summary>Decodes exact UTF-16 code units and rejects malformed or truncated binary values.</summary>
+    /// <param name="value">The encoded metadata or registration identity.</param>
+    /// <returns>The exact original UTF-16 string.</returns>
+    private static string Decode(string value)
+    {
+        byte[] bytes;
+        try
+        {
+            bytes = Convert.FromBase64String(value);
+        }
+        catch (FormatException exception)
+        {
+            throw new InvalidDataException("The serializer catalog contains invalid Base64 metadata.", exception);
+        }
+
+        if (bytes.Length % sizeof(char) != 0)
+        {
+            throw new InvalidDataException("The serializer catalog contains a truncated UTF-16 code unit.");
+        }
+
+        return string.Create(bytes.Length / sizeof(char), bytes, static (characters, data) =>
+        {
+            for (var index = 0; index < characters.Length; index++)
+            {
+                characters[index] = (char)BinaryPrimitives.ReadUInt16LittleEndian(data.AsSpan(index * sizeof(char)));
+            }
+        });
+    }
+
+    /// <summary>Replaces field text while retaining comments and processing instructions.</summary>
+    /// <param name="field">The metadata element.</param>
+    /// <param name="encoded">The encoded replacement text.</param>
+    private static void SetEncodedValue(XElement field, string encoded)
+    {
+        var node = field.FirstNode;
+        while (node is not null)
+        {
+            var next = node.NextNode;
+            if (node is XText)
+            {
+                node.Remove();
+            }
+
+            node = next;
+        }
+
+        field.AddFirst(new XText(encoded));
+    }
+
+    /// <summary>Upgrades legacy text in memory without discarding incomplete or unknown records.</summary>
+    /// <param name="root">The legacy document root.</param>
+    private static void UpgradeLegacy(XElement root)
+    {
+        if (root.Attribute(EncodingAttribute) is not null)
+        {
+            throw new InvalidDataException("The legacy serializer catalog already uses the reserved encoding attribute.");
+        }
+
+        foreach (var element in root.Elements(SerializerElement))
+        {
+            if (element.Attribute(KeyAttribute) is { } key)
+            {
+                key.Value = Encode(key.Value);
+            }
+
+            foreach (var name in SerializerCatalogEntry.ValueNames)
+            {
+                foreach (var field in element.Elements(name))
+                {
+                    if (field.HasElements)
+                    {
+                        throw new InvalidDataException("The legacy serializer catalog contains nested metadata.");
+                    }
+
+                    SetEncodedValue(field, Encode(field.Value));
+                }
+            }
+        }
+
+        root.SetAttributeValue(VersionAttribute, CurrentVersion);
+        root.SetAttributeValue(EncodingAttribute, MetadataEncoding);
+    }
+
+    /// <summary>Validates encoded fields even in incomplete records before any mutation can proceed.</summary>
+    /// <param name="root">The current-format document root.</param>
+    private static void ValidateEncoding(XElement root)
+    {
+        HashSet<string> keys = [with(comparer: StringComparer.OrdinalIgnoreCase)];
+        foreach (var element in root.Elements(SerializerElement))
+        {
+            if (element.Attribute(KeyAttribute) is { } key && !keys.Add(Decode(key.Value)))
+            {
+                throw new InvalidDataException("The serializer catalog contains duplicate registration identities.");
+            }
+
+            ValidateFields(element);
+        }
+    }
+
+    /// <summary>Validates all occurrences of known values, including incomplete registrations.</summary>
+    /// <param name="element">The serializer registration element.</param>
+    private static void ValidateFields(XElement element)
+    {
+        foreach (var name in SerializerCatalogEntry.ValueNames)
+        {
+            var count = 0;
+            foreach (var field in element.Elements(name))
+            {
+                count++;
+                if (field.HasElements || count > 1)
+                {
+                    throw new InvalidDataException("The serializer catalog contains nested or duplicate metadata.");
+                }
+
+                _ = Decode(field.Value);
+            }
+        }
     }
 
     /// <summary>Reads the supported catalog format and rejects external entities.</summary>
@@ -151,17 +332,29 @@ internal sealed class PortableSerializerCatalog : ISerializerCatalog
     {
         if (!File.Exists(_path))
         {
-            return new(new XElement("serializers", new XAttribute("version", "1")));
+            return new(new XElement(RootElement, new XAttribute(VersionAttribute, CurrentVersion), new XAttribute(EncodingAttribute, MetadataEncoding)));
         }
 
         using var stream = File.OpenRead(_path);
         using var reader = XmlReader.Create(stream, new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null });
         var document = XDocument.Load(reader, LoadOptions.PreserveWhitespace);
-        if (document.Root?.Name != "serializers" || (string?)document.Root.Attribute("version") != "1")
+        var root = document.Root;
+        if (root?.Name != RootElement)
         {
             throw new InvalidDataException("The serializer catalog format is not supported.");
         }
 
+        var version = (string?)root.Attribute(VersionAttribute);
+        if (version == LegacyVersion)
+        {
+            UpgradeLegacy(root);
+        }
+        else if (version != CurrentVersion || (string?)root.Attribute(EncodingAttribute) != MetadataEncoding)
+        {
+            throw new InvalidDataException("The serializer catalog format is not supported.");
+        }
+
+        ValidateEncoding(root);
         return document;
     }
 

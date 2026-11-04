@@ -49,26 +49,40 @@ internal sealed class RegistrySerializerCatalog(RegistryKey rootKey, string regi
     /// <inheritdoc/>
     public void Register(SerializerCatalogEntry entry, bool overwrite)
     {
-        using var plugIns = rootKey.CreateSubKey(registryPath);
-        using var existing = plugIns.OpenSubKey(entry.Key);
-        if (!overwrite && existing is not null)
+        ArgumentNullException.ThrowIfNull(entry);
+        Register(entry.Key, overwrite, setValue =>
         {
-            throw entry.AlreadyRegistered();
-        }
-
-        using var key = plugIns.CreateSubKey(entry.Key);
-        foreach (var name in SerializerCatalogEntry.ValueNames)
-        {
-            key.SetValue(name, entry[name]);
-        }
+            foreach (var name in SerializerCatalogEntry.ValueNames)
+            {
+                setValue(name, entry[name]);
+            }
+        });
     }
 
     /// <inheritdoc/>
-    public void Unregister(SerializerCatalogEntry entry)
+    public void Register(string registrationKey, bool overwrite, Action<SerializerMetadataSetter> writeMetadata)
+    {
+        ArgumentNullException.ThrowIfNull(writeMetadata);
+        using var plugIns = rootKey.CreateSubKey(registryPath);
+        if (!overwrite)
+        {
+            using var existing = plugIns.OpenSubKey(registrationKey);
+            if (existing is not null)
+            {
+                throw SerializerCatalogEntry.AlreadyRegistered(registrationKey);
+            }
+        }
+
+        using var key = plugIns.CreateSubKey(registrationKey);
+        writeMetadata(key.SetValue);
+    }
+
+    /// <inheritdoc/>
+    public void Unregister(string registrationKey)
     {
         using var plugIns = rootKey.CreateSubKey(registryPath);
-        using var existing = plugIns.OpenSubKey(entry.Key) ?? throw entry.NotRegistered();
+        using var existing = plugIns.OpenSubKey(registrationKey) ?? throw SerializerCatalogEntry.NotRegistered(registrationKey);
 
-        plugIns.DeleteSubKeyTree(entry.Key);
+        plugIns.DeleteSubKeyTree(registrationKey);
     }
 }

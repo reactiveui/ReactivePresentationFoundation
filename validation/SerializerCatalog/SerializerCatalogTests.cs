@@ -12,7 +12,7 @@ using SerializerCatalogStore = System.Windows.Documents.Serialization.Serializer
 namespace RPF.Presentation.Tests;
 
 /// <summary>Tests the independent serializer metadata persistence foundations.</summary>
-public sealed class SerializerCatalogTests
+public sealed partial class SerializerCatalogTests
 {
     /// <summary>The default display name used by fixtures.</summary>
     private const string DefaultName = "Serializer";
@@ -25,6 +25,12 @@ public sealed class SerializerCatalogTests
 
     /// <summary>The catalog registration element name.</summary>
     private const string SerializerElement = "serializer";
+
+    /// <summary>The incomplete registration fixture's key.</summary>
+    private const string IncompleteKey = "incomplete";
+
+    /// <summary>The incomplete registration fixture's display name.</summary>
+    private const string IncompleteName = "Incomplete";
 
     /// <summary>Checks the default store routes by operating system without reading or writing registrations.</summary>
     /// <returns>The asynchronous assertion task.</returns>
@@ -80,9 +86,9 @@ public sealed class SerializerCatalogTests
         catalog.Register(replacement, true);
         await Assert.That(catalog.ReadEntries().Count).IsEqualTo(1);
         await Assert.That(catalog.ReadEntries()[0]["defaultFileExtension"]).IsEqualTo(".second");
-        catalog.Unregister(first);
+        catalog.Unregister(first.Key);
         await Assert.That(new PortableSerializerCatalog(directory.Path).ReadEntries().Count).IsEqualTo(0);
-        var missing = await Assert.That(() => catalog.Unregister(first)).Throws<ArgumentException>();
+        var missing = await Assert.That(() => catalog.Unregister(first.Key)).Throws<ArgumentException>();
         await Assert.That(missing!.ParamName).IsEqualTo(first.Key);
     }
 
@@ -92,7 +98,7 @@ public sealed class SerializerCatalogTests
     public async Task PortableCatalogPreservesInvalidFiles()
     {
         using var directory = new CatalogDirectory();
-        const string invalid = "<serializers version=\"2\" />";
+        const string invalid = "<serializers version=\"3\" />";
         await File.WriteAllTextAsync(directory.Path, invalid);
         var catalog = new PortableSerializerCatalog(directory.Path);
         await Assert.That(() => catalog.Register(CreateEntry(DefaultName), true)).Throws<InvalidDataException>();
@@ -108,11 +114,10 @@ public sealed class SerializerCatalogTests
     {
         using var directory = new CatalogDirectory();
         var catalog = new PortableSerializerCatalog(directory.Path);
-        catalog.Register(CreateEntry("Complete"), false);
-        var document = XDocument.Load(directory.Path);
-        document.Root!.Add(new XElement(SerializerElement, new XAttribute("key", "incomplete"), new XElement(DisplayName, "Incomplete")));
+        var document = LegacyDocument(CreateEntry("Complete"));
+        document.Root!.Add(new XElement(SerializerElement, new XAttribute(KeyAttribute, IncompleteKey), new XElement(DisplayName, IncompleteName)));
         var withoutIdentity = new XElement(document.Root.Element(SerializerElement)!);
-        withoutIdentity.Attribute("key")!.Remove();
+        withoutIdentity.Attribute(KeyAttribute)!.Remove();
         document.Root.Add(withoutIdentity);
         document.Save(directory.Path);
         await Assert.That(catalog.ReadEntries().Count).IsEqualTo(1);
@@ -126,8 +131,7 @@ public sealed class SerializerCatalogTests
         using var directory = new CatalogDirectory();
         var catalog = new PortableSerializerCatalog(directory.Path);
         var original = CreateEntry(DefaultName);
-        catalog.Register(original, false);
-        var document = XDocument.Load(directory.Path);
+        var document = LegacyDocument(original);
         document.Root!.Element(SerializerElement)!.Element(DisplayName)!.Value = "Localized name";
         document.Save(directory.Path);
         var localized = catalog.ReadEntries()[0];
@@ -135,7 +139,7 @@ public sealed class SerializerCatalogTests
         await Assert.That(localized[DisplayName]).IsEqualTo("Localized name");
         catalog.Register(localized, true);
         await Assert.That(catalog.ReadEntries().Count).IsEqualTo(1);
-        catalog.Unregister(original);
+        catalog.Unregister(original.Key);
         await Assert.That(catalog.ReadEntries().Count).IsEqualTo(0);
     }
 
@@ -202,7 +206,7 @@ public sealed class SerializerCatalogTests
 
             catalog.Register(CreateEntry(DefaultName, "Changed"), true);
             await Assert.That(catalog.ReadEntries()[0][ManufacturerName]).IsEqualTo("Changed");
-            catalog.Unregister(entry);
+            catalog.Unregister(entry.Key);
             await Assert.That(catalog.ReadEntries().Count).IsEqualTo(0);
             var missing = await Assert.That(() =>
             {
@@ -211,7 +215,7 @@ public sealed class SerializerCatalogTests
                     return;
                 }
 
-                catalog.Unregister(entry);
+                catalog.Unregister(entry.Key);
             }).Throws<ArgumentException>();
             await Assert.That(missing!.ParamName).IsEqualTo(entry.Key);
         }
@@ -241,6 +245,20 @@ public sealed class SerializerCatalogTests
             ["winFXVersion"] = "10.0.0.0",
         });
 
+    /// <summary>Creates a legacy catalog independently of the current-format writer.</summary>
+    /// <param name="entry">The legacy record's metadata and original registration key.</param>
+    /// <returns>A version-one XML document.</returns>
+    private static XDocument LegacyDocument(SerializerCatalogEntry entry)
+    {
+        var element = new XElement(SerializerElement, new XAttribute(KeyAttribute, entry.Key));
+        foreach (var name in SerializerCatalogEntry.ValueNames)
+        {
+            element.Add(new XElement(name, entry[name]));
+        }
+
+        return new(new XElement("serializers", new XAttribute(VersionAttribute, "1"), element));
+    }
+
     /// <summary>Creates incomplete and non-string registrations for the registry filtering test.</summary>
     /// <param name="path">The isolated registry path.</param>
     /// <param name="entry">The complete fixture supplying all other metadata.</param>
@@ -248,8 +266,8 @@ public sealed class SerializerCatalogTests
     private static void AddIncompleteRegistryEntries(string path, SerializerCatalogEntry entry)
     {
         using var root = Registry.CurrentUser.OpenSubKey(path, true)!;
-        using var incomplete = root.CreateSubKey("incomplete");
-        incomplete.SetValue(DisplayName, "Incomplete");
+        using var incomplete = root.CreateSubKey(IncompleteKey);
+        incomplete.SetValue(DisplayName, IncompleteName);
         using var wrongType = root.CreateSubKey("wrong-type");
         foreach (var name in SerializerCatalogEntry.ValueNames)
         {

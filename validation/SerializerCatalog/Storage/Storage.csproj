@@ -6,7 +6,9 @@
   <ItemGroup>
     <InternalsVisibleTo Include="SerializerCatalog" />
     <InternalsVisibleTo Include="Genuine" />
+    <InternalsVisibleTo Include="SerializerRegistration" />
     <Compile Include="../../../src/RPF.PresentationFramework/Documents/Serialization/ISerializerCatalog.cs" Link="ISerializerCatalog.cs" />
+    <Compile Include="../../../src/RPF.PresentationFramework/Documents/Serialization/SerializerMetadataSetter.cs" Link="SerializerMetadataSetter.cs" />
     <Compile Include="../../../src/RPF.PresentationFramework/Documents/Serialization/SerializerCatalog.cs" Link="SerializerCatalog.cs" />
     <Compile Include="../../../src/RPF.PresentationFramework/Documents/Serialization/SerializerCatalogEntry.cs" Link="SerializerCatalogEntry.cs" />
     <Compile Include="../../../src/RPF.PresentationFramework/Documents/Serialization/RegistrySerializerCatalog.cs" Link="RegistrySerializerCatalog.cs" />

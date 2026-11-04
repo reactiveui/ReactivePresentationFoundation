@@ -41,10 +41,12 @@ internal sealed class SerializerCatalogEntry
     internal string this[string name] => _values[name];
 
     /// <summary>Creates the exception used for an existing registration.</summary>
+    /// <param name="registrationKey">The identity that is already registered.</param>
     /// <returns>The WPF exception, including its unformatted resource text.</returns>
-    internal ArgumentException AlreadyRegistered() => new("Cannot replace existing plug-in serializer '{0}' because it is already registered.", Key);
+    internal static ArgumentException AlreadyRegistered(string registrationKey) => new("Cannot replace existing plug-in serializer '{0}' because it is already registered.", registrationKey);
 
     /// <summary>Creates the exception used for a missing registration.</summary>
+    /// <param name="registrationKey">The identity that was not registered.</param>
     /// <returns>The WPF exception, including its unformatted resource text.</returns>
-    internal ArgumentException NotRegistered() => new("Cannot unregister plug-in serializer '{0}' because it is not registered.", Key);
+    internal static ArgumentException NotRegistered(string registrationKey) => new("Cannot unregister plug-in serializer '{0}' because it is not registered.", registrationKey);
 }

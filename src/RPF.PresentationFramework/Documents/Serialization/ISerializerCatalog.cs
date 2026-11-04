@@ -15,7 +15,13 @@ internal interface ISerializerCatalog
     /// <param name="overwrite">Whether an existing registration may be replaced.</param>
     void Register(SerializerCatalogEntry entry, bool overwrite);
 
+    /// <summary>Checks registration identity before evaluating and writing metadata in order.</summary>
+    /// <param name="registrationKey">The current registration identity.</param>
+    /// <param name="overwrite">Whether an existing registration may be replaced.</param>
+    /// <param name="writeMetadata">Writes each value lazily through the supplied setter.</param>
+    void Register(string registrationKey, bool overwrite, Action<SerializerMetadataSetter> writeMetadata);
+
     /// <summary>Removes a serializer registration.</summary>
-    /// <param name="entry">The metadata identifying the registration.</param>
-    void Unregister(SerializerCatalogEntry entry);
+    /// <param name="registrationKey">The identity of the registration to remove.</param>
+    void Unregister(string registrationKey);
 }

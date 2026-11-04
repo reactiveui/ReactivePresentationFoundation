@@ -1,18 +1,18 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
-using System.Globalization;
 using System.Reflection;
 using System.Runtime.Versioning;
 using System.Windows.Documents.Serialization;
 using System.Windows.Xps.Serialization;
 using Microsoft.Win32;
+using TUnit.Core.Executors;
 
 namespace RPF.WpfValidation;
 
 /// <summary>Compares the storage foundation against genuine Windows WPF 10.0.13.</summary>
 [SupportedOSPlatform("windows")]
-public sealed class RegistrySerializerCatalogOracleTests
+public sealed partial class RegistrySerializerCatalogOracleTests
 {
     /// <summary>Checks all stored strings against WPF's own registry writer.</summary>
     /// <returns>The asynchronous assertion task.</returns>
@@ -20,7 +20,7 @@ public sealed class RegistrySerializerCatalogOracleTests
     public async Task RegistryValuesMatchGenuineWpf()
     {
         var descriptor = SerializerDescriptor.CreateFromFactoryInstance(new XpsSerializerFactory());
-        var entry = CreateEntry(descriptor);
+        var entry = SerializerCatalogRegistration.Export(descriptor);
         var path = @"SOFTWARE\RPF.Tests\SerializerCatalogOracle\" + Guid.NewGuid().ToString("N");
         try
         {
@@ -49,7 +49,7 @@ public sealed class RegistrySerializerCatalogOracleTests
     public async Task GenuineWpfRegistryHydrationThrowsPlatformNotSupported()
     {
         var descriptor = SerializerDescriptor.CreateFromFactoryInstance(new XpsSerializerFactory());
-        var entry = CreateEntry(descriptor);
+        var entry = SerializerCatalogRegistration.Export(descriptor);
         var path = @"SOFTWARE\RPF.Tests\SerializerCatalogOracle\" + Guid.NewGuid().ToString("N");
         try
         {
@@ -65,21 +65,53 @@ public sealed class RegistrySerializerCatalogOracleTests
         }
     }
 
-    /// <summary>Snapshots the same ten fields that WPF writes.</summary>
-    /// <param name="descriptor">The genuine descriptor.</param>
-    /// <returns>The independent storage metadata.</returns>
-    private static SerializerCatalogEntry CreateEntry(SerializerDescriptor descriptor) => new(
-        new Dictionary<string, string>(StringComparer.Ordinal)
+    /// <summary>Checks URI formatting, empty strings and registration-time culture against the genuine writer.</summary>
+    /// <param name="website">The absolute or relative manufacturer URI.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments("https://example.com/path%20value?q=%2F")]
+    [Arguments("relative/path%20value")]
+    [Culture("fr-FR")]
+    public async Task ExportMatchesGenuineMetadataFormatting(string website)
+    {
+        var descriptor = SerializerDescriptor.CreateFromFactoryInstance(new MetadataFactory(new(website, UriKind.RelativeOrAbsolute)));
+        var entry = SerializerCatalogRegistration.Export(descriptor);
+        var path = @"SOFTWARE\RPF.Tests\SerializerCatalogExportOracle\" + Guid.NewGuid().ToString("N");
+        try
         {
-            ["uiLanguage"] = CultureInfo.CurrentUICulture.Name,
-            ["displayName"] = descriptor.DisplayName,
-            ["manufacturerName"] = descriptor.ManufacturerName,
-            ["manufacturerWebsite"] = descriptor.ManufacturerWebsite.ToString(),
-            ["defaultFileExtension"] = descriptor.DefaultFileExtension,
-            ["assemblyName"] = descriptor.AssemblyName,
-            ["assemblyPath"] = descriptor.AssemblyPath,
-            ["factoryInterfaceName"] = descriptor.FactoryInterfaceName,
-            ["assemblyVersion"] = descriptor.AssemblyVersion.ToString(),
-            ["winFXVersion"] = descriptor.WinFXVersion.ToString(),
-        });
+            using var expected = Registry.CurrentUser.CreateSubKey(path);
+            var write = typeof(SerializerDescriptor).GetMethod("WriteToRegistryKey", BindingFlags.Instance | BindingFlags.NonPublic)!;
+            _ = write.Invoke(descriptor, [expected]);
+            await Assert.That(entry["uiLanguage"]).IsEqualTo("fr-FR");
+            foreach (var name in SerializerCatalogEntry.ValueNames)
+            {
+                await Assert.That(entry[name]).IsEqualTo(expected.GetValue(name));
+                await Assert.That(expected.GetValueKind(name)).IsEqualTo(RegistryValueKind.String);
+            }
+        }
+        finally
+        {
+            Registry.CurrentUser.DeleteSubKeyTree(path, false);
+        }
+    }
+
+    /// <summary>Supplies accepted metadata that makes URI serialization and empty values observable.</summary>
+    /// <param name="website">The manufacturer URI.</param>
+    private sealed class MetadataFactory(Uri website) : ISerializerFactory
+    {
+        /// <inheritdoc/>
+        public string DisplayName => string.Empty;
+
+        /// <inheritdoc/>
+        public string ManufacturerName => string.Empty;
+
+        /// <inheritdoc/>
+        public Uri ManufacturerWebsite => website;
+
+        /// <inheritdoc/>
+        public string DefaultFileExtension => string.Empty;
+
+        /// <inheritdoc/>
+        public SerializerWriter CreateSerializerWriter(System.IO.Stream stream) => throw new NotSupportedException();
+    }
 }
