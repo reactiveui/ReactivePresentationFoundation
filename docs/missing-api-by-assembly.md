@@ -184,7 +184,7 @@ Missing types: 161. Missing members (including on missing types): 2233.
 - `System.Windows.Documents.Serialization.SerializerDescriptor` (class) - 13 members (partial: factory-created metadata, validation, equality and hash behavior are implemented; registry-created descriptors and loadability depend on the serializer provider)
 - `System.Windows.Documents.Serialization.SerializerProvider` (class) - 5 members
 
-The ReachFramework `PrintTicket` prerequisite supports XML, copy count, page scaling and thirteen enum settings; its other settings and printer integration remain incomplete.
+The ReachFramework `PrintTicket` prerequisite supports XML, copy count, page scaling, N-up settings and thirteen other enum settings; media size, resolution and printer integration remain incomplete.
 
 ### System.Windows.Input
 - `System.Windows.Input.CommandConverter` (class) - 5 members

@@ -18,6 +18,7 @@ using PageBorderlessValue = System.Printing.PageBorderless;
 using PageMediaTypeValue = System.Printing.PageMediaType;
 using PageOrderValue = System.Printing.PageOrder;
 using PageOrientationValue = System.Printing.PageOrientation;
+using PagesPerSheetDirectionValue = System.Printing.PagesPerSheetDirection;
 using PhotoPrintingIntentValue = System.Printing.PhotoPrintingIntent;
 using StaplingValue = System.Printing.Stapling;
 using TrueTypeFontModeValue = System.Printing.TrueTypeFontMode;
@@ -114,6 +115,12 @@ public sealed class PrintTicket : INotifyPropertyChanged
 
     /// <summary>The positive-value validation message from WPF.</summary>
     private const string PositiveValueMessage = "Value must be positive.";
+
+    /// <summary>The job N-up feature keyword.</summary>
+    private const string NUpFeature = "JobNUpAllDocumentsContiguously";
+
+    /// <summary>The nested N-up presentation direction feature keyword.</summary>
+    private const string DirectionFeature = "PresentationDirection";
 
     /// <summary>The framework feature element name.</summary>
     private const string FeatureElement = "Feature";
@@ -275,6 +282,31 @@ public sealed class PrintTicket : INotifyPropertyChanged
         }
     }
 
+    /// <summary>Gets or sets a positive number of logical pages printed on each physical sheet.</summary>
+    /// <remarks>Assignments update XML immediately; clearing removes the whole N-up feature.</remarks>
+    public int? PagesPerSheet
+    {
+        get => ReadPagesPerSheet();
+        set
+        {
+            if (value is <= 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(value), PositiveValueMessage);
+            }
+
+            WritePagesPerSheet(value);
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(PagesPerSheet)));
+        }
+    }
+
+    /// <summary>Gets or sets the order in which logical pages fill each sheet.</summary>
+    /// <remarks>Assignments are deferred until serialization; clearing preserves the numeric N-up setting.</remarks>
+    public PagesPerSheetDirection? PagesPerSheetDirection
+    {
+        get => (PagesPerSheetDirection?)GetSetting(NUpFeature);
+        set => SetSetting(NUpFeature, (int?)value, (int)PagesPerSheetDirectionValue.TopLeft, nameof(PagesPerSheetDirection));
+    }
+
     /// <summary>Gets or sets the intended photographic output quality.</summary>
     public PhotoPrintingIntent? PhotoPrintingIntent
     {
@@ -340,6 +372,41 @@ public sealed class PrintTicket : INotifyPropertyChanged
         return null;
     }
 
+    /// <summary>Parses the first standard Value element's first text child as a positive integer.</summary>
+    /// <param name="parent">The parameter or scored property.</param>
+    /// <returns>The positive value or null for absent or malformed content.</returns>
+    private static int? ReadPositiveValue(XmlElement parent)
+    {
+        foreach (XmlNode node in parent.ChildNodes)
+        {
+            if (node is not XmlElement element || element.LocalName != ValueElement || element.NamespaceURI != FrameworkNamespace)
+            {
+                continue;
+            }
+
+            if (element.FirstChild is not XmlText text)
+            {
+                return null;
+            }
+
+            try
+            {
+                var count = XmlConvert.ToInt32(text.Value!);
+                return count > 0 ? count : null;
+            }
+            catch (FormatException)
+            {
+                return null;
+            }
+            catch (OverflowException)
+            {
+                return null;
+            }
+        }
+
+        return null;
+    }
+
     /// <summary>Creates a PrintTicket format exception.</summary>
     /// <param name="detail">The validation error.</param>
     /// <param name="innerException">The parser exception, when present.</param>
@@ -379,6 +446,7 @@ public sealed class PrintTicket : INotifyPropertyChanged
         DeviceFontFeature => ["Off", "On"],
         DuplexingFeature => ["OneSided", "TwoSidedShortEdge", "TwoSidedLongEdge"],
         JobInputBinFeature or DocumentInputBinFeature or PageInputBinFeature => ["AutoSelect", "Cassette", "Tractor", "AutoSheetFeeder", "Manual"],
+        NUpFeature => ["RightBottom", "BottomRight", "LeftBottom", "BottomLeft", "RightTop", "TopRight", "LeftTop", "TopLeft"],
         OutputColorFeature => ["Color", "Grayscale", "Monochrome"],
         OutputQualityFeature => ["Automatic", "Draft", "Fax", "High", "Normal", "Photographic", "Text"],
         nameof(PageBorderless) => ["Borderless", NoneOption],
@@ -431,6 +499,11 @@ public sealed class PrintTicket : INotifyPropertyChanged
     private int? GetXmlSetting(string featureName)
     {
         var feature = FindFeature(featureName);
+        if (featureName == NUpFeature && feature is not null)
+        {
+            feature = FindSchemaChild(feature, FeatureElement, DirectionFeature);
+        }
+
         var option = feature is null ? null : FindOption(feature);
         if (option is null)
         {
@@ -476,23 +549,23 @@ public sealed class PrintTicket : INotifyPropertyChanged
                 continue;
             }
 
-            var feature = FindFeature(name);
             if (value is null)
             {
-                while (feature is not null)
-                {
-                    _ = _document.DocumentElement!.RemoveChild(feature);
-                    feature = FindFeature(name);
-                }
-
+                ClearEnumSetting(name);
                 continue;
             }
 
+            var feature = FindFeature(name);
             if (feature is null)
             {
                 feature = _document.CreateElement(_document.DocumentElement!.Prefix, FeatureElement, FrameworkNamespace);
                 feature.SetAttribute(nameof(name), KeywordQName(name));
                 _ = _document.DocumentElement.AppendChild(feature);
+            }
+
+            if (name == NUpFeature)
+            {
+                feature = FindSchemaChild(feature, FeatureElement, DirectionFeature) ?? AppendSchemaElement(feature, FeatureElement, DirectionFeature);
             }
 
             var option = FindOption(feature);
@@ -507,6 +580,41 @@ public sealed class PrintTicket : INotifyPropertyChanged
         }
 
         _setterCache.Clear();
+    }
+
+    /// <summary>Clears a root enum feature, or just the nested N-up direction feature.</summary>
+    /// <param name="featureName">The standard root feature keyword.</param>
+    private void ClearEnumSetting(string featureName)
+    {
+        var feature = FindFeature(featureName);
+        if (featureName == NUpFeature)
+        {
+            ClearDirection(feature);
+            return;
+        }
+
+        while (feature is not null)
+        {
+            _ = _document.DocumentElement!.RemoveChild(feature);
+            feature = FindFeature(featureName);
+        }
+    }
+
+    /// <summary>Removes all standard nested direction features from the first N-up feature.</summary>
+    /// <param name="feature">The first N-up feature, or null.</param>
+    private void ClearDirection(XmlElement? feature)
+    {
+        if (feature is null)
+        {
+            return;
+        }
+
+        var direction = FindSchemaChild(feature, FeatureElement, DirectionFeature);
+        while (direction is not null)
+        {
+            _ = feature.RemoveChild(direction);
+            direction = FindSchemaChild(feature, FeatureElement, DirectionFeature);
+        }
     }
 
     /// <summary>Finds the first standard feature by its qualified name.</summary>
@@ -549,39 +657,61 @@ public sealed class PrintTicket : INotifyPropertyChanged
     private int? ReadParameter(string parameterName)
     {
         var parameter = FindParameter(parameterName);
-        if (parameter is null)
+        return parameter is null ? null : ReadPositiveValue(parameter);
+    }
+
+    /// <summary>Reads the first option's standard PagesPerSheet scored property.</summary>
+    /// <returns>The positive logical page count or null.</returns>
+    private int? ReadPagesPerSheet()
+    {
+        var feature = FindFeature(NUpFeature);
+        var option = feature is null ? null : FindOption(feature);
+        var property = option is null ? null : FindSchemaChild(option, ScoredPropertyElement, nameof(PagesPerSheet));
+        return property is null ? null : ReadPositiveValue(property);
+    }
+
+    /// <summary>Immediately updates the numeric N-up setting without flushing pending direction assignments.</summary>
+    /// <param name="value">The positive page count, or null to remove all standard N-up features.</param>
+    private void WritePagesPerSheet(int? value)
+    {
+        var feature = FindFeature(NUpFeature);
+        if (value is null)
         {
-            return null;
+            while (feature is not null)
+            {
+                _ = _document.DocumentElement!.RemoveChild(feature);
+                feature = FindFeature(NUpFeature);
+            }
+
+            return;
         }
 
-        foreach (XmlNode node in parameter.ChildNodes)
+        if (ReadPagesPerSheet() == value)
         {
-            if (node is not XmlElement element || element.LocalName != ValueElement || element.NamespaceURI != FrameworkNamespace)
-            {
-                continue;
-            }
-
-            if (element.FirstChild is not XmlText text)
-            {
-                return null;
-            }
-
-            try
-            {
-                var count = XmlConvert.ToInt32(text.Value!);
-                return count > 0 ? count : null;
-            }
-            catch (FormatException)
-            {
-                return null;
-            }
-            catch (OverflowException)
-            {
-                return null;
-            }
+            return;
         }
 
-        return null;
+        feature ??= AppendSchemaElement(_document.DocumentElement!, FeatureElement, NUpFeature);
+        var option = FindOption(feature);
+        if (option is null)
+        {
+            option = _document.CreateElement(_document.DocumentElement!.Prefix, OptionElement, FrameworkNamespace);
+            _ = feature.AppendChild(option);
+        }
+
+        var property = FindSchemaChild(option, ScoredPropertyElement, nameof(PagesPerSheet));
+        while (property is not null)
+        {
+            _ = option.RemoveChild(property);
+            property = FindSchemaChild(option, ScoredPropertyElement, nameof(PagesPerSheet));
+        }
+
+        property = AppendSchemaElement(option, ScoredPropertyElement, nameof(PagesPerSheet));
+        var valueElement = _document.CreateElement(_document.DocumentElement!.Prefix, ValueElement, FrameworkNamespace);
+        var schemaPrefix = _document.DocumentElement.GetPrefixOfNamespace(SchemaNamespace);
+        _ = valueElement.SetAttribute("type", InstanceNamespace, schemaPrefix is null ? "integer" : $"{schemaPrefix}:integer");
+        valueElement.InnerText = value.Value.ToString(CultureInfo.InvariantCulture);
+        _ = property.AppendChild(valueElement);
     }
 
     /// <summary>Immediately updates a positive integer parameter without flushing pending enum setters.</summary>

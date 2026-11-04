@@ -32,6 +32,160 @@ public sealed class PrintTicketTests
     /// <summary>The private extension namespace used by test tickets.</summary>
     private const string VendorNamespace = "urn:vendor";
 
+    /// <summary>Every standard direction serializes as a nested feature beside the numeric N-up option.</summary>
+    /// <param name="direction">The requested logical page order.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(PagesPerSheetDirection.RightBottom)]
+    [Arguments(PagesPerSheetDirection.BottomRight)]
+    [Arguments(PagesPerSheetDirection.LeftBottom)]
+    [Arguments(PagesPerSheetDirection.BottomLeft)]
+    [Arguments(PagesPerSheetDirection.RightTop)]
+    [Arguments(PagesPerSheetDirection.TopRight)]
+    [Arguments(PagesPerSheetDirection.LeftTop)]
+    [Arguments(PagesPerSheetDirection.TopLeft)]
+    public async Task PagesPerSheetDirectionRoundTripsNestedFeature(PagesPerSheetDirection direction)
+    {
+        const int Count = 4;
+        var ticket = new PrintTicket { PagesPerSheet = Count, PagesPerSheetDirection = direction };
+        await Assert.That(ticket.PagesPerSheetDirection).IsEqualTo(direction);
+        var clone = ticket.Clone();
+        await Assert.That(clone.PagesPerSheet).IsEqualTo(Count);
+        await Assert.That(clone.PagesPerSheetDirection).IsEqualTo(direction);
+        await using var output = ticket.GetXmlStream();
+        var document = new XmlDocument();
+        document.Load(output);
+        var rootFeature = (XmlElement)document.DocumentElement!.FirstChild!;
+        var nested = (XmlElement)rootFeature.GetElementsByTagName(FeatureElement, FrameworkNamespace)[0]!;
+        await Assert.That(nested.ParentNode).IsSameReferenceAs(rootFeature);
+        await Assert.That(nested.GetAttribute("name")).IsEqualTo("psk:PresentationDirection");
+        var option = (XmlElement)nested.FirstChild!;
+        await Assert.That(option.GetAttribute("name")).IsEqualTo($"psk:{direction}");
+    }
+
+    /// <summary>Immediate numeric changes and deferred direction changes retain WPF's ordering effects.</summary>
+    /// <param name="direction">The pending direction assignment.</param>
+    /// <param name="count">The subsequent immediate numeric assignment.</param>
+    /// <param name="expectedCount">The count after serialization.</param>
+    /// <param name="expectedDirection">The direction after serialization.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(null, 4, 4, null)]
+    [Arguments(null, null, null, null)]
+    [Arguments(PagesPerSheetDirection.RightTop, null, null, PagesPerSheetDirection.RightTop)]
+    [Arguments(PagesPerSheetDirection.RightTop, 4, 4, PagesPerSheetDirection.RightTop)]
+    [Arguments(PagesPerSheetDirection.Unknown, 4, 4, PagesPerSheetDirection.LeftTop)]
+    [Arguments(PagesPerSheetDirection.Unknown, null, null, null)]
+    public async Task NUpAssignmentsPreserveImmediateAndDeferredOrdering(
+        PagesPerSheetDirection? direction,
+        int? count,
+        int? expectedCount,
+        PagesPerSheetDirection? expectedDirection)
+    {
+        const int InitialCount = 2;
+        var ticket = new PrintTicket { PagesPerSheet = InitialCount, PagesPerSheetDirection = PagesPerSheetDirection.LeftTop };
+        await using var persisted = ticket.GetXmlStream();
+        var names = new List<string?>();
+        ticket.PropertyChanged += (_, args) => names.Add(args.PropertyName);
+        ticket.PagesPerSheetDirection = direction;
+        ticket.PagesPerSheet = count;
+        await Assert.That(ticket.PagesPerSheet).IsEqualTo(count);
+        await Assert.That(ticket.PagesPerSheetDirection).IsEqualTo(direction);
+        var clone = ticket.Clone();
+        await Assert.That(clone.PagesPerSheet).IsEqualTo(expectedCount);
+        await Assert.That(clone.PagesPerSheetDirection).IsEqualTo(expectedDirection);
+        await Assert.That(names.SequenceEqual([nameof(PrintTicket.PagesPerSheetDirection), nameof(PrintTicket.PagesPerSheet)])).IsTrue();
+    }
+
+    /// <summary>Numeric N-up and direction bounds are checked before mutating or notifying.</summary>
+    /// <param name="value">The invalid numeric page count.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(0)]
+    [Arguments(-1)]
+    [Arguments(int.MinValue)]
+    public async Task NUpRejectsInvalidValues(int value)
+    {
+        const PagesPerSheetDirection AboveRange = (PagesPerSheetDirection)9;
+        var ticket = new PrintTicket { PagesPerSheet = 1 };
+        var names = new List<string?>();
+        ticket.PropertyChanged += (_, args) => names.Add(args.PropertyName);
+        await Assert.That(() => ticket.PagesPerSheet = value).Throws<ArgumentOutOfRangeException>();
+        await Assert.That(() => ticket.PagesPerSheetDirection = (PagesPerSheetDirection)(-1)).Throws<ArgumentOutOfRangeException>();
+        await Assert.That(() => ticket.PagesPerSheetDirection = AboveRange).Throws<ArgumentOutOfRangeException>();
+        await Assert.That(ticket.PagesPerSheet).IsEqualTo(1);
+        await Assert.That(ticket.PagesPerSheetDirection).IsNull();
+        await Assert.That(names.Count).IsEqualTo(0);
+    }
+
+    /// <summary>Numeric N-up reads only the first standard scored property's first Value text.</summary>
+    /// <param name="content">The scored property's child XML.</param>
+    /// <param name="expected">The positive page count or null.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments("", null)]
+    [Arguments("<psf:Value/>", null)]
+    [Arguments("<psf:Value>0</psf:Value>", null)]
+    [Arguments("<psf:Value>-1</psf:Value>", null)]
+    [Arguments("<psf:Value>2147483648</psf:Value>", null)]
+    [Arguments("<psf:Value>invalid</psf:Value>", null)]
+    [Arguments("<psf:Value><![CDATA[4]]></psf:Value>", null)]
+    [Arguments("<psf:Value>+004</psf:Value>", 4)]
+    [Arguments("<psf:ParameterRef name='k:PageScalingScale'/>", null)]
+    public async Task PagesPerSheetReadsScoredIntegerValue(string content, int? expected)
+    {
+        await using var input = TicketXml($"""
+            <psf:Feature name='k:JobNUpAllDocumentsContiguously'><psf:Option>
+            <psf:ScoredProperty name='k:PagesPerSheet'>{content}</psf:ScoredProperty></psf:Option></psf:Feature>
+            """);
+        var ticket = new PrintTicket(input);
+        await Assert.That(ticket.PagesPerSheet).IsEqualTo(expected);
+    }
+
+    /// <summary>Equal numeric assignments preserve XML; changes preserve nested direction and clear duplicate scored properties.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task PagesPerSheetPreservesEqualXmlAndNestedDirection()
+    {
+        const int InitialCount = 2;
+        const int ChangedCount = 4;
+        const int RootFeatures = 3;
+        const int KeptExtensions = 2;
+        await using var input = TicketXml("""
+            <psf:Feature name='k:JobNUpAllDocumentsContiguously'>
+              <psf:Option><psf:ScoredProperty name='k:PagesPerSheet'><psf:Value>+002</psf:Value></psf:ScoredProperty>
+                <psf:ScoredProperty name='k:PagesPerSheet'><psf:Value>9</psf:Value></psf:ScoredProperty><v:Keep/></psf:Option>
+              <psf:Feature name='k:PresentationDirection'><psf:Option name='k:TopRight'/></psf:Feature>
+            </psf:Feature>
+            <psf:Feature name='k:JobNUpAllDocumentsContiguously'><v:Discard/></psf:Feature>
+            <psf:Feature name='v:JobNUpAllDocumentsContiguously'><v:Keep/></psf:Feature>
+            """);
+        var ticket = new PrintTicket(input);
+        await using var before = ticket.GetXmlStream();
+        ticket.PagesPerSheet = InitialCount;
+        await using var equal = ticket.GetXmlStream();
+        await Assert.That(equal.ToArray().SequenceEqual(before.ToArray())).IsTrue();
+        ticket.PagesPerSheet = ChangedCount;
+        await Assert.That(ticket.PagesPerSheetDirection).IsEqualTo(PagesPerSheetDirection.TopRight);
+        await using var changed = ticket.GetXmlStream();
+        var document = new XmlDocument();
+        document.Load(changed);
+        await Assert.That(document.GetElementsByTagName("ScoredProperty", FrameworkNamespace).Count).IsEqualTo(1);
+        ticket.PagesPerSheetDirection = null;
+        await Assert.That(ticket.PagesPerSheet).IsEqualTo(ChangedCount);
+        await using var cleared = ticket.GetXmlStream();
+        document.Load(cleared);
+        await Assert.That(ticket.PagesPerSheet).IsEqualTo(ChangedCount);
+        await Assert.That(document.GetElementsByTagName(FeatureElement, FrameworkNamespace).Count).IsEqualTo(RootFeatures);
+        await Assert.That(document.GetElementsByTagName("Keep", VendorNamespace).Count).IsEqualTo(KeptExtensions);
+        ticket.PagesPerSheet = null;
+        await using var numericCleared = ticket.GetXmlStream();
+        document.Load(numericCleared);
+        await Assert.That(ticket.PagesPerSheet).IsNull();
+        await Assert.That(document.GetElementsByTagName(FeatureElement, FrameworkNamespace).Count).IsEqualTo(1);
+        await Assert.That(document.GetElementsByTagName("Keep", VendorNamespace).Count).IsEqualTo(1);
+    }
+
     /// <summary>Scaling uses immediate uniform custom scaling and a root parameter initializer.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
