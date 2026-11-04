@@ -15,17 +15,14 @@ internal sealed class GtkFolderSnapshotScheduler : IDisposable
     /// <summary>Protects scheduling and version state.</summary>
     private readonly Lock _gate = new();
 
-    /// <summary>Per-path invalidation versions, including ancestor paths.</summary>
-    private readonly Dictionary<string, long> _versions = [with(comparer: StringComparer.Ordinal)];
-
     /// <summary>Queued directories, coalesced by path.</summary>
     private readonly Queue<string> _pending = new();
 
     /// <summary>Directories already in the pending queue.</summary>
     private readonly HashSet<string> _queued = [with(comparer: StringComparer.Ordinal)];
 
-    /// <summary>Directories currently being enumerated or awaiting delivery.</summary>
-    private readonly HashSet<string> _active = [with(comparer: StringComparer.Ordinal)];
+    /// <summary>Work currently being enumerated or awaiting delivery.</summary>
+    private readonly Dictionary<string, Work> _active = [with(comparer: StringComparer.Ordinal)];
 
     /// <summary>Completed snapshots awaiting owner-thread delivery.</summary>
     private readonly Queue<Completion> _completed = new();
@@ -35,9 +32,6 @@ internal sealed class GtkFolderSnapshotScheduler : IDisposable
 
     /// <summary>Whether hidden entries are included.</summary>
     private readonly bool _showHidden;
-
-    /// <summary>The current global invalidation version.</summary>
-    private long _epoch;
 
     /// <summary>Whether the scheduler has been closed.</summary>
     private bool _closed;
@@ -60,6 +54,7 @@ internal sealed class GtkFolderSnapshotScheduler : IDisposable
             _pending.Clear();
             _queued.Clear();
             _completed.Clear();
+            _active.Clear();
         }
     }
 
@@ -69,8 +64,14 @@ internal sealed class GtkFolderSnapshotScheduler : IDisposable
     {
         lock (_gate)
         {
-            _ = _versions.TryGetValue(folder, out var value);
-            _versions[folder] = value + 1;
+            var prefix = Path.EndsInDirectorySeparator(folder) ? folder : $"{folder}{Path.DirectorySeparatorChar}";
+            foreach (var work in _active.Values)
+            {
+                if (string.Equals(work.Folder, folder, StringComparison.Ordinal) || work.Folder.StartsWith(prefix, StringComparison.Ordinal))
+                {
+                    work.Stale = true;
+                }
+            }
         }
     }
 
@@ -79,7 +80,10 @@ internal sealed class GtkFolderSnapshotScheduler : IDisposable
     {
         lock (_gate)
         {
-            _epoch++;
+            foreach (var work in _active.Values)
+            {
+                work.Stale = true;
+            }
         }
     }
 
@@ -136,7 +140,7 @@ internal sealed class GtkFolderSnapshotScheduler : IDisposable
             }
 
             _ = _active.Remove(completed.Result.Folder);
-            deliver(completed.Result, IsCurrent(completed));
+            deliver(completed.Result, !completed.Work.Stale);
             StartReady();
             return true;
         }
@@ -149,82 +153,52 @@ internal sealed class GtkFolderSnapshotScheduler : IDisposable
         while (!_closed && _active.Count < MaximumActive && remaining > 0 && _pending.TryDequeue(out var folder))
         {
             remaining--;
-            if (_active.Contains(folder))
+            if (_active.ContainsKey(folder))
             {
                 _pending.Enqueue(folder);
                 continue;
             }
 
             _ = _queued.Remove(folder);
-            _ = _active.Add(folder);
-            var requested = folder;
-            var versions = CaptureVersions(folder);
-            var epoch = _epoch;
-            _ = Task.Run(() => Read(requested, epoch, versions));
+            var work = new Work(folder);
+            _active.Add(folder, work);
+            _ = Task.Run(() => Read(work));
         }
-    }
-
-    /// <summary>Captures the directory and ancestor versions before enumeration.</summary>
-    /// <param name="folder">The requested path.</param>
-    /// <returns>The captured versions.</returns>
-    private KeyValuePair<string, long>[] CaptureVersions(string folder)
-    {
-        List<KeyValuePair<string, long>> versions = [];
-        for (var path = folder; path is not null; path = Path.GetDirectoryName(path))
-        {
-            _ = _versions.TryGetValue(path, out var version);
-            versions.Add(new(path, version));
-        }
-
-        return [.. versions];
     }
 
     /// <summary>Reads one snapshot on a worker and publishes managed data only.</summary>
-    /// <param name="folder">The directory.</param>
-    /// <param name="epoch">The captured global version.</param>
-    /// <param name="versions">The captured path versions.</param>
-    private void Read(string folder, long epoch, KeyValuePair<string, long>[] versions)
+    /// <param name="work">The current work ticket.</param>
+    private void Read(Work work)
     {
         Result result;
         try
         {
-            var success = _reader(folder, _showHidden, out var paths, out var hasLinks);
-            result = new(folder, success, paths, hasLinks, null);
+            var success = _reader(work.Folder, _showHidden, out var paths, out var hasLinks);
+            result = new(work.Folder, success, paths, hasLinks, null);
         }
         catch (Exception exception)
         {
-            result = new(folder, false, [], false, ExceptionDispatchInfo.Capture(exception));
+            result = new(work.Folder, false, [], false, ExceptionDispatchInfo.Capture(exception));
         }
 
         lock (_gate)
         {
             if (!_closed)
             {
-                _completed.Enqueue(new(result, epoch, versions));
+                _completed.Enqueue(new(result, work));
             }
         }
     }
 
-    /// <summary>Checks a completion against invalidations observed since it started.</summary>
-    /// <param name="completion">The completed work.</param>
-    /// <returns>Whether the result is still current.</returns>
-    private bool IsCurrent(Completion completion)
+    /// <summary>Tracks invalidation of one running or completed snapshot.</summary>
+    /// <param name="folder">The enumerated directory.</param>
+    private sealed class Work(string folder)
     {
-        if (completion.Epoch != _epoch)
-        {
-            return false;
-        }
+        /// <summary>Gets the enumerated directory.</summary>
+        internal string Folder { get; } = folder;
 
-        foreach (var item in completion.Versions)
-        {
-            _ = _versions.TryGetValue(item.Key, out var version);
-            if (version != item.Value)
-            {
-                return false;
-            }
-        }
-
-        return true;
+        /// <summary>Gets or sets whether the result was invalidated.</summary>
+        internal bool Stale { get; set; }
     }
 
     /// <summary>A completed managed snapshot.</summary>
@@ -235,11 +209,10 @@ internal sealed class GtkFolderSnapshotScheduler : IDisposable
     /// <param name="Error">An unexpected failure, if any.</param>
     internal sealed record Result(string Folder, bool Success, string[] Paths, bool HasLinks, ExceptionDispatchInfo? Error);
 
-    /// <summary>A result and the versions captured when it was requested.</summary>
+    /// <summary>A result and its still-active work ticket.</summary>
     /// <param name="Result">The managed result.</param>
-    /// <param name="Epoch">The global version.</param>
-    /// <param name="Versions">The path and ancestor versions.</param>
-    private sealed record Completion(Result Result, long Epoch, KeyValuePair<string, long>[] Versions);
+    /// <param name="Work">The work ticket.</param>
+    private sealed record Completion(Result Result, Work Work);
 }
 
 /// <summary>Reads one directory snapshot.</summary>

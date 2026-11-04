@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Collections;
 using System.Collections.Concurrent;
 using System.IO;
 using Microsoft.Win32;
@@ -12,6 +13,9 @@ public sealed class GtkFolderSnapshotSchedulerTests
 {
     /// <summary>The maximum number of simultaneous reads.</summary>
     private const int WorkerLimit = 2;
+
+    /// <summary>The number of distinct paths used to exercise churn.</summary>
+    private const int ChurnCount = 256;
 
     /// <summary>The timeout for deterministic worker synchronization.</summary>
     private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(10);
@@ -208,6 +212,71 @@ public sealed class GtkFolderSnapshotSchedulerTests
         finally
         {
             reader.Release();
+        }
+    }
+
+    /// <summary>Reusing a path cannot make an old completed snapshot current.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task RecreatedPathDoesNotAcceptPreviousCompletion()
+    {
+        using var reader = new BlockingReader();
+        using var scheduler = new GtkFolderSnapshotScheduler(reader.Read, false);
+        var folder = Path.Combine(Path.GetTempPath(), "rpf-snapshot-recreated");
+        scheduler.Request(folder);
+        try
+        {
+            await Assert.That(SpinWait.SpinUntil(() => reader.Started == 1, Timeout)).IsTrue();
+            reader.Release();
+            await Assert.That(SpinWait.SpinUntil(() => reader.Finished == 1, Timeout)).IsTrue();
+            await Assert.That(SpinWait.SpinUntil(() => HasQueuedCompletion(scheduler), Timeout)).IsTrue();
+            scheduler.ForgetTree(folder);
+            scheduler.Request(folder);
+            List<(string Folder, bool Current)> results = [];
+            await Assert.That(SpinWait.SpinUntil(() => DrainResults(scheduler, results, WorkerLimit), Timeout)).IsTrue();
+            await Assert.That(results[0].Current).IsFalse();
+            await Assert.That(results[1].Current).IsTrue();
+            await Assert.That(reader.Count(folder)).IsEqualTo(WorkerLimit);
+        }
+        finally
+        {
+            reader.Release();
+        }
+    }
+
+    /// <summary>Invalidated idle paths do not accumulate in scheduler bookkeeping.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task ForgottenIdlePathsDoNotAccumulate()
+    {
+        using var scheduler = new GtkFolderSnapshotScheduler(FailingRead, false);
+        for (var index = 0; index < ChurnCount; index++)
+        {
+            var folder = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
+            scheduler.Invalidate(folder);
+            scheduler.ForgetTree(folder);
+        }
+
+        foreach (var field in typeof(GtkFolderSnapshotScheduler).GetFields(BindingFlags.Instance | BindingFlags.NonPublic))
+        {
+            if (field.GetValue(scheduler) is IDictionary dictionary)
+            {
+                await Assert.That(dictionary.Count).IsEqualTo(0);
+            }
+        }
+    }
+
+    /// <summary>Checks completion availability while holding the scheduler gate.</summary>
+    /// <param name="scheduler">The scheduler.</param>
+    /// <returns>Whether a result is waiting for delivery.</returns>
+    private static bool HasQueuedCompletion(GtkFolderSnapshotScheduler scheduler)
+    {
+        var type = typeof(GtkFolderSnapshotScheduler);
+        var gate = (Lock)type.GetField("_gate", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(scheduler)!;
+        lock (gate)
+        {
+            var queue = (ICollection)type.GetField("_completed", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(scheduler)!;
+            return queue.Count != 0;
         }
     }
 
