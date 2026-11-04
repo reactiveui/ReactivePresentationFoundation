@@ -192,12 +192,7 @@ internal static unsafe class WindowsFolderDialog
         SetFolder(dialog, model.DefaultDirectory, SetDefaultFolderSlot);
         if (!string.IsNullOrEmpty(model.InitialDirectory))
         {
-            if (string.IsNullOrEmpty(model.DefaultDirectory))
-            {
-                SetFolder(dialog, model.InitialDirectory, SetDefaultFolderSlot);
-            }
-
-            SetFolder(dialog, model.InitialDirectory, SetFolderSlot);
+            SetFolder(dialog, model.InitialDirectory, SetFolderSlot, string.IsNullOrEmpty(model.DefaultDirectory));
         }
 
         SetNavigationRoot(dialog, model.RootDirectory);
@@ -235,20 +230,36 @@ internal static unsafe class WindowsFolderDialog
     /// <param name="dialog">The dialog argument.</param>
     /// <param name="path">The path argument.</param>
     /// <param name="slot">The slot argument.</param>
-    private static void SetFolder(nint dialog, string path, int slot)
+    /// <param name="setDefaultFirst">Whether the same item is first supplied as the default folder.</param>
+    private static void SetFolder(nint dialog, string path, int slot, bool setDefaultFirst = false)
     {
         var item = ParseItem(path);
         try
         {
             if (item != 0)
             {
-                Marshal.ThrowExceptionForHR(((delegate* unmanaged[Stdcall]<nint, nint, int>)Table(dialog)[slot])(dialog, item));
+                SetFolderItem(dialog, item, slot, setDefaultFirst);
             }
         }
         finally
         {
             Release(item);
         }
+    }
+
+    /// <summary>Applies an already resolved item to the requested folder slots.</summary>
+    /// <param name="dialog">The native dialog.</param>
+    /// <param name="item">The resolved Shell item.</param>
+    /// <param name="slot">The final folder slot.</param>
+    /// <param name="setDefaultFirst">Whether to set the default folder first.</param>
+    private static void SetFolderItem(nint dialog, nint item, int slot, bool setDefaultFirst)
+    {
+        if (setDefaultFirst)
+        {
+            Marshal.ThrowExceptionForHR(((delegate* unmanaged[Stdcall]<nint, nint, int>)Table(dialog)[SetDefaultFolderSlot])(dialog, item));
+        }
+
+        Marshal.ThrowExceptionForHR(((delegate* unmanaged[Stdcall]<nint, nint, int>)Table(dialog)[slot])(dialog, item));
     }
 
     /// <summary>Uses IFileDialog2 for the optional navigation root.</summary>

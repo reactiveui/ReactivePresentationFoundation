@@ -12,6 +12,12 @@ namespace RPF.Presentation.Tests;
 [NotInParallel]
 public sealed partial class WindowsFolderDialogConfigureTests
 {
+    /// <summary>The reason Shell item tests require Windows.</summary>
+    private const string WindowsOnly = "Resolving Shell items requires Windows.";
+
+    /// <summary>The recorded default-folder call name.</summary>
+    private const string DefaultCall = "default";
+
     /// <summary>The generic COM failure HRESULT.</summary>
     private const int Failure = unchecked((int)0x80004005);
 
@@ -45,6 +51,9 @@ public sealed partial class WindowsFolderDialogConfigureTests
     /// <summary>The SetNavigationRoot vtable index.</summary>
     private const int RootSlot = 28;
 
+    /// <summary>The sentinel folder pointer for platform-neutral fake dialog tests.</summary>
+    private const int FakeFolder = 42;
+
     /// <summary>The ordered calls received by the fake dialog.</summary>
     private static readonly List<string> Calls = [];
 
@@ -68,6 +77,24 @@ public sealed partial class WindowsFolderDialogConfigureTests
 
     /// <summary>The position supplied when adding a place.</summary>
     private static int _placePosition;
+
+    /// <summary>Whether the fake dialog retains its default folder for identity comparison.</summary>
+    private static bool _retainDefaultFolder;
+
+    /// <summary>The retained default Shell item.</summary>
+    private static nint _retainedDefaultFolder;
+
+    /// <summary>The default Shell item pointer observed by the fake dialog.</summary>
+    private static nint _defaultFolder;
+
+    /// <summary>The initial Shell item pointer observed by the fake dialog.</summary>
+    private static nint _initialFolder;
+
+    /// <summary>An optional temporary directory to remove during the default-folder callback.</summary>
+    private static string? _removeOnDefault;
+
+    /// <summary>The directory-removal failure observed in the unmanaged callback.</summary>
+    private static Exception? _removeFailure;
 
     /// <summary>Checks that the native calls preserve WPF's ordering and values.</summary>
     /// <returns>The assertion task.</returns>
@@ -139,7 +166,7 @@ public sealed partial class WindowsFolderDialogConfigureTests
     {
         if (!OperatingSystem.IsWindows())
         {
-            Skip.Test("Resolving Shell items requires Windows.");
+            Skip.Test(WindowsOnly);
             return;
         }
 
@@ -169,6 +196,203 @@ public sealed partial class WindowsFolderDialogConfigureTests
         await Assert.That(_placePosition).IsEqualTo(0);
     }
 
+    /// <summary>Without a separate default, both setters receive the same live Shell item.</summary>
+    /// <returns>The assertions.</returns>
+    [Test]
+    public async Task InitialDirectoryIsReusedForDefaultAndInitialFolder()
+    {
+        if (!OperatingSystem.IsWindows())
+        {
+            Skip.Test(WindowsOnly);
+            return;
+        }
+
+        var initialized = NativeMethods.CoInitializeEx(0, ApartmentThreaded) >= 0;
+        try
+        {
+            InvokeConfigure(new OpenFolderDialog { InitialDirectory = Path.GetTempPath() }, retainDefaultFolder: true);
+        }
+        finally
+        {
+            if (initialized)
+            {
+                NativeMethods.CoUninitialize();
+            }
+        }
+
+        await Assert.That(string.Join(",", Calls)).IsEqualTo("default,folder,title,name,options");
+        await Assert.That(_defaultFolder).IsNotEqualTo(nint.Zero);
+        await Assert.That(_initialFolder).IsEqualTo(_defaultFolder);
+    }
+
+    /// <summary>The initial Shell item remains available when its path disappears after default-folder setup.</summary>
+    /// <returns>The assertions.</returns>
+    [Test]
+    public async Task InitialFolderDoesNotReparseAfterDefaultSetter()
+    {
+        if (!OperatingSystem.IsWindows())
+        {
+            Skip.Test(WindowsOnly);
+            return;
+        }
+
+        var root = Directory.CreateTempSubdirectory("rpf-folder-setup-");
+        var child = Directory.CreateDirectory(Path.Combine(root.FullName, "initial"));
+        var initialized = NativeMethods.CoInitializeEx(0, ApartmentThreaded) >= 0;
+        try
+        {
+            InvokeConfigure(new OpenFolderDialog { InitialDirectory = child.FullName }, retainDefaultFolder: true, removeOnDefault: child.FullName);
+        }
+        finally
+        {
+            if (initialized)
+            {
+                NativeMethods.CoUninitialize();
+            }
+
+            if (Directory.Exists(child.FullName))
+            {
+                child.Delete();
+            }
+
+            root.Delete();
+        }
+
+        await Assert.That(_removeFailure).IsNull();
+        await Assert.That(string.Join(",", Calls)).IsEqualTo("default,folder,title,name,options");
+        await Assert.That(_initialFolder).IsEqualTo(_defaultFolder);
+    }
+
+    /// <summary>A missing initial directory is ignored without calling either folder setter.</summary>
+    /// <returns>The assertions.</returns>
+    [Test]
+    public async Task MissingInitialDirectorySkipsBothFolderSetters()
+    {
+        if (!OperatingSystem.IsWindows())
+        {
+            Skip.Test(WindowsOnly);
+            return;
+        }
+
+        var initialized = NativeMethods.CoInitializeEx(0, ApartmentThreaded) >= 0;
+        try
+        {
+            var missing = Path.Combine(Path.GetTempPath(), $"rpf-missing-{Guid.NewGuid():N}");
+            InvokeConfigure(new OpenFolderDialog { InitialDirectory = missing });
+        }
+        finally
+        {
+            if (initialized)
+            {
+                NativeMethods.CoUninitialize();
+            }
+        }
+
+        await Assert.That(string.Join(",", Calls)).IsEqualTo("title,name,options");
+    }
+
+    /// <summary>A folder setter failure stops configuration at the failing call.</summary>
+    /// <param name="failureSlot">The native setter that fails.</param>
+    /// <param name="expectedCalls">The calls made before the failure.</param>
+    /// <returns>The assertions.</returns>
+    [Test]
+    [Arguments(DefaultFolderSlot, DefaultCall)]
+    [Arguments(FolderSlot, "default,folder")]
+    public async Task FolderSetterFailureStopsConfiguration(int failureSlot, string expectedCalls)
+    {
+        if (!OperatingSystem.IsWindows())
+        {
+            Skip.Test(WindowsOnly);
+            return;
+        }
+
+        var initialized = NativeMethods.CoInitializeEx(0, ApartmentThreaded) >= 0;
+        TargetInvocationException? failure = null;
+        try
+        {
+            try
+            {
+                InvokeConfigure(new OpenFolderDialog { InitialDirectory = Path.GetTempPath() }, failureSlot, Failure, retainDefaultFolder: true);
+            }
+            catch (TargetInvocationException exception)
+            {
+                failure = exception;
+            }
+        }
+        finally
+        {
+            if (initialized)
+            {
+                NativeMethods.CoUninitialize();
+            }
+        }
+
+        await Assert.That(failure?.InnerException?.HResult).IsEqualTo(Failure);
+        await Assert.That(string.Join(",", Calls)).IsEqualTo(expectedCalls);
+    }
+
+    /// <summary>A supplied but missing default does not cause the initial folder to become the default.</summary>
+    /// <returns>The assertions.</returns>
+    [Test]
+    public async Task MissingExplicitDefaultDoesNotReuseInitialAsDefault()
+    {
+        if (!OperatingSystem.IsWindows())
+        {
+            Skip.Test(WindowsOnly);
+            return;
+        }
+
+        var initialized = NativeMethods.CoInitializeEx(0, ApartmentThreaded) >= 0;
+        try
+        {
+            var missing = Path.Combine(Path.GetTempPath(), $"rpf-missing-{Guid.NewGuid():N}");
+            InvokeConfigure(new OpenFolderDialog { DefaultDirectory = missing, InitialDirectory = Path.GetTempPath() });
+        }
+        finally
+        {
+            if (initialized)
+            {
+                NativeMethods.CoUninitialize();
+            }
+        }
+
+        await Assert.That(string.Join(",", Calls)).IsEqualTo("folder,title,name,options");
+    }
+
+    /// <summary>A resolved item is passed unchanged to the requested folder slots.</summary>
+    /// <param name="setDefaultFirst">Whether the default folder is set first.</param>
+    /// <param name="expected">The expected native calls.</param>
+    /// <returns>The assertions.</returns>
+    [Test]
+    [Arguments(false, "folder")]
+    [Arguments(true, "default,folder")]
+    public async Task ResolvedFolderUsesTheSameItem(bool setDefaultFirst, string expected)
+    {
+        InvokeFolderItem(setDefaultFirst);
+        await Assert.That(string.Join(",", Calls)).IsEqualTo(expected);
+        await Assert.That(_initialFolder).IsEqualTo((nint)FakeFolder);
+        await Assert.That(_defaultFolder).IsEqualTo(setDefaultFirst ? (nint)FakeFolder : 0);
+    }
+
+    /// <summary>A failed default setter prevents the initial setter on every host.</summary>
+    /// <returns>The assertions.</returns>
+    [Test]
+    public async Task ResolvedFolderStopsOnDefaultFailure()
+    {
+        TargetInvocationException? failure = null;
+        try
+        {
+            InvokeFolderItem(setDefaultFirst: true, failureSlot: DefaultFolderSlot);
+        }
+        catch (TargetInvocationException exception)
+        {
+            failure = exception;
+        }
+
+        await Assert.That(failure?.InnerException?.HResult).IsEqualTo(Failure);
+        await Assert.That(string.Join(",", Calls)).IsEqualTo(DefaultCall);
+    }
+
     /// <summary>WPF ignores E_INVALIDARG for an unusable custom place but propagates other errors.</summary>
     /// <param name="result">The HRESULT returned by AddPlace.</param>
     /// <param name="throws">Whether the HRESULT should be propagated.</param>
@@ -180,7 +404,7 @@ public sealed partial class WindowsFolderDialogConfigureTests
     {
         if (!OperatingSystem.IsWindows())
         {
-            Skip.Test("Resolving Shell items requires Windows.");
+            Skip.Test(WindowsOnly);
             return;
         }
 
@@ -218,7 +442,9 @@ public sealed partial class WindowsFolderDialogConfigureTests
     /// <param name="model">The dialog model.</param>
     /// <param name="failureSlot">The vtable slot that should fail.</param>
     /// <param name="failureResult">The HRESULT to return on failure.</param>
-    private static unsafe void InvokeConfigure(OpenFolderDialog model, int failureSlot = -1, int failureResult = 0)
+    /// <param name="retainDefaultFolder">Whether to retain the default Shell item until configuration completes.</param>
+    /// <param name="removeOnDefault">An optional empty directory to remove inside the default-folder callback.</param>
+    private static unsafe void InvokeConfigure(OpenFolderDialog model, int failureSlot = -1, int failureResult = 0, bool retainDefaultFolder = false, string? removeOnDefault = null)
     {
         Calls.Clear();
         _failureSlot = failureSlot;
@@ -228,6 +454,12 @@ public sealed partial class WindowsFolderDialogConfigureTests
         _title = null;
         _name = null;
         _placePosition = -1;
+        _retainDefaultFolder = retainDefaultFolder;
+        Volatile.Write(ref _retainedDefaultFolder, 0);
+        _defaultFolder = 0;
+        _initialFolder = 0;
+        _removeOnDefault = removeOnDefault;
+        _removeFailure = null;
         Span<nint> slots = stackalloc nint[29];
         slots.Clear();
         slots[0] = (nint)(delegate* unmanaged[Stdcall]<nint, Guid*, nint*, int>)&QueryInterface;
@@ -244,7 +476,53 @@ public sealed partial class WindowsFolderDialogConfigureTests
         {
             var instance = (nint)table;
             var type = typeof(OpenFolderDialog).Assembly.GetType("Microsoft.Win32.WindowsFolderDialog", throwOnError: true)!;
-            _ = type.GetMethod("Configure", BindingFlags.Static | BindingFlags.NonPublic)!.Invoke(null, [(nint)(&instance), model]);
+            try
+            {
+                _ = type.GetMethod("Configure", BindingFlags.Static | BindingFlags.NonPublic)!.Invoke(null, [(nint)(&instance), model]);
+            }
+            finally
+            {
+                ReleaseRetainedFolder();
+                _removeOnDefault = null;
+            }
+        }
+    }
+
+    /// <summary>Balances the fake dialog's retained Shell item reference.</summary>
+    private static unsafe void ReleaseRetainedFolder()
+    {
+        var retained = Interlocked.Exchange(ref _retainedDefaultFolder, 0);
+        if (retained == 0)
+        {
+            return;
+        }
+
+        _ = ((delegate* unmanaged[Stdcall]<nint, uint>)(*(nint**)retained)[2])(retained);
+    }
+
+    /// <summary>Calls the resolved-item path using a fake dialog without accessing the operating-system Shell.</summary>
+    /// <param name="setDefaultFirst">Whether to set the default before the initial folder.</param>
+    /// <param name="failureSlot">The slot that should return a failure.</param>
+    private static unsafe void InvokeFolderItem(bool setDefaultFirst, int failureSlot = -1)
+    {
+        Calls.Clear();
+        _failureSlot = failureSlot;
+        _failureResult = Failure;
+        _retainDefaultFolder = false;
+        _defaultFolder = 0;
+        _initialFolder = 0;
+        _removeOnDefault = null;
+        _removeFailure = null;
+        Span<nint> slots = stackalloc nint[FolderSlot + 1];
+        slots.Clear();
+        slots[DefaultFolderSlot] = (nint)(delegate* unmanaged[Stdcall]<nint, nint, int>)&SetDefaultFolder;
+        slots[FolderSlot] = (nint)(delegate* unmanaged[Stdcall]<nint, nint, int>)&SetFolder;
+        fixed (nint* table = slots)
+        {
+            var instance = (nint)table;
+            var type = typeof(OpenFolderDialog).Assembly.GetType("Microsoft.Win32.WindowsFolderDialog", throwOnError: true)!;
+            _ = type.GetMethod("SetFolderItem", BindingFlags.Static | BindingFlags.NonPublic)!
+                .Invoke(null, [(nint)(&instance), (nint)FakeFolder, FolderSlot, setDefaultFirst]);
         }
     }
 
@@ -292,14 +570,41 @@ public sealed partial class WindowsFolderDialogConfigureTests
     /// <param name="folder">The Shell folder.</param>
     /// <returns>The configured HRESULT.</returns>
     [UnmanagedCallersOnly(CallConvs = [typeof(CallConvStdcall)])]
-    private static int SetDefaultFolder(nint instance, nint folder) => Record("default", DefaultFolderSlot);
+    private static unsafe int SetDefaultFolder(nint instance, nint folder)
+    {
+        _defaultFolder = folder;
+        if (_retainDefaultFolder)
+        {
+            _ = ((delegate* unmanaged[Stdcall]<nint, uint>)(*(nint**)folder)[1])(folder);
+            Volatile.Write(ref _retainedDefaultFolder, folder);
+        }
+
+        if (_removeOnDefault is { } path)
+        {
+            try
+            {
+                Directory.Delete(path);
+            }
+            catch (Exception exception)
+            {
+                _removeFailure = exception;
+                return Failure;
+            }
+        }
+
+        return Record(DefaultCall, DefaultFolderSlot);
+    }
 
     /// <summary>Records the initial folder.</summary>
     /// <param name="instance">The fake dialog.</param>
     /// <param name="folder">The Shell folder.</param>
     /// <returns>The configured HRESULT.</returns>
     [UnmanagedCallersOnly(CallConvs = [typeof(CallConvStdcall)])]
-    private static int SetFolder(nint instance, nint folder) => Record("folder", FolderSlot);
+    private static int SetFolder(nint instance, nint folder)
+    {
+        _initialFolder = folder;
+        return Record("folder", FolderSlot);
+    }
 
     /// <summary>Records the navigation root.</summary>
     /// <param name="instance">The fake dialog.</param>
