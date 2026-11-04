@@ -26,6 +26,9 @@ internal sealed class MacFolderDialogPlaces : IDisposable
     /// <summary>The paths in menu order.</summary>
     private readonly string[] _paths;
 
+    /// <summary>Captures navigation failures at the native event boundary.</summary>
+    private readonly FolderDialogCallbackGuard _failure = new();
+
     /// <summary>Initializes a new instance of the <see cref="MacFolderDialogPlaces"/> class without changing the current directory.</summary>
     /// <param name="panel">The folder panel.</param>
     /// <param name="paths">The resolved custom directories.</param>
@@ -49,10 +52,13 @@ internal sealed class MacFolderDialogPlaces : IDisposable
         _menu.Dispose();
     }
 
+    /// <summary>Rethrows a failure captured during menu activation.</summary>
+    internal void ThrowIfFailed() => _failure.ThrowIfFailed();
+
     /// <summary>Navigates the panel to the chosen custom directory.</summary>
     /// <param name="sender">The control that raised the event.</param>
     /// <param name="e">The event arguments.</param>
-    private void Navigate(object? sender, EventArgs e)
+    private void Navigate(object? sender, EventArgs e) => _failure.Run(() =>
     {
         var path = FolderDialogPlaces.Select(_paths, _menu.IndexOfSelectedItem);
         if (path is null)
@@ -61,5 +67,5 @@ internal sealed class MacFolderDialogPlaces : IDisposable
         }
 
         _panel.DirectoryUrl = NSUrl.FromFilename(path);
-    }
+    });
 }

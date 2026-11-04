@@ -6,6 +6,39 @@ namespace RPF.Platform.Tests;
 /// <summary>Exercises managed work and cancellation during a native validation alert.</summary>
 public sealed class FolderDialogModalPumpTests
 {
+    /// <summary>A native callback failure stops the panel pump and is rethrown after the frame exits.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task CallbackFailureStopsPanelPumpAndPreservesException()
+    {
+        var expected = new InvalidOperationException("menu navigation failed");
+        var guard = new FolderDialogCallbackGuard();
+        var stopped = 0;
+        var successfulCalls = 0;
+        var laterCalls = 0;
+        var pump = new FolderDialogModalPump(static () => true, guard.ThrowIfFailed, () => stopped++, CancellationToken.None);
+        pump.Tick();
+        guard.Run(() => successfulCalls++);
+        guard.Run(() => throw expected);
+        guard.Run(() => laterCalls++);
+        pump.Tick();
+        pump.Tick();
+        Exception? observed = null;
+        try
+        {
+            pump.ThrowIfFailed();
+        }
+        catch (InvalidOperationException exception)
+        {
+            observed = exception;
+        }
+
+        await Assert.That(stopped).IsEqualTo(1);
+        await Assert.That(successfulCalls).IsEqualTo(1);
+        await Assert.That(laterCalls).IsEqualTo(0);
+        await Assert.That(observed).IsSameReferenceAs(expected);
+    }
+
     /// <summary>The platform bridge processes a bounded slice inside an already active dispatcher pump.</summary>
     /// <returns>The assertion task.</returns>
     [Test]

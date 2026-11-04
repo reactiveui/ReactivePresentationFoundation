@@ -64,7 +64,7 @@ internal static class MacFolderDialog
         while (!ownerClosed.IsCancellationRequested)
         {
             accessory.Attach();
-            var accepted = Run(panel, owner, ownerClosed);
+            var accepted = Run(panel, owner, accessory, ownerClosed);
             accessory.ThrowIfFailed();
             if (!accepted || ownerClosed.IsCancellationRequested)
             {
@@ -148,22 +148,30 @@ internal static class MacFolderDialog
     /// <summary>Runs a panel without starving the managed dispatcher.</summary>
     /// <param name="panel">The configured panel.</param>
     /// <param name="owner">The optional sheet owner.</param>
+    /// <param name="accessory">The accessory whose native callbacks can report failures.</param>
     /// <param name="ownerClosed">The token signalled when the managed owner commits to closing.</param>
     /// <returns>Whether the user selected the accept button.</returns>
-    private static bool Run(NSOpenPanel panel, NSWindow? owner, CancellationToken ownerClosed)
+    private static bool Run(NSOpenPanel panel, NSWindow? owner, MacFolderDialogAccessory accessory, CancellationToken ownerClosed)
     {
         var frame = new DispatcherFrame();
         var completion = new FolderDialogCompletion(() => frame.Continue = false);
         using var registration = ownerClosed.Register(static state => ((DispatcherFrame)state!).Continue = false, frame);
         void Complete(nint result) => completion.Complete(result == (nint)NSModalResponse.OK);
 
+        var pump = new FolderDialogModalPump(
+            static () => true,
+            () =>
+            {
+                accessory.ThrowIfFailed();
+                PresentationRuntime.PumpApplicationWindows();
+                MacWindow.PumpEvents();
+                accessory.ThrowIfFailed();
+            },
+            () => frame.Continue = false,
+            ownerClosed);
         var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(PumpInterval) };
         var started = false;
-        timer.Tick += static (_, _) =>
-        {
-            PresentationRuntime.PumpApplicationWindows();
-            MacWindow.PumpEvents();
-        };
+        timer.Tick += (_, _) => pump.Tick();
         try
         {
             if (ownerClosed.IsCancellationRequested)
@@ -185,7 +193,9 @@ internal static class MacFolderDialog
             Dispatcher.PushFrame(frame);
 
             // AppKit may still show a completed sheet until it is explicitly ordered out.
-            return completion.Finish(() => panel.OrderOut(null)) && !ownerClosed.IsCancellationRequested;
+            var accepted = completion.Finish(() => panel.OrderOut(null));
+            pump.ThrowIfFailed();
+            return accepted && !ownerClosed.IsCancellationRequested;
         }
         finally
         {

@@ -171,6 +171,7 @@ internal sealed partial class MacFolderDialogAccessory : IDisposable
     internal void ThrowIfFailed()
     {
         _failure?.Throw();
+        _places?.ThrowIfFailed();
         _rootTree?.ThrowIfFailed();
     }
 

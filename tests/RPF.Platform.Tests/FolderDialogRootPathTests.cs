@@ -60,4 +60,38 @@ public sealed class FolderDialogRootPathTests
             root.Delete(true);
         }
     }
+
+    /// <summary>Directory links follow the existence of their current targets between snapshots.</summary>
+    /// <returns>The asynchronous assertion task.</returns>
+    [Test]
+    public async Task FolderSnapshotsFollowDirectoryLinkTargets()
+    {
+        if (OperatingSystem.IsWindows())
+        {
+            Skip.Test("Creating symbolic links requires additional Windows privileges.");
+            return;
+        }
+
+        var root = Directory.CreateTempSubdirectory("rpf-root-links-");
+        var target = Directory.CreateTempSubdirectory("rpf-root-link-target-");
+        try
+        {
+            var link = Path.Combine(root.FullName, "link");
+            var destination = Path.Combine(target.FullName, "destination");
+            _ = Directory.CreateSymbolicLink(link, destination);
+            await Assert.That(FolderDialogRootEntries.Read(root.FullName, true, out var children, out _)).IsTrue();
+            await Assert.That(children.Length).IsEqualTo(0);
+            _ = Directory.CreateDirectory(destination);
+            await Assert.That(FolderDialogRootEntries.Read(root.FullName, true, out children, out _)).IsTrue();
+            await Assert.That(children).IsEquivalentTo(new[] { link });
+            Directory.Delete(destination);
+            await Assert.That(FolderDialogRootEntries.Read(root.FullName, true, out children, out _)).IsTrue();
+            await Assert.That(children.Length).IsEqualTo(0);
+        }
+        finally
+        {
+            root.Delete(true);
+            target.Delete(true);
+        }
+    }
 }
