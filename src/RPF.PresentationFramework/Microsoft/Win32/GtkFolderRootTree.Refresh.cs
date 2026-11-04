@@ -30,9 +30,13 @@ internal sealed partial class GtkFolderRootTree
         }
         else
         {
-            _ = _dirty.TryAdd(string.Equals(folder, _rootParent, StringComparison.Ordinal) ? _root : folder, 0);
+            QueueInvalidation(string.Equals(folder, _rootParent, StringComparison.Ordinal) ? _root : folder);
         }
     }
+
+    /// <summary>Queues a recursive invalidation, promoting a pending descendant refresh if necessary.</summary>
+    /// <param name="folder">The changed directory.</param>
+    private void QueueInvalidation(string folder) => _ = _dirty.AddOrUpdate(folder, 1, static (_, _) => 1);
 
     /// <summary>Applies coalesced changes from the GTK event pump.</summary>
     private void DrainInvalidations()
@@ -43,14 +47,12 @@ internal sealed partial class GtkFolderRootTree
         }
 
         EnsureRootParentWatch();
+        CheckWatchedIdentities();
         QueueDueRetries();
 
         if (Interlocked.Exchange(ref _dirtyAll, 0) != 0)
         {
-            foreach (var folder in _loaded)
-            {
-                _ = _dirty.TryAdd(folder, 0);
-            }
+            QueueInvalidation(_root);
         }
 
         var processed = 0;
@@ -62,9 +64,13 @@ internal sealed partial class GtkFolderRootTree
             }
 
             var folder = entry.Key;
-            if (_dirty.TryRemove(folder, out _) && _loaded.Contains(folder) && TryFindLoadedFolder(folder, out var parent))
+            if (_dirty.TryRemove(folder, out var recursive) && _loaded.Contains(folder) && TryFindLoadedFolder(folder, out var parent))
             {
-                RebindSubtree(folder);
+                if (recursive != 0)
+                {
+                    RebindSubtree(folder);
+                }
+
                 ProcessFolder(folder, ref parent);
                 processed++;
             }
@@ -92,13 +98,20 @@ internal sealed partial class GtkFolderRootTree
         }
 
         _parentWatchAt = now + RetryDelayMilliseconds;
+        TrackIdentity(_rootParent);
         var watched = _monitor.Watch(_rootParent);
         if (watched && !_parentWatched)
         {
-            _ = _dirty.TryAdd(_root, 0);
+            QueueInvalidation(_root);
         }
 
         _parentWatched = watched;
+        if (_identityUnsupported)
+        {
+            return;
+        }
+
+        CheckIdentity(_rootParent);
     }
 
     /// <summary>Moves due retries into the coalesced invalidation queue.</summary>
@@ -117,7 +130,7 @@ internal sealed partial class GtkFolderRootTree
         foreach (var folder in due)
         {
             _ = _retryAt.Remove(folder);
-            _ = _dirty.TryAdd(folder, 0);
+            QueueInvalidation(folder);
         }
     }
 
@@ -142,8 +155,14 @@ internal sealed partial class GtkFolderRootTree
     /// <param name="parent">The folder row.</param>
     private void ProcessFolder(string folder, ref UnsafeNativeMethods.TreeIter parent)
     {
+        TrackIdentity(folder);
         var watched = _monitor?.Watch(folder) == true;
         var scanned = RefreshFolder(folder, ref parent);
+        if (!_identityUnsupported)
+        {
+            CheckIdentity(folder);
+        }
+
         if (watched && scanned)
         {
             _ = _retryAt.Remove(folder);
@@ -301,6 +320,7 @@ internal sealed partial class GtkFolderRootTree
     private void ForgetSubtree(string folder)
     {
         _monitor?.ForgetTree(folder);
+        ForgetIdentities(folder);
         var prefix = Path.EndsInDirectorySeparator(folder) ? folder : $"{folder}{Path.DirectorySeparatorChar}";
         _ = _loaded.RemoveWhere(path => string.Equals(path, folder, StringComparison.Ordinal) || path.StartsWith(prefix, StringComparison.Ordinal));
         List<string> retries = [];

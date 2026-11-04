@@ -17,16 +17,22 @@ public sealed partial class FileDialogNativeTests
         var root = Directory.CreateTempSubdirectory("rpf-native-root-tree-");
         try
         {
+            var stubUnsupported = ConfigureIdentityStub(root.FullName);
             var tree = ExerciseFolderRootTree(root.FullName);
             var sync = ExerciseFolderRootTreeSync(root.FullName);
             var refresh = ExerciseFolderRootTreeRefresh(root.FullName);
             var replacement = ExerciseFolderRootTreeReplacement(root.FullName);
             var recreation = ExerciseRootRecreation(root.FullName);
+            var parentReplacement = ExerciseRootAncestorReplacement(root.FullName, targetLink: false);
+            var targetReplacement = ExerciseRootAncestorReplacement(root.FullName, targetLink: true);
             await VerifyFolderRootTree(tree);
             await VerifyFolderRootTreeSync(sync);
             await VerifyFolderRootTreeRefresh(refresh);
             await VerifyFolderRootTreeReplacement(replacement);
             await VerifyRootRecreation(recreation);
+            await VerifyRootAncestorReplacement(parentReplacement);
+            await VerifyRootAncestorReplacement(targetReplacement);
+            await Assert.That(stubUnsupported).IsTrue();
         }
         finally
         {

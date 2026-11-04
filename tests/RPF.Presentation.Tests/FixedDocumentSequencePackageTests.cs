@@ -5,6 +5,7 @@ using System.IO;
 using System.Reflection;
 using System.Windows.Documents;
 using System.Windows.Markup;
+using System.Windows.Media;
 
 namespace RPF.Presentation.Tests;
 
@@ -168,7 +169,7 @@ public sealed class FixedDocumentSequencePackageTests
     [Arguments("<FixedDocumentSequence xmlns='urn:wrong'/>", true)]
     public async Task RestoresPreviousAmbientContext(string markup, bool fails)
     {
-        var property = typeof(System.Windows.Media.Visual).Assembly.GetType("MS.Internal.XpsLoadingContext", true)!
+        var property = typeof(Visual).Assembly.GetType("MS.Internal.XpsLoadingContext", true)!
             .GetProperty("ActivePackageUri", BindingFlags.Static | BindingFlags.NonPublic)!;
         var previous = property.GetValue(null);
         var sentinel = new Uri("file:///prior-sequence-context.xps");
