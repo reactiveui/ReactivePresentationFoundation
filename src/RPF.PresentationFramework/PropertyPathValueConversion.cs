@@ -9,6 +9,13 @@ namespace System.Windows;
 /// <summary>Converts property-path indexer values through the current registered type converter.</summary>
 internal static class PropertyPathValueConversion
 {
+    /// <summary>Converts a grouping indexer argument using invariant culture.</summary>
+    /// <param name="type">The index parameter type.</param>
+    /// <param name="text">The index text.</param>
+    /// <returns>The converted index value.</returns>
+    internal static object? ConvertGroupIndex(Type type, string text) =>
+        RPF.RuntimeTypeRegistry.GetConverter(type).ConvertFromInvariantString(text);
+
     /// <summary>Formats a parameter using the current culture.</summary>
     /// <param name="value">The parameter value.</param>
     /// <param name="type">The value type.</param>

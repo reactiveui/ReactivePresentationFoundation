@@ -251,7 +251,7 @@ public class PropertyGroupDescription : GroupDescription
         }
 
         var indexType = property.GetIndexParameters()[0].ParameterType;
-        var key = TypeDescriptor.GetConverter(indexType).ConvertFromInvariantString(index);
+        var key = PropertyPathValueConversion.ConvertGroupIndex(indexType, index);
         return property.GetValue(value, [key]);
     }
 

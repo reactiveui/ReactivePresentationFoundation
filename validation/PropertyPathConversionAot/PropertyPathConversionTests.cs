@@ -11,6 +11,9 @@ namespace RPF.Validation;
 [NotInParallel]
 public sealed class PropertyPathConversionTests
 {
+    /// <summary>The indexer argument used in provider tests.</summary>
+    private const string Token = "token";
+
     /// <summary>Parsing is invariant, formatting uses current culture, and failures follow context rules.</summary>
     /// <returns>The assertions.</returns>
     [Test]
@@ -41,7 +44,7 @@ public sealed class PropertyPathConversionTests
         var provider = TypeDescriptor.AddAttributes(typeof(Value), new TypeConverterAttribute(typeof(OverrideConverter)));
         try
         {
-            var result = (Value)PropertyPathValueConversion.ConvertFromString(typeof(Value), "token", new Context())!;
+            var result = (Value)PropertyPathValueConversion.ConvertFromString(typeof(Value), Token, new Context())!;
             await Assert.That(result.Text).IsEqualTo("override:token");
             await Assert.That(PropertyPathValueConversion.ConvertToString(result, typeof(Value))).IsEqualTo("override:override:token");
         }
@@ -51,8 +54,36 @@ public sealed class PropertyPathConversionTests
             TypeDescriptor.Refresh(typeof(Value));
         }
 
-        var restored = (Value)PropertyPathValueConversion.ConvertFromString(typeof(Value), "token", new Context())!;
+        var restored = (Value)PropertyPathValueConversion.ConvertFromString(typeof(Value), Token, new Context())!;
         await Assert.That(restored.Text).IsEqualTo("base:token");
+    }
+
+    /// <summary>Grouping index conversion sees providers installed after type registration.</summary>
+    /// <returns>The assertions.</returns>
+    [Test]
+    public async Task GroupIndexUsesCurrentProviderAndInvariantCulture()
+    {
+        const double Expected = 1.5;
+        RuntimeTypeRegistration<Value>.RegisterConverter();
+        var provider = TypeDescriptor.AddAttributes(typeof(Value), new TypeConverterAttribute(typeof(OverrideConverter)));
+        var previous = CultureInfo.CurrentCulture;
+        try
+        {
+            CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("fr-FR");
+            var converted = (Value)PropertyPathValueConversion.ConvertGroupIndex(typeof(Value), Token)!;
+            await Assert.That(converted.Text).IsEqualTo("override:token");
+            await Assert.That(PropertyPathValueConversion.ConvertGroupIndex(typeof(double), "1.5")).IsEqualTo((object)Expected);
+        }
+        finally
+        {
+            CultureInfo.CurrentCulture = previous;
+            TypeDescriptor.RemoveProvider(provider, typeof(Value));
+            TypeDescriptor.Refresh(typeof(Value));
+        }
+
+        var restored = (Value)PropertyPathValueConversion.ConvertGroupIndex(typeof(Value), Token)!;
+        await Assert.That(restored.Text).IsEqualTo("base:token");
+        await Assert.That(static () => PropertyPathValueConversion.ConvertGroupIndex(typeof(int), "invalid")).Throws<ArgumentException>();
     }
 
     /// <summary>An unregistered type reports the setup error even during context-free early binding.</summary>
