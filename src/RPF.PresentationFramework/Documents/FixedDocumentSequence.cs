@@ -1,0 +1,153 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+using System.Collections;
+using System.Collections.Specialized;
+using System.Windows.Markup;
+
+namespace System.Windows.Documents;
+
+/// <summary>Composes inline fixed documents into one ordered document.</summary>
+/// <remarks>
+/// Supports inline pagination, dispatcher page requests, cancellation, and child pagination notifications.
+/// Fixed-text positions, document automation, navigation, and external document loading
+/// are not implemented. Full WPF parity is pending.
+/// </remarks>
+[ContentProperty(nameof(References))]
+public class FixedDocumentSequence : FrameworkContentElement, IDocumentPaginatorSource, IAddChild, IServiceProvider, IUriContext
+{
+    /// <summary>Identifies the sequence print ticket.</summary>
+    public static readonly DependencyProperty PrintTicketProperty = DependencyProperty.RegisterAttached(
+        nameof(PrintTicket),
+        typeof(object),
+        typeof(FixedDocumentSequence),
+        new FrameworkPropertyMetadata(null));
+
+    /// <summary>Stores the pending markup reference.</summary>
+    private DocumentReference? _partialReference;
+
+    /// <summary>Initializes the WPF focus metadata.</summary>
+    static FixedDocumentSequence() => FocusableProperty.OverrideMetadata(typeof(FixedDocumentSequence), new FrameworkPropertyMetadata(true));
+
+    /// <summary>Initializes a new instance of the <see cref="FixedDocumentSequence"/> class.</summary>
+    public FixedDocumentSequence()
+    {
+        References = new();
+        References.CollectionChanged += OnReferencesChanged;
+        Initialized += OnSequenceInitialized;
+    }
+
+    /// <summary>Gets the stable paginator that composes the referenced documents.</summary>
+    public DocumentPaginator DocumentPaginator => Paginator;
+
+    /// <summary>Gets the ordered document references.</summary>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
+#pragma warning disable CS3021 // WPF requires this property metadata, but the assembly is not marked CLS-compliant.
+    [CLSCompliant(false)]
+    public DocumentReferenceCollection References { get; }
+#pragma warning restore CS3021
+
+    /// <summary>Gets or sets the sequence print ticket.</summary>
+    public object? PrintTicket { get => GetValue(PrintTicketProperty); set => SetValue(PrintTicketProperty, value); }
+
+    /// <inheritdoc/>
+    protected internal override IEnumerator LogicalChildren
+    {
+        get
+        {
+            var snapshot = new DocumentReference[References.Count];
+            References.CopyTo(snapshot, 0);
+            return snapshot.GetEnumerator();
+        }
+    }
+
+    /// <inheritdoc/>
+    Uri? IUriContext.BaseUri { get => (Uri?)GetValue(BaseUriHelper.BaseUriProperty); set => SetValue(BaseUriHelper.BaseUriProperty, value); }
+
+    /// <summary>Gets the stable paginator after construction completes.</summary>
+    private FixedDocumentSequencePaginator Paginator => field ??= new(this);
+
+    /// <inheritdoc/>
+    object? IServiceProvider.GetService(Type serviceType)
+    {
+        ArgumentNullException.ThrowIfNull(serviceType);
+
+        // WPF's recognized internal ITextContainer and RubberbandSelector services are unavailable.
+        return null;
+    }
+
+    /// <inheritdoc/>
+    void IAddChild.AddChild(object value)
+    {
+        ArgumentNullException.ThrowIfNull(value);
+        if (value is not DocumentReference reference)
+        {
+            throw new ArgumentException("FixedDocumentSequence children must be DocumentReference instances.", nameof(value));
+        }
+
+        if (reference.IsInitialized)
+        {
+            References.Add(reference);
+            return;
+        }
+
+        if (_partialReference is not null)
+        {
+            throw new InvalidOperationException("The previous DocumentReference has not finished initialization.");
+        }
+
+        _partialReference = reference;
+        reference.Initialized += OnReferenceInitialized;
+    }
+
+    /// <inheritdoc/>
+    void IAddChild.AddText(string text)
+    {
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            return;
+        }
+
+        throw new ArgumentException("FixedDocumentSequence does not accept text content.");
+    }
+
+    /// <summary>Commits a reference when its markup initialization completes.</summary>
+    /// <param name="sender">The reference.</param>
+    /// <param name="e">The event data.</param>
+    private void OnReferenceInitialized(object? sender, EventArgs e)
+    {
+        if (!ReferenceEquals(sender, _partialReference))
+        {
+            return;
+        }
+
+        var reference = _partialReference!;
+        reference.Initialized -= OnReferenceInitialized;
+        _partialReference = null;
+        References.Add(reference);
+    }
+
+    /// <summary>Attaches the reference to the logical tree and publishes its pages.</summary>
+    /// <param name="sender">The collection.</param>
+    /// <param name="e">The appended reference.</param>
+    private void OnReferencesChanged(object? sender, NotifyCollectionChangedEventArgs e)
+    {
+        var reference = (DocumentReference)e.NewItems![0]!;
+        AddLogicalChild(reference);
+        Paginator.ReferenceAppended(reference);
+    }
+
+    /// <summary>Publishes initialization and copies the first page language.</summary>
+    /// <param name="sender">The sequence.</param>
+    /// <param name="e">The event data.</param>
+    private void OnSequenceInitialized(object? sender, EventArgs e)
+    {
+        Paginator.SequenceInitialized();
+        if (Paginator.PageCount <= 0 || Paginator.GetPage(0).Visual is not FixedPage page)
+        {
+            return;
+        }
+
+        Language = page.Language;
+    }
+}

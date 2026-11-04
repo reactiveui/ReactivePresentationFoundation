@@ -141,6 +141,11 @@ internal sealed class FixedDocumentPaginator(FixedDocument owner) : DynamicDocum
         request.Content.GetPageRootAsyncCancel();
     }
 
+    /// <summary>Gets the raw fixed page without triggering deferred visual-access layout.</summary>
+    /// <param name="page">The child document page.</param>
+    /// <returns>The page visual.</returns>
+    internal static Visual GetRawVisual(DocumentPage page) => page is FixedDocumentPage fixedPage ? fixedPage.RawPage : page.Visual;
+
     /// <summary>Publishes progress, followed by a change notification for initialized documents.</summary>
     /// <param name="index">The appended page index.</param>
     internal void PageAppended(int index)
@@ -269,6 +274,9 @@ internal sealed class FixedDocumentPaginator(FixedDocument owner) : DynamicDocum
                 return base.Visual;
             }
         }
+
+        /// <summary>Gets the raw fixed page without forcing layout.</summary>
+        internal FixedPage RawPage { get; } = page;
 
         /// <summary>Forces layout on the first visual access.</summary>
         private void EnsureLayout()

@@ -4,6 +4,7 @@
 <ItemGroup>
     <ProjectReference Include="../RPF.Xaml.NamespaceFixture/RPF.Xaml.NamespaceFixture.csproj" />
     <Compile Include="../../validation/PrintTicketXml/FocusedTests/PrintTicketTests.cs" Link="PrintTicketTests.cs" />
+    <Compile Include="../../validation/FixedDocumentSequenceInline/SequenceOracleTests.cs" Link="SequenceOracleTests.cs" />
     <None Update="Fixtures/RichDocuments/**" CopyToOutputDirectory="PreserveNewest" />
   <Using Include="System.Collections.ObjectModel" />
   <Using Include="System.Windows.Controls.Primitives" />
