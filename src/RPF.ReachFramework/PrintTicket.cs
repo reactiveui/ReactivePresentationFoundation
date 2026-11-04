@@ -88,8 +88,38 @@ public sealed class PrintTicket : INotifyPropertyChanged
     /// <summary>The framework parameter value element.</summary>
     private const string ValueElement = "Value";
 
+    /// <summary>The page scaling feature keyword.</summary>
+    private const string ScalingFeature = "PageScaling";
+
+    /// <summary>The uniform scaling parameter keyword.</summary>
+    private const string ScalingParameter = "PageScalingScale";
+
+    /// <summary>The horizontal scaling parameter keyword.</summary>
+    private const string ScalingWidthParameter = "PageScalingScaleWidth";
+
+    /// <summary>The vertical scaling parameter keyword.</summary>
+    private const string ScalingHeightParameter = "PageScalingScaleHeight";
+
+    /// <summary>The scored property element name.</summary>
+    private const string ScoredPropertyElement = "ScoredProperty";
+
+    /// <summary>The parameter reference element name.</summary>
+    private const string ParameterReferenceElement = "ParameterRef";
+
+    /// <summary>The uniform scaling option keyword.</summary>
+    private const string SquareScalingOption = "CustomSquare";
+
+    /// <summary>The uniform scaling scored property keyword.</summary>
+    private const string ScaleProperty = "Scale";
+
+    /// <summary>The positive-value validation message from WPF.</summary>
+    private const string PositiveValueMessage = "Value must be positive.";
+
     /// <summary>The framework feature element name.</summary>
     private const string FeatureElement = "Feature";
+
+    /// <summary>The framework option element name.</summary>
+    private const string OptionElement = "Option";
 
     /// <summary>The common standard option for disabling a feature.</summary>
     private const string NoneOption = "None";
@@ -151,15 +181,15 @@ public sealed class PrintTicket : INotifyPropertyChanged
     /// <summary>Gets or sets a positive number of copies, or null to remove the setting.</summary>
     public int? CopyCount
     {
-        get => ReadCopyCount();
+        get => ReadParameter(CopyCountParameter);
         set
         {
             if (value is <= 0)
             {
-                throw new ArgumentOutOfRangeException(nameof(value), "Value must be positive.");
+                throw new ArgumentOutOfRangeException(nameof(value), PositiveValueMessage);
             }
 
-            WriteCopyCount(value);
+            WriteParameter(CopyCountParameter, value);
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(CopyCount)));
         }
     }
@@ -228,6 +258,23 @@ public sealed class PrintTicket : INotifyPropertyChanged
         set => SetSetting(PageOrderFeature, (int?)value, (int)PageOrderValue.Reverse, nameof(PageOrder));
     }
 
+    /// <summary>Gets or sets the positive page scaling percentage.</summary>
+    /// <remarks>Assignments immediately replace existing scaling settings with uniform custom scaling.</remarks>
+    public int? PageScalingFactor
+    {
+        get => ReadScalingFactor();
+        set
+        {
+            if (value is <= 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(value), PositiveValueMessage);
+            }
+
+            WriteScalingFactor(value);
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(PageScalingFactor)));
+        }
+    }
+
     /// <summary>Gets or sets the intended photographic output quality.</summary>
     public PhotoPrintingIntent? PhotoPrintingIntent
     {
@@ -284,7 +331,7 @@ public sealed class PrintTicket : INotifyPropertyChanged
     {
         foreach (XmlNode node in feature.ChildNodes)
         {
-            if (node is XmlElement element && element.LocalName == "Option" && element.NamespaceURI == FrameworkNamespace)
+            if (node is XmlElement element && element.LocalName == OptionElement && element.NamespaceURI == FrameworkNamespace)
             {
                 return element;
             }
@@ -352,6 +399,25 @@ public sealed class PrintTicket : INotifyPropertyChanged
         ],
         _ => ["Landscape", "Portrait", "ReverseLandscape", "ReversePortrait"],
     };
+
+    /// <summary>Finds a direct framework child, optionally matching a standard qualified name.</summary>
+    /// <param name="parent">The parent element.</param>
+    /// <param name="elementName">The framework element name.</param>
+    /// <param name="keyword">The optional standard keyword.</param>
+    /// <returns>The first matching element or null.</returns>
+    private XmlElement? FindSchemaChild(XmlElement parent, string elementName, string? keyword = null)
+    {
+        foreach (XmlNode node in parent.ChildNodes)
+        {
+            if (node is XmlElement element && element.LocalName == elementName && element.NamespaceURI == FrameworkNamespace &&
+                (keyword is null || (IsKeyword(element.GetAttribute("name"), out var localName) && localName == keyword)))
+            {
+                return element;
+            }
+        }
+
+        return null;
+    }
 
     /// <summary>Reads the pending setting or the first XML option.</summary>
     /// <param name="featureName">The standard feature name.</param>
@@ -432,7 +498,7 @@ public sealed class PrintTicket : INotifyPropertyChanged
             var option = FindOption(feature);
             if (option is null)
             {
-                option = _document.CreateElement(_document.DocumentElement!.Prefix, "Option", FrameworkNamespace);
+                option = _document.CreateElement(_document.DocumentElement!.Prefix, OptionElement, FrameworkNamespace);
                 _ = feature.AppendChild(option);
             }
 
@@ -460,14 +526,15 @@ public sealed class PrintTicket : INotifyPropertyChanged
         return null;
     }
 
-    /// <summary>Finds the first standard job copy count parameter initializer.</summary>
+    /// <summary>Finds the first standard parameter initializer.</summary>
+    /// <param name="parameterName">The standard parameter keyword.</param>
     /// <returns>The parameter element or null.</returns>
-    private XmlElement? FindCopyCountParameter()
+    private XmlElement? FindParameter(string parameterName)
     {
         foreach (XmlNode node in _document.DocumentElement!.ChildNodes)
         {
             if (node is XmlElement element && element.LocalName == ParameterElement && element.NamespaceURI == FrameworkNamespace &&
-                IsKeyword(element.GetAttribute("name"), out var localName) && localName == CopyCountParameter)
+                IsKeyword(element.GetAttribute("name"), out var localName) && localName == parameterName)
             {
                 return element;
             }
@@ -477,10 +544,11 @@ public sealed class PrintTicket : INotifyPropertyChanged
     }
 
     /// <summary>Reads the first Value element's first text node as a positive XML integer.</summary>
-    /// <returns>The positive copy count or null for absent or invalid content.</returns>
-    private int? ReadCopyCount()
+    /// <param name="parameterName">The standard parameter keyword.</param>
+    /// <returns>The positive integer or null for absent or invalid content.</returns>
+    private int? ReadParameter(string parameterName)
     {
-        var parameter = FindCopyCountParameter();
+        var parameter = FindParameter(parameterName);
         if (parameter is null)
         {
             return null;
@@ -516,23 +584,24 @@ public sealed class PrintTicket : INotifyPropertyChanged
         return null;
     }
 
-    /// <summary>Immediately updates the copy count XML without flushing pending enum setters.</summary>
+    /// <summary>Immediately updates a positive integer parameter without flushing pending enum setters.</summary>
+    /// <param name="parameterName">The standard parameter keyword.</param>
     /// <param name="value">The positive count, or null to remove all matching parameters.</param>
-    private void WriteCopyCount(int? value)
+    private void WriteParameter(string parameterName, int? value)
     {
-        var parameter = FindCopyCountParameter();
+        var parameter = FindParameter(parameterName);
         if (value is null)
         {
             while (parameter is not null)
             {
                 _ = _document.DocumentElement!.RemoveChild(parameter);
-                parameter = FindCopyCountParameter();
+                parameter = FindParameter(parameterName);
             }
 
             return;
         }
 
-        if (ReadCopyCount() == value)
+        if (ReadParameter(parameterName) == value)
         {
             return;
         }
@@ -540,7 +609,7 @@ public sealed class PrintTicket : INotifyPropertyChanged
         if (parameter is null)
         {
             parameter = _document.CreateElement(_document.DocumentElement!.Prefix, ParameterElement, FrameworkNamespace);
-            parameter.SetAttribute("name", KeywordQName(CopyCountParameter));
+            parameter.SetAttribute("name", KeywordQName(parameterName));
             _ = _document.DocumentElement.AppendChild(parameter);
         }
 
@@ -560,6 +629,85 @@ public sealed class PrintTicket : INotifyPropertyChanged
         _ = valueElement.SetAttribute("type", InstanceNamespace, schemaPrefix is null ? "integer" : $"{schemaPrefix}:integer");
         valueElement.InnerText = value.Value.ToString(CultureInfo.InvariantCulture);
         _ = parameter.AppendChild(valueElement);
+    }
+
+    /// <summary>Reads uniform scaling, or the width of a nonuniform custom scale, through the standard parameter reference.</summary>
+    /// <returns>The positive percentage or null.</returns>
+    private int? ReadScalingFactor()
+    {
+        var feature = FindFeature(ScalingFeature);
+        var option = feature is null ? null : FindOption(feature);
+        if (option is null || !IsKeyword(option.GetAttribute("name"), out var optionName))
+        {
+            return null;
+        }
+
+        var propertyName = optionName switch
+        {
+            SquareScalingOption => ScaleProperty,
+            "Custom" => "ScaleWidth",
+            _ => null,
+        };
+        if (propertyName is null)
+        {
+            return null;
+        }
+
+        var expectedParameter = optionName == SquareScalingOption ? ScalingParameter : ScalingWidthParameter;
+        return ReadReferencedParameter(option, propertyName, expectedParameter);
+    }
+
+    /// <summary>Reads a positive integer only when a scored property references the expected standard parameter.</summary>
+    /// <param name="option">The option element.</param>
+    /// <param name="propertyName">The standard scored property keyword.</param>
+    /// <param name="expectedParameter">The required parameter keyword.</param>
+    /// <returns>The positive referenced value or null.</returns>
+    private int? ReadReferencedParameter(XmlElement option, string propertyName, string expectedParameter)
+    {
+        var property = FindSchemaChild(option, ScoredPropertyElement, propertyName);
+        var reference = property is null ? null : FindSchemaChild(property, ParameterReferenceElement);
+        return reference is not null && IsKeyword(reference.GetAttribute("name"), out var parameterName) && parameterName == expectedParameter
+            ? ReadParameter(expectedParameter)
+            : null;
+    }
+
+    /// <summary>Replaces all standard scaling features and parameters immediately.</summary>
+    /// <param name="value">The positive uniform scale, or null to clear scaling.</param>
+    private void WriteScalingFactor(int? value)
+    {
+        var feature = FindFeature(ScalingFeature);
+        while (feature is not null)
+        {
+            _ = _document.DocumentElement!.RemoveChild(feature);
+            feature = FindFeature(ScalingFeature);
+        }
+
+        WriteParameter(ScalingWidthParameter, null);
+        WriteParameter(ScalingHeightParameter, null);
+        WriteParameter(ScalingParameter, null);
+        if (value is null)
+        {
+            return;
+        }
+
+        feature = AppendSchemaElement(_document.DocumentElement!, FeatureElement, ScalingFeature);
+        var option = AppendSchemaElement(feature, OptionElement, SquareScalingOption);
+        var property = AppendSchemaElement(option, ScoredPropertyElement, ScaleProperty);
+        _ = AppendSchemaElement(property, ParameterReferenceElement, ScalingParameter);
+        WriteParameter(ScalingParameter, value);
+    }
+
+    /// <summary>Appends a named framework element with the root's standard keyword prefix.</summary>
+    /// <param name="parent">The parent node.</param>
+    /// <param name="elementName">The framework element name.</param>
+    /// <param name="keyword">The standard name keyword.</param>
+    /// <returns>The appended element.</returns>
+    private XmlElement AppendSchemaElement(XmlElement parent, string elementName, string keyword)
+    {
+        var element = _document.CreateElement(_document.DocumentElement!.Prefix, elementName, FrameworkNamespace);
+        element.SetAttribute("name", KeywordQName(keyword));
+        _ = parent.AppendChild(element);
+        return element;
     }
 
     /// <summary>Resolves a Print Schema QName against root namespace declarations.</summary>

@@ -29,6 +29,148 @@ public sealed class PrintTicketTests
     /// <summary>The framework value element.</summary>
     private const string ValueElement = "Value";
 
+    /// <summary>The private extension namespace used by test tickets.</summary>
+    private const string VendorNamespace = "urn:vendor";
+
+    /// <summary>Scaling uses immediate uniform custom scaling and a root parameter initializer.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task PageScalingFactorWritesReferencedCustomSquareScaling()
+    {
+        const int Percentage = 125;
+        var ticket = new PrintTicket { OutputColor = OutputColor.Color };
+        var observed = new List<int?>();
+        var names = new List<string?>();
+        ticket.PropertyChanged += (_, args) =>
+        {
+            observed.Add(ticket.PageScalingFactor);
+            names.Add(args.PropertyName);
+        };
+        ticket.PageScalingFactor = Percentage;
+        ticket.PageScalingFactor = Percentage;
+        await using var output = ticket.GetXmlStream();
+        var document = new XmlDocument();
+        document.Load(output);
+        var feature = (XmlElement)document.DocumentElement!.FirstChild!;
+        await Assert.That(feature.GetAttribute("name")).IsEqualTo("psk:PageScaling");
+        var option = (XmlElement)feature.FirstChild!;
+        await Assert.That(option.GetAttribute("name")).IsEqualTo("psk:CustomSquare");
+        var property = (XmlElement)option.FirstChild!;
+        await Assert.That(property.GetAttribute("name")).IsEqualTo("psk:Scale");
+        var reference = (XmlElement)property.FirstChild!;
+        await Assert.That(reference.GetAttribute("name")).IsEqualTo("psk:PageScalingScale");
+        await Assert.That(ticket.Clone().PageScalingFactor).IsEqualTo(Percentage);
+        ticket.PageScalingFactor = int.MaxValue;
+        await Assert.That(ticket.Clone().PageScalingFactor).IsEqualTo(int.MaxValue);
+        ticket.PageScalingFactor = null;
+        await Assert.That(ticket.Clone().PageScalingFactor).IsNull();
+        await Assert.That(observed.SequenceEqual([Percentage, Percentage, int.MaxValue, null])).IsTrue();
+        foreach (var name in names)
+        {
+            await Assert.That(name).IsEqualTo(nameof(PrintTicket.PageScalingFactor));
+        }
+    }
+
+    /// <summary>Scaling validation rejects nonpositive values without mutating existing XML or notifying.</summary>
+    /// <param name="value">The invalid percentage.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(0)]
+    [Arguments(-1)]
+    [Arguments(int.MinValue)]
+    public async Task PageScalingFactorRejectsNonpositiveValues(int value)
+    {
+        var ticket = new PrintTicket { PageScalingFactor = 1 };
+        var names = new List<string?>();
+        ticket.PropertyChanged += (_, args) => names.Add(args.PropertyName);
+        await Assert.That(() => ticket.PageScalingFactor = value).Throws<ArgumentOutOfRangeException>();
+        await Assert.That(ticket.PageScalingFactor).IsEqualTo(1);
+        await Assert.That(names.Count).IsEqualTo(0);
+    }
+
+    /// <summary>Only standard CustomSquare and Custom parameter references produce a scale.</summary>
+    /// <param name="option">The scaling option.</param>
+    /// <param name="property">The scored property.</param>
+    /// <param name="reference">The parameter reference.</param>
+    /// <param name="value">The referenced parameter's Value content.</param>
+    /// <param name="expected">The effective percentage or null.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments("CustomSquare", "Scale", "PageScalingScale", "125", 125)]
+    [Arguments("Custom", "ScaleWidth", "PageScalingScaleWidth", "125", 125)]
+    [Arguments("Custom", "ScaleHeight", "PageScalingScaleHeight", "125", null)]
+    [Arguments("None", "Scale", "PageScalingScale", "125", null)]
+    [Arguments("Future", "Scale", "PageScalingScale", "125", null)]
+    [Arguments("CustomSquare", "ScaleWidth", "PageScalingScaleWidth", "125", null)]
+    [Arguments("CustomSquare", "Scale", "PageScalingScaleWidth", "125", null)]
+    [Arguments("CustomSquare", "Scale", "PageScalingScale", "0", null)]
+    [Arguments("CustomSquare", "Scale", "PageScalingScale", "-1", null)]
+    [Arguments("CustomSquare", "Scale", "PageScalingScale", "2147483648", null)]
+    [Arguments("CustomSquare", "Scale", "PageScalingScale", "invalid", null)]
+    [Arguments("CustomSquare", "Scale", "PageScalingScale", "<![CDATA[125]]>", null)]
+    public async Task PageScalingFactorReadsReferencedParameters(string option, string property, string reference, string value, int? expected)
+    {
+        await using var input = TicketXml(
+            $"<psf:Feature name='k:PageScaling'><psf:Option name='k:{option}'><psf:ScoredProperty name='k:{property}'>" +
+            $"<psf:ParameterRef name='k:{reference}'/></psf:ScoredProperty></psf:Option></psf:Feature>" +
+            $"<psf:ParameterInit name='k:{reference}'><psf:Value>{value}</psf:Value></psf:ParameterInit>");
+        var ticket = new PrintTicket(input);
+        await Assert.That(ticket.PageScalingFactor).IsEqualTo(expected);
+    }
+
+    /// <summary>Direct values and missing or private parameter references cannot supply scaling percentages.</summary>
+    /// <param name="content">The custom square option's child XML.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments("")]
+    [Arguments("<psf:ScoredProperty name='k:Scale'><psf:Value>125</psf:Value></psf:ScoredProperty>")]
+    [Arguments("<psf:ScoredProperty name='k:Scale'><psf:ParameterRef name='v:PageScalingScale'/></psf:ScoredProperty>")]
+    [Arguments("<psf:ScoredProperty name='k:Scale'><psf:ParameterRef/><psf:ParameterRef name='k:PageScalingScale'/></psf:ScoredProperty>")]
+    public async Task PageScalingFactorRequiresFirstStandardParameterReference(string content)
+    {
+        await using var input = TicketXml(
+            $"<psf:Feature name='k:PageScaling'><psf:Option name='k:CustomSquare'>{content}</psf:Option></psf:Feature>" +
+            "<psf:ParameterInit name='k:PageScalingScale'><psf:Value>125</psf:Value></psf:ParameterInit>");
+        var ticket = new PrintTicket(input);
+        await Assert.That(ticket.PageScalingFactor).IsNull();
+    }
+
+    /// <summary>Replacing scaling removes duplicate features and parameters, including stale width and height settings.</summary>
+    /// <param name="assignment">The replacement percentage or null.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(null)]
+    [Arguments(125)]
+    public async Task PageScalingFactorReplacementClearsPriorSettings(int? assignment)
+    {
+        const int ElementsWithScaling = 2;
+        const string ScalingXml = """
+            <psf:Feature name='k:PageScaling'><psf:Option name='k:CustomSquare'><v:Discard/><psf:ScoredProperty name='k:Scale'>
+            <psf:ParameterRef name='k:PageScalingScale'/></psf:ScoredProperty></psf:Option></psf:Feature>
+            <psf:Feature name='k:PageScaling'><v:Discard/></psf:Feature>
+            <psf:ParameterInit name='k:PageScalingScale'><psf:Value>125</psf:Value></psf:ParameterInit>
+            <psf:ParameterInit name='k:PageScalingScale'><psf:Value>126</psf:Value></psf:ParameterInit>
+            <psf:ParameterInit name='k:PageScalingScaleWidth'><psf:Value>50</psf:Value></psf:ParameterInit>
+            <psf:ParameterInit name='k:PageScalingScaleHeight'><psf:Value>75</psf:Value></psf:ParameterInit>
+            <psf:Feature name='v:PageScaling'><v:Keep/></psf:Feature>
+            <psf:ParameterInit name='v:PageScalingScale'><psf:Value>99</psf:Value></psf:ParameterInit>
+            """;
+        await using var input = TicketXml(ScalingXml);
+        var ticket = new PrintTicket(input);
+        ticket.PageScalingFactor = assignment;
+        await Assert.That(ticket.PageScalingFactor).IsEqualTo(assignment);
+        await using var output = ticket.GetXmlStream();
+        var document = new XmlDocument();
+        document.Load(output);
+        await Assert.That(document.GetElementsByTagName("Discard", VendorNamespace).Count).IsEqualTo(0);
+        await Assert.That(document.GetElementsByTagName("Keep", VendorNamespace).Count).IsEqualTo(1);
+        await Assert.That(document.OuterXml.Contains("k:PageScalingScaleWidth", StringComparison.Ordinal)).IsFalse();
+        await Assert.That(document.OuterXml.Contains("k:PageScalingScaleHeight", StringComparison.Ordinal)).IsFalse();
+        var expectedElements = assignment.HasValue ? ElementsWithScaling : 1;
+        await Assert.That(document.GetElementsByTagName(FeatureElement, FrameworkNamespace).Count).IsEqualTo(expectedElements);
+        await Assert.That(document.GetElementsByTagName(ParameterElement, FrameworkNamespace).Count).IsEqualTo(expectedElements);
+    }
+
     /// <summary>Copy count updates happen immediately and notify even when the same value is assigned.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
@@ -130,7 +272,7 @@ public sealed class PrintTicketTests
         document.Load(changed);
         var first = (XmlElement)document.GetElementsByTagName(ParameterElement, FrameworkNamespace)[0]!;
         await Assert.That(first.GetElementsByTagName(ValueElement, FrameworkNamespace).Count).IsEqualTo(1);
-        await Assert.That(first.GetElementsByTagName("Keep", "urn:vendor").Count).IsEqualTo(1);
+        await Assert.That(first.GetElementsByTagName("Keep", VendorNamespace).Count).IsEqualTo(1);
         await Assert.That(ticket.CopyCount).IsEqualTo(ChangedCount);
         ticket.CopyCount = null;
         await using var cleared = ticket.GetXmlStream();
