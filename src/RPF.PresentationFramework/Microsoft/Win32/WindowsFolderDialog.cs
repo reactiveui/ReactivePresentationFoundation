@@ -147,8 +147,6 @@ internal static unsafe class WindowsFolderDialog
     /// <param name="model">The model argument.</param>
     private static void Configure(nint dialog, OpenFolderDialog model)
     {
-        var options = GetOptions(model);
-        Marshal.ThrowExceptionForHR(((delegate* unmanaged[Stdcall]<nint, uint, int>)Table(dialog)[9])(dialog, options));
         if (model.ClientGuid is { } clientId)
         {
             Marshal.ThrowExceptionForHR(((delegate* unmanaged[Stdcall]<nint, Guid*, int>)Table(dialog)[24])(dialog, &clientId));
@@ -168,6 +166,8 @@ internal static unsafe class WindowsFolderDialog
         SetNavigationRoot(dialog, model.RootDirectory);
         SetText(dialog, model.Title, SetTitleSlot);
         SetText(dialog, model.FolderName, SetFileNameSlot);
+        var options = GetOptions(model);
+        Marshal.ThrowExceptionForHR(((delegate* unmanaged[Stdcall]<nint, uint, int>)Table(dialog)[9])(dialog, options));
         if (model.CustomPlaces is not { } places)
         {
             return;
