@@ -36,7 +36,7 @@ public sealed class BrushConverter : TypeConverter
         }
 
         return value is string source
-            ? ParseBrush(source)
+            ? ParseBrush(source, context)
             : base.ConvertFrom(context, culture, value);
     }
 
@@ -58,8 +58,9 @@ public sealed class BrushConverter : TypeConverter
 
     /// <summary>Parses invariant brush text while preserving the shared named-brush cache.</summary>
     /// <param name="source">The nonnull brush text.</param>
+    /// <param name="context">The converter context used for relative profile URIs.</param>
     /// <returns>A frozen named brush or an independent mutable numeric brush.</returns>
-    private static SolidColorBrush ParseBrush(string source)
+    private static SolidColorBrush ParseBrush(string source, ITypeDescriptorContext context)
     {
         var trimmed = source.Trim();
         if (trimmed.Length == 0)
@@ -69,6 +70,6 @@ public sealed class BrushConverter : TypeConverter
 
         return GeneratedNamedColor.TryParse(trimmed, out var named)
             ? Brushes.GetFrozenNamed(named)
-            : new(ColorParser.Parse(trimmed, CultureInfo.InvariantCulture));
+            : new(ColorParser.Parse(trimmed, CultureInfo.InvariantCulture, context));
     }
 }

@@ -8,10 +8,9 @@ released under CC0-1.0. Their SHA-256 hashes are:
 - `AdobeCompat-v2.icc`: `60fb2adecacf82132db0b1c09b303316f3bbd9e2823e7ba096d01627d12d57c9`
 
 The TUnit reference project targets Windows Desktop runtime 10.0.13 with roll
-forward disabled. Its two cases loaded these files using actual WPF and checked
-native channel preservation and RGB byte results. It passed both cases locally
-on Windows x64. The files are also encoded in the portable tests so the test
-project needs no fixture-copy configuration.
+forward disabled. Its cases load these files using actual WPF and check
+native channel preservation and RGB byte results. The original two cases passed locally
+on Windows x64. The profiles are also encoded in the foundational portable tests.
 
 Independent color reference values were generated on Linux x64 using LittleCMS
 2.16 (`lcms2-2.16-8.fc45.x86_64`), with the supplied source ICC profile,
@@ -32,3 +31,20 @@ profiles with a v4-style profile ID in those bytes and with overlapping ignored
 description data. The parser permits those compatibility extensions while
 validating bounds and the matrix and curve data it consumes. This test does not
 establish full ICC, ContextColor, Color, Native AOT or WPF parity.
+
+## Profile-backed colors
+
+`Color.FromValues`, `Color.FromAValues`, and `ContextColor` accept ICC v2 RGB
+matrix/TRC profiles supported by the managed parser. Profile URIs are loaded
+from files or registered `PackageStore` parts; HTTP and application-resource
+profile loading are not implemented. Other profile types, including LUT and
+ICC v4 parametric-curve transforms, remain unsupported.
+
+On Windows, RPF uses Windows ICM with the system sRGB destination profile and
+WPF's channel packing and transform flags. Other platforms use the managed D50
+to D65 matrix conversion described above; it is an approximation and does not
+promise Windows ICM byte-for-byte results. The differential measurements and
+reproducible commands are in [CmmDifferential.md](CmmDifferential.md). Results
+can also depend on the installed Windows color profile and color-management
+implementation. Matching these supported fixtures does not establish full
+Color, ICC, ContextColor, or Native AOT parity.

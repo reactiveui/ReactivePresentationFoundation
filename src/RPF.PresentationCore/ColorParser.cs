@@ -3,12 +3,15 @@
 // See the LICENSE file in the project root for full license information.
 // Ordinary-color parsing and unquoted token scanning adapted from .NET WPF v10.0.13.
 // Licensed to the .NET Foundation under the MIT license.
+using System.ComponentModel;
 using System.Globalization;
 using System.Text;
+using System.Windows.Markup;
+using System.Windows.Navigation;
 
 namespace System.Windows.Media;
 
-/// <summary>Parses representable colors without manufacturing unsupported ICC profile state.</summary>
+/// <summary>Parses named, numeric, and profile-backed colors.</summary>
 internal static class ColorParser
 {
     /// <summary>The canonical English invalid-color diagnostic.</summary>
@@ -19,9 +22,6 @@ internal static class ColorParser
 
     /// <summary>The case-insensitive profile-color prefix, including its literal space.</summary>
     private const string ContextPrefix = "ContextColor ";
-
-    /// <summary>The explicit boundary for unavailable native/profile-backed color state.</summary>
-    private const string UnsupportedProfile = "ICC profile colors are not supported.";
 
     /// <summary>The number of RGB channels.</summary>
     private const int RgbChannels = 3;
@@ -59,8 +59,9 @@ internal static class ColorParser
     /// <summary>Parses trimmed named, hexadecimal, or linear-channel text.</summary>
     /// <param name="text">Non-null input supplied by the converter.</param>
     /// <param name="provider">The numeric provider, or null for the current culture.</param>
+    /// <param name="context">The converter context used to resolve a profile URI.</param>
     /// <returns>A color with the factory's synchronized byte and linear channels.</returns>
-    internal static Color Parse(string text, IFormatProvider? provider)
+    internal static Color Parse(string text, IFormatProvider? provider, ITypeDescriptorContext? context = null)
     {
         var trimmed = text.Trim();
         if (trimmed.StartsWith('#'))
@@ -70,7 +71,7 @@ internal static class ColorParser
 
         if (trimmed.StartsWith(ContextPrefix, StringComparison.OrdinalIgnoreCase))
         {
-            throw new NotSupportedException(UnsupportedProfile);
+            return ParseContextColor(trimmed, provider, context);
         }
 
         if (trimmed.StartsWith(ScRgbPrefix, StringComparison.Ordinal))
@@ -81,6 +82,47 @@ internal static class ColorParser
         return GeneratedNamedColor.TryParse(trimmed, out var named)
             ? named
             : throw new FormatException(IllegalToken);
+    }
+
+    /// <summary>Parses the profile URI, alpha, and profile channel values.</summary>
+    /// <param name="text">The trimmed color text with its profile prefix.</param>
+    /// <param name="provider">The numeric provider.</param>
+    /// <param name="context">The converter context used for relative profile URIs.</param>
+    /// <returns>The profile-backed color.</returns>
+    private static Color ParseContextColor(string text, IFormatProvider? provider, ITypeDescriptorContext? context)
+    {
+        var remaining = text[ContextPrefix.Length..].Trim();
+        var parts = remaining.Split(' ');
+        if (parts.Length < 2)
+        {
+            throw new FormatException(IllegalToken);
+        }
+
+        var channelText = remaining[parts[0].Length..];
+        var tokens = new Tokens(channelText, provider);
+
+        // WPF counts commas and spaces even when the culture uses a comma decimal separator.
+        var tokenCount = channelText.Split([',', ' '], StringSplitOptions.RemoveEmptyEntries).Length;
+        var alpha = Convert.ToSingle(tokens.NextRequired(), provider);
+        var values = new float[tokenCount - 1];
+        for (var index = 0; index < values.Length; index++)
+        {
+            values[index] = Convert.ToSingle(tokens.NextRequired(), provider);
+        }
+
+        var profileUri = new Uri(parts[0], UriKind.RelativeOrAbsolute);
+        if (!profileUri.IsAbsoluteUri && context is not null && (IUriContext?)context.GetService(typeof(IUriContext)) is { } uriContext)
+        {
+            var baseUri = uriContext.BaseUri ?? BaseUriHelper.BaseUri;
+            if (!baseUri.IsAbsoluteUri)
+            {
+                baseUri = new(BaseUriHelper.BaseUri, baseUri);
+            }
+
+            profileUri = new(baseUri, profileUri);
+        }
+
+        return Color.FromAValues(alpha, values, profileUri);
     }
 
     /// <summary>Decodes the four canonical hexadecimal lengths through the byte-origin factory.</summary>

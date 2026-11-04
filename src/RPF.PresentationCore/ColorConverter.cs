@@ -48,7 +48,7 @@ public sealed class ColorConverter : TypeConverter
             throw new ArgumentException(InvalidInputMessage, nameof(value));
         }
 
-        return ColorParser.Parse(text, ci);
+        return ColorParser.Parse(text, ci, td);
     }
 
     /// <inheritdoc/>

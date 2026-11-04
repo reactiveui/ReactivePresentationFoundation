@@ -14,7 +14,7 @@ namespace System.Windows.Media;
 /// <summary>A mutable color with synchronized sRGB bytes and linear scRGB channels.</summary>
 [System.ComponentModel.TypeConverter(typeof(ColorConverter))]
 [Localizability(LocalizationCategory.None, Readability = Readability.Unreadable)]
-public struct Color : IFormattable, IEquatable<Color>
+public partial struct Color : IFormattable, IEquatable<Color>
 {
     /// <summary>The opaque alpha and maximum sRGB channel value.</summary>
     private const byte MaximumChannelValue = byte.MaxValue;
@@ -103,6 +103,15 @@ public struct Color : IFormattable, IEquatable<Color>
     /// <summary>Whether the color originated in the scRGB factory.</summary>
     private bool _isFromScRgb;
 
+    /// <summary>The ICC profile for a profile-backed color, or null for an ordinary color.</summary>
+    private ColorContext _colorContext;
+
+    /// <summary>The privately owned native profile channels, when a profile is present.</summary>
+    private float[] _nativeColorValues;
+
+    /// <summary>The parsed, supported matrix and tone curves of a profile-backed color.</summary>
+    private IccMatrixProfile _profileTransform;
+
     /// <summary>Initializes a new instance of the <see cref="Color"/> struct from sRGB bytes.</summary>
     /// <param name="A">The alpha byte.</param>
     /// <param name="R">The red byte.</param>
@@ -125,9 +134,9 @@ public struct Color : IFormattable, IEquatable<Color>
     }
 
     /// <summary>Gets the color profile associated with this color.</summary>
-    /// <remarks>Colors currently constructible by RPF have no profile. Profile-backed colors are not implemented.</remarks>
+    /// <remarks>Only RGB matrix and tone-curve profiles are supported for profile-backed colors.</remarks>
     [SuppressMessage("Style", "SST1460", Justification = "Preserve pinned WPF v10.0.13 Color accessor metadata without an added IsReadOnlyAttribute.")]
-    public ColorContext ColorContext => null;
+    public ColorContext ColorContext => _colorContext;
 
     /// <summary>Gets or sets the sRGB red byte.</summary>
     [SuppressMessage("Style", "SST1460", Justification = "Preserve pinned WPF v10.0.13 Color accessor metadata without an added IsReadOnlyAttribute.")]
@@ -136,6 +145,7 @@ public struct Color : IFormattable, IEquatable<Color>
         get => _r;
         set
         {
+            EnsureRgbChannelWritable();
             _linearRed = SRgbToScRgb(value);
             _r = value;
         }
@@ -148,6 +158,7 @@ public struct Color : IFormattable, IEquatable<Color>
         get => _g;
         set
         {
+            EnsureRgbChannelWritable();
             _linearGreen = SRgbToScRgb(value);
             _g = value;
         }
@@ -160,6 +171,7 @@ public struct Color : IFormattable, IEquatable<Color>
         get => _b;
         set
         {
+            EnsureRgbChannelWritable();
             _linearBlue = SRgbToScRgb(value);
             _b = value;
         }
@@ -184,6 +196,7 @@ public struct Color : IFormattable, IEquatable<Color>
         get => _linearRed;
         set
         {
+            EnsureRgbChannelWritable();
             _linearRed = value;
             _r = ScRgbToSRgb(value);
         }
@@ -196,6 +209,7 @@ public struct Color : IFormattable, IEquatable<Color>
         get => _linearGreen;
         set
         {
+            EnsureRgbChannelWritable();
             _linearGreen = value;
             _g = ScRgbToSRgb(value);
         }
@@ -208,6 +222,7 @@ public struct Color : IFormattable, IEquatable<Color>
         get => _linearBlue;
         set
         {
+            EnsureRgbChannelWritable();
             _linearBlue = value;
             _b = ScRgbToSRgb(value);
         }
@@ -217,7 +232,9 @@ public struct Color : IFormattable, IEquatable<Color>
     /// <param name="color1">The first color.</param>
     /// <param name="color2">The second color.</param>
     /// <returns>The color retaining the unbounded linear sums.</returns>
-    public static Color operator +(Color color1, Color color2) => FromScRgb(
+    public static Color operator +(Color color1, Color color2) => color1._colorContext is not null || color2._colorContext is not null
+        ? CombineProfileColors(color1, color2, subtract: false)
+        : FromScRgb(
         color1._linearAlpha + color2._linearAlpha,
         color1._linearRed + color2._linearRed,
         color1._linearGreen + color2._linearGreen,
@@ -227,7 +244,9 @@ public struct Color : IFormattable, IEquatable<Color>
     /// <param name="color1">The minuend.</param>
     /// <param name="color2">The subtrahend.</param>
     /// <returns>The color retaining the unbounded linear differences.</returns>
-    public static Color operator -(Color color1, Color color2) => FromScRgb(
+    public static Color operator -(Color color1, Color color2) => color1._colorContext is not null || color2._colorContext is not null
+        ? CombineProfileColors(color1, color2, subtract: true)
+        : FromScRgb(
         color1._linearAlpha - color2._linearAlpha,
         color1._linearRed - color2._linearRed,
         color1._linearGreen - color2._linearGreen,
@@ -237,22 +256,14 @@ public struct Color : IFormattable, IEquatable<Color>
     /// <param name="color">The color.</param>
     /// <param name="coefficient">The coefficient.</param>
     /// <returns>The color retaining the unbounded linear products.</returns>
-    public static Color operator *(Color color, float coefficient) => FromScRgb(
-        color._linearAlpha * coefficient,
-        color._linearRed * coefficient,
-        color._linearGreen * coefficient,
-        color._linearBlue * coefficient);
+    public static Color operator *(Color color, float coefficient) => MultiplyColor(color, coefficient);
 
     /// <summary>Compares the linear channels using WPF's single-precision tolerance.</summary>
     /// <param name="color1">The first color.</param>
     /// <param name="color2">The second color.</param>
     /// <returns>Whether every linear channel is close.</returns>
     /// <remarks>NaN never compares close; signed zeros and matching infinities compare close.</remarks>
-    public static bool AreClose(Color color1, Color color2) =>
-        AreChannelsClose(color1._linearRed, color2._linearRed) &&
-        AreChannelsClose(color1._linearGreen, color2._linearGreen) &&
-        AreChannelsClose(color1._linearBlue, color2._linearBlue) &&
-        AreChannelsClose(color1._linearAlpha, color2._linearAlpha);
+    public static bool AreClose(Color color1, Color color2) => AreProfileColorsClose(color1, color2);
 
     /// <summary>Adds each pair of linear color channels.</summary>
     /// <param name="color1">The first color.</param>
@@ -279,6 +290,11 @@ public struct Color : IFormattable, IEquatable<Color>
     [SuppressMessage("Reliability", "SST1473", Justification = "Pinned WPF v10.0.13 Color compares scRGB floats exactly and treats NaN as unequal.")]
     public static bool operator ==(Color color1, Color color2)
     {
+        if (color1._colorContext is not null || color2._colorContext is not null)
+        {
+            return ProfileColorsEqual(color1, color2);
+        }
+
         if (color1._linearRed != color2._linearRed)
         {
             return false;
@@ -405,9 +421,11 @@ public struct Color : IFormattable, IEquatable<Color>
     /// <summary>Gets a copy of the native channels of a profile-backed color.</summary>
     /// <returns>The native channel values.</returns>
     /// <exception cref="InvalidOperationException">The color has no profile.</exception>
-    /// <remarks>Profile-backed colors are not implemented; colors currently constructible by RPF have no profile.</remarks>
+    /// <remarks>The returned array is independent of the color's stored channels.</remarks>
     [SuppressMessage("Style", "SST1460", Justification = "Preserve pinned WPF v10.0.13 Color method metadata without an added IsReadOnlyAttribute.")]
-    public float[] GetNativeColorValues() => throw new InvalidOperationException("Color context is null.");
+    public float[] GetNativeColorValues() => _nativeColorValues is null
+        ? throw new InvalidOperationException("Color context is null.")
+        : (float[])_nativeColorValues.Clone();
 
     /// <summary>Tests this color against another color using exact linear channels.</summary>
     /// <param name="color">The other color.</param>
@@ -547,6 +565,11 @@ public struct Color : IFormattable, IEquatable<Color>
     [SuppressMessage("Style", "SST1460", Justification = "Preserve pinned WPF v10.0.13 Color instance method metadata without an added IsReadOnlyAttribute.")]
     private string ConvertToString(string format, IFormatProvider provider)
     {
+        if (_colorContext is not null)
+        {
+            return FormatProfileColor(provider);
+        }
+
         if (format is null)
         {
             return string.Create(provider, stackalloc char[FormattingBufferLength], $"#{_a:X2}{_r:X2}{_g:X2}{_b:X2}");

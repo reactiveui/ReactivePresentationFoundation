@@ -35,9 +35,6 @@ public sealed class MediaContextAndShaderTests
     /// <summary>The signature that an ICC profile header holds.</summary>
     private const uint IccSignature = 0x61637370;
 
-    /// <summary>The profile bytes the checks write to a file.</summary>
-    private static readonly byte[] ProfileBytes = [1, 2, 3];
-
     /// <summary>A color profile loaded from a file keeps its URI and opens to the same bytes.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
@@ -46,7 +43,8 @@ public sealed class MediaContextAndShaderTests
         var path = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
         try
         {
-            await File.WriteAllBytesAsync(path, ProfileBytes);
+            var profileBytes = CreateProfileBytes();
+            await File.WriteAllBytesAsync(path, profileBytes);
             var expected = new Uri(path);
             var context = new ColorContext(expected);
 
@@ -54,7 +52,7 @@ public sealed class MediaContextAndShaderTests
             await using var stream = context.OpenProfileStream();
             await using var copy = new MemoryStream();
             await stream.CopyToAsync(copy);
-            await Assert.That(copy.ToArray()).IsEquivalentTo(ProfileBytes);
+            await Assert.That(copy.ToArray()).IsEquivalentTo(profileBytes);
         }
         finally
         {
@@ -72,7 +70,7 @@ public sealed class MediaContextAndShaderTests
         await Assert.That(() => new ColorContext(missing)).Throws<FileNotFoundException>();
     }
 
-    /// <summary>Color contexts for the same profile are equal, and contexts for different profiles are not.</summary>
+    /// <summary>Color contexts compare the profile header independently of the source URI.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     public async Task ColorContextsCompareByProfile()
@@ -81,15 +79,21 @@ public sealed class MediaContextAndShaderTests
         var other = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
         try
         {
-            await File.WriteAllBytesAsync(path, ProfileBytes);
-            await File.WriteAllBytesAsync(other, ProfileBytes);
+            var profileBytes = CreateProfileBytes();
+            await File.WriteAllBytesAsync(path, profileBytes);
+            await File.WriteAllBytesAsync(other, profileBytes);
             var first = new ColorContext(new Uri(path));
-            var same = new ColorContext(new Uri(path));
+            var same = new ColorContext(new Uri(other));
+            var changedBytes = (byte[])profileBytes.Clone();
+            changedBytes[48] ^= 1;
+            await File.WriteAllBytesAsync(other, changedBytes);
             var different = new ColorContext(new Uri(other));
 
             await Assert.That(first.Equals(same)).IsTrue();
             await Assert.That(first.GetHashCode()).IsEqualTo(same.GetHashCode());
+            await Assert.That(first == same).IsTrue();
             await Assert.That(first.Equals(different)).IsFalse();
+            await Assert.That(first != different).IsTrue();
         }
         finally
         {
@@ -190,6 +194,16 @@ public sealed class MediaContextAndShaderTests
         await Assert.That(bytes.Length).IsGreaterThan(ProfileHeaderSize);
         await Assert.That(BinaryPrimitives.ReadUInt32BigEndian(bytes.AsSpan(0))).IsEqualTo((uint)bytes.Length);
         await Assert.That(BinaryPrimitives.ReadUInt32BigEndian(bytes.AsSpan(SignatureOffset))).IsEqualTo(IccSignature);
+    }
+
+    /// <summary>Creates valid ICC profile bytes from the standard color context.</summary>
+    /// <returns>An independent copy of the standard profile.</returns>
+    private static byte[] CreateProfileBytes()
+    {
+        using var source = new ColorContext(PixelFormats.Bgr32).OpenProfileStream();
+        using var copy = new MemoryStream();
+        source.CopyTo(copy);
+        return copy.ToArray();
     }
 
     /// <summary>A shader effect that a test derives from, which exposes the protected shader members.</summary>
