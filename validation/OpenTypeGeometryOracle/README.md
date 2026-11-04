@@ -3,6 +3,8 @@
 `OpenTypePolygonGeometry` is an internal integration of the validated SFNT metrics
 and raw glyph readers with real `StreamGeometry`. It supports absent glyph data,
 zero-contour glyphs and simple contours whose stored points are all on-curve.
+Raw x/y and horizontally corrected x must all remain in **-32768..32767**, inclusive;
+values outside this verified range fail with `NotSupportedException` before output.
 It produces frozen, closed, filled figures with nonzero winding; singleton contours
 are omitted, matching the native observation. Two-point contours are retained. Explicit raw
 glyph budgets also bound output commands: each stored point contributes at most
@@ -13,8 +15,9 @@ the declared glyph `xMin` minus its horizontal left side bearing as the x-origin
 correction. It casts the rendering em size to `float`, divides by units per em in
 single precision, multiplies the corrected design coordinates in single precision,
 inverts y about the baseline, then widens the coordinates to `double`. Integer
-origin subtraction and negation widen to `long` before conversion to `float`, so
-extreme accumulated raw coordinates cannot wrap before finite-coordinate checks.
+origin subtraction and negation widen to `long`; range validation uses widened
+arithmetic before output, so extreme accumulated raw coordinates cannot bypass
+the signed-word restriction by integer wrapping.
 
 Curves and every composite glyph fail with `NotSupportedException`. Composite
 `ROUND_XY_TO_GRID` rounds offsets in design units in the observed WPF outline path;
@@ -58,6 +61,23 @@ reproduced reliably from primary source. The adapter therefore rejects curves.
 The [pinned managed entry point](https://github.com/dotnet/wpf/blob/v10.0.13/src/Microsoft.DotNet.Wpf/src/PresentationCore/System/Windows/Media/GlyphTypeface.cs)
 also leaves `hintingEmSize` unused for `GetGlyphOutline`.
 
+An expanded empirical oracle now checks 79 independently declared/deterministic
+contours across four units/em values and seven rendering sizes (2212 native
+geometries). For the tested cases, cubic controls match separately rounded float
+products `endpoint * third + control * complement`, with `third = 1F / 3` and
+`complement = 1F - third`; using `2F / 3` differs. Implied points are formed in
+design space before float scaling. This is observed DirectWrite behavior, not a
+Microsoft-specified rounding contract, and production curve support remains rejected.
+
+Extrema also reveal native signed-word wrapping after horizontal origin correction.
+An ordinary polygon with LSB 32767 wraps its next corrected x 33167 to -32369
+before scaling. Dedicated off/off cases expose different overflow behavior for the
+initial implied start and intermediate implied endpoints. These observations are
+pinned separately; the production adapter rejects the entire overflowing domain
+rather than silently returning different coordinates or extrapolating a universal
+native-wrap policy. Inclusive boundaries and just-outside raw x/y/corrected-x
+regressions pin that restriction.
+
 ## Verification
 
 Run the genuine Windows oracle and the shared adapter cases:
@@ -75,16 +95,17 @@ dotnet run --project validation/OpenTypeGeometryOracle/Portable/Portable.csproj 
 The shared cases check stored float-rounded coordinates, closure/fill/freeze,
 empty geometry, explicit unsupported outlines and sizes, coordinate overflow,
 malformed input, invalid glyph IDs, resource-limit propagation, and accumulated
-integer-coordinate overflow. The latter uses an explicitly inconsistent-bounds
+integer-coordinate range rejection. The latter uses an explicitly inconsistent-bounds
 raw stress glyph, not a native-valid outline fixture. The projects
 source-link the internal adapter and readers so tests exercise the same code
 against genuine and RPF geometry without adding public surface or friend assemblies.
 Coverage settings include the source-linked adapter in `Portable.dll`.
 
-Windows verification: genuine 49/49, RPF portable 30/30; new adapter 100% line and
-branch coverage via TUnit/MTP Cobertura and the TUnit MCP coverage query.
+Windows verification: genuine 68/68, RPF portable 40/40; the adapter has 100% line
+coverage (38/38) and branch coverage (40/40) via TUnit/MTP Cobertura and the
+TUnit MCP coverage query.
 PresentationCore Release net10.0 and net11.0 build with zero warnings/errors.
-Linux verification: the same portable Release executable passes 30/30 on
+Linux verification: the same portable Release executable passes 40/40 on
 Fedora 45 x64 under WSL, using `/opt/rpf/dotnet/dotnet`. This verifies execution
 against RPF geometry on Linux; it is not a Linux source-build claim. No macOS
 host was available; this batch makes no platform-wide parity or Native AOT

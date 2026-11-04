@@ -68,7 +68,7 @@ internal static class ControlledTrueTypeFont
     /// <param name="bearing">The simple polygon's independent side bearing.</param>
     /// <param name="accumulatedPointCount">An optional stress glyph with repeated minimum signed-word deltas and deliberately narrow declared bounds.</param>
     /// <param name="polygonVariant">The optional zero-header, singleton, pair or two-contour fixture variant.</param>
-    /// <param name="identity">An optional unique native font-cache identity.</param>
+    /// <param name="curve">Optional independent naming and glyph-two contour data.</param>
     /// <returns>The checksum-adjusted SFNT bytes.</returns>
     internal static byte[] Create(
         int unitsPerEm = UnitsPerEm,
@@ -77,8 +77,11 @@ internal static class ControlledTrueTypeFont
         int bearing = 0x78,
         int accumulatedPointCount = 0,
         int polygonVariant = 0,
-        string identity = "")
+        CurveFixture? curve = null)
     {
+        curve ??= new(string.Empty, null, null);
+        var curvePoints = curve.Points;
+        var curveEnds = curve.Ends;
         byte[][] glyphs =
         [
             [],
@@ -96,15 +99,25 @@ internal static class ControlledTrueTypeFont
             glyphs[1] = PolygonVariant(polygonVariant);
         }
 
+        if (curvePoints is not null)
+        {
+            glyphs[0x02] = Simple(curvePoints, curveEnds);
+        }
+
+        if (curve.PolygonPoints is not null)
+        {
+            glyphs[1] = Simple(curve.PolygonPoints, narrowBounds: curve.NarrowPolygonBounds);
+        }
+
         var (glyf, loca) = GlyphTables(glyphs);
         var tables = new Dictionary<uint, byte[]>
         {
-            [0x68656164] = Head(unitsPerEm, horizontalOffset, verticalOffset),
+            [0x68656164] = Head(unitsPerEm, horizontalOffset, verticalOffset, curvePoints),
             [0x68686561] = Hhea(),
-            [0x6D617870] = Maxp(polygonVariant == 0x04),
+            [0x6D617870] = CurveProfile(polygonVariant == 0x04, curve),
             [0x686D7478] = Hmtx(bearing),
             [0x636D6170] = Cmap(),
-            [0x6E616D65] = Names(identity),
+            [0x6E616D65] = Names(curve.Identity),
             [0x4F532F32] = Os2(),
             [0x706F7374] = Post(),
             [0x676C7966] = glyf,
@@ -113,12 +126,19 @@ internal static class ControlledTrueTypeFont
         return Wrap(tables);
     }
 
+    /// <summary>Computes the profile for optional independent curve data.</summary>
+    /// <param name="multipleContours">Whether the polygon has two contours.</param>
+    /// <param name="curve">The optional curve payload and native identity.</param>
+    /// <returns>The complete maximum profile.</returns>
+    private static byte[] CurveProfile(bool multipleContours, CurveFixture curve) => Maxp(multipleContours, curve.Points?.Length ?? 0x03, curve.Ends?.Length ?? 1);
+
     /// <summary>Creates the required font header without checksum adjustment.</summary>
     /// <param name="unitsPerEm">The independent design scale.</param>
     /// <param name="horizontalOffset">The simple polygon x translation.</param>
     /// <param name="verticalOffset">The simple polygon y translation.</param>
+    /// <param name="curvePoints">Optional glyph-two points covered by the global bounds.</param>
     /// <returns>The head bytes.</returns>
-    private static byte[] Head(int unitsPerEm, int horizontalOffset, int verticalOffset)
+    private static byte[] Head(int unitsPerEm, int horizontalOffset, int verticalOffset, FontPoint[]? curvePoints)
     {
         var bytes = new byte[HeadSize];
         U32(bytes, 0, 0x00010000);
@@ -129,6 +149,17 @@ internal static class ControlledTrueTypeFont
         U16(bytes, 0x26, Math.Min(0, verticalOffset));
         U16(bytes, 0x28, Math.Max(0x1C3, 0x1C2 + horizontalOffset));
         U16(bytes, 0x2A, Math.Max(Advance, Advance + verticalOffset));
+        if (curvePoints is not null)
+        {
+            foreach (var point in curvePoints)
+            {
+                U16(bytes, 0x24, Math.Min(BinaryPrimitives.ReadInt16BigEndian(bytes.AsSpan(0x24)), point.X));
+                U16(bytes, 0x26, Math.Min(BinaryPrimitives.ReadInt16BigEndian(bytes.AsSpan(0x26)), point.Y));
+                U16(bytes, 0x28, Math.Max(BinaryPrimitives.ReadInt16BigEndian(bytes.AsSpan(0x28)), point.X));
+                U16(bytes, 0x2A, Math.Max(BinaryPrimitives.ReadInt16BigEndian(bytes.AsSpan(0x2A)), point.Y));
+            }
+        }
+
         U16(bytes, 0x2E, 0x08);
         U16(bytes, 0x30, 0x02);
         U16(bytes, 0x32, 1);
@@ -153,16 +184,18 @@ internal static class ControlledTrueTypeFont
 
     /// <summary>Creates maximum-profile fields sufficient for all fixture outlines.</summary>
     /// <param name="multipleContours">Whether the polygon has two contours.</param>
+    /// <param name="curvePointCount">The independent curve point count.</param>
+    /// <param name="curveContourCount">The independent curve contour count.</param>
     /// <returns>The maxp bytes.</returns>
-    private static byte[] Maxp(bool multipleContours)
+    private static byte[] Maxp(bool multipleContours, int curvePointCount, int curveContourCount)
     {
         var bytes = new byte[MaxpSize];
         U32(bytes, 0, 0x00010000);
         U16(bytes, 0x04, GlyphCount);
-        U16(bytes, 0x06, multipleContours ? 0x06 : 0x03);
-        U16(bytes, 0x08, multipleContours ? 0x02 : 1);
-        U16(bytes, 0x0A, 0x03);
-        U16(bytes, 0x0C, 1);
+        U16(bytes, 0x06, Math.Max(multipleContours ? 0x06 : 0x03, curvePointCount));
+        U16(bytes, 0x08, Math.Max(multipleContours ? 0x02 : 1, curveContourCount));
+        U16(bytes, 0x0A, multipleContours ? 0x06 : 0x03);
+        U16(bytes, 0x0C, multipleContours ? 0x02 : 1);
         U16(bytes, 0x0E, 0x02);
         U16(bytes, 0x1C, 1);
         U16(bytes, 0x1E, 1);
@@ -293,8 +326,9 @@ internal static class ControlledTrueTypeFont
     /// <summary>Creates one simple contour using full signed-word coordinate deltas.</summary>
     /// <param name="points">The self-authored points.</param>
     /// <param name="ends">Optional independently specified contour endpoints.</param>
+    /// <param name="narrowBounds">Whether to retain deliberately inconsistent zero bounds for raw-reader range stress.</param>
     /// <returns>The glyph bytes.</returns>
-    private static byte[] Simple(FontPoint[] points, ushort[]? ends = null)
+    private static byte[] Simple(FontPoint[] points, ushort[]? ends = null, bool narrowBounds = false)
     {
         ends ??= [checked((ushort)(points.Length - 1))];
         using var bytes = new MemoryStream();
@@ -309,6 +343,14 @@ internal static class ControlledTrueTypeFont
             ymin = Math.Min(ymin, point.Y);
             xmax = Math.Max(xmax, point.X);
             ymax = Math.Max(ymax, point.Y);
+        }
+
+        if (narrowBounds)
+        {
+            xmin = 0;
+            ymin = 0;
+            xmax = 0;
+            ymax = 0;
         }
 
         WriteWord(bytes, xmin);
@@ -516,5 +558,13 @@ internal static class ControlledTrueTypeFont
     /// <param name="X">The design-unit x coordinate.</param>
     /// <param name="Y">The design-unit y coordinate.</param>
     /// <param name="OnCurve">Whether the point is on the curve.</param>
-    private readonly record struct FontPoint(int X, int Y, bool OnCurve);
+    internal readonly record struct FontPoint(int X, int Y, bool OnCurve);
+
+    /// <summary>Groups independently controlled naming and curve payloads.</summary>
+    /// <param name="Identity">The optional unique native font-cache suffix.</param>
+    /// <param name="Points">The optional glyph-two raw points.</param>
+    /// <param name="Ends">The optional glyph-two contour endpoints.</param>
+    /// <param name="PolygonPoints">The optional glyph-one raw stress points.</param>
+    /// <param name="NarrowPolygonBounds">Whether to retain deliberately inconsistent zero bounds.</param>
+    internal sealed record CurveFixture(string Identity, FontPoint[]? Points, ushort[]? Ends, FontPoint[]? PolygonPoints = null, bool NarrowPolygonBounds = false);
 }

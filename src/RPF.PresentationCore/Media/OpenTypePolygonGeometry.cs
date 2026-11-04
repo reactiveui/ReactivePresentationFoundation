@@ -7,6 +7,8 @@ namespace System.Windows.Media;
 /// <remarks>
 /// This internal subset uses native-WPF-observed single-precision scaling, baseline
 /// y inversion and the declared xMin/left-side-bearing origin. Empty glyphs are supported.
+/// Raw x/y and horizontally corrected x must remain in the inclusive signed-word range.
+/// Out-of-range coordinates fail explicitly before output; native wrapping is not emulated.
 /// Curves and all composites are rejected: DirectWrite cubic conversion, component
 /// rounding and effective inherited metrics require additional verified policies.
 /// Instructions, variations and style simulations are not applied. This is not the
@@ -22,7 +24,7 @@ internal static class OpenTypePolygonGeometry
     /// <returns>A frozen nonzero-winding geometry with closed filled figures.</returns>
     /// <exception cref="ArgumentOutOfRangeException">The size, glyph index or limits are outside the supported domain.</exception>
     /// <exception cref="InvalidDataException">Font data, a resource budget or a scaled coordinate is invalid.</exception>
-    /// <exception cref="NotSupportedException">The font format, curves or composite outlines are unsupported.</exception>
+    /// <exception cref="NotSupportedException">The font format, coordinate range, curves or composite outlines are unsupported.</exception>
     internal static StreamGeometry Read(ReadOnlySpan<byte> data, int glyphId, double renderingEmSize, OpenTypeGlyphGraph.ReadLimits limits)
     {
         var size = (float)renderingEmSize;
@@ -40,8 +42,8 @@ internal static class OpenTypePolygonGeometry
 
         var graph = OpenTypeGlyphGraph.Read(data, glyphId, limits);
         var glyph = graph.Glyphs[graph.RootGlyphId];
-        ValidatePolygon(glyph);
         var origin = (glyph.Bounds?.XMin ?? 0) - metrics.GetLeftSideBearing(glyphId);
+        ValidatePolygon(glyph, origin);
         var geometry = new StreamGeometry { FillRule = FillRule.Nonzero };
         using (var context = geometry.Open())
         {
@@ -70,7 +72,8 @@ internal static class OpenTypePolygonGeometry
 
     /// <summary>Rejects unsupported policies before constructing any output geometry.</summary>
     /// <param name="glyph">The validated raw root glyph.</param>
-    private static void ValidatePolygon(OpenTypeGlyphGraph.Glyph glyph)
+    /// <param name="origin">The horizontal origin correction.</param>
+    private static void ValidatePolygon(OpenTypeGlyphGraph.Glyph glyph, int origin)
     {
         if (glyph.ContourCount < 0)
         {
@@ -79,6 +82,12 @@ internal static class OpenTypePolygonGeometry
 
         foreach (var point in glyph.Points)
         {
+            var corrected = (long)point.X - origin;
+            if (point.X is < short.MinValue or > short.MaxValue || point.Y is < short.MinValue or > short.MaxValue || corrected is < short.MinValue or > short.MaxValue)
+            {
+                throw new NotSupportedException("Raw and horizontally corrected coordinates must remain in the verified signed-word range.");
+            }
+
             if ((point.Flags & 1) == 0)
             {
                 throw new NotSupportedException("Curve geometry requires verified native quadratic-to-cubic conversion and precision.");

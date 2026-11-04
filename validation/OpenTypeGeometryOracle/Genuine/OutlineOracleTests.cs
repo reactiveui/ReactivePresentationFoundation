@@ -8,7 +8,7 @@ using System.Windows.Media;
 namespace RPF.FontOracle;
 
 /// <summary>Pins native WPF scaling, origin and deliberately unsupported outline behavior.</summary>
-public sealed class OutlineOracleTests
+public sealed partial class OutlineOracleTests
 {
     /// <summary>The observed native cubic vertical control.</summary>
     private const double NativeControlY = -333.999969482421875;
@@ -116,6 +116,23 @@ public sealed class OutlineOracleTests
         await Assert.That(LinePoints(path.Figures[0]).Count).IsEqualTo(segments);
     }
 
+    /// <summary>Pins native signed-word wrapping of corrected polygon x coordinates before scaling.</summary>
+    /// <param name="size">The native rendering size.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(1D)]
+    [Arguments(13D)]
+    [Arguments(1000D)]
+    public async Task NativeCorrectedWordRangeWrapsBeforeScaling(double size)
+    {
+        var font = new FixtureFont(bearing: short.MaxValue);
+        var path = PathGeometry.CreateFromGeometry(font.Face.GetGlyphOutline(1, size, 0));
+        var scale = (float)size / ControlledTrueTypeFont.UnitsPerEm;
+        await Assert.That(path.Figures[0].StartPoint.X).IsEqualTo((double)(short.MaxValue * scale));
+        var endpoint = LinePoints(path.Figures[0])[0];
+        await Assert.That(endpoint.X).IsEqualTo((double)(unchecked((short)(short.MaxValue + 0x190)) * scale));
+    }
+
     /// <summary>Expands only native line segments, preserving their exact stored coordinates.</summary>
     /// <param name="figure">The native polygon figure.</param>
     /// <returns>The explicit line endpoints.</returns>
@@ -153,12 +170,27 @@ public sealed class OutlineOracleTests
         /// <param name="vertical">The independent glyph y translation.</param>
         /// <param name="bearing">The independent left bearing.</param>
         /// <param name="variant">The optional contour variant.</param>
-        internal FixtureFont(int units = ControlledTrueTypeFont.UnitsPerEm, int horizontal = 0, int vertical = 0, int bearing = 0x78, int variant = 0)
+        /// <param name="curvePoints">Optional independently specified curve points.</param>
+        /// <param name="curveEnds">Optional independently specified curve contour endpoints.</param>
+        internal FixtureFont(
+            int units = ControlledTrueTypeFont.UnitsPerEm,
+            int horizontal = 0,
+            int vertical = 0,
+            int bearing = 0x78,
+            int variant = 0,
+            ControlledTrueTypeFont.FontPoint[]? curvePoints = null,
+            ushort[]? curveEnds = null)
         {
             var directory = Path.Combine(Path.GetTempPath(), $"rpf-outline-{Guid.NewGuid():N}");
             _ = Directory.CreateDirectory(directory);
             _path = Path.Combine(directory, "fixture.ttf");
-            var bytes = ControlledTrueTypeFont.Create(units, horizontal, vertical, bearing, polygonVariant: variant, identity: Guid.NewGuid().ToString("N"));
+            var bytes = ControlledTrueTypeFont.Create(
+                units,
+                horizontal,
+                vertical,
+                bearing,
+                polygonVariant: variant,
+                curve: new(Guid.NewGuid().ToString("N"), curvePoints, curveEnds));
             File.WriteAllBytes(_path, bytes);
             FixtureFileLifetime.CreatedPaths.Add(_path);
             Face = new(new Uri(_path));

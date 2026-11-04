@@ -4,6 +4,7 @@
 using System.IO;
 using System.Windows;
 using System.Windows.Media;
+using FontPoint = RPF.FontOracle.ControlledTrueTypeFont.FontPoint;
 
 namespace RPF.FontOracle;
 
@@ -145,21 +146,68 @@ public sealed class PolygonGeometryTests
         await Assert.That(() => OpenTypePolygonGeometry.Read(bytes, 1, float.MaxValue, Limits)).Throws<InvalidDataException>();
     }
 
-    /// <summary>Checks accumulated raw integers cannot wrap during origin subtraction or y inversion.</summary>
+    /// <summary>Checks accumulated raw integers outside the verified native range are rejected before output.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task WidensAccumulatedCoordinateArithmetic()
+    public async Task RejectsAccumulatedCoordinatesOutsideVerifiedRange()
     {
         const int pointCount = 0x10000;
         var bytes = ControlledTrueTypeFont.Create(bearing: short.MinValue, accumulatedPointCount: pointCount);
         var limits = Limits with { MaximumPoints = pointCount };
-        var geometry = OpenTypePolygonGeometry.Read(bytes, 1, ControlledTrueTypeFont.UnitsPerEm, limits);
+        await Assert.That(() => OpenTypePolygonGeometry.Read(bytes, 1, ControlledTrueTypeFont.UnitsPerEm, limits)).Throws<NotSupportedException>();
+    }
+
+    /// <summary>Rejects an ordinary polygon whose origin correction would invoke native signed-word wrapping.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task RejectsCorrectedCoordinatesOutsideVerifiedRange()
+    {
+        var bytes = ControlledTrueTypeFont.Create(bearing: short.MaxValue);
+        await Assert.That(() => OpenTypePolygonGeometry.Read(bytes, 1, 1, Limits)).Throws<NotSupportedException>();
+    }
+
+    /// <summary>Checks inclusive raw and corrected signed-word limits remain supported.</summary>
+    /// <param name="horizontal">The polygon translation.</param>
+    /// <param name="vertical">The baseline translation.</param>
+    /// <param name="bearing">The independently chosen corrected minimum x.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(-32_818, 0, -32_768)]
+    [Arguments(32_317, 0, 32_367)]
+    [Arguments(0, -32_768, 120)]
+    [Arguments(0, 32_167, 120)]
+    public async Task AcceptsInclusiveCoordinateBoundaries(int horizontal, int vertical, int bearing)
+    {
+        var bytes = ControlledTrueTypeFont.Create(horizontalOffset: horizontal, verticalOffset: vertical, bearing: bearing);
+        var geometry = OpenTypePolygonGeometry.Read(bytes, 1, ControlledTrueTypeFont.UnitsPerEm, Limits);
+        await Assert.That(geometry.IsFrozen).IsTrue();
         var figure = PathGeometry.CreateFromGeometry(geometry).Figures[0];
-        var endpoint = LinePoints(figure)[^1];
-        await Assert.That(endpoint.X).IsEqualTo((double)(float)((long)int.MinValue - 0x8000));
-        await Assert.That(endpoint.Y).IsEqualTo((double)(float)-(long)int.MinValue);
-        await Assert.That(endpoint.X).IsLessThan(0);
-        await Assert.That(endpoint.Y).IsGreaterThan(0);
+        await Assert.That(figure.StartPoint).IsEqualTo(new(bearing, -vertical));
+    }
+
+    /// <summary>Checks raw and corrected values just outside each verified domain fail before output.</summary>
+    /// <param name="kind">The independent malformed-header stress arrangement.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(0)]
+    [Arguments(1)]
+    [Arguments(2)]
+    [Arguments(3)]
+    [Arguments(4)]
+    public async Task RejectsJustOutsideCoordinateBoundaries(int kind)
+    {
+        FontPoint[] points = kind switch
+        {
+            0 => [new(0, 0, true), new(0x7FFF, 0, true), new(0x8000, 0, true)],
+            1 => [new(0, 0, true), new(-0x8000, 0, true), new(-0x8001, 0, true)],
+            0x02 => [new(0, 0, true), new(0, 0x7FFF, true), new(0, 0x8000, true)],
+            0x03 => [new(0, 0, true), new(0, -0x8000, true), new(0, -0x8001, true)],
+            _ => [new(0, 0, true), new(-1, 0, true), new(1, 0, true)],
+        };
+        var bytes = ControlledTrueTypeFont.Create(bearing: kind == 0x04 ? short.MinValue : 0, curve: new(string.Empty, null, null, points, true));
+        await Assert.That(() => OpenTypePolygonGeometry.Read(bytes, 1, 1, Limits)).Throws<NotSupportedException>();
+        var correctedOverflow = ControlledTrueTypeFont.Create(bearing: 0x7E70);
+        await Assert.That(() => OpenTypePolygonGeometry.Read(correctedOverflow, 1, 1, Limits)).Throws<NotSupportedException>();
     }
 
     /// <summary>Checks input validation and bounded decoding are preserved by integration.</summary>
