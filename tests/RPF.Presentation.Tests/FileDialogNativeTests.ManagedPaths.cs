@@ -1,0 +1,129 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+using System.IO;
+using Microsoft.Win32;
+
+namespace RPF.Presentation.Tests;
+
+/// <summary>Exercises real GTK chooser windows on an isolated Linux display.</summary>
+public sealed partial class FileDialogNativeTests
+{
+    /// <summary>Runs native path scenarios before awaiting their assertions.</summary>
+    /// <param name="root">An isolated test directory.</param>
+    /// <returns>The assertion task.</returns>
+    private static async Task VerifyPathScenarios(string root)
+    {
+        var managed = ExerciseManagedFolderPaths(root);
+        var native = ExerciseInvalidNativeFolderName();
+        await VerifyManagedFolderPaths(managed);
+        await VerifyInvalidNativeFolderName(native);
+    }
+
+    /// <summary>Exercises malformed and valid managed paths through the public GTK dialog.</summary>
+    /// <param name="root">An isolated test directory.</param>
+    /// <returns>The filesystem and dialog observations.</returns>
+    private static (bool[] Exists, Exception?[] InvalidFailures, Exception?[] ValidFailures, bool?[] ValidResults) ExerciseManagedFolderPaths(string root)
+    {
+        var replacement = Directory.CreateDirectory(Path.Combine(root, "path-\uFFFD")).FullName;
+        var supplementary = Directory.CreateDirectory(Path.Combine(root, "path-\U0001F600")).FullName;
+        var invalidPaths = new[] { Path.Combine(root, "path-\uD800"), Path.Combine(root, "path-\uDC00") };
+        var exists = Array.ConvertAll(invalidPaths, Directory.Exists);
+        var invalidFailures = new List<Exception?>();
+        var validFailures = new List<Exception?>();
+        var validResults = new List<bool?>();
+
+        const int PathPropertyCount = 5;
+        foreach (var path in invalidPaths)
+        {
+            for (var property = 0; property < PathPropertyCount; property++)
+            {
+                var (failure, _) = ShowFolderWithPath(property, path);
+                invalidFailures.Add(failure);
+            }
+        }
+
+        foreach (var path in new[] { replacement, supplementary })
+        {
+            for (var property = 0; property < PathPropertyCount; property++)
+            {
+                var (failure, result) = ShowFolderWithPath(property, path);
+                validFailures.Add(failure);
+                validResults.Add(result);
+            }
+        }
+
+        return (exists, [.. invalidFailures], [.. validFailures], [.. validResults]);
+    }
+
+    /// <summary>Shows and cancels a chooser with one path-bearing property set.</summary>
+    /// <param name="property">The property index.</param>
+    /// <param name="path">The path to assign.</param>
+    /// <returns>The failure, if any, and dialog result.</returns>
+    private static (Exception? Failure, bool? Result) ShowFolderWithPath(int property, string path)
+    {
+        var dialog = new OpenFolderDialog { AddToRecent = false };
+        const int DefaultDirectoryIndex = 2;
+        const int RootDirectoryIndex = 3;
+        const int CustomPlacesIndex = 4;
+        if (property == 0)
+        {
+            dialog.FolderName = path;
+        }
+        else if (property == 1)
+        {
+            dialog.InitialDirectory = path;
+        }
+        else if (property == DefaultDirectoryIndex)
+        {
+            dialog.DefaultDirectory = path;
+        }
+        else if (property == RootDirectoryIndex)
+        {
+            dialog.RootDirectory = path;
+        }
+        else if (property == CustomPlacesIndex)
+        {
+            dialog.CustomPlaces.Add(new(path));
+        }
+        else
+        {
+            throw new ArgumentOutOfRangeException(nameof(property));
+        }
+
+        try
+        {
+            return (null, Drive(() => dialog.ShowDialog(), static (window, _, tick) => RespondWhenLoaded(window, tick, Cancel)));
+        }
+        catch (Exception exception)
+        {
+            return (exception, null);
+        }
+    }
+
+    /// <summary>Checks that lossy paths are rejected and valid Unicode remains usable.</summary>
+    /// <param name="observations">The filesystem and dialog observations.</param>
+    /// <returns>The assertion task.</returns>
+    private static async Task VerifyManagedFolderPaths((bool[] Exists, Exception?[] InvalidFailures, Exception?[] ValidFailures, bool?[] ValidResults) observations)
+    {
+        foreach (var exists in observations.Exists)
+        {
+            await Assert.That(exists).IsTrue();
+        }
+
+        foreach (var failure in observations.InvalidFailures)
+        {
+            await Assert.That(failure).IsTypeOf<IOException>();
+        }
+
+        foreach (var failure in observations.ValidFailures)
+        {
+            await Assert.That(failure).IsNull();
+        }
+
+        foreach (var result in observations.ValidResults)
+        {
+            await Assert.That(result).IsFalse();
+        }
+    }
+}

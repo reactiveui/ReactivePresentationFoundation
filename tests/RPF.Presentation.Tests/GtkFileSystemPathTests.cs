@@ -50,11 +50,31 @@ public sealed class GtkFileSystemPathTests
         }
     }
 
+    /// <summary>Unpaired UTF-16 surrogates cannot silently encode as a different filesystem path.</summary>
+    /// <param name="path">A malformed managed path.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments("/tmp/\uD800")]
+    [Arguments("/tmp/\uDC00")]
+    public async Task InvalidManagedPathIsRejected(string path)
+    {
+        var validate = Validator();
+        await Assert.That(() => validate(path)).Throws<IOException>();
+    }
+
     /// <summary>Gets the production decoder without exposing an additional public API.</summary>
     /// <returns>The filesystem-path decoder.</returns>
     private static Func<nint, string> Decoder()
     {
         var type = typeof(OpenFolderDialog).Assembly.GetType("Microsoft.Win32.GtkFileSystemPath", throwOnError: true)!;
         return type.GetMethod("Decode", BindingFlags.NonPublic | BindingFlags.Static)!.CreateDelegate<Func<nint, string>>();
+    }
+
+    /// <summary>Gets the production validator without exposing an additional public API.</summary>
+    /// <returns>The filesystem-path validator.</returns>
+    private static Action<string?> Validator()
+    {
+        var type = typeof(OpenFolderDialog).Assembly.GetType("Microsoft.Win32.GtkFileSystemPath", throwOnError: true)!;
+        return type.GetMethod("Validate", BindingFlags.NonPublic | BindingFlags.Static)!.CreateDelegate<Action<string?>>();
     }
 }

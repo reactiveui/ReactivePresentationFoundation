@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.IO.Enumeration;
 using System.Runtime.InteropServices;
@@ -108,7 +109,7 @@ internal sealed class GtkFileDialog : IDisposable
             }
 
             _dialog = NativeMethods.CreateFileDialog(model.Title, 0, action, 0);
-            if (model is not OpenFolderDialog && Directory.Exists(model.RootDirectory))
+            if (model is not OpenFolderDialog && DirectoryExists(model.RootDirectory))
             {
                 _navigationRoot = new(_dialog, model.RootDirectory);
             }
@@ -206,6 +207,15 @@ internal sealed class GtkFileDialog : IDisposable
     /// <summary>Remembers a location only after the application accepts it.</summary>
     /// <param name="names">The accepted item paths.</param>
     internal void RememberAcceptedSelection(string[] names) => RememberDirectory(names);
+
+    /// <summary>Checks a directory without allowing lossy Unix path encoding.</summary>
+    /// <param name="path">The directory path, if any.</param>
+    /// <returns>Whether the directory exists.</returns>
+    private static bool DirectoryExists([NotNullWhen(true)] string? path)
+    {
+        GtkFileSystemPath.Validate(path);
+        return Directory.Exists(path);
+    }
 
     /// <summary>Selects a host capability appropriate to the GTK display.</summary>
     /// <param name="owner">The managed owner.</param>
@@ -379,17 +389,17 @@ internal sealed class GtkFileDialog : IDisposable
     private string ChooseDirectory()
     {
         var directory = _model.InitialDirectory;
-        if (!Directory.Exists(directory) && _clientGuid is Guid client)
+        if (!DirectoryExists(directory) && _clientGuid is Guid client)
         {
             directory = ClientDirectories.Read(client);
         }
 
-        if (!Directory.Exists(directory))
+        if (!DirectoryExists(directory))
         {
             directory = _model.DefaultDirectory;
         }
 
-        if (!Directory.Exists(directory))
+        if (!DirectoryExists(directory))
         {
             directory = _model.RootDirectory;
         }
@@ -404,7 +414,7 @@ internal sealed class GtkFileDialog : IDisposable
     private void ConfigureSelection(bool saving)
     {
         var directory = ChooseDirectory();
-        if (Directory.Exists(directory))
+        if (DirectoryExists(directory))
         {
             _ = NativeMethods.CurrentFolder(_dialog, directory);
         }
@@ -421,7 +431,8 @@ internal sealed class GtkFileDialog : IDisposable
             return;
         }
 
-        var path = Path.GetFullPath(name, Directory.Exists(directory) ? directory : Environment.CurrentDirectory);
+        GtkFileSystemPath.Validate(name);
+        var path = Path.GetFullPath(name, DirectoryExists(directory) ? directory : Environment.CurrentDirectory);
         if (_navigationRoot?.Contains(path) == false)
         {
             return;
@@ -449,7 +460,7 @@ internal sealed class GtkFileDialog : IDisposable
         foreach (var place in places)
         {
             var path = GtkKnownFolders.Resolve(place);
-            if (Directory.Exists(path))
+            if (DirectoryExists(path))
             {
                 _ = NativeMethods.AddShortcut(_dialog, path, 0);
             }
