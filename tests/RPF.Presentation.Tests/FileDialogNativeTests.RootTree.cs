@@ -29,6 +29,7 @@ public sealed partial class FileDialogNativeTests
             var dangling = ExerciseFolderRootTreeDanglingLink(root.FullName);
             var unexpanded = ExerciseFolderRootTreeUnexpandedLink(root.FullName);
             var bulk = ExerciseFolderRootTreeBulk(root.FullName);
+            var blocked = ExerciseFolderRootTreeBlocked(root.FullName);
             await VerifyFolderRootTree(tree);
             await VerifyFolderRootTreeSync(sync);
             await VerifyFolderRootTreeRefresh(refresh);
@@ -40,6 +41,7 @@ public sealed partial class FileDialogNativeTests
             await VerifyFolderRootTreeDanglingLink(dangling);
             await VerifyFolderRootTreeUnexpandedLink(unexpanded);
             await VerifyFolderRootTreeBulk(bulk);
+            await VerifyFolderRootTreeBlocked(blocked);
             await Assert.That(stubUnsupported).IsTrue();
         }
         finally
@@ -83,13 +85,20 @@ public sealed partial class FileDialogNativeTests
 
                 initial = true;
                 ExpandAndSelect(tree, "0", "0:0");
-                stage = childSelected;
+                if (TreeRowFolder(tree, "0:0") == child)
+                {
+                    stage = childSelected;
+                }
             }
             else if (stage == childSelected && current == child)
             {
                 visitedChild = true;
-                ExpandAndSelect(FindRootTree(NativeMethods.ExtraWidget(window)), "0:0", "0:0:0");
-                stage = grandchildSelected;
+                var tree = FindRootTree(NativeMethods.ExtraWidget(window));
+                ExpandAndSelect(tree, "0:0", "0:0:0");
+                if (TreeRowFolder(tree, "0:0:0") == grandchild)
+                {
+                    stage = grandchildSelected;
+                }
             }
             else if (stage == grandchildSelected && current == grandchild)
             {

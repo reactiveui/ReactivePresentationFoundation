@@ -41,9 +41,6 @@ internal sealed partial class GtkFolderRootTree : IDisposable
     /// <summary>The managed thread that owns the GTK widgets.</summary>
     private readonly int _threadId;
 
-    /// <summary>Whether hidden folders are shown.</summary>
-    private readonly bool _showHidden;
-
     /// <summary>The rooted row expansion callback.</summary>
     private readonly RowExpandedHandler _expanded;
 
@@ -61,6 +58,21 @@ internal sealed partial class GtkFolderRootTree : IDisposable
 
     /// <summary>Invalidated directories; nonzero values require descendant invalidation.</summary>
     private readonly ConcurrentDictionary<string, byte> _dirty = [];
+
+    /// <summary>Performs managed filesystem snapshots away from the GTK thread.</summary>
+    private readonly GtkFolderSnapshotScheduler _snapshots;
+
+    /// <summary>Watcher removals deferred until the snapshot gate has been released.</summary>
+    private readonly List<string> _deferredUnwatch = [];
+
+    /// <summary>Row expansions deferred while a snapshot is being reconciled.</summary>
+    private readonly HashSet<string> _deferredExpansions = [];
+
+    /// <summary>Whether snapshot reconciliation is active.</summary>
+    private bool _applyingSnapshot;
+
+    /// <summary>Whether chooser selection needs synchronization after reconciliation.</summary>
+    private bool _snapshotNeedsSelection;
 
     /// <summary>The filesystem invalidation monitor, if initialized.</summary>
     private GtkFolderRootMonitor? _monitor;
@@ -102,10 +114,11 @@ internal sealed partial class GtkFolderRootTree : IDisposable
     /// <param name="chooser">The borrowed GTK file chooser.</param>
     /// <param name="root">The root folder shown in the tree.</param>
     /// <param name="showHidden">Whether hidden directories are included.</param>
-    internal unsafe GtkFolderRootTree(nint chooser, string root, bool showHidden)
+    /// <param name="snapshotReader">An optional managed snapshot reader.</param>
+    internal unsafe GtkFolderRootTree(nint chooser, string root, bool showHidden, GtkFolderSnapshotReader? snapshotReader = null)
     {
         _chooser = chooser;
-        _showHidden = showHidden;
+        _snapshots = new(snapshotReader ?? GtkFolderRootEntries.TryGetChildrenWithLinks, showHidden);
         _threadId = Environment.CurrentManagedThreadId;
         _expanded = OnRowExpanded;
         _changed = OnSelectionChanged;
@@ -201,6 +214,7 @@ internal sealed partial class GtkFolderRootTree : IDisposable
         }
 
         _ = Interlocked.Exchange(ref _closed, 1);
+        _snapshots.Dispose();
         _monitor?.Dispose();
 
         if (_folderChangedSignal != 0)
@@ -329,7 +343,14 @@ internal sealed partial class GtkFolderRootTree : IDisposable
             }
 
             _ = _loaded.Add(folder);
-            ProcessFolder(folder, ref iter);
+            if (_applyingSnapshot)
+            {
+                _ = _deferredExpansions.Add(folder);
+            }
+            else
+            {
+                ProcessFolder(folder);
+            }
         }
         catch (Exception exception)
         {

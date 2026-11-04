@@ -54,9 +54,9 @@ internal sealed partial class GtkFolderRootTree
 
         for (var count = 0; count < LinkRescanBatchSize && _linkRescans.TryDequeue(out var folder); count++)
         {
-            if (_linkParents.Contains(folder) && _loaded.Contains(folder) && TryFindLoadedFolder(folder, out var parent) && !RefreshFolder(folder, ref parent))
+            if (_linkParents.Contains(folder) && _loaded.Contains(folder) && TryFindLoadedFolder(folder, out _))
             {
-                _ = _retryAt.TryAdd(folder, Environment.TickCount64 + RetryDelayMilliseconds);
+                _snapshots.Request(folder);
             }
         }
     }

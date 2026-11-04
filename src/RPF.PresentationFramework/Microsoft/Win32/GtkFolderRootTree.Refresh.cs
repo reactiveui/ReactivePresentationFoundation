@@ -25,6 +25,7 @@ internal sealed partial class GtkFolderRootTree
 
         if (folder is null)
         {
+            _snapshots.InvalidateAll();
             _ = Interlocked.Exchange(ref _parentWatchInvalid, 1);
             _ = Interlocked.Exchange(ref _dirtyAll, 1);
         }
@@ -36,7 +37,11 @@ internal sealed partial class GtkFolderRootTree
 
     /// <summary>Queues a recursive invalidation, promoting a pending descendant refresh if necessary.</summary>
     /// <param name="folder">The changed directory.</param>
-    private void QueueInvalidation(string folder) => _ = _dirty.AddOrUpdate(folder, 1, static (_, _) => 1);
+    private void QueueInvalidation(string folder)
+    {
+        _snapshots.Invalidate(folder);
+        _ = _dirty.AddOrUpdate(folder, 1, static (_, _) => 1);
+    }
 
     /// <summary>Applies coalesced changes from the GTK event pump.</summary>
     private void DrainInvalidations()
@@ -64,19 +69,20 @@ internal sealed partial class GtkFolderRootTree
             }
 
             var folder = entry.Key;
-            if (_dirty.TryRemove(folder, out var recursive) && _loaded.Contains(folder) && TryFindLoadedFolder(folder, out var parent))
+            if (_dirty.TryRemove(folder, out var recursive) && _loaded.Contains(folder) && TryFindLoadedFolder(folder, out _))
             {
                 if (recursive != 0)
                 {
                     RebindSubtree(folder);
                 }
 
-                ProcessFolder(folder, ref parent);
+                ProcessFolder(folder);
                 processed++;
             }
         }
 
         DrainLinkRescans();
+        DrainSnapshotResults();
     }
 
     /// <summary>Watches the root's parent before scanning and retries a lost watch.</summary>
@@ -154,18 +160,16 @@ internal sealed partial class GtkFolderRootTree
 
     /// <summary>Starts monitoring before scanning and retries transient failures.</summary>
     /// <param name="folder">The folder path.</param>
-    /// <param name="parent">The folder row.</param>
-    private void ProcessFolder(string folder, ref UnsafeNativeMethods.TreeIter parent)
+    private void ProcessFolder(string folder)
     {
         TrackIdentity(folder);
         var watched = _monitor?.Watch(folder) == true;
-        var scanned = RefreshFolder(folder, ref parent);
         if (!_identityUnsupported)
         {
             CheckIdentity(folder);
         }
 
-        if (watched && scanned)
+        if (watched)
         {
             _ = _retryAt.Remove(folder);
         }
@@ -173,6 +177,8 @@ internal sealed partial class GtkFolderRootTree
         {
             _ = _retryAt.TryAdd(folder, Environment.TickCount64 + RetryDelayMilliseconds);
         }
+
+        _snapshots.Request(folder);
     }
 
     /// <summary>Finds an already-populated folder without expanding new rows.</summary>
@@ -212,38 +218,99 @@ internal sealed partial class GtkFolderRootTree
         return true;
     }
 
-    /// <summary>Reconciles a loaded row when its directory can be read successfully.</summary>
-    /// <param name="folder">The folder path.</param>
-    /// <param name="parent">The parent row.</param>
-    /// <returns>Whether the directory was scanned successfully.</returns>
-    private bool RefreshFolder(string folder, ref UnsafeNativeMethods.TreeIter parent)
+    /// <summary>Delivers completed snapshots on the GTK owner thread.</summary>
+    private void DrainSnapshotResults()
     {
-        if (!GtkFolderRootEntries.TryGetChildrenWithLinks(folder, _showHidden, out var paths, out var hasLinks))
+        for (var count = 0; count < RefreshBatchSize; count++)
         {
-            return false;
+            bool delivered;
+            try
+            {
+                delivered = _snapshots.TryDeliver(ApplySnapshot);
+            }
+            finally
+            {
+                FinishSnapshotDelivery();
+            }
+
+            if (!delivered)
+            {
+                return;
+            }
+        }
+    }
+
+    /// <summary>Completes watcher and selection work after releasing the snapshot gate.</summary>
+    private void FinishSnapshotDelivery()
+    {
+        foreach (var folder in _deferredUnwatch)
+        {
+            _monitor?.ForgetTree(folder);
         }
 
-        UpdateLinkParent(folder, hasLinks);
+        _deferredUnwatch.Clear();
+        foreach (var folder in _deferredExpansions)
+        {
+            if (_loaded.Contains(folder))
+            {
+                ProcessFolder(folder);
+            }
+        }
+
+        _deferredExpansions.Clear();
+        if (!_snapshotNeedsSelection)
+        {
+            return;
+        }
+
+        _snapshotNeedsSelection = false;
+        SynchronizeCurrentFolder();
+    }
+
+    /// <summary>Applies a current snapshot to a row that still exists.</summary>
+    /// <param name="result">The managed snapshot.</param>
+    /// <param name="current">Whether no invalidation occurred during enumeration.</param>
+    private void ApplySnapshot(GtkFolderSnapshotScheduler.Result result, bool current)
+    {
+        if (!_loaded.Contains(result.Folder) || !TryFindLoadedFolder(result.Folder, out var parent))
+        {
+            return;
+        }
+
+        if (!current)
+        {
+            _snapshots.Request(result.Folder);
+            return;
+        }
+
+        result.Error?.Throw();
+        if (!result.Success)
+        {
+            _ = _retryAt.TryAdd(result.Folder, Environment.TickCount64 + RetryDelayMilliseconds);
+            return;
+        }
+
+        UpdateLinkParent(result.Folder, result.HasLinks);
 
         var previous = _synchronizing;
         _synchronizing = true;
-        var changed = false;
+        _applyingSnapshot = true;
         try
         {
-            changed = ReconcileChildren(ref parent, paths);
+            _ = ReconcileChildren(ref parent, result.Paths);
         }
         finally
         {
             _synchronizing = previous;
+            _applyingSnapshot = false;
         }
 
-        if (!changed || previous)
+        if (previous)
         {
-            return true;
+            return;
         }
 
-        SynchronizeCurrentFolder();
-        return true;
+        _snapshotNeedsSelection = true;
     }
 
     /// <summary>Retains unchanged rows and their subtrees while applying additions and removals.</summary>
@@ -327,7 +394,8 @@ internal sealed partial class GtkFolderRootTree
     /// <param name="folder">The removed subtree root.</param>
     private void ForgetSubtree(string folder)
     {
-        _monitor?.ForgetTree(folder);
+        _deferredUnwatch.Add(folder);
+        _snapshots.ForgetTree(folder);
         ForgetIdentities(folder);
         ForgetLinkParents(folder);
         var prefix = Path.EndsInDirectorySeparator(folder) ? folder : $"{folder}{Path.DirectorySeparatorChar}";

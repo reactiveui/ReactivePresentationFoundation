@@ -1,0 +1,345 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+using System.Collections.Concurrent;
+using System.IO;
+using Microsoft.Win32;
+
+namespace RPF.Presentation.Tests;
+
+/// <summary>Checks bounded, coalesced background directory snapshots.</summary>
+public sealed class GtkFolderSnapshotSchedulerTests
+{
+    /// <summary>The maximum number of simultaneous reads.</summary>
+    private const int WorkerLimit = 2;
+
+    /// <summary>The timeout for deterministic worker synchronization.</summary>
+    private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(10);
+
+    /// <summary>An ancestor invalidation rejects in-flight snapshots and coalesces repeated requests.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task LimitsWorkersAndRejectsStaleAncestorSnapshots()
+    {
+        using var reader = new BlockingReader();
+        using var scheduler = new GtkFolderSnapshotScheduler(reader.Read, false);
+        var root = Path.Combine(Path.GetTempPath(), "rpf-snapshot-root");
+        var first = Path.Combine(root, "first");
+        var second = Path.Combine(root, "second");
+        var third = Path.Combine(root, "third");
+        scheduler.Request(first);
+        scheduler.Request(second);
+        scheduler.Request(third);
+        try
+        {
+            await Assert.That(SpinWait.SpinUntil(() => reader.Started >= WorkerLimit, Timeout)).IsTrue();
+            await Assert.That(reader.Finished).IsEqualTo(0);
+            scheduler.Invalidate(root);
+            scheduler.Request(first);
+            scheduler.Request(first);
+            reader.Release();
+            List<(string Folder, bool Current)> results = [];
+            var complete = SpinWait.SpinUntil(() => DrainResults(scheduler, results, WorkerLimit * WorkerLimit), Timeout);
+            await Assert.That(complete).IsTrue();
+            await Assert.That(reader.Maximum).IsLessThanOrEqualTo(WorkerLimit);
+            await Assert.That(reader.Count(first)).IsEqualTo(WorkerLimit);
+            await Assert.That(reader.Count(second)).IsEqualTo(1);
+            await Assert.That(reader.Count(third)).IsEqualTo(1);
+            var currentCount = 0;
+            foreach (var result in results)
+            {
+                if (result.Current)
+                {
+                    currentCount++;
+                }
+            }
+
+            await Assert.That(currentCount).IsEqualTo(WorkerLimit);
+            await Assert.That(results.Count - currentCount).IsEqualTo(WorkerLimit);
+        }
+        finally
+        {
+            reader.Release();
+        }
+    }
+
+    /// <summary>Closing does not wait for a blocked reader and suppresses late delivery.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task DisposeDoesNotWaitForBlockedReader()
+    {
+        using var reader = new BlockingReader();
+        var scheduler = new GtkFolderSnapshotScheduler(reader.Read, false);
+        scheduler.Request(Path.Combine(Path.GetTempPath(), "rpf-snapshot-dispose"));
+        try
+        {
+            await Assert.That(SpinWait.SpinUntil(() => reader.Started == 1, Timeout)).IsTrue();
+            var disposal = Task.Run(scheduler.Dispose);
+            await disposal.WaitAsync(Timeout);
+            await Assert.That(disposal.IsCompletedSuccessfully).IsTrue();
+            reader.Release();
+            await Assert.That(SpinWait.SpinUntil(() => reader.Finished == 1, Timeout)).IsTrue();
+            await Assert.That(scheduler.TryDeliver(static (_, _) => throw new InvalidOperationException())).IsFalse();
+        }
+        finally
+        {
+            reader.Release();
+            scheduler.Dispose();
+        }
+    }
+
+    /// <summary>Removing a subtree cancels queued descendants without invalidating a sibling.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task ForgetTreeDropsQueuedDescendantsAndInvalidatesOnlyThatTree()
+    {
+        using var reader = new BlockingReader();
+        using var scheduler = new GtkFolderSnapshotScheduler(reader.Read, false);
+        var root = Path.Combine(Path.GetTempPath(), "rpf-snapshot-forget");
+        var removed = Path.Combine(root, "removed");
+        var sibling = Path.Combine(root, "sibling");
+        var descendant = Path.Combine(removed, "nested");
+        scheduler.Request(removed);
+        scheduler.Request(sibling);
+        scheduler.Request(descendant);
+        try
+        {
+            await Assert.That(SpinWait.SpinUntil(() => reader.Started >= WorkerLimit, Timeout)).IsTrue();
+            scheduler.ForgetTree(removed);
+            reader.Release();
+            List<(string Folder, bool Current)> results = [];
+            await Assert.That(SpinWait.SpinUntil(() => DrainResults(scheduler, results, WorkerLimit), Timeout)).IsTrue();
+            await Assert.That(reader.Count(descendant)).IsEqualTo(0);
+            await Assert.That(results.Contains((removed, false))).IsTrue();
+            await Assert.That(results.Contains((sibling, true))).IsTrue();
+        }
+        finally
+        {
+            reader.Release();
+        }
+    }
+
+    /// <summary>Invalidation cannot interleave between the version check and delivery.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task DeliverySerializesConcurrentInvalidation()
+    {
+        using var reader = new BlockingReader();
+        using var scheduler = new GtkFolderSnapshotScheduler(reader.Read, false);
+        using var applying = new ManualResetEventSlim();
+        using var finishApplying = new ManualResetEventSlim();
+        using var invalidating = new ManualResetEventSlim();
+        var folder = Path.Combine(Path.GetTempPath(), "rpf-snapshot-atomic");
+        scheduler.Request(folder);
+        reader.Release();
+        try
+        {
+            Action<GtkFolderSnapshotScheduler.Result, bool> callback = (_, _) =>
+            {
+                applying.Set();
+                _ = finishApplying.Wait(Timeout);
+            };
+            var delivery = Task.Run(() => SpinWait.SpinUntil(() => scheduler.TryDeliver(callback), Timeout));
+            await Assert.That(applying.Wait(Timeout)).IsTrue();
+            var invalidation = Task.Run(() =>
+            {
+                invalidating.Set();
+                scheduler.Invalidate(folder);
+            });
+            await Assert.That(invalidating.Wait(Timeout)).IsTrue();
+            await Assert.That(invalidation.IsCompleted).IsFalse();
+            finishApplying.Set();
+            await Assert.That(await delivery.WaitAsync(Timeout)).IsTrue();
+            await invalidation.WaitAsync(Timeout);
+        }
+        finally
+        {
+            finishApplying.Set();
+            reader.Release();
+        }
+    }
+
+    /// <summary>Failed reads and unexpected exceptions are delivered to the owner.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task DeliversFailedReadsAndCapturedExceptions()
+    {
+        using var scheduler = new GtkFolderSnapshotScheduler(FailingRead, false);
+        var root = Path.Combine(Path.GetTempPath(), "rpf-snapshot-failures");
+        scheduler.Request(Path.Combine(root, "failed"));
+        scheduler.Request(Path.Combine(root, "thrown"));
+        List<GtkFolderSnapshotScheduler.Result> results = [];
+        await Assert.That(SpinWait.SpinUntil(() => DrainFailures(scheduler, results), Timeout)).IsTrue();
+        var failures = 0;
+        var exceptions = 0;
+        foreach (var result in results)
+        {
+            if (!result.Success && result.Error is null)
+            {
+                failures++;
+            }
+            else if (!result.Success && result.Error?.SourceException is IOException)
+            {
+                exceptions++;
+            }
+        }
+
+        await Assert.That(failures).IsEqualTo(1);
+        await Assert.That(exceptions).IsEqualTo(1);
+    }
+
+    /// <summary>A monitor-wide error invalidates an in-flight snapshot.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task GlobalInvalidationRejectsInFlightSnapshot()
+    {
+        using var reader = new BlockingReader();
+        using var scheduler = new GtkFolderSnapshotScheduler(reader.Read, false);
+        scheduler.Request(Path.Combine(Path.GetTempPath(), "rpf-snapshot-global"));
+        try
+        {
+            await Assert.That(SpinWait.SpinUntil(() => reader.Started == 1, Timeout)).IsTrue();
+            scheduler.InvalidateAll();
+            reader.Release();
+            List<(string Folder, bool Current)> results = [];
+            await Assert.That(SpinWait.SpinUntil(() => DrainResults(scheduler, results, 1), Timeout)).IsTrue();
+            await Assert.That(results[0].Current).IsFalse();
+        }
+        finally
+        {
+            reader.Release();
+        }
+    }
+
+    /// <summary>Produces a failed read or an unexpected exception.</summary>
+    /// <param name="folder">The path.</param>
+    /// <param name="showHidden">Whether hidden entries are included.</param>
+    /// <param name="paths">The result paths.</param>
+    /// <param name="hasLinks">Whether links exist.</param>
+    /// <returns>False for the failed read.</returns>
+    private static bool FailingRead(string folder, bool showHidden, out string[] paths, out bool hasLinks)
+    {
+        paths = [];
+        hasLinks = showHidden;
+        if (Path.GetFileName(folder) != "thrown")
+        {
+            return false;
+        }
+
+        throw new IOException("Injected snapshot failure.");
+    }
+
+    /// <summary>Collects completed failed reads.</summary>
+    /// <param name="scheduler">The scheduler.</param>
+    /// <param name="results">The delivered results.</param>
+    /// <returns>Whether both results arrived.</returns>
+    private static bool DrainFailures(GtkFolderSnapshotScheduler scheduler, List<GtkFolderSnapshotScheduler.Result> results)
+    {
+        while (scheduler.TryDeliver((result, _) => results.Add(result)))
+        {
+            if (results.Count == WorkerLimit)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>Delivers available results until the expected number is reached.</summary>
+    /// <param name="scheduler">The scheduler.</param>
+    /// <param name="results">The delivered results.</param>
+    /// <param name="expected">The expected number of results.</param>
+    /// <returns>Whether all expected results arrived.</returns>
+    private static bool DrainResults(GtkFolderSnapshotScheduler scheduler, List<(string Folder, bool Current)> results, int expected)
+    {
+        while (scheduler.TryDeliver((result, current) => results.Add((result.Folder, current))))
+        {
+            if (results.Count == expected)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>Provides a controllable synchronous filesystem reader.</summary>
+    private sealed class BlockingReader : IDisposable
+    {
+        /// <summary>Controls completion of the test reads.</summary>
+        private readonly ManualResetEventSlim _release = new();
+
+        /// <summary>Counts reads by path.</summary>
+        private readonly ConcurrentDictionary<string, int> _counts = new(StringComparer.Ordinal);
+
+        /// <summary>Number of started reads.</summary>
+        private int _started;
+
+        /// <summary>Number of finished reads.</summary>
+        private int _finished;
+
+        /// <summary>Number of active reads.</summary>
+        private int _active;
+
+        /// <summary>Maximum simultaneous reads.</summary>
+        private int _maximum;
+
+        /// <summary>Gets the number of started reads.</summary>
+        public int Started => Volatile.Read(ref _started);
+
+        /// <summary>Gets the number of completed reads.</summary>
+        public int Finished => Volatile.Read(ref _finished);
+
+        /// <summary>Gets the maximum concurrent read count.</summary>
+        public int Maximum => Volatile.Read(ref _maximum);
+
+        /// <summary>Unblocks all reads.</summary>
+        public void Release() => _release.Set();
+
+        /// <summary>Gets the number of reads for a path.</summary>
+        /// <param name="path">The path.</param>
+        /// <returns>The read count.</returns>
+        public int Count(string path) => _counts.TryGetValue(path, out var count) ? count : 0;
+
+        /// <summary>Reads a snapshot after the test permits it.</summary>
+        /// <param name="folder">The path.</param>
+        /// <param name="showHidden">Whether hidden entries are included.</param>
+        /// <param name="paths">The result paths.</param>
+        /// <param name="hasLinks">Whether links exist.</param>
+        /// <returns>Whether the read succeeded.</returns>
+        public bool Read(string folder, bool showHidden, out string[] paths, out bool hasLinks)
+        {
+            _ = _counts.AddOrUpdate(folder, 1, static (_, value) => value + 1);
+            var active = Interlocked.Increment(ref _active);
+            UpdateMaximum(active);
+            _ = Interlocked.Increment(ref _started);
+            _ = _release.Wait(Timeout);
+            _ = Interlocked.Decrement(ref _active);
+            _ = Interlocked.Increment(ref _finished);
+            paths = [];
+            hasLinks = showHidden;
+            return true;
+        }
+
+        /// <inheritdoc />
+        public void Dispose() => _release.Dispose();
+
+        /// <summary>Records the largest number of simultaneous readers.</summary>
+        /// <param name="value">The current reader count.</param>
+        private void UpdateMaximum(int value)
+        {
+            var previous = Volatile.Read(ref _maximum);
+            while (value > previous)
+            {
+                var observed = Interlocked.CompareExchange(ref _maximum, value, previous);
+                if (observed == previous)
+                {
+                    return;
+                }
+
+                previous = observed;
+            }
+        }
+    }
+}
