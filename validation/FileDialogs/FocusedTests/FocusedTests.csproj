@@ -14,6 +14,8 @@
     <Using Include="TUnit.Assertions" />
     <Using Include="TUnit.Assertions.Extensions" />
     <Compile Include="../../../tests/RPF.Presentation.Tests/FileDialogTests.cs" Link="FileDialogTests.cs" />
+    <Compile Include="../../../tests/RPF.Presentation.Tests/CommonDialogInteractiveGuardTests.cs" Link="CommonDialogInteractiveGuardTests.cs" />
+    <Compile Include="../../../tests/RPF.Presentation.Tests/CommonDialogNonInteractiveTests.cs" Link="CommonDialogNonInteractiveTests.cs" />
     <Compile Include="../../../tests/RPF.Presentation.Tests/FolderDialogNameSyntaxTests.cs" Link="FolderDialogNameSyntaxTests.cs" />
     <Compile Include="../../../tests/RPF.Presentation.Tests/FileDialogNativeTests*.cs" Link="%(Filename)%(Extension)" />
     <Compile Include="../../../tests/RPF.Presentation.Tests/OpenFolderDialogTests.cs" Link="OpenFolderDialogTests.cs" />

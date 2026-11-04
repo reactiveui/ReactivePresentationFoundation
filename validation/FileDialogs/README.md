@@ -6,6 +6,8 @@ This fixture covers the canonical WPF `CommonDialog`, `CommonItemDialog`, `FileD
 
 The separate [Native AOT smoke fixture](AotSmoke/README.md) drives a real GTK folder chooser and verifies a veto followed by acceptance. It is scoped to the exercised path and host.
 
+On Windows, `CommonDialogNonInteractiveTests.ShowDialogRejectsNonInteractiveProcess` can be enabled with `RPF_TEST_NONINTERACTIVE_WINDOW_STATION=1`. It creates a separate window station in a time-limited child process and verifies that .NET reports the child as noninteractive before checking the dialog overloads. The host must permit window-station creation; access denied is reported as a test failure rather than counted as a noninteractive result. The local validation host denied creation with Win32 error 5, so this native case remains unverified there.
+
 Example after a Release build:
 
 ```bash

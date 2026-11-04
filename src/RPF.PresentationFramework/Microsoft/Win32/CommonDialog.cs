@@ -32,6 +32,7 @@ public abstract class CommonDialog
     public virtual bool? ShowDialog()
     {
         CheckPermissionsToShowDialog();
+        EnsureInteractive(Environment.UserInteractive);
         if (OperatingSystem.IsWindows())
         {
             return ShowWithWindowsDefaultOwner();
@@ -52,6 +53,7 @@ public abstract class CommonDialog
             return ShowDialog();
         }
 
+        EnsureInteractive(Environment.UserInteractive);
         owner.VerifyAccess();
         IntPtr? capturedHandle = null;
         if (owner.NativeHost is RPF.Presentation.IWin32WindowHost { IsOpen: true } host)
@@ -99,6 +101,18 @@ public abstract class CommonDialog
         }
 
         throw new InvalidOperationException("Show the dialog on its construction thread.");
+    }
+
+    /// <summary>Rejects modal presentation from a noninteractive process.</summary>
+    /// <param name="userInteractive">Whether the process is interactive.</param>
+    private static void EnsureInteractive(bool userInteractive)
+    {
+        if (userInteractive)
+        {
+            return;
+        }
+
+        throw new InvalidOperationException("Cannot show a file dialog unless the application is running in UserInteractive mode.");
     }
 
     /// <summary>Finds the active managed owner or a compatible main-window fallback.</summary>
