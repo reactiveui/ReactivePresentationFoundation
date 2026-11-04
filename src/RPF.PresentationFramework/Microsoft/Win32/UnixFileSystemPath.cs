@@ -33,6 +33,33 @@ internal static partial class UnixFileSystemPath
         }
     }
 
+    /// <summary>Resolves an existing directory hint with filesystem-aware Unix parent traversal.</summary>
+    /// <param name="path">The absolute or process-relative hint.</param>
+    /// <returns>The absolute directory, or null when the hint is invalid or unavailable.</returns>
+    internal static string? ResolveDirectoryHint(string? path)
+    {
+        Validate(path);
+        if (string.IsNullOrEmpty(path))
+        {
+            return null;
+        }
+
+        try
+        {
+            if (OperatingSystem.IsWindows())
+            {
+                return Directory.Exists(path) ? Path.GetFullPath(path) : null;
+            }
+
+            var resolved = ResolveEntry(path, Path.IsPathFullyQualified(path) ? null : Environment.CurrentDirectory);
+            return Directory.Exists(resolved) ? resolved : null;
+        }
+        catch (Exception exception) when (exception is ArgumentException or NotSupportedException or PathTooLongException)
+        {
+            return null;
+        }
+    }
+
     /// <summary>Resolves a typed path without lexically erasing Unix filesystem traversal.</summary>
     /// <param name="name">The entered path.</param>
     /// <param name="currentFolder">The chooser's current folder, if known.</param>

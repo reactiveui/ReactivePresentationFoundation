@@ -534,6 +534,11 @@ internal sealed class GtkFileDialog : IDisposable
     /// <returns>The folder hint, which can be empty or unavailable.</returns>
     private string ChooseDirectory()
     {
+        if (_model is OpenFolderDialog)
+        {
+            return ChooseFolderDirectory();
+        }
+
         var directory = _model.InitialDirectory;
         if (!DirectoryExists(directory) && _clientGuid is Guid client)
         {
@@ -553,6 +558,17 @@ internal sealed class GtkFileDialog : IDisposable
         return _navigationRoot is not null && !string.IsNullOrEmpty(directory) && !_navigationRoot.Contains(directory)
             ? _navigationRoot.Root
             : directory;
+    }
+
+    /// <summary>Selects an existing initial, remembered or default folder hint.</summary>
+    /// <returns>The resolved folder, or an empty string when no hint is usable.</returns>
+    private string ChooseFolderDirectory()
+    {
+        var initial = UnixFileSystemPath.ResolveDirectoryHint(_model.InitialDirectory);
+        var remembered = initial is null && _clientGuid is Guid client
+            ? UnixFileSystemPath.ResolveDirectoryHint(ClientDirectories.Read(client))
+            : null;
+        return initial ?? remembered ?? UnixFileSystemPath.ResolveDirectoryHint(_model.DefaultDirectory) ?? string.Empty;
     }
 
     /// <summary>Applies the initial folder and file-name hint.</summary>

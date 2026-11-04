@@ -24,11 +24,14 @@ public sealed class FolderLinkTests
             var deep = Directory.CreateDirectory(Path.Combine(physical, "deep")).FullName;
             var target = Directory.CreateDirectory(Path.Combine(physical, "target")).FullName;
             _ = Directory.CreateDirectory(Path.Combine(root.FullName, "target"));
-            _ = Directory.CreateSymbolicLink(Path.Combine(root.FullName, "alias"), deep);
+            var alias = Path.Combine(root.FullName, "alias");
+            _ = Directory.CreateSymbolicLink(alias, deep);
             var leaf = Path.Combine(physical, "leaf");
             _ = Directory.CreateSymbolicLink(leaf, target);
             await Assert.That(UnixFileSystemPath.ResolveEntry("alias/../leaf", root.FullName)).IsEqualTo(leaf);
             await Assert.That(UnixFileSystemPath.ResolveEntry("missing/../target", root.FullName)).IsNull();
+            await Assert.That(UnixFileSystemPath.ResolveDirectoryHint(Path.Combine(alias, "..", Path.GetFileName(target)))).IsEqualTo(target);
+            await Assert.That(UnixFileSystemPath.ResolveDirectoryHint(Path.Combine(root.FullName, "missing", "..", Path.GetFileName(target)))).IsNull();
         }
         finally
         {

@@ -10,6 +10,8 @@ For typed Unix folder paths, GTK and Cocoa resolve `..` through the actual files
 
 GTK accepts an existing relative `InitialDirectory` or `DefaultDirectory` relative to the process working directory and normalizes it before configuring the chooser and any filename hint. This is a Unix convenience: a Windows Shell probe did not resolve the relative parsing name `src`, so it is not a claim of identical Shell parsing.
 
+GTK and Cocoa also resolve Unix parent components in initial, remembered and default folder hints before checking availability, so an invalid intermediate component cannot redirect the chooser to a lexical sibling. Their existing hint precedence remains unchanged. Linux managed and native GTK tests and the focused Native AOT fixture cover these cases; Cocoa panel behavior on macOS remains unverified.
+
 GTK remembers the current folder when the user edits the name or selects children in that folder, so a delayed notification for the same folder does not erase newer input. A stale selection from another folder does not update that navigation state. Native X11 and headless Wayland tests exercise simulated delayed callbacks; the event ordering has not been observed naturally.
 
 At acceptance, GTK also reconciles a known folder change whose notification has not arrived: direct-child selections in the new folder are retained, while stale or mixed selections are replaced by the current folder. The first observed folder preserves the initial hint. Simulated pending notifications and veto-and-retry scenarios pass on X11 and headless Wayland; a navigation before any initial folder observation remains ambiguous.

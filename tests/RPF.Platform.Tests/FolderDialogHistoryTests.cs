@@ -200,6 +200,35 @@ public sealed class FolderDialogHistoryTests
         await Assert.That(history.ChooseInitial(client, string.Empty, folders.Fallback)).IsEqualTo(folders.Fallback);
     }
 
+    /// <summary>Directory hints follow Unix parent traversal before precedence is applied.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task UnixHintsFollowFilesystemTraversal()
+    {
+        if (OperatingSystem.IsWindows())
+        {
+            Skip.Test("Unix path traversal semantics require a Unix filesystem.");
+            return;
+        }
+
+        using var folders = new TestFolders();
+        var physical = Directory.CreateDirectory(Path.Combine(folders.Root, "physical")).FullName;
+        var deep = Directory.CreateDirectory(Path.Combine(physical, "deep")).FullName;
+        const string Destination = "destination";
+        var target = Directory.CreateDirectory(Path.Combine(physical, Destination)).FullName;
+        _ = Directory.CreateDirectory(Path.Combine(folders.Root, Destination));
+        _ = Directory.CreateSymbolicLink(Path.Combine(folders.Root, "alias"), deep);
+        var hint = Path.Combine(folders.Root, "alias", "..", Destination);
+        var missing = Path.Combine(folders.Root, "missing", "..", Destination);
+        var history = new FolderDialogHistory();
+        var client = Guid.NewGuid();
+        history.Remember(client, [hint]);
+        await Assert.That(history.ChooseInitial(client, hint, folders.Fallback)).IsEqualTo(target);
+        await Assert.That(history.ChooseInitial(client, missing, folders.Fallback)).IsEqualTo(target);
+        await Assert.That(history.ChooseInitial(null, missing, hint)).IsEqualTo(target);
+        await Assert.That(history.ChooseInitial(null, missing, folders.Fallback)).IsEqualTo(folders.Fallback);
+    }
+
     /// <summary>Creates isolated folders for history tests.</summary>
     private sealed class TestFolders : IDisposable
     {

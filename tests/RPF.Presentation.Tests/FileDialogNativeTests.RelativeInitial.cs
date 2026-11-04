@@ -26,6 +26,21 @@ public sealed partial class FileDialogNativeTests
         await Assert.That(fallback).IsEqualTo(directory);
         await Assert.That(open).IsEqualTo(directory);
         await Assert.That(save).IsEqualTo(directory);
+
+        const string Destination = "destination";
+        var physical = Directory.CreateDirectory(Path.Combine(root, "hint-physical")).FullName;
+        var deep = Directory.CreateDirectory(Path.Combine(physical, "deep")).FullName;
+        var target = Directory.CreateDirectory(Path.Combine(physical, Destination)).FullName;
+        _ = Directory.CreateDirectory(Path.Combine(root, Destination));
+        _ = Directory.CreateSymbolicLink(Path.Combine(root, "hint-alias"), deep);
+        var hint = Path.Combine(root, "hint-alias", "..", Destination);
+        var missing = Path.Combine(root, "missing-hint", "..", Destination);
+        var physicalInitial = ObserveRelativeInitialFolder(new OpenFolderDialog { InitialDirectory = hint, AddToRecent = false }, target);
+        var physicalDefault = ObserveRelativeInitialFolder(new OpenFolderDialog { DefaultDirectory = hint, AddToRecent = false }, target);
+        var missingInitial = ObserveRelativeInitialFolder(new OpenFolderDialog { InitialDirectory = missing, DefaultDirectory = directory, AddToRecent = false }, directory);
+        await Assert.That(physicalInitial).IsEqualTo(target);
+        await Assert.That(physicalDefault).IsEqualTo(target);
+        await Assert.That(missingInitial).IsEqualTo(directory);
     }
 
     /// <summary>Creates the file used by the native open and save probes.</summary>

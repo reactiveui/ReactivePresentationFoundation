@@ -2,8 +2,6 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Collections.Concurrent;
-using System.Diagnostics.CodeAnalysis;
-using System.IO;
 using Microsoft.Win32;
 
 namespace RPF.Platform;
@@ -61,9 +59,10 @@ internal sealed class FolderDialogHistory
     /// <returns>The absolute directory path, or null when no hint exists.</returns>
     internal string? ChooseInitial(Guid? client, string initial, string fallback)
     {
-        if (DirectoryExists(initial))
+        var candidate = UnixFileSystemPath.ResolveDirectoryHint(initial);
+        if (candidate is not null)
         {
-            return Path.GetFullPath(initial);
+            return candidate;
         }
 
         var remembered = _persistent?.Read(client);
@@ -72,20 +71,6 @@ internal sealed class FolderDialogHistory
             _ = _directories.TryGetValue(value, out remembered);
         }
 
-        if (DirectoryExists(remembered))
-        {
-            return Path.GetFullPath(remembered);
-        }
-
-        return DirectoryExists(fallback) ? Path.GetFullPath(fallback) : null;
-    }
-
-    /// <summary>Checks a used directory without allowing lossy Unix path conversion.</summary>
-    /// <param name="path">The directory path, if any.</param>
-    /// <returns>Whether the directory exists.</returns>
-    private static bool DirectoryExists([NotNullWhen(true)] string? path)
-    {
-        UnixFileSystemPath.Validate(path);
-        return Directory.Exists(path);
+        return UnixFileSystemPath.ResolveDirectoryHint(remembered) ?? UnixFileSystemPath.ResolveDirectoryHint(fallback);
     }
 }
