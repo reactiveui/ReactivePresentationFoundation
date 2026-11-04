@@ -16,6 +16,9 @@ internal sealed class GtkFileDialog : IDisposable
     /// <summary>The affirmative chooser response.</summary>
     private const int Accept = -3;
 
+    /// <summary>A custom response that GTK's folder chooser does not intercept.</summary>
+    private const int FolderAccept = 1;
+
     /// <summary>The chooser cancellation response.</summary>
     private const int Cancel = -6;
 
@@ -59,6 +62,9 @@ internal sealed class GtkFileDialog : IDisposable
     /// <summary>The client identity captured when the chooser is configured.</summary>
     private readonly Guid? _clientGuid;
 
+    /// <summary>The recent-history option captured when the chooser is configured.</summary>
+    private readonly bool _addToRecent;
+
     /// <summary>The filters retained by the native chooser.</summary>
     private readonly List<nint> _filters = [];
 
@@ -77,6 +83,12 @@ internal sealed class GtkFileDialog : IDisposable
     /// <summary>Tracks owner close across initialization and nested dialogs.</summary>
     private readonly GtkDialogOwnerLifetime _ownerLifetime;
 
+    /// <summary>The independent folder-name entry used by folder dialogs.</summary>
+    private GtkFolderNameEntry? _folderNameEntry;
+
+    /// <summary>The last validated folder selection.</summary>
+    private string[]? _acceptedFolders;
+
     /// <summary>The owned native chooser, or zero after disposal.</summary>
     [SuppressMessage("Reliability", "SST2317", Justification = "The chooser is disposed on its GTK owner thread; finalizer-thread destruction is unsafe.")]
     private nint _dialog;
@@ -87,6 +99,7 @@ internal sealed class GtkFileDialog : IDisposable
     {
         _model = model;
         _clientGuid = model.ClientGuid;
+        _addToRecent = model.AddToRecent;
         _ownerLifetime = new(model.DialogOwner);
         try
         {
@@ -143,7 +156,7 @@ internal sealed class GtkFileDialog : IDisposable
     {
         get
         {
-            var result = GetSelectedNames();
+            var result = _acceptedFolders is null ? GetSelectedNames() : new List<string>(_acceptedFolders);
             ResolveSelectedFolderLinks(result);
             return [.. result];
         }
@@ -161,6 +174,7 @@ internal sealed class GtkFileDialog : IDisposable
         try
         {
             _navigationRoot?.Disconnect(_dialog);
+            _folderNameEntry?.Disconnect(_dialog);
             NativeMethods.Destroy(_dialog);
             _dialog = 0;
             GC.KeepAlive(_handlers);
@@ -182,8 +196,28 @@ internal sealed class GtkFileDialog : IDisposable
     /// <returns>Whether a selection was submitted.</returns>
     internal bool Show()
     {
+        _acceptedFolders = null;
         while (!_ownerLifetime.IsCancelled && RunChooser() == Accept && !_ownerLifetime.IsCancelled)
         {
+            if (_folderNameEntry is not null)
+            {
+                var valid = TryGetFolderSelection(out var names);
+                CheckCallbacks();
+                if (_ownerLifetime.IsCancelled)
+                {
+                    return false;
+                }
+
+                if (!valid)
+                {
+                    Message("Path does not exist.");
+                    continue;
+                }
+
+                _acceptedFolders = names;
+                return true;
+            }
+
             if (_navigationRoot is null || SelectionWithinRoot(GetSelectedNames()))
             {
                 return true;
@@ -206,7 +240,15 @@ internal sealed class GtkFileDialog : IDisposable
 
     /// <summary>Remembers a location only after the application accepts it.</summary>
     /// <param name="names">The accepted item paths.</param>
-    internal void RememberAcceptedSelection(string[] names) => RememberDirectory(names);
+    internal void RememberAcceptedSelection(string[] names)
+    {
+        if (_model is OpenFolderDialog && _addToRecent)
+        {
+            GtkRecentFolders.AddAccepted(names);
+        }
+
+        RememberDirectory(names);
+    }
 
     /// <summary>Checks a directory without allowing lossy Unix path encoding.</summary>
     /// <param name="path">The directory path, if any.</param>
@@ -276,7 +318,38 @@ internal sealed class GtkFileDialog : IDisposable
             GtkX11Parent.Apply(_dialog, _x11Parent);
         }
 
-        return GtkDialogLoop.Run(_dialog, _navigationRoot is null ? null : _navigationRoot.ThrowIfFailed, _ownerLifetime);
+        var response = GtkDialogLoop.Run(_dialog, CheckCallbacks, _ownerLifetime);
+        return response == FolderAccept && _folderNameEntry is not null ? Accept : response;
+    }
+
+    /// <summary>Rethrows failures captured by GTK callbacks on the managed event pump.</summary>
+    private void CheckCallbacks()
+    {
+        _navigationRoot?.ThrowIfFailed();
+        _folderNameEntry?.ThrowIfFailed();
+    }
+
+    /// <summary>Resolves and validates the folder selection without closing the chooser on invalid input.</summary>
+    /// <param name="names">The validated paths.</param>
+    /// <returns>Whether every selected folder exists.</returns>
+    private bool TryGetFolderSelection(out string[] names)
+    {
+        try
+        {
+            var selection = _folderNameEntry!.GetSelection(_dialog, GetSelectedNames());
+            if (selection.Count != 0 && !selection.Exists(static name => !DirectoryExists(name)))
+            {
+                names = [.. selection];
+                return true;
+            }
+        }
+        catch (Exception exception) when (exception is ArgumentException or NotSupportedException or PathTooLongException)
+        {
+            // Invalid user-entered paths are handled like other missing paths.
+        }
+
+        names = [];
+        return false;
     }
 
     /// <summary>Reads and releases the native selected path list.</summary>
@@ -356,12 +429,19 @@ internal sealed class GtkFileDialog : IDisposable
             OpenFolderDialog => "_Select",
             _ => "_Open",
         };
-        _ = NativeMethods.AddButton(_dialog, acceptLabel, Accept);
-        NativeMethods.DefaultResponse(_dialog, Accept);
+        var acceptResponse = _model is OpenFolderDialog ? FolderAccept : Accept;
+        _ = NativeMethods.AddButton(_dialog, acceptLabel, acceptResponse);
+        NativeMethods.DefaultResponse(_dialog, acceptResponse);
         NativeMethods.Modal(_dialog, 1);
         NativeMethods.LocalOnly(_dialog, 1);
         NativeMethods.Multiple(_dialog, _model is OpenFileDialog { Multiselect: true } or OpenFolderDialog { Multiselect: true } ? 1 : 0);
         NativeMethods.ShowHidden(_dialog, _model.ShowHiddenItems ? 1 : 0);
+        if (_model is OpenFolderDialog folderDialog)
+        {
+            GtkFileSystemPath.Validate(folderDialog.FolderName);
+            _folderNameEntry = new(_dialog, folderDialog.FolderName);
+        }
+
         if (_model is FileDialog fileDialog)
         {
             ConfigureFilters(fileDialog);
@@ -422,7 +502,6 @@ internal sealed class GtkFileDialog : IDisposable
         var name = _model switch
         {
             FileDialog fileDialog => fileDialog.FileName,
-            OpenFolderDialog folderDialog => folderDialog.FolderName,
             _ => string.Empty,
         };
 

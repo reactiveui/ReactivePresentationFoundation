@@ -1,0 +1,394 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+using System.IO;
+using System.Runtime.InteropServices;
+using Microsoft.Win32;
+
+namespace RPF.Presentation.Tests;
+
+/// <summary>Exercises real GTK chooser windows on an isolated Linux display.</summary>
+public sealed partial class FileDialogNativeTests
+{
+    /// <summary>Starts the native path scenarios on the GTK owner thread.</summary>
+    /// <param name="root">The temporary root.</param>
+    /// <param name="initialName">An existing folder outside the displayed directory.</param>
+    /// <param name="initialDirectory">The displayed directory.</param>
+    /// <returns>The assertion task.</returns>
+    private static async Task VerifyAllFolderPaths(string root, string initialName, string initialDirectory)
+    {
+        var names = VerifyFolderNameEntry(root, initialName, initialDirectory);
+        var paths = VerifyPathScenarios(root);
+        var recent = VerifyFolderRecentItems(root);
+        await names;
+        await paths;
+        await recent;
+    }
+
+    /// <summary>Verifies that the initial name and displayed directory remain independent.</summary>
+    /// <param name="root">The temporary root.</param>
+    /// <param name="initialName">An existing Unicode folder outside the displayed directory.</param>
+    /// <param name="initialDirectory">The displayed directory.</param>
+    /// <returns>The assertion task.</returns>
+    private static async Task VerifyFolderNameEntry(string root, string initialName, string initialDirectory)
+    {
+        var child = Directory.CreateDirectory(Path.Combine(initialDirectory, "child 日本語")).FullName;
+        var accepted = ExerciseFolderNameEntry(initialName, initialDirectory, child, selectChild: false, veto: false, cancel: false, multi: false);
+        var selected = ExerciseFolderNameEntry(initialName, initialDirectory, child, selectChild: true, veto: false, cancel: false, multi: false);
+        var retry = ExerciseFolderNameEntry(initialName, initialDirectory, child, selectChild: false, veto: true, cancel: false, multi: false);
+        var cancelled = ExerciseFolderNameEntry(initialName, initialDirectory, child, selectChild: false, veto: false, cancel: true, multi: false);
+        var multiple = ExerciseFolderNameEntry(initialName, initialDirectory, child, selectChild: false, veto: false, cancel: false, multi: true);
+        var missing = ExerciseMissingFolderName(Path.Combine(root, "missing name"), initialDirectory);
+        var typed = ExerciseTypedFolderName(initialName, initialDirectory, Path.GetFileName(child), enter: false);
+        var entered = ExerciseTypedFolderName(initialName, initialDirectory, Path.GetFileName(child), enter: true);
+        var cleared = ExerciseSelectionThenClear(initialName, initialDirectory, child, clearEntry: true);
+        var deselected = ExerciseSelectionThenClear(initialName, initialDirectory, child, clearEntry: false);
+
+        foreach (var observation in new[] { accepted, selected, retry, cancelled, multiple })
+        {
+            await Assert.That(observation.Directory).IsEqualTo(initialDirectory);
+            await Assert.That(observation.InitialText).IsEqualTo(initialName);
+        }
+
+        await Assert.That(accepted.Result).IsTrue();
+        await Assert.That(accepted.Name).IsEqualTo(initialName);
+        await Assert.That(accepted.Events.SequenceEqual(new[] { initialName })).IsTrue();
+        await Assert.That(selected.Result).IsTrue();
+        await Assert.That(selected.SelectedText).IsEqualTo(Path.GetFileName(child));
+        await Assert.That(selected.Name).IsEqualTo(child);
+        await Assert.That(selected.Events.SequenceEqual(new[] { child })).IsTrue();
+        await Assert.That(retry.Result).IsTrue();
+        await Assert.That(retry.Name).IsEqualTo(initialName);
+        await Assert.That(retry.Events.SequenceEqual(new[] { initialName, initialName })).IsTrue();
+        await Assert.That(cancelled.Result).IsFalse();
+        await Assert.That(cancelled.Name).IsEqualTo(initialName);
+        await Assert.That(cancelled.Events.Length).IsEqualTo(0);
+        await Assert.That(multiple.Result).IsTrue();
+        await Assert.That(multiple.Name).IsEqualTo(initialName);
+        await Assert.That(multiple.Names.SequenceEqual(new[] { initialName })).IsTrue();
+        await Assert.That(multiple.Events.SequenceEqual(new[] { initialName })).IsTrue();
+        await Assert.That(missing.MessageShown).IsTrue();
+        await Assert.That(missing.Result).IsFalse();
+        await Assert.That(missing.Name).IsEqualTo(missing.Path);
+        await Assert.That(missing.EventCount).IsEqualTo(0);
+        await Assert.That(typed.Result).IsTrue();
+        await Assert.That(typed.Name).IsEqualTo(child);
+        await Assert.That(typed.Observed).IsEqualTo(child);
+        await Assert.That(entered.Result).IsTrue();
+        await Assert.That(entered.Name).IsEqualTo(child);
+        await Assert.That(entered.Observed).IsEqualTo(child);
+        await Assert.That(cleared).IsEqualTo(initialDirectory);
+        await Assert.That(deselected).IsEqualTo(child);
+    }
+
+    /// <summary>Checks editing or deselecting after a native child selection.</summary>
+    /// <param name="initialName">The initial name hint.</param>
+    /// <param name="directory">The initial directory.</param>
+    /// <param name="child">The selected child.</param>
+    /// <param name="clearEntry">Whether to clear the entry instead of deselecting.</param>
+    /// <returns>The accepted folder.</returns>
+    private static string ExerciseSelectionThenClear(string initialName, string directory, string child, bool clearEntry)
+    {
+        var dialog = new OpenFolderDialog { InitialDirectory = directory, FolderName = initialName, AddToRecent = false };
+        _ = Drive(() => dialog.ShowDialog(), (window, message, tick) =>
+        {
+            if (message || tick < SelectionTick)
+            {
+                return;
+            }
+
+            var entry = FindFolderNameEntry(window);
+            if (entry == 0)
+            {
+                return;
+            }
+
+            _ = Call("SetFileName", window, child);
+            if (!SelectedNames(window).Contains(child, StringComparer.Ordinal))
+            {
+                return;
+            }
+
+            if (clearEntry)
+            {
+                _ = Call("SetEntryText", entry, string.Empty);
+            }
+            else
+            {
+                _ = Call("UnselectAllFolders", window);
+            }
+
+            ClickFolderSelect(window);
+        });
+        return dialog.FolderName;
+    }
+
+    /// <summary>Edits a relative name and submits it using the chooser's actual button.</summary>
+    /// <param name="initialName">The original name hint.</param>
+    /// <param name="directory">The chooser's initial directory.</param>
+    /// <param name="relativeName">The relative folder to type.</param>
+    /// <param name="enter">Whether to activate the entry instead of clicking Select.</param>
+    /// <returns>The accepted name and callback observation.</returns>
+    private static (bool? Result, string Name, string? Observed) ExerciseTypedFolderName(string initialName, string directory, string relativeName, bool enter)
+    {
+        var dialog = new OpenFolderDialog { InitialDirectory = directory, FolderName = initialName, AddToRecent = false };
+        string? observed = null;
+        dialog.FolderOk += (_, _) => observed = dialog.FolderName;
+        var result = Drive(() => dialog.ShowDialog(), (window, message, tick) =>
+        {
+            if (message || tick < SelectionTick)
+            {
+                return;
+            }
+
+            var entry = FindFolderNameEntry(window);
+            if (entry == 0)
+            {
+                return;
+            }
+
+            _ = Call("SetEntryText", entry, relativeName);
+            if (enter)
+            {
+                _ = NativeMethods.ActivateWidget(entry);
+            }
+            else
+            {
+                ClickFolderSelect(window);
+            }
+        });
+        return (result, dialog.FolderName, observed);
+    }
+
+    /// <summary>Drives a chooser with an initial folder name and observes the native controls.</summary>
+    /// <param name="initialName">The initial absolute folder name.</param>
+    /// <param name="initialDirectory">The displayed directory.</param>
+    /// <param name="child">A child selected in one scenario.</param>
+    /// <param name="selectChild">Whether to select the child.</param>
+    /// <param name="veto">Whether to veto the first acceptance.</param>
+    /// <param name="cancel">Whether to cancel the chooser.</param>
+    /// <param name="multi">Whether multiple selection is enabled.</param>
+    /// <returns>The native and public observations.</returns>
+    private static (bool? Result, string? Directory, string? InitialText, string? SelectedText, string Name, string[] Names, string[] Events) ExerciseFolderNameEntry(
+        string initialName,
+        string initialDirectory,
+        string child,
+        bool selectChild,
+        bool veto,
+        bool cancel,
+        bool multi)
+    {
+        var dialog = new OpenFolderDialog { InitialDirectory = initialDirectory, FolderName = initialName, Multiselect = multi, AddToRecent = false };
+        var events = new List<string>();
+        dialog.FolderOk += (_, args) =>
+        {
+            events.Add(dialog.FolderName);
+            args.Cancel = veto && events.Count == 1;
+        };
+        string? directory = null;
+        string? initialText = null;
+        string? selectedText = null;
+        var initialized = false;
+        var result = Drive(() => dialog.ShowDialog(), (window, message, tick) =>
+        {
+            if (message || tick < SelectionTick)
+            {
+                return;
+            }
+
+            var entry = FindFolderNameEntry(window);
+            if (entry == 0)
+            {
+                return;
+            }
+
+            if (!initialized)
+            {
+                directory = CurrentFolder(window);
+                initialText = EntryText(entry);
+                initialized = true;
+            }
+
+            if (cancel)
+            {
+                NativeMethods.Respond(window, Cancel);
+                return;
+            }
+
+            if (selectChild)
+            {
+                _ = Call("SetFileName", window, child);
+                if (!SelectedNames(window).Contains(child, StringComparer.Ordinal))
+                {
+                    return;
+                }
+
+                selectedText = EntryText(entry);
+            }
+
+            ClickFolderSelect(window);
+        });
+        return (result, directory, initialText, selectedText, dialog.FolderName, dialog.FolderNames, [.. events]);
+    }
+
+    /// <summary>Checks that a missing typed folder produces an error and keeps the chooser open.</summary>
+    /// <param name="path">The nonexistent initial name.</param>
+    /// <param name="initialDirectory">The displayed directory.</param>
+    /// <returns>The observed error and dialog state.</returns>
+    private static (bool? Result, bool MessageShown, string Name, string Path, int EventCount) ExerciseMissingFolderName(string path, string initialDirectory)
+    {
+        var dialog = new OpenFolderDialog { InitialDirectory = initialDirectory, FolderName = path, AddToRecent = false };
+        var eventCount = 0;
+        dialog.FolderOk += (_, _) => eventCount++;
+        var attempted = false;
+        var messageShown = false;
+        var result = Drive(() => dialog.ShowDialog(), (window, message, tick) =>
+        {
+            if (message)
+            {
+                messageShown = true;
+                NativeMethods.Respond(window, Okay);
+            }
+            else if (messageShown)
+            {
+                NativeMethods.Respond(window, Cancel);
+            }
+            else if (!attempted && tick >= SelectionTick && FindFolderNameEntry(window) != 0)
+            {
+                attempted = true;
+                ClickFolderSelect(window);
+            }
+        });
+        return (result, messageShown, dialog.FolderName, path, eventCount);
+    }
+
+    /// <summary>Finds the named entry in the chooser's extra widget.</summary>
+    /// <param name="chooser">The native chooser.</param>
+    /// <returns>The entry, or zero if it is absent.</returns>
+    private static nint FindFolderNameEntry(nint chooser) => FindNamedEntry(NativeMethods.ExtraWidget(chooser));
+
+    /// <summary>Recursively finds the folder name entry in a GTK widget tree.</summary>
+    /// <param name="widget">The current widget.</param>
+    /// <returns>The entry, or zero.</returns>
+    private static nint FindNamedEntry(nint widget)
+    {
+        if (widget == 0)
+        {
+            return 0;
+        }
+
+        if (NativeMethods.IsInstance(widget, NativeMethods.EntryType()) != 0 &&
+            Marshal.PtrToStringUTF8(NativeMethods.WidgetName(widget)) == "rpf-folder-name")
+        {
+            return widget;
+        }
+
+        if (NativeMethods.IsInstance(widget, NativeMethods.ContainerType()) == 0)
+        {
+            return 0;
+        }
+
+        var children = NativeMethods.ContainerChildren(widget);
+        try
+        {
+            for (var node = children; node != 0; node = Marshal.ReadIntPtr(node, IntPtr.Size))
+            {
+                var result = FindNamedEntry(Marshal.ReadIntPtr(node));
+                if (result != 0)
+                {
+                    return result;
+                }
+            }
+
+            return 0;
+        }
+        finally
+        {
+            NativeMethods.FreeWindows(children);
+        }
+    }
+
+    /// <summary>Reads the GTK entry text.</summary>
+    /// <param name="entry">The entry.</param>
+    /// <returns>The UTF-8 text.</returns>
+    private static string? EntryText(nint entry) => Marshal.PtrToStringUTF8(NativeMethods.EntryText(entry));
+
+    /// <summary>Clicks the chooser's Select button.</summary>
+    /// <param name="chooser">The chooser.</param>
+    private static void ClickFolderSelect(nint chooser)
+    {
+        const int FolderSelectResponse = 1;
+        var button = NativeMethods.ResponseWidget(chooser, FolderSelectResponse);
+        if (button == 0)
+        {
+            throw new InvalidOperationException("The folder chooser has no Select button.");
+        }
+
+        NativeMethods.ClickButton(button);
+    }
+
+    /// <summary>Declares GTK widget inspection operations.</summary>
+    private static partial class NativeMethods
+    {
+        /// <summary>Gets the chooser's extra widget.</summary>
+        /// <param name="chooser">The chooser.</param>
+        /// <returns>The extra widget.</returns>
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libgtk-3.so.0", EntryPoint = "gtk_file_chooser_get_extra_widget")]
+        internal static partial nint ExtraWidget(nint chooser);
+
+        /// <summary>Gets the GTK entry type.</summary>
+        /// <returns>The entry type.</returns>
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libgtk-3.so.0", EntryPoint = "gtk_entry_get_type")]
+        internal static partial nint EntryType();
+
+        /// <summary>Gets the GTK container type.</summary>
+        /// <returns>The container type.</returns>
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libgtk-3.so.0", EntryPoint = "gtk_container_get_type")]
+        internal static partial nint ContainerType();
+
+        /// <summary>Gets a list of child widgets.</summary>
+        /// <param name="container">The container.</param>
+        /// <returns>The owned list of children.</returns>
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libgtk-3.so.0", EntryPoint = "gtk_container_get_children")]
+        internal static partial nint ContainerChildren(nint container);
+
+        /// <summary>Gets the GTK widget name.</summary>
+        /// <param name="widget">The widget.</param>
+        /// <returns>The borrowed UTF-8 name.</returns>
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libgtk-3.so.0", EntryPoint = "gtk_widget_get_name")]
+        internal static partial nint WidgetName(nint widget);
+
+        /// <summary>Gets the entry's text.</summary>
+        /// <param name="entry">The entry.</param>
+        /// <returns>The borrowed UTF-8 text.</returns>
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libgtk-3.so.0", EntryPoint = "gtk_entry_get_text")]
+        internal static partial nint EntryText(nint entry);
+
+        /// <summary>Finds a button by its response.</summary>
+        /// <param name="dialog">The dialog.</param>
+        /// <param name="response">The response identifier.</param>
+        /// <returns>The response widget.</returns>
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libgtk-3.so.0", EntryPoint = "gtk_dialog_get_widget_for_response")]
+        internal static partial nint ResponseWidget(nint dialog, int response);
+
+        /// <summary>Activates a button.</summary>
+        /// <param name="button">The button.</param>
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libgtk-3.so.0", EntryPoint = "gtk_button_clicked")]
+        internal static partial void ClickButton(nint button);
+
+        /// <summary>Activates a widget, as when pressing Enter in an entry.</summary>
+        /// <param name="widget">The widget.</param>
+        /// <returns>Whether the widget was activated.</returns>
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libgtk-3.so.0", EntryPoint = "gtk_widget_activate")]
+        internal static partial int ActivateWidget(nint widget);
+    }
+}

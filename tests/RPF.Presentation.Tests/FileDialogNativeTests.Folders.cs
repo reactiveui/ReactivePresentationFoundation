@@ -45,7 +45,7 @@ public sealed partial class FileDialogNativeTests
             var fileRoots = CheckFileRootSelections(root.FullName);
             var recent = ObserveRecentSettings(root.FullName);
             var history = ExerciseSharedHistory(root.FullName, first, second);
-            await VerifyPathScenarios(root.FullName);
+            await VerifyAllFolderPaths(root.FullName, first, second);
             await VerifySingleFolder(single, first);
             await VerifyRootStarts(rootStarts, root.FullName);
             await Assert.That(rememberedAfterAccept).IsEqualTo(first);

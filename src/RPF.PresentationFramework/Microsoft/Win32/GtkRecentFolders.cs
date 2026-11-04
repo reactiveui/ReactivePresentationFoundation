@@ -1,0 +1,291 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+using System.Diagnostics;
+using System.IO;
+using System.Runtime.InteropServices;
+using System.Windows.Threading;
+
+namespace Microsoft.Win32;
+
+/// <summary>Records accepted folders using the GTK recent-files manager.</summary>
+internal static class GtkRecentFolders
+{
+    /// <summary>The GTK recent-manager changed callback signature.</summary>
+    /// <param name="manager">The emitting manager.</param>
+    /// <param name="data">The callback data.</param>
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+    private delegate void ChangedHandler(nint manager, nint data);
+
+    /// <summary>Records accepted local folders without changing GTK's global settings.</summary>
+    /// <param name="names">The accepted absolute paths.</param>
+    /// <remarks>Call on the GTK owner thread after the application accepts the selection.</remarks>
+    internal static void AddAccepted(string[] names)
+    {
+        try
+        {
+            var dispatcher = Dispatcher.CurrentDispatcher;
+            if (dispatcher.HasShutdownStarted || !RecentFilesEnabled())
+            {
+                return;
+            }
+
+            var manager = NativeMethods.GetDefaultRecentManager();
+            if (manager == 0)
+            {
+                return;
+            }
+
+            var program = Marshal.PtrToStringUTF8(NativeMethods.GetProgramName());
+            if (string.IsNullOrEmpty(program))
+            {
+                program = AppDomain.CurrentDomain.FriendlyName;
+            }
+
+            var application = Marshal.PtrToStringUTF8(NativeMethods.GetApplicationName());
+            if (string.IsNullOrEmpty(application))
+            {
+                application = program;
+            }
+
+            var mime = Marshal.StringToCoTaskMemUTF8("inode/directory");
+            var appName = Marshal.StringToCoTaskMemUTF8(application);
+            var appExec = Marshal.StringToCoTaskMemUTF8($"{program} %u");
+            try
+            {
+                RegisterFolders(dispatcher, manager, names, mime, appName, appExec);
+            }
+            finally
+            {
+                Marshal.FreeCoTaskMem(mime);
+                Marshal.FreeCoTaskMem(appName);
+                Marshal.FreeCoTaskMem(appExec);
+            }
+        }
+        catch (Exception exception) when (IsBestEffortFailure(exception))
+        {
+            // Recent history is best effort and must not invalidate an accepted selection.
+        }
+    }
+
+    /// <summary>Registers the folders and schedules GTK's delayed write.</summary>
+    /// <param name="dispatcher">The GTK owner dispatcher.</param>
+    /// <param name="manager">The borrowed recent manager.</param>
+    /// <param name="names">The selected paths.</param>
+    /// <param name="mime">The borrowed MIME type.</param>
+    /// <param name="appName">The borrowed application name.</param>
+    /// <param name="appExec">The borrowed application command line.</param>
+    private static unsafe void RegisterFolders(Dispatcher dispatcher, nint manager, string[] names, nint mime, nint appName, nint appExec)
+    {
+        // GtkRecentData has six pointers followed by a gboolean. The final zeroed
+        // pointer-sized slot supplies the boolean and native tail padding.
+        Span<nint> data = stackalloc nint[7];
+        data.Clear();
+        data[2] = mime;
+        data[3] = appName;
+        data[4] = appExec;
+        fixed (nint* dataPointer = data)
+        {
+            var pump = new RecentChangePump(dispatcher, manager);
+            try
+            {
+                foreach (var name in names)
+                {
+                    AddFolder(manager, name, (nint)dataPointer, pump);
+                }
+            }
+            finally
+            {
+                pump.StartOrDispose();
+            }
+        }
+    }
+
+    /// <summary>Identifies failures that must not invalidate an accepted selection.</summary>
+    /// <param name="exception">The failure to inspect.</param>
+    /// <returns>Whether the failure can be ignored for recent history.</returns>
+    private static bool IsBestEffortFailure(Exception exception) => exception is DllNotFoundException or EntryPointNotFoundException or BadImageFormatException or IOException or ArgumentException;
+
+    /// <summary>Checks GTK's current setting without changing it.</summary>
+    /// <returns>Whether recent files are enabled.</returns>
+    private static bool RecentFilesEnabled()
+    {
+        var settings = NativeMethods.GetDefaultGtkSettings();
+        if (settings == 0)
+        {
+            return false;
+        }
+
+        NativeMethods.GetBooleanProperty(settings, "gtk-recent-files-enabled", out var enabled, 0);
+        return enabled != 0;
+    }
+
+    /// <summary>Adds one folder using its Unix filename bytes, not a display-name conversion.</summary>
+    /// <param name="manager">The borrowed GTK manager.</param>
+    /// <param name="name">The absolute folder path.</param>
+    /// <param name="data">The recent item metadata.</param>
+    /// <param name="pump">The pending write observer.</param>
+    private static void AddFolder(nint manager, string name, nint data, RecentChangePump pump)
+    {
+        if (string.IsNullOrEmpty(name) || name.Contains('\0'))
+        {
+            return;
+        }
+
+        GtkFileSystemPath.Validate(name);
+        var uri = NativeMethods.FilenameToUri(name, 0, 0);
+        if (uri == 0)
+        {
+            return;
+        }
+
+        try
+        {
+            pump.BeforeAdd();
+            if (NativeMethods.AddRecentItemFull(manager, uri, data) != 0)
+            {
+                pump.ItemAdded();
+            }
+        }
+        finally
+        {
+            NativeMethods.Free(uri);
+        }
+    }
+
+    /// <summary>Allows GTK's delayed recent-manager write to run on its owning thread.</summary>
+    private sealed class RecentChangePump
+    {
+        /// <summary>Limits each dispatcher tick to a bounded number of native events.</summary>
+        private const int EventBurst = 128;
+
+        /// <summary>The interval between nonblocking pump iterations.</summary>
+        private const int PumpIntervalMilliseconds = 10;
+
+        /// <summary>The maximum time for the delayed GTK notification.</summary>
+        private const int TimeoutSeconds = 2;
+
+        /// <summary>The owning dispatcher.</summary>
+        private readonly Dispatcher _dispatcher;
+
+        /// <summary>The borrowed default recent manager.</summary>
+        private readonly nint _manager;
+
+        /// <summary>The dispatcher pump timer.</summary>
+        private readonly DispatcherTimer _timer;
+
+        /// <summary>Roots the callback until the signal is disconnected.</summary>
+        private readonly ChangedHandler _handler;
+
+        /// <summary>The native signal connection.</summary>
+        private readonly nuint _signal;
+
+        /// <summary>The monotonic start time.</summary>
+        private readonly long _started = Stopwatch.GetTimestamp();
+
+        /// <summary>Whether at least one item was registered.</summary>
+        private bool _added;
+
+        /// <summary>Whether the manager emitted its changed signal after the last addition.</summary>
+        private bool _changed;
+
+        /// <summary>Whether the observer has been disconnected.</summary>
+        private bool _disposed;
+
+        /// <summary>Initializes a new instance of the <see cref="RecentChangePump"/> class.</summary>
+        /// <param name="dispatcher">The owning dispatcher.</param>
+        /// <param name="manager">The borrowed GTK manager.</param>
+        internal RecentChangePump(Dispatcher dispatcher, nint manager)
+        {
+            _dispatcher = dispatcher;
+            _manager = manager;
+            _timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(PumpIntervalMilliseconds) };
+            _timer.Tick += OnTick;
+            _handler = OnChanged;
+
+            // Connect after GTK's class handler so the signal observes its completed write.
+            _signal = NativeMethods.Connect(manager, "changed", Marshal.GetFunctionPointerForDelegate(_handler), 0, 0, 1);
+        }
+
+        /// <summary>Tracks changes following the next registration.</summary>
+        internal void BeforeAdd() => _changed = false;
+
+        /// <summary>Records a successful registration.</summary>
+        internal void ItemAdded() => _added = true;
+
+        /// <summary>Starts the pump when a write remains pending.</summary>
+        internal void StartOrDispose()
+        {
+            if (!_added || _changed || _dispatcher.HasShutdownStarted || _signal == 0)
+            {
+                Dispose();
+                return;
+            }
+
+            _dispatcher.ShutdownStarted += OnShutdown;
+            _timer.Start();
+        }
+
+        /// <summary>Records completion of GTK's changed handler.</summary>
+        /// <param name="manager">The emitting manager.</param>
+        /// <param name="data">The callback data.</param>
+        private void OnChanged(nint manager, nint data) => _changed = true;
+
+        /// <summary>Releases the observer during dispatcher shutdown.</summary>
+        /// <param name="sender">The dispatcher.</param>
+        /// <param name="e">The event data.</param>
+        private void OnShutdown(object? sender, EventArgs e) => Dispose();
+
+        /// <summary>Pumps ready native events without blocking.</summary>
+        /// <param name="sender">The timer.</param>
+        /// <param name="e">The event data.</param>
+        private void OnTick(object? sender, EventArgs e)
+        {
+            try
+            {
+                if (_dispatcher.HasShutdownStarted || !RecentFilesEnabled() || Stopwatch.GetElapsedTime(_started) >= TimeSpan.FromSeconds(TimeoutSeconds))
+                {
+                    Dispose();
+                    return;
+                }
+
+                for (var count = 0; count < EventBurst && !_changed; count++)
+                {
+                    if (NativeMethods.IterateMainContext(0, 0) == 0)
+                    {
+                        break;
+                    }
+                }
+
+                if (_changed)
+                {
+                    Dispose();
+                }
+            }
+            catch (Exception exception) when (IsBestEffortFailure(exception))
+            {
+                Dispose();
+            }
+        }
+
+        /// <summary>Stops the timer and disconnects the native signal.</summary>
+        private void Dispose()
+        {
+            if (_disposed)
+            {
+                return;
+            }
+
+            _disposed = true;
+            _timer.Stop();
+            _timer.Tick -= OnTick;
+            _dispatcher.ShutdownStarted -= OnShutdown;
+            if (_signal != 0)
+            {
+                NativeMethods.Disconnect(_manager, _signal);
+            }
+
+            GC.KeepAlive(_handler);
+        }
+    }
+}

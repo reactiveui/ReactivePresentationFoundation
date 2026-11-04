@@ -1,0 +1,191 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+using System.Diagnostics;
+using System.IO;
+using System.Windows.Threading;
+using System.Xml;
+using System.Xml.Linq;
+using Microsoft.Win32;
+
+namespace RPF.Presentation.Tests;
+
+/// <summary>Exercises real GTK chooser windows on an isolated Linux display.</summary>
+public sealed partial class FileDialogNativeTests
+{
+    /// <summary>Seeds the isolated default database before GTK creates its recent manager.</summary>
+    /// <param name="dataDirectory">The validated, initially empty XDG data directory.</param>
+    private static void SeedFolderRecentPersistence(string dataDirectory) =>
+        SeedRecent(Path.Combine(dataDirectory, "recently-used.xbel"), new Uri(dataDirectory).AbsoluteUri);
+
+    /// <summary>Checks that accepted folder history reaches disk after the chooser has closed.</summary>
+    /// <param name="dataDirectory">The validated isolated XDG data directory.</param>
+    /// <returns>The assertion task, which can be awaited after the GTK thread exits.</returns>
+    private static async Task VerifyFolderRecentPersistence(string dataDirectory)
+    {
+        var root = Directory.CreateTempSubdirectory("rpf-recent-persistence-");
+        try
+        {
+            var enabled = Directory.CreateDirectory(Path.Combine(root.FullName, "enabled")).FullName;
+            var disabled = Directory.CreateDirectory(Path.Combine(root.FullName, "disabled")).FullName;
+            var vetoed = Directory.CreateDirectory(Path.Combine(root.FullName, "vetoed")).FullName;
+            var file = Path.Combine(dataDirectory, "recently-used.xbel");
+            var sentinel = new Uri(dataDirectory).AbsoluteUri;
+
+            var accepted = SelectFolderForPersistence(root.FullName, enabled, addToRecent: true, veto: false);
+
+            // This frame pumps only RPF work. The test never calls a GLib iteration API.
+            var afterAccepted = ObservePersistedBookmarks(file);
+            var acceptedAgain = SelectFolderForPersistence(root.FullName, enabled, addToRecent: true, veto: false);
+            var rejectedByOption = SelectFolderForPersistence(root.FullName, disabled, addToRecent: false, veto: false);
+            var rejectedByHandler = SelectFolderForPersistence(root.FullName, vetoed, addToRecent: true, veto: true);
+            var afterRejections = ObservePersistedBookmarks(file);
+
+            await Assert.That(accepted.Result).IsTrue();
+            await Assert.That(accepted.Selected).IsEqualTo(enabled);
+            await Assert.That(BookmarkCount(afterAccepted, new Uri(enabled).AbsoluteUri)).IsEqualTo(1);
+            await Assert.That(BookmarkCount(afterAccepted, sentinel)).IsEqualTo(1);
+            await Assert.That(acceptedAgain.Result).IsTrue();
+            await Assert.That(acceptedAgain.Selected).IsEqualTo(enabled);
+            await Assert.That(rejectedByOption.Result).IsTrue();
+            await Assert.That(rejectedByOption.Selected).IsEqualTo(disabled);
+            await Assert.That(rejectedByHandler.Result).IsFalse();
+            await Assert.That(rejectedByHandler.Vetoes).IsEqualTo(1);
+            await Assert.That(BookmarkCount(afterRejections, new Uri(enabled).AbsoluteUri)).IsEqualTo(1);
+            await Assert.That(BookmarkCount(afterRejections, sentinel)).IsEqualTo(1);
+            await Assert.That(BookmarkCount(afterRejections, new Uri(disabled).AbsoluteUri)).IsEqualTo(0);
+            await Assert.That(BookmarkCount(afterRejections, new Uri(vetoed).AbsoluteUri)).IsEqualTo(0);
+        }
+        finally
+        {
+            root.Delete(recursive: true);
+        }
+    }
+
+    /// <summary>Selects a folder in the native chooser, optionally vetoing acceptance.</summary>
+    /// <param name="root">The initial folder.</param>
+    /// <param name="path">The child folder to select.</param>
+    /// <param name="addToRecent">Whether history is enabled for this dialog.</param>
+    /// <param name="veto">Whether the acceptance handler vetoes the selection.</param>
+    /// <returns>The dialog result, returned selection, and number of vetoes.</returns>
+    private static (bool? Result, string Selected, int Vetoes) SelectFolderForPersistence(string root, string path, bool addToRecent, bool veto)
+    {
+        var dialog = new OpenFolderDialog { InitialDirectory = root, AddToRecent = addToRecent };
+        var vetoes = 0;
+        dialog.FolderOk += (_, args) =>
+        {
+            if (!veto)
+            {
+                return;
+            }
+
+            vetoes++;
+            args.Cancel = true;
+        };
+        var prepared = false;
+        var result = Drive(() => dialog.ShowDialog(), (window, message, tick) =>
+        {
+            if (message || tick < SelectionTick)
+            {
+                return;
+            }
+
+            if (vetoes != 0)
+            {
+                NativeMethods.Respond(window, Cancel);
+                return;
+            }
+
+            if (FindFolderNameEntry(window) == 0)
+            {
+                return;
+            }
+
+            if (!prepared)
+            {
+                _ = Call("SetFileName", window, path);
+                prepared = SelectedNames(window).Contains(path, StringComparer.Ordinal);
+                return;
+            }
+
+            if (!SelectedNames(window).Contains(path, StringComparer.Ordinal))
+            {
+                return;
+            }
+
+            ClickFolderSelect(window);
+        });
+        return (result, dialog.FolderName, vetoes);
+    }
+
+    /// <summary>Waits a bounded time using the RPF dispatcher and reads the on-disk XBEL independently.</summary>
+    /// <param name="file">The isolated recent-items database.</param>
+    /// <returns>The final list of bookmark URIs.</returns>
+    private static string[] ObservePersistedBookmarks(string file)
+    {
+        const int ObservationMilliseconds = 4000;
+        var frame = new DispatcherFrame();
+        var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(TickMilliseconds) };
+        var started = Stopwatch.GetTimestamp();
+        timer.Tick += (_, _) =>
+        {
+            if (Stopwatch.GetElapsedTime(started).TotalMilliseconds < ObservationMilliseconds)
+            {
+                return;
+            }
+
+            frame.Continue = false;
+        };
+        try
+        {
+            timer.Start();
+            Dispatcher.PushFrame(frame);
+        }
+        finally
+        {
+            timer.Stop();
+        }
+
+        try
+        {
+            using var stream = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+            var bookmarks = new List<string>();
+            var root = XDocument.Load(stream).Root;
+            if (root is not null)
+            {
+                foreach (var element in root.Elements("bookmark"))
+                {
+                    var uri = (string?)element.Attribute("href");
+                    if (uri is not null)
+                    {
+                        bookmarks.Add(uri);
+                    }
+                }
+            }
+
+            return bookmarks.ToArray();
+        }
+        catch (Exception exception) when (exception is IOException or XmlException)
+        {
+            return [];
+        }
+    }
+
+    /// <summary>Counts a URI in the independently read bookmark file.</summary>
+    /// <param name="bookmarks">The persisted bookmark URIs.</param>
+    /// <param name="uri">The expected URI.</param>
+    /// <returns>The number of matching entries.</returns>
+    private static int BookmarkCount(string[] bookmarks, string uri)
+    {
+        var count = 0;
+        foreach (var value in bookmarks)
+        {
+            if (string.Equals(value, uri, StringComparison.Ordinal))
+            {
+                count++;
+            }
+        }
+
+        return count;
+    }
+}

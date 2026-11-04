@@ -1,0 +1,238 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+using System.IO;
+using System.Runtime.ExceptionServices;
+using System.Runtime.InteropServices;
+
+namespace Microsoft.Win32;
+
+/// <summary>Maintains a folder-name hint independently of the chooser's current directory.</summary>
+internal sealed class GtkFolderNameEntry
+{
+    /// <summary>Spacing between the label and the entry.</summary>
+    private const int EntrySpacing = 6;
+
+    /// <summary>The entry owned by the chooser.</summary>
+    private readonly nint _entry;
+
+    /// <summary>The chooser that owns the entry.</summary>
+    private readonly nint _chooser;
+
+    /// <summary>Keeps the selection callback alive.</summary>
+    private readonly SignalHandler _selectionChanged;
+
+    /// <summary>Keeps the entry callback alive.</summary>
+    private readonly SignalHandler _entryChanged;
+
+    /// <summary>The selection callback connection.</summary>
+    private readonly nuint _selectionSignal;
+
+    /// <summary>The entry callback connection.</summary>
+    private readonly nuint _entrySignal;
+
+    /// <summary>A failure caught at the unmanaged callback boundary.</summary>
+    private ExceptionDispatchInfo? _failure;
+
+    /// <summary>Whether an entry change is programmatic.</summary>
+    private bool _updating;
+
+    /// <summary>Whether the entry overrides the native selection.</summary>
+    private bool _useEntry;
+
+    /// <summary>The last child reflected in the name entry.</summary>
+    private string? _lastSelected;
+
+    /// <summary>Whether a native selection change is caused by editing the entry.</summary>
+    private bool _clearingSelection;
+
+    /// <summary>Initializes a new instance of the <see cref="GtkFolderNameEntry"/> class.</summary>
+    /// <param name="chooser">The native chooser.</param>
+    /// <param name="name">The initial folder-name hint.</param>
+    internal GtkFolderNameEntry(nint chooser, string name)
+    {
+        _chooser = chooser;
+        var box = NativeMethods.CreateBox(0, EntrySpacing);
+        var label = NativeMethods.CreateMnemonicLabel("Folder _name:");
+        _entry = NativeMethods.CreateEntry();
+        NativeMethods.SetWidgetName(_entry, "rpf-folder-name");
+        NativeMethods.SetMnemonicWidget(label, _entry);
+        NativeMethods.SetEntryActivatesDefault(_entry, 1);
+        NativeMethods.PackBox(box, label, 0, 0, 0);
+        NativeMethods.PackBox(box, _entry, 1, 1, 0);
+        NativeMethods.SetExtraWidget(chooser, box);
+        NativeMethods.SetEntryText(_entry, name);
+        _useEntry = name.Length != 0;
+        _selectionChanged = OnSelectionChanged;
+        _entryChanged = OnEntryChanged;
+        _selectionSignal = NativeMethods.Connect(chooser, "selection-changed", Marshal.GetFunctionPointerForDelegate(_selectionChanged), 0, 0, 0);
+        _entrySignal = NativeMethods.Connect(_entry, "changed", Marshal.GetFunctionPointerForDelegate(_entryChanged), 0, 0, 0);
+    }
+
+    /// <summary>A native GTK signal callback.</summary>
+    /// <param name="instance">The emitting widget.</param>
+    /// <param name="data">The native callback data.</param>
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+    private delegate void SignalHandler(nint instance, nint data);
+
+    /// <summary>Disconnects callbacks before the chooser is destroyed.</summary>
+    /// <param name="chooser">The native chooser.</param>
+    internal void Disconnect(nint chooser)
+    {
+        NativeMethods.Disconnect(chooser, _selectionSignal);
+        NativeMethods.Disconnect(_entry, _entrySignal);
+        GC.KeepAlive(_selectionChanged);
+        GC.KeepAlive(_entryChanged);
+    }
+
+    /// <summary>Rethrows a callback failure on the managed event pump.</summary>
+    internal void ThrowIfFailed() => _failure?.Throw();
+
+    /// <summary>Combines the entry and native selection into folder paths.</summary>
+    /// <param name="chooser">The native chooser.</param>
+    /// <param name="selected">The native selected paths.</param>
+    /// <returns>The resulting paths.</returns>
+    internal List<string> GetSelection(nint chooser, List<string> selected)
+    {
+        if (!_useEntry)
+        {
+            return GetNativeSelection(chooser, selected);
+        }
+
+        var text = Marshal.PtrToStringUTF8(NativeMethods.GetEntryText(_entry)) ?? string.Empty;
+        if (text.Length == 0)
+        {
+            return CurrentFolder(chooser) is { } folder ? [folder] : [];
+        }
+
+        GtkFileSystemPath.Validate(text);
+        return [Path.GetFullPath(text, CurrentFolder(chooser) ?? Environment.CurrentDirectory)];
+    }
+
+    /// <summary>Gets and releases the chooser's current folder.</summary>
+    /// <param name="chooser">The native chooser.</param>
+    /// <returns>The current folder, if available.</returns>
+    private static string? CurrentFolder(nint chooser)
+    {
+        var pointer = NativeMethods.GetCurrentFolder(chooser);
+        if (pointer == 0)
+        {
+            return null;
+        }
+
+        try
+        {
+            return GtkFileSystemPath.Decode(pointer);
+        }
+        finally
+        {
+            NativeMethods.Free(pointer);
+        }
+    }
+
+    /// <summary>Resolves the native selection while retaining a deselected name hint.</summary>
+    /// <param name="chooser">The native chooser.</param>
+    /// <param name="selected">The native selected paths.</param>
+    /// <returns>The resulting paths.</returns>
+    private List<string> GetNativeSelection(nint chooser, List<string> selected)
+    {
+        var folder = CurrentFolder(chooser);
+        if (_lastSelected is not null && folder is not null &&
+            string.Equals(Path.GetDirectoryName(_lastSelected), folder, StringComparison.Ordinal) &&
+            (selected.Count == 0 || (selected.Count == 1 && string.Equals(selected[0], folder, StringComparison.Ordinal))))
+        {
+            return [_lastSelected];
+        }
+
+        if (selected.Count == 0 && folder is not null)
+        {
+            selected.Add(folder);
+        }
+
+        return selected;
+    }
+
+    /// <summary>Reflects a native child selection in the entry.</summary>
+    /// <param name="chooser">The native chooser.</param>
+    /// <param name="data">The unused callback data.</param>
+    private void OnSelectionChanged(nint chooser, nint data)
+    {
+        if (_clearingSelection)
+        {
+            return;
+        }
+
+        try
+        {
+            var list = NativeMethods.GetFileNames(chooser);
+            try
+            {
+                if (list == 0)
+                {
+                    return;
+                }
+
+                var selected = GtkFileSystemPath.Decode(Marshal.ReadIntPtr(list));
+
+                // GTK can report the current folder itself while its initial model loads.
+                // That is not a user selection of a child and must not erase the hint.
+                if (string.Equals(selected, CurrentFolder(chooser), StringComparison.Ordinal))
+                {
+                    return;
+                }
+
+                _updating = true;
+                try
+                {
+                    NativeMethods.SetEntryText(_entry, Path.GetFileName(selected));
+                    _lastSelected = selected;
+                    _useEntry = false;
+                }
+                finally
+                {
+                    _updating = false;
+                }
+            }
+            finally
+            {
+                for (var node = list; node != 0; node = Marshal.ReadIntPtr(node, IntPtr.Size))
+                {
+                    NativeMethods.Free(Marshal.ReadIntPtr(node));
+                }
+
+                NativeMethods.FreeList(list);
+            }
+        }
+        catch (Exception exception)
+        {
+            _failure ??= ExceptionDispatchInfo.Capture(exception);
+        }
+    }
+
+    /// <summary>Uses manually edited text instead of the native selection.</summary>
+    /// <param name="entry">The native entry.</param>
+    /// <param name="data">The unused callback data.</param>
+    private void OnEntryChanged(nint entry, nint data)
+    {
+        if (_updating)
+        {
+            return;
+        }
+
+        try
+        {
+            _useEntry = true;
+            _lastSelected = null;
+            _clearingSelection = true;
+            NativeMethods.UnselectAllFolders(_chooser);
+        }
+        catch (Exception exception)
+        {
+            _failure ??= ExceptionDispatchInfo.Capture(exception);
+        }
+        finally
+        {
+            _clearingSelection = false;
+        }
+    }
+}

@@ -112,7 +112,10 @@ public sealed partial class FileDialogNativeTests
     /// <returns>The folder assertions to await after the GTK thread exits.</returns>
     private static Task ExecuteNativeScenarios()
     {
+        var dataDirectory = Environment.GetEnvironmentVariable("XDG_DATA_HOME")!;
+        SeedFolderRecentPersistence(dataDirectory);
         VerifyDependencyFailuresAndRetry();
+        var recentPersistence = VerifyFolderRecentPersistence(dataDirectory);
         var directory = Directory.CreateTempSubdirectory("rpf-native-file-dialog-");
         Task folderTests;
         try
@@ -141,7 +144,7 @@ public sealed partial class FileDialogNativeTests
             directory.Delete(recursive: true);
         }
 
-        return folderTests;
+        return Task.WhenAll(folderTests, recentPersistence);
     }
 
 #if FILE_DIALOG_CALLER_TESTS
