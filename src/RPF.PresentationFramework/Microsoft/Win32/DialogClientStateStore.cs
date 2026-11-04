@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 using System.IO;
 using System.Reflection;
+using System.Runtime.InteropServices;
 using System.Security;
 using System.Security.Cryptography;
 using System.Text;
@@ -24,7 +25,7 @@ internal sealed class DialogClientStateStore
     /// <summary>Rejects malformed UTF-8 and invalid input characters.</summary>
     private static readonly UTF8Encoding StrictUtf8 = new(false, true);
 
-    /// <summary>Serializes access to the fallback cache and disk.</summary>
+    /// <summary>Serializes fallback reconciliation and writes.</summary>
     private readonly Lock _gate = new();
 
     /// <summary>Failed writes and the first valid disk value observed after each failure.</summary>
@@ -36,13 +37,34 @@ internal sealed class DialogClientStateStore
     /// <summary>Identity used to isolate applications.</summary>
     private readonly string _applicationIdentity;
 
+    /// <summary>Reads persistent state outside the reconciliation gate.</summary>
+    private readonly Func<Guid, string?> _read;
+
+    /// <summary>Writes persistent state while holding the reconciliation gate.</summary>
+    private readonly Func<Guid, string, bool> _write;
+
+    /// <summary>Tracks sample versions only for clients with reads in flight.</summary>
+    private readonly Dictionary<Guid, ActiveReadState> _activeReads = new();
+
     /// <summary>Initializes a new instance of the <see cref="DialogClientStateStore"/> class.</summary>
     /// <param name="storageRoot">Root directory, or null for the platform default.</param>
     /// <param name="applicationIdentity">Identity, or null for the entry application.</param>
     internal DialogClientStateStore(string? storageRoot = null, string? applicationIdentity = null)
+        : this(storageRoot, applicationIdentity, null, null)
+    {
+    }
+
+    /// <summary>Initializes a new instance of the <see cref="DialogClientStateStore"/> class.</summary>
+    /// <param name="storageRoot">Root directory, or null for the platform default.</param>
+    /// <param name="applicationIdentity">Identity, or null for the entry application.</param>
+    /// <param name="read">An optional persistent-state reader.</param>
+    /// <param name="write">An optional persistent-state writer.</param>
+    internal DialogClientStateStore(string? storageRoot, string? applicationIdentity, Func<Guid, string?>? read, Func<Guid, string, bool>? write)
     {
         _storageRoot = storageRoot ?? GetDefaultRoot();
         _applicationIdentity = applicationIdentity ?? GetDefaultApplicationIdentity();
+        _read = read ?? ReadCore;
+        _write = write ?? WriteCore;
     }
 
     /// <summary>Reads a remembered absolute directory, or null when none is available.</summary>
@@ -55,33 +77,18 @@ internal sealed class DialogClientStateStore
             return null;
         }
 
-        lock (_gate)
+        var (state, version, initialFallback) = BeginRead(client);
+        try
         {
-            if (!_fallback.TryGetValue(client, out var pending))
+            var current = _read(client);
+            lock (_gate)
             {
-                return ReadCore(client);
+                return ReconcileRead(client, state, version, initialFallback, current);
             }
-
-            var current = ReadCore(client);
-            if (current is null)
-            {
-                return pending.Directory;
-            }
-
-            if (pending.Baseline is null)
-            {
-                // A restored value may predate the failed write; observe it before accepting a change.
-                _fallback[client] = (pending.Directory, current);
-                return pending.Directory;
-            }
-
-            if (string.Equals(current, pending.Baseline, StringComparison.Ordinal))
-            {
-                return pending.Directory;
-            }
-
-            _ = _fallback.Remove(client);
-            return current;
+        }
+        finally
+        {
+            EndRead(client, state);
         }
     }
 
@@ -109,7 +116,14 @@ internal sealed class DialogClientStateStore
 
         lock (_gate)
         {
-            if (WriteCore(client, directory))
+            // Even a failed attempt invalidates in-flight samples of persistent state.
+            _ = _activeReads.TryGetValue(client, out var state);
+            if (state is not null)
+            {
+                state.Version++;
+            }
+
+            if (_write(client, directory))
             {
                 _ = _fallback.Remove(client);
             }
@@ -119,6 +133,14 @@ internal sealed class DialogClientStateStore
             }
         }
     }
+
+    /// <summary>Retains a fallback visible while a stale disk read was in flight.</summary>
+    /// <param name="current">The sampled disk value.</param>
+    /// <param name="latestFallback">The latest pending fallback, if any.</param>
+    /// <param name="initialFallback">The fallback captured before the disk read, if any.</param>
+    /// <returns>The best value without mutating recovery state.</returns>
+    private static string? ResolveStaleRead(string? current, string? latestFallback, string? initialFallback) =>
+        latestFallback ?? initialFallback ?? current;
 
     /// <summary>Finds a stable identity that distinguishes application locations.</summary>
     /// <returns>The application identity.</returns>
@@ -166,6 +188,79 @@ internal sealed class DialogClientStateStore
     /// <param name="ex">Exception to inspect.</param>
     /// <returns>Whether the exception can be handled as a cache miss.</returns>
     private static bool IsStorageException(Exception ex) => ex is IOException or UnauthorizedAccessException or SecurityException or ArgumentException or NotSupportedException;
+
+    /// <summary>Registers an in-flight read and captures its recovery state.</summary>
+    /// <param name="client">The client identifier.</param>
+    /// <returns>The shared read state, its version and any initial fallback.</returns>
+    private (ActiveReadState State, ulong Version, string? InitialFallback) BeginRead(Guid client)
+    {
+        lock (_gate)
+        {
+            ref var entry = ref CollectionsMarshal.GetValueRefOrAddDefault(_activeReads, client, out _);
+            var state = entry ??= new();
+            state.Active++;
+            var initialFallback = _fallback.TryGetValue(client, out var pending) ? pending.Directory : null;
+            return (state, state.Version, initialFallback);
+        }
+    }
+
+    /// <summary>Reconciles a disk sample while holding the state gate.</summary>
+    /// <param name="client">The client identifier.</param>
+    /// <param name="state">The active read state.</param>
+    /// <param name="version">The version captured before disk I/O.</param>
+    /// <param name="initialFallback">The fallback visible when the read began.</param>
+    /// <param name="current">The sampled disk value.</param>
+    /// <returns>The remembered directory.</returns>
+    private string? ReconcileRead(Guid client, ActiveReadState state, ulong version, string? initialFallback, string? current)
+    {
+        var hasPending = _fallback.TryGetValue(client, out var pending);
+        if (version != state.Version)
+        {
+            return ResolveStaleRead(current, hasPending ? pending.Directory : null, initialFallback);
+        }
+
+        if (!hasPending)
+        {
+            return current;
+        }
+
+        if (current is null)
+        {
+            return pending.Directory;
+        }
+
+        if (pending.Baseline is null)
+        {
+            // A restored value may predate the failed write; observe it before accepting a change.
+            _fallback[client] = (pending.Directory, current);
+            state.Version++;
+            return pending.Directory;
+        }
+
+        if (string.Equals(current, pending.Baseline, StringComparison.Ordinal))
+        {
+            return pending.Directory;
+        }
+
+        _ = _fallback.Remove(client);
+        state.Version++;
+        return current;
+    }
+
+    /// <summary>Releases an in-flight read and removes idle per-client state.</summary>
+    /// <param name="client">The client identifier.</param>
+    /// <param name="state">The registered active read state.</param>
+    private void EndRead(Guid client, ActiveReadState state)
+    {
+        lock (_gate)
+        {
+            state.Active--;
+            if (state.Active == 0)
+            {
+                _ = _activeReads.Remove(client);
+            }
+        }
+    }
 
     /// <summary>Reads one bounded state file.</summary>
     /// <param name="client">Client identifier.</param>
@@ -284,5 +379,15 @@ internal sealed class DialogClientStateStore
 
         var identity = Convert.ToHexString(SHA256.HashData(StrictUtf8.GetBytes(_applicationIdentity)));
         return Path.Combine(_storageRoot, "RPF", "dialog-state", identity, $"{client:N}.txt");
+    }
+
+    /// <summary>Shares invalidation state among concurrent reads of one client.</summary>
+    private sealed class ActiveReadState
+    {
+        /// <summary>Gets or sets the number of reads in flight.</summary>
+        internal int Active { get; set; }
+
+        /// <summary>Gets or sets the version of the client's reconciliation state.</summary>
+        internal ulong Version { get; set; }
     }
 }
