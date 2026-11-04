@@ -45,6 +45,9 @@ public abstract class CommonItemDialog : CommonDialog
     [SuppressMessage("Design", "SST2305", Justification = "WPF explicitly allows replacing CustomPlaces, including null.")]
     public IList<FileDialogCustomPlace> CustomPlaces { get; set; }
 
+    /// <inheritdoc/>
+    internal override bool RequiresUnixDispatcher => true;
+
     /// <summary>Gets or sets current names separately from defensive public copies.</summary>
     private protected string[] Items { get; set; }
 

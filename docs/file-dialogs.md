@@ -50,6 +50,8 @@ The Windows folder picker follows WPF's result contract: a failed native `IFileD
 
 RPF supplies `Microsoft.Win32.OpenFileDialog` and `SaveFileDialog` in the canonical `PresentationFramework` assembly, together with their `FileDialog`, `CommonItemDialog` and `CommonDialog` bases. Existing C# and XAML can retain their WPF namespaces. Use `RPF.Sdk`, `UseWPF=true` and `RPFBackend=Portable`; the [SDK migration fixture](../validation/FileDialogs/README.md) keeps application C# and XAML unchanged.
 
+Derived `CommonDialog` implementations can run when the dispatcher shuts down during or before presentation, as in WPF 10.0.13. Windows item dialogs also no longer acquire a shutdown-prevention scope. Built-in Unix item dialogs still require a live dispatcher for their managed modal loops, so their shutdown behavior remains different from WPF.
+
 On Fedora, install the GTK 3 runtime (`sudo dnf install gtk3`). The backend uses the system GTK file chooser through C# interop; it requires an accessible X11 or Wayland display. GTK was already installed on the Fedora 45 validation machine. No external dialog executable is required.
 
 When `ShowHiddenItems` is false, GTK can use its existing hidden-file preference; when true, RPF requests hidden entries in the chooser. The supplemental folder tree follows the chooser's current setting as it changes. GTK may persist the forced-on setting when the chooser closes, so preference persistence for the true case still differs from the intended per-dialog option.

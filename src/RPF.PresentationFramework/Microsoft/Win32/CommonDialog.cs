@@ -24,6 +24,9 @@ public abstract class CommonDialog
     /// <summary>Gets the managed owner for the current presentation, if any.</summary>
     internal Window DialogOwner { get; private set; }
 
+    /// <summary>Gets whether this dialog requires a live dispatcher on Unix.</summary>
+    internal virtual bool RequiresUnixDispatcher => false;
+
     /// <summary>Resets the dialog options.</summary>
     public abstract void Reset();
 
@@ -256,7 +259,11 @@ public abstract class CommonDialog
     /// <returns>The platform result.</returns>
     private bool ShowCore(Window owner, IntPtr? capturedHandle = null)
     {
-        using var lifetime = RPF.Threading.DispatcherLifetime.PreventShutdown(Dispatcher.CurrentDispatcher);
+        // Unix item-dialog backends currently depend on managed dispatcher frames.
+        // Other common dialogs retain WPF's dispatcher shutdown behavior.
+        using var lifetime = RequiresUnixDispatcher && !OperatingSystem.IsWindows()
+            ? RPF.Threading.DispatcherLifetime.PreventShutdown(Dispatcher.CurrentDispatcher)
+            : null;
         var previousOwner = DialogOwner;
         DialogOwner = owner;
         try
