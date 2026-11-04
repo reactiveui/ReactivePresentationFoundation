@@ -610,6 +610,29 @@ public sealed partial class FileDialogNativeTests
     /// <summary>Declares independent native UI automation APIs.</summary>
     private static partial class NativeMethods
     {
+        /// <summary>Creates a directory from null-terminated filesystem bytes.</summary>
+        /// <param name="path">The native pathname.</param>
+        /// <param name="mode">The Unix permissions.</param>
+        /// <returns>Zero on success.</returns>
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libc.so.6", EntryPoint = "mkdir")]
+        internal static partial int MakeDirectory(nint path, uint mode);
+
+        /// <summary>Removes a directory from null-terminated filesystem bytes.</summary>
+        /// <param name="path">The native pathname.</param>
+        /// <returns>Zero on success.</returns>
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libc.so.6", EntryPoint = "rmdir")]
+        internal static partial int RemoveDirectory(nint path);
+
+        /// <summary>Changes the GTK chooser's current folder.</summary>
+        /// <param name="chooser">The GTK chooser.</param>
+        /// <param name="folder">The managed UTF-8 folder path.</param>
+        /// <returns>Nonzero on success.</returns>
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libgtk-3.so.0", EntryPoint = "gtk_file_chooser_set_current_folder", StringMarshalling = StringMarshalling.Utf8)]
+        internal static partial int SetCurrentFolder(nint chooser, string folder);
+
         /// <summary>Calls gtk_dialog_response.</summary>
         /// <param name="dialog">The native dialog argument.</param>
         /// <param name="response">The native response argument.</param>

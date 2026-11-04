@@ -78,7 +78,7 @@ internal sealed class GtkNavigationRoot
             string folder;
             try
             {
-                folder = Marshal.PtrToStringUTF8(native)!;
+                folder = GtkFileSystemPath.Decode(native);
             }
             finally
             {

@@ -273,16 +273,25 @@ internal sealed class GtkFileDialog : IDisposable
     /// <returns>The selected local paths.</returns>
     private List<string> GetSelectedNames()
     {
-        var list = NativeMethods.GetFileNames(_dialog);
         var result = new List<string>();
-        for (var node = list; node != 0; node = Marshal.ReadIntPtr(node, IntPtr.Size))
+        var list = NativeMethods.GetFileNames(_dialog);
+        try
         {
-            var text = Marshal.ReadIntPtr(node);
-            result.Add(Marshal.PtrToStringUTF8(text)!);
-            NativeMethods.Free(text);
+            for (var node = list; node != 0; node = Marshal.ReadIntPtr(node, IntPtr.Size))
+            {
+                result.Add(GtkFileSystemPath.Decode(Marshal.ReadIntPtr(node)));
+            }
+        }
+        finally
+        {
+            for (var node = list; node != 0; node = Marshal.ReadIntPtr(node, IntPtr.Size))
+            {
+                NativeMethods.Free(Marshal.ReadIntPtr(node));
+            }
+
+            NativeMethods.FreeList(list);
         }
 
-        NativeMethods.FreeList(list);
         return result;
     }
 

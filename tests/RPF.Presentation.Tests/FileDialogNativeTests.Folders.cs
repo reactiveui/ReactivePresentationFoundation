@@ -2,6 +2,8 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.IO;
+using System.Runtime.InteropServices;
+using System.Text;
 using Microsoft.Win32;
 
 namespace RPF.Presentation.Tests;
@@ -40,7 +42,7 @@ public sealed partial class FileDialogNativeTests
             var fileRoots = CheckFileRootSelections(root.FullName);
             var recent = ObserveRecentSettings(root.FullName);
             var history = ExerciseSharedHistory(root.FullName, first, second);
-
+            await VerifyInvalidNativeFolderName(ExerciseInvalidNativeFolderName());
             await VerifySingleFolder(single, first);
             await Assert.That(rememberedAfterAccept).IsEqualTo(first);
             await Assert.That(fallback).IsEqualTo(second);
@@ -70,6 +72,126 @@ public sealed partial class FileDialogNativeTests
         {
             root.Delete(recursive: true);
         }
+    }
+
+    /// <summary>Selects a folder whose raw Unix path cannot be represented by a managed path.</summary>
+    /// <returns>The observed native selection, failure, and public dialog state.</returns>
+    private static (bool RawNameSelected, Exception? Failure, string FolderName, string[] FolderNames, string Previous, int FolderOkCount) ExerciseInvalidNativeFolderName()
+    {
+        var root = Directory.CreateTempSubdirectory("rpf-invalid-folder-");
+        var previous = Directory.CreateDirectory(Path.Combine(root.FullName, "previous")).FullName;
+        var prefix = Encoding.UTF8.GetBytes(Path.Combine(root.FullName, "invalid-"));
+        const int InvalidByteAndTerminatorLength = 2;
+        var rawPath = new byte[prefix.Length + InvalidByteAndTerminatorLength];
+        prefix.CopyTo(rawPath, 0);
+        rawPath[prefix.Length] = 0xff;
+        var nativePath = Marshal.AllocHGlobal(rawPath.Length);
+        Marshal.Copy(rawPath, 0, nativePath, rawPath.Length);
+        try
+        {
+            if (NativeMethods.MakeDirectory(nativePath, 0x1c0) != 0)
+            {
+                throw new IOException("Could not create the raw-byte test directory.");
+            }
+
+            var dialog = new OpenFolderDialog { FolderName = previous, InitialDirectory = root.FullName, Multiselect = true, AddToRecent = false };
+            var folderOkCount = 0;
+            dialog.FolderOk += (_, _) => folderOkCount++;
+            var navigated = false;
+            var selected = false;
+            Exception? failure = null;
+            try
+            {
+                _ = Drive(() => dialog.ShowDialog(), (window, _, tick) =>
+                {
+                    if (tick < SelectionTick)
+                    {
+                        return;
+                    }
+
+                    if (!navigated)
+                    {
+                        navigated = NativeMethods.SetCurrentFolder(window, root.FullName) != 0;
+                        return;
+                    }
+
+                    NativeMethods.SelectAll(window);
+                    selected = HasSelectedRawPath(window, rawPath.AsSpan(0, rawPath.Length - 1));
+                    if (!selected)
+                    {
+                        return;
+                    }
+
+                    NativeMethods.Respond(window, Accept);
+                });
+            }
+            catch (Exception exception)
+            {
+                failure = exception;
+            }
+
+            return (selected, failure, dialog.FolderName, dialog.FolderNames, previous, folderOkCount);
+        }
+        finally
+        {
+            _ = NativeMethods.RemoveDirectory(nativePath);
+            Marshal.FreeHGlobal(nativePath);
+            root.Delete(recursive: true);
+        }
+    }
+
+    /// <summary>Checks the native filename bytes without decoding or replacing invalid sequences.</summary>
+    /// <param name="chooser">The GTK chooser.</param>
+    /// <param name="expected">The expected bytes without a terminator.</param>
+    /// <returns>Whether GTK selected the exact raw path.</returns>
+    private static bool HasSelectedRawPath(nint chooser, ReadOnlySpan<byte> expected)
+    {
+        var list = (nint)Call("GetFileNames", chooser)!;
+        var matched = false;
+        try
+        {
+            for (var node = list; node != 0; node = Marshal.ReadIntPtr(node, IntPtr.Size))
+            {
+                var value = Marshal.ReadIntPtr(node);
+                var length = 0;
+                while (Marshal.ReadByte(value, length) != 0)
+                {
+                    length++;
+                }
+
+                if (length != expected.Length)
+                {
+                    continue;
+                }
+
+                var bytes = new byte[length];
+                Marshal.Copy(value, bytes, 0, length);
+                matched |= expected.SequenceEqual(bytes);
+            }
+        }
+        finally
+        {
+            for (var node = list; node != 0; node = Marshal.ReadIntPtr(node, IntPtr.Size))
+            {
+                _ = Call("Free", Marshal.ReadIntPtr(node));
+            }
+
+            _ = Call("FreeList", list);
+        }
+
+        return matched;
+    }
+
+    /// <summary>Checks that a non-representable native selection leaves the public state unchanged.</summary>
+    /// <param name="result">The native and public observations.</param>
+    /// <returns>The assertion task.</returns>
+    private static async Task VerifyInvalidNativeFolderName((bool RawNameSelected, Exception? Failure, string FolderName, string[] FolderNames, string Previous, int FolderOkCount) result)
+    {
+        await Assert.That(result.RawNameSelected).IsTrue();
+        await Assert.That(result.Failure).IsTypeOf<IOException>();
+        await Assert.That(result.FolderName).IsEqualTo(result.Previous);
+        await Assert.That(result.FolderNames.SequenceEqual(new[] { result.Previous })).IsTrue();
+        await Assert.That(result.FolderOkCount).IsEqualTo(0);
     }
 
     /// <summary>Checks the selected folder and its published safe name.</summary>
