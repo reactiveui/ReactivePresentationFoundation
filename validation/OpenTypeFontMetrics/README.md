@@ -53,6 +53,38 @@ the registered package remains owned by the registering caller. The bounded
 read helper leaves caller-supplied streams open, supports fragmented/nonseekable
 input, and detects over-budget input with at most one lookahead byte.
 
+## Raw face metadata
+
+`OpenTypeFontData.ReadMetadata()` inspects the owned snapshot through
+`OpenTypeFontMetadata`. It reuses the SFNT directory validation and reads raw
+`head` revision/style/scale fields and `hhea` line metrics. `OS/2` and `post`
+remain explicitly absent when their tables are missing. Metadata inspection is
+separate from font loading, so malformed optional metadata does not change the
+existing metric-only loader's behavior.
+
+The reader supports `OS/2` versions 0 through 5 with version-specific minimum
+lengths. The legacy 68-byte version-0 layout is accepted without its missing
+typographic/Windows metric tail; partial tails of 69 through 77 bytes are
+rejected. Letter heights appear only for version 2 or later, and optical sizes
+only for version 5. Extra bytes in an older layout never make newer fields
+appear. Weight, width, embedding and selection flags remain uninterpreted raw
+values, including historically reserved bits. Decoration and line metrics stay
+in design units, optical sizes in TWIPs, and fixed-point fields remain signed
+16.16 integers.
+
+For `post` versions 1, 2, 2.5 and 3, only the common 32-byte header is consumed.
+The reader does not validate or decode version-specific glyph-name payloads.
+Unknown `OS/2` or `post` versions fail explicitly. This is not full font
+validation, WPF metric normalization, localized naming, or a public
+`GlyphTypeface` implementation. WPF fallback selection, outlines, subsetting,
+collections, style simulation and variable-instance adjustments remain work.
+
+Layouts follow the OpenType
+[OS/2](https://learn.microsoft.com/en-us/typography/opentype/spec/os2),
+[post](https://learn.microsoft.com/en-us/typography/opentype/spec/post),
+[head](https://learn.microsoft.com/en-us/typography/opentype/spec/head), and
+[hhea](https://learn.microsoft.com/en-us/typography/opentype/spec/hhea) tables.
+
 The focused TUnit executable source-links the production reader, so the
 synthetic fixtures test the actual implementation without exposing internals.
 Fixtures contain only the five tables read by this foundation; they are not

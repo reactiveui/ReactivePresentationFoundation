@@ -29,4 +29,8 @@ internal sealed class OpenTypeFontData
     /// <summary>Creates an independent read-only stream without exposing the owned buffer.</summary>
     /// <returns>A new stream positioned at the beginning of the decoded SFNT bytes.</returns>
     internal Stream OpenRead() => new MemoryStream(_bytes, writable: false);
+
+    /// <summary>Inspects raw face metadata without applying platform-specific metric fallbacks.</summary>
+    /// <returns>The validated metadata present in the retained source snapshot.</returns>
+    internal OpenTypeFontMetadata ReadMetadata() => OpenTypeFontMetadata.Parse(_bytes);
 }

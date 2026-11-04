@@ -53,13 +53,6 @@ internal sealed partial class OpenTypeFontMetrics
     /// <exception cref="NotSupportedException">The container or Unicode cmap format is unsupported.</exception>
     internal static OpenTypeFontMetrics Parse(ReadOnlySpan<byte> data)
     {
-        Require(data.Length >= SfntHeaderSize);
-        var signature = U32(data, 0);
-        if (signature is not (0x00010000 or 0x4F54544F))
-        {
-            throw new NotSupportedException("Only standalone TrueType and OpenType SFNT fonts are supported.");
-        }
-
         var tables = ReadDirectory(data);
         var head = GetTable(data, tables, 0x68656164, HeadTableSize);
         Require(U32(head, HeadMagicOffset) == 0x5F0F3CF5);
@@ -88,6 +81,54 @@ internal sealed partial class OpenTypeFontMetrics
         return U16(cmap, 0) == BmpMapFormat
             ? new(unitsPerEm, advances, bearings, ReadBmp(cmap, glyphCount), [])
             : new(unitsPerEm, advances, bearings, null, ReadGroups(cmap, glyphCount));
+    }
+
+    /// <summary>Reads and bounds-checks the SFNT table directory.</summary>
+    /// <param name="data">The complete font.</param>
+    /// <returns>The unique, nonoverlapping table ranges.</returns>
+    internal static Dictionary<uint, TableRange> ReadDirectory(ReadOnlySpan<byte> data)
+    {
+        Require(data.Length >= SfntHeaderSize);
+        var signature = U32(data, 0);
+        if (signature is not (0x00010000 or 0x4F54544F))
+        {
+            throw new NotSupportedException("Only standalone TrueType and OpenType SFNT fonts are supported.");
+        }
+
+        var count = U16(data, DWordSize);
+        var directoryEnd = SfntHeaderSize + (DirectoryEntrySize * count);
+        Require(count is > 0 and <= MaximumTableCount && directoryEnd <= data.Length);
+        var tables = new Dictionary<uint, TableRange>(count);
+        for (var i = 0; i < count; i++)
+        {
+            var entry = SfntHeaderSize + (DirectoryEntrySize * i);
+            var offset = U32(data, entry + TableOffsetPosition);
+            var length = U32(data, entry + TableLengthPosition);
+            Require(offset >= directoryEnd && (offset & AlignmentMask) == 0 && offset <= data.Length && length <= data.Length - offset);
+            Require(tables.TryAdd(U32(data, entry), new((int)offset, (int)length)));
+        }
+
+        var ranges = new TableRange[tables.Count];
+        tables.Values.CopyTo(ranges, 0);
+        Array.Sort(ranges, static (left, right) => left.Offset.CompareTo(right.Offset));
+        for (var i = 1; i < ranges.Length; i++)
+        {
+            Require(ranges[i - 1].Offset + ranges[i - 1].Length <= ranges[i].Offset);
+        }
+
+        return tables;
+    }
+
+    /// <summary>Returns a required table after validating its minimum size.</summary>
+    /// <param name="data">The complete font.</param>
+    /// <param name="tables">The validated directory.</param>
+    /// <param name="tag">The four-byte table tag.</param>
+    /// <param name="minimumLength">The minimum readable size.</param>
+    /// <returns>The table bytes.</returns>
+    internal static ReadOnlySpan<byte> GetTable(ReadOnlySpan<byte> data, Dictionary<uint, TableRange> tables, uint tag, int minimumLength)
+    {
+        Require(tables.TryGetValue(tag, out var table) && table.Length >= minimumLength);
+        return data.Slice(table.Offset, table.Length);
     }
 
     /// <summary>Maps a Unicode scalar to its glyph ID, or zero when absent.</summary>
@@ -146,47 +187,6 @@ internal sealed partial class OpenTypeFontMetrics
         ArgumentOutOfRangeException.ThrowIfNegative(glyphId);
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(glyphId, GlyphCount);
         return _bearings[glyphId];
-    }
-
-    /// <summary>Reads and bounds-checks the SFNT table directory.</summary>
-    /// <param name="data">The complete font.</param>
-    /// <returns>The unique, nonoverlapping table ranges.</returns>
-    private static Dictionary<uint, TableRange> ReadDirectory(ReadOnlySpan<byte> data)
-    {
-        var count = U16(data, DWordSize);
-        var directoryEnd = SfntHeaderSize + (DirectoryEntrySize * count);
-        Require(count is > 0 and <= MaximumTableCount && directoryEnd <= data.Length);
-        var tables = new Dictionary<uint, TableRange>(count);
-        for (var i = 0; i < count; i++)
-        {
-            var entry = SfntHeaderSize + (DirectoryEntrySize * i);
-            var offset = U32(data, entry + TableOffsetPosition);
-            var length = U32(data, entry + TableLengthPosition);
-            Require(offset >= directoryEnd && (offset & AlignmentMask) == 0 && offset <= data.Length && length <= data.Length - offset);
-            Require(tables.TryAdd(U32(data, entry), new((int)offset, (int)length)));
-        }
-
-        var ranges = new TableRange[tables.Count];
-        tables.Values.CopyTo(ranges, 0);
-        Array.Sort(ranges, static (left, right) => left.Offset.CompareTo(right.Offset));
-        for (var i = 1; i < ranges.Length; i++)
-        {
-            Require(ranges[i - 1].Offset + ranges[i - 1].Length <= ranges[i].Offset);
-        }
-
-        return tables;
-    }
-
-    /// <summary>Returns a required table after validating its minimum size.</summary>
-    /// <param name="data">The complete font.</param>
-    /// <param name="tables">The validated directory.</param>
-    /// <param name="tag">The four-byte table tag.</param>
-    /// <param name="minimumLength">The minimum readable size.</param>
-    /// <returns>The table bytes.</returns>
-    private static ReadOnlySpan<byte> GetTable(ReadOnlySpan<byte> data, Dictionary<uint, TableRange> tables, uint tag, int minimumLength)
-    {
-        Require(tables.TryGetValue(tag, out var table) && table.Length >= minimumLength);
-        return data.Slice(table.Offset, table.Length);
     }
 
     /// <summary>Selects a supported Unicode map, preferring the full repertoire.</summary>
@@ -322,7 +322,7 @@ internal sealed partial class OpenTypeFontMetrics
     /// <summary>Stores a validated table byte range.</summary>
     /// <param name="Offset">The start in the containing font.</param>
     /// <param name="Length">The declared table length.</param>
-    private readonly record struct TableRange(int Offset, int Length);
+    internal readonly record struct TableRange(int Offset, int Length);
 
     /// <summary>Stores a contiguous sequential Unicode mapping.</summary>
     /// <param name="Start">The first character.</param>
