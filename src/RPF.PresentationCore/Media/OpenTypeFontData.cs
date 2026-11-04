@@ -48,4 +48,12 @@ internal sealed class OpenTypeFontData
     /// <param name="limits">The complete caller-specified work and allocation limits.</param>
     /// <returns>The immutable reachable glyph graph.</returns>
     internal OpenTypeGlyphGraph ReadGlyphGraph(int glyphId, OpenTypeGlyphGraph.ReadLimits limits) => OpenTypeGlyphGraph.Read(_bytes, glyphId, limits);
+
+    /// <summary>Creates bounded unhinted design-space line/quadratic contours without applying WPF rendering policy.</summary>
+    /// <param name="glyphId">The requested root glyph ID.</param>
+    /// <param name="readLimits">The raw-data graph decoding budgets.</param>
+    /// <param name="expansionLimits">The independent intermediate-storage and contour-command budgets.</param>
+    /// <returns>The immutable closed design-space contour commands.</returns>
+    internal OpenTypeGlyphOutline ReadGlyphOutline(int glyphId, OpenTypeGlyphGraph.ReadLimits readLimits, OpenTypeGlyphOutline.ExpansionLimits expansionLimits) =>
+        OpenTypeGlyphOutline.Create(ReadGlyphGraph(glyphId, readLimits), expansionLimits);
 }

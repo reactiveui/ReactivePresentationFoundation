@@ -200,6 +200,53 @@ nonempty truncations of simple/composite samples. Layouts follow OpenType
 [loca](https://learn.microsoft.com/en-us/typography/opentype/spec/loca) and
 [maxp](https://learn.microsoft.com/en-us/typography/opentype/spec/maxp).
 
+## Unhinted design-space contour assembly
+
+`OpenTypeFontData.ReadGlyphOutline(glyphId, readLimits, expansionLimits)` composes
+the raw decoder with `OpenTypeGlyphOutline`. The result is immutable closed
+contour commands: a start point followed by exact line or quadratic segments,
+interpreted using nonzero winding. It is independent of dispatcher objects and
+does not yet construct WPF `Geometry` instances. Coordinates remain font design
+units with positive y upwards; em scaling, baseline-origin policy and y inversion
+belong to the later rendering adapter.
+
+Composite assembly applies the OpenType F2DOT14 coefficient order to child
+points. Explicit scaled offsets are transformed; explicit unscaled offsets,
+absent offset-policy flags and conflicting scaled/unscaled flags use the
+recommended Microsoft/Apple unscaled default. For ordinary point attachments,
+the child point is transformed first, then translated to the already appended
+parent point. Component contour order and winding are retained. Pixel-grid
+rounding flags do not round this explicitly unhinted design-space output.
+
+Attachments in a glyph's four phantom-point slots throw `NotSupportedException`.
+Indices beyond both real and phantom points are malformed. This distinction
+avoids inventing effective font metrics, missing-vertical-metric fallbacks or
+`USE_MY_METRICS` phantom positions. Hinting, metric inheritance, style simulation
+and variation adjustments are not applied.
+
+Simple contour conversion handles first-on-curve, last-on-curve and all-off-curve
+starts. Consecutive off-curve controls create implied on-curve midpoints, and
+final off-curve controls close with a quadratic to the start. Singleton contours
+retain their degenerate mathematical form; empty glyph data remains empty.
+Quadratics are not approximated by line flattening. Midpoint calculation avoids
+overflowing a finite result and preserves equal subnormal operands.
+
+Assembly is iterative and memoized, including subtree-height checks on cache
+reuse. Independent limits bound the sum of all cached assembled point slots,
+cached contour endpoint slots, emitted segments, actual component operations
+and component-edge depth. Cached child reuse still charges all point/contour
+copies made in each assembled parent. Buffers are planned and charged before
+allocation; nonfinite transforms or translations fail before output publication.
+These expansion limits are separate from the raw decoder's unique-data limits.
+
+Tests pin affine rotation/reflection/shear, offset policies, transformed point
+alignment, nested placement, all contour closure cases, phantom/invalid indices,
+doubling-DAG expansion costs, cached depth, exact/exhausted limits, immutable
+source-backed access and deep finite/overflow/subnormal arithmetic. This is an
+internal mathematical contour stage, with no public `GlyphTypeface` outline
+parity claim. WPF 10.0.13 oracle verification of logical origin, pixel policy and
+native precision remains necessary before wiring a public outline API.
+
 The focused TUnit executable source-links the production reader, so the
 synthetic fixtures test the actual implementation without exposing internals.
 Fixtures contain only the five tables read by this foundation; they are not

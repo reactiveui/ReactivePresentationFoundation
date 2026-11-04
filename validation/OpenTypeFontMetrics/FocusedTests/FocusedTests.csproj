@@ -10,6 +10,7 @@
     <Compile Include="../../../src/RPF.PresentationCore/Media/OpenTypeFont*.cs" Link="%(Filename)%(Extension)" />
     <Compile Include="../../../src/RPF.PresentationCore/Media/OpenTypeVerticalMetrics*.cs" Link="%(Filename)%(Extension)" />
     <Compile Include="../../../src/RPF.PresentationCore/Media/OpenTypeGlyphGraph*.cs" Link="%(Filename)%(Extension)" />
+    <Compile Include="../../../src/RPF.PresentationCore/Media/OpenTypeGlyphOutline*.cs" Link="%(Filename)%(Extension)" />
     <Compile Include="../../../src/RPF.PresentationCore/Packaging/PackageStore.cs" Link="PackageStore.cs" />
     <Compile Include="../../../src/RPF.PresentationCore/XpsLoadingContext.cs" Link="XpsLoadingContext.cs" />
     <Using Include="TUnit.Core" />

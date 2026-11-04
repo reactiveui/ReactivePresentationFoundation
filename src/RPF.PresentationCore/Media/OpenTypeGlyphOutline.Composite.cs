@@ -1,0 +1,117 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+namespace System.Windows.Media;
+
+/// <summary>Applies unhinted affine placement and ordinary-point component attachments.</summary>
+internal sealed partial class OpenTypeGlyphOutline
+{
+    /// <summary>Allocates one exact-sized composite shape after checking its complete storage cost.</summary>
+    /// <param name="node">The raw composite node.</param>
+    /// <param name="state">The completed child shapes and remaining budgets.</param>
+    /// <returns>The assembled composite.</returns>
+    private static Shape AssembleComposite(OpenTypeGlyphGraph.Glyph node, AssemblyState state)
+    {
+        var pointCount = 0;
+        var contourCount = 0;
+        foreach (var component in node.Components)
+        {
+            var child = state.Shapes[component.GlyphId];
+            Require(child.Points.Length <= state.Budget.RemainingPoints - pointCount);
+            Require(child.Ends.Length <= state.Budget.RemainingContours - contourCount);
+            pointCount += child.Points.Length;
+            contourCount += child.Ends.Length;
+        }
+
+        state.Budget.ChargeStorage(pointCount, contourCount);
+        var target = new Shape(new RealPoint[pointCount], new int[contourCount]);
+        var pointOffset = 0;
+        var contourOffset = 0;
+        foreach (var component in node.Components)
+        {
+            var child = state.Shapes[component.GlyphId];
+            var offset = ComponentOffset(component, child, target.Points, pointOffset);
+            CopyComponent(component.Transform, child, offset, target, pointOffset, contourOffset);
+            pointOffset += child.Points.Length;
+            contourOffset += child.Ends.Length;
+        }
+
+        return target;
+    }
+
+    /// <summary>Computes an unhinted offset or validates and aligns two ordinary real points.</summary>
+    /// <param name="component">The raw placement record.</param>
+    /// <param name="child">The child's locally assembled real points.</param>
+    /// <param name="parentPoints">The parent's partially assembled real points.</param>
+    /// <param name="parentPointCount">The number of previously appended points.</param>
+    /// <returns>The finite translation in parent design space.</returns>
+    private static OutlinePoint ComponentOffset(OpenTypeGlyphGraph.Component component, Shape child, RealPoint[] parentPoints, int parentPointCount)
+    {
+        if ((component.Flags & XyArgumentsMask) != 0)
+        {
+            var offset = new OutlinePoint(component.Argument1, component.Argument2);
+            var scaled = (component.Flags & ScaledOffsetMask) != 0;
+            var unscaled = (component.Flags & UnscaledOffsetMask) != 0;
+            return scaled && !unscaled ? TransformPoint(offset, component.Transform) : offset;
+        }
+
+        var parentIndex = component.Argument1;
+        var childIndex = component.Argument2;
+        Require(parentIndex >= 0 && childIndex >= 0);
+        Require(parentIndex < (long)parentPointCount + PhantomPointCount && childIndex < (long)child.Points.Length + PhantomPointCount);
+        if (parentIndex >= parentPointCount || childIndex >= child.Points.Length)
+        {
+            throw new NotSupportedException("Phantom-point component attachment requires effective font metrics and is not supported by the design-space contour assembler.");
+        }
+
+        var parentPoint = parentPoints[parentIndex].Position;
+        var childPoint = TransformPoint(child.Points[childIndex].Position, component.Transform);
+        return FinitePoint(parentPoint.X - childPoint.X, parentPoint.Y - childPoint.Y);
+    }
+
+    /// <summary>Copies real points and rebases contour endpoints after affine placement.</summary>
+    /// <param name="transform">The raw component matrix.</param>
+    /// <param name="child">The locally assembled child.</param>
+    /// <param name="offset">The checked parent-space translation.</param>
+    /// <param name="target">The exact-sized parent buffers.</param>
+    /// <param name="pointOffset">The destination point start.</param>
+    /// <param name="contourOffset">The destination contour start.</param>
+    private static void CopyComponent(OpenTypeGlyphGraph.ComponentTransform transform, Shape child, OutlinePoint offset, Shape target, int pointOffset, int contourOffset)
+    {
+        for (var i = 0; i < child.Points.Length; i++)
+        {
+            var source = child.Points[i];
+            var transformed = TransformPoint(source.Position, transform);
+            var point = FinitePoint(transformed.X + offset.X, transformed.Y + offset.Y);
+            target.Points[pointOffset + i] = new(point, source.OnCurve);
+        }
+
+        for (var i = 0; i < child.Ends.Length; i++)
+        {
+            target.Ends[contourOffset + i] = pointOffset + child.Ends[i];
+        }
+    }
+
+    /// <summary>Applies the OpenType coefficient order without premature matrix transposition.</summary>
+    /// <param name="point">The finite child-space point.</param>
+    /// <param name="transform">The raw signed F2DOT14 coefficients.</param>
+    /// <returns>The finite transformed point.</returns>
+    private static OutlinePoint TransformPoint(OutlinePoint point, OpenTypeGlyphGraph.ComponentTransform transform)
+    {
+        var xscale = transform.XScale / FixedPointScale;
+        var scale01 = transform.Scale01 / FixedPointScale;
+        var scale10 = transform.Scale10 / FixedPointScale;
+        var yscale = transform.YScale / FixedPointScale;
+        return FinitePoint((xscale * point.X) + (scale10 * point.Y), (scale01 * point.X) + (yscale * point.Y));
+    }
+
+    /// <summary>Rejects nonfinite coordinates before storing a point or emitting a contour command.</summary>
+    /// <param name="x">The resulting x coordinate.</param>
+    /// <param name="y">The resulting y coordinate.</param>
+    /// <returns>The checked finite point.</returns>
+    private static OutlinePoint FinitePoint(double x, double y)
+    {
+        Require(double.IsFinite(x) && double.IsFinite(y));
+        return new(x, y);
+    }
+}

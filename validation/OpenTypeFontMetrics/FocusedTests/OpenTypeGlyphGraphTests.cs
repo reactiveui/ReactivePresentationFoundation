@@ -182,19 +182,11 @@ public sealed partial class OpenTypeGlyphGraphTests
         await Assert.That(() => ((IList<Component>)graph.Glyphs[1].Components).Clear()).Throws<NotSupportedException>();
     }
 
-    /// <summary>Reads independent raw glyph fixtures.</summary>
-    /// <param name="root">The requested glyph.</param>
-    /// <param name="shortLocations">Whether to use short loca offsets.</param>
-    /// <param name="glyphs">The raw glyph bodies.</param>
-    /// <returns>The bounded raw graph.</returns>
-    private static OpenTypeGlyphGraph Read(int root, bool shortLocations, params string[] glyphs) =>
-        OpenTypeGlyphGraph.Read(OpenTypeFontMetricsTests.CreateFont(CreateTables(shortLocations, glyphs)), root, Limits);
-
     /// <summary>Wraps raw glyphs in independently encoded location entries and required headers.</summary>
     /// <param name="shortLocations">Whether offsets are word-sized and divided by two.</param>
     /// <param name="glyphs">The raw glyph hexadecimal fixtures.</param>
     /// <returns>The four required TrueType outline tables.</returns>
-    private static Dictionary<uint, byte[]> CreateTables(bool shortLocations, params string[] glyphs)
+    internal static Dictionary<uint, byte[]> CreateTables(bool shortLocations, params string[] glyphs)
     {
         var original = OpenTypeFontMetricsTests.CreateTables("bmp");
         var head = original[HeadTag];
@@ -230,4 +222,12 @@ public sealed partial class OpenTypeGlyphGraphTests
 
         return new() { [HeadTag] = head, [MaxpTag] = maxp, [LocaTag] = loca, [GlyfTag] = data.ToArray() };
     }
+
+    /// <summary>Reads independent raw glyph fixtures.</summary>
+    /// <param name="root">The requested glyph.</param>
+    /// <param name="shortLocations">Whether to use short loca offsets.</param>
+    /// <param name="glyphs">The raw glyph bodies.</param>
+    /// <returns>The bounded raw graph.</returns>
+    private static OpenTypeGlyphGraph Read(int root, bool shortLocations, params string[] glyphs) =>
+        OpenTypeGlyphGraph.Read(OpenTypeFontMetricsTests.CreateFont(CreateTables(shortLocations, glyphs)), root, Limits);
 }
