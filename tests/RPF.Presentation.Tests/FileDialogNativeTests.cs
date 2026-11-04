@@ -148,6 +148,11 @@ public sealed partial class FileDialogNativeTests
     /// <returns>The asynchronous assertions.</returns>
     private static Task ExecuteSelectedFolderScenarios()
     {
+        if (Environment.GetEnvironmentVariable("RPF_CUSTOM_PLACES_FOCUSED_TESTS") == "1")
+        {
+            return VerifyFocusedCustomPlaces();
+        }
+
         if (Environment.GetEnvironmentVariable("RPF_INITIAL_HINT_FOCUSED_TESTS") == "1")
         {
             return VerifyFocusedInitialHint();

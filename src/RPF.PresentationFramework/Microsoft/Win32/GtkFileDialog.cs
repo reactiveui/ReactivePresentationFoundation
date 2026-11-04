@@ -118,6 +118,27 @@ internal sealed class GtkFileDialog : IDisposable
     /// <summary>Whether the startup folder has been applied to the native chooser.</summary>
     private bool _folderInitialDirectoryApplied;
 
+    /// <summary>The independently bounded custom shortcut preflight.</summary>
+    private GtkFolderCustomPlacesProbe? _folderCustomPlacesProbe;
+
+    /// <summary>The prepared shortcuts shared by nested startup waits.</summary>
+    private string[] _folderCustomPlaces = [];
+
+    /// <summary>The preflight or installation failure shared by nested startup waits.</summary>
+    private ExceptionDispatchInfo? _folderCustomPlacesError;
+
+    /// <summary>Whether custom shortcut preflight has published its one-shot result.</summary>
+    private bool _folderCustomPlacesReady;
+
+    /// <summary>Whether native shortcut installation is active on the owner thread.</summary>
+    private bool _folderCustomPlacesApplying;
+
+    /// <summary>Whether every prepared shortcut has been installed.</summary>
+    private bool _folderCustomPlacesApplied;
+
+    /// <summary>The next native shortcut, advanced before any reentrant GTK call.</summary>
+    private int _folderCustomPlaceIndex;
+
     /// <summary>The last validated folder selection.</summary>
     private string[]? _acceptedFolders;
 
@@ -150,6 +171,24 @@ internal sealed class GtkFileDialog : IDisposable
         Func<string, bool>? rootExists,
         Func<string, string?>? initialDirectoryResolver,
         Func<Guid, string?>? readRememberedDirectory)
+        : this(model, rootExists, initialDirectoryResolver, readRememberedDirectory, null, null)
+    {
+    }
+
+    /// <summary>Initializes a new instance of the <see cref="GtkFileDialog"/> class with injectable folder startup and shortcut operations.</summary>
+    /// <param name="model">The managed options.</param>
+    /// <param name="rootExists">An optional filesystem operation for root discovery tests.</param>
+    /// <param name="initialDirectoryResolver">An optional folder startup resolver for tests.</param>
+    /// <param name="readRememberedDirectory">An optional persistent-state reader for tests.</param>
+    /// <param name="resolveCustomPlace">An optional known-folder resolver for tests.</param>
+    /// <param name="customPlaceExists">An optional custom shortcut filesystem check for tests.</param>
+    internal GtkFileDialog(
+        CommonItemDialog model,
+        Func<string, bool>? rootExists,
+        Func<string, string?>? initialDirectoryResolver,
+        Func<Guid, string?>? readRememberedDirectory,
+        Func<Guid, string?, string?>? resolveCustomPlace,
+        Func<string, bool>? customPlaceExists)
     {
         _model = model;
         _clientGuid = model.ClientGuid;
@@ -185,7 +224,7 @@ internal sealed class GtkFileDialog : IDisposable
                 _navigationRoot = new(_dialog, model.RootDirectory);
             }
 
-            Configure(saving, initialDirectoryResolver, readRememberedDirectory);
+            Configure(saving, initialDirectoryResolver, readRememberedDirectory, resolveCustomPlace, customPlaceExists);
             _navigationRoot?.ThrowIfFailed();
             (_x11Parent, _parent) = CreateParent(model.DialogOwner, _dialog, _ownerLifetime);
         }
@@ -234,6 +273,8 @@ internal sealed class GtkFileDialog : IDisposable
         _ownerLifetime.Cancel();
         _folderInitialDirectoryProbe?.Dispose();
         _folderInitialDirectoryProbe = null;
+        _folderCustomPlacesProbe?.Dispose();
+        _folderCustomPlacesProbe = null;
         _folderRootProbe?.Dispose();
         _folderRootProbe = null;
         if (_dialog == 0)
@@ -270,7 +311,7 @@ internal sealed class GtkFileDialog : IDisposable
     internal bool Show()
     {
         _acceptedFolders = null;
-        if (!ApplyInitialFolder())
+        if (!PrepareFolderChooser())
         {
             return false;
         }
@@ -594,7 +635,14 @@ internal sealed class GtkFileDialog : IDisposable
     /// <param name="saving">Whether the chooser accepts a new file name.</param>
     /// <param name="initialDirectoryResolver">An optional folder startup resolver.</param>
     /// <param name="readRememberedDirectory">An optional persistent-state reader.</param>
-    private void Configure(bool saving, Func<string, string?>? initialDirectoryResolver, Func<Guid, string?>? readRememberedDirectory)
+    /// <param name="resolveCustomPlace">An optional known-folder resolver.</param>
+    /// <param name="customPlaceExists">An optional custom shortcut filesystem check.</param>
+    private void Configure(
+        bool saving,
+        Func<string, string?>? initialDirectoryResolver,
+        Func<Guid, string?>? readRememberedDirectory,
+        Func<Guid, string?, string?>? resolveCustomPlace,
+        Func<string, bool>? customPlaceExists)
     {
         _ = NativeMethods.AddButton(_dialog, "_Cancel", Cancel);
         var acceptLabel = _model switch
@@ -625,7 +673,14 @@ internal sealed class GtkFileDialog : IDisposable
         }
 
         ConfigureSelection(saving);
-        ConfigurePlaces();
+        if (_model is OpenFolderDialog)
+        {
+            _folderCustomPlacesProbe = new(_model.CustomPlaces, resolveCustomPlace, customPlaceExists);
+        }
+        else
+        {
+            ConfigurePlaces();
+        }
     }
 
     /// <summary>Builds the folder-name entry and optional navigation tree.</summary>
@@ -818,6 +873,128 @@ internal sealed class GtkFileDialog : IDisposable
                 _ = NativeMethods.AddShortcut(_dialog, path, 0);
             }
         }
+    }
+
+    /// <summary>Prepares the folder and shortcuts before presentation.</summary>
+    /// <returns>Whether presentation may proceed.</returns>
+    private bool PrepareFolderChooser() => ApplyInitialFolder() && ApplyFolderCustomPlaces();
+
+    /// <summary>Checks whether shortcut preparation cannot continue.</summary>
+    /// <returns>Whether presentation is unavailable or reentrant.</returns>
+    private bool FolderCustomPlacesUnavailable() => IsCancelled || _dialog == 0 || _folderCustomPlacesApplying;
+
+    /// <summary>Waits for custom shortcut preflight before owner-thread GTK installation.</summary>
+    /// <returns>Whether every shortcut is installed and the chooser remains available.</returns>
+    private bool ApplyFolderCustomPlaces()
+    {
+        if (_model is not OpenFolderDialog || _folderCustomPlacesApplied)
+        {
+            return !IsCancelled && _dialog != 0;
+        }
+
+        // A GTK callback cannot wait for its own pending AddShortcut call to return.
+        // Deferring that nested presentation also keeps an incomplete list hidden.
+        if (FolderCustomPlacesUnavailable())
+        {
+            return false;
+        }
+
+        if (_gtkThread != Thread.CurrentThread)
+        {
+            throw new InvalidOperationException("GTK folder shortcuts must be installed on their owner thread.");
+        }
+
+        WaitForFolderCustomPlaces();
+        if (FolderCustomPlacesUnavailable())
+        {
+            return false;
+        }
+
+        _folderCustomPlacesError?.Throw();
+        return _folderCustomPlacesApplied || InstallFolderCustomPlaces();
+    }
+
+    /// <summary>Waits for the shared preflight while pumping the owner dispatcher.</summary>
+    private void WaitForFolderCustomPlaces()
+    {
+        if (_folderCustomPlacesReady || _folderCustomPlacesProbe is not { } probe)
+        {
+            return;
+        }
+
+        try
+        {
+            if (!GtkDialogLoop.WaitUntil(() => TryCompleteFolderCustomPlaces(probe), _ownerLifetime))
+            {
+                _ownerLifetime.Cancel();
+            }
+        }
+        finally
+        {
+            probe.Dispose();
+            _folderCustomPlacesProbe = null;
+        }
+    }
+
+    /// <summary>Installs prepared shortcuts on the GTK owner thread.</summary>
+    /// <returns>Whether installation completed without cancellation.</returns>
+    private bool InstallFolderCustomPlaces()
+    {
+        _folderCustomPlacesApplying = true;
+        try
+        {
+            while (_folderCustomPlaceIndex < _folderCustomPlaces.Length)
+            {
+                if (IsCancelled || _dialog == 0)
+                {
+                    return false;
+                }
+
+                var path = _folderCustomPlaces[_folderCustomPlaceIndex];
+                _folderCustomPlaceIndex++;
+                _ = NativeMethods.AddShortcut(_dialog, path, 0);
+            }
+
+            _folderCustomPlacesApplied = true;
+            return !IsCancelled && _dialog != 0;
+        }
+        catch (Exception exception)
+        {
+            _folderCustomPlacesError = ExceptionDispatchInfo.Capture(exception);
+            throw;
+        }
+        finally
+        {
+            _folderCustomPlacesApplying = false;
+        }
+    }
+
+    /// <summary>Publishes the one-shot shortcut result for every nested dispatcher wait.</summary>
+    /// <param name="probe">The shared background preflight.</param>
+    /// <returns>Whether a result or failure has been published.</returns>
+    private bool TryCompleteFolderCustomPlaces(GtkFolderCustomPlacesProbe probe)
+    {
+        if (_folderCustomPlacesReady)
+        {
+            return true;
+        }
+
+        try
+        {
+            if (!probe.TryTake(out var paths))
+            {
+                return false;
+            }
+
+            _folderCustomPlaces = paths;
+        }
+        catch (Exception exception)
+        {
+            _folderCustomPlacesError = ExceptionDispatchInfo.Capture(exception);
+        }
+
+        _folderCustomPlacesReady = true;
+        return true;
     }
 
     /// <summary>Creates native filter choices with case-insensitive WPF-style glob matching.</summary>

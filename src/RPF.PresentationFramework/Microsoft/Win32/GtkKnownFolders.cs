@@ -30,7 +30,13 @@ internal static class GtkKnownFolders
     /// <summary>Resolves a shortcut without inventing paths for unavailable platform folders.</summary>
     /// <param name="place">The shortcut descriptor.</param>
     /// <returns>The configured path or the descriptor's literal path.</returns>
-    internal static string? Resolve(FileDialogCustomPlace place) => Folders.TryGetValue(place.KnownFolder, out var folder)
+    internal static string? Resolve(FileDialogCustomPlace place) => Resolve(place.KnownFolder, place.Path);
+
+    /// <summary>Resolves an immutable shortcut snapshot without accessing the dialog model.</summary>
+    /// <param name="knownFolder">The captured known-folder identifier.</param>
+    /// <param name="path">The captured literal path.</param>
+    /// <returns>The configured path or the captured literal path.</returns>
+    internal static string? Resolve(Guid knownFolder, string? path) => Folders.TryGetValue(knownFolder, out var folder)
         ? Environment.GetFolderPath(folder, Environment.SpecialFolderOption.DoNotVerify)
-        : place.Path;
+        : path;
 }

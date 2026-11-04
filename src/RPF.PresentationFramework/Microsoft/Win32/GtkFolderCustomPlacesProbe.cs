@@ -1,0 +1,198 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+using System.IO;
+using System.Runtime.ExceptionServices;
+using System.Security;
+
+namespace Microsoft.Win32;
+
+/// <summary>Prepares custom folder shortcuts without blocking the GTK owner thread.</summary>
+internal sealed class GtkFolderCustomPlacesProbe : IDisposable
+{
+    /// <summary>Protects result publication and cancellation.</summary>
+    private readonly Lock _gate = new();
+
+    /// <summary>The immutable descriptors captured on the dialog owner thread.</summary>
+    private readonly Place?[] _places;
+
+    /// <summary>The known-folder resolver, without GTK state.</summary>
+    private readonly Func<Guid, string?, string?> _resolvePlace;
+
+    /// <summary>The filesystem check, without GTK state.</summary>
+    private readonly Func<string, bool> _directoryExists;
+
+    /// <summary>The owner-thread current directory used by relative custom places.</summary>
+    private readonly string? _currentDirectory;
+
+    /// <summary>The cancellable queued read.</summary>
+    private readonly GtkFolderCustomPlacesExecutor.Ticket? _ticket;
+
+    /// <summary>The prepared shortcuts in their original order, including duplicates.</summary>
+    private string[] _paths = [];
+
+    /// <summary>The original resolution failure for delivery on the owner thread.</summary>
+    private ExceptionDispatchInfo? _error;
+
+    /// <summary>Whether an unconsumed result is available.</summary>
+    private bool _ready;
+
+    /// <summary>Whether delivery and further filesystem work have stopped.</summary>
+    private bool _closed;
+
+    /// <summary>Initializes a new instance of the <see cref="GtkFolderCustomPlacesProbe"/> class.</summary>
+    /// <param name="places">The owner-thread shortcut collection to snapshot, if any.</param>
+    /// <param name="resolvePlace">An optional known-folder resolver for tests.</param>
+    /// <param name="directoryExists">An optional filesystem check for tests.</param>
+    internal GtkFolderCustomPlacesProbe(
+        IList<FileDialogCustomPlace>? places,
+        Func<Guid, string?, string?>? resolvePlace = null,
+        Func<string, bool>? directoryExists = null)
+    {
+        var snapshot = new List<Place?>();
+        if (places is not null)
+        {
+            foreach (var place in places)
+            {
+                snapshot.Add(place is null ? null : new(place.KnownFolder, place.Path));
+            }
+        }
+
+        _places = [.. snapshot];
+        _resolvePlace = resolvePlace ?? GtkKnownFolders.Resolve;
+        _currentDirectory = directoryExists is null && _places.Length != 0 ? CaptureCurrentDirectory() : null;
+        _directoryExists = directoryExists ?? DirectoryExistsAtCapture;
+        if (_places.Length == 0)
+        {
+            _ready = true;
+        }
+        else
+        {
+            _ticket = GtkFolderCustomPlacesExecutor.Enqueue(Read);
+        }
+    }
+
+    /// <inheritdoc />
+    public void Dispose()
+    {
+        lock (_gate)
+        {
+            _closed = true;
+            _ready = false;
+            _paths = [];
+            _error = null;
+            _ = _ticket?.Cancel();
+        }
+    }
+
+    /// <summary>Consumes the prepared shortcuts or original failure without filesystem work.</summary>
+    /// <param name="paths">The existing shortcuts in collection order.</param>
+    /// <returns>Whether the one-shot result was available.</returns>
+    internal bool TryTake(out string[] paths)
+    {
+        lock (_gate)
+        {
+            paths = [];
+            if (_closed || !_ready)
+            {
+                return false;
+            }
+
+            _ready = false;
+            paths = _paths;
+            _paths = [];
+            var error = _error;
+            _error = null;
+            error?.Throw();
+            return true;
+        }
+    }
+
+    /// <summary>Captures the owner-thread directory without failing absolute custom places.</summary>
+    /// <returns>The current directory, or null when it is unavailable.</returns>
+    private static string? CaptureCurrentDirectory()
+    {
+        try
+        {
+            return Environment.CurrentDirectory;
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or SecurityException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>Resolves, validates and checks each shortcut in order on the dedicated worker.</summary>
+    private void Read()
+    {
+        var paths = new List<string>();
+        ExceptionDispatchInfo? error = null;
+        try
+        {
+            foreach (var place in _places)
+            {
+                if (IsClosed())
+                {
+                    return;
+                }
+
+                // A null descriptor retains its original dereference failure at this position.
+                var path = _resolvePlace(place!.KnownFolder, place.Path);
+                if (IsClosed())
+                {
+                    return;
+                }
+
+                GtkFileSystemPath.Validate(path);
+                if (IsClosed())
+                {
+                    return;
+                }
+
+                if (path is not null && _directoryExists(path))
+                {
+                    paths.Add(path);
+                }
+            }
+        }
+        catch (Exception exception)
+        {
+            error = ExceptionDispatchInfo.Capture(exception);
+        }
+
+        lock (_gate)
+        {
+            if (!_closed)
+            {
+                _paths = [.. paths];
+                _error = error;
+                _ready = true;
+            }
+        }
+    }
+
+    /// <summary>Checks cancellation between potentially blocking operations.</summary>
+    /// <returns>Whether the dialog no longer needs a result.</returns>
+    private bool IsClosed()
+    {
+        lock (_gate)
+        {
+            return _closed;
+        }
+    }
+
+    /// <summary>Checks relative paths against the process directory captured before dispatcher reentry.</summary>
+    /// <param name="path">The resolved custom-place path.</param>
+    /// <returns>Whether the path existed.</returns>
+    private bool DirectoryExistsAtCapture(string path)
+    {
+        return path.Length == 0 || Path.IsPathFullyQualified(path)
+            ? Directory.Exists(path)
+            : _currentDirectory is not null && Directory.Exists(Path.Combine(_currentDirectory, path));
+    }
+
+    /// <summary>An immutable shortcut descriptor, without a reference to the dialog model.</summary>
+    /// <param name="KnownFolder">The captured known-folder identifier.</param>
+    /// <param name="Path">The captured literal path.</param>
+    private sealed record Place(Guid KnownFolder, string? Path);
+}
