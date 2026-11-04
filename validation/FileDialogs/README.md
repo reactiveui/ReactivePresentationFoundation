@@ -2,7 +2,7 @@
 
 This fixture covers the canonical WPF `CommonDialog`, `CommonItemDialog`, `FileDialog`, `OpenFileDialog` and `SaveFileDialog` contracts and native GTK 3 operation. Implementation and validation code use C# only. See [behavior and limitations](../../docs/file-dialogs.md).
 
-`FocusedTests` links the file-dialog tests from `RPF.Presentation.Tests` and references the source framework. Native tests require `RPF_FILE_DIALOG_NATIVE_TESTS=1`; otherwise the native test is explicitly skipped. Build for net8.0, net9.0, net10.0 or net11.0 with the repository SDK. Run each executable with its corresponding runtime. The net10.0 fixture additionally runs the genuine reference caller.
+`FocusedTests` links the file-dialog tests from `RPF.Presentation.Tests` and references the source framework. Native tests require `RPF_FILE_DIALOG_NATIVE_TESTS=1`; otherwise the native test is explicitly skipped. Build for net10.0 or net11.0 with the repository SDK, matching the framework's current targets. Run each executable with its corresponding runtime. The net10.0 fixture additionally runs the genuine reference caller.
 
 Example after a Release build:
 
