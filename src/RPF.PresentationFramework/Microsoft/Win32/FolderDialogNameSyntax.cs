@@ -1,0 +1,148 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+using System.IO;
+using System.Text;
+
+namespace Microsoft.Win32;
+
+/// <summary>Formats and parses the folder dialog's multiple-selection name syntax.</summary>
+internal static class FolderDialogNameSyntax
+{
+    /// <summary>Formats selected paths as names for the folder-name entry.</summary>
+    /// <param name="paths">The selected folder paths.</param>
+    /// <returns>The displayed names.</returns>
+    internal static string Format(IReadOnlyList<string> paths)
+    {
+        var result = new StringBuilder();
+        for (var index = 0; index < paths.Count; index++)
+        {
+            if (index > 0)
+            {
+                _ = result.Append(' ');
+            }
+
+            var path = paths[index];
+            var name = Path.GetFileName(Path.TrimEndingDirectorySeparator(path));
+            if (name.Length == 0)
+            {
+                name = path;
+            }
+
+            if (paths.Count > 1 || name.Contains('"'))
+            {
+                AppendQuoted(result, name);
+            }
+            else
+            {
+                _ = result.Append(name);
+            }
+        }
+
+        return result.ToString();
+    }
+
+    /// <summary>Parses fully quoted names separated by whitespace.</summary>
+    /// <param name="text">The entry text.</param>
+    /// <param name="names">The parsed names, or an empty array when parsing fails.</param>
+    /// <returns>Whether the text is a quoted-name expression.</returns>
+    internal static bool TryParseQuotedNames(string text, out string[] names)
+    {
+        names = [];
+        var parsed = new List<string>();
+        var index = SkipWhiteSpace(text, 0);
+        while (index < text.Length)
+        {
+            if (!TryReadName(text, ref index, out var name))
+            {
+                return false;
+            }
+
+            parsed.Add(name);
+            if (index < text.Length && !char.IsWhiteSpace(text[index]))
+            {
+                return false;
+            }
+
+            index = SkipWhiteSpace(text, index);
+        }
+
+        if (parsed.Count == 0)
+        {
+            return false;
+        }
+
+        names = [.. parsed];
+        return true;
+    }
+
+    /// <summary>Appends one quoted name, escaping Unix quotation marks and backslashes.</summary>
+    /// <param name="builder">The destination.</param>
+    /// <param name="name">The filesystem name.</param>
+    private static void AppendQuoted(StringBuilder builder, string name)
+    {
+        _ = builder.Append('"');
+        foreach (var character in name)
+        {
+            if (character is '"' or '\\')
+            {
+                _ = builder.Append('\\');
+            }
+
+            _ = builder.Append(character);
+        }
+
+        _ = builder.Append('"');
+    }
+
+    /// <summary>Reads a single nonempty quoted name.</summary>
+    /// <param name="text">The entry text.</param>
+    /// <param name="index">The current position, updated on success.</param>
+    /// <param name="name">The name read.</param>
+    /// <returns>Whether a quoted name was read.</returns>
+    private static bool TryReadName(string text, ref int index, out string name)
+    {
+        name = string.Empty;
+        if (text[index] != '"')
+        {
+            return false;
+        }
+
+        index++;
+        var builder = new StringBuilder();
+        while (index < text.Length)
+        {
+            var character = text[index];
+            index++;
+            if (character == '"')
+            {
+                name = builder.ToString();
+                return name.Length != 0;
+            }
+
+            if (character == '\\' && index < text.Length && text[index] is '"' or '\\')
+            {
+                character = text[index];
+                index++;
+            }
+
+            _ = builder.Append(character);
+        }
+
+        return false;
+    }
+
+    /// <summary>Advances past whitespace.</summary>
+    /// <param name="text">The entry text.</param>
+    /// <param name="index">The starting position.</param>
+    /// <returns>The next non-whitespace position.</returns>
+    private static int SkipWhiteSpace(string text, int index)
+    {
+        while (index < text.Length && char.IsWhiteSpace(text[index]))
+        {
+            index++;
+        }
+
+        return index;
+    }
+}

@@ -70,10 +70,11 @@ internal sealed partial class MacFolderDialogAccessory : IDisposable
     /// <param name="hint">The initial name.</param>
     /// <param name="directory">The initial displayed directory, if specified.</param>
     /// <param name="places">The resolved custom places.</param>
-    internal MacFolderDialogAccessory(NSOpenPanel panel, string hint, string? directory, string[] places)
+    /// <param name="multiselect">Whether multiple folders can be selected.</param>
+    internal MacFolderDialogAccessory(NSOpenPanel panel, string hint, string? directory, string[] places, bool multiselect)
     {
         _panel = panel;
-        _state = new(hint, panel.DirectoryUrl?.Path ?? directory);
+        _state = new(hint, panel.DirectoryUrl?.Path ?? directory, multiselect);
         _view = new(new CGRect(0, 0, Width, places.Length == 0 ? RowHeight : FullHeight));
         _label = NSTextField.CreateLabel("Folder name:");
         _label.Frame = new(0, LabelOffset, LabelWidth, LabelHeight);

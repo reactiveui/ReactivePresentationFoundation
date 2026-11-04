@@ -2,6 +2,7 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.IO;
+using Microsoft.Win32;
 
 namespace RPF.Platform;
 
@@ -16,6 +17,9 @@ internal sealed class FolderDialogNameState
 
     /// <summary>The name represents the current folder.</summary>
     private const int CurrentFolder = 2;
+
+    /// <summary>Whether multiple typed folder names can be submitted.</summary>
+    private readonly bool _multiselect;
 
     /// <summary>The most recently observed folder.</summary>
     private string? _folder;
@@ -32,10 +36,12 @@ internal sealed class FolderDialogNameState
     /// <summary>Initializes a new instance of the <see cref="FolderDialogNameState"/> class.</summary>
     /// <param name="hint">Initial name or path to select.</param>
     /// <param name="initialDirectory">The initial folder, if specified.</param>
-    internal FolderDialogNameState(string hint, string? initialDirectory)
+    /// <param name="multiselect">Whether multiple folder names can be submitted.</param>
+    internal FolderDialogNameState(string hint, string? initialDirectory, bool multiselect = false)
     {
         Text = hint;
         _folder = initialDirectory;
+        _multiselect = multiselect;
     }
 
     /// <summary>Gets the text displayed in the entry.</summary>
@@ -83,7 +89,7 @@ internal sealed class FolderDialogNameState
 
         _selection = (string[])selected.Clone();
         _selectionFolder = currentFolder;
-        Text = DisplayName(selected[0]);
+        Text = FolderDialogNameSyntax.Format(selected);
         _source = Selection;
     }
 
@@ -114,6 +120,11 @@ internal sealed class FolderDialogNameState
         try
         {
             var path = ResolveEntryPath(currentFolder);
+
+            if (_source == Entry && FolderDialogNameSyntax.TryParseQuotedNames(Text, out var entries))
+            {
+                return TryResolveEntries(entries, currentFolder, _multiselect, out names);
+            }
 
             if (!Directory.Exists(path))
             {
@@ -159,6 +170,39 @@ internal sealed class FolderDialogNameState
         var trimmed = Path.TrimEndingDirectorySeparator(path);
         var name = Path.GetFileName(trimmed);
         return name.Length == 0 ? path : name;
+    }
+
+    /// <summary>Resolves and validates all explicitly quoted folder names.</summary>
+    /// <param name="entries">The typed names.</param>
+    /// <param name="currentFolder">The current directory for relative names.</param>
+    /// <param name="multiselect">Whether to include every typed name.</param>
+    /// <param name="names">The complete resolved selection when valid.</param>
+    /// <returns>Whether every name resolves to an existing directory.</returns>
+    private static bool TryResolveEntries(string[] entries, string? currentFolder, bool multiselect, out string[] names)
+    {
+        var paths = new string[multiselect ? entries.Length : 1];
+        for (var index = 0; index < paths.Length; index++)
+        {
+            var entry = entries[index];
+            var absolute = Path.IsPathFullyQualified(entry);
+            if (!absolute && string.IsNullOrEmpty(currentFolder))
+            {
+                names = [];
+                return false;
+            }
+
+            var path = absolute ? Path.GetFullPath(entry) : Path.GetFullPath(entry, currentFolder!);
+            if (!Directory.Exists(path))
+            {
+                names = [];
+                return false;
+            }
+
+            paths[index] = path;
+        }
+
+        names = paths;
+        return true;
     }
 
     /// <summary>Validates and copies the current or remembered native selection.</summary>

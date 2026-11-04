@@ -1,0 +1,155 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+using System.IO;
+using Microsoft.Win32;
+
+namespace RPF.Presentation.Tests;
+
+/// <summary>Exercises real GTK chooser windows on an isolated Linux display.</summary>
+public sealed partial class FileDialogNativeTests
+{
+    /// <summary>The number of folders in the multi-name test directory.</summary>
+    private const int MultiNameFolderCount = 2;
+
+    /// <summary>The quoted two-folder entry.</summary>
+    private const string MultiNameText = "\"child\" \"other folder\"";
+
+    /// <summary>Verifies selected and typed multiple folder names against the public dialog state.</summary>
+    /// <param name="root">The temporary test root.</param>
+    /// <returns>The asynchronous assertion task.</returns>
+    private static async Task VerifyFolderMultiName(string root)
+    {
+        var directory = Directory.CreateDirectory(Path.Combine(root, "multi-name")).FullName;
+        var child = Directory.CreateDirectory(Path.Combine(directory, "child")).FullName;
+        var other = Directory.CreateDirectory(Path.Combine(directory, "other folder")).FullName;
+        var expected = new[] { child, other };
+        var selected = ExerciseFolderMultiName(directory, selectAll: true, invalid: false, cancel: false);
+        var typed = ExerciseFolderMultiName(directory, selectAll: false, invalid: false, cancel: false);
+        var invalid = ExerciseFolderMultiName(directory, selectAll: false, invalid: true, cancel: false);
+        var cancelled = ExerciseFolderMultiName(directory, selectAll: false, invalid: false, cancel: true);
+        var quotedSingle = ExerciseTypedFolderName(string.Empty, directory, "\"child\"", enter: false);
+        var singleModeList = ExerciseTypedFolderName(string.Empty, directory, MultiNameText, enter: false);
+        var singleModeMissing = ExerciseTypedFolderName(string.Empty, directory, "\"child\" \"missing folder\"", enter: false);
+        var quotedPath = Directory.CreateDirectory(Path.Combine(directory, "quote\"and\\slash")).FullName;
+        var escapedName = ExerciseTypedFolderName(string.Empty, directory, "\"quote\\\"and\\\\slash\"", enter: false);
+        _ = Directory.CreateDirectory(Path.Combine(directory, MultiNameText));
+        var collision = ExerciseFolderMultiName(directory, selectAll: false, invalid: false, cancel: false);
+
+        await Assert.That(selected.Text).IsEqualTo(MultiNameText);
+        await Assert.That(selected.Result).IsTrue();
+        await Assert.That(selected.Names.Order(StringComparer.Ordinal).SequenceEqual(expected.Order(StringComparer.Ordinal))).IsTrue();
+        await Assert.That(selected.EventNames.Order(StringComparer.Ordinal).SequenceEqual(expected.Order(StringComparer.Ordinal))).IsTrue();
+        await Assert.That(selected.EventCount).IsEqualTo(1);
+        await Assert.That(typed.Result).IsTrue();
+        await Assert.That(typed.Names.SequenceEqual(expected)).IsTrue();
+        await Assert.That(typed.EventNames.SequenceEqual(expected)).IsTrue();
+        await Assert.That(typed.EventCount).IsEqualTo(1);
+        await Assert.That(invalid.MessageShown).IsTrue();
+        await Assert.That(invalid.Result).IsFalse();
+        await Assert.That(invalid.EventCount).IsEqualTo(0);
+        await Assert.That(invalid.Names.Length).IsEqualTo(0);
+        await Assert.That(cancelled.Result).IsFalse();
+        await Assert.That(cancelled.EventCount).IsEqualTo(0);
+        await Assert.That(cancelled.Names.Length).IsEqualTo(0);
+        await Assert.That(quotedSingle.Result).IsTrue();
+        await Assert.That(quotedSingle.Name).IsEqualTo(child);
+        await Assert.That(quotedSingle.Observed).IsEqualTo(child);
+        await Assert.That(singleModeList.Result).IsTrue();
+        await Assert.That(singleModeList.Name).IsEqualTo(child);
+        await Assert.That(singleModeList.Observed).IsEqualTo(child);
+        await Assert.That(singleModeMissing.Result).IsTrue();
+        await Assert.That(singleModeMissing.Name).IsEqualTo(child);
+        await Assert.That(escapedName.Result).IsTrue();
+        await Assert.That(escapedName.Name).IsEqualTo(quotedPath);
+        await Assert.That(collision.Result).IsTrue();
+        await Assert.That(collision.Names.SequenceEqual(expected)).IsTrue();
+    }
+
+    /// <summary>Drives a multiple folder selection or a manually typed quoted list.</summary>
+    /// <param name="directory">The directory containing the two folders.</param>
+    /// <param name="selectAll">Whether to select the folders in GTK.</param>
+    /// <param name="invalid">Whether the typed list contains a missing folder.</param>
+    /// <param name="cancel">Whether to cancel after typing.</param>
+    /// <returns>The observed entry, result, and callback state.</returns>
+    private static (bool? Result, string? Text, string[] Names, string[] EventNames, int EventCount, bool MessageShown) ExerciseFolderMultiName(
+        string directory,
+        bool selectAll,
+        bool invalid,
+        bool cancel)
+    {
+        var dialog = new OpenFolderDialog { InitialDirectory = directory, Multiselect = true, AddToRecent = false };
+        var eventNames = Array.Empty<string>();
+        var eventCount = 0;
+        dialog.FolderOk += (_, _) =>
+        {
+            eventCount++;
+            eventNames = dialog.FolderNames;
+        };
+        string? text = null;
+        var selected = false;
+        var submitted = false;
+        var messageShown = false;
+        var result = Drive(() => dialog.ShowDialog(), (window, message, tick) =>
+        {
+            if (message)
+            {
+                messageShown = true;
+                NativeMethods.Respond(window, Okay);
+                return;
+            }
+
+            if (messageShown)
+            {
+                NativeMethods.Respond(window, Cancel);
+                return;
+            }
+
+            var entry = FindFolderNameEntry(window);
+            if (tick < SelectionTick || entry == 0 || CurrentFolder(window) != directory || submitted)
+            {
+                return;
+            }
+
+            if (selectAll)
+            {
+                if (!PrepareMultipleSelection(window, ref selected))
+                {
+                    return;
+                }
+            }
+            else
+            {
+                _ = Call("SetEntryText", entry, invalid ? "\"child\" \"missing folder\"" : MultiNameText);
+            }
+
+            text = EntryText(entry);
+            submitted = true;
+            if (cancel)
+            {
+                NativeMethods.Respond(window, Cancel);
+            }
+            else
+            {
+                ClickFolderSelect(window);
+            }
+        });
+        return (result, text, dialog.FolderNames, eventNames, eventCount, messageShown);
+    }
+
+    /// <summary>Selects both folders and waits until GTK reports the selection.</summary>
+    /// <param name="window">The chooser.</param>
+    /// <param name="selected">Whether selection has been requested.</param>
+    /// <returns>Whether both folders are selected.</returns>
+    private static bool PrepareMultipleSelection(nint window, ref bool selected)
+    {
+        if (!selected)
+        {
+            NativeMethods.SelectAll(window);
+            selected = true;
+            return false;
+        }
+
+        return SelectedNames(window).Length == MultiNameFolderCount;
+    }
+}

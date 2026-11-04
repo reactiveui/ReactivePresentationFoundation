@@ -439,7 +439,7 @@ internal sealed class GtkFileDialog : IDisposable
         if (_model is OpenFolderDialog folderDialog)
         {
             GtkFileSystemPath.Validate(folderDialog.FolderName);
-            _folderNameEntry = new(_dialog, folderDialog.FolderName);
+            _folderNameEntry = new(_dialog, folderDialog.FolderName, folderDialog.Multiselect);
         }
 
         if (_model is FileDialog fileDialog)

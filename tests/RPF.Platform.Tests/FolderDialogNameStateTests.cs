@@ -14,6 +14,9 @@ public sealed class FolderDialogNameStateTests
     /// <summary>The second test directory name.</summary>
     private const string SecondName = "second";
 
+    /// <summary>A quoted pair of test folder names.</summary>
+    private const string QuotedPair = "\"first\" \"second\"";
+
     /// <summary>The initial folder notification keeps the hint and resolves it relative to the folder.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
@@ -88,7 +91,7 @@ public sealed class FolderDialogNameStateTests
         var state = new FolderDialogNameState(string.Empty, folders.Root);
         state.FolderChanged(folders.Root);
         state.SelectionChanged(folders.Root, [folders.First, folders.Second]);
-        await Assert.That(state.Text).IsEqualTo(FirstName);
+        await Assert.That(state.Text).IsEqualTo(QuotedPair);
         await Assert.That(state.TryResolve(folders.Root, [folders.First, folders.Second], out var names)).IsTrue();
         await Assert.That(names).IsEquivalentTo(new[] { folders.First, folders.Second });
         state.SelectionChanged(folders.Root, []);
@@ -97,6 +100,52 @@ public sealed class FolderDialogNameStateTests
         Directory.Delete(folders.Second);
         await Assert.That(state.TryResolve(folders.Root, [], out names)).IsFalse();
         await Assert.That(names.Length).IsEqualTo(0);
+    }
+
+    /// <summary>Quoted names resolve according to the multi-selection option.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task QuotedMultipleNamesResolveAsOneSelection()
+    {
+        using var folders = new TestFolders();
+        var state = new FolderDialogNameState(string.Empty, folders.Root, multiselect: true);
+        state.EntryChanged(QuotedPair);
+        await Assert.That(state.TryResolve(folders.Root, [], out var names)).IsTrue();
+        await Assert.That(names).IsEquivalentTo(new[] { folders.First, folders.Second });
+        state.EntryChanged("\"first\" \"missing\"");
+        await Assert.That(state.TryResolve(folders.Root, [], out names)).IsFalse();
+        await Assert.That(names).IsEmpty();
+        var single = new FolderDialogNameState(string.Empty, folders.Root);
+        single.EntryChanged(QuotedPair);
+        await Assert.That(single.TryResolve(folders.Root, [], out names)).IsTrue();
+        await Assert.That(names).IsEquivalentTo(new[] { folders.First });
+        single.EntryChanged("\"second\"");
+        await Assert.That(single.TryResolve(folders.Root, [], out names)).IsTrue();
+        await Assert.That(names).IsEquivalentTo(new[] { folders.Second });
+        single.EntryChanged("\"first\" \"missing\"");
+        await Assert.That(single.TryResolve(folders.Root, [], out names)).IsTrue();
+        await Assert.That(names).IsEquivalentTo(new[] { folders.First });
+    }
+
+    /// <summary>An escaped Unix directory name remains accessible without changing WPF quoted-list semantics.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task EscapedQuotedDirectoryIsNotSplit()
+    {
+        if (OperatingSystem.IsWindows())
+        {
+            Skip.Test("Windows directory names cannot contain quotation marks.");
+            return;
+        }
+
+        using var folders = new TestFolders();
+        var directory = Directory.CreateDirectory(Path.Combine(folders.Root, QuotedPair)).FullName;
+        var state = new FolderDialogNameState(QuotedPair, folders.Root, multiselect: true);
+        await Assert.That(state.TryResolve(folders.Root, [], out var names)).IsTrue();
+        await Assert.That(names).IsEquivalentTo(new[] { folders.First, folders.Second });
+        state.EntryChanged("\"\\\"first\\\" \\\"second\\\"\"");
+        await Assert.That(state.TryResolve(folders.Root, [], out names)).IsTrue();
+        await Assert.That(names).IsEquivalentTo(new[] { directory });
     }
 
     /// <summary>Navigating clears the selected child and resolves the destination itself.</summary>

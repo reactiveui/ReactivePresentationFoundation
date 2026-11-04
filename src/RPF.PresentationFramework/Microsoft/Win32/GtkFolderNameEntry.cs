@@ -19,6 +19,9 @@ internal sealed class GtkFolderNameEntry
     /// <summary>The chooser that owns the entry.</summary>
     private readonly nint _chooser;
 
+    /// <summary>Whether the chooser accepts multiple folders.</summary>
+    private readonly bool _multiselect;
+
     /// <summary>Keeps the selection callback alive.</summary>
     private readonly SignalHandler _selectionChanged;
 
@@ -47,7 +50,7 @@ internal sealed class GtkFolderNameEntry
     private bool _useEntry;
 
     /// <summary>The last child reflected in the name entry.</summary>
-    private string? _lastSelected;
+    private List<string>? _lastSelected;
 
     /// <summary>The last folder reported by GTK.</summary>
     private string? _currentFolder;
@@ -58,9 +61,11 @@ internal sealed class GtkFolderNameEntry
     /// <summary>Initializes a new instance of the <see cref="GtkFolderNameEntry"/> class.</summary>
     /// <param name="chooser">The native chooser.</param>
     /// <param name="name">The initial folder-name hint.</param>
-    internal GtkFolderNameEntry(nint chooser, string name)
+    /// <param name="multiselect">Whether the chooser accepts multiple folders.</param>
+    internal GtkFolderNameEntry(nint chooser, string name, bool multiselect)
     {
         _chooser = chooser;
+        _multiselect = multiselect;
         var box = NativeMethods.CreateBox(0, EntrySpacing);
         var label = NativeMethods.CreateMnemonicLabel("Folder _name:");
         _entry = NativeMethods.CreateEntry();
@@ -119,7 +124,23 @@ internal sealed class GtkFolderNameEntry
         }
 
         GtkFileSystemPath.Validate(text);
-        return [Path.GetFullPath(text, CurrentFolder(chooser) ?? Environment.CurrentDirectory)];
+        var baseFolder = CurrentFolder(chooser) ?? Environment.CurrentDirectory;
+        var literal = Path.GetFullPath(text, baseFolder);
+        if (!FolderDialogNameSyntax.TryParseQuotedNames(text, out var names))
+        {
+            return [literal];
+        }
+
+        var count = _multiselect ? names.Length : 1;
+        var paths = new List<string>(count);
+        for (var index = 0; index < count; index++)
+        {
+            var name = names[index];
+            GtkFileSystemPath.Validate(name);
+            paths.Add(Path.GetFullPath(name, baseFolder));
+        }
+
+        return paths;
     }
 
     /// <summary>Gets and releases the chooser's current folder.</summary>
@@ -150,11 +171,11 @@ internal sealed class GtkFolderNameEntry
     private List<string> GetNativeSelection(nint chooser, List<string> selected)
     {
         var folder = CurrentFolder(chooser);
-        if (_lastSelected is not null && folder is not null &&
-            string.Equals(Path.GetDirectoryName(_lastSelected), folder, StringComparison.Ordinal) &&
+        if (_lastSelected is { Count: > 0 } && folder is not null &&
+            string.Equals(Path.GetDirectoryName(_lastSelected[0]), folder, StringComparison.Ordinal) &&
             (selected.Count == 0 || (selected.Count == 1 && string.Equals(selected[0], folder, StringComparison.Ordinal))))
         {
-            return [_lastSelected];
+            return new(_lastSelected);
         }
 
         if (selected.Count == 0 && folder is not null)
@@ -185,11 +206,15 @@ internal sealed class GtkFolderNameEntry
                     return;
                 }
 
-                var selected = GtkFileSystemPath.Decode(Marshal.ReadIntPtr(list));
+                var selected = new List<string>();
+                for (var node = list; node != 0; node = Marshal.ReadIntPtr(node, IntPtr.Size))
+                {
+                    selected.Add(GtkFileSystemPath.Decode(Marshal.ReadIntPtr(node)));
+                }
 
                 // GTK can report the current folder itself while its initial model loads.
                 // That is not a user selection of a child and must not erase the hint.
-                if (string.Equals(selected, CurrentFolder(chooser), StringComparison.Ordinal))
+                if (selected.Count == 1 && string.Equals(selected[0], CurrentFolder(chooser), StringComparison.Ordinal))
                 {
                     return;
                 }
@@ -197,7 +222,7 @@ internal sealed class GtkFolderNameEntry
                 _updating = true;
                 try
                 {
-                    NativeMethods.SetEntryText(_entry, Path.GetFileName(selected));
+                    NativeMethods.SetEntryText(_entry, FolderDialogNameSyntax.Format(selected));
                     _lastSelected = selected;
                     _useEntry = false;
                 }

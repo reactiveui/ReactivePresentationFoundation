@@ -23,9 +23,11 @@ public sealed partial class FileDialogNativeTests
         var names = VerifyFolderNameEntry(root, initialName, initialDirectory);
         var paths = VerifyPathScenarios(root);
         var recent = VerifyFolderRecentItems(root);
+        var multipleNames = VerifyFolderMultiName(root);
         await names;
         await paths;
         await recent;
+        await multipleNames;
     }
 
     /// <summary>Verifies that the initial name and displayed directory remain independent.</summary>
