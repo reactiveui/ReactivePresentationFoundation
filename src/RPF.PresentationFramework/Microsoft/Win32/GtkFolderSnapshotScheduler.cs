@@ -54,6 +54,11 @@ internal sealed class GtkFolderSnapshotScheduler : IDisposable
             _pending.Clear();
             _queued.Clear();
             _completed.Clear();
+            foreach (var work in _active.Values)
+            {
+                _ = work.Ticket?.Cancel();
+            }
+
             _active.Clear();
         }
     }
@@ -108,6 +113,9 @@ internal sealed class GtkFolderSnapshotScheduler : IDisposable
                     _pending.Enqueue(item);
                 }
             }
+
+            CancelPendingSubtree(folder, prefix);
+            StartReady();
         }
     }
 
@@ -146,6 +154,27 @@ internal sealed class GtkFolderSnapshotScheduler : IDisposable
         }
     }
 
+    /// <summary>Removes matching globally queued work while holding the scheduler gate.</summary>
+    /// <param name="folder">The removed subtree root.</param>
+    /// <param name="prefix">The root with its trailing separator.</param>
+    private void CancelPendingSubtree(string folder, string prefix)
+    {
+        List<string> cancelled = [];
+        foreach (var work in _active.Values)
+        {
+            if ((string.Equals(work.Folder, folder, StringComparison.Ordinal) || work.Folder.StartsWith(prefix, StringComparison.Ordinal))
+                && work.Ticket?.Cancel() == true)
+            {
+                cancelled.Add(work.Folder);
+            }
+        }
+
+        foreach (var item in cancelled)
+        {
+            _ = _active.Remove(item);
+        }
+    }
+
     /// <summary>Starts available distinct pending directories while holding the gate.</summary>
     private void StartReady()
     {
@@ -162,7 +191,7 @@ internal sealed class GtkFolderSnapshotScheduler : IDisposable
             _ = _queued.Remove(folder);
             var work = new Work(folder);
             _active.Add(folder, work);
-            _ = Task.Run(() => Read(work));
+            work.Ticket = GtkFolderSnapshotExecutor.Enqueue(() => Read(work));
         }
     }
 
@@ -170,6 +199,14 @@ internal sealed class GtkFolderSnapshotScheduler : IDisposable
     /// <param name="work">The current work ticket.</param>
     private void Read(Work work)
     {
+        lock (_gate)
+        {
+            if (_closed)
+            {
+                return;
+            }
+        }
+
         Result result;
         try
         {
@@ -199,6 +236,9 @@ internal sealed class GtkFolderSnapshotScheduler : IDisposable
 
         /// <summary>Gets or sets whether the result was invalidated.</summary>
         internal bool Stale { get; set; }
+
+        /// <summary>Gets or sets the shared executor ticket for work not yet started.</summary>
+        internal GtkFolderSnapshotExecutor.Ticket? Ticket { get; set; }
     }
 
     /// <summary>A completed managed snapshot.</summary>

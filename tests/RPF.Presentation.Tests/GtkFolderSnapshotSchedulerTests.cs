@@ -9,6 +9,7 @@ using Microsoft.Win32;
 namespace RPF.Presentation.Tests;
 
 /// <summary>Checks bounded, coalesced background directory snapshots.</summary>
+[NotInParallel]
 public sealed class GtkFolderSnapshotSchedulerTests
 {
     /// <summary>The maximum number of simultaneous reads.</summary>
@@ -89,6 +90,63 @@ public sealed class GtkFolderSnapshotSchedulerTests
         {
             reader.Release();
             scheduler.Dispose();
+        }
+    }
+
+    /// <summary>Closed dialogs cannot accumulate blocked reads or retain queued snapshots across lifetimes.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task GlobalLimitSurvivesDisposedSchedulers()
+    {
+        const int DialogChurn = 32;
+        const int ObservationMilliseconds = 200;
+        using var firstReader = new BlockingReader();
+        using var secondReader = new BlockingReader();
+        using var laterReader = new BlockingReader();
+        using var first = new GtkFolderSnapshotScheduler(firstReader.Read, false);
+        using var second = new GtkFolderSnapshotScheduler(secondReader.Read, false);
+        using var live = new GtkFolderSnapshotScheduler(laterReader.Read, false);
+        var root = Path.Combine(Path.GetTempPath(), "rpf-snapshot-global-limit");
+        first.Request(Path.Combine(root, "first"));
+        second.Request(Path.Combine(root, "second"));
+        laterReader.Release();
+        try
+        {
+            await Assert.That(SpinWait.SpinUntil(() => firstReader.Started == 1 && secondReader.Started == 1, Timeout)).IsTrue();
+            first.Dispose();
+            second.Dispose();
+            for (var index = 0; index < DialogChurn; index++)
+            {
+                using var abandoned = new GtkFolderSnapshotScheduler(laterReader.Read, false);
+                abandoned.Request(Path.Combine(root, $"abandoned-{index}"));
+            }
+
+            var livePath = Path.Combine(root, "live");
+            var forgottenPath = Path.Combine(root, "forgotten");
+            live.Request(livePath);
+            live.Request(forgottenPath);
+            live.ForgetTree(forgottenPath);
+            await Task.Delay(TimeSpan.FromMilliseconds(ObservationMilliseconds));
+            await Assert.That(laterReader.Started).IsEqualTo(0);
+            firstReader.Release();
+            List<(string Folder, bool Current)> results = [];
+            await Assert.That(SpinWait.SpinUntil(() => DrainResults(live, results, 1), Timeout)).IsTrue();
+            await Assert.That(results[0]).IsEqualTo((livePath, true));
+            await Assert.That(laterReader.Count(forgottenPath)).IsEqualTo(0);
+            live.Request(forgottenPath);
+            await Assert.That(SpinWait.SpinUntil(() => DrainResults(live, results, WorkerLimit), Timeout)).IsTrue();
+            await Assert.That(results[1]).IsEqualTo((forgottenPath, true));
+            secondReader.Release();
+            await Assert.That(SpinWait.SpinUntil(() => firstReader.Finished == 1 && secondReader.Finished == 1, Timeout)).IsTrue();
+            await Task.Delay(TimeSpan.FromMilliseconds(ObservationMilliseconds));
+            await Assert.That(laterReader.Started).IsEqualTo(WorkerLimit);
+            await Assert.That(first.TryDeliver(static (_, _) => throw new InvalidOperationException())).IsFalse();
+            await Assert.That(second.TryDeliver(static (_, _) => throw new InvalidOperationException())).IsFalse();
+        }
+        finally
+        {
+            firstReader.Release();
+            secondReader.Release();
         }
     }
 

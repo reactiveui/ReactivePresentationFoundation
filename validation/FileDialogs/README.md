@@ -6,6 +6,8 @@ This fixture covers the canonical WPF `CommonDialog`, `CommonItemDialog`, `FileD
 
 The separate [Native AOT smoke fixture](AotSmoke/README.md) drives a real GTK folder chooser and verifies a veto followed by acceptance. It is scoped to the exercised path and host.
 
+`GtkFolderSnapshotSchedulerTests` includes a cross-dialog saturation test: two blocked reads retain the shared worker slots after their dialogs close, queued reads from closed dialogs are removed, and live work resumes when a slot becomes available. The rooted-tree native scenario also exercises GTK responsiveness while a snapshot is blocked. If both filesystem calls remain blocked indefinitely, later snapshots cannot run until one returns.
+
 On Windows, `CommonDialogNonInteractiveTests.ShowDialogRejectsNonInteractiveProcess` can be enabled with `RPF_TEST_NONINTERACTIVE_WINDOW_STATION=1`. It creates a separate window station in a time-limited child process and verifies that .NET reports the child as noninteractive before checking the dialog overloads. The host must permit window-station creation; access denied is reported as a test failure rather than counted as a noninteractive result. The local validation host denied creation with Win32 error 5, so this native case remains unverified there.
 
 `WindowsFolderDialogConfigureTests` uses a fake COM dialog and real Windows Shell items without showing a window. It verifies that the initial item is reused for both folder setters, including when its temporary directory is removed between calls, and checks setter failures and missing hints. Platform-neutral fake-COM cases also run on Linux; tests that resolve real Windows Shell items skip there.

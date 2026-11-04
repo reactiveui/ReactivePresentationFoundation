@@ -25,6 +25,9 @@
     <Compile Include="../../../tests/RPF.Presentation.Tests/WindowInteropHandleTests.cs" Link="WindowInteropHandleTests.cs" />
     <Compile Include="../../../tests/RPF.Presentation.Tests/FileDialogOwnerTests.cs" Link="FileDialogOwnerTests.cs" />
     <Compile Include="../../../tests/RPF.Presentation.Tests/CommonDialogOwnerHandleTests.cs" Link="CommonDialogOwnerHandleTests.cs" />
+    <Compile Include="../../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFolderSnapshotScheduler.cs" Link="GtkFolderSnapshotScheduler.cs" />
+    <Compile Include="../../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFolderSnapshotExecutor.cs" Link="GtkFolderSnapshotExecutor.cs" />
+    <Compile Include="../../../tests/RPF.Presentation.Tests/GtkFolderSnapshotSchedulerTests.cs" Link="GtkFolderSnapshotSchedulerTests.cs" />
   </ItemGroup>
   <PropertyGroup Condition="'$(TargetFramework)' == 'net10.0'">
     <DefineConstants>$(DefineConstants);FILE_DIALOG_CALLER_TESTS</DefineConstants>

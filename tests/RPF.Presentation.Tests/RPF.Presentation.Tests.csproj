@@ -4,6 +4,7 @@
 <ItemGroup>
     <ProjectReference Include="../RPF.Xaml.NamespaceFixture/RPF.Xaml.NamespaceFixture.csproj" />
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFolderSnapshotScheduler.cs" Link="GtkFolderSnapshotScheduler.cs" />
+    <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFolderSnapshotExecutor.cs" Link="GtkFolderSnapshotExecutor.cs" />
     <Compile Include="../../validation/PrintTicketXml/FocusedTests/PrintTicketTests*.cs" Link="%(Filename)%(Extension)" />
     <Compile Include="../../validation/FixedDocumentSequenceInline/SequenceOracleTests.cs" Link="SequenceOracleTests.cs" />
     <None Update="Fixtures/RichDocuments/**" CopyToOutputDirectory="PreserveNewest" />
