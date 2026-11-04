@@ -22,7 +22,7 @@ internal static partial class ControlledTrueTypeFont
             glyphs[0x05] = Convert.FromHexString("00000000000000000000");
         }
 
-        var composites = DefaultComposites();
+        var composites = DefaultComposites(fixture.LeafPoints);
         foreach (var pair in fixture.Glyphs)
         {
             composites[pair.Key] = pair.Value;
@@ -37,7 +37,7 @@ internal static partial class ControlledTrueTypeFont
         tables[0x676C7966] = glyf;
         tables[0x6C6F6361] = loca;
         UpdateCompositeProfile(tables[0x6D617870], composites, fixture.LeafPoints?.Length ?? 0x03);
-        UpdateCompositeBounds(tables[0x68656164], composites);
+        UpdateCompositeBounds(tables[0x68656164], composites, fixture.LeafPoints);
         if (fixture.Bearings is not null)
         {
             foreach (var pair in fixture.Bearings)
@@ -93,13 +93,62 @@ internal static partial class ControlledTrueTypeFont
     }
 
     /// <summary>Declares every default composite without reading production models.</summary>
+    /// <param name="leafPoints">Optional replacement leaf coordinates that also determine otherwise-unreferenced default glyph bounds.</param>
     /// <returns>The independent default graph.</returns>
-    private static Dictionary<int, CompositeGlyph> DefaultComposites() => new()
+    private static Dictionary<int, CompositeGlyph> DefaultComposites(FontPoint[]? leafPoints)
     {
-        [0x03] = new(new(0x19, 1, 0xE2, 0x12E), [new(0x0803, 1, 1, 0x03, [0x2000])]),
-        [0x04] = new(new(0x19, 1, 0xE2, 0x12E), [new(0x0807, 1, 1, 0x03, [0x2000])]),
-        [0x06] = new(new(0x32, 0, 0x1C2, 0x258), [new(0x0203, 1, 0, 0, [])]),
-    };
+        var glyphs = new Dictionary<int, CompositeGlyph>
+        {
+            [0x03] = new(new(0x19, 1, 0xE2, 0x12E), [new(0x0803, 1, 1, 0x03, [0x2000])]),
+            [0x04] = new(new(0x19, 1, 0xE2, 0x12E), [new(0x0807, 1, 1, 0x03, [0x2000])]),
+            [0x06] = new(new(0x32, 0, 0x1C2, 0x258), [new(0x0203, 1, 0, 0, [])]),
+        };
+        if (leafPoints is null)
+        {
+            return glyphs;
+        }
+
+        glyphs[0x03] = glyphs[0x03] with { Bounds = DefaultLeafBounds(leafPoints, true, false) };
+        glyphs[0x04] = glyphs[0x04] with { Bounds = DefaultLeafBounds(leafPoints, true, true) };
+        glyphs[0x06] = glyphs[0x06] with { Bounds = DefaultLeafBounds(leafPoints, false, false) };
+        return glyphs;
+    }
+
+    /// <summary>Keeps the default identity/half-scale fixture headers consistent with a replaced simple leaf.</summary>
+    /// <param name="points">The independent replacement leaf.</param>
+    /// <param name="half">Whether the default component has half scale.</param>
+    /// <param name="rounded">Whether its default half-unit offsets are grid-rounded.</param>
+    /// <returns>Integer bounds enclosing the exact control-point coordinates.</returns>
+    private static CompositeBounds DefaultLeafBounds(FontPoint[] points, bool half, bool rounded)
+    {
+        const double halfScale = 0.5;
+        var scale = half ? halfScale : 1;
+        var horizontal = 0D;
+        var vertical = 0D;
+        if (half)
+        {
+            horizontal = rounded ? 1 : halfScale;
+            vertical = rounded ? 0x02 : 1 + halfScale;
+        }
+
+        var minimumHorizontal = double.PositiveInfinity;
+        var minimumVertical = double.PositiveInfinity;
+        var maximumHorizontal = double.NegativeInfinity;
+        var maximumVertical = double.NegativeInfinity;
+        foreach (var point in points)
+        {
+            minimumHorizontal = Math.Min(minimumHorizontal, (point.X * scale) + horizontal);
+            minimumVertical = Math.Min(minimumVertical, (point.Y * scale) + vertical);
+            maximumHorizontal = Math.Max(maximumHorizontal, (point.X * scale) + horizontal);
+            maximumVertical = Math.Max(maximumVertical, (point.Y * scale) + vertical);
+        }
+
+        return new(
+            checked((short)Math.Floor(minimumHorizontal)),
+            checked((short)Math.Floor(minimumVertical)),
+            checked((short)Math.Ceiling(maximumHorizontal)),
+            checked((short)Math.Ceiling(maximumVertical)));
+    }
 
     /// <summary>Encodes declared components using the SFNT signed/unsigned argument layouts.</summary>
     /// <param name="glyph">The independent composite glyph.</param>
@@ -205,7 +254,8 @@ internal static partial class ControlledTrueTypeFont
     /// <summary>Expands global bounds to cover all independently declared component headers.</summary>
     /// <param name="head">The mutable font header.</param>
     /// <param name="glyphs">The independent composite headers.</param>
-    private static void UpdateCompositeBounds(byte[] head, Dictionary<int, CompositeGlyph> glyphs)
+    /// <param name="leafPoints">The optional replacement leaf covered by the global font bounds.</param>
+    private static void UpdateCompositeBounds(byte[] head, Dictionary<int, CompositeGlyph> glyphs, FontPoint[]? leafPoints)
     {
         foreach (var glyph in glyphs.Values)
         {
@@ -213,6 +263,19 @@ internal static partial class ControlledTrueTypeFont
             U16(head, 0x26, Math.Min(BinaryPrimitives.ReadInt16BigEndian(head.AsSpan(0x26)), glyph.Bounds.MinimumY));
             U16(head, 0x28, Math.Max(BinaryPrimitives.ReadInt16BigEndian(head.AsSpan(0x28)), glyph.Bounds.MaximumX));
             U16(head, 0x2A, Math.Max(BinaryPrimitives.ReadInt16BigEndian(head.AsSpan(0x2A)), glyph.Bounds.MaximumY));
+        }
+
+        if (leafPoints is null)
+        {
+            return;
+        }
+
+        foreach (var point in leafPoints)
+        {
+            U16(head, 0x24, Math.Min(BinaryPrimitives.ReadInt16BigEndian(head.AsSpan(0x24)), point.X));
+            U16(head, 0x26, Math.Min(BinaryPrimitives.ReadInt16BigEndian(head.AsSpan(0x26)), point.Y));
+            U16(head, 0x28, Math.Max(BinaryPrimitives.ReadInt16BigEndian(head.AsSpan(0x28)), point.X));
+            U16(head, 0x2A, Math.Max(BinaryPrimitives.ReadInt16BigEndian(head.AsSpan(0x2A)), point.Y));
         }
     }
 

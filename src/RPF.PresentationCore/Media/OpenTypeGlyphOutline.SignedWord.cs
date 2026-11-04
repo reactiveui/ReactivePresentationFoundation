@@ -6,7 +6,7 @@ namespace System.Windows.Media;
 /// <summary>Provides an opt-in coordinate-domain policy without changing mathematical assembly defaults.</summary>
 internal sealed partial class OpenTypeGlyphOutline
 {
-    /// <summary>Assembles exact contours while bounding every cached node and attachment translation to signed-word coordinates.</summary>
+    /// <summary>Assembles exact contours while bounding products, transformed points, cached nodes and attachment translations to signed-word coordinates.</summary>
     /// <param name="graph">The validated raw graph.</param>
     /// <param name="limits">The independent expansion budgets.</param>
     /// <returns>The exact mathematical outline in the selected coordinate domain.</returns>

@@ -7,7 +7,33 @@ Observed native host: Windows NT 10.0.26300.0 x64, `dwrite.dll` file version
 10.0.26100.1; the .NET and Windows Desktop runtimes are pinned to 10.0.13.
 The OS DirectWrite implementation is not pinned by that runtime setting.
 
-## Supported identity subset
+## Supported integer-transform extension
+
+An additional 540 independently bounded fixtures over the same four units/em and
+seven rendering sizes compare **15120 native geometries** directly with the actual
+adapter and mathematical assembler. The corpus exhausts all 256 four-coefficient
+matrices over `{-2, -1, 0, 1}`, adds 16 compact axis and four compact uniform layouts,
+64 nested cases, 180 ordinary-attachment cases, 16 all-off-curve components and four
+inclusive signed-word product/transformed-point boundary fixtures. Signed byte and
+word arguments, default/unscaled offsets and ignored rounding flags are represented.
+Zero and singular matrices are included; the observed native path retains their
+degenerate figure commands.
+
+Every accepted coefficient is an exact integer in F2DOT14. Inputs, intermediate
+assembled points and translations stay integral, so each native 1/64 product
+quantization is exact. The adapter does not approximate fractional native rounding.
+Every individual matrix product and their transformed sum are checked against the
+signed-word range **before** translation or attachment alignment, in addition to
+the existing cached-node, translation and corrected-root checks. Regressions pin
+product overflow hidden by cancellation and transformed overflow hidden by a later
+translation, while the unrestricted mathematical assembler keeps succeeding.
+
+Fractional matrices remain rejected. `SCALED_COMPONENT_OFFSET` remains rejected
+with any nonidentity matrix, including ordinary point attachments where the OpenType
+specification ignores that flag. This conservative flag combination has not been
+enabled by the corpus. Identity matrices retain their previously verified flags.
+
+## Previously verified identity subset
 
 The native oracle compares 104 independently bounded fixtures over four units/em
 values (16, 1000, 2048, 16384) and seven rendering sizes: **2912 geometries**. It
@@ -23,12 +49,12 @@ are independently computed from their declared control-point placements.
 
 Production support is deliberately restricted:
 
-- Every matrix must be the exact F2DOT14 identity.
+- Every matrix coefficient must be an exact F2DOT14 integer; fractional values remain excluded.
 - XY offsets are integers; ordinary attachment translations must also stay in the
   signed-word domain.
 - Attachments may reference only previously appended ordinary parent points and
   ordinary child points. Future/current-component and phantom references are rejected.
-- `USE_MY_METRICS`, conflicting scaled/unscaled flags and nonidentity transforms are rejected.
+- `USE_MY_METRICS`, conflicting offset flags and nonidentity matrices combined with the scaled-offset flag are rejected.
 - Reachable empty or singleton-contour component leaves are rejected. Standalone
   simple empty/singleton glyph behavior is preserved.
 - Raw and every cached/placed intermediate point must remain in -32768..32767 on
@@ -82,7 +108,7 @@ The probes establish distinctions that the mathematical affine assembler does no
   middle or last position. Six dedicated tests pin this; production rejects the domain.
 
 These are empirical observations, not an exhaustive native scaler specification.
-Remaining work includes arbitrary-transform arithmetic at every stage, generalized
+Remaining work includes fractional-transform arithmetic at every stage, generalized
 effective metric/phantom propagation, nested phantom attachments, singleton-component
 semantics, variable instances and non-TrueType formats.
 

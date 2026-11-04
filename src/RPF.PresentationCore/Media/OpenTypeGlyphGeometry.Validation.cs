@@ -12,6 +12,12 @@ internal static partial class OpenTypeGlyphGeometry
     /// <summary>The mutually exclusive component-offset flags.</summary>
     private const ushort BothOffsetFlags = 0x1800;
 
+    /// <summary>The scaled-offset flag, unresolved for nonidentity transforms.</summary>
+    private const ushort ScaledOffsetMask = 0x0800;
+
+    /// <summary>The exact raw F2DOT14 integer-coefficient step.</summary>
+    private const int IntegerCoefficientStep = 0x4000;
+
     /// <summary>The exact raw F2DOT14 identity matrix.</summary>
     private static readonly OpenTypeGlyphGraph.ComponentTransform IdentityTransform = new(0x4000, 0, 0, 0x4000);
 
@@ -29,12 +35,32 @@ internal static partial class OpenTypeGlyphGeometry
 
             foreach (var component in glyph.Components)
             {
-                if (component.Transform != IdentityTransform || (component.Flags & UseMyMetricsMask) != 0 || (component.Flags & BothOffsetFlags) == BothOffsetFlags)
-                {
-                    throw new NotSupportedException("Only identity components without metric inheritance or conflicting offset flags are supported.");
-                }
+                ValidateComponent(component);
             }
         }
+    }
+
+    /// <summary>Restricts transforms to exact integer products with verified unscaled placement.</summary>
+    /// <param name="component">The validated raw component record.</param>
+    private static void ValidateComponent(OpenTypeGlyphGraph.Component component)
+    {
+        if ((component.Flags & UseMyMetricsMask) != 0 || (component.Flags & BothOffsetFlags) == BothOffsetFlags)
+        {
+            throw new NotSupportedException("Metric inheritance and conflicting offset flags are outside the verified composite subset.");
+        }
+
+        var matrix = component.Transform;
+        if (matrix.XScale % IntegerCoefficientStep != 0 || matrix.Scale01 % IntegerCoefficientStep != 0 || matrix.Scale10 % IntegerCoefficientStep != 0 || matrix.YScale % IntegerCoefficientStep != 0)
+        {
+            throw new NotSupportedException("Fractional component matrices require separately verified native quantization policies.");
+        }
+
+        if (matrix == IdentityTransform || (component.Flags & ScaledOffsetMask) == 0)
+        {
+            return;
+        }
+
+        throw new NotSupportedException("Scaled offsets with nonidentity transforms require separately verified native magnitude and rounding policies.");
     }
 
     /// <summary>Excludes native empty-component clearing and unverified singleton-component behavior.</summary>

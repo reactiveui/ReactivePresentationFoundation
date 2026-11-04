@@ -2,11 +2,11 @@
 
 `OpenTypeGlyphGeometry` is an internal integration of the validated SFNT metrics
 and raw glyph readers with real `StreamGeometry`. It supports absent glyph data,
-zero-contour glyphs, simple line/quadratic contours, and a verified identity-composite subset.
+zero-contour glyphs, simple line/quadratic contours, and a verified integer-transform composite subset.
 Raw x/y and horizontally corrected x must all remain in **-32768..32767**, inclusive;
 values outside this verified range fail with `NotSupportedException` before output.
 For composites this restriction applies to every cached intermediate glyph,
-every attachment translation and the final origin-corrected root, so an overflowing
+every matrix product, transformed point, attachment translation and final origin-corrected root, so an overflowing
 child cannot escape validation by returning in range in a parent.
 It produces frozen, closed, filled figures with nonzero winding; singleton contours
 are omitted, matching the native observation. Two-point contours are retained. Explicit raw
@@ -26,12 +26,14 @@ design-space implied points are computed before scaling. Range validation uses w
 arithmetic before output, so extreme accumulated raw coordinates cannot bypass
 the signed-word restriction by integer wrapping.
 
-Composites support exact identity matrices in every SFNT transform layout, signed
-byte/word integer XY offsets and byte/word ordinary real-point attachments to
+Composites support exact integer coefficients (-2, -1, 0, 1) in every SFNT transform
+layout, signed byte/word integer XY offsets and byte/word ordinary real-point attachments to
 previously appended parent points. Default, scaled and unscaled offsets are
 equivalent for identity matrices; integer rounding flags do not change placement.
-Empty and singleton-contour components, nonidentity transforms, metric inheritance,
-conflicting offset flags and nonordinary attachments fail explicitly.
+Fractional matrices, nonidentity matrices with the scaled-offset flag, empty and
+singleton-contour components, metric inheritance, conflicting flags and nonordinary
+attachments fail explicitly. The nonidentity scaled flag remains rejected even on
+point attachments, where the specification ignores it, as an explicit unverified combination.
 See [composite oracle evidence](COMPOSITES.md) for supported and unresolved policies.
 
 Outside that subset, composite
@@ -123,12 +125,12 @@ source-link the internal adapter and readers so tests exercise the same code
 against genuine and RPF geometry without adding public surface or friend assemblies.
 Coverage settings include the source-linked adapter in `Portable.dll`.
 
-Windows verification: genuine Release **107/107**, RPF portable **64/64**;
+Windows verification: genuine Release **131/131**, RPF portable **84/84**;
 the existing mathematical font suite passes **300/300** with its previous behavior.
 The new main/validation adapter and opt-in signed-word policy files have 100% line
 and branch coverage via TUnit/MTP Cobertura and the TUnit MCP coverage query.
 PresentationCore Release net10.0 and net11.0 build with zero warnings/errors.
-Linux verification: the same portable Release executable passes **64/64** on
+Linux verification: the same portable Release executable passes **84/84** on
 Fedora 45 x64 under WSL, using `/opt/rpf/dotnet/dotnet`. This verifies execution
 against RPF geometry on Linux; it is not a Linux source-build claim. No macOS
 host was available; this batch makes no platform-wide parity or Native AOT

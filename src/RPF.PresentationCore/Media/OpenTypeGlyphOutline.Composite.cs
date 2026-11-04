@@ -36,7 +36,7 @@ internal sealed partial class OpenTypeGlyphOutline
                 ValidateSignedWordPoint(offset);
             }
 
-            CopyComponent(component.Transform, child, offset, target, pointOffset, contourOffset);
+            CopyComponent(component.Transform, child, offset, target, pointOffset, contourOffset, state.SignedWordRange);
             pointOffset += child.Points.Length;
             contourOffset += child.Ends.Length;
         }
@@ -58,7 +58,7 @@ internal sealed partial class OpenTypeGlyphOutline
             var offset = new OutlinePoint(component.Argument1, component.Argument2);
             var scaled = (component.Flags & ScaledOffsetMask) != 0;
             var unscaled = (component.Flags & UnscaledOffsetMask) != 0;
-            return scaled && !unscaled ? TransformPoint(offset, component.Transform) : offset;
+            return scaled && !unscaled ? TransformPoint(offset, component.Transform, ordinaryOnly) : offset;
         }
 
         var parentIndex = component.Argument1;
@@ -76,7 +76,7 @@ internal sealed partial class OpenTypeGlyphOutline
         }
 
         var parentPoint = parentPoints[parentIndex].Position;
-        var childPoint = TransformPoint(child.Points[childIndex].Position, component.Transform);
+        var childPoint = TransformPoint(child.Points[childIndex].Position, component.Transform, ordinaryOnly);
         return FinitePoint(parentPoint.X - childPoint.X, parentPoint.Y - childPoint.Y);
     }
 
@@ -87,12 +87,13 @@ internal sealed partial class OpenTypeGlyphOutline
     /// <param name="target">The exact-sized parent buffers.</param>
     /// <param name="pointOffset">The destination point start.</param>
     /// <param name="contourOffset">The destination contour start.</param>
-    private static void CopyComponent(OpenTypeGlyphGraph.ComponentTransform transform, Shape child, OutlinePoint offset, Shape target, int pointOffset, int contourOffset)
+    /// <param name="signedWordRange">Whether products and transformed points must remain in the selected domain before translation.</param>
+    private static void CopyComponent(OpenTypeGlyphGraph.ComponentTransform transform, Shape child, OutlinePoint offset, Shape target, int pointOffset, int contourOffset, bool signedWordRange)
     {
         for (var i = 0; i < child.Points.Length; i++)
         {
             var source = child.Points[i];
-            var transformed = TransformPoint(source.Position, transform);
+            var transformed = TransformPoint(source.Position, transform, signedWordRange);
             var point = FinitePoint(transformed.X + offset.X, transformed.Y + offset.Y);
             target.Points[pointOffset + i] = new(point, source.OnCurve);
         }
@@ -106,14 +107,29 @@ internal sealed partial class OpenTypeGlyphOutline
     /// <summary>Applies the OpenType coefficient order without premature matrix transposition.</summary>
     /// <param name="point">The finite child-space point.</param>
     /// <param name="transform">The raw signed F2DOT14 coefficients.</param>
+    /// <param name="signedWordRange">Whether to validate products and transformed points before any translation.</param>
     /// <returns>The finite transformed point.</returns>
-    private static OutlinePoint TransformPoint(OutlinePoint point, OpenTypeGlyphGraph.ComponentTransform transform)
+    private static OutlinePoint TransformPoint(OutlinePoint point, OpenTypeGlyphGraph.ComponentTransform transform, bool signedWordRange)
     {
         var xscale = transform.XScale / FixedPointScale;
         var scale01 = transform.Scale01 / FixedPointScale;
         var scale10 = transform.Scale10 / FixedPointScale;
         var yscale = transform.YScale / FixedPointScale;
-        return FinitePoint((xscale * point.X) + (scale10 * point.Y), (scale01 * point.X) + (yscale * point.Y));
+        var first = new OutlinePoint(xscale * point.X, scale01 * point.X);
+        var second = new OutlinePoint(scale10 * point.Y, yscale * point.Y);
+        if (signedWordRange)
+        {
+            ValidateSignedWordPoint(first);
+            ValidateSignedWordPoint(second);
+        }
+
+        var transformed = FinitePoint(first.X + second.X, first.Y + second.Y);
+        if (signedWordRange)
+        {
+            ValidateSignedWordPoint(transformed);
+        }
+
+        return transformed;
     }
 
     /// <summary>Rejects nonfinite coordinates before storing a point or emitting a contour command.</summary>

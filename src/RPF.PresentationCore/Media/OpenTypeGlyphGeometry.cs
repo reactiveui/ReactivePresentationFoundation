@@ -3,16 +3,18 @@
 // See the LICENSE file in the project root for full license information.
 namespace System.Windows.Media;
 
-/// <summary>Converts bounded simple and identity-composite TrueType contours into frozen geometry.</summary>
+/// <summary>Converts bounded simple and integer-transform TrueType contours into frozen geometry.</summary>
 /// <remarks>
 /// This internal subset uses native-WPF-observed single-precision scaling, baseline
 /// y inversion and the declared xMin/left-side-bearing origin. Empty glyphs are supported.
 /// Raw x/y and horizontally corrected x must remain in the inclusive signed-word range.
 /// Out-of-range coordinates fail explicitly before output; native wrapping is not emulated.
 /// Quadratic conversion uses empirically verified native float weights after exact
-/// design-space implied-point construction. Composite support is restricted to identity
-/// matrices, integer XY offsets and ordinary real-point attachments. Empty/singleton
-/// component contours, inherited metrics, phantom points and nonidentity transforms are rejected.
+/// design-space implied-point construction. Composite support is restricted to integer
+/// matrices, unscaled/default integer offsets and ordinary real-point attachments.
+/// Empty/singleton component contours, inherited metrics, phantom points, fractional
+/// transforms and scaled offsets with nonidentity matrices are rejected. Every product,
+/// transformed point and translated point must remain in the selected signed-word domain.
 /// Instructions, variations and style simulations are not applied. This is not the
 /// public GlyphTypeface.GetGlyphOutline contract.
 /// </remarks>
