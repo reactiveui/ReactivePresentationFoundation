@@ -1,0 +1,201 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+using System.IO;
+
+namespace RPF.Platform;
+
+/// <summary>Tracks the folder-name entry independently of the native folder chooser.</summary>
+internal sealed class FolderDialogNameState
+{
+    /// <summary>The name was supplied or edited.</summary>
+    private const int Entry = 0;
+
+    /// <summary>The name represents the native selection.</summary>
+    private const int Selection = 1;
+
+    /// <summary>The name represents the current folder.</summary>
+    private const int CurrentFolder = 2;
+
+    /// <summary>The most recently observed folder.</summary>
+    private string? _folder;
+
+    /// <summary>The folder containing the remembered selection.</summary>
+    private string? _selectionFolder;
+
+    /// <summary>The most recent native selection.</summary>
+    private string[] _selection = [];
+
+    /// <summary>The origin of the current entry.</summary>
+    private int _source;
+
+    /// <summary>Initializes a new instance of the <see cref="FolderDialogNameState"/> class.</summary>
+    /// <param name="hint">Initial name or path to select.</param>
+    /// <param name="initialDirectory">The initial folder, if specified.</param>
+    internal FolderDialogNameState(string hint, string? initialDirectory)
+    {
+        Text = hint;
+        _folder = initialDirectory;
+    }
+
+    /// <summary>Gets the text displayed in the entry.</summary>
+    internal string Text { get; private set; }
+
+    /// <summary>Updates the entry when the chooser navigates to a different folder.</summary>
+    /// <param name="folder">The chooser's current folder.</param>
+    internal void FolderChanged(string? folder)
+    {
+        if (folder is null || SamePath(_folder, folder))
+        {
+            return;
+        }
+
+        _folder = folder;
+        _selection = [];
+        _selectionFolder = null;
+        Text = DisplayName(folder);
+        _source = CurrentFolder;
+    }
+
+    /// <summary>Updates the entry from the chooser selection.</summary>
+    /// <param name="currentFolder">The chooser's current folder.</param>
+    /// <param name="selected">The selected folder paths.</param>
+    internal void SelectionChanged(string? currentFolder, string[] selected)
+    {
+        ArgumentNullException.ThrowIfNull(selected);
+        if (selected.Length == 1 && SamePath(selected[0], currentFolder))
+        {
+            return;
+        }
+
+        if (selected.Length == 0)
+        {
+            if (_source == Selection && !SamePath(_selectionFolder, currentFolder))
+            {
+                _selection = [];
+                _selectionFolder = null;
+                Text = DisplayName(currentFolder);
+                _source = CurrentFolder;
+            }
+
+            return;
+        }
+
+        _selection = (string[])selected.Clone();
+        _selectionFolder = currentFolder;
+        Text = DisplayName(selected[0]);
+        _source = Selection;
+    }
+
+    /// <summary>Records a user edit to the entry.</summary>
+    /// <param name="text">The edited text.</param>
+    internal void EntryChanged(string text)
+    {
+        Text = text;
+        _source = Entry;
+        _selection = [];
+        _selectionFolder = null;
+    }
+
+    /// <summary>Resolves the entry or native selection to folder paths.</summary>
+    /// <param name="currentFolder">The chooser's current folder.</param>
+    /// <param name="nativeSelection">The chooser's current selection.</param>
+    /// <param name="names">The resolved folders, or an empty array if invalid.</param>
+    /// <returns>Whether a valid folder selection was resolved.</returns>
+    internal bool TryResolve(string? currentFolder, string[] nativeSelection, out string[] names)
+    {
+        ArgumentNullException.ThrowIfNull(nativeSelection);
+        if (_source == Selection && SamePath(_selectionFolder, currentFolder))
+        {
+            return TryResolveSelection(nativeSelection, out names);
+        }
+
+        names = [];
+        try
+        {
+            var path = ResolveEntryPath(currentFolder);
+
+            if (!Directory.Exists(path))
+            {
+                return false;
+            }
+
+            names = [Path.GetFullPath(path)];
+            return true;
+        }
+        catch (ArgumentException)
+        {
+            return false;
+        }
+        catch (NotSupportedException)
+        {
+            return false;
+        }
+        catch (PathTooLongException)
+        {
+            return false;
+        }
+    }
+
+    /// <summary>Compares folder paths using the platform's usual case rules.</summary>
+    /// <param name="first">The first path.</param>
+    /// <param name="second">The second path.</param>
+    /// <returns>Whether the paths are equal.</returns>
+    private static bool SamePath(string? first, string? second) => string.Equals(
+        first is null ? null : Path.TrimEndingDirectorySeparator(first),
+        second is null ? null : Path.TrimEndingDirectorySeparator(second),
+        OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal);
+
+    /// <summary>Gets a folder's display name, preserving filesystem roots.</summary>
+    /// <param name="path">The folder path.</param>
+    /// <returns>The name shown in the entry.</returns>
+    private static string DisplayName(string? path)
+    {
+        if (string.IsNullOrEmpty(path))
+        {
+            return string.Empty;
+        }
+
+        var trimmed = Path.TrimEndingDirectorySeparator(path);
+        var name = Path.GetFileName(trimmed);
+        return name.Length == 0 ? path : name;
+    }
+
+    /// <summary>Validates and copies the current or remembered native selection.</summary>
+    /// <param name="nativeSelection">The current native selection.</param>
+    /// <param name="names">The selected names when valid.</param>
+    /// <returns>Whether the selection exists.</returns>
+    private bool TryResolveSelection(string[] nativeSelection, out string[] names)
+    {
+        var selection = nativeSelection.Length > 0 ? nativeSelection : _selection;
+        foreach (var name in selection)
+        {
+            if (!Directory.Exists(name))
+            {
+                names = [];
+                return false;
+            }
+        }
+
+        names = (string[])selection.Clone();
+        return names.Length != 0;
+    }
+
+    /// <summary>Combines the current folder and the typed entry where needed.</summary>
+    /// <param name="currentFolder">The chooser's current folder.</param>
+    /// <returns>The candidate path, if one can be constructed.</returns>
+    private string? ResolveEntryPath(string? currentFolder)
+    {
+        if (_source == CurrentFolder || Text.Length == 0)
+        {
+            return currentFolder;
+        }
+
+        if (Path.IsPathFullyQualified(Text))
+        {
+            return Path.GetFullPath(Text);
+        }
+
+        return string.IsNullOrEmpty(currentFolder) ? null : Path.GetFullPath(Text, currentFolder);
+    }
+}

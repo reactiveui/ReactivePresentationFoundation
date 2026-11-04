@@ -42,9 +42,6 @@ internal static class MacFolderDialog
         panel.ShowsHiddenFiles = model.ShowHiddenItems;
         panel.Title = model.Title;
 
-        var places = FolderDialogPlaces.Resolve(model.CustomPlaces);
-        using var placesAccessory = places.Length == 0 ? null : new MacFolderDialogPlaces(panel, places);
-
         var client = model.ClientGuid;
         var directory = InitialDirectory(model, client);
 
@@ -53,15 +50,26 @@ internal static class MacFolderDialog
             panel.DirectoryUrl = NSUrl.FromFilename(directory);
         }
 
+        var places = FolderDialogPlaces.Resolve(model.CustomPlaces);
+        using var accessory = new MacFolderDialogAccessory(panel, model.FolderName, directory, places);
+
         while (true)
         {
-            placesAccessory?.Attach();
-            if (!Run(panel, owner))
+            accessory.Attach();
+            var accepted = Run(panel, owner);
+            accessory.ThrowIfFailed();
+            if (!accepted)
             {
                 return false;
             }
 
-            var names = ReadSelection(panel);
+            if (!accessory.TryResolve(out var names))
+            {
+                using var alert = new NSAlert { MessageText = "Path does not exist." };
+                _ = alert.RunModal();
+                continue;
+            }
+
             FolderDialogSelection.ResolveLinks(names, model.DereferenceLinks);
             if (History.TryAccept(client, names, tryAccept))
             {
@@ -73,9 +81,9 @@ internal static class MacFolderDialog
     /// <summary>Reads the complete set of selected local paths from the panel.</summary>
     /// <param name="panel">The completed panel.</param>
     /// <returns>The selected filesystem paths.</returns>
-    private static string[] ReadSelection(NSOpenPanel panel)
+    internal static string[] ReadSelection(NSOpenPanel panel)
     {
-        var urls = panel.Urls;
+        var urls = panel.Urls ?? [];
         var names = new string[urls.Length];
         for (var index = 0; index < urls.Length; index++)
         {
@@ -91,13 +99,8 @@ internal static class MacFolderDialog
     /// <returns>An existing initial directory, or null.</returns>
     private static string? InitialDirectory(OpenFolderDialog model, Guid? client)
     {
-        if (Directory.Exists(model.InitialDirectory))
-        {
-            return Path.GetFullPath(model.InitialDirectory);
-        }
-
-        return Directory.Exists(model.FolderName)
-            ? Path.GetFullPath(model.FolderName)
+        return Directory.Exists(model.InitialDirectory)
+            ? Path.GetFullPath(model.InitialDirectory)
             : History.ChooseInitial(client, model.InitialDirectory, model.DefaultDirectory);
     }
 

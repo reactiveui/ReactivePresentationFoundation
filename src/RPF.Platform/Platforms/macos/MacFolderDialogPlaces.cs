@@ -9,7 +9,7 @@ using Foundation;
 namespace RPF.Platform.MacOS;
 
 /// <summary>Provides a custom places menu for a Cocoa folder panel.</summary>
-internal sealed partial class MacFolderDialogPlaces : IDisposable
+internal sealed class MacFolderDialogPlaces : IDisposable
 {
     /// <summary>The accessory width in points.</summary>
     private const int MenuWidth = 400;
@@ -39,20 +39,14 @@ internal sealed partial class MacFolderDialogPlaces : IDisposable
         _menu.Activated += Navigate;
     }
 
+    /// <summary>Gets the control to compose into the folder accessory.</summary>
+    internal NSView View => _menu;
+
     /// <inheritdoc />
     public void Dispose()
     {
-        _panel.AccessoryView = null;
         _menu.Activated -= Navigate;
         _menu.Dispose();
-    }
-
-    /// <summary>Attaches and reveals the accessory before each presentation of the panel.</summary>
-    internal void Attach()
-    {
-        _panel.AccessoryView = _menu;
-        NativeMethods.SetAccessoryViewDisclosed(_panel.Handle, ObjCRuntime.Selector.GetHandle("setAccessoryViewDisclosed:"), 1);
-        GC.KeepAlive(_panel);
     }
 
     /// <summary>Navigates the panel to the chosen custom directory.</summary>
@@ -67,16 +61,5 @@ internal sealed partial class MacFolderDialogPlaces : IDisposable
         }
 
         _panel.DirectoryUrl = NSUrl.FromFilename(path);
-    }
-
-    /// <summary>AppKit's Objective-C message dispatch.</summary>
-    private static partial class NativeMethods
-    {
-        /// <summary>Sets the native property omitted by the managed AppKit binding.</summary>
-        /// <param name="receiver">The panel handle.</param>
-        /// <param name="selector">The property setter selector.</param>
-        /// <param name="disclosed">Whether the accessory is visible.</param>
-        [LibraryImport("/usr/lib/libobjc.A.dylib", EntryPoint = "objc_msgSend")]
-        internal static partial void SetAccessoryViewDisclosed(nint receiver, nint selector, byte disclosed);
     }
 }
