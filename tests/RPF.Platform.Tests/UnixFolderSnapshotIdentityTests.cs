@@ -32,6 +32,64 @@ public sealed partial class UnixFolderSnapshotIdentityTests
     /// <summary>The retired folder name.</summary>
     private const string RetiredName = "retired";
 
+    /// <summary>Replacing a link during resolution rejects both successful and dangling results.</summary>
+    /// <param name="dangling">Whether the original target is absent.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task ReplacedEntryLinkRejectsSnapshot(bool dangling)
+    {
+        if (!OperatingSystem.IsLinux())
+        {
+            Skip.Test("Requires Linux descriptor-relative symbolic links.");
+            return;
+        }
+
+        var root = Directory.CreateTempSubdirectory("rpf-entry-link-");
+        try
+        {
+            var current = Directory.CreateDirectory(Path.Combine(root.FullName, CurrentName)).FullName;
+            var target = Path.Combine(root.FullName, TargetName);
+            if (!dangling)
+            {
+                _ = Directory.CreateDirectory(target);
+            }
+
+            var link = Path.Combine(current, LinkName);
+            var replacement = Path.Combine(root.FullName, ReplacementName);
+            var retired = Path.Combine(root.FullName, RetiredName);
+            _ = Directory.CreateSymbolicLink(link, target);
+            _ = File.CreateSymbolicLink(replacement, Path.Combine(root.FullName, "absent"));
+            await EnsureIdentityAvailable(current);
+            var success = UnixFolderDialogRootEntries.Read(current, true, out var children, out var hasLinks, afterLinkFollow: name =>
+            {
+                if (name != LinkName)
+                {
+                    return;
+                }
+
+                if (dangling)
+                {
+                    File.Move(link, retired);
+                }
+                else
+                {
+                    Directory.Move(link, retired);
+                }
+
+                File.Move(replacement, link);
+            });
+            await Assert.That(success).IsFalse();
+            await Assert.That(children.Length).IsEqualTo(0);
+            await Assert.That(hasLinks).IsFalse();
+        }
+        finally
+        {
+            root.Delete(true);
+        }
+    }
+
     /// <summary>Replacing a folder with another at the same path rejects the old stream's snapshot.</summary>
     /// <returns>The assertion task.</returns>
     [Test]

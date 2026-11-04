@@ -37,8 +37,9 @@ internal static partial class UnixFolderDialogRootEntries
     /// <param name="hasLinks">Whether visible links were encountered.</param>
     /// <param name="afterOpen">An optional action after opening the stream, used to test replacement races.</param>
     /// <param name="afterRead">An optional action after enumeration, used to test replacement races.</param>
+    /// <param name="afterLinkFollow">An optional action after link resolution, used to test replacement races.</param>
     /// <returns>Whether enumeration succeeded or the folder was absent.</returns>
-    internal static bool Read(string folder, bool showHidden, out string[] children, out bool hasLinks, Action? afterOpen = null, Action? afterRead = null)
+    internal static bool Read(string folder, bool showHidden, out string[] children, out bool hasLinks, Action? afterOpen = null, Action? afterRead = null, Action<string>? afterLinkFollow = null)
     {
         Microsoft.Win32.UnixFileSystemPath.Validate(folder);
         hasLinks = false;
@@ -57,7 +58,7 @@ internal static partial class UnixFolderDialogRootEntries
             if (initial is UnixFolderSnapshotIdentity.Match.Current or UnixFolderSnapshotIdentity.Match.Unsupported)
             {
                 afterOpen?.Invoke();
-                success = ReadEntries(directory, folder, showHidden, initial == UnixFolderSnapshotIdentity.Match.Current, paths, out hasLinks);
+                success = ReadEntries(directory, folder, showHidden, initial == UnixFolderSnapshotIdentity.Match.Current, paths, out hasLinks, afterLinkFollow);
                 afterRead?.Invoke();
                 if (success)
                 {
@@ -132,8 +133,9 @@ internal static partial class UnixFolderDialogRootEntries
     /// <param name="relative">Whether entries can be classified relative to the stream.</param>
     /// <param name="paths">Receives child directories.</param>
     /// <param name="hasLinks">Whether a visible link was observed.</param>
+    /// <param name="afterLinkFollow">Optional test action after resolving a link.</param>
     /// <returns>Whether the stream and classifications succeeded.</returns>
-    private static bool ReadEntries(nint directory, string folder, bool showHidden, bool relative, List<string> paths, out bool hasLinks)
+    private static bool ReadEntries(nint directory, string folder, bool showHidden, bool relative, List<string> paths, out bool hasLinks, Action<string>? afterLinkFollow)
     {
         hasLinks = false;
         var descriptor = relative ? UnixFolderSnapshotIdentity.GetDescriptor(directory) : -1;
@@ -159,7 +161,7 @@ internal static partial class UnixFolderDialogRootEntries
 
             var path = Path.Combine(folder, name);
             var classified = relative
-                ? TryAddRelative(descriptor, directory, folder, name, path, paths, ref hasLinks)
+                ? TryAddRelative(descriptor, directory, folder, name, paths, ref hasLinks, afterLinkFollow)
                 : TryAdd(path, paths, ref hasLinks);
             if (!classified)
             {
@@ -180,13 +182,13 @@ internal static partial class UnixFolderDialogRootEntries
     /// <param name="directory">The borrowed directory stream.</param>
     /// <param name="parent">The lexical parent path.</param>
     /// <param name="name">The decoded child name.</param>
-    /// <param name="path">The lexical result path.</param>
     /// <param name="paths">The collected directory paths.</param>
     /// <param name="hasLinks">Whether a visible link was observed.</param>
+    /// <param name="afterLinkFollow">Optional test action after resolving a link.</param>
     /// <returns>Whether classification succeeded.</returns>
-    private static bool TryAddRelative(int descriptor, nint directory, string parent, string name, string path, List<string> paths, ref bool hasLinks)
+    private static bool TryAddRelative(int descriptor, nint directory, string parent, string name, List<string> paths, ref bool hasLinks, Action<string>? afterLinkFollow)
     {
-        if (!UnixFolderSnapshotIdentity.TryClassify(descriptor, directory, parent, name, out var isDirectory, out var isLink))
+        if (!UnixFolderSnapshotIdentity.TryClassify(descriptor, directory, parent, name, out var isDirectory, out var isLink, afterLinkFollow))
         {
             return false;
         }
@@ -197,7 +199,7 @@ internal static partial class UnixFolderDialogRootEntries
             return true;
         }
 
-        paths.Add(path);
+        paths.Add(Path.Combine(parent, name));
         return true;
     }
 

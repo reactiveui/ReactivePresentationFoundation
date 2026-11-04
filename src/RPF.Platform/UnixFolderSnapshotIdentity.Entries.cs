@@ -22,20 +22,22 @@ internal static partial class UnixFolderSnapshotIdentity
     /// <param name="name">The strictly decoded child name.</param>
     /// <param name="isDirectory">Whether it resolves to a directory.</param>
     /// <param name="isLink">Whether the entry itself is a link.</param>
+    /// <param name="afterLinkFollow">Optional test action after resolving a link.</param>
     /// <returns>Whether the entry was classified or disappeared.</returns>
-    internal static bool TryClassify(int descriptor, nint directory, string parent, string name, out bool isDirectory, out bool isLink)
+    internal static bool TryClassify(int descriptor, nint directory, string parent, string name, out bool isDirectory, out bool isLink, Action<string>? afterLinkFollow = null)
     {
         isDirectory = false;
         isLink = false;
         try
         {
-            if (!TryGetMode(descriptor, name, follow: false, out var mode, out var error))
+            if (!TryGetMetadata(descriptor, name, follow: false, out var entry, out var error))
             {
                 return IsGone(error, followingLink: false);
             }
 
-            isLink = (mode & TypeMask) == LinkType;
-            if (isLink && !TryFollowLink(descriptor, directory, parent, name, out mode, out error))
+            isLink = (entry.Mode & TypeMask) == LinkType;
+            var mode = entry.Mode;
+            if (isLink && !TryFollowLink(directory, parent, name, entry, afterLinkFollow, out mode, out error))
             {
                 return IsGone(error, followingLink: true);
             }
@@ -54,14 +56,15 @@ internal static partial class UnixFolderSnapshotIdentity
     }
 
     /// <summary>Follows a link only while the stream still identifies its lexical parent.</summary>
-    /// <param name="descriptor">The borrowed parent descriptor.</param>
     /// <param name="directory">The borrowed directory stream.</param>
     /// <param name="parent">The lexical parent path.</param>
     /// <param name="name">The link name.</param>
+    /// <param name="entry">The original link identity.</param>
+    /// <param name="afterLinkFollow">Optional test action after resolving the target.</param>
     /// <param name="mode">The target's native mode.</param>
     /// <param name="error">The native error, or zero when the parent changed.</param>
     /// <returns>Whether the target type was read while the parent identity remained current.</returns>
-    private static bool TryFollowLink(int descriptor, nint directory, string parent, string name, out ushort mode, out int error)
+    private static bool TryFollowLink(nint directory, string parent, string name, EntryMetadata entry, Action<string>? afterLinkFollow, out ushort mode, out int error)
     {
         mode = 0;
         error = 0;
@@ -70,9 +73,14 @@ internal static partial class UnixFolderSnapshotIdentity
             return false;
         }
 
-        var success = TryGetMode(descriptor, name, follow: true, out mode, out error);
-        if (Compare(directory, parent) == Match.Current)
+        var descriptor = GetDescriptor(directory);
+        var success = TryGetMetadata(descriptor, name, follow: true, out var target, out var followError);
+        afterLinkFollow?.Invoke(name);
+        if (TryGetMetadata(descriptor, name, follow: false, out var current, out _) &&
+            current == entry && Compare(directory, parent) == Match.Current)
         {
+            mode = target.Mode;
+            error = followError;
             return success;
         }
 
@@ -84,42 +92,59 @@ internal static partial class UnixFolderSnapshotIdentity
     /// <param name="descriptor">The borrowed parent descriptor.</param>
     /// <param name="name">The child name.</param>
     /// <param name="follow">Whether to follow the final symbolic link.</param>
-    /// <param name="mode">The returned native file mode.</param>
+    /// <param name="metadata">The returned native type and identity.</param>
     /// <param name="error">The native failure code, or zero if data is incomplete.</param>
     /// <returns>Whether a file type was returned.</returns>
-    private static bool TryGetMode(int descriptor, string name, bool follow, out ushort mode, out int error)
+    private static bool TryGetMetadata(int descriptor, string name, bool follow, out EntryMetadata metadata, out int error)
     {
-        const int LinuxNoFollow = 0x0100;
-        const int LinuxNoAutomount = 0x0800;
         const int DarwinNoFollow = 0x0020;
-        const uint StatxType = 0x0001;
         if (OperatingSystem.IsLinux())
         {
-            var flags = LinuxNoAutomount | (follow ? 0 : LinuxNoFollow);
-            if (NativeMethods.Statx(descriptor, name, flags, StatxType, out var result) == 0)
-            {
-                mode = result.Mode;
-                error = 0;
-                return (result.Mask & StatxType) != 0;
-            }
+            return TryGetLinuxMetadata(descriptor, name, follow, out metadata, out error);
         }
-        else
+
+        var flags = follow ? 0 : DarwinNoFollow;
+        var status = RuntimeInformation.ProcessArchitecture == Architecture.X64
+            ? NativeMethods.FStatAtDarwin64(descriptor, name, out var result, flags)
+            : NativeMethods.FStatAtDarwin(descriptor, name, out result, flags);
+        if (status == 0)
         {
-            var flags = follow ? 0 : DarwinNoFollow;
-            var status = RuntimeInformation.ProcessArchitecture == Architecture.X64
-                ? NativeMethods.FStatAtDarwin64(descriptor, name, out var result, flags)
-                : NativeMethods.FStatAtDarwin(descriptor, name, out result, flags);
-            if (status == 0)
-            {
-                mode = result.Mode;
-                error = 0;
-                return true;
-            }
+            metadata = new(result.Mode, unchecked((uint)result.Device), 0, result.Inode);
+            error = 0;
+            return true;
         }
 
         error = Marshal.GetLastPInvokeError();
-        mode = 0;
+        metadata = default;
         return false;
+    }
+
+    /// <summary>Queries a Linux entry type and, for links, identity.</summary>
+    /// <param name="descriptor">The parent descriptor.</param>
+    /// <param name="name">The child name.</param>
+    /// <param name="follow">Whether to follow links.</param>
+    /// <param name="metadata">The returned metadata.</param>
+    /// <param name="error">The native error or zero for incomplete data.</param>
+    /// <returns>Whether the required metadata was returned.</returns>
+    private static bool TryGetLinuxMetadata(int descriptor, string name, bool follow, out EntryMetadata metadata, out int error)
+    {
+        const int NoFollow = 0x0100;
+        const int NoAutomount = 0x0800;
+        const uint Type = 0x0001;
+        const uint Inode = 0x0100;
+        var flags = NoAutomount | (follow ? 0 : NoFollow);
+        var fields = follow ? Type : Type | Inode;
+        if (NativeMethods.Statx(descriptor, name, flags, fields, out var result) != 0)
+        {
+            metadata = default;
+            error = Marshal.GetLastPInvokeError();
+            return false;
+        }
+
+        metadata = new(result.Mode, result.DeviceMajor, result.DeviceMinor, result.Inode);
+        error = 0;
+        var required = !follow && (result.Mode & TypeMask) == LinkType ? fields : Type;
+        return (result.Mask & required) == required;
     }
 
     /// <summary>Recognizes a removed entry, dangling link or non-navigable link cycle.</summary>
@@ -135,6 +160,13 @@ internal static partial class UnixFolderSnapshotIdentity
         return error is NoEntry or NotDirectory ||
             (followingLink && error == (OperatingSystem.IsLinux() ? LinuxTooManyLinks : DarwinTooManyLinks));
     }
+
+    /// <summary>Identifies an entry and its native mode.</summary>
+    /// <param name="Mode">The native mode.</param>
+    /// <param name="DeviceMajor">The device or major number.</param>
+    /// <param name="DeviceMinor">The minor number on Linux.</param>
+    /// <param name="Inode">The inode number.</param>
+    private readonly record struct EntryMetadata(ushort Mode, uint DeviceMajor, uint DeviceMinor, ulong Inode);
 
     /// <summary>Native Darwin descriptor-relative metadata operations.</summary>
     private static partial class NativeMethods
