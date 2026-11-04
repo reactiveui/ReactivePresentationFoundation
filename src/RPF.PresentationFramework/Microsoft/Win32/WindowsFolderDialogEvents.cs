@@ -15,6 +15,9 @@ namespace Microsoft.Win32;
 [SupportedOSPlatform("windows")]
 internal sealed partial class WindowsFolderDialogEvents(OpenFolderDialog model, nint openDialog, WindowsFolderDialogCallbackState callbacks) : IWindowsFolderDialogEvents
 {
+    /// <summary>The HRESULT WPF returns for an unimplemented folder-changing callback.</summary>
+    private const int NotImplemented = unchecked((int)0x80004001);
+
     /// <summary>Gets an exception to rethrow after leaving native callbacks.</summary>
     internal ExceptionDispatchInfo? Error => callbacks.Error;
 
@@ -42,7 +45,7 @@ internal sealed partial class WindowsFolderDialogEvents(OpenFolderDialog model, 
     }
 
     /// <inheritdoc/>
-    int IWindowsFolderDialogEvents.OnFolderChanging(nint dialog, nint folder) => 0;
+    int IWindowsFolderDialogEvents.OnFolderChanging(nint dialog, nint folder) => NotImplemented;
 
     /// <inheritdoc/>
     int IWindowsFolderDialogEvents.OnFolderChange(nint dialog) => 0;
