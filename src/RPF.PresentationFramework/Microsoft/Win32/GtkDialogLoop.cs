@@ -31,6 +31,48 @@ internal static class GtkDialogLoop
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
     private delegate int DeleteHandler(nint dialog, nint nativeEvent, nint data);
 
+    /// <summary>Waits for startup work while pumping owners and any already active GTK dialogs.</summary>
+    /// <param name="completed">Checks completion without waiting or doing filesystem work.</param>
+    /// <param name="lifetime">The owner lifetime that cancels the wait.</param>
+    /// <returns>Whether the startup work completed before cancellation or shutdown.</returns>
+    internal static bool WaitUntil(Func<bool> completed, GtkDialogOwnerLifetime lifetime)
+    {
+        var frame = new DispatcherFrame(exitWhenRequested: false, exitOnShutdown: true);
+        lifetime.AddFrame(frame);
+        var ready = false;
+        var callbacks = new CallbackState(frame, Check);
+        var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(PumpInterval) };
+        timer.Tick += (_, _) => Pump(frame, lifetime, callbacks.Check);
+        try
+        {
+            callbacks.Check();
+            if (CanContinue(frame, lifetime))
+            {
+                timer.Start();
+                Dispatcher.PushFrame(frame);
+            }
+
+            callbacks.ThrowIfFailed();
+            return ready && !lifetime.IsCancelled && !frame.Dispatcher.HasShutdownStarted;
+        }
+        finally
+        {
+            timer.Stop();
+            lifetime.RemoveFrame(frame);
+        }
+
+        void Check()
+        {
+            if (!CanContinue(frame, lifetime) || !completed())
+            {
+                return;
+            }
+
+            ready = true;
+            frame.Continue = false;
+        }
+    }
+
     /// <summary>Shows a GTK dialog without blocking managed timers or window repainting.</summary>
     /// <param name="dialog">The native dialog.</param>
     /// <param name="checkCallback">Checks for errors captured by native callbacks.</param>

@@ -1,0 +1,235 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+using System.IO;
+using Microsoft.Win32;
+
+namespace RPF.Presentation.Tests;
+
+/// <summary>Checks bounded asynchronous startup work and cancellation without GTK state.</summary>
+public sealed partial class GtkFolderInitialDirectoryProbeTests
+{
+    /// <summary>Both state and filesystem reads run off the caller while polling remains nonblocking.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task RememberedAndFilesystemReadsRunOnBackgroundWorker()
+    {
+        var ownerThread = Environment.CurrentManagedThreadId;
+        var readerThread = ownerThread;
+        var resolverThread = ownerThread;
+        var background = false;
+        var threadPool = true;
+        using var started = new ManualResetEventSlim();
+        using var release = new ManualResetEventSlim();
+        using var finished = new ManualResetEventSlim();
+        var path = Path.GetTempPath();
+        using var probe = new GtkFolderInitialDirectoryProbe(
+            string.Empty,
+            string.Empty,
+            Guid.NewGuid(),
+            path,
+            candidate =>
+            {
+                resolverThread = Environment.CurrentManagedThreadId;
+                background = Thread.CurrentThread.IsBackground;
+                threadPool = Thread.CurrentThread.IsThreadPoolThread;
+                started.Set();
+                try
+                {
+                    _ = release.Wait(Timeout);
+                    return candidate;
+                }
+                finally
+                {
+                    finished.Set();
+                }
+            },
+            key =>
+            {
+                readerThread = Environment.CurrentManagedThreadId;
+                return path;
+            });
+        try
+        {
+            await Assert.That(started.Wait(Timeout)).IsTrue();
+            await Assert.That(probe.TryTake(out var pending)).IsFalse();
+            await Assert.That(pending).IsEmpty();
+            release.Set();
+            await Assert.That(await TakeAsync(probe)).IsEqualTo(path);
+            await Assert.That(readerThread).IsNotEqualTo(ownerThread);
+            await Assert.That(resolverThread).IsEqualTo(readerThread);
+            await Assert.That(background).IsTrue();
+            await Assert.That(threadPool).IsFalse();
+        }
+        finally
+        {
+            release.Set();
+            _ = finished.Wait(Timeout);
+        }
+    }
+
+    /// <summary>Disposal during either blocking stage suppresses every later precedence operation.</summary>
+    /// <param name="blockRemembered">Whether to block state access instead of initial resolution.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task DisposeStopsLaterPrecedenceSteps(bool blockRemembered)
+    {
+        using var started = new ManualResetEventSlim();
+        using var release = new ManualResetEventSlim();
+        using var finished = new ManualResetEventSlim();
+        var filesystemReads = 0;
+        var rememberedReads = 0;
+        string? Block()
+        {
+            started.Set();
+            try
+            {
+                _ = release.Wait(Timeout);
+                return null;
+            }
+            finally
+            {
+                finished.Set();
+            }
+        }
+
+        using var probe = new GtkFolderInitialDirectoryProbe(
+            blockRemembered ? string.Empty : "initial",
+            "fallback",
+            Guid.NewGuid(),
+            Path.GetTempPath(),
+            candidate =>
+            {
+                _ = Interlocked.Increment(ref filesystemReads);
+                return Block();
+            },
+            key =>
+            {
+                _ = Interlocked.Increment(ref rememberedReads);
+                return blockRemembered ? Block() : "remembered";
+            });
+        try
+        {
+            await Assert.That(started.Wait(Timeout)).IsTrue();
+            await Task.Run(probe.Dispose).WaitAsync(Timeout);
+            await Assert.That(probe.TryTake(out _)).IsFalse();
+            release.Set();
+            await Assert.That(finished.Wait(Timeout)).IsTrue();
+            using var sentinel = new GtkFolderInitialDirectoryProbe(string.Empty, string.Empty, null, Path.GetTempPath());
+            _ = await TakeAsync(sentinel);
+            await Assert.That(filesystemReads).IsEqualTo(blockRemembered ? 0 : 1);
+            await Assert.That(rememberedReads).IsEqualTo(blockRemembered ? 1 : 0);
+            await Assert.That(probe.TryTake(out _)).IsFalse();
+        }
+        finally
+        {
+            release.Set();
+            _ = finished.Wait(Timeout);
+        }
+    }
+
+    /// <summary>The shared two-worker bound holds across probes and queued work is cancellable.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task WorkerPoolIsBoundedAndQueuedDisposalSkipsAllReads()
+    {
+        const int WorkerCount = 2;
+        using var started = new CountdownEvent(WorkerCount);
+        using var finished = new CountdownEvent(WorkerCount);
+        using var release = new ManualResetEventSlim();
+        var path = Path.GetTempPath();
+        string BlockingRead(string candidate)
+        {
+            _ = started.Signal();
+            try
+            {
+                _ = release.Wait(Timeout);
+                return candidate;
+            }
+            finally
+            {
+                _ = finished.Signal();
+            }
+        }
+
+        using var first = new GtkFolderInitialDirectoryProbe(path, string.Empty, null, path, BlockingRead);
+        using var second = new GtkFolderInitialDirectoryProbe(path, string.Empty, null, path, BlockingRead);
+        try
+        {
+            await Assert.That(started.Wait(Timeout)).IsTrue();
+            await AssertQueuedDisposalAsync(path, first, second, release, finished);
+        }
+        finally
+        {
+            release.Set();
+            _ = finished.Wait(Timeout);
+        }
+    }
+
+    /// <summary>Disposal clears a completed result and remains safe when repeated.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task DisposalAfterDeliveryPreventsFurtherDelivery()
+    {
+        using var probe = new GtkFolderInitialDirectoryProbe(string.Empty, string.Empty, null, Path.GetTempPath());
+        await Assert.That(await TakeAsync(probe)).IsEmpty();
+        probe.Dispose();
+        probe.Dispose();
+        await Assert.That(probe.TryTake(out var result)).IsFalse();
+        await Assert.That(result).IsEmpty();
+    }
+
+    /// <summary>Checks that a queued probe never performs work after disposal.</summary>
+    /// <param name="path">The test path.</param>
+    /// <param name="first">The first blocked probe.</param>
+    /// <param name="second">The second blocked probe.</param>
+    /// <param name="release">Releases the blocked workers.</param>
+    /// <param name="finished">Tracks completion of the blocked workers.</param>
+    /// <returns>The assertion task.</returns>
+    private static async Task AssertQueuedDisposalAsync(
+        string path,
+        GtkFolderInitialDirectoryProbe first,
+        GtkFolderInitialDirectoryProbe second,
+        ManualResetEventSlim release,
+        CountdownEvent finished)
+    {
+        const int QueueObservationMilliseconds = 100;
+        using var queuedStarted = new ManualResetEventSlim();
+        var queuedReads = 0;
+        using var queued = new GtkFolderInitialDirectoryProbe(
+            path,
+            path,
+            Guid.NewGuid(),
+            path,
+            candidate =>
+            {
+                _ = Interlocked.Increment(ref queuedReads);
+                queuedStarted.Set();
+                return candidate;
+            },
+            key =>
+            {
+                _ = Interlocked.Increment(ref queuedReads);
+                queuedStarted.Set();
+                return path;
+            });
+        await Assert.That(queuedStarted.Wait(TimeSpan.FromMilliseconds(QueueObservationMilliseconds))).IsFalse();
+        await Assert.That(queued.TryTake(out _)).IsFalse();
+        await Task.Run(() =>
+        {
+            first.Dispose();
+            second.Dispose();
+            queued.Dispose();
+        }).WaitAsync(Timeout);
+        release.Set();
+        await Assert.That(finished.Wait(Timeout)).IsTrue();
+        using var sentinel = new GtkFolderInitialDirectoryProbe(path, string.Empty, null, path, static candidate => candidate);
+        await Assert.That(await TakeAsync(sentinel)).IsEqualTo(path);
+        await Assert.That(queuedReads).IsEqualTo(0);
+        await Assert.That(first.TryTake(out _)).IsFalse();
+        await Assert.That(second.TryTake(out _)).IsFalse();
+        await Assert.That(queued.TryTake(out _)).IsFalse();
+    }
+}

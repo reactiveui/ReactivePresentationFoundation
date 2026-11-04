@@ -405,7 +405,7 @@ public sealed partial class FileDialogNativeTests
         await Assert.That(starts.RootOnly.Result).IsFalse();
         await Assert.That(starts.RootOnly.Folder).IsEqualTo(starts.Rootless.Folder);
         await Assert.That(starts.RootOnly.Folder).IsNotEqualTo(root);
-        await Assert.That(starts.MissingHint).IsEqualTo(Path.Combine(root, MissingDirectoryName));
+        await Assert.That(starts.MissingHint).IsEmpty();
     }
 
     /// <summary>Observes the chooser's initial folder without navigating it.</summary>

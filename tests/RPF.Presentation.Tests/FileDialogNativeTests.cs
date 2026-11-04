@@ -139,9 +139,18 @@ public sealed partial class FileDialogNativeTests
             return VerifyFocusedRootWatch();
         }
 
-        if (Environment.GetEnvironmentVariable("RPF_ROOT_PROBE_FOCUSED_TESTS") == "1")
+        return Environment.GetEnvironmentVariable("RPF_ROOT_PROBE_FOCUSED_TESTS") == "1"
+            ? VerifyFocusedRootProbe()
+            : ExecuteSelectedFolderScenarios();
+    }
+
+    /// <summary>Runs the remaining focused folder scenarios or the complete native suite.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    private static Task ExecuteSelectedFolderScenarios()
+    {
+        if (Environment.GetEnvironmentVariable("RPF_INITIAL_HINT_FOCUSED_TESTS") == "1")
         {
-            return VerifyFocusedRootProbe();
+            return VerifyFocusedInitialHint();
         }
 
         if (Environment.GetEnvironmentVariable("RPF_FOLDER_NAME_FOCUSED_TESTS") == "1")

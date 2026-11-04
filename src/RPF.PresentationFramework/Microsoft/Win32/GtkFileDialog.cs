@@ -4,7 +4,9 @@
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.IO.Enumeration;
+using System.Runtime.ExceptionServices;
 using System.Runtime.InteropServices;
+using System.Security;
 using System.Windows;
 using RPF.Presentation;
 
@@ -101,6 +103,21 @@ internal sealed class GtkFileDialog : IDisposable
     /// <summary>The one-shot background check for the optional folder navigation tree.</summary>
     private GtkFolderRootProbe? _folderRootProbe;
 
+    /// <summary>The independently bounded initial, remembered and default folder resolution.</summary>
+    private GtkFolderInitialDirectoryProbe? _folderInitialDirectoryProbe;
+
+    /// <summary>The resolved initial folder, captured before chooser presentation.</summary>
+    private string _folderInitialDirectory = string.Empty;
+
+    /// <summary>Whether startup resolution has completed without cancellation.</summary>
+    private bool _folderInitialDirectoryReady;
+
+    /// <summary>The shared startup failure retained across reentrant dispatcher waits.</summary>
+    private ExceptionDispatchInfo? _folderInitialDirectoryError;
+
+    /// <summary>Whether the startup folder has been applied to the native chooser.</summary>
+    private bool _folderInitialDirectoryApplied;
+
     /// <summary>The last validated folder selection.</summary>
     private string[]? _acceptedFolders;
 
@@ -119,6 +136,20 @@ internal sealed class GtkFileDialog : IDisposable
     /// <param name="model">The managed options.</param>
     /// <param name="rootExists">An optional filesystem operation for root discovery tests.</param>
     internal GtkFileDialog(CommonItemDialog model, Func<string, bool>? rootExists)
+        : this(model, rootExists, null, null)
+    {
+    }
+
+    /// <summary>Initializes a new instance of the <see cref="GtkFileDialog"/> class with injectable folder startup operations.</summary>
+    /// <param name="model">The managed options.</param>
+    /// <param name="rootExists">An optional filesystem operation for root discovery tests.</param>
+    /// <param name="initialDirectoryResolver">An optional folder startup resolver for tests.</param>
+    /// <param name="readRememberedDirectory">An optional persistent-state reader for tests.</param>
+    internal GtkFileDialog(
+        CommonItemDialog model,
+        Func<string, bool>? rootExists,
+        Func<string, string?>? initialDirectoryResolver,
+        Func<Guid, string?>? readRememberedDirectory)
     {
         _model = model;
         _clientGuid = model.ClientGuid;
@@ -154,7 +185,7 @@ internal sealed class GtkFileDialog : IDisposable
                 _navigationRoot = new(_dialog, model.RootDirectory);
             }
 
-            Configure(saving);
+            Configure(saving, initialDirectoryResolver, readRememberedDirectory);
             _navigationRoot?.ThrowIfFailed();
             (_x11Parent, _parent) = CreateParent(model.DialogOwner, _dialog, _ownerLifetime);
         }
@@ -200,6 +231,9 @@ internal sealed class GtkFileDialog : IDisposable
     /// <inheritdoc/>
     public void Dispose()
     {
+        _ownerLifetime.Cancel();
+        _folderInitialDirectoryProbe?.Dispose();
+        _folderInitialDirectoryProbe = null;
         _folderRootProbe?.Dispose();
         _folderRootProbe = null;
         if (_dialog == 0)
@@ -236,6 +270,11 @@ internal sealed class GtkFileDialog : IDisposable
     internal bool Show()
     {
         _acceptedFolders = null;
+        if (!ApplyInitialFolder())
+        {
+            return false;
+        }
+
         while (!IsCancelled && RunChooser() == Accept && !IsCancelled)
         {
             if (_folderNameEntry is not null)
@@ -289,6 +328,20 @@ internal sealed class GtkFileDialog : IDisposable
         RememberDirectory(names);
     }
 
+    /// <summary>Captures the process directory without failing unused absolute hints.</summary>
+    /// <returns>The directory, or its deferred failure.</returns>
+    private static (string Directory, ExceptionDispatchInfo? Error) CaptureCurrentDirectory()
+    {
+        try
+        {
+            return (Environment.CurrentDirectory, null);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or SecurityException)
+        {
+            return (string.Empty, ExceptionDispatchInfo.Capture(exception));
+        }
+    }
+
     /// <summary>Checks a directory without allowing lossy Unix path encoding.</summary>
     /// <param name="path">The directory path, if any.</param>
     /// <returns>Whether the directory exists.</returns>
@@ -340,6 +393,36 @@ internal sealed class GtkFileDialog : IDisposable
 
             _gtkThread = Thread.CurrentThread;
         }
+    }
+
+    /// <summary>Applies the prepared initial folder before the chooser is presented.</summary>
+    /// <returns>Whether the chooser remains available.</returns>
+    private bool ApplyInitialFolder()
+    {
+        if (_model is not OpenFolderDialog || _folderInitialDirectoryApplied)
+        {
+            return !IsCancelled && _dialog != 0;
+        }
+
+        var directory = ChooseFolderDirectory();
+        if (IsCancelled || _dialog == 0)
+        {
+            return false;
+        }
+
+        if (_folderInitialDirectoryApplied)
+        {
+            return true;
+        }
+
+        _folderInitialDirectoryApplied = true;
+        if (directory.Length == 0)
+        {
+            return true;
+        }
+
+        _ = NativeMethods.CurrentFolder(_dialog, directory);
+        return true;
     }
 
     /// <summary>Records a native close without letting GTK destroy the still-owned chooser.</summary>
@@ -509,7 +592,9 @@ internal sealed class GtkFileDialog : IDisposable
 
     /// <summary>Applies common native options and initial selection.</summary>
     /// <param name="saving">Whether the chooser accepts a new file name.</param>
-    private void Configure(bool saving)
+    /// <param name="initialDirectoryResolver">An optional folder startup resolver.</param>
+    /// <param name="readRememberedDirectory">An optional persistent-state reader.</param>
+    private void Configure(bool saving, Func<string, string?>? initialDirectoryResolver, Func<Guid, string?>? readRememberedDirectory)
     {
         _ = NativeMethods.AddButton(_dialog, "_Cancel", Cancel);
         var acceptLabel = _model switch
@@ -531,7 +616,7 @@ internal sealed class GtkFileDialog : IDisposable
 
         if (_model is OpenFolderDialog folderDialog)
         {
-            ConfigureFolderName(folderDialog);
+            ConfigureFolderName(folderDialog, initialDirectoryResolver, readRememberedDirectory);
         }
 
         if (_model is FileDialog fileDialog)
@@ -545,9 +630,20 @@ internal sealed class GtkFileDialog : IDisposable
 
     /// <summary>Builds the folder-name entry and optional navigation tree.</summary>
     /// <param name="dialog">The managed folder dialog.</param>
-    private void ConfigureFolderName(OpenFolderDialog dialog)
+    /// <param name="initialDirectoryResolver">An optional folder startup resolver.</param>
+    /// <param name="readRememberedDirectory">An optional persistent-state reader.</param>
+    private void ConfigureFolderName(OpenFolderDialog dialog, Func<string, string?>? initialDirectoryResolver, Func<Guid, string?>? readRememberedDirectory)
     {
         GtkFileSystemPath.Validate(dialog.FolderName);
+        var (currentDirectory, currentDirectoryError) = CaptureCurrentDirectory();
+        _folderInitialDirectoryProbe = new(
+            dialog.InitialDirectory,
+            dialog.DefaultDirectory,
+            _clientGuid,
+            currentDirectory,
+            initialDirectoryResolver,
+            readRememberedDirectory ?? (static client => ClientDirectories.Read(client)),
+            currentDirectoryError);
         _folderRootProbe = new(dialog.RootDirectory, _rootExists);
         _folderNameEntry = new(_dialog, dialog.FolderName, dialog.Multiselect);
     }
@@ -599,17 +695,77 @@ internal sealed class GtkFileDialog : IDisposable
     /// <returns>The resolved folder, or an empty string when no hint is usable.</returns>
     private string ChooseFolderDirectory()
     {
-        var initial = UnixFileSystemPath.ResolveDirectoryHint(_model.InitialDirectory);
-        var remembered = initial is null && _clientGuid is Guid client
-            ? UnixFileSystemPath.ResolveDirectoryHint(ClientDirectories.Read(client))
-            : null;
-        return initial ?? remembered ?? UnixFileSystemPath.ResolveDirectoryHint(_model.DefaultDirectory) ?? string.Empty;
+        if (IsCancelled)
+        {
+            return _folderInitialDirectory;
+        }
+
+        if (_folderInitialDirectoryReady)
+        {
+            _folderInitialDirectoryError?.Throw();
+            return _folderInitialDirectory;
+        }
+
+        var probe = _folderInitialDirectoryProbe;
+        if (probe is null)
+        {
+            return string.Empty;
+        }
+
+        try
+        {
+            if (!GtkDialogLoop.WaitUntil(() => TryCompleteFolderInitialDirectory(probe), _ownerLifetime))
+            {
+                _ownerLifetime.Cancel();
+            }
+
+            _folderInitialDirectoryError?.Throw();
+            return _folderInitialDirectory;
+        }
+        finally
+        {
+            probe.Dispose();
+            _folderInitialDirectoryProbe = null;
+        }
+    }
+
+    /// <summary>Publishes completion once for every reentrant wait on this chooser.</summary>
+    /// <param name="probe">The startup operation shared by active dispatcher frames.</param>
+    /// <returns>Whether the shared result or failure is available.</returns>
+    private bool TryCompleteFolderInitialDirectory(GtkFolderInitialDirectoryProbe probe)
+    {
+        if (_folderInitialDirectoryReady)
+        {
+            return true;
+        }
+
+        try
+        {
+            if (!probe.TryTake(out var directory))
+            {
+                return false;
+            }
+
+            _folderInitialDirectory = directory;
+        }
+        catch (Exception exception)
+        {
+            _folderInitialDirectoryError = ExceptionDispatchInfo.Capture(exception);
+        }
+
+        _folderInitialDirectoryReady = true;
+        return true;
     }
 
     /// <summary>Applies the initial folder and file-name hint.</summary>
     /// <param name="saving">Whether a new name may be entered.</param>
     private void ConfigureSelection(bool saving)
     {
+        if (_model is OpenFolderDialog)
+        {
+            return;
+        }
+
         var directory = ChooseDirectory();
         if (DirectoryExists(directory))
         {
