@@ -2,6 +2,7 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.IO;
 using System.Runtime.ExceptionServices;
 using AppKit;
 using CoreGraphics;
@@ -19,6 +20,9 @@ internal sealed partial class MacFolderDialogAccessory : IDisposable
 
     /// <summary>The height of the accessory when places are present.</summary>
     private const int FullHeight = 60;
+
+    /// <summary>The height reserved for the root navigation tree.</summary>
+    private const int TreeHeight = 164;
 
     /// <summary>The vertical offset of the places control.</summary>
     private const int PlacesOffset = 32;
@@ -56,6 +60,9 @@ internal sealed partial class MacFolderDialogAccessory : IDisposable
     /// <summary>The optional custom places control.</summary>
     private readonly MacFolderDialogPlaces? _places;
 
+    /// <summary>The optional rooted navigation tree.</summary>
+    private readonly MacFolderDialogRootTree? _rootTree;
+
     /// <summary>The platform-independent selection state.</summary>
     private readonly FolderDialogNameState _state;
 
@@ -71,11 +78,17 @@ internal sealed partial class MacFolderDialogAccessory : IDisposable
     /// <param name="directory">The initial displayed directory, if specified.</param>
     /// <param name="places">The resolved custom places.</param>
     /// <param name="multiselect">Whether multiple folders can be selected.</param>
-    internal MacFolderDialogAccessory(NSOpenPanel panel, string hint, string? directory, string[] places, bool multiselect)
+    /// <param name="root">The optional navigation root.</param>
+    /// <param name="showHidden">Whether hidden folders are shown.</param>
+    internal MacFolderDialogAccessory(NSOpenPanel panel, string hint, string? directory, string[] places, bool multiselect, string root, bool showHidden)
     {
         _panel = panel;
         _state = new(hint, panel.DirectoryUrl?.Path ?? directory, multiselect);
-        _view = new(new CGRect(0, 0, Width, places.Length == 0 ? RowHeight : FullHeight));
+        var height = places.Length == 0 ? RowHeight : FullHeight;
+        Microsoft.Win32.UnixFileSystemPath.Validate(root);
+        var hasRoot = Directory.Exists(root);
+        _view = new(new CGRect(0, 0, Width, height + (hasRoot ? TreeHeight : 0)));
+
         _label = NSTextField.CreateLabel("Folder name:");
         _label.Frame = new(0, LabelOffset, LabelWidth, LabelHeight);
         _entry = new(new CGRect(EntryOffset, 1, EntryWidth, EntryHeight)) { StringValue = hint };
@@ -91,6 +104,29 @@ internal sealed partial class MacFolderDialogAccessory : IDisposable
         _entry.Changed += EntryChanged;
         _panel.SelectionDidChange += SelectionChanged;
         _panel.DidChangeToDirectory += DirectoryChanged;
+        if (!hasRoot)
+        {
+            return;
+        }
+
+        try
+        {
+            _rootTree = MacFolderDialogRootTree.Create(panel, root, showHidden);
+            _rootTree.View.Frame = new(0, height, Width, TreeHeight);
+            _view.AddSubview(_rootTree.View);
+        }
+        catch
+        {
+            _rootTree?.Dispose();
+            _panel.DidChangeToDirectory -= DirectoryChanged;
+            _panel.SelectionDidChange -= SelectionChanged;
+            _entry.Changed -= EntryChanged;
+            _places?.Dispose();
+            _entry.Dispose();
+            _label.Dispose();
+            _view.Dispose();
+            throw;
+        }
     }
 
     /// <inheritdoc />
@@ -100,6 +136,7 @@ internal sealed partial class MacFolderDialogAccessory : IDisposable
         _panel.DidChangeToDirectory -= DirectoryChanged;
         _entry.Changed -= EntryChanged;
         _panel.AccessoryView = null;
+        _rootTree?.Dispose();
         _places?.Dispose();
         _entry.Dispose();
         _label.Dispose();
@@ -131,7 +168,11 @@ internal sealed partial class MacFolderDialogAccessory : IDisposable
     }
 
     /// <summary>Rethrows a failure captured by a native event callback.</summary>
-    internal void ThrowIfFailed() => _failure?.Throw();
+    internal void ThrowIfFailed()
+    {
+        _failure?.Throw();
+        _rootTree?.ThrowIfFailed();
+    }
 
     /// <summary>Records a user edit.</summary>
     /// <param name="sender">The entry.</param>
@@ -162,6 +203,7 @@ internal sealed partial class MacFolderDialogAccessory : IDisposable
     {
         _state.FolderChanged(e.NewDirectoryUrl?.Path);
         UpdateText();
+        _rootTree?.Synchronize();
     });
 
     /// <summary>Updates the entry without treating the update as a user edit.</summary>

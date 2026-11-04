@@ -59,7 +59,7 @@ internal static class MacFolderDialog
         }
 
         var places = FolderDialogPlaces.Resolve(model.CustomPlaces);
-        using var accessory = new MacFolderDialogAccessory(panel, model.FolderName, directory, places, model.Multiselect);
+        using var accessory = new MacFolderDialogAccessory(panel, model.FolderName, directory, places, model.Multiselect, model.RootDirectory, model.ShowHiddenItems);
 
         while (!ownerClosed.IsCancellationRequested)
         {

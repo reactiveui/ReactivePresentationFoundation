@@ -13,6 +13,8 @@
   </ItemGroup>
   <ItemGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'macos'">
     <Compile Include="Platforms\macos\**\*.cs" />
+    <Compile Include="../RPF.PresentationFramework/Microsoft/Win32/GtkFolderSnapshotScheduler.cs" Link="FolderSnapshotScheduler.cs" />
+    <Compile Include="../RPF.PresentationFramework/Microsoft/Win32/GtkFolderSnapshotExecutor.cs" Link="FolderSnapshotExecutor.cs" />
   </ItemGroup>
   <PropertyGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'macos'">
     <DefineConstants>$(DefineConstants);RPF_MACOS_BACKEND</DefineConstants>
