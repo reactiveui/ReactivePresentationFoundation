@@ -4,6 +4,8 @@
 using System.IO;
 using System.IO.Enumeration;
 using System.Runtime.InteropServices;
+using System.Windows;
+using RPF.Presentation;
 
 namespace Microsoft.Win32;
 
@@ -68,6 +70,9 @@ internal sealed class GtkFileDialog : IDisposable
     /// <summary>The exported Wayland owner retained while the chooser is alive.</summary>
     private readonly GtkDialogParent? _parent;
 
+    /// <summary>The X11 owner retained while the chooser is alive.</summary>
+    private readonly IX11DialogParentHost? _x11Parent;
+
     /// <summary>Tracks owner close across initialization and nested dialogs.</summary>
     private readonly GtkDialogOwnerLifetime _ownerLifetime;
 
@@ -110,7 +115,7 @@ internal sealed class GtkFileDialog : IDisposable
 
             Configure(saving);
             _navigationRoot?.ThrowIfFailed();
-            _parent = GtkDialogParent.TryCreateWithLifetime(model.DialogOwner, _ownerLifetime);
+            (_x11Parent, _parent) = CreateParent(model.DialogOwner, _dialog, _ownerLifetime);
         }
         catch
         {
@@ -202,6 +207,19 @@ internal sealed class GtkFileDialog : IDisposable
     /// <param name="names">The accepted item paths.</param>
     internal void RememberAcceptedSelection(string[] names) => RememberDirectory(names);
 
+    /// <summary>Selects a host capability appropriate to the GTK display.</summary>
+    /// <param name="owner">The managed owner.</param>
+    /// <param name="dialog">The GTK chooser.</param>
+    /// <param name="lifetime">The owner lifetime.</param>
+    /// <returns>The selected X11 or Wayland parent.</returns>
+    private static (IX11DialogParentHost? X11, GtkDialogParent? Wayland) CreateParent(Window? owner, nint dialog, GtkDialogOwnerLifetime lifetime)
+    {
+        var host = owner?.NativeHost;
+        return host is IX11DialogParentHost x11 && (host is not IWaylandDialogParentHost || GtkX11Parent.IsX11Display(dialog))
+            ? (x11, null)
+            : (null, GtkDialogParent.TryCreateWithLifetime(owner, lifetime));
+    }
+
     /// <summary>Checks the runtime dependency, display and GTK thread affinity.</summary>
     private static void InitializeGtk()
     {
@@ -243,6 +261,11 @@ internal sealed class GtkFileDialog : IDisposable
         }
 
         _parent?.Apply(_dialog);
+        if (_x11Parent is not null)
+        {
+            GtkX11Parent.Apply(_dialog, _x11Parent);
+        }
+
         return GtkDialogLoop.Run(_dialog, _navigationRoot is null ? null : _navigationRoot.ThrowIfFailed, _ownerLifetime);
     }
 
