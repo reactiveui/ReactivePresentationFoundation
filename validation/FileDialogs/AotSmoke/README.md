@@ -2,6 +2,8 @@
 
 This opt-in TUnit executable exercises `OpenFolderDialog.ShowDialog` with a real GTK 3 chooser on a Linux display. It requires Native AOT, selects an existing folder through GTK, vetoes the first `FolderOk`, and checks the accepted result and both callback observations. Use fresh separate XDG directories for each run, before GTK or GLib has initialized:
 
+The strict Native AOT publish currently fails on `main`. A clean Linux source snapshot of `a533219fa` reproduces trimming and AOT analysis errors after the runtime-registration generator change, so the earlier passing run below does not establish current Native AOT support. The generated registrations root converter metadata and reflection-dependent paths; restoring this gate requires preserving converter and provider behavior as well as addressing the remaining diagnostics.
+
 ```sh
 dotnet publish validation/FileDialogs/AotSmoke/RPF.FileDialogs.AotSmoke.csproj -c Release -f net10.0 -r linux-x64 --self-contained true -p:IlcTreatWarningsAsErrors=true
 data=$(mktemp -d /tmp/rpf-dialog-test-data-XXXXXX)

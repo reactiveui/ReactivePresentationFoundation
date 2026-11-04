@@ -51,4 +51,6 @@ The opt-in native GTK test requires separate, fresh `rpf-dialog-test-*` director
 
 The focused suite exercises actual GTK dialogs on Fedora 45 under Xvfb/X11 and the desktop Wayland session, plus public API contracts, stream behavior, validation, ownership and failures. A caller compiled against official WPF 10.0.13 references runs unchanged against RPF. See [validation instructions](../validation/FileDialogs/README.md) for the isolated package consumer and coverage gates. These checks cover this dialog slice; they do not establish full WPF application compatibility.
 
+The Linux X11 Native AOT folder-dialog smoke test passed on an earlier revision, but its strict publish currently fails after the runtime-registration generator change. See the [smoke test instructions](../validation/FileDialogs/AotSmoke/README.md) for the regression and the earlier verification scope.
+
 The managed contract is pinned to the [WPF 10.0.13 file-dialog source](https://github.com/dotnet/wpf/blob/v10.0.13/src/Microsoft.DotNet.Wpf/src/PresentationFramework/Microsoft/Win32/FileDialog.cs); the Linux UI uses [GTK 3 FileChooserDialog](https://docs.gtk.org/gtk3/class.FileChooserDialog.html). Matching declarations and selected behaviors does not certify every Windows shell interaction.
