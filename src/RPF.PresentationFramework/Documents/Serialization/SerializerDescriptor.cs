@@ -8,6 +8,11 @@ public sealed class SerializerDescriptor
 {
     /// <summary>Initializes a new instance of the <see cref="SerializerDescriptor"/> class.</summary>
     /// <param name="factory">The validated serializer factory.</param>
+    [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage(
+        "SingleFile",
+        "IL3000",
+        Justification = "The WPF contract exposes the factory assembly's exact Assembly.Location value. " +
+            "An empty value is correct for bundled and Native AOT assemblies; substituting an application path would change the contract.")]
     private SerializerDescriptor(ISerializerFactory factory)
     {
         DisplayName = factory.DisplayName;
