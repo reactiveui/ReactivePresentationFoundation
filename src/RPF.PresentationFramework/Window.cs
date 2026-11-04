@@ -82,6 +82,9 @@ public partial class Window : ContentControl
     /// <summary>Occurs when the native source for this window is initialized.</summary>
     public event EventHandler? SourceInitialized;
 
+    /// <summary>Notifies internal lifetime owners as soon as closing is committed.</summary>
+    internal event EventHandler? CloseCommitted;
+
     /// <summary>Gets the windows owned by this window.</summary>
     public WindowCollection OwnedWindows => _ownedWindows;
 
@@ -113,6 +116,9 @@ public partial class Window : ContentControl
 
     /// <summary>Gets the native host.</summary>
     public object? NativeHost => _host;
+
+    /// <summary>Gets whether the window has committed to closing.</summary>
+    internal bool IsCloseCommitted => _closed;
 
     /// <inheritdoc/>
     internal override bool IsPresentationRoot => _host is not null || (!_closed && base.IsPresentationRoot);
@@ -315,6 +321,7 @@ public partial class Window : ContentControl
         System.Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
         try
         {
+            CaptureCleanup(() => CloseCommitted?.Invoke(this, EventArgs.Empty), ref failure);
             if (raiseClosing)
             {
                 CaptureCleanup(() => _ = CanClose(true, true), ref failure);

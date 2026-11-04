@@ -25,11 +25,13 @@ internal static class GtkDialogLoop
     /// <summary>Shows a GTK dialog without blocking managed timers or window repainting.</summary>
     /// <param name="dialog">The native dialog.</param>
     /// <param name="checkCallback">Checks for errors captured by native callbacks.</param>
+    /// <param name="lifetime">The optional owner lifetime.</param>
     /// <returns>The selected response identifier.</returns>
-    internal static int Run(nint dialog, Action? checkCallback = null)
+    internal static int Run(nint dialog, Action? checkCallback = null, GtkDialogOwnerLifetime? lifetime = null)
     {
         var response = 0;
         var frame = new DispatcherFrame();
+        lifetime?.AddFrame(frame);
         ResponseHandler handler = (_, value, _) =>
         {
             response = value;
@@ -45,7 +47,7 @@ internal static class GtkDialogLoop
                 app.PumpWindows();
             }
 
-            for (var count = 0; count < EventBurst && NativeMethods.EventsPending() != 0; count++)
+            for (var count = 0; count < EventBurst && lifetime?.IsCancelled != true && NativeMethods.EventsPending() != 0; count++)
             {
                 _ = NativeMethods.Iterate(0);
                 checkCallback?.Invoke();
@@ -53,8 +55,18 @@ internal static class GtkDialogLoop
         };
         try
         {
+            if (lifetime?.IsCancelled == true)
+            {
+                return response;
+            }
+
             NativeMethods.ShowAll(dialog);
             checkCallback?.Invoke();
+            if (lifetime?.IsCancelled == true)
+            {
+                return response;
+            }
+
             NativeMethods.Present(dialog);
             checkCallback?.Invoke();
             timer.Start();
@@ -65,6 +77,7 @@ internal static class GtkDialogLoop
         {
             timer.Stop();
             NativeMethods.Disconnect(dialog, signal);
+            lifetime?.RemoveFrame(frame);
             GC.KeepAlive(handler);
         }
     }

@@ -68,6 +68,9 @@ internal sealed class GtkFileDialog : IDisposable
     /// <summary>The exported Wayland owner retained while the chooser is alive.</summary>
     private readonly GtkDialogParent? _parent;
 
+    /// <summary>Tracks owner close across initialization and nested dialogs.</summary>
+    private readonly GtkDialogOwnerLifetime _ownerLifetime;
+
     /// <summary>The owned native chooser, or zero after disposal.</summary>
     [SuppressMessage("Reliability", "SST2317", Justification = "The chooser is disposed on its GTK owner thread; finalizer-thread destruction is unsafe.")]
     private nint _dialog;
@@ -76,19 +79,30 @@ internal sealed class GtkFileDialog : IDisposable
     /// <param name="model">The managed options.</param>
     internal GtkFileDialog(CommonItemDialog model)
     {
-        InitializeGtk();
         _model = model;
         _clientGuid = model.ClientGuid;
-        var saving = model is SaveFileDialog || (model is OpenFileDialog { CheckFileExists: false, Multiselect: false });
-        var action = saving ? 1 : 0;
-        if (model is OpenFolderDialog)
-        {
-            action = SelectFolderAction;
-        }
-
-        _dialog = NativeMethods.CreateFileDialog(model.Title, 0, action, 0);
+        _ownerLifetime = new(model.DialogOwner);
         try
         {
+            if (_ownerLifetime.IsCancelled)
+            {
+                return;
+            }
+
+            InitializeGtk();
+            if (_ownerLifetime.IsCancelled)
+            {
+                return;
+            }
+
+            var saving = model is SaveFileDialog || (model is OpenFileDialog { CheckFileExists: false, Multiselect: false });
+            var action = saving ? 1 : 0;
+            if (model is OpenFolderDialog)
+            {
+                action = SelectFolderAction;
+            }
+
+            _dialog = NativeMethods.CreateFileDialog(model.Title, 0, action, 0);
             if (model is not OpenFolderDialog && Directory.Exists(model.RootDirectory))
             {
                 _navigationRoot = new(_dialog, model.RootDirectory);
@@ -96,7 +110,7 @@ internal sealed class GtkFileDialog : IDisposable
 
             Configure(saving);
             _navigationRoot?.ThrowIfFailed();
-            _parent = GtkDialogParent.TryCreate(model.DialogOwner);
+            _parent = GtkDialogParent.TryCreateWithLifetime(model.DialogOwner, _ownerLifetime);
         }
         catch
         {
@@ -111,6 +125,9 @@ internal sealed class GtkFileDialog : IDisposable
     /// <returns>Whether the file matches.</returns>
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
     private delegate int FilterHandler(nint info, nint data);
+
+    /// <summary>Gets whether the owner has committed to closing.</summary>
+    internal bool IsOwnerClosed => _ownerLifetime.IsCancelled;
 
     /// <summary>Gets the selected one-based filter index.</summary>
     internal int FilterIndex => _filters.Count == 0 ? ((FileDialog)_model).FilterIndex : _filters.IndexOf(NativeMethods.GetFilter(_dialog)) + 1;
@@ -131,6 +148,7 @@ internal sealed class GtkFileDialog : IDisposable
     {
         if (_dialog == 0)
         {
+            _ownerLifetime.Dispose();
             return;
         }
 
@@ -143,7 +161,14 @@ internal sealed class GtkFileDialog : IDisposable
         }
         finally
         {
-            _parent?.Dispose();
+            try
+            {
+                _parent?.Dispose();
+            }
+            finally
+            {
+                _ownerLifetime.Dispose();
+            }
         }
     }
 
@@ -151,7 +176,7 @@ internal sealed class GtkFileDialog : IDisposable
     /// <returns>Whether a selection was submitted.</returns>
     internal bool Show()
     {
-        while (RunChooser() == Accept)
+        while (!_ownerLifetime.IsCancelled && RunChooser() == Accept && !_ownerLifetime.IsCancelled)
         {
             if (_navigationRoot is null || SelectionWithinRoot(GetSelectedNames()))
             {
@@ -212,8 +237,13 @@ internal sealed class GtkFileDialog : IDisposable
     /// <returns>The native response.</returns>
     private int RunChooser()
     {
+        if (_ownerLifetime.IsCancelled)
+        {
+            return Cancel;
+        }
+
         _parent?.Apply(_dialog);
-        return GtkDialogLoop.Run(_dialog, _navigationRoot is null ? null : _navigationRoot.ThrowIfFailed);
+        return GtkDialogLoop.Run(_dialog, _navigationRoot is null ? null : _navigationRoot.ThrowIfFailed, _ownerLifetime);
     }
 
     /// <summary>Reads and releases the native selected path list.</summary>
@@ -436,6 +466,11 @@ internal sealed class GtkFileDialog : IDisposable
     /// <returns>The selected native response.</returns>
     private int ShowMessage(string message, bool confirmation)
     {
+        if (_ownerLifetime.IsCancelled)
+        {
+            return Cancel;
+        }
+
         var dialog = NativeMethods.CreateMessage(_dialog, 1, 1, 0, "%s", message);
         try
         {
@@ -450,7 +485,8 @@ internal sealed class GtkFileDialog : IDisposable
                 _ = NativeMethods.AddButton(dialog, "_OK", Okay);
             }
 
-            return GtkDialogLoop.Run(dialog);
+            var response = GtkDialogLoop.Run(dialog, lifetime: _ownerLifetime);
+            return _ownerLifetime.IsCancelled ? Cancel : response;
         }
         finally
         {
