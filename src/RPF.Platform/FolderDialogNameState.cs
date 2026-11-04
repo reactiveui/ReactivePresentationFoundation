@@ -18,6 +18,9 @@ internal sealed class FolderDialogNameState
     /// <summary>The name represents the current folder.</summary>
     private const int CurrentFolder = 2;
 
+    /// <summary>The name is the untouched initial hint.</summary>
+    private const int InitialEntry = 3;
+
     /// <summary>Whether multiple typed folder names can be submitted.</summary>
     private readonly bool _multiselect;
 
@@ -43,6 +46,7 @@ internal sealed class FolderDialogNameState
         Text = hint;
         _folder = initialDirectory;
         _multiselect = multiselect;
+        _source = InitialEntry;
     }
 
     /// <summary>Gets the text displayed in the entry.</summary>
@@ -129,13 +133,19 @@ internal sealed class FolderDialogNameState
         ArgumentNullException.ThrowIfNull(nativeSelection);
         UnixFileSystemPath.Validate(currentFolder);
         ReconcileNavigation(currentFolder, nativeSelection);
+        if (!TryObserveSelection(currentFolder, nativeSelection))
+        {
+            names = [];
+            return false;
+        }
+
         if (_source == Selection && SamePath(_selectionFolder, currentFolder))
         {
             return TryResolveSelection(currentFolder, nativeSelection, out names);
         }
 
         names = [];
-        if (_source == Entry)
+        if (_source is Entry or InitialEntry)
         {
             UnixFileSystemPath.Validate(Text);
         }
@@ -144,7 +154,7 @@ internal sealed class FolderDialogNameState
         {
             var path = ResolveEntryPath(currentFolder);
 
-            if (_source == Entry && FolderDialogNameSyntax.TryParseQuotedNames(Text, out var entries))
+            if ((_source is Entry or InitialEntry) && FolderDialogNameSyntax.TryParseQuotedNames(Text, out var entries))
             {
                 return TryResolveEntries(entries, currentFolder, _multiselect, out names);
             }
@@ -179,6 +189,29 @@ internal sealed class FolderDialogNameState
         first is null ? null : Path.TrimEndingDirectorySeparator(first),
         second is null ? null : Path.TrimEndingDirectorySeparator(second),
         OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal);
+
+    /// <summary>Checks that a nonempty selection consists of direct children of the current folder.</summary>
+    /// <param name="folder">The current folder.</param>
+    /// <param name="selected">The native selection.</param>
+    /// <returns>Whether every selected path is a direct child.</returns>
+    private static bool IsChildSelection(string folder, string[] selected)
+    {
+        if (selected.Length == 0)
+        {
+            return false;
+        }
+
+        foreach (var path in selected)
+        {
+            UnixFileSystemPath.Validate(path);
+            if (string.IsNullOrEmpty(path) || !SamePath(Path.GetDirectoryName(Path.TrimEndingDirectorySeparator(path)), folder))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
 
     /// <summary>Gets a folder's display name, preserving filesystem roots.</summary>
     /// <param name="path">The folder path.</param>
@@ -225,6 +258,29 @@ internal sealed class FolderDialogNameState
         }
 
         names = paths;
+        return true;
+    }
+
+    /// <summary>Records a valid direct-child selection observed before its notification.</summary>
+    /// <param name="currentFolder">The chooser's current folder.</param>
+    /// <param name="nativeSelection">The chooser's current selection.</param>
+    /// <returns>Whether an observed selection is valid, or no selection needed recording.</returns>
+    private bool TryObserveSelection(string? currentFolder, string[] nativeSelection)
+    {
+        if ((_source is not (CurrentFolder or InitialEntry)) || currentFolder is null || !IsChildSelection(currentFolder, nativeSelection))
+        {
+            return true;
+        }
+
+        foreach (var selected in nativeSelection)
+        {
+            if (!Directory.Exists(selected))
+            {
+                return false;
+            }
+        }
+
+        SelectionChanged(currentFolder, nativeSelection);
         return true;
     }
 
@@ -276,6 +332,13 @@ internal sealed class FolderDialogNameState
                 names = [];
                 return false;
             }
+        }
+
+        if (!transient)
+        {
+            var text = FolderDialogNameSyntax.Format(selection);
+            _selection = (string[])selection.Clone();
+            Text = text;
         }
 
         names = (string[])selection.Clone();

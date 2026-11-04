@@ -118,6 +118,65 @@ public sealed class FolderDialogNameStateTests
         await Assert.That(names).IsEquivalentTo(new[] { folders.Second });
     }
 
+    /// <summary>A native selection observed at acceptance is retained through transient reports.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task AcceptanceRecordsNewerNativeSelectionForRetry()
+    {
+        using var folders = new TestFolders();
+        var state = new FolderDialogNameState(string.Empty, folders.Root);
+        state.SelectionChanged(folders.Root, [folders.First]);
+        await Assert.That(state.TryResolve(folders.Root, [folders.Second], out var names)).IsTrue();
+        await Assert.That(names).IsEquivalentTo(new[] { folders.Second });
+        await Assert.That(state.Text).IsEqualTo(SecondName);
+        await Assert.That(state.TryResolve(folders.Root, [], out names)).IsTrue();
+        await Assert.That(names).IsEquivalentTo(new[] { folders.Second });
+
+        var missing = Path.Combine(folders.Root, "missing");
+        await Assert.That(state.TryResolve(folders.Root, [missing], out names)).IsFalse();
+        await Assert.That(state.Text).IsEqualTo(SecondName);
+        await Assert.That(state.TryResolve(folders.Root, [folders.Root], out names)).IsTrue();
+        await Assert.That(names).IsEquivalentTo(new[] { folders.Second });
+    }
+
+    /// <summary>A newly selected child can be accepted before its selection notification arrives.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task AcceptanceRecognizesChildBeforeSelectionNotification()
+    {
+        using var folders = new TestFolders();
+        var child = Directory.CreateDirectory(Path.Combine(folders.Second, FirstName)).FullName;
+        var state = new FolderDialogNameState(string.Empty, folders.Root);
+        state.FolderChanged(folders.Second);
+        await Assert.That(state.TryResolve(folders.Second, [child], out var names)).IsTrue();
+        await Assert.That(names).IsEquivalentTo(new[] { child });
+        await Assert.That(state.Text).IsEqualTo(FirstName);
+        await Assert.That(state.TryResolve(folders.Second, [], out names)).IsTrue();
+        await Assert.That(names).IsEquivalentTo(new[] { child });
+
+        var stale = new FolderDialogNameState(string.Empty, folders.Root);
+        stale.FolderChanged(folders.Second);
+        await Assert.That(stale.TryResolve(folders.Second, [folders.First], out names)).IsTrue();
+        await Assert.That(names).IsEquivalentTo(new[] { folders.Second });
+
+        var invalid = new FolderDialogNameState(string.Empty, folders.Root);
+        invalid.FolderChanged(folders.Second);
+        await Assert.That(invalid.TryResolve(folders.Second, [Path.Combine(folders.Second, "absent-child")], out names)).IsFalse();
+        await Assert.That(invalid.Text).IsEqualTo(SecondName);
+        await Assert.That(invalid.TryResolve(folders.Second, [], out names)).IsTrue();
+        await Assert.That(names).IsEquivalentTo(new[] { folders.Second });
+
+        var hinted = new FolderDialogNameState(FirstName, folders.Root);
+        await Assert.That(hinted.TryResolve(folders.Root, [folders.Second], out names)).IsTrue();
+        await Assert.That(names).IsEquivalentTo(new[] { folders.Second });
+        await Assert.That(hinted.Text).IsEqualTo(SecondName);
+
+        var edited = new FolderDialogNameState(FirstName, folders.Root);
+        edited.EntryChanged(FirstName, folders.Root);
+        await Assert.That(edited.TryResolve(folders.Root, [folders.Second], out names)).IsTrue();
+        await Assert.That(names).IsEquivalentTo(new[] { folders.First });
+    }
+
     /// <summary>Quoted names resolve according to the multi-selection option.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
