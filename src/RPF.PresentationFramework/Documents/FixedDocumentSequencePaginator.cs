@@ -48,7 +48,7 @@ internal sealed class FixedDocumentSequencePaginator(FixedDocumentSequence owner
             if (pageNumber < paginator.PageCount)
             {
                 var page = paginator.GetPage(pageNumber);
-                return new SequencePage(page);
+                return new SequencePage(owner, paginator, page);
             }
 
             if (!paginator.IsPageCountValid)
@@ -92,14 +92,15 @@ internal sealed class FixedDocumentSequencePaginator(FixedDocumentSequence owner
             throw new ArgumentException("The content position is not a fixed-document sequence pagination position.");
         }
 
-        var child = GetPaginator(position.Reference)!;
+        // WPF retains a missing reference for inline page positions and fails here when it is resolved.
+        var child = GetPaginator(position.Reference!)!;
         var childPage = child.GetPageNumber(position.ChildPosition);
         return GetGlobalPageNumber(child, childPage, out var total) ?? total;
     }
 
     /// <inheritdoc/>
-    public override ContentPosition GetPagePosition(DocumentPage page) => page is SequencePage
-        ? throw new NotSupportedException("Fixed-document sequence text positions are not implemented.")
+    public override ContentPosition GetPagePosition(DocumentPage page) => page is SequencePage sequencePage
+        ? sequencePage.ContentPosition!
         : ContentPosition.Missing;
 
     /// <inheritdoc/>
@@ -333,7 +334,7 @@ internal sealed class FixedDocumentSequencePaginator(FixedDocumentSequence owner
         var pageNumber = completed.PageNumber;
         if (!e.Cancelled && e.Error is null && !ReferenceEquals(e.DocumentPage, DocumentPage.Missing))
         {
-            page = new SequencePage(e.DocumentPage);
+            page = new SequencePage(owner, completed.Paginator!, e.DocumentPage);
             pageNumber = GetGlobalPageNumber(sender, e.PageNumber, out var total) ?? total;
         }
 
@@ -393,8 +394,11 @@ internal sealed class FixedDocumentSequencePaginator(FixedDocumentSequence owner
     }
 
     /// <summary>Snapshots child page geometry without transferring ownership of the child page.</summary>
+    /// <param name="sequence">The sequence that created the page.</param>
+    /// <param name="paginator">The paginator that created the child page.</param>
     /// <param name="page">The child page.</param>
-    private sealed class SequencePage(DocumentPage page) : DocumentPage(FixedDocumentPaginator.GetRawVisual(page), page.Size, page.BleedBox, page.ContentBox), IServiceProvider
+    private sealed class SequencePage(FixedDocumentSequence sequence, DynamicDocumentPaginator paginator, DocumentPage page)
+        : DocumentPage(FixedDocumentPaginator.GetRawVisual(page), page.Size, page.BleedBox, page.ContentBox), IServiceProvider
     {
         /// <inheritdoc/>
         public override Visual Visual
@@ -415,6 +419,11 @@ internal sealed class FixedDocumentSequencePaginator(FixedDocumentSequence owner
             }
         }
 
+        /// <summary>Gets a new sequence position for the child page's text position.</summary>
+        internal ContentPosition? ContentPosition => paginator.GetPagePosition(page) is FixedDocumentPaginationPosition position
+            ? new FixedDocumentSequencePaginationPosition(FindReference(), position)
+            : null;
+
         /// <summary>Gets or sets whether the wrapper's first visual-access layout has occurred.</summary>
         private bool IsLaidOut { get; set; }
 
@@ -424,6 +433,21 @@ internal sealed class FixedDocumentSequencePaginator(FixedDocumentSequence owner
             ArgumentNullException.ThrowIfNull(serviceType);
 
             // WPF's recognized internal ITextView service is not available yet.
+            return null;
+        }
+
+        /// <summary>Finds the currently loaded reference for the child paginator's document.</summary>
+        /// <returns>The reference, or null if the document is no longer source-loaded.</returns>
+        private DocumentReference? FindReference()
+        {
+            foreach (var candidate in sequence.References)
+            {
+                if (ReferenceEquals(candidate.CurrentlyLoadedDoc, paginator.Source))
+                {
+                    return candidate;
+                }
+            }
+
             return null;
         }
     }
