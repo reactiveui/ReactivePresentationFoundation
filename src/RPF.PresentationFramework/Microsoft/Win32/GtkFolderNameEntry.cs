@@ -62,7 +62,8 @@ internal sealed class GtkFolderNameEntry
     /// <param name="chooser">The native chooser.</param>
     /// <param name="name">The initial folder-name hint.</param>
     /// <param name="multiselect">Whether the chooser accepts multiple folders.</param>
-    internal GtkFolderNameEntry(nint chooser, string name, bool multiselect)
+    /// <param name="rootTree">The optional navigation tree widget.</param>
+    internal GtkFolderNameEntry(nint chooser, string name, bool multiselect, nint rootTree = 0)
     {
         _chooser = chooser;
         _multiselect = multiselect;
@@ -74,7 +75,18 @@ internal sealed class GtkFolderNameEntry
         NativeMethods.SetEntryActivatesDefault(_entry, 1);
         NativeMethods.PackBox(box, label, 0, 0, 0);
         NativeMethods.PackBox(box, _entry, 1, 1, 0);
-        NativeMethods.SetExtraWidget(chooser, box);
+        if (rootTree == 0)
+        {
+            NativeMethods.SetExtraWidget(chooser, box);
+        }
+        else
+        {
+            var content = NativeMethods.CreateBox(1, EntrySpacing);
+            NativeMethods.PackBox(content, rootTree, 1, 1, 0);
+            NativeMethods.PackBox(content, box, 0, 0, 0);
+            NativeMethods.SetExtraWidget(chooser, content);
+        }
+
         NativeMethods.SetEntryText(_entry, name);
         _useEntry = name.Length != 0;
         _selectionChanged = OnSelectionChanged;

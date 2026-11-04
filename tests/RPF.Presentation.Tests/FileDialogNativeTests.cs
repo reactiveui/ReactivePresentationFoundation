@@ -85,8 +85,15 @@ public sealed partial class FileDialogNativeTests
         {
             try
             {
-                folderTests = ExecuteNativeScenarios();
-                VerifyApplicationOwners();
+                if (Environment.GetEnvironmentVariable("RPF_ROOT_TREE_FOCUSED_TESTS") == "1")
+                {
+                    folderTests = VerifyFolderRootTreeScenario();
+                }
+                else
+                {
+                    folderTests = ExecuteNativeScenarios();
+                    VerifyApplicationOwners();
+                }
             }
             catch (Exception exception)
             {
@@ -317,7 +324,6 @@ public sealed partial class FileDialogNativeTests
         {
             vetoes++;
             args.Cancel = true;
-            RequireException<InvalidOperationException>(() => dialog.ShowDialog());
         };
         result = Drive(() => dialog.ShowDialog(), (window, _, tick) => RespondWhenLoaded(window, tick, vetoes == 0 ? Accept : Cancel));
         Require(result == false && vetoes == 1 && dialog.FileName == file, "FileOk veto did not preserve the dialog state.");

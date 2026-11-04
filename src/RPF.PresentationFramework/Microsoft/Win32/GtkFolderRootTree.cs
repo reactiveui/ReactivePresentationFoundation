@@ -1,0 +1,288 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+using System.IO;
+using System.Runtime.ExceptionServices;
+using System.Runtime.InteropServices;
+
+namespace Microsoft.Win32;
+
+/// <summary>A supplemental, lazily populated local folder tree for a GTK chooser.</summary>
+internal sealed class GtkFolderRootTree
+{
+    /// <summary>The requested tree width.</summary>
+    private const int TreeWidth = 180;
+
+    /// <summary>The requested tree height.</summary>
+    private const int TreeHeight = 160;
+
+    /// <summary>The number of tree model columns.</summary>
+    private const int ColumnCount = 2;
+
+    /// <summary>The borrowed file chooser.</summary>
+    private readonly nint _chooser;
+
+    /// <summary>The tree view widget.</summary>
+    private readonly nint _tree;
+
+    /// <summary>The tree model owned by the view.</summary>
+    private readonly nint _model;
+
+    /// <summary>The tree view selection.</summary>
+    private readonly nint _selection;
+
+    /// <summary>The managed thread that owns the GTK widgets.</summary>
+    private readonly int _threadId;
+
+    /// <summary>Whether hidden folders are shown.</summary>
+    private readonly bool _showHidden;
+
+    /// <summary>The rooted row expansion callback.</summary>
+    private readonly RowExpandedHandler _expanded;
+
+    /// <summary>The rooted selection callback.</summary>
+    private readonly SelectionChangedHandler _changed;
+
+    /// <summary>Folders whose children have been loaded.</summary>
+    private readonly HashSet<string> _loaded = [];
+
+    /// <summary>The row expansion signal identifier.</summary>
+    private nuint _expandedSignal;
+
+    /// <summary>The selection change signal identifier.</summary>
+    private nuint _changedSignal;
+
+    /// <summary>The owned scrolled window.</summary>
+    private nint _widget;
+
+    /// <summary>The first exception captured by a callback.</summary>
+    private ExceptionDispatchInfo? _failure;
+
+    /// <summary>Initializes a new instance of the <see cref="GtkFolderRootTree"/> class without changing the chooser's initial folder.</summary>
+    /// <param name="chooser">The borrowed GTK file chooser.</param>
+    /// <param name="root">The root folder shown in the tree.</param>
+    /// <param name="showHidden">Whether hidden directories are included.</param>
+    internal unsafe GtkFolderRootTree(nint chooser, string root, bool showHidden)
+    {
+        _chooser = chooser;
+        _showHidden = showHidden;
+        _threadId = Environment.CurrentManagedThreadId;
+        _expanded = OnRowExpanded;
+        _changed = OnSelectionChanged;
+        GtkFileSystemPath.Validate(root);
+        root = Path.GetFullPath(root);
+        nint model = 0;
+        try
+        {
+            _widget = UnsafeNativeMethods.ScrolledWindowNew(0, 0);
+            if (_widget == 0)
+            {
+                throw new InvalidOperationException("GTK could not create the folder tree container.");
+            }
+
+            _ = UnsafeNativeMethods.RefSink(_widget);
+            NativeMethods.SetWidgetName(_widget, "rpf-folder-root-container");
+            UnsafeNativeMethods.SetSizeRequest(_widget, TreeWidth, TreeHeight);
+            var stringType = UnsafeNativeMethods.TypeFromName("gchararray");
+            nint* types = stackalloc nint[ColumnCount] { stringType, stringType };
+            model = UnsafeNativeMethods.TreeStoreNew(ColumnCount, types);
+            if (model == 0)
+            {
+                throw new InvalidOperationException("GTK could not create the folder tree model.");
+            }
+
+            _model = model;
+            _tree = UnsafeNativeMethods.TreeViewNew(model);
+            if (_tree == 0)
+            {
+                throw new InvalidOperationException("GTK could not create the folder tree view.");
+            }
+
+            UnsafeNativeMethods.ContainerAdd(_widget, _tree);
+            NativeMethods.SetWidgetName(_tree, "rpf-folder-root-tree");
+            UnsafeNativeMethods.SetHeadersVisible(_tree, 0);
+            var renderer = UnsafeNativeMethods.CellRendererTextNew();
+            var column = UnsafeNativeMethods.TreeViewColumnNew();
+            UnsafeNativeMethods.ColumnPackStart(column, renderer, 1);
+            UnsafeNativeMethods.ColumnAddAttribute(column, renderer, "text", 0);
+            _ = UnsafeNativeMethods.TreeViewAppendColumn(_tree, column);
+            _selection = UnsafeNativeMethods.TreeViewGetSelection(_tree);
+            AddFolder(root, null);
+            _expandedSignal = NativeMethods.Connect(_tree, "row-expanded", Marshal.GetFunctionPointerForDelegate(_expanded), 0, 0, 0);
+            _changedSignal = NativeMethods.Connect(_selection, "changed", Marshal.GetFunctionPointerForDelegate(_changed), 0, 0, 0);
+        }
+        catch
+        {
+            Disconnect();
+            throw;
+        }
+        finally
+        {
+            if (model != 0)
+            {
+                UnsafeNativeMethods.Unref(model);
+            }
+        }
+    }
+
+    /// <summary>Handles a row expansion.</summary>
+    /// <param name="tree">The tree view.</param>
+    /// <param name="iter">The row iterator.</param>
+    /// <param name="path">The row path.</param>
+    /// <param name="data">The callback data.</param>
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+    private delegate void RowExpandedHandler(nint tree, nint iter, nint path, nint data);
+
+    /// <summary>Handles a selection change.</summary>
+    /// <param name="selection">The tree selection.</param>
+    /// <param name="data">The callback data.</param>
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+    private delegate void SelectionChangedHandler(nint selection, nint data);
+
+    /// <summary>Gets the owned scrolled window to add to the dialog's layout.</summary>
+    internal nint Widget => _widget;
+
+    /// <summary>Disconnects callbacks and destroys the widget on its creating GTK thread.</summary>
+    internal void Disconnect()
+    {
+        if (Environment.CurrentManagedThreadId != _threadId)
+        {
+            throw new InvalidOperationException("The GTK folder tree must be disconnected on its creating thread.");
+        }
+
+        if (_expandedSignal != 0)
+        {
+            NativeMethods.Disconnect(_tree, _expandedSignal);
+            _expandedSignal = 0;
+        }
+
+        if (_changedSignal != 0)
+        {
+            NativeMethods.Disconnect(_selection, _changedSignal);
+            _changedSignal = 0;
+        }
+
+        if (_widget != 0)
+        {
+            NativeMethods.Destroy(_widget);
+            UnsafeNativeMethods.Unref(_widget);
+            _widget = 0;
+        }
+
+        GC.KeepAlive(_expanded);
+        GC.KeepAlive(_changed);
+    }
+
+    /// <summary>Rethrows any exception captured at a native callback boundary.</summary>
+    internal void ThrowIfFailed() => _failure?.Throw();
+
+    /// <summary>Adds a folder and its expansion placeholder.</summary>
+    /// <param name="folder">The folder path.</param>
+    /// <param name="parent">The parent iterator, or null for a root row.</param>
+    private unsafe void AddFolder(string folder, UnsafeNativeMethods.TreeIter* parent)
+    {
+        GtkFileSystemPath.Validate(folder);
+        UnsafeNativeMethods.TreeStoreAppend(_model, out var iter, parent);
+        var name = Path.GetFileName(Path.TrimEndingDirectorySeparator(folder));
+        SetString(ref iter, 0, name.Length == 0 ? folder : name);
+        SetString(ref iter, 1, folder);
+        UnsafeNativeMethods.TreeStoreAppend(_model, out var placeholder, &iter);
+        SetString(ref placeholder, 0, string.Empty);
+        SetString(ref placeholder, 1, string.Empty);
+    }
+
+    /// <summary>Sets a string value in the tree model.</summary>
+    /// <param name="iter">The row iterator.</param>
+    /// <param name="column">The model column.</param>
+    /// <param name="value">The string value.</param>
+    private void SetString(ref UnsafeNativeMethods.TreeIter iter, int column, string value)
+    {
+        UnsafeNativeMethods.Value nativeValue = default;
+        try
+        {
+            _ = UnsafeNativeMethods.ValueInit(ref nativeValue, UnsafeNativeMethods.TypeFromName("gchararray"));
+            UnsafeNativeMethods.ValueSetString(ref nativeValue, value);
+            UnsafeNativeMethods.TreeStoreSetValue(_model, ref iter, column, ref nativeValue);
+        }
+        finally
+        {
+            UnsafeNativeMethods.ValueUnset(ref nativeValue);
+        }
+    }
+
+    /// <summary>Gets the folder path from a row.</summary>
+    /// <param name="iter">The row iterator.</param>
+    /// <returns>The folder path.</returns>
+    private string GetFolder(ref UnsafeNativeMethods.TreeIter iter)
+    {
+        UnsafeNativeMethods.Value value = default;
+        try
+        {
+            UnsafeNativeMethods.TreeModelGetValue(_model, ref iter, 1, ref value);
+            var pointer = UnsafeNativeMethods.ValueGetString(ref value);
+            return pointer == 0 ? string.Empty : GtkFileSystemPath.Decode(pointer);
+        }
+        finally
+        {
+            UnsafeNativeMethods.ValueUnset(ref value);
+        }
+    }
+
+    /// <summary>Populates a row when it is expanded.</summary>
+    /// <param name="tree">The tree view.</param>
+    /// <param name="iterPointer">The row iterator pointer.</param>
+    /// <param name="path">The row path.</param>
+    /// <param name="data">The callback data.</param>
+    private unsafe void OnRowExpanded(nint tree, nint iterPointer, nint path, nint data)
+    {
+        try
+        {
+            var iter = *(UnsafeNativeMethods.TreeIter*)iterPointer;
+            var folder = GetFolder(ref iter);
+            if (folder.Length == 0 || _loaded.Contains(folder))
+            {
+                return;
+            }
+
+            // GetChildren completes enumeration before the model is changed.
+            foreach (var child in GtkFolderRootEntries.GetChildren(folder, _showHidden))
+            {
+                AddFolder(child, &iter);
+            }
+
+            // Retain the placeholder until children are added so GTK does not collapse the row.
+            if (UnsafeNativeMethods.TreeModelIterChildren(_model, out var placeholder, ref iter) != 0)
+            {
+                _ = UnsafeNativeMethods.TreeStoreRemove(_model, ref placeholder);
+            }
+
+            _ = _loaded.Add(folder);
+        }
+        catch (Exception exception)
+        {
+            _failure ??= ExceptionDispatchInfo.Capture(exception);
+        }
+    }
+
+    /// <summary>Updates the chooser for a selected folder.</summary>
+    /// <param name="selection">The tree selection.</param>
+    /// <param name="data">The callback data.</param>
+    private void OnSelectionChanged(nint selection, nint data)
+    {
+        try
+        {
+            if (UnsafeNativeMethods.TreeSelectionGetSelected(selection, out _, out var iter) != 0)
+            {
+                var folder = GetFolder(ref iter);
+                if (folder.Length != 0)
+                {
+                    _ = NativeMethods.CurrentFolder(_chooser, folder);
+                }
+            }
+        }
+        catch (Exception exception)
+        {
+            _failure ??= ExceptionDispatchInfo.Capture(exception);
+        }
+    }
+}

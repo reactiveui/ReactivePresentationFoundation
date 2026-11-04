@@ -86,6 +86,9 @@ internal sealed class GtkFileDialog : IDisposable
     /// <summary>The independent folder-name entry used by folder dialogs.</summary>
     private GtkFolderNameEntry? _folderNameEntry;
 
+    /// <summary>The optional folder navigation tree rooted at the requested path.</summary>
+    private GtkFolderRootTree? _folderRootTree;
+
     /// <summary>The last validated folder selection.</summary>
     private string[]? _acceptedFolders;
 
@@ -175,6 +178,7 @@ internal sealed class GtkFileDialog : IDisposable
         {
             _navigationRoot?.Disconnect(_dialog);
             _folderNameEntry?.Disconnect(_dialog);
+            _folderRootTree?.Disconnect();
             NativeMethods.Destroy(_dialog);
             _dialog = 0;
             GC.KeepAlive(_handlers);
@@ -259,6 +263,21 @@ internal sealed class GtkFileDialog : IDisposable
         return Directory.Exists(path);
     }
 
+    /// <summary>Returns a representable existing root for the optional folder tree.</summary>
+    /// <param name="path">The requested root directory.</param>
+    /// <returns>The absolute root, or null for an unusable hint.</returns>
+    private static string? FolderTreeRoot(string path)
+    {
+        try
+        {
+            return DirectoryExists(path) ? Path.GetFullPath(path) : null;
+        }
+        catch (IOException)
+        {
+            return null;
+        }
+    }
+
     /// <summary>Selects a host capability appropriate to the GTK display.</summary>
     /// <param name="owner">The managed owner.</param>
     /// <param name="dialog">The GTK chooser.</param>
@@ -327,6 +346,7 @@ internal sealed class GtkFileDialog : IDisposable
     {
         _navigationRoot?.ThrowIfFailed();
         _folderNameEntry?.ThrowIfFailed();
+        _folderRootTree?.ThrowIfFailed();
     }
 
     /// <summary>Resolves and validates the folder selection without closing the chooser on invalid input.</summary>
@@ -438,8 +458,7 @@ internal sealed class GtkFileDialog : IDisposable
         NativeMethods.ShowHidden(_dialog, _model.ShowHiddenItems ? 1 : 0);
         if (_model is OpenFolderDialog folderDialog)
         {
-            GtkFileSystemPath.Validate(folderDialog.FolderName);
-            _folderNameEntry = new(_dialog, folderDialog.FolderName, folderDialog.Multiselect);
+            ConfigureFolderName(folderDialog);
         }
 
         if (_model is FileDialog fileDialog)
@@ -449,6 +468,20 @@ internal sealed class GtkFileDialog : IDisposable
 
         ConfigureSelection(saving);
         ConfigurePlaces();
+    }
+
+    /// <summary>Builds the folder-name entry and optional navigation tree.</summary>
+    /// <param name="dialog">The managed folder dialog.</param>
+    private void ConfigureFolderName(OpenFolderDialog dialog)
+    {
+        GtkFileSystemPath.Validate(dialog.FolderName);
+        var root = FolderTreeRoot(dialog.RootDirectory);
+        if (root is not null)
+        {
+            _folderRootTree = new(_dialog, root, dialog.ShowHiddenItems);
+        }
+
+        _folderNameEntry = new(_dialog, dialog.FolderName, dialog.Multiselect, _folderRootTree?.Widget ?? 0);
     }
 
     /// <summary>Remembers the selected location for an explicit client identifier.</summary>

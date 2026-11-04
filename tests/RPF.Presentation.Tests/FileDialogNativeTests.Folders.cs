@@ -41,7 +41,7 @@ public sealed partial class FileDialogNativeTests
             var veto = VetoFolderSelection(root.FullName, second, first, client);
             var rememberedAfterVeto = RememberedFolder(client);
             var clientMutation = ExerciseClientMutation(root.FullName, first);
-            var navigation = ExerciseNavigationRoot(root.FullName);
+            var navigation = (Root: ExerciseNavigationRoot(root.FullName), Tree: ExerciseFolderRootTree(root.FullName));
             var fileRoots = CheckFileRootSelections(root.FullName);
             var recent = ObserveRecentSettings(root.FullName);
             var history = ExerciseSharedHistory(root.FullName, first, second);
@@ -67,7 +67,7 @@ public sealed partial class FileDialogNativeTests
             await Assert.That(veto.Restored).IsEqualTo(first);
             await Assert.That(rememberedAfterVeto).IsEqualTo(first);
             await VerifyClientMutation(clientMutation, first);
-            await VerifyRootResults(navigation, fileRoots, root.FullName);
+            await VerifyRootResults(navigation.Root, fileRoots, root.FullName, navigation.Tree);
             await VerifyRecentObservations(recent);
             await VerifySharedHistory(history, first, second);
         }
@@ -213,11 +213,13 @@ public sealed partial class FileDialogNativeTests
     /// <param name="navigation">The folder-dialog observations.</param>
     /// <param name="fileRoots">The file-dialog boundary results.</param>
     /// <param name="parent">The selected parent path.</param>
+    /// <param name="tree">The rooted tree navigation observations.</param>
     /// <returns>The assertion task.</returns>
     private static async Task VerifyRootResults(
         (bool? Result, bool StartedAtRoot, bool ParentRequestAccepted, bool VisitedParent, string Name, string? Observed, string InitialHint) navigation,
         (bool Open, bool Save) fileRoots,
-        string parent)
+        string parent,
+        (bool? Result, bool Initial, bool Child, bool Grandchild, string Actual, string Expected) tree)
     {
         await Assert.That(navigation.Result).IsTrue();
         await Assert.That(navigation.StartedAtRoot).IsTrue();
@@ -228,6 +230,7 @@ public sealed partial class FileDialogNativeTests
         await Assert.That(navigation.InitialHint).IsEqualTo(parent);
         await Assert.That(fileRoots.Open).IsTrue();
         await Assert.That(fileRoots.Save).IsTrue();
+        await VerifyFolderRootTree(tree);
     }
 
     /// <summary>Selects one folder and records what the acceptance event observed.</summary>

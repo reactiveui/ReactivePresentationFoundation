@@ -94,7 +94,7 @@ public sealed class FolderDialogSmokeTests
     /// <returns>Dialog observations.</returns>
     private static (bool? Result, int Count, string? FirstObserved, string? Observed, string Returned) RunDialog(string root, string selected)
     {
-        var dialog = new OpenFolderDialog { InitialDirectory = root, AddToRecent = false };
+        var dialog = new OpenFolderDialog { InitialDirectory = root, RootDirectory = root, AddToRecent = false };
         var count = 0;
         string? observed = null;
         string? firstObserved = null;
