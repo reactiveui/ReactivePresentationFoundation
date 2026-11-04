@@ -55,6 +55,9 @@ internal sealed unsafe class WindowsWindow : IDisposable
     /// <summary>The windows on this thread by handle, used to route window procedure calls.</summary>
     private static readonly Dictionary<nint, WindowsWindow> Windows = [];
 
+    /// <summary>Serializes DPI initialization and registration, allowing failed registrations to be retried.</summary>
+    private static readonly Lock NativeInitializationLock = new();
+
     /// <summary>Whether the window class has been registered.</summary>
     private static bool _classRegistered;
 
@@ -356,41 +359,48 @@ internal sealed unsafe class WindowsWindow : IDisposable
     /// <summary>Registers the window class and requests per-monitor DPI awareness, once.</summary>
     private static void EnsureClass()
     {
-        RequestDpiAwareness();
-        if (_classRegistered)
+        lock (NativeInitializationLock)
         {
-            return;
-        }
+            RequestDpiAwareness();
+            if (_classRegistered)
+            {
+                return;
+            }
 
-        var instance = UnsafeNativeMethods.GetModuleHandle(null);
-        var name = Marshal.StringToHGlobalUni(ClassName);
-        WndClassEx description = new()
-        {
-            Size = (uint)sizeof(WndClassEx),
-            Style = Win32.ClassStyle,
-            WindowProcedure = ProcedurePointer(),
-            Instance = instance,
-            Cursor = UnsafeNativeMethods.LoadCursor(0, Win32.CursorArrow),
-            ClassName = name,
-        };
-        if (UnsafeNativeMethods.RegisterClassEx(&description) == 0)
-        {
-            throw new InvalidOperationException($"Registering the window class failed with error {Marshal.GetLastPInvokeError()}.");
-        }
+            fixed (char* name = ClassName)
+            {
+                WndClassEx description = new()
+                {
+                    Size = (uint)sizeof(WndClassEx),
+                    Style = Win32.ClassStyle,
+                    WindowProcedure = ProcedurePointer(),
+                    Instance = UnsafeNativeMethods.GetModuleHandle(null),
+                    Cursor = UnsafeNativeMethods.LoadCursor(0, Win32.CursorArrow),
+                    ClassName = (nint)name,
+                };
+                if (UnsafeNativeMethods.RegisterClassEx(&description) == 0)
+                {
+                    throw new InvalidOperationException($"Registering the window class failed with error {Marshal.GetLastPInvokeError()}.");
+                }
+            }
 
-        _classRegistered = true;
+            _classRegistered = true;
+        }
     }
 
     /// <summary>Asks Windows for per-monitor DPI awareness before any window exists; failure means the manifest already chose.</summary>
     private static void RequestDpiAwareness()
     {
-        if (_dpiRequested)
+        lock (NativeInitializationLock)
         {
-            return;
-        }
+            if (_dpiRequested)
+            {
+                return;
+            }
 
-        _dpiRequested = true;
-        _ = UnsafeNativeMethods.SetProcessDpiAwarenessContext(Win32.PerMonitorAwareV2);
+            _ = UnsafeNativeMethods.SetProcessDpiAwarenessContext(Win32.PerMonitorAwareV2);
+            _dpiRequested = true;
+        }
     }
 
     /// <summary>Extracts the signed x coordinate from a mouse message.</summary>
