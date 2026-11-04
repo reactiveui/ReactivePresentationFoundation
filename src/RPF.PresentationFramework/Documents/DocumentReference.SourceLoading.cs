@@ -10,7 +10,7 @@ using MS.Internal;
 
 namespace System.Windows.Documents;
 
-/// <summary>Loads registered fixed-document parts or restrictive loose XAML files.</summary>
+/// <summary>Loads registered fixed-document parts or restrictive loose file and HTTP XAML sources.</summary>
 public sealed partial class DocumentReference
 {
     /// <summary>The fixed-document part MIME type.</summary>
@@ -35,16 +35,18 @@ public sealed partial class DocumentReference
 
         Uri? parentUri = ((IUriContext)this).BaseUri;
         XpsLoadingContext.EnforcePackageRelativeUri(parentUri, source);
-        if (source.IsFile)
+        if (source.IsFile || XpsHttpSourceMaterializer.IsHttpSource(source))
         {
-            var loaded = XpsLooseFileMaterializer.Load(source, ThrowUnsupportedDocumentMimeType) as FixedDocument;
+            var loaded = (source.IsFile
+                ? XpsLooseFileMaterializer.Load(source, ThrowUnsupportedDocumentMimeType)
+                : XpsHttpSourceMaterializer.Load(source, ThrowUnsupportedDocumentMimeType)) as FixedDocument;
             loaded!.DocumentReference = this;
             return loaded;
         }
 
         if (!source.Scheme.Equals(PackUriHelper.UriSchemePack, StringComparison.OrdinalIgnoreCase))
         {
-            throw new NotSupportedException("DocumentReference.Source supports registered package-backed fixed-document parts and .xaml file sources.");
+            throw new NotSupportedException("DocumentReference.Source supports registered package-backed fixed-document parts, .xaml file sources and HTTP(S) XAML sources.");
         }
 
         Uri packageUri = PackUriHelper.GetPackageUri(source);

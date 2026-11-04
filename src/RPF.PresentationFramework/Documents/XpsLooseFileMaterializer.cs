@@ -16,8 +16,8 @@ namespace System.Windows.Documents;
 
 /// <summary>Materializes filesystem loose XAML with the caller's trusted reader policy and no XPS schema assumptions.</summary>
 /// <remarks>
-/// File URIs can access filesystem-supported UNC shares. HTTP, BAML and non-XAML file extensions
-/// are unsupported. Document sources retain restrictive loading; dictionary sources supply their reader policy.
+/// File URIs can access filesystem-supported UNC shares. BAML is unsupported.
+/// Document sources retain restrictive loading; dictionary sources supply their reader policy.
 /// </remarks>
 internal static class XpsLooseFileMaterializer
 {
@@ -47,6 +47,16 @@ internal static class XpsLooseFileMaterializer
             throw new NotSupportedException("Loose document sources support only local .xaml files.");
         }
 
+        return LoadStream(stream, source, isUnsafe);
+    }
+
+    /// <summary>Parses an owned-by-caller loose XAML stream using its original source URI.</summary>
+    /// <param name="stream">The readable XAML stream.</param>
+    /// <param name="source">The original source URI, including its query and fragment.</param>
+    /// <param name="isUnsafe">Whether restrictive node loading is required.</param>
+    /// <returns>The parsed root object.</returns>
+    internal static object? LoadStream(Stream stream, Uri source, bool isUnsafe = true)
+    {
         try
         {
             ParserContext context = new() { BaseUri = source };

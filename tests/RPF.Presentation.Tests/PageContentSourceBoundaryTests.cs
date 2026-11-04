@@ -13,7 +13,7 @@ public sealed class PageContentSourceBoundaryTests
     [Test]
     public async Task UnsupportedSourceTransportFailsExplicitly()
     {
-        var content = new PageContent { Source = new("https://example.test/page.fpage") };
+        var content = new PageContent { Source = new("rpf-unsupported://example.test/page.fpage") };
         var completed = false;
         content.GetPageRootCompleted += (_, _) => completed = true;
         await Assert.That(() => content.GetPageRoot(false)).Throws<NotSupportedException>();

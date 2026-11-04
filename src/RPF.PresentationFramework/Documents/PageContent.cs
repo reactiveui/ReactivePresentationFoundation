@@ -12,11 +12,11 @@ namespace System.Windows.Documents;
 
 /// <summary>Hosts a single fixed page and provides dispatcher-based page-root requests.</summary>
 /// <remarks>
-/// Registered package-backed fixed pages use the validated restrictive materializer. File .xaml sources use
-/// generic restrictive parsing, including filesystem-supported UNC locations. Restrictive and normal dictionaries support
-/// registered package and loose filesystem XAML sources. Other source transports and BAML remain unsupported;
-/// normal dictionary loading also differs from WPF before its MIME converters initialize. The WPF application-level
-/// property and resource inheritance boundary is applied.
+/// Registered package-backed fixed pages use the validated restrictive materializer. Loose filesystem and basic HTTP XAML
+/// sources use generic restrictive parsing, including filesystem-supported UNC locations. Restrictive and normal dictionaries
+/// support registered package and loose filesystem XAML sources. HTTP authentication, cookies, user agent and nested HTTP
+/// dictionaries remain incomplete. Other source transports and BAML remain unsupported; normal dictionary loading also differs
+/// from WPF before its MIME converters initialize. The WPF application-level property and resource inheritance boundary is applied.
 /// </remarks>
 [ContentProperty(nameof(Child))]
 public sealed partial class PageContent : FrameworkElement, IAddChild, IUriContext

@@ -12,7 +12,7 @@ using MS.Internal;
 
 namespace System.Windows.Documents;
 
-/// <summary>Loads registered fixed-page parts or restrictive loose XAML files while preserving inline precedence.</summary>
+/// <summary>Loads registered fixed-page parts or restrictive loose file and HTTP XAML while preserving inline precedence.</summary>
 public sealed partial class PageContent
 {
     /// <summary>The supported fixed-page part media type.</summary>
@@ -51,7 +51,7 @@ public sealed partial class PageContent
             return;
         }
 
-        throw new NotSupportedException("PageContent.Source supports registered package-backed fixed-page parts and .xaml file sources.");
+        throw new NotSupportedException("PageContent.Source supports registered package-backed fixed-page parts, .xaml file sources and HTTP(S) XAML sources.");
     }
 
     /// <summary>Loads a registered fixed-page part after enforcing the caller's package context.</summary>
@@ -61,9 +61,11 @@ public sealed partial class PageContent
     private static FixedPage? LoadExternalPage(Uri? baseUri, Uri source)
     {
         XpsLoadingContext.EnforcePackageRelativeUri(baseUri, source);
-        if (source.IsFile)
+        if (source.IsFile || XpsHttpSourceMaterializer.IsHttpSource(source))
         {
-            object? result = XpsLooseFileMaterializer.Load(source, ThrowUnsupportedPageMimeType);
+            object? result = source.IsFile
+                ? XpsLooseFileMaterializer.Load(source, ThrowUnsupportedPageMimeType)
+                : XpsHttpSourceMaterializer.Load(source, ThrowUnsupportedPageMimeType);
             return result is null or FixedPage ? (FixedPage?)result : ThrowUnsupportedPageType(result.GetType());
         }
 

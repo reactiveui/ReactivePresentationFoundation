@@ -9,11 +9,12 @@ namespace System.Windows.Documents;
 
 /// <summary>References an inline or registered package-backed fixed document.</summary>
 /// <remarks>
-/// Registered sources use schema validation and restrictive object construction. Loose sources
-/// in .xaml files use generic restrictive parsing, including filesystem-supported UNC locations.
+/// Registered sources use schema validation and restrictive object construction. Loose filesystem and basic
+/// HTTP XAML sources use generic restrictive parsing, including filesystem-supported UNC locations.
 /// Restrictive and normal dictionaries support registered package and loose filesystem XAML sources.
-/// The application-level inheritance boundary is applied. BAML and other source transports remain unsupported;
-/// normal dictionary loading also differs from WPF before its MIME converters initialize.
+/// The application-level inheritance boundary is applied. HTTP authentication, cookies, user agent and nested HTTP
+/// dictionaries remain incomplete. BAML and other source transports are unsupported; normal dictionary loading also
+/// differs from WPF before its MIME converters initialize.
 /// </remarks>
 [UsableDuringInitialization(false)]
 public sealed partial class DocumentReference : FrameworkElement, IUriContext
