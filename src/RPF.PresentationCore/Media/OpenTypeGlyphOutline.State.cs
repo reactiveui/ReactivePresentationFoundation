@@ -107,11 +107,13 @@ internal sealed partial class OpenTypeGlyphOutline
         /// <summary>Initializes a new instance of the <see cref="AssemblyState"/> class.</summary>
         /// <param name="graph">The validated raw graph.</param>
         /// <param name="limits">The validated expansion limits.</param>
-        internal AssemblyState(OpenTypeGlyphGraph graph, ExpansionLimits limits)
+        /// <param name="signedWordRange">Whether every intermediate point and attachment translation must remain within signed-word bounds.</param>
+        internal AssemblyState(OpenTypeGlyphGraph graph, ExpansionLimits limits, bool signedWordRange = false)
         {
             Graph = graph;
             Budget = new(limits);
             MaximumDepth = limits.MaximumDepth;
+            SignedWordRange = signedWordRange;
         }
 
         /// <summary>Gets the raw input graph.</summary>
@@ -122,6 +124,9 @@ internal sealed partial class OpenTypeGlyphOutline
 
         /// <summary>Gets the maximum component-edge depth.</summary>
         internal int MaximumDepth { get; }
+
+        /// <summary>Gets whether the caller selected signed-word intermediate coordinate limits.</summary>
+        internal bool SignedWordRange { get; }
 
         /// <summary>Gets the uniquely cached assembled shapes.</summary>
         internal Dictionary<ushort, Shape> Shapes { get; } = [];

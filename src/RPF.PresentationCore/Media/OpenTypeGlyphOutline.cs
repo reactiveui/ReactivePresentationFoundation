@@ -100,6 +100,14 @@ internal sealed partial class OpenTypeGlyphOutline
     private static void CompleteFrame(AssemblyState state, ushort id, OpenTypeGlyphGraph.Glyph node)
     {
         var shape = node.Components.Count == 0 ? AssembleSimple(node, state.Budget) : AssembleComposite(node, state);
+        if (state.SignedWordRange)
+        {
+            foreach (var point in shape.Points)
+            {
+                ValidateSignedWordPoint(point.Position);
+            }
+        }
+
         state.Shapes.Add(id, shape);
         _ = state.Active.Remove(id);
         state.Stack.RemoveAt(state.Stack.Count - 1);

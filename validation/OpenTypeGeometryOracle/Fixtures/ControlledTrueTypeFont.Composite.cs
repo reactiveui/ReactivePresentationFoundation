@@ -1,0 +1,288 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+using System.Buffers.Binary;
+using System.IO;
+
+namespace RPF.FontOracle;
+
+/// <summary>Builds independently controlled composite records and their complete font profile.</summary>
+internal static partial class ControlledTrueTypeFont
+{
+    /// <summary>Creates a complete font with independently declared component records and bounds.</summary>
+    /// <param name="fixture">The complete composite controls.</param>
+    /// <returns>The checksum-adjusted font bytes.</returns>
+    internal static byte[] CreateComposite(CompositeFixture fixture)
+    {
+        var font = Create(unitsPerEm: fixture.Units, bearing: fixture.LeafBearing, curve: new(fixture.Identity, null, null, fixture.LeafPoints));
+        var tables = CopyFixtureTables(font);
+        var glyphs = CopyFixtureGlyphs(tables);
+        if (fixture.EmptyGlyphHasHeader)
+        {
+            glyphs[0x05] = Convert.FromHexString("00000000000000000000");
+        }
+
+        var composites = DefaultComposites();
+        foreach (var pair in fixture.Glyphs)
+        {
+            composites[pair.Key] = pair.Value;
+        }
+
+        foreach (var pair in composites)
+        {
+            glyphs[pair.Key] = EncodeComposite(pair.Value);
+        }
+
+        var (glyf, loca) = GlyphTables(glyphs);
+        tables[0x676C7966] = glyf;
+        tables[0x6C6F6361] = loca;
+        UpdateCompositeProfile(tables[0x6D617870], composites, fixture.LeafPoints?.Length ?? 0x03);
+        UpdateCompositeBounds(tables[0x68656164], composites);
+        if (fixture.Bearings is not null)
+        {
+            foreach (var pair in fixture.Bearings)
+            {
+                U16(tables[0x686D7478], (pair.Key * DoubleWordSize) + WordSize, pair.Value);
+            }
+        }
+
+        if (fixture.VerticalMetrics)
+        {
+            AddVerticalTables(tables);
+        }
+
+        U32(tables[0x68656164], 0x08, 0);
+        return Wrap(tables);
+    }
+
+    /// <summary>Copies tables from the fixture writer without using the production parser.</summary>
+    /// <param name="font">The complete fixture font.</param>
+    /// <returns>The mutable independent table payloads.</returns>
+    private static Dictionary<uint, byte[]> CopyFixtureTables(byte[] font)
+    {
+        var count = BinaryPrimitives.ReadUInt16BigEndian(font.AsSpan(0x04));
+        var tables = new Dictionary<uint, byte[]>();
+        for (var index = 0; index < count; index++)
+        {
+            var record = DirectoryHeaderSize + (index * DirectoryRecordSize);
+            var tag = BinaryPrimitives.ReadUInt32BigEndian(font.AsSpan(record));
+            var offset = checked((int)BinaryPrimitives.ReadUInt32BigEndian(font.AsSpan(record + 0x08)));
+            var length = checked((int)BinaryPrimitives.ReadUInt32BigEndian(font.AsSpan(record + 0x0C)));
+            tables.Add(tag, font.AsSpan(offset, length).ToArray());
+        }
+
+        return tables;
+    }
+
+    /// <summary>Copies the seven known glyph slots from the fixture's long location array.</summary>
+    /// <param name="tables">The independent table payloads.</param>
+    /// <returns>The exclusively owned glyph bodies.</returns>
+    private static byte[][] CopyFixtureGlyphs(Dictionary<uint, byte[]> tables)
+    {
+        var glyphs = new byte[GlyphCount][];
+        var loca = tables[0x6C6F6361];
+        var glyf = tables[0x676C7966];
+        for (var index = 0; index < glyphs.Length; index++)
+        {
+            var start = checked((int)BinaryPrimitives.ReadUInt32BigEndian(loca.AsSpan(index * DoubleWordSize)));
+            var end = checked((int)BinaryPrimitives.ReadUInt32BigEndian(loca.AsSpan((index + 1) * DoubleWordSize)));
+            glyphs[index] = glyf.AsSpan(start, end - start).ToArray();
+        }
+
+        return glyphs;
+    }
+
+    /// <summary>Declares every default composite without reading production models.</summary>
+    /// <returns>The independent default graph.</returns>
+    private static Dictionary<int, CompositeGlyph> DefaultComposites() => new()
+    {
+        [0x03] = new(new(0x19, 1, 0xE2, 0x12E), [new(0x0803, 1, 1, 0x03, [0x2000])]),
+        [0x04] = new(new(0x19, 1, 0xE2, 0x12E), [new(0x0807, 1, 1, 0x03, [0x2000])]),
+        [0x06] = new(new(0x32, 0, 0x1C2, 0x258), [new(0x0203, 1, 0, 0, [])]),
+    };
+
+    /// <summary>Encodes declared components using the SFNT signed/unsigned argument layouts.</summary>
+    /// <param name="glyph">The independent composite glyph.</param>
+    /// <returns>The glyph payload.</returns>
+    private static byte[] EncodeComposite(CompositeGlyph glyph)
+    {
+        using var bytes = new MemoryStream();
+        WriteWord(bytes, -1);
+        WriteWord(bytes, glyph.Bounds.MinimumX);
+        WriteWord(bytes, glyph.Bounds.MinimumY);
+        WriteWord(bytes, glyph.Bounds.MaximumX);
+        WriteWord(bytes, glyph.Bounds.MaximumY);
+        for (var index = 0; index < glyph.Components.Length; index++)
+        {
+            var component = glyph.Components[index];
+            var matrixFlag = component.Matrix.Length switch
+            {
+                0 => 0,
+                1 => 0x08,
+                0x02 => 0x40,
+                0x04 => 0x80,
+                _ => throw new ArgumentException("A controlled component matrix must contain zero, one, two or four values.", nameof(glyph)),
+            };
+            var flags = (component.Flags & ~0x00E8) | matrixFlag | (index == glyph.Components.Length - 1 ? 0 : 0x20);
+            WriteWord(bytes, flags);
+            WriteWord(bytes, component.Glyph);
+            if ((flags & 1) != 0)
+            {
+                WriteWord(bytes, component.FirstArgument);
+                WriteWord(bytes, component.SecondArgument);
+            }
+            else
+            {
+                bytes.WriteByte(unchecked((byte)component.FirstArgument));
+                bytes.WriteByte(unchecked((byte)component.SecondArgument));
+            }
+
+            foreach (var coefficient in component.Matrix)
+            {
+                WriteWord(bytes, coefficient);
+            }
+        }
+
+        return bytes.ToArray();
+    }
+
+    /// <summary>Computes profile maxima over all declared fixture roots.</summary>
+    /// <param name="maxp">The mutable version-one profile.</param>
+    /// <param name="glyphs">Every composite definition.</param>
+    /// <param name="leafPoints">The independently declared glyph-one point count.</param>
+    private static void UpdateCompositeProfile(byte[] maxp, Dictionary<int, CompositeGlyph> glyphs, int leafPoints)
+    {
+        var maximum = new CompositeSize(0, 0, 0);
+        var components = 0;
+        foreach (var pair in glyphs)
+        {
+            var size = MeasureComposite(pair.Key, glyphs, leafPoints, []);
+            maximum = new(Math.Max(maximum.Points, size.Points), Math.Max(maximum.Contours, size.Contours), Math.Max(maximum.Depth, size.Depth));
+            components = Math.Max(components, pair.Value.Components.Length);
+        }
+
+        U16(maxp, 0x06, Math.Max(leafPoints, 0x03));
+        U16(maxp, 0x0A, maximum.Points);
+        U16(maxp, 0x0C, maximum.Contours);
+        U16(maxp, 0x1C, components);
+        U16(maxp, 0x1E, maximum.Depth);
+    }
+
+    /// <summary>Measures a tiny trusted fixture graph while rejecting accidental cycles.</summary>
+    /// <param name="glyph">The fixture glyph identifier.</param>
+    /// <param name="glyphs">The independent component graph.</param>
+    /// <param name="leafPoints">The glyph-one point count.</param>
+    /// <param name="active">The current fixture path.</param>
+    /// <returns>The exact expanded size.</returns>
+    private static CompositeSize MeasureComposite(int glyph, Dictionary<int, CompositeGlyph> glyphs, int leafPoints, HashSet<int> active)
+    {
+        if (!glyphs.TryGetValue(glyph, out var composite))
+        {
+            return glyph switch
+            {
+                0 or 0x05 => new(0, 0, 0),
+                1 => new(leafPoints, 1, 0),
+                _ => new(0x03, 1, 0),
+            };
+        }
+
+        if (!active.Add(glyph))
+        {
+            throw new ArgumentException("The controlled composite fixture contains a cycle.", nameof(glyph));
+        }
+
+        var size = new CompositeSize(0, 0, 0);
+        foreach (var component in composite.Components)
+        {
+            var child = MeasureComposite(component.Glyph, glyphs, leafPoints, active);
+            size = new(checked(size.Points + child.Points), checked(size.Contours + child.Contours), Math.Max(size.Depth, child.Depth + 1));
+        }
+
+        _ = active.Remove(glyph);
+        return size;
+    }
+
+    /// <summary>Expands global bounds to cover all independently declared component headers.</summary>
+    /// <param name="head">The mutable font header.</param>
+    /// <param name="glyphs">The independent composite headers.</param>
+    private static void UpdateCompositeBounds(byte[] head, Dictionary<int, CompositeGlyph> glyphs)
+    {
+        foreach (var glyph in glyphs.Values)
+        {
+            U16(head, 0x24, Math.Min(BinaryPrimitives.ReadInt16BigEndian(head.AsSpan(0x24)), glyph.Bounds.MinimumX));
+            U16(head, 0x26, Math.Min(BinaryPrimitives.ReadInt16BigEndian(head.AsSpan(0x26)), glyph.Bounds.MinimumY));
+            U16(head, 0x28, Math.Max(BinaryPrimitives.ReadInt16BigEndian(head.AsSpan(0x28)), glyph.Bounds.MaximumX));
+            U16(head, 0x2A, Math.Max(BinaryPrimitives.ReadInt16BigEndian(head.AsSpan(0x2A)), glyph.Bounds.MaximumY));
+        }
+    }
+
+    /// <summary>Adds explicit vertical metrics to separate phantom observations from synthesized fallback.</summary>
+    /// <param name="tables">The independent mutable table payloads.</param>
+    private static void AddVerticalTables(Dictionary<uint, byte[]> tables)
+    {
+        var vhea = new byte[HheaSize];
+        U32(vhea, 0, 0x00010000);
+        U16(vhea, 0x04, Ascent);
+        U16(vhea, 0x06, Descent);
+        U16(vhea, 0x0A, UnitsPerEm);
+        U16(vhea, 0x10, 0x2BC);
+        U16(vhea, 0x14, 1);
+        U16(vhea, 0x22, GlyphCount);
+        var vmtx = new byte[GlyphCount * DoubleWordSize];
+        for (var glyph = 0; glyph < GlyphCount; glyph++)
+        {
+            U16(vmtx, glyph * DoubleWordSize, UnitsPerEm);
+            U16(vmtx, (glyph * DoubleWordSize) + WordSize, 0x64);
+        }
+
+        tables[0x76686561] = vhea;
+        tables[0x766D7478] = vmtx;
+    }
+
+    /// <summary>Stores signed-word declared glyph-header bounds.</summary>
+    /// <param name="MinimumX">The lower horizontal bound.</param>
+    /// <param name="MinimumY">The lower vertical bound.</param>
+    /// <param name="MaximumX">The upper horizontal bound.</param>
+    /// <param name="MaximumY">The upper vertical bound.</param>
+    internal readonly record struct CompositeBounds(short MinimumX, short MinimumY, short MaximumX, short MaximumY);
+
+    /// <summary>Stores independent recursive fixture maxima.</summary>
+    /// <param name="Points">The expanded point count.</param>
+    /// <param name="Contours">The expanded contour count.</param>
+    /// <param name="Depth">The maximum component-edge depth.</param>
+    private readonly record struct CompositeSize(int Points, int Contours, int Depth);
+
+    /// <summary>Stores independently supplied composite font controls.</summary>
+    /// <param name="Glyphs">The replacement composite definitions.</param>
+    /// <param name="Units">The font design scale.</param>
+    /// <param name="LeafBearing">The glyph-one left bearing.</param>
+    /// <param name="Identity">The optional native font-cache identity.</param>
+    /// <param name="LeafPoints">The optional independent simple glyph-one points.</param>
+    /// <param name="Bearings">Optional independently chosen horizontal bearings.</param>
+    /// <param name="VerticalMetrics">Whether to include explicit vertical metrics.</param>
+    internal sealed record CompositeFixture(
+        IReadOnlyDictionary<int, CompositeGlyph> Glyphs,
+        int Units = UnitsPerEm,
+        short LeafBearing = 0x78,
+        string Identity = "",
+        FontPoint[]? LeafPoints = null,
+        IReadOnlyDictionary<int, short>? Bearings = null,
+        bool VerticalMetrics = false)
+    {
+        /// <summary>Gets whether the empty component uses a zero-contour header instead of an absent loca interval.</summary>
+        internal bool EmptyGlyphHasHeader { get; init; }
+    }
+
+    /// <summary>Stores independently declared raw composite bounds and components.</summary>
+    /// <param name="Bounds">The declared raw bounds.</param>
+    /// <param name="Components">The ordered component records.</param>
+    internal sealed record CompositeGlyph(CompositeBounds Bounds, CompositeComponent[] Components);
+
+    /// <summary>Stores independent placement flags, arguments and raw F2DOT14 coefficients.</summary>
+    /// <param name="Flags">The original placement and metric flags; layout flags derive from Matrix length.</param>
+    /// <param name="Glyph">The referenced glyph identifier.</param>
+    /// <param name="FirstArgument">The horizontal offset or parent point number.</param>
+    /// <param name="SecondArgument">The vertical offset or child point number.</param>
+    /// <param name="Matrix">Zero, one, two or four raw signed coefficients.</param>
+    internal sealed record CompositeComponent(ushort Flags, ushort Glyph, int FirstArgument, int SecondArgument, short[] Matrix);
+}

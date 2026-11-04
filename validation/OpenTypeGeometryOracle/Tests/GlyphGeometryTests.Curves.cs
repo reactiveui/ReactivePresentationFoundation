@@ -8,7 +8,7 @@ using static RPF.FontOracle.ControlledTrueTypeFont;
 namespace RPF.FontOracle;
 
 /// <summary>Pins native-observed cubic coordinates through real geometry conversion.</summary>
-public sealed partial class SimpleGlyphGeometryTests
+public sealed partial class GlyphGeometryTests
 {
     /// <summary>Checks stored cubic coordinates against fixed genuine WPF observations.</summary>
     /// <param name="size">The rendering em size.</param>
@@ -26,7 +26,7 @@ public sealed partial class SimpleGlyphGeometryTests
     [Arguments(16777217D, 838860.8125, 3087007.75, 5329562.5, -5603590.5, 7566525D)]
     public async Task PreservesNativeObservedCubicPoints(double size, double start, double first, double second, double vertical, double end)
     {
-        var geometry = OpenTypeSimpleGlyphGeometry.Read(Create(), 0x02, size, Limits);
+        var geometry = OpenTypeGlyphGeometry.Read(Create(), 0x02, size, Limits);
         await Assert.That(geometry.IsFrozen).IsTrue();
         await Assert.That(geometry.FillRule).IsEqualTo(FillRule.Nonzero);
         var path = PathGeometry.CreateFromGeometry(geometry);
@@ -48,7 +48,7 @@ public sealed partial class SimpleGlyphGeometryTests
     {
         FontPoint[] points = [new(0x32, 0x11, false), new(0xFB, 0x1F5, false), new(0x1C3, 0x39, true)];
         var bytes = Create(curve: new(string.Empty, points, null));
-        var geometry = OpenTypeSimpleGlyphGeometry.Read(bytes, 0x02, 1, Limits);
+        var geometry = OpenTypeGlyphGeometry.Read(bytes, 0x02, 1, Limits);
         var figure = PathGeometry.CreateFromGeometry(geometry).Figures[0];
         var controls = CubicPoints(figure);
         const double midpointHorizontal = 0.15050001442432403564453125;
@@ -68,7 +68,7 @@ public sealed partial class SimpleGlyphGeometryTests
             new(0x12C, 0, false), new(0x190, 0xC8, false),
         ];
         var bytes = Create(curve: new(string.Empty, points, [0, 0x03, 0x05]));
-        var path = PathGeometry.CreateFromGeometry(OpenTypeSimpleGlyphGeometry.Read(bytes, 0x02, UnitsPerEm, Limits));
+        var path = PathGeometry.CreateFromGeometry(OpenTypeGlyphGeometry.Read(bytes, 0x02, UnitsPerEm, Limits));
         await Assert.That(path.Figures.Count).IsEqualTo(0x02);
         await Assert.That(path.Figures[0].StartPoint).IsEqualTo(new(0x96, 0));
         await Assert.That(CubicPoints(path.Figures[0]).Count).IsEqualTo(0x03);

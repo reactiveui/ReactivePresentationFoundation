@@ -1,0 +1,270 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+using System.Windows.Media;
+using static RPF.FontOracle.ControlledTrueTypeFont;
+
+namespace RPF.FontOracle;
+
+/// <summary>Checks a conservative identity-component subset before production integration.</summary>
+public sealed partial class OutlineOracleTests
+{
+    /// <summary>Compares bounded mathematical assembly with native nested polygon/curve components.</summary>
+    /// <param name="units">The independent font design scale.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(16)]
+    [Arguments(1000)]
+    [Arguments(2048)]
+    [Arguments(16_384)]
+    public async Task IdentityCompositeAssemblyMatchesNative(int units)
+    {
+        foreach (var fixture in IdentityCompositeCases())
+        {
+            var font = new FixtureFont(CreateComposite(fixture with { Units = units, Identity = Guid.NewGuid().ToString("N") }));
+            var graph = OpenTypeGlyphGraph.Read(font.Bytes, 0x03, new(0x10, 0x1000, 0x1000, 0, 0x10));
+            var outline = OpenTypeGlyphOutline.Create(graph, new(0x10000, 0x1000, 0x10000, 0x1000, 0x10));
+            var origin = fixture.Glyphs[0x03].Bounds.MinimumX - 0x19;
+            foreach (var size in RenderingSizes(units))
+            {
+                var native = PathGeometry.CreateFromGeometry(font.Face.GetGlyphOutline(0x03, size, double.NaN));
+                var managed = PathGeometry.CreateFromGeometry(OpenTypeGlyphGeometry.Read(font.Bytes, 0x03, size, new(0x10, 0x1000, 0x1000, 0, 0x10), new(0x10000, 0x1000, 0x10000, 0x1000, 0x10)));
+                await Assert.That(native.Figures.Count).IsEqualTo(outline.Contours.Count);
+                await Assert.That(managed.Figures.Count).IsEqualTo(native.Figures.Count);
+                for (var index = 0; index < outline.Contours.Count; index++)
+                {
+                    await AssertPredictedFigure(native.Figures[index], PredictAssembledContour(outline.Contours[index], origin, (float)size / units));
+                    var expected = new List<CurveCommand> { new(false, default, default, native.Figures[index].StartPoint) };
+                    expected.AddRange(NativeCommands(native.Figures[index]));
+                    await AssertPredictedFigure(managed.Figures[index], expected);
+                }
+            }
+        }
+    }
+
+    /// <summary>Pins native handling of absent and zero-header empty components in every position.</summary>
+    /// <param name="position">The empty component position.</param>
+    /// <param name="header">Whether the empty component has a zero-contour header.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(0, false)]
+    [Arguments(1, false)]
+    [Arguments(2, false)]
+    [Arguments(0, true)]
+    [Arguments(1, true)]
+    [Arguments(2, true)]
+    public async Task EmptyComponentClearsNativeComposite(int position, bool header)
+    {
+        var fixture = EmptyIdentityCase(position) with { Identity = Guid.NewGuid().ToString("N"), EmptyGlyphHasHeader = header };
+        var font = new FixtureFont(CreateComposite(fixture));
+        var path = PathGeometry.CreateFromGeometry(font.Face.GetGlyphOutline(0x03, UnitsPerEm, 0));
+        await Assert.That(path.Figures.Count).IsEqualTo(0);
+        await Assert.That(() => OpenTypeGlyphGeometry.Read(font.Bytes, 0x03, UnitsPerEm, new(0x10, 0x1000, 0x1000, 0, 0x10))).Throws<NotSupportedException>();
+    }
+
+    /// <summary>Converts already assembled exact design-space commands using the separately verified cubic formula.</summary>
+    /// <param name="contour">The bounded mathematical contour.</param>
+    /// <param name="origin">The declared root minimum minus its independent bearing.</param>
+    /// <param name="scale">The native float em scale.</param>
+    /// <returns>The predicted native begin/segment commands.</returns>
+    private static List<CurveCommand> PredictAssembledContour(OpenTypeGlyphOutline.Contour contour, int origin, float scale)
+    {
+        var previous = new FloatPoint((float)contour.Start.X, (float)-contour.Start.Y);
+        var commands = new List<CurveCommand> { new(false, default, default, Widen(ScalePoint(previous, origin, scale))) };
+        foreach (var segment in contour.Segments)
+        {
+            var endpoint = new FloatPoint((float)segment.End.X, (float)-segment.End.Y);
+            FloatPoint? control = segment.Kind == OpenTypeGlyphOutline.SegmentKind.Quadratic
+                ? new((float)segment.Control.X, (float)-segment.Control.Y)
+                : null;
+            AddPredicted(commands, previous, control, endpoint, origin, scale);
+            previous = endpoint;
+        }
+
+        return commands;
+    }
+
+    /// <summary>Declares reproducible integer placement, nesting and ordinary attachment arrangements.</summary>
+    /// <returns>The complete independent font controls.</returns>
+    private static List<CompositeFixture> IdentityCompositeCases()
+    {
+        var cases = new List<CompositeFixture>();
+        uint seed = 0x31415926;
+        for (var index = 0; index < 0x40; index++)
+        {
+            var horizontal = NextCoordinate(ref seed) / 0x04;
+            var vertical = NextCoordinate(ref seed) / 0x04;
+            var flags = (ushort)0x03;
+            if ((index & 1) == 0)
+            {
+                horizontal %= 0x80;
+                vertical %= 0x80;
+                flags = 0x02;
+            }
+
+            if ((index & 0x04) != 0)
+            {
+                flags |= 0x04;
+            }
+
+            flags |= (index % 0x03) switch { 1 => (ushort)0x0800, 0x02 => (ushort)0x1000, _ => (ushort)0 };
+            short[] matrix = (index & 0x03) switch
+            {
+                0 => [],
+                1 => [0x4000],
+                0x02 => [0x4000, 0x4000],
+                _ => [0x4000, 0, 0, 0x4000],
+            };
+
+            var leaf = (ushort)(1 + (index & 1));
+            cases.Add(IdentityRoot(new(flags, leaf, horizontal, vertical, matrix), Translate(LeafPoints(leaf), horizontal, vertical)));
+        }
+
+        AddNestedIdentityCases(cases, ref seed);
+        AddOrdinaryAttachmentCases(cases);
+        AddNestedAttachmentCases(cases);
+        return cases;
+    }
+
+    /// <summary>Adds two-level components with independent opposite inner translations.</summary>
+    /// <param name="cases">The independent fixture collection.</param>
+    /// <param name="seed">The deterministic placement sequence.</param>
+    private static void AddNestedIdentityCases(List<CompositeFixture> cases, ref uint seed)
+    {
+        for (var index = 0; index < 0x10; index++)
+        {
+            var innerHorizontal = NextCoordinate(ref seed) / 0x10;
+            var innerVertical = NextCoordinate(ref seed) / 0x10;
+            var outerHorizontal = NextCoordinate(ref seed) / 0x04;
+            var outerVertical = NextCoordinate(ref seed) / 0x04;
+            var first = Translate(LeafPoints(1), innerHorizontal, innerVertical);
+            var second = Translate(LeafPoints(0x02), -innerHorizontal, -innerVertical);
+            FontPoint[] combined = [.. first, .. second];
+            CompositeGlyph inner = new(PointBounds(combined), [new(0x03, 1, innerHorizontal, innerVertical, []), new(0x03, 0x02, -innerHorizontal, -innerVertical, [])]);
+            cases.Add(IdentityRoot(new(0x03, 0x04, outerHorizontal, outerVertical, []), Translate(combined, outerHorizontal, outerVertical), inner));
+        }
+    }
+
+    /// <summary>Adds every first-component ordinary parent/child index pair for polygons and curves.</summary>
+    /// <param name="cases">The independent fixture collection.</param>
+    private static void AddOrdinaryAttachmentCases(List<CompositeFixture> cases)
+    {
+        var parentPoints = Translate(LeafPoints(1), -0x1000, 0);
+        for (ushort leaf = 1; leaf <= 0x02; leaf++)
+        {
+            var childPoints = LeafPoints(leaf);
+            for (var parent = 0; parent < parentPoints.Length; parent++)
+            {
+                for (var child = 0; child < childPoints.Length; child++)
+                {
+                    var horizontal = parentPoints[parent].X - childPoints[child].X;
+                    var vertical = parentPoints[parent].Y - childPoints[child].Y;
+                    var flags = (ushort)((parent + child) & 1);
+                    cases.Add(IdentityRoot(new(flags, leaf, parent, child, []), Translate(childPoints, horizontal, vertical)));
+                }
+            }
+        }
+    }
+
+    /// <summary>Checks child point numbering across nested polygon and curve contours.</summary>
+    /// <param name="cases">The independent fixture collection.</param>
+    private static void AddNestedAttachmentCases(List<CompositeFixture> cases)
+    {
+        var first = Translate(LeafPoints(1), 0x64, 0xC8);
+        var second = Translate(LeafPoints(0x02), -0x64, -0xC8);
+        FontPoint[] points = [.. first, .. second];
+        CompositeGlyph inner = new(PointBounds(points), [new(0x03, 1, 0x64, 0xC8, []), new(0x03, 0x02, -0x64, -0xC8, [])]);
+        var anchor = Translate(LeafPoints(1), -0x1000, 0);
+        for (var child = 0; child < points.Length; child++)
+        {
+            var horizontal = anchor[1].X - points[child].X;
+            var vertical = anchor[1].Y - points[child].Y;
+            cases.Add(IdentityRoot(new(1, 0x04, 1, child, []), Translate(points, horizontal, vertical), inner));
+        }
+    }
+
+    /// <summary>Checks an empty first component does not shift contour or ordinary point numbering.</summary>
+    /// <param name="position">The empty component position.</param>
+    /// <returns>The independently bounded empty-component fixture.</returns>
+    private static CompositeFixture EmptyIdentityCase(int position)
+    {
+        var anchor = Translate(LeafPoints(1), -0x1000, 0);
+        var target = Translate(LeafPoints(0x02), 0x32, 0x64);
+        FontPoint[] combined = [.. anchor, .. target];
+        CompositeComponent empty = new(0x03, 0x05, 0x100, 0x200, []);
+        CompositeComponent first = new(0x03, 1, -0x1000, 0, []);
+        CompositeComponent second = new(0x03, 0x02, 0x32, 0x64, []);
+        CompositeComponent[] components = position switch
+        {
+            0 => [empty, first, second],
+            1 => [first, empty, second],
+            _ => [first, second, empty],
+        };
+        CompositeGlyph root = new(PointBounds(combined), components);
+        return new(new Dictionary<int, CompositeGlyph> { [0x03] = root });
+    }
+
+    /// <summary>Places an anchor and one independently controlled target with exact header bounds.</summary>
+    /// <param name="target">The controlled placement record.</param>
+    /// <param name="placed">The target's independently computed raw points.</param>
+    /// <param name="inner">The optional nested two-contour glyph.</param>
+    /// <returns>The complete fixture controls.</returns>
+    private static CompositeFixture IdentityRoot(CompositeComponent target, FontPoint[] placed, CompositeGlyph? inner = null)
+    {
+        var anchor = Translate(LeafPoints(1), -0x1000, 0);
+        FontPoint[] combined = [.. anchor, .. placed];
+        var glyphs = new Dictionary<int, CompositeGlyph>
+        {
+            [0x03] = new(PointBounds(combined), [new(0x03, 1, -0x1000, 0, []), target]),
+        };
+        if (inner is not null)
+        {
+            glyphs[0x04] = inner;
+        }
+
+        return new(glyphs);
+    }
+
+    /// <summary>Declares polygon and quadratic leaves independently of production glyph models.</summary>
+    /// <param name="glyph">The fixture leaf identifier.</param>
+    /// <returns>The raw self-authored leaf points.</returns>
+    private static FontPoint[] LeafPoints(int glyph) => glyph == 1
+        ? [new(0x32, 0, true), new(0x1C2, 0, true), new(0x32, 0x258, true)]
+        : [new(0x32, 0, true), new(0xFB, 0x1F5, false), new(0x1C3, 0, true)];
+
+    /// <summary>Computes exact expected integer translations for fixture metadata.</summary>
+    /// <param name="points">The independent source points.</param>
+    /// <param name="horizontal">The horizontal translation.</param>
+    /// <param name="vertical">The vertical translation.</param>
+    /// <returns>The independently placed raw points.</returns>
+    private static FontPoint[] Translate(FontPoint[] points, int horizontal, int vertical)
+    {
+        var output = new FontPoint[points.Length];
+        for (var index = 0; index < points.Length; index++)
+        {
+            output[index] = new(points[index].X + horizontal, points[index].Y + vertical, points[index].OnCurve);
+        }
+
+        return output;
+    }
+
+    /// <summary>Computes exact valid header bounds from independent fixture control points.</summary>
+    /// <param name="points">Every raw point in the declared glyph.</param>
+    /// <returns>The exact signed-word header bounds.</returns>
+    private static CompositeBounds PointBounds(FontPoint[] points)
+    {
+        var minimumHorizontal = points[0].X;
+        var minimumVertical = points[0].Y;
+        var maximumHorizontal = minimumHorizontal;
+        var maximumVertical = minimumVertical;
+        foreach (var point in points)
+        {
+            minimumHorizontal = Math.Min(minimumHorizontal, point.X);
+            minimumVertical = Math.Min(minimumVertical, point.Y);
+            maximumHorizontal = Math.Max(maximumHorizontal, point.X);
+            maximumVertical = Math.Max(maximumVertical, point.Y);
+        }
+
+        return new(checked((short)minimumHorizontal), checked((short)minimumVertical), checked((short)maximumHorizontal), checked((short)maximumVertical));
+    }
+}

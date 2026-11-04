@@ -180,17 +180,24 @@ public sealed partial class OutlineOracleTests
             int variant = 0,
             ControlledTrueTypeFont.FontPoint[]? curvePoints = null,
             ushort[]? curveEnds = null)
-        {
-            var directory = Path.Combine(Path.GetTempPath(), $"rpf-outline-{Guid.NewGuid():N}");
-            _ = Directory.CreateDirectory(directory);
-            _path = Path.Combine(directory, "fixture.ttf");
-            Bytes = ControlledTrueTypeFont.Create(
+            : this(ControlledTrueTypeFont.Create(
                 units,
                 horizontal,
                 vertical,
                 bearing,
                 polygonVariant: variant,
-                curve: new(Guid.NewGuid().ToString("N"), curvePoints, curveEnds));
+                curve: new(Guid.NewGuid().ToString("N"), curvePoints, curveEnds)))
+        {
+        }
+
+        /// <summary>Initializes a new instance of the <see cref="FixtureFont"/> class.</summary>
+        /// <param name="bytes">The independently encoded complete font.</param>
+        internal FixtureFont(byte[] bytes)
+        {
+            var directory = Path.Combine(Path.GetTempPath(), $"rpf-outline-{Guid.NewGuid():N}");
+            _ = Directory.CreateDirectory(directory);
+            _path = Path.Combine(directory, "fixture.ttf");
+            Bytes = bytes;
             File.WriteAllBytes(_path, Bytes);
             FixtureFileLifetime.CreatedPaths.Add(_path);
             Face = new(new Uri(_path));

@@ -8,7 +8,7 @@ using System.Text;
 namespace RPF.FontOracle;
 
 /// <summary>Builds self-authored checksum-correct TrueType fixtures for native outline observations.</summary>
-internal static class ControlledTrueTypeFont
+internal static partial class ControlledTrueTypeFont
 {
     /// <summary>The font design scale.</summary>
     internal const int UnitsPerEm = 1000;

@@ -267,12 +267,12 @@ public sealed partial class OutlineOracleTests
             var corrected = point.X - origin;
             if (corrected is < short.MinValue or > short.MaxValue)
             {
-                await Assert.That(() => OpenTypeSimpleGlyphGeometry.Read(bytes, 0x02, size, limits)).Throws<NotSupportedException>();
+                await Assert.That(() => OpenTypeGlyphGeometry.Read(bytes, 0x02, size, limits)).Throws<NotSupportedException>();
                 return;
             }
         }
 
-        var geometry = OpenTypeSimpleGlyphGeometry.Read(bytes, 0x02, size, limits);
+        var geometry = OpenTypeGlyphGeometry.Read(bytes, 0x02, size, limits);
         await Assert.That(geometry.IsFrozen).IsTrue();
         var managed = PathGeometry.CreateFromGeometry(geometry);
         await Assert.That(managed.FillRule).IsEqualTo(native.FillRule);

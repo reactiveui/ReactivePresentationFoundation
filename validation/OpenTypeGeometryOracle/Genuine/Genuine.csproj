@@ -13,11 +13,12 @@
     <Using Include="System.IO" />
     <Using Include="TUnit.Assertions" />
     <Using Include="TUnit.Assertions.Extensions" />
-    <Compile Include="../Fixtures/ControlledTrueTypeFont.cs" Link="ControlledTrueTypeFont.cs" />
-    <Compile Include="../Tests/SimpleGlyphGeometryTests*.cs" Link="%(Filename)%(Extension)" />
+    <Compile Include="../Fixtures/ControlledTrueTypeFont*.cs" Link="%(Filename)%(Extension)" />
+    <Content Include="../Fixtures/CompositeGoldens.txt" Link="CompositeGoldens.txt" CopyToOutputDirectory="PreserveNewest" />
+    <Compile Include="../Tests/GlyphGeometryTests*.cs" Link="%(Filename)%(Extension)" />
     <Compile Include="../../../src/RPF.PresentationCore/Media/OpenTypeFontMetrics*.cs" Link="%(Filename)%(Extension)" />
     <Compile Include="../../../src/RPF.PresentationCore/Media/OpenTypeGlyphGraph*.cs" Link="%(Filename)%(Extension)" />
     <Compile Include="../../../src/RPF.PresentationCore/Media/OpenTypeGlyphOutline*.cs" Link="%(Filename)%(Extension)" />
-    <Compile Include="../../../src/RPF.PresentationCore/Media/OpenTypeSimpleGlyphGeometry.cs" Link="OpenTypeSimpleGlyphGeometry.cs" />
+    <Compile Include="../../../src/RPF.PresentationCore/Media/OpenTypeGlyphGeometry*.cs" Link="%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>

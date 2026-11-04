@@ -46,10 +46,12 @@ internal sealed partial class OpenTypeGlyphOutline
         /// <summary>Initializes a new instance of the <see cref="Contour"/> class.</summary>
         /// <param name="start">The starting position.</param>
         /// <param name="segments">The exclusively owned contour commands.</param>
-        internal Contour(OutlinePoint start, OutlineSegment[] segments)
+        /// <param name="rawPointCount">The real input point count before implied-point insertion.</param>
+        internal Contour(OutlinePoint start, OutlineSegment[] segments, int rawPointCount)
         {
             Start = start;
             Segments = Array.AsReadOnly(segments);
+            RawPointCount = rawPointCount;
         }
 
         /// <summary>Gets the starting position.</summary>
@@ -57,6 +59,9 @@ internal sealed partial class OpenTypeGlyphOutline
 
         /// <summary>Gets exact commands in contour order; the contour is implicitly closed.</summary>
         internal IReadOnlyList<OutlineSegment> Segments { get; }
+
+        /// <summary>Gets the real input point count before implied-point insertion.</summary>
+        internal int RawPointCount { get; }
     }
 
     /// <summary>Stores one cached assembled glyph before implied-point contour conversion.</summary>

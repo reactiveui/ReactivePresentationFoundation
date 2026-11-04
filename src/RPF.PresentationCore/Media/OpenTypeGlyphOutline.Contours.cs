@@ -70,7 +70,7 @@ internal sealed partial class OpenTypeGlyphOutline
             AddSegment(segments, control, start, budget);
         }
 
-        return new(start, segments.ToArray());
+        return new(start, segments.ToArray(), last - first + 1);
     }
 
     /// <summary>Charges an emitted line or quadratic segment before adding it to output storage.</summary>

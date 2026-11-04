@@ -30,7 +30,12 @@ internal sealed partial class OpenTypeGlyphOutline
         foreach (var component in node.Components)
         {
             var child = state.Shapes[component.GlyphId];
-            var offset = ComponentOffset(component, child, target.Points, pointOffset);
+            var offset = ComponentOffset(component, child, target.Points, pointOffset, state.SignedWordRange);
+            if (state.SignedWordRange)
+            {
+                ValidateSignedWordPoint(offset);
+            }
+
             CopyComponent(component.Transform, child, offset, target, pointOffset, contourOffset);
             pointOffset += child.Points.Length;
             contourOffset += child.Ends.Length;
@@ -44,8 +49,9 @@ internal sealed partial class OpenTypeGlyphOutline
     /// <param name="child">The child's locally assembled real points.</param>
     /// <param name="parentPoints">The parent's partially assembled real points.</param>
     /// <param name="parentPointCount">The number of previously appended points.</param>
+    /// <param name="ordinaryOnly">Whether the selected coordinate policy also excludes all nonordinary attachment indices.</param>
     /// <returns>The finite translation in parent design space.</returns>
-    private static OutlinePoint ComponentOffset(OpenTypeGlyphGraph.Component component, Shape child, RealPoint[] parentPoints, int parentPointCount)
+    private static OutlinePoint ComponentOffset(OpenTypeGlyphGraph.Component component, Shape child, RealPoint[] parentPoints, int parentPointCount, bool ordinaryOnly)
     {
         if ((component.Flags & XyArgumentsMask) != 0)
         {
@@ -58,6 +64,11 @@ internal sealed partial class OpenTypeGlyphOutline
         var parentIndex = component.Argument1;
         var childIndex = component.Argument2;
         Require(parentIndex >= 0 && childIndex >= 0);
+        if (ordinaryOnly)
+        {
+            ValidateOrdinaryAttachment(parentIndex, parentPointCount, childIndex, child.Points.Length);
+        }
+
         Require(parentIndex < (long)parentPointCount + PhantomPointCount && childIndex < (long)child.Points.Length + PhantomPointCount);
         if (parentIndex >= parentPointCount || childIndex >= child.Points.Length)
         {
