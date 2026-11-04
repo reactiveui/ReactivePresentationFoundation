@@ -11,6 +11,9 @@ namespace RPF.Presentation.Tests;
 /// <summary>Exercises real GTK chooser windows on an isolated Linux display.</summary>
 public sealed partial class FileDialogNativeTests
 {
+    /// <summary>The unavailable directory name used by hint tests.</summary>
+    private const string MissingDirectoryName = "missing";
+
     /// <summary>Exercises actual GTK folder selection, cancellation, multi-selection and veto on the GTK owner thread.</summary>
     /// <returns>The assertion task, which may be awaited after the GTK thread exits.</returns>
     private static async Task VerifyFolderDialogs()
@@ -18,15 +21,15 @@ public sealed partial class FileDialogNativeTests
         var root = Directory.CreateTempSubdirectory("rpf-native-folder-dialog-");
         try
         {
+            var rootStarts = ObserveRootStarts(root.FullName);
             var first = Directory.CreateDirectory(Path.Combine(root.FullName, "one 日本語 100%")).FullName;
             var second = Directory.CreateDirectory(Path.Combine(root.FullName, "two folders")).FullName;
             var client = Guid.NewGuid();
             var single = SelectSingleFolder(root.FullName, first, client);
             var rememberedAfterAccept = RememberedFolder(client);
-            var missing = Path.Combine(root.FullName, "missing");
+            var missing = Path.Combine(root.FullName, MissingDirectoryName);
             var fallback = InitialFolder(new OpenFolderDialog { InitialDirectory = missing, DefaultDirectory = second, AddToRecent = false });
             var rememberedFallback = InitialFolder(new OpenFolderDialog { InitialDirectory = missing, DefaultDirectory = second, ClientGuid = client, AddToRecent = false });
-            var rootFallback = InitialFolder(new OpenFolderDialog { InitialDirectory = missing, DefaultDirectory = missing, RootDirectory = second, AddToRecent = false });
             var multiple = SelectMultipleFolders(root.FullName, SecondFilter);
             var intermediate = Path.Combine(root.FullName, "intermediate link");
             var link = Path.Combine(root.FullName, "folder link");
@@ -44,10 +47,10 @@ public sealed partial class FileDialogNativeTests
             var history = ExerciseSharedHistory(root.FullName, first, second);
             await VerifyPathScenarios(root.FullName);
             await VerifySingleFolder(single, first);
+            await VerifyRootStarts(rootStarts, root.FullName);
             await Assert.That(rememberedAfterAccept).IsEqualTo(first);
             await Assert.That(fallback).IsEqualTo(second);
             await Assert.That(rememberedFallback).IsEqualTo(first);
-            await Assert.That(rootFallback).IsEqualTo(second);
             await Assert.That(multiple.Result).IsTrue();
             await Assert.That(multiple.Names.Order(StringComparer.Ordinal).SequenceEqual(new[] { first, second }.Order(StringComparer.Ordinal))).IsTrue();
             await Assert.That(dereferenced.Result).IsTrue();
@@ -354,6 +357,53 @@ public sealed partial class FileDialogNativeTests
     {
         using var backend = CreateBackend(dialog);
         return (string)InvokeBackend(backend, "ChooseDirectory")!;
+    }
+
+    /// <summary>Observes rootless and root-only choosers without navigating them.</summary>
+    /// <param name="root">The navigation root hint.</param>
+    /// <returns>The two initial chooser states.</returns>
+    private static ((bool? Result, string? Folder) Rootless, (bool? Result, string? Folder) RootOnly, string MissingHint) ObserveRootStarts(string root) =>
+        (ObserveInitialFolder(new OpenFolderDialog { ClientGuid = Guid.NewGuid(), AddToRecent = false }),
+         ObserveInitialFolder(new OpenFolderDialog { RootDirectory = root, ClientGuid = Guid.NewGuid(), AddToRecent = false }),
+         InitialFolder(new OpenFolderDialog
+         {
+             InitialDirectory = Path.Combine(root, MissingDirectoryName),
+             DefaultDirectory = Path.Combine(root, MissingDirectoryName),
+             RootDirectory = root,
+             ClientGuid = Guid.NewGuid(),
+             AddToRecent = false,
+         }));
+
+    /// <summary>Verifies that a root hint does not force a different initial folder.</summary>
+    /// <param name="starts">The initial chooser states.</param>
+    /// <param name="root">The navigation root hint.</param>
+    /// <returns>The assertion task.</returns>
+    private static async Task VerifyRootStarts(((bool? Result, string? Folder) Rootless, (bool? Result, string? Folder) RootOnly, string MissingHint) starts, string root)
+    {
+        await Assert.That(starts.Rootless.Result).IsFalse();
+        await Assert.That(starts.RootOnly.Result).IsFalse();
+        await Assert.That(starts.RootOnly.Folder).IsEqualTo(starts.Rootless.Folder);
+        await Assert.That(starts.RootOnly.Folder).IsNotEqualTo(root);
+        await Assert.That(starts.MissingHint).IsEqualTo(Path.Combine(root, MissingDirectoryName));
+    }
+
+    /// <summary>Observes the chooser's initial folder without navigating it.</summary>
+    /// <param name="dialog">The folder dialog to show.</param>
+    /// <returns>The cancellation result and initially displayed folder, if GTK reports one.</returns>
+    private static (bool? Result, string? Folder) ObserveInitialFolder(OpenFolderDialog dialog)
+    {
+        string? folder = null;
+        var result = Drive(() => dialog.ShowDialog(), (window, _, tick) =>
+        {
+            if (tick < SelectionTick)
+            {
+                return;
+            }
+
+            folder = CurrentFolder(window);
+            NativeMethods.Respond(window, Cancel);
+        });
+        return (result, folder);
     }
 
     /// <summary>Checks navigation above the root and acceptance of its parent in a real GTK chooser.</summary>

@@ -399,7 +399,7 @@ internal sealed class GtkFileDialog : IDisposable
             directory = _model.DefaultDirectory;
         }
 
-        if (!DirectoryExists(directory))
+        if (_model is not OpenFolderDialog && !DirectoryExists(directory))
         {
             directory = _model.RootDirectory;
         }

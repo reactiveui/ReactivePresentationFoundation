@@ -52,13 +52,12 @@ internal sealed class FolderDialogHistory
         _persistent?.Write(value, names[0]);
     }
 
-    /// <summary>Chooses an existing initial folder, remembered folder, default, or root, in that order.</summary>
+    /// <summary>Chooses an existing initial folder, remembered folder, or default, in that order.</summary>
     /// <param name="client">The explicit client identifier, or null.</param>
     /// <param name="initial">The explicit initial directory.</param>
     /// <param name="fallback">The default directory.</param>
-    /// <param name="root">The navigation-root hint.</param>
     /// <returns>The absolute directory path, or null when no hint exists.</returns>
-    internal string? ChooseInitial(Guid? client, string initial, string fallback, string root)
+    internal string? ChooseInitial(Guid? client, string initial, string fallback)
     {
         if (Directory.Exists(initial))
         {
@@ -76,11 +75,6 @@ internal sealed class FolderDialogHistory
             return Path.GetFullPath(remembered);
         }
 
-        if (Directory.Exists(fallback))
-        {
-            return Path.GetFullPath(fallback);
-        }
-
-        return Directory.Exists(root) ? Path.GetFullPath(root) : null;
+        return Directory.Exists(fallback) ? Path.GetFullPath(fallback) : null;
     }
 }

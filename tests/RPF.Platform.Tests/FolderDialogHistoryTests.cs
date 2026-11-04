@@ -20,7 +20,7 @@ public sealed class FolderDialogHistoryTests
         history.Remember(client, [folders.Remembered]);
 
         var initial = Path.Combine(folders.Root, ".", "initial");
-        var result = history.ChooseInitial(client, initial, folders.Fallback, folders.Root);
+        var result = history.ChooseInitial(client, initial, folders.Fallback);
 
         await Assert.That(result).IsEqualTo(folders.Initial);
     }
@@ -38,9 +38,9 @@ public sealed class FolderDialogHistoryTests
         history.Remember(first, [folders.Remembered]);
         history.Remember(second, [folders.Initial]);
 
-        await Assert.That(history.ChooseInitial(first, string.Empty, folders.Fallback, folders.Root)).IsEqualTo(folders.Remembered);
-        await Assert.That(history.ChooseInitial(second, string.Empty, folders.Fallback, folders.Root)).IsEqualTo(folders.Initial);
-        await Assert.That(otherHistory.ChooseInitial(first, string.Empty, folders.Fallback, folders.Root)).IsEqualTo(folders.Fallback);
+        await Assert.That(history.ChooseInitial(first, string.Empty, folders.Fallback)).IsEqualTo(folders.Remembered);
+        await Assert.That(history.ChooseInitial(second, string.Empty, folders.Fallback)).IsEqualTo(folders.Initial);
+        await Assert.That(otherHistory.ChooseInitial(first, string.Empty, folders.Fallback)).IsEqualTo(folders.Fallback);
     }
 
     /// <summary>Guid.Empty is a valid client ID and null disables history.</summary>
@@ -53,8 +53,8 @@ public sealed class FolderDialogHistoryTests
         history.Remember(Guid.Empty, [folders.Remembered]);
         history.Remember(null, [folders.Initial]);
 
-        await Assert.That(history.ChooseInitial(Guid.Empty, string.Empty, folders.Fallback, folders.Root)).IsEqualTo(folders.Remembered);
-        await Assert.That(history.ChooseInitial(null, string.Empty, folders.Fallback, folders.Root)).IsEqualTo(folders.Fallback);
+        await Assert.That(history.ChooseInitial(Guid.Empty, string.Empty, folders.Fallback)).IsEqualTo(folders.Remembered);
+        await Assert.That(history.ChooseInitial(null, string.Empty, folders.Fallback)).IsEqualTo(folders.Fallback);
     }
 
     /// <summary>Only the first selected folder is stored, and an empty selection leaves it intact.</summary>
@@ -68,7 +68,7 @@ public sealed class FolderDialogHistoryTests
         history.Remember(client, [Path.Combine(folders.Root, ".", "remembered"), folders.Initial]);
         history.Remember(client, []);
 
-        await Assert.That(history.ChooseInitial(client, string.Empty, folders.Fallback, folders.Root)).IsEqualTo(folders.Remembered);
+        await Assert.That(history.ChooseInitial(client, string.Empty, folders.Fallback)).IsEqualTo(folders.Remembered);
     }
 
     /// <summary>A later selection replaces the previous remembered folder for the same client.</summary>
@@ -82,7 +82,7 @@ public sealed class FolderDialogHistoryTests
         history.Remember(client, [folders.Remembered]);
         history.Remember(client, [folders.Initial]);
 
-        await Assert.That(history.ChooseInitial(client, string.Empty, folders.Fallback, folders.Root)).IsEqualTo(folders.Initial);
+        await Assert.That(history.ChooseInitial(client, string.Empty, folders.Fallback)).IsEqualTo(folders.Initial);
     }
 
     /// <summary>Rejected and throwing callbacks leave prior history intact; acceptance replaces it.</summary>
@@ -95,11 +95,11 @@ public sealed class FolderDialogHistoryTests
         var client = Guid.NewGuid();
         history.Remember(client, [folders.Remembered]);
         await Assert.That(history.TryAccept(client, [folders.Initial], static _ => false)).IsFalse();
-        await Assert.That(history.ChooseInitial(client, string.Empty, folders.Fallback, folders.Root)).IsEqualTo(folders.Remembered);
+        await Assert.That(history.ChooseInitial(client, string.Empty, folders.Fallback)).IsEqualTo(folders.Remembered);
         await Assert.That(() => history.TryAccept(client, [folders.Initial], static _ => throw new IOException("callback failed"))).Throws<IOException>();
-        await Assert.That(history.ChooseInitial(client, string.Empty, folders.Fallback, folders.Root)).IsEqualTo(folders.Remembered);
+        await Assert.That(history.ChooseInitial(client, string.Empty, folders.Fallback)).IsEqualTo(folders.Remembered);
         await Assert.That(history.TryAccept(client, [folders.Initial], static _ => true)).IsTrue();
-        await Assert.That(history.ChooseInitial(client, string.Empty, folders.Fallback, folders.Root)).IsEqualTo(folders.Initial);
+        await Assert.That(history.ChooseInitial(client, string.Empty, folders.Fallback)).IsEqualTo(folders.Initial);
     }
 
     /// <summary>Accepted selections survive a fresh history instance, while rejected selections do not.</summary>
@@ -114,8 +114,8 @@ public sealed class FolderDialogHistoryTests
         await Assert.That(history.TryAccept(client, [folders.Initial], static _ => false)).IsFalse();
 
         var reopened = new FolderDialogHistory(new DialogClientStateStore(folders.Root, "history-test"));
-        await Assert.That(reopened.ChooseInitial(client, string.Empty, folders.Fallback, folders.Root)).IsEqualTo(folders.Remembered);
-        await Assert.That(reopened.ChooseInitial(client, folders.Initial, folders.Fallback, folders.Root)).IsEqualTo(folders.Initial);
+        await Assert.That(reopened.ChooseInitial(client, string.Empty, folders.Fallback)).IsEqualTo(folders.Remembered);
+        await Assert.That(reopened.ChooseInitial(client, folders.Initial, folders.Fallback)).IsEqualTo(folders.Initial);
     }
 
     /// <summary>Missing or invalid candidate directories are skipped in priority order.</summary>
@@ -131,9 +131,9 @@ public sealed class FolderDialogHistoryTests
         await File.WriteAllTextAsync(file, string.Empty);
         history.Remember(client, [missing]);
 
-        await Assert.That(history.ChooseInitial(client, "\0", Path.Combine(folders.Root, ".", "fallback"), folders.Root)).IsEqualTo(folders.Fallback);
-        await Assert.That(history.ChooseInitial(client, file, missing, Path.Combine(folders.Root, "."))).IsEqualTo(folders.Root);
-        await Assert.That(history.ChooseInitial(client, missing, missing, missing)).IsNull();
+        await Assert.That(history.ChooseInitial(client, "\0", Path.Combine(folders.Root, ".", "fallback"))).IsEqualTo(folders.Fallback);
+        await Assert.That(history.ChooseInitial(client, file, missing)).IsNull();
+        await Assert.That(history.ChooseInitial(client, missing, missing)).IsNull();
     }
 
     /// <summary>A remembered folder which is deleted is no longer a valid candidate.</summary>
@@ -147,7 +147,7 @@ public sealed class FolderDialogHistoryTests
         history.Remember(client, [folders.Remembered]);
         Directory.Delete(folders.Remembered);
 
-        await Assert.That(history.ChooseInitial(client, string.Empty, folders.Fallback, folders.Root)).IsEqualTo(folders.Fallback);
+        await Assert.That(history.ChooseInitial(client, string.Empty, folders.Fallback)).IsEqualTo(folders.Fallback);
     }
 
     /// <summary>Creates isolated folders for history tests.</summary>

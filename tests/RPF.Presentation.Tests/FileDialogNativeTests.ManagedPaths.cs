@@ -23,13 +23,14 @@ public sealed partial class FileDialogNativeTests
     /// <summary>Exercises malformed and valid managed paths through the public GTK dialog.</summary>
     /// <param name="root">An isolated test directory.</param>
     /// <returns>The filesystem and dialog observations.</returns>
-    private static (bool[] Exists, Exception?[] InvalidFailures, Exception?[] ValidFailures, bool?[] ValidResults) ExerciseManagedFolderPaths(string root)
+    private static (bool[] Exists, Exception?[] InvalidFailures, bool?[] InvalidResults, Exception?[] ValidFailures, bool?[] ValidResults) ExerciseManagedFolderPaths(string root)
     {
         var replacement = Directory.CreateDirectory(Path.Combine(root, "path-\uFFFD")).FullName;
         var supplementary = Directory.CreateDirectory(Path.Combine(root, "path-\U0001F600")).FullName;
         var invalidPaths = new[] { Path.Combine(root, "path-\uD800"), Path.Combine(root, "path-\uDC00") };
         var exists = Array.ConvertAll(invalidPaths, Directory.Exists);
         var invalidFailures = new List<Exception?>();
+        var invalidResults = new List<bool?>();
         var validFailures = new List<Exception?>();
         var validResults = new List<bool?>();
 
@@ -38,8 +39,9 @@ public sealed partial class FileDialogNativeTests
         {
             for (var property = 0; property < PathPropertyCount; property++)
             {
-                var (failure, _) = ShowFolderWithPath(property, path);
+                var (failure, result) = ShowFolderWithPath(property, path);
                 invalidFailures.Add(failure);
+                invalidResults.Add(result);
             }
         }
 
@@ -53,7 +55,7 @@ public sealed partial class FileDialogNativeTests
             }
         }
 
-        return (exists, [.. invalidFailures], [.. validFailures], [.. validResults]);
+        return (exists, [.. invalidFailures], [.. invalidResults], [.. validFailures], [.. validResults]);
     }
 
     /// <summary>Shows and cancels a chooser with one path-bearing property set.</summary>
@@ -101,19 +103,29 @@ public sealed partial class FileDialogNativeTests
         }
     }
 
-    /// <summary>Checks that lossy paths are rejected and valid Unicode remains usable.</summary>
+    /// <summary>Checks that used lossy paths are rejected and valid Unicode remains usable.</summary>
     /// <param name="observations">The filesystem and dialog observations.</param>
     /// <returns>The assertion task.</returns>
-    private static async Task VerifyManagedFolderPaths((bool[] Exists, Exception?[] InvalidFailures, Exception?[] ValidFailures, bool?[] ValidResults) observations)
+    private static async Task VerifyManagedFolderPaths((bool[] Exists, Exception?[] InvalidFailures, bool?[] InvalidResults, Exception?[] ValidFailures, bool?[] ValidResults) observations)
     {
         foreach (var exists in observations.Exists)
         {
             await Assert.That(exists).IsTrue();
         }
 
-        foreach (var failure in observations.InvalidFailures)
+        const int PathPropertyCount = 5;
+        const int RootDirectoryIndex = 3;
+        for (var index = 0U; index < observations.InvalidFailures.Length; index++)
         {
-            await Assert.That(failure).IsTypeOf<IOException>();
+            if (index % PathPropertyCount == RootDirectoryIndex)
+            {
+                await Assert.That(observations.InvalidFailures[index]).IsNull();
+                await Assert.That(observations.InvalidResults[index]).IsFalse();
+            }
+            else
+            {
+                await Assert.That(observations.InvalidFailures[index]).IsTypeOf<IOException>();
+            }
         }
 
         foreach (var failure in observations.ValidFailures)

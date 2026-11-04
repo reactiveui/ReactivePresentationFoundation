@@ -98,7 +98,7 @@ internal static class MacFolderDialog
 
         return Directory.Exists(model.FolderName)
             ? Path.GetFullPath(model.FolderName)
-            : History.ChooseInitial(client, model.InitialDirectory, model.DefaultDirectory, model.RootDirectory);
+            : History.ChooseInitial(client, model.InitialDirectory, model.DefaultDirectory);
     }
 
     /// <summary>Runs a panel without starving the managed dispatcher.</summary>
