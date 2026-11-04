@@ -38,12 +38,11 @@ internal static class XpsFixedPayloadRelationshipValidator
         bool document = Matches(type, DocumentType);
         if (!sequence && !document && !Matches(type, PageType))
         {
-            throw new FileFormatException("The XPS fixed payload content type is unsupported.");
+            throw new FileFormatException(XpsValidationMessages.UnsupportedMimeType);
         }
 
         PackagePart part = package.GetPart(partUri);
-        Check(package, packageUri, partUri, part.GetRelationshipsByType("http://schemas.microsoft.com/xps/2005/06/printticket"), true, "application/vnd.ms-printing.printticket+xml");
-        Check(package, packageUri, partUri, part.GetRelationshipsByType(ThumbnailRelationship), true, "image/jpeg", "image/png");
+        ValidatePartRelationships(package, packageUri, partUri, part);
         if (document)
         {
             Check(
@@ -52,6 +51,7 @@ internal static class XpsFixedPayloadRelationshipValidator
                 partUri,
                 part.GetRelationshipsByType("http://schemas.microsoft.com/xps/2005/06/restricted-font"),
                 false,
+                new(XpsValidationMessages.DuplicateReference, XpsValidationMessages.IncorrectRestrictedFont),
                 "application/vnd.ms-opentype",
                 "application/vnd.ms-package.obfuscated-opentype");
         }
@@ -61,8 +61,7 @@ internal static class XpsFixedPayloadRelationshipValidator
             return;
         }
 
-        Check(package, packageUri, partUri, package.GetRelationshipsByType("http://schemas.microsoft.com/xps/2005/06/discard-control"), true, "application/vnd.ms-package.xps-discard-control+xml");
-        Check(package, packageUri, partUri, package.GetRelationshipsByType(ThumbnailRelationship), true, "image/jpeg", "image/png");
+        ValidatePackageRelationships(package, packageUri, partUri);
     }
 
     /// <summary>Compares media types ignoring ASCII case and rejecting parameters, as the WPF relationship checks do.</summary>
@@ -71,14 +70,73 @@ internal static class XpsFixedPayloadRelationshipValidator
     /// <returns>Whether the type and subtype agree.</returns>
     private static bool Matches(ContentType actual, string expected) => new ContentType(expected).AreTypeAndSubTypeEqual(actual);
 
+    /// <summary>Checks print-ticket and thumbnail relationships belonging to a fixed payload part.</summary>
+    /// <param name="package">The originating package.</param>
+    /// <param name="packageUri">The absolute package location.</param>
+    /// <param name="partUri">The source part location.</param>
+    /// <param name="part">The source fixed payload part.</param>
+    private static void ValidatePartRelationships(Package package, Uri packageUri, Uri partUri, PackagePart part)
+    {
+        Check(
+            package,
+            packageUri,
+            partUri,
+            part.GetRelationshipsByType("http://schemas.microsoft.com/xps/2005/06/printticket"),
+            true,
+            new(XpsValidationMessages.MultiplePrintTickets, XpsValidationMessages.IncorrectPrintTicket),
+            "application/vnd.ms-printing.printticket+xml");
+        Check(
+            package,
+            packageUri,
+            partUri,
+            part.GetRelationshipsByType(ThumbnailRelationship),
+            true,
+            new(XpsValidationMessages.MultiplePartThumbnails, XpsValidationMessages.IncorrectThumbnail),
+            "image/jpeg",
+            "image/png");
+    }
+
+    /// <summary>Checks package relationships required by the fixed document sequence schema.</summary>
+    /// <param name="package">The originating package.</param>
+    /// <param name="packageUri">The absolute package location.</param>
+    /// <param name="partUri">The source sequence part location.</param>
+    private static void ValidatePackageRelationships(Package package, Uri packageUri, Uri partUri)
+    {
+        Check(
+            package,
+            packageUri,
+            partUri,
+            package.GetRelationshipsByType("http://schemas.microsoft.com/xps/2005/06/discard-control"),
+            true,
+            new(XpsValidationMessages.MultipleDiscardControls, XpsValidationMessages.IncorrectDiscardControl),
+            "application/vnd.ms-package.xps-discard-control+xml");
+        Check(
+            package,
+            packageUri,
+            partUri,
+            package.GetRelationshipsByType(ThumbnailRelationship),
+            true,
+            new(XpsValidationMessages.MultiplePackageThumbnails, XpsValidationMessages.IncorrectThumbnail),
+            "image/jpeg",
+            "image/png");
+    }
+
     /// <summary>Checks a relationship group against its cardinality and target type constraints.</summary>
     /// <param name="package">The source package.</param>
     /// <param name="packageUri">The absolute package location.</param>
     /// <param name="partUri">The source fixed payload part.</param>
     /// <param name="relationships">The group to examine.</param>
     /// <param name="atMostOne">Whether a second relationship is forbidden.</param>
+    /// <param name="errors">The duplicate and incorrect target-type diagnostics.</param>
     /// <param name="allowedTypes">The permitted target media types.</param>
-    private static void Check(Package package, Uri packageUri, Uri partUri, PackageRelationshipCollection relationships, bool atMostOne, params string[] allowedTypes)
+    private static void Check(
+        Package package,
+        Uri packageUri,
+        Uri partUri,
+        PackageRelationshipCollection relationships,
+        bool atMostOne,
+        RelationshipErrors errors,
+        params string[] allowedTypes)
     {
         int count = 0;
         foreach (PackageRelationship relationship in relationships)
@@ -86,7 +144,7 @@ internal static class XpsFixedPayloadRelationshipValidator
             count++;
             if (count > 1 && atMostOne)
             {
-                throw new FileFormatException("The XPS relationship group contains more than one target.");
+                throw new FileFormatException(errors.Duplicate);
             }
 
             Uri targetUri = PackUriHelper.ResolvePartUri(partUri, relationship.TargetUri);
@@ -102,8 +160,13 @@ internal static class XpsFixedPayloadRelationshipValidator
 
             if (!allowed)
             {
-                throw new FileFormatException("The XPS relationship target has an unsupported content type.");
+                throw new FileFormatException(errors.IncorrectType);
             }
         }
     }
+
+    /// <summary>Groups the two diagnostics associated with a relationship constraint.</summary>
+    /// <param name="Duplicate">The duplicate relationship diagnostic.</param>
+    /// <param name="IncorrectType">The unsupported target content-type diagnostic.</param>
+    private readonly record struct RelationshipErrors(string Duplicate, string IncorrectType);
 }

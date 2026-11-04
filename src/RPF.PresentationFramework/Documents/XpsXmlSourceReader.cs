@@ -45,13 +45,13 @@ internal sealed class XpsXmlSourceReader : XmlTextReader
             if (declaredEncoding?.Equals(Encoding.Unicode.WebName, StringComparison.OrdinalIgnoreCase) == false &&
                 declaredEncoding?.Equals(Encoding.UTF8.WebName, StringComparison.OrdinalIgnoreCase) == false)
             {
-                throw new FileFormatException("The XPS XML encoding is unsupported.");
+                throw new FileFormatException(XpsValidationMessages.UnsupportedEncoding);
             }
         }
 
         if (Encoding is not UTF8Encoding and not UnicodeEncoding)
         {
-            throw new FileFormatException("The XPS XML encoding is unsupported.");
+            throw new FileFormatException(XpsValidationMessages.UnsupportedEncoding);
         }
 
         _encodingChecked = true;

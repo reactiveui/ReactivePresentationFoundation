@@ -76,7 +76,7 @@ internal sealed class XpsRequiredResourceSet
             return;
         }
 
-        throw new FileFormatException("The XPS required resource has an unsupported content type.");
+        throw new FileFormatException(XpsValidationMessages.UnsupportedMimeType);
     }
 
     /// <summary>Finds and caches declared resources using WPF's pack URI comparison.</summary>
@@ -99,6 +99,6 @@ internal sealed class XpsRequiredResourceSet
             }
         }
 
-        throw new FileFormatException("The XPS resource is not declared by a required-resource relationship.");
+        throw new FileFormatException(XpsValidationMessages.UnlistedResource);
     }
 }

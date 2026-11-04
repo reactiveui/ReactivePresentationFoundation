@@ -94,13 +94,14 @@ public sealed class XpsFixedPayloadRelationshipValidatorTests
     /// <param name="relationship">The relationship type.</param>
     /// <param name="targetType">The accepted target media type.</param>
     /// <param name="packageLevel">Whether the relationship belongs to the package.</param>
+    /// <param name="expectedMessage">The pinned WPF diagnostic.</param>
     /// <returns>The assertion task.</returns>
     [Test]
-    [Arguments("printticket", "application/vnd.ms-printing.printticket+xml", false)]
-    [Arguments(Thumbnail, "image/jpeg", false)]
-    [Arguments(DiscardRelationship, DiscardType, true)]
-    [Arguments(Thumbnail, "image/png", true)]
-    public async Task DuplicateConstrainedRelationshipsFail(string relationship, string targetType, bool packageLevel)
+    [Arguments("printticket", "application/vnd.ms-printing.printticket+xml", false, "PackagePart has more than one Print Ticket relationship.")]
+    [Arguments(Thumbnail, "image/jpeg", false, "PackagePart has more than one Thumbnail relationship.")]
+    [Arguments(DiscardRelationship, DiscardType, true, "Package has more than one Discard Control relationship.")]
+    [Arguments(Thumbnail, "image/png", true, "Package has more than one Thumbnail relationship.")]
+    public async Task DuplicateConstrainedRelationshipsFail(string relationship, string targetType, bool packageLevel, string expectedMessage)
     {
         using Package package = CreatePackage();
         Uri source = new(SourcePath, UriKind.Relative);
@@ -108,20 +109,23 @@ public sealed class XpsFixedPayloadRelationshipValidatorTests
         Add(package, part, relationship, targetType, packageLevel);
         Add(package, part, relationship, targetType, packageLevel);
 
-        await Assert.That(Validate(package, source, SequenceType)).IsTypeOf<FileFormatException>();
+        Exception? failure = Validate(package, source, SequenceType);
+        await Assert.That(failure).IsTypeOf<FileFormatException>();
+        await Assert.That(failure?.Message).IsEqualTo(expectedMessage);
     }
 
     /// <summary>Rejects targets whose media types do not satisfy their relationship.</summary>
     /// <param name="relationship">The relationship type.</param>
     /// <param name="packageLevel">Whether the relationship belongs to the package.</param>
+    /// <param name="expectedMessage">The pinned WPF diagnostic.</param>
     /// <returns>The assertion task.</returns>
     [Test]
-    [Arguments("printticket", false)]
-    [Arguments(Thumbnail, false)]
-    [Arguments(RestrictedFontRelationship, false)]
-    [Arguments(DiscardRelationship, true)]
-    [Arguments(Thumbnail, true)]
-    public async Task IncorrectTargetMediaTypeFails(string relationship, bool packageLevel)
+    [Arguments("printticket", false, "PackagePart references a Print Ticket that has an incorrect content type.")]
+    [Arguments(Thumbnail, false, "PackagePart references a Thumbnail that has an incorrect content type.")]
+    [Arguments(RestrictedFontRelationship, false, "PackagePart references a Restricted Font that has an incorrect content type.")]
+    [Arguments(DiscardRelationship, true, "PackagePart references a Discard Control that has an incorrect content type.")]
+    [Arguments(Thumbnail, true, "PackagePart references a Thumbnail that has an incorrect content type.")]
+    public async Task IncorrectTargetMediaTypeFails(string relationship, bool packageLevel, string expectedMessage)
     {
         using Package package = CreatePackage();
         Uri source = new(SourcePath, UriKind.Relative);
@@ -129,7 +133,9 @@ public sealed class XpsFixedPayloadRelationshipValidatorTests
         PackagePart part = package.CreatePart(source, payloadType);
         Add(package, part, relationship, PlainTextType, packageLevel);
 
-        await Assert.That(Validate(package, source, payloadType)).IsTypeOf<FileFormatException>();
+        Exception? failure = Validate(package, source, payloadType);
+        await Assert.That(failure).IsTypeOf<FileFormatException>();
+        await Assert.That(failure?.Message).IsEqualTo(expectedMessage);
     }
 
     /// <summary>Restricted font relationships permit multiple targets and both accepted font types.</summary>

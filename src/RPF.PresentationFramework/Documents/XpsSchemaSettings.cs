@@ -39,7 +39,7 @@ internal static class XpsSchemaSettings
         bool structure = Matches(type, "documentstructure+xml") || Matches(type, "storyfragments+xml");
         if (!fixedPayload && !structure)
         {
-            throw new FileFormatException("The XPS part content type has no supported schema.");
+            throw new FileFormatException(XpsValidationMessages.UnsupportedMimeType);
         }
 
         XmlReaderSettings settings = new()
