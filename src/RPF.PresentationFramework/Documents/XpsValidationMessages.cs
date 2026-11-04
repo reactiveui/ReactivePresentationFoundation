@@ -52,4 +52,7 @@ internal static class XpsValidationMessages
 
     /// <summary>The PageContent root-type diagnostic.</summary>
     internal const string UnsupportedPageType = "PageContent can reference only FixedPage stream. The current stream is type '{0}'.";
+
+    /// <summary>The PageContent unsupported stream content-type diagnostic.</summary>
+    internal const string UnsupportedPageMimeType = "PageContent.Source references an unrecognized type of page stream.";
 }

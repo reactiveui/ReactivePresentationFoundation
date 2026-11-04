@@ -8,14 +8,16 @@ resource manifest.
 `Genuine` is a separate component-composition oracle. Before each load it
 injects schema settings built from the pinned WPF 10.0.13 schema byte arrays
 documented in `src/RPF.PresentationFramework/Documents/Schemas/README.md`.
-The rest of the object-loading path uses genuine WPF. Its results describe
-the seeded composition, not the unmodified shipping loader.
+The rest of the object-loading path, including the `PageContent.Source`
+fixtures, uses genuine WPF. Its results describe the seeded composition, not
+the unmodified shipping loader.
 
 `FocusedTests` runs the shared behavioral fixtures against the RPF internal
 materializer. Its caller must register the same package instance in
-`PackageStore` and owns the package and registration lifetime. The materializer
-is not connected to the public `PageContent.Source` or `DocumentReference.Source`
-loading paths. It rejects remote `ResourceDictionary.Source` before consulting
+`PackageStore` and owns the package and registration lifetime. The public
+`PageContent.Source` path supports fixed-page parts in registered packages;
+other source transports remain unsupported. `DocumentReference.Source` is not
+connected. The materializer rejects remote `ResourceDictionary.Source` before consulting
 the compiled-source registry, and rejects unresolved `Glyphs` rather than
 constructing a substitute. The exact XPS namespace metadata follows pinned
 WPF `OtherAssemblyAttrs.cs` in WindowsBase, PresentationCore, and

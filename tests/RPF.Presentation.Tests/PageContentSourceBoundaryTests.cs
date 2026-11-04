@@ -5,22 +5,24 @@ using System.Windows.Documents;
 
 namespace RPF.Presentation.Tests;
 
-/// <summary>Verifies that external page loading remains an explicit implementation boundary.</summary>
+/// <summary>Verifies unsupported source transports remain an explicit implementation boundary.</summary>
 public sealed class PageContentSourceBoundaryTests
 {
     /// <summary>Verifies external loading fails explicitly instead of reporting an empty or successful page.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
-    public async Task ExternalSourceRequestsFailExplicitlyUntilLoadingIsImplemented()
+    public async Task UnsupportedSourceTransportFailsExplicitly()
     {
         var content = new PageContent { Source = new("https://example.test/page.fpage") };
         var completed = false;
         content.GetPageRootCompleted += (_, _) => completed = true;
         await Assert.That(() => content.GetPageRoot(false)).Throws<NotSupportedException>();
         await Assert.That(() => content.GetPageRoot(true)).Throws<NotSupportedException>();
-        await Assert.That(() => content.GetPageRootAsync(false)).Throws<NotSupportedException>();
-        await Assert.That(() => content.GetPageRootAsync(true)).Throws<NotSupportedException>();
+        content.GetPageRootAsync(false);
         await Assert.That(completed).IsFalse();
+        await Assert.That(() => content.GetPageRoot(false)).Throws<NotSupportedException>();
+        await Assert.That(completed).IsFalse();
+        content.GetPageRootAsyncCancel();
         content.Source = null!;
         await Assert.That(content.GetPageRoot(false)).IsNull();
     }

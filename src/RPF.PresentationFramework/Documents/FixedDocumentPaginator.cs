@@ -84,7 +84,7 @@ internal sealed class FixedDocumentPaginator(FixedDocument owner) : DynamicDocum
             {
                 for (var index = 0; index < owner.Pages.Count; index++)
                 {
-                    if (ReferenceEquals(owner.Pages[index].Child, page))
+                    if (owner.Pages[index].IsOwnerOf(page))
                     {
                         return new FixedDocumentPaginationPosition(owner, index);
                     }

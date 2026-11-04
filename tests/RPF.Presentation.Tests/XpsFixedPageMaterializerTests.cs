@@ -326,7 +326,7 @@ public sealed class XpsFixedPageMaterializerTests
         .GetProperty("ActivePackageUri", BindingFlags.Static | BindingFlags.NonPublic)!;
 
     /// <summary>Owns an in-memory package containing one page.</summary>
-    private sealed class Fixture : IDisposable
+    public sealed class Fixture : IDisposable
     {
         /// <summary>The fixed-page content type.</summary>
         private const string PageType = "application/vnd.ms-package.xps-fixedpage+xml";
@@ -345,16 +345,18 @@ public sealed class XpsFixedPageMaterializerTests
 
         /// <summary>Initializes a new instance of the <see cref="Fixture"/> class.</summary>
         /// <param name="markup">The fixed-page XML.</param>
+        public Fixture(string markup)
+            : this(markup, PageType)
+        {
+        }
+
+        /// <summary>Initializes a new instance of the <see cref="Fixture"/> class.</summary>
+        /// <param name="markup">The fixed-page XML.</param>
         /// <param name="contentType">The part's media type.</param>
-        public Fixture(string markup, string contentType = PageType)
+        public Fixture(string markup, string contentType)
         {
             _package = Package.Open(_bytes, FileMode.Create, FileAccess.ReadWrite);
-            var part = _package.CreatePart(PartUri, contentType);
-            using (var output = part.GetStream(FileMode.Create, FileAccess.Write))
-            {
-                var source = Encoding.UTF8.GetBytes(markup);
-                output.Write(source);
-            }
+            WritePage(PartUri, markup, contentType);
 
             PartPackUri = PackUriHelper.Create(_packageUri, PartUri);
             PackageStore.AddPackage(_packageUri, _package);
@@ -368,6 +370,11 @@ public sealed class XpsFixedPageMaterializerTests
 
         /// <summary>Gets the page's absolute pack URI.</summary>
         public Uri PartPackUri { get; }
+
+        /// <summary>Adds another fixed-page part next to the original page.</summary>
+        /// <param name="name">The page's relative file name.</param>
+        /// <param name="markup">The fixed-page XML.</param>
+        public void AddPage(string name, string markup) => WritePage(new($"/Pages/{name}", UriKind.Relative), markup, PageType);
 
 #if !WPF_REFERENCE
         /// <summary>Removes this fixture's package registration.</summary>
@@ -409,9 +416,13 @@ public sealed class XpsFixedPageMaterializerTests
 #endif
 
         /// <summary>Loads the fixed-page object from the registered package.</summary>
+        /// <returns>The materialized page.</returns>
+        public FixedPage Load() => Load(null);
+
+        /// <summary>Loads the fixed-page object from the registered package.</summary>
         /// <param name="parentUri">The calling part, or null.</param>
         /// <returns>The materialized page.</returns>
-        public FixedPage Load(Uri? parentUri = null)
+        public FixedPage Load(Uri? parentUri)
         {
 #if WPF_REFERENCE
             var loaderType = typeof(XamlReader).Assembly.GetType("System.Windows.Documents.XpsValidatingLoader", true)!;
@@ -494,5 +505,16 @@ public sealed class XpsFixedPageMaterializerTests
             stream.Position = 0;
         }
 #endif
+
+        /// <summary>Creates and writes a page part.</summary>
+        /// <param name="uri">The page part URI.</param>
+        /// <param name="markup">The fixed-page XML.</param>
+        /// <param name="contentType">The part media type.</param>
+        private void WritePage(Uri uri, string markup, string contentType)
+        {
+            var part = _package.CreatePart(uri, contentType);
+            using var output = part.GetStream(FileMode.Create, FileAccess.Write);
+            output.Write(Encoding.UTF8.GetBytes(markup));
+        }
     }
 }

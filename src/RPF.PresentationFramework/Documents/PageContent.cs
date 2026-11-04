@@ -12,11 +12,11 @@ namespace System.Windows.Documents;
 
 /// <summary>Hosts a single fixed page and provides dispatcher-based page-root requests.</summary>
 /// <remarks>
-/// This foundation supports inline pages and Source cache invalidation. External Source loading and the WPF
-/// application-level inheritance boundary are not implemented yet.
+/// Registered package-backed fixed pages use the validated restrictive materializer. Other source transports,
+/// BAML, external resource dictionaries, and the WPF application-level inheritance boundary remain unsupported.
 /// </remarks>
 [ContentProperty(nameof(Child))]
-public sealed class PageContent : FrameworkElement, IAddChild, IUriContext
+public sealed partial class PageContent : FrameworkElement, IAddChild, IUriContext
 {
     /// <summary>Identifies the URI of an external fixed page.</summary>
     public static readonly DependencyProperty SourceProperty = DependencyProperty.Register(
@@ -28,8 +28,8 @@ public sealed class PageContent : FrameworkElement, IAddChild, IUriContext
     /// <summary>Stores the inline page.</summary>
     private FixedPage _child;
 
-    /// <summary>Tracks whether the inline page has been requested.</summary>
-    private bool _loaded;
+    /// <summary>The weak identity of the most recently loaded page.</summary>
+    private WeakReference<FixedPage> _pageReference;
 
     /// <summary>Stores named destinations lazily.</summary>
     private LinkTargetCollection _linkTargets;
@@ -45,7 +45,7 @@ public sealed class PageContent : FrameworkElement, IAddChild, IUriContext
     /// <summary>Gets or sets the URI of an external fixed page.</summary>
     /// <remarks>
     /// Changing the source invalidates the cached result without replacing an inline child or cancelling a pending request.
-    /// Inline children take precedence; external loading is not implemented.
+    /// Inline children take precedence over registered package-backed sources.
     /// </remarks>
     public Uri Source { get => (Uri)GetValue(SourceProperty); set => SetValue(SourceProperty, value); }
 
@@ -67,7 +67,7 @@ public sealed class PageContent : FrameworkElement, IAddChild, IUriContext
             }
 
             _child = value;
-            _loaded = false;
+            _pageReference = null;
             AddLogicalChild(value);
         }
     }
@@ -80,29 +80,19 @@ public sealed class PageContent : FrameworkElement, IAddChild, IUriContext
     }
 
     /// <inheritdoc/>
-    protected internal override IEnumerator LogicalChildren =>
-        (_child is null ? Array.Empty<FixedPage>() : new[] { _child }).GetEnumerator();
+    protected internal override IEnumerator LogicalChildren => GetLogicalChildren();
 
-    /// <summary>Returns the inline page, waiting for a pending request first.</summary>
+    /// <summary>Returns the inline or registered package-backed page, waiting for a pending request first.</summary>
     /// <param name="forceReload">Whether to bypass the cached page-root result.</param>
-    /// <returns>The inline page, or null when none has been supplied.</returns>
+    /// <returns>The fixed page, or null when no child or source is supplied.</returns>
     public FixedPage GetPageRoot(bool forceReload)
     {
         _request?.Operation.Wait();
-        if (_child is null && Source is not null)
-        {
-            throw new NotSupportedException("Loading external pages through PageContent.Source is not implemented.");
-        }
-
-        if (forceReload || !_loaded)
-        {
-            _loaded = _child is not null;
-        }
-
-        return _child;
+        FixedPage page = forceReload ? null : GetLoadedPage();
+        return page ?? LoadPage();
     }
 
-    /// <summary>Requests the inline page on the owning dispatcher.</summary>
+    /// <summary>Requests the inline or registered package-backed page on the owning dispatcher.</summary>
     /// <param name="forceReload">Whether to bypass the cached page-root result.</param>
     [SuppressMessage("Naming", "RCS1047:Remove suffix 'Async' from non-asynchronous method name", Justification = "WPF uses the event-based asynchronous method name.")]
     [SuppressMessage("Naming", "SST1321:Rename to drop Async suffix", Justification = "WPF uses the event-based asynchronous method name.")]
@@ -113,25 +103,23 @@ public sealed class PageContent : FrameworkElement, IAddChild, IUriContext
             return;
         }
 
-        if (!forceReload && _loaded)
+        FixedPage page = forceReload ? null : GetLoadedPage();
+        if (page is not null)
         {
-            GetPageRootCompleted?.Invoke(this, new(_child, null, false, null));
+            GetPageRootCompleted?.Invoke(this, new(page, null, false, null));
             return;
         }
 
-        if (_child is null)
+        Uri baseUri = ((IUriContext)this).BaseUri;
+        Uri source = ResolveSourceUri();
+        if (_child is null && source is null)
         {
-            if (Source is not null)
-            {
-                throw new NotSupportedException("Loading external pages through PageContent.Source is not implemented.");
-            }
-
             return;
         }
 
-        var request = new PageRequest(_child);
+        var request = new PageRequest(_child, baseUri, source);
         _request = request;
-        request.Operation = Dispatcher.BeginInvoke(DispatcherPriority.Normal, new Action(() => CompleteRequest(request)));
+        request.Operation = Dispatcher.BeginInvoke(DispatcherPriority.Normal, new Action(() => DispatchRequest(request)));
     }
 
     /// <summary>Cancels the outstanding page-root request, if any.</summary>
@@ -142,7 +130,7 @@ public sealed class PageContent : FrameworkElement, IAddChild, IUriContext
             return;
         }
 
-        _request.Cancelled = true;
+        _request.Status = PageRequestStatus.Cancelled;
         _request = null;
     }
 
@@ -178,34 +166,7 @@ public sealed class PageContent : FrameworkElement, IAddChild, IUriContext
     /// <summary>Invalidates only the cached page result when the effective source reference changes.</summary>
     /// <param name="d">The page content.</param>
     /// <param name="_">The source change.</param>
-    private static void OnSourceChanged(DependencyObject d, DependencyPropertyChangedEventArgs _) => ((PageContent)d)._loaded = false;
-
-    /// <summary>Publishes a queued request after releasing its outstanding state.</summary>
-    /// <param name="request">The queued request.</param>
-    private void CompleteRequest(PageRequest request)
-    {
-        if (ReferenceEquals(_request, request) && !request.Cancelled)
-        {
-            _loaded = true;
-        }
-
-        _request = null;
-        GetPageRootCompleted?.Invoke(this, new(request.Cancelled ? null : request.Page, null, request.Cancelled, null));
-    }
-
-    /// <summary>Retains immutable page identity and mutable request cancellation.</summary>
-    /// <param name="page">The inline page captured when the request starts.</param>
-    private sealed class PageRequest(FixedPage page)
-    {
-        /// <summary>Gets the captured page.</summary>
-        internal FixedPage Page { get; } = page;
-
-        /// <summary>Gets or sets the queued dispatcher operation.</summary>
-        internal DispatcherOperation Operation { get; set; }
-
-        /// <summary>Gets or sets whether cancellation was requested.</summary>
-        internal bool Cancelled { get; set; }
-    }
+    private static void OnSourceChanged(DependencyObject d, DependencyPropertyChangedEventArgs _) => ((PageContent)d)._pageReference = null;
 }
 
 #nullable restore annotations
