@@ -1,4 +1,13 @@
 <Project>
+  <ItemGroup Condition="'$(UsingMicrosoftNETSdk)' == 'true' and '$(MSBuildProjectName)' != 'RPF.Aot.Generators' and '$(RPFEnableRuntimeRegistrationGenerator)' != 'false'">
+    <ProjectReference Include="$(MSBuildThisFileDirectory)src/RPF.Aot.Generators/RPF.Aot.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" PrivateAssets="all" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(PublishTrimmed)' == 'true' or '$(PublishAot)' == 'true'">
+    <RuntimeHostConfigurationOption Include="RPF.ReflectionFallbackEnabled" Value="false" Trim="true" />
+  </ItemGroup>
+  <PropertyGroup Condition="'$(PublishTrimmed)' == 'true' or '$(PublishAot)' == 'true'">
+    <DefineConstants>$(DefineConstants);RPF_REGISTERED_TYPES_ONLY</DefineConstants>
+  </PropertyGroup>
   <!-- This project already supplies the independently built ownership task. Its
        own Directory.Build.targets is isolated, preventing a bootstrap cycle. -->
   <PropertyGroup>
@@ -14,7 +23,7 @@
     <_RPFProjectRuntimeIdentityTaskOutput Condition="'$(UseArtifactsOutput)' == 'true'">$(_RPFProjectRuntimeIdentityTaskArtifactsRoot)/$(ArtifactsBinOutputName)/SystemWindowsExtensionsOwner/$(Configuration.ToLowerInvariant())/</_RPFProjectRuntimeIdentityTaskOutput>
     <_RPFProjectRuntimeIdentityTaskAssembly>$(_RPFProjectRuntimeIdentityTaskOutput)RPF.System.Xaml.Build.dll</_RPFProjectRuntimeIdentityTaskAssembly>
   </PropertyGroup>
-  <ItemGroup Condition="'$(UsingMicrosoftNETSdk)' == 'true' and '$(MSBuildProjectName)' != 'RPF.System.Xaml'">
+  <ItemGroup Condition="'$(UsingMicrosoftNETSdk)' == 'true' and '$(MSBuildProjectName)' != 'RPF.System.Xaml' and '$(MSBuildProjectName)' != 'RPF.Aot.Generators'">
     <ProjectReference Update="$(_RPFProjectRuntimeIdentityTaskProject)" BuildReference="false" Condition="Exists('$(_RPFProjectRuntimeIdentityTaskAssembly)')" />
     <ProjectReference Include="$(_RPFProjectRuntimeIdentityTaskProject)" Exclude="@(ProjectReference)" ReferenceOutputAssembly="false" PrivateAssets="all" BuildReference="false" />
   </ItemGroup>

@@ -1,0 +1,5 @@
+<Project>
+  <ItemGroup Condition="'$(PublishTrimmed)' == 'true' or '$(PublishAot)' == 'true'">
+    <RuntimeHostConfigurationOption Include="RPF.ReflectionFallbackEnabled" Value="false" Trim="true" />
+  </ItemGroup>
+</Project>

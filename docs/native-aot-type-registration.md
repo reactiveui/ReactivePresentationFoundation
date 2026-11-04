@@ -1,0 +1,59 @@
+# Runtime type registration
+
+`RPF.WindowsBase.Canonical` includes an incremental C# generator that registers discoverable dependency-object
+types, static dependency-property and routed-event owners, enum conversion targets, attributed TypeConverter targets,
+and application types exposing public static `Parse` methods. Registration preserves metadata and installs lazy CLR
+initialization callbacks; it does not execute owner static constructors at module startup.
+
+These public `RPF` APIs are additive extensions to the WPF surface:
+
+```csharp
+RPF.RuntimeTypeRegistry.RegisterInitializer(typeof(MyAttachedOwner));
+RPF.RuntimeTypeRegistration<MyValue>.RegisterConverter();
+```
+
+The first registration preserves nonpublic constructors and later calls the CLR class-constructor helper at the
+existing dependency-property or routed-event lookup point. The CLR retains its normal concurrency, reentrancy and
+cached initialization-failure behavior. An overload accepting `(Type, Action)` supports custom initialization bridges;
+the caller must preserve the referenced constructor, normally by using `RunClassConstructor(typeof(MyOwner).TypeHandle)`
+inside the supplied action.
+
+Converter registration delegates to .NET's `TypeDescriptor.RegisterType<T>()` and preserves public Parse methods.
+Native AOT converter retrieval uses `GetConverterFromRegisteredType`, rather than an independent converter cache.
+Custom TypeDescriptionProvider implementations used under Native AOT must support .NET's registered-type descriptor
+APIs. Ordinary applications retain the original TypeDescriptor discovery path, including dynamically added providers.
+
+The generator cannot name private nested types, file-local types, or open generic types from assembly-level code.
+Informational diagnostic `RPFAOT001` identifies these types. Register the accessible closed form explicitly from code
+that can name it before lookup. Types from a library compiled without the generator also need explicit registrations;
+register each owner in a base hierarchy that a lookup can visit. `object`, `ValueType`, and `Enum` need no owner registration.
+
+Ref-like types such as `ref struct` values cannot be boxed for TypeDescriptor conversion. The generator skips their
+conversion registration and reports informational diagnostic `RPFAOT002`, including when they expose a public Parse
+method. Ordinary applications containing these types still compile; use an application conversion wrapper that can be
+boxed when one is needed in binding or XAML conversion.
+
+Missing Native AOT registrations throw `RPF.RuntimeTypeRegistrationException` with the required registration API.
+Binding does not silently turn this setup error into an unavailable value. `RuntimeTypeRegistry.GetParsingType` exposes
+the public-method preservation contract for RPF's default conversion pipeline; applications should normally use the
+registration APIs rather than calling parsing metadata helpers directly.
+
+For packaged consumers, the generator is installed as an analyzer and a transitive build target disables reflection
+fallback during trimming or Native AOT publication. Repository projects use the same generator through a project
+reference. Source compilation for an actual trimmed or Native AOT publish selects `RPF_REGISTERED_TYPES_ONLY`; ordinary
+untrimmed builds preserve reflection fallback. Prebuilt normal libraries use the `RPF.ReflectionFallbackEnabled`
+linker feature switch to remove their reflection fallback at publication.
+
+One source-analysis configuration remains limited: an ordinary untrimmed source build that explicitly enables
+`EnableTrimAnalyzer=true` or `IsAotCompatible=true`, without `PublishTrimmed` or `PublishAot`, reports `IL4000` on the
+custom reflection feature-guard definition. The ordinary JIT property intentionally permits reflection; the trim
+analyzer cannot prove that this custom feature switch will be disabled later at publication. This diagnostic is not
+suppressed. Actual trimmed/AOT source publication compiles the registered-only definition, and packaged consumers use
+the linker feature switch. The registration slice does not claim every source-analysis configuration is warning-free.
+
+The focused `validation/RuntimeTypeRegistration` executable links the production registry sources and exercises the
+generated registrations with reflection disabled. Its minimal owner identity contracts isolate generation and runtime
+registration; they do not establish full dependency-property or XAML Native AOT parity.
+They also do not execute the complete BindingExpression conversion pipeline under Native AOT. Windows/Linux native
+tests verify converter discovery and preserved Parse metadata directly; separate ordinary JIT tests verify dynamic
+TypeDescriptor compatibility. Full document/XAML AOT validation remains separate and must not be inferred from these tests.

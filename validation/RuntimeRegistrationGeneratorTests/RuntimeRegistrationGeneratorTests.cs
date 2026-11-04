@@ -1,0 +1,143 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+using System.IO;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using RPF.Aot.Generators;
+
+namespace RPF.Validation;
+
+/// <summary>Verifies generated registrations compile for generic owners and preserve plain parsing types.</summary>
+public sealed class RuntimeRegistrationGeneratorTests
+{
+    /// <summary>The minimal runtime contract understood by the generator.</summary>
+    private const string Contracts = """
+        namespace System.Windows { public class DependencyObject { } }
+        namespace RPF
+        {
+            public static class RuntimeTypeRegistry
+            {
+                public static bool ReflectionFallbackEnabled => false;
+                public static void RegisterInitializer(System.Type type) { }
+            }
+            public static class RuntimeTypeRegistration<T>
+            {
+                public static void RegisterConverter() { }
+            }
+        }
+        """;
+
+    /// <summary>Open generic arguments must produce guidance rather than invalid assembly-level references.</summary>
+    /// <param name="argument">The nested open generic argument syntax.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments("System.Collections.Generic.List<T>")]
+    [Arguments("T[]")]
+    [Arguments("System.Collections.Generic.List<T[]>")]
+    public async Task OpenOwnerArgumentsRequireExplicitRegistration(string argument)
+    {
+        var source = $$"""
+            public class Owner<T> : System.Windows.DependencyObject { }
+            public class Derived<T> : Owner<{{argument}}> { }
+            """;
+        var result = Generate(source);
+        await Assert.That(result.Errors).IsEqualTo(string.Empty);
+        await Assert.That(Array.Exists(result.Diagnostics, static diagnostic => diagnostic.Id == "RPFAOT001")).IsTrue();
+        await Assert.That(result.Source.Contains("typeof(global::Owner<", StringComparison.Ordinal)).IsFalse();
+        await Assert.That(result.Source.Contains("typeof(global::Derived<", StringComparison.Ordinal)).IsFalse();
+        await Assert.That(result.Source.Contains("typeof(global::System.Windows.DependencyObject)", StringComparison.Ordinal)).IsTrue();
+    }
+
+    /// <summary>Closed nested generic arguments remain eligible for automatic registration.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task ClosedOwnerArgumentIsRegistered()
+    {
+        var result = Generate("""
+            public class Owner<T> : System.Windows.DependencyObject { }
+            public class Derived : Owner<System.Collections.Generic.List<int[]>> { }
+            """);
+        await Assert.That(result.Errors).IsEqualTo(string.Empty);
+        await Assert.That(result.Source.Contains("typeof(global::Owner<global::System.Collections.Generic.List<int[]>>)", StringComparison.Ordinal)).IsTrue();
+        await Assert.That(result.Source.Contains("typeof(global::Derived)", StringComparison.Ordinal)).IsTrue();
+    }
+
+    /// <summary>A plain public Parse method must preserve a conversion type without a converter attribute.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task PlainParseTypeIsRegistered()
+    {
+        var result = Generate("""
+            public readonly struct ParsedValue
+            {
+                public static ParsedValue Parse(string text) => default;
+            }
+            """);
+        await Assert.That(result.Errors).IsEqualTo(string.Empty);
+        await Assert.That(result.Source.Contains("global::RPF.RuntimeTypeRegistration<global::ParsedValue>.RegisterConverter();", StringComparison.Ordinal)).IsTrue();
+    }
+
+    /// <summary>Ref-like parsing types cannot be boxed or supplied to converter registration and must not break compilation.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task RefLikeParseTypeReportsUnsupportedConversionWithoutInvalidCode()
+    {
+        var result = Generate("""
+            public ref struct StackParsed
+            {
+                public static StackParsed Parse(string text) => default;
+            }
+            """);
+        await Assert.That(result.Errors).IsEqualTo(string.Empty);
+        await Assert.That(Array.Exists(result.Diagnostics, static diagnostic => diagnostic.Id == "RPFAOT002")).IsTrue();
+        await Assert.That(result.Source.Contains("RuntimeTypeRegistration<global::StackParsed>", StringComparison.Ordinal)).IsFalse();
+    }
+
+    /// <summary>Runs the production generator and compiles its complete output against minimal contracts.</summary>
+    /// <param name="source">The application declarations.</param>
+    /// <returns>The generated source, diagnostics and compilation errors.</returns>
+    private static (string Source, Diagnostic[] Diagnostics, string Errors) Generate(string source)
+    {
+        var paths = ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!).Split(Path.PathSeparator);
+        List<MetadataReference> references = [];
+        foreach (var path in paths)
+        {
+            references.Add(MetadataReference.CreateFromFile(path));
+        }
+
+        var compilation = CSharpCompilation.Create(
+            "GeneratorConsumer",
+            [CSharpSyntaxTree.ParseText(Contracts + Environment.NewLine + source)],
+            references,
+            new(OutputKind.DynamicallyLinkedLibrary));
+        GeneratorDriver driver = CSharpGeneratorDriver.Create(new RuntimeRegistrationGenerator().AsSourceGenerator());
+        driver = driver.RunGeneratorsAndUpdateCompilation(compilation, out var output, out var diagnostics);
+        List<string> trees = [];
+        foreach (var tree in driver.GetRunResult().GeneratedTrees)
+        {
+            trees.Add(tree.ToString());
+        }
+
+        List<string> errorMessages = [];
+        foreach (var diagnostic in output.GetDiagnostics())
+        {
+            if (diagnostic.Severity == DiagnosticSeverity.Error)
+            {
+                errorMessages.Add(diagnostic.ToString());
+            }
+        }
+
+        foreach (var diagnostic in diagnostics)
+        {
+            if (diagnostic.Severity == DiagnosticSeverity.Error)
+            {
+                errorMessages.Add(diagnostic.ToString());
+            }
+        }
+
+        var generated = string.Join(Environment.NewLine, trees);
+        var errors = string.Join(Environment.NewLine, errorMessages);
+        return (generated, diagnostics.ToArray(), errors);
+    }
+}

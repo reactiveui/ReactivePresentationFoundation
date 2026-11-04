@@ -4,7 +4,6 @@
 using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
-using System.Runtime.CompilerServices;
 using System.Xaml;
 
 namespace System.Windows.Markup;
@@ -62,7 +61,7 @@ public sealed class RoutedEventConverter : TypeConverter
             {
                 for (var currentType = type; currentType is not null; currentType = currentType.BaseType)
                 {
-                    RuntimeHelpers.RunClassConstructor(currentType.TypeHandle);
+                    RPF.RuntimeTypeRegistry.EnsureInitialized(currentType);
                 }
 
                 var routedEvent = EventManager.GetRoutedEventFromName(routedEventName, type);

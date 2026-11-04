@@ -142,7 +142,7 @@ internal static class Compiler
                     _ = valueType;
                     object? converted = typeof(TValue) == typeof(string) || typeof(TValue) == typeof(object)
                         ? text
-                        : global::System.ComponentModel.TypeDescriptor.GetConverter(typeof(TValue)).ConvertFromInvariantString(text);
+                        : global::RPF.RuntimeTypeRegistry.GetConverter(typeof(TValue)).ConvertFromInvariantString(text);
                     return (TValue)converted!;
                 }
             }

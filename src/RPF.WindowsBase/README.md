@@ -13,3 +13,8 @@ See [foundation ownership and migration](https://github.com/ChrisPulman/Reactive
 [Thread-message callbacks](https://github.com/ChrisPulman/ReactivePresentationFoundation/blob/main/docs/ready-delegate-contracts.md) provide `System.Windows.Interop.ThreadMessageEventHandler` for direct managed invocation with the existing `MSG` value. The linked evidence covers ref mutation, callback order and exception propagation; it does not establish ComponentDispatcher or a Windows message pump.
 
 [Attribute-gated attached-property browsing](https://github.com/ChrisPulman/ReactivePresentationFoundation/blob/main/docs/attached-property-browsable-when-attribute-present.md) provides `System.Windows.AttachedPropertyBrowsableWhenAttributePresentAttribute`, including retained type identity, equality/hash behavior, and its direct `TypeDescriptor` predicate. The linked dossier covers exact WPF 10.0.13 authority, four-target callers and package assets, focused behavior, and complete new-file coverage. Production descriptor/property-grid integration and Windows designer execution remain outside that scope.
+
+[Runtime type registration](https://github.com/ChrisPulman/ReactivePresentationFoundation/blob/main/docs/native-aot-type-registration.md)
+adds generated lazy dependency-owner initialization and registered TypeDescriptor conversion for Native AOT applications.
+For types unavailable to the generator, use `RPF.RuntimeTypeRegistry.RegisterInitializer(typeof(MyOwner))` and
+`RPF.RuntimeTypeRegistration<MyValue>.RegisterConverter()`. Ordinary untrimmed builds retain reflection discovery.

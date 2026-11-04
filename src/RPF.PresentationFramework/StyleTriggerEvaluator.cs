@@ -139,7 +139,7 @@ internal sealed class StyleTriggerEvaluator
     /// <returns>The converted value or original literal.</returns>
     private static object? ConvertLiteral(Type type, string literal)
     {
-        var converter = ComponentModel.TypeDescriptor.GetConverter(type);
+        var converter = RPF.RuntimeTypeRegistry.GetConverter(type);
         if (!converter.CanConvertFrom(typeof(string)))
         {
             return literal;

@@ -31,4 +31,15 @@
   <PropertyGroup>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
   </PropertyGroup>
+  <Target Name="RPFPackageRuntimeRegistrationGenerator" BeforeTargets="_GetPackageFiles">
+    <MSBuild Projects="../RPF.Aot.Generators/RPF.Aot.Generators.csproj" Targets="GetTargetPath"
+             RemoveProperties="TargetFramework;TargetFrameworks;RuntimeIdentifier;SelfContained"
+             Properties="Configuration=$(Configuration)">
+      <Output TaskParameter="TargetOutputs" ItemName="_RPFRegistrationGeneratorAssembly" />
+    </MSBuild>
+    <ItemGroup>
+      <None Include="@(_RPFRegistrationGeneratorAssembly)" Pack="true" PackagePath="analyzers/dotnet/cs" />
+      <None Include="../../build/RPF.RuntimeRegistration.targets" Pack="true" PackagePath="buildTransitive/RPF.WindowsBase.Canonical.targets" />
+    </ItemGroup>
+  </Target>
 </Project>

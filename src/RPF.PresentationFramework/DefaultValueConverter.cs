@@ -2,7 +2,7 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
-using System.ComponentModel;
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Reflection;
 using SystemConvert = System.Convert;
@@ -71,11 +71,17 @@ internal static class DefaultValueConverter
         {
             return ConvertValue(value, conversionType, culture, tryParse);
         }
-        catch (Exception exception) when (!BindingExpression.IsCriticalException(exception))
+        catch (Exception exception) when (IsRecoverableConversionFailure(exception))
         {
             return DependencyProperty.UnsetValue;
         }
     }
+
+    /// <summary>Distinguishes failed value conversions from missing application registration and critical failures.</summary>
+    /// <param name="exception">The conversion failure.</param>
+    /// <returns>Whether the binding should use its unavailable-value fallback.</returns>
+    private static bool IsRecoverableConversionFailure(Exception exception) =>
+        exception is not RPF.RuntimeTypeRegistrationException && !BindingExpression.IsCriticalException(exception);
 
     /// <summary>Applies enum, TypeConverter, and common convertible paths in WPF-compatible order.</summary>
     /// <param name="value">The non-null value.</param>
@@ -125,6 +131,34 @@ internal static class DefaultValueConverter
             return false;
         }
 
+        return RPF.RuntimeTypeRegistry.ReflectionFallbackEnabled
+            ? TryParseWithReflection(text, targetType, culture, out result)
+            : TryParseRegistered(text, RPF.RuntimeTypeRegistry.GetParsingType(targetType), culture, out result);
+    }
+
+    /// <summary>Preserves unrestricted Parse lookup for ordinary runtime binding targets.</summary>
+    /// <param name="text">The proposed string value.</param>
+    /// <param name="targetType">The requested source type.</param>
+    /// <param name="culture">The binding culture.</param>
+    /// <param name="result">The parsed result when an overload succeeds.</param>
+    /// <returns>Whether parsing succeeded.</returns>
+    [RequiresUnreferencedCode("Runtime binding types require their public Parse methods to be preserved. Native AOT uses registered types instead.")]
+    private static bool TryParseWithReflection(string text, Type targetType, CultureInfo culture, out object? result) =>
+        TryParseRegistered(text, targetType, culture, out result);
+
+    /// <summary>Tries preserved Parse overloads in WPF order, retaining converter fallback after invocation failure.</summary>
+    /// <param name="text">The proposed string value.</param>
+    /// <param name="targetType">The requested source type with preserved public methods.</param>
+    /// <param name="culture">The binding culture.</param>
+    /// <param name="result">The parsed result when an overload succeeds.</param>
+    /// <returns>Whether parsing succeeded.</returns>
+    private static bool TryParseRegistered(
+        string text,
+        [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicMethods)] Type targetType,
+        CultureInfo culture,
+        out object? result)
+    {
+        result = null;
         var signatures = new (Type[] Types, object?[] Arguments)[]
         {
             ([typeof(string), typeof(NumberStyles), typeof(IFormatProvider)], [text, NumberStyles.Any, culture]),
@@ -161,13 +195,13 @@ internal static class DefaultValueConverter
     private static object? ConvertWithTypeConverters(object value, Type targetType, CultureInfo culture)
     {
         var sourceType = value.GetType();
-        var sourceConverter = TypeDescriptor.GetConverter(sourceType);
+        var sourceConverter = RPF.RuntimeTypeRegistry.GetConverter(sourceType);
         if (sourceConverter.CanConvertTo(targetType))
         {
             return sourceConverter.ConvertTo(null, culture, value, targetType);
         }
 
-        var targetConverter = TypeDescriptor.GetConverter(targetType);
+        var targetConverter = RPF.RuntimeTypeRegistry.GetConverter(targetType);
         return targetConverter.CanConvertFrom(sourceType)
             ? targetConverter.ConvertFrom(null, culture, value)
             : DependencyProperty.UnsetValue;

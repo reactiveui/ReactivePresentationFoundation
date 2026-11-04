@@ -1,0 +1,164 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+
+using System.ComponentModel;
+using System.Diagnostics.CodeAnalysis;
+using System.Runtime.CompilerServices;
+
+namespace RPF;
+
+/// <summary>Registers the type initialization and conversion contracts needed by Native AOT applications.</summary>
+/// <remarks>
+/// RPF generates registrations for discoverable owners and converter targets. Register additional closed
+/// types explicitly when they originate in assemblies built without the RPF generator. Registration does
+/// not run the registered type's static constructor. Ordinary applications retain TypeDescriptor discovery.
+/// </remarks>
+public static class RuntimeTypeRegistry
+{
+    /// <summary>Retains lazy initializer delegates without executing them under a registry lock.</summary>
+    private static readonly ConcurrentDictionary<Type, Action> Initializers = new();
+
+    /// <summary>Retains the public methods used by the default binding parser.</summary>
+    private static readonly ConcurrentDictionary<Type, ConversionType> ConversionTypes = new();
+
+    /// <summary>Registers the bounded built-in conversion set only when reflection is unavailable.</summary>
+    static RuntimeTypeRegistry()
+    {
+        if (ReflectionFallbackEnabled)
+        {
+            return;
+        }
+
+        RuntimeTypeRegistration<object>.RegisterConverter();
+        RuntimeTypeRegistration<string>.RegisterConverter();
+        RuntimeTypeRegistration<bool>.RegisterConverter();
+        RuntimeTypeRegistration<byte>.RegisterConverter();
+        RuntimeTypeRegistration<sbyte>.RegisterConverter();
+        RuntimeTypeRegistration<char>.RegisterConverter();
+        RuntimeTypeRegistration<short>.RegisterConverter();
+        RuntimeTypeRegistration<ushort>.RegisterConverter();
+        RuntimeTypeRegistration<int>.RegisterConverter();
+        RuntimeTypeRegistration<uint>.RegisterConverter();
+        RuntimeTypeRegistration<long>.RegisterConverter();
+        RuntimeTypeRegistration<ulong>.RegisterConverter();
+        RuntimeTypeRegistration<float>.RegisterConverter();
+        RuntimeTypeRegistration<double>.RegisterConverter();
+        RuntimeTypeRegistration<decimal>.RegisterConverter();
+        RuntimeTypeRegistration<DateTime>.RegisterConverter();
+        RuntimeTypeRegistration<DateTimeOffset>.RegisterConverter();
+        RuntimeTypeRegistration<TimeSpan>.RegisterConverter();
+        RuntimeTypeRegistration<Guid>.RegisterConverter();
+        RuntimeTypeRegistration<Uri>.RegisterConverter();
+    }
+
+    /// <summary>Gets whether legacy reflection discovery is available in this application.</summary>
+    /// <remarks>The RPF build assets disable this feature for trimming and Native AOT publication.</remarks>
+    [FeatureSwitchDefinition("RPF.ReflectionFallbackEnabled")]
+    [FeatureGuard(typeof(RequiresUnreferencedCodeAttribute))]
+#if RPF_REGISTERED_TYPES_ONLY
+    public static bool ReflectionFallbackEnabled => false;
+#else
+    public static bool ReflectionFallbackEnabled =>
+        AppContext.TryGetSwitch("RPF.ReflectionFallbackEnabled", out var enabled) ? enabled : RuntimeFeature.IsDynamicCodeSupported;
+#endif
+
+    /// <summary>Registers lazy CLR initialization for a closed owner type.</summary>
+    /// <param name="type">The owner whose static constructor must remain available.</param>
+    public static void RegisterInitializer([DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.NonPublicConstructors)] Type type)
+    {
+        ArgumentNullException.ThrowIfNull(type);
+        RegisterInitializer(type, () => RuntimeHelpers.RunClassConstructor(type.TypeHandle));
+    }
+
+    /// <summary>Registers lazy initialization for an owner that cannot be supplied as a generic argument.</summary>
+    /// <param name="type">The exact owner type.</param>
+    /// <param name="initializer">An action that calls RunClassConstructor with the concrete owner's type handle.</param>
+    public static void RegisterInitializer(Type type, Action initializer)
+    {
+        ArgumentNullException.ThrowIfNull(type);
+        ArgumentNullException.ThrowIfNull(initializer);
+        _ = Initializers.TryAdd(type, initializer);
+    }
+
+    /// <summary>Runs an owner's static constructor at the normal WPF lookup point.</summary>
+    /// <param name="type">The exact owner to initialize.</param>
+    public static void EnsureInitialized(Type type)
+    {
+        ArgumentNullException.ThrowIfNull(type);
+        if (Initializers.TryGetValue(type, out var initialize))
+        {
+            initialize();
+        }
+        else if (ReflectionFallbackEnabled)
+        {
+            RuntimeHelpers.RunClassConstructor(type.TypeHandle);
+        }
+        else if (type != typeof(object) && type != typeof(ValueType) && type != typeof(Enum))
+        {
+            throw new RuntimeTypeRegistrationException($"Type '{type}' needs RPF.RuntimeTypeRegistry.RegisterInitializer(typeof(T)) before Native AOT owner lookup.");
+        }
+    }
+
+    /// <summary>Gets the current TypeDescriptor converter using the application's supported discovery path.</summary>
+    /// <param name="type">The conversion source or destination type.</param>
+    /// <returns>The type's converter, including any registered TypeDescriptor provider.</returns>
+    public static TypeConverter GetConverter(Type type)
+    {
+        ArgumentNullException.ThrowIfNull(type);
+        if (ReflectionFallbackEnabled)
+        {
+            return TypeDescriptor.GetConverter(type);
+        }
+
+        if (!ConversionTypes.ContainsKey(type))
+        {
+            throw MissingConverter(type);
+        }
+
+        return TypeDescriptor.GetConverterFromRegisteredType(type);
+    }
+
+    /// <summary>Gets the preserved type metadata needed to find public Parse overloads.</summary>
+    /// <param name="type">The parsing target type.</param>
+    /// <returns>The registered type, with public methods preserved.</returns>
+    [return: DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicMethods)]
+    public static Type GetParsingType(Type type)
+    {
+        ArgumentNullException.ThrowIfNull(type);
+        return ConversionTypes.TryGetValue(type, out var registration) ? registration.Type : throw MissingConverter(type);
+    }
+
+    /// <summary>Looks up the preserved public methods for a registered conversion type.</summary>
+    /// <param name="type">The requested type.</param>
+    /// <param name="parsingType">The registered type when available.</param>
+    /// <returns>Whether the type has an RPF converter registration.</returns>
+    public static bool TryGetRegisteredParsingType(Type type, [NotNullWhen(true)][DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicMethods)] out Type? parsingType)
+    {
+        ArgumentNullException.ThrowIfNull(type);
+        parsingType = ConversionTypes.TryGetValue(type, out var registration) ? registration.Type : null;
+        return parsingType is not null;
+    }
+
+    /// <summary>Retains the registered conversion type's public parsing methods.</summary>
+    /// <param name="type">The type with preserved public methods.</param>
+    internal static void RegisterParsingType([DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicMethods)] Type type)
+    {
+        _ = ConversionTypes.TryAdd(type, new(type));
+    }
+
+    /// <summary>Creates an actionable error for a missing conversion registration.</summary>
+    /// <param name="type">The missing type.</param>
+    /// <returns>The registration exception.</returns>
+    private static RuntimeTypeRegistrationException MissingConverter(Type type) =>
+        new($"Type '{type}' needs RPF.RuntimeTypeRegistration<T>.RegisterConverter() before Native AOT conversion.");
+
+    /// <summary>Stores annotated type metadata without losing the public-method preservation contract.</summary>
+    /// <param name="type">The preserved conversion type.</param>
+    private sealed class ConversionType([DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicMethods)] Type type)
+    {
+        /// <summary>Gets the exact conversion type with public methods preserved.</summary>
+        [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicMethods)]
+        internal Type Type { get; } = type;
+    }
+}

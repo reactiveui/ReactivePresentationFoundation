@@ -208,7 +208,7 @@ public sealed class ResourceCompilerTests
             await Assert.That(source).Contains("rpfTarget.Retries = rpfValue, \"3\")");
 
             var converter = await File.ReadAllTextAsync(Path.Combine(output, "RpfXamlLiteralConverter.g.cs"));
-            await Assert.That(converter).Contains("TypeDescriptor.GetConverter(typeof(TValue)).ConvertFromInvariantString(text)");
+            await Assert.That(converter).Contains("global::RPF.RuntimeTypeRegistry.GetConverter(typeof(TValue)).ConvertFromInvariantString(text)");
             await Assert.That(converter).Contains("typeof(TValue) == typeof(string) || typeof(TValue) == typeof(object)");
         }
         finally
