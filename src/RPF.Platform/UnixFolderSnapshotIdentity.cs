@@ -1,0 +1,225 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+namespace RPF.Platform;
+
+/// <summary>Compares an open Unix directory stream with the directory at its path.</summary>
+internal static partial class UnixFolderSnapshotIdentity
+{
+    /// <summary>Possible results of a stream identity comparison.</summary>
+    internal enum Match
+    {
+        /// <summary>The stream and path identify the same directory.</summary>
+        Current,
+
+        /// <summary>The path now identifies a different directory.</summary>
+        Changed,
+
+        /// <summary>An identity could not be read at this time.</summary>
+        Unavailable,
+
+        /// <summary>The platform cannot provide the required identity.</summary>
+        Unsupported,
+    }
+
+    /// <summary>Compares the open stream with the path, following symbolic links.</summary>
+    /// <param name="directory">The borrowed open directory stream.</param>
+    /// <param name="path">The absolute directory path.</param>
+    /// <returns>The comparison outcome.</returns>
+    internal static Match Compare(nint directory, string path)
+    {
+        try
+        {
+            var descriptor = NativeMethods.DirectoryDescriptor(directory);
+            if (descriptor < 0)
+            {
+                return Match.Unavailable;
+            }
+
+            return OperatingSystem.IsLinux() ? CompareLinux(descriptor, path) : CompareDarwin(descriptor, path);
+        }
+        catch (EntryPointNotFoundException)
+        {
+            return Match.Unsupported;
+        }
+        catch (DllNotFoundException)
+        {
+            return Match.Unsupported;
+        }
+    }
+
+    /// <summary>Compares Linux device and inode values using the fixed statx ABI.</summary>
+    /// <param name="descriptor">The directory file descriptor.</param>
+    /// <param name="path">The directory path.</param>
+    /// <returns>The comparison outcome.</returns>
+    private static Match CompareLinux(int descriptor, string path)
+    {
+        const int CurrentDirectory = -100;
+        const int EmptyPath = 0x1000;
+        const uint Fields = 0x0101;
+        if (NativeMethods.Statx(descriptor, string.Empty, EmptyPath, Fields, out var stream) != 0)
+        {
+            return LinuxFailure();
+        }
+
+        if ((stream.Mask & Fields) != Fields)
+        {
+            return Match.Unsupported;
+        }
+
+        if (NativeMethods.Statx(CurrentDirectory, path, 0, Fields, out var current) != 0 || (current.Mask & Fields) != Fields)
+        {
+            return Match.Unavailable;
+        }
+
+        return SameLinuxIdentity(stream, current)
+            ? Match.Current
+            : Match.Changed;
+    }
+
+    /// <summary>Compares two Linux device and inode identities.</summary>
+    /// <param name="first">The stream metadata.</param>
+    /// <param name="second">The current path metadata.</param>
+    /// <returns>Whether both identify the same filesystem object.</returns>
+    private static bool SameLinuxIdentity(LinuxStatx first, LinuxStatx second) =>
+        first.Inode == second.Inode && first.DeviceMajor == second.DeviceMajor && first.DeviceMinor == second.DeviceMinor;
+
+    /// <summary>Classifies a failed Linux identity query.</summary>
+    /// <returns>Whether identity is unsupported or temporarily unavailable.</returns>
+    private static Match LinuxFailure()
+    {
+        const int OperationNotPermitted = 1;
+        const int FunctionNotImplemented = 38;
+        const int OperationNotSupported = 95;
+        var error = Marshal.GetLastPInvokeError();
+        return error is OperationNotPermitted or FunctionNotImplemented or OperationNotSupported ? Match.Unsupported : Match.Unavailable;
+    }
+
+    /// <summary>Compares Darwin device and inode values with the 64-bit-inode ABI.</summary>
+    /// <param name="descriptor">The directory file descriptor.</param>
+    /// <param name="path">The directory path.</param>
+    /// <returns>The comparison outcome.</returns>
+    private static Match CompareDarwin(int descriptor, string path)
+    {
+        var intel = RuntimeInformation.ProcessArchitecture == Architecture.X64;
+        var streamResult = intel ? NativeMethods.FStatDarwin64(descriptor, out var stream) : NativeMethods.FStatDarwin(descriptor, out stream);
+        if (streamResult != 0)
+        {
+            return Match.Unavailable;
+        }
+
+        var pathResult = intel ? NativeMethods.StatDarwin64(path, out var current) : NativeMethods.StatDarwin(path, out current);
+        if (pathResult != 0)
+        {
+            return Match.Unavailable;
+        }
+
+        return stream.Device == current.Device && stream.Inode == current.Inode ? Match.Current : Match.Changed;
+    }
+
+    /// <summary>The fields needed from Linux's 256-byte statx structure.</summary>
+    [StructLayout(LayoutKind.Explicit, Size = 256)]
+    private readonly struct LinuxStatx
+    {
+        /// <summary>The returned field mask.</summary>
+        [FieldOffset(0)]
+        private readonly uint _mask;
+
+        /// <summary>The inode.</summary>
+        [FieldOffset(32)]
+        private readonly ulong _inode;
+
+        /// <summary>The device major number.</summary>
+        [FieldOffset(136)]
+        private readonly uint _deviceMajor;
+
+        /// <summary>The device minor number.</summary>
+        [FieldOffset(140)]
+        private readonly uint _deviceMinor;
+
+        /// <summary>Gets the returned field mask.</summary>
+        internal uint Mask => _mask;
+
+        /// <summary>Gets the inode.</summary>
+        internal ulong Inode => _inode;
+
+        /// <summary>Gets the device major number.</summary>
+        internal uint DeviceMajor => _deviceMajor;
+
+        /// <summary>Gets the device minor number.</summary>
+        internal uint DeviceMinor => _deviceMinor;
+    }
+
+    /// <summary>The prefix of Darwin's 64-bit-inode stat structure.</summary>
+    [StructLayout(LayoutKind.Explicit, Size = 256)]
+    private readonly struct DarwinStat
+    {
+        /// <summary>The containing device.</summary>
+        [FieldOffset(0)]
+        private readonly int _device;
+
+        /// <summary>The inode.</summary>
+        [FieldOffset(8)]
+        private readonly ulong _inode;
+
+        /// <summary>Gets the containing device.</summary>
+        internal int Device => _device;
+
+        /// <summary>Gets the inode.</summary>
+        internal ulong Inode => _inode;
+    }
+
+    /// <summary>Native directory identity operations.</summary>
+    private static partial class NativeMethods
+    {
+        /// <summary>Gets the descriptor associated with an open directory stream.</summary>
+        /// <param name="directory">The borrowed stream.</param>
+        /// <returns>The descriptor, or minus one.</returns>
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libc", EntryPoint = "dirfd", SetLastError = true)]
+        internal static partial int DirectoryDescriptor(nint directory);
+
+        /// <summary>Queries Linux statx fields.</summary>
+        /// <param name="directory">The directory descriptor.</param>
+        /// <param name="path">The relative or absolute path.</param>
+        /// <param name="flags">The lookup flags.</param>
+        /// <param name="mask">The requested fields.</param>
+        /// <param name="result">The native result.</param>
+        /// <returns>Zero on success.</returns>
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libc", EntryPoint = "statx", StringMarshalling = StringMarshalling.Utf8, SetLastError = true)]
+        internal static partial int Statx(int directory, string path, int flags, uint mask, out LinuxStatx result);
+
+        /// <summary>Queries a Darwin descriptor on ARM.</summary>
+        /// <param name="descriptor">The directory descriptor.</param>
+        /// <param name="result">The native result.</param>
+        /// <returns>Zero on success.</returns>
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libc", EntryPoint = "fstat", SetLastError = true)]
+        internal static partial int FStatDarwin(int descriptor, out DarwinStat result);
+
+        /// <summary>Queries a Darwin descriptor using Intel's 64-bit-inode symbol.</summary>
+        /// <param name="descriptor">The directory descriptor.</param>
+        /// <param name="result">The native result.</param>
+        /// <returns>Zero on success.</returns>
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libc", EntryPoint = "fstat$INODE64", SetLastError = true)]
+        internal static partial int FStatDarwin64(int descriptor, out DarwinStat result);
+
+        /// <summary>Queries a Darwin path on ARM.</summary>
+        /// <param name="path">The UTF-8 directory path.</param>
+        /// <param name="result">The native result.</param>
+        /// <returns>Zero on success.</returns>
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libc", EntryPoint = "stat", StringMarshalling = StringMarshalling.Utf8, SetLastError = true)]
+        internal static partial int StatDarwin(string path, out DarwinStat result);
+
+        /// <summary>Queries a Darwin path using Intel's 64-bit-inode symbol.</summary>
+        /// <param name="path">The UTF-8 directory path.</param>
+        /// <param name="result">The native result.</param>
+        /// <returns>Zero on success.</returns>
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libc", EntryPoint = "stat$INODE64", StringMarshalling = StringMarshalling.Utf8, SetLastError = true)]
+        internal static partial int StatDarwin64(string path, out DarwinStat result);
+    }
+}

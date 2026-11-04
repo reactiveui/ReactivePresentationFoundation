@@ -35,8 +35,9 @@ internal static partial class UnixFolderDialogRootEntries
     /// <param name="showHidden">Whether dot-prefixed entries are included.</param>
     /// <param name="children">The sorted child directories.</param>
     /// <param name="hasLinks">Whether visible links were encountered.</param>
+    /// <param name="afterOpen">An optional action after opening the stream, used to test replacement races.</param>
     /// <returns>Whether enumeration succeeded or the folder was absent.</returns>
-    internal static bool Read(string folder, bool showHidden, out string[] children, out bool hasLinks)
+    internal static bool Read(string folder, bool showHidden, out string[] children, out bool hasLinks, Action? afterOpen = null)
     {
         Microsoft.Win32.UnixFileSystemPath.Validate(folder);
         hasLinks = false;
@@ -51,7 +52,13 @@ internal static partial class UnixFolderDialogRootEntries
         var success = false;
         try
         {
+            afterOpen?.Invoke();
             success = ReadEntries(directory, folder, showHidden, paths, out hasLinks);
+            if (success)
+            {
+                var identity = UnixFolderSnapshotIdentity.Compare(directory, folder);
+                success = identity is UnixFolderSnapshotIdentity.Match.Current or UnixFolderSnapshotIdentity.Match.Unsupported;
+            }
         }
         finally
         {
@@ -60,6 +67,11 @@ internal static partial class UnixFolderDialogRootEntries
 
         paths.Sort(StringComparer.Ordinal);
         children = success ? [.. paths] : [];
+        if (!success)
+        {
+            hasLinks = false;
+        }
+
         return success;
     }
 
