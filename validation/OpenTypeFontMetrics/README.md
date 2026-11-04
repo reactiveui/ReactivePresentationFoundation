@@ -19,6 +19,40 @@ This is not a complete font validator. It does not verify checksums or outlines,
 decode collections/WOFF, perform shaping, or apply variable-font adjustments.
 It adds no public WPF API and establishes no Glyphs/GlyphTypeface parity claim.
 
+## URI loading
+
+`OpenTypeFontSource` adds a bounded URI-to-snapshot path composed with the metric
+reader. Its constructor accepts an absolute URI without a font-face fragment
+and requires an explicit positive byte budget. Relative URI resolution and
+collection face selection belong to the eventual caller.
+
+Supported locations are filesystem URIs and parts in a package already
+registered in `PackageStore`. Filesystem handling follows WPF's `Uri.IsFile`
+behavior, including Windows UNC paths; these paths can access network file
+shares. The loader does not issue HTTP/FTP requests or discover application
+resources. An unsupported location fails explicitly.
+
+The source captures `XpsLoadingContext.ActivePackageUri` at construction and
+checks it before opening either a filesystem resource or package part. This
+preserves containment for deferred loads after the ambient XPS context ends.
+The existing XPS boundary compatibility switch continues to apply.
+
+For a package part whose content type is exactly
+`application/vnd.ms-package.obfuscated-opentype`, the loader decodes the first
+32 bytes with the reverse canonical GUID byte order from its dashed GUID
+filename. Selection uses the content type, rather than the `.odttf` extension.
+The behavior follows pinned WPF v10.0.13
+[FontSource](https://github.com/dotnet/wpf/blob/v10.0.13/src/Microsoft.DotNet.Wpf/src/PresentationCore/MS/internal/FontCache/FontSource.cs)
+and
+[DeobfuscatingStream](https://github.com/dotnet/wpf/blob/v10.0.13/src/Microsoft.DotNet.Wpf/src/PresentationCore/MS/internal/IO/Packaging/DeobfuscatingStream.cs).
+
+`OpenTypeFontData` owns the decoded source bytes, validated metric data, and
+resolved source URI. Each `OpenRead()` call returns a separate read-only stream
+over the retained source snapshot. Source streams are disposed by the loader;
+the registered package remains owned by the registering caller. The bounded
+read helper leaves caller-supplied streams open, supports fragmented/nonseekable
+input, and detects over-budget input with at most one lookahead byte.
+
 The focused TUnit executable source-links the production reader, so the
 synthetic fixtures test the actual implementation without exposing internals.
 Fixtures contain only the five tables read by this foundation; they are not

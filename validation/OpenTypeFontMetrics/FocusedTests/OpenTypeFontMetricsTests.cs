@@ -226,7 +226,7 @@ public sealed class OpenTypeFontMetricsTests
     /// <summary>Creates independent literal binary table fixtures.</summary>
     /// <param name="map">The desired Unicode map kind.</param>
     /// <returns>The five required table contents.</returns>
-    private static Dictionary<uint, byte[]> CreateTables(string map)
+    internal static Dictionary<uint, byte[]> CreateTables(string map)
     {
         // Format 4: A/B -> 1/2 by delta, then FFFF -> 0 sentinel.
         // Array variant: [1,0] + delta 1 -> [2,0].
@@ -256,7 +256,7 @@ public sealed class OpenTypeFontMetricsTests
     /// <summary>Wraps table fixtures in a bounds-correct standalone SFNT container.</summary>
     /// <param name="tables">The independent table bytes.</param>
     /// <returns>The complete synthetic font data.</returns>
-    private static byte[] CreateFont(Dictionary<uint, byte[]> tables)
+    internal static byte[] CreateFont(Dictionary<uint, byte[]> tables)
     {
         var size = HeaderSize + (RecordSize * tables.Count);
         foreach (var table in tables.Values)
