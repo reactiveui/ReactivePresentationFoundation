@@ -155,7 +155,7 @@ internal sealed partial class GtkFolderRootTree
             }
         }
 
-        _monitor?.ForgetTree(folder);
+        RetireWatchTree(folder);
     }
 
     /// <summary>Starts monitoring before scanning and retries transient failures.</summary>
@@ -245,7 +245,7 @@ internal sealed partial class GtkFolderRootTree
     {
         foreach (var folder in _deferredUnwatch)
         {
-            _monitor?.ForgetTree(folder);
+            RetireWatchTree(folder);
         }
 
         _deferredUnwatch.Clear();

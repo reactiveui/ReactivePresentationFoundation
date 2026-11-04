@@ -13,6 +13,9 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/UnixFileSystemPath.cs" Link="Production/UnixFileSystemPath.cs" />
+    <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFileSystemPath.cs" Link="Production/GtkFileSystemPath.cs" />
+    <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFolderRootMonitor.cs" Link="Production/GtkFolderRootMonitor.cs" />
+    <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFolderMaintenanceExecutor.cs" Link="Production/GtkFolderMaintenanceExecutor.cs" />
     <Compile Include="../../src/RPF.Platform/FolderDialogSelection.cs" Link="Production/FolderDialogSelection.cs" />
     <PackageReference Include="TUnit" />
     <Using Include="TUnit.Core" />

@@ -216,6 +216,7 @@ internal sealed partial class GtkFolderRootTree : IDisposable
         _ = Interlocked.Exchange(ref _closed, 1);
         _snapshots.Dispose();
         _monitor?.Dispose();
+        _cleanupErrors.Close();
 
         if (_folderChangedSignal != 0)
         {
@@ -251,9 +252,11 @@ internal sealed partial class GtkFolderRootTree : IDisposable
     internal void ThrowIfFailed()
     {
         _failure?.Throw();
+        _cleanupErrors.ThrowIfFailed();
         SynchronizeHiddenVisibility();
         DrainInvalidations();
         _failure?.Throw();
+        _cleanupErrors.ThrowIfFailed();
     }
 
     /// <summary>Normalizes the root and finds its lexical parent.</summary>
@@ -282,7 +285,7 @@ internal sealed partial class GtkFolderRootTree : IDisposable
     /// <summary>Connects tree and chooser notifications for the widget lifetime.</summary>
     private void ConnectSignals()
     {
-        _monitor = new(InvalidateFolder);
+        _monitor = new(InvalidateFolder, _cleanupErrors.Queue);
         _expandedSignal = NativeMethods.Connect(_tree, "row-expanded", Marshal.GetFunctionPointerForDelegate(_expanded), 0, 0, 0);
         _changedSignal = NativeMethods.Connect(_selection, "changed", Marshal.GetFunctionPointerForDelegate(_changed), 0, 0, 0);
         _folderChangedSignal = NativeMethods.Connect(_chooser, "current-folder-changed", Marshal.GetFunctionPointerForDelegate(_folderChanged), 0, 0, 0);

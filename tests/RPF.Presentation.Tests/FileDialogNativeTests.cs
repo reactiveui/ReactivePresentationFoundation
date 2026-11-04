@@ -129,6 +129,11 @@ public sealed partial class FileDialogNativeTests
             return VerifyFolderRootTreeScenario();
         }
 
+        if (Environment.GetEnvironmentVariable("RPF_ROOT_CLEANUP_FOCUSED_TESTS") == "1")
+        {
+            return VerifyFocusedRootCleanup();
+        }
+
         if (Environment.GetEnvironmentVariable("RPF_FOLDER_NAME_FOCUSED_TESTS") == "1")
         {
             return VerifyFocusedFolderNames();

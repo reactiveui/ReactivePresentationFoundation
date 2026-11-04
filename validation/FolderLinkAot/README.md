@@ -1,6 +1,6 @@
 # Folder-link Native AOT validation
 
-This focused TUnit fixture links the production Unix path and folder-selection code. It checks a relative symbolic-link target beneath a linked ancestor with `DereferenceLinks` enabled and disabled, and verifies that dynamic code is unavailable.
+This focused TUnit fixture links the production Unix path, folder-selection, watcher-monitor and bounded cleanup-worker code. It checks symbolic-link resolution and typed parent traversal, and verifies that watcher cleanup can run on a worker while dynamic code is unavailable.
 
 ```sh
 dotnet publish validation/FolderLinkAot/FolderLinkAot.csproj -c Release -r linux-x64 --self-contained true

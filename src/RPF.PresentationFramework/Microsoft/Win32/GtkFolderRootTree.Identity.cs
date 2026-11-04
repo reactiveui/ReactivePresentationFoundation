@@ -155,7 +155,7 @@ internal sealed partial class GtkFolderRootTree
     {
         if (string.Equals(folder, _rootParent, StringComparison.Ordinal))
         {
-            _monitor?.ForgetTree(folder);
+            RetireWatchTree(folder);
             _parentWatched = false;
             _parentWatchAt = 0;
             QueueInvalidation(_root);

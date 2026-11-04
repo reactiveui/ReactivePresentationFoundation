@@ -5,6 +5,7 @@ using System.Collections;
 using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.IO;
+using System.Runtime.ExceptionServices;
 using Microsoft.Win32;
 
 namespace RPF.Presentation.Tests;
@@ -331,6 +332,151 @@ public sealed class GtkFolderRootMonitorTests
         }
     }
 
+    /// <summary>Detached cleanup cannot hold the monitor gate or dispose a replacement watcher.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task RetiredWatcherCleanupDoesNotBlockReplacement()
+    {
+        var root = Directory.CreateTempSubdirectory(TempPrefix);
+        using var release = new ManualResetEventSlim();
+        var started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var calls = 0;
+        var changes = new ConcurrentQueue<string?>();
+        using var monitor = new Monitor(changes.Enqueue, path => Interlocked.Increment(ref calls) == 1
+            ? new BlockingDisposeWatcher(path, started, release)
+            : new FileSystemWatcher(path));
+        Task? cleanupTask = null;
+        try
+        {
+            await Assert.That(monitor.Watch(root.FullName)).IsTrue();
+            var cleanup = monitor.RetireTree(root.FullName);
+            cleanupTask = Task.Run(cleanup.Dispose);
+            await started.Task.WaitAsync(TimeSpan.FromSeconds(TimeoutSeconds));
+            var replacement = Task.Run(() => monitor.Watch(root.FullName));
+            var prompt = await CompletesPromptlyAsync(replacement);
+            var installed = prompt && await replacement;
+            release.Set();
+            await cleanupTask;
+            _ = await replacement;
+            await Assert.That(prompt).IsTrue();
+            await Assert.That(installed).IsTrue();
+            _ = Directory.CreateDirectory(Path.Combine(root.FullName, "after-cleanup"));
+            await Assert.That(await WaitForAsync(changes, root.FullName)).IsTrue();
+        }
+        finally
+        {
+            release.Set();
+            if (cleanupTask is not null)
+            {
+                await cleanupTask;
+            }
+
+            monitor.Dispose();
+            root.Delete(recursive: true);
+        }
+    }
+
+    /// <summary>A watcher cleanup failure does not skip cleanup of other retired watches.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task CleanupFailureDoesNotSkipOtherWatches()
+    {
+        var root = Directory.CreateTempSubdirectory(TempPrefix);
+        var child = Directory.CreateDirectory(Path.Combine(root.FullName, "cleanup-child"));
+        var expected = new InvalidOperationException("cleanup failed");
+        TrackedWatcher? second = null;
+        using var monitor = new Monitor(static _ => { }, path =>
+        {
+            if (string.Equals(path, root.FullName, StringComparison.Ordinal))
+            {
+                return new FailingDisposeWatcher(path, expected);
+            }
+
+            second = new(path);
+            return second;
+        });
+        try
+        {
+            await Assert.That(monitor.Watch(root.FullName)).IsTrue();
+            await Assert.That(monitor.Watch(child.FullName)).IsTrue();
+            Exception? observed = null;
+            try
+            {
+                monitor.Dispose();
+            }
+            catch (InvalidOperationException exception)
+            {
+                observed = exception;
+            }
+
+            await Assert.That(observed).IsSameReferenceAs(expected);
+            await Assert.That(second!.Disposals).IsEqualTo(1);
+        }
+        finally
+        {
+            monitor.Dispose();
+            root.Delete(recursive: true);
+        }
+    }
+
+    /// <summary>Closing with an active callback transfers callback draining to the cleanup worker.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task ActiveCallbackDoesNotBlockScheduledClose()
+    {
+        var root = Directory.CreateTempSubdirectory(TempPrefix);
+        using var release = new ManualResetEventSlim();
+        var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var cleaned = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var callbacks = 0;
+        var monitor = new Monitor(
+            ignored =>
+            {
+                _ = ignored;
+                _ = Interlocked.Increment(ref callbacks);
+                _ = entered.TrySetResult();
+                _ = release.Wait(TimeSpan.FromSeconds(TimeoutSeconds));
+            },
+            static path => new FileSystemWatcher(path),
+            cleanup => _ = GtkFolderMaintenanceExecutor.Enqueue(() =>
+            {
+                cleanup.Dispose();
+                cleaned.SetResult();
+            }));
+        var closed = false;
+        try
+        {
+            await Assert.That(monitor.Watch(root.FullName)).IsTrue();
+            _ = Directory.CreateDirectory(Path.Combine(root.FullName, "start-callback"));
+            await entered.Task.WaitAsync(TimeSpan.FromSeconds(TimeoutSeconds));
+            var close = Task.Run(monitor.Dispose);
+            var prompt = await CompletesPromptlyAsync(close);
+            if (prompt)
+            {
+                closed = true;
+                _ = Directory.CreateDirectory(Path.Combine(root.FullName, "after-close"));
+            }
+
+            release.Set();
+            await close;
+            closed = true;
+            await cleaned.Task.WaitAsync(TimeSpan.FromSeconds(TimeoutSeconds));
+            await Assert.That(prompt).IsTrue();
+            await Assert.That(callbacks).IsEqualTo(1);
+        }
+        finally
+        {
+            release.Set();
+            if (!closed)
+            {
+                monitor.Dispose();
+            }
+
+            await cleaned.Task.WaitAsync(TimeSpan.FromSeconds(TimeoutSeconds));
+            root.Delete(recursive: true);
+        }
+    }
+
     /// <summary>Checks whether an operation finishes while the watcher factory remains blocked.</summary>
     /// <param name="operation">The concurrent operation.</param>
     /// <returns>Whether it finished before the bounded wait expired.</returns>
@@ -393,9 +539,49 @@ public sealed class GtkFolderRootMonitorTests
         }
     }
 
+    /// <summary>Pauses watcher cleanup until the test permits it to finish.</summary>
+    /// <param name="path">The watched directory.</param>
+    /// <param name="started">Signals entry to cleanup.</param>
+    /// <param name="release">Releases the cleanup gate.</param>
+    private sealed class BlockingDisposeWatcher(string path, TaskCompletionSource started, ManualResetEventSlim release) : FileSystemWatcher(path)
+    {
+        /// <inheritdoc />
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing)
+            {
+                _ = started.TrySetResult();
+                _ = release.Wait(TimeSpan.FromSeconds(TimeoutSeconds));
+            }
+
+            base.Dispose(disposing);
+        }
+    }
+
+    /// <summary>Reports a specified error after releasing its watcher.</summary>
+    /// <param name="path">The watched directory.</param>
+    /// <param name="failure">The error to report.</param>
+    private sealed class FailingDisposeWatcher(string path, Exception failure) : FileSystemWatcher(path)
+    {
+        /// <inheritdoc />
+        protected override void Dispose(bool disposing)
+        {
+            base.Dispose(disposing);
+            if (!disposing)
+            {
+                return;
+            }
+
+            ExceptionDispatchInfo.Capture(failure).Throw();
+        }
+    }
+
     /// <summary>Provides access to the internal monitor for these tests.</summary>
     private sealed class Monitor : IDisposable
     {
+        /// <summary>The internal monitor type name.</summary>
+        private const string MonitorTypeName = "Microsoft.Win32.GtkFolderRootMonitor";
+
         /// <summary>The underlying monitor.</summary>
         private readonly object _instance;
 
@@ -409,7 +595,7 @@ public sealed class GtkFolderRootMonitorTests
         /// <param name="invalidate">Receives notifications.</param>
         internal Monitor(Action<string?> invalidate)
         {
-            var type = typeof(OpenFolderDialog).Assembly.GetType("Microsoft.Win32.GtkFolderRootMonitor", throwOnError: true)!;
+            var type = typeof(OpenFolderDialog).Assembly.GetType(MonitorTypeName, throwOnError: true)!;
             _instance = Activator.CreateInstance(type, BindingFlags.Instance | BindingFlags.NonPublic, binder: null, args: [invalidate], culture: null)!;
             _watch = type.GetMethod(nameof(Watch), BindingFlags.Instance | BindingFlags.NonPublic)!.CreateDelegate<Func<string, bool>>(_instance);
             _forgetTree = type.GetMethod(nameof(ForgetTree), BindingFlags.Instance | BindingFlags.NonPublic)!.CreateDelegate<Action<string>>(_instance);
@@ -420,8 +606,20 @@ public sealed class GtkFolderRootMonitorTests
         /// <param name="factory">Creates a watcher.</param>
         internal Monitor(Action<string?> invalidate, Func<string, FileSystemWatcher> factory)
         {
-            var type = typeof(OpenFolderDialog).Assembly.GetType("Microsoft.Win32.GtkFolderRootMonitor", throwOnError: true)!;
+            var type = typeof(OpenFolderDialog).Assembly.GetType(MonitorTypeName, throwOnError: true)!;
             _instance = Activator.CreateInstance(type, BindingFlags.Instance | BindingFlags.NonPublic, binder: null, args: [invalidate, factory], culture: null)!;
+            _watch = type.GetMethod(nameof(Watch), BindingFlags.Instance | BindingFlags.NonPublic)!.CreateDelegate<Func<string, bool>>(_instance);
+            _forgetTree = type.GetMethod(nameof(ForgetTree), BindingFlags.Instance | BindingFlags.NonPublic)!.CreateDelegate<Action<string>>(_instance);
+        }
+
+        /// <summary>Initializes a new instance of the <see cref="Monitor"/> class with injected operations.</summary>
+        /// <param name="invalidate">Receives notifications.</param>
+        /// <param name="factory">Creates a watcher.</param>
+        /// <param name="scheduleCleanup">Schedules detached cleanup.</param>
+        internal Monitor(Action<string?> invalidate, Func<string, FileSystemWatcher> factory, Action<IDisposable> scheduleCleanup)
+        {
+            var type = typeof(OpenFolderDialog).Assembly.GetType(MonitorTypeName, throwOnError: true)!;
+            _instance = Activator.CreateInstance(type, BindingFlags.Instance | BindingFlags.NonPublic, binder: null, args: [invalidate, factory, scheduleCleanup], culture: null)!;
             _watch = type.GetMethod(nameof(Watch), BindingFlags.Instance | BindingFlags.NonPublic)!.CreateDelegate<Func<string, bool>>(_instance);
             _forgetTree = type.GetMethod(nameof(ForgetTree), BindingFlags.Instance | BindingFlags.NonPublic)!.CreateDelegate<Action<string>>(_instance);
         }
@@ -437,6 +635,12 @@ public sealed class GtkFolderRootMonitorTests
         /// <summary>Stops watching a subtree.</summary>
         /// <param name="path">Subtree root.</param>
         internal void ForgetTree(string path) => _forgetTree(path);
+
+        /// <summary>Logically retires a subtree and returns its cleanup scope.</summary>
+        /// <param name="path">The subtree root.</param>
+        /// <returns>The detached watcher cleanup.</returns>
+        internal IDisposable RetireTree(string path) => (IDisposable)_instance.GetType()
+            .GetMethod(nameof(RetireTree), BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(_instance, [path])!;
 
         /// <summary>Invokes the error handler for the current watcher.</summary>
         /// <param name="path">Watched directory.</param>

@@ -2,6 +2,7 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.IO;
+using System.Runtime.ExceptionServices;
 using System.Security;
 
 namespace Microsoft.Win32;
@@ -15,11 +16,14 @@ internal sealed class GtkFolderRootMonitor : IDisposable
     /// <summary>Active directory watchers.</summary>
     private readonly Dictionary<string, WatchState> _watchers = [with(comparer: OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal)];
 
-    /// <summary>Queues tree reconciliation; it must tolerate a concurrent disposal.</summary>
-    private readonly Action<string?> _invalidate;
-
     /// <summary>Creates a filesystem watcher for a directory.</summary>
     private readonly Func<string, FileSystemWatcher> _watcherFactory;
+
+    /// <summary>Optionally schedules detached cleanup away from the caller.</summary>
+    private readonly Action<IDisposable>? _scheduleCleanup;
+
+    /// <summary>Queues tree reconciliation until the monitor closes.</summary>
+    private Action<string?>? _invalidate;
 
     /// <summary>Completes when the current callbacks have finished.</summary>
     private TaskCompletionSource? _callbacksIdle;
@@ -36,7 +40,15 @@ internal sealed class GtkFolderRootMonitor : IDisposable
     /// <summary>Initializes a new instance of the <see cref="GtkFolderRootMonitor"/> class.</summary>
     /// <param name="invalidate">Receives the watched parent, or null after a watcher error.</param>
     internal GtkFolderRootMonitor(Action<string?> invalidate)
-        : this(invalidate, static path => new FileSystemWatcher(path))
+        : this(invalidate, static path => new FileSystemWatcher(path), null)
+    {
+    }
+
+    /// <summary>Initializes a new instance of the <see cref="GtkFolderRootMonitor"/> class with a cleanup scheduler.</summary>
+    /// <param name="invalidate">Receives filesystem notifications.</param>
+    /// <param name="scheduleCleanup">Schedules detached cleanup.</param>
+    internal GtkFolderRootMonitor(Action<string?> invalidate, Action<IDisposable> scheduleCleanup)
+        : this(invalidate, static path => new FileSystemWatcher(path), scheduleCleanup)
     {
     }
 
@@ -44,13 +56,38 @@ internal sealed class GtkFolderRootMonitor : IDisposable
     /// <param name="invalidate">Receives filesystem notifications.</param>
     /// <param name="watcherFactory">Creates a directory watcher.</param>
     internal GtkFolderRootMonitor(Action<string?> invalidate, Func<string, FileSystemWatcher> watcherFactory)
+        : this(invalidate, watcherFactory, null)
+    {
+    }
+
+    /// <summary>Initializes a new instance of the <see cref="GtkFolderRootMonitor"/> class with injected operations.</summary>
+    /// <param name="invalidate">Receives filesystem notifications.</param>
+    /// <param name="watcherFactory">Creates a directory watcher.</param>
+    /// <param name="scheduleCleanup">Optionally schedules detached cleanup.</param>
+    internal GtkFolderRootMonitor(Action<string?> invalidate, Func<string, FileSystemWatcher> watcherFactory, Action<IDisposable>? scheduleCleanup)
     {
         _invalidate = invalidate ?? throw new ArgumentNullException(nameof(invalidate));
         _watcherFactory = watcherFactory ?? throw new ArgumentNullException(nameof(watcherFactory));
+        _scheduleCleanup = scheduleCleanup;
     }
 
     /// <inheritdoc/>
     public void Dispose()
+    {
+        var cleanup = Close();
+        if (_scheduleCleanup is null)
+        {
+            cleanup.Dispose();
+        }
+        else
+        {
+            _scheduleCleanup(cleanup);
+        }
+    }
+
+    /// <summary>Logically closes the monitor and returns its potentially blocking cleanup.</summary>
+    /// <returns>A cleanup scope that releases detached watchers and waits for callbacks.</returns>
+    internal IDisposable Close()
     {
         List<WatchState> removed = [];
         Task? callbacks;
@@ -59,6 +96,7 @@ internal sealed class GtkFolderRootMonitor : IDisposable
             if (!_disposed)
             {
                 _disposed = true;
+                _invalidate = null;
                 removed = [.. _watchers.Values];
                 _watchers.Clear();
             }
@@ -66,12 +104,7 @@ internal sealed class GtkFolderRootMonitor : IDisposable
             callbacks = _callbacksIdle?.Task;
         }
 
-        foreach (var watch in removed)
-        {
-            watch.Watcher?.Dispose();
-        }
-
-        callbacks?.GetAwaiter().GetResult();
+        return new RetiredWatches(removed, callbacks);
     }
 
     /// <summary>Installs a nonrecursive watcher before the directory is scanned.</summary>
@@ -99,13 +132,7 @@ internal sealed class GtkFolderRootMonitor : IDisposable
         try
         {
             watcher = _watcherFactory(path);
-            watcher.IncludeSubdirectories = false;
-            watcher.NotifyFilter = NotifyFilters.DirectoryName | NotifyFilters.FileName;
-            watcher.Created += (_, _) => QueueChange(path, watch);
-            watcher.Deleted += (_, _) => QueueChange(path, watch);
-            watcher.Renamed += (_, _) => QueueChange(path, watch);
-            watcher.Error += (_, _) => OnError(path, watch);
-            watcher.EnableRaisingEvents = true;
+            ConfigureWatcher(watcher, path, watch);
 
             lock (_gate)
             {
@@ -142,6 +169,12 @@ internal sealed class GtkFolderRootMonitor : IDisposable
     /// <summary>Stops watching a removed subtree.</summary>
     /// <param name="path">The subtree root.</param>
     internal void ForgetTree(string path)
+        => RetireTree(path).Dispose();
+
+    /// <summary>Detaches a subtree immediately and returns its potentially blocking cleanup.</summary>
+    /// <param name="path">The subtree root.</param>
+    /// <returns>A cleanup scope that releases the detached watchers.</returns>
+    internal IDisposable RetireTree(string path)
     {
         ArgumentException.ThrowIfNullOrEmpty(path);
         List<WatchState> removed = [];
@@ -165,10 +198,7 @@ internal sealed class GtkFolderRootMonitor : IDisposable
             }
         }
 
-        foreach (var watch in removed)
-        {
-            watch.Watcher?.Dispose();
-        }
+        return new RetiredWatches(removed, null);
     }
 
     /// <summary>Recognizes ordinary filesystem failures while retaining programming errors.</summary>
@@ -177,6 +207,21 @@ internal sealed class GtkFolderRootMonitor : IDisposable
     /// <returns>Whether the failure can be retried later.</returns>
     private static bool IsExpectedSetupFailure(Exception exception, string path) =>
         exception is IOException or UnauthorizedAccessException or SecurityException || (exception is ArgumentException && !Directory.Exists(path));
+
+    /// <summary>Configures and activates a provisional watcher outside the monitor gate.</summary>
+    /// <param name="watcher">The provisional watcher.</param>
+    /// <param name="path">The watched directory.</param>
+    /// <param name="watch">The watch reservation.</param>
+    private void ConfigureWatcher(FileSystemWatcher watcher, string path, WatchState watch)
+    {
+        watcher.IncludeSubdirectories = false;
+        watcher.NotifyFilter = NotifyFilters.DirectoryName | NotifyFilters.FileName;
+        watcher.Created += (_, _) => QueueChange(path, watch);
+        watcher.Deleted += (_, _) => QueueChange(path, watch);
+        watcher.Renamed += (_, _) => QueueChange(path, watch);
+        watcher.Error += (_, _) => OnError(path, watch);
+        watcher.EnableRaisingEvents = true;
+    }
 
     /// <summary>Coalesces pending events without examining their native filenames.</summary>
     /// <param name="path">The watched directory.</param>
@@ -277,7 +322,13 @@ internal sealed class GtkFolderRootMonitor : IDisposable
     {
         try
         {
-            _invalidate(path);
+            Action<string?>? invalidate;
+            lock (_gate)
+            {
+                invalidate = _invalidate;
+            }
+
+            invalidate?.Invoke(path);
         }
         finally
         {
@@ -301,5 +352,39 @@ internal sealed class GtkFolderRootMonitor : IDisposable
 
         /// <summary>Gets or sets whether an invalidation is queued.</summary>
         internal bool Pending { get; set; }
+    }
+
+    /// <summary>Owns detached watchers until their blocking cleanup is performed.</summary>
+    /// <param name="removed">The retired watcher states.</param>
+    /// <param name="callbacks">Completion of callbacks that were already running.</param>
+    private sealed class RetiredWatches(List<WatchState> removed, Task? callbacks) : IDisposable
+    {
+        /// <inheritdoc />
+        public void Dispose()
+        {
+            ExceptionDispatchInfo? failure = null;
+            foreach (var watch in removed)
+            {
+                try
+                {
+                    watch.Watcher?.Dispose();
+                }
+                catch (Exception exception)
+                {
+                    failure ??= ExceptionDispatchInfo.Capture(exception);
+                }
+            }
+
+            try
+            {
+                callbacks?.GetAwaiter().GetResult();
+            }
+            catch (Exception exception)
+            {
+                failure ??= ExceptionDispatchInfo.Capture(exception);
+            }
+
+            failure?.Throw();
+        }
     }
 }
