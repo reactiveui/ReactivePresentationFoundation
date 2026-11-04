@@ -18,14 +18,14 @@ public sealed class FrameworkRichTextComposition : FrameworkTextComposition
     }
 
     /// <summary>Gets the start of the committed text, or null during composition.</summary>
-    public TextPointer? ResultStart => ResultStartPosition?.GetPositionAtOffset(0, LogicalDirection.Backward);
+    public TextPointer? ResultStart => ResultStartPosition;
 
     /// <summary>Gets the end of the committed text, or null during composition.</summary>
-    public TextPointer? ResultEnd => ResultEndPosition?.GetPositionAtOffset(0, LogicalDirection.Forward);
+    public TextPointer? ResultEnd => ResultEndPosition;
 
     /// <summary>Gets the start of the composing text, or null after commitment.</summary>
-    public TextPointer? CompositionStart => CompositionStartPosition?.GetPositionAtOffset(0, LogicalDirection.Backward);
+    public TextPointer? CompositionStart => CompositionStartPosition;
 
     /// <summary>Gets the end of the composing text, or null after commitment.</summary>
-    public TextPointer? CompositionEnd => CompositionEndPosition?.GetPositionAtOffset(0, LogicalDirection.Forward);
+    public TextPointer? CompositionEnd => CompositionEndPosition;
 }

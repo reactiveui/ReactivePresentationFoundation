@@ -64,8 +64,8 @@ public class FrameworkTextComposition : TextComposition
         ArgumentNullException.ThrowIfNull(end);
         ArgumentNullException.ThrowIfNull(text);
         var length = start.GetOffsetToPosition(end);
-        ResultStartPosition = start.GetPositionAtOffset(0, LogicalDirection.Backward);
-        ResultEndPosition = end.GetPositionAtOffset(0, LogicalDirection.Forward);
+        ResultStartPosition = GetPositionWithDirection(start, LogicalDirection.Backward);
+        ResultEndPosition = GetPositionWithDirection(end, LogicalDirection.Forward);
         CompositionStartPosition = null;
         CompositionEndPosition = null;
         Text = text;
@@ -84,8 +84,8 @@ public class FrameworkTextComposition : TextComposition
         ArgumentNullException.ThrowIfNull(end);
         ArgumentNullException.ThrowIfNull(text);
         var length = start.GetOffsetToPosition(end);
-        CompositionStartPosition = start.GetPositionAtOffset(0, LogicalDirection.Backward);
-        CompositionEndPosition = end.GetPositionAtOffset(0, LogicalDirection.Forward);
+        CompositionStartPosition = GetPositionWithDirection(start, LogicalDirection.Backward);
+        CompositionEndPosition = GetPositionWithDirection(end, LogicalDirection.Forward);
         ResultStartPosition = null;
         ResultEndPosition = null;
         Text = string.Empty;
@@ -93,4 +93,11 @@ public class FrameworkTextComposition : TextComposition
         _offset = start.SymbolOffset;
         _length = length;
     }
+
+    /// <summary>Preserves an immutable position when its gravity already matches.</summary>
+    /// <param name="position">The position to capture.</param>
+    /// <param name="direction">The required gravity.</param>
+    /// <returns>The original position or a position with the requested gravity.</returns>
+    private static TextPointer? GetPositionWithDirection(TextPointer position, LogicalDirection direction) =>
+        position.LogicalDirection == direction ? position : position.GetPositionAtOffset(0, direction);
 }

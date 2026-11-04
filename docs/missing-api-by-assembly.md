@@ -175,7 +175,7 @@ Missing types: 161. Missing members (including on missing types): 2233.
 - `System.Windows.Documents.FixedDocument` (class) - 7 members (partial: inline page ownership and synchronous and asynchronous pagination are implemented; fixed-text positions and services, automation, navigation and XPS loading remain)
 - `System.Windows.Documents.FixedDocumentSequence` (class) - 7 members (partial: inline document ownership, pagination, notifications and cancellation are implemented; fixed-text positions and services, automation, navigation and external document loading remain)
 - `System.Windows.Documents.FixedPage` (class) - 34 members (partial: child ownership, layout, page properties and URI context are implemented; navigation, fixed-document integration, selection and automation remain)
-- `System.Windows.Documents.FrameworkRichTextComposition` (class) - 4 members (partial: position accessors are implemented; editor and IME integration remain)
+- `System.Windows.Documents.FrameworkRichTextComposition` (class) - 4 members (partial: position accessors preserve identity for matching public text pointers; editor and IME integration remain)
 - `System.Windows.Documents.FrameworkTextComposition` (class) - 5 members (partial: cached offsets, position transitions and completion requests are implemented; editor and IME integration remain)
 - `System.Windows.Documents.Glyphs` (class) - 29 members
 - `System.Windows.Documents.PageContent` (class) - 11 members (partial: inline page hosting, logical ownership, URI context and dispatcher-based page requests are implemented; Source loading and the application inheritance boundary remain)
