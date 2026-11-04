@@ -1,0 +1,2 @@
+# Preserve the byte-identical upstream resource entries and their pinned hashes.
+*.xsd -text -whitespace

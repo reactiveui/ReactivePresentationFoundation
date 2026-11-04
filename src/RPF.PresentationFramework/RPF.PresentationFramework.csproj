@@ -27,4 +27,7 @@
   <PropertyGroup>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
   </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Documents/Schemas/*.xsd" LogicalName="RPF.Xps.Schemas.%(Filename)%(Extension)" />
+  </ItemGroup>
 </Project>
