@@ -26,6 +26,8 @@ public sealed partial class FileDialogNativeTests
             var recreation = ExerciseRootRecreation(root.FullName);
             var parentReplacement = ExerciseRootAncestorReplacement(root.FullName, targetLink: false);
             var targetReplacement = ExerciseRootAncestorReplacement(root.FullName, targetLink: true);
+            var dangling = ExerciseFolderRootTreeDanglingLink(root.FullName);
+            var unexpanded = ExerciseFolderRootTreeUnexpandedLink(root.FullName);
             await VerifyFolderRootTree(tree);
             await VerifyFolderRootTreeSync(sync);
             await VerifyFolderRootTreeRefresh(refresh);
@@ -34,6 +36,8 @@ public sealed partial class FileDialogNativeTests
             await VerifyRootRecreation(recreation);
             await VerifyRootAncestorReplacement(parentReplacement);
             await VerifyRootAncestorReplacement(targetReplacement);
+            await VerifyFolderRootTreeDanglingLink(dangling);
+            await VerifyFolderRootTreeUnexpandedLink(unexpanded);
             await Assert.That(stubUnsupported).IsTrue();
         }
         finally

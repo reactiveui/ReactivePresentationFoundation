@@ -436,15 +436,16 @@ public sealed partial class FileDialogNativeTests
     /// <typeparam name="T">The scenario result type.</typeparam>
     /// <param name="show">The blocking WPF operation.</param>
     /// <param name="step">A GTK automation step.</param>
+    /// <param name="maximumTicks">The maximum number of automation ticks.</param>
     /// <returns>The WPF operation's result.</returns>
-    private static T Drive<T>(Func<T> show, Action<nint, bool, int> step)
+    private static T Drive<T>(Func<T> show, Action<nint, bool, int> step, int maximumTicks = MaximumTicks)
     {
         var ticks = 0;
         var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(TickMilliseconds) };
         timer.Tick += (_, _) =>
         {
             ticks++;
-            if (ticks > MaximumTicks)
+            if (ticks > maximumTicks)
             {
                 throw new TimeoutException("Native file-dialog automation timed out.");
             }

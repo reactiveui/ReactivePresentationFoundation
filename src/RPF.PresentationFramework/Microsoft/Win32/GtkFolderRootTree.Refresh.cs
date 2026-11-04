@@ -75,6 +75,8 @@ internal sealed partial class GtkFolderRootTree
                 processed++;
             }
         }
+
+        DrainLinkRescans();
     }
 
     /// <summary>Watches the root's parent before scanning and retries a lost watch.</summary>
@@ -216,10 +218,12 @@ internal sealed partial class GtkFolderRootTree
     /// <returns>Whether the directory was scanned successfully.</returns>
     private bool RefreshFolder(string folder, ref UnsafeNativeMethods.TreeIter parent)
     {
-        if (!GtkFolderRootEntries.TryGetChildren(folder, _showHidden, out var paths))
+        if (!GtkFolderRootEntries.TryGetChildrenWithLinks(folder, _showHidden, out var paths, out var hasLinks))
         {
             return false;
         }
+
+        UpdateLinkParent(folder, hasLinks);
 
         var previous = _synchronizing;
         _synchronizing = true;
@@ -321,6 +325,7 @@ internal sealed partial class GtkFolderRootTree
     {
         _monitor?.ForgetTree(folder);
         ForgetIdentities(folder);
+        ForgetLinkParents(folder);
         var prefix = Path.EndsInDirectorySeparator(folder) ? folder : $"{folder}{Path.DirectorySeparatorChar}";
         _ = _loaded.RemoveWhere(path => string.Equals(path, folder, StringComparison.Ordinal) || path.StartsWith(prefix, StringComparison.Ordinal));
         List<string> retries = [];

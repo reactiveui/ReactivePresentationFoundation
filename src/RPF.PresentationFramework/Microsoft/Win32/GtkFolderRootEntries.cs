@@ -15,7 +15,7 @@ internal static class GtkFolderRootEntries
     /// <returns>The accessible directory paths. Names that cannot be represented in .NET are skipped.</returns>
     internal static string[] GetChildren(string folder, bool showHidden)
     {
-        _ = GetChildrenCore(folder, showHidden, ignoreInaccessible: true, out var children);
+        _ = GetChildrenCore(folder, showHidden, ignoreInaccessible: true, out var children, out _);
         return children;
     }
 
@@ -26,12 +26,24 @@ internal static class GtkFolderRootEntries
     /// <returns>Whether the folder was enumerated successfully.</returns>
     internal static bool TryGetChildren(string folder, bool showHidden, out string[] children)
     {
-        if (GetChildrenCore(folder, showHidden, ignoreInaccessible: false, out children))
+        return TryGetChildrenWithLinks(folder, showHidden, out children, out _);
+    }
+
+    /// <summary>Attempts a snapshot and identifies whether visible symbolic links require rechecking.</summary>
+    /// <param name="folder">The parent folder.</param>
+    /// <param name="showHidden">Whether hidden names are included.</param>
+    /// <param name="children">The accessible paths, or an empty array if enumeration failed.</param>
+    /// <param name="hasLinks">Whether a visible symbolic-link entry was encountered.</param>
+    /// <returns>Whether the folder was enumerated successfully.</returns>
+    internal static bool TryGetChildrenWithLinks(string folder, bool showHidden, out string[] children, out bool hasLinks)
+    {
+        if (GetChildrenCore(folder, showHidden, ignoreInaccessible: false, out children, out hasLinks))
         {
             return true;
         }
 
         children = [];
+        hasLinks = false;
         return false;
     }
 
@@ -40,8 +52,9 @@ internal static class GtkFolderRootEntries
     /// <param name="showHidden">Whether to include dot-prefixed names.</param>
     /// <param name="ignoreInaccessible">Whether managed enumeration ignores inaccessible entries.</param>
     /// <param name="result">The collected child paths.</param>
+    /// <param name="hasLinks">Whether a visible symbolic link was encountered.</param>
     /// <returns>Whether enumeration completed.</returns>
-    private static bool GetChildrenCore(string folder, bool showHidden, bool ignoreInaccessible, out string[] result)
+    private static bool GetChildrenCore(string folder, bool showHidden, bool ignoreInaccessible, out string[] result, out bool hasLinks)
     {
         ArgumentException.ThrowIfNullOrEmpty(folder);
         if (folder.Contains('\0'))
@@ -52,9 +65,10 @@ internal static class GtkFolderRootEntries
         GtkFileSystemPath.Validate(folder);
         if (OperatingSystem.IsLinux())
         {
-            return GetUnixChildren(folder, showHidden, ignoreInaccessible, out result);
+            return GetUnixChildren(folder, showHidden, ignoreInaccessible, out result, out hasLinks);
         }
 
+        hasLinks = false;
         var children = new List<string>();
         var success = true;
         try
@@ -88,9 +102,11 @@ internal static class GtkFolderRootEntries
     /// <param name="showHidden">Whether to include dot-prefixed names.</param>
     /// <param name="ignoreInaccessible">Whether to retain the original best-effort behavior.</param>
     /// <param name="result">The representable child directory paths.</param>
+    /// <param name="hasLinks">Whether a visible symbolic link was encountered.</param>
     /// <returns>Whether the directory stream was read successfully.</returns>
-    private static bool GetUnixChildren(string folder, bool showHidden, bool ignoreInaccessible, out string[] result)
+    private static bool GetUnixChildren(string folder, bool showHidden, bool ignoreInaccessible, out string[] result, out bool hasLinks)
     {
+        hasLinks = false;
         var directory = NativeMethods.OpenDirectory(folder, 0, 0);
         if (directory == 0)
         {
@@ -111,7 +127,7 @@ internal static class GtkFolderRootEntries
                     break;
                 }
 
-                if (!TryAddUnixChild(folder, name, showHidden, ignoreInaccessible, children))
+                if (!TryAddUnixChild(folder, name, showHidden, ignoreInaccessible, children, ref hasLinks))
                 {
                     success = false;
                     break;
@@ -134,8 +150,9 @@ internal static class GtkFolderRootEntries
     /// <param name="showHidden">Whether hidden entries are included.</param>
     /// <param name="ignoreInaccessible">Whether classification is best-effort.</param>
     /// <param name="children">The collected directory paths.</param>
+    /// <param name="hasLinks">Whether a visible symbolic link was encountered.</param>
     /// <returns>Whether the entry was safely classified.</returns>
-    private static bool TryAddUnixChild(string folder, nint name, bool showHidden, bool ignoreInaccessible, List<string> children)
+    private static bool TryAddUnixChild(string folder, nint name, bool showHidden, bool ignoreInaccessible, List<string> children, ref bool hasLinks)
     {
         string decoded;
         try
@@ -154,9 +171,15 @@ internal static class GtkFolderRootEntries
 
         var child = Path.Combine(folder, decoded);
         var isDirectory = false;
-        if (!ignoreInaccessible && !TryClassifyDirectory(child, out isDirectory))
+        var isLink = false;
+        if (!ignoreInaccessible && !TryClassifyDirectory(child, out isDirectory, out isLink))
         {
             return false;
+        }
+
+        if (!ignoreInaccessible)
+        {
+            hasLinks |= isLink;
         }
 
         if (!(ignoreInaccessible ? Directory.Exists(child) : isDirectory))
@@ -171,13 +194,15 @@ internal static class GtkFolderRootEntries
     /// <summary>Classifies a child without treating access failures as an absent folder.</summary>
     /// <param name="path">The child path.</param>
     /// <param name="isDirectory">Whether it identifies a directory.</param>
+    /// <param name="isLink">Whether the entry is a symbolic link.</param>
     /// <returns>Whether the entry was classified or disappeared during enumeration.</returns>
-    private static bool TryClassifyDirectory(string path, out bool isDirectory)
+    private static bool TryClassifyDirectory(string path, out bool isDirectory, out bool isLink)
     {
         isDirectory = false;
+        isLink = false;
         try
         {
-            return ClassifyDirectory(path, out isDirectory);
+            return ClassifyDirectory(path, out isDirectory, out isLink);
         }
         catch (FileNotFoundException)
         {
@@ -218,11 +243,13 @@ internal static class GtkFolderRootEntries
     /// <summary>Reads a child's attributes, following a non-directory link if needed.</summary>
     /// <param name="path">The child path.</param>
     /// <param name="isDirectory">Whether the child identifies a directory.</param>
+    /// <param name="isLink">Whether the child is a symbolic link.</param>
     /// <returns>Whether the child could be classified.</returns>
-    private static bool ClassifyDirectory(string path, out bool isDirectory)
+    private static bool ClassifyDirectory(string path, out bool isDirectory, out bool isLink)
     {
         var attributes = File.GetAttributes(path);
-        if ((attributes & FileAttributes.ReparsePoint) == 0 || (attributes & FileAttributes.Directory) != 0)
+        isLink = (attributes & FileAttributes.ReparsePoint) != 0;
+        if (!isLink || (attributes & FileAttributes.Directory) != 0)
         {
             isDirectory = (attributes & FileAttributes.Directory) != 0;
             return true;
