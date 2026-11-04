@@ -36,8 +36,9 @@ internal static partial class UnixFolderDialogRootEntries
     /// <param name="children">The sorted child directories.</param>
     /// <param name="hasLinks">Whether visible links were encountered.</param>
     /// <param name="afterOpen">An optional action after opening the stream, used to test replacement races.</param>
+    /// <param name="afterRead">An optional action after enumeration, used to test replacement races.</param>
     /// <returns>Whether enumeration succeeded or the folder was absent.</returns>
-    internal static bool Read(string folder, bool showHidden, out string[] children, out bool hasLinks, Action? afterOpen = null)
+    internal static bool Read(string folder, bool showHidden, out string[] children, out bool hasLinks, Action? afterOpen = null, Action? afterRead = null)
     {
         Microsoft.Win32.UnixFileSystemPath.Validate(folder);
         hasLinks = false;
@@ -52,12 +53,17 @@ internal static partial class UnixFolderDialogRootEntries
         var success = false;
         try
         {
-            afterOpen?.Invoke();
-            success = ReadEntries(directory, folder, showHidden, paths, out hasLinks);
-            if (success)
+            var initial = UnixFolderSnapshotIdentity.Compare(directory, folder);
+            if (initial is UnixFolderSnapshotIdentity.Match.Current or UnixFolderSnapshotIdentity.Match.Unsupported)
             {
-                var identity = UnixFolderSnapshotIdentity.Compare(directory, folder);
-                success = identity is UnixFolderSnapshotIdentity.Match.Current or UnixFolderSnapshotIdentity.Match.Unsupported;
+                afterOpen?.Invoke();
+                success = ReadEntries(directory, folder, showHidden, initial == UnixFolderSnapshotIdentity.Match.Current, paths, out hasLinks);
+                afterRead?.Invoke();
+                if (success)
+                {
+                    var identity = UnixFolderSnapshotIdentity.Compare(directory, folder);
+                    success = AcceptFinalIdentity(initial, identity);
+                }
             }
         }
         finally
@@ -74,6 +80,14 @@ internal static partial class UnixFolderDialogRootEntries
 
         return success;
     }
+
+    /// <summary>Checks whether a final identity outcome is sufficient for the chosen classification mode.</summary>
+    /// <param name="initial">The initial identity outcome.</param>
+    /// <param name="final">The final identity outcome.</param>
+    /// <returns>Whether the snapshot can be published.</returns>
+    internal static bool AcceptFinalIdentity(UnixFolderSnapshotIdentity.Match initial, UnixFolderSnapshotIdentity.Match final) =>
+        (initial == UnixFolderSnapshotIdentity.Match.Current && final == UnixFolderSnapshotIdentity.Match.Current) ||
+        (initial == UnixFolderSnapshotIdentity.Match.Unsupported && final is UnixFolderSnapshotIdentity.Match.Current or UnixFolderSnapshotIdentity.Match.Unsupported);
 
     /// <summary>Decodes a borrowed, null-terminated raw filename strictly as UTF-8.</summary>
     /// <param name="entry">The native directory entry.</param>
@@ -115,12 +129,19 @@ internal static partial class UnixFolderDialogRootEntries
     /// <param name="directory">The open stream.</param>
     /// <param name="folder">The parent path.</param>
     /// <param name="showHidden">Whether dot-prefixed names are included.</param>
+    /// <param name="relative">Whether entries can be classified relative to the stream.</param>
     /// <param name="paths">Receives child directories.</param>
     /// <param name="hasLinks">Whether a visible link was observed.</param>
     /// <returns>Whether the stream and classifications succeeded.</returns>
-    private static bool ReadEntries(nint directory, string folder, bool showHidden, List<string> paths, out bool hasLinks)
+    private static bool ReadEntries(nint directory, string folder, bool showHidden, bool relative, List<string> paths, out bool hasLinks)
     {
         hasLinks = false;
+        var descriptor = relative ? UnixFolderSnapshotIdentity.GetDescriptor(directory) : -1;
+        if (relative && descriptor < 0)
+        {
+            return false;
+        }
+
         var darwin = OperatingSystem.IsMacOS();
         while (true)
         {
@@ -131,16 +152,53 @@ internal static partial class UnixFolderDialogRootEntries
             }
 
             var name = DecodeName(entry, darwin);
-            if (name is null || name is "." or ".." || (!showHidden && name.StartsWith('.')))
+            if (name is null || !IsVisible(name, showHidden))
             {
                 continue;
             }
 
-            if (!TryAdd(Path.Combine(folder, name), paths, ref hasLinks))
+            var path = Path.Combine(folder, name);
+            var classified = relative
+                ? TryAddRelative(descriptor, directory, folder, name, path, paths, ref hasLinks)
+                : TryAdd(path, paths, ref hasLinks);
+            if (!classified)
             {
                 return false;
             }
         }
+    }
+
+    /// <summary>Checks whether a decoded name should be considered for the tree.</summary>
+    /// <param name="name">The decoded child name.</param>
+    /// <param name="showHidden">Whether dot-prefixed names are shown.</param>
+    /// <returns>Whether the name is visible.</returns>
+    private static bool IsVisible(string name, bool showHidden) =>
+        name is not ("." or "..") && (showHidden || !name.StartsWith('.'));
+
+    /// <summary>Adds a child classified relative to its already-open parent.</summary>
+    /// <param name="descriptor">The borrowed parent descriptor.</param>
+    /// <param name="directory">The borrowed directory stream.</param>
+    /// <param name="parent">The lexical parent path.</param>
+    /// <param name="name">The decoded child name.</param>
+    /// <param name="path">The lexical result path.</param>
+    /// <param name="paths">The collected directory paths.</param>
+    /// <param name="hasLinks">Whether a visible link was observed.</param>
+    /// <returns>Whether classification succeeded.</returns>
+    private static bool TryAddRelative(int descriptor, nint directory, string parent, string name, string path, List<string> paths, ref bool hasLinks)
+    {
+        if (!UnixFolderSnapshotIdentity.TryClassify(descriptor, directory, parent, name, out var isDirectory, out var isLink))
+        {
+            return false;
+        }
+
+        hasLinks |= isLink;
+        if (!isDirectory)
+        {
+            return true;
+        }
+
+        paths.Add(path);
+        return true;
     }
 
     /// <summary>Reads one native directory entry.</summary>

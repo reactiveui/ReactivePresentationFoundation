@@ -78,6 +78,9 @@ public sealed class FolderDialogRootPathTests
         {
             var link = Path.Combine(root.FullName, "link");
             var destination = Path.Combine(target.FullName, "destination");
+            var fileTarget = Path.Combine(target.FullName, "file");
+            await File.WriteAllTextAsync(fileTarget, string.Empty);
+            _ = File.CreateSymbolicLink(Path.Combine(root.FullName, "file-link"), fileTarget);
             _ = Directory.CreateSymbolicLink(link, destination);
             await Assert.That(FolderDialogRootEntries.Read(root.FullName, true, out var children, out _)).IsTrue();
             await Assert.That(children.Length).IsEqualTo(0);

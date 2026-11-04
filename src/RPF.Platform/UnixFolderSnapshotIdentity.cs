@@ -48,6 +48,11 @@ internal static partial class UnixFolderSnapshotIdentity
         }
     }
 
+    /// <summary>Gets the descriptor borrowed from an open directory stream.</summary>
+    /// <param name="directory">The stream.</param>
+    /// <returns>The borrowed descriptor, or minus one.</returns>
+    internal static int GetDescriptor(nint directory) => NativeMethods.DirectoryDescriptor(directory);
+
     /// <summary>Compares Linux device and inode values using the fixed statx ABI.</summary>
     /// <param name="descriptor">The directory file descriptor.</param>
     /// <param name="path">The directory path.</param>
@@ -125,6 +130,10 @@ internal static partial class UnixFolderSnapshotIdentity
         [FieldOffset(0)]
         private readonly uint _mask;
 
+        /// <summary>The file type and mode.</summary>
+        [FieldOffset(28)]
+        private readonly ushort _mode;
+
         /// <summary>The inode.</summary>
         [FieldOffset(32)]
         private readonly ulong _inode;
@@ -139,6 +148,9 @@ internal static partial class UnixFolderSnapshotIdentity
 
         /// <summary>Gets the returned field mask.</summary>
         internal uint Mask => _mask;
+
+        /// <summary>Gets the file type and mode.</summary>
+        internal ushort Mode => _mode;
 
         /// <summary>Gets the inode.</summary>
         internal ulong Inode => _inode;
@@ -158,12 +170,19 @@ internal static partial class UnixFolderSnapshotIdentity
         [FieldOffset(0)]
         private readonly int _device;
 
+        /// <summary>The file type and mode.</summary>
+        [FieldOffset(4)]
+        private readonly ushort _mode;
+
         /// <summary>The inode.</summary>
         [FieldOffset(8)]
         private readonly ulong _inode;
 
         /// <summary>Gets the containing device.</summary>
         internal int Device => _device;
+
+        /// <summary>Gets the file type and mode.</summary>
+        internal ushort Mode => _mode;
 
         /// <summary>Gets the inode.</summary>
         internal ulong Inode => _inode;
