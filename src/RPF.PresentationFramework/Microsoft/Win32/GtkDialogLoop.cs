@@ -37,7 +37,7 @@ internal static class GtkDialogLoop
     /// <returns>The selected response identifier.</returns>
     internal static int Run(nint dialog, Action? checkCallback = null, GtkDialogOwnerLifetime? lifetime = null)
     {
-        var frame = new DispatcherFrame();
+        var frame = new DispatcherFrame(exitWhenRequested: false, exitOnShutdown: true);
         lifetime?.AddFrame(frame);
         var state = new ResponseState(frame);
         ResponseHandler handler = (_, value, _) => state.OnResponse(value);

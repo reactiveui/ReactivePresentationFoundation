@@ -9,6 +9,9 @@ public class DispatcherFrame : DispatcherObject
     /// <summary>Determines whether dispatcher exit requests end this frame.</summary>
     private readonly bool _exitWhenRequested;
 
+    /// <summary>Determines whether shutdown ends a noncooperative native-dialog frame.</summary>
+    private readonly bool _exitOnShutdown;
+
     /// <summary>Stores the explicitly requested continuation state.</summary>
     private bool _continue = true;
 
@@ -20,12 +23,25 @@ public class DispatcherFrame : DispatcherObject
 
     /// <summary>Initializes a new instance of the <see cref="DispatcherFrame"/> class.</summary>
     /// <param name="exitWhenRequested">Whether dispatcher exit requests end this frame.</param>
-    public DispatcherFrame(bool exitWhenRequested) => _exitWhenRequested = exitWhenRequested;
+    public DispatcherFrame(bool exitWhenRequested)
+        : this(exitWhenRequested, false)
+    {
+    }
+
+    /// <summary>Initializes a new instance of the <see cref="DispatcherFrame"/> class for a native dialog.</summary>
+    /// <param name="exitWhenRequested">Whether dispatcher exit requests end this frame.</param>
+    /// <param name="exitOnShutdown">Whether dispatcher shutdown ends this frame.</param>
+    internal DispatcherFrame(bool exitWhenRequested, bool exitOnShutdown)
+    {
+        _exitWhenRequested = exitWhenRequested;
+        _exitOnShutdown = exitOnShutdown;
+    }
 
     /// <summary>Gets or sets whether this frame continues processing work.</summary>
     public bool Continue
     {
-        get => Volatile.Read(ref _continue) && (!_exitWhenRequested || !Dispatcher.ShouldExitFrame);
+        get => Volatile.Read(ref _continue) && (!_exitWhenRequested || !Dispatcher.ShouldExitFrame)
+            && (!_exitOnShutdown || !Dispatcher.HasShutdownStarted);
         set
         {
             Volatile.Write(ref _continue, value);

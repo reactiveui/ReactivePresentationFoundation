@@ -13,6 +13,9 @@ public sealed class GtkDialogParentLifecycleTests
     /// <summary>The deferred callback arrives after two owner pump iterations.</summary>
     private const int DeferredPumpCount = 2;
 
+    /// <summary>The maximum wait for an isolated owner thread.</summary>
+    private const int TimeoutSeconds = 10;
+
     /// <summary>A pending export pumps the owner and retains the lease until the parent is disposed.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
@@ -33,6 +36,50 @@ public sealed class GtkDialogParentLifecycleTests
         await Assert.That(pumps).IsEqualTo(DeferredPumpCount);
         await Assert.That(disposedBefore).IsEqualTo(0);
         await Assert.That(disposedAfter).IsEqualTo(1);
+    }
+
+    /// <summary>A dispatcher frame exit request does not abandon a pending native parent export.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task ExportContinuesAfterExitAllFrames()
+    {
+        var host = new ExportHost { Token = "wayland-handle", CompleteAfterPumps = DeferredPumpCount, ExitOnFirstPump = true };
+        var (created, pumps, disposals) = await RunWithOwner(host, owner =>
+        {
+            using var parent = CreateParent(owner);
+            return (parent is not null, host.ExportPumps, host.Lease.DisposeCount);
+        });
+
+        await Assert.That(created).IsTrue();
+        await Assert.That(pumps).IsEqualTo(DeferredPumpCount);
+        await Assert.That(disposals).IsEqualTo(0);
+        await Assert.That(host.Lease.DisposeCount).IsEqualTo(1);
+    }
+
+    /// <summary>A dispatcher shutdown still terminates an incomplete parent export.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task ShutdownTerminatesExport()
+    {
+        var host = new ExportHost { ShutdownOnFirstPump = true };
+        var (failure, pumps, disposals) = await RunWithOwner(host, owner =>
+        {
+            Exception? failure = null;
+            try
+            {
+                CreateParent(owner)?.Dispose();
+            }
+            catch (TargetInvocationException exception)
+            {
+                failure = exception.InnerException;
+            }
+
+            return (failure, host.ExportPumps, host.Lease.DisposeCount);
+        }).WaitAsync(TimeSpan.FromSeconds(TimeoutSeconds));
+
+        await Assert.That(failure).IsTypeOf<InvalidOperationException>();
+        await Assert.That(pumps).IsEqualTo(1);
+        await Assert.That(disposals).IsEqualTo(1);
     }
 
     /// <summary>An unsupported export returns no parent without pumping the host.</summary>
@@ -192,6 +239,12 @@ public sealed class GtkDialogParentLifecycleTests
         /// <summary>Gets or sets whether to close the owner on the first export pump.</summary>
         internal bool CloseOnPump { get; set; }
 
+        /// <summary>Gets or sets whether to request dispatcher frame exit on the first export pump.</summary>
+        internal bool ExitOnFirstPump { get; set; }
+
+        /// <summary>Gets or sets whether to shut down the dispatcher on the first export pump.</summary>
+        internal bool ShutdownOnFirstPump { get; set; }
+
         /// <summary>Gets or sets the owner close action.</summary>
         internal Action? OnClose { get; set; }
 
@@ -233,6 +286,16 @@ public sealed class GtkDialogParentLifecycleTests
             }
 
             ExportPumps++;
+            if (ExitOnFirstPump && ExportPumps == 1)
+            {
+                System.Windows.Threading.Dispatcher.ExitAllFrames();
+            }
+
+            if (ShutdownOnFirstPump && ExportPumps == 1)
+            {
+                System.Windows.Threading.Dispatcher.CurrentDispatcher.InvokeShutdown();
+            }
+
             if (CloseOnPump)
             {
                 OnClose?.Invoke();

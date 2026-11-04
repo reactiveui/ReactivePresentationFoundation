@@ -44,7 +44,7 @@ internal sealed class GtkDialogParent(IDisposable lease, string handle) : IDispo
         }
 
         string? handle = null;
-        var frame = new DispatcherFrame();
+        var frame = new DispatcherFrame(exitWhenRequested: false, exitOnShutdown: true);
         lifetime?.AddFrame(frame);
         IDisposable? lease = null;
         try
