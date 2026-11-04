@@ -89,6 +89,10 @@ public sealed partial class FileDialogNativeTests
                 {
                     folderTests = VerifyFolderRootTreeScenario();
                 }
+                else if (Environment.GetEnvironmentVariable("RPF_FOLDER_NAME_FOCUSED_TESTS") == "1")
+                {
+                    folderTests = VerifyFocusedFolderNames();
+                }
                 else
                 {
                     folderTests = ExecuteNativeScenarios();

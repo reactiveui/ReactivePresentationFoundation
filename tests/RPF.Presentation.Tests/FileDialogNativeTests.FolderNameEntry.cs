@@ -13,6 +13,26 @@ public sealed partial class FileDialogNativeTests
     /// <summary>The native filename-selection method.</summary>
     private const string SetFileNameMethod = "SetFileName";
 
+    /// <summary>Runs the name-entry scenarios independently of other native chooser scenarios.</summary>
+    /// <returns>The assertion task.</returns>
+    private static async Task VerifyFocusedFolderNames()
+    {
+        var root = Directory.CreateTempSubdirectory("rpf-native-folder-names-");
+        try
+        {
+            var initialName = Directory.CreateDirectory(Path.Combine(root.FullName, "initial folder")).FullName;
+            var initialDirectory = Directory.CreateDirectory(Path.Combine(root.FullName, "displayed folder")).FullName;
+            var names = VerifyFolderNameEntry(root.FullName, initialName, initialDirectory);
+            var multipleNames = VerifyFolderMultiName(root.FullName);
+            await names;
+            await multipleNames;
+        }
+        finally
+        {
+            root.Delete(recursive: true);
+        }
+    }
+
     /// <summary>Starts the native path scenarios on the GTK owner thread.</summary>
     /// <param name="root">The temporary root.</param>
     /// <param name="initialName">An existing folder outside the displayed directory.</param>

@@ -135,24 +135,7 @@ internal sealed class GtkFolderNameEntry
             return CurrentFolder(chooser) is { } folder ? [folder] : [];
         }
 
-        GtkFileSystemPath.Validate(text);
-        var baseFolder = CurrentFolder(chooser) ?? Environment.CurrentDirectory;
-        var literal = Path.GetFullPath(text, baseFolder);
-        if (!FolderDialogNameSyntax.TryParseQuotedNames(text, out var names))
-        {
-            return [literal];
-        }
-
-        var count = _multiselect ? names.Length : 1;
-        var paths = new List<string>(count);
-        for (var index = 0; index < count; index++)
-        {
-            var name = names[index];
-            GtkFileSystemPath.Validate(name);
-            paths.Add(Path.GetFullPath(name, baseFolder));
-        }
-
-        return paths;
+        return GtkFolderEntryResolver.Resolve(text, CurrentFolder(chooser), _multiselect);
     }
 
     /// <summary>Gets and releases the chooser's current folder.</summary>
