@@ -154,6 +154,7 @@ public sealed class PlatformWpfWindow : IPopupWindowHost, IWin32WindowHost, IWin
         _pointerMoved = pointer => DispatchPointerMove(new(pointer.X / _scale, pointer.Y / _scale));
         _pointerPressed = pointer => DispatchPointerPress(new(pointer.X / _scale, pointer.Y / _scale));
         _pointerReleased = pointer => _input.PointerReleased(new(pointer.X / _scale, pointer.Y / _scale));
+        _window.IsEnabledChanged += OnEnabledChanged;
     }
 
     /// <summary>Gets the is open.</summary>
@@ -337,6 +338,7 @@ public sealed class PlatformWpfWindow : IPopupWindowHost, IWin32WindowHost, IWin
 
         _hasClientLayout = false;
         IsOpen = true;
+        SynchronizeInputSuppression();
         ApplyApplicationIcon();
         Topmost = _window.Topmost;
         Pump();
@@ -409,6 +411,7 @@ public sealed class PlatformWpfWindow : IPopupWindowHost, IWin32WindowHost, IWin
         }
 
         IsOpen = false;
+        _window.IsEnabledChanged -= OnEnabledChanged;
         ExceptionDispatchInfo? failure = null;
         CaptureDisposeFailure(_input.Deactivate, ref failure);
         CaptureDisposeFailure(() => ViewportTargetRetirement.Retire(_window), ref failure);
@@ -501,6 +504,7 @@ public sealed class PlatformWpfWindow : IPopupWindowHost, IWin32WindowHost, IWin
 
         _prepared = true;
         IsOpen = true;
+        SynchronizeInputSuppression();
     }
 
     /// <summary>Gets this host's live backend identity only for its owning backend.</summary>
@@ -630,6 +634,29 @@ public sealed class PlatformWpfWindow : IPopupWindowHost, IWin32WindowHost, IWin
         }
 
         _ = ApplyClientSize(_window, size);
+    }
+
+    /// <summary>Updates input admission when the managed window changes its enabled state.</summary>
+    /// <param name="sender">The window.</param>
+    /// <param name="args">The property change.</param>
+    private void OnEnabledChanged(object sender, DependencyPropertyChangedEventArgs args) => SynchronizeInputSuppression();
+
+    /// <summary>Suppresses native packets and retires an active pointer gesture while disabled.</summary>
+    private void SynchronizeInputSuppression()
+    {
+        if (_handle == 0 || _backend is not IInputSuppressionBackend backend)
+        {
+            return;
+        }
+
+        var suppressed = !_window.IsEnabled;
+        backend.SetInputSuppressed(_handle, suppressed);
+        if (!suppressed)
+        {
+            return;
+        }
+
+        _input.PointerCanceled();
     }
 
     /// <summary>Cancels logical input only when native activation actually leaves the host.</summary>

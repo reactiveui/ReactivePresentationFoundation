@@ -23,14 +23,30 @@ internal sealed class InputQueue
     /// <summary>Whether input was discarded since the last read.</summary>
     private bool _overflow;
 
+    /// <summary>Whether newly received native input is discarded.</summary>
+    private bool _suppressed;
+
     /// <summary>Gets the number of pending packets.</summary>
     internal int Count { get; private set; }
+
+    /// <summary>Changes whether input is admitted and discards pending packets when suppression begins.</summary>
+    /// <param name="suppressed">Whether input should be discarded.</param>
+    internal void SetSuppressed(bool suppressed)
+    {
+        if (suppressed && !_suppressed)
+        {
+            Count = 0;
+            _head = 0;
+        }
+
+        _suppressed = suppressed;
+    }
 
     /// <summary>Adds a packet.</summary>
     /// <param name="packet">The packet.</param>
     internal void Push(InputPacket packet)
     {
-        if (_overflow)
+        if (_overflow || _suppressed)
         {
             return;
         }
