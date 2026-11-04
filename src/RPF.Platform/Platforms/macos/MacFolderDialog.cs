@@ -159,7 +159,8 @@ internal static class MacFolderDialog
             return RunApplicationModal(panel, accessory, ownerClosed);
         }
 
-        var frame = new DispatcherFrame();
+        using var sheetFrame = new FolderDialogSheetFrame();
+        var frame = sheetFrame.Frame;
         var completion = new FolderDialogCompletion(() => frame.Continue = false);
         using var registration = ownerClosed.Register(static state => ((DispatcherFrame)state!).Continue = false, frame);
         void Complete(nint result) => completion.Complete(result == (nint)NSModalResponse.OK);
@@ -182,8 +183,7 @@ internal static class MacFolderDialog
             started = true;
             panel.BeginSheet(owner, Complete);
 
-            timer.Start();
-            Dispatcher.PushFrame(frame);
+            sheetFrame.Run(timer);
 
             // AppKit may still show a completed sheet until it is explicitly ordered out.
             var accepted = completion.Finish(() => panel.OrderOut(null));

@@ -114,6 +114,30 @@ public sealed class DispatcherLifetimeTests
         await Assert.That(rejected).IsTrue();
     }
 
+    /// <summary>A shutdown-started handler cannot open a new guarded native operation reentrantly.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task StartingShutdownRejectsReentrantScope()
+    {
+        var dispatcher = new Dispatcher();
+        var rejected = false;
+        dispatcher.ShutdownStarted += (_, _) =>
+        {
+            try
+            {
+                using var scope = DispatcherLifetime.PreventShutdown(dispatcher);
+            }
+            catch (InvalidOperationException)
+            {
+                rejected = true;
+            }
+        };
+
+        dispatcher.InvokeShutdown();
+        await Assert.That(rejected).IsTrue();
+        await Assert.That(dispatcher.HasShutdownFinished).IsTrue();
+    }
+
     /// <summary>Attempts shutdown while recording whether live owner work prevents it.</summary>
     /// <param name="dispatcher">The protected dispatcher.</param>
     /// <returns>Whether shutdown was rejected before commitment.</returns>

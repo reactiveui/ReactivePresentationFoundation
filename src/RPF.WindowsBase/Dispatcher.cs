@@ -326,7 +326,7 @@ public sealed partial class Dispatcher
         VerifyAccess();
         lock (_gate)
         {
-            if (_shutdownStarted)
+            if (_startingShutdown)
             {
                 throw new InvalidOperationException(ShutdownMessage);
             }
