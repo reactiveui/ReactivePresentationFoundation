@@ -38,4 +38,8 @@ internal sealed class OpenTypeFontData
     /// <param name="maximumDecodedCharacters">The positive budget in total decoded UTF-16 code units.</param>
     /// <returns>The immutable raw name-table snapshot.</returns>
     internal OpenTypeFontNames ReadNames(int maximumDecodedCharacters) => OpenTypeFontNames.Parse(_bytes, maximumDecodedCharacters);
+
+    /// <summary>Inspects existing default-instance vertical metrics without synthesizing missing data.</summary>
+    /// <returns>The immutable raw vertical metrics, or null when both vertical tables are absent.</returns>
+    internal OpenTypeVerticalMetrics? ReadVerticalMetrics() => OpenTypeVerticalMetrics.Parse(_bytes);
 }

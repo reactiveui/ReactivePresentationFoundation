@@ -118,6 +118,33 @@ preferred family/face IDs, or implement WPF localization/fallback dictionaries.
 Layouts follow the OpenType
 [name table](https://learn.microsoft.com/en-us/typography/opentype/spec/name).
 
+## Raw vertical metrics
+
+`OpenTypeFontData.ReadVerticalMetrics()` reads the optional `vhea`/`vmtx` pair.
+When both are absent it returns null; an orphaned table is malformed. The
+reader validates supported `maxp` layouts and a nonzero glyph count, the full
+36-byte `vhea` header, zero reserved/metric-format fields, long-metric counts,
+and the complete required metric arrays. Standalone metadata fixtures need
+only `maxp`, `vhea` and `vmtx`; no outline or horizontal tables are consumed.
+
+Both `vhea` 1.0 (`0x00010000`) and 1.1 (`0x00011000`) are supported. Version 1.0
+has a reserved zero line-gap field; version 1.1 exposes its signed typographic
+line gap. Header line fields and declared extrema remain raw. Extrema are not
+verified against glyph outlines.
+
+Advance heights remain unsigned design units and top side bearings signed
+design units. For glyphs beyond the long-metric array, the last advance is
+repeated and bearings come from the trailing short array. The immutable
+expanded arrays are bounded by the 16-bit glyph count, including the maximum
+65,535-glyph case. Accessors reject out-of-range indices; input bytes are not
+retained.
+
+This slice does not synthesize absent vertical metrics, evaluate `VORG` or CFF
+vertical origins, derive bottom bearings from glyph boxes, apply variations,
+or implement public `GlyphTypeface` APIs. Layouts follow OpenType
+[vhea](https://learn.microsoft.com/en-us/typography/opentype/spec/vhea) and
+[vmtx](https://learn.microsoft.com/en-us/typography/opentype/spec/vmtx).
+
 The focused TUnit executable source-links the production reader, so the
 synthetic fixtures test the actual implementation without exposing internals.
 Fixtures contain only the five tables read by this foundation; they are not
