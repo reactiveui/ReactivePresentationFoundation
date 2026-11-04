@@ -52,7 +52,7 @@ RPF supplies `Microsoft.Win32.OpenFileDialog` and `SaveFileDialog` in the canoni
 
 Derived `CommonDialog` implementations can run when the dispatcher shuts down during or before presentation, as in WPF 10.0.13. Windows item dialogs also no longer acquire a shutdown-prevention scope. Built-in Unix item dialogs still require a live dispatcher for their managed modal loops, so their shutdown behavior remains different from WPF.
 
-GTK chooser and validation loops, and the Wayland parent-export wait, continue across `Dispatcher.ExitAllFrames()` requests. A real GTK chooser was exercised under isolated Xvfb, and portable tests cover parent export and dispatcher shutdown. The parent-export test uses a simulated host; native Wayland export under this specific exit request and Cocoa sheet behavior remain unverified.
+GTK chooser and validation loops, and the Wayland parent-export wait, continue across `Dispatcher.ExitAllFrames()` requests. A real GTK chooser was exercised under isolated Xvfb. On headless Weston, an owned Wayland chooser remained visible after the request, as did a save confirmation within an outer dispatcher frame; the outer frame exited after the dialog completed. Portable tests cover parent export and dispatcher shutdown. The parent-export test uses a simulated host; native Wayland export under this specific exit request and Cocoa sheet behavior remain unverified.
 
 On Fedora, install the GTK 3 runtime (`sudo dnf install gtk3`). The backend uses the system GTK file chooser through C# interop; it requires an accessible X11 or Wayland display. GTK was already installed on the Fedora 45 validation machine. No external dialog executable is required.
 

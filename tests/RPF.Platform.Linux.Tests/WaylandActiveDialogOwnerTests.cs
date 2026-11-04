@@ -97,7 +97,7 @@ public sealed partial class WaylandActiveDialogOwnerTests
     }
 
     /// <summary>Requires isolated GTK and RPF storage without changing the process environment.</summary>
-    private static void VerifyIsolation()
+    internal static void VerifyIsolation()
     {
         if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("WAYLAND_DISPLAY")) ||
             Environment.GetEnvironmentVariable("GDK_BACKEND") != "wayland" ||
