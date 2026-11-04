@@ -260,7 +260,7 @@ public sealed partial class GtkFolderCustomPlacesProbeTests
             await Assert.That(started.Wait(Timeout)).IsTrue();
             Environment.CurrentDirectory = second.FullName;
             release.Set();
-            await Assert.That(await TakeAsync(probe)).IsEquivalentTo([FirstPath], CollectionOrdering.Matching);
+            await Assert.That(await TakeAsync(probe)).IsEquivalentTo([System.IO.Path.Combine(first.FullName, FirstPath)], CollectionOrdering.Matching);
         }
         finally
         {

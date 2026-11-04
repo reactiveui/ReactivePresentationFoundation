@@ -14,6 +14,9 @@ public sealed class FolderCustomPlacesTests
     /// <summary>Delay between worker completion checks.</summary>
     private const int PollMilliseconds = 20;
 
+    /// <summary>The name of the first shortcut fixture.</summary>
+    private const string FirstName = "first";
+
     /// <summary>Number of existing entries, including the repeated shortcut.</summary>
     private const int ExpectedPlaceCount = 3;
 
@@ -27,10 +30,15 @@ public sealed class FolderCustomPlacesTests
     {
         await Assert.That(RuntimeFeature.IsDynamicCodeSupported).IsFalse();
         var root = Directory.CreateTempSubdirectory("rpf-places-aot-");
-        var first = Directory.CreateDirectory(Path.Combine(root.FullName, "first")).FullName;
+        var physical = Directory.CreateDirectory(Path.Combine(root.FullName, "physical")).FullName;
+        var deep = Directory.CreateDirectory(Path.Combine(physical, "deep")).FullName;
+        var first = Directory.CreateDirectory(Path.Combine(physical, FirstName)).FullName;
+        _ = Directory.CreateDirectory(Path.Combine(root.FullName, FirstName));
+        _ = Directory.CreateSymbolicLink(Path.Combine(root.FullName, "alias"), deep);
+        var firstInput = Path.Combine(root.FullName, "alias", "..", FirstName);
         var second = Directory.CreateDirectory(Path.Combine(root.FullName, "second")).FullName;
         using var probe = new GtkFolderCustomPlacesProbe(
-            [new(first), new(Path.Combine(root.FullName, "missing")), new(second), new(first)]);
+            [new(firstInput), new(Path.Combine(root.FullName, "missing", "..", FirstName)), new(second), new(firstInput)]);
         try
         {
             var start = Stopwatch.GetTimestamp();

@@ -49,24 +49,7 @@ internal static class FolderDialogPlaces
         var path = KnownFolders.TryGetValue(place.KnownFolder, out var folder)
             ? Environment.GetFolderPath(folder, Environment.SpecialFolderOption.DoNotVerify)
             : place.Path;
-        UnixFileSystemPath.Validate(path);
-        if (string.IsNullOrEmpty(path))
-        {
-            return null;
-        }
-
-        if (!Path.IsPathFullyQualified(path) && currentDirectoryError is not null)
-        {
-            return null;
-        }
-
-        var anchored = Path.IsPathFullyQualified(path) ? path : Path.Combine(currentDirectory, path);
-        if (!Directory.Exists(anchored))
-        {
-            return null;
-        }
-
-        return Path.IsPathFullyQualified(path) ? path : Path.GetFullPath(anchored);
+        return ResolvePath(path, currentDirectory, currentDirectoryError);
     }
 
     /// <summary>Returns existing directories in the order supplied by the caller.</summary>
@@ -85,10 +68,10 @@ internal static class FolderDialogPlaces
             var path = KnownFolders.TryGetValue(place.KnownFolder, out var folder)
                 ? Environment.GetFolderPath(folder, Environment.SpecialFolderOption.DoNotVerify)
                 : place.Path;
-            UnixFileSystemPath.Validate(path);
-            if (Directory.Exists(path))
+            var resolved = ResolvePath(path, null, null);
+            if (resolved is not null)
             {
-                paths.Add(Path.IsPathFullyQualified(path) ? path : Path.GetFullPath(path));
+                paths.Add(resolved);
             }
         }
 
@@ -108,4 +91,55 @@ internal static class FolderDialogPlaces
     /// <returns>The selected path, or null for the title or an invalid index.</returns>
     internal static string? Select(string[] paths, nint menuIndex) =>
         menuIndex > 0 && menuIndex <= paths.Length ? paths[(int)(menuIndex - 1)] : null;
+
+    /// <summary>Resolves a custom place without redirecting Unix parent traversal across links.</summary>
+    /// <param name="path">The supplied path.</param>
+    /// <param name="currentDirectory">The captured base directory, or null for the current process directory.</param>
+    /// <param name="currentDirectoryError">A captured failure to obtain the process directory.</param>
+    /// <returns>The existing directory for the native menu, or null.</returns>
+    private static string? ResolvePath(string? path, string? currentDirectory, ExceptionDispatchInfo? currentDirectoryError)
+    {
+        UnixFileSystemPath.Validate(path);
+        if (string.IsNullOrEmpty(path))
+        {
+            return null;
+        }
+
+        var absolute = Path.IsPathFullyQualified(path);
+        if (!absolute && currentDirectoryError is not null)
+        {
+            return null;
+        }
+
+        var anchored = !absolute && currentDirectory is not null ? Path.Combine(currentDirectory, path) : path;
+        return OperatingSystem.IsWindows()
+            ? ResolveWindowsPath(path, anchored, absolute)
+            : ResolveUnixPath(path, anchored, absolute);
+    }
+
+    /// <summary>Retains the existing Windows custom-place normalization behavior.</summary>
+    /// <param name="path">The supplied path.</param>
+    /// <param name="anchored">The path anchored to its captured base.</param>
+    /// <param name="absolute">Whether the supplied path is absolute.</param>
+    /// <returns>The existing directory, or null.</returns>
+    private static string? ResolveWindowsPath(string path, string anchored, bool absolute)
+    {
+        if (!Directory.Exists(anchored))
+        {
+            return null;
+        }
+
+        return absolute ? path : Path.GetFullPath(anchored);
+    }
+
+    /// <summary>Resolves Unix parent components while preserving equivalent absolute spelling.</summary>
+    /// <param name="path">The supplied path.</param>
+    /// <param name="anchored">The path anchored to its captured base.</param>
+    /// <param name="absolute">Whether the supplied path is absolute.</param>
+    /// <returns>The existing directory, or null.</returns>
+    private static string? ResolveUnixPath(string path, string anchored, bool absolute)
+    {
+        var resolved = UnixFileSystemPath.ResolveDirectoryHint(anchored);
+        return resolved is not null && absolute && string.Equals(resolved, Path.GetFullPath(path), StringComparison.Ordinal) ? path : resolved;
+    }
 }

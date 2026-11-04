@@ -1,6 +1,6 @@
 # Folder-link Native AOT validation
 
-This focused TUnit fixture links the production Unix path, folder-selection, root-probe, initial-directory resolution, custom-place preparation, Cocoa startup preflight, watcher-monitor, watch-preparation and bounded cleanup-worker code. It checks symbolic-link resolution and typed parent traversal, discovers an existing folder root, resolves an initial-directory fallback, prepares existing custom places in order while skipping a missing path, resolves a remembered folder and custom place through the Cocoa preflight, verifies that watcher cleanup can run on a worker, and prepares a filesystem watch with identity samples while dynamic code is unavailable.
+This focused TUnit fixture links the production Unix path, folder-selection, root-probe, initial-directory resolution, custom-place preparation, Cocoa startup preflight, watcher-monitor, watch-preparation and bounded cleanup-worker code. It checks symbolic-link resolution and typed parent traversal, discovers an existing folder root, resolves an initial-directory fallback, prepares GTK custom places in order through a symbolic-link parent while skipping a missing intermediate, resolves a remembered folder and a matching custom place through the Cocoa preflight, verifies that watcher cleanup can run on a worker, and prepares a filesystem watch with identity samples while dynamic code is unavailable.
 
 ```sh
 dotnet publish validation/FolderLinkAot/FolderLinkAot.csproj -c Release -r linux-x64 --self-contained true

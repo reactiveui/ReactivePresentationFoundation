@@ -11,6 +11,9 @@ namespace RPF.Presentation.Tests;
 /// <summary>Exercises real GTK chooser windows on an isolated Linux display.</summary>
 public sealed partial class FileDialogNativeTests
 {
+    /// <summary>The first shortcut name in the native fixture.</summary>
+    private const string FirstPlaceName = "first";
+
     /// <summary>Checks background custom-place preparation and native shortcut installation.</summary>
     /// <returns>The assertion task.</returns>
     private static async Task VerifyFocusedCustomPlaces()
@@ -18,10 +21,15 @@ public sealed partial class FileDialogNativeTests
         var root = Directory.CreateTempSubdirectory("rpf-custom-places-");
         try
         {
-            var first = Directory.CreateDirectory(Path.Combine(root.FullName, "first")).FullName;
+            var physical = Directory.CreateDirectory(Path.Combine(root.FullName, "physical")).FullName;
+            var deep = Directory.CreateDirectory(Path.Combine(physical, "deep")).FullName;
+            var first = Directory.CreateDirectory(Path.Combine(physical, FirstPlaceName)).FullName;
+            _ = Directory.CreateDirectory(Path.Combine(root.FullName, FirstPlaceName));
+            _ = Directory.CreateSymbolicLink(Path.Combine(root.FullName, "alias"), deep);
+            var firstInput = Path.Combine(root.FullName, "alias", "..", FirstPlaceName);
             var second = Directory.CreateDirectory(Path.Combine(root.FullName, "second")).FullName;
-            var shown = ExerciseCustomPlaces(root.FullName, first, second, cancelWhileBlocked: false);
-            var cancelled = ExerciseCustomPlaces(root.FullName, first, second, cancelWhileBlocked: true);
+            var shown = ExerciseCustomPlaces(root.FullName, firstInput, second, cancelWhileBlocked: false);
+            var cancelled = ExerciseCustomPlaces(root.FullName, firstInput, second, cancelWhileBlocked: true);
             await Assert.That(shown.Accepted).IsFalse();
             await Assert.That(shown.Ticks >= BlockedResponsiveTicks).IsTrue();
             await Assert.That(shown.WorkerThread).IsTrue();
@@ -59,8 +67,7 @@ public sealed partial class FileDialogNativeTests
         model.CustomPlaces.Add(new(Path.Combine(root, "missing")));
         model.CustomPlaces.Add(new(second));
         Func<Guid, string?, string?> resolver = gate.Resolve;
-        Func<string, bool> exists = Directory.Exists;
-        using var backend = (IDisposable)Activator.CreateInstance(Backend, BindingFlags.Instance | BindingFlags.NonPublic, null, [model, null, null, null, resolver, exists], null)!;
+        using var backend = (IDisposable)Activator.CreateInstance(Backend, BindingFlags.Instance | BindingFlags.NonPublic, null, [model, null, null, null, resolver, null], null)!;
         var state = new CustomPlaceObservation(root, gate, backend, cancelWhileBlocked);
         var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(TickMilliseconds) };
         timer.Tick += state.Tick;

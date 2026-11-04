@@ -270,7 +270,7 @@ public sealed class FolderDialogPreflightTests
         }
     }
 
-    /// <summary>Relative hints and places retain their existing traversal and normalization rules.</summary>
+    /// <summary>Relative hints and places follow physical traversal from the captured process directory.</summary>
     /// <returns>The assertions.</returns>
     [Test]
     public async Task CapturedDirectoryPreservesUnixParentTraversal()
@@ -290,11 +290,14 @@ public sealed class FolderDialogPreflightTests
             _ = Directory.CreateDirectory(Path.Combine(root.FullName, Destination));
             _ = Directory.CreateSymbolicLink(Path.Combine(root.FullName, "alias"), deep);
             var hint = Path.Combine("alias", "..", Destination);
-            var snapshot = FolderDialogPreflightSnapshot.Capture(null, hint, string.Empty, [new(hint)], root.FullName);
+            var place = new FileDialogCustomPlace(hint);
+            var places = new List<FileDialogCustomPlace> { place, new(root.FullName), new(hint) };
+            var snapshot = FolderDialogPreflightSnapshot.Capture(null, hint, string.Empty, places, root.FullName);
+            places.Clear();
             using var job = new FolderDialogPreflight(snapshot, new());
             var result = WaitForResult(job);
             await Assert.That(result?.InitialDirectory).IsEqualTo(destination);
-            await Assert.That(result?.Places).IsEquivalentTo([Path.GetFullPath(Path.Combine(root.FullName, hint))]);
+            await Assert.That(result?.Places).IsEquivalentTo([destination, root.FullName, destination], CollectionOrdering.Matching);
         }
         finally
         {

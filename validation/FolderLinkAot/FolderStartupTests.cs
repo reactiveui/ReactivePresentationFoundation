@@ -15,6 +15,9 @@ public sealed class FolderStartupTests
     /// <summary>Delay between worker completion checks.</summary>
     private const int PollMilliseconds = 20;
 
+    /// <summary>The shortcut directory name in the fixture.</summary>
+    private const string PlaceName = "place";
+
     /// <summary>Maximum time to await the worker.</summary>
     private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(10);
 
@@ -25,11 +28,16 @@ public sealed class FolderStartupTests
     {
         await Assert.That(RuntimeFeature.IsDynamicCodeSupported).IsFalse();
         var root = Directory.CreateTempSubdirectory("rpf-startup-aot-");
-        var shortcut = Directory.CreateDirectory(Path.Combine(root.FullName, "place")).FullName;
+        var physical = Directory.CreateDirectory(Path.Combine(root.FullName, "physical")).FullName;
+        var deep = Directory.CreateDirectory(Path.Combine(physical, "deep")).FullName;
+        var shortcut = Directory.CreateDirectory(Path.Combine(physical, PlaceName)).FullName;
+        _ = Directory.CreateDirectory(Path.Combine(root.FullName, PlaceName));
+        _ = Directory.CreateSymbolicLink(Path.Combine(root.FullName, "alias"), deep);
+        var shortcutInput = Path.Combine(root.FullName, "alias", "..", PlaceName);
         var client = Guid.NewGuid();
         var history = new FolderDialogHistory(new DialogClientStateStore(root.FullName, "folder-startup-aot"));
         history.Remember(client, [shortcut]);
-        var snapshot = FolderDialogPreflightSnapshot.Capture(client, string.Empty, root.FullName, [new FileDialogCustomPlace(shortcut)]);
+        var snapshot = FolderDialogPreflightSnapshot.Capture(client, string.Empty, root.FullName, [new FileDialogCustomPlace(shortcutInput)]);
         using var preflight = new FolderDialogPreflight(snapshot, history);
         try
         {

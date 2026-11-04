@@ -20,7 +20,7 @@ internal sealed class GtkFolderCustomPlacesProbe : IDisposable
     private readonly Func<Guid, string?, string?> _resolvePlace;
 
     /// <summary>The filesystem check, without GTK state.</summary>
-    private readonly Func<string, bool> _directoryExists;
+    private readonly Func<string, bool>? _directoryExists;
 
     /// <summary>The owner-thread current directory used by relative custom places.</summary>
     private readonly string? _currentDirectory;
@@ -61,7 +61,7 @@ internal sealed class GtkFolderCustomPlacesProbe : IDisposable
         _places = [.. snapshot];
         _resolvePlace = resolvePlace ?? GtkKnownFolders.Resolve;
         _currentDirectory = directoryExists is null && _places.Length != 0 ? CaptureCurrentDirectory() : null;
-        _directoryExists = directoryExists ?? DirectoryExistsAtCapture;
+        _directoryExists = directoryExists;
         if (_places.Length == 0)
         {
             _ready = true;
@@ -149,9 +149,10 @@ internal sealed class GtkFolderCustomPlacesProbe : IDisposable
                     return;
                 }
 
-                if (path is not null && _directoryExists(path))
+                var usable = ResolveUsablePath(path);
+                if (usable is not null)
                 {
-                    paths.Add(path);
+                    paths.Add(usable);
                 }
             }
         }
@@ -171,6 +172,24 @@ internal sealed class GtkFolderCustomPlacesProbe : IDisposable
         }
     }
 
+    /// <summary>Resolves a valid shortcut or invokes an injected filesystem check.</summary>
+    /// <param name="path">The known-folder or literal path.</param>
+    /// <returns>The usable path, or null.</returns>
+    private string? ResolveUsablePath(string? path)
+    {
+        if (path is null)
+        {
+            return null;
+        }
+
+        if (_directoryExists is { } exists)
+        {
+            return exists(path) ? path : null;
+        }
+
+        return ResolveDirectoryAtCapture(path);
+    }
+
     /// <summary>Checks cancellation between potentially blocking operations.</summary>
     /// <returns>Whether the dialog no longer needs a result.</returns>
     private bool IsClosed()
@@ -181,14 +200,24 @@ internal sealed class GtkFolderCustomPlacesProbe : IDisposable
         }
     }
 
-    /// <summary>Checks relative paths against the process directory captured before dispatcher reentry.</summary>
+    /// <summary>Resolves relative paths against the process directory captured before dispatcher reentry.</summary>
     /// <param name="path">The resolved custom-place path.</param>
-    /// <returns>Whether the path existed.</returns>
-    private bool DirectoryExistsAtCapture(string path)
+    /// <returns>An absolute existing directory, or null when unavailable.</returns>
+    private string? ResolveDirectoryAtCapture(string path)
     {
-        return path.Length == 0 || Path.IsPathFullyQualified(path)
-            ? Directory.Exists(path)
-            : _currentDirectory is not null && Directory.Exists(Path.Combine(_currentDirectory, path));
+        try
+        {
+            if (path.Length == 0 || Path.IsPathFullyQualified(path))
+            {
+                return UnixFileSystemPath.ResolveDirectoryHint(path);
+            }
+
+            return _currentDirectory is null ? null : UnixFileSystemPath.ResolveDirectoryHint(Path.Combine(_currentDirectory, path));
+        }
+        catch (Exception exception) when (exception is ArgumentException or NotSupportedException or PathTooLongException)
+        {
+            return null;
+        }
     }
 
     /// <summary>An immutable shortcut descriptor, without a reference to the dialog model.</summary>

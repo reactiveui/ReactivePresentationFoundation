@@ -3,12 +3,106 @@
 // See the LICENSE file in the project root for full license information.
 using System.IO;
 using Microsoft.Win32;
+using TUnit.Assertions.Enums;
 
 namespace RPF.Platform.Tests;
 
 /// <summary>Checks resolution of native folder-dialog custom places.</summary>
 public sealed class FolderDialogPlacesTests
 {
+    /// <summary>Prefix for temporary shortcut fixtures.</summary>
+    private const string TempPrefix = "rpf-folder-places-";
+
+    /// <summary>Unicode directory used to test traversal.</summary>
+    private const string Destination = "目的地-é";
+
+    /// <summary>Name of the symbolic-link fixture.</summary>
+    private const string Alias = "alias";
+
+    /// <summary>Name of the final symbolic link.</summary>
+    private const string FinalLink = "final-link";
+
+    /// <summary>Name of the ordinary destination fixture.</summary>
+    private const string SimpleDestination = "destination";
+
+    /// <summary>Name of a missing directory.</summary>
+    private const string Missing = "missing";
+
+    /// <summary>Parent traversal follows symlink targets and retains ordered duplicate shortcuts.</summary>
+    /// <param name="absolute">Whether shortcut paths are absolute.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task UnixParentTraversalUsesPhysicalDirectory(bool absolute)
+    {
+        if (OperatingSystem.IsWindows())
+        {
+            Skip.Test("Unix path traversal semantics require a Unix filesystem.");
+            return;
+        }
+
+        var root = Directory.CreateTempSubdirectory(TempPrefix);
+        try
+        {
+            var physical = Directory.CreateDirectory(Path.Combine(root.FullName, "physical")).FullName;
+            var deep = Directory.CreateDirectory(Path.Combine(physical, "deep")).FullName;
+            var destination = Directory.CreateDirectory(Path.Combine(physical, Destination)).FullName;
+            var sibling = Directory.CreateDirectory(Path.Combine(root.FullName, Destination)).FullName;
+            _ = Directory.CreateSymbolicLink(Path.Combine(root.FullName, Alias), deep);
+            var finalLink = Path.Combine(physical, FinalLink);
+            _ = Directory.CreateSymbolicLink(finalLink, destination);
+            var traversal = Path.Combine(root.FullName, Alias, "..", Destination);
+            var linkedTraversal = Path.Combine(root.FullName, Alias, "..", FinalLink);
+            if (!absolute)
+            {
+                traversal = Path.Combine(Path.GetRelativePath(Environment.CurrentDirectory, root.FullName), Alias, "..", Destination);
+                linkedTraversal = Path.Combine(Path.GetRelativePath(Environment.CurrentDirectory, root.FullName), Alias, "..", FinalLink);
+            }
+
+            var result = FolderDialogPlaces.Resolve([new(traversal), new(sibling), new(linkedTraversal), new(traversal)]);
+            await Assert.That(result).IsEquivalentTo([destination, sibling, finalLink, destination], CollectionOrdering.Matching);
+            var snapshotPath = absolute ? traversal : Path.Combine(Alias, "..", Destination);
+            var snapshotLink = absolute ? linkedTraversal : Path.Combine(Alias, "..", FinalLink);
+            await Assert.That(FolderDialogPlaces.Resolve(new(Guid.Empty, snapshotPath, null), root.FullName)).IsEqualTo(destination);
+            await Assert.That(FolderDialogPlaces.Resolve(new(Guid.Empty, snapshotLink, null), root.FullName)).IsEqualTo(finalLink);
+        }
+        finally
+        {
+            root.Delete(recursive: true);
+        }
+    }
+
+    /// <summary>A missing intermediate directory cannot be erased by a later parent component.</summary>
+    /// <param name="absolute">Whether the shortcut path is absolute.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task UnixMissingIntermediateIsNotNormalizedAway(bool absolute)
+    {
+        if (OperatingSystem.IsWindows())
+        {
+            Skip.Test("Unix path traversal semantics require a Unix filesystem.");
+            return;
+        }
+
+        var root = Directory.CreateTempSubdirectory(TempPrefix);
+        try
+        {
+            var destination = Directory.CreateDirectory(Path.Combine(root.FullName, SimpleDestination)).FullName;
+            var anchored = Path.Combine(root.FullName, Missing, "..", SimpleDestination);
+            var path = absolute ? anchored : Path.Combine(Path.GetRelativePath(Environment.CurrentDirectory, root.FullName), Missing, "..", SimpleDestination);
+            await Assert.That(FolderDialogPlaces.Resolve([new(path)])).IsEmpty();
+            await Assert.That(FolderDialogPlaces.Resolve(new(Guid.Empty, path, null), root.FullName)).IsNull();
+            await Assert.That(Directory.Exists(destination)).IsTrue();
+        }
+        finally
+        {
+            root.Delete(recursive: true);
+        }
+    }
+
     /// <summary>A null list and unresolved identifiers produce no shortcuts.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
@@ -23,7 +117,7 @@ public sealed class FolderDialogPlacesTests
     [Test]
     public async Task ExistingDirectoriesRetainOrderAndDuplicates()
     {
-        var root = Directory.CreateTempSubdirectory("rpf-folder-places-");
+        var root = Directory.CreateTempSubdirectory(TempPrefix);
         try
         {
             var first = Directory.CreateDirectory(Path.Combine(root.FullName, "first")).FullName;
@@ -32,7 +126,7 @@ public sealed class FolderDialogPlacesTests
             await File.WriteAllTextAsync(file, string.Empty);
             var result = FolderDialogPlaces.Resolve([
                 new FileDialogCustomPlace(second),
-                new FileDialogCustomPlace(Path.Combine(root.FullName, "missing")),
+                new FileDialogCustomPlace(Path.Combine(root.FullName, Missing)),
                 new FileDialogCustomPlace(file),
                 new FileDialogCustomPlace(first),
                 new FileDialogCustomPlace(second),
@@ -54,7 +148,7 @@ public sealed class FolderDialogPlacesTests
     [Test]
     public async Task RelativeDirectoryBecomesAbsolute()
     {
-        var root = Directory.CreateTempSubdirectory("rpf-folder-places-");
+        var root = Directory.CreateTempSubdirectory(TempPrefix);
         try
         {
             var relative = Path.GetRelativePath(Environment.CurrentDirectory, root.FullName);
