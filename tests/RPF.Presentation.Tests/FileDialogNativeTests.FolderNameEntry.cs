@@ -25,9 +25,11 @@ public sealed partial class FileDialogNativeTests
             var names = VerifyFolderNameEntry(root.FullName, initialName, initialDirectory);
             var multipleNames = VerifyFolderMultiName(root.FullName);
             var delayed = VerifyDelayedFolderNameEvents(root.FullName);
+            var pending = VerifyPendingFolderNavigation(root.FullName);
             await names;
             await multipleNames;
             await delayed;
+            await pending;
         }
         finally
         {
@@ -47,11 +49,13 @@ public sealed partial class FileDialogNativeTests
         var recent = VerifyFolderRecentItems(root);
         var multipleNames = VerifyFolderMultiName(root);
         var delayed = VerifyDelayedFolderNameEvents(root);
+        var pending = VerifyPendingFolderNavigation(root);
         await names;
         await paths;
         await recent;
         await multipleNames;
         await delayed;
+        await pending;
     }
 
     /// <summary>Verifies that the initial name and displayed directory remain independent.</summary>

@@ -124,18 +124,24 @@ internal sealed class GtkFolderNameEntry
     /// <returns>The resulting paths.</returns>
     internal List<string> GetSelection(nint chooser, List<string> selected)
     {
+        var folder = CurrentFolder(chooser);
+        if (folder is not null && ReconcileNavigation(folder, selected))
+        {
+            return [folder];
+        }
+
         if (!_useEntry)
         {
-            return GetNativeSelection(chooser, selected);
+            return GetNativeSelection(folder, selected);
         }
 
         var text = Marshal.PtrToStringUTF8(NativeMethods.GetEntryText(_entry)) ?? string.Empty;
         if (text.Length == 0)
         {
-            return CurrentFolder(chooser) is { } folder ? [folder] : [];
+            return folder is not null ? [folder] : [];
         }
 
-        return GtkFolderEntryResolver.Resolve(text, CurrentFolder(chooser), _multiselect);
+        return GtkFolderEntryResolver.Resolve(text, folder, _multiselect);
     }
 
     /// <summary>Gets and releases the chooser's current folder.</summary>
@@ -169,12 +175,11 @@ internal sealed class GtkFolderNameEntry
         StringComparison.Ordinal));
 
     /// <summary>Resolves the native selection while retaining a deselected name hint.</summary>
-    /// <param name="chooser">The native chooser.</param>
+    /// <param name="folder">The chooser's current folder.</param>
     /// <param name="selected">The native selected paths.</param>
     /// <returns>The resulting paths.</returns>
-    private List<string> GetNativeSelection(nint chooser, List<string> selected)
+    private List<string> GetNativeSelection(string? folder, List<string> selected)
     {
-        var folder = CurrentFolder(chooser);
         if (_lastSelected is { Count: > 0 } && folder is not null &&
             string.Equals(Path.GetDirectoryName(_lastSelected[0]), folder, StringComparison.Ordinal) &&
             (selected.Count == 0 || (selected.Count == 1 && string.Equals(selected[0], folder, StringComparison.Ordinal))))
@@ -188,6 +193,49 @@ internal sealed class GtkFolderNameEntry
         }
 
         return selected;
+    }
+
+    /// <summary>Reconciles navigation observed before its GTK notification.</summary>
+    /// <param name="folder">The current native folder.</param>
+    /// <param name="selected">The native selected paths.</param>
+    /// <returns>Whether the current folder replaces a stale selection.</returns>
+    private bool ReconcileNavigation(string folder, List<string> selected)
+    {
+        if (_currentFolder is null)
+        {
+            _currentFolder = folder;
+            return false;
+        }
+
+        if (string.Equals(folder, _currentFolder, StringComparison.Ordinal))
+        {
+            return false;
+        }
+
+        if (selected.Count > 0 && IsChildSelection(folder, selected))
+        {
+            _currentFolder = folder;
+            UpdateSelection(selected);
+            return false;
+        }
+
+        UpdateFolder(folder);
+        ClearNativeSelection();
+        return true;
+    }
+
+    /// <summary>Clears stale native selection without treating it as a user deselection.</summary>
+    private void ClearNativeSelection()
+    {
+        _clearingSelection = true;
+        try
+        {
+            NativeMethods.UnselectAllFolders(_chooser);
+        }
+        finally
+        {
+            _clearingSelection = false;
+        }
     }
 
     /// <summary>Reflects a native child selection in the entry.</summary>
@@ -229,17 +277,7 @@ internal sealed class GtkFolderNameEntry
                     _currentFolder = folder;
                 }
 
-                _updating = true;
-                try
-                {
-                    NativeMethods.SetEntryText(_entry, FolderDialogNameSyntax.Format(selected));
-                    _lastSelected = selected;
-                    _useEntry = false;
-                }
-                finally
-                {
-                    _updating = false;
-                }
+                UpdateSelection(selected);
             }
             finally
             {
@@ -264,35 +302,58 @@ internal sealed class GtkFolderNameEntry
     {
         try
         {
-            var folder = CurrentFolder(chooser);
-            if (folder is null || string.Equals(folder, _currentFolder, StringComparison.Ordinal))
-            {
-                return;
-            }
-
-            var previous = _currentFolder;
-            _currentFolder = folder;
-            if (previous is null)
-            {
-                return;
-            }
-
-            var name = Path.GetFileName(Path.TrimEndingDirectorySeparator(folder));
-            _updating = true;
-            try
-            {
-                NativeMethods.SetEntryText(_entry, name.Length == 0 ? folder : name);
-                _lastSelected = null;
-                _useEntry = false;
-            }
-            finally
-            {
-                _updating = false;
-            }
+            UpdateFolder(CurrentFolder(chooser));
         }
         catch (Exception exception)
         {
             _failure ??= ExceptionDispatchInfo.Capture(exception);
+        }
+    }
+
+    /// <summary>Replaces stale name state when the chooser has navigated.</summary>
+    /// <param name="folder">The newly observed folder, if known.</param>
+    private void UpdateFolder(string? folder)
+    {
+        if (folder is null || string.Equals(folder, _currentFolder, StringComparison.Ordinal))
+        {
+            return;
+        }
+
+        var previous = _currentFolder;
+        _currentFolder = folder;
+        if (previous is null)
+        {
+            return;
+        }
+
+        var name = Path.GetFileName(Path.TrimEndingDirectorySeparator(folder));
+        _updating = true;
+        try
+        {
+            NativeMethods.SetEntryText(_entry, name.Length == 0 ? folder : name);
+            _lastSelected = null;
+            _useEntry = false;
+        }
+        finally
+        {
+            _updating = false;
+        }
+    }
+
+    /// <summary>Records a native child selection in the displayed entry.</summary>
+    /// <param name="selected">The selected child paths.</param>
+    private void UpdateSelection(List<string> selected)
+    {
+        _updating = true;
+        try
+        {
+            NativeMethods.SetEntryText(_entry, FolderDialogNameSyntax.Format(selected));
+            _lastSelected = new(selected);
+            _useEntry = false;
+        }
+        finally
+        {
+            _updating = false;
         }
     }
 
@@ -316,16 +377,11 @@ internal sealed class GtkFolderNameEntry
 
             _useEntry = true;
             _lastSelected = null;
-            _clearingSelection = true;
-            NativeMethods.UnselectAllFolders(_chooser);
+            ClearNativeSelection();
         }
         catch (Exception exception)
         {
             _failure ??= ExceptionDispatchInfo.Capture(exception);
-        }
-        finally
-        {
-            _clearingSelection = false;
         }
     }
 }
