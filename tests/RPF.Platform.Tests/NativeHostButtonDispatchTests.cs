@@ -288,7 +288,7 @@ public sealed class NativeHostButtonDispatchTests
     /// <returns>The scoped unshown host and its actual native input dispatcher.</returns>
     private static (ManagedHostScope Host, WindowInputDispatcher Input) CreateHost(UIElement content, bool activate = true)
     {
-        var window = new Window { Width = Extent, Height = Extent, Content = content };
+        var window = new Window { Width = Extent, Height = Extent, Content = content, Visibility = Visibility.Visible };
         window.Measure(new(Extent, Extent));
         window.Arrange(new(0, 0, Extent, Extent));
         var host = new PlatformWpfWindow(window, InertWindowBackend.Instance);

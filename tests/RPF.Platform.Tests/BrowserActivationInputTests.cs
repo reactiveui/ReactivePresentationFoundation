@@ -31,7 +31,7 @@ public sealed class BrowserActivationInputTests
         var button = new Button { Command = command };
         var clicks = 0;
         button.Click += (_, _) => clicks++;
-        var window = new Window { Content = button };
+        var window = new Window { Content = button, Visibility = Visibility.Visible };
         window.Measure(new(ViewSize, ViewSize));
         window.Arrange(new(0, 0, ViewSize, ViewSize));
         using var scope = new NativeHostButtonDispatchTests.ManagedHostScope(new(window, InertWindowBackend.Instance), true);

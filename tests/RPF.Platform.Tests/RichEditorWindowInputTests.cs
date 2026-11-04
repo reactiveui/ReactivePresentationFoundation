@@ -50,7 +50,7 @@ public sealed class RichEditorWindowInputTests
             grid.RowDefinitions.Add(new() { Height = new(FooterHeight) });
             Grid.SetRow(editor, 1);
             _ = grid.Children.Add(editor);
-            var window = new Window { Width = WindowWidth, Height = WindowHeight, Content = grid };
+            var window = new Window { Width = WindowWidth, Height = WindowHeight, Content = grid, Visibility = Visibility.Visible };
             window.Measure(new(WindowWidth, WindowHeight));
             window.Arrange(new(0, 0, WindowWidth, WindowHeight));
             window.UpdateLayout();

@@ -91,7 +91,7 @@ public sealed class ServoFramePresenterTests
     /// <returns>The rendered pixels in row-major order.</returns>
     private static SKColor[] Render(ServoFramePresenter presenter, int width, int height)
     {
-        var window = new Window { Content = presenter, Width = width, Height = height };
+        var window = new Window { Content = presenter, Width = width, Height = height, Visibility = Visibility.Visible };
         window.Measure(new(width, height));
         window.Arrange(new(0, 0, width, height));
         using var bitmap = new SKBitmap(width, height);

@@ -38,7 +38,7 @@ internal sealed class MirrorFixture : IPeerRootSource, IDisposable
         _ = Panel.Children.Add(CheckBox);
         _ = Panel.Children.Add(TextBox);
         _ = Panel.Children.Add(Slider);
-        Window = new() { Title = "Main", Content = Panel };
+        Window = new() { Title = "Main", Content = Panel, Visibility = Visibility.Visible };
         Store = new(backend);
     }
 

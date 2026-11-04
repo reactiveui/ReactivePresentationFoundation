@@ -155,7 +155,7 @@ public sealed class GpuRenderingParityTests
     /// <returns>The BGRA frame the host presented.</returns>
     private static byte[] RenderFrame(GpuContext? gpu)
     {
-        Window window = new() { Width = Width, Height = Height, Content = BuildScene() };
+        Window window = new() { Width = Width, Height = Height, Content = BuildScene(), Visibility = Visibility.Visible };
         window.Measure(new(Width, Height));
         window.Arrange(new(0, 0, Width, Height));
         FrameCapturingBackend backend = new();
