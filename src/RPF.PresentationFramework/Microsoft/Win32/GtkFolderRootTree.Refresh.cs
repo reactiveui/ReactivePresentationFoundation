@@ -254,7 +254,6 @@ internal sealed partial class GtkFolderRootTree
     {
         HashSet<string> desired = [.. paths];
         HashSet<string> existing = [];
-        var changed = false;
         var valid = UnsafeNativeMethods.TreeModelIterChildren(_model, out var child, ref parent) != 0;
         while (valid)
         {
@@ -263,14 +262,7 @@ internal sealed partial class GtkFolderRootTree
             valid = UnsafeNativeMethods.TreeModelIterNext(_model, ref child) != 0;
         }
 
-        foreach (var path in paths)
-        {
-            if (!existing.Contains(path))
-            {
-                InsertChildInOrder(ref parent, path);
-                changed = true;
-            }
-        }
+        var changed = InsertMissingChildren(ref parent, paths, existing);
 
         valid = UnsafeNativeMethods.TreeModelIterChildren(_model, out child, ref parent) != 0;
         while (valid)
@@ -296,27 +288,39 @@ internal sealed partial class GtkFolderRootTree
         return changed;
     }
 
-    /// <summary>Inserts a new child before its first lexically greater sibling.</summary>
+    /// <summary>Inserts missing children with one forward scan over the sorted existing rows.</summary>
     /// <param name="parent">The parent row.</param>
-    /// <param name="path">The new child path.</param>
-    private unsafe void InsertChildInOrder(ref UnsafeNativeMethods.TreeIter parent, string path)
+    /// <param name="paths">The sorted desired paths.</param>
+    /// <param name="existing">The existing child paths.</param>
+    /// <returns>Whether any rows were inserted.</returns>
+    private unsafe bool InsertMissingChildren(ref UnsafeNativeMethods.TreeIter parent, string[] paths, HashSet<string> existing)
     {
         var parentCopy = parent;
-        if (UnsafeNativeMethods.TreeModelIterChildren(_model, out var child, ref parent) != 0)
+        var valid = UnsafeNativeMethods.TreeModelIterChildren(_model, out var child, ref parent) != 0;
+        var changed = false;
+        foreach (var path in paths)
         {
-            do
+            if (existing.Contains(path))
             {
-                var existing = GetFolder(ref child);
-                if (existing.Length != 0 && string.CompareOrdinal(existing, path) > 0)
-                {
-                    AddFolder(path, &parentCopy, &child);
-                    return;
-                }
+                continue;
             }
-            while (UnsafeNativeMethods.TreeModelIterNext(_model, ref child) != 0);
+
+            while (valid)
+            {
+                var current = GetFolder(ref child);
+                if (current.Length != 0 && string.CompareOrdinal(current, path) > 0)
+                {
+                    break;
+                }
+
+                valid = UnsafeNativeMethods.TreeModelIterNext(_model, ref child) != 0;
+            }
+
+            AddFolder(path, &parentCopy, valid ? &child : null);
+            changed = true;
         }
 
-        AddFolder(path, &parentCopy);
+        return changed;
     }
 
     /// <summary>Releases cached descendants and watches for a removed subtree.</summary>
