@@ -35,6 +35,9 @@ public sealed partial class X11GtkDialogOwnerTests
             await Assert.That(result.ChooserHidden).IsTrue();
             await Assert.That(result.ForeignOwnerSurvived).IsTrue();
             await Assert.That(result.TimedOut).IsFalse();
+            await Assert.That(result.ModalDuring).IsTrue();
+            await Assert.That(result.ModalEntries).IsEqualTo(1);
+            await Assert.That(result.ModalExits).IsEqualTo(1);
         }
 
         await Assert.That(results[0].Callbacks).IsEqualTo(0);
@@ -67,11 +70,23 @@ public sealed partial class X11GtkDialogOwnerTests
 
         try
         {
-            PresentationRuntime.HostFactory = new HostFactory((ulong)xid, Environment.GetEnvironmentVariable("DISPLAY"));
+            var factory = new HostFactory((ulong)xid, Environment.GetEnvironmentVariable("DISPLAY"));
+            PresentationRuntime.HostFactory = factory;
             owner.Show();
             timer.Start();
             var result = dialog.ShowDialog(owner);
-            return new(result, driver.Found, driver.Closed, owner.NativeHost is null, FindChooser() == 0, OwnerExists(display, xid), driver.TimedOut, driver.Callbacks);
+            return new(
+                result,
+                driver.Found,
+                driver.Closed,
+                owner.NativeHost is null,
+                FindChooser() == 0,
+                OwnerExists(display, xid),
+                driver.TimedOut,
+                driver.Callbacks,
+                driver.ModalDuring,
+                factory.Created!.ModalEntries,
+                factory.Created.ModalExits);
         }
         finally
         {
@@ -110,6 +125,9 @@ public sealed partial class X11GtkDialogOwnerTests
         /// <summary>Gets the number of acceptance callbacks.</summary>
         public int Callbacks { get; private set; }
 
+        /// <summary>Gets whether the modal lease was active while the chooser was visible.</summary>
+        public bool ModalDuring { get; private set; }
+
         /// <summary>Records the owner close event.</summary>
         /// <param name="sender">The owner.</param>
         /// <param name="args">The event arguments.</param>
@@ -143,6 +161,7 @@ public sealed partial class X11GtkDialogOwnerTests
             }
 
             Found = true;
+            ModalDuring = owner.NativeHost is Host { ModalActive: true };
             if (expired)
             {
                 TimedOut = true;
@@ -172,5 +191,19 @@ public sealed partial class X11GtkDialogOwnerTests
     /// <param name="ForeignOwnerSurvived">Whether the borrowed X11 window still exists.</param>
     /// <param name="TimedOut">Whether the fallback cancellation ran.</param>
     /// <param name="Callbacks">The number of folder acceptance callbacks.</param>
-    private sealed record CloseResult(bool? Result, bool ChooserFound, bool OwnerClosed, bool OwnerHostReleased, bool ChooserHidden, bool ForeignOwnerSurvived, bool TimedOut, int Callbacks);
+    /// <param name="ModalDuring">Whether the modal lease was active while the chooser was visible.</param>
+    /// <param name="ModalEntries">The number of modal leases acquired.</param>
+    /// <param name="ModalExits">The number of modal leases released.</param>
+    private sealed record CloseResult(
+        bool? Result,
+        bool ChooserFound,
+        bool OwnerClosed,
+        bool OwnerHostReleased,
+        bool ChooserHidden,
+        bool ForeignOwnerSurvived,
+        bool TimedOut,
+        int Callbacks,
+        bool ModalDuring,
+        int ModalEntries,
+        int ModalExits);
 }

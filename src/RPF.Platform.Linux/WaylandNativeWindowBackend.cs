@@ -5,7 +5,7 @@
 namespace RPF.Platform.Linux;
 
 /// <summary>Provides the host's window services over a pure managed Wayland client.</summary>
-internal sealed class WaylandNativeWindowBackend : INativeWindowBackend, IWaylandDialogParentBackend, IDialogOwnerFocusBackend, IInputSuppressionBackend, IDisposable
+internal sealed class WaylandNativeWindowBackend : INativeWindowBackend, IWaylandDialogParentBackend, IDialogOwnerFocusBackend, IInputSuppressionBackend, IDialogModalBackend, IDisposable
 {
     /// <summary>The status for an unknown window handle.</summary>
     private const int InvalidHandle = -1;
@@ -61,6 +61,10 @@ internal sealed class WaylandNativeWindowBackend : INativeWindowBackend, IWaylan
 
     /// <inheritdoc />
     public int IsMainThread() => 1;
+
+    /// <inheritdoc />
+    public IDisposable? EnterDialogModal(ulong handle) =>
+        _windows.TryGetValue(handle, out var window) && window.IsOpen ? window.EnterDialogModal() : null;
 
     /// <inheritdoc />
     public void SetInputSuppressed(ulong handle, bool suppressed)

@@ -37,6 +37,26 @@ public sealed class WindowInputSuppressionTests
         await Assert.That(backend.States).IsEquivalentTo([true, false, true], TUnit.Assertions.Enums.CollectionOrdering.Matching);
     }
 
+    /// <summary>The modal host capability forwards a live handle and releases its backend lease.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task DialogModalLeaseUsesLiveBackendWindow()
+    {
+        var window = new Window();
+        var backend = new SuppressionBackend();
+        using var host = new PlatformWpfWindow(window, backend);
+        var capability = (IDialogModalHost)host;
+        var before = capability.EnterDialogModal();
+        host.Show();
+        var lease = capability.EnterDialogModal();
+        var acquired = backend.ModalEntries;
+        lease?.Dispose();
+        await Assert.That(before).IsNull();
+        await Assert.That(lease).IsNotNull();
+        await Assert.That(acquired).IsEqualTo(1);
+        await Assert.That(backend.ModalExits).IsEqualTo(1);
+    }
+
     /// <summary>Disabling a host cancels a pressed gesture before its native release can be discarded.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
@@ -63,13 +83,19 @@ public sealed class WindowInputSuppressionTests
     }
 
     /// <summary>Reports a live host and records native input admission changes.</summary>
-    private sealed class SuppressionBackend : InertWindowBackend, INativeWindowBackend, IInputSuppressionBackend
+    private sealed class SuppressionBackend : InertWindowBackend, INativeWindowBackend, IInputSuppressionBackend, IDialogModalBackend
     {
         /// <summary>Gets the requested suppression states.</summary>
         public List<bool> States { get; } = [];
 
         /// <summary>Gets the pending fake native packets.</summary>
         public Queue<NativeWindowEvent> Events { get; } = new();
+
+        /// <summary>Gets the number of modal leases acquired.</summary>
+        public int ModalEntries { get; private set; }
+
+        /// <summary>Gets the number of modal leases released.</summary>
+        public int ModalExits { get; private set; }
 
         /// <inheritdoc />
         public new ulong Create(ReadOnlySpan<byte> title, uint width, uint height) => 1;
@@ -92,5 +118,23 @@ public sealed class WindowInputSuppressionTests
 
         /// <inheritdoc />
         public void SetInputSuppressed(ulong handle, bool suppressed) => States.Add(suppressed);
+
+        /// <inheritdoc />
+        public IDisposable? EnterDialogModal(ulong handle)
+        {
+            ModalEntries++;
+            return new ModalLease(() => ModalExits++);
+        }
+    }
+
+    /// <summary>Releases a simulated backend modal scope once.</summary>
+    /// <param name="release">The callback to invoke on release.</param>
+    private sealed class ModalLease(Action release) : IDisposable
+    {
+        /// <summary>The pending release callback.</summary>
+        private Action? _release = release;
+
+        /// <inheritdoc />
+        public void Dispose() => Interlocked.Exchange(ref _release, null)?.Invoke();
     }
 }

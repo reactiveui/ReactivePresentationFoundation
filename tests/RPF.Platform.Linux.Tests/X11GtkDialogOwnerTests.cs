@@ -475,15 +475,27 @@ public sealed partial class X11GtkDialogOwnerTests
     /// <param name="displayName">The X11 display.</param>
     private sealed class HostFactory(ulong xid, string? displayName) : IPresentationHostFactory
     {
+        /// <summary>Gets the last host created by this factory.</summary>
+        public Host? Created { get; private set; }
+
         /// <inheritdoc />
-        public IWindowHost Create(Window window) => new Host(xid, displayName);
+        public IWindowHost Create(Window window) => Created = new(xid, displayName);
     }
 
     /// <summary>Represents an externally owned X11 window.</summary>
     /// <param name="xid">The window ID.</param>
     /// <param name="displayName">The X11 display.</param>
-    private sealed class Host(ulong xid, string? displayName) : IX11DialogParentHost, IWaylandDialogParentHost
+    private sealed class Host(ulong xid, string? displayName) : IX11DialogParentHost, IWaylandDialogParentHost, IDialogModalHost
     {
+        /// <summary>Gets the number of acquired modal leases.</summary>
+        public int ModalEntries { get; private set; }
+
+        /// <summary>Gets the number of released modal leases.</summary>
+        public int ModalExits { get; private set; }
+
+        /// <summary>Gets whether at least one modal lease remains active.</summary>
+        public bool ModalActive => ModalEntries != ModalExits;
+
         /// <inheritdoc />
         public ulong X11WindowId => xid;
 
@@ -501,6 +513,13 @@ public sealed partial class X11GtkDialogOwnerTests
             throw new InvalidOperationException("An X11 chooser must not request a Wayland parent.");
 
         /// <inheritdoc />
+        public IDisposable EnterDialogModal()
+        {
+            ModalEntries++;
+            return new TestModalLease(() => ModalExits++);
+        }
+
+        /// <inheritdoc />
         public void Show() => IsOpen = true;
 
         /// <inheritdoc />
@@ -511,6 +530,17 @@ public sealed partial class X11GtkDialogOwnerTests
 
         /// <inheritdoc />
         public void Dispose() => IsOpen = false;
+    }
+
+    /// <summary>Releases a fake dialog-modal lease exactly once.</summary>
+    /// <param name="release">The release callback.</param>
+    private sealed class TestModalLease(Action release) : IDisposable
+    {
+        /// <summary>The pending release callback.</summary>
+        private Action? _release = release;
+
+        /// <inheritdoc />
+        public void Dispose() => Interlocked.Exchange(ref _release, null)?.Invoke();
     }
 
     /// <summary>Stores the observed chooser and owner state.</summary>

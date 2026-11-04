@@ -49,7 +49,8 @@ public sealed partial class X11GtkDialogOwnerTests
     /// <returns>Whether the chooser rejected the identity and restored its managed owner.</returns>
     private static bool FailsForOwner(ulong xid, string display, string expectedMessage)
     {
-        PresentationRuntime.HostFactory = new HostFactory(xid, display);
+        var factory = new HostFactory(xid, display);
+        PresentationRuntime.HostFactory = factory;
         var owner = new Window();
         try
         {
@@ -61,7 +62,8 @@ public sealed partial class X11GtkDialogOwnerTests
             }
             catch (InvalidOperationException exception)
             {
-                return owner.IsEnabled && exception.Message == expectedMessage;
+                return owner.IsEnabled && exception.Message == expectedMessage &&
+                    factory.Created is { ModalEntries: 1, ModalExits: 1 };
             }
         }
         finally

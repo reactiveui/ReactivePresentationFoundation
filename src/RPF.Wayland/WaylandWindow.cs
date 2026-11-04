@@ -106,6 +106,9 @@ internal sealed unsafe class WaylandWindow : IDisposable
     /// <summary>The clock time of the next auto-repeat, in milliseconds.</summary>
     private double _nextRepeat;
 
+    /// <summary>The number of native dialog-owner modal intervals.</summary>
+    private int _dialogModalCount;
+
     /// <summary>Initializes a new instance of the <see cref="WaylandWindow"/> class and creates its protocol objects.</summary>
     /// <param name="client">The client.</param>
     /// <param name="width">The initial logical width.</param>
@@ -219,6 +222,14 @@ internal sealed unsafe class WaylandWindow : IDisposable
         WaylandWindow window = new(client, owner, bounds);
         window.InitializePopup();
         return window;
+    }
+
+    /// <summary>Suppresses compositor close requests until the returned lease ends.</summary>
+    /// <returns>A nesting-aware modal lease.</returns>
+    internal IDisposable EnterDialogModal()
+    {
+        _ = Interlocked.Increment(ref _dialogModalCount);
+        return new DialogModalLease(ReleaseDialogModal);
     }
 
     /// <summary>Starts exporting this live top-level surface without waiting for the compositor.</summary>
@@ -596,7 +607,7 @@ internal sealed unsafe class WaylandWindow : IDisposable
     private void Initialize(ReadOnlySpan<byte> title)
     {
         _toplevel!.Configured = OnToplevelConfigured;
-        _toplevel.CloseRequested = () => IsOpen = false;
+        _toplevel.CloseRequested = OnToplevelCloseRequested;
         _xdgSurface.Configured = OnSurfaceConfigured;
         _surface.PreferredScaleChanged = scale => Scale = Math.Max(1, scale);
         _toplevel.SetTitle(title);
@@ -606,6 +617,20 @@ internal sealed unsafe class WaylandWindow : IDisposable
         _surface.Commit();
         AwaitFirstConfigure();
     }
+
+    /// <summary>Ignores a user close request while a native dialog owns the window.</summary>
+    private void OnToplevelCloseRequested()
+    {
+        if (Volatile.Read(ref _dialogModalCount) != 0)
+        {
+            return;
+        }
+
+        IsOpen = false;
+    }
+
+    /// <summary>Ends one dialog modal interval.</summary>
+    private void ReleaseDialogModal() => Interlocked.Decrement(ref _dialogModalCount);
 
     /// <summary>Wires events for a popup and waits for the compositor to place it.</summary>
     private void InitializePopup()
@@ -681,5 +706,16 @@ internal sealed unsafe class WaylandWindow : IDisposable
 
             _ = _client.Connection.Pump(remaining);
         }
+    }
+
+    /// <summary>Releases exactly one modal close-request guard on the owner thread.</summary>
+    /// <param name="release">The guard release operation.</param>
+    private sealed class DialogModalLease(Action release) : IDisposable
+    {
+        /// <summary>The release operation, or null after release.</summary>
+        private Action? _release = release;
+
+        /// <inheritdoc />
+        public void Dispose() => Interlocked.Exchange(ref _release, null)?.Invoke();
     }
 }

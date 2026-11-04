@@ -7,7 +7,7 @@ using System.Runtime.ExceptionServices;
 namespace RPF.Platform;
 
 /// <summary>Provides rust wpf window behavior.</summary>
-public sealed class PlatformWpfWindow : IPopupWindowHost, IWin32WindowHost, IWin32WindowOwnerHost, IWaylandDialogParentHost, IActiveWindowHost, IDialogOwnerFocusHost
+public sealed class PlatformWpfWindow : IPopupWindowHost, IWin32WindowHost, IWin32WindowOwnerHost, IWaylandDialogParentHost, IActiveWindowHost, IDialogOwnerFocusHost, IDialogModalHost
 {
     /// <summary>The native pointer button press event kind.</summary>
     private const int PointerButtonPressed = 4;
@@ -210,6 +210,13 @@ public sealed class PlatformWpfWindow : IPopupWindowHost, IWin32WindowHost, IWin
         return IsOpen && _handle != 0 && _backend is IWaylandDialogParentBackend exporter
             ? exporter.TryExportDialogParent(_handle, handleReady)
             : null;
+    }
+
+    /// <inheritdoc />
+    IDisposable? IDialogModalHost.EnterDialogModal()
+    {
+        VerifyAccess();
+        return IsOpen && _handle != 0 && _backend is IDialogModalBackend backend ? backend.EnterDialogModal(_handle) : null;
     }
 
     /// <summary>Gets whether transient coordinates are desktop-absolute or owner-relative.</summary>

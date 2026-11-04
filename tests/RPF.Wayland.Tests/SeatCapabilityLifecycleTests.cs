@@ -69,6 +69,80 @@ public class SeatCapabilityLifecycleTests
     /// <summary>A surface id distinct from the focused test window.</summary>
     private const uint UnfocusedSurface = 1000;
 
+    /// <summary>Native close requests are ignored until every dialog modal scope is released.</summary>
+    /// <returns>A task that completes when the assertions finish.</returns>
+    [Test]
+    public async Task DialogModalScopesBlockNativeCloseUntilLastScopeEnds()
+    {
+        if (!OperatingSystem.IsLinux())
+        {
+            return;
+        }
+
+        using var compositor = new ScriptedCompositor(CurrentSeatVersion);
+        using var client = new WaylandClient(new WaylandConnection(compositor.Connect()));
+        using var window = WaylandWindow.Open(client, "owner"u8, WindowSize, WindowSize);
+        bool openWithBoth;
+        bool openWithOuter;
+        bool openAfterRelease;
+        using (var outer = window.EnterDialogModal())
+        {
+            using var inner = window.EnterDialogModal();
+            compositor.SendToplevelClose();
+            Synchronize(client);
+            openWithBoth = window.IsOpen;
+
+            inner.Dispose();
+            inner.Dispose();
+            compositor.SendToplevelClose();
+            Synchronize(client);
+            openWithOuter = window.IsOpen;
+
+            outer.Dispose();
+            openAfterRelease = window.IsOpen;
+        }
+
+        compositor.SendToplevelClose();
+        Synchronize(client);
+        await Assert.That(openWithBoth).IsTrue();
+        await Assert.That(openWithOuter).IsTrue();
+        await Assert.That(openAfterRelease).IsTrue();
+        await Assert.That(window.IsOpen).IsFalse();
+    }
+
+    /// <summary>Programmatic disposal remains available while the owner is modal.</summary>
+    /// <returns>A task that completes when the assertions finish.</returns>
+    [Test]
+    public async Task DialogModalScopeAllowsProgrammaticDispose()
+    {
+        if (!OperatingSystem.IsLinux())
+        {
+            return;
+        }
+
+        using var compositor = new ScriptedCompositor(CurrentSeatVersion);
+        using var client = new WaylandClient(new WaylandConnection(compositor.Connect()));
+        var window = WaylandWindow.Open(client, "owner"u8, WindowSize, WindowSize);
+        bool openAfterDispose;
+        try
+        {
+            using (window.EnterDialogModal())
+            {
+                window.Dispose();
+                openAfterDispose = window.IsOpen;
+            }
+        }
+        finally
+        {
+            if (window.IsOpen)
+            {
+                window.Dispose();
+            }
+        }
+
+        await Assert.That(openAfterDispose).IsFalse();
+    }
+
     /// <summary>Focus is known only while one current seat and keyboard identify a live surface.</summary>
     /// <returns>A task that completes when the assertions finish.</returns>
     [Test]
@@ -572,6 +646,12 @@ public class SeatCapabilityLifecycleTests
         /// <summary>The xdg surface creation request.</summary>
         private const int GetXdgSurfaceRequest = 2;
 
+        /// <summary>The xdg surface top-level creation request.</summary>
+        private const int GetToplevelRequest = 1;
+
+        /// <summary>The top-level close event.</summary>
+        private const int ToplevelCloseEvent = 1;
+
         /// <summary>The surface commit request.</summary>
         private const int CommitRequest = 6;
 
@@ -631,6 +711,9 @@ public class SeatCapabilityLifecycleTests
 
         /// <summary>The window shell surface object id.</summary>
         private uint _xdgSurface;
+
+        /// <summary>The most recently created top-level object id, protected by the gate.</summary>
+        private uint _toplevel;
 
         /// <summary>The registry object id.</summary>
         private uint _registry;
@@ -711,6 +794,18 @@ public class SeatCapabilityLifecycleTests
         /// <param name="seat">The seat object id.</param>
         /// <param name="capabilities">The capability mask.</param>
         internal void SendCapabilities(uint seat, uint capabilities) => Send(seat, 0, capabilities);
+
+        /// <summary>Sends a close request to the most recently created top-level.</summary>
+        internal void SendToplevelClose()
+        {
+            uint toplevel;
+            lock (_gate)
+            {
+                toplevel = _toplevel;
+            }
+
+            Send(toplevel, ToplevelCloseEvent);
+        }
 
         /// <summary>Advertises a seat global.</summary>
         /// <param name="name">The registry name.</param>
@@ -907,6 +1002,10 @@ public class SeatCapabilityLifecycleTests
             {
                 _xdgSurface = Word(body, 0);
             }
+            else if (target == _xdgSurface)
+            {
+                RecordXdgSurfaceRequest(opcode, body);
+            }
             else if (target == _surface && opcode == CommitRequest)
             {
                 Send(_xdgSurface, 0, 1);
@@ -914,6 +1013,22 @@ public class SeatCapabilityLifecycleTests
             else
             {
                 RecordDeviceRequest(target, opcode, body);
+            }
+        }
+
+        /// <summary>Records the top-level created for an xdg surface.</summary>
+        /// <param name="opcode">The request opcode.</param>
+        /// <param name="body">The request arguments.</param>
+        private void RecordXdgSurfaceRequest(int opcode, byte[] body)
+        {
+            if (opcode != GetToplevelRequest)
+            {
+                return;
+            }
+
+            lock (_gate)
+            {
+                _toplevel = Word(body, 0);
             }
         }
 
