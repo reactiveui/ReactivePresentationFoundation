@@ -378,6 +378,34 @@ public sealed class FolderDialogNameStateTests
         await Assert.That(names).IsEquivalentTo(new[] { folders.Second });
     }
 
+    /// <summary>Typed parent components follow directory links before validating the folder.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task UnixTypedParentsFollowFilesystemTraversal()
+    {
+        if (OperatingSystem.IsWindows())
+        {
+            Skip.Test("Unix path traversal semantics require a Unix filesystem.");
+            return;
+        }
+
+        using var folders = new TestFolders();
+        var elsewhere = Directory.CreateDirectory(Path.Combine(folders.Root, "elsewhere")).FullName;
+        var deep = Directory.CreateDirectory(Path.Combine(elsewhere, "deep")).FullName;
+        var expected = Directory.CreateDirectory(Path.Combine(elsewhere, FirstName)).FullName;
+        _ = Directory.CreateSymbolicLink(Path.Combine(folders.Root, "link"), deep);
+        _ = Directory.CreateSymbolicLink(Path.Combine(elsewhere, "leaf"), expected);
+        var state = new FolderDialogNameState(string.Empty, folders.Root, multiselect: true);
+        state.EntryChanged("link/../first");
+        await Assert.That(state.TryResolve(folders.Root, [], out var names)).IsTrue();
+        await Assert.That(names).IsEquivalentTo(new[] { expected });
+        state.EntryChanged("\"link/../first\" \"link/../leaf\"");
+        await Assert.That(state.TryResolve(folders.Root, [], out names)).IsTrue();
+        await Assert.That(names).IsEquivalentTo(new[] { expected, Path.Combine(elsewhere, "leaf") });
+        state.EntryChanged("missing/../first");
+        await Assert.That(state.TryResolve(folders.Root, [], out names)).IsFalse();
+    }
+
     /// <summary>Owns the temporary folders used by a test.</summary>
     private sealed class TestFolders : IDisposable
     {

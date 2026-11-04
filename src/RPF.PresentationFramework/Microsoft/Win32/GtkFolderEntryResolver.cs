@@ -1,8 +1,6 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
-using System.IO;
-
 namespace Microsoft.Win32;
 
 /// <summary>Resolves GTK folder-name entries against the chooser's current folder.</summary>
@@ -45,11 +43,6 @@ internal static class GtkFolderEntryResolver
     /// <returns>The path, or null for a relative name with no base.</returns>
     private static string? ResolvePath(string name, string? currentFolder)
     {
-        if (Path.IsPathFullyQualified(name))
-        {
-            return Path.GetFullPath(name);
-        }
-
-        return string.IsNullOrEmpty(currentFolder) ? null : Path.GetFullPath(name, currentFolder);
+        return UnixFileSystemPath.ResolveEntry(name, currentFolder);
     }
 }

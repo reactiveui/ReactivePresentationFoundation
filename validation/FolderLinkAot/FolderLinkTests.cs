@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 using System.IO;
 using System.Runtime.CompilerServices;
+using Microsoft.Win32;
 using RPF.Platform;
 
 namespace RPF.FolderLinkAot;
@@ -10,6 +11,31 @@ namespace RPF.FolderLinkAot;
 /// <summary>Exercises Unix folder-link resolution in a Native AOT executable.</summary>
 public sealed class FolderLinkTests
 {
+    /// <summary>Typed parent components retain filesystem traversal in Native AOT.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task TypedParentUsesPhysicalTraversal()
+    {
+        await Assert.That(RuntimeFeature.IsDynamicCodeSupported).IsFalse();
+        var root = Directory.CreateTempSubdirectory("rpf-entry-parent-aot-");
+        try
+        {
+            var physical = Directory.CreateDirectory(Path.Combine(root.FullName, "physical")).FullName;
+            var deep = Directory.CreateDirectory(Path.Combine(physical, "deep")).FullName;
+            var target = Directory.CreateDirectory(Path.Combine(physical, "target")).FullName;
+            _ = Directory.CreateDirectory(Path.Combine(root.FullName, "target"));
+            _ = Directory.CreateSymbolicLink(Path.Combine(root.FullName, "alias"), deep);
+            var leaf = Path.Combine(physical, "leaf");
+            _ = Directory.CreateSymbolicLink(leaf, target);
+            await Assert.That(UnixFileSystemPath.ResolveEntry("alias/../leaf", root.FullName)).IsEqualTo(leaf);
+            await Assert.That(UnixFileSystemPath.ResolveEntry("missing/../target", root.FullName)).IsNull();
+        }
+        finally
+        {
+            root.Delete(recursive: true);
+        }
+    }
+
     /// <summary>Relative targets under a linked ancestor resolve to the physical target.</summary>
     /// <returns>The assertion task.</returns>
     [Test]

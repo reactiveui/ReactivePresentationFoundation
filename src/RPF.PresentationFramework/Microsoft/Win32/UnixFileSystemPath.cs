@@ -33,6 +33,45 @@ internal static partial class UnixFileSystemPath
         }
     }
 
+    /// <summary>Resolves a typed path without lexically erasing Unix filesystem traversal.</summary>
+    /// <param name="name">The entered path.</param>
+    /// <param name="currentFolder">The chooser's current folder, if known.</param>
+    /// <returns>An absolute path, or null when no base is known or a parent component cannot be traversed.</returns>
+    internal static string? ResolveEntry(string name, string? currentFolder)
+    {
+        var absolute = Path.IsPathFullyQualified(name);
+        if (!absolute && string.IsNullOrEmpty(currentFolder))
+        {
+            return null;
+        }
+
+        var lexical = absolute ? Path.GetFullPath(name) : Path.GetFullPath(name, currentFolder!);
+        if (OperatingSystem.IsWindows())
+        {
+            return lexical;
+        }
+
+        var raw = absolute ? name : Path.Combine(currentFolder!, name);
+        var lastParentEnd = FindLastParentEnd(raw);
+        if (lastParentEnd == 0)
+        {
+            return lexical;
+        }
+
+        // Resolve only through the last parent: a later final link must remain selectable.
+        var prefix = raw[..lastParentEnd];
+        var actual = ResolveCanonicalPath(prefix, out _);
+        if (actual is null)
+        {
+            return null;
+        }
+
+        var lexicalPrefix = Path.GetFullPath(prefix);
+        return string.Equals(ResolveCanonicalPath(lexicalPrefix, out _), actual, StringComparison.Ordinal)
+            ? lexical
+            : Path.GetFullPath(actual + raw[lastParentEnd..]);
+    }
+
     /// <summary>Resolves a directory link without changing non-link path spelling.</summary>
     /// <param name="path">An existing directory path.</param>
     /// <returns>The final link target, or the original path when it is not a link.</returns>
@@ -52,6 +91,31 @@ internal static partial class UnixFileSystemPath
         var actual = ResolveCanonicalPath(lookup, out var error)
             ?? throw new IOException("The selected directory link could not be resolved.", new Win32Exception(error));
         return PreserveEquivalentSpelling(lookup, actual);
+    }
+
+    /// <summary>Finds the end of the last complete Unix parent component.</summary>
+    /// <param name="raw">The unnormalized path.</param>
+    /// <returns>The end offset, or zero when there is no parent component.</returns>
+    private static int FindLastParentEnd(string raw)
+    {
+        var lastParentEnd = 0;
+        var start = 0;
+        for (var index = 0; index <= raw.Length; index++)
+        {
+            if (index != raw.Length && raw[index] != '/')
+            {
+                continue;
+            }
+
+            if (raw.AsSpan(start, index - start).SequenceEqual(".."))
+            {
+                lastParentEnd = index;
+            }
+
+            start = index + 1;
+        }
+
+        return lastParentEnd;
     }
 
     /// <summary>Removes trailing separators without changing a filesystem root.</summary>

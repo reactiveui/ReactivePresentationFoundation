@@ -152,12 +152,12 @@ internal sealed class FolderDialogNameState
 
         try
         {
-            var path = ResolveEntryPath(currentFolder);
-
             if ((_source is Entry or InitialEntry) && FolderDialogNameSyntax.TryParseQuotedNames(Text, out var entries))
             {
                 return TryResolveEntries(entries, currentFolder, _multiselect, out names);
             }
+
+            var path = ResolveEntryPath(currentFolder);
 
             if (!Directory.Exists(path))
             {
@@ -247,7 +247,7 @@ internal sealed class FolderDialogNameState
                 return false;
             }
 
-            var path = absolute ? Path.GetFullPath(entry) : Path.GetFullPath(entry, currentFolder!);
+            var path = UnixFileSystemPath.ResolveEntry(entry, currentFolder);
             if (!Directory.Exists(path))
             {
                 names = [];
@@ -348,18 +348,6 @@ internal sealed class FolderDialogNameState
     /// <summary>Combines the current folder and the typed entry where needed.</summary>
     /// <param name="currentFolder">The chooser's current folder.</param>
     /// <returns>The candidate path, if one can be constructed.</returns>
-    private string? ResolveEntryPath(string? currentFolder)
-    {
-        if (_source == CurrentFolder || Text.Length == 0)
-        {
-            return currentFolder;
-        }
-
-        if (Path.IsPathFullyQualified(Text))
-        {
-            return Path.GetFullPath(Text);
-        }
-
-        return string.IsNullOrEmpty(currentFolder) ? null : Path.GetFullPath(Text, currentFolder);
-    }
+    private string? ResolveEntryPath(string? currentFolder) =>
+        _source == CurrentFolder || Text.Length == 0 ? currentFolder : UnixFileSystemPath.ResolveEntry(Text, currentFolder);
 }

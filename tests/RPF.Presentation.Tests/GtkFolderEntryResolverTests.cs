@@ -27,7 +27,8 @@ public sealed class GtkFolderEntryResolverTests
         await Assert.That(resolve(Child, null, false)).IsEmpty();
         await Assert.That(resolve(Child, string.Empty, false)).IsEmpty();
         await Assert.That(resolve(Child, folder, false)).IsEquivalentTo([Path.Combine(folder, Child)], CollectionOrdering.Matching);
-        await Assert.That(resolve("..", folder, false)).IsEquivalentTo([Path.GetFullPath("..", folder)], CollectionOrdering.Matching);
+        var existing = Path.GetTempPath();
+        await Assert.That(resolve("..", existing, false)).IsEquivalentTo([Path.GetFullPath("..", existing)], CollectionOrdering.Matching);
     }
 
     /// <summary>Absolute names remain usable without a current folder.</summary>
@@ -72,6 +73,44 @@ public sealed class GtkFolderEntryResolverTests
         await Assert.That(check(folder, [Path.Combine(other, Child)])).IsFalse();
         await Assert.That(check(folder, [child, Path.Combine(other, Child)])).IsFalse();
         await Assert.That(check(folder, [folder])).IsFalse();
+    }
+
+    /// <summary>Parent components follow actual directory links and cannot erase missing components.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task UnixParentComponentsFollowFilesystemTraversal()
+    {
+        if (OperatingSystem.IsWindows())
+        {
+            Skip.Test("Unix path traversal semantics require a Unix filesystem.");
+            return;
+        }
+
+        var root = Directory.CreateTempSubdirectory("rpf-entry-parent-");
+        try
+        {
+            var elsewhere = Directory.CreateDirectory(Path.Combine(root.FullName, "elsewhere")).FullName;
+            var deep = Directory.CreateDirectory(Path.Combine(elsewhere, "deep")).FullName;
+            var expected = Directory.CreateDirectory(Path.Combine(elsewhere, Child)).FullName;
+            _ = Directory.CreateDirectory(Path.Combine(root.FullName, Child));
+            _ = Directory.CreateSymbolicLink(Path.Combine(root.FullName, "link"), deep);
+            _ = Directory.CreateSymbolicLink(Path.Combine(elsewhere, "leaf"), expected);
+            await File.WriteAllTextAsync(Path.Combine(root.FullName, "file"), string.Empty);
+            _ = Directory.CreateSymbolicLink(Path.Combine(root.FullName, "dangling"), Path.Combine(root.FullName, "absent"));
+            var resolve = Resolver();
+            const string Typed = "link/../child";
+            await Assert.That(resolve(Typed, root.FullName, false)).IsEquivalentTo([expected], CollectionOrdering.Matching);
+            await Assert.That(resolve(Path.Combine(root.FullName, Typed), null, false)).IsEquivalentTo([expected], CollectionOrdering.Matching);
+            await Assert.That(resolve("\"link/../child\" \"link/../leaf\"", root.FullName, true)).IsEquivalentTo([expected, Path.Combine(elsewhere, "leaf")], CollectionOrdering.Matching);
+            await Assert.That(resolve("missing/../child", root.FullName, false)).IsEmpty();
+            await Assert.That(resolve("file/../child", root.FullName, false)).IsEmpty();
+            await Assert.That(resolve("dangling/../child", root.FullName, false)).IsEmpty();
+            await Assert.That(resolve("link/./../deep/../child", root.FullName, false)).IsEquivalentTo([expected], CollectionOrdering.Matching);
+        }
+        finally
+        {
+            root.Delete(recursive: true);
+        }
     }
 
     /// <summary>Obtains the internal resolver without exposing a public API.</summary>
