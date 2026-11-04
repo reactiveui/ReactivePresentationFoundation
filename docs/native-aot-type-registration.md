@@ -25,7 +25,8 @@ APIs. Ordinary applications retain the original TypeDescriptor discovery path, i
 Before registered converter lookup, RPF checks the current type provider and repeats the typed registration if that
 provider reports the type unregistered. This restores an underlying reflection provider exposed after an earlier custom
 provider is removed. Providers that continue to report a type unregistered can receive repeated registration calls;
-provider changes concurrent with lookup are not atomic.
+provider changes concurrent with lookup are not atomic. A same-thread converter lookup during a provider's registration
+does not recursively start another registration for that type. Provider failures still propagate and a later lookup may retry.
 `RuntimeTypeRegistry.GetConverterForInstance` is an additive instance-based lookup for framework code and applications
 that need instance-specific TypeDescriptor providers; it uses the corresponding registered-instance API when reflection
 fallback is disabled. Its instance type must be registered in that mode.

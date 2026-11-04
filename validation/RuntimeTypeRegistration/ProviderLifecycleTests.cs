@@ -80,6 +80,50 @@ public sealed class ProviderLifecycleTests
         await Assert.That(ReferenceEquals(RuntimeTypeRegistry.GetConverterForInstance(value), converter)).IsFalse();
     }
 
+    /// <summary>A provider may query its converter while handling registration without recursively registering itself.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task ProviderCanQueryConverterDuringRegistration()
+    {
+        RuntimeTypeRegistration<ReentrantValue>.RegisterConverter();
+        var value = new ReentrantValue();
+        var provider = new ReentrantProvider();
+        TypeDescriptor.AddProvider(provider, typeof(ReentrantValue));
+        try
+        {
+            var result = RuntimeTypeRegistry.GetConverterForInstance(value);
+            await Assert.That(ReferenceEquals(result, provider.Converter)).IsTrue();
+            await Assert.That(ReferenceEquals(provider.Observed, provider.Converter)).IsTrue();
+            await Assert.That(provider.Calls).IsEqualTo(1);
+        }
+        finally
+        {
+            TypeDescriptor.RemoveProvider(provider, typeof(ReentrantValue));
+        }
+    }
+
+    /// <summary>A failed provider registration does not prevent a later retry on the same thread.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task ProviderRegistrationFailureAllowsRetry()
+    {
+        const int ExpectedCalls = 2;
+        RuntimeTypeRegistration<RetryValue>.RegisterConverter();
+        var value = new RetryValue();
+        var provider = new ReentrantProvider { FailNext = true };
+        TypeDescriptor.AddProvider(provider, typeof(RetryValue));
+        try
+        {
+            await Assert.That(() => RuntimeTypeRegistry.GetConverterForInstance(value)).Throws<InvalidOperationException>();
+            await Assert.That(ReferenceEquals(RuntimeTypeRegistry.GetConverterForInstance(value), provider.Converter)).IsTrue();
+            await Assert.That(provider.Calls).IsEqualTo(ExpectedCalls);
+        }
+        finally
+        {
+            TypeDescriptor.RemoveProvider(provider, typeof(RetryValue));
+        }
+    }
+
     /// <summary>Isolates type registration from other tests.</summary>
     private sealed class EarlyProviderValue
     {
@@ -99,6 +143,78 @@ public sealed class ProviderLifecycleTests
     {
         /// <summary>Gets or sets a property retained by the default descriptor.</summary>
         public int Value { get; set; }
+    }
+
+    /// <summary>Isolates reentrant provider registration from other tests.</summary>
+    private sealed class ReentrantValue
+    {
+        /// <summary>Gets or sets a property retained by the default descriptor.</summary>
+        public int Value { get; set; }
+    }
+
+    /// <summary>Isolates retry behavior after a failed provider registration.</summary>
+    private sealed class RetryValue
+    {
+        /// <summary>Gets or sets a property retained by the default descriptor.</summary>
+        public int Value { get; set; }
+    }
+
+    /// <summary>Looks up its own converter during registered-type setup.</summary>
+    private sealed class ReentrantProvider : TypeDescriptionProvider
+    {
+        /// <summary>Whether the registration callback is active.</summary>
+        private bool _inside;
+
+        /// <summary>Gets the provider's converter.</summary>
+        internal TypeConverter Converter { get; } = new();
+
+        /// <summary>Gets the converter seen during registration.</summary>
+        internal TypeConverter? Observed { get; private set; }
+
+        /// <summary>Gets the number of registration calls.</summary>
+        internal int Calls { get; private set; }
+
+        /// <summary>Gets or sets whether the next registration fails.</summary>
+        internal bool FailNext { get; set; }
+
+        /// <summary>Gets or sets whether registration completed.</summary>
+        private bool Registered { get; set; }
+
+        /// <inheritdoc/>
+        public override void RegisterType<
+            [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicConstructors | DynamicallyAccessedMemberTypes.PublicFields |
+                DynamicallyAccessedMemberTypes.Interfaces | DynamicallyAccessedMemberTypes.PublicProperties |
+                DynamicallyAccessedMemberTypes.PublicMethods | DynamicallyAccessedMemberTypes.PublicEvents)] T>()
+        {
+            Calls++;
+            if (_inside)
+            {
+                throw new InvalidOperationException("Reentrant registration was repeated.");
+            }
+
+            _inside = true;
+            try
+            {
+                if (FailNext)
+                {
+                    FailNext = false;
+                    throw new InvalidOperationException("Registration failed.");
+                }
+
+                Observed = RuntimeTypeRegistry.GetConverter(typeof(T));
+                Registered = true;
+            }
+            finally
+            {
+                _inside = false;
+            }
+        }
+
+        /// <inheritdoc/>
+        public override ICustomTypeDescriptor GetTypeDescriptorFromRegisteredType(Type objectType, object? instance) => new ProbeDescriptor(Converter);
+
+        /// <inheritdoc/>
+        public override bool IsRegisteredType(Type type) => Registered;
     }
 
     /// <summary>Returns a supplied converter through registered and ordinary descriptor APIs.</summary>

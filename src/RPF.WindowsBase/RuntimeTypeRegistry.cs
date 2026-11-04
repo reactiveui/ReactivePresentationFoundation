@@ -181,6 +181,10 @@ public static class RuntimeTypeRegistry
     /// <param name="registerProvider">Registers with the current type provider.</param>
     private sealed class ConversionType([DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicMethods)] Type type, Action registerProvider)
     {
+        /// <summary>Tracks registrations currently being checked on this thread.</summary>
+        [ThreadStatic]
+        private static HashSet<ConversionType>? _registering;
+
         /// <summary>Gets the exact conversion type with public methods preserved.</summary>
         [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicMethods)]
         internal Type Type { get; } = type;
@@ -188,12 +192,23 @@ public static class RuntimeTypeRegistry
         /// <summary>Restores registration after a provider change exposes an unregistered provider.</summary>
         internal void EnsureProviderRegistered()
         {
-            if (TypeDescriptor.GetProvider(Type).IsRegisteredType(Type))
+            var registering = _registering ??= [];
+            if (!registering.Add(this))
             {
                 return;
             }
 
-            registerProvider();
+            try
+            {
+                if (!TypeDescriptor.GetProvider(Type).IsRegisteredType(Type))
+                {
+                    registerProvider();
+                }
+            }
+            finally
+            {
+                _ = registering.Remove(this);
+            }
         }
     }
 }

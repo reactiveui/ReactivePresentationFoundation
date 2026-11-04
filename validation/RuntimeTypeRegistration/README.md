@@ -7,6 +7,7 @@ TypeDescriptor converters, public Parse preservation, and explicit registration 
 Provider lifecycle tests also cover a type provider installed before registration and later removed, plus a temporary
 instance-specific provider. The registered-only converter path re-registers the type when the exposed provider reports
 it unregistered; a provider can receive repeated registration calls while it continues to report the type unregistered.
+The suite also checks same-thread converter lookup from a registration callback and retry after a registration failure.
 
 ```powershell
 dotnet run --project validation/RuntimeTypeRegistration -c Release
@@ -31,3 +32,5 @@ macOS was not available for this validation.
 For the provider-restoration change, the registered-only suite passed 10 tests on Windows and 10 in a strict
 linux-x64 Native AOT executable on Fedora. The ordinary Windows JIT suite passed two tests. A Windows Native AOT
 publish could not find a platform linker; the macOS target cross-compiled, but native macOS execution was not tested.
+The subsequent reentry and failure-retry change passed 12 registered-only tests on Windows and 12 tests in a strict
+Linux Native AOT executable on Fedora.
