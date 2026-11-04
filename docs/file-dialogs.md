@@ -2,6 +2,8 @@
 
 `OpenFolderDialog` has a partial implementation using GTK on Linux, a Windows Shell picker, and an initial Cocoa panel on macOS. It exposes folder names, multiple selection and the cancellable `FolderOk` event. On Linux, `DereferenceLinks` resolves a selected directory symbolic link to its final target before `FolderOk`; when disabled, the selected link path is retained. GTK and Cocoa do not reproduce the Windows navigation tree; folder name-validation options also need further parity work. Windows folder dialogs forward the owner HWND when the host exposes it; a native Windows test verifies Shell ownership. The inventory entry remains open until the missing platform behavior and verification are complete.
 
+The Windows event subscription propagates a failed Shell `Unadvise` HRESULT as WPF does and releases its local COM event sink even on failure. Synthetic COM tests exercise this failure path; no real Shell `Unadvise` failure was reproduced.
+
 When GTK has not reported a current folder, a relative folder-name entry is rejected rather than resolved against the process working directory. Fully qualified entries remain usable. The transient native state has not been reproduced in a live chooser; its resolution rules have managed tests.
 
 GTK accepts an existing relative `InitialDirectory` or `DefaultDirectory` relative to the process working directory and normalizes it before configuring the chooser and any filename hint. This is a Unix convenience: a Windows Shell probe did not resolve the relative parsing name `src`, so it is not a claim of identical Shell parsing.

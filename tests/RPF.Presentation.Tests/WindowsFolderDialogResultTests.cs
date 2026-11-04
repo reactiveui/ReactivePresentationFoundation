@@ -12,6 +12,9 @@ namespace RPF.Presentation.Tests;
 [NotInParallel]
 public sealed class WindowsFolderDialogResultTests
 {
+    /// <summary>The reason these synthetic COM tests require Windows.</summary>
+    private const string WindowsOnly = "The synthetic dialog uses the Windows modal timer and COM interop.";
+
     /// <summary>The synthetic owner value.</summary>
     private const int OwnerValue = 123;
 
@@ -41,6 +44,9 @@ public sealed class WindowsFolderDialogResultTests
 
     /// <summary>The HRESULT supplied by the synthetic dialog.</summary>
     private static int _result;
+
+    /// <summary>The HRESULT returned when unsubscribing.</summary>
+    private static int _unadviseResult;
 
     /// <summary>The number of subscriptions.</summary>
     private static int _adviseCalls;
@@ -78,7 +84,7 @@ public sealed class WindowsFolderDialogResultTests
     {
         if (!OperatingSystem.IsWindows())
         {
-            Skip.Test("The synthetic dialog uses the Windows modal timer and COM interop.");
+            Skip.Test(WindowsOnly);
             return;
         }
 
@@ -93,13 +99,58 @@ public sealed class WindowsFolderDialogResultTests
         await Assert.That(_order).IsEqualTo(ExpectedOrder);
     }
 
+    /// <summary>WPF propagates a failed Unadvise HRESULT after showing the dialog.</summary>
+    /// <param name="unadviseResult">The HRESULT returned by Unadvise.</param>
+    /// <param name="showResult">The HRESULT returned by Show.</param>
+    /// <param name="callbackFailure">Whether a managed callback failure is already recorded.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments(unchecked((int)0x80004005), 0, false)]
+    [Arguments(unchecked((int)0x80070057), 0, false)]
+    [Arguments(unchecked((int)0x80004005), unchecked((int)0x800704C7), false)]
+    [Arguments(unchecked((int)0x80004005), 0, true)]
+    public async Task UnadviseFailureIsPropagated(int unadviseResult, int showResult, bool callbackFailure)
+    {
+        if (!OperatingSystem.IsWindows())
+        {
+            Skip.Test(WindowsOnly);
+            return;
+        }
+
+        var error = await Assert.That(() => InvokeShowCore(showResult, callbackFailure, unadviseResult)).Throws<TargetInvocationException>();
+        await Assert.That(error!.InnerException!.HResult).IsEqualTo(unadviseResult);
+        await Assert.That(_adviseCalls).IsEqualTo(1);
+        await Assert.That(_showCalls).IsEqualTo(1);
+        await Assert.That(_unadviseCalls).IsEqualTo(1);
+        await Assert.That(_cookie).IsEqualTo(Cookie);
+        await Assert.That(_order).IsEqualTo(ExpectedOrder);
+    }
+
+    /// <summary>A nonzero success HRESULT from Unadvise does not change the show result.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task UnadviseSuccessDoesNotFail()
+    {
+        if (!OperatingSystem.IsWindows())
+        {
+            Skip.Test(WindowsOnly);
+            return;
+        }
+
+        await Assert.That(InvokeShowCore(0, false, 1)).IsTrue();
+        await Assert.That(_unadviseCalls).IsEqualTo(1);
+        await Assert.That(_order).IsEqualTo(ExpectedOrder);
+    }
+
     /// <summary>Invokes the real method with a temporary synthetic COM interface.</summary>
     /// <param name="result">The HRESULT returned by the fake dialog.</param>
     /// <param name="callbackFailure">Whether a managed callback failure is already recorded.</param>
+    /// <param name="unadviseResult">The HRESULT returned by Unadvise.</param>
     /// <returns>The managed show result.</returns>
-    private static unsafe bool InvokeShowCore(int result, bool callbackFailure)
+    private static unsafe bool InvokeShowCore(int result, bool callbackFailure, int unadviseResult = 0)
     {
         _result = result;
+        _unadviseResult = unadviseResult;
         _adviseCalls = 0;
         _showCalls = 0;
         _unadviseCalls = 0;
@@ -167,6 +218,6 @@ public sealed class WindowsFolderDialogResultTests
         _unadviseCalls++;
         _cookie = cookie;
         _order = (_order * OrderBase) + UnadviseStep;
-        return 0;
+        return _unadviseResult;
     }
 }

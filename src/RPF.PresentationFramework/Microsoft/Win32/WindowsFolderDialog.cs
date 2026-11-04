@@ -169,13 +169,18 @@ internal static unsafe class WindowsFolderDialog
         }
         finally
         {
-            if (subscribed)
+            try
             {
-                _ = ((delegate* unmanaged[Stdcall]<nint, uint, int>)Table(dialog)[8])(dialog, cookie);
+                if (subscribed)
+                {
+                    Marshal.ThrowExceptionForHR(((delegate* unmanaged[Stdcall]<nint, uint, int>)Table(dialog)[8])(dialog, cookie));
+                }
             }
-
-            ComInterfaceMarshaller<IWindowsFolderDialogEvents>.Free(sink);
-            GC.KeepAlive(events);
+            finally
+            {
+                ComInterfaceMarshaller<IWindowsFolderDialogEvents>.Free(sink);
+                GC.KeepAlive(events);
+            }
         }
     }
 
