@@ -102,6 +102,22 @@ public sealed class FolderDialogNameStateTests
         await Assert.That(names.Length).IsEqualTo(0);
     }
 
+    /// <summary>A transient current-folder report does not override the displayed selection at acceptance.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task CurrentFolderReportRetainsSelectedChildren()
+    {
+        using var folders = new TestFolders();
+        var state = new FolderDialogNameState(string.Empty, folders.Root, multiselect: true);
+        state.SelectionChanged(folders.Root, [folders.First, folders.Second]);
+        state.SelectionChanged(folders.Root, [folders.Root]);
+        await Assert.That(state.Text).IsEqualTo(QuotedPair);
+        await Assert.That(state.TryResolve(folders.Root, [folders.Root], out var names)).IsTrue();
+        await Assert.That(names).IsEquivalentTo(new[] { folders.First, folders.Second });
+        await Assert.That(state.TryResolve(folders.Root, [folders.Second], out names)).IsTrue();
+        await Assert.That(names).IsEquivalentTo(new[] { folders.Second });
+    }
+
     /// <summary>Quoted names resolve according to the multi-selection option.</summary>
     /// <returns>The assertion task.</returns>
     [Test]

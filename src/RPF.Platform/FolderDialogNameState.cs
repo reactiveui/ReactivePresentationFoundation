@@ -122,7 +122,7 @@ internal sealed class FolderDialogNameState
         UnixFileSystemPath.Validate(currentFolder);
         if (_source == Selection && SamePath(_selectionFolder, currentFolder))
         {
-            return TryResolveSelection(nativeSelection, out names);
+            return TryResolveSelection(currentFolder, nativeSelection, out names);
         }
 
         names = [];
@@ -220,12 +220,14 @@ internal sealed class FolderDialogNameState
     }
 
     /// <summary>Validates and copies the current or remembered native selection.</summary>
+    /// <param name="currentFolder">The chooser's current folder.</param>
     /// <param name="nativeSelection">The current native selection.</param>
     /// <param name="names">The selected names when valid.</param>
     /// <returns>Whether the selection exists.</returns>
-    private bool TryResolveSelection(string[] nativeSelection, out string[] names)
+    private bool TryResolveSelection(string? currentFolder, string[] nativeSelection, out string[] names)
     {
-        var selection = nativeSelection.Length > 0 ? nativeSelection : _selection;
+        var transient = nativeSelection.Length == 0 || (nativeSelection.Length == 1 && SamePath(nativeSelection[0], currentFolder));
+        var selection = transient ? _selection : nativeSelection;
         foreach (var name in selection)
         {
             UnixFileSystemPath.Validate(name);
