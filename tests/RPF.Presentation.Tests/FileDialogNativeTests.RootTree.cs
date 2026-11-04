@@ -30,6 +30,9 @@ public sealed partial class FileDialogNativeTests
             var unexpanded = ExerciseFolderRootTreeUnexpandedLink(root.FullName);
             var bulk = ExerciseFolderRootTreeBulk(root.FullName);
             var blocked = ExerciseFolderRootTreeBlocked(root.FullName);
+            var close = ObserveChooserClose();
+            var messageClosed = ObserveMessageClose();
+            var afterAcceptance = ObserveCloseAfterAcceptance(root.FullName);
             var hidden = Environment.GetEnvironmentVariable("GSETTINGS_BACKEND") == "memory"
                 ? new[] { ObserveHiddenVisibility(root.FullName, false, false), ObserveHiddenVisibility(root.FullName, true, false), ObserveHiddenVisibility(root.FullName, false, true) }
                 : [];
@@ -45,6 +48,7 @@ public sealed partial class FileDialogNativeTests
             await VerifyFolderRootTreeUnexpandedLink(unexpanded);
             await VerifyFolderRootTreeBulk(bulk);
             await VerifyFolderRootTreeBlocked(blocked);
+            await VerifyNativeClose(close, messageClosed, afterAcceptance);
             foreach (var observation in hidden)
             {
                 await Assert.That(observation.Initial).IsTrue();

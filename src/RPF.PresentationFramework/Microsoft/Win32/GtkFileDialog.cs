@@ -71,6 +71,9 @@ internal sealed class GtkFileDialog : IDisposable
     /// <summary>Keeps managed filter callbacks alive until the chooser is destroyed.</summary>
     private readonly List<FilterHandler> _handlers = [];
 
+    /// <summary>Keeps the close-request handler alive for the whole chooser lifetime.</summary>
+    private readonly DeleteHandler _deleteHandler;
+
     /// <summary>The optional GTK navigation boundary.</summary>
     private readonly GtkNavigationRoot? _navigationRoot;
 
@@ -103,6 +106,7 @@ internal sealed class GtkFileDialog : IDisposable
         _model = model;
         _clientGuid = model.ClientGuid;
         _addToRecent = model.AddToRecent;
+        _deleteHandler = OnDelete;
         _ownerLifetime = new(model.DialogOwner);
         try
         {
@@ -125,6 +129,7 @@ internal sealed class GtkFileDialog : IDisposable
             }
 
             _dialog = NativeMethods.CreateFileDialog(model.Title, 0, action, 0);
+            _ = NativeMethods.Connect(_dialog, "delete-event", Marshal.GetFunctionPointerForDelegate(_deleteHandler), 0, 0, 0);
             if (model is not OpenFolderDialog && DirectoryExists(model.RootDirectory))
             {
                 _navigationRoot = new(_dialog, model.RootDirectory);
@@ -148,8 +153,16 @@ internal sealed class GtkFileDialog : IDisposable
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
     private delegate int FilterHandler(nint info, nint data);
 
-    /// <summary>Gets whether the owner has committed to closing.</summary>
-    internal bool IsOwnerClosed => _ownerLifetime.IsCancelled;
+    /// <summary>Handles a native close request.</summary>
+    /// <param name="dialog">The chooser.</param>
+    /// <param name="nativeEvent">The native delete event.</param>
+    /// <param name="data">The callback data.</param>
+    /// <returns>Nonzero to defer destruction until disposal.</returns>
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+    private delegate int DeleteHandler(nint dialog, nint nativeEvent, nint data);
+
+    /// <summary>Gets whether the owner or the chooser has requested closure.</summary>
+    internal bool IsCancelled => _ownerLifetime.IsCancelled;
 
     /// <summary>Gets the selected one-based filter index.</summary>
     internal int FilterIndex => _filters.Count == 0 ? ((FileDialog)_model).FilterIndex : _filters.IndexOf(NativeMethods.GetFilter(_dialog)) + 1;
@@ -182,6 +195,7 @@ internal sealed class GtkFileDialog : IDisposable
             NativeMethods.Destroy(_dialog);
             _dialog = 0;
             GC.KeepAlive(_handlers);
+            GC.KeepAlive(_deleteHandler);
         }
         finally
         {
@@ -201,13 +215,13 @@ internal sealed class GtkFileDialog : IDisposable
     internal bool Show()
     {
         _acceptedFolders = null;
-        while (!_ownerLifetime.IsCancelled && RunChooser() == Accept && !_ownerLifetime.IsCancelled)
+        while (!IsCancelled && RunChooser() == Accept && !IsCancelled)
         {
             if (_folderNameEntry is not null)
             {
                 var valid = TryGetFolderSelection(out var names);
                 CheckCallbacks();
-                if (_ownerLifetime.IsCancelled)
+                if (IsCancelled)
                 {
                     return false;
                 }
@@ -322,11 +336,22 @@ internal sealed class GtkFileDialog : IDisposable
         }
     }
 
+    /// <summary>Records a native close without letting GTK destroy the still-owned chooser.</summary>
+    /// <param name="dialog">The emitting chooser.</param>
+    /// <param name="nativeEvent">The native delete event.</param>
+    /// <param name="data">The callback data.</param>
+    /// <returns>Nonzero to stop the default destruction.</returns>
+    private int OnDelete(nint dialog, nint nativeEvent, nint data)
+    {
+        _ownerLifetime.Cancel();
+        return 1;
+    }
+
     /// <summary>Reimports the owner before showing or resuming the chooser.</summary>
     /// <returns>The native response.</returns>
     private int RunChooser()
     {
-        if (_ownerLifetime.IsCancelled)
+        if (IsCancelled)
         {
             return Cancel;
         }
@@ -625,7 +650,7 @@ internal sealed class GtkFileDialog : IDisposable
     /// <returns>The selected native response.</returns>
     private int ShowMessage(string message, bool confirmation)
     {
-        if (_ownerLifetime.IsCancelled)
+        if (IsCancelled)
         {
             return Cancel;
         }
@@ -645,7 +670,7 @@ internal sealed class GtkFileDialog : IDisposable
             }
 
             var response = GtkDialogLoop.Run(dialog, lifetime: _ownerLifetime);
-            return _ownerLifetime.IsCancelled ? Cancel : response;
+            return IsCancelled ? Cancel : response;
         }
         finally
         {

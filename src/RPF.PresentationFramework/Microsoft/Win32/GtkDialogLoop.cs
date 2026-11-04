@@ -22,6 +22,14 @@ internal static class GtkDialogLoop
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
     private delegate void ResponseHandler(nint dialog, int response, nint data);
 
+    /// <summary>Handles a native close request after GTK emits its dialog response.</summary>
+    /// <param name="dialog">The emitting dialog.</param>
+    /// <param name="nativeEvent">The native delete event.</param>
+    /// <param name="data">The callback data.</param>
+    /// <returns>Nonzero to leave destruction to the owner.</returns>
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+    private delegate int DeleteHandler(nint dialog, nint nativeEvent, nint data);
+
     /// <summary>Shows a GTK dialog without blocking managed timers or window repainting.</summary>
     /// <param name="dialog">The native dialog.</param>
     /// <param name="checkCallback">Checks for errors captured by native callbacks.</param>
@@ -38,6 +46,8 @@ internal static class GtkDialogLoop
             frame.Continue = false;
         };
         var signal = NativeMethods.Connect(dialog, "response", Marshal.GetFunctionPointerForDelegate(handler), 0, 0, 0);
+        DeleteHandler preventDestroy = static (_, _, _) => 1;
+        var deleteSignal = NativeMethods.Connect(dialog, "delete-event", Marshal.GetFunctionPointerForDelegate(preventDestroy), 0, 0, 0);
         var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(PumpInterval) };
         timer.Tick += (_, _) =>
         {
@@ -76,9 +86,11 @@ internal static class GtkDialogLoop
         finally
         {
             timer.Stop();
+            NativeMethods.Disconnect(dialog, deleteSignal);
             NativeMethods.Disconnect(dialog, signal);
             lifetime?.RemoveFrame(frame);
             GC.KeepAlive(handler);
+            GC.KeepAlive(preventDestroy);
         }
     }
 }

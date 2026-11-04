@@ -40,6 +40,8 @@ On Fedora, install the GTK 3 runtime (`sudo dnf install gtk3`). The backend uses
 
 When `ShowHiddenItems` is false, GTK can use its existing hidden-file preference; when true, RPF requests hidden entries in the chooser. The supplemental folder tree follows the chooser's current setting as it changes. GTK may persist the forced-on setting when the chooser closes, so preference persistence for the true case still differs from the intended per-dialog option.
 
+GTK window-manager close requests cancel the dialog while leaving widget destruction to RPF's owner-thread cleanup. An isolated X11 test checks that the chooser remains alive until the backend is disposed; Wayland close timing is not yet independently verified.
+
 ```csharp
 var dialog = new Microsoft.Win32.OpenFileDialog
 {

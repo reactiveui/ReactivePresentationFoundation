@@ -25,7 +25,7 @@ internal sealed class GtkDialogOwnerLifetime : IDisposable
             return;
         }
 
-        owner.CloseCommitted += Cancel;
+        owner.CloseCommitted += OnOwnerClose;
         IsCancelled = owner.IsCloseCommitted;
     }
 
@@ -40,7 +40,7 @@ internal sealed class GtkDialogOwnerLifetime : IDisposable
             return;
         }
 
-        _owner.CloseCommitted -= Cancel;
+        _owner.CloseCommitted -= OnOwnerClose;
     }
 
     /// <summary>Registers a frame for cancellation.</summary>
@@ -61,9 +61,7 @@ internal sealed class GtkDialogOwnerLifetime : IDisposable
     internal void RemoveFrame(DispatcherFrame frame) => _frames.Remove(frame);
 
     /// <summary>Stops all active frames without destroying native widgets in the callback.</summary>
-    /// <param name="sender">The owner.</param>
-    /// <param name="args">The event data.</param>
-    private void Cancel(object? sender, EventArgs args)
+    internal void Cancel()
     {
         IsCancelled = true;
         foreach (var frame in _frames)
@@ -71,4 +69,9 @@ internal sealed class GtkDialogOwnerLifetime : IDisposable
             frame.Continue = false;
         }
     }
+
+    /// <summary>Cancels the dialog after its managed owner commits to closing.</summary>
+    /// <param name="sender">The owner.</param>
+    /// <param name="args">The event data.</param>
+    private void OnOwnerClose(object? sender, EventArgs args) => Cancel();
 }

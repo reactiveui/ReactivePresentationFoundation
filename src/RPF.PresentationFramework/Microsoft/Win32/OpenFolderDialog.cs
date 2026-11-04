@@ -93,7 +93,7 @@ public sealed class OpenFolderDialog : CommonItemDialog
             var names = dialog.FileNames;
             if (TryAccept(names))
             {
-                if (dialog.IsOwnerClosed)
+                if (dialog.IsCancelled)
                 {
                     return false;
                 }

@@ -116,7 +116,7 @@ public abstract partial class FileDialog : CommonItemDialog
             var names = dialog.FileNames;
             if (TryAccept(names, dialog.FilterIndex, dialog.Confirm, dialog.Message))
             {
-                if (dialog.IsOwnerClosed)
+                if (dialog.IsCancelled)
                 {
                     return false;
                 }
