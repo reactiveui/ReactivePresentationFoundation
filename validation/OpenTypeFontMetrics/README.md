@@ -85,6 +85,39 @@ Layouts follow the OpenType
 [head](https://learn.microsoft.com/en-us/typography/opentype/spec/head), and
 [hhea](https://learn.microsoft.com/en-us/typography/opentype/spec/hhea) tables.
 
+## Raw naming records
+
+`OpenTypeFontData.ReadNames(maximumDecodedCharacters)` reads a bounded immutable
+name-table snapshot. Name formats 0 and 1 are supported. Record and language-tag
+arrays, storage boundaries, every string range and format-1 language-tag
+reference are checked before use. An invalid tag reference retains the raw record
+with `HasValidLanguageReference == false` and null text; it does not invalidate
+neighboring records or silently select another language. Missing tables are distinguished
+from present empty tables by a nullable `Format` property.
+
+Unicode-platform encodings 0 through 4 and Windows-platform encodings 0, 1, 2, 6
+and 10 are decoded as strict UTF-16BE. Malformed surrogate sequences and odd Unicode
+byte lengths fail explicitly. Other encodings retain their record identifiers,
+source order, byte lengths and storage-relative offsets, with `Text == null`.
+This explicitly limited subset does not attempt Macintosh code pages or other
+Windows legacy encodings 3, 4 and 5. Unsupported
+records do not discard adjacent supported records; the complete font source
+remains available from the owning snapshot for future decoder extensions.
+
+The caller supplies a positive total decoded UTF-16 code-unit budget. Language
+tags and every decoded repeated record consume that budget, even when records share
+encoded storage. This prevents overlapping record ranges from multiplying
+decoded allocations without a bound. Empty supported text is preserved as an
+empty string, distinct from unsupported encoding or an invalid tag reference. Unusable
+records are not decoded or charged to the text budget. Decoded values and collection
+contents remain immutable and independent of the parser input buffer.
+
+Language IDs, language-tag spelling and name IDs remain raw. This slice does not
+validate BCP 47 syntax or registration, project LCIDs into `CultureInfo`, select
+preferred family/face IDs, or implement WPF localization/fallback dictionaries.
+Layouts follow the OpenType
+[name table](https://learn.microsoft.com/en-us/typography/opentype/spec/name).
+
 The focused TUnit executable source-links the production reader, so the
 synthetic fixtures test the actual implementation without exposing internals.
 Fixtures contain only the five tables read by this foundation; they are not

@@ -33,4 +33,9 @@ internal sealed class OpenTypeFontData
     /// <summary>Inspects raw face metadata without applying platform-specific metric fallbacks.</summary>
     /// <returns>The validated metadata present in the retained source snapshot.</returns>
     internal OpenTypeFontMetadata ReadMetadata() => OpenTypeFontMetadata.Parse(_bytes);
+
+    /// <summary>Inspects naming records without selecting platform cultures or fallback names.</summary>
+    /// <param name="maximumDecodedCharacters">The positive budget in total decoded UTF-16 code units.</param>
+    /// <returns>The immutable raw name-table snapshot.</returns>
+    internal OpenTypeFontNames ReadNames(int maximumDecodedCharacters) => OpenTypeFontNames.Parse(_bytes, maximumDecodedCharacters);
 }
