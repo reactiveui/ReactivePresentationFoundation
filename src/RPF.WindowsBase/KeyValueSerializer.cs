@@ -1,7 +1,6 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
-using System.ComponentModel;
 using System.Windows.Markup;
 
 namespace System.Windows.Input;
@@ -19,10 +18,10 @@ public class KeyValueSerializer : ValueSerializer
 
     /// <inheritdoc/>
     public override object ConvertFromString(string value, IValueSerializerContext context) =>
-        TypeDescriptor.GetConverter(typeof(Key)).ConvertFromString(value);
+        RPF.RuntimeTypeRegistry.GetConverter(typeof(Key)).ConvertFromString(value);
 
     /// <inheritdoc/>
     public override string ConvertToString(object value, IValueSerializerContext context) =>
-        TypeDescriptor.GetConverter(typeof(Key)).ConvertToInvariantString(value);
+        RPF.RuntimeTypeRegistry.GetConverter(typeof(Key)).ConvertToInvariantString(value);
 }
 #nullable restore annotations

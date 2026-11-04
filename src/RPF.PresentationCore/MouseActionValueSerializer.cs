@@ -3,7 +3,6 @@
 // See the LICENSE file in the project root for full license information.
 // Portions adapted from .NET WPF, licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses those portions under the MIT license.
-using System.ComponentModel;
 using System.Windows.Markup;
 
 namespace System.Windows.Input;
@@ -20,8 +19,8 @@ public class MouseActionValueSerializer : ValueSerializer
     public override bool CanConvertToString(object value, IValueSerializerContext context) => value is MouseAction action && MouseActionConverter.IsDefinedMouseAction(action);
 
     /// <inheritdoc/>
-    public override object ConvertFromString(string value, IValueSerializerContext context) => TypeDescriptor.GetConverter(typeof(MouseAction)).ConvertFromString(value);
+    public override object ConvertFromString(string value, IValueSerializerContext context) => RPF.RuntimeTypeRegistry.GetConverter(typeof(MouseAction)).ConvertFromString(value);
 
     /// <inheritdoc/>
-    public override string ConvertToString(object value, IValueSerializerContext context) => TypeDescriptor.GetConverter(typeof(MouseAction)).ConvertToInvariantString(value);
+    public override string ConvertToString(object value, IValueSerializerContext context) => RPF.RuntimeTypeRegistry.GetConverter(typeof(MouseAction)).ConvertToInvariantString(value);
 }
