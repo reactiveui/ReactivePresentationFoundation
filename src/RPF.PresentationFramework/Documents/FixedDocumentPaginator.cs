@@ -13,9 +13,6 @@ internal sealed class FixedDocumentPaginator(FixedDocument owner) : DynamicDocum
     /// <summary>The default US Letter page height in device independent units.</summary>
     private const double DefaultPageHeight = 1056;
 
-    /// <summary>Explains the fixed-text position implementation boundary.</summary>
-    private const string UnsupportedPositions = "Fixed-text positions are not implemented.";
-
     /// <summary>Tracks each caller's outstanding request.</summary>
     private readonly Dictionary<object, PageRequest> _requests = [];
 
@@ -61,7 +58,7 @@ internal sealed class FixedDocumentPaginator(FixedDocument owner) : DynamicDocum
         }
 
         var size = ResolveSize(page);
-        var result = new FixedDocumentPage(page, size);
+        var result = new FixedDocumentPage(owner, pageNumber, page, size);
         page.Measure(size);
         page.Arrange(new(size));
         return result;
@@ -78,18 +75,18 @@ internal sealed class FixedDocumentPaginator(FixedDocument owner) : DynamicDocum
 
         if (ReferenceEquals(element, owner) && PageCount > 0)
         {
-            throw new NotSupportedException(UnsupportedPositions);
+            return new FixedDocumentPaginationPosition(owner, 0);
         }
 
         while (element is not null)
         {
             if (element is FixedPage page)
             {
-                foreach (var content in owner.Pages)
+                for (var index = 0; index < owner.Pages.Count; index++)
                 {
-                    if (ReferenceEquals(content.Child, page))
+                    if (ReferenceEquals(owner.Pages[index].Child, page))
                     {
-                        throw new NotSupportedException(UnsupportedPositions);
+                        return new FixedDocumentPaginationPosition(owner, index);
                     }
                 }
             }
@@ -104,12 +101,14 @@ internal sealed class FixedDocumentPaginator(FixedDocument owner) : DynamicDocum
     public override int GetPageNumber(ContentPosition contentPosition)
     {
         ArgumentNullException.ThrowIfNull(contentPosition);
-        throw new ArgumentException("The content position is not a fixed-text position.");
+        return contentPosition is FixedDocumentPaginationPosition position
+            ? position.PageNumber
+            : throw new ArgumentException("The content position is not a fixed-document pagination position.");
     }
 
     /// <inheritdoc/>
-    public override ContentPosition GetPagePosition(DocumentPage page) => page is FixedDocumentPage
-        ? throw new NotSupportedException(UnsupportedPositions)
+    public override ContentPosition GetPagePosition(DocumentPage page) => page is FixedDocumentPage fixedPage
+        ? fixedPage.Position
         : ContentPosition.Missing;
 
     /// <inheritdoc/>
@@ -223,7 +222,7 @@ internal sealed class FixedDocumentPaginator(FixedDocument owner) : DynamicDocum
                 var result = DocumentPage.Missing;
                 if (!request.Cancelled && !e.Cancelled && e.Error is null && e.Result is { } page)
                 {
-                    result = new FixedDocumentPage(page, ResolveSize(page));
+                    result = new FixedDocumentPage(owner, request.PageNumber, page, ResolveSize(page));
                 }
 
                 OnGetPageCompleted(new(result, request.PageNumber, e.Error, request.Cancelled, request.UserState));
@@ -258,9 +257,11 @@ internal sealed class FixedDocumentPaginator(FixedDocument owner) : DynamicDocum
     }
 
     /// <summary>Retains fixed-page geometry while deferring the first visual-access layout.</summary>
+    /// <param name="document">The originating document.</param>
+    /// <param name="pageNumber">The originating page index.</param>
     /// <param name="page">The fixed page.</param>
     /// <param name="size">The resolved physical size.</param>
-    private sealed class FixedDocumentPage(FixedPage page, Size size) : DocumentPage(page, size, new Rect(size), new Rect(size))
+    private sealed class FixedDocumentPage(FixedDocument document, int pageNumber, FixedPage page, Size size) : DocumentPage(page, size, new Rect(size), new Rect(size))
     {
         /// <summary>Tracks whether the visual getter has forced layout.</summary>
         private bool _laidOut;
@@ -277,6 +278,9 @@ internal sealed class FixedDocumentPaginator(FixedDocument owner) : DynamicDocum
 
         /// <summary>Gets the raw fixed page without forcing layout.</summary>
         internal FixedPage RawPage { get; } = page;
+
+        /// <summary>Gets a fresh opaque page boundary in the originating document.</summary>
+        internal ContentPosition Position => new FixedDocumentPaginationPosition(document, pageNumber);
 
         /// <summary>Forces layout on the first visual access.</summary>
         private void EnsureLayout()

@@ -8,7 +8,7 @@ namespace System.Windows.Documents;
 
 /// <summary>Owns and paginates an ordered sequence of fixed pages.</summary>
 /// <remarks>
-/// Supports inline synchronous pagination. Fixed-text positions, text services, document
+/// Supports inline pagination and opaque page-boundary position lookup. Fixed-text offsets, text services, document
 /// automation, hyperlink navigation, and XPS structure loading
 /// are not implemented. These omissions prevent full WPF parity.
 /// </remarks>

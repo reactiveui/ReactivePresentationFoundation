@@ -10,7 +10,8 @@ namespace System.Windows.Documents;
 /// <summary>Composes inline fixed documents into one ordered document.</summary>
 /// <remarks>
 /// Supports inline pagination, dispatcher page requests, cancellation, and child pagination notifications.
-/// Fixed-text positions, document automation, navigation, and external document loading
+/// Object positions support opaque page-number lookup across child references. Positions obtained from
+/// sequence document pages, fixed-text offsets, document automation, navigation, and external document loading
 /// are not implemented. Full WPF parity is pending.
 /// </remarks>
 [ContentProperty(nameof(References))]

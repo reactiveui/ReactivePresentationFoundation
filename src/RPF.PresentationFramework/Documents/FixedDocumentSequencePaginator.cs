@@ -68,9 +68,15 @@ internal sealed class FixedDocumentSequencePaginator(FixedDocumentSequence owner
         ArgumentNullException.ThrowIfNull(value);
         foreach (var reference in owner.References)
         {
-            if (GetPaginator(reference) is { } paginator && !ReferenceEquals(paginator.GetObjectPosition(value), ContentPosition.Missing))
+            if (GetPaginator(reference) is not { } paginator)
             {
-                throw new NotSupportedException("Fixed-document sequence text positions are not implemented.");
+                continue;
+            }
+
+            var position = paginator.GetObjectPosition(value);
+            if (!ReferenceEquals(position, ContentPosition.Missing))
+            {
+                return new FixedDocumentSequencePaginationPosition(reference, position);
             }
         }
 
@@ -81,7 +87,14 @@ internal sealed class FixedDocumentSequencePaginator(FixedDocumentSequence owner
     public override int GetPageNumber(ContentPosition contentPosition)
     {
         ArgumentNullException.ThrowIfNull(contentPosition);
-        throw new ArgumentException("The content position is not a fixed-document sequence text position.");
+        if (contentPosition is not FixedDocumentSequencePaginationPosition position)
+        {
+            throw new ArgumentException("The content position is not a fixed-document sequence pagination position.");
+        }
+
+        var child = GetPaginator(position.Reference)!;
+        var childPage = child.GetPageNumber(position.ChildPosition);
+        return GetGlobalPageNumber(child, childPage, out var total) ?? total;
     }
 
     /// <inheritdoc/>
