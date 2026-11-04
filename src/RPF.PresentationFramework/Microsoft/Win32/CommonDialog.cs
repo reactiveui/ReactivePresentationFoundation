@@ -217,11 +217,16 @@ public abstract class CommonDialog
         return null;
     }
 
-    /// <summary>Uses the active HWND or a temporary hidden window for an ownerless Windows dialog.</summary>
+    /// <summary>Uses the active HWND, application parking HWND, or a temporary owner on Windows.</summary>
     /// <returns>The platform result.</returns>
     private bool ShowWithWindowsDefaultOwner()
     {
         var handle = NativeMethods.GetActiveWindow();
+        if (handle == IntPtr.Zero)
+        {
+            handle = Application.CurrentOrNull?.ParkingWindow ?? IntPtr.Zero;
+        }
+
         var temporary = handle == IntPtr.Zero;
         if (temporary)
         {

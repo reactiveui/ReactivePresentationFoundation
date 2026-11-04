@@ -17,6 +17,9 @@ public sealed partial class CommonDialogDefaultOwnerWindowsTests
     /// <summary>The built-in Win32 test window class.</summary>
     private const string StaticWindowClass = "STATIC";
 
+    /// <summary>The backing field reset around isolated application probes.</summary>
+    private const string CurrentFieldName = "_current";
+
     /// <summary>Uses the calling thread's active native window for both default-owner overloads.</summary>
     /// <param name="passNull">Whether to call the overload with a null owner.</param>
     /// <returns>The assertion task.</returns>
@@ -70,7 +73,7 @@ public sealed partial class CommonDialogDefaultOwnerWindowsTests
         await Assert.That(aliveAfter).IsTrue();
     }
 
-    /// <summary>The active secondary HWND selects and disables its corresponding managed window.</summary>
+    /// <summary>The active secondary HWND is passed without changing managed enabled state.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
     public async Task ActiveSecondaryNativeWindowMapsToManagedOwner()
@@ -85,7 +88,7 @@ public sealed partial class CommonDialogDefaultOwnerWindowsTests
         await Assert.That(active).IsEqualTo(secondaryHandle);
         await Assert.That(received).IsEqualTo(secondaryHandle);
         await Assert.That(mainEnabledDuring).IsTrue();
-        await Assert.That(secondaryEnabledDuring).IsFalse();
+        await Assert.That(secondaryEnabledDuring).IsTrue();
         await Assert.That(secondaryEnabledAfter).IsTrue();
     }
 
@@ -137,6 +140,140 @@ public sealed partial class CommonDialogDefaultOwnerWindowsTests
         await Assert.That(message).IsEqualTo(throwFromDialog ? "run failure" : null);
     }
 
+    /// <summary>An application run supplies one hidden owner until its exit callbacks finish.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task RunningApplicationReusesParkingOwnerUntilExit()
+    {
+        if (!Enabled())
+        {
+            Skip.Test(InteractiveDesktopRequired);
+            return;
+        }
+
+        var observed = await RunOnThread(ProbeParkingOwner);
+        await Assert.That(observed.Active).IsEqualTo(IntPtr.Zero);
+        await Assert.That(observed.Before).IsNotEqualTo(IntPtr.Zero);
+        await Assert.That(observed.BeforeAliveAfter).IsFalse();
+        await Assert.That(observed.First).IsNotEqualTo(IntPtr.Zero);
+        await Assert.That(observed.Second).IsEqualTo(observed.First);
+        await Assert.That(observed.Foreign).IsEqualTo(observed.First);
+        await Assert.That(observed.AtExit).IsEqualTo(observed.First);
+        await Assert.That(observed.Visible).IsFalse();
+        await Assert.That(observed.AliveAtExit).IsTrue();
+        await Assert.That(observed.AliveAfter).IsFalse();
+    }
+
+    /// <summary>The hidden owner is destroyed even when an application exit handler fails.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task ParkingOwnerIsDestroyedWhenExitHandlerThrows()
+    {
+        if (!Enabled())
+        {
+            Skip.Test(InteractiveDesktopRequired);
+            return;
+        }
+
+        var (handle, aliveAfter, message) = await RunOnThread(ProbeParkingOwnerExitFailure);
+        await Assert.That(handle).IsNotEqualTo(IntPtr.Zero);
+        await Assert.That(aliveAfter).IsFalse();
+        await Assert.That(message).IsEqualTo("exit failure");
+    }
+
+    /// <summary>Exits an application through a failing handler and observes its parking window.</summary>
+    /// <returns>The parking handle, its final state and the propagated error.</returns>
+    private static (IntPtr Handle, bool AliveAfter, string? Message) ProbeParkingOwnerExitFailure()
+    {
+        var current = typeof(Application).GetField(CurrentFieldName, BindingFlags.Static | BindingFlags.NonPublic)!;
+        var previousApplication = current.GetValue(null);
+        current.SetValue(null, null);
+        try
+        {
+            var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
+            var handle = IntPtr.Zero;
+            app.Exit += static (_, _) => throw new InvalidOperationException("exit failure");
+            _ = app.Dispatcher.BeginInvoke(() =>
+            {
+                handle = CaptureDefaultOwner();
+                app.Shutdown();
+            });
+            string? message = null;
+            try
+            {
+                _ = app.Run();
+            }
+            catch (InvalidOperationException exception)
+            {
+                message = exception.Message;
+            }
+
+            return (handle, NativeMethods.IsWindow(handle), message);
+        }
+        finally
+        {
+            current.SetValue(null, previousApplication);
+        }
+    }
+
+    /// <summary>Captures owner handles before, during and after the application run.</summary>
+    /// <returns>The native observations.</returns>
+    private static (IntPtr Active, IntPtr Before, bool BeforeAliveAfter, IntPtr First, IntPtr Second,
+        IntPtr Foreign, IntPtr AtExit, bool Visible, bool AliveAtExit, bool AliveAfter) ProbeParkingOwner()
+    {
+        var current = typeof(Application).GetField(CurrentFieldName, BindingFlags.Static | BindingFlags.NonPublic)!;
+        var previousApplication = current.GetValue(null);
+        current.SetValue(null, null);
+        try
+        {
+            var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
+            var active = NativeMethods.GetActiveWindow();
+            var before = CaptureDefaultOwner();
+            var beforeAliveAfter = NativeMethods.IsWindow(before);
+            IntPtr first = 0;
+            IntPtr second = 0;
+            IntPtr foreign = 0;
+            IntPtr atExit = 0;
+            var visible = true;
+            var aliveAtExit = false;
+            app.Exit += (_, _) =>
+            {
+                atExit = CaptureDefaultOwner();
+                aliveAtExit = NativeMethods.IsWindow(atExit);
+            };
+            _ = app.Dispatcher.BeginInvoke(() =>
+            {
+                first = CaptureDefaultOwner();
+                second = CaptureDefaultOwner();
+                visible = NativeMethods.IsWindowVisible(first);
+                var thread = new Thread(() => foreign = CaptureDefaultOwner());
+                thread.Start();
+                thread.Join();
+                app.Shutdown();
+            });
+            _ = app.Run();
+            return (active, before, beforeAliveAfter, first, second, foreign, atExit, visible, aliveAtExit, NativeMethods.IsWindow(first));
+        }
+        finally
+        {
+            current.SetValue(null, previousApplication);
+        }
+    }
+
+    /// <summary>Records the native handle provided to an ownerless dialog.</summary>
+    /// <returns>The borrowed handle.</returns>
+    private static IntPtr CaptureDefaultOwner()
+    {
+        var owner = IntPtr.Zero;
+        var dialog = new ProbeDialog(handle =>
+        {
+            owner = handle;
+            return true;
+        });
+        _ = dialog.ShowDialog();
+        return owner;
+    }
+
     /// <summary>Observes owner mapping while two managed windows have real native handles.</summary>
     /// <returns>The captured handles and enabled states.</returns>
     private static (IntPtr SecondaryHandle, IntPtr Active, IntPtr Received, bool MainEnabledDuring, bool SecondaryEnabledDuring, bool SecondaryEnabledAfter) ProbeActiveSecondaryOwner()
@@ -146,7 +283,7 @@ public sealed partial class CommonDialogDefaultOwnerWindowsTests
         var mainHandle = NativeMethods.CreateWindowEx(0, StaticWindowClass, "RPF main owner test", overlappedWindow, 0, 0, size, size, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero);
         var secondaryHandle = NativeMethods.CreateWindowEx(0, StaticWindowClass, "RPF secondary owner test", overlappedWindow, 0, 0, size, size, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero);
         var previousFactory = PresentationRuntime.HostFactory;
-        var current = typeof(Application).GetField("_current", BindingFlags.Static | BindingFlags.NonPublic)!;
+        var current = typeof(Application).GetField(CurrentFieldName, BindingFlags.Static | BindingFlags.NonPublic)!;
         var previousApplication = current.GetValue(null);
         try
         {

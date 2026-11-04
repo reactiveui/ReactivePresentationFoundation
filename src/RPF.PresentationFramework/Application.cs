@@ -264,6 +264,7 @@ public partial class Application : Threading.DispatcherObject
         System.Runtime.ExceptionServices.ExceptionDispatchInfo failure = null;
         try
         {
+            CreateParkingWindow();
             StartHost(window);
             while (!_shutdown)
             {
@@ -331,6 +332,7 @@ public partial class Application : Threading.DispatcherObject
             _exitCode = exitArgs.ApplicationExitCode;
         }
 
+        CaptureCleanup(DestroyParkingWindow, ref failure);
         CaptureCleanup(() => RPF.Presentation.BrowserRuntimeRegistry.For(Dispatcher).Shutdown(), ref failure);
         failure?.Throw();
     }
