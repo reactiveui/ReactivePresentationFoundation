@@ -165,6 +165,9 @@ public sealed class FixedPage : FrameworkElement, Markup.IAddChild, Markup.IUriC
     }
 
     /// <inheritdoc/>
+    protected override Automation.Peers.AutomationPeer OnCreateAutomationPeer() => new Automation.Peers.FixedPageAutomationPeer(this);
+
+    /// <inheritdoc/>
     protected override Visual GetVisualChild(int index)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(index);
