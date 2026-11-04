@@ -16,6 +16,9 @@
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFileSystemPath.cs" Link="Production/GtkFileSystemPath.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFolderRootMonitor.cs" Link="Production/GtkFolderRootMonitor.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFolderMaintenanceExecutor.cs" Link="Production/GtkFolderMaintenanceExecutor.cs" />
+    <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFolderIdentity.cs" Link="Production/GtkFolderIdentity.cs" />
+    <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFolderWatchExecutor.cs" Link="Production/GtkFolderWatchExecutor.cs" />
+    <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFolderWatchScheduler.cs" Link="Production/GtkFolderWatchScheduler.cs" />
     <Compile Include="../../src/RPF.Platform/FolderDialogSelection.cs" Link="Production/FolderDialogSelection.cs" />
     <PackageReference Include="TUnit" />
     <Using Include="TUnit.Core" />

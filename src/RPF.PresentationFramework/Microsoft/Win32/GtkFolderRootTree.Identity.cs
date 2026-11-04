@@ -5,7 +5,7 @@ using System.IO;
 
 namespace Microsoft.Win32;
 
-/// <content>Checks whether a watched path still names the same directory.</content>
+/// <content>Consumes asynchronous identity brackets and detects path replacement.</content>
 internal sealed partial class GtkFolderRootTree
 {
     /// <summary>Minimum delay between identity sweeps.</summary>
@@ -14,14 +14,20 @@ internal sealed partial class GtkFolderRootTree
     /// <summary>Delay between full rebinds when identity sampling is unavailable.</summary>
     private const int IdentityFallbackMilliseconds = 5000;
 
-    /// <summary>Known identities recorded before installing watchers.</summary>
+    /// <summary>Last identities accepted on the GTK owner thread.</summary>
     private readonly Dictionary<string, GtkFolderIdentity> _identities = [];
 
-    /// <summary>Paths whose identity could not be read during the previous sweep.</summary>
+    /// <summary>Paths whose identity was temporarily unavailable.</summary>
     private readonly HashSet<string> _identityUnavailable = [];
 
-    /// <summary>Paths awaiting identity verification on the GTK thread.</summary>
+    /// <summary>Paths awaiting asynchronous verification.</summary>
     private readonly Queue<string> _identityPending = [];
+
+    /// <summary>Paths requiring a snapshot once their watch preparation completes.</summary>
+    private readonly HashSet<string> _snapshotPending = [];
+
+    /// <summary>Paths whose latest watch bracket completed successfully.</summary>
+    private readonly HashSet<string> _watchReady = [];
 
     /// <summary>Earliest time to start another sweep.</summary>
     private long _identitySweepAt;
@@ -29,33 +35,14 @@ internal sealed partial class GtkFolderRootTree
     /// <summary>Whether identity queries are unsupported by the host.</summary>
     private bool _identityUnsupported;
 
-    /// <summary>Records an initial identity before a watcher is installed.</summary>
-    /// <param name="folder">The watched directory.</param>
-    private void TrackIdentity(string folder)
+    /// <summary>Queues a bounded number of identity brackets on each event-pump tick.</summary>
+    private void CheckWatchedIdentities()
     {
-        if (_identityUnsupported || _identities.ContainsKey(folder))
+        if (_monitor is null)
         {
             return;
         }
 
-        var status = GtkFolderIdentity.Get(folder, out var identity);
-        if (status == GtkFolderIdentity.Status.Available)
-        {
-            _identities.Add(folder, identity);
-        }
-        else if (status == GtkFolderIdentity.Status.Unsupported)
-        {
-            _identityUnsupported = true;
-        }
-        else
-        {
-            _ = _identityUnavailable.Add(folder);
-        }
-    }
-
-    /// <summary>Checks a bounded number of watched paths on each event-pump tick.</summary>
-    private void CheckWatchedIdentities()
-    {
         var now = Environment.TickCount64;
         if (_identityPending.Count == 0)
         {
@@ -71,28 +58,25 @@ internal sealed partial class GtkFolderRootTree
         {
             if (string.Equals(folder, _rootParent, StringComparison.Ordinal) || _loaded.Contains(folder))
             {
-                CheckIdentity(folder);
+                _watches.Request(folder, _monitor);
             }
         }
     }
 
-    /// <summary>Creates a bounded-work queue for the next identity sweep.</summary>
+    /// <summary>Creates a fair queue for the next asynchronous identity sweep.</summary>
     /// <param name="now">The current monotonic timestamp.</param>
     private void StartIdentitySweep(long now)
     {
         _identitySweepAt = now + (_identityUnsupported ? IdentityFallbackMilliseconds : IdentitySweepMilliseconds);
-        if (_rootParent is not null)
+        if (_rootParent is not null && !_identityUnsupported)
         {
             _identityPending.Enqueue(_rootParent);
         }
 
         if (_identityUnsupported)
         {
-            if (_rootParent is null)
-            {
-                _identityPending.Enqueue(_root);
-            }
-
+            // Identity-less filesystems still need periodic complete watcher rebinding.
+            RebindChangedIdentity(_rootParent ?? _root);
             return;
         }
 
@@ -102,50 +86,119 @@ internal sealed partial class GtkFolderRootTree
         }
     }
 
-    /// <summary>Queues a rebind when a directory's identity changes or returns.</summary>
-    /// <param name="folder">The watched directory.</param>
-    private void CheckIdentity(string folder)
+    /// <summary>Applies managed watch completions without making filesystem calls on GTK.</summary>
+    private void DrainWatchResults()
     {
-        GtkFolderIdentity identity = default;
-        var status = _identityUnsupported ? GtkFolderIdentity.Status.Unsupported : GtkFolderIdentity.Get(folder, out identity);
-        if (status == GtkFolderIdentity.Status.Unsupported)
+        for (var count = 0; count < RefreshBatchSize && _watches.TryTake(out var result); count++)
         {
-            HandleUnsupportedIdentity(folder);
+            ApplyWatchResult(result);
+        }
+    }
+
+    /// <summary>Accepts one live watch completion on the owner thread.</summary>
+    /// <param name="result">The completed watch bracket.</param>
+    private void ApplyWatchResult(GtkFolderWatchScheduler.Result result)
+    {
+        var folder = result.Folder;
+        var parent = string.Equals(folder, _rootParent, StringComparison.Ordinal);
+        if (!parent && !_loaded.Contains(folder))
+        {
             return;
         }
 
-        if (status != GtkFolderIdentity.Status.Available)
+        result.Error?.Throw();
+        if (!AcceptIdentityBracket(result))
         {
-            if (_identityUnavailable.Add(folder))
+            RebindChangedIdentity(folder);
+            return;
+        }
+
+        if (parent)
+        {
+            if (result.Watched && !_parentWatched)
             {
-                RebindChangedIdentity(folder);
+                QueueInvalidation(_root);
             }
 
+            _parentWatched = result.Watched;
             return;
+        }
+
+        _ = _watchReady.Add(folder);
+        if (result.Watched)
+        {
+            _ = _retryAt.Remove(folder);
+        }
+        else
+        {
+            _ = _retryAt.TryAdd(folder, Environment.TickCount64 + RetryDelayMilliseconds);
+        }
+    }
+
+    /// <summary>Accepts a stable bracket and rejects replacement observed before or during setup.</summary>
+    /// <param name="result">The completed bracket.</param>
+    /// <returns>Whether the prepared watcher can precede a snapshot.</returns>
+    private bool AcceptIdentityBracket(GtkFolderWatchScheduler.Result result)
+    {
+        if (result.BeforeStatus == GtkFolderIdentity.Status.Unsupported || result.AfterStatus == GtkFolderIdentity.Status.Unsupported)
+        {
+            if (!_identityUnsupported)
+            {
+                _identityUnsupported = true;
+                _identitySweepAt = Environment.TickCount64 + IdentityFallbackMilliseconds;
+            }
+
+            return true;
+        }
+
+        return AcceptSupportedIdentity(result);
+    }
+
+    /// <summary>Checks stable supported identities against the previous accepted sample.</summary>
+    /// <param name="result">The completed watch bracket.</param>
+    /// <returns>Whether the watched identity remains unchanged.</returns>
+    private bool AcceptSupportedIdentity(GtkFolderWatchScheduler.Result result)
+    {
+        var folder = result.Folder;
+        var stable = result.BeforeStatus == result.AfterStatus &&
+            (result.AfterStatus != GtkFolderIdentity.Status.Available || result.BeforeIdentity == result.AfterIdentity);
+        if (result.AfterStatus != GtkFolderIdentity.Status.Available)
+        {
+            var changed = _identityUnavailable.Add(folder) && _identities.ContainsKey(folder);
+            return stable && !changed;
         }
 
         var returned = _identityUnavailable.Remove(folder);
-        if (_identities.TryGetValue(folder, out var previous) && previous == identity && !returned)
+        var replaced = _identities.TryGetValue(folder, out var previous) && previous != result.BeforeIdentity;
+        _identities[folder] = result.AfterIdentity;
+        return stable && !returned && !replaced;
+    }
+
+    /// <summary>Starts scans only after the relevant watch preparations have completed.</summary>
+    private void FlushPreparedSnapshots()
+    {
+        if (_rootParent is not null && _watches.IsPending(_rootParent))
         {
             return;
         }
 
-        _identities[folder] = identity;
-        RebindChangedIdentity(folder);
-    }
-
-    /// <summary>Falls back to one complete rebind per sweep when identity is unavailable.</summary>
-    /// <param name="folder">The path being checked.</param>
-    private void HandleUnsupportedIdentity(string folder)
-    {
-        if (!_identityUnsupported)
+        List<string> ready = [];
+        foreach (var folder in _snapshotPending)
         {
-            _identityUnsupported = true;
-            RebindChangedIdentity(_rootParent ?? _root);
+            if (_watchReady.Contains(folder) && !_watches.IsPending(folder))
+            {
+                ready.Add(folder);
+            }
         }
-        else if (string.Equals(folder, _rootParent ?? _root, StringComparison.Ordinal))
+
+        foreach (var folder in ready)
         {
-            RebindChangedIdentity(folder);
+            _ = _snapshotPending.Remove(folder);
+            _ = _watchReady.Remove(folder);
+            if (_loaded.Contains(folder))
+            {
+                _snapshots.Request(folder);
+            }
         }
     }
 
@@ -186,5 +239,7 @@ internal sealed partial class GtkFolderRootTree
         }
 
         _ = _identityUnavailable.RemoveWhere(path => string.Equals(path, folder, StringComparison.Ordinal) || path.StartsWith(prefix, StringComparison.Ordinal));
+        _ = _snapshotPending.RemoveWhere(path => string.Equals(path, folder, StringComparison.Ordinal) || path.StartsWith(prefix, StringComparison.Ordinal));
+        _ = _watchReady.RemoveWhere(path => string.Equals(path, folder, StringComparison.Ordinal) || path.StartsWith(prefix, StringComparison.Ordinal));
     }
 }

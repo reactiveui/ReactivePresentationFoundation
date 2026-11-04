@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 using System.IO;
 using System.Runtime.ExceptionServices;
+using System.Runtime.InteropServices;
 using System.Security;
 
 namespace Microsoft.Win32;
@@ -15,6 +16,9 @@ internal sealed class GtkFolderRootMonitor : IDisposable
 
     /// <summary>Active directory watchers.</summary>
     private readonly Dictionary<string, WatchState> _watchers = [with(comparer: OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal)];
+
+    /// <summary>Current path generations, including setup that has not reserved a watcher yet.</summary>
+    private readonly Dictionary<string, Generation> _generations = [with(comparer: OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal)];
 
     /// <summary>Creates a filesystem watcher for a directory.</summary>
     private readonly Func<string, FileSystemWatcher> _watcherFactory;
@@ -91,6 +95,7 @@ internal sealed class GtkFolderRootMonitor : IDisposable
                 _invalidate = null;
                 removed = [.. _watchers.Values];
                 _watchers.Clear();
+                _generations.Clear();
             }
 
             callbacks = _callbacksIdle?.Task;
@@ -102,60 +107,64 @@ internal sealed class GtkFolderRootMonitor : IDisposable
     /// <summary>Installs a nonrecursive watcher before the directory is scanned.</summary>
     /// <param name="path">The directory to watch.</param>
     /// <returns>Whether the directory is watched.</returns>
-    internal bool Watch(string path)
+    internal bool Watch(string path) => WatchCore(path, null);
+
+    /// <summary>Installs a watcher only for a path lifetime that has not been retired.</summary>
+    /// <param name="path">The directory path.</param>
+    /// <param name="generation">The generation captured before queuing.</param>
+    /// <returns>Whether the directory is watched in that lifetime.</returns>
+    internal bool Watch(string path, Generation generation) => WatchCore(path, generation);
+
+    /// <summary>Captures a path generation before background work is queued.</summary>
+    /// <param name="path">The directory path.</param>
+    /// <returns>The current generation, or null after closure.</returns>
+    internal Generation? GetGeneration(string path)
     {
-        ArgumentException.ThrowIfNullOrEmpty(path);
-        GtkFileSystemPath.Validate(path);
-        WatchState watch;
         lock (_gate)
         {
-            ObjectDisposedException.ThrowIf(_disposed, this);
-            if (_watchers.TryGetValue(path, out var existing))
+            if (_disposed)
             {
-                return existing.Watcher is not null;
+                return null;
             }
 
-            watch = new();
-            _watchers.Add(path, watch);
+            ref var generation = ref CollectionsMarshal.GetValueRefOrAddDefault(_generations, path, out _);
+            return generation ??= new();
         }
+    }
 
-        FileSystemWatcher? watcher = null;
-        var installed = false;
-        try
+    /// <summary>Checks whether queued work still belongs to the current path lifetime.</summary>
+    /// <param name="path">The directory path.</param>
+    /// <param name="generation">The captured generation.</param>
+    /// <returns>Whether the generation is current.</returns>
+    internal bool IsCurrent(string path, Generation generation)
+    {
+        lock (_gate)
         {
-            watcher = _watcherFactory(path);
-            ConfigureWatcher(watcher, path, watch);
+            return IsCurrentCore(path, generation);
+        }
+    }
 
-            lock (_gate)
+    /// <summary>Retires exactly the lifetime owned by a cancelled operation.</summary>
+    /// <param name="path">The watched directory.</param>
+    /// <param name="generation">The cancelled generation.</param>
+    /// <returns>The detached watcher cleanup, if any.</returns>
+    internal IDisposable RetireGeneration(string path, Generation generation)
+    {
+        List<WatchState> removed = [];
+        lock (_gate)
+        {
+            if (IsCurrentCore(path, generation))
             {
-                if (!_disposed && _watchers.TryGetValue(path, out var current) && ReferenceEquals(current, watch))
+                generation.Retired = true;
+                _ = _generations.Remove(path);
+                if (_watchers.Remove(path, out var watch))
                 {
-                    watch.Watcher = watcher;
-                    installed = true;
+                    removed.Add(watch);
                 }
             }
+        }
 
-            return installed;
-        }
-        catch (Exception exception) when (IsExpectedSetupFailure(exception, path))
-        {
-            return false;
-        }
-        finally
-        {
-            if (!installed)
-            {
-                lock (_gate)
-                {
-                    if (_watchers.TryGetValue(path, out var current) && ReferenceEquals(current, watch))
-                    {
-                        _ = _watchers.Remove(path);
-                    }
-                }
-
-                watcher?.Dispose();
-            }
-        }
+        return new RetiredWatches(removed, null);
     }
 
     /// <summary>Stops watching a removed subtree.</summary>
@@ -174,6 +183,7 @@ internal sealed class GtkFolderRootMonitor : IDisposable
         {
             var prefix = Path.EndsInDirectorySeparator(path) ? path : path + Path.DirectorySeparatorChar;
             var comparison = OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
+            RetireGenerationsCore(path, prefix, comparison);
             List<string> paths = [];
             foreach (var watchedPath in _watchers.Keys)
             {
@@ -199,6 +209,112 @@ internal sealed class GtkFolderRootMonitor : IDisposable
     /// <returns>Whether the failure can be retried later.</returns>
     private static bool IsExpectedSetupFailure(Exception exception, string path) =>
         exception is IOException or UnauthorizedAccessException or SecurityException || (exception is ArgumentException && !Directory.Exists(path));
+
+    /// <summary>Retires queued generations below a subtree while holding the monitor gate.</summary>
+    /// <param name="path">The retired root.</param>
+    /// <param name="prefix">The descendant prefix.</param>
+    /// <param name="comparison">The host's path comparison.</param>
+    private void RetireGenerationsCore(string path, string prefix, StringComparison comparison)
+    {
+        List<string> removed = [];
+        foreach (var candidate in _generations.Keys)
+        {
+            if (string.Equals(candidate, path, comparison) || candidate.StartsWith(prefix, comparison))
+            {
+                removed.Add(candidate);
+            }
+        }
+
+        foreach (var candidate in removed)
+        {
+            _generations[candidate].Retired = true;
+            _ = _generations.Remove(candidate);
+        }
+    }
+
+    /// <summary>Checks a generation while holding the retirement gate.</summary>
+    /// <param name="path">The directory path.</param>
+    /// <param name="generation">The captured generation.</param>
+    /// <returns>Whether the generation is current.</returns>
+    private bool IsCurrentCore(string path, Generation generation) =>
+        !_disposed && !generation.Retired && _generations.TryGetValue(path, out var current) && ReferenceEquals(current, generation);
+
+    /// <summary>Reserves and publishes setup under the same gate used for retirement.</summary>
+    /// <param name="path">The directory path.</param>
+    /// <param name="generation">An optional queued-work generation.</param>
+    /// <returns>Whether the directory is watched.</returns>
+    private bool WatchCore(string path, Generation? generation)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(path);
+        GtkFileSystemPath.Validate(path);
+        WatchState watch;
+        lock (_gate)
+        {
+            if (generation is not null && !IsCurrentCore(path, generation))
+            {
+                return false;
+            }
+
+            ObjectDisposedException.ThrowIf(_disposed, this);
+            if (_watchers.TryGetValue(path, out var existing))
+            {
+                return existing.Watcher is not null;
+            }
+
+            watch = new();
+            _watchers.Add(path, watch);
+        }
+
+        FileSystemWatcher? watcher = null;
+        var installed = false;
+        try
+        {
+            watcher = _watcherFactory(path);
+            ConfigureWatcher(watcher, path, watch);
+
+            installed = TryPublish(path, generation, watch, watcher);
+            return installed;
+        }
+        catch (Exception exception) when (IsExpectedSetupFailure(exception, path))
+        {
+            return false;
+        }
+        finally
+        {
+            if (!installed)
+            {
+                lock (_gate)
+                {
+                    if (_watchers.TryGetValue(path, out var current) && ReferenceEquals(current, watch))
+                    {
+                        _ = _watchers.Remove(path);
+                    }
+                }
+
+                watcher?.Dispose();
+            }
+        }
+    }
+
+    /// <summary>Publishes setup only while its reservation and generation remain current.</summary>
+    /// <param name="path">The watched path.</param>
+    /// <param name="generation">The optional background generation.</param>
+    /// <param name="watch">The provisional watch reservation.</param>
+    /// <param name="watcher">The configured watcher.</param>
+    /// <returns>Whether publication succeeded.</returns>
+    private bool TryPublish(string path, Generation? generation, WatchState watch, FileSystemWatcher watcher)
+    {
+        lock (_gate)
+        {
+            if (_disposed || (generation is not null && !IsCurrentCore(path, generation)) || !_watchers.TryGetValue(path, out var current) || !ReferenceEquals(current, watch))
+            {
+                return false;
+            }
+
+            watch.Watcher = watcher;
+            return true;
+        }
+    }
 
     /// <summary>Releases detached watches, using the owner's cleanup lane when available.</summary>
     /// <param name="cleanup">The detached resources.</param>
@@ -280,6 +396,7 @@ internal sealed class GtkFolderRootMonitor : IDisposable
             }
 
             _ = _watchers.Remove(path);
+            _ = _generations.Remove(path);
             queue = !_errorPending;
             _errorPending = true;
         }
@@ -347,6 +464,13 @@ internal sealed class GtkFolderRootMonitor : IDisposable
                 }
             }
         }
+    }
+
+    /// <summary>An opaque identity for one logical path lifetime.</summary>
+    internal sealed class Generation
+    {
+        /// <summary>Gets or sets whether retirement has invalidated this lifetime.</summary>
+        internal bool Retired { get; set; }
     }
 
     /// <summary>Tracks one watcher's queued invalidation.</summary>

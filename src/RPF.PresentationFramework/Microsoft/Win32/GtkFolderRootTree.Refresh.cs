@@ -25,7 +25,7 @@ internal sealed partial class GtkFolderRootTree
 
         if (folder is null)
         {
-            _snapshots.InvalidateAll();
+            _snapshots.ForgetTree(_root);
             _ = Interlocked.Exchange(ref _parentWatchInvalid, 1);
             _ = Interlocked.Exchange(ref _dirtyAll, 1);
         }
@@ -51,6 +51,7 @@ internal sealed partial class GtkFolderRootTree
             return;
         }
 
+        DrainWatchResults();
         EnsureRootParentWatch();
         CheckWatchedIdentities();
         QueueDueRetries();
@@ -82,6 +83,7 @@ internal sealed partial class GtkFolderRootTree
         }
 
         DrainLinkRescans();
+        FlushPreparedSnapshots();
         DrainSnapshotResults();
     }
 
@@ -95,6 +97,7 @@ internal sealed partial class GtkFolderRootTree
 
         if (Interlocked.Exchange(ref _parentWatchInvalid, 0) != 0)
         {
+            RetireWatchTree(_rootParent);
             _parentWatched = false;
             _parentWatchAt = 0;
         }
@@ -106,20 +109,7 @@ internal sealed partial class GtkFolderRootTree
         }
 
         _parentWatchAt = now + RetryDelayMilliseconds;
-        TrackIdentity(_rootParent);
-        var watched = _monitor.Watch(_rootParent);
-        if (watched && !_parentWatched)
-        {
-            QueueInvalidation(_root);
-        }
-
-        _parentWatched = watched;
-        if (_identityUnsupported)
-        {
-            return;
-        }
-
-        CheckIdentity(_rootParent);
+        _watches.Request(_rootParent, _monitor);
     }
 
     /// <summary>Moves due retries into the coalesced invalidation queue.</summary>
@@ -162,23 +152,15 @@ internal sealed partial class GtkFolderRootTree
     /// <param name="folder">The folder path.</param>
     private void ProcessFolder(string folder)
     {
-        TrackIdentity(folder);
-        var watched = _monitor?.Watch(folder) == true;
-        if (!_identityUnsupported)
+        EnsureRootParentWatch();
+        _ = _snapshotPending.Add(folder);
+        _ = _watchReady.Remove(folder);
+        if (_monitor is null)
         {
-            CheckIdentity(folder);
+            return;
         }
 
-        if (watched)
-        {
-            _ = _retryAt.Remove(folder);
-        }
-        else
-        {
-            _ = _retryAt.TryAdd(folder, Environment.TickCount64 + RetryDelayMilliseconds);
-        }
-
-        _snapshots.Request(folder);
+        _watches.Request(folder, _monitor);
     }
 
     /// <summary>Finds an already-populated folder without expanding new rows.</summary>
@@ -279,7 +261,7 @@ internal sealed partial class GtkFolderRootTree
 
         if (!current)
         {
-            _snapshots.Request(result.Folder);
+            _ = _deferredExpansions.Add(result.Folder);
             return;
         }
 

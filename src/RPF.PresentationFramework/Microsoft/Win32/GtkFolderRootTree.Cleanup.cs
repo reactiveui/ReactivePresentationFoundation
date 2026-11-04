@@ -31,12 +31,16 @@ internal sealed partial class GtkFolderRootTree
     /// <param name="folder">The removed subtree root.</param>
     private void RetireWatchTree(string folder)
     {
+        _snapshots.ForgetTree(folder);
         if (_monitor is null)
         {
             return;
         }
 
         RetireWatchers(_monitor.RetireTree(folder));
+        _watches.ForgetTree(folder);
+        var prefix = System.IO.Path.EndsInDirectorySeparator(folder) ? folder : folder + System.IO.Path.DirectorySeparatorChar;
+        _ = _watchReady.RemoveWhere(path => string.Equals(path, folder, StringComparison.Ordinal) || path.StartsWith(prefix, StringComparison.Ordinal));
     }
 
     /// <summary>Queues detached watcher cleanup on a bounded worker.</summary>

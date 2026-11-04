@@ -62,6 +62,12 @@ internal sealed partial class GtkFolderRootTree : IDisposable
     /// <summary>Performs managed filesystem snapshots away from the GTK thread.</summary>
     private readonly GtkFolderSnapshotScheduler _snapshots;
 
+    /// <summary>Prepares watchers and identities away from the GTK thread.</summary>
+    private readonly GtkFolderWatchScheduler _watches;
+
+    /// <summary>Creates watchers, optionally using injected native-test operations.</summary>
+    private readonly Func<string, FileSystemWatcher>? _watcherFactory;
+
     /// <summary>Watcher removals deferred until the snapshot gate has been released.</summary>
     private readonly List<string> _deferredUnwatch = [];
 
@@ -115,10 +121,30 @@ internal sealed partial class GtkFolderRootTree : IDisposable
     /// <param name="root">The root folder shown in the tree.</param>
     /// <param name="showHidden">Whether hidden directories are included.</param>
     /// <param name="snapshotReader">An optional managed snapshot reader.</param>
-    internal unsafe GtkFolderRootTree(nint chooser, string root, bool showHidden, GtkFolderSnapshotReader? snapshotReader = null)
+    internal GtkFolderRootTree(nint chooser, string root, bool showHidden, GtkFolderSnapshotReader? snapshotReader = null)
+        : this(chooser, root, showHidden, snapshotReader, null, null)
+    {
+    }
+
+    /// <summary>Initializes a new instance of the <see cref="GtkFolderRootTree"/> class with managed filesystem operations.</summary>
+    /// <param name="chooser">The borrowed GTK chooser.</param>
+    /// <param name="root">The tree root.</param>
+    /// <param name="showHidden">Whether hidden entries are visible.</param>
+    /// <param name="snapshotReader">An optional snapshot operation.</param>
+    /// <param name="identityReader">An optional identity operation.</param>
+    /// <param name="watcherFactory">An optional watcher factory.</param>
+    internal GtkFolderRootTree(
+        nint chooser,
+        string root,
+        bool showHidden,
+        GtkFolderSnapshotReader? snapshotReader,
+        GtkFolderIdentityReader? identityReader,
+        Func<string, FileSystemWatcher>? watcherFactory)
     {
         _chooser = chooser;
         _snapshots = new(snapshotReader ?? GtkFolderRootEntries.TryGetChildrenWithLinks, showHidden);
+        _watches = new(identityReader);
+        _watcherFactory = watcherFactory;
         _threadId = Environment.CurrentManagedThreadId;
         _expanded = OnRowExpanded;
         _changed = OnSelectionChanged;
@@ -137,31 +163,20 @@ internal sealed partial class GtkFolderRootTree : IDisposable
             _ = UnsafeNativeMethods.RefSink(_widget);
             NativeMethods.SetWidgetName(_widget, "rpf-folder-root-container");
             UnsafeNativeMethods.SetSizeRequest(_widget, TreeWidth, TreeHeight);
-            var stringType = UnsafeNativeMethods.TypeFromName("gchararray");
-            nint* types = stackalloc nint[ColumnCount] { stringType, stringType };
-            model = UnsafeNativeMethods.TreeStoreNew(ColumnCount, types);
+            model = CreateModel();
             if (model == 0)
             {
                 throw new InvalidOperationException("GTK could not create the folder tree model.");
             }
 
             _model = model;
-            _tree = UnsafeNativeMethods.TreeViewNew(model);
-            if (_tree == 0)
+            _tree = CreateTreeView(model);
+            _selection = UnsafeNativeMethods.TreeViewGetSelection(_tree);
+            unsafe
             {
-                throw new InvalidOperationException("GTK could not create the folder tree view.");
+                AddFolder(_root, null);
             }
 
-            UnsafeNativeMethods.ContainerAdd(_widget, _tree);
-            NativeMethods.SetWidgetName(_tree, "rpf-folder-root-tree");
-            UnsafeNativeMethods.SetHeadersVisible(_tree, 0);
-            var renderer = UnsafeNativeMethods.CellRendererTextNew();
-            var column = UnsafeNativeMethods.TreeViewColumnNew();
-            UnsafeNativeMethods.ColumnPackStart(column, renderer, 1);
-            UnsafeNativeMethods.ColumnAddAttribute(column, renderer, "text", 0);
-            _ = UnsafeNativeMethods.TreeViewAppendColumn(_tree, column);
-            _selection = UnsafeNativeMethods.TreeViewGetSelection(_tree);
-            AddFolder(_root, null);
             ConnectSignals();
             SynchronizeCurrentFolder();
         }
@@ -215,6 +230,7 @@ internal sealed partial class GtkFolderRootTree : IDisposable
 
         _ = Interlocked.Exchange(ref _closed, 1);
         _snapshots.Dispose();
+        _watches.Dispose();
         _monitor?.Dispose();
         _cleanupErrors.Close();
 
@@ -253,10 +269,21 @@ internal sealed partial class GtkFolderRootTree : IDisposable
     {
         _failure?.Throw();
         _cleanupErrors.ThrowIfFailed();
+        _watches.ThrowIfFailed();
         SynchronizeHiddenVisibility();
         DrainInvalidations();
         _failure?.Throw();
         _cleanupErrors.ThrowIfFailed();
+        _watches.ThrowIfFailed();
+    }
+
+    /// <summary>Creates the native tree model with its fixed string columns.</summary>
+    /// <returns>The owned model reference.</returns>
+    private static unsafe nint CreateModel()
+    {
+        var stringType = UnsafeNativeMethods.TypeFromName("gchararray");
+        nint* types = stackalloc nint[ColumnCount] { stringType, stringType };
+        return UnsafeNativeMethods.TreeStoreNew(ColumnCount, types);
     }
 
     /// <summary>Normalizes the root and finds its lexical parent.</summary>
@@ -278,17 +305,39 @@ internal sealed partial class GtkFolderRootTree : IDisposable
 
         foreach (var folder in _loaded)
         {
-            _snapshots.Request(folder);
+            ProcessFolder(folder);
         }
     }
 
     /// <summary>Connects tree and chooser notifications for the widget lifetime.</summary>
     private void ConnectSignals()
     {
-        _monitor = new(InvalidateFolder, _cleanupErrors.Queue);
+        _monitor = _watcherFactory is null ? new(InvalidateFolder, _cleanupErrors.Queue) : new(InvalidateFolder, _watcherFactory, _cleanupErrors.Queue);
         _expandedSignal = NativeMethods.Connect(_tree, "row-expanded", Marshal.GetFunctionPointerForDelegate(_expanded), 0, 0, 0);
         _changedSignal = NativeMethods.Connect(_selection, "changed", Marshal.GetFunctionPointerForDelegate(_changed), 0, 0, 0);
         _folderChangedSignal = NativeMethods.Connect(_chooser, "current-folder-changed", Marshal.GetFunctionPointerForDelegate(_folderChanged), 0, 0, 0);
+    }
+
+    /// <summary>Creates and configures the native tree view.</summary>
+    /// <param name="model">The borrowed tree model.</param>
+    /// <returns>The created view widget.</returns>
+    private nint CreateTreeView(nint model)
+    {
+        var tree = UnsafeNativeMethods.TreeViewNew(model);
+        if (tree == 0)
+        {
+            throw new InvalidOperationException("GTK could not create the folder tree view.");
+        }
+
+        UnsafeNativeMethods.ContainerAdd(_widget, tree);
+        NativeMethods.SetWidgetName(tree, "rpf-folder-root-tree");
+        UnsafeNativeMethods.SetHeadersVisible(tree, 0);
+        var renderer = UnsafeNativeMethods.CellRendererTextNew();
+        var column = UnsafeNativeMethods.TreeViewColumnNew();
+        UnsafeNativeMethods.ColumnPackStart(column, renderer, 1);
+        UnsafeNativeMethods.ColumnAddAttribute(column, renderer, "text", 0);
+        _ = UnsafeNativeMethods.TreeViewAppendColumn(tree, column);
+        return tree;
     }
 
     /// <summary>Adds a folder and its expansion placeholder.</summary>

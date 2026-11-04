@@ -710,7 +710,7 @@ public sealed class GtkFolderRootMonitorTests
         {
             var type = typeof(OpenFolderDialog).Assembly.GetType(MonitorTypeName, throwOnError: true)!;
             _instance = Activator.CreateInstance(type, BindingFlags.Instance | BindingFlags.NonPublic, binder: null, args: [invalidate], culture: null)!;
-            _watch = type.GetMethod(nameof(Watch), BindingFlags.Instance | BindingFlags.NonPublic)!.CreateDelegate<Func<string, bool>>(_instance);
+            _watch = type.GetMethod(nameof(Watch), BindingFlags.Instance | BindingFlags.NonPublic, [typeof(string)])!.CreateDelegate<Func<string, bool>>(_instance);
             _forgetTree = type.GetMethod(nameof(ForgetTree), BindingFlags.Instance | BindingFlags.NonPublic)!.CreateDelegate<Action<string>>(_instance);
         }
 
@@ -721,7 +721,7 @@ public sealed class GtkFolderRootMonitorTests
         {
             var type = typeof(OpenFolderDialog).Assembly.GetType(MonitorTypeName, throwOnError: true)!;
             _instance = Activator.CreateInstance(type, BindingFlags.Instance | BindingFlags.NonPublic, binder: null, args: [invalidate, factory], culture: null)!;
-            _watch = type.GetMethod(nameof(Watch), BindingFlags.Instance | BindingFlags.NonPublic)!.CreateDelegate<Func<string, bool>>(_instance);
+            _watch = type.GetMethod(nameof(Watch), BindingFlags.Instance | BindingFlags.NonPublic, [typeof(string)])!.CreateDelegate<Func<string, bool>>(_instance);
             _forgetTree = type.GetMethod(nameof(ForgetTree), BindingFlags.Instance | BindingFlags.NonPublic)!.CreateDelegate<Action<string>>(_instance);
         }
 
@@ -733,7 +733,7 @@ public sealed class GtkFolderRootMonitorTests
         {
             var type = typeof(OpenFolderDialog).Assembly.GetType(MonitorTypeName, throwOnError: true)!;
             _instance = Activator.CreateInstance(type, BindingFlags.Instance | BindingFlags.NonPublic, binder: null, args: [invalidate, factory, scheduleCleanup], culture: null)!;
-            _watch = type.GetMethod(nameof(Watch), BindingFlags.Instance | BindingFlags.NonPublic)!.CreateDelegate<Func<string, bool>>(_instance);
+            _watch = type.GetMethod(nameof(Watch), BindingFlags.Instance | BindingFlags.NonPublic, [typeof(string)])!.CreateDelegate<Func<string, bool>>(_instance);
             _forgetTree = type.GetMethod(nameof(ForgetTree), BindingFlags.Instance | BindingFlags.NonPublic)!.CreateDelegate<Action<string>>(_instance);
         }
 

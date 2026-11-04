@@ -99,10 +99,17 @@ public sealed partial class FileDialogNativeTests
 
                 if (!disposed)
                 {
-                    tree = CreateCleanupTree(window, root, gate);
-                    tree.Dispose();
-                    tree = null;
-                    disposed = true;
+                    tree ??= CreateCleanupTree(window, root, gate);
+                    var treeType = tree.GetType();
+                    _ = treeType.GetMethod("ThrowIfFailed", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(tree, null);
+                    var watches = treeType.GetField("_watches", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(tree)!;
+                    var pending = (bool)watches.GetType().GetMethod("IsPending", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(watches, [root])!;
+                    if (gate.Expected && !pending)
+                    {
+                        tree.Dispose();
+                        tree = null;
+                        disposed = true;
+                    }
                 }
 
                 if (gate.Started && !gate.Released)
@@ -189,6 +196,9 @@ public sealed partial class FileDialogNativeTests
 
         /// <summary>Gets whether cleanup has started.</summary>
         internal bool Started => Volatile.Read(ref _started) != 0;
+
+        /// <summary>Gets whether the controlled watcher has been created.</summary>
+        internal bool Expected => Volatile.Read(ref _expected) != 0;
 
         /// <summary>Gets whether cleanup finished.</summary>
         internal bool Finished => Volatile.Read(ref _finished) != 0;

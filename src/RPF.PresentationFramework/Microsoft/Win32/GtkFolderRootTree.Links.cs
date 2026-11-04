@@ -56,7 +56,7 @@ internal sealed partial class GtkFolderRootTree
         {
             if (_linkParents.Contains(folder) && _loaded.Contains(folder) && TryFindLoadedFolder(folder, out _))
             {
-                _snapshots.Request(folder);
+                ProcessFolder(folder);
             }
         }
     }
