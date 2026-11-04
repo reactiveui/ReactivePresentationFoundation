@@ -54,6 +54,8 @@ Derived `CommonDialog` implementations can run when the dispatcher shuts down du
 
 GTK chooser and validation loops, and the Wayland parent-export wait, continue across `Dispatcher.ExitAllFrames()` requests. A real GTK chooser was exercised under isolated Xvfb. On headless Weston, an owned Wayland chooser remained visible after the request, as did a save confirmation within an outer dispatcher frame; the outer frame exited after the dialog completed. Portable tests cover parent export and dispatcher shutdown. The parent-export test uses a simulated host; native Wayland export under this specific exit request and Cocoa sheet behavior remain unverified.
 
+When a GTK callback records a failure during a modal pump, the dialog stops its frame and rethrows the original failure after native cleanup, even if the application's dispatcher exception handler marks other errors handled. Isolated X11 and Wayland tests cover the failure, unrelated dispatcher exception routing, and opening a subsequent chooser.
+
 On Fedora, install the GTK 3 runtime (`sudo dnf install gtk3`). The backend uses the system GTK file chooser through C# interop; it requires an accessible X11 or Wayland display. GTK was already installed on the Fedora 45 validation machine. No external dialog executable is required.
 
 When `ShowHiddenItems` is false, GTK can use its existing hidden-file preference; when true, RPF requests hidden entries in the chooser. The supplemental folder tree follows the chooser's current setting as it changes. GTK may persist the forced-on setting when the chooser closes, so preference persistence for the true case still differs from the intended per-dialog option.

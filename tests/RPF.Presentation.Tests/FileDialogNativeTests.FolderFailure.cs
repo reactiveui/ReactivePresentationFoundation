@@ -2,6 +2,9 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.IO;
+using System.Reflection;
+using System.Runtime.ExceptionServices;
+using System.Windows.Threading;
 using Microsoft.Win32;
 
 namespace RPF.Presentation.Tests;
@@ -42,16 +45,107 @@ public sealed partial class FileDialogNativeTests
             var retry = Drive(
                 () => new OpenFolderDialog { InitialDirectory = root.FullName, AddToRecent = false }.ShowDialog(),
                 static (window, _, _) => NativeMethods.Respond(window, Cancel));
+            var pumpFailure = ExerciseHandledDispatcherFailure(root.FullName);
             await Assert.That(ReferenceEquals(failure, expected)).IsTrue();
             await Assert.That(count).IsEqualTo(1);
             await Assert.That(observed).IsEqualTo(selected);
             await Assert.That(dialog.FolderName).IsEqualTo(previous);
             await Assert.That(dialog.FolderNames).IsEquivalentTo(new[] { previous });
             await Assert.That(retry).IsFalse();
+            await Assert.That(pumpFailure.Injected).IsTrue();
+            await Assert.That(pumpFailure.Propagated).IsTrue();
+            await Assert.That(pumpFailure.UnhandledCount).IsEqualTo(0);
+            await Assert.That(pumpFailure.OtherCount).IsEqualTo(1);
+            await Assert.That(pumpFailure.Retry).IsFalse();
         }
         finally
         {
             root.Delete(recursive: true);
+        }
+    }
+
+    /// <summary>Injects a captured native callback failure while dispatcher exceptions are marked handled.</summary>
+    /// <param name="root">The isolated folder.</param>
+    /// <returns>The callback, dispatcher and subsequent chooser observations.</returns>
+    private static (bool Injected, bool Propagated, int UnhandledCount, int OtherCount, bool? Retry) ExerciseHandledDispatcherFailure(string root)
+    {
+        const int CancelTick = 8;
+        var expected = new IOException("captured GTK callback failure");
+        var other = new InvalidOperationException("unrelated dispatcher timer failure");
+        var dispatcher = Dispatcher.CurrentDispatcher;
+        var failures = new HandledDispatcherFailures(expected, other);
+        var injected = false;
+        var controlSent = false;
+        Exception? failure = null;
+        dispatcher.UnhandledException += failures.Handle;
+        try
+        {
+            using var backend = CreateBackend(new OpenFolderDialog { InitialDirectory = root, AddToRecent = false });
+            var entry = Backend.GetField("_folderNameEntry", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(backend)!;
+            var captured = entry.GetType().GetField("_failure", BindingFlags.Instance | BindingFlags.NonPublic)!;
+            try
+            {
+                _ = Drive(() => InvokeBackend(backend, "Show"), (window, _, tick) =>
+                {
+                    if (!controlSent)
+                    {
+                        controlSent = true;
+                        throw other;
+                    }
+
+                    if (!injected)
+                    {
+                        captured.SetValue(entry, ExceptionDispatchInfo.Capture(expected));
+                        injected = true;
+                    }
+                    else if (tick >= CancelTick)
+                    {
+                        NativeMethods.Respond(window, Cancel);
+                    }
+                });
+            }
+            catch (IOException exception)
+            {
+                failure = exception;
+            }
+        }
+        finally
+        {
+            dispatcher.UnhandledException -= failures.Handle;
+        }
+
+        var retry = Drive(
+            () => new OpenFolderDialog { InitialDirectory = root, AddToRecent = false }.ShowDialog(),
+            static (window, _, _) => NativeMethods.Respond(window, Cancel));
+        return (injected, ReferenceEquals(failure, expected), failures.CallbackCount, failures.OtherCount, retry);
+    }
+
+    /// <summary>Handles only the expected test exceptions on the dispatcher.</summary>
+    /// <param name="callback">The injected native callback failure.</param>
+    /// <param name="other">The unrelated timer failure.</param>
+    private sealed class HandledDispatcherFailures(Exception callback, Exception other)
+    {
+        /// <summary>Gets the number of callback failures routed as unhandled.</summary>
+        internal int CallbackCount { get; private set; }
+
+        /// <summary>Gets the number of unrelated timer failures routed as unhandled.</summary>
+        internal int OtherCount { get; private set; }
+
+        /// <summary>Handles either expected failure without swallowing other exceptions.</summary>
+        /// <param name="sender">The dispatcher.</param>
+        /// <param name="args">The dispatcher exception.</param>
+        internal void Handle(object sender, DispatcherUnhandledExceptionEventArgs args)
+        {
+            if (ReferenceEquals(args.Exception, callback))
+            {
+                CallbackCount++;
+                args.Handled = true;
+            }
+            else if (ReferenceEquals(args.Exception, other))
+            {
+                OtherCount++;
+                args.Handled = true;
+            }
         }
     }
 }

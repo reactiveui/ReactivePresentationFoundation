@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Runtime.ExceptionServices;
 using System.Runtime.InteropServices;
 using System.Windows.Threading;
 
@@ -44,8 +45,9 @@ internal static class GtkDialogLoop
         var signal = NativeMethods.Connect(dialog, "response", Marshal.GetFunctionPointerForDelegate(handler), 0, 0, 0);
         DeleteHandler preventDestroy = static (_, _, _) => 1;
         var deleteSignal = NativeMethods.Connect(dialog, "delete-event", Marshal.GetFunctionPointerForDelegate(preventDestroy), 0, 0, 0);
+        var callbacks = new CallbackState(frame, checkCallback);
         var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(PumpInterval) };
-        timer.Tick += (_, _) => Pump(frame, lifetime, checkCallback);
+        timer.Tick += (_, _) => Pump(frame, lifetime, callbacks.Check);
         try
         {
             if (!CanContinue(frame, lifetime))
@@ -69,6 +71,7 @@ internal static class GtkDialogLoop
 
             timer.Start();
             Dispatcher.PushFrame(frame);
+            callbacks.ThrowIfFailed();
             return state.Response;
         }
         finally
@@ -106,6 +109,37 @@ internal static class GtkDialogLoop
             _ = NativeMethods.Iterate(0);
             checkCallback?.Invoke();
         }
+    }
+
+    /// <summary>Captures a native callback failure until the modal frame unwinds.</summary>
+    /// <param name="frame">The frame stopped after a failure.</param>
+    /// <param name="check">The native callback failure check.</param>
+    private sealed class CallbackState(DispatcherFrame frame, Action? check)
+    {
+        /// <summary>The first callback failure observed by this modal invocation.</summary>
+        private ExceptionDispatchInfo? _failure;
+
+        /// <summary>Checks callbacks without routing their errors through a dispatcher timer.</summary>
+        internal void Check()
+        {
+            if (_failure is not null)
+            {
+                return;
+            }
+
+            try
+            {
+                check?.Invoke();
+            }
+            catch (Exception exception)
+            {
+                _failure ??= ExceptionDispatchInfo.Capture(exception);
+                frame.Continue = false;
+            }
+        }
+
+        /// <summary>Rethrows the original failure after leaving the nested frame.</summary>
+        internal void ThrowIfFailed() => _failure?.Throw();
     }
 
     /// <summary>Retains the first response for one modal invocation.</summary>
