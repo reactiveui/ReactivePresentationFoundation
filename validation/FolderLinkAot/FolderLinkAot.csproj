@@ -15,6 +15,7 @@
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/UnixFileSystemPath.cs" Link="Production/UnixFileSystemPath.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFileSystemPath.cs" Link="Production/GtkFileSystemPath.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFolderRootMonitor.cs" Link="Production/GtkFolderRootMonitor.cs" />
+    <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFolderRootProbe.cs" Link="Production/GtkFolderRootProbe.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFolderMaintenanceExecutor.cs" Link="Production/GtkFolderMaintenanceExecutor.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFolderIdentity.cs" Link="Production/GtkFolderIdentity.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFolderWatchExecutor.cs" Link="Production/GtkFolderWatchExecutor.cs" />

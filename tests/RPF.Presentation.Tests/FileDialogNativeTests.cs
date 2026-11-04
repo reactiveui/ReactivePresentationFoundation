@@ -139,6 +139,11 @@ public sealed partial class FileDialogNativeTests
             return VerifyFocusedRootWatch();
         }
 
+        if (Environment.GetEnvironmentVariable("RPF_ROOT_PROBE_FOCUSED_TESTS") == "1")
+        {
+            return VerifyFocusedRootProbe();
+        }
+
         if (Environment.GetEnvironmentVariable("RPF_FOLDER_NAME_FOCUSED_TESTS") == "1")
         {
             return VerifyFocusedFolderNames();

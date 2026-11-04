@@ -60,6 +60,14 @@ internal static partial class NativeMethods
     [LibraryImport(Gtk, EntryPoint = "gtk_box_pack_start")]
     internal static partial void PackBox(nint box, nint child, int expand, int fill, uint padding);
 
+    /// <summary>Moves a box child to a specific position without replacing it.</summary>
+    /// <param name="box">The box.</param>
+    /// <param name="child">The child widget.</param>
+    /// <param name="position">The zero-based child position.</param>
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    [LibraryImport(Gtk, EntryPoint = "gtk_box_reorder_child")]
+    internal static partial void ReorderBoxChild(nint box, nint child, int position);
+
     /// <summary>Sets the chooser's extra widget.</summary>
     /// <param name="chooser">The chooser.</param>
     /// <param name="widget">The extra widget.</param>

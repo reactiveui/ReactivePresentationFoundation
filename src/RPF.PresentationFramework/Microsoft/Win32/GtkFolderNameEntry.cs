@@ -16,6 +16,9 @@ internal sealed class GtkFolderNameEntry
     /// <summary>The entry owned by the chooser.</summary>
     private readonly nint _entry;
 
+    /// <summary>The stable extra-widget container, retained when a root tree arrives.</summary>
+    private readonly nint _content;
+
     /// <summary>The chooser that owns the entry.</summary>
     private readonly nint _chooser;
 
@@ -75,18 +78,14 @@ internal sealed class GtkFolderNameEntry
         NativeMethods.SetEntryActivatesDefault(_entry, 1);
         NativeMethods.PackBox(box, label, 0, 0, 0);
         NativeMethods.PackBox(box, _entry, 1, 1, 0);
-        if (rootTree == 0)
+        _content = NativeMethods.CreateBox(1, EntrySpacing);
+        if (rootTree != 0)
         {
-            NativeMethods.SetExtraWidget(chooser, box);
-        }
-        else
-        {
-            var content = NativeMethods.CreateBox(1, EntrySpacing);
-            NativeMethods.PackBox(content, rootTree, 1, 1, 0);
-            NativeMethods.PackBox(content, box, 0, 0, 0);
-            NativeMethods.SetExtraWidget(chooser, content);
+            NativeMethods.PackBox(_content, rootTree, 1, 1, 0);
         }
 
+        NativeMethods.PackBox(_content, box, 0, 0, 0);
+        NativeMethods.SetExtraWidget(chooser, _content);
         NativeMethods.SetEntryText(_entry, name);
         _useEntry = name.Length != 0;
         _selectionChanged = OnSelectionChanged;
@@ -117,6 +116,15 @@ internal sealed class GtkFolderNameEntry
 
     /// <summary>Rethrows a callback failure on the managed event pump.</summary>
     internal void ThrowIfFailed() => _failure?.Throw();
+
+    /// <summary>Adds a completed root tree without recreating or changing the name entry.</summary>
+    /// <param name="rootTree">The tree widget created on the GTK owner thread.</param>
+    internal void AttachRootTree(nint rootTree)
+    {
+        NativeMethods.PackBox(_content, rootTree, 1, 1, 0);
+        NativeMethods.ReorderBoxChild(_content, rootTree, 0);
+        NativeMethods.ShowAll(rootTree);
+    }
 
     /// <summary>Combines the entry and native selection into folder paths.</summary>
     /// <param name="chooser">The native chooser.</param>

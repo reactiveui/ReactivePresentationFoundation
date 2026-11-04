@@ -68,6 +68,9 @@ internal sealed class GtkFileDialog : IDisposable
     /// <summary>The link-resolution option captured for this native chooser.</summary>
     private readonly bool _dereferenceLinks;
 
+    /// <summary>The optional managed filesystem operation used to discover a folder root.</summary>
+    private readonly Func<string, bool>? _rootExists;
+
     /// <summary>The filters retained by the native chooser.</summary>
     private readonly List<nint> _filters = [];
 
@@ -95,6 +98,9 @@ internal sealed class GtkFileDialog : IDisposable
     /// <summary>The optional folder navigation tree rooted at the requested path.</summary>
     private GtkFolderRootTree? _folderRootTree;
 
+    /// <summary>The one-shot background check for the optional folder navigation tree.</summary>
+    private GtkFolderRootProbe? _folderRootProbe;
+
     /// <summary>The last validated folder selection.</summary>
     private string[]? _acceptedFolders;
 
@@ -105,11 +111,20 @@ internal sealed class GtkFileDialog : IDisposable
     /// <summary>Initializes a new instance of the <see cref="GtkFileDialog"/> class.</summary>
     /// <param name="model">The managed options.</param>
     internal GtkFileDialog(CommonItemDialog model)
+        : this(model, null)
+    {
+    }
+
+    /// <summary>Initializes a new instance of the <see cref="GtkFileDialog"/> class with an injectable root check.</summary>
+    /// <param name="model">The managed options.</param>
+    /// <param name="rootExists">An optional filesystem operation for root discovery tests.</param>
+    internal GtkFileDialog(CommonItemDialog model, Func<string, bool>? rootExists)
     {
         _model = model;
         _clientGuid = model.ClientGuid;
         _addToRecent = model.AddToRecent;
         _dereferenceLinks = model.DereferenceLinks;
+        _rootExists = rootExists;
         _deleteHandler = OnDelete;
         _ownerLifetime = new(model.DialogOwner);
         try
@@ -185,6 +200,8 @@ internal sealed class GtkFileDialog : IDisposable
     /// <inheritdoc/>
     public void Dispose()
     {
+        _folderRootProbe?.Dispose();
+        _folderRootProbe = null;
         if (_dialog == 0)
         {
             _ownerLifetime.Dispose();
@@ -281,21 +298,6 @@ internal sealed class GtkFileDialog : IDisposable
         return Directory.Exists(path);
     }
 
-    /// <summary>Returns a representable existing root for the optional folder tree.</summary>
-    /// <param name="path">The requested root directory.</param>
-    /// <returns>The absolute root, or null for an unusable hint.</returns>
-    private static string? FolderTreeRoot(string path)
-    {
-        try
-        {
-            return DirectoryExists(path) ? Path.GetFullPath(path) : null;
-        }
-        catch (IOException)
-        {
-            return null;
-        }
-    }
-
     /// <summary>Selects a host capability appropriate to the GTK display.</summary>
     /// <param name="owner">The managed owner.</param>
     /// <param name="dialog">The GTK chooser.</param>
@@ -366,8 +368,46 @@ internal sealed class GtkFileDialog : IDisposable
             GtkX11Parent.Apply(_dialog, _x11Parent);
         }
 
-        var response = GtkDialogLoop.Run(_dialog, CheckCallbacks, _ownerLifetime);
+        var response = GtkDialogLoop.Run(_dialog, CheckCallbacks, _ownerLifetime, PumpRootProbe);
         return response == FolderAccept && _folderNameEntry is not null ? Accept : response;
+    }
+
+    /// <summary>Attaches a discovered root on the active chooser's GTK owner thread.</summary>
+    private void PumpRootProbe()
+    {
+        if (_dialog == 0 || IsCancelled || _folderRootProbe is null)
+        {
+            return;
+        }
+
+        if (_gtkThread != Thread.CurrentThread)
+        {
+            throw new InvalidOperationException("The GTK folder tree must be attached on its owner thread.");
+        }
+
+        if (!_folderRootProbe.TryTake(out var root))
+        {
+            return;
+        }
+
+        _folderRootProbe.Dispose();
+        _folderRootProbe = null;
+        if (root is null)
+        {
+            return;
+        }
+
+        var tree = new GtkFolderRootTree(_dialog, root, NativeMethods.GetShowHidden(_dialog) != 0);
+        try
+        {
+            _folderNameEntry!.AttachRootTree(tree.Widget);
+            _folderRootTree = tree;
+        }
+        catch
+        {
+            tree.Dispose();
+            throw;
+        }
     }
 
     /// <summary>Rethrows failures captured by GTK callbacks on the managed event pump.</summary>
@@ -508,13 +548,8 @@ internal sealed class GtkFileDialog : IDisposable
     private void ConfigureFolderName(OpenFolderDialog dialog)
     {
         GtkFileSystemPath.Validate(dialog.FolderName);
-        var root = FolderTreeRoot(dialog.RootDirectory);
-        if (root is not null)
-        {
-            _folderRootTree = new(_dialog, root, NativeMethods.GetShowHidden(_dialog) != 0);
-        }
-
-        _folderNameEntry = new(_dialog, dialog.FolderName, dialog.Multiselect, _folderRootTree?.Widget ?? 0);
+        _folderRootProbe = new(dialog.RootDirectory, _rootExists);
+        _folderNameEntry = new(_dialog, dialog.FolderName, dialog.Multiselect);
     }
 
     /// <summary>Remembers the selected location for an explicit client identifier.</summary>

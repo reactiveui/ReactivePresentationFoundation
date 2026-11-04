@@ -35,8 +35,9 @@ internal static class GtkDialogLoop
     /// <param name="dialog">The native dialog.</param>
     /// <param name="checkCallback">Checks for errors captured by native callbacks.</param>
     /// <param name="lifetime">The optional owner lifetime.</param>
+    /// <param name="pumpCallback">Owner-thread work allowed only while the dialog is active.</param>
     /// <returns>The selected response identifier.</returns>
-    internal static int Run(nint dialog, Action? checkCallback = null, GtkDialogOwnerLifetime? lifetime = null)
+    internal static int Run(nint dialog, Action? checkCallback = null, GtkDialogOwnerLifetime? lifetime = null, Action? pumpCallback = null)
     {
         var frame = new DispatcherFrame(exitWhenRequested: false, exitOnShutdown: true);
         lifetime?.AddFrame(frame);
@@ -45,7 +46,7 @@ internal static class GtkDialogLoop
         var signal = NativeMethods.Connect(dialog, "response", Marshal.GetFunctionPointerForDelegate(handler), 0, 0, 0);
         DeleteHandler preventDestroy = static (_, _, _) => 1;
         var deleteSignal = NativeMethods.Connect(dialog, "delete-event", Marshal.GetFunctionPointerForDelegate(preventDestroy), 0, 0, 0);
-        var callbacks = new CallbackState(frame, checkCallback);
+        var callbacks = new CallbackState(frame, Check);
         var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(PumpInterval) };
         timer.Tick += (_, _) => Pump(frame, lifetime, callbacks.Check);
         try
@@ -56,14 +57,14 @@ internal static class GtkDialogLoop
             }
 
             NativeMethods.ShowAll(dialog);
-            checkCallback?.Invoke();
+            Check();
             if (!CanContinue(frame, lifetime))
             {
                 return state.Response;
             }
 
             NativeMethods.Present(dialog);
-            checkCallback?.Invoke();
+            Check();
             if (!CanContinue(frame, lifetime))
             {
                 return state.Response;
@@ -82,6 +83,17 @@ internal static class GtkDialogLoop
             lifetime?.RemoveFrame(frame);
             GC.KeepAlive(handler);
             GC.KeepAlive(preventDestroy);
+        }
+
+        void Check()
+        {
+            checkCallback?.Invoke();
+            if (!CanContinue(frame, lifetime))
+            {
+                return;
+            }
+
+            pumpCallback?.Invoke();
         }
     }
 
