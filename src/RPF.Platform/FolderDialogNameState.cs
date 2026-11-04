@@ -93,6 +93,11 @@ internal sealed class FolderDialogNameState
 
         _selection = (string[])selected.Clone();
         _selectionFolder = currentFolder;
+        if (currentFolder is not null)
+        {
+            _folder = currentFolder;
+        }
+
         Text = FolderDialogNameSyntax.Format(selected);
         _source = Selection;
     }

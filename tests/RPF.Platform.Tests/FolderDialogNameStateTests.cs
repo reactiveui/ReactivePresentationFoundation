@@ -251,6 +251,43 @@ public sealed class FolderDialogNameStateTests
         await Assert.That(names).IsEquivalentTo(new[] { nested });
     }
 
+    /// <summary>A child selection in the destination survives its delayed folder notification.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task SelectionInNewFolderSurvivesDelayedNavigation()
+    {
+        using var folders = new TestFolders();
+        var nested = Directory.CreateDirectory(Path.Combine(folders.Second, FirstName)).FullName;
+        var state = new FolderDialogNameState(string.Empty, folders.Root);
+        state.SelectionChanged(folders.Second, [nested]);
+        state.FolderChanged(folders.Second);
+        await Assert.That(state.Text).IsEqualTo(FirstName);
+        await Assert.That(state.TryResolve(folders.Second, [], out var names)).IsTrue();
+        await Assert.That(names).IsEquivalentTo(new[] { nested });
+
+        state.FolderChanged(folders.Root);
+        await Assert.That(state.Text).IsEqualTo(Path.GetFileName(folders.Root));
+        await Assert.That(state.TryResolve(folders.Root, [], out names)).IsTrue();
+        await Assert.That(names).IsEquivalentTo(new[] { folders.Root });
+    }
+
+    /// <summary>Transient selection reports do not prevent a pending navigation from clearing an old hint.</summary>
+    /// <param name="currentFolderReported">Whether the destination itself is reported as selected.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task TransientSelectionDoesNotHideNavigation(bool currentFolderReported)
+    {
+        using var folders = new TestFolders();
+        var state = new FolderDialogNameState(FirstName, folders.Root);
+        state.SelectionChanged(folders.Second, currentFolderReported ? [folders.Second] : []);
+        state.FolderChanged(folders.Second);
+        await Assert.That(state.Text).IsEqualTo(SecondName);
+        await Assert.That(state.TryResolve(folders.Second, [], out var names)).IsTrue();
+        await Assert.That(names).IsEquivalentTo(new[] { folders.Second });
+    }
+
     /// <summary>Acceptance with an initially unknown folder follows the normal first-navigation behavior.</summary>
     /// <returns>The assertion task.</returns>
     [Test]

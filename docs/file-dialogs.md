@@ -4,6 +4,8 @@
 
 When GTK has not reported a current folder, a relative folder-name entry is rejected rather than resolved against the process working directory. Fully qualified entries remain usable. The transient native state has not been reproduced in a live chooser; its resolution rules have managed tests.
 
+Cocoa's managed folder-name state retains a child selection reported in a newly observed folder when that folder's notification arrives later. Managed tests cover that ordering and subsequent navigation; AppKit notification ordering remains unverified on a macOS host.
+
 The GTK and Cocoa folder implementations reject malformed UTF-16 in paths they use, including folder-name hints, initial locations, custom places and selections. This prevents Unix filesystem encoding from silently replacing an unpaired surrogate with a different filename. Cocoa's native behavior remains unverified on macOS.
 
 GTK and Cocoa capture `DereferenceLinks` for each native presentation. Changing the property during `FolderOk`, including a veto, affects the next presentation rather than the current picker's link handling. This follows WPF's option-configuration timing; an interactive Windows shortcut probe and native Cocoa behavior remain unverified.
