@@ -111,14 +111,8 @@ internal static class MacFolderDialog
     private static bool Run(NSOpenPanel panel, NSWindow? owner)
     {
         var frame = new DispatcherFrame();
-        var completed = false;
-        var accepted = false;
-        void Complete(nint result)
-        {
-            accepted = result == (nint)NSModalResponse.OK;
-            completed = true;
-            frame.Continue = false;
-        }
+        var completion = new FolderDialogCompletion(() => frame.Continue = false);
+        void Complete(nint result) => completion.Complete(result == (nint)NSModalResponse.OK);
 
         var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(PumpInterval) };
         timer.Tick += static (_, _) =>
@@ -139,12 +133,14 @@ internal static class MacFolderDialog
 
             timer.Start();
             Dispatcher.PushFrame(frame);
-            return completed && accepted;
+
+            // AppKit may still show a completed sheet until it is explicitly ordered out.
+            return completion.Finish(() => panel.OrderOut(null));
         }
         finally
         {
             timer.Stop();
-            if (!completed)
+            if (!completion.Completed)
             {
                 panel.Cancel(panel);
             }
