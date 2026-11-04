@@ -182,6 +182,25 @@ public sealed class FolderDialogNameStateTests
         await Assert.That(state.Text).IsEqualTo(root);
     }
 
+    /// <summary>Acceptance observes navigation even if the directory notification has not yet arrived.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task AcceptanceReconcilesNavigationBeforeNotification()
+    {
+        using var folders = new TestFolders();
+        var sameName = Directory.CreateDirectory(Path.Combine(folders.Second, FirstName)).FullName;
+        var state = new FolderDialogNameState(string.Empty, folders.Root);
+        state.SelectionChanged(folders.Root, [folders.First]);
+        await Assert.That(state.TryResolve(folders.Second, [], out var names)).IsTrue();
+        await Assert.That(names).IsEquivalentTo(new[] { folders.Second });
+        await Assert.That(state.Text).IsEqualTo(SecondName);
+
+        state.SelectionChanged(folders.Root, [folders.First]);
+        await Assert.That(state.TryResolve(folders.Second, [sameName], out names)).IsTrue();
+        await Assert.That(names).IsEquivalentTo(new[] { sameName });
+        await Assert.That(state.Text).IsEqualTo(FirstName);
+    }
+
     /// <summary>Navigation replaces an untouched initial hint with the destination.</summary>
     /// <returns>The assertion task.</returns>
     [Test]

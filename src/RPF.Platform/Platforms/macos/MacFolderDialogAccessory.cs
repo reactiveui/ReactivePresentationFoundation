@@ -120,7 +120,14 @@ internal sealed partial class MacFolderDialogAccessory : IDisposable
     internal bool TryResolve(out string[] names)
     {
         ThrowIfFailed();
-        return _state.TryResolve(_panel.DirectoryUrl?.Path, MacFolderDialog.ReadSelection(_panel), out names);
+        var previous = _state.Text;
+        var resolved = _state.TryResolve(_panel.DirectoryUrl?.Path, MacFolderDialog.ReadSelection(_panel), out names);
+        if (!string.Equals(previous, _state.Text, StringComparison.Ordinal))
+        {
+            UpdateText();
+        }
+
+        return resolved;
     }
 
     /// <summary>Rethrows a failure captured by a native event callback.</summary>

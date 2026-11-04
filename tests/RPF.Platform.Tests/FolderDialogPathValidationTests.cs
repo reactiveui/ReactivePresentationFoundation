@@ -31,6 +31,9 @@ public sealed class FolderDialogPathValidationTests
             await Assert.That(() => selection.FolderChanged(path)).Throws<IOException>();
             selection.SelectionChanged(folders.Root, [folders.Valid]);
             await Assert.That(() => selection.TryResolve(folders.Root, [path], out _)).Throws<IOException>();
+            await Assert.That(() => selection.TryResolve(folders.Valid, [path], out _)).Throws<IOException>();
+            await Assert.That(selection.TryResolve(folders.Root, [], out var previous)).IsTrue();
+            await Assert.That(previous).IsEquivalentTo(new[] { folders.Valid });
             await Assert.That(() => FolderDialogSelection.ResolveLinks([path], true)).Throws<IOException>();
 
             var history = new FolderDialogHistory();

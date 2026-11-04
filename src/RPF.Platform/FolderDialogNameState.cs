@@ -58,11 +58,7 @@ internal sealed class FolderDialogNameState
             return;
         }
 
-        _folder = folder;
-        _selection = [];
-        _selectionFolder = null;
-        Text = DisplayName(folder);
-        _source = CurrentFolder;
+        SetCurrentFolder(folder);
     }
 
     /// <summary>Updates the entry from the chooser selection.</summary>
@@ -120,6 +116,7 @@ internal sealed class FolderDialogNameState
     {
         ArgumentNullException.ThrowIfNull(nativeSelection);
         UnixFileSystemPath.Validate(currentFolder);
+        ReconcileNavigation(currentFolder, nativeSelection);
         if (_source == Selection && SamePath(_selectionFolder, currentFolder))
         {
             return TryResolveSelection(currentFolder, nativeSelection, out names);
@@ -217,6 +214,36 @@ internal sealed class FolderDialogNameState
 
         names = paths;
         return true;
+    }
+
+    /// <summary>Reconciles a selected child with the folder observed at acceptance.</summary>
+    /// <param name="folder">The current folder.</param>
+    /// <param name="selection">The current native selection.</param>
+    private void ReconcileNavigation(string? folder, string[] selection)
+    {
+        if (_source != Selection || folder is null || SamePath(_selectionFolder, folder))
+        {
+            return;
+        }
+
+        foreach (var path in selection)
+        {
+            UnixFileSystemPath.Validate(path);
+        }
+
+        SetCurrentFolder(folder);
+        SelectionChanged(folder, selection);
+    }
+
+    /// <summary>Replaces a prior selection with the current navigation destination.</summary>
+    /// <param name="folder">The current folder.</param>
+    private void SetCurrentFolder(string folder)
+    {
+        _folder = folder;
+        _selection = [];
+        _selectionFolder = null;
+        Text = DisplayName(folder);
+        _source = CurrentFolder;
     }
 
     /// <summary>Validates and copies the current or remembered native selection.</summary>
