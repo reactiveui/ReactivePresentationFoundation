@@ -164,6 +164,69 @@ public sealed class GtkFolderRootMonitorTests
         }
     }
 
+    /// <summary>A failed watch is retired without delaying recovery on its cleanup.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task WatcherErrorNotifiesAndRewatchesWhileCleanupIsBlocked()
+    {
+        var root = Directory.CreateTempSubdirectory(TempPrefix);
+        using var release = new ManualResetEventSlim();
+        var started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var cleaned = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var changes = new ConcurrentQueue<string?>();
+        var cleanupTasks = new ConcurrentBag<Task>();
+        var calls = 0;
+        var monitor = new Monitor(
+            changes.Enqueue,
+            path => Interlocked.Increment(ref calls) == 1
+                ? new BlockingDisposeWatcher(path, started, release)
+                : new FileSystemWatcher(path),
+            cleanup => cleanupTasks.Add(Task.Run(() =>
+            {
+                cleanup.Dispose();
+                _ = cleaned.TrySetResult();
+            })));
+        Task? error = null;
+        Task<bool>? replacement = null;
+        try
+        {
+            await Assert.That(monitor.Watch(root.FullName)).IsTrue();
+            error = Task.Run(() => monitor.RaiseError(root.FullName));
+            await started.Task.WaitAsync(TimeSpan.FromSeconds(TimeoutSeconds));
+            var returned = await CompletesPromptlyAsync(error);
+            var notified = await WaitForAsync(changes, null);
+            replacement = Task.Run(() => monitor.Watch(root.FullName));
+            var replaced = await CompletesPromptlyAsync(replacement) && await replacement;
+            var stillBlocked = !cleaned.Task.IsCompleted;
+            release.Set();
+            await error;
+            await cleaned.Task.WaitAsync(TimeSpan.FromSeconds(TimeoutSeconds));
+            await Assert.That(returned).IsTrue();
+            await Assert.That(notified).IsTrue();
+            await Assert.That(replaced).IsTrue();
+            await Assert.That(stillBlocked).IsTrue();
+            _ = Directory.CreateDirectory(Path.Combine(root.FullName, "after-error-cleanup"));
+            await Assert.That(await WaitForAsync(changes, root.FullName)).IsTrue();
+        }
+        finally
+        {
+            release.Set();
+            if (error is not null)
+            {
+                await error;
+            }
+
+            if (replacement is not null)
+            {
+                _ = await replacement;
+            }
+
+            monitor.Dispose();
+            await Task.WhenAll(cleanupTasks);
+            root.Delete(recursive: true);
+        }
+    }
+
     /// <summary>A blocked watcher factory cannot prevent forgetting and replacing the same path.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
@@ -222,6 +285,56 @@ public sealed class GtkFolderRootMonitorTests
             release.Set();
             _ = await first;
             monitor.Dispose();
+            root.Delete(recursive: true);
+        }
+    }
+
+    /// <summary>An error before publication leaves provisional cleanup with the setup operation.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task SetupErrorDoesNotDisposeReplacementOrLeakProvisionalWatcher()
+    {
+        var root = Directory.CreateTempSubdirectory(TempPrefix);
+        using var release = new ManualResetEventSlim();
+        var started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var changes = new ConcurrentQueue<string?>();
+        var cleanupTasks = new ConcurrentBag<Task>();
+        var calls = 0;
+        TrackedWatcher? provisional = null;
+        var monitor = new Monitor(
+            changes.Enqueue,
+            path =>
+            {
+                if (Interlocked.Increment(ref calls) == 1)
+                {
+                    started.SetResult();
+                    _ = release.Wait(TimeSpan.FromSeconds(TimeoutSeconds));
+                    provisional = new(path);
+                    return provisional;
+                }
+
+                return new FileSystemWatcher(path);
+            },
+            cleanup => cleanupTasks.Add(Task.Run(cleanup.Dispose)));
+        var first = Task.Run(() => monitor.Watch(root.FullName));
+        try
+        {
+            await started.Task.WaitAsync(TimeSpan.FromSeconds(TimeoutSeconds));
+            monitor.RaiseError(root.FullName);
+            await Assert.That(await WaitForAsync(changes, null)).IsTrue();
+            await Assert.That(monitor.Watch(root.FullName)).IsTrue();
+            release.Set();
+            await Assert.That(await first).IsFalse();
+            await Assert.That(provisional!.Disposals).IsEqualTo(1);
+            _ = Directory.CreateDirectory(Path.Combine(root.FullName, "after-setup-error"));
+            await Assert.That(await WaitForAsync(changes, root.FullName)).IsTrue();
+        }
+        finally
+        {
+            release.Set();
+            _ = await first;
+            monitor.Dispose();
+            await Task.WhenAll(cleanupTasks);
             root.Delete(recursive: true);
         }
     }

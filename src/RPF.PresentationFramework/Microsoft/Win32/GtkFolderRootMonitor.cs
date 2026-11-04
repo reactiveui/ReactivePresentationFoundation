@@ -74,15 +74,7 @@ internal sealed class GtkFolderRootMonitor : IDisposable
     /// <inheritdoc/>
     public void Dispose()
     {
-        var cleanup = Close();
-        if (_scheduleCleanup is null)
-        {
-            cleanup.Dispose();
-        }
-        else
-        {
-            _scheduleCleanup(cleanup);
-        }
+        ScheduleCleanup(Close());
     }
 
     /// <summary>Logically closes the monitor and returns its potentially blocking cleanup.</summary>
@@ -208,6 +200,20 @@ internal sealed class GtkFolderRootMonitor : IDisposable
     private static bool IsExpectedSetupFailure(Exception exception, string path) =>
         exception is IOException or UnauthorizedAccessException or SecurityException || (exception is ArgumentException && !Directory.Exists(path));
 
+    /// <summary>Releases detached watches, using the owner's cleanup lane when available.</summary>
+    /// <param name="cleanup">The detached resources.</param>
+    private void ScheduleCleanup(IDisposable cleanup)
+    {
+        if (_scheduleCleanup is null)
+        {
+            cleanup.Dispose();
+        }
+        else
+        {
+            _scheduleCleanup(cleanup);
+        }
+    }
+
     /// <summary>Configures and activates a provisional watcher outside the monitor gate.</summary>
     /// <param name="watcher">The provisional watcher.</param>
     /// <param name="path">The watched directory.</param>
@@ -278,30 +284,29 @@ internal sealed class GtkFolderRootMonitor : IDisposable
             _errorPending = true;
         }
 
-        watch.Watcher?.Dispose();
-        if (!queue)
+        if (queue)
         {
-            return;
-        }
-
-        _ = ThreadPool.QueueUserWorkItem(
-                static monitor =>
-                {
-                    lock (monitor._gate)
+            _ = ThreadPool.QueueUserWorkItem(
+                    static monitor =>
                     {
-                        if (monitor._disposed)
+                        lock (monitor._gate)
                         {
-                            return;
+                            if (monitor._disposed)
+                            {
+                                return;
+                            }
+
+                            monitor._errorPending = false;
+                            monitor.StartCallback();
                         }
 
-                        monitor._errorPending = false;
-                        monitor.StartCallback();
-                    }
+                        monitor.InvokeCallback(null);
+                    },
+                    this,
+                    preferLocal: false);
+        }
 
-                    monitor.InvokeCallback(null);
-                },
-                this,
-                preferLocal: false);
+        ScheduleCleanup(new RetiredWatches([watch], null));
     }
 
     /// <summary>Marks a callback as executing while the gate is held.</summary>
