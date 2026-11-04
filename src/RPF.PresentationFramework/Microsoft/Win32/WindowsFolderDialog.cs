@@ -36,8 +36,8 @@ internal static unsafe class WindowsFolderDialog
     /// <summary>The IFileDialog.SetFileName virtual method slot.</summary>
     private const int SetFileNameSlot = 15;
 
-    /// <summary>The Shell folder item interface.</summary>
-    private static readonly Guid ShellItemId = new("43826d1e-e718-42ee-bc55-a1e261c37bfe");
+    /// <summary>The buffer size WPF uses to resolve a known-folder path.</summary>
+    private const int KnownFolderPathCapacity = 260;
 
     /// <summary>The interface requested by WPF when parsing a Shell path.</summary>
     private static readonly Guid ShellItem2Id = new("7e9fb0d3-919f-4307-ab2e-9b1860310c93");
@@ -284,19 +284,9 @@ internal static unsafe class WindowsFolderDialog
     /// <param name="place">The place argument.</param>
     private static void AddPlace(nint dialog, FileDialogCustomPlace place)
     {
-        nint item = 0;
+        var item = ParseItem(ResolveKnownFolderPath(place.KnownFolder) ?? place.Path);
         try
         {
-            if (place.KnownFolder != Guid.Empty)
-            {
-                var folderId = place.KnownFolder;
-                _ = NativeMethods.GetKnownFolderItem(in folderId, 0, 0, in ShellItemId, out item);
-            }
-            else
-            {
-                item = ParseItem(place.Path);
-            }
-
             if (item != 0)
             {
                 var result = ((delegate* unmanaged[Stdcall]<nint, nint, int, int>)Table(dialog)[21])(dialog, item, 0);
@@ -312,6 +302,21 @@ internal static unsafe class WindowsFolderDialog
         {
             Release(item);
         }
+    }
+
+    /// <summary>Resolves a known folder to a filesystem path using WPF's fixed-size buffer.</summary>
+    /// <param name="folderId">The known-folder identifier.</param>
+    /// <returns>The path, or null if no path can be resolved.</returns>
+    private static string? ResolveKnownFolderPath(Guid folderId)
+    {
+        if (folderId == Guid.Empty)
+        {
+            return null;
+        }
+
+        var path = stackalloc char[KnownFolderPathCapacity];
+        var result = NativeMethods.GetFolderPath(in folderId, 0, 0, path, KnownFolderPathCapacity);
+        return result >= 0 ? new string(path) : null;
     }
 
     /// <summary>Parses an optional path; nonexistent hints are ignored as in WPF.</summary>

@@ -42,14 +42,14 @@ internal static partial class NativeMethods
     [LibraryImport("shell32.dll", EntryPoint = "SHCreateItemFromParsingName", StringMarshalling = StringMarshalling.Utf16)]
     internal static partial int CreateItem(string path, nint context, in Guid interfaceId, out nint item);
 
-    /// <summary>Resolves a known-folder identifier.</summary>
+    /// <summary>Resolves a known-folder identifier to a filesystem path.</summary>
     /// <param name="folderId">The folderId argument.</param>
     /// <param name="flags">The flags argument.</param>
     /// <param name="token">The token argument.</param>
-    /// <param name="interfaceId">The interfaceId argument.</param>
-    /// <param name="item">The item argument.</param>
+    /// <param name="path">The UTF-16 destination buffer.</param>
+    /// <param name="length">The buffer length in characters.</param>
     /// <returns>The native result.</returns>
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
-    [LibraryImport("shell32.dll", EntryPoint = "SHGetKnownFolderItem")]
-    internal static partial int GetKnownFolderItem(in Guid folderId, uint flags, nint token, in Guid interfaceId, out nint item);
+    [LibraryImport("shell32.dll", EntryPoint = "SHGetFolderPathEx")]
+    internal static unsafe partial int GetFolderPath(in Guid folderId, uint flags, nint token, char* path, uint length);
 }
