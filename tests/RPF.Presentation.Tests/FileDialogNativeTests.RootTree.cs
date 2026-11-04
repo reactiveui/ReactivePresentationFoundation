@@ -17,7 +17,10 @@ public sealed partial class FileDialogNativeTests
         var root = Directory.CreateTempSubdirectory("rpf-native-root-tree-");
         try
         {
-            await VerifyFolderRootTree(ExerciseFolderRootTree(root.FullName));
+            var tree = ExerciseFolderRootTree(root.FullName);
+            var sync = ExerciseFolderRootTreeSync(root.FullName);
+            await VerifyFolderRootTree(tree);
+            await VerifyFolderRootTreeSync(sync);
         }
         finally
         {

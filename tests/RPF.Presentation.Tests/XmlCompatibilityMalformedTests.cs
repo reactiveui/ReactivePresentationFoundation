@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 using System.IO;
 using System.Reflection;
+using System.Windows;
 using System.Xml;
 
 namespace RPF.Presentation.Tests;
@@ -118,7 +119,7 @@ public sealed class XmlCompatibilityMalformedTests
     private static XmlReader CreateReader(string markup)
     {
         const string typeName = "System.Windows.Markup.XmlCompatibilityReader";
-        var type = typeof(System.Windows.DependencyObject).Assembly.GetType(typeName) ?? typeof(System.Windows.Markup.XamlReader).Assembly.GetType(typeName, true)!;
+        var type = typeof(DependencyObject).Assembly.GetType(typeName) ?? typeof(System.Windows.Markup.XamlReader).Assembly.GetType(typeName, true)!;
         var constructor = type.GetConstructor(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic, null, [typeof(XmlReader), typeof(IEnumerable<string>)], null)!;
         return (XmlReader)constructor.Invoke([XmlReader.Create(new StringReader(markup)), new[] { "urn:known" }]);
     }

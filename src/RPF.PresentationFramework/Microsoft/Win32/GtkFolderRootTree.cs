@@ -22,6 +22,9 @@ internal sealed class GtkFolderRootTree
     /// <summary>The borrowed file chooser.</summary>
     private readonly nint _chooser;
 
+    /// <summary>The normalized lexical tree root.</summary>
+    private readonly string _root;
+
     /// <summary>The tree view widget.</summary>
     private readonly nint _tree;
 
@@ -43,6 +46,9 @@ internal sealed class GtkFolderRootTree
     /// <summary>The rooted selection callback.</summary>
     private readonly SelectionChangedHandler _changed;
 
+    /// <summary>The chooser navigation callback.</summary>
+    private readonly FolderChangedHandler _folderChanged;
+
     /// <summary>Folders whose children have been loaded.</summary>
     private readonly HashSet<string> _loaded = [];
 
@@ -51,6 +57,12 @@ internal sealed class GtkFolderRootTree
 
     /// <summary>The selection change signal identifier.</summary>
     private nuint _changedSignal;
+
+    /// <summary>The chooser navigation signal identifier.</summary>
+    private nuint _folderChangedSignal;
+
+    /// <summary>Whether the tree selection is being synchronized from the chooser.</summary>
+    private bool _synchronizing;
 
     /// <summary>The owned scrolled window.</summary>
     private nint _widget;
@@ -69,8 +81,9 @@ internal sealed class GtkFolderRootTree
         _threadId = Environment.CurrentManagedThreadId;
         _expanded = OnRowExpanded;
         _changed = OnSelectionChanged;
+        _folderChanged = OnFolderChanged;
         GtkFileSystemPath.Validate(root);
-        root = Path.GetFullPath(root);
+        _root = Path.TrimEndingDirectorySeparator(Path.GetFullPath(root));
         nint model = 0;
         try
         {
@@ -107,9 +120,9 @@ internal sealed class GtkFolderRootTree
             UnsafeNativeMethods.ColumnAddAttribute(column, renderer, "text", 0);
             _ = UnsafeNativeMethods.TreeViewAppendColumn(_tree, column);
             _selection = UnsafeNativeMethods.TreeViewGetSelection(_tree);
-            AddFolder(root, null);
-            _expandedSignal = NativeMethods.Connect(_tree, "row-expanded", Marshal.GetFunctionPointerForDelegate(_expanded), 0, 0, 0);
-            _changedSignal = NativeMethods.Connect(_selection, "changed", Marshal.GetFunctionPointerForDelegate(_changed), 0, 0, 0);
+            AddFolder(_root, null);
+            ConnectSignals();
+            SynchronizeCurrentFolder();
         }
         catch
         {
@@ -139,6 +152,12 @@ internal sealed class GtkFolderRootTree
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
     private delegate void SelectionChangedHandler(nint selection, nint data);
 
+    /// <summary>Handles a chooser folder change.</summary>
+    /// <param name="chooser">The file chooser.</param>
+    /// <param name="data">The callback data.</param>
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+    private delegate void FolderChangedHandler(nint chooser, nint data);
+
     /// <summary>Gets the owned scrolled window to add to the dialog's layout.</summary>
     internal nint Widget => _widget;
 
@@ -148,6 +167,12 @@ internal sealed class GtkFolderRootTree
         if (Environment.CurrentManagedThreadId != _threadId)
         {
             throw new InvalidOperationException("The GTK folder tree must be disconnected on its creating thread.");
+        }
+
+        if (_folderChangedSignal != 0)
+        {
+            NativeMethods.Disconnect(_chooser, _folderChangedSignal);
+            _folderChangedSignal = 0;
         }
 
         if (_expandedSignal != 0)
@@ -171,10 +196,19 @@ internal sealed class GtkFolderRootTree
 
         GC.KeepAlive(_expanded);
         GC.KeepAlive(_changed);
+        GC.KeepAlive(_folderChanged);
     }
 
     /// <summary>Rethrows any exception captured at a native callback boundary.</summary>
     internal void ThrowIfFailed() => _failure?.Throw();
+
+    /// <summary>Connects tree and chooser notifications for the widget lifetime.</summary>
+    private void ConnectSignals()
+    {
+        _expandedSignal = NativeMethods.Connect(_tree, "row-expanded", Marshal.GetFunctionPointerForDelegate(_expanded), 0, 0, 0);
+        _changedSignal = NativeMethods.Connect(_selection, "changed", Marshal.GetFunctionPointerForDelegate(_changed), 0, 0, 0);
+        _folderChangedSignal = NativeMethods.Connect(_chooser, "current-folder-changed", Marshal.GetFunctionPointerForDelegate(_folderChanged), 0, 0, 0);
+    }
 
     /// <summary>Adds a folder and its expansion placeholder.</summary>
     /// <param name="folder">The folder path.</param>
@@ -269,6 +303,11 @@ internal sealed class GtkFolderRootTree
     /// <param name="data">The callback data.</param>
     private void OnSelectionChanged(nint selection, nint data)
     {
+        if (_synchronizing)
+        {
+            return;
+        }
+
         try
         {
             if (UnsafeNativeMethods.TreeSelectionGetSelected(selection, out _, out var iter) != 0)
@@ -284,5 +323,127 @@ internal sealed class GtkFolderRootTree
         {
             _failure ??= ExceptionDispatchInfo.Capture(exception);
         }
+    }
+
+    /// <summary>Reflects native chooser navigation without feeding selection back into it.</summary>
+    /// <param name="chooser">The emitting chooser.</param>
+    /// <param name="data">The callback data.</param>
+    private void OnFolderChanged(nint chooser, nint data)
+    {
+        try
+        {
+            SynchronizeCurrentFolder();
+        }
+        catch (Exception exception)
+        {
+            _failure ??= ExceptionDispatchInfo.Capture(exception);
+        }
+    }
+
+    /// <summary>Updates the selection from the chooser's current local folder.</summary>
+    private void SynchronizeCurrentFolder()
+    {
+        var native = NativeMethods.GetCurrentFolder(_chooser);
+        string? folder = null;
+        if (native != 0)
+        {
+            try
+            {
+                folder = GtkFileSystemPath.Decode(native);
+            }
+            finally
+            {
+                NativeMethods.Free(native);
+            }
+        }
+
+        _synchronizing = true;
+        try
+        {
+            if (!TrySelectFolder(folder))
+            {
+                UnsafeNativeMethods.TreeSelectionUnselectAll(_selection);
+            }
+        }
+        finally
+        {
+            _synchronizing = false;
+        }
+    }
+
+    /// <summary>Selects an existing row under the lexical root, expanding its ancestors.</summary>
+    /// <param name="folder">The chooser's current folder.</param>
+    /// <returns>Whether the matching row was selected.</returns>
+    private bool TrySelectFolder(string? folder)
+    {
+        if (string.IsNullOrEmpty(folder) || !Path.IsPathFullyQualified(folder))
+        {
+            return false;
+        }
+
+        var relative = Path.GetRelativePath(_root, folder);
+        if (relative == ".." || relative.StartsWith("../", StringComparison.Ordinal) || Path.IsPathRooted(relative) ||
+            UnsafeNativeMethods.TreeModelIterFirst(_model, out var current) == 0)
+        {
+            return false;
+        }
+
+        var path = _root;
+        if (relative != ".")
+        {
+            foreach (var segment in relative.Split(Path.DirectorySeparatorChar, StringSplitOptions.RemoveEmptyEntries))
+            {
+                path = Path.Combine(path, segment);
+                if (!ExpandAndFindChild(ref current, path, out var child))
+                {
+                    return false;
+                }
+
+                current = child;
+            }
+        }
+
+        UnsafeNativeMethods.TreeSelectionSelectIter(_selection, ref current);
+        return true;
+    }
+
+    /// <summary>Expands a parent row and finds an immediate child by its full path.</summary>
+    /// <param name="parent">The parent iterator.</param>
+    /// <param name="path">The child's path.</param>
+    /// <param name="child">The matching iterator, when found.</param>
+    /// <returns>Whether the child exists in the tree.</returns>
+    private bool ExpandAndFindChild(ref UnsafeNativeMethods.TreeIter parent, string path, out UnsafeNativeMethods.TreeIter child)
+    {
+        var treePath = UnsafeNativeMethods.TreeModelGetPath(_model, ref parent);
+        if (treePath == 0)
+        {
+            child = default;
+            return false;
+        }
+
+        try
+        {
+            _ = UnsafeNativeMethods.TreeViewExpandRow(_tree, treePath, 0);
+        }
+        finally
+        {
+            UnsafeNativeMethods.TreePathFree(treePath);
+        }
+
+        if (UnsafeNativeMethods.TreeModelIterChildren(_model, out child, ref parent) == 0)
+        {
+            return false;
+        }
+
+        do
+        {
+            if (string.Equals(GetFolder(ref child), path, StringComparison.Ordinal))
+            {
+                return true;
+            }
+        }
+        while (UnsafeNativeMethods.TreeModelIterNext(_model, ref child) != 0);
+
+        return false;
     }
 }

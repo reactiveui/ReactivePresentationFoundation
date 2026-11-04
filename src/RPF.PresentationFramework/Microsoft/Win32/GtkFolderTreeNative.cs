@@ -158,6 +158,58 @@ internal static unsafe partial class UnsafeNativeMethods
     [LibraryImport(Gtk, EntryPoint = "gtk_tree_model_iter_children")]
     internal static partial int TreeModelIterChildren(nint model, out TreeIter child, ref TreeIter parent);
 
+    /// <summary>Gets the first root iterator in a tree model.</summary>
+    /// <param name="model">The model.</param>
+    /// <param name="iter">The first iterator.</param>
+    /// <returns>Nonzero when a row exists.</returns>
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    [LibraryImport(Gtk, EntryPoint = "gtk_tree_model_get_iter_first")]
+    internal static partial int TreeModelIterFirst(nint model, out TreeIter iter);
+
+    /// <summary>Advances an iterator to its next sibling.</summary>
+    /// <param name="model">The model.</param>
+    /// <param name="iter">The iterator to advance.</param>
+    /// <returns>Nonzero when another sibling exists.</returns>
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    [LibraryImport(Gtk, EntryPoint = "gtk_tree_model_iter_next")]
+    internal static partial int TreeModelIterNext(nint model, ref TreeIter iter);
+
+    /// <summary>Gets an owned path for a model iterator.</summary>
+    /// <param name="model">The model.</param>
+    /// <param name="iter">The iterator.</param>
+    /// <returns>The owned GTK tree path.</returns>
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    [LibraryImport(Gtk, EntryPoint = "gtk_tree_model_get_path")]
+    internal static partial nint TreeModelGetPath(nint model, ref TreeIter iter);
+
+    /// <summary>Releases an owned tree path.</summary>
+    /// <param name="path">The path.</param>
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    [LibraryImport(Gtk, EntryPoint = "gtk_tree_path_free")]
+    internal static partial void TreePathFree(nint path);
+
+    /// <summary>Expands a tree row.</summary>
+    /// <param name="tree">The tree view.</param>
+    /// <param name="path">The row path.</param>
+    /// <param name="all">Whether to expand descendants.</param>
+    /// <returns>Nonzero when the row expanded.</returns>
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    [LibraryImport(Gtk, EntryPoint = "gtk_tree_view_expand_row")]
+    internal static partial int TreeViewExpandRow(nint tree, nint path, int all);
+
+    /// <summary>Selects a model row.</summary>
+    /// <param name="selection">The tree selection.</param>
+    /// <param name="iter">The row iterator.</param>
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    [LibraryImport(Gtk, EntryPoint = "gtk_tree_selection_select_iter")]
+    internal static partial void TreeSelectionSelectIter(nint selection, ref TreeIter iter);
+
+    /// <summary>Clears the tree selection.</summary>
+    /// <param name="selection">The tree selection.</param>
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    [LibraryImport(Gtk, EntryPoint = "gtk_tree_selection_unselect_all")]
+    internal static partial void TreeSelectionUnselectAll(nint selection);
+
     /// <summary>Invokes the native TreeStoreRemove operation.</summary>
     /// <param name="store">The store argument.</param>
     /// <param name="iter">The iter argument.</param>
