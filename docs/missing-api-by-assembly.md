@@ -182,7 +182,7 @@ Missing types: 161. Missing members (including on missing types): 2233.
 
 ### System.Windows.Documents.Serialization
 - `System.Windows.Documents.Serialization.SerializerDescriptor` (class) - 13 members (partial: factory-created metadata, validation, equality and hash behavior are implemented; registry-created descriptors and loadability depend on the serializer provider)
-- `System.Windows.Documents.Serialization.SerializerProvider` (class) - 5 members
+- `System.Windows.Documents.Serialization.SerializerProvider` (class) - 5 members (internal Windows registry and portable persistent catalog foundations exist; the public provider and built-in XPS serializer remain unimplemented)
 
 The ReachFramework `PrintTicket` prerequisite supports XML and its strongly typed settings; printer integration remains incomplete.
 
