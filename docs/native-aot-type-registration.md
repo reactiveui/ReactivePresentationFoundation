@@ -41,6 +41,10 @@ Binding does not silently turn this setup error into an unavailable value. `Runt
 the public-method preservation contract for RPF's default conversion pipeline; applications should normally use the
 registration APIs rather than calling parsing metadata helpers directly.
 
+Property-path typed indexer parsing and parameter formatting also use registered converters when reflection fallback
+is disabled. The indexer value type must be discovered by the generator or registered explicitly. Conversion continues
+to observe TypeDescriptor providers; parsing uses invariant culture and formatting uses the current culture.
+
 For packaged consumers, the generator is installed as an analyzer and a transitive build target disables reflection
 fallback during trimming or Native AOT publication. Repository projects use the same generator through a project
 reference. Source compilation for an actual trimmed or Native AOT publish selects `RPF_REGISTERED_TYPES_ONLY`; ordinary

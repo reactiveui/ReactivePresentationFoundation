@@ -151,28 +151,6 @@ public sealed class PropertyPathConverter : TypeConverter
     /// <param name="part">The parameter value.</param>
     /// <param name="type">The parameter's type.</param>
     /// <returns>The converted value, or null when conversion is unsupported.</returns>
-    private static string ConvertParameterValue(object part, Type type)
-    {
-        if (part is string text)
-        {
-            return text;
-        }
-
-        var converter = TypeDescriptor.GetConverter(type);
-        if (!converter.CanConvertTo(typeof(string)) || !converter.CanConvertFrom(typeof(string)))
-        {
-            return null;
-        }
-
-        try
-        {
-            // Canonical serialization uses current culture, not the supplied culture argument.
-            return converter.ConvertToString(part);
-        }
-        catch (NotSupportedException)
-        {
-            // Canonical WPF writes only the type when conversion is unsupported.
-            return null;
-        }
-    }
+    private static string ConvertParameterValue(object part, Type type) =>
+        part is string text ? text : PropertyPathValueConversion.ConvertToString(part, type);
 }

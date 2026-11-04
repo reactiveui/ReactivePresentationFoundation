@@ -290,7 +290,7 @@ internal static partial class PropertyPathTextConversion
             return;
         }
 
-        argument.TypedValue = ConvertArgumentValue(type, text, context);
+        argument.TypedValue = PropertyPathValueConversion.ConvertFromString(type, text, context);
         if (argument.TypedValue is null && type.IsAssignableFrom(typeof(string)))
         {
             argument.TypedValue = text;
@@ -308,34 +308,4 @@ internal static partial class PropertyPathTextConversion
 
         argument.Text = null;
     }
-
-    /// <summary>Converts an indexer value using invariant culture.</summary>
-    /// <param name="type">The resolved value type.</param>
-    /// <param name="text">The trimmed argument text.</param>
-    /// <param name="context">The optional resolution context.</param>
-    /// <returns>The converted value, or null for an allowed unresolved value.</returns>
-    private static object ConvertArgumentValue(Type type, string text, ITypeDescriptorContext context)
-    {
-        var converter = TypeDescriptor.GetConverter(type);
-        if (!converter.CanConvertFrom(typeof(string)))
-        {
-            return null;
-        }
-
-        try
-        {
-            return converter.ConvertFromString(null, CultureInfo.InvariantCulture, text);
-        }
-        catch (Exception error) when (context is null && IsNonCritical(error))
-        {
-            // Context-free early binding permits conversion failure to remain unresolved.
-            return null;
-        }
-    }
-
-    /// <summary>Identifies conversion failures that context-free early binding may leave unresolved.</summary>
-    /// <param name="error">The conversion error.</param>
-    /// <returns>Whether the error is not application-critical.</returns>
-    private static bool IsNonCritical(Exception error) =>
-        error is not (OutOfMemoryException or StackOverflowException or System.Threading.ThreadAbortException or System.Security.SecurityException);
 }
