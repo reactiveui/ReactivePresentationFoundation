@@ -25,11 +25,12 @@ internal sealed partial class GtkFolderRootTree
 
         if (folder is null)
         {
+            _ = Interlocked.Exchange(ref _parentWatchInvalid, 1);
             _ = Interlocked.Exchange(ref _dirtyAll, 1);
         }
         else
         {
-            _ = _dirty.TryAdd(folder, 0);
+            _ = _dirty.TryAdd(string.Equals(folder, _rootParent, StringComparison.Ordinal) ? _root : folder, 0);
         }
     }
 
@@ -41,6 +42,7 @@ internal sealed partial class GtkFolderRootTree
             return;
         }
 
+        EnsureRootParentWatch();
         QueueDueRetries();
 
         if (Interlocked.Exchange(ref _dirtyAll, 0) != 0)
@@ -67,6 +69,36 @@ internal sealed partial class GtkFolderRootTree
                 processed++;
             }
         }
+    }
+
+    /// <summary>Watches the root's parent before scanning and retries a lost watch.</summary>
+    private void EnsureRootParentWatch()
+    {
+        if (_rootParent is null || _monitor is null)
+        {
+            return;
+        }
+
+        if (Interlocked.Exchange(ref _parentWatchInvalid, 0) != 0)
+        {
+            _parentWatched = false;
+            _parentWatchAt = 0;
+        }
+
+        var now = Environment.TickCount64;
+        if (now < _parentWatchAt)
+        {
+            return;
+        }
+
+        _parentWatchAt = now + RetryDelayMilliseconds;
+        var watched = _monitor.Watch(_rootParent);
+        if (watched && !_parentWatched)
+        {
+            _ = _dirty.TryAdd(_root, 0);
+        }
+
+        _parentWatched = watched;
     }
 
     /// <summary>Moves due retries into the coalesced invalidation queue.</summary>
@@ -197,13 +229,31 @@ internal sealed partial class GtkFolderRootTree
     /// <returns>Whether the model changed.</returns>
     private bool ReconcileChildren(ref UnsafeNativeMethods.TreeIter parent, string[] paths)
     {
-        HashSet<string> remaining = [.. paths];
+        HashSet<string> desired = [.. paths];
+        HashSet<string> existing = [];
         var changed = false;
         var valid = UnsafeNativeMethods.TreeModelIterChildren(_model, out var child, ref parent) != 0;
         while (valid)
         {
             var path = GetFolder(ref child);
-            if (path.Length == 0 || remaining.Remove(path))
+            _ = existing.Add(path);
+            valid = UnsafeNativeMethods.TreeModelIterNext(_model, ref child) != 0;
+        }
+
+        foreach (var path in paths)
+        {
+            if (!existing.Contains(path))
+            {
+                InsertChildInOrder(ref parent, path);
+                changed = true;
+            }
+        }
+
+        valid = UnsafeNativeMethods.TreeModelIterChildren(_model, out child, ref parent) != 0;
+        while (valid)
+        {
+            var path = GetFolder(ref child);
+            if (path.Length == 0 || desired.Contains(path))
             {
                 valid = UnsafeNativeMethods.TreeModelIterNext(_model, ref child) != 0;
                 continue;
@@ -212,15 +262,6 @@ internal sealed partial class GtkFolderRootTree
             ForgetSubtree(path);
             valid = UnsafeNativeMethods.TreeStoreRemove(_model, ref child) != 0;
             changed = true;
-        }
-
-        foreach (var path in paths)
-        {
-            if (remaining.Contains(path))
-            {
-                InsertChildInOrder(ref parent, path);
-                changed = true;
-            }
         }
 
         if (UnsafeNativeMethods.TreeModelIterChildren(_model, out var first, ref parent) != 0 && GetFolder(ref first).Length == 0)

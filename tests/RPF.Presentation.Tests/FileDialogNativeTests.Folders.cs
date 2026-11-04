@@ -31,10 +31,7 @@ public sealed partial class FileDialogNativeTests
             var fallback = InitialFolder(new OpenFolderDialog { InitialDirectory = missing, DefaultDirectory = second, AddToRecent = false });
             var rememberedFallback = InitialFolder(new OpenFolderDialog { InitialDirectory = missing, DefaultDirectory = second, ClientGuid = client, AddToRecent = false });
             var multiple = SelectMultipleFolders(root.FullName, SecondFilter);
-            var intermediate = Path.Combine(root.FullName, "intermediate link");
-            var link = Path.Combine(root.FullName, "folder link");
-            _ = Directory.CreateSymbolicLink(intermediate, first);
-            _ = Directory.CreateSymbolicLink(link, intermediate);
+            var link = CreateFolderLink(root.FullName, first);
             var dereferenced = SelectLinkedFolder(root.FullName, link, true);
             var retainedLink = SelectLinkedFolder(root.FullName, link, false);
             var linkedMultiple = SelectMultipleFolders(root.FullName, expectedCount: 4);
@@ -42,6 +39,7 @@ public sealed partial class FileDialogNativeTests
             var rememberedAfterVeto = RememberedFolder(client);
             var clientMutation = ExerciseClientMutation(root.FullName, first);
             var navigation = ExerciseFolderRootScenarios(root.FullName);
+            var replacement = ExerciseFolderRootTreeReplacement(root.FullName);
             var fileRoots = CheckFileRootSelections(root.FullName);
             var recent = ObserveRecentSettings(root.FullName);
             var history = ExerciseSharedHistory(root.FullName, first, second);
@@ -68,6 +66,7 @@ public sealed partial class FileDialogNativeTests
             await Assert.That(rememberedAfterVeto).IsEqualTo(first);
             await VerifyClientMutation(clientMutation, first);
             await VerifyRootResults(navigation.Root, fileRoots, root.FullName, navigation.Tree, navigation.Sync, navigation.Refresh);
+            await VerifyFolderRootTreeReplacement(replacement);
             await VerifyRecentObservations(recent);
             await VerifySharedHistory(history, first, second);
         }
@@ -75,6 +74,19 @@ public sealed partial class FileDialogNativeTests
         {
             root.Delete(recursive: true);
         }
+    }
+
+    /// <summary>Creates a two-hop symbolic link for folder selection.</summary>
+    /// <param name="root">The temporary directory.</param>
+    /// <param name="target">The final target.</param>
+    /// <returns>The outer symbolic-link path.</returns>
+    private static string CreateFolderLink(string root, string target)
+    {
+        var intermediate = Path.Combine(root, "intermediate link");
+        var link = Path.Combine(root, "folder link");
+        _ = Directory.CreateSymbolicLink(intermediate, target);
+        _ = Directory.CreateSymbolicLink(link, intermediate);
+        return link;
     }
 
     /// <summary>Selects a folder whose raw Unix path cannot be represented by a managed path.</summary>

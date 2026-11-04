@@ -26,6 +26,9 @@ internal sealed partial class GtkFolderRootTree : IDisposable
     /// <summary>The normalized lexical tree root.</summary>
     private readonly string _root;
 
+    /// <summary>The root's parent, used to detect replacement of the root itself.</summary>
+    private readonly string? _rootParent;
+
     /// <summary>The tree view widget.</summary>
     private readonly nint _tree;
 
@@ -65,6 +68,15 @@ internal sealed partial class GtkFolderRootTree : IDisposable
     /// <summary>Whether all loaded directories need rescanning after a monitor error.</summary>
     private int _dirtyAll;
 
+    /// <summary>Whether the root's parent watch needs to be checked after an error.</summary>
+    private int _parentWatchInvalid;
+
+    /// <summary>Whether the root's parent watch was last installed successfully.</summary>
+    private bool _parentWatched;
+
+    /// <summary>Earliest time to check or retry the root's parent watch.</summary>
+    private long _parentWatchAt;
+
     /// <summary>Whether teardown has begun.</summary>
     private int _closed;
 
@@ -99,7 +111,7 @@ internal sealed partial class GtkFolderRootTree : IDisposable
         _changed = OnSelectionChanged;
         _folderChanged = OnFolderChanged;
         GtkFileSystemPath.Validate(root);
-        _root = Path.TrimEndingDirectorySeparator(Path.GetFullPath(root));
+        (_root, _rootParent) = GetRootPaths(root);
         nint model = 0;
         try
         {
@@ -227,6 +239,15 @@ internal sealed partial class GtkFolderRootTree : IDisposable
         _failure?.Throw();
         DrainInvalidations();
         _failure?.Throw();
+    }
+
+    /// <summary>Normalizes the root and finds its lexical parent.</summary>
+    /// <param name="root">The requested root.</param>
+    /// <returns>The normalized root and its parent, if any.</returns>
+    private static (string Root, string? Parent) GetRootPaths(string root)
+    {
+        var path = Path.TrimEndingDirectorySeparator(Path.GetFullPath(root));
+        return (path, Path.GetDirectoryName(path));
     }
 
     /// <summary>Connects tree and chooser notifications for the widget lifetime.</summary>
