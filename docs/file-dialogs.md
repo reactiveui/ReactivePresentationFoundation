@@ -38,6 +38,8 @@ RPF supplies `Microsoft.Win32.OpenFileDialog` and `SaveFileDialog` in the canoni
 
 On Fedora, install the GTK 3 runtime (`sudo dnf install gtk3`). The backend uses the system GTK file chooser through C# interop; it requires an accessible X11 or Wayland display. GTK was already installed on the Fedora 45 validation machine. No external dialog executable is required.
 
+When `ShowHiddenItems` is false, GTK can use its existing hidden-file preference; when true, RPF requests hidden entries in the chooser. The supplemental folder tree follows the chooser's current setting as it changes. GTK may persist the forced-on setting when the chooser closes, so preference persistence for the true case still differs from the intended per-dialog option.
+
 ```csharp
 var dialog = new Microsoft.Win32.OpenFileDialog
 {
@@ -61,7 +63,7 @@ Linux filesystem and symlink semantics apply. GTK may restrict navigation and se
 
 GTK file-open and save choosers may add a selected item to recent history before `FileOk`, even when `AddToRecent` is `false` or a handler rejects the selection. GTK folder dialogs instead schedule recent registration only after `FolderOk` accepts and only when the option captured at opening is enabled. GTK registers folder metadata synchronously and uses a bounded dispatcher timer to process the delayed GTK history update after the dialog closes. An isolated Linux test verifies persistence while the RPF dispatcher continues running; persistence is not guaranteed if the dispatcher stops early or GTK cannot write the history file. RPF does not change GTK's global recent-files preference: disabling that setting can erase existing history. GTK filesystem path bytes are decoded as UTF-8 to match .NET Unix path handling, independently of GLib's configured filename encoding. GTK also rejects a used managed path containing an unpaired UTF-16 surrogate before checking the filesystem or passing it to GTK, preventing .NET UTF-8 replacement from targeting a different path. If a selected path contains bytes that are not valid UTF-8, the dialog throws an IOException instead of returning a different path with replacement characters; arbitrary Unix filename bytes cannot be represented by .NET string-based file APIs.
 
-The opt-in native GTK test requires separate, fresh `rpf-dialog-test-*` directories directly under the system temporary directory for `XDG_DATA_HOME` and `XDG_STATE_HOME`, so that neither recent files nor persisted client state touch the user's data.
+The opt-in native GTK test requires separate, fresh `rpf-dialog-test-*` directories directly under the system temporary directory for `XDG_DATA_HOME` and `XDG_STATE_HOME`, so that neither recent files nor persisted client state touch the user's data. Set `GSETTINGS_BACKEND=memory` to run the focused hidden-preference checks without changing the user's GTK settings.
 
 The GTK navigation test also accepts as soon as the chooser reports its destination, after either selecting a child or supplying an initial name. On the tested X11 session both cases display and accept the destination folder; other GTK event orderings remain unverified.
 

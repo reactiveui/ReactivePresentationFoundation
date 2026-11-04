@@ -455,7 +455,11 @@ internal sealed class GtkFileDialog : IDisposable
         NativeMethods.Modal(_dialog, 1);
         NativeMethods.LocalOnly(_dialog, 1);
         NativeMethods.Multiple(_dialog, _model is OpenFileDialog { Multiselect: true } or OpenFolderDialog { Multiselect: true } ? 1 : 0);
-        NativeMethods.ShowHidden(_dialog, _model.ShowHiddenItems ? 1 : 0);
+        if (_model.ShowHiddenItems)
+        {
+            NativeMethods.ShowHidden(_dialog, 1);
+        }
+
         if (_model is OpenFolderDialog folderDialog)
         {
             ConfigureFolderName(folderDialog);
@@ -478,7 +482,7 @@ internal sealed class GtkFileDialog : IDisposable
         var root = FolderTreeRoot(dialog.RootDirectory);
         if (root is not null)
         {
-            _folderRootTree = new(_dialog, root, dialog.ShowHiddenItems);
+            _folderRootTree = new(_dialog, root, NativeMethods.GetShowHidden(_dialog) != 0);
         }
 
         _folderNameEntry = new(_dialog, dialog.FolderName, dialog.Multiselect, _folderRootTree?.Widget ?? 0);

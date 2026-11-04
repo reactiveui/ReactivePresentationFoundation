@@ -31,7 +31,7 @@ internal sealed class GtkFolderSnapshotScheduler : IDisposable
     private readonly GtkFolderSnapshotReader _reader;
 
     /// <summary>Whether hidden entries are included.</summary>
-    private readonly bool _showHidden;
+    private bool _showHidden;
 
     /// <summary>Whether the scheduler has been closed.</summary>
     private bool _closed;
@@ -89,6 +89,28 @@ internal sealed class GtkFolderSnapshotScheduler : IDisposable
             {
                 work.Stale = true;
             }
+        }
+    }
+
+    /// <summary>Changes hidden-entry visibility and invalidates snapshots using the old setting.</summary>
+    /// <param name="showHidden">Whether hidden entries are included.</param>
+    /// <returns>Whether the setting changed.</returns>
+    internal bool SetShowHidden(bool showHidden)
+    {
+        lock (_gate)
+        {
+            if (_closed || _showHidden == showHidden)
+            {
+                return false;
+            }
+
+            _showHidden = showHidden;
+            foreach (var work in _active.Values)
+            {
+                work.Stale = true;
+            }
+
+            return true;
         }
     }
 
@@ -211,6 +233,7 @@ internal sealed class GtkFolderSnapshotScheduler : IDisposable
     /// <param name="work">The current work ticket.</param>
     private void Read(Work work)
     {
+        bool showHidden;
         lock (_gate)
         {
             if (_closed)
@@ -224,12 +247,14 @@ internal sealed class GtkFolderSnapshotScheduler : IDisposable
             {
                 work.Stale = false;
             }
+
+            showHidden = _showHidden;
         }
 
         Result result;
         try
         {
-            var success = _reader(work.Folder, _showHidden, out var paths, out var hasLinks);
+            var success = _reader(work.Folder, showHidden, out var paths, out var hasLinks);
             result = new(work.Folder, success, paths, hasLinks, null);
         }
         catch (Exception exception)

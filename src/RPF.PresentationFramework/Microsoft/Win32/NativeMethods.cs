@@ -103,6 +103,13 @@ internal static partial class NativeMethods
     [LibraryImport(Gtk, EntryPoint = "gtk_file_chooser_set_show_hidden")]
     internal static partial void ShowHidden(nint dialog, int hidden);
 
+    /// <summary>Gets the chooser's current hidden-entry visibility.</summary>
+    /// <param name="dialog">The native file chooser.</param>
+    /// <returns>Nonzero when hidden entries are shown.</returns>
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    [LibraryImport(Gtk, EntryPoint = "gtk_file_chooser_get_show_hidden")]
+    internal static partial int GetShowHidden(nint dialog);
+
     /// <summary>Calls gtk_file_chooser_set_local_only.</summary>
     /// <param name="dialog">The native dialog argument.</param>
     /// <param name="local">The native local argument.</param>

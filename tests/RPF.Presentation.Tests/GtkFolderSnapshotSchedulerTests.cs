@@ -27,6 +27,44 @@ public sealed class GtkFolderSnapshotSchedulerTests
     /// <summary>The timeout for deterministic worker synchronization.</summary>
     private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(10);
 
+    /// <summary>Visibility changes invalidate in-flight work, including a change back to the original value.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task HiddenVisibilityChangeRejectsOldSnapshotAndRereads()
+    {
+        using var reader = new BlockingReader();
+        using var scheduler = new GtkFolderSnapshotScheduler(reader.Read, false);
+        var folder = Path.Combine(Path.GetTempPath(), "rpf-snapshot-hidden");
+        scheduler.Request(folder);
+        try
+        {
+            await Assert.That(SpinWait.SpinUntil(() => reader.Started == 1, Timeout)).IsTrue();
+            await Assert.That(scheduler.SetShowHidden(true)).IsTrue();
+            await Assert.That(scheduler.SetShowHidden(false)).IsTrue();
+            await Assert.That(scheduler.SetShowHidden(true)).IsTrue();
+            await Assert.That(scheduler.SetShowHidden(true)).IsFalse();
+            scheduler.Request(folder);
+            reader.Release();
+            List<(bool Current, bool ShowHidden)> results = [];
+            var completed = SpinWait.SpinUntil(
+                () =>
+                {
+                    _ = scheduler.TryDeliver((result, current) => results.Add((current, result.HasLinks)));
+                    return results.Count == 2;
+                },
+                Timeout);
+            await Assert.That(completed).IsTrue();
+            await Assert.That(results[0].Current).IsFalse();
+            await Assert.That(results[0].ShowHidden).IsFalse();
+            await Assert.That(results[1].Current).IsTrue();
+            await Assert.That(results[1].ShowHidden).IsTrue();
+        }
+        finally
+        {
+            reader.Release();
+        }
+    }
+
     /// <summary>An ancestor invalidation rejects in-flight snapshots and coalesces repeated requests.</summary>
     /// <returns>The assertion task.</returns>
     [Test]

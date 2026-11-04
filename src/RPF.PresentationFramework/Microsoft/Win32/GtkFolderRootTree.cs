@@ -251,6 +251,7 @@ internal sealed partial class GtkFolderRootTree : IDisposable
     internal void ThrowIfFailed()
     {
         _failure?.Throw();
+        SynchronizeHiddenVisibility();
         DrainInvalidations();
         _failure?.Throw();
     }
@@ -262,6 +263,20 @@ internal sealed partial class GtkFolderRootTree : IDisposable
     {
         var path = Path.TrimEndingDirectorySeparator(Path.GetFullPath(root));
         return (path, Path.GetDirectoryName(path));
+    }
+
+    /// <summary>Tracks the chooser's effective visibility, including user changes.</summary>
+    private void SynchronizeHiddenVisibility()
+    {
+        if (!_snapshots.SetShowHidden(NativeMethods.GetShowHidden(_chooser) != 0))
+        {
+            return;
+        }
+
+        foreach (var folder in _loaded)
+        {
+            _snapshots.Request(folder);
+        }
     }
 
     /// <summary>Connects tree and chooser notifications for the widget lifetime.</summary>
