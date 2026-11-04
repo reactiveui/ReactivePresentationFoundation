@@ -4,6 +4,8 @@
 
 When GTK has not reported a current folder, a relative folder-name entry is rejected rather than resolved against the process working directory. Fully qualified entries remain usable. The transient native state has not been reproduced in a live chooser; its resolution rules have managed tests.
 
+GTK remembers the current folder when the user edits the name or selects children in that folder, so a delayed notification for the same folder does not erase newer input. A stale selection from another folder does not update that navigation state. Native X11 and headless Wayland tests exercise simulated delayed callbacks; the event ordering has not been observed naturally.
+
 Cocoa's managed folder-name state retains a child selection reported in a newly observed folder when that folder's notification arrives later. Managed tests cover that ordering and subsequent navigation; AppKit notification ordering remains unverified on a macOS host.
 
 The GTK and Cocoa folder implementations reject malformed UTF-16 in paths they use, including folder-name hints, initial locations, custom places and selections. This prevents Unix filesystem encoding from silently replacing an unpaired surrogate with a different filename. Cocoa's native behavior remains unverified on macOS.

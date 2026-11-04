@@ -159,6 +159,15 @@ internal sealed class GtkFolderNameEntry
         }
     }
 
+    /// <summary>Checks whether every selected path belongs to the observed chooser folder.</summary>
+    /// <param name="folder">The chooser folder.</param>
+    /// <param name="selected">The native selected paths.</param>
+    /// <returns>Whether every path is a direct child.</returns>
+    private static bool IsChildSelection(string folder, List<string> selected) => selected.TrueForAll(path => string.Equals(
+        Path.GetDirectoryName(Path.TrimEndingDirectorySeparator(path)),
+        folder,
+        StringComparison.Ordinal));
+
     /// <summary>Resolves the native selection while retaining a deselected name hint.</summary>
     /// <param name="chooser">The native chooser.</param>
     /// <param name="selected">The native selected paths.</param>
@@ -209,9 +218,15 @@ internal sealed class GtkFolderNameEntry
 
                 // GTK can report the current folder itself while its initial model loads.
                 // That is not a user selection of a child and must not erase the hint.
-                if (selected.Count == 1 && string.Equals(selected[0], CurrentFolder(chooser), StringComparison.Ordinal))
+                var folder = CurrentFolder(chooser);
+                if (selected.Count == 1 && string.Equals(selected[0], folder, StringComparison.Ordinal))
                 {
                     return;
+                }
+
+                if (folder is not null && IsChildSelection(folder, selected))
+                {
+                    _currentFolder = folder;
                 }
 
                 _updating = true;
@@ -293,6 +308,12 @@ internal sealed class GtkFolderNameEntry
 
         try
         {
+            var folder = CurrentFolder(_chooser);
+            if (folder is not null)
+            {
+                _currentFolder = folder;
+            }
+
             _useEntry = true;
             _lastSelected = null;
             _clearingSelection = true;

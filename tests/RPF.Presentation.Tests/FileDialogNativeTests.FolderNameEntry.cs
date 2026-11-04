@@ -24,8 +24,10 @@ public sealed partial class FileDialogNativeTests
             var initialDirectory = Directory.CreateDirectory(Path.Combine(root.FullName, "displayed folder")).FullName;
             var names = VerifyFolderNameEntry(root.FullName, initialName, initialDirectory);
             var multipleNames = VerifyFolderMultiName(root.FullName);
+            var delayed = VerifyDelayedFolderNameEvents(root.FullName);
             await names;
             await multipleNames;
+            await delayed;
         }
         finally
         {
@@ -44,10 +46,12 @@ public sealed partial class FileDialogNativeTests
         var paths = VerifyPathScenarios(root);
         var recent = VerifyFolderRecentItems(root);
         var multipleNames = VerifyFolderMultiName(root);
+        var delayed = VerifyDelayedFolderNameEvents(root);
         await names;
         await paths;
         await recent;
         await multipleNames;
+        await delayed;
     }
 
     /// <summary>Verifies that the initial name and displayed directory remain independent.</summary>
