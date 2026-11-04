@@ -60,7 +60,7 @@ public partial class ResourceDictionary : IDictionary, IDictionary<object, objec
         }
     }
 
-    /// <summary>Gets or sets a compiled source, or a registered package XAML source for restrictive dictionaries.</summary>
+    /// <summary>Gets or sets a compiled source, or a package or local file XAML source for restrictive dictionaries.</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public Uri? Source
     {

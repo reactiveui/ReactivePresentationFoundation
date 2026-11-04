@@ -16,8 +16,8 @@ namespace System.Windows.Documents;
 
 /// <summary>Materializes filesystem loose XAML with restrictive node filtering and no XPS schema assumptions.</summary>
 /// <remarks>
-/// File URIs can access filesystem-supported UNC shares. HTTP, BAML, non-XAML file extensions,
-/// and dictionary Source loading are unsupported.
+/// File URIs can access filesystem-supported UNC shares. HTTP, BAML and non-XAML file extensions
+/// are unsupported. Dictionary sources retain restrictive loading.
 /// </remarks>
 internal static class XpsLooseFileMaterializer
 {
@@ -48,9 +48,8 @@ internal static class XpsLooseFileMaterializer
             };
             using XamlXmlReader nodes = new(xml, Markup.XamlReader.GetWpfSchemaContext(), settings);
             using NodeReader restricted = RestrictiveXamlNodeReader.Create(nodes);
-            using SourceGuard guarded = new(restricted);
             RuntimeHelpers.RunClassConstructor(typeof(Application).TypeHandle);
-            return WpfXamlLoader.Load(guarded, source, true);
+            return WpfXamlLoader.Load(restricted, source, true);
         }
         catch (Exception exception) when (!PresentationXamlErrors.IsCritical(exception) && PresentationXamlErrors.ShouldRewrap(exception, source))
         {
@@ -73,65 +72,6 @@ internal static class XpsLooseFileMaterializer
         {
             WebException responseError = new(exception.Message, exception, WebExceptionStatus.ConnectFailure, null);
             throw new WebException(responseError.Message, responseError);
-        }
-    }
-
-    /// <summary>Rejects dictionary sources before they can invoke the compiled-source registry.</summary>
-    /// <param name="reader">The owned restrictive node stream.</param>
-    private sealed class SourceGuard(NodeReader reader) : NodeReader, IXamlLineInfo
-    {
-        /// <inheritdoc/>
-        public override XamlNodeType NodeType => reader.NodeType;
-
-        /// <inheritdoc/>
-        public override bool IsEof => reader.IsEof;
-
-        /// <inheritdoc/>
-        public override NamespaceDeclaration Namespace => reader.Namespace;
-
-        /// <inheritdoc/>
-        public override XamlType Type => reader.Type;
-
-        /// <inheritdoc/>
-        public override object Value => reader.Value;
-
-        /// <inheritdoc/>
-        public override XamlMember Member => reader.Member;
-
-        /// <inheritdoc/>
-        public override XamlSchemaContext SchemaContext => reader.SchemaContext;
-
-        /// <inheritdoc/>
-        public bool HasLineInfo => (reader as IXamlLineInfo)?.HasLineInfo ?? false;
-
-        /// <inheritdoc/>
-        public int LineNumber => (reader as IXamlLineInfo)?.LineNumber ?? 0;
-
-        /// <inheritdoc/>
-        public int LinePosition => (reader as IXamlLineInfo)?.LinePosition ?? 0;
-
-        /// <inheritdoc/>
-        public override bool Read()
-        {
-            bool result = reader.Read();
-            if (result && NodeType == XamlNodeType.StartMember && Member.Name == nameof(ResourceDictionary.Source) &&
-                Member.DeclaringType?.UnderlyingType == typeof(ResourceDictionary))
-            {
-                throw new NotSupportedException("Loose document resource dictionary Source loading is not implemented.");
-            }
-
-            return result;
-        }
-
-        /// <inheritdoc/>
-        protected override void Dispose(bool disposing)
-        {
-            if (disposing)
-            {
-                reader.Close();
-            }
-
-            base.Dispose(disposing);
         }
     }
 }

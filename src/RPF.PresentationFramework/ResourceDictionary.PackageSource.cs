@@ -5,6 +5,7 @@
 // Licensed to the .NET Foundation under one or more agreements under the MIT license.
 using System.IO;
 using System.IO.Packaging;
+using System.Windows.Documents;
 using System.Windows.Markup;
 using System.Windows.Navigation;
 using System.Xaml;
@@ -13,7 +14,7 @@ using MS.Internal;
 
 namespace System.Windows;
 
-/// <summary>Loads registered package dictionaries created by a restrictive XAML writer.</summary>
+/// <summary>Loads package and local file dictionaries created by a restrictive XAML writer.</summary>
 /// <remarks>
 /// Source conversion uses generic restrictive XAML rather than XPS schema validation. Active source cycles
 /// are rejected explicitly instead of reproducing WPF's process-terminating recursion on read-only packages.
@@ -84,7 +85,7 @@ public partial class ResourceDictionary
         return false;
     }
 
-    /// <summary>Preserves WPF's eager mutation ordering before resolving a restrictive package source.</summary>
+    /// <summary>Preserves WPF's eager mutation ordering before resolving a restrictive source.</summary>
     /// <param name="source">The nonempty URI already recorded by the Source setter.</param>
     private void LoadPackageSource(Uri source)
     {
@@ -97,17 +98,26 @@ public partial class ResourceDictionary
 
         Uri resolved = source.IsAbsoluteUri ? source : new(baseUri, source);
         XpsLoadingContext.EnforcePackageRelativeUri(_baseUri, resolved);
-        if (!resolved.Scheme.Equals(PackUriHelper.UriSchemePack, StringComparison.OrdinalIgnoreCase))
+        using SourceChainLease chain = EnterSourceChain(resolved);
+        object? result;
+        if (resolved.IsFile)
         {
-            throw new NotSupportedException("Restrictive dictionary sources support only registered package-backed XAML parts.");
+            result = XpsLooseFileMaterializer.Load(resolved);
+        }
+        else
+        {
+            if (!resolved.Scheme.Equals(PackUriHelper.UriSchemePack, StringComparison.OrdinalIgnoreCase))
+            {
+                throw new NotSupportedException("Restrictive dictionary sources support only local .xaml files and registered package-backed XAML parts.");
+            }
+
+            Uri packageUri = PackUriHelper.GetPackageUri(resolved);
+            Package package = PackageStore.GetPackage(packageUri) ?? throw new NotSupportedException("Restrictive dictionary sources require an open package registered in PackageStore.");
+            Uri partUri = PackUriHelper.GetPartUri(resolved) ?? throw new NotSupportedException("Restrictive dictionary sources require a package part URI.");
+            PackagePart part = package.GetPart(partUri);
+            result = HasXamlSourceConverter(part.ContentType) ? LoadRestrictiveSource(part, resolved) : null;
         }
 
-        Uri packageUri = PackUriHelper.GetPackageUri(resolved);
-        Package package = PackageStore.GetPackage(packageUri) ?? throw new NotSupportedException("Restrictive dictionary sources require an open package registered in PackageStore.");
-        Uri partUri = PackUriHelper.GetPartUri(resolved) ?? throw new NotSupportedException("Restrictive dictionary sources require a package part URI.");
-        using SourceChainLease chain = EnterSourceChain(resolved);
-        PackagePart part = package.GetPart(partUri);
-        object? result = HasXamlSourceConverter(part.ContentType) ? LoadRestrictiveSource(part, resolved) : null;
         if (result is not ResourceDictionary loaded)
         {
             throw new InvalidOperationException($"ResourceDictionary LoadFrom operation failed with URI '{source}'.");

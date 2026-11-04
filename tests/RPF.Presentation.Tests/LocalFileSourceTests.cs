@@ -7,6 +7,8 @@ using System.Reflection;
 using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Markup;
+using System.Windows.Media;
+using System.Xml;
 
 namespace RPF.Presentation.Tests;
 
@@ -28,6 +30,18 @@ public sealed class LocalFileSourceTests
 
     /// <summary>The missing file name.</summary>
     private const string MissingName = "missing.xaml";
+
+    /// <summary>The filtered provider resource key.</summary>
+    private const string ProviderKey = "provider";
+
+    /// <summary>The merged resource key.</summary>
+    private const string MergedKey = "merged";
+
+    /// <summary>The malformed source file name.</summary>
+    private const string MalformedName = "malformed.xaml";
+
+    /// <summary>The initial cyclic dictionary file name.</summary>
+    private const string FirstDictionaryName = "first.xaml";
 
     /// <summary>The width of the ordinary sample page.</summary>
     private const double PageWidth = 123;
@@ -103,7 +117,7 @@ public sealed class LocalFileSourceTests
             "<FixedPage.Resources><ObjectDataProvider x:Key='provider'/></FixedPage.Resources></FixedPage>";
         _ = fixture.Write(PageName, markup);
         var page = fixture.CreatePage(PageName).GetPageRoot(false);
-        await Assert.That(page.Resources.Contains("provider")).IsFalse();
+        await Assert.That(page.Resources.Contains(ProviderKey)).IsFalse();
     }
 
     /// <summary>An explicit loose-page dictionary retains restrictive provenance and its file base.</summary>
@@ -119,8 +133,126 @@ public sealed class LocalFileSourceTests
         await Assert.That(((IUriContext)dictionary).BaseUri).IsEqualTo(uri);
     }
 
+    /// <summary>Nested dictionary sources resolve from each file and supply static resources.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task NestedDictionarySourcesResolveRelativeFiles()
+    {
+        using var fixture = new Fixture();
+        _ = fixture.Write("sub/inner.xaml", DictionaryMarkup("<SolidColorBrush x:Key='brush' Color='Red'/><ObjectDataProvider x:Key='provider'/>"));
+        _ = fixture.Write("outer.xaml", DictionaryMarkup("<ResourceDictionary.MergedDictionaries><ResourceDictionary Source='sub/inner.xaml'/></ResourceDictionary.MergedDictionaries>"));
+        var pageUri = fixture.Write(PageName, $"<FixedPage xmlns='{Presentation}' Width='123' Height='222'>" +
+            "<FixedPage.Resources><ResourceDictionary Source='outer.xaml'/></FixedPage.Resources>" +
+            "<Canvas Background='{StaticResource brush}'/></FixedPage>");
+        var page = fixture.CreatePage(PageName).GetPageRoot(false);
+        var canvas = await Assert.That(page.Children[0]).IsTypeOf<Canvas>();
+        var brush = await Assert.That(canvas!.Background).IsTypeOf<SolidColorBrush>();
+        await Assert.That(brush!.Color).IsEqualTo(Colors.Red);
+        await Assert.That(page.Resources.Source).IsEqualTo(new("outer.xaml", UriKind.Relative));
+        await Assert.That(((IUriContext)page.Resources).BaseUri).IsEqualTo(pageUri);
+        await Assert.That(page.Resources.Contains(ProviderKey)).IsFalse();
+    }
+
+    /// <summary>Successful replacement adopts the new local and merged resources.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task DictionarySourceReplacementAdoptsNewContents()
+    {
+        using var fixture = new Fixture();
+        var dictionary = fixture.CreateDictionary();
+        dictionary["old"] = "old-value";
+        dictionary.MergedDictionaries.Add(new ResourceDictionary { ["old-merged"] = "old-value" });
+        _ = fixture.Write("inner.xaml", DictionaryMarkup("<SolidColorBrush x:Key='merged' Color='Red'/>"));
+        _ = fixture.Write("next.xaml", DictionaryMarkup(
+            "<ResourceDictionary.MergedDictionaries><ResourceDictionary Source='inner.xaml'/></ResourceDictionary.MergedDictionaries>" +
+            "<SolidColorBrush x:Key='next' Color='Blue'/><ObjectDataProvider x:Key='provider'/>"));
+        dictionary.Source = new("next.xaml", UriKind.Relative);
+        await Assert.That(dictionary.Contains("old")).IsFalse();
+        await Assert.That(dictionary.Contains("old-merged")).IsFalse();
+        await Assert.That(dictionary.Contains("next")).IsTrue();
+        await Assert.That(dictionary.Contains(MergedKey)).IsTrue();
+        await Assert.That(dictionary.Contains(ProviderKey)).IsFalse();
+        await Assert.That(dictionary.MergedDictionaries.Count).IsEqualTo(1);
+    }
+
+    /// <summary>Failed replacement clears local resources while retaining old merged dictionaries.</summary>
+    /// <param name="name">The failing source file.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments("missing.xaml")]
+    [Arguments("wrong.xaml")]
 #if !WPF_REFERENCE
-    /// <summary>Loose document parsing rejects a dictionary source before consulting factories.</summary>
+    [Arguments(MalformedName)]
+#endif
+    public async Task FailedDictionarySourceRetainsMergedResources(string name)
+    {
+        using var fixture = new Fixture();
+        _ = fixture.Write("wrong.xaml", $"<Canvas xmlns='{Presentation}'/>");
+        _ = fixture.Write(MalformedName, "<ResourceDictionary");
+        var dictionary = fixture.CreateDictionary();
+        dictionary["local"] = "local-value";
+        var merged = new ResourceDictionary { [MergedKey] = "merged-value" };
+        dictionary.MergedDictionaries.Add(merged);
+        var source = new Uri(name, UriKind.Relative);
+        if (name == "missing.xaml")
+        {
+            await AssertFileNotFoundChain(CaptureWebException(() => dictionary.Source = source));
+        }
+        else if (name == "wrong.xaml")
+        {
+            await Assert.That(() => dictionary.Source = source).Throws<InvalidOperationException>();
+        }
+        else
+        {
+            var error = CaptureParseException(() => dictionary.Source = source);
+            await Assert.That(error).IsNotNull();
+            await Assert.That(error!.InnerException).IsTypeOf<XmlException>();
+        }
+
+        await Assert.That(dictionary.Source).IsEqualTo(source);
+        await Assert.That(dictionary.Count).IsEqualTo(0);
+        await Assert.That(dictionary.Contains("local")).IsFalse();
+        await Assert.That(dictionary.MergedDictionaries.Count).IsEqualTo(1);
+        await Assert.That(dictionary.MergedDictionaries[0]).IsSameReferenceAs(merged);
+        await Assert.That(dictionary[MergedKey]).IsEqualTo("merged-value");
+    }
+
+#if !WPF_REFERENCE
+    /// <summary>Malformed dictionaries release the opened file handle.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task MalformedDictionarySourceReleasesItsHandle()
+    {
+        using var fixture = new Fixture();
+        _ = fixture.Write(MalformedName, "<ResourceDictionary");
+        var dictionary = fixture.CreateDictionary();
+        await Assert.That(() => dictionary.Source = new(MalformedName, UriKind.Relative)).Throws<XamlParseException>();
+        await using var exclusive = fixture.OpenExclusive(MalformedName);
+        await Assert.That(exclusive.CanRead).IsTrue();
+    }
+
+    /// <summary>Direct and indirect file cycles fail without exhausting the stack.</summary>
+    /// <param name="indirect">Whether a second dictionary closes the cycle.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task CyclicDictionarySourceIsRejected(bool indirect)
+    {
+        using var fixture = new Fixture();
+        var next = indirect ? "second.xaml" : FirstDictionaryName;
+        _ = fixture.Write(FirstDictionaryName, DictionaryMarkup($"<ResourceDictionary.MergedDictionaries><ResourceDictionary Source='{next}'/></ResourceDictionary.MergedDictionaries>"));
+        _ = fixture.Write("second.xaml", DictionaryMarkup("<ResourceDictionary.MergedDictionaries><ResourceDictionary Source='first.xaml'/></ResourceDictionary.MergedDictionaries>"));
+        var dictionary = fixture.CreateDictionary();
+        await Assert.That(() => dictionary.Source = new(FirstDictionaryName, UriKind.Relative)).Throws<XamlParseException>();
+        _ = fixture.Write("valid.xaml", DictionaryMarkup("<SolidColorBrush x:Key='valid' Color='Red'/>"));
+        dictionary.Source = new("valid.xaml", UriKind.Relative);
+        await Assert.That(dictionary.Contains("valid")).IsTrue();
+        await using var exclusive = fixture.OpenExclusive(FirstDictionaryName);
+        await Assert.That(exclusive.CanRead).IsTrue();
+    }
+
+    /// <summary>Loose document parsing loads a dictionary file without consulting factories.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
     public async Task LooseMarkupDictionarySourceDoesNotInvokeCompiledFactory()
@@ -133,12 +265,13 @@ public sealed class LocalFileSourceTests
             calls++;
             return new();
         });
+        _ = fixture.Write(name, $"<ResourceDictionary xmlns='{Presentation}' xmlns:x='http://schemas.microsoft.com/winfx/2006/xaml'><SolidColorBrush x:Key='file' Color='Red'/></ResourceDictionary>");
         _ = fixture.Write(PageName, $"<FixedPage xmlns='{Presentation}' Width='123' Height='222'><FixedPage.Resources><ResourceDictionary Source='{name}'/></FixedPage.Resources></FixedPage>");
-        await Assert.That(() => fixture.CreatePage(PageName).GetPageRoot(false)).Throws<XamlParseException>();
+        await Assert.That(fixture.CreatePage(PageName).GetPageRoot(false).Resources.Contains("file")).IsTrue();
         await Assert.That(calls).IsEqualTo(0);
     }
 
-    /// <summary>Unsupported loose dictionary source never invokes a compiled factory.</summary>
+    /// <summary>A programmatic loose dictionary source loads its file without invoking a compiled factory.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
     public async Task LooseDictionarySourceDoesNotInvokeCompiledFactory()
@@ -152,8 +285,10 @@ public sealed class LocalFileSourceTests
             calls++;
             return new();
         });
+        _ = fixture.Write(name, $"<ResourceDictionary xmlns='{Presentation}' xmlns:x='http://schemas.microsoft.com/winfx/2006/xaml'><SolidColorBrush x:Key='file' Color='Red'/></ResourceDictionary>");
         var dictionary = fixture.CreatePage(PageName).GetPageRoot(false).Resources;
-        await Assert.That(() => dictionary.Source = new(name, UriKind.Relative)).Throws<NotSupportedException>();
+        dictionary.Source = new(name, UriKind.Relative);
+        await Assert.That(dictionary.Contains("file")).IsTrue();
         await Assert.That(calls).IsEqualTo(0);
     }
 
@@ -174,7 +309,7 @@ public sealed class LocalFileSourceTests
     public async Task MalformedLooseFileReleasesItsHandle()
     {
         using var fixture = new Fixture();
-        const string name = "malformed.xaml";
+        const string name = MalformedName;
         _ = fixture.Write(name, "<FixedPage");
         await Assert.That(() => fixture.CreatePage(name).GetPageRoot(false)).Throws<XamlParseException>();
         await using var exclusive = fixture.OpenExclusive(name);
@@ -324,6 +459,27 @@ public sealed class LocalFileSourceTests
         }
     }
 
+    /// <summary>Captures a markup error for its inner XML error assertion.</summary>
+    /// <param name="action">The operation to execute.</param>
+    /// <returns>The parse error or null.</returns>
+    private static XamlParseException? CaptureParseException(Action action)
+    {
+        try
+        {
+            action();
+            return null;
+        }
+        catch (XamlParseException exception)
+        {
+            return exception;
+        }
+    }
+
+    /// <summary>Wraps resource entries in a loose presentation dictionary.</summary>
+    /// <param name="contents">The dictionary contents.</param>
+    /// <returns>The dictionary markup.</returns>
+    private static string DictionaryMarkup(string contents) => $"<ResourceDictionary xmlns='{Presentation}' xmlns:x='http://schemas.microsoft.com/winfx/2006/xaml'>{contents}</ResourceDictionary>";
+
     /// <summary>Checks the two web-error wrappers and underlying file error.</summary>
     /// <param name="error">The outer web error.</param>
     /// <returns>The assertion task.</returns>
@@ -355,6 +511,7 @@ public sealed class LocalFileSourceTests
         public Uri Write(string name, string markup)
         {
             var path = Path.Combine(_directory, name);
+            _ = Directory.CreateDirectory(Path.GetDirectoryName(path)!);
             File.WriteAllText(path, markup);
             return new(path);
         }
@@ -374,6 +531,14 @@ public sealed class LocalFileSourceTests
             var content = new PageContent { Source = new(source, UriKind.RelativeOrAbsolute) };
             ((IUriContext)content).BaseUri = new(Path.Combine(_directory, "container.xaml"));
             return content;
+        }
+
+        /// <summary>Creates a dictionary carrying restrictive loose-file provenance.</summary>
+        /// <returns>The page resource dictionary.</returns>
+        public ResourceDictionary CreateDictionary()
+        {
+            _ = Write(PageName, $"<FixedPage xmlns='{Presentation}' Width='123' Height='222'><FixedPage.Resources><ResourceDictionary/></FixedPage.Resources></FixedPage>");
+            return CreatePage(PageName).GetPageRoot(false).Resources;
         }
 
         /// <summary>Creates a source-backed document reference.</summary>

@@ -1,31 +1,52 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.IO;
 using System.IO.Packaging;
 
 namespace System.Windows;
 
-/// <summary>Rejects cyclic package dictionary sources without retaining completed source visits.</summary>
+/// <summary>Rejects cyclic dictionary sources without retaining completed source visits.</summary>
 public partial class ResourceDictionary
 {
     /// <summary>The immutable active source chain for the current execution flow.</summary>
     private static readonly AsyncLocal<SourceFrame?> ActiveSourceChain = new();
 
-    /// <summary>Checks package identity before entering a source conversion.</summary>
-    /// <param name="source">The resolved absolute pack URI.</param>
+    /// <summary>Checks resource identity before entering a source conversion.</summary>
+    /// <param name="source">The resolved absolute source URI.</param>
     /// <returns>The scope that restores the previous source chain.</returns>
     private static SourceChainLease EnterSourceChain(Uri source)
     {
         SourceFrame? previous = ActiveSourceChain.Value;
         for (SourceFrame? frame = previous; frame is not null; frame = frame.Parent)
         {
-            if (PackUriHelper.ComparePackUri(frame.Source, source) == 0)
+            if (IsSameSource(frame.Source, source))
             {
                 throw new InvalidOperationException("Resource dictionary sources contain a cycle.");
             }
         }
 
         return new(previous, source);
+    }
+
+    /// <summary>Compares the underlying file or package part independently of query and fragment.</summary>
+    /// <param name="left">The active resource URI.</param>
+    /// <param name="right">The requested resource URI.</param>
+    /// <returns>Whether both URIs address the same resource.</returns>
+    private static bool IsSameSource(Uri left, Uri right)
+    {
+        if (left.IsFile && right.IsFile)
+        {
+            return string.Equals(
+                Path.GetFullPath(left.LocalPath),
+                Path.GetFullPath(right.LocalPath),
+                OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal);
+        }
+
+        return left.Scheme.Equals(PackUriHelper.UriSchemePack, StringComparison.OrdinalIgnoreCase) &&
+            right.Scheme.Equals(PackUriHelper.UriSchemePack, StringComparison.OrdinalIgnoreCase)
+            ? PackUriHelper.ComparePackUri(left, right) == 0
+            : left.Equals(right);
     }
 
     /// <summary>Restores ambient source state on success and all failure paths.</summary>
