@@ -19,6 +19,9 @@ public abstract class CommonDialog
     /// <summary>The thread that constructed this dialog.</summary>
     private readonly Thread _thread = Thread.CurrentThread;
 
+    /// <summary>The most recently supplied native owner, used by the legacy hook.</summary>
+    private IntPtr _hwndOwnerWindow;
+
     /// <summary>Gets or sets application data attached to this dialog.</summary>
     public object Tag { get; set; }
 
@@ -85,7 +88,17 @@ public abstract class CommonDialog
     protected virtual IntPtr HookProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam)
     {
         const int InitializeDialog = 0x0110;
-        return msg == InitializeDialog ? new IntPtr(1) : IntPtr.Zero;
+        if (msg != InitializeDialog)
+        {
+            return IntPtr.Zero;
+        }
+
+        if (OperatingSystem.IsWindows() && _hwndOwnerWindow != IntPtr.Zero)
+        {
+            WindowsDialogCentering.Center(hwnd, _hwndOwnerWindow);
+        }
+
+        return new(1);
     }
 
     /// <summary>Runs the platform-specific dialog.</summary>
@@ -281,6 +294,7 @@ public abstract class CommonDialog
             var hwndOwner = capturedHandle ?? (owner?.NativeHost is RPF.Presentation.IWin32WindowHost { IsOpen: true } host
                 ? host.WindowHandle
                 : IntPtr.Zero);
+            _hwndOwnerWindow = hwndOwner;
             try
             {
                 ComponentDispatcher.PushModal();
