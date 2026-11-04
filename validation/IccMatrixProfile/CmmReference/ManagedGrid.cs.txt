@@ -1,0 +1,23 @@
+#!/usr/bin/env dotnet
+#:property TargetFramework=net10.0
+#:include IccMatrixProfile.cs
+using System.Globalization;
+using System.Windows.Media;
+var folder = args[1];
+var profiles = new Dictionary<string,IccMatrixProfile>();
+foreach (string f in new[]{"sRGB-v2-nano.icc", "AdobeCompat-v2.icc"}) profiles[f]=IccMatrixProfile.Parse(File.ReadAllBytes(Path.Combine(folder,f)));
+int[] mismatches=new int[3], max=new int[3], channels=new int[3];
+int count=0;
+foreach (string row in File.ReadLines(args[0]))
+{
+    string[] p=row.Split(','); var profile=profiles[p[0]];
+    var rgb=p[1..4].Select(static x=>float.Parse(x,CultureInfo.InvariantCulture)/8f).ToArray();
+    int[] expected=p[4..7].Select(static x=>int.Parse(x,CultureInfo.InvariantCulture)).ToArray();
+    var quant=rgb.Select(static x=>(float)(ushort)(x*65535f)/65535f).ToArray();
+    var direct=profile.ConvertToSrgb(rgb[0],rgb[1],rgb[2]);
+    var result=profile.ConvertToSrgb(quant[0],quant[1],quant[2]);
+    float[][] outputs=[[direct.R,direct.G,direct.B],[result.R,result.G,result.B],[result.R,result.G,result.B]];
+    for (int mode=0;mode<3;mode++) { bool different=false; for(int c=0;c<3;c++) {float value=outputs[mode][c]; if(mode==2) value=MathF.Round(value*65535f)/65536f; int actual=(int)((value*255f)+.5f); int d=Math.Abs(expected[c]-actual); if(d>0){channels[mode]++; different=true;} max[mode]=Math.Max(max[mode],d);} if(different)mismatches[mode]++; }
+    count++;
+}
+for(int i=0;i<3;i++) Console.WriteLine($"mode={i} colors={count} mismatches={mismatches[i]} channels={channels[i]} maxByteError={max[i]}");

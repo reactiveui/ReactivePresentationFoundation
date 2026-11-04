@@ -1,0 +1,32 @@
+#!/usr/bin/env dotnet
+#:property TargetFramework=net10.0-windows
+#:property UseWPF=true
+#:property RootNamespace=IccNativeProbe
+#:property PublishAot=false
+#:property RuntimeFrameworkVersion=10.0.13
+#:property RollForward=Disable
+using System.IO;
+using System.Windows.Media;
+using System.Runtime.InteropServices;
+using System.ComponentModel;
+var dest=new ColorContext(PixelFormats.Bgra32); using var stream=dest.OpenProfileStream(); using var mem=new MemoryStream(); stream.CopyTo(mem); var outProfile=Open(mem.ToArray());
+foreach(string path in args[1..]) {
+ var input=Open(File.ReadAllBytes(path)); var transform=Native.CreateMultiProfileTransform([input,outProfile],2,[0,0],2,0x20003,0); if(transform==IntPtr.Zero) throw new Win32Exception();
+ int count=0, mismatch=0, max=0; foreach(string line in File.ReadLines(args[0])) {var p=line.Split(','); if(p[0]!=Path.GetFileName(path))continue;
+ float r=int.Parse(p[1])/8f,g=int.Parse(p[2])/8f,b=int.Parse(p[3])/8f; ulong v=(ushort)(r*65535f) | ((ulong)(ushort)(g*65535f)<<16) | ((ulong)(ushort)(b*65535f)<<32); ulong output=0;
+ if(!Native.TranslateColors(transform,ref v,1,6,ref output,6)) throw new Win32Exception();
+ int er=int.Parse(p[4]),eg=int.Parse(p[5]),eb=int.Parse(p[6]); int ar=ToByte((ushort)output),ag=ToByte((ushort)(output>>16)),ab=ToByte((ushort)(output>>32));
+ int diff=Math.Max(Math.Abs(er-ar),Math.Max(Math.Abs(eg-ag),Math.Abs(eb-ab))); if(diff!=0)mismatch++; max=Math.Max(diff,max); count++; }
+ Console.WriteLine($"{Path.GetFileName(path)} count={count} mismatch={mismatch} max={max} dest={dest.ProfileUri}"); Native.DeleteColorTransform(transform);Native.CloseColorProfile(input);
+}
+Native.CloseColorProfile(outProfile);
+static int ToByte(ushort x)=>(int)(((x/65536f)*255f)+.5f);
+static IntPtr Open(byte[] data) { var pin=GCHandle.Alloc(data,GCHandleType.Pinned); try {var profile=new Native.Profile{Type=2,Data=pin.AddrOfPinnedObject(),Size=(uint)data.Length}; var handle=Native.OpenColorProfile(ref profile,1,1,3); if(handle==IntPtr.Zero)throw new Win32Exception();return handle;} finally{pin.Free();} }
+static class Native {
+ [StructLayout(LayoutKind.Sequential)] public struct Profile {public uint Type; public IntPtr Data; public uint Size;}
+ [DllImport("mscms.dll",EntryPoint="OpenColorProfileW",SetLastError=true)] public static extern IntPtr OpenColorProfile(ref Profile p,uint access,uint share,uint mode);
+ [DllImport("mscms.dll",SetLastError=true)] public static extern IntPtr CreateMultiProfileTransform(IntPtr[] profiles,uint n,uint[] intents,uint ni,uint flags,uint cmm);
+ [DllImport("mscms.dll",SetLastError=true)] [return:MarshalAs(UnmanagedType.Bool)] public static extern bool TranslateColors(IntPtr t,ref ulong input,uint n,uint typeIn,ref ulong output,uint typeOut);
+ [DllImport("mscms.dll")] [return:MarshalAs(UnmanagedType.Bool)] public static extern bool CloseColorProfile(IntPtr p);
+ [DllImport("mscms.dll")] [return:MarshalAs(UnmanagedType.Bool)] public static extern bool DeleteColorTransform(IntPtr t);
+}
