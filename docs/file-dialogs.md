@@ -53,6 +53,8 @@ GTK file-open and save choosers may add a selected item to recent history before
 
 The opt-in native GTK test requires separate, fresh `rpf-dialog-test-*` directories directly under the system temporary directory for `XDG_DATA_HOME` and `XDG_STATE_HOME`, so that neither recent files nor persisted client state touch the user's data.
 
+The GTK navigation test also accepts as soon as the chooser reports its destination, after either selecting a child or supplying an initial name. On the tested X11 session both cases display and accept the destination folder; other GTK event orderings remain unverified.
+
 The focused suite exercises actual GTK dialogs on Fedora 45 under Xvfb/X11 and the desktop Wayland session, plus public API contracts, stream behavior, validation, ownership and failures. A caller compiled against official WPF 10.0.13 references runs unchanged against RPF. See [validation instructions](../validation/FileDialogs/README.md) for the isolated package consumer and coverage gates. These checks cover this dialog slice; they do not establish full WPF application compatibility.
 
 The Linux X11 Native AOT folder-dialog smoke test passed on an earlier revision, but its strict publish currently fails after the runtime-registration generator change. See the [smoke test instructions](../validation/FileDialogs/AotSmoke/README.md) for the regression and the earlier verification scope.

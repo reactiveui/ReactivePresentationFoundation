@@ -50,6 +50,8 @@ public sealed partial class FileDialogNativeTests
         var deselected = ExerciseSelectionThenClear(initialName, initialDirectory, child, clearEntry: false);
         var navigated = ExerciseSelectionThenNavigate(initialDirectory, child, initialName, selectChild: true);
         var navigatedHint = ExerciseSelectionThenNavigate(initialDirectory, child, initialName, selectChild: false);
+        var immediate = ExerciseSelectionThenNavigate(initialDirectory, child, initialName, selectChild: true, immediate: true);
+        var immediateHint = ExerciseSelectionThenNavigate(initialDirectory, child, initialName, selectChild: false, immediate: true);
 
         foreach (var observation in new[] { accepted, selected, retry, cancelled, multiple })
         {
@@ -89,6 +91,8 @@ public sealed partial class FileDialogNativeTests
         await Assert.That(navigated.SelectedText).IsEqualTo(Path.GetFileName(child));
         await AssertNavigation(navigated, initialName);
         await AssertNavigation(navigatedHint, initialName);
+        await AssertNavigation(immediate, initialName);
+        await AssertNavigation(immediateHint, initialName);
     }
 
     /// <summary>Asserts the destination's displayed and accepted folder.</summary>
@@ -109,12 +113,14 @@ public sealed partial class FileDialogNativeTests
     /// <param name="child">The child to select before navigating.</param>
     /// <param name="sibling">The sibling directory to navigate to and accept.</param>
     /// <param name="selectChild">Whether to select the child instead of setting an initial hint.</param>
+    /// <param name="immediate">Whether to accept as soon as GTK reports the destination.</param>
     /// <returns>The selection, navigation, and acceptance observations.</returns>
     private static (bool? Result, bool NavigationAccepted, string? SelectedText, string? NavigatedText, string Name, string? Observed) ExerciseSelectionThenNavigate(
         string directory,
         string child,
         string sibling,
-        bool selectChild)
+        bool selectChild,
+        bool immediate = false)
     {
         const int Navigating = 1;
         const int ReadyToAccept = 2;
@@ -159,11 +165,11 @@ public sealed partial class FileDialogNativeTests
                 navigationAccepted = NativeMethods.SetCurrentFolder(window, sibling) != 0;
                 stage = Navigating;
             }
-            else if (stage == Navigating && CurrentFolder(window) == sibling)
+            else if (stage == Navigating && CurrentFolder(window) == sibling && !immediate)
             {
                 stage = ReadyToAccept;
             }
-            else if (stage == ReadyToAccept)
+            else if (stage == ReadyToAccept || (stage == Navigating && CurrentFolder(window) == sibling))
             {
                 navigatedText = EntryText(entry);
                 stage = Submitted;
