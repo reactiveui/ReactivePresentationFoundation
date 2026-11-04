@@ -17,6 +17,66 @@ public sealed class PrintTicketTests
     /// <summary>The canonical keyword namespace.</summary>
     private const string KeywordNamespace = "http://schemas.microsoft.com/windows/2003/08/printing/printschemakeywords";
 
+    /// <summary>The Print Schema feature element name.</summary>
+    private const string FeatureElement = "Feature";
+
+    /// <summary>Every supported standard value round-trips with exact schema keywords and notifications.</summary>
+    /// <param name="propertyName">The public property.</param>
+    /// <param name="featureName">The Print Schema feature keyword.</param>
+    /// <param name="maximum">The last standard enum value.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(nameof(PrintTicket.Collation), "DocumentCollate", (int)Collation.Uncollated)]
+    [Arguments(nameof(PrintTicket.Duplexing), "JobDuplexAllDocumentsContiguously", (int)Duplexing.TwoSidedLongEdge)]
+    [Arguments(nameof(PrintTicket.OutputQuality), "PageOutputQuality", (int)OutputQuality.Text)]
+    [Arguments(nameof(PrintTicket.PageBorderless), nameof(PrintTicket.PageBorderless), (int)PageBorderless.None)]
+    [Arguments(nameof(PrintTicket.PageMediaType), nameof(PrintTicket.PageMediaType), (int)PageMediaType.None)]
+    public async Task SimpleEnumSettingsRoundTripAllValues(string propertyName, string featureName, int maximum)
+    {
+        var (set, get) = EnumAccessors(propertyName);
+        var ticket = new PrintTicket();
+        var names = new List<string?>();
+        ticket.PropertyChanged += (_, args) => names.Add(args.PropertyName);
+        await Assert.That(get(ticket)).IsNull();
+        for (var value = 1; value <= maximum; value++)
+        {
+            set(ticket, value);
+            await Assert.That(get(ticket)).IsEqualTo(value);
+            var clone = ticket.Clone();
+            await Assert.That(get(clone)).IsEqualTo(value);
+            await using var stream = ticket.GetXmlStream();
+            var document = new XmlDocument();
+            document.Load(stream);
+            var feature = (XmlElement)document.GetElementsByTagName(FeatureElement, FrameworkNamespace)[0]!;
+            await Assert.That(feature.GetAttribute("name").EndsWith($":{featureName}", StringComparison.Ordinal)).IsTrue();
+            var option = (XmlElement)document.GetElementsByTagName("Option", FrameworkNamespace)[0]!;
+            var expectedOption = EnumOptionName(propertyName, value);
+            await Assert.That(option.GetAttribute("name").EndsWith($":{expectedOption}", StringComparison.Ordinal)).IsTrue();
+        }
+
+        await Assert.That(names.Count).IsEqualTo(maximum);
+        foreach (var name in names)
+        {
+            await Assert.That(name).IsEqualTo(propertyName);
+        }
+
+        await Assert.That(() => set(ticket, -1)).Throws<ArgumentOutOfRangeException>();
+        await Assert.That(() => set(ticket, maximum + 1)).Throws<ArgumentOutOfRangeException>();
+        await Assert.That(names.Count).IsEqualTo(maximum);
+        set(ticket, 0);
+        await Assert.That(get(ticket)).IsEqualTo(0);
+        await using var unchanged = ticket.GetXmlStream();
+        await Assert.That(get(ticket)).IsEqualTo(maximum);
+        set(ticket, null);
+        await Assert.That(get(ticket)).IsNull();
+        var cleared = ticket.Clone();
+        await Assert.That(get(cleared)).IsNull();
+        await using var clearedXml = cleared.GetXmlStream();
+        var clearedDocument = new XmlDocument();
+        clearedDocument.Load(clearedXml);
+        await Assert.That(clearedDocument.GetElementsByTagName(FeatureElement, FrameworkNamespace).Count).IsEqualTo(0);
+    }
+
     /// <summary>Enum assignments are visible before serialization and survive clone independently.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
@@ -116,7 +176,7 @@ public sealed class PrintTicketTests
         ticket.OutputColor = null;
         await using var removed = ticket.GetXmlStream();
         document.Load(removed);
-        await Assert.That(document.GetElementsByTagName("Feature", FrameworkNamespace).Count).IsEqualTo(1);
+        await Assert.That(document.GetElementsByTagName(FeatureElement, FrameworkNamespace).Count).IsEqualTo(1);
         await Assert.That(ticket.OutputColor).IsNull();
     }
 
@@ -181,7 +241,7 @@ public sealed class PrintTicketTests
         await using var output = ticket.GetXmlStream();
         var document = new XmlDocument();
         document.Load(output);
-        var feature = (XmlElement)document.GetElementsByTagName("Feature", FrameworkNamespace)[0]!;
+        var feature = (XmlElement)document.GetElementsByTagName(FeatureElement, FrameworkNamespace)[0]!;
         var option = (XmlElement)document.GetElementsByTagName("Option", FrameworkNamespace)[0]!;
         await Assert.That(feature.GetAttribute("name")).IsEqualTo(":PageOutputColor");
         await Assert.That(option.GetAttribute("name")).IsEqualTo(":Color");
@@ -306,6 +366,33 @@ public sealed class PrintTicketTests
         var ticket = new PrintTicket();
         await Assert.That(() => ticket.SaveTo(null!)).Throws<ArgumentNullException>();
     }
+
+    /// <summary>Gets explicitly typed accessors without reflection so the test also works under Native AOT.</summary>
+    /// <param name="propertyName">The supported property.</param>
+    /// <returns>The integer-based setter and getter.</returns>
+    private static (Action<PrintTicket, int?> Set, Func<PrintTicket, int?> Get) EnumAccessors(string propertyName) => propertyName switch
+    {
+        nameof(PrintTicket.Collation) => (static (ticket, value) => ticket.Collation = (Collation?)value, static ticket => (int?)ticket.Collation),
+        nameof(PrintTicket.Duplexing) => (static (ticket, value) => ticket.Duplexing = (Duplexing?)value, static ticket => (int?)ticket.Duplexing),
+        nameof(PrintTicket.OutputQuality) => (static (ticket, value) => ticket.OutputQuality = (OutputQuality?)value, static ticket => (int?)ticket.OutputQuality),
+        nameof(PrintTicket.PageBorderless) => (static (ticket, value) => ticket.PageBorderless = (PageBorderless?)value, static ticket => (int?)ticket.PageBorderless),
+        nameof(PrintTicket.PageMediaType) => (static (ticket, value) => ticket.PageMediaType = (PageMediaType?)value, static ticket => (int?)ticket.PageMediaType),
+        _ => throw new ArgumentOutOfRangeException(nameof(propertyName)),
+    };
+
+    /// <summary>Gets the public enum spelling used by the Print Schema's standard option.</summary>
+    /// <param name="propertyName">The supported property.</param>
+    /// <param name="value">The standard enum value.</param>
+    /// <returns>The expected schema option name.</returns>
+    private static string EnumOptionName(string propertyName, int value) => propertyName switch
+    {
+        nameof(PrintTicket.Collation) => ((Collation)value).ToString(),
+        nameof(PrintTicket.Duplexing) => ((Duplexing)value).ToString(),
+        nameof(PrintTicket.OutputQuality) => ((OutputQuality)value).ToString(),
+        nameof(PrintTicket.PageBorderless) => ((PageBorderless)value).ToString(),
+        nameof(PrintTicket.PageMediaType) => ((PageMediaType)value).ToString(),
+        _ => throw new ArgumentOutOfRangeException(nameof(propertyName)),
+    };
 
     /// <summary>Creates a ticket document for a version and root content.</summary>
     /// <param name="version">The schema version.</param>

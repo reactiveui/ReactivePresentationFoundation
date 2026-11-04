@@ -8,7 +8,12 @@ using System.ComponentModel;
 using System.Globalization;
 using System.IO;
 using System.Xml;
+using CollationValue = System.Printing.Collation;
+using DuplexingValue = System.Printing.Duplexing;
 using OutputColorValue = System.Printing.OutputColor;
+using OutputQualityValue = System.Printing.OutputQuality;
+using PageBorderlessValue = System.Printing.PageBorderless;
+using PageMediaTypeValue = System.Printing.PageMediaType;
 using PageOrientationValue = System.Printing.PageOrientation;
 
 namespace System.Printing;
@@ -16,7 +21,7 @@ namespace System.Printing;
 /// <summary>Stores and serializes an XML PrintTicket.</summary>
 /// <remarks>
 /// This initial portable implementation supports XML loading, preservation, validation,
-/// cloning, serialization, output color, and page orientation.
+/// cloning, serialization, and supported strongly typed printing settings.
 /// </remarks>
 public sealed class PrintTicket : INotifyPropertyChanged
 {
@@ -34,6 +39,15 @@ public sealed class PrintTicket : INotifyPropertyChanged
 
     /// <summary>The output color feature keyword.</summary>
     private const string OutputColorFeature = "PageOutputColor";
+
+    /// <summary>The document collating feature keyword.</summary>
+    private const string CollationFeature = "DocumentCollate";
+
+    /// <summary>The job duplexing feature keyword.</summary>
+    private const string DuplexingFeature = "JobDuplexAllDocumentsContiguously";
+
+    /// <summary>The output quality feature keyword.</summary>
+    private const string OutputQualityFeature = "PageOutputQuality";
 
     /// <summary>The framework feature element name.</summary>
     private const string FeatureElement = "Feature";
@@ -85,17 +99,52 @@ public sealed class PrintTicket : INotifyPropertyChanged
     /// <summary>Occurs whenever a supported setting is assigned, including repeated values.</summary>
     public event PropertyChangedEventHandler? PropertyChanged;
 
+    /// <summary>Gets or sets whether the document's output is collated.</summary>
+    public Collation? Collation
+    {
+        get => (Collation?)GetSetting(CollationFeature);
+        set => SetSetting(CollationFeature, (int?)value, (int)CollationValue.Uncollated, nameof(Collation));
+    }
+
+    /// <summary>Gets or sets whether and how sheets are printed on both sides.</summary>
+    public Duplexing? Duplexing
+    {
+        get => (Duplexing?)GetSetting(DuplexingFeature);
+        set => SetSetting(DuplexingFeature, (int?)value, (int)DuplexingValue.TwoSidedLongEdge, nameof(Duplexing));
+    }
+
     /// <summary>Gets or sets how the printer handles color.</summary>
     public OutputColor? OutputColor
     {
-        get => (OutputColor?)GetSetting(OutputColorFeature, ["Color", "Grayscale", "Monochrome"]);
+        get => (OutputColor?)GetSetting(OutputColorFeature);
         set => SetSetting(OutputColorFeature, (int?)value, (int)OutputColorValue.Monochrome, nameof(OutputColor));
+    }
+
+    /// <summary>Gets or sets the requested output quality.</summary>
+    public OutputQuality? OutputQuality
+    {
+        get => (OutputQuality?)GetSetting(OutputQualityFeature);
+        set => SetSetting(OutputQualityFeature, (int?)value, (int)OutputQualityValue.Text, nameof(OutputQuality));
+    }
+
+    /// <summary>Gets or sets whether the page is printed without borders.</summary>
+    public PageBorderless? PageBorderless
+    {
+        get => (PageBorderless?)GetSetting(nameof(PageBorderless));
+        set => SetSetting(nameof(PageBorderless), (int?)value, (int)PageBorderlessValue.None, nameof(PageBorderless));
+    }
+
+    /// <summary>Gets or sets the printing medium type.</summary>
+    public PageMediaType? PageMediaType
+    {
+        get => (PageMediaType?)GetSetting(nameof(PageMediaType));
+        set => SetSetting(nameof(PageMediaType), (int?)value, (int)PageMediaTypeValue.None, nameof(PageMediaType));
     }
 
     /// <summary>Gets or sets the page orientation.</summary>
     public PageOrientation? PageOrientation
     {
-        get => (PageOrientation?)GetSetting(nameof(PageOrientation), ["Landscape", "Portrait", "ReverseLandscape", "ReversePortrait"]);
+        get => (PageOrientation?)GetSetting(nameof(PageOrientation));
         set => SetSetting(nameof(PageOrientation), (int?)value, (int)PageOrientationValue.ReversePortrait, nameof(PageOrientation));
     }
 
@@ -173,11 +222,30 @@ public sealed class PrintTicket : INotifyPropertyChanged
         }
     }
 
+    /// <summary>Gets the standard options in enum order without runtime enum reflection.</summary>
+    /// <param name="featureName">The supported standard feature name.</param>
+    /// <returns>The option local names excluding Unknown.</returns>
+    private static string[] GetOptions(string featureName) => featureName switch
+    {
+        CollationFeature => ["Collated", "Uncollated"],
+        DuplexingFeature => ["OneSided", "TwoSidedShortEdge", "TwoSidedLongEdge"],
+        OutputColorFeature => ["Color", "Grayscale", "Monochrome"],
+        OutputQualityFeature => ["Automatic", "Draft", "Fax", "High", "Normal", "Photographic", "Text"],
+        nameof(PageBorderless) => ["Borderless", "None"],
+        nameof(PageMediaType) =>
+        [
+            "AutoSelect", "Archival", "BackPrintFilm", "Bond", "CardStock", "Continuous", "EnvelopePlain", "EnvelopeWindow",
+            "Fabric", "HighResolution", "Label", "MultiLayerForm", "MultiPartForm", "Photographic", "PhotographicFilm",
+            "PhotographicGlossy", "PhotographicHighGloss", "PhotographicMatte", "PhotographicSatin", "PhotographicSemiGloss",
+            "Plain", "Screen", "ScreenPaged", "Stationery", "TabStockFull", "TabStockPreCut", "Transparency", "TShirtTransfer", "None",
+        ],
+        _ => ["Landscape", "Portrait", "ReverseLandscape", "ReversePortrait"],
+    };
+
     /// <summary>Reads the pending setting or the first XML option.</summary>
     /// <param name="featureName">The standard feature name.</param>
-    /// <param name="options">The standard options in enum order, excluding Unknown.</param>
     /// <returns>The enum value, or null for an unspecified feature.</returns>
-    private int? GetSetting(string featureName, string[] options)
+    private int? GetSetting(string featureName)
     {
         if (_setterCache.TryGetValue(featureName, out var cached))
         {
@@ -192,7 +260,7 @@ public sealed class PrintTicket : INotifyPropertyChanged
         }
 
         var name = option.GetAttribute("name");
-        return IsKeyword(name, out var localName) ? Array.IndexOf(options, localName) + 1 : 0;
+        return IsKeyword(name, out var localName) ? Array.IndexOf(GetOptions(featureName), localName) + 1 : 0;
     }
 
     /// <summary>Validates and caches a setting before notifying listeners.</summary>
@@ -248,9 +316,7 @@ public sealed class PrintTicket : INotifyPropertyChanged
                 _ = feature.AppendChild(option);
             }
 
-            string[] options = name == OutputColorFeature
-                ? ["Color", "Grayscale", "Monochrome"]
-                : ["Landscape", "Portrait", "ReverseLandscape", "ReversePortrait"];
+            var options = GetOptions(name);
             option.SetAttribute(nameof(name), KeywordQName(options[value.Value - 1]));
         }
 
