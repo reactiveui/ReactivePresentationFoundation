@@ -12,33 +12,53 @@ public sealed partial class SdkTests
     /// <summary>The isolated CPM fixture properties.</summary>
     private const string CentralSdkProperties = "<ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally><RPFVersion>1.2.3</RPFVersion>";
 
+    /// <summary>The ignored tool workspace directory name.</summary>
+    private const string ToolWorkspaceDirectory = ".claude";
+
+    /// <summary>The root and source package files expected in the search fixture.</summary>
+    private const int ExpectedSourcePackageFileCount = 2;
+
     /// <summary>Prevents nested source package authorities and per-project package version overrides.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     public async Task RepositoryUsesOneCentralPackageAuthority()
     {
         var root = FindRoot();
-        var pending = new Stack<string>();
-        pending.Push(root);
-        var packageFiles = new List<string>();
-        while (pending.TryPop(out var directory))
-        {
-            packageFiles.AddRange(Directory.EnumerateFiles(directory, CentralPackageFile));
-            foreach (var child in Directory.EnumerateDirectories(directory))
-            {
-                var name = Path.GetFileName(child);
-                if (IsSourcePackageDirectory(child, name))
-                {
-                    pending.Push(child);
-                }
-            }
-        }
-
+        var packageFiles = FindSourcePackageFiles(root);
         await Assert.That(packageFiles.Count).IsEqualTo(1);
         await Assert.That(packageFiles[0]).IsEqualTo(Path.Combine(root, CentralPackageFile));
         var authority = XDocument.Load(packageFiles[0]);
         var overridePolicy = authority.Root?.Element("PropertyGroup")?.Element("CentralPackageVersionOverrideEnabled")?.Value;
         await Assert.That(overridePolicy).IsEqualTo("false");
+    }
+
+    /// <summary>Excludes the root tool workspace while inspecting nested source directories.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task SourcePackageSearchExcludesOnlyRootToolWorkspace()
+    {
+        var root = Path.Combine(Path.GetTempPath(), "RPF", Guid.NewGuid().ToString("N"));
+        var workspace = Path.Combine(root, ToolWorkspaceDirectory, "worktrees", "checkout");
+        var source = Path.Combine(root, "src", ToolWorkspaceDirectory);
+        _ = Directory.CreateDirectory(workspace);
+        _ = Directory.CreateDirectory(source);
+        try
+        {
+            var rootPackage = Path.Combine(root, CentralPackageFile);
+            var sourcePackage = Path.Combine(source, CentralPackageFile);
+            await File.WriteAllTextAsync(rootPackage, string.Empty);
+            await File.WriteAllTextAsync(sourcePackage, string.Empty);
+            await File.WriteAllTextAsync(Path.Combine(workspace, CentralPackageFile), string.Empty);
+
+            var packageFiles = FindSourcePackageFiles(root);
+            await Assert.That(packageFiles.Count).IsEqualTo(ExpectedSourcePackageFileCount);
+            await Assert.That(packageFiles.Contains(rootPackage)).IsTrue();
+            await Assert.That(packageFiles.Contains(sourcePackage)).IsTrue();
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
     }
 
     /// <summary>Ensures every SDK-injected package in the repository uses central version metadata.</summary>
@@ -193,6 +213,30 @@ public sealed partial class SdkTests
         {
             Directory.Delete(directory, recursive: true);
         }
+    }
+
+    /// <summary>Finds package authority files in the repository source tree.</summary>
+    /// <param name="root">The repository root.</param>
+    /// <returns>The package authority paths.</returns>
+    private static List<string> FindSourcePackageFiles(string root)
+    {
+        var pending = new Stack<string>();
+        pending.Push(root);
+        var packageFiles = new List<string>();
+        while (pending.TryPop(out var directory))
+        {
+            packageFiles.AddRange(Directory.EnumerateFiles(directory, CentralPackageFile));
+            foreach (var child in Directory.EnumerateDirectories(directory))
+            {
+                var name = Path.GetFileName(child);
+                if (!(directory == root && name == ToolWorkspaceDirectory) && IsSourcePackageDirectory(child, name))
+                {
+                    pending.Push(child);
+                }
+            }
+        }
+
+        return packageFiles;
     }
 
     /// <summary>Excludes generated outputs and linked directories from source policy checks.</summary>
