@@ -163,6 +163,190 @@ public sealed class GtkFolderRootMonitorTests
         }
     }
 
+    /// <summary>A blocked watcher factory cannot prevent forgetting and replacing the same path.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task BlockedSetupCanBeForgottenAndReplaced()
+    {
+        var root = Directory.CreateTempSubdirectory(TempPrefix);
+        using var release = new ManualResetEventSlim();
+        var started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var calls = 0;
+        TrackedWatcher? retired = null;
+        var changes = new ConcurrentQueue<string?>();
+        using var monitor = new Monitor(changes.Enqueue, path =>
+        {
+            var call = Interlocked.Increment(ref calls);
+            if (call == 1)
+            {
+                started.SetResult();
+                _ = release.Wait(TimeSpan.FromSeconds(TimeoutSeconds));
+            }
+
+            var watcher = new TrackedWatcher(path);
+            if (call == 1)
+            {
+                retired = watcher;
+            }
+
+            return watcher;
+        });
+
+        var first = Task.Run(() => monitor.Watch(root.FullName));
+        try
+        {
+            await started.Task.WaitAsync(TimeSpan.FromSeconds(TimeoutSeconds));
+            var duplicate = Task.Run(() => monitor.Watch(root.FullName));
+            var duplicatePrompt = await CompletesPromptlyAsync(duplicate);
+            var duplicateInstalled = duplicatePrompt && await duplicate;
+            var forget = Task.Run(() => monitor.ForgetTree(root.FullName));
+            var prompt = await CompletesPromptlyAsync(forget);
+            var replacement = prompt && await Task.Run(() => monitor.Watch(root.FullName));
+            release.Set();
+            _ = await duplicate;
+            await forget;
+            var original = await first;
+
+            await Assert.That(duplicatePrompt).IsTrue();
+            await Assert.That(duplicateInstalled).IsFalse();
+            await Assert.That(prompt).IsTrue();
+            await Assert.That(replacement).IsTrue();
+            await Assert.That(original).IsFalse();
+            await Assert.That(retired!.Disposals).IsEqualTo(1);
+            _ = Directory.CreateDirectory(Path.Combine(root.FullName, "after-replacement"));
+            await Assert.That(await WaitForAsync(changes, root.FullName)).IsTrue();
+        }
+        finally
+        {
+            release.Set();
+            _ = await first;
+            monitor.Dispose();
+            root.Delete(recursive: true);
+        }
+    }
+
+    /// <summary>A blocked setup cannot prevent disposal or install a watcher after disposal.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task BlockedSetupDoesNotHoldDisposal()
+    {
+        var root = Directory.CreateTempSubdirectory(TempPrefix);
+        using var release = new ManualResetEventSlim();
+        var started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var changes = new ConcurrentQueue<string?>();
+        var monitor = new Monitor(changes.Enqueue, path =>
+        {
+            started.SetResult();
+            _ = release.Wait(TimeSpan.FromSeconds(TimeoutSeconds));
+            return new FileSystemWatcher(path);
+        });
+        var first = Task.Run(() => monitor.Watch(root.FullName));
+        try
+        {
+            await started.Task.WaitAsync(TimeSpan.FromSeconds(TimeoutSeconds));
+            var dispose = Task.Run(monitor.Dispose);
+            var prompt = await CompletesPromptlyAsync(dispose);
+            release.Set();
+            await dispose;
+            var installed = await first;
+            await Assert.That(prompt).IsTrue();
+            await Assert.That(installed).IsFalse();
+            _ = Directory.CreateDirectory(Path.Combine(root.FullName, "after-dispose"));
+            await Task.Delay(QuietMilliseconds);
+            await Assert.That(changes.IsEmpty).IsTrue();
+        }
+        finally
+        {
+            release.Set();
+            _ = await first;
+            monitor.Dispose();
+            root.Delete(recursive: true);
+        }
+    }
+
+    /// <summary>A failed obsolete setup cannot remove a newer watcher for the same path.</summary>
+    /// <param name="unexpected">Whether the factory failure must propagate.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task ObsoleteSetupFailureLeavesReplacement(bool unexpected)
+    {
+        var root = Directory.CreateTempSubdirectory(TempPrefix);
+        using var release = new ManualResetEventSlim();
+        var started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var calls = 0;
+        var changes = new ConcurrentQueue<string?>();
+        using var monitor = new Monitor(changes.Enqueue, path =>
+        {
+            if (Interlocked.Increment(ref calls) == 1)
+            {
+                started.SetResult();
+                _ = release.Wait(TimeSpan.FromSeconds(TimeoutSeconds));
+                throw unexpected ? new InvalidOperationException("setup failed") : new IOException("setup failed");
+            }
+
+            return new FileSystemWatcher(path);
+        });
+        var first = Task.Run(() => monitor.Watch(root.FullName));
+        try
+        {
+            await started.Task.WaitAsync(TimeSpan.FromSeconds(TimeoutSeconds));
+            var obsolete = monitor.GetState(root.FullName);
+            await Task.Run(() => monitor.ForgetTree(root.FullName)).WaitAsync(TimeSpan.FromSeconds(TimeoutSeconds));
+            await Assert.That(await Task.Run(() => monitor.Watch(root.FullName))).IsTrue();
+            monitor.RaiseError(root.FullName, obsolete);
+            await Assert.That(changes.IsEmpty).IsTrue();
+            release.Set();
+            var result = false;
+            Exception? failure = null;
+            try
+            {
+                result = await first;
+            }
+            catch (InvalidOperationException exception)
+            {
+                failure = exception;
+            }
+
+            await Assert.That(result).IsFalse();
+            await Assert.That(failure is InvalidOperationException).IsEqualTo(unexpected);
+            _ = Directory.CreateDirectory(Path.Combine(root.FullName, "after-failure"));
+            await Assert.That(await WaitForAsync(changes, root.FullName)).IsTrue();
+        }
+        finally
+        {
+            release.Set();
+            try
+            {
+                _ = await first;
+            }
+            catch (InvalidOperationException)
+            {
+                // The unexpected failure is observed above or while unwinding the test.
+            }
+
+            monitor.Dispose();
+            root.Delete(recursive: true);
+        }
+    }
+
+    /// <summary>Checks whether an operation finishes while the watcher factory remains blocked.</summary>
+    /// <param name="operation">The concurrent operation.</param>
+    /// <returns>Whether it finished before the bounded wait expired.</returns>
+    private static async Task<bool> CompletesPromptlyAsync(Task operation)
+    {
+        try
+        {
+            await operation.WaitAsync(TimeSpan.FromSeconds(1));
+            return true;
+        }
+        catch (TimeoutException)
+        {
+            return false;
+        }
+    }
+
     /// <summary>Waits for the expected notification, discarding unrelated notifications.</summary>
     /// <param name="changes">Pending notifications.</param>
     /// <param name="expected">The expected path, or null for a broad refresh.</param>
@@ -187,6 +371,28 @@ public sealed class GtkFolderRootMonitorTests
         return false;
     }
 
+    /// <summary>Counts cleanup of a provisional watcher.</summary>
+    /// <param name="path">The watched directory.</param>
+    private sealed class TrackedWatcher(string path) : FileSystemWatcher(path)
+    {
+        /// <summary>The number of deterministic disposal calls.</summary>
+        private int _disposals;
+
+        /// <summary>Gets the disposal count.</summary>
+        internal int Disposals => Volatile.Read(ref _disposals);
+
+        /// <inheritdoc />
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing)
+            {
+                _ = Interlocked.Increment(ref _disposals);
+            }
+
+            base.Dispose(disposing);
+        }
+    }
+
     /// <summary>Provides access to the internal monitor for these tests.</summary>
     private sealed class Monitor : IDisposable
     {
@@ -209,6 +415,17 @@ public sealed class GtkFolderRootMonitorTests
             _forgetTree = type.GetMethod(nameof(ForgetTree), BindingFlags.Instance | BindingFlags.NonPublic)!.CreateDelegate<Action<string>>(_instance);
         }
 
+        /// <summary>Initializes a new instance of the <see cref="Monitor"/> class with an injected watcher factory.</summary>
+        /// <param name="invalidate">Receives notifications.</param>
+        /// <param name="factory">Creates a watcher.</param>
+        internal Monitor(Action<string?> invalidate, Func<string, FileSystemWatcher> factory)
+        {
+            var type = typeof(OpenFolderDialog).Assembly.GetType("Microsoft.Win32.GtkFolderRootMonitor", throwOnError: true)!;
+            _instance = Activator.CreateInstance(type, BindingFlags.Instance | BindingFlags.NonPublic, binder: null, args: [invalidate, factory], culture: null)!;
+            _watch = type.GetMethod(nameof(Watch), BindingFlags.Instance | BindingFlags.NonPublic)!.CreateDelegate<Func<string, bool>>(_instance);
+            _forgetTree = type.GetMethod(nameof(ForgetTree), BindingFlags.Instance | BindingFlags.NonPublic)!.CreateDelegate<Action<string>>(_instance);
+        }
+
         /// <inheritdoc/>
         public void Dispose() => ((IDisposable)_instance).Dispose();
 
@@ -225,10 +442,22 @@ public sealed class GtkFolderRootMonitorTests
         /// <param name="path">Watched directory.</param>
         internal void RaiseError(string path)
         {
-            var type = _instance.GetType();
-            var watchers = (IDictionary)type.GetField("_watchers", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(_instance)!;
-            var watch = watchers[path]!;
-            _ = type.GetMethod("OnError", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(_instance, [path, watch]);
+            RaiseError(path, GetState(path));
+        }
+
+        /// <summary>Invokes a watcher error with a specified identity token.</summary>
+        /// <param name="path">The watched directory.</param>
+        /// <param name="watch">The watcher identity.</param>
+        internal void RaiseError(string path, object watch) =>
+            _ = _instance.GetType().GetMethod("OnError", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(_instance, [path, watch]);
+
+        /// <summary>Gets a watch's identity token for stale-callback tests.</summary>
+        /// <param name="path">The watched directory.</param>
+        /// <returns>The current watch state.</returns>
+        internal object GetState(string path)
+        {
+            var watchers = (IDictionary)_instance.GetType().GetField("_watchers", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(_instance)!;
+            return watchers[path]!;
         }
     }
 }

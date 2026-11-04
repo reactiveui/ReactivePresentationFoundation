@@ -18,6 +18,9 @@ internal sealed class GtkFolderRootMonitor : IDisposable
     /// <summary>Queues tree reconciliation; it must tolerate a concurrent disposal.</summary>
     private readonly Action<string?> _invalidate;
 
+    /// <summary>Creates a filesystem watcher for a directory.</summary>
+    private readonly Func<string, FileSystemWatcher> _watcherFactory;
+
     /// <summary>Completes when the current callbacks have finished.</summary>
     private TaskCompletionSource? _callbacksIdle;
 
@@ -32,7 +35,19 @@ internal sealed class GtkFolderRootMonitor : IDisposable
 
     /// <summary>Initializes a new instance of the <see cref="GtkFolderRootMonitor"/> class.</summary>
     /// <param name="invalidate">Receives the watched parent, or null after a watcher error.</param>
-    internal GtkFolderRootMonitor(Action<string?> invalidate) => _invalidate = invalidate ?? throw new ArgumentNullException(nameof(invalidate));
+    internal GtkFolderRootMonitor(Action<string?> invalidate)
+        : this(invalidate, static path => new FileSystemWatcher(path))
+    {
+    }
+
+    /// <summary>Initializes a new instance of the <see cref="GtkFolderRootMonitor"/> class with a watcher factory.</summary>
+    /// <param name="invalidate">Receives filesystem notifications.</param>
+    /// <param name="watcherFactory">Creates a directory watcher.</param>
+    internal GtkFolderRootMonitor(Action<string?> invalidate, Func<string, FileSystemWatcher> watcherFactory)
+    {
+        _invalidate = invalidate ?? throw new ArgumentNullException(nameof(invalidate));
+        _watcherFactory = watcherFactory ?? throw new ArgumentNullException(nameof(watcherFactory));
+    }
 
     /// <inheritdoc/>
     public void Dispose()
@@ -53,7 +68,7 @@ internal sealed class GtkFolderRootMonitor : IDisposable
 
         foreach (var watch in removed)
         {
-            watch.Watcher.Dispose();
+            watch.Watcher?.Dispose();
         }
 
         callbacks?.GetAwaiter().GetResult();
@@ -66,57 +81,59 @@ internal sealed class GtkFolderRootMonitor : IDisposable
     {
         ArgumentException.ThrowIfNullOrEmpty(path);
         GtkFileSystemPath.Validate(path);
+        WatchState watch;
+        lock (_gate)
+        {
+            ObjectDisposedException.ThrowIf(_disposed, this);
+            if (_watchers.TryGetValue(path, out var existing))
+            {
+                return existing.Watcher is not null;
+            }
+
+            watch = new();
+            _watchers.Add(path, watch);
+        }
+
         FileSystemWatcher? watcher = null;
         var installed = false;
         try
         {
+            watcher = _watcherFactory(path);
+            watcher.IncludeSubdirectories = false;
+            watcher.NotifyFilter = NotifyFilters.DirectoryName | NotifyFilters.FileName;
+            watcher.Created += (_, _) => QueueChange(path, watch);
+            watcher.Deleted += (_, _) => QueueChange(path, watch);
+            watcher.Renamed += (_, _) => QueueChange(path, watch);
+            watcher.Error += (_, _) => OnError(path, watch);
+            watcher.EnableRaisingEvents = true;
+
             lock (_gate)
             {
-                ObjectDisposedException.ThrowIf(_disposed, this);
-                if (_watchers.ContainsKey(path))
+                if (!_disposed && _watchers.TryGetValue(path, out var current) && ReferenceEquals(current, watch))
                 {
-                    return true;
-                }
-
-                try
-                {
-                    watcher = new(path);
-                }
-                catch (Exception exception) when (IsExpectedSetupFailure(exception, path))
-                {
-                    return false;
-                }
-
-                try
-                {
-                    var watch = new WatchState(watcher);
-                    watcher.IncludeSubdirectories = false;
-                    watcher.NotifyFilter = NotifyFilters.DirectoryName | NotifyFilters.FileName;
-                    watcher.Created += (_, _) => QueueChange(path, watch);
-                    watcher.Deleted += (_, _) => QueueChange(path, watch);
-                    watcher.Renamed += (_, _) => QueueChange(path, watch);
-                    watcher.Error += (_, _) => OnError(path, watch);
-                    _watchers.Add(path, watch);
-                    watcher.EnableRaisingEvents = true;
+                    watch.Watcher = watcher;
                     installed = true;
-                    return true;
-                }
-                catch (Exception exception) when (IsExpectedSetupFailure(exception, path))
-                {
-                    _ = _watchers.Remove(path);
-                    return false;
-                }
-                catch
-                {
-                    _ = _watchers.Remove(path);
-                    throw;
                 }
             }
+
+            return installed;
+        }
+        catch (Exception exception) when (IsExpectedSetupFailure(exception, path))
+        {
+            return false;
         }
         finally
         {
             if (!installed)
             {
+                lock (_gate)
+                {
+                    if (_watchers.TryGetValue(path, out var current) && ReferenceEquals(current, watch))
+                    {
+                        _ = _watchers.Remove(path);
+                    }
+                }
+
                 watcher?.Dispose();
             }
         }
@@ -150,7 +167,7 @@ internal sealed class GtkFolderRootMonitor : IDisposable
 
         foreach (var watch in removed)
         {
-            watch.Watcher.Dispose();
+            watch.Watcher?.Dispose();
         }
     }
 
@@ -216,7 +233,7 @@ internal sealed class GtkFolderRootMonitor : IDisposable
             _errorPending = true;
         }
 
-        watch.Watcher.Dispose();
+        watch.Watcher?.Dispose();
         if (!queue)
         {
             return;
@@ -277,11 +294,10 @@ internal sealed class GtkFolderRootMonitor : IDisposable
     }
 
     /// <summary>Tracks one watcher's queued invalidation.</summary>
-    /// <param name="watcher">The operating-system watcher.</param>
-    private sealed class WatchState(FileSystemWatcher watcher)
+    private sealed class WatchState
     {
-        /// <summary>Gets the underlying operating-system watcher.</summary>
-        internal FileSystemWatcher Watcher { get; } = watcher;
+        /// <summary>Gets or sets the installed operating-system watcher.</summary>
+        internal FileSystemWatcher? Watcher { get; set; }
 
         /// <summary>Gets or sets whether an invalidation is queued.</summary>
         internal bool Pending { get; set; }

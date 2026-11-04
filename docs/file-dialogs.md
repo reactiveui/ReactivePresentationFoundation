@@ -6,6 +6,8 @@ The Windows event subscription propagates a failed Shell `Unadvise` HRESULT as W
 
 When GTK has not reported a current folder, a relative folder-name entry is rejected rather than resolved against the process working directory. Fully qualified entries remain usable. The transient native state has not been reproduced in a live chooser; its resolution rules have managed tests.
 
+The GTK folder monitor reserves a watch before constructing it and publishes the watcher only if that reservation is still current. A blocked setup no longer holds the monitor state lock, so another thread can retire the reservation or close the monitor; late candidates and errors cannot replace a newer watch. This is preparation for moving tree monitoring off the GTK thread: the tree still performs watcher setup and identity checks synchronously, and watcher disposal and callback draining can also block.
+
 For typed Unix folder paths, GTK and Cocoa resolve `..` through the actual filesystem before normalizing the remaining path. This prevents a linked parent or a missing intermediate directory from selecting a different lexical sibling. A final symbolic link remains available to `DereferenceLinks`. Linux managed, native GTK and focused Native AOT tests cover this Unix behavior; native Cocoa and filesystem replacement races remain unverified. This is Unix traversal behavior rather than a measured Windows Shell comparison.
 
 GTK accepts an existing relative `InitialDirectory` or `DefaultDirectory` relative to the process working directory and normalizes it before configuring the chooser and any filename hint. This is a Unix convenience: a Windows Shell probe did not resolve the relative parsing name `src`, so it is not a claim of identical Shell parsing.
