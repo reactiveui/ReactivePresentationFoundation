@@ -29,11 +29,17 @@ internal static class XpsLooseFileMaterializer
     /// <param name="unsupportedMimeType">The document or page loader's unsupported-stream failure, when supplied.</param>
     /// <param name="unsupportedBaml">The dictionary loader's external BAML rejection, when supplied.</param>
     /// <param name="isUnsafe">Whether the caller requires restrictive nodes and dictionary provenance.</param>
+    /// <param name="requireDictionaryConverter">Whether dictionary converter registration is required.</param>
     /// <returns>The root object produced by the selected writer.</returns>
-    internal static object? Load(Uri source, Func<object?>? unsupportedMimeType = null, Func<object?>? unsupportedBaml = null, bool isUnsafe = true)
+    internal static object? Load(Uri source, Func<object?>? unsupportedMimeType = null, Func<object?>? unsupportedBaml = null, bool isUnsafe = true, bool requireDictionaryConverter = false)
     {
         Uri requestUri = new(source.GetLeftPart(UriPartial.Path));
         using Stream stream = OpenLocalFile(requestUri);
+        if (requireDictionaryConverter && !ResourceDictionaryConverterState.IsInitialized)
+        {
+            return null;
+        }
+
         string extension = Path.GetExtension(requestUri.LocalPath);
         if (!extension.Equals(".xaml", StringComparison.OrdinalIgnoreCase))
         {

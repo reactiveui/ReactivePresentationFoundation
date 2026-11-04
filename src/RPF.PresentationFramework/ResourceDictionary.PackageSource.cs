@@ -122,7 +122,8 @@ public partial class ResourceDictionary
                 resolved,
                 static () => null,
                 static () => throw new InvalidOperationException("Navigation to BAML outside of the application is not supported."),
-                IsUnsafe)
+                IsUnsafe,
+                requireDictionaryConverter: true)
             : LoadRegisteredPackageSource(resolved);
 
         if (result is not ResourceDictionary loaded)
@@ -182,7 +183,22 @@ public partial class ResourceDictionary
             throw new NotSupportedException("Dictionary sources require an open package registered in PackageStore.");
         }
 
-        PackagePart part = package.GetPart(partUri);
+        return LoadRegisteredPart(package.GetPart(partUri), resolved, partUri);
+    }
+
+    /// <summary>Selects conversion using the current converter registration state.</summary>
+    /// <param name="part">The selected package part.</param>
+    /// <param name="resolved">The absolute source URI.</param>
+    /// <param name="partUri">The part URI used for extension fallback.</param>
+    /// <returns>The materialized root, or null when no converter applies.</returns>
+    private object? LoadRegisteredPart(PackagePart part, Uri resolved, Uri partUri)
+    {
+        if (!ResourceDictionaryConverterState.IsInitialized)
+        {
+            using Stream stream = part.GetStream(FileMode.Open, FileAccess.Read);
+            return null;
+        }
+
         return HasXamlSourceConverter(part.ContentType) || (!IsUnsafe && HasXamlExtensionFallback(part.ContentType, partUri))
             ? LoadXamlSource(part, resolved, IsUnsafe)
             : null;

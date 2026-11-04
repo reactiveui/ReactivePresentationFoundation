@@ -44,6 +44,9 @@ public partial class Application : Threading.DispatcherObject
     /// <summary>Retains an automatic shutdown request until the active browser pump returns.</summary>
     private Window _deferredAutomaticShutdownWindow;
 
+    /// <summary>Registers the dictionary converters when the application type initializes.</summary>
+    static Application() => ResourceDictionaryConverterState.Initialize();
+
     /// <summary>Initializes a new instance of the <see cref="Application"/> class without publishing it during construction.</summary>
     /// <exception cref="InvalidOperationException">An application already exists or the owner dispatcher has started shutdown.</exception>
     public Application()
