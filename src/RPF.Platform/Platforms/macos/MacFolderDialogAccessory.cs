@@ -60,11 +60,26 @@ internal sealed partial class MacFolderDialogAccessory : IDisposable
     /// <summary>The optional custom places control.</summary>
     private readonly MacFolderDialogPlaces? _places;
 
-    /// <summary>The optional rooted navigation tree.</summary>
-    private readonly MacFolderDialogRootTree? _rootTree;
+    /// <summary>The captured absolute root, if specified.</summary>
+    private readonly string? _root;
+
+    /// <summary>Whether the tree includes hidden folders.</summary>
+    private readonly bool _showHidden;
+
+    /// <summary>The accessory height before adding a tree.</summary>
+    private readonly int _baseHeight;
 
     /// <summary>The platform-independent selection state.</summary>
     private readonly FolderDialogNameState _state;
+
+    /// <summary>The one-shot background root check.</summary>
+    private FolderDialogRootProbe? _rootProbe;
+
+    /// <summary>The optional rooted navigation tree.</summary>
+    private MacFolderDialogRootTree? _rootTree;
+
+    /// <summary>Whether the root check was started.</summary>
+    private bool _probeStarted;
 
     /// <summary>A failure captured at a native callback boundary.</summary>
     private ExceptionDispatchInfo? _failure;
@@ -84,10 +99,11 @@ internal sealed partial class MacFolderDialogAccessory : IDisposable
     {
         _panel = panel;
         _state = new(hint, panel.DirectoryUrl?.Path ?? directory, multiselect);
-        var height = places.Length == 0 ? RowHeight : FullHeight;
+        _baseHeight = places.Length == 0 ? RowHeight : FullHeight;
+        _showHidden = showHidden;
         Microsoft.Win32.UnixFileSystemPath.Validate(root);
-        var hasRoot = Directory.Exists(root);
-        _view = new(new CGRect(0, 0, Width, height + (hasRoot ? TreeHeight : 0)));
+        _root = string.IsNullOrEmpty(root) ? null : Path.GetFullPath(root);
+        _view = new(new CGRect(0, 0, Width, _baseHeight));
 
         _label = NSTextField.CreateLabel("Folder name:");
         _label.Frame = new(0, LabelOffset, LabelWidth, LabelHeight);
@@ -104,29 +120,6 @@ internal sealed partial class MacFolderDialogAccessory : IDisposable
         _entry.Changed += EntryChanged;
         _panel.SelectionDidChange += SelectionChanged;
         _panel.DidChangeToDirectory += DirectoryChanged;
-        if (!hasRoot)
-        {
-            return;
-        }
-
-        try
-        {
-            _rootTree = MacFolderDialogRootTree.Create(panel, root, showHidden);
-            _rootTree.View.Frame = new(0, height, Width, TreeHeight);
-            _view.AddSubview(_rootTree.View);
-        }
-        catch
-        {
-            _rootTree?.Dispose();
-            _panel.DidChangeToDirectory -= DirectoryChanged;
-            _panel.SelectionDidChange -= SelectionChanged;
-            _entry.Changed -= EntryChanged;
-            _places?.Dispose();
-            _entry.Dispose();
-            _label.Dispose();
-            _view.Dispose();
-            throw;
-        }
     }
 
     /// <inheritdoc />
@@ -136,6 +129,7 @@ internal sealed partial class MacFolderDialogAccessory : IDisposable
         _panel.DidChangeToDirectory -= DirectoryChanged;
         _entry.Changed -= EntryChanged;
         _panel.AccessoryView = null;
+        _rootProbe?.Dispose();
         _rootTree?.Dispose();
         _places?.Dispose();
         _entry.Dispose();
@@ -148,7 +142,37 @@ internal sealed partial class MacFolderDialogAccessory : IDisposable
     {
         _panel.AccessoryView = _view;
         NativeMethods.SetAccessoryViewDisclosed(_panel.Handle, ObjCRuntime.Selector.GetHandle("setAccessoryViewDisclosed:"), 1);
+        if (!_probeStarted && _root is not null)
+        {
+            _probeStarted = true;
+            _rootProbe = new(_root);
+        }
+
         GC.KeepAlive(_panel);
+    }
+
+    /// <summary>Delivers a completed root check on the AppKit thread.</summary>
+    internal void PumpRootProbe()
+    {
+        if (_rootProbe is null || !_rootProbe.TryTake(out var exists))
+        {
+            return;
+        }
+
+        _rootProbe.Dispose();
+        _rootProbe = null;
+        if (!exists)
+        {
+            return;
+        }
+
+        _rootTree = MacFolderDialogRootTree.Create(_panel, _root!, _showHidden);
+        _rootTree.View.Frame = new(0, _baseHeight, Width, TreeHeight);
+        _view.AddSubview(_rootTree.View);
+        _view.SetFrameSize(new(Width, _baseHeight + TreeHeight));
+        _panel.AccessoryView = null;
+        _panel.AccessoryView = _view;
+        NativeMethods.SetAccessoryViewDisclosed(_panel.Handle, ObjCRuntime.Selector.GetHandle("setAccessoryViewDisclosed:"), 1);
     }
 
     /// <summary>Checks callback failures and resolves the tentative selection.</summary>

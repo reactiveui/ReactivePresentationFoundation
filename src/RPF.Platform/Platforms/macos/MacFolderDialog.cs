@@ -160,13 +160,7 @@ internal static class MacFolderDialog
 
         var pump = new FolderDialogModalPump(
             static () => true,
-            () =>
-            {
-                accessory.ThrowIfFailed();
-                PresentationRuntime.PumpApplicationWindows();
-                MacWindow.PumpEvents();
-                accessory.ThrowIfFailed();
-            },
+            () => PumpPanel(accessory, completion, ownerClosed),
             () => frame.Continue = false,
             ownerClosed);
         var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(PumpInterval) };
@@ -212,5 +206,23 @@ internal static class MacFolderDialog
                 }
             }
         }
+    }
+
+    /// <summary>Processes one panel tick and delivers a pending root check.</summary>
+    /// <param name="accessory">The panel accessory.</param>
+    /// <param name="completion">The native panel completion.</param>
+    /// <param name="ownerClosed">The owner closure signal.</param>
+    private static void PumpPanel(MacFolderDialogAccessory accessory, FolderDialogCompletion completion, CancellationToken ownerClosed)
+    {
+        accessory.ThrowIfFailed();
+        PresentationRuntime.PumpApplicationWindows();
+        MacWindow.PumpEvents();
+        accessory.ThrowIfFailed();
+        if (completion.Completed || ownerClosed.IsCancellationRequested)
+        {
+            return;
+        }
+
+        accessory.PumpRootProbe();
     }
 }
