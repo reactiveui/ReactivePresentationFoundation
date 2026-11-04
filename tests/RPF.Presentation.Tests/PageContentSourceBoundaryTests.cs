@@ -1,0 +1,27 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+using System.Windows.Documents;
+
+namespace RPF.Presentation.Tests;
+
+/// <summary>Verifies that external page loading remains an explicit implementation boundary.</summary>
+public sealed class PageContentSourceBoundaryTests
+{
+    /// <summary>Verifies external loading fails explicitly instead of reporting an empty or successful page.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task ExternalSourceRequestsFailExplicitlyUntilLoadingIsImplemented()
+    {
+        var content = new PageContent { Source = new("https://example.test/page.fpage") };
+        var completed = false;
+        content.GetPageRootCompleted += (_, _) => completed = true;
+        await Assert.That(() => content.GetPageRoot(false)).Throws<NotSupportedException>();
+        await Assert.That(() => content.GetPageRoot(true)).Throws<NotSupportedException>();
+        await Assert.That(() => content.GetPageRootAsync(false)).Throws<NotSupportedException>();
+        await Assert.That(() => content.GetPageRootAsync(true)).Throws<NotSupportedException>();
+        await Assert.That(completed).IsFalse();
+        content.Source = null!;
+        await Assert.That(content.GetPageRoot(false)).IsNull();
+    }
+}
