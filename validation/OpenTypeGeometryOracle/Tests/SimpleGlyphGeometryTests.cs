@@ -9,7 +9,7 @@ using FontPoint = RPF.FontOracle.ControlledTrueTypeFont.FontPoint;
 namespace RPF.FontOracle;
 
 /// <summary>Checks the same internal adapter against genuine and portable geometry objects.</summary>
-public sealed class PolygonGeometryTests
+public sealed partial class SimpleGlyphGeometryTests
 {
     /// <summary>Gets explicit bounds sufficient for the controlled complete font.</summary>
     private static OpenTypeGlyphGraph.ReadLimits Limits => new(0x10, 0x100, 0x10, 0x100, 0x10);
@@ -34,7 +34,7 @@ public sealed class PolygonGeometryTests
     [Arguments(16_384, -200, -123, -70, 16777217D)]
     public async Task CreatesFrozenClosedPolygon(int units, int horizontal, int vertical, int bearing, double em)
     {
-        var geometry = OpenTypePolygonGeometry.Read(ControlledTrueTypeFont.Create(units, horizontal, vertical, bearing), 1, em, Limits);
+        var geometry = OpenTypeSimpleGlyphGeometry.Read(ControlledTrueTypeFont.Create(units, horizontal, vertical, bearing), 1, em, Limits);
         await Assert.That(geometry.IsFrozen).IsTrue();
         await Assert.That(geometry.FillRule).IsEqualTo(FillRule.Nonzero);
         var path = PathGeometry.CreateFromGeometry(geometry);
@@ -55,7 +55,7 @@ public sealed class PolygonGeometryTests
     [Test]
     public async Task CreatesEmptyGlyph()
     {
-        var geometry = OpenTypePolygonGeometry.Read(ControlledTrueTypeFont.Create(), 0x05, 1, Limits);
+        var geometry = OpenTypeSimpleGlyphGeometry.Read(ControlledTrueTypeFont.Create(), 0x05, 1, Limits);
         await Assert.That(geometry.IsFrozen).IsTrue();
         await Assert.That(geometry.Bounds.IsEmpty).IsTrue();
         await Assert.That(geometry.FillRule).IsEqualTo(FillRule.Nonzero);
@@ -74,7 +74,7 @@ public sealed class PolygonGeometryTests
     [Arguments(4, 2, 2)]
     public async Task AppliesPolygonContourEdgeRules(int variant, int figureCount, int lineCount)
     {
-        var geometry = OpenTypePolygonGeometry.Read(ControlledTrueTypeFont.Create(polygonVariant: variant), 1, ControlledTrueTypeFont.UnitsPerEm, Limits);
+        var geometry = OpenTypeSimpleGlyphGeometry.Read(ControlledTrueTypeFont.Create(polygonVariant: variant), 1, ControlledTrueTypeFont.UnitsPerEm, Limits);
         var path = PathGeometry.CreateFromGeometry(geometry);
         await Assert.That(path.Figures.Count).IsEqualTo(figureCount);
         if (figureCount == 0)
@@ -98,18 +98,17 @@ public sealed class PolygonGeometryTests
         await Assert.That(points[1]).IsEqualTo(new(0x10E, -0x64));
     }
 
-    /// <summary>Checks unsupported outline policies fail explicitly before publication.</summary>
-    /// <param name="glyph">The curve or composite glyph index.</param>
+    /// <summary>Checks unsupported composite policies fail explicitly before publication.</summary>
+    /// <param name="glyph">The composite glyph index.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    [Arguments(2)]
     [Arguments(3)]
     [Arguments(4)]
     [Arguments(6)]
-    public async Task RejectsCurvesAndComposites(int glyph)
+    public async Task RejectsComposites(int glyph)
     {
         var bytes = ControlledTrueTypeFont.Create();
-        await Assert.That(() => OpenTypePolygonGeometry.Read(bytes, glyph, 1, Limits)).Throws<NotSupportedException>();
+        await Assert.That(() => OpenTypeSimpleGlyphGeometry.Read(bytes, glyph, 1, Limits)).Throws<NotSupportedException>();
     }
 
     /// <summary>Checks unsupported sizes fail before reading a font.</summary>
@@ -125,7 +124,7 @@ public sealed class PolygonGeometryTests
     [Arguments(double.Epsilon)]
     public async Task RejectsUnsupportedSize(double size)
     {
-        await Assert.That(() => OpenTypePolygonGeometry.Read([], 1, size, Limits)).Throws<ArgumentOutOfRangeException>();
+        await Assert.That(() => OpenTypeSimpleGlyphGeometry.Read([], 1, size, Limits)).Throws<ArgumentOutOfRangeException>();
     }
 
     /// <summary>Checks a representable size whose em scale underflows is rejected.</summary>
@@ -134,7 +133,7 @@ public sealed class PolygonGeometryTests
     public async Task RejectsUnderflowedScale()
     {
         var bytes = ControlledTrueTypeFont.Create();
-        await Assert.That(() => OpenTypePolygonGeometry.Read(bytes, 1, float.Epsilon, Limits)).Throws<ArgumentOutOfRangeException>();
+        await Assert.That(() => OpenTypeSimpleGlyphGeometry.Read(bytes, 1, float.Epsilon, Limits)).Throws<ArgumentOutOfRangeException>();
     }
 
     /// <summary>Checks no nonfinite coordinate is published even with a finite float size.</summary>
@@ -143,7 +142,7 @@ public sealed class PolygonGeometryTests
     public async Task RejectsCoordinateOverflow()
     {
         var bytes = ControlledTrueTypeFont.Create(0x10);
-        await Assert.That(() => OpenTypePolygonGeometry.Read(bytes, 1, float.MaxValue, Limits)).Throws<InvalidDataException>();
+        await Assert.That(() => OpenTypeSimpleGlyphGeometry.Read(bytes, 1, float.MaxValue, Limits)).Throws<InvalidDataException>();
     }
 
     /// <summary>Checks accumulated raw integers outside the verified native range are rejected before output.</summary>
@@ -154,7 +153,7 @@ public sealed class PolygonGeometryTests
         const int pointCount = 0x10000;
         var bytes = ControlledTrueTypeFont.Create(bearing: short.MinValue, accumulatedPointCount: pointCount);
         var limits = Limits with { MaximumPoints = pointCount };
-        await Assert.That(() => OpenTypePolygonGeometry.Read(bytes, 1, ControlledTrueTypeFont.UnitsPerEm, limits)).Throws<NotSupportedException>();
+        await Assert.That(() => OpenTypeSimpleGlyphGeometry.Read(bytes, 1, ControlledTrueTypeFont.UnitsPerEm, limits)).Throws<NotSupportedException>();
     }
 
     /// <summary>Rejects an ordinary polygon whose origin correction would invoke native signed-word wrapping.</summary>
@@ -163,7 +162,7 @@ public sealed class PolygonGeometryTests
     public async Task RejectsCorrectedCoordinatesOutsideVerifiedRange()
     {
         var bytes = ControlledTrueTypeFont.Create(bearing: short.MaxValue);
-        await Assert.That(() => OpenTypePolygonGeometry.Read(bytes, 1, 1, Limits)).Throws<NotSupportedException>();
+        await Assert.That(() => OpenTypeSimpleGlyphGeometry.Read(bytes, 1, 1, Limits)).Throws<NotSupportedException>();
     }
 
     /// <summary>Checks inclusive raw and corrected signed-word limits remain supported.</summary>
@@ -179,7 +178,7 @@ public sealed class PolygonGeometryTests
     public async Task AcceptsInclusiveCoordinateBoundaries(int horizontal, int vertical, int bearing)
     {
         var bytes = ControlledTrueTypeFont.Create(horizontalOffset: horizontal, verticalOffset: vertical, bearing: bearing);
-        var geometry = OpenTypePolygonGeometry.Read(bytes, 1, ControlledTrueTypeFont.UnitsPerEm, Limits);
+        var geometry = OpenTypeSimpleGlyphGeometry.Read(bytes, 1, ControlledTrueTypeFont.UnitsPerEm, Limits);
         await Assert.That(geometry.IsFrozen).IsTrue();
         var figure = PathGeometry.CreateFromGeometry(geometry).Figures[0];
         await Assert.That(figure.StartPoint).IsEqualTo(new(bearing, -vertical));
@@ -205,9 +204,9 @@ public sealed class PolygonGeometryTests
             _ => [new(0, 0, true), new(-1, 0, true), new(1, 0, true)],
         };
         var bytes = ControlledTrueTypeFont.Create(bearing: kind == 0x04 ? short.MinValue : 0, curve: new(string.Empty, null, null, points, true));
-        await Assert.That(() => OpenTypePolygonGeometry.Read(bytes, 1, 1, Limits)).Throws<NotSupportedException>();
+        await Assert.That(() => OpenTypeSimpleGlyphGeometry.Read(bytes, 1, 1, Limits)).Throws<NotSupportedException>();
         var correctedOverflow = ControlledTrueTypeFont.Create(bearing: 0x7E70);
-        await Assert.That(() => OpenTypePolygonGeometry.Read(correctedOverflow, 1, 1, Limits)).Throws<NotSupportedException>();
+        await Assert.That(() => OpenTypeSimpleGlyphGeometry.Read(correctedOverflow, 1, 1, Limits)).Throws<NotSupportedException>();
     }
 
     /// <summary>Checks input validation and bounded decoding are preserved by integration.</summary>
@@ -216,11 +215,11 @@ public sealed class PolygonGeometryTests
     public async Task PreservesMalformedIndexAndBudgetFailures()
     {
         var bytes = ControlledTrueTypeFont.Create();
-        await Assert.That(static () => OpenTypePolygonGeometry.Read([], 1, 1, Limits)).Throws<InvalidDataException>();
-        await Assert.That(() => OpenTypePolygonGeometry.Read(bytes, -1, 1, Limits)).Throws<ArgumentOutOfRangeException>();
-        await Assert.That(() => OpenTypePolygonGeometry.Read(bytes, ControlledTrueTypeFont.GlyphCount, 1, Limits)).Throws<ArgumentOutOfRangeException>();
-        await Assert.That(() => OpenTypePolygonGeometry.Read(bytes, 1, 1, Limits with { MaximumPoints = 0x02 })).Throws<InvalidDataException>();
-        await Assert.That(() => OpenTypePolygonGeometry.Read(bytes, 1, 1, Limits with { MaximumGlyphs = 0 })).Throws<ArgumentOutOfRangeException>();
+        await Assert.That(static () => OpenTypeSimpleGlyphGeometry.Read([], 1, 1, Limits)).Throws<InvalidDataException>();
+        await Assert.That(() => OpenTypeSimpleGlyphGeometry.Read(bytes, -1, 1, Limits)).Throws<ArgumentOutOfRangeException>();
+        await Assert.That(() => OpenTypeSimpleGlyphGeometry.Read(bytes, ControlledTrueTypeFont.GlyphCount, 1, Limits)).Throws<ArgumentOutOfRangeException>();
+        await Assert.That(() => OpenTypeSimpleGlyphGeometry.Read(bytes, 1, 1, Limits with { MaximumPoints = 0x02 })).Throws<InvalidDataException>();
+        await Assert.That(() => OpenTypeSimpleGlyphGeometry.Read(bytes, 1, 1, Limits with { MaximumGlyphs = 0 })).Throws<ArgumentOutOfRangeException>();
     }
 
     /// <summary>Reads explicit polygon endpoints from either geometry implementation.</summary>

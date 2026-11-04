@@ -184,19 +184,22 @@ public sealed partial class OutlineOracleTests
             var directory = Path.Combine(Path.GetTempPath(), $"rpf-outline-{Guid.NewGuid():N}");
             _ = Directory.CreateDirectory(directory);
             _path = Path.Combine(directory, "fixture.ttf");
-            var bytes = ControlledTrueTypeFont.Create(
+            Bytes = ControlledTrueTypeFont.Create(
                 units,
                 horizontal,
                 vertical,
                 bearing,
                 polygonVariant: variant,
                 curve: new(Guid.NewGuid().ToString("N"), curvePoints, curveEnds));
-            File.WriteAllBytes(_path, bytes);
+            File.WriteAllBytes(_path, Bytes);
             FixtureFileLifetime.CreatedPaths.Add(_path);
             Face = new(new Uri(_path));
         }
 
         /// <summary>Gets the genuine WPF font face.</summary>
         internal GlyphTypeface Face { get; }
+
+        /// <summary>Gets the same complete font bytes used by native and managed adapters.</summary>
+        internal byte[] Bytes { get; }
     }
 }

@@ -1,25 +1,26 @@
-# Bounded TrueType polygon geometry
+# Bounded TrueType simple glyph geometry
 
-`OpenTypePolygonGeometry` is an internal integration of the validated SFNT metrics
+`OpenTypeSimpleGlyphGeometry` is an internal integration of the validated SFNT metrics
 and raw glyph readers with real `StreamGeometry`. It supports absent glyph data,
-zero-contour glyphs and simple contours whose stored points are all on-curve.
+zero-contour glyphs and simple contours containing lines and quadratic curves.
 Raw x/y and horizontally corrected x must all remain in **-32768..32767**, inclusive;
 values outside this verified range fail with `NotSupportedException` before output.
 It produces frozen, closed, filled figures with nonzero winding; singleton contours
 are omitted, matching the native observation. Two-point contours are retained. Explicit raw
-glyph budgets also bound output commands: each stored point contributes at most
-one begin/line command. No public API or inventory entry is completed by this work.
+glyph budgets also bound intermediate storage and output: design-space point/contour
+storage is limited to the decoded counts, and emitted line/cubic segments never
+exceed the decoded point count. No public API or inventory entry is completed by this work.
 
 The adapter reads metrics and glyphs from the same complete font bytes. It uses
 the declared glyph `xMin` minus its horizontal left side bearing as the x-origin
 correction. It casts the rendering em size to `float`, divides by units per em in
 single precision, multiplies the corrected design coordinates in single precision,
-inverts y about the baseline, then widens the coordinates to `double`. Integer
-origin subtraction and negation widen to `long`; range validation uses widened
+inverts y about the baseline, then widens the coordinates to `double`. Exact
+design-space implied points are computed before scaling. Range validation uses widened
 arithmetic before output, so extreme accumulated raw coordinates cannot bypass
 the signed-word restriction by integer wrapping.
 
-Curves and every composite glyph fail with `NotSupportedException`. Composite
+Every composite glyph fails with `NotSupportedException`. Composite
 `ROUND_XY_TO_GRID` rounds offsets in design units in the observed WPF outline path;
 `USE_MY_METRICS` can change the outline origin without changing WPF's public raw
 left side bearing. Neither policy is substituted with the existing mathematical
@@ -56,18 +57,25 @@ copies DirectWrite's float line/cubic coordinates into double geometry points;
 it does not define quadratic conversion. For a quadratic control `(251, 501)`
 between `(50, 0)` and `(451, 0)`, at em size 1000 the observed first native cubic
 control is `(184, -333.999969482421875)`. An exact managed quadratic conversion
-would differ. The conversion/rounding order belongs to DirectWrite and has not been
-reproduced reliably from primary source. The adapter therefore rejects curves.
+would differ. Primary WPF source does not specify the conversion/rounding order;
+the bounded simple-curve implementation is justified by controlled native observations.
 The [pinned managed entry point](https://github.com/dotnet/wpf/blob/v10.0.13/src/Microsoft.DotNet.Wpf/src/PresentationCore/System/Windows/Media/GlyphTypeface.cs)
 also leaves `hintingEmSize` unused for `GetGlyphOutline`.
 
 An expanded empirical oracle now checks 79 independently declared/deterministic
 contours across four units/em values and seven rendering sizes (2212 native
-geometries). For the tested cases, cubic controls match separately rounded float
+geometries), plus three mixed multi-contour arrangements over the same matrix
+(84 more). For the tested cases, cubic controls match separately rounded float
 products `endpoint * third + control * complement`, with `third = 1F / 3` and
 `complement = 1F - third`; using `2F / 3` differs. Implied points are formed in
 design space before float scaling. This is observed DirectWrite behavior, not a
-Microsoft-specified rounding contract, and production curve support remains rejected.
+Microsoft-specified rounding contract. Within the supported range, every actual
+production adapter figure and ordered line/cubic command is also compared directly
+with native output; cases outside the range assert explicit rejection. Mixed-contour
+cases include glyph-wide minima in omitted singleton contours and multiple curve figures.
+Fixed native coordinate goldens additionally exercise the portable RPF geometry path.
+This establishes the documented internal subset, not universal DirectWrite precision,
+public outline, geometry-bounds, hinting or rendered-pixel parity.
 
 Extrema also reveal native signed-word wrapping after horizontal origin correction.
 An ordinary polygon with LSB 32767 wraps its next corrected x 33167 to -32369
@@ -83,7 +91,7 @@ regressions pin that restriction.
 Run the genuine Windows oracle and the shared adapter cases:
 
 ```powershell
-dotnet run --project validation/OpenTypeGeometryOracle/Genuine/Genuine.csproj
+dotnet run --project validation/OpenTypeGeometryOracle/Genuine/Genuine.csproj -c Release
 ```
 
 Run the shared cases with RPF geometry after building PresentationCore Release:
@@ -101,11 +109,11 @@ source-link the internal adapter and readers so tests exercise the same code
 against genuine and RPF geometry without adding public surface or friend assemblies.
 Coverage settings include the source-linked adapter in `Portable.dll`.
 
-Windows verification: genuine 68/68, RPF portable 40/40; the adapter has 100% line
-coverage (38/38) and branch coverage (40/40) via TUnit/MTP Cobertura and the
+Windows verification: genuine 78/78, RPF portable 46/46; the adapter has 100% line
+coverage (51/51) and branch coverage (40/40) via TUnit/MTP Cobertura and the
 TUnit MCP coverage query.
 PresentationCore Release net10.0 and net11.0 build with zero warnings/errors.
-Linux verification: the same portable Release executable passes 40/40 on
+Linux verification: the same portable Release executable passes 46/46 on
 Fedora 45 x64 under WSL, using `/opt/rpf/dotnet/dotnet`. This verifies execution
 against RPF geometry on Linux; it is not a Linux source-build claim. No macOS
 host was available; this batch makes no platform-wide parity or Native AOT

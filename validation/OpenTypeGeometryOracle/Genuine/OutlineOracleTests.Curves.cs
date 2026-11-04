@@ -22,6 +22,12 @@ public sealed partial class OutlineOracleTests
     /// <summary>The midpoint divisor.</summary>
     private const float MidpointDivisor = 2F;
 
+    /// <summary>The nonbinary fractional rendering size.</summary>
+    private const double SmallRenderingSize = 0.1;
+
+    /// <summary>The exactly representable fractional rendering size.</summary>
+    private const double FractionalRenderingSize = 17.25;
+
     /// <summary>Checks explicit and implied curve commands across signs, closures and float scales.</summary>
     /// <param name="units">The independently varied font design scale.</param>
     /// <returns>The asynchronous assertions.</returns>
@@ -47,10 +53,12 @@ public sealed partial class OutlineOracleTests
         foreach (var points in cases)
         {
             var font = new FixtureFont(units: units, curvePoints: points);
+            var origin = CurveOrigin(points);
             foreach (var size in sizes)
             {
                 var actual = PathGeometry.CreateFromGeometry(font.Face.GetGlyphOutline(0x02, size, double.NaN));
-                var expected = PredictCurve(points, (float)size / units);
+                await AssertManagedGeometry(font.Bytes, actual, size, origin, points);
+                var expected = PredictCurve(points, (float)size / units, origin);
                 await Assert.That(actual.Figures.Count).IsEqualTo(expected.Count == 0 ? 0 : 1);
                 if (expected.Count == 0)
                 {
@@ -65,6 +73,52 @@ public sealed partial class OutlineOracleTests
                 for (var command = 0; command < commands.Count; command++)
                 {
                     await Assert.That(commands[command]).IsEqualTo(expected[command + 1]);
+                }
+            }
+        }
+    }
+
+    /// <summary>Checks a single glyph origin across mixed retained and omitted contours.</summary>
+    /// <param name="units">The independently varied font design scale.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(16)]
+    [Arguments(1000)]
+    [Arguments(2048)]
+    [Arguments(16_384)]
+    public async Task EmpiricalMultiContourPredictionMatchesNative(int units)
+    {
+        foreach (var contours in MultiContourCases())
+        {
+            var points = new List<FontPoint>();
+            var ends = new List<ushort>();
+            foreach (var contour in contours)
+            {
+                points.AddRange(contour);
+                ends.Add(checked((ushort)(points.Count - 1)));
+            }
+
+            var raw = points.ToArray();
+            var font = new FixtureFont(units: units, curvePoints: raw, curveEnds: ends.ToArray());
+            var origin = CurveOrigin(raw);
+            foreach (var size in RenderingSizes(units))
+            {
+                var path = PathGeometry.CreateFromGeometry(font.Face.GetGlyphOutline(0x02, size, 0));
+                await AssertManagedGeometry(font.Bytes, path, size, origin, raw);
+                var expected = new List<List<CurveCommand>>();
+                foreach (var contour in contours)
+                {
+                    var prediction = PredictCurve(contour, (float)size / units, origin);
+                    if (prediction.Count != 0)
+                    {
+                        expected.Add(prediction);
+                    }
+                }
+
+                await Assert.That(path.Figures.Count).IsEqualTo(expected.Count);
+                for (var figure = 0; figure < expected.Count; figure++)
+                {
+                    await AssertPredictedFigure(path.Figures[figure], expected[figure]);
                 }
             }
         }
@@ -115,8 +169,9 @@ public sealed partial class OutlineOracleTests
     /// <summary>Predicts native float-scaled contour commands without invoking production readers.</summary>
     /// <param name="source">The independently declared raw contour.</param>
     /// <param name="scale">The native float em scale.</param>
+    /// <param name="origin">The independently computed glyph-wide horizontal origin.</param>
     /// <returns>A begin record followed by explicit line/cubic commands.</returns>
-    private static List<CurveCommand> PredictCurve(FontPoint[] source, float scale)
+    private static List<CurveCommand> PredictCurve(FontPoint[] source, float scale, int origin)
     {
         if (source.Length == 1)
         {
@@ -124,13 +179,6 @@ public sealed partial class OutlineOracleTests
         }
 
         var points = DesignCurve(source);
-        var origin = source[0].X;
-        foreach (var point in source)
-        {
-            origin = Math.Min(origin, point.X);
-        }
-
-        origin -= 0x32;
 
         var start = points[0];
         var index = 1;
@@ -173,6 +221,102 @@ public sealed partial class OutlineOracleTests
 
         return commands;
     }
+
+    /// <summary>Computes the independent glyph-wide horizontal origin.</summary>
+    /// <param name="points">Every raw point in the glyph.</param>
+    /// <returns>The raw minimum minus the glyph-two side bearing.</returns>
+    private static int CurveOrigin(FontPoint[] points)
+    {
+        var minimum = points[0].X;
+        foreach (var point in points)
+        {
+            minimum = Math.Min(minimum, point.X);
+        }
+
+        return minimum - 0x32;
+    }
+
+    /// <summary>Compares every native figure command against the independent prediction.</summary>
+    /// <param name="figure">The native figure.</param>
+    /// <param name="expected">The predicted begin and segment commands.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    private static async Task AssertPredictedFigure(PathFigure figure, List<CurveCommand> expected)
+    {
+        await Assert.That(figure.StartPoint).IsEqualTo(expected[0].End);
+        await Assert.That(figure.IsClosed).IsTrue();
+        var commands = NativeCommands(figure);
+        await Assert.That(commands.Count).IsEqualTo(expected.Count - 1);
+        for (var command = 0; command < commands.Count; command++)
+        {
+            await Assert.That(commands[command]).IsEqualTo(expected[command + 1]);
+        }
+    }
+
+    /// <summary>Compares actual production adapter coordinates with native output, including explicit range rejection.</summary>
+    /// <param name="bytes">The identical complete font used by the native face.</param>
+    /// <param name="native">The observed native path.</param>
+    /// <param name="size">The native rendering size.</param>
+    /// <param name="origin">The independently computed metric origin.</param>
+    /// <param name="points">All raw glyph points.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    private static async Task AssertManagedGeometry(byte[] bytes, PathGeometry native, double size, int origin, FontPoint[] points)
+    {
+        var limits = new OpenTypeGlyphGraph.ReadLimits(1, points.Length, 0, 0, 0);
+        foreach (var point in points)
+        {
+            var corrected = point.X - origin;
+            if (corrected is < short.MinValue or > short.MaxValue)
+            {
+                await Assert.That(() => OpenTypeSimpleGlyphGeometry.Read(bytes, 0x02, size, limits)).Throws<NotSupportedException>();
+                return;
+            }
+        }
+
+        var geometry = OpenTypeSimpleGlyphGeometry.Read(bytes, 0x02, size, limits);
+        await Assert.That(geometry.IsFrozen).IsTrue();
+        var managed = PathGeometry.CreateFromGeometry(geometry);
+        await Assert.That(managed.FillRule).IsEqualTo(native.FillRule);
+        await Assert.That(managed.Figures.Count).IsEqualTo(native.Figures.Count);
+        for (var index = 0; index < native.Figures.Count; index++)
+        {
+            var expected = native.Figures[index];
+            var actual = managed.Figures[index];
+            await Assert.That(actual.StartPoint).IsEqualTo(expected.StartPoint);
+            await Assert.That(actual.IsClosed).IsEqualTo(expected.IsClosed);
+            await Assert.That(actual.IsFilled).IsEqualTo(expected.IsFilled);
+            var expectedCommands = NativeCommands(expected);
+            var actualCommands = NativeCommands(actual);
+            await Assert.That(actualCommands.Count).IsEqualTo(expectedCommands.Count);
+            for (var command = 0; command < expectedCommands.Count; command++)
+            {
+                await Assert.That(actualCommands[command]).IsEqualTo(expectedCommands[command]);
+            }
+        }
+    }
+
+    /// <summary>Declares mixed contours with a global minimum outside the first retained figure.</summary>
+    /// <returns>The independent multi-contour raw point arrays.</returns>
+    private static FontPoint[][][] MultiContourCases() =>
+    [
+        [
+            [new(0x32, 0, true), new(0xFB, 0x1F5, false), new(0x1C3, 0, true)],
+            [new(-0x401, -0x101, false), new(-0x201, 0x301, false), new(-0x101, -0x301, false)],
+        ],
+        [
+            [new(-0x801, 0x101, true)],
+            [new(0x32, 0, false), new(0xFB, 0x1F5, true), new(0x1C3, 0, false)],
+            [new(-0x401, -0x101, false)],
+        ],
+        [
+            [new(-0x401, -0x101, false), new(-0x201, 0x301, false)],
+            [new(0x32, 0, false), new(0xFB, 0x1F5, true), new(0x1C3, 0, false), new(0x1FF, -0x101, true)],
+        ],
+    ];
+
+    /// <summary>Varies fractional rendering sizes and adjacent float integer boundaries.</summary>
+    /// <param name="units">The independently varied design scale.</param>
+    /// <returns>The rendering sizes.</returns>
+    private static double[] RenderingSizes(int units) => [SmallRenderingSize, 1, 0x0D, FractionalRenderingSize, units, 0xFFFFFF, 0x1000001];
 
     /// <summary>Tests separately rounded weighted products using complementary float thirds.</summary>
     /// <param name="commands">The predicted commands.</param>
