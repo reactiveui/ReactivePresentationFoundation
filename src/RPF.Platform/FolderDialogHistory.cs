@@ -25,11 +25,12 @@ internal sealed class FolderDialogHistory
     /// <param name="client">The identifier captured before the dialog is shown.</param>
     /// <param name="names">The tentative selection.</param>
     /// <param name="accept">The selection callback.</param>
+    /// <param name="ownerClosed">The token that signals committed owner closure.</param>
     /// <returns>Whether the selection was accepted.</returns>
-    internal bool TryAccept(Guid? client, string[] names, Func<string[], bool> accept)
+    internal bool TryAccept(Guid? client, string[] names, Func<string[], bool> accept, CancellationToken ownerClosed = default)
     {
         ArgumentNullException.ThrowIfNull(accept);
-        if (!accept(names))
+        if (ownerClosed.IsCancellationRequested || !accept(names) || ownerClosed.IsCancellationRequested)
         {
             return false;
         }

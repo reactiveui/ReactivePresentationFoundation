@@ -102,6 +102,56 @@ public sealed class FolderDialogHistoryTests
         await Assert.That(history.ChooseInitial(client, string.Empty, folders.Fallback)).IsEqualTo(folders.Initial);
     }
 
+    /// <summary>Closing the owner during acceptance never persists the tentative location.</summary>
+    /// <param name="accept">Whether the selection callback accepts the value.</param>
+    /// <returns>The assertions.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task OwnerCloseDuringCallbackDoesNotUpdateHistory(bool accept)
+    {
+        using var folders = new TestFolders();
+        using var closed = new CancellationTokenSource();
+        var history = new FolderDialogHistory();
+        var client = Guid.NewGuid();
+        history.Remember(client, [folders.Remembered]);
+        var called = false;
+        var result = history.TryAccept(
+            client,
+            [folders.Initial],
+            _ =>
+            {
+                called = true;
+                closed.Cancel();
+                return accept;
+            },
+            closed.Token);
+
+        await Assert.That(called).IsTrue();
+        await Assert.That(result).IsFalse();
+        await Assert.That(history.ChooseInitial(client, string.Empty, folders.Fallback)).IsEqualTo(folders.Remembered);
+    }
+
+    /// <summary>An already closed owner prevents the callback from running.</summary>
+    /// <returns>The assertions.</returns>
+    [Test]
+    public async Task ClosedOwnerSkipsAcceptance()
+    {
+        using var folders = new TestFolders();
+        var called = false;
+        var result = new FolderDialogHistory().TryAccept(
+            Guid.NewGuid(),
+            [folders.Initial],
+            _ =>
+            {
+                called = true;
+                return true;
+            },
+            new(true));
+        await Assert.That(called).IsFalse();
+        await Assert.That(result).IsFalse();
+    }
+
     /// <summary>Accepted selections survive a fresh history instance, while rejected selections do not.</summary>
     /// <returns>The assertion task.</returns>
     [Test]

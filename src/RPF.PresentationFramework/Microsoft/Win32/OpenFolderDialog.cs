@@ -108,8 +108,22 @@ public sealed class OpenFolderDialog : CommonItemDialog
 
     /// <summary>Invokes the registered platform service with the current owner and acceptance transaction.</summary>
     /// <returns>Whether the service accepted a selection.</returns>
-    private bool ShowPlatformDialog() => (RPF.Presentation.PresentationRuntime.FolderDialogService
-        ?? throw new InvalidOperationException("Register a folder-dialog service before showing a folder dialog on this platform."))
-        .Show(this, DialogOwner, TryAccept);
+    private bool ShowPlatformDialog()
+    {
+        var service = RPF.Presentation.PresentationRuntime.FolderDialogService
+            ?? throw new InvalidOperationException("Register a folder-dialog service before showing a folder dialog on this platform.");
+        if (service is not RPF.Presentation.ICancellableFolderDialogService cancellable)
+        {
+            return service.Show(this, DialogOwner, TryAccept);
+        }
+
+        if (DialogOwner is null)
+        {
+            return cancellable.Show(this, null, TryAccept, CancellationToken.None);
+        }
+
+        using var owner = new FolderDialogOwnerCancellation(DialogOwner);
+        return !owner.Token.IsCancellationRequested && cancellable.Show(this, DialogOwner, TryAccept, owner.Token) && !owner.Token.IsCancellationRequested;
+    }
 }
 #nullable restore annotations

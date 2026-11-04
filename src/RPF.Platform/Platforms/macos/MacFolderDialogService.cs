@@ -8,10 +8,13 @@ namespace RPF.Platform.MacOS;
 
 /// <summary>Connects folder dialogs to the Cocoa window backend that owns their windows.</summary>
 /// <param name="backend">The backend registered with the presentation host.</param>
-internal sealed class MacFolderDialogService(MacNativeWindowBackend backend) : IFolderDialogService
+internal sealed class MacFolderDialogService(MacNativeWindowBackend backend) : ICancellableFolderDialogService
 {
     /// <inheritdoc />
-    public bool Show(OpenFolderDialog dialog, Window? owner, Func<string[], bool> acceptSelection)
+    public bool Show(OpenFolderDialog dialog, Window? owner, Func<string[], bool> acceptSelection) => Show(dialog, owner, acceptSelection, CancellationToken.None);
+
+    /// <inheritdoc />
+    public bool Show(OpenFolderDialog dialog, Window? owner, Func<string[], bool> acceptSelection, CancellationToken ownerClosed)
     {
         NSWindow? cocoaOwner = null;
         if (owner is not null)
@@ -24,6 +27,6 @@ internal sealed class MacFolderDialogService(MacNativeWindowBackend backend) : I
             cocoaOwner = window;
         }
 
-        return MacFolderDialog.Show(dialog, cocoaOwner, acceptSelection);
+        return MacFolderDialog.Show(dialog, cocoaOwner, acceptSelection, ownerClosed);
     }
 }

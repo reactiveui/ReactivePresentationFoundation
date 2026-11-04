@@ -22,14 +22,20 @@ internal static class MacFolderDialog
     /// <param name="model">The dialog options.</param>
     /// <param name="owner">The optional Cocoa owner.</param>
     /// <param name="tryAccept">The transaction that publishes and validates a selection.</param>
+    /// <param name="ownerClosed">The token signalled when the managed owner commits to closing.</param>
     /// <returns>Whether a selection was accepted.</returns>
-    internal static bool Show(OpenFolderDialog model, NSWindow? owner, Func<string[], bool> tryAccept)
+    internal static bool Show(OpenFolderDialog model, NSWindow? owner, Func<string[], bool> tryAccept, CancellationToken ownerClosed)
     {
         ArgumentNullException.ThrowIfNull(model);
         ArgumentNullException.ThrowIfNull(tryAccept);
         if (!NSThread.IsMain)
         {
             throw new InvalidOperationException("A macOS folder dialog must be shown on the main thread.");
+        }
+
+        if (ownerClosed.IsCancellationRequested)
+        {
+            return false;
         }
 
         MacWindow.EnsureApplication();
@@ -52,29 +58,36 @@ internal static class MacFolderDialog
         var places = FolderDialogPlaces.Resolve(model.CustomPlaces);
         using var accessory = new MacFolderDialogAccessory(panel, model.FolderName, directory, places, model.Multiselect);
 
-        while (true)
+        while (!ownerClosed.IsCancellationRequested)
         {
             accessory.Attach();
-            var accepted = Run(panel, owner);
+            var accepted = Run(panel, owner, ownerClosed);
             accessory.ThrowIfFailed();
-            if (!accepted)
+            if (!accepted || ownerClosed.IsCancellationRequested)
             {
                 return false;
             }
 
             if (!accessory.TryResolve(out var names))
             {
+                if (ownerClosed.IsCancellationRequested)
+                {
+                    return false;
+                }
+
                 using var alert = new NSAlert { MessageText = "Path does not exist." };
                 _ = alert.RunModal();
                 continue;
             }
 
             FolderDialogSelection.ResolveLinks(names, model.DereferenceLinks);
-            if (History.TryAccept(client, names, tryAccept))
+            if (History.TryAccept(client, names, tryAccept, ownerClosed))
             {
                 return true;
             }
         }
+
+        return false;
     }
 
     /// <summary>Reads the complete set of selected local paths from the panel.</summary>
@@ -102,14 +115,17 @@ internal static class MacFolderDialog
     /// <summary>Runs a panel without starving the managed dispatcher.</summary>
     /// <param name="panel">The configured panel.</param>
     /// <param name="owner">The optional sheet owner.</param>
+    /// <param name="ownerClosed">The token signalled when the managed owner commits to closing.</param>
     /// <returns>Whether the user selected the accept button.</returns>
-    private static bool Run(NSOpenPanel panel, NSWindow? owner)
+    private static bool Run(NSOpenPanel panel, NSWindow? owner, CancellationToken ownerClosed)
     {
         var frame = new DispatcherFrame();
         var completion = new FolderDialogCompletion(() => frame.Continue = false);
+        using var registration = ownerClosed.Register(static state => ((DispatcherFrame)state!).Continue = false, frame);
         void Complete(nint result) => completion.Complete(result == (nint)NSModalResponse.OK);
 
         var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(PumpInterval) };
+        var started = false;
         timer.Tick += static (_, _) =>
         {
             PresentationRuntime.PumpApplicationWindows();
@@ -117,6 +133,12 @@ internal static class MacFolderDialog
         };
         try
         {
+            if (ownerClosed.IsCancellationRequested)
+            {
+                return false;
+            }
+
+            started = true;
             if (owner is null)
             {
                 panel.Begin(Complete);
@@ -130,14 +152,21 @@ internal static class MacFolderDialog
             Dispatcher.PushFrame(frame);
 
             // AppKit may still show a completed sheet until it is explicitly ordered out.
-            return completion.Finish(() => panel.OrderOut(null));
+            return completion.Finish(() => panel.OrderOut(null)) && !ownerClosed.IsCancellationRequested;
         }
         finally
         {
             timer.Stop();
-            if (!completion.Completed)
+            if (started && !completion.Completed)
             {
-                panel.Cancel(panel);
+                try
+                {
+                    panel.Cancel(panel);
+                }
+                finally
+                {
+                    panel.OrderOut(null);
+                }
             }
         }
     }
