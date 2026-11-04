@@ -11,6 +11,7 @@
   <ItemGroup>
     <Compile Include="../../../tests/RPF.Presentation.Tests/XpsFixedPageMaterializerTests.cs" Link="XpsFixedPageMaterializerTests.cs" />
     <Compile Include="../../../tests/RPF.Presentation.Tests/PageContentPackageSourceTests.cs" Link="PageContentPackageSourceTests.cs" />
+    <Compile Include="../../../tests/RPF.Presentation.Tests/DocumentReferencePackageSourceTests.cs" Link="DocumentReferencePackageSourceTests.cs" />
     <Compile Include="../../../tests/RPF.Presentation.Tests/DispatcherTestExecutor.cs" Link="DispatcherTestExecutor.cs" />
     <EmbeddedResource Include="../../../src/RPF.PresentationFramework/Documents/Schemas/s0schema.xsd" LogicalName="Oracle.s0schema.xsd" />
     <EmbeddedResource Include="../../../src/RPF.PresentationFramework/Documents/Schemas/rdkey.xsd" LogicalName="Oracle.rdkey.xsd" />

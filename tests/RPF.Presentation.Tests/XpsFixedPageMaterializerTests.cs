@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Collections;
 using System.IO;
 using System.IO.Packaging;
 using System.Reflection;
@@ -343,6 +344,14 @@ public sealed class XpsFixedPageMaterializerTests
         /// <summary>The absolute package URI.</summary>
         private readonly Uri _packageUri = new($"file:///materializer-{Guid.NewGuid():N}.xps");
 
+#if WPF_REFERENCE
+        /// <summary>The WPF loader's process-wide resource scope stack.</summary>
+        private readonly Stack<Hashtable> _wpfResourceScopes;
+
+        /// <summary>The scope depth before this fixture starts loading.</summary>
+        private readonly int _wpfResourceScopeCount;
+#endif
+
         /// <summary>Initializes a new instance of the <see cref="Fixture"/> class.</summary>
         /// <param name="markup">The fixed-page XML.</param>
         public Fixture(string markup)
@@ -362,6 +371,9 @@ public sealed class XpsFixedPageMaterializerTests
             PackageStore.AddPackage(_packageUri, _package);
 #if WPF_REFERENCE
             InitializeWpfSchema();
+            var loaderType = typeof(XamlReader).Assembly.GetType("System.Windows.Documents.XpsValidatingLoader", true)!;
+            _wpfResourceScopes = (Stack<Hashtable>)loaderType.GetField("_validResources", BindingFlags.Static | BindingFlags.NonPublic)!.GetValue(null)!;
+            _wpfResourceScopeCount = _wpfResourceScopes.Count;
             var preloaded = typeof(Visual).Assembly.GetType("MS.Internal.IO.Packaging.PreloadedPackages", true)!;
             _ = preloaded.GetMethod("AddPackage", BindingFlags.Static | BindingFlags.NonPublic, null, [typeof(Uri), typeof(Package)], null)!
                 .Invoke(null, [_packageUri, _package]);
@@ -375,6 +387,12 @@ public sealed class XpsFixedPageMaterializerTests
         /// <param name="name">The page's relative file name.</param>
         /// <param name="markup">The fixed-page XML.</param>
         public void AddPage(string name, string markup) => WritePage(new($"/Pages/{name}", UriKind.Relative), markup, PageType);
+
+        /// <summary>Adds a fixed-document part next to the original page.</summary>
+        /// <param name="name">The document's relative file name.</param>
+        /// <param name="markup">The fixed-document XML.</param>
+        public void AddDocument(string name, string markup) =>
+            WritePage(new($"/Pages/{name}", UriKind.Relative), markup, "application/vnd.ms-package.xps-fixeddocument+xml");
 
 #if !WPF_REFERENCE
         /// <summary>Removes this fixture's package registration.</summary>
@@ -463,6 +481,10 @@ public sealed class XpsFixedPageMaterializerTests
 #if WPF_REFERENCE
             var preloaded = typeof(Visual).Assembly.GetType("MS.Internal.IO.Packaging.PreloadedPackages", true)!;
             _ = preloaded.GetMethod("RemovePackage", BindingFlags.Static | BindingFlags.NonPublic)!.Invoke(null, [_packageUri]);
+            while (_wpfResourceScopes.Count > _wpfResourceScopeCount)
+            {
+                _ = _wpfResourceScopes.Pop();
+            }
 #endif
             PackageStore.RemovePackage(_packageUri);
             ((IDisposable)_package).Dispose();

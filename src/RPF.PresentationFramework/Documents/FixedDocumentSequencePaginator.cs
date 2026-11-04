@@ -202,6 +202,11 @@ internal sealed class FixedDocumentSequencePaginator(FixedDocumentSequence owner
     /// <returns>The child paginator, or null.</returns>
     private DynamicDocumentPaginator? GetPaginator(DocumentReference reference)
     {
+        if (reference.CurrentlyLoadedDoc is { } loaded)
+        {
+            return loaded.DocumentPaginator as DynamicDocumentPaginator;
+        }
+
         var paginator = reference.GetDocument(false)?.DocumentPaginator as DynamicDocumentPaginator;
         if (paginator is not null)
         {

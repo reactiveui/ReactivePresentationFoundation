@@ -17,9 +17,9 @@ using NodeReader = System.Xaml.XamlReader;
 
 namespace System.Windows.Documents;
 
-/// <summary>Materializes a validated fixed-page part from an explicitly supplied, registered package.</summary>
+/// <summary>Materializes validated fixed payload parts from an explicitly supplied, registered package.</summary>
 /// <remarks>
-/// This internal entry is not connected to PageContent or DocumentReference Source loading.
+/// Registered package-backed PageContent and DocumentReference sources share this validation pipeline.
 /// The caller owns the package and PackageStore registration for the lifetime of resource use.
 /// External resource dictionary loading is explicitly unsupported; unknown types fail in the writer.
 /// This managed implementation has not established Native AOT support.
@@ -35,10 +35,32 @@ internal static class XpsFixedPageMaterializer
     /// <summary>Loads one fixed-page part through validation and restrictive XAML object construction.</summary>
     /// <param name="package">The open package registered under packageUri.</param>
     /// <param name="packageUri">The absolute package location.</param>
-    /// <param name="partUri">The fixed-page part location.</param>
+    /// <param name="partUri">The fixed payload part location.</param>
     /// <param name="parentUri">The referring part's pack URI, or null for a top-level part.</param>
     /// <returns>The materialized fixed page, or null if no root object was produced.</returns>
     internal static FixedPage? Load(Package package, Uri packageUri, Uri partUri, Uri? parentUri)
+    {
+        object? result = LoadFixedPayload(package, packageUri, partUri, parentUri, true);
+        return result is null or FixedPage ? (FixedPage?)result : ThrowUnsupportedPageType(result.GetType());
+    }
+
+    /// <summary>Loads one fixed-document part through the same restrictive validation pipeline.</summary>
+    /// <param name="package">The registered open package.</param>
+    /// <param name="packageUri">The package location.</param>
+    /// <param name="partUri">The fixed-document part location.</param>
+    /// <param name="parentUri">The referring part URI.</param>
+    /// <returns>The root object, preserving DocumentReference's root-cast behavior.</returns>
+    internal static object? LoadDocument(Package package, Uri packageUri, Uri partUri, Uri? parentUri) =>
+        LoadFixedPayload(package, packageUri, partUri, parentUri, false);
+
+    /// <summary>Validates a supported fixed payload while preserving the active package origin.</summary>
+    /// <param name="package">The registered open package.</param>
+    /// <param name="packageUri">The package location.</param>
+    /// <param name="partUri">The fixed payload location.</param>
+    /// <param name="parentUri">The referring part URI.</param>
+    /// <param name="fixedPage">Whether the entry point requires a fixed page rather than a document.</param>
+    /// <returns>The root object.</returns>
+    private static object? LoadFixedPayload(Package package, Uri packageUri, Uri partUri, Uri? parentUri, bool fixedPage)
     {
         ArgumentNullException.ThrowIfNull(package);
         Uri absolutePartUri = PackUriHelper.Create(packageUri, partUri);
@@ -58,7 +80,8 @@ internal static class XpsFixedPageMaterializer
         {
             PackagePart part = package.GetPart(partUri);
             XpsPartPolicy policy = XpsPartPolicy.Create(part.ContentType);
-            if (!policy.HasRequiredResources)
+            ContentType expected = new(fixedPage ? "application/vnd.ms-package.xps-fixedpage+xml" : "application/vnd.ms-package.xps-fixeddocument+xml");
+            if (!expected.AreTypeAndSubTypeEqual(new(part.ContentType)))
             {
                 throw new FileFormatException(XpsValidationMessages.UnsupportedMimeType);
             }
@@ -78,11 +101,11 @@ internal static class XpsFixedPageMaterializer
     /// <param name="partUri">The fixed-page part location.</param>
     /// <param name="absolutePartUri">The full pack URI used by object URI contexts.</param>
     /// <param name="part">The source package part.</param>
-    /// <param name="policy">The fixed-page schema policy.</param>
-    /// <returns>The materialized fixed page.</returns>
-    private static FixedPage? LoadValidatedPart(Package package, Uri packageUri, Uri partUri, Uri absolutePartUri, PackagePart part, XpsPartPolicy policy)
+    /// <param name="policy">The fixed payload schema policy.</param>
+    /// <returns>The materialized root object.</returns>
+    private static object? LoadValidatedPart(Package package, Uri packageUri, Uri partUri, Uri absolutePartUri, PackagePart part, XpsPartPolicy policy)
     {
-        XpsRequiredResourceSet resources = XpsRequiredResourceSet.Create(package, packageUri, partUri);
+        XpsRequiredResourceSet? resources = policy.HasRequiredResources ? XpsRequiredResourceSet.Create(package, packageUri, partUri) : null;
         XpsUriReferenceValidator references = XpsUriReferenceValidator.Create(policy, resources);
         using Stream stream = part.GetStream(FileMode.Open, FileAccess.Read);
         using XmlReader source = XpsXmlSourceReader.CreateSource(stream);
@@ -90,18 +113,12 @@ internal static class XpsFixedPageMaterializer
         using XmlReader schema = XmlReader.Create(compatibility, policy.CreateSchemaSettings());
         using XmlReader validated = XpsRootUriReader.Create(schema, policy, packageUri, partUri, references);
         object? result = MaterializeXml(validated, absolutePartUri);
-        if (result is null)
+        if (result is DependencyObject dependencyObject)
         {
-            return null;
+            dependencyObject.SetValue(BaseUriHelper.BaseUriProperty, absolutePartUri);
         }
 
-        if (result is FixedPage page)
-        {
-            page.SetValue(BaseUriHelper.BaseUriProperty, absolutePartUri);
-            return page;
-        }
-
-        return ThrowUnsupportedPageType(result.GetType());
+        return result;
     }
 
     /// <summary>Enters WPF's restrictive XAML loading boundary, including XML-to-node reader creation.</summary>

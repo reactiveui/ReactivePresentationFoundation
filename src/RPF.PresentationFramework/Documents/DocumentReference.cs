@@ -1,18 +1,19 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+// Adapted from dotnet/wpf commit 4726a1a94599e1c2aa090f5326e2ca930f016c7d, DocumentReference.cs.
+// Licensed to the .NET Foundation under one or more agreements under the MIT license.
 using System.Windows.Markup;
 
 namespace System.Windows.Documents;
 
-/// <summary>References an explicitly attached fixed document.</summary>
+/// <summary>References an inline or registered package-backed fixed document.</summary>
 /// <remarks>
-/// Inline documents and source invalidation follow WPF. Loading XPS packages, XAML or BAML
-/// from Source is not implemented and throws when requested. WPF's inheritance isolation
-/// is also unavailable. These limitations prevent full WPF parity.
+/// Registered sources use schema validation and restrictive object construction. Loose sources,
+/// BAML, remote dictionaries, and WPF's inheritance isolation remain unsupported.
 /// </remarks>
 [UsableDuringInitialization(false)]
-public sealed class DocumentReference : FrameworkElement, IUriContext
+public sealed partial class DocumentReference : FrameworkElement, IUriContext
 {
     /// <summary>Identifies the URI of an external fixed document.</summary>
     public static readonly DependencyProperty SourceProperty = DependencyProperty.Register(
@@ -23,6 +24,9 @@ public sealed class DocumentReference : FrameworkElement, IUriContext
 
     /// <summary>Stores the explicitly attached document.</summary>
     private FixedDocument? _document;
+
+    /// <summary>The strong identity of the most recently source-loaded document.</summary>
+    private FixedDocument? _documentIdentity;
 
     /// <summary>Gets or sets the URI of an external fixed document.</summary>
     /// <remarks>Assigning a different URI discards the explicitly attached document.</remarks>
@@ -39,17 +43,24 @@ public sealed class DocumentReference : FrameworkElement, IUriContext
         set => SetValue(BaseUriHelper.BaseUriProperty, value);
     }
 
-    /// <summary>Returns the explicitly attached document, or null when no document or source is supplied.</summary>
+    /// <summary>Gets the source-loaded identity without triggering loading.</summary>
+    internal FixedDocument? CurrentlyLoadedDoc => _documentIdentity;
+
+    /// <summary>Returns the inline or source-loaded document, or null when neither is supplied.</summary>
     /// <param name="forceReload">Whether to bypass a source-loaded cache; an explicitly attached document always takes precedence.</param>
-    /// <returns>The explicitly attached document, or null.</returns>
-    /// <exception cref="NotSupportedException">An external source needs to be loaded.</exception>
+    /// <returns>The fixed document, or null.</returns>
     public FixedDocument? GetDocument(bool forceReload)
     {
         VerifyAccess();
         var document = _document;
-        if (document is null && Source is not null)
+        if (document is null)
         {
-            throw new NotSupportedException("DocumentReference source loading requires XPS package validation and XAML/BAML document loading, which are not implemented.");
+            document = forceReload ? null : _documentIdentity;
+            if (document is null && LoadDocument() is { } loaded)
+            {
+                _documentIdentity = loaded;
+                document = loaded;
+            }
         }
 
         if (document is not null)
@@ -73,6 +84,7 @@ public sealed class DocumentReference : FrameworkElement, IUriContext
     public void SetDocument(FixedDocument? doc)
     {
         VerifyAccess();
+        _documentIdentity = null;
         _document = doc;
     }
 

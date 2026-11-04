@@ -44,6 +44,9 @@ public class FixedDocument : FrameworkContentElement, IDocumentPaginatorSource, 
     /// <summary>Gets or sets the document print ticket.</summary>
     public object? PrintTicket { get => GetValue(PrintTicketProperty); set => SetValue(PrintTicketProperty, value); }
 
+    /// <summary>Gets or sets the reference that loaded this document from a source part.</summary>
+    internal DocumentReference? DocumentReference { get; set; }
+
     /// <inheritdoc/>
     protected internal override IEnumerator LogicalChildren => Pages.GetEnumerator();
 
