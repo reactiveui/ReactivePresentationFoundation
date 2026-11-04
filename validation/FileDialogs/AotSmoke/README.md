@@ -1,0 +1,19 @@
+# GTK folder dialog Native AOT smoke test
+
+This opt-in TUnit executable exercises `OpenFolderDialog.ShowDialog` with a real GTK 3 chooser on a Linux display. It requires Native AOT, selects an existing folder through GTK, vetoes the first `FolderOk`, and checks the accepted result and both callback observations. Use fresh separate XDG directories for each run, before GTK or GLib has initialized:
+
+```sh
+dotnet publish validation/FileDialogs/AotSmoke/RPF.FileDialogs.AotSmoke.csproj -c Release -f net10.0 -r linux-x64 --self-contained true -p:IlcTreatWarningsAsErrors=true
+data=$(mktemp -d /tmp/rpf-dialog-test-data-XXXXXX)
+state=$(mktemp -d /tmp/rpf-dialog-test-state-XXXXXX)
+config=$(mktemp -d /tmp/rpf-dialog-test-config-XXXXXX)
+cache=$(mktemp -d /tmp/rpf-dialog-test-cache-XXXXXX)
+RPF_FILE_DIALOG_NATIVE_TESTS=1 GSETTINGS_BACKEND=memory GDK_BACKEND=x11 G_FILENAME_ENCODING=UTF-8,ISO-8859-1 \
+  TESTINGPLATFORM_TELEMETRY_OPTOUT=1 DOTNET_CLI_TELEMETRY_OPTOUT=1 \
+  XDG_DATA_HOME="$data" XDG_STATE_HOME="$state" XDG_CONFIG_HOME="$config" XDG_CACHE_HOME="$cache" \
+  timeout 45s xvfb-run -a validation/FileDialogs/AotSmoke/bin/Release/net10.0/linux-x64/publish/RPF.FileDialogs.AotSmoke
+```
+
+Run inside an isolated display session, and remove the four temporary directories after the process exits. The test refuses to start GTK unless the data and state directories are distinct, fresh direct children of the temporary directory and GLib uses the specified data directory. Repeat for each runtime target. This covers only the exercised GTK folder-dialog path on that host.
+
+The veto-and-accept test passed from a source snapshot of commit `d50ce8948` on Fedora 45 under WSL and isolated Xvfb, using the pinned SDK and a .NET 10.0.14 Native AOT runtime. The fixture also built on Windows with AOT publishing disabled. Windows Native AOT, Wayland, macOS and other dialog paths were not verified by that run.
