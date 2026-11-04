@@ -31,7 +31,7 @@ namespace System.Printing;
 /// This initial portable implementation supports XML loading, preservation, validation,
 /// cloning, serialization, and supported strongly typed printing settings.
 /// </remarks>
-public sealed class PrintTicket : INotifyPropertyChanged
+public sealed partial class PrintTicket : INotifyPropertyChanged
 {
     /// <summary>The Print Schema framework namespace.</summary>
     private const string FrameworkNamespace = "http://schemas.microsoft.com/windows/2003/08/printing/printschemaframework";
@@ -408,6 +408,15 @@ public sealed class PrintTicket : INotifyPropertyChanged
     /// <returns>The positive value or null for absent or malformed content.</returns>
     private static int? ReadPositiveValue(XmlElement parent)
     {
+        var value = ReadIntegerValue(parent);
+        return value > 0 ? value : null;
+    }
+
+    /// <summary>Reads the first Value text as an XML integer without discarding nonpositive values.</summary>
+    /// <param name="parent">The parameter or scored property.</param>
+    /// <returns>The parsed integer or null for absent or malformed content.</returns>
+    private static int? ReadIntegerValue(XmlElement parent)
+    {
         foreach (XmlNode node in parent.ChildNodes)
         {
             if (node is not XmlElement element || element.LocalName != ValueElement || element.NamespaceURI != FrameworkNamespace)
@@ -422,8 +431,7 @@ public sealed class PrintTicket : INotifyPropertyChanged
 
             try
             {
-                var count = XmlConvert.ToInt32(text.Value!);
-                return count > 0 ? count : null;
+                return XmlConvert.ToInt32(text.Value!);
             }
             catch (FormatException)
             {
@@ -607,43 +615,56 @@ public sealed class PrintTicket : INotifyPropertyChanged
                 continue;
             }
 
-            var value = (int?)cached;
-            if (value == 0 || (value is not null && GetXmlSetting(name) == value))
+            if (name == nameof(PageMediaSize))
             {
+                WriteMediaSize((PageMediaSize?)cached);
                 continue;
             }
 
-            if (value is null)
-            {
-                ClearEnumSetting(name);
-                continue;
-            }
-
-            var feature = FindFeature(name);
-            if (feature is null)
-            {
-                feature = _document.CreateElement(_document.DocumentElement!.Prefix, FeatureElement, FrameworkNamespace);
-                feature.SetAttribute(nameof(name), KeywordQName(name));
-                _ = _document.DocumentElement.AppendChild(feature);
-            }
-
-            if (name == NUpFeature)
-            {
-                feature = FindSchemaChild(feature, FeatureElement, DirectionFeature) ?? AppendSchemaElement(feature, FeatureElement, DirectionFeature);
-            }
-
-            var option = FindOption(feature);
-            if (option is null)
-            {
-                option = _document.CreateElement(_document.DocumentElement!.Prefix, OptionElement, FrameworkNamespace);
-                _ = feature.AppendChild(option);
-            }
-
-            var options = GetOptions(name);
-            option.SetAttribute(nameof(name), KeywordQName(options[value.Value - 1]));
+            ApplyEnumSetting(name, (int?)cached);
         }
 
         _setterCache.Clear();
+    }
+
+    /// <summary>Applies a standard enum assignment while preserving equal XML values.</summary>
+    /// <param name="name">The root feature keyword.</param>
+    /// <param name="value">The assigned enum value or null.</param>
+    private void ApplyEnumSetting(string name, int? value)
+    {
+        if (value == 0 || (value is not null && GetXmlSetting(name) == value))
+        {
+            return;
+        }
+
+        if (value is null)
+        {
+            ClearEnumSetting(name);
+            return;
+        }
+
+        var feature = FindFeature(name);
+        if (feature is null)
+        {
+            feature = _document.CreateElement(_document.DocumentElement!.Prefix, FeatureElement, FrameworkNamespace);
+            feature.SetAttribute(nameof(name), KeywordQName(name));
+            _ = _document.DocumentElement.AppendChild(feature);
+        }
+
+        if (name == NUpFeature)
+        {
+            feature = FindSchemaChild(feature, FeatureElement, DirectionFeature) ?? AppendSchemaElement(feature, FeatureElement, DirectionFeature);
+        }
+
+        var option = FindOption(feature);
+        if (option is null)
+        {
+            option = _document.CreateElement(_document.DocumentElement!.Prefix, OptionElement, FrameworkNamespace);
+            _ = feature.AppendChild(option);
+        }
+
+        var options = GetOptions(name);
+        option.SetAttribute(nameof(name), KeywordQName(options[value.Value - 1]));
     }
 
     /// <summary>Clears a root enum feature, or just the nested N-up direction feature.</summary>

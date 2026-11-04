@@ -6,7 +6,7 @@
     <IsPackable>false</IsPackable>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="../FocusedTests/PrintTicketTests.cs" Link="PrintTicketTests.cs" />
+    <Compile Include="../FocusedTests/PrintTicketTests*.cs" Link="%(Filename)%(Extension)" />
     <PackageReference Include="TUnit" />
     <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />
     <Using Include="TUnit.Core" />

@@ -9,7 +9,7 @@ using System.Xml;
 namespace PrintTicketXml.Tests;
 
 /// <summary>Exercises the same XML lifecycle against portable and genuine WPF tickets.</summary>
-public sealed class PrintTicketTests
+public sealed partial class PrintTicketTests
 {
     /// <summary>The canonical framework namespace.</summary>
     private const string FrameworkNamespace = "http://schemas.microsoft.com/windows/2003/08/printing/printschemaframework";
