@@ -177,7 +177,7 @@ public readonly struct Duration
     {
         if (HasTimeSpan)
         {
-            return TypeDescriptor.GetConverter(_timeSpan).ConvertToString(_timeSpan);
+            return RPF.RuntimeTypeRegistry.GetConverterForInstance(_timeSpan).ConvertToString(_timeSpan);
         }
 
         return _kind == 0 ? "Automatic" : "Forever";

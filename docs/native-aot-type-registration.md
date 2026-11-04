@@ -22,6 +22,9 @@ Converter registration delegates to .NET's `TypeDescriptor.RegisterType<T>()` an
 Native AOT converter retrieval uses `GetConverterFromRegisteredType`, rather than an independent converter cache.
 Custom TypeDescriptionProvider implementations used under Native AOT must support .NET's registered-type descriptor
 APIs. Ordinary applications retain the original TypeDescriptor discovery path, including dynamically added providers.
+`RuntimeTypeRegistry.GetConverterForInstance` is an additive instance-based lookup for framework code and applications
+that need instance-specific TypeDescriptor providers; it uses the corresponding registered-instance API when reflection
+fallback is disabled. Its instance type must be registered in that mode.
 
 The generator cannot name private nested types, file-local types, or open generic types from assembly-level code.
 Informational diagnostic `RPFAOT001` identifies these types. Register the accessible closed form explicitly from code

@@ -13,6 +13,82 @@ namespace RPF.Validation;
 [NotInParallel]
 public sealed class ConverterTests
 {
+    /// <summary>Attribute providers added after registration remain visible to the converter.</summary>
+    /// <returns>The assertions.</returns>
+    [Test]
+    public async Task AddedConverterAttributeIsHonored()
+    {
+        const double ExpectedPercent = 0.5;
+        _ = RuntimeTypeRegistry.GetConverter(typeof(double));
+        var provider = TypeDescriptor.AddAttributes(typeof(double), new TypeConverterAttribute(typeof(AttributeProbeConverter)));
+        try
+        {
+            var actual = new KeyTimeConverter().ConvertFrom(null, CultureInfo.InvariantCulture, "ignored%");
+            await Assert.That(((KeyTime)actual!).Percent).IsEqualTo(ExpectedPercent);
+        }
+        finally
+        {
+            TypeDescriptor.RemoveProvider(provider, typeof(double));
+            TypeDescriptor.Refresh(typeof(double));
+        }
+    }
+
+    /// <summary>Duration formatting observes type providers and registered instance lookup observes instance providers.</summary>
+    /// <returns>The assertions.</returns>
+    [Test]
+    public async Task DurationAndInstanceConvertersUseCurrentProviders()
+    {
+        const int Seconds = 7;
+        const string ProviderText = "provided interval";
+        object boxed = TimeSpan.FromSeconds(Seconds);
+        _ = RuntimeTypeRegistry.GetConverter(typeof(TimeSpan));
+        var converter = new ProbeConverter(boxed, ProviderText);
+        var instanceProvider = new ProbeProvider(converter);
+        TypeDescriptor.AddProvider(instanceProvider, boxed);
+        try
+        {
+            await Assert.That(RuntimeTypeRegistry.GetConverterForInstance(boxed)).IsSameReferenceAs(converter);
+            await Assert.That(RuntimeTypeRegistry.GetConverterForInstance(TimeSpan.Zero)).IsNotSameReferenceAs(converter);
+        }
+        finally
+        {
+            TypeDescriptor.RemoveProvider(instanceProvider, boxed);
+        }
+
+        await Assert.That(RuntimeTypeRegistry.GetConverterForInstance(boxed)).IsNotSameReferenceAs(converter);
+        var typeProvider = new ProbeProvider(converter);
+        TypeDescriptor.AddProvider(typeProvider, typeof(TimeSpan));
+        try
+        {
+            await Assert.That(new Duration(TimeSpan.FromSeconds(Seconds)).ToString()).IsEqualTo(ProviderText);
+            await Assert.That(Duration.Automatic.ToString()).IsEqualTo("Automatic");
+            await Assert.That(Duration.Forever.ToString()).IsEqualTo("Forever");
+        }
+        finally
+        {
+            TypeDescriptor.RemoveProvider(typeProvider, typeof(TimeSpan));
+        }
+
+        await Assert.That(new Duration(TimeSpan.FromSeconds(Seconds)).ToString()).IsEqualTo("00:00:07");
+    }
+
+    /// <summary>Unknown instance types require registration only when reflection fallback is disabled.</summary>
+    /// <returns>The assertions.</returns>
+    [Test]
+    public async Task UnknownInstanceRequiresRegistrationWithoutReflection()
+    {
+        var instance = new UnregisteredInstance(0);
+        if (RuntimeTypeRegistry.ReflectionFallbackEnabled)
+        {
+            await Assert.That(RuntimeTypeRegistry.GetConverterForInstance(instance)).IsNotNull();
+        }
+        else
+        {
+            var error = await Assert.That(() => RuntimeTypeRegistry.GetConverterForInstance(instance)).Throws<RuntimeTypeRegistrationException>();
+            await Assert.That(error!.Message).Contains("RuntimeTypeRegistration<T>.RegisterConverter()");
+        }
+    }
+
     /// <summary>Default converters retain culture-sensitive parsing and formatting.</summary>
     /// <returns>The assertions.</returns>
     [Test]
@@ -77,6 +153,16 @@ public sealed class ConverterTests
         }
 
         await Assert.That(((RepeatBehavior)new RepeatBehaviorConverter().ConvertFrom(null, culture, "2,5x")!).Count).IsEqualTo(DefaultCount);
+    }
+
+    /// <summary>Converter supplied through a dynamically added type attribute.</summary>
+    public sealed class AttributeProbeConverter : TypeConverter
+    {
+        /// <summary>The percentage returned by the converter.</summary>
+        private const double Result = 50.0;
+
+        /// <inheritdoc/>
+        public override object ConvertFrom(ITypeDescriptorContext? context, CultureInfo? culture, object value) => Result;
     }
 
     /// <summary>Exposes a concrete converter through both TypeDescriptor APIs.</summary>
@@ -160,4 +246,8 @@ public sealed class ConverterTests
         /// <inheritdoc/>
         public bool OnComponentChanging() => true;
     }
+
+    /// <summary>A conversion type deliberately absent from the registry.</summary>
+    /// <param name="Value">A value on the unregistered object.</param>
+    private sealed record UnregisteredInstance(int Value);
 }

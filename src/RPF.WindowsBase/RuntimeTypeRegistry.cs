@@ -119,6 +119,26 @@ public static class RuntimeTypeRegistry
         return TypeDescriptor.GetConverterFromRegisteredType(type);
     }
 
+    /// <summary>Gets the current TypeDescriptor converter for a particular instance.</summary>
+    /// <param name="instance">The conversion source, including any instance-specific provider.</param>
+    /// <returns>The instance's current converter.</returns>
+    public static TypeConverter GetConverterForInstance(object instance)
+    {
+        ArgumentNullException.ThrowIfNull(instance);
+        if (ReflectionFallbackEnabled)
+        {
+            return TypeDescriptor.GetConverter(instance);
+        }
+
+        var type = instance.GetType();
+        if (!ConversionTypes.ContainsKey(type))
+        {
+            throw MissingConverter(type);
+        }
+
+        return TypeDescriptor.GetConverterFromRegisteredType(instance);
+    }
+
     /// <summary>Gets the preserved type metadata needed to find public Parse overloads.</summary>
     /// <param name="type">The parsing target type.</param>
     /// <returns>The registered type, with public methods preserved.</returns>

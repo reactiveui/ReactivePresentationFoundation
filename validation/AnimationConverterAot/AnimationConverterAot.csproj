@@ -17,6 +17,8 @@
     <Compile Include="../../src/RPF.PresentationCore/KeyTime.cs" Link="Production/KeyTime.cs" />
     <Compile Include="../../src/RPF.PresentationCore/KeyTimeType.cs" Link="Production/KeyTimeType.cs" />
     <Compile Include="../../src/RPF.PresentationCore/KeyTimeConverter.cs" Link="Production/KeyTimeConverter.cs" />
+    <Compile Include="../../src/RPF.PresentationCore/Duration.cs" Link="Production/Duration.cs" />
+    <Compile Include="../../src/RPF.PresentationCore/DurationConverter.cs" Link="Production/DurationConverter.cs" />
     <Compile Include="../../src/RPF.PresentationCore/Animation/RepeatBehavior.cs" Link="Production/RepeatBehavior.cs" />
     <Compile Include="../../src/RPF.PresentationCore/Animation/RepeatBehaviorConverter.cs" Link="Production/RepeatBehaviorConverter.cs" />
     <PackageReference Include="TUnit" />
