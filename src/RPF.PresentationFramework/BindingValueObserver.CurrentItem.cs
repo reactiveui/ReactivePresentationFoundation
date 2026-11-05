@@ -28,6 +28,11 @@ internal sealed partial class BindingValueObserver
     /// <returns>The selected view, if the step drills into currency.</returns>
     private ICollectionView? GetCurrentItemView(object? source, BindingPathStep step, int index)
     {
+        if (!RPF.RuntimeTypeRegistry.ReflectionFallbackEnabled && source is not ICollectionView && (source is not IEnumerable || source is string))
+        {
+            return null;
+        }
+
         if (!ShouldDrillIntoCurrentItem(source, step, index))
         {
             return null;

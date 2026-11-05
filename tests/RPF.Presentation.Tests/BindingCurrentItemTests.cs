@@ -30,6 +30,31 @@ public sealed class BindingCurrentItemTests
     /// <summary>The collection size after insertion.</summary>
     private const int AddedCount = 3;
 
+    /// <summary>Ordinary non-collection binding does not need currency lookup metadata.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [NotInParallel]
+    public async Task RegisteredOnlyNonCollectionDoesNotRequireCurrencyMetadata()
+    {
+        const string SwitchName = "RPF.ReflectionFallbackEnabled";
+        var source = new PlainSource { Text = FirstText };
+        var target = new TextBlock();
+        var missingTarget = new TextBlock();
+        var previous = AppContext.TryGetSwitch(SwitchName, out var enabled) ? enabled : RuntimeFeature.IsDynamicCodeSupported;
+        AppContext.SetSwitch(SwitchName, false);
+        try
+        {
+            using var expression = target.SetBinding(TextBlock.TextProperty, new Binding(nameof(PlainSource.Text)) { Source = source });
+            await Assert.That(target.Text).IsEqualTo(FirstText);
+            using var missing = missingTarget.SetBinding(TextBlock.TextProperty, new Binding("UnknownMember") { Source = source, FallbackValue = MissingText });
+            await Assert.That(missingTarget.Text).IsEqualTo(MissingText);
+        }
+        finally
+        {
+            AppContext.SetSwitch(SwitchName, previous);
+        }
+    }
+
     /// <summary>Registered collection CLR properties retain precedence over currency.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
@@ -412,6 +437,13 @@ public sealed class BindingCurrentItemTests
         GC.Collect(GC.MaxGeneration, GCCollectionMode.Forced, true, true);
         GC.WaitForPendingFinalizers();
         GC.Collect(GC.MaxGeneration, GCCollectionMode.Forced, true, true);
+    }
+
+    /// <summary>A non-collection binding source without CLR property registration.</summary>
+    private sealed class PlainSource
+    {
+        /// <summary>Gets or sets its text.</summary>
+        public string Text { get; set; } = string.Empty;
     }
 
     /// <summary>Provides an observable collection-valued intermediate property.</summary>
