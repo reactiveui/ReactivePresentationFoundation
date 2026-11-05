@@ -74,6 +74,9 @@ internal sealed class GtkFileDialog : IDisposable
     /// <summary>The link-resolution option captured for this native chooser.</summary>
     private readonly bool _dereferenceLinks;
 
+    /// <summary>Whether this folder chooser forces hidden entries to be shown.</summary>
+    private readonly bool _forceHiddenFolders;
+
     /// <summary>The optional managed filesystem operation used to discover a folder root.</summary>
     private readonly Func<string, bool>? _rootExists;
 
@@ -219,6 +222,7 @@ internal sealed class GtkFileDialog : IDisposable
         _writeRememberedDirectory = writeRememberedDirectory ?? (static (client, directory) => ClientDirectories.Write(client, directory));
         _addToRecent = model.AddToRecent;
         _dereferenceLinks = model.DereferenceLinks;
+        _forceHiddenFolders = model.ShowHiddenItems;
         _rootExists = rootExists;
         _deleteHandler = OnDelete;
         _ownerLifetime = new(model.DialogOwner);
@@ -319,6 +323,7 @@ internal sealed class GtkFileDialog : IDisposable
             _navigationRoot?.Disconnect(_dialog);
             _folderNameEntry?.Disconnect(_dialog);
             _folderRootTree?.Dispose();
+            RestoreHiddenPreference();
             NativeMethods.Destroy(_dialog);
             _dialog = 0;
             GC.KeepAlive(_handlers);
@@ -487,6 +492,7 @@ internal sealed class GtkFileDialog : IDisposable
             return !IsCancelled;
         }
 
+        RestoreHiddenPreference();
         NativeMethods.Hide(_dialog);
         if (IsCancelled)
         {
@@ -501,6 +507,17 @@ internal sealed class GtkFileDialog : IDisposable
                 return commit.TryTake();
             },
             _ownerLifetime);
+    }
+
+    /// <summary>Prevents a forced folder view from becoming GTK's saved preference.</summary>
+    private void RestoreHiddenPreference()
+    {
+        if (!_forceHiddenFolders || _model is not OpenFolderDialog || NativeMethods.IsMapped(_dialog) == 0 || !GtkHiddenPreference.TryRead(out var showHidden))
+        {
+            return;
+        }
+
+        NativeMethods.ShowHidden(_dialog, showHidden ? 1 : 0);
     }
 
     /// <summary>Applies the prepared initial folder before the chooser is presented.</summary>
