@@ -2,16 +2,25 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.ComponentModel;
 using System.Globalization;
 using System.Windows;
 using System.Windows.Data;
+using System.Xaml;
 using NullableRegistration.ExternalTypes;
 
 namespace RPF.Validation;
 
 /// <summary>Checks generated registrations and the production binding converter.</summary>
+[NotInParallel]
 public sealed class NullableRegistrationTests
 {
+    /// <summary>The sample dictionary key.</summary>
+    private const string KeyToken = "42";
+
+    /// <summary>The alternate converter's result.</summary>
+    private const int AlternateKeyValue = 99;
+
     /// <summary>Underlying external types are registered for nullable properties.</summary>
     /// <returns>The assertions.</returns>
     [Test]
@@ -20,6 +29,33 @@ public sealed class NullableRegistrationTests
         await Assert.That(RPF.RuntimeTypeRegistry.ReflectionFallbackEnabled).IsFalse();
         await Assert.That(RPF.RuntimeTypeRegistry.TryGetRegisteredParsingType(typeof(ParsedValue), out _)).IsTrue();
         await Assert.That(RPF.RuntimeTypeRegistry.TryGetRegisteredParsingType(typeof(ConvertedValue), out _)).IsTrue();
+    }
+
+    /// <summary>An external dictionary key is registered without an explicit converter registration.</summary>
+    /// <returns>The assertions.</returns>
+    [Test]
+    public async Task ExternalDictionaryKeyUsesGeneratedRegistration()
+    {
+        const int Expected = 42;
+        await Assert.That(RPF.RuntimeTypeRegistry.TryGetRegisteredParsingType(typeof(DictionaryKey), out _)).IsTrue();
+        var schema = new KeySchema();
+        await Assert.That(XamlRegisteredConverter.GetConverter(typeof(DictionaryKey), schema).ConvertFrom(null, CultureInfo.InvariantCulture, KeyToken))
+            .IsEqualTo(new DictionaryKey(Expected));
+
+        var provider = TypeDescriptor.AddAttributes(typeof(DictionaryKey), new TypeConverterAttribute(typeof(AlternateKeyConverter)));
+        try
+        {
+            await Assert.That(XamlRegisteredConverter.GetConverter(typeof(DictionaryKey), schema).ConvertFrom(null, CultureInfo.InvariantCulture, KeyToken))
+                .IsEqualTo(new DictionaryKey(AlternateKeyValue));
+        }
+        finally
+        {
+            TypeDescriptor.RemoveProvider(provider, typeof(DictionaryKey));
+            TypeDescriptor.Refresh(typeof(DictionaryKey));
+        }
+
+        await Assert.That(XamlRegisteredConverter.GetConverter(typeof(DictionaryKey), schema).ConvertFrom(null, CultureInfo.InvariantCulture, KeyToken))
+            .IsEqualTo(new DictionaryKey(Expected));
     }
 
     /// <summary>Parse and TypeConverter paths accept nullable targets in both directions.</summary>
@@ -48,5 +84,19 @@ public sealed class NullableRegistrationTests
         await Assert.That(DefaultValueConverter.ConvertBack(null, typeof(ConvertedValue?), culture)).IsNull();
         await Assert.That(DefaultValueConverter.Convert("invalid", typeof(ParsedValue?), culture)).IsSameReferenceAs(DependencyProperty.UnsetValue);
         await Assert.That(DefaultValueConverter.ConvertBack("invalid", typeof(ConvertedValue?), culture)).IsSameReferenceAs(DependencyProperty.UnsetValue);
+    }
+
+    /// <summary>Distinguishes a provider installed after generated registration.</summary>
+    public sealed class AlternateKeyConverter : TypeConverter
+    {
+        /// <inheritdoc/>
+        public override object ConvertFrom(ITypeDescriptorContext? context, CultureInfo? culture, object value) => new DictionaryKey(AlternateKeyValue);
+    }
+
+    /// <summary>Supplies the current registered key converter.</summary>
+    private sealed class KeySchema : IXamlRegisteredConverter
+    {
+        /// <inheritdoc/>
+        public TypeConverter GetRegisteredConverter() => RPF.RuntimeTypeRegistry.GetConverter(typeof(DictionaryKey));
     }
 }

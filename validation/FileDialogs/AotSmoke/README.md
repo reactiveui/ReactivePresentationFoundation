@@ -6,7 +6,7 @@ The strict Native AOT publish currently fails on `main`. A clean Linux source sn
 
 On a later Fedora source snapshot, a clean baseline produced 382 analysis errors. Matching the internal dependency-property adapter's trim annotations and suppressing three public override mismatches to preserve WPF 10.0.13 metadata reduced the subsequent publish to 376, with no `IL2046` errors. The public methods still use trim-sensitive operations, and the publish still failed.
 
-Routing dictionary-key converter lookup through registered schema metadata removed its `IL2026` diagnostic in a later clean Fedora publish, which reported 375 analysis errors and still failed. The focused converter fixture does not establish Native AOT support for the full XAML writer.
+Routing dictionary-key converter lookup through registered schema metadata removed its `IL2026` diagnostic in a later clean Fedora publish, which reported 375 analysis errors and still failed. After dictionary-key discovery was extended, a clean Fedora publish reported 377 analysis errors and still failed; additional generated enum registrations can root dynamic-code-dependent enum APIs. A focused external-key fixture passes as a Linux Native AOT executable. These focused fixtures do not establish Native AOT support for the full XAML writer.
 
 A clean snapshot of `b74d306b0` produced 385 AOT and trimming errors. With the subsequent typed binding-markup identity change applied, the same strict Linux publish produced 382; the three former reflection diagnostics in the installed-value checks disappeared. Dependency-property lookup and many other reflection paths still fail, and neither publish produced an executable.
 

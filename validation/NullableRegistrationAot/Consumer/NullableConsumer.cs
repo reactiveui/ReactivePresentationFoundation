@@ -6,7 +6,7 @@ using NullableRegistration.ExternalTypes;
 
 namespace RPF.Validation;
 
-/// <summary>The only consumer declarations involving external conversion types are nullable.</summary>
+/// <summary>Uses external conversion types through nullable and nested dictionary declarations.</summary>
 public sealed class NullableConsumer
 {
     /// <summary>Gets or sets the parse-only value.</summary>
@@ -14,4 +14,7 @@ public sealed class NullableConsumer
 
     /// <summary>Gets or sets the converter-only value.</summary>
     public ConvertedValue? Converted { get; set; }
+
+    /// <summary>Gets the nested dictionaries whose key is declared only in another assembly.</summary>
+    public List<Dictionary<DictionaryKey, string>> Dictionaries { get; } = [];
 }

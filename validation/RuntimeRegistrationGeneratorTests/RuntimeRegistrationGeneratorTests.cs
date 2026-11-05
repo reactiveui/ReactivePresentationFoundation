@@ -11,6 +11,9 @@ namespace RPF.Validation;
 /// <summary>Verifies generated registrations compile for generic owners and preserve plain parsing types.</summary>
 public sealed class RuntimeRegistrationGeneratorTests
 {
+    /// <summary>The generated registration for the external enum.</summary>
+    private const string ChoiceRegistration = "RuntimeTypeRegistration<global::External.Choice>";
+
     /// <summary>The minimal runtime contract understood by the generator.</summary>
     private const string Contracts = """
         namespace System.Windows
@@ -81,6 +84,93 @@ public sealed class RuntimeRegistrationGeneratorTests
         await Assert.That(result.Source.Contains("typeof(global::Derived)", StringComparison.Ordinal)).IsTrue();
     }
 
+    /// <summary>Dictionary keys nested in declared collection shapes retain their converter registration.</summary>
+    /// <returns>The assertions.</returns>
+    [Test]
+    public async Task DictionaryKeyTypesAreRegistered()
+    {
+        var result = Generate("""
+            public class Consumer
+            {
+                public System.Collections.Generic.List<System.Collections.Generic.Dictionary<External.ConvertedValue, string>> Values { get; set; } = new();
+                public System.Collections.Generic.IDictionary<External.Choice, int> Choices = null!;
+                public System.Collections.Generic.Dictionary<External.GenericValue<int>, int>[] Generic = null!;
+                public Outer<System.Collections.Generic.Dictionary<External.StaticFieldValue, int>>.Nested Inner = null!;
+            }
+            public class Outer<T> { public class Nested { } }
+            public class CustomBase : System.Collections.IEnumerable
+            {
+                public void Add(External.ParsedValue key, object value) { }
+                public System.Collections.IEnumerator GetEnumerator() => null!;
+            }
+            public class Custom : CustomBase { }
+            public class Inherited : System.Collections.Generic.Dictionary<External.PropertyValue, int> { }
+            """);
+        await Assert.That(result.Errors).IsEqualTo(string.Empty);
+        await Assert.That(result.Source.Contains("RuntimeTypeRegistration<global::External.ConvertedValue>", StringComparison.Ordinal)).IsTrue();
+        await Assert.That(result.Source.Contains(ChoiceRegistration, StringComparison.Ordinal)).IsTrue();
+        await Assert.That(result.Source.Contains("RuntimeTypeRegistration<global::External.GenericValue<int>>", StringComparison.Ordinal)).IsTrue();
+        await Assert.That(result.Source.Contains("RuntimeTypeRegistration<global::External.ParsedValue>", StringComparison.Ordinal)).IsTrue();
+        await Assert.That(result.Source.Contains("RuntimeTypeRegistration<global::External.PropertyValue>", StringComparison.Ordinal)).IsTrue();
+        await Assert.That(result.Source.Contains("RuntimeTypeRegistration<global::External.StaticFieldValue>", StringComparison.Ordinal)).IsTrue();
+    }
+
+    /// <summary>Open dictionary keys are not emitted as invalid assembly-level generic registrations.</summary>
+    /// <returns>The assertions.</returns>
+    [Test]
+    public async Task OpenDictionaryKeyDoesNotEmitInvalidRegistration()
+    {
+        var result = Generate("""
+            public class Consumer<T>
+            {
+                public System.Collections.Generic.Dictionary<External.GenericValue<T>, int> Values = new();
+            }
+            """);
+        await Assert.That(result.Errors).IsEqualTo(string.Empty);
+        await Assert.That(result.Source.Contains("RuntimeTypeRegistration<global::External.GenericValue<T>>", StringComparison.Ordinal)).IsFalse();
+    }
+
+    /// <summary>Dictionary discovery does not recursively expand generic add signatures.</summary>
+    /// <returns>The assertions.</returns>
+    [Test]
+    public async Task RecursiveGenericAddSignaturesTerminate()
+    {
+        var result = Generate("""
+            public class Expanding<T> : System.Collections.IEnumerable
+            {
+                public static Expanding<T> Parse(string text) => new();
+                public void Add(Expanding<System.Collections.Generic.List<T>> key, object value) { }
+                public System.Collections.IEnumerator GetEnumerator() => null!;
+            }
+            public class Consumer { public Expanding<int> Value = new(); }
+            """);
+        await Assert.That(result.Errors).IsEqualTo(string.Empty);
+        await Assert.That(result.Source.Contains("RuntimeTypeRegistration<global::Expanding<global::System.Collections.Generic.List<int>>>", StringComparison.Ordinal)).IsTrue();
+        await Assert.That(result.Source.Contains("global::System.Collections.Generic.List<global::System.Collections.Generic.List<int>>", StringComparison.Ordinal)).IsFalse();
+    }
+
+    /// <summary>Method visibility follows the XAML reflector's public-type rules.</summary>
+    /// <returns>The assertions.</returns>
+    [Test]
+    public async Task DictionaryAddVisibilityMatchesCollectionType()
+    {
+        var result = Generate("""
+            public class PublicCollection : System.Collections.IEnumerable
+            {
+                internal void Add(External.FieldValue key, object value) { }
+                public System.Collections.IEnumerator GetEnumerator() => null!;
+            }
+            internal class InternalCollection : System.Collections.IEnumerable
+            {
+                internal void Add(External.ParsedValue key, object value) { }
+                public System.Collections.IEnumerator GetEnumerator() => null!;
+            }
+            """);
+        await Assert.That(result.Errors).IsEqualTo(string.Empty);
+        await Assert.That(result.Source.Contains("RuntimeTypeRegistration<global::External.FieldValue>", StringComparison.Ordinal)).IsFalse();
+        await Assert.That(result.Source.Contains("RuntimeTypeRegistration<global::External.ParsedValue>", StringComparison.Ordinal)).IsTrue();
+    }
+
     /// <summary>A plain public Parse method must preserve a conversion type without a converter attribute.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
@@ -118,8 +208,8 @@ public sealed class RuntimeRegistrationGeneratorTests
         await Assert.That(result.Source.Contains("RuntimeTypeRegistration<global::External.ParsedValue>.RegisterConverter();", StringComparison.Ordinal)).IsTrue();
         await Assert.That(result.Source.Contains("RuntimeTypeRegistration<global::External.GenericValue<int>>.RegisterConverter();", StringComparison.Ordinal)).IsTrue();
         await Assert.That(result.Source.Contains("RuntimeTypeRegistration<global::External.OrdinaryValue>", StringComparison.Ordinal)).IsFalse();
-        await Assert.That(result.Source.IndexOf("RuntimeTypeRegistration<global::External.Choice>", StringComparison.Ordinal))
-            .IsEqualTo(result.Source.LastIndexOf("RuntimeTypeRegistration<global::External.Choice>", StringComparison.Ordinal));
+        await Assert.That(result.Source.IndexOf(ChoiceRegistration, StringComparison.Ordinal))
+            .IsEqualTo(result.Source.LastIndexOf(ChoiceRegistration, StringComparison.Ordinal));
     }
 
     /// <summary>Open generic nullable members do not produce unusable assembly-level registrations.</summary>
