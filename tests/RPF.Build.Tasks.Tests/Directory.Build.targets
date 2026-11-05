@@ -1,0 +1,7 @@
+<Project>
+  <Import Project="../../Directory.Build.targets" />
+  <!-- The shared targets calculate the task path for both standard and SDK artifacts layouts. -->
+  <ItemGroup>
+    <Reference Update="RPF.System.Xaml.Build" HintPath="$(_RPFProjectRuntimeIdentityTaskAssembly)" />
+  </ItemGroup>
+</Project>
