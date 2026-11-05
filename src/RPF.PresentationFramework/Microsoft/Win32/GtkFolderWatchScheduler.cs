@@ -60,26 +60,15 @@ internal sealed class GtkFolderWatchScheduler : IDisposable
     /// <summary>Queues one pre-identity, watch, post-identity operation per path.</summary>
     /// <param name="folder">The watched folder.</param>
     /// <param name="monitor">The current monitor.</param>
-    internal void Request(string folder, GtkFolderRootMonitor monitor)
-    {
-        lock (_gate)
-        {
-            if (_closed || _active.ContainsKey(folder))
-            {
-                return;
-            }
+    /// <param name="periodic">Whether the work is periodic maintenance.</param>
+    internal void Request(string folder, GtkFolderRootMonitor monitor, bool periodic = false) =>
+        _ = RequestCore(folder, monitor, periodic);
 
-            var generation = monitor.GetGeneration(folder);
-            if (generation is null)
-            {
-                return;
-            }
-
-            var work = new Work(folder, monitor, generation);
-            _active.Add(folder, work);
-            work.Ticket = GtkFolderWatchExecutor.Enqueue(() => Read(work));
-        }
-    }
+    /// <summary>Requests foreground preparation, keeping a running periodic setup when its watch is unconfirmed.</summary>
+    /// <param name="folder">The watched folder.</param>
+    /// <param name="monitor">The current monitor.</param>
+    /// <returns>Whether foreground work must wait for the running periodic setup.</returns>
+    internal bool RequestForeground(string folder, GtkFolderRootMonitor monitor) => RequestCore(folder, monitor, periodic: false);
 
     /// <summary>Gets whether a path has pending setup or an undelivered completion.</summary>
     /// <param name="folder">The watched folder.</param>
@@ -138,7 +127,9 @@ internal sealed class GtkFolderWatchScheduler : IDisposable
                 _ = _active.Remove(work.Folder);
                 if (work.Monitor.IsCurrent(work.Folder, work.Generation))
                 {
-                    result = completion.Result;
+                    result = completion.Result.Periodic == work.Periodic
+                        ? completion.Result
+                        : completion.Result with { Periodic = work.Periodic };
                     return true;
                 }
 
@@ -172,6 +163,63 @@ internal sealed class GtkFolderWatchScheduler : IDisposable
     /// <param name="exception">The discarded operation failure.</param>
     private static void QueueTrace(Exception exception) =>
         _ = GtkFolderMaintenanceExecutor.Enqueue(() => Trace.TraceError("Retired GTK folder watch operation failed: {0}", exception));
+
+    /// <summary>Queues or promotes a watch bracket under the scheduler gate.</summary>
+    /// <param name="folder">The watched folder.</param>
+    /// <param name="monitor">The current monitor.</param>
+    /// <param name="periodic">Whether the work is periodic.</param>
+    /// <returns>Whether foreground work must wait for the running periodic setup.</returns>
+    private bool RequestCore(string folder, GtkFolderRootMonitor monitor, bool periodic)
+    {
+        lock (_gate)
+        {
+            if (_closed)
+            {
+                return false;
+            }
+
+            GtkFolderRootMonitor.Generation? generation;
+            if (_active.TryGetValue(folder, out var existing))
+            {
+                if (periodic || !existing.Periodic)
+                {
+                    return false;
+                }
+
+                if (existing.Completed)
+                {
+                    existing.Periodic = false;
+                    return false;
+                }
+
+                if (existing.Ticket?.Cancel() == true)
+                {
+                    existing.Periodic = false;
+                    existing.Ticket = GtkFolderWatchExecutor.Enqueue(() => Read(existing));
+                    return false;
+                }
+
+                generation = monitor.TrySupersedeConfirmedWatch(folder, existing.Generation);
+                if (generation is null)
+                {
+                    return true;
+                }
+            }
+            else
+            {
+                generation = monitor.GetGeneration(folder);
+                if (generation is null)
+                {
+                    return false;
+                }
+            }
+
+            var work = new Work(folder, monitor, generation, periodic);
+            _active[folder] = work;
+            work.Ticket = GtkFolderWatchExecutor.Enqueue(() => Read(work), periodic);
+            return false;
+        }
+    }
 
     /// <summary>Captures unexpected errors whose completions will no longer be delivered.</summary>
     /// <param name="result">The discarded completion.</param>
@@ -239,11 +287,19 @@ internal sealed class GtkFolderWatchScheduler : IDisposable
             }
 
             var afterStatus = _identityReader(work.Folder, out var afterIdentity);
-            result = new(work.Folder, watched, beforeStatus, beforeIdentity, afterStatus, afterIdentity, null);
+            result = new(work.Folder, watched, beforeStatus, beforeIdentity, afterStatus, afterIdentity, null)
+            {
+                Generation = work.Generation,
+                Periodic = work.Periodic,
+            };
         }
         catch (Exception exception)
         {
-            result = new(work.Folder, false, default, default, default, default, ExceptionDispatchInfo.Capture(exception));
+            result = new(work.Folder, false, default, default, default, default, ExceptionDispatchInfo.Capture(exception))
+            {
+                Generation = work.Generation,
+                Periodic = work.Periodic,
+            };
         }
 
         Publish(work, result);
@@ -258,6 +314,7 @@ internal sealed class GtkFolderWatchScheduler : IDisposable
         {
             if (!_closed && _active.TryGetValue(work.Folder, out var active) && ReferenceEquals(active, work) && work.Monitor.IsCurrent(work.Folder, work.Generation))
             {
+                work.Completed = true;
                 _completed.Enqueue(new(work, result));
             }
             else
@@ -292,7 +349,8 @@ internal sealed class GtkFolderWatchScheduler : IDisposable
     /// <param name="folder">The watched directory.</param>
     /// <param name="monitor">The monitor owning the generation.</param>
     /// <param name="generation">The captured path lifetime.</param>
-    private sealed class Work(string folder, GtkFolderRootMonitor monitor, GtkFolderRootMonitor.Generation generation)
+    /// <param name="periodic">Whether the work is queued for periodic maintenance.</param>
+    private sealed class Work(string folder, GtkFolderRootMonitor monitor, GtkFolderRootMonitor.Generation generation, bool periodic)
     {
         /// <summary>Gets the watched path.</summary>
         internal string Folder { get; } = folder;
@@ -302,6 +360,12 @@ internal sealed class GtkFolderWatchScheduler : IDisposable
 
         /// <summary>Gets the captured path lifetime.</summary>
         internal GtkFolderRootMonitor.Generation Generation { get; } = generation;
+
+        /// <summary>Gets or sets whether the queued work uses the periodic lane.</summary>
+        internal bool Periodic { get; set; } = periodic;
+
+        /// <summary>Gets or sets whether the result awaits owner-thread delivery.</summary>
+        internal bool Completed { get; set; }
 
         /// <summary>Gets or sets the removable global worker ticket.</summary>
         internal GtkFolderWatchExecutor.Ticket? Ticket { get; set; }
@@ -375,7 +439,14 @@ internal sealed class GtkFolderWatchScheduler : IDisposable
         GtkFolderIdentity BeforeIdentity,
         GtkFolderIdentity.Status AfterStatus,
         GtkFolderIdentity AfterIdentity,
-        ExceptionDispatchInfo? Error);
+        ExceptionDispatchInfo? Error)
+    {
+        /// <summary>Gets the exact watch generation sampled by the bracket.</summary>
+        internal GtkFolderRootMonitor.Generation? Generation { get; init; }
+
+        /// <summary>Gets whether the delivered result is still periodic maintenance.</summary>
+        internal bool Periodic { get; init; }
+    }
 
     /// <summary>Associates a completion with the exact queued operation.</summary>
     /// <param name="Work">The completed operation.</param>

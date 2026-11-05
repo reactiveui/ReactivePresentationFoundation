@@ -6,49 +6,85 @@ namespace Microsoft.Win32;
 /// <summary>Bounds blocking watch preparations across all GTK folder dialog lifetimes.</summary>
 internal static class GtkFolderWatchExecutor
 {
-    /// <summary>The maximum number of watch preparations that can block simultaneously.</summary>
+    /// <summary>The maximum number of watch preparations that can block simultaneously in each lane.</summary>
     private const int WorkerCount = 2;
 
-    /// <summary>Protects the global FIFO and wakeup state.</summary>
+    /// <summary>Protects both FIFOs and their wakeup state.</summary>
     private static readonly Lock Gate = new();
 
-    /// <summary>Pending reads, removable when their owning dialog closes.</summary>
+    /// <summary>Pending watch preparations, removable when their owning dialog closes.</summary>
     private static readonly LinkedList<Ticket> Pending = [];
+
+    /// <summary>Pending periodic watch preparations, isolated from foreground work.</summary>
+    private static readonly LinkedList<Ticket> PeriodicPending = [];
 
     /// <summary>Wakes a worker when pending work is available.</summary>
     private static readonly SemaphoreSlim Ready = new(0);
 
+    /// <summary>Wakes a periodic worker when pending work is available.</summary>
+    private static readonly SemaphoreSlim PeriodicReady = new(0);
+
     /// <summary>Whether a wakeup has already been issued.</summary>
     private static bool _signalled;
+
+    /// <summary>Whether a periodic wakeup has already been issued.</summary>
+    private static bool _periodicSignalled;
+
+    /// <summary>Whether the periodic workers have been started.</summary>
+    private static bool _periodicStarted;
 
     /// <summary>Starts a fixed number of background threads outside the shared thread pool.</summary>
     static GtkFolderWatchExecutor()
     {
         for (var index = 0; index < WorkerCount; index++)
         {
-            var thread = new Thread(WorkLoop) { IsBackground = true, Name = "RPF GTK folder watch preparation" };
+            var thread = new Thread(static () => WorkLoop(false)) { IsBackground = true, Name = "RPF GTK folder watch preparation" };
             thread.Start();
         }
     }
 
-    /// <summary>Adds a read to the global FIFO.</summary>
-    /// <param name="action">The read operation.</param>
+    /// <summary>Adds a watch preparation to the appropriate global FIFO.</summary>
+    /// <param name="action">The watch preparation.</param>
+    /// <param name="periodic">Whether the operation belongs to the periodic lane.</param>
     /// <returns>A ticket that can remove the operation before it starts.</returns>
-    internal static Ticket Enqueue(Action action)
+    internal static Ticket Enqueue(Action action, bool periodic = false)
     {
-        var ticket = new Ticket(action);
+        var ticket = new Ticket(action, periodic);
         lock (Gate)
         {
-            ticket.Node = Pending.AddLast(ticket);
-            Signal();
+            if (periodic && !_periodicStarted)
+            {
+                for (var index = 0; index < WorkerCount; index++)
+                {
+                    var thread = new Thread(static () => WorkLoop(true)) { IsBackground = true, Name = "RPF GTK folder periodic watch preparation" };
+                    thread.Start();
+                }
+
+                _periodicStarted = true;
+            }
+
+            ticket.Node = (periodic ? PeriodicPending : Pending).AddLast(ticket);
+            Signal(periodic);
         }
 
         return ticket;
     }
 
     /// <summary>Issues at most one outstanding wakeup while holding the gate.</summary>
-    private static void Signal()
+    /// <param name="periodic">Whether the periodic lane should be signalled.</param>
+    private static void Signal(bool periodic)
     {
+        if (periodic)
+        {
+            if (!_periodicSignalled && PeriodicPending.Count != 0)
+            {
+                _periodicSignalled = true;
+                _ = PeriodicReady.Release();
+            }
+
+            return;
+        }
+
         if (_signalled || Pending.Count == 0)
         {
             return;
@@ -58,33 +94,45 @@ internal static class GtkFolderWatchExecutor
         _ = Ready.Release();
     }
 
-    /// <summary>Executes queued reads without holding the global gate during filesystem work.</summary>
-    private static void WorkLoop()
+    /// <summary>Executes queued preparations without holding the global gate during filesystem work.</summary>
+    /// <param name="periodic">Whether to serve the periodic lane.</param>
+    private static void WorkLoop(bool periodic)
     {
+        var ready = periodic ? PeriodicReady : Ready;
+        var pending = periodic ? PeriodicPending : Pending;
         while (true)
         {
-            Ready.Wait();
+            ready.Wait();
             Ticket? ticket = null;
             lock (Gate)
             {
-                _signalled = false;
-                if (Pending.First is { } first)
+                if (periodic)
+                {
+                    _periodicSignalled = false;
+                }
+                else
+                {
+                    _signalled = false;
+                }
+
+                if (pending.First is { } first)
                 {
                     ticket = first.Value;
-                    Pending.RemoveFirst();
+                    pending.RemoveFirst();
                     ticket.Node = null;
                 }
 
-                Signal();
+                Signal(periodic);
             }
 
             ticket?.Run();
         }
     }
 
-    /// <summary>A queued operation that can be cancelled without stopping a running read.</summary>
-    /// <param name="action">The read operation.</param>
-    internal sealed class Ticket(Action action)
+    /// <summary>A queued operation that can be cancelled without stopping a running preparation.</summary>
+    /// <param name="action">The watch preparation.</param>
+    /// <param name="periodic">Whether the operation belongs to the periodic lane.</param>
+    internal sealed class Ticket(Action action, bool periodic)
     {
         /// <summary>Gets or sets the linked queue node while the operation is pending.</summary>
         internal LinkedListNode<Ticket>? Node { get; set; }
@@ -97,7 +145,7 @@ internal static class GtkFolderWatchExecutor
             {
                 if (Node is { } node)
                 {
-                    Pending.Remove(node);
+                    (periodic ? PeriodicPending : Pending).Remove(node);
                     Node = null;
                     return true;
                 }

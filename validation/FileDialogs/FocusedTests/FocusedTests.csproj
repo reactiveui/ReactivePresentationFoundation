@@ -28,9 +28,18 @@
     <Compile Include="../../../tests/RPF.Presentation.Tests/CommonDialogOwnerHandleTests.cs" Link="CommonDialogOwnerHandleTests.cs" />
     <Compile Include="../../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFolderSnapshotScheduler.cs" Link="GtkFolderSnapshotScheduler.cs" />
     <Compile Include="../../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFolderSnapshotExecutor.cs" Link="GtkFolderSnapshotExecutor.cs" />
+    <Compile Include="../../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFolderWatchScheduler.cs" Link="GtkFolderWatchScheduler.cs" />
+    <Compile Include="../../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFolderWatchExecutor.cs" Link="GtkFolderWatchExecutor.cs" />
+    <Compile Include="../../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFolderMaintenanceExecutor.cs" Link="GtkFolderMaintenanceExecutor.cs" />
+    <Compile Include="../../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFolderRootMonitor.cs" Link="GtkFolderRootMonitor.cs" />
+    <Compile Include="../../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFolderIdentity.cs" Link="GtkFolderIdentity.cs" />
+    <Compile Include="../../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFileSystemPath.cs" Link="GtkFileSystemPath.cs" />
+    <Compile Include="../../../src/RPF.PresentationFramework/Microsoft/Win32/UnixFileSystemPath.cs" Link="UnixFileSystemPath.cs" />
     <Compile Include="../../../src/RPF.Platform/Platforms/macos/FolderTreeVisibility.cs" Link="FolderTreeVisibility.cs" />
     <Compile Include="../../../tests/RPF.Presentation.Tests/GtkFolderSnapshotSchedulerTests.cs" Link="GtkFolderSnapshotSchedulerTests.cs" />
     <Compile Include="../../../tests/RPF.Presentation.Tests/GtkFolderSnapshotPriorityTests.cs" Link="GtkFolderSnapshotPriorityTests.cs" />
+    <Compile Include="../../../tests/RPF.Presentation.Tests/GtkFolderWatchPriorityTests.cs" Link="GtkFolderWatchPriorityTests.cs" />
+    <Compile Include="../../../tests/RPF.Presentation.Tests/GtkFolderWatchContinuityTests.cs" Link="GtkFolderWatchContinuityTests.cs" />
     <Compile Include="../../../tests/RPF.Presentation.Tests/GtkFolderSnapshotRetirementTests.cs" Link="GtkFolderSnapshotRetirementTests.cs" />
     <Compile Include="../../../tests/RPF.Presentation.Tests/GtkFolderPortableEntriesTests.cs" Link="GtkFolderPortableEntriesTests.cs" />
   </ItemGroup>
