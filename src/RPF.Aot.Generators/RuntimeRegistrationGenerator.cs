@@ -56,7 +56,7 @@ public sealed class RuntimeRegistrationGenerator : IIncrementalGenerator
             Generate(output, input.Left.Left, input.Left.Right, input.Right));
     }
 
-    /// <summary>Finds an exact collection type directly constructed for Binding.Source.</summary>
+    /// <summary>Finds an exact collection type directly constructed for a binding source or data context.</summary>
     /// <param name="syntax">The candidate assignment and semantic model.</param>
     /// <param name="cancellationToken">The generator cancellation token.</param>
     /// <returns>The constructed collection type, or null for an indirect or unrelated assignment.</returns>
@@ -69,7 +69,7 @@ public sealed class RuntimeRegistrationGenerator : IIncrementalGenerator
             expression = parenthesized.Expression;
         }
 
-        if (!IsDirectCreation(expression) || !IsBindingSource(syntax, assignment, cancellationToken))
+        if (!IsDirectCreation(expression) || !IsSourceAssignment(syntax, assignment, cancellationToken))
         {
             return null;
         }
@@ -84,17 +84,28 @@ public sealed class RuntimeRegistrationGenerator : IIncrementalGenerator
     private static bool IsDirectCreation(ExpressionSyntax expression) =>
         expression is ObjectCreationExpressionSyntax or ImplicitObjectCreationExpressionSyntax or ArrayCreationExpressionSyntax or ImplicitArrayCreationExpressionSyntax;
 
-    /// <summary>Checks the semantic identity of a binding source assignment.</summary>
+    /// <summary>Checks the semantic identity of a binding source or data-context assignment.</summary>
     /// <param name="syntax">The candidate and semantic model.</param>
     /// <param name="assignment">The assignment.</param>
     /// <param name="cancellationToken">The generator cancellation token.</param>
-    /// <returns>Whether the assigned property is Binding.Source.</returns>
-    private static bool IsBindingSource(GeneratorSyntaxContext syntax, AssignmentExpressionSyntax assignment, System.Threading.CancellationToken cancellationToken)
+    /// <returns>Whether the assigned property supplies a binding source.</returns>
+    private static bool IsSourceAssignment(GeneratorSyntaxContext syntax, AssignmentExpressionSyntax assignment, System.Threading.CancellationToken cancellationToken)
     {
-        var binding = syntax.SemanticModel.Compilation.GetTypeByMetadataName("System.Windows.Data.Binding");
         var property = syntax.SemanticModel.GetSymbolInfo(assignment.Left, cancellationToken).Symbol as IPropertySymbol;
-        return binding is not null && property?.Name == "Source" && SymbolEqualityComparer.Default.Equals(property.ContainingType, binding);
+        var compilation = syntax.SemanticModel.Compilation;
+        return IsKnownProperty(compilation, property, "Source", "System.Windows.Data.Binding") ||
+            IsKnownProperty(compilation, property, "DataContext", "System.Windows.FrameworkElement") ||
+            IsKnownProperty(compilation, property, "DataContext", "System.Windows.FrameworkContentElement");
     }
+
+    /// <summary>Compares one property to its exact framework declaring type.</summary>
+    /// <param name="compilation">The consumer compilation.</param>
+    /// <param name="property">The resolved property.</param>
+    /// <param name="name">The framework property name.</param>
+    /// <param name="ownerName">The framework owner's metadata name.</param>
+    /// <returns>Whether the property is the requested framework property.</returns>
+    private static bool IsKnownProperty(Compilation compilation, IPropertySymbol? property, string name, string ownerName) =>
+        property?.Name == name && SymbolEqualityComparer.Default.Equals(property.ContainingType, compilation.GetTypeByMetadataName(ownerName));
 
     /// <summary>Checks the collection contract used by the runtime currency probe.</summary>
     /// <param name="type">The constructed type.</param>

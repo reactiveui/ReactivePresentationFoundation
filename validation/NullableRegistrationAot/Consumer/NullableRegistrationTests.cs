@@ -21,6 +21,23 @@ public sealed class NullableRegistrationTests
     /// <summary>The alternate converter's result.</summary>
     private const int AlternateKeyValue = 99;
 
+    /// <summary>The external collection metadata property.</summary>
+    private const string LabelProperty = "Label";
+
+    /// <summary>Both framework context owners discover their direct external collection types.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task DirectDataContextsHaveGeneratedPropertyRegistration()
+    {
+        var element = new FrameworkElement { DataContext = new ContextCollection() };
+        var content = new FrameworkContentElement { DataContext = new ContentContextCollection() };
+        await Assert.That(RPF.RuntimeTypeRegistry.ReflectionFallbackEnabled).IsFalse();
+        var elementProperty = RPF.RuntimeTypeRegistry.GetPublicProperty(element.DataContext!.GetType(), LabelProperty);
+        var contentProperty = RPF.RuntimeTypeRegistry.GetPublicProperty(content.DataContext!.GetType(), LabelProperty);
+        await Assert.That(elementProperty!.GetValue(element.DataContext)).IsEqualTo("element context");
+        await Assert.That(contentProperty!.GetValue(content.DataContext)).IsEqualTo("content context");
+    }
+
     /// <summary>A directly constructed external binding collection retains its CLR metadata.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
@@ -29,7 +46,7 @@ public sealed class NullableRegistrationTests
         const int ExpectedLength = 2;
         var binding = new Binding { Source = new BindingCollection() };
         await Assert.That(RPF.RuntimeTypeRegistry.ReflectionFallbackEnabled).IsFalse();
-        var property = RPF.RuntimeTypeRegistry.GetPublicProperty(binding.Source!.GetType(), "Label");
+        var property = RPF.RuntimeTypeRegistry.GetPublicProperty(binding.Source!.GetType(), LabelProperty);
         await Assert.That(property!.GetValue(binding.Source)).IsEqualTo("external collection");
         var arrayBinding = new Binding { Source = new[] { 1, ExpectedLength } };
         var length = RPF.RuntimeTypeRegistry.GetPublicProperty(arrayBinding.Source!.GetType(), nameof(Array.Length));

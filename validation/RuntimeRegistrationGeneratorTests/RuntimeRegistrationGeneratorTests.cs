@@ -20,6 +20,9 @@ public sealed class RuntimeRegistrationGeneratorTests
     /// <summary>The global spelling for the aliased test collection registration.</summary>
     private const string AliasedRegistration = "RegisterPropertyLookup(typeof(global::AliasedCollection))";
 
+    /// <summary>The registration for a string list source.</summary>
+    private const string StringListRegistration = "RegisterPropertyLookup(typeof(global::System.Collections.Generic.List<string>))";
+
     /// <summary>The source using an extern-aliased binding collection.</summary>
     private const string AliasedConsumerSource = """
         extern alias only;
@@ -34,6 +37,8 @@ public sealed class RuntimeRegistrationGeneratorTests
         namespace System.Windows
         {
             public class DependencyObject { }
+            public class FrameworkElement : DependencyObject { public object DataContext { get; set; } = null!; }
+            public class FrameworkContentElement : DependencyObject { public object DataContext { get; set; } = null!; }
             public class DependencyProperty { public static DependencyProperty Parse(string text) => new(); }
             public class DependencyPropertyKey { public static DependencyPropertyKey Parse(string text) => new(); }
             public class RoutedEvent { public static RoutedEvent Parse(string text) => new(); }
@@ -69,6 +74,45 @@ public sealed class RuntimeRegistrationGeneratorTests
         }
         """;
 
+    /// <summary>Direct data-context collection assignments register only framework properties.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task DirectDataContextCollectionsAreRegistered()
+    {
+        const int ExpectedSplitCount = 2;
+        var result = Generate("""
+            using System.Collections.Generic;
+            using Element = System.Windows.FrameworkElement;
+            public class DerivedElement : Element { }
+            public class DerivedContent : System.Windows.FrameworkContentElement { }
+            public class HiddenContext : Element { public new object DataContext { get; set; } = null!; }
+            public class Other { public object DataContext { get; set; } = null!; }
+            public class Consumer
+            {
+                public void Build(object indirect, dynamic dynamicTarget)
+                {
+                    var element = new DerivedElement { DataContext = new List<int>() };
+                    element.DataContext = (new List<int>());
+                    _ = new System.Windows.Data.Binding { Source = new List<int>() };
+                    _ = new DerivedContent { DataContext = new List<string>() };
+                    _ = new HiddenContext { DataContext = new List<byte>() };
+                    _ = new Other { DataContext = new List<short>() };
+                    dynamicTarget.DataContext = new List<long>();
+                    element.DataContext = indirect;
+                    element.DataContext = new object();
+                    ((Element)new HiddenContext()).DataContext = new[] { 1, 2 };
+                }
+            }
+            """);
+        await Assert.That(result.Errors).IsEqualTo(string.Empty);
+        await Assert.That(result.Source.Split("RegisterPropertyLookup(typeof(global::System.Collections.Generic.List<int>))").Length).IsEqualTo(ExpectedSplitCount);
+        await Assert.That(result.Source.Contains(StringListRegistration, StringComparison.Ordinal)).IsTrue();
+        await Assert.That(result.Source.Contains("RegisterPropertyLookup(typeof(int[]))", StringComparison.Ordinal)).IsTrue();
+        await Assert.That(result.Source.Contains("RegisterPropertyLookup(typeof(global::System.Collections.Generic.List<byte>))", StringComparison.Ordinal)).IsFalse();
+        await Assert.That(result.Source.Contains("RegisterPropertyLookup(typeof(global::System.Collections.Generic.List<short>))", StringComparison.Ordinal)).IsFalse();
+        await Assert.That(result.Source.Contains("RegisterPropertyLookup(typeof(global::System.Collections.Generic.List<long>))", StringComparison.Ordinal)).IsFalse();
+    }
+
     /// <summary>Only exact constructed collection types assigned to Binding.Source are registered.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
@@ -98,8 +142,8 @@ public sealed class RuntimeRegistrationGeneratorTests
             public class Other { public object Source { get; set; } = null!; }
             """);
         await Assert.That(result.Errors).IsEqualTo(string.Empty);
-        await Assert.That(result.Source.Contains("RegisterPropertyLookup(typeof(global::System.Collections.Generic.List<string>))", StringComparison.Ordinal)).IsTrue();
-        await Assert.That(result.Source.Split("RegisterPropertyLookup(typeof(global::System.Collections.Generic.List<string>))").Length)
+        await Assert.That(result.Source.Contains(StringListRegistration, StringComparison.Ordinal)).IsTrue();
+        await Assert.That(result.Source.Split(StringListRegistration).Length)
             .IsEqualTo(ExpectedSplitCount);
         await Assert.That(result.Source.Contains("RegisterPropertyLookup(typeof(int[]))", StringComparison.Ordinal)).IsTrue();
         await Assert.That(result.Source.Contains("RegisterPropertyLookup(typeof(global::System.Collections.Generic.HashSet<int>))", StringComparison.Ordinal)).IsFalse();

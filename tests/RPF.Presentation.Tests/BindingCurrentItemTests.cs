@@ -30,6 +30,28 @@ public sealed class BindingCurrentItemTests
     /// <summary>The collection size after insertion.</summary>
     private const int AddedCount = 3;
 
+    /// <summary>Direct element and content-element data contexts receive generated currency metadata.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task GeneratedDataContextCollectionsResolveBindings()
+    {
+        if (RPF.RuntimeTypeRegistry.ReflectionFallbackEnabled)
+        {
+            Skip.Test("Run with RPF.ReflectionFallbackEnabled disabled at process startup.");
+            return;
+        }
+
+        var element = new ContentControl { DataContext = new ElementContextItems { FirstText, SecondText } };
+        var content = new FrameworkContentElement { DataContext = new ContentContextItems { FirstText, SecondText } };
+        var detail = new ContentControl { DataContext = new ElementTextContext { new() { Text = FirstText } } };
+        using var elementBinding = element.SetBinding(ContentControl.ContentProperty, new Binding(nameof(ObservableCollection<>.Count)));
+        using var contentBinding = content.SetBinding(FrameworkContentElement.TagProperty, new Binding(nameof(ObservableCollection<>.Count)));
+        using var detailBinding = detail.SetBinding(ContentControl.ContentProperty, new Binding(nameof(TextBlock.Text)));
+        await Assert.That(element.Content).IsEqualTo(InitialCount);
+        await Assert.That(content.Tag).IsEqualTo(InitialCount);
+        await Assert.That(detail.Content).IsEqualTo(FirstText);
+    }
+
     /// <summary>A directly constructed collection source receives generated currency metadata.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
@@ -464,6 +486,15 @@ public sealed class BindingCurrentItemTests
         GC.WaitForPendingFinalizers();
         GC.Collect(GC.MaxGeneration, GCCollectionMode.Forced, true, true);
     }
+
+    /// <summary>A collection assigned directly to an element data context.</summary>
+    public sealed class ElementContextItems : ObservableCollection<string>;
+
+    /// <summary>A collection assigned directly to a content-element data context.</summary>
+    public sealed class ContentContextItems : ObservableCollection<string>;
+
+    /// <summary>A collection used to resolve a data-context current item.</summary>
+    public sealed class ElementTextContext : ObservableCollection<TextBlock>;
 
     /// <summary>A non-collection binding source without CLR property registration.</summary>
     private sealed class PlainSource
