@@ -67,9 +67,10 @@ public sealed class WpfJournalLoaderTests
         types: [
             typeof(XamlReader),
             typeof(bool),
-            typeof(Uri)],
+            typeof(Uri),
+            typeof(bool)],
         modifiers: null)
-        ?? throw new InvalidOperationException("The three-parameter WPF XAML loader entry point was not found.");
+        ?? throw new InvalidOperationException("The four-parameter WPF XAML loader entry point was not found.");
 
     /// <summary>Skips a journaled literal while loading an adjacent ordinary dependency property.</summary>
     /// <returns>The assertion task.</returns>
@@ -202,7 +203,8 @@ public sealed class WpfJournalLoaderTests
             null,
             reader,
             skipJournaledProperties,
-            new Uri(BaseUriText));
+            new Uri(BaseUriText),
+            false);
     }
 
     /// <summary>Finds the internal WPF loader type in the presentation assembly.</summary>

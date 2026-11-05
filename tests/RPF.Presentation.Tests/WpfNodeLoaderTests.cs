@@ -97,7 +97,7 @@ public sealed class WpfNodeLoaderTests
     private static readonly CompositeFormat SharedMarkup = CompositeFormat.Parse(SharedMarkupFormat);
 
     /// <summary>The method that loads an entire reader using WPF node transformations.</summary>
-    private static readonly MethodInfo LoadMethod = GetLoaderType().GetMethod(nameof(Load), BindingFlags.Static | BindingFlags.NonPublic, null, [typeof(System.Xaml.XamlReader), typeof(Uri)], null)
+    private static readonly MethodInfo LoadMethod = GetLoaderType().GetMethod(nameof(Load), BindingFlags.Static | BindingFlags.NonPublic, null, [typeof(System.Xaml.XamlReader), typeof(Uri), typeof(bool)], null)
         ?? throw new InvalidOperationException("The WPF XAML loader entry point was not found.");
 
     /// <summary>Loads real XML and preserves scoped, sealed namespace dictionaries and an empty namespace map table.</summary>
@@ -143,7 +143,7 @@ public sealed class WpfNodeLoaderTests
         Type contextType = typeof(Grid).Assembly.GetType("System.Windows.Baml2006.WpfSharedXamlSchemaContext", true)!;
         var schema = (XamlSchemaContext)contextType.GetProperty("Instance", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static)!.GetValue(null)!;
         using var reader = new XamlXmlReader(new StringReader(AttachedXmlSpaceMarkup), schema);
-        var root = (Grid)InvokeUnwrapped(LoadMethod, null, reader, new Uri(BaseUriText))!;
+        var root = (Grid)InvokeUnwrapped(LoadMethod, null, reader, new Uri(BaseUriText), false)!;
 
         await Assert.That(XmlAttributeProperties.GetXmlSpace(root)).IsEqualTo(PreserveXmlSpace);
     }
@@ -189,7 +189,7 @@ public sealed class WpfNodeLoaderTests
     {
         TrackingStringReader input = new(NamespaceMarkup);
         using var reader = new XamlXmlReader(input, new XamlXmlReaderSettings { ProvideLineInfo = true });
-        object? fullResult = InvokeUnwrapped(LoadMethod, null, reader, new Uri(BaseUriText));
+        object? fullResult = InvokeUnwrapped(LoadMethod, null, reader, new Uri(BaseUriText), false);
         await Assert.That(input.WasDisposed).IsFalse();
         await Assert.That(await input.ReadToEndAsync()).IsEqualTo(string.Empty);
 
@@ -237,7 +237,7 @@ public sealed class WpfNodeLoaderTests
     private static object? Load(string markup)
     {
         using var reader = CreateReader(markup);
-        return InvokeUnwrapped(LoadMethod, null, reader, new Uri(BaseUriText));
+        return InvokeUnwrapped(LoadMethod, null, reader, new Uri(BaseUriText), false);
     }
 
     /// <summary>Creates a line-aware XML XAML reader.</summary>
