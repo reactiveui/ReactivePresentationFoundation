@@ -8,6 +8,7 @@ using System.Collections.Immutable;
 using System.Linq;
 using System.Text;
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Text;
 
@@ -43,7 +44,7 @@ public sealed class RuntimeRegistrationGenerator : IIncrementalGenerator
     {
         var types = context.SyntaxProvider.CreateSyntaxProvider(
             static (node, _) => node is BaseTypeDeclarationSyntax,
-            static (syntax, cancellationToken) => syntax.SemanticModel.GetDeclaredSymbol((BaseTypeDeclarationSyntax)syntax.Node, cancellationToken) as INamedTypeSymbol)
+            static (syntax, cancellationToken) => syntax.SemanticModel.GetDeclaredSymbol((BaseTypeDeclarationSyntax)syntax.Node, cancellationToken))
             .Where(static type => type is not null)
             .Collect();
         var bindingSources = context.SyntaxProvider.CreateSyntaxProvider(
@@ -163,7 +164,7 @@ public sealed class RuntimeRegistrationGenerator : IIncrementalGenerator
             right.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat)));
         foreach (var type in ordered)
         {
-            if (!AccessibleBindingSource(compilation, type))
+            if (!AccessibleBindingSource(compilation, type) || !ResolvesToSourceType(compilation, type, unique[type]))
             {
                 context.ReportDiagnostic(Diagnostic.Create(
                     ExplicitRegistrationRequired,
@@ -175,6 +176,24 @@ public sealed class RuntimeRegistrationGenerator : IIncrementalGenerator
 
             _ = source.Append("            global::RPF.RuntimeTypeRegistry.RegisterPropertyLookup(typeof(").Append(type.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat)).Append("));\n");
         }
+    }
+
+    /// <summary>Checks that generated type syntax binds to the original source type.</summary>
+    /// <param name="compilation">The consumer compilation.</param>
+    /// <param name="type">The exact constructed type.</param>
+    /// <param name="location">The construction in the consumer source.</param>
+    /// <returns>Whether the generated global spelling resolves to that type.</returns>
+    private static bool ResolvesToSourceType(Compilation compilation, ITypeSymbol type, Location location)
+    {
+        if (location.SourceTree is null)
+        {
+            return false;
+        }
+
+        var syntax = SyntaxFactory.ParseTypeName(type.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat));
+        var model = compilation.GetSemanticModel(location.SourceTree);
+        var resolved = model.GetSpeculativeTypeInfo(location.SourceSpan.Start, syntax, SpeculativeBindingOption.BindAsTypeOrNamespace).Type;
+        return SymbolEqualityComparer.Default.Equals(resolved, type);
     }
 
     /// <summary>Checks whether a binding source can be named from generated assembly code.</summary>

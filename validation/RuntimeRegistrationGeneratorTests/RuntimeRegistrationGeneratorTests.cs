@@ -17,6 +17,18 @@ public sealed class RuntimeRegistrationGeneratorTests
     /// <summary>The diagnostic for an inaccessible generated registration.</summary>
     private const string ExplicitRegistrationDiagnostic = "RPFAOT001";
 
+    /// <summary>The global spelling for the aliased test collection registration.</summary>
+    private const string AliasedRegistration = "RegisterPropertyLookup(typeof(global::AliasedCollection))";
+
+    /// <summary>The source using an extern-aliased binding collection.</summary>
+    private const string AliasedConsumerSource = """
+        extern alias only;
+        public class Consumer
+        {
+            public object Build() => new System.Windows.Data.Binding { Source = new only::AliasedCollection() };
+        }
+        """;
+
     /// <summary>The minimal runtime contract understood by the generator.</summary>
     private const string Contracts = """
         namespace System.Windows
@@ -172,22 +184,34 @@ public sealed class RuntimeRegistrationGeneratorTests
             throw new InvalidOperationException("The aliased test assembly did not compile.");
         }
 
+        await using var secondStream = new MemoryStream();
+        if (!external.WithAssemblyName("AnotherBindingSources").Emit(secondStream).Success)
+        {
+            throw new InvalidOperationException("The second aliased test assembly did not compile.");
+        }
+
         var reference = MetadataReference.CreateFromImage(stream.ToArray(), new(aliases: ["only"]));
-        var result = Generate(
-            """
-            extern alias only;
-            public class Consumer
-            {
-                public object Build() => new System.Windows.Data.Binding { Source = new only::AliasedCollection() };
-            }
-            """,
-            reference);
+        var result = Generate(AliasedConsumerSource, reference);
         await Assert.That(result.Errors).IsEqualTo(string.Empty);
-        await Assert.That(result.Source.Contains("RegisterPropertyLookup(typeof(global::AliasedCollection))", StringComparison.Ordinal)).IsFalse();
+        await Assert.That(result.Source.Contains(AliasedRegistration, StringComparison.Ordinal)).IsFalse();
         await Assert.That(Array.Exists(result.Diagnostics, static diagnostic => diagnostic.Id == ExplicitRegistrationDiagnostic)).IsTrue();
         var diagnostic = Array.Find(result.Diagnostics, static item => item.Id == ExplicitRegistrationDiagnostic)!;
         var diagnosticText = await diagnostic.Location.SourceTree!.GetTextAsync();
         await Assert.That(diagnosticText.ToString(diagnostic.Location.SourceSpan)).IsEqualTo("new only::AliasedCollection()");
+        await VerifyGlobalAlias(stream.ToArray(), secondStream.ToArray());
+
+        var namespaced = CSharpCompilation.Create(
+            "NamespacedBindingSources",
+            [CSharpSyntaxTree.ParseText("namespace Collision { public sealed class Items : System.Collections.Generic.List<int> { } }")],
+            references,
+            new(OutputKind.DynamicallyLinkedLibrary));
+        await using var namespacedStream = new MemoryStream();
+        if (!namespaced.Emit(namespacedStream).Success)
+        {
+            throw new InvalidOperationException("The namespaced test assembly did not compile.");
+        }
+
+        await VerifyNamespaceCollision(namespacedStream.ToArray());
     }
 
     /// <summary>Open generic arguments must produce guidance rather than invalid assembly-level references.</summary>
@@ -482,11 +506,69 @@ public sealed class RuntimeRegistrationGeneratorTests
         await Assert.That(result.Source.Contains("RuntimeTypeRegistration<global::StackParsed>", StringComparison.Ordinal)).IsFalse();
     }
 
+    /// <summary>Checks both unambiguous and conflicting global names for an aliased assembly.</summary>
+    /// <param name="image">The external test assembly.</param>
+    /// <param name="secondImage">A second assembly with the same metadata name.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    private static async Task VerifyGlobalAlias(byte[] image, byte[] secondImage)
+    {
+        var globalReference = MetadataReference.CreateFromImage(image, new(aliases: ["global", "only"]));
+        var unique = Generate(AliasedConsumerSource, globalReference);
+        await Assert.That(unique.Errors).IsEqualTo(string.Empty);
+        await Assert.That(unique.Source.Contains(AliasedRegistration, StringComparison.Ordinal)).IsTrue();
+
+        var collision = Generate(
+            """
+            extern alias only;
+            public sealed class AliasedCollection : System.Collections.Generic.List<int> { }
+            public class Consumer
+            {
+                public void Build()
+                {
+                    _ = new System.Windows.Data.Binding { Source = new only::AliasedCollection() };
+                    _ = new System.Windows.Data.Binding { Source = new System.Collections.Generic.List<only::AliasedCollection>() };
+                }
+            }
+            """,
+            globalReference);
+        await Assert.That(collision.Errors).IsEqualTo(string.Empty);
+        await Assert.That(collision.Source.Contains(AliasedRegistration, StringComparison.Ordinal)).IsFalse();
+        await Assert.That(collision.Source.Contains("RegisterPropertyLookup(typeof(global::System.Collections.Generic.List<global::AliasedCollection>))", StringComparison.Ordinal)).IsFalse();
+        await Assert.That(Array.Exists(collision.Diagnostics, static item => item.Id == ExplicitRegistrationDiagnostic)).IsTrue();
+
+        var ambiguous = Generate(AliasedConsumerSource, globalReference, MetadataReference.CreateFromImage(secondImage));
+        await Assert.That(ambiguous.Errors).IsEqualTo(string.Empty);
+        await Assert.That(ambiguous.Source.Contains(AliasedRegistration, StringComparison.Ordinal)).IsFalse();
+        await Assert.That(Array.Exists(ambiguous.Diagnostics, static item => item.Id == ExplicitRegistrationDiagnostic)).IsTrue();
+    }
+
+    /// <summary>A local type must not shadow an external namespace in generated source.</summary>
+    /// <param name="image">The namespaced external assembly.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    private static async Task VerifyNamespaceCollision(byte[] image)
+    {
+        var reference = MetadataReference.CreateFromImage(image, new(aliases: ["global", "only"]));
+        var result = Generate(
+            """
+            extern alias only;
+            public class Collision { }
+            public class Consumer
+            {
+                public object Build() => new System.Windows.Data.Binding { Source = new only::Collision.Items() };
+            }
+            """,
+            reference);
+        await Assert.That(result.Errors).IsEqualTo(string.Empty);
+        await Assert.That(result.Source.Contains("RegisterPropertyLookup(typeof(global::Collision.Items))", StringComparison.Ordinal)).IsFalse();
+        await Assert.That(Array.Exists(result.Diagnostics, static item => item.Id == ExplicitRegistrationDiagnostic)).IsTrue();
+    }
+
     /// <summary>Runs the production generator and compiles its complete output against minimal contracts.</summary>
     /// <param name="source">The application declarations.</param>
     /// <param name="additionalReference">An optional aliased external assembly.</param>
+    /// <param name="secondReference">An optional second external assembly.</param>
     /// <returns>The generated source, diagnostics and compilation errors.</returns>
-    private static (string Source, Diagnostic[] Diagnostics, string Errors) Generate(string source, MetadataReference? additionalReference = null)
+    private static (string Source, Diagnostic[] Diagnostics, string Errors) Generate(string source, MetadataReference? additionalReference = null, MetadataReference? secondReference = null)
     {
         var paths = ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!).Split(Path.PathSeparator);
         List<MetadataReference> references = [];
@@ -511,6 +593,11 @@ public sealed class RuntimeRegistrationGeneratorTests
         if (additionalReference is not null)
         {
             references.Add(additionalReference);
+        }
+
+        if (secondReference is not null)
+        {
+            references.Add(secondReference);
         }
 
         var compilation = CSharpCompilation.Create(
