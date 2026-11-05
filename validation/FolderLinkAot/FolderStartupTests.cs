@@ -21,6 +21,17 @@ public sealed class FolderStartupTests
     /// <summary>Maximum time to await the worker.</summary>
     private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(10);
 
+    /// <summary>Anchors a relative navigation root against the captured directory in native code.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task ResolvesCapturedRootWithoutDynamicCode()
+    {
+        await Assert.That(RuntimeFeature.IsDynamicCodeSupported).IsFalse();
+        var directory = Path.GetFullPath(Path.GetTempPath());
+        var snapshot = FolderDialogPreflightSnapshot.Capture(null, string.Empty, string.Empty, null, directory, root: PlaceName);
+        await Assert.That(snapshot.ResolveRoot(PlaceName)).IsEqualTo(Path.Combine(directory, PlaceName));
+    }
+
     /// <summary>Resolves an initial directory and a custom place without dynamic code.</summary>
     /// <returns>The assertion task.</returns>
     [Test]

@@ -2,7 +2,6 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
-using System.IO;
 using System.Runtime.ExceptionServices;
 using AppKit;
 using CoreGraphics;
@@ -93,16 +92,22 @@ internal sealed partial class MacFolderDialogAccessory : IDisposable
     /// <param name="directory">The initial displayed directory, if specified.</param>
     /// <param name="places">The resolved custom places.</param>
     /// <param name="multiselect">Whether multiple folders can be selected.</param>
-    /// <param name="root">The optional navigation root.</param>
+    /// <param name="root">The optional navigation root and captured startup values.</param>
     /// <param name="showHidden">Whether hidden folders are shown.</param>
-    internal MacFolderDialogAccessory(NSOpenPanel panel, string hint, string? directory, string[] places, bool multiselect, string root, bool showHidden)
+    internal MacFolderDialogAccessory(
+        NSOpenPanel panel,
+        string hint,
+        string? directory,
+        string[] places,
+        bool multiselect,
+        (string? Root, FolderDialogPreflightSnapshot Snapshot) root,
+        bool showHidden)
     {
         _panel = panel;
         _state = new(hint, panel.DirectoryUrl?.Path ?? directory, multiselect);
         _baseHeight = places.Length == 0 ? RowHeight : FullHeight;
         _showHidden = showHidden;
-        Microsoft.Win32.UnixFileSystemPath.Validate(root);
-        _root = string.IsNullOrEmpty(root) ? null : Path.GetFullPath(root);
+        _root = root.Snapshot.ResolveRoot(root.Root);
         _view = new(new CGRect(0, 0, Width, _baseHeight));
 
         _label = NSTextField.CreateLabel("Folder name:");

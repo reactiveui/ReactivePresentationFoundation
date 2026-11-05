@@ -62,6 +62,48 @@ public sealed class FolderDialogPreflightTests
         await Assert.That(snapshot.Places[1].Error?.SourceException).IsTypeOf<NullReferenceException>();
     }
 
+    /// <summary>A relative root uses the process directory captured before startup can pump callbacks.</summary>
+    /// <returns>The assertions.</returns>
+    [Test]
+    public async Task RelativeRootUsesCapturedDirectory()
+    {
+        var original = Environment.CurrentDirectory;
+        var directory = Directory.CreateTempSubdirectory("rpf-root-capture-");
+        var later = Directory.CreateDirectory(Path.Combine(directory.FullName, "later"));
+        try
+        {
+            Environment.CurrentDirectory = directory.FullName;
+            var snapshot = FolderDialogPreflightSnapshot.Capture(null, string.Empty, string.Empty, null, root: "root");
+            Environment.CurrentDirectory = later.FullName;
+            await Assert.That(snapshot.ResolveRoot("root")).IsEqualTo(Path.Combine(directory.FullName, "root"));
+            using var preflight = new FolderDialogPreflight(snapshot, new FolderDialogHistory());
+            await Assert.That(preflight.TryTake(out var result)).IsTrue();
+            await Assert.That(result).IsNotNull();
+        }
+        finally
+        {
+            Environment.CurrentDirectory = original;
+            directory.Delete(recursive: true);
+        }
+    }
+
+    /// <summary>Unavailable process directories only fail when a relative root needs them.</summary>
+    /// <returns>The assertions.</returns>
+    [Test]
+    public async Task RootDirectoryCaptureFailureIsDeferred()
+    {
+        var expected = new IOException("root base directory unavailable");
+        string Fail() => throw expected;
+        var relative = FolderDialogPreflightSnapshot.Capture(null, string.Empty, string.Empty, null, getCurrentDirectory: Fail, root: "root");
+        await Assert.That(() => relative.ResolveRoot("root")).Throws<IOException>();
+        await Assert.That(relative.ResolveRoot(null)).IsNull();
+        var absolute = Path.GetFullPath("root");
+        await Assert.That(relative.ResolveRoot(absolute)).IsEqualTo(absolute);
+        var rootOnly = FolderDialogPreflightSnapshot.Capture(null, string.Empty, string.Empty, null, getCurrentDirectory: Fail, root: absolute);
+        await Assert.That(rootOnly.CurrentDirectoryError).IsNull();
+        await Assert.That(rootOnly.ResolveRoot(absolute)).IsEqualTo(absolute);
+    }
+
     /// <summary>History priority precedes ordered place resolution and completion is consumed once.</summary>
     /// <returns>The assertions.</returns>
     [Test]

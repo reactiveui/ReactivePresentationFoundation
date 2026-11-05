@@ -2,6 +2,7 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Collections.ObjectModel;
+using System.IO;
 using System.Runtime.ExceptionServices;
 using Microsoft.Win32;
 
@@ -52,6 +53,7 @@ internal sealed class FolderDialogPreflightSnapshot
     /// <param name="places">The caller-owned shortcuts.</param>
     /// <param name="currentDirectory">An optional captured process directory.</param>
     /// <param name="getCurrentDirectory">An optional process-directory reader for testing capture failures.</param>
+    /// <param name="root">The optional navigation root, used to decide whether the process directory is needed.</param>
     /// <returns>The detached immutable request.</returns>
     internal static FolderDialogPreflightSnapshot Capture(
         Guid? client,
@@ -59,7 +61,8 @@ internal sealed class FolderDialogPreflightSnapshot
         string fallback,
         IList<FileDialogCustomPlace>? places,
         string? currentDirectory = null,
-        Func<string>? getCurrentDirectory = null)
+        Func<string>? getCurrentDirectory = null,
+        string? root = null)
     {
         var copied = new List<FolderDialogPlaceSnapshot>();
         try
@@ -77,7 +80,7 @@ internal sealed class FolderDialogPreflightSnapshot
             copied.Add(new(default, null, ExceptionDispatchInfo.Capture(exception)));
         }
 
-        if (HasNoWork(client, initial, fallback, copied.Count))
+        if (HasNoWork(client, initial, fallback, copied.Count) && (string.IsNullOrEmpty(root) || Path.IsPathFullyQualified(root)))
         {
             return new(client, initial, fallback, currentDirectory ?? string.Empty, null, copied);
         }
@@ -93,6 +96,26 @@ internal sealed class FolderDialogPreflightSnapshot
         }
 
         return new(client, initial, fallback, currentDirectory ?? string.Empty, currentDirectoryError, copied);
+    }
+
+    /// <summary>Resolves a navigation root against the process directory captured before dispatcher reentry.</summary>
+    /// <param name="root">The captured root option.</param>
+    /// <returns>The absolute root, or null when no root was specified.</returns>
+    internal string? ResolveRoot(string? root)
+    {
+        UnixFileSystemPath.Validate(root);
+        if (string.IsNullOrEmpty(root))
+        {
+            return null;
+        }
+
+        if (Path.IsPathFullyQualified(root))
+        {
+            return Path.GetFullPath(root);
+        }
+
+        CurrentDirectoryError?.Throw();
+        return Path.GetFullPath(root, CurrentDirectory);
     }
 
     /// <summary>Checks whether startup requires no history, hint or shortcut work.</summary>
