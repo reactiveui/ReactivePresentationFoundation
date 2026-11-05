@@ -22,11 +22,19 @@ public sealed partial class FileDialogNativeTests
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
     private delegate void FolderEntryChanged(nint entry, nint data);
 
+    /// <summary>A native GObject property notification.</summary>
+    /// <param name="instance">The emitting object.</param>
+    /// <param name="property">The property specification.</param>
+    /// <param name="data">Unused signal data.</param>
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+    private delegate void FolderEntryNotify(nint instance, nint property, nint data);
+
     /// <summary>Checks acceptance while a folder-change notification is pending.</summary>
     /// <param name="root">The temporary test root.</param>
     /// <returns>The assertion task.</returns>
     private static async Task VerifyPendingFolderNavigation(string root)
     {
+        const int ShortEntryLimit = 7;
         var oldFolder = Directory.CreateDirectory(Path.Combine(root, "pending-old")).FullName;
         var folder = Directory.CreateDirectory(Path.Combine(root, "pending-new")).FullName;
         var oldChild = Directory.CreateDirectory(Path.Combine(oldFolder, "child")).FullName;
@@ -44,7 +52,10 @@ public sealed partial class FileDialogNativeTests
         var vetoFolder = ExercisePendingNavigationVeto(root, selectChild: false);
         var vetoChild = ExercisePendingNavigationVeto(root, selectChild: true);
         var reentrant = ExerciseReentrantNavigationEdit(root);
-        var truncated = ObserveTruncatedSelection(folder);
+        var truncated = ObserveTruncatedSelection(folder, 'x', 0);
+        var truncatedUnicode = ObserveTruncatedSelection(folder, '界', 0);
+        var limited = ObserveTruncatedSelection(folder, 'x', ShortEntryLimit);
+        var coalesced = ObserveCoalescedPrefixEdit(folder);
         await Assert.That(empty.First).IsEquivalentTo([folder], CollectionOrdering.Matching);
         await Assert.That(current.First).IsEquivalentTo([folder], CollectionOrdering.Matching);
         await Assert.That(current.Retry).IsEquivalentTo([folder], CollectionOrdering.Matching);
@@ -65,15 +76,67 @@ public sealed partial class FileDialogNativeTests
         await Assert.That(reentrant.Accepted).IsTrue();
         await Assert.That(reentrant.Selected).IsEqualTo(reentrant.Expected);
         await Assert.That(truncated).IsTrue();
+        await Assert.That(truncatedUnicode).IsTrue();
+        await Assert.That(limited).IsTrue();
+        await Assert.That(coalesced.Edited).IsTrue();
+        await Assert.That(coalesced.Text).IsEqualTo(coalesced.ExpectedText);
+        await Assert.That(coalesced.Selection).IsEquivalentTo([coalesced.ExpectedSelection], CollectionOrdering.Matching);
+    }
+
+    /// <summary>Edits to a prefix while GTK is batching a programmatic change.</summary>
+    /// <param name="folder">The chooser's initial folder.</param>
+    /// <returns>The notification and selection observations.</returns>
+    private static (bool Edited, string? Text, string[] Selection, string ExpectedText, string ExpectedSelection) ObserveCoalescedPrefixEdit(string folder)
+    {
+        const string Prefix = "coalesced-prefix";
+        const string FullName = "coalesced-prefix-target";
+        var replacement = Directory.CreateDirectory(Path.Combine(folder, Prefix)).FullName;
+        var selected = Directory.CreateDirectory(Path.Combine(folder, FullName)).FullName;
+        using var backend = CreateBackend(new OpenFolderDialog { InitialDirectory = folder, AddToRecent = false });
+        var entryState = Backend.GetField(FolderNameEntryField, BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(backend)!;
+        var type = entryState.GetType();
+        var update = type.GetMethod("UpdateSelection", BindingFlags.NonPublic | BindingFlags.Instance)!;
+        var resolve = type.GetMethod("GetSelection", BindingFlags.NonPublic | BindingFlags.Instance)!;
+        var edit = new CoalescedPrefixEdit(FullName, Prefix);
+        FolderEntryNotify callback = edit.Handle;
+        string? observedText = null;
+        string[]? observedSelection = null;
+        _ = Drive(() => (bool)InvokeBackend(backend, "Show")!, (window, message, tick) =>
+        {
+            if (message || tick < SelectionTick || CurrentFolder(window) != folder)
+            {
+                return;
+            }
+
+            var entry = FindFolderNameEntry(window);
+            var signal = (nuint)Call("Connect", entry, "notify::text", Marshal.GetFunctionPointerForDelegate(callback), (nint)0, (nint)0, 0)!;
+            try
+            {
+                _ = update.Invoke(entryState, [new List<string> { selected }]);
+                edit.Failure?.Throw();
+                observedText = EntryText(entry);
+                observedSelection = [.. (List<string>)resolve.Invoke(entryState, [window, new List<string> { selected }])!];
+            }
+            finally
+            {
+                DisconnectEntrySignal(entry, signal);
+                GC.KeepAlive(callback);
+                NativeMethods.Respond(window, Cancel);
+            }
+        });
+        edit.Failure?.Throw();
+        return (edit.Edited, observedText, observedSelection ?? throw new InvalidOperationException("The coalesced edit probe did not resolve a selection."), Prefix, replacement);
     }
 
     /// <summary>Checks that GTK truncation does not turn a native selection into an entry edit.</summary>
     /// <param name="folder">The chooser's initial folder.</param>
+    /// <param name="character">The character repeated in the selected path.</param>
+    /// <param name="maximum">The GTK entry character limit, or zero for the default.</param>
     /// <returns>Whether the complete native selection was retained.</returns>
-    private static bool ObserveTruncatedSelection(string folder)
+    private static bool ObserveTruncatedSelection(string folder, char character, int maximum)
     {
         const int LongNameLength = 70_000;
-        var selected = new List<string> { Path.Combine(folder, new('x', LongNameLength)) };
+        var selected = new List<string> { Path.Combine(folder, new(character, LongNameLength)) };
         using var backend = CreateBackend(new OpenFolderDialog { InitialDirectory = folder, AddToRecent = false });
         var entryState = Backend.GetField(FolderNameEntryField, BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(backend)!;
         var type = entryState.GetType();
@@ -88,10 +151,12 @@ public sealed partial class FileDialogNativeTests
                 return;
             }
 
-            _ = update.Invoke(entryState, [selected]);
             var entry = FindFolderNameEntry(window);
-            var text = Marshal.PtrToStringUTF8((nint)Call("GetEntryText", entry)!);
-            retained = text is not null && text.Length < selected[0].Length && !(bool)useEntry.GetValue(entryState)! &&
+            NativeMethods.SetTestEntryMaxLength(entry, maximum);
+            _ = update.Invoke(entryState, [selected]);
+            var text = EntryText(entry);
+            retained = text is not null && text.Length < selected[0].Length && (maximum == 0 || text.Length == maximum) &&
+                !(bool)useEntry.GetValue(entryState)! &&
                 ((List<string>?)lastSelected.GetValue(entryState))?.SequenceEqual(selected) == true;
             NativeMethods.Respond(window, Cancel);
         });
@@ -225,6 +290,57 @@ public sealed partial class FileDialogNativeTests
             NativeMethods.Respond(window, Cancel);
         });
         return (names ?? throw new InvalidOperationException("The pending navigation probe did not resolve a selection."), retry!);
+    }
+
+    /// <summary>Native GTK calls used by the folder-name regression.</summary>
+    private static partial class NativeMethods
+    {
+        /// <summary>Sets a GTK entry's maximum length.</summary>
+        /// <param name="entry">The entry widget.</param>
+        /// <param name="length">The maximum character count.</param>
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libgtk-3.so.0", EntryPoint = "gtk_entry_set_max_length")]
+        internal static partial void SetTestEntryMaxLength(nint entry, int length);
+    }
+
+    /// <summary>Replaces the notified value once, containing errors at the native boundary.</summary>
+    /// <param name="expected">The value that triggers the edit.</param>
+    /// <param name="replacement">The prefix to insert.</param>
+    private sealed class CoalescedPrefixEdit(string expected, string replacement)
+    {
+        /// <summary>Gets whether the replacement was made.</summary>
+        public bool Edited { get; private set; }
+
+        /// <summary>Gets a failure captured at the native callback boundary.</summary>
+        public ExceptionDispatchInfo? Failure { get; private set; }
+
+        /// <summary>Performs the replacement while the outer GTK change is active.</summary>
+        /// <param name="entry">The emitting entry.</param>
+        /// <param name="property">The property specification.</param>
+        /// <param name="data">The unused signal data.</param>
+        public void Handle(nint entry, nint property, nint data)
+        {
+            GC.KeepAlive(property);
+            GC.KeepAlive(data);
+            if (Edited || Failure is not null)
+            {
+                return;
+            }
+
+            try
+            {
+                var text = EntryText(entry);
+                if (string.Equals(text, expected, StringComparison.Ordinal))
+                {
+                    Edited = true;
+                    _ = Call(EntrySetterName, entry, replacement);
+                }
+            }
+            catch (Exception exception)
+            {
+                Failure = ExceptionDispatchInfo.Capture(exception);
+            }
+        }
     }
 
     /// <summary>Contains errors at the native signal boundary while editing the entry once.</summary>

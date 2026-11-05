@@ -49,9 +49,6 @@ internal sealed class GtkFolderNameEntry
     /// <summary>Whether an entry change is programmatic.</summary>
     private string? _updatingText;
 
-    /// <summary>Whether the current programmatic update has emitted its first change.</summary>
-    private bool _programmaticChangeSeen;
-
     /// <summary>Whether the entry overrides the native selection.</summary>
     private bool _useEntry;
 
@@ -376,9 +373,7 @@ internal sealed class GtkFolderNameEntry
     private void SetEntryText(string text)
     {
         var previous = _updatingText;
-        var previousChangeSeen = _programmaticChangeSeen;
-        _updatingText = text;
-        _programmaticChangeSeen = false;
+        _updatingText = GetExpectedEntryText(text);
         try
         {
             NativeMethods.SetEntryText(_entry, text);
@@ -386,7 +381,24 @@ internal sealed class GtkFolderNameEntry
         finally
         {
             _updatingText = previous;
-            _programmaticChangeSeen = previousChangeSeen;
+        }
+    }
+
+    /// <summary>Applies GTK's entry buffer limits without changing the visible entry.</summary>
+    /// <param name="text">The requested text.</param>
+    /// <returns>The text expected from an unmodified programmatic update.</returns>
+    private string GetExpectedEntryText(string text)
+    {
+        var buffer = NativeMethods.CreateEntryBuffer(0, 0);
+        try
+        {
+            NativeMethods.SetEntryBufferMaxLength(buffer, NativeMethods.GetEntryMaxLength(_entry));
+            NativeMethods.SetEntryBufferText(buffer, text, -1);
+            return Marshal.PtrToStringUTF8(NativeMethods.GetEntryBufferText(buffer)) ?? string.Empty;
+        }
+        finally
+        {
+            UnsafeNativeMethods.Unref(buffer);
         }
     }
 
@@ -401,12 +413,7 @@ internal sealed class GtkFolderNameEntry
             if (_updatingText is not null)
             {
                 var text = Marshal.PtrToStringUTF8(NativeMethods.GetEntryText(entry)) ?? string.Empty;
-                var firstChange = !_programmaticChangeSeen;
-                _programmaticChangeSeen = true;
-                // GTK can truncate the text in its first change notification. Later
-                // changes with different text may be edits made by another handler.
-                if (string.Equals(text, _updatingText, StringComparison.Ordinal) ||
-                    (firstChange && _updatingText.StartsWith(text, StringComparison.Ordinal)))
+                if (string.Equals(text, _updatingText, StringComparison.Ordinal))
                 {
                     return;
                 }

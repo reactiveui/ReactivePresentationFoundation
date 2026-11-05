@@ -94,4 +94,41 @@ internal static partial class NativeMethods
     [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
     [LibraryImport(Gtk, EntryPoint = "gtk_entry_get_text")]
     internal static partial nint GetEntryText(nint entry);
+
+    /// <summary>Gets the configured character limit for an entry.</summary>
+    /// <param name="entry">The entry.</param>
+    /// <returns>The maximum character count, or zero for the default limit.</returns>
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    [LibraryImport(Gtk, EntryPoint = "gtk_entry_get_max_length")]
+    internal static partial int GetEntryMaxLength(nint entry);
+
+    /// <summary>Creates an empty entry buffer.</summary>
+    /// <param name="text">The optional initial text pointer.</param>
+    /// <param name="length">The initial character count.</param>
+    /// <returns>The owned buffer.</returns>
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    [LibraryImport(Gtk, EntryPoint = "gtk_entry_buffer_new")]
+    internal static partial nint CreateEntryBuffer(nint text, int length);
+
+    /// <summary>Sets the buffer's character limit.</summary>
+    /// <param name="buffer">The entry buffer.</param>
+    /// <param name="length">The character limit.</param>
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    [LibraryImport(Gtk, EntryPoint = "gtk_entry_buffer_set_max_length")]
+    internal static partial void SetEntryBufferMaxLength(nint buffer, int length);
+
+    /// <summary>Sets the buffer text.</summary>
+    /// <param name="buffer">The entry buffer.</param>
+    /// <param name="text">The text.</param>
+    /// <param name="length">The character count, or minus one for the whole string.</param>
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    [LibraryImport(Gtk, EntryPoint = "gtk_entry_buffer_set_text", StringMarshalling = StringMarshalling.Utf8)]
+    internal static partial void SetEntryBufferText(nint buffer, string text, int length);
+
+    /// <summary>Gets borrowed text from the entry buffer.</summary>
+    /// <param name="buffer">The entry buffer.</param>
+    /// <returns>The borrowed UTF-8 text.</returns>
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    [LibraryImport(Gtk, EntryPoint = "gtk_entry_buffer_get_text")]
+    internal static partial nint GetEntryBufferText(nint buffer);
 }
