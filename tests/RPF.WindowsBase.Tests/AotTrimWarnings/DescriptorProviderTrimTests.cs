@@ -2,6 +2,7 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.ComponentModel;
+using System.Diagnostics.CodeAnalysis;
 using MS.Internal.ComponentModel;
 
 namespace RPF.WindowsBase.Tests;
@@ -12,6 +13,30 @@ public sealed class DescriptorProviderTrimTests
 {
     /// <summary>The Count value assigned in the value-read and filter tests.</summary>
     private const int CountValue = 3;
+
+    /// <summary>The public WPF descriptor keeps its native metadata while its internal adapter matches the base trim contract.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task OverrideTrimAnnotationsRespectPublicAndInternalContracts()
+    {
+        var publicType = typeof(DependencyPropertyDescriptor);
+        var internalType = typeof(DependencyObjectProvider).Assembly.GetType("MS.Internal.ComponentModel.DependencyObjectPropertyDescriptor", throwOnError: true)!;
+        foreach (var name in new[] { "get_Converter", "GetChildProperties", "GetEditor" })
+        {
+            var parameters = name switch
+            {
+                "GetChildProperties" => new[] { typeof(object), typeof(Attribute[]) },
+                "GetEditor" => new[] { typeof(Type) },
+                _ => Type.EmptyTypes,
+            };
+            var publicMethod = publicType.GetMethod(name, parameters)!;
+            var internalMethod = internalType.GetMethod(name, parameters)!;
+            var baseMethod = typeof(PropertyDescriptor).GetMethod(name, parameters)!;
+            await Assert.That(baseMethod.IsDefined(typeof(RequiresUnreferencedCodeAttribute), inherit: false)).IsTrue();
+            await Assert.That(publicMethod.IsDefined(typeof(RequiresUnreferencedCodeAttribute), inherit: false)).IsFalse();
+            await Assert.That(internalMethod.IsDefined(typeof(RequiresUnreferencedCodeAttribute), inherit: false)).IsTrue();
+        }
+    }
 
     /// <summary>The provider's typed descriptor exposes the dependency property of the requested type.</summary>
     /// <returns>The asynchronous assertions.</returns>

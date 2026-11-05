@@ -2,6 +2,7 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.ComponentModel;
+using System.Diagnostics.CodeAnalysis;
 using System.Windows;
 
 #nullable disable annotations
@@ -54,7 +55,11 @@ internal sealed class DependencyObjectPropertyDescriptor : PropertyDescriptor
     public override AttributeCollection Attributes => _operations.Attributes;
 
     /// <inheritdoc/>
-    public override TypeConverter Converter => _operations.Converter;
+    public override TypeConverter Converter
+    {
+        [RequiresUnreferencedCode("The property converter may require types that cannot be statically discovered.")]
+        get => _operations.Converter;
+    }
 
     /// <inheritdoc/>
     public override object GetValue(object component) => _operations.GetValue(component);
@@ -78,8 +83,10 @@ internal sealed class DependencyObjectPropertyDescriptor : PropertyDescriptor
     public override void RemoveValueChanged(object component, EventHandler handler) => _operations.RemoveValueChanged(component, handler);
 
     /// <inheritdoc/>
+    [RequiresUnreferencedCode("The property type and attributes cannot be statically discovered.")]
     public override PropertyDescriptorCollection GetChildProperties(object instance, Attribute[] filter) => _operations.GetChildProperties(instance, filter);
 
     /// <inheritdoc/>
+    [RequiresUnreferencedCode("Design-time editor types may not be preserved when trimming.")]
     public override object GetEditor(Type editorBaseType) => _operations.GetEditor(editorBaseType);
 }

@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 using System.Windows;
 
@@ -97,6 +98,7 @@ public sealed class DependencyPropertyDescriptor : PropertyDescriptor
     /// <inheritdoc/>
     public override TypeConverter Converter
     {
+        [UnconditionalSuppressMessage("Trimming", "IL2046", Justification = "WPF's public override does not declare RequiresUnreferencedCode; preserve its metadata contract.")]
         get
         {
             var converter = _property?.Converter ?? base.Converter;
@@ -329,10 +331,12 @@ public sealed class DependencyPropertyDescriptor : PropertyDescriptor
     }
 
     /// <inheritdoc/>
+    [UnconditionalSuppressMessage("Trimming", "IL2046", Justification = "WPF's public override does not declare RequiresUnreferencedCode; preserve its metadata contract.")]
     public override PropertyDescriptorCollection GetChildProperties(object instance, Attribute[] filter) =>
         _property is null ? base.GetChildProperties(instance, filter) : _property.GetChildProperties(instance, filter);
 
     /// <inheritdoc/>
+    [UnconditionalSuppressMessage("Trimming", "IL2046", Justification = "WPF's public override does not declare RequiresUnreferencedCode; preserve its metadata contract.")]
     public override object GetEditor(Type editorBaseType) => _property is null ? base.GetEditor(editorBaseType) : _property.GetEditor(editorBaseType);
 
     /// <summary>Invalidates descriptors after a metadata or type-description change.</summary>
