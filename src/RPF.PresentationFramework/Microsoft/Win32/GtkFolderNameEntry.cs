@@ -61,6 +61,9 @@ internal sealed class GtkFolderNameEntry
     /// <summary>Whether a native selection change is caused by editing the entry.</summary>
     private bool _clearingSelection;
 
+    /// <summary>Whether the active native clear has reported an empty selection.</summary>
+    private bool _clearReportedEmpty;
+
     /// <summary>Counts native selection notifications, including those during a clear.</summary>
     private long _selectionRevision;
 
@@ -220,6 +223,33 @@ internal sealed class GtkFolderNameEntry
         }
     }
 
+    /// <summary>Reads and releases the GTK selection list.</summary>
+    /// <param name="chooser">The native chooser.</param>
+    /// <returns>The selected paths.</returns>
+    private static List<string> ReadNativeSelection(nint chooser)
+    {
+        var selected = new List<string>();
+        var list = NativeMethods.GetFileNames(chooser);
+        try
+        {
+            for (var node = list; node != 0; node = Marshal.ReadIntPtr(node, IntPtr.Size))
+            {
+                selected.Add(GtkFileSystemPath.Decode(Marshal.ReadIntPtr(node)));
+            }
+        }
+        finally
+        {
+            for (var node = list; node != 0; node = Marshal.ReadIntPtr(node, IntPtr.Size))
+            {
+                NativeMethods.Free(Marshal.ReadIntPtr(node));
+            }
+
+            NativeMethods.FreeList(list);
+        }
+
+        return selected;
+    }
+
     /// <summary>Checks whether every selected path belongs to the observed chooser folder.</summary>
     /// <param name="folder">The chooser folder.</param>
     /// <param name="selected">The native selected paths.</param>
@@ -228,6 +258,15 @@ internal sealed class GtkFolderNameEntry
         Path.GetDirectoryName(Path.TrimEndingDirectorySeparator(path)),
         folder,
         StringComparison.Ordinal));
+
+    /// <summary>Checks whether the selection still represents the state being cleared.</summary>
+    /// <param name="folder">The current folder.</param>
+    /// <param name="selected">The old selection.</param>
+    /// <param name="current">The observed selection.</param>
+    /// <returns>Whether the selection is unchanged or cleared.</returns>
+    private static bool MatchesClearedSelection(string folder, List<string> selected, List<string> current) =>
+        current.Count == 0 || (current.Count == 1 && string.Equals(current[0], folder, StringComparison.Ordinal)) ||
+        current.SequenceEqual(selected, StringComparer.Ordinal);
 
     /// <summary>Resolves the native selection while retaining a deselected name hint.</summary>
     /// <param name="folder">The chooser's current folder.</param>
@@ -338,8 +377,7 @@ internal sealed class GtkFolderNameEntry
     /// <returns>The reconciliation outcome.</returns>
     private GtkFolderNavigationResult ResolveSelectionAfterClear(string folder, List<string> selected, List<string> current, bool entryUnchanged)
     {
-        if (current.Count == 0 || (current.Count == 1 && string.Equals(current[0], folder, StringComparison.Ordinal)) ||
-            current.SequenceEqual(selected, StringComparer.Ordinal))
+        if (MatchesClearedSelection(folder, selected, current))
         {
             return entryUnchanged || _useEntry
                 ? GtkFolderNavigationResult.Reconciled
@@ -351,7 +389,11 @@ internal sealed class GtkFolderNameEntry
             return GtkFolderNavigationResult.Superseded;
         }
 
-        UpdateSelection(current);
+        if (_useEntry || _lastSelected?.SequenceEqual(current, StringComparer.Ordinal) != true)
+        {
+            UpdateSelection(current);
+        }
+
         return GtkFolderNavigationResult.Superseded;
     }
 
@@ -390,7 +432,9 @@ internal sealed class GtkFolderNameEntry
     private void ClearNativeSelection()
     {
         var previous = _clearingSelection;
+        var previousEmpty = _clearReportedEmpty;
         _clearingSelection = true;
+        _clearReportedEmpty = false;
         try
         {
             NativeMethods.UnselectAllFolders(_chooser);
@@ -398,6 +442,7 @@ internal sealed class GtkFolderNameEntry
         finally
         {
             _clearingSelection = previous;
+            _clearReportedEmpty = previous && (previousEmpty || _clearReportedEmpty);
         }
     }
 
@@ -408,56 +453,54 @@ internal sealed class GtkFolderNameEntry
     {
         Revision++;
         _selectionRevision++;
-        if (_clearingSelection)
-        {
-            return;
-        }
-
+        var revision = Revision;
         try
         {
-            var list = NativeMethods.GetFileNames(chooser);
-            try
+            var selected = ReadNativeSelection(chooser);
+            if (Revision != revision)
             {
-                if (list == 0)
-                {
-                    return;
-                }
-
-                var selected = new List<string>();
-                for (var node = list; node != 0; node = Marshal.ReadIntPtr(node, IntPtr.Size))
-                {
-                    selected.Add(GtkFileSystemPath.Decode(Marshal.ReadIntPtr(node)));
-                }
-
-                // GTK can report the current folder itself while its initial model loads.
-                // That is not a user selection of a child and must not erase the hint.
-                var folder = CurrentFolder(chooser);
-                if (selected.Count == 1 && string.Equals(selected[0], folder, StringComparison.Ordinal))
-                {
-                    return;
-                }
-
-                if (folder is not null && IsChildSelection(folder, selected))
-                {
-                    _currentFolder = folder;
-                }
-
-                UpdateSelection(selected);
+                return;
             }
-            finally
-            {
-                for (var node = list; node != 0; node = Marshal.ReadIntPtr(node, IntPtr.Size))
-                {
-                    NativeMethods.Free(Marshal.ReadIntPtr(node));
-                }
 
-                NativeMethods.FreeList(list);
+            var folder = selected.Count == 0 ? null : CurrentFolder(chooser);
+            if (Revision == revision)
+            {
+                ApplySelectionNotification(selected, folder);
             }
         }
         catch (Exception exception)
         {
             _failure ??= ExceptionDispatchInfo.Capture(exception);
         }
+    }
+
+    /// <summary>Reflects a stable native selection notification.</summary>
+    /// <param name="selected">The selected native paths.</param>
+    /// <param name="folder">The native current folder.</param>
+    private void ApplySelectionNotification(List<string> selected, string? folder)
+    {
+        // GTK can report the current folder itself while its initial model loads.
+        if (selected.Count == 0 || (selected.Count == 1 && string.Equals(selected[0], folder, StringComparison.Ordinal)))
+        {
+            if (_clearingSelection)
+            {
+                _clearReportedEmpty = true;
+            }
+
+            return;
+        }
+
+        if (_clearingSelection && !_clearReportedEmpty)
+        {
+            return;
+        }
+
+        if (folder is not null && IsChildSelection(folder, selected))
+        {
+            _currentFolder = folder;
+        }
+
+        UpdateSelection(selected);
     }
 
     /// <summary>Updates the displayed name when the user navigates to another folder.</summary>
