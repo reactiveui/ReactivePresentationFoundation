@@ -96,7 +96,7 @@ public sealed partial class FileDialogNativeTests
         await Assert.That(cancelledSelection.Superseded).IsTrue();
         await Assert.That(cancelledSelection.NativeSelection).IsEquivalentTo([cancelledSelection.Expected], CollectionOrdering.Matching);
         await Assert.That(cancelledSelection.Retry).IsEquivalentTo([cancelledSelection.Expected], CollectionOrdering.Matching);
-        await VerifyReentrantClearSelection(ObserveReentrantClearSelection(root));
+        await VerifyReentrantClearEdits(root);
         await Assert.That(truncated).IsTrue();
         await Assert.That(ObserveTruncatedSelection(folder, '界', 0)).IsTrue();
         await Assert.That(limited).IsTrue();
@@ -105,11 +105,25 @@ public sealed partial class FileDialogNativeTests
         await Assert.That(coalesced.Selection).IsEquivalentTo([coalesced.ExpectedSelection], CollectionOrdering.Matching);
     }
 
+    /// <summary>Checks edits and selections performed while GTK clears the old selection.</summary>
+    /// <param name="root">The temporary test root.</param>
+    /// <returns>The assertion task.</returns>
+    private static async Task VerifyReentrantClearEdits(string root)
+    {
+        var editOnly = ObserveReentrantClearSelection(root, editOnly: true);
+        await Assert.That(editOnly.DuringClear).IsTrue();
+        await Assert.That(editOnly.EditedDuringCallback).IsTrue();
+        await Assert.That(editOnly.Superseded).IsFalse();
+        await Assert.That(editOnly.First).IsEquivalentTo([editOnly.Edited], CollectionOrdering.Matching);
+        await VerifyReentrantClearSelection(ObserveReentrantClearSelection(root));
+    }
+
     /// <summary>Checks the native clear callback and its resulting selection.</summary>
     /// <param name="selection">The observed selection state.</param>
     /// <returns>The assertion task.</returns>
     private static async Task VerifyReentrantClearSelection(
-        (bool DuringClear, bool SelectedDuringCallback, bool Superseded, string[] NativeSelection, string[] Retry, string? EntryText, string Expected) selection)
+        (bool DuringClear, bool EditedDuringCallback, bool SelectedDuringCallback, bool Superseded, string[] First,
+        string[] NativeSelection, string[] Retry, string? EntryText, string Expected, string Edited) selection)
     {
         await Assert.That(selection.DuringClear).IsTrue();
         await Assert.That(selection.SelectedDuringCallback).IsTrue();
@@ -121,15 +135,18 @@ public sealed partial class FileDialogNativeTests
 
     /// <summary>Replaces a native selection from inside the native clear signal.</summary>
     /// <param name="root">The temporary test root.</param>
+    /// <param name="editOnly">Whether to edit the entry instead of selecting a replacement.</param>
     /// <returns>The callback, capture, and selection observations.</returns>
-    private static (bool DuringClear, bool SelectedDuringCallback, bool Superseded, string[] NativeSelection, string[] Retry, string? EntryText, string Expected)
-        ObserveReentrantClearSelection(string root)
+    private static (bool DuringClear, bool EditedDuringCallback, bool SelectedDuringCallback, bool Superseded, string[] First,
+        string[] NativeSelection, string[] Retry, string? EntryText, string Expected, string Edited)
+        ObserveReentrantClearSelection(string root, bool editOnly = false)
     {
-        var scenario = Directory.CreateDirectory(Path.Combine(root, "reentrant-clear")).FullName;
+        var scenario = Directory.CreateDirectory(Path.Combine(root, editOnly ? "reentrant-clear-edit" : "reentrant-clear")).FullName;
         var old = Directory.CreateDirectory(Path.Combine(scenario, "old")).FullName;
         var folder = Directory.CreateDirectory(Path.Combine(scenario, "current")).FullName;
         var initial = Directory.CreateDirectory(Path.Combine(folder, "initial")).FullName;
         var replacement = Directory.CreateDirectory(Path.Combine(folder, "replacement")).FullName;
+        var edited = Directory.CreateDirectory(Path.Combine(scenario, "edited")).FullName;
         using var backend = CreateBackend(new OpenFolderDialog { InitialDirectory = folder, AddToRecent = false });
         var state = Backend.GetField(FolderNameEntryField, BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(backend)!;
         var type = state.GetType();
@@ -140,6 +157,7 @@ public sealed partial class FileDialogNativeTests
         ReentrantClearSelection? callbackState = null;
         var captured = false;
         var superseded = false;
+        string[] first = [];
         string[]? nativeSelection = null;
         string[]? retry = null;
         string? entryText = null;
@@ -150,7 +168,7 @@ public sealed partial class FileDialogNativeTests
                 return;
             }
 
-            callbackState = new(state, clearing, replacement);
+            callbackState = new(state, clearing, FindFolderNameEntry(window), replacement, edited, editOnly);
             FolderEntryChanged callback = callbackState.Handle;
             var signal = (nuint)Call(ConnectMethod, window, "selection-changed", Marshal.GetFunctionPointerForDelegate(callback), (nint)0, (nint)0, 0)!;
             try
@@ -160,6 +178,7 @@ public sealed partial class FileDialogNativeTests
                 Func<List<string>> readStaleSelection = () => callbackState.DuringClear ? new(SelectedNames(window)) : [old];
                 var result = capture.Invoke(state, [window, new List<string> { old }, readStaleSelection, (Func<bool>)(static () => true), null, false]);
                 superseded = result is null;
+                first = result is Func<Func<bool>, List<string>> resolver ? [.. resolver(static () => false)] : [];
                 captured = true;
                 callbackState.Failure?.Throw();
                 nativeSelection = SelectedNames(window);
@@ -179,7 +198,7 @@ public sealed partial class FileDialogNativeTests
             throw new InvalidOperationException("The reentrant clear probe did not run.");
         }
 
-        return (callbackState?.DuringClear == true, callbackState?.Selected == true, superseded, nativeSelection!, retry!, entryText, replacement);
+        return (callbackState?.DuringClear == true, callbackState?.Edited == true, callbackState?.Selected == true, superseded, first, nativeSelection!, retry!, entryText, replacement, edited);
     }
 
     /// <summary>Selects a fresh native child synchronously while navigation updates the entry.</summary>
@@ -465,11 +484,17 @@ public sealed partial class FileDialogNativeTests
     /// <summary>Replaces a selection only while the backend's native clear is on the stack.</summary>
     /// <param name="state">The entry state under test.</param>
     /// <param name="clearing">The native clear guard field.</param>
+    /// <param name="entry">The folder entry.</param>
     /// <param name="replacement">The desired child folder.</param>
-    private sealed class ReentrantClearSelection(object state, FieldInfo clearing, string replacement)
+    /// <param name="edited">The edited folder path.</param>
+    /// <param name="editOnly">Whether to edit instead of selecting.</param>
+    private sealed class ReentrantClearSelection(object state, FieldInfo clearing, nint entry, string replacement, string edited, bool editOnly)
     {
         /// <summary>Gets whether the callback ran inside the native clear.</summary>
         public bool DuringClear { get; private set; }
+
+        /// <summary>Gets whether the edit was visible before the next operation.</summary>
+        public bool Edited { get; private set; }
 
         /// <summary>Gets whether the replacement was visible in the callback.</summary>
         public bool Selected { get; private set; }
@@ -493,7 +518,15 @@ public sealed partial class FileDialogNativeTests
                 if ((bool)clearing.GetValue(state)!)
                 {
                     DuringClear = true;
-                    Selected = SelectChild(chooser, replacement);
+                    if (editOnly)
+                    {
+                        _ = Call(EntrySetterName, entry, edited);
+                        Edited = string.Equals(EntryText(entry), edited, StringComparison.Ordinal);
+                    }
+                    else
+                    {
+                        Selected = SelectChild(chooser, replacement);
+                    }
                 }
             }
             catch (Exception exception)

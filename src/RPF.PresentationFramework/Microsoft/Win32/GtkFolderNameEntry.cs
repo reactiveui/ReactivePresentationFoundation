@@ -311,28 +311,44 @@ internal sealed class GtkFolderNameEntry
         Func<bool> isCurrent,
         long entryRevision)
     {
-        if (!isCurrent() || entryRevision != _entryEditRevision)
+        if (!isCurrent())
         {
             return GtkFolderNavigationResult.Superseded;
         }
 
+        var observedEntryRevision = _entryEditRevision;
         var selectionRevision = _selectionRevision;
         var current = getSelectedNames();
-        if (!ClearSnapshotIsCurrent(isCurrent, entryRevision, selectionRevision))
+        if (!ClearSnapshotIsCurrent(isCurrent, observedEntryRevision, selectionRevision))
         {
             return GtkFolderNavigationResult.Superseded;
         }
 
         var currentFolder = CurrentFolder(_chooser);
-        if (!string.Equals(currentFolder, folder, StringComparison.Ordinal) || !ClearSnapshotIsCurrent(isCurrent, entryRevision, selectionRevision))
-        {
-            return GtkFolderNavigationResult.Superseded;
-        }
+        return string.Equals(currentFolder, folder, StringComparison.Ordinal) && ClearSnapshotIsCurrent(isCurrent, observedEntryRevision, selectionRevision)
+            ? ResolveSelectionAfterClear(folder, selected, current, observedEntryRevision == entryRevision)
+            : GtkFolderNavigationResult.Superseded;
+    }
 
+    /// <summary>Resolves a stable selection observed after a native clear.</summary>
+    /// <param name="folder">The current folder.</param>
+    /// <param name="selected">The old selection.</param>
+    /// <param name="current">The observed selection.</param>
+    /// <param name="entryUnchanged">Whether no entry edit occurred during the clear.</param>
+    /// <returns>The reconciliation outcome.</returns>
+    private GtkFolderNavigationResult ResolveSelectionAfterClear(string folder, List<string> selected, List<string> current, bool entryUnchanged)
+    {
         if (current.Count == 0 || (current.Count == 1 && string.Equals(current[0], folder, StringComparison.Ordinal)) ||
             current.SequenceEqual(selected, StringComparer.Ordinal))
         {
-            return GtkFolderNavigationResult.Reconciled;
+            return entryUnchanged || _useEntry
+                ? GtkFolderNavigationResult.Reconciled
+                : GtkFolderNavigationResult.Superseded;
+        }
+
+        if (!entryUnchanged)
+        {
+            return GtkFolderNavigationResult.Superseded;
         }
 
         UpdateSelection(current);
