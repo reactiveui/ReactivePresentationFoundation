@@ -62,9 +62,6 @@ internal sealed partial class MacFolderDialogAccessory : IDisposable
     /// <summary>The captured anchored root, if specified.</summary>
     private readonly string? _root;
 
-    /// <summary>Whether the tree includes hidden folders.</summary>
-    private readonly bool _showHidden;
-
     /// <summary>The accessory height before adding a tree.</summary>
     private readonly int _baseHeight;
 
@@ -93,20 +90,17 @@ internal sealed partial class MacFolderDialogAccessory : IDisposable
     /// <param name="places">The resolved custom places.</param>
     /// <param name="multiselect">Whether multiple folders can be selected.</param>
     /// <param name="root">The optional navigation root and captured startup values.</param>
-    /// <param name="showHidden">Whether hidden folders are shown.</param>
     internal MacFolderDialogAccessory(
         NSOpenPanel panel,
         string hint,
         string? directory,
         string[] places,
         bool multiselect,
-        (string? Root, FolderDialogPreflightSnapshot Snapshot) root,
-        bool showHidden)
+        (string? Root, FolderDialogPreflightSnapshot Snapshot) root)
     {
         _panel = panel;
         _state = new(hint, panel.DirectoryUrl?.Path ?? directory, multiselect);
         _baseHeight = places.Length == 0 ? RowHeight : FullHeight;
-        _showHidden = showHidden;
         _root = root.Snapshot.AnchorRoot(root.Root);
         _view = new(new CGRect(0, 0, Width, _baseHeight));
 
@@ -171,7 +165,7 @@ internal sealed partial class MacFolderDialogAccessory : IDisposable
             return;
         }
 
-        _rootTree = MacFolderDialogRootTree.Create(_panel, root, _showHidden);
+        _rootTree = MacFolderDialogRootTree.Create(_panel, root);
         _rootTree.View.Frame = new(0, _baseHeight, Width, TreeHeight);
         _view.AddSubview(_rootTree.View);
         _view.SetFrameSize(new(Width, _baseHeight + TreeHeight));

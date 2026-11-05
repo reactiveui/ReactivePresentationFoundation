@@ -102,7 +102,7 @@ internal static class MacFolderDialog
             panel.DirectoryUrl = NSUrl.FromFilename(directory);
         }
 
-        using var accessory = new MacFolderDialogAccessory(panel, options.FolderName, directory, prepared.Places, options.Multiselect, (options.RootDirectory, snapshot), options.ShowHiddenItems);
+        using var accessory = new MacFolderDialogAccessory(panel, options.FolderName, directory, prepared.Places, options.Multiselect, (options.RootDirectory, snapshot));
 
         while (!ownerClosed.IsCancellationRequested)
         {

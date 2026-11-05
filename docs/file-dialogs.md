@@ -68,6 +68,8 @@ On Fedora, install the GTK 3 runtime (`sudo dnf install gtk3`). The backend uses
 
 When `ShowHiddenItems` is false, GTK can use its existing hidden-file preference; when true, RPF requests hidden entries in the chooser. The supplemental folder tree follows the chooser's current setting as it changes. GTK may persist the forced-on setting when the chooser closes, so preference persistence for the true case still differs from the intended per-dialog option.
 
+On macOS, the supplemental tree samples the panel's reported hidden-file setting when the tree is attached and polls for later changes. A change invalidates pending snapshots and refreshes loaded folders. Portable scheduler tests cover the refresh, but whether AppKit reports user toggles through this property and the visible outline updates correctly have not been verified on a macOS host.
+
 GTK window-manager close requests cancel the dialog while leaving widget destruction to RPF's owner-thread cleanup. Isolated X11 and headless Weston Wayland tests issue GTK close requests and check that the chooser remains alive until the backend is disposed; compositor-originated close timing remains unverified.
 
 GTK modal loops retain the first response, including when multiple responses arrive before the current callback unwinds, and stop starting further GTK event iterations after the dispatcher frame ends. Owner-close cancellation still takes precedence over a response. A single native iteration may itself dispatch more than one callback.

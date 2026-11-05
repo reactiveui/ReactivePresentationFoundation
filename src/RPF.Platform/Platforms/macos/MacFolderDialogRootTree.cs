@@ -70,12 +70,11 @@ internal sealed class MacFolderDialogRootTree : IDisposable
     /// <summary>Initializes a new instance of the <see cref="MacFolderDialogRootTree"/> class.</summary>
     /// <param name="panel">The folder panel.</param>
     /// <param name="root">The existing root directory.</param>
-    /// <param name="showHidden">Whether hidden directories are visible.</param>
-    private MacFolderDialogRootTree(NSOpenPanel panel, string root, bool showHidden)
+    private MacFolderDialogRootTree(NSOpenPanel panel, string root)
     {
         _panel = panel;
         _root = NewNode(Path.GetFullPath(root));
-        _snapshots = new(FolderDialogRootEntries.Read, showHidden);
+        _snapshots = new(FolderDialogRootEntries.Read, panel.ShowsHiddenFiles);
         _scroll = new(new CGRect(0, 0, Width, Height)) { HasVerticalScroller = true };
         _outline = new(new CGRect(0, 0, Width, Height)) { HeaderView = null };
         _column = new("folder") { Width = Width };
@@ -116,11 +115,10 @@ internal sealed class MacFolderDialogRootTree : IDisposable
     /// <summary>Creates and starts a tree after construction is complete.</summary>
     /// <param name="panel">The owning chooser.</param>
     /// <param name="root">The existing root.</param>
-    /// <param name="showHidden">Whether hidden folders are shown.</param>
     /// <returns>The initialized tree.</returns>
-    internal static MacFolderDialogRootTree Create(NSOpenPanel panel, string root, bool showHidden)
+    internal static MacFolderDialogRootTree Create(NSOpenPanel panel, string root)
     {
-        var tree = new MacFolderDialogRootTree(panel, root, showHidden);
+        var tree = new MacFolderDialogRootTree(panel, root);
         try
         {
             tree.Start();
@@ -189,6 +187,7 @@ internal sealed class MacFolderDialogRootTree : IDisposable
     /// <param name="e">The event data.</param>
     private void Tick(object? sender, EventArgs e) => Capture(() =>
     {
+        FolderTreeVisibility.Refresh(_snapshots, _panel.ShowsHiddenFiles, LoadedFolders());
         while (_snapshots.TryDeliver(ApplySnapshot))
         {
             // Drain all completed work on the owner thread.
@@ -208,6 +207,19 @@ internal sealed class MacFolderDialogRootTree : IDisposable
             }
         }
     });
+
+    /// <summary>Enumerates folder paths whose children have been loaded.</summary>
+    /// <returns>The loaded folder paths.</returns>
+    private IEnumerable<string> LoadedFolders()
+    {
+        foreach (var node in _nodes.Values)
+        {
+            if (node.Loaded)
+            {
+                yield return node.Path;
+            }
+        }
+    }
 
     /// <summary>Applies a current snapshot on the AppKit thread.</summary>
     /// <param name="result">The snapshot.</param>

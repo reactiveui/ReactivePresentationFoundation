@@ -5,6 +5,7 @@ using System.Collections;
 using System.Collections.Concurrent;
 using System.IO;
 using Microsoft.Win32;
+using RPF.Platform.MacOS;
 
 namespace RPF.Presentation.Tests;
 
@@ -26,6 +27,47 @@ public sealed class GtkFolderSnapshotSchedulerTests
 
     /// <summary>The timeout for deterministic worker synchronization.</summary>
     private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(10);
+
+    /// <summary>The Cocoa visibility refresh rejects old results and reloads every loaded folder.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task CocoaVisibilityRefreshReloadsLoadedFolders()
+    {
+        using var reader = new BlockingReader();
+        using var scheduler = new GtkFolderSnapshotScheduler(reader.Read, false);
+        var first = Path.Combine(Path.GetTempPath(), "rpf-cocoa-visibility-first");
+        var second = Path.Combine(Path.GetTempPath(), "rpf-cocoa-visibility-second");
+        scheduler.Request(first);
+        try
+        {
+            await Assert.That(SpinWait.SpinUntil(() => reader.Started == 1, Timeout)).IsTrue();
+            FolderTreeVisibility.Refresh(scheduler, true, [first, second]);
+            FolderTreeVisibility.Refresh(scheduler, true, [first, second]);
+            reader.Release();
+            List<(string Folder, bool Current, bool ShowHidden)> results = [];
+            var completed = SpinWait.SpinUntil(
+                () =>
+                {
+                    while (scheduler.TryDeliver((result, current) => results.Add((result.Folder, current, result.HasLinks))))
+                    {
+                        // Drain completed snapshots.
+                    }
+
+                    return results.Count == 3;
+                },
+                Timeout);
+            await Assert.That(completed).IsTrue();
+            await Assert.That(results.Contains((first, false, false))).IsTrue();
+            await Assert.That(results.Contains((first, true, true))).IsTrue();
+            await Assert.That(results.Contains((second, true, true))).IsTrue();
+            await Assert.That(reader.Count(first)).IsEqualTo(WorkerLimit);
+            await Assert.That(reader.Count(second)).IsEqualTo(1);
+        }
+        finally
+        {
+            reader.Release();
+        }
+    }
 
     /// <summary>Visibility changes invalidate in-flight work, including a change back to the original value.</summary>
     /// <returns>The assertion task.</returns>
