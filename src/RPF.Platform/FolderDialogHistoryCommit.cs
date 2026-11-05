@@ -5,16 +5,22 @@ using System.Runtime.ExceptionServices;
 
 namespace RPF.Platform;
 
-/// <summary>Persists accepted folders on an ordered worker independent of startup reads.</summary>
+/// <summary>Persists accepted folders on bounded workers independent of startup reads.</summary>
 internal sealed class FolderDialogHistoryCommit : IDisposable
 {
+    /// <summary>The maximum number of simultaneous history writes.</summary>
+    private const int WorkerCount = 2;
+
     /// <summary>Protects the pending FIFO.</summary>
     private static readonly Lock QueueGate = new();
 
     /// <summary>Pending writes, removable before execution.</summary>
     private static readonly LinkedList<FolderDialogHistoryCommit> Pending = [];
 
-    /// <summary>Wakes the single ordered writer.</summary>
+    /// <summary>Clients whose writes are currently running.</summary>
+    private static readonly HashSet<Guid> ActiveClients = [];
+
+    /// <summary>Wakes an available writer.</summary>
     private static readonly SemaphoreSlim Ready = new(0);
 
     /// <summary>Whether a worker wakeup is already pending.</summary>
@@ -44,11 +50,14 @@ internal sealed class FolderDialogHistoryCommit : IDisposable
     /// <summary>Whether the owner has abandoned delivery.</summary>
     private bool _disposed;
 
-    /// <summary>Starts one background writer to preserve acceptance order across clients.</summary>
+    /// <summary>Starts bounded background writers while preserving order within each client.</summary>
     static FolderDialogHistoryCommit()
     {
-        var thread = new Thread(WorkLoop) { IsBackground = true, Name = "RPF Cocoa folder history" };
-        thread.Start();
+        for (var index = 0; index < WorkerCount; index++)
+        {
+            var thread = new Thread(WorkLoop) { IsBackground = true, Name = "RPF Cocoa folder history" };
+            thread.Start();
+        }
     }
 
     /// <summary>Initializes a new instance of the <see cref="FolderDialogHistoryCommit"/> class.</summary>
@@ -105,7 +114,7 @@ internal sealed class FolderDialogHistoryCommit : IDisposable
     /// <summary>Issues at most one pending worker wakeup while holding the queue gate.</summary>
     private static void Signal()
     {
-        if (_signalled || Pending.Count == 0)
+        if (_signalled || FindRunnable() is null)
         {
             return;
         }
@@ -114,7 +123,22 @@ internal sealed class FolderDialogHistoryCommit : IDisposable
         _ = Ready.Release();
     }
 
-    /// <summary>Processes accepted folders in queue order without holding the queue lock during I/O.</summary>
+    /// <summary>Finds the earliest pending write whose client is not already active.</summary>
+    /// <returns>A runnable queue node, or null.</returns>
+    private static LinkedListNode<FolderDialogHistoryCommit>? FindRunnable()
+    {
+        for (var node = Pending.First; node is not null; node = node.Next)
+        {
+            if (!ActiveClients.Contains(node.Value._client))
+            {
+                return node;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>Processes writes without holding the queue lock during I/O.</summary>
     private static void WorkLoop()
     {
         while (true)
@@ -124,17 +148,32 @@ internal sealed class FolderDialogHistoryCommit : IDisposable
             lock (QueueGate)
             {
                 _signalled = false;
-                if (Pending.First is { } first)
+                if (FindRunnable() is { } first)
                 {
                     work = first.Value;
-                    Pending.RemoveFirst();
+                    Pending.Remove(first);
                     work._node = null;
+                    _ = ActiveClients.Add(work._client);
                 }
 
                 Signal();
             }
 
-            work?.Run();
+            if (work is not null)
+            {
+                try
+                {
+                    work.Run();
+                }
+                finally
+                {
+                    lock (QueueGate)
+                    {
+                        _ = ActiveClients.Remove(work._client);
+                        Signal();
+                    }
+                }
+            }
         }
     }
 
