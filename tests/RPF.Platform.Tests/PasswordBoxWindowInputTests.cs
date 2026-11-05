@@ -111,34 +111,51 @@ public sealed class PasswordBoxWindowInputTests
     {
         var previous = TextServices.Measurer;
         TextServices.Measurer = new FixedPasswordMeasurer();
+        string replaced;
+        bool focused;
+        string capturedOutside;
         try
         {
             var box = new PasswordBox { Password = "a😀b", Width = PasswordWidth, Height = PasswordHeight, FontSize = GlyphWidth };
             var input = new WindowInputDispatcher(box);
-            box.Measure(new(PasswordWidth, PasswordHeight));
-            box.Arrange(new(0, 0, PasswordWidth, PasswordHeight));
-            input.PointerPressed(new(TextInset + GlyphWidth, TextInset));
-            input.PointerMoved(new(TextInset + (GlyphWidth * "a😀".Length), TextInset));
-            input.PointerReleased(new(TextInset + (GlyphWidth * "a😀".Length), TextInset));
-            input.PointerMoved(new(TextInset, TextInset));
-            input.Dispatch(new() { Version = 1, Kind = CommittedText, Scalar = 'x' });
-            var replaced = box.Password;
-            var focused = box.IsKeyboardFocused;
-            DispatchKey(input, EndKey);
-            input.PointerPressed(new(TextInset + GlyphWidth, TextInset));
-            input.PointerMoved(new(PasswordWidth * "ab".Length, TextInset));
-            input.PointerReleased(new(PasswordWidth * "ab".Length, TextInset));
-            input.Dispatch(new() { Version = 1, Kind = CommittedText, Scalar = 'y' });
-            var capturedOutside = box.Password;
-            input.Deactivate();
-            await Assert.That(replaced).IsEqualTo("axb");
-            await Assert.That(focused).IsTrue();
-            await Assert.That(capturedOutside).IsEqualTo("ay");
+            try
+            {
+                box.Measure(new(PasswordWidth, PasswordHeight));
+                box.Arrange(new(0, 0, PasswordWidth, PasswordHeight));
+                input.PointerPressed(new(TextInset + GlyphWidth, TextInset));
+                input.PointerMoved(new(TextInset + (GlyphWidth * "a😀".Length), TextInset));
+                input.PointerReleased(new(TextInset + (GlyphWidth * "a😀".Length), TextInset));
+                input.PointerMoved(new(TextInset, TextInset));
+                input.Dispatch(new() { Version = 1, Kind = CommittedText, Scalar = 'x' });
+                replaced = box.Password;
+                focused = box.IsKeyboardFocused;
+                DispatchKey(input, EndKey);
+                input.PointerPressed(new(TextInset + GlyphWidth, TextInset));
+                input.PointerMoved(new(PasswordWidth * "ab".Length, TextInset));
+                input.PointerReleased(new(PasswordWidth * "ab".Length, TextInset));
+                input.Dispatch(new() { Version = 1, Kind = CommittedText, Scalar = 'y' });
+                capturedOutside = box.Password;
+            }
+            finally
+            {
+                try
+                {
+                    input.Deactivate();
+                }
+                finally
+                {
+                    box.UpdateLayout();
+                }
+            }
         }
         finally
         {
             TextServices.Measurer = previous;
         }
+
+        await Assert.That(replaced).IsEqualTo("axb");
+        await Assert.That(focused).IsTrue();
+        await Assert.That(capturedOutside).IsEqualTo("ay");
     }
 
     /// <summary>Checks that the single-line control leaves Tab traversal to the host.</summary>
