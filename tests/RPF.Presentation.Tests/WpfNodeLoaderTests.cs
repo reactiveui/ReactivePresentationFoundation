@@ -97,7 +97,12 @@ public sealed class WpfNodeLoaderTests
     private static readonly CompositeFormat SharedMarkup = CompositeFormat.Parse(SharedMarkupFormat);
 
     /// <summary>The method that loads an entire reader using WPF node transformations.</summary>
-    private static readonly MethodInfo LoadMethod = GetLoaderType().GetMethod(nameof(Load), BindingFlags.Static | BindingFlags.NonPublic, null, [typeof(System.Xaml.XamlReader), typeof(Uri), typeof(bool)], null)
+    private static readonly MethodInfo LoadMethod = GetLoaderType().GetMethod(
+        nameof(Load),
+        BindingFlags.Static | BindingFlags.NonPublic,
+        null,
+        [typeof(System.Xaml.XamlReader), typeof(Uri), typeof(bool)],
+        null)
         ?? throw new InvalidOperationException("The WPF XAML loader entry point was not found.");
 
     /// <summary>Loads real XML and preserves scoped, sealed namespace dictionaries and an empty namespace map table.</summary>
