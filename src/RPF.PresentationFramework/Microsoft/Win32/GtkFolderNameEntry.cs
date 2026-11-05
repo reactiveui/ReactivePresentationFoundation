@@ -64,6 +64,9 @@ internal sealed class GtkFolderNameEntry
     /// <summary>Counts native selection notifications, including those during a clear.</summary>
     private long _selectionRevision;
 
+    /// <summary>Counts entry edits that are not programmatic updates.</summary>
+    private long _entryEditRevision;
+
     /// <summary>Initializes a new instance of the <see cref="GtkFolderNameEntry"/> class.</summary>
     /// <param name="chooser">The native chooser.</param>
     /// <param name="name">The initial folder-name hint.</param>
@@ -289,9 +292,60 @@ internal sealed class GtkFolderNameEntry
             return GtkFolderNavigationResult.Superseded;
         }
 
+        var entryRevision = _entryEditRevision;
         ClearNativeSelection();
-        return GtkFolderNavigationResult.Reconciled;
+        return CheckSelectionAfterClear(folder, selected, getSelectedNames, isCurrent, entryRevision);
     }
+
+    /// <summary>Observes a fresh selection that arrived while GTK was clearing the old one.</summary>
+    /// <param name="folder">The reconciled folder.</param>
+    /// <param name="selected">The selection being cleared.</param>
+    /// <param name="getSelectedNames">Reads the current native selection.</param>
+    /// <param name="isCurrent">Checks whether the response remains current.</param>
+    /// <param name="entryRevision">The entry-edit revision before clearing.</param>
+    /// <returns>The reconciliation outcome.</returns>
+    private GtkFolderNavigationResult CheckSelectionAfterClear(
+        string folder,
+        List<string> selected,
+        Func<List<string>> getSelectedNames,
+        Func<bool> isCurrent,
+        long entryRevision)
+    {
+        if (!isCurrent() || entryRevision != _entryEditRevision)
+        {
+            return GtkFolderNavigationResult.Superseded;
+        }
+
+        var selectionRevision = _selectionRevision;
+        var current = getSelectedNames();
+        if (!ClearSnapshotIsCurrent(isCurrent, entryRevision, selectionRevision))
+        {
+            return GtkFolderNavigationResult.Superseded;
+        }
+
+        var currentFolder = CurrentFolder(_chooser);
+        if (!string.Equals(currentFolder, folder, StringComparison.Ordinal) || !ClearSnapshotIsCurrent(isCurrent, entryRevision, selectionRevision))
+        {
+            return GtkFolderNavigationResult.Superseded;
+        }
+
+        if (current.Count == 0 || (current.Count == 1 && string.Equals(current[0], folder, StringComparison.Ordinal)) ||
+            current.SequenceEqual(selected, StringComparer.Ordinal))
+        {
+            return GtkFolderNavigationResult.Reconciled;
+        }
+
+        UpdateSelection(current);
+        return GtkFolderNavigationResult.Superseded;
+    }
+
+    /// <summary>Checks that a post-clear read still belongs to the same chooser state.</summary>
+    /// <param name="isCurrent">Checks response ownership.</param>
+    /// <param name="entryRevision">The entry-edit revision.</param>
+    /// <param name="selectionRevision">The selection revision.</param>
+    /// <returns>Whether the observation remains current.</returns>
+    private bool ClearSnapshotIsCurrent(Func<bool> isCurrent, long entryRevision, long selectionRevision) =>
+        isCurrent() && entryRevision == _entryEditRevision && selectionRevision == _selectionRevision;
 
     /// <summary>Checks chooser state after callbacks before clearing the old selection.</summary>
     /// <param name="folder">The reconciled folder.</param>
@@ -319,6 +373,7 @@ internal sealed class GtkFolderNameEntry
     /// <summary>Clears stale native selection without treating it as a user deselection.</summary>
     private void ClearNativeSelection()
     {
+        var previous = _clearingSelection;
         _clearingSelection = true;
         try
         {
@@ -326,7 +381,7 @@ internal sealed class GtkFolderNameEntry
         }
         finally
         {
-            _clearingSelection = false;
+            _clearingSelection = previous;
         }
     }
 
@@ -487,6 +542,7 @@ internal sealed class GtkFolderNameEntry
                 }
             }
 
+            _entryEditRevision++;
             var folder = CurrentFolder(_chooser);
             if (folder is not null)
             {

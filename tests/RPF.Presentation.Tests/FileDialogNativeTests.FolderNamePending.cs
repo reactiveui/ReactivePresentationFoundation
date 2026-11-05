@@ -67,7 +67,6 @@ public sealed partial class FileDialogNativeTests
         var reentrantSelection = ObserveReentrantNavigationSelection(root, supersede: false);
         var cancelledSelection = ObserveReentrantNavigationSelection(root, supersede: true);
         var truncated = ObserveTruncatedSelection(folder, 'x', 0);
-        var truncatedUnicode = ObserveTruncatedSelection(folder, '界', 0);
         var limited = ObserveTruncatedSelection(folder, 'x', ShortEntryLimit);
         var coalesced = ObserveCoalescedPrefixEdit(folder);
         await Assert.That(empty.First).IsEquivalentTo([folder], CollectionOrdering.Matching);
@@ -97,12 +96,90 @@ public sealed partial class FileDialogNativeTests
         await Assert.That(cancelledSelection.Superseded).IsTrue();
         await Assert.That(cancelledSelection.NativeSelection).IsEquivalentTo([cancelledSelection.Expected], CollectionOrdering.Matching);
         await Assert.That(cancelledSelection.Retry).IsEquivalentTo([cancelledSelection.Expected], CollectionOrdering.Matching);
+        await VerifyReentrantClearSelection(ObserveReentrantClearSelection(root));
         await Assert.That(truncated).IsTrue();
-        await Assert.That(truncatedUnicode).IsTrue();
+        await Assert.That(ObserveTruncatedSelection(folder, '界', 0)).IsTrue();
         await Assert.That(limited).IsTrue();
         await Assert.That(coalesced.Edited).IsTrue();
         await Assert.That(coalesced.Text).IsEqualTo(coalesced.ExpectedText);
         await Assert.That(coalesced.Selection).IsEquivalentTo([coalesced.ExpectedSelection], CollectionOrdering.Matching);
+    }
+
+    /// <summary>Checks the native clear callback and its resulting selection.</summary>
+    /// <param name="selection">The observed selection state.</param>
+    /// <returns>The assertion task.</returns>
+    private static async Task VerifyReentrantClearSelection(
+        (bool DuringClear, bool SelectedDuringCallback, bool Superseded, string[] NativeSelection, string[] Retry, string? EntryText, string Expected) selection)
+    {
+        await Assert.That(selection.DuringClear).IsTrue();
+        await Assert.That(selection.SelectedDuringCallback).IsTrue();
+        await Assert.That(selection.Superseded).IsTrue();
+        await Assert.That(selection.NativeSelection).IsEquivalentTo([selection.Expected], CollectionOrdering.Matching);
+        await Assert.That(selection.Retry).IsEquivalentTo([selection.Expected], CollectionOrdering.Matching);
+        await Assert.That(selection.EntryText).IsEqualTo(Path.GetFileName(selection.Expected));
+    }
+
+    /// <summary>Replaces a native selection from inside the native clear signal.</summary>
+    /// <param name="root">The temporary test root.</param>
+    /// <returns>The callback, capture, and selection observations.</returns>
+    private static (bool DuringClear, bool SelectedDuringCallback, bool Superseded, string[] NativeSelection, string[] Retry, string? EntryText, string Expected)
+        ObserveReentrantClearSelection(string root)
+    {
+        var scenario = Directory.CreateDirectory(Path.Combine(root, "reentrant-clear")).FullName;
+        var old = Directory.CreateDirectory(Path.Combine(scenario, "old")).FullName;
+        var folder = Directory.CreateDirectory(Path.Combine(scenario, "current")).FullName;
+        var initial = Directory.CreateDirectory(Path.Combine(folder, "initial")).FullName;
+        var replacement = Directory.CreateDirectory(Path.Combine(folder, "replacement")).FullName;
+        using var backend = CreateBackend(new OpenFolderDialog { InitialDirectory = folder, AddToRecent = false });
+        var state = Backend.GetField(FolderNameEntryField, BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(backend)!;
+        var type = state.GetType();
+        var currentFolder = type.GetField(CurrentFolderField, BindingFlags.NonPublic | BindingFlags.Instance)!;
+        var clearing = type.GetField("_clearingSelection", BindingFlags.NonPublic | BindingFlags.Instance)!;
+        var capture = type.GetMethod("CaptureSelection", BindingFlags.NonPublic | BindingFlags.Instance)!;
+        var resolve = type.GetMethod(ResolveMethod, BindingFlags.NonPublic | BindingFlags.Instance)!;
+        ReentrantClearSelection? callbackState = null;
+        var captured = false;
+        var superseded = false;
+        string[]? nativeSelection = null;
+        string[]? retry = null;
+        string? entryText = null;
+        _ = Drive(() => (bool)InvokeBackend(backend, "Show")!, (window, message, tick) =>
+        {
+            if (message || tick < SelectionTick || CurrentFolder(window) != folder || !SelectChild(window, initial))
+            {
+                return;
+            }
+
+            callbackState = new(state, clearing, replacement);
+            FolderEntryChanged callback = callbackState.Handle;
+            var signal = (nuint)Call(ConnectMethod, window, "selection-changed", Marshal.GetFunctionPointerForDelegate(callback), (nint)0, (nint)0, 0)!;
+            try
+            {
+                // Supply a stale pre-navigation snapshot so reconciliation reaches the native clear.
+                currentFolder.SetValue(state, old);
+                Func<List<string>> readStaleSelection = () => callbackState.DuringClear ? new(SelectedNames(window)) : [old];
+                var result = capture.Invoke(state, [window, new List<string> { old }, readStaleSelection, (Func<bool>)(static () => true), null, false]);
+                superseded = result is null;
+                captured = true;
+                callbackState.Failure?.Throw();
+                nativeSelection = SelectedNames(window);
+                entryText = EntryText(FindFolderNameEntry(window));
+                retry = [.. (List<string>)resolve.Invoke(state, [window, new List<string>(nativeSelection)])!];
+            }
+            finally
+            {
+                DisconnectEntrySignal(window, signal);
+                GC.KeepAlive(callback);
+                NativeMethods.Respond(window, Cancel);
+            }
+        });
+        callbackState?.Failure?.Throw();
+        if (!captured)
+        {
+            throw new InvalidOperationException("The reentrant clear probe did not run.");
+        }
+
+        return (callbackState?.DuringClear == true, callbackState?.Selected == true, superseded, nativeSelection!, retry!, entryText, replacement);
     }
 
     /// <summary>Selects a fresh native child synchronously while navigation updates the entry.</summary>
@@ -383,6 +460,47 @@ public sealed partial class FileDialogNativeTests
         [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
         [LibraryImport("libgtk-3.so.0", EntryPoint = "gtk_entry_set_max_length")]
         internal static partial void SetTestEntryMaxLength(nint entry, int length);
+    }
+
+    /// <summary>Replaces a selection only while the backend's native clear is on the stack.</summary>
+    /// <param name="state">The entry state under test.</param>
+    /// <param name="clearing">The native clear guard field.</param>
+    /// <param name="replacement">The desired child folder.</param>
+    private sealed class ReentrantClearSelection(object state, FieldInfo clearing, string replacement)
+    {
+        /// <summary>Gets whether the callback ran inside the native clear.</summary>
+        public bool DuringClear { get; private set; }
+
+        /// <summary>Gets whether the replacement was visible in the callback.</summary>
+        public bool Selected { get; private set; }
+
+        /// <summary>Gets a failure captured at the native boundary.</summary>
+        public ExceptionDispatchInfo? Failure { get; private set; }
+
+        /// <summary>Attempts the replacement once while the native clear is active.</summary>
+        /// <param name="chooser">The emitting chooser.</param>
+        /// <param name="data">The unused signal data.</param>
+        public void Handle(nint chooser, nint data)
+        {
+            GC.KeepAlive(data);
+            if (DuringClear || Failure is not null)
+            {
+                return;
+            }
+
+            try
+            {
+                if ((bool)clearing.GetValue(state)!)
+                {
+                    DuringClear = true;
+                    Selected = SelectChild(chooser, replacement);
+                }
+            }
+            catch (Exception exception)
+            {
+                Failure = ExceptionDispatchInfo.Capture(exception);
+            }
+        }
     }
 
     /// <summary>Replaces the notified value once, containing errors at the native boundary.</summary>
