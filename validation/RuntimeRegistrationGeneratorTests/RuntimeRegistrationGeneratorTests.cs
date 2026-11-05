@@ -43,7 +43,13 @@ public sealed class RuntimeRegistrationGeneratorTests
         namespace System.Windows
         {
             public class DependencyObject { }
-            public class FrameworkElement : DependencyObject { public object DataContext { get; set; } = null!; }
+            public class FrameworkElement : DependencyObject
+            {
+                public object DataContext { get; set; } = null!;
+                public void SetBinding(string name, System.Windows.Data.Binding binding) { }
+                public void SetBinding(DependencyProperty property, System.Windows.Data.Binding binding) { }
+                public void SetTemplateBinding(string name, System.Windows.Data.Binding binding) { }
+            }
             public class FrameworkContentElement : DependencyObject { public object DataContext { get; set; } = null!; }
             public class DependencyProperty { public static DependencyProperty Parse(string text) => new(); }
             public class DependencyPropertyKey { public static DependencyPropertyKey Parse(string text) => new(); }
@@ -357,6 +363,65 @@ public sealed class RuntimeRegistrationGeneratorTests
         await Assert.That(result.Source.Contains("RegisterPropertyLookup(typeof(global::System.Collections.Generic.List<byte>))", StringComparison.Ordinal)).IsTrue();
         await Assert.That(result.Source.Contains("RegisterPropertyLookup(typeof(global::System.Collections.Generic.List<short>))", StringComparison.Ordinal)).IsFalse();
         await Assert.That(result.Source.Contains("RegisterPropertyLookup(typeof(global::System.Collections.Generic.List<long>))", StringComparison.Ordinal)).IsFalse();
+    }
+
+    /// <summary>Direct named binding targets register their exact runtime type without claiming indirect receivers.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task DirectNamedBindingTargetsAreRegistered()
+    {
+        const int ExpectedSplitCount = 2;
+        var result = Generate("""
+            using System.Windows;
+            using System.Windows.Data;
+            public class Target : FrameworkElement { }
+            public class Derived : Target { }
+            public class DependencyTarget : FrameworkElement { }
+            public class HiddenTarget : FrameworkElement { public new void SetBinding(string name, Binding binding) { } }
+            public class Consumer
+            {
+                public void Build(FrameworkElement indirect)
+                {
+                    (new Target()).SetBinding("Name", new Binding());
+                    new Derived().SetTemplateBinding("Name", new Binding());
+                    new DependencyTarget().SetBinding(new DependencyProperty(), new Binding());
+                    new HiddenTarget().SetBinding("Name", new Binding());
+                    indirect.SetBinding("Name", new Binding());
+                }
+            }
+            """);
+        await Assert.That(result.Errors).IsEqualTo(string.Empty);
+        await Assert.That(result.Source.Split("RegisterPropertyLookup(typeof(global::Target))").Length).IsEqualTo(ExpectedSplitCount);
+        await Assert.That(result.Source.Split("RegisterPropertyLookup(typeof(global::Derived))").Length).IsEqualTo(ExpectedSplitCount);
+        await Assert.That(result.Source.Contains("RegisterPropertyLookup(typeof(global::DependencyTarget))", StringComparison.Ordinal)).IsFalse();
+        await Assert.That(result.Source.Contains("RegisterPropertyLookup(typeof(global::HiddenTarget))", StringComparison.Ordinal)).IsFalse();
+    }
+
+    /// <summary>Unnameable direct targets request explicit registration instead of emitting invalid types.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task UnnameableDirectNamedTargetsAreDiagnosed()
+    {
+        var result = Generate("""
+            using System.Windows;
+            using System.Windows.Data;
+            public class GenericTarget<T> : FrameworkElement { }
+            public class Consumer<T>
+            {
+                private class Hidden : FrameworkElement { }
+                public void Build()
+                {
+                    new Hidden().SetBinding("Name", new Binding());
+                    new GenericTarget<T>().SetBinding("Name", new Binding());
+                }
+            }
+            """);
+        await Assert.That(result.Errors).IsEqualTo(string.Empty);
+        await Assert.That(Array.Exists(result.Diagnostics, static diagnostic => diagnostic.Id == ExplicitRegistrationDiagnostic &&
+            diagnostic.GetMessage(System.Globalization.CultureInfo.InvariantCulture).Contains("Hidden", StringComparison.Ordinal))).IsTrue();
+        await Assert.That(Array.Exists(result.Diagnostics, static diagnostic => diagnostic.Id == ExplicitRegistrationDiagnostic &&
+            diagnostic.GetMessage(System.Globalization.CultureInfo.InvariantCulture).Contains("GenericTarget", StringComparison.Ordinal))).IsTrue();
+        await Assert.That(result.Source.Contains("RegisterPropertyLookup(typeof(global::GenericTarget<T>))", StringComparison.Ordinal)).IsFalse();
     }
 
     /// <summary>An extern-only assembly cannot be named using the generated global alias.</summary>

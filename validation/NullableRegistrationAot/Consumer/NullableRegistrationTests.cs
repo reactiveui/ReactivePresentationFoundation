@@ -108,6 +108,17 @@ public sealed class NullableRegistrationTests
         await Assert.That(length!.GetValue(arrayBinding.Source)).IsEqualTo(ExpectedLength);
     }
 
+    /// <summary>A directly constructed named target retains its exact public property metadata.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task DirectNamedTargetHasGeneratedPropertyRegistration()
+    {
+        var target = new NamedBindingTarget().SetBinding("Label", new());
+        await Assert.That(RPF.RuntimeTypeRegistry.ReflectionFallbackEnabled).IsFalse();
+        var property = RPF.RuntimeTypeRegistry.GetPublicProperty(target.GetType(), LabelProperty);
+        await Assert.That(property!.GetValue(target)).IsEqualTo("named target");
+    }
+
     /// <summary>Underlying external types are registered for nullable properties.</summary>
     /// <returns>The assertions.</returns>
     [Test]

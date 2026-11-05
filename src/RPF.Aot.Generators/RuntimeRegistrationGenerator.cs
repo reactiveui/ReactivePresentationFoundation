@@ -48,13 +48,60 @@ public sealed class RuntimeRegistrationGenerator : IIncrementalGenerator
             .Where(static type => type is not null)
             .Collect();
         var bindingSources = context.SyntaxProvider.CreateSyntaxProvider(
-            static (node, _) => node is AssignmentExpressionSyntax,
-            FindBindingSource)
+            static (node, _) => node is AssignmentExpressionSyntax ||
+                (node is InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax member } &&
+                 member.Name.Identifier.ValueText is "SetBinding" or "SetTemplateBinding"),
+            FindBindingCandidate)
             .Where(static type => type is not null)
             .Collect();
         context.RegisterSourceOutput(context.CompilationProvider.Combine(types).Combine(bindingSources), static (output, input) =>
             Generate(output, input.Left.Left, input.Left.Right, input.Right));
     }
+
+    /// <summary>Finds directly constructed binding sources and named binding targets.</summary>
+    /// <param name="syntax">The candidate and semantic model.</param>
+    /// <param name="cancellationToken">The generator cancellation token.</param>
+    /// <returns>The constructed runtime type when it can be determined.</returns>
+    private static BindingSourceCandidate? FindBindingCandidate(GeneratorSyntaxContext syntax, System.Threading.CancellationToken cancellationToken) =>
+        syntax.Node is AssignmentExpressionSyntax ? FindBindingSource(syntax, cancellationToken) : FindNamedBindingTarget(syntax, cancellationToken);
+
+    /// <summary>Finds a directly constructed receiver of an RPF named binding call.</summary>
+    /// <param name="syntax">The invocation and semantic model.</param>
+    /// <param name="cancellationToken">The generator cancellation token.</param>
+    /// <returns>The exact receiver type, or null for unrelated or indirect calls.</returns>
+    private static BindingSourceCandidate? FindNamedBindingTarget(GeneratorSyntaxContext syntax, System.Threading.CancellationToken cancellationToken)
+    {
+        var invocation = (InvocationExpressionSyntax)syntax.Node;
+        if (invocation.Expression is not MemberAccessExpressionSyntax member ||
+            syntax.SemanticModel.GetSymbolInfo(invocation, cancellationToken).Symbol is not IMethodSymbol method ||
+            !IsNamedBindingMethod(method, syntax.SemanticModel.Compilation))
+        {
+            return null;
+        }
+
+        var receiver = member.Expression;
+        while (receiver is ParenthesizedExpressionSyntax parenthesized)
+        {
+            receiver = parenthesized.Expression;
+        }
+
+        if (!IsDirectCreation(receiver))
+        {
+            return null;
+        }
+
+        var type = syntax.SemanticModel.GetTypeInfo(receiver, cancellationToken).Type;
+        return type is null ? null : new(type, receiver.GetLocation(), ImmutableArray<(ITypeSymbol, Location)>.Empty);
+    }
+
+    /// <summary>Checks that a method is the framework's named-target binding overload.</summary>
+    /// <param name="method">The resolved method.</param>
+    /// <param name="compilation">The consumer compilation.</param>
+    /// <returns>Whether the method is a named binding overload.</returns>
+    private static bool IsNamedBindingMethod(IMethodSymbol method, Compilation compilation) =>
+        method.Name is "SetBinding" or "SetTemplateBinding" && !method.Parameters.IsEmpty &&
+        method.Parameters[0].Type.SpecialType == SpecialType.System_String &&
+        SymbolEqualityComparer.Default.Equals(method.ContainingType, compilation.GetTypeByMetadataName("System.Windows.FrameworkElement"));
 
     /// <summary>Finds an exact type directly constructed for a binding source or data context.</summary>
     /// <param name="syntax">The candidate assignment and semantic model.</param>
