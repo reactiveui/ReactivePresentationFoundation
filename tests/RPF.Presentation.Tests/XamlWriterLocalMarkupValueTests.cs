@@ -76,6 +76,7 @@ public sealed class XamlWriterLocalMarkupValueTests
     public async Task InstalledBindingIsNotReassignedAndRemainsLive(bool enabled)
     {
         var previous = AppContext.TryGetSwitch(ReflectionSwitch, out var setting) ? setting : RuntimeFeature.IsDynamicCodeSupported;
+        RPF.RuntimeTypeRegistry.RegisterPropertyLookup(typeof(Source));
         AppContext.SetSwitch(ReflectionSwitch, enabled);
         try
         {
