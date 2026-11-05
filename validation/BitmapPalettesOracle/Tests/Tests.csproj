@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType></PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="TUnit" />
+    <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />
+    <Using Include="TUnit.Core" />
+    <Compile Include="../PaletteProbe.cs" Link="PaletteProbe.cs" />
+    <None Include="../wpf-10.0.13-palettes.json" Link="wpf-10.0.13-palettes.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>
