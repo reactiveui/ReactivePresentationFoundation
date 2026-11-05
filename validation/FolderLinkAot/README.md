@@ -12,6 +12,8 @@ The fixture also tests nested, independently scoped Cocoa owner-close guards; th
 
 The portable bounded event-pump tests exercise continuous and empty event sources; the Linux Native AOT executable passed 83 tests with four skips. Actual AppKit event delivery requires native macOS verification.
 
+The GTK recent-launch test is opt-in: run the published fixture under an isolated Xvfb display with `RPF_GTK_RECENT_LAUNCH_TESTS=1` and filter for `GtkRecentLaunchTests`. It uses a private bookmark file and a test-owned executable to check native GTK and GIO argument handling. The focused test passed in a strict Linux Native AOT executable. It does not yet test RPF's generated recent-item command.
+
 The GTK acceptance-probe subset passed all 12 tests in a strict Linux Native AOT publish after adding checks for cancellation between typed paths, parent lookups and link lookups. A filesystem call already in progress remains non-interruptible.
 
 The same strict Linux Native AOT fixture passed all 12 GTK root-probe tests and the Cocoa preflight known-folder cancellation test after adding cancellation checks to startup path resolution. Native Cocoa execution remains unverified.
