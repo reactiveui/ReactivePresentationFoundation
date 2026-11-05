@@ -33,6 +33,8 @@ GTK folder acceptance captures chooser state on its owner thread and performs se
 
 GTK's typed-name resolver now checks for disposal between names and between its two Unix parent-path lookups; link resolution also checks between inspection and target lookup. A lookup already blocked in the filesystem cannot be interrupted, and disposal can race the next check.
 
+GTK selection notifications currently replace the folder-name entry even when the reported paths are outside the current folder, so a delayed stale selection could overwrite a newer edit. A blanket direct-child filter is not established as correct: [GTK 3's chooser implementation](https://github.com/GNOME/gtk/blob/gtk-3-24/gtk/gtkfilechooserwidget.c) reports no current folder in recent mode, while search mode may retain one and select results elsewhere. Native event ordering and the corresponding WPF behavior need verification before changing this reconciliation.
+
 GTK root and initial-directory discovery, GTK custom places, and Cocoa preflight also check cancellation between directory-resolution stages. GTK selected-link resolution checks again before both optional spelling-preservation lookups. Cocoa checks again after a known-folder lookup before starting its filesystem lookup. The current filesystem call remains non-interruptible, and cancellation can race a check; native Cocoa behavior remains unverified.
 
 ### Microsoft.Win32
