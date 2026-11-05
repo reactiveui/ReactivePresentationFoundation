@@ -98,7 +98,7 @@ public sealed class FolderDialogServiceTests
         }
     }
 
-    /// <summary>A throwing acceptance handler propagates its exception and restores the prior selection.</summary>
+    /// <summary>A throwing acceptance handler completes the dialog and restores the prior selection, as WPF does.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
     public async Task ThrowingAcceptanceRestoresPreviousSelection()
@@ -110,7 +110,7 @@ public sealed class FolderDialogServiceTests
 
         try
         {
-            await Assert.That(() => ShowPlatformDialog(dialog)).Throws<IOException>();
+            await Assert.That(ShowPlatformDialog(dialog)).IsTrue();
             await Assert.That(dialog.FolderNames).IsEquivalentTo(Original);
         }
         finally

@@ -14,6 +14,7 @@
     <Using Include="TUnit.Assertions" />
     <Using Include="TUnit.Assertions.Extensions" />
     <Using Include="System.Reflection" />
+    <Using Include="System.Windows.Threading" />
     <Compile Include="../../../tests/RPF.Presentation.Tests/FileDialogTests.cs" Link="FileDialogTests.cs" />
     <Compile Include="../../../tests/RPF.Presentation.Tests/CommonDialogInteractiveGuardTests.cs" Link="CommonDialogInteractiveGuardTests.cs" />
     <Compile Include="../../../tests/RPF.Presentation.Tests/CommonDialogNonInteractiveTests.cs" Link="CommonDialogNonInteractiveTests.cs" />
@@ -27,6 +28,7 @@
     <Compile Include="../../../tests/RPF.Presentation.Tests/CommonDialogOwnerHandleTests.cs" Link="CommonDialogOwnerHandleTests.cs" />
     <Compile Include="../../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFolderSnapshotScheduler.cs" Link="GtkFolderSnapshotScheduler.cs" />
     <Compile Include="../../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFolderSnapshotExecutor.cs" Link="GtkFolderSnapshotExecutor.cs" />
+    <Compile Include="../../../src/RPF.Platform/Platforms/macos/FolderTreeVisibility.cs" Link="FolderTreeVisibility.cs" />
     <Compile Include="../../../tests/RPF.Presentation.Tests/GtkFolderSnapshotSchedulerTests.cs" Link="GtkFolderSnapshotSchedulerTests.cs" />
     <Compile Include="../../../tests/RPF.Presentation.Tests/GtkFolderPortableEntriesTests.cs" Link="GtkFolderPortableEntriesTests.cs" />
   </ItemGroup>

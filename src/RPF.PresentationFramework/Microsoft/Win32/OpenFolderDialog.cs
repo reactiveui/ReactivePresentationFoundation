@@ -91,7 +91,7 @@ public sealed class OpenFolderDialog : CommonItemDialog
         while (dialog.Show())
         {
             var names = dialog.FileNames;
-            if (TryAccept(names))
+            if (TryAcceptFromNative(names))
             {
                 if (dialog.IsCancelled)
                 {
@@ -106,6 +106,22 @@ public sealed class OpenFolderDialog : CommonItemDialog
         return false;
     }
 
+    /// <summary>Matches the WPF native callback result when the acceptance handler throws.</summary>
+    /// <param name="names">The tentative selection.</param>
+    /// <returns>Whether the native dialog should complete.</returns>
+    private bool TryAcceptFromNative(string[] names)
+    {
+        try
+        {
+            return TryAccept(names);
+        }
+        catch (Exception)
+        {
+            // WPF's COM callback returns S_OK after restoring the previous selection.
+            return true;
+        }
+    }
+
     /// <summary>Invokes the registered platform service with the current owner and acceptance transaction.</summary>
     /// <returns>Whether the service accepted a selection.</returns>
     private bool ShowPlatformDialog()
@@ -114,16 +130,16 @@ public sealed class OpenFolderDialog : CommonItemDialog
             ?? throw new InvalidOperationException("Register a folder-dialog service before showing a folder dialog on this platform.");
         if (service is not RPF.Presentation.ICancellableFolderDialogService cancellable)
         {
-            return service.Show(this, DialogOwner, TryAccept);
+            return service.Show(this, DialogOwner, TryAcceptFromNative);
         }
 
         if (DialogOwner is null)
         {
-            return cancellable.Show(this, null, TryAccept, CancellationToken.None);
+            return cancellable.Show(this, null, TryAcceptFromNative, CancellationToken.None);
         }
 
         using var owner = new FolderDialogOwnerCancellation(DialogOwner);
-        return !owner.Token.IsCancellationRequested && cancellable.Show(this, DialogOwner, TryAccept, owner.Token) && !owner.Token.IsCancellationRequested;
+        return !owner.Token.IsCancellationRequested && cancellable.Show(this, DialogOwner, TryAcceptFromNative, owner.Token) && !owner.Token.IsCancellationRequested;
     }
 }
 #nullable restore annotations

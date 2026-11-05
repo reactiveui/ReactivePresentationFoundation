@@ -12,7 +12,7 @@ namespace RPF.Presentation.Tests;
 /// <summary>Exercises real GTK chooser windows on an isolated Linux display.</summary>
 public sealed partial class FileDialogNativeTests
 {
-    /// <summary>Checks failure propagation, selection rollback and chooser recovery.</summary>
+    /// <summary>Checks callback exception handling, selection rollback and chooser recovery.</summary>
     /// <returns>The assertion task.</returns>
     private static async Task VerifyFocusedFolderFailure()
     {
@@ -32,21 +32,13 @@ public sealed partial class FileDialogNativeTests
                 throw expected;
             };
 
-            Exception? failure = null;
-            try
-            {
-                _ = Drive(() => dialog.ShowDialog(), (window, _, tick) => SelectFolderWhenLoaded(window, tick, selected));
-            }
-            catch (IOException exception)
-            {
-                failure = exception;
-            }
+            var result = Drive(() => dialog.ShowDialog(), (window, _, tick) => SelectFolderWhenLoaded(window, tick, selected));
 
             var retry = Drive(
                 () => new OpenFolderDialog { InitialDirectory = root.FullName, AddToRecent = false }.ShowDialog(),
                 static (window, _, _) => NativeMethods.Respond(window, Cancel));
             var pumpFailure = ExerciseHandledDispatcherFailure(root.FullName);
-            await Assert.That(ReferenceEquals(failure, expected)).IsTrue();
+            await Assert.That(result).IsTrue();
             await Assert.That(count).IsEqualTo(1);
             await Assert.That(observed).IsEqualTo(selected);
             await Assert.That(dialog.FolderName).IsEqualTo(previous);

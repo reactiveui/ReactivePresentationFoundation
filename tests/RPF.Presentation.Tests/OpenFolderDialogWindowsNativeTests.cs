@@ -147,7 +147,7 @@ public sealed partial class OpenFolderDialogWindowsNativeTests
         }
     }
 
-    /// <summary>A throwing native callback closes the chooser, preserves its exception and permits a later presentation.</summary>
+    /// <summary>A throwing native callback completes the chooser, restores the old selection and permits a later presentation.</summary>
     /// <returns>A task representing the asynchronous test.</returns>
     [Test]
     public async Task NativeCallbackExceptionRestoresStateAndAllowsRetry()
@@ -169,29 +169,21 @@ public sealed partial class OpenFolderDialogWindowsNativeTests
                 dialog.FolderName = previous;
                 var expected = new IOException("Native FolderOk failure");
                 string? observed = null;
-                IOException? actual = null;
                 CancelEventHandler throwing = (_, _) =>
                 {
                     observed = dialog.FolderName;
                     throw expected;
                 };
                 dialog.FolderOk += throwing;
-                try
-                {
-                    _ = dialog.ShowDialog();
-                }
-                catch (IOException error)
-                {
-                    actual = error;
-                }
+                var result = dialog.ShowDialog();
 
                 var restored = dialog.FolderName;
                 dialog.FolderOk -= throwing;
                 dialog.Title = "RPF native folder - retry";
                 var retry = dialog.ShowDialog();
-                return (Expected: expected, Actual: actual, Observed: observed, Restored: restored, Retry: retry, Selected: dialog.FolderName);
+                return (Result: result, Observed: observed, Restored: restored, Retry: retry, Selected: dialog.FolderName);
             });
-            await Assert.That(observation.Actual).IsSameReferenceAs(observation.Expected);
+            await Assert.That(observation.Result).IsTrue();
             await Assert.That(observation.Observed).IsEqualTo(candidate);
             await Assert.That(observation.Restored).IsEqualTo(previous);
             await Assert.That(observation.Retry).IsTrue();

@@ -35,12 +35,11 @@ internal sealed partial class WindowsFolderDialogEvents(OpenFolderDialog model, 
             // IFileOpenDialog vtable used to retrieve multiple results.
             return model.TryAccept(WindowsFolderDialog.ReadResults(openDialog)) ? 0 : 1;
         }
-        catch (Exception error)
+        catch (Exception)
         {
-            // Exceptions cannot cross the unmanaged COM callback boundary. Preserve
-            // the stack and rethrow it after Show returns and native cleanup runs.
-            callbacks.Record(error, dialog);
-            return 1;
+            // WPF's COM event sink returns S_OK when its managed callback throws.
+            // The selection is unchanged or TryAccept has restored its previous value.
+            return 0;
         }
     }
 

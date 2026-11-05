@@ -51,6 +51,34 @@ public sealed class FolderDialogOwnerCancellationTests
         }
     }
 
+    /// <summary>Owner closure still cancels when FolderOk throws after closing the owner.</summary>
+    /// <returns>The assertions.</returns>
+    [Test]
+    public async Task OwnerCloseDuringThrowingAcceptanceCancelsAndRestoresSelection()
+    {
+        var previous = PresentationRuntime.FolderDialogService;
+        var owner = new Window();
+        var service = new CallbackService(Selected);
+        var dialog = new OpenFolderDialog { FolderName = "previous" };
+        dialog.FolderOk += (_, _) =>
+        {
+            owner.Close();
+            throw new InvalidOperationException("callback failure");
+        };
+        try
+        {
+            PresentationRuntime.FolderDialogService = service;
+            SetOwner(dialog, owner);
+            await Assert.That(ShowPlatform(dialog)).IsFalse();
+            await Assert.That(service.CancellationObserved).IsTrue();
+            await Assert.That(dialog.FolderName).IsEqualTo("previous");
+        }
+        finally
+        {
+            PresentationRuntime.FolderDialogService = previous;
+        }
+    }
+
     /// <summary>A vetoed window close must not cancel the native dialog.</summary>
     /// <returns>The assertions.</returns>
     [Test]
