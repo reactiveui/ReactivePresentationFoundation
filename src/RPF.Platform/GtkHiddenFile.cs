@@ -60,7 +60,7 @@ internal static partial class GtkHiddenFile
         hasLink = true;
         try
         {
-            return IsRegular(pinned, statxAvailable) ? ReadOpened(OpenPinned(parent, pinned, hooks), statxAvailable) : null;
+            return IsRegular(pinned, statxAvailable) ? ReadOpened(OpenPinned(parent, pinned, hooks, statxAvailable), statxAvailable) : null;
         }
         finally
         {
@@ -72,8 +72,9 @@ internal static partial class GtkHiddenFile
     /// <param name="parent">The borrowed parent descriptor.</param>
     /// <param name="pinned">The classified O_PATH descriptor.</param>
     /// <param name="hooks">Optional per-call test hooks.</param>
+    /// <param name="statxAvailable">An optional test callback for metadata failure.</param>
     /// <returns>An owned readable descriptor or minus one.</returns>
-    private static int OpenPinned(int parent, int pinned, TestHooks hooks)
+    private static int OpenPinned(int parent, int pinned, TestHooks hooks, Func<bool>? statxAvailable)
     {
         hooks.BeforeReopen?.Invoke();
         var procDirectory = OpenProcDirectory(hooks.ProcAvailable);
@@ -83,7 +84,14 @@ internal static partial class GtkHiddenFile
             // Without procfs there is no way to reopen an O_PATH descriptor. This
             // best-effort fallback can open a replaced special file before the
             // descriptor type is rechecked; O_NONBLOCK avoids FIFO hangs.
-            return NativeMethods.OpenAt(parent, PolicyName, 0x800 | 0x80000);
+            var reopened = NativeMethods.OpenAt(parent, PolicyName, 0x800 | 0x80000);
+            if (reopened >= 0 && !SameFile(pinned, reopened, statxAvailable))
+            {
+                _ = NativeMethods.Close(reopened);
+                return -1;
+            }
+
+            return reopened;
         }
 
         try
@@ -96,6 +104,39 @@ internal static partial class GtkHiddenFile
             _ = NativeMethods.Close(procDirectory);
         }
     }
+
+    /// <summary>Compares the classified and reopened files before reading fallback data.</summary>
+    /// <param name="pinned">The classified descriptor.</param>
+    /// <param name="reopened">The readable descriptor.</param>
+    /// <param name="statxAvailable">An optional test callback for metadata failure.</param>
+    /// <returns>Whether both descriptors identify the same file.</returns>
+    private static bool SameFile(int pinned, int reopened, Func<bool>? statxAvailable) =>
+        SameFileWithStatx(pinned, reopened, statxAvailable) ?? SameFileWithFStat(pinned, reopened);
+
+    /// <summary>Compares descriptors using the Linux statx ABI when available.</summary>
+    /// <param name="pinned">The classified descriptor.</param>
+    /// <param name="reopened">The readable descriptor.</param>
+    /// <param name="statxAvailable">An optional test callback for metadata failure.</param>
+    /// <returns>Whether both descriptors identify the same file, or null when unavailable.</returns>
+    private static bool? SameFileWithStatx(int pinned, int reopened, Func<bool>? statxAvailable)
+    {
+        const int EmptyPath = 0x1000;
+        const uint Inode = 0x0100;
+        return TryStatx(pinned, string.Empty, EmptyPath, statxAvailable, out var first) &&
+            TryStatx(reopened, string.Empty, EmptyPath, statxAvailable, out var second) &&
+            (first.Mask & Inode) != 0 && (second.Mask & Inode) != 0
+            ? first.Inode == second.Inode && first.DeviceMajor == second.DeviceMajor && first.DeviceMinor == second.DeviceMinor
+            : null;
+    }
+
+    /// <summary>Compares Linux descriptor identity using supported libc stat layouts.</summary>
+    /// <param name="pinned">The classified descriptor.</param>
+    /// <param name="reopened">The readable descriptor.</param>
+    /// <returns>Whether both descriptors identify the same file.</returns>
+    private static bool SameFileWithFStat(int pinned, int reopened) =>
+        RuntimeInformation.ProcessArchitecture is Architecture.X64 or Architecture.Arm64 &&
+            NativeMethods.FStat(pinned, out var firstStat) == 0 && NativeMethods.FStat(reopened, out var secondStat) == 0 &&
+            firstStat.Device == secondStat.Device && firstStat.Inode == secondStat.Inode;
 
     /// <summary>Opens the process descriptor directory only if it is on procfs.</summary>
     /// <param name="available">An optional procfs availability callback.</param>
@@ -214,7 +255,7 @@ internal static partial class GtkHiddenFile
                 return false;
             }
 
-            return NativeMethods.Statx(descriptor, name, flags, 1, out result) == 0;
+            return NativeMethods.Statx(descriptor, name, flags, 0x0101, out result) == 0;
         }
         catch (EntryPointNotFoundException)
         {
@@ -333,17 +374,46 @@ internal static partial class GtkHiddenFile
         [FieldOffset(28)]
         private readonly ushort _mode;
 
+        /// <summary>The file inode.</summary>
+        [FieldOffset(32)]
+        private readonly ulong _inode;
+
+        /// <summary>The filesystem device major number.</summary>
+        [FieldOffset(136)]
+        private readonly uint _deviceMajor;
+
+        /// <summary>The filesystem device minor number.</summary>
+        [FieldOffset(140)]
+        private readonly uint _deviceMinor;
+
         /// <summary>Gets the returned field mask.</summary>
         internal uint Mask => _mask;
 
         /// <summary>Gets the native file mode.</summary>
         internal ushort Mode => _mode;
+
+        /// <summary>Gets the inode.</summary>
+        internal ulong Inode => _inode;
+
+        /// <summary>Gets the device major number.</summary>
+        internal uint DeviceMajor => _deviceMajor;
+
+        /// <summary>Gets the device minor number.</summary>
+        internal uint DeviceMinor => _deviceMinor;
     }
 
     /// <summary>Oversized native stat storage for supported 64-bit Linux libc layouts.</summary>
     [StructLayout(LayoutKind.Explicit, Size = 256)]
     private readonly struct Stat
     {
+        /// <summary>The filesystem device.</summary>
+        [FieldOffset(0)]
+        private readonly ulong _device;
+
+        /// <summary>The file inode.</summary>
+        [FieldOffset(8)]
+        private readonly ulong _inode;
+
         /// <summary>The x64 mode field.</summary>
         [FieldOffset(24)]
         private readonly uint _x64Mode;
@@ -357,6 +427,12 @@ internal static partial class GtkHiddenFile
 
         /// <summary>Gets the Linux Arm64 mode.</summary>
         internal uint Arm64Mode => _arm64Mode;
+
+        /// <summary>Gets the filesystem device.</summary>
+        internal ulong Device => _device;
+
+        /// <summary>Gets the inode.</summary>
+        internal ulong Inode => _inode;
     }
 
     /// <summary>Oversized Linux statfs storage; the filesystem type is its first native word.</summary>

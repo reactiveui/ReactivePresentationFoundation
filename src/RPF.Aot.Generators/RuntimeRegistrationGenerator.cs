@@ -158,13 +158,11 @@ public sealed class RuntimeRegistrationGenerator : IIncrementalGenerator
         CollectDictionaryAddMethods(named, converters);
     }
 
-    /// <summary>Checks whether XAML collection classification can select a concrete dictionary add method.</summary>
+    /// <summary>Checks XAML dictionary-before-collection classification and single-interface add precedence.</summary>
     /// <param name="type">The collection type.</param>
     /// <param name="dictionaryCount">The number of generic dictionary interfaces.</param>
     /// <param name="compilation">The consumer compilation.</param>
     /// <returns>Whether concrete add signatures may determine the dictionary key.</returns>
-    // Match XamlTypeCollectionReflector: dictionaries precede collections, and a single
-    // generic dictionary interface supplies Add without consulting concrete overloads.
     private static bool UsesConcreteDictionaryAdd(INamedTypeSymbol type, int dictionaryCount, Compilation compilation) =>
         dictionaryCount != 1 && IsEnumerable(type, compilation) &&
         (dictionaryCount > 0 || Implements(type, compilation.GetTypeByMetadataName("System.Collections.IDictionary")) ||

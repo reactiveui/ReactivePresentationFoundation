@@ -378,6 +378,52 @@ public sealed partial class GtkHiddenFileTests
         }
     }
 
+    /// <summary>The pathname fallback must not read a different regular file after classification.</summary>
+    /// <param name="statx">Whether statx is available.</param>
+    /// <param name="replace">Whether another regular policy replaces the pinned file.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments(true, false)]
+    [Arguments(true, true)]
+    [Arguments(false, false)]
+    [Arguments(false, true)]
+    public async Task FallbackChecksRegularFileIdentity(bool statx, bool replace)
+    {
+        if (!OperatingSystem.IsLinux() || RuntimeInformation.ProcessArchitecture is not (Architecture.X64 or Architecture.Arm64))
+        {
+            Skip.Test("Requires the supported Linux metadata ABI.");
+            return;
+        }
+
+        var root = Directory.CreateTempSubdirectory("rpf-hidden-identity-");
+        try
+        {
+            var path = Path.Combine(root.FullName, HiddenFile);
+            await File.WriteAllTextAsync(path, Listed);
+            var names = ReadPolicy(root.FullName, out var refresh, () => statx, hooks: new()
+            {
+                ProcAvailable = static () => false,
+                BeforeReadableOpen = () =>
+                {
+                    if (!replace)
+                    {
+                        return;
+                    }
+
+                    File.Delete(path);
+                    File.WriteAllText(path, "replacement");
+                },
+            });
+            await Assert.That(names?.Contains(Listed) == true).IsEqualTo(!replace);
+            await Assert.That(names?.Contains("replacement") == true).IsFalse();
+            await Assert.That(refresh).IsTrue();
+        }
+        finally
+        {
+            root.Delete(true);
+        }
+    }
+
     /// <summary>A failed procfs reopen does not retry the pathname, even if it now names a readable file.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
