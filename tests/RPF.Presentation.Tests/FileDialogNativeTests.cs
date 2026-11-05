@@ -158,6 +158,11 @@ public sealed partial class FileDialogNativeTests
     /// <returns>The asynchronous assertions.</returns>
     private static Task ExecuteSelectedFolderScenarios()
     {
+        if (Environment.GetEnvironmentVariable("RPF_FOLDER_HISTORY_COMMIT_FOCUSED_TESTS") == "1")
+        {
+            return VerifyFocusedFolderHistoryCommit();
+        }
+
         if (Environment.GetEnvironmentVariable("RPF_FOLDER_ACCEPTANCE_PENDING_FOCUSED_TESTS") == "1")
         {
             return VerifyFocusedPendingAcceptance();
@@ -224,7 +229,7 @@ public sealed partial class FileDialogNativeTests
             VerifySdkView(first, directory.FullName);
 #endif
             // Folder dialogs must run before application owner cleanup shuts down this dispatcher.
-            folderTests = Task.WhenAll(VerifyFolderDialogs(), VerifyFocusedFolderFailure(), VerifyFocusedPendingAcceptance());
+            folderTests = Task.WhenAll(VerifyFolderDialogs(), VerifyFocusedFolderFailure(), VerifyFocusedPendingAcceptance(), VerifyFocusedFolderHistoryCommit());
         }
         finally
         {

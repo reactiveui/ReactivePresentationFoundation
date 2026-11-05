@@ -58,8 +58,16 @@ internal sealed class FolderDialogHistory
             return;
         }
 
-        _directories[value] = names[0];
-        _persistent?.Write(value, names[0]);
+        Remember(value, names[0]);
+    }
+
+    /// <summary>Records the first accepted folder for an explicit client.</summary>
+    /// <param name="client">The explicit client identifier.</param>
+    /// <param name="folder">The first accepted folder.</param>
+    internal void Remember(Guid client, string folder)
+    {
+        _directories[client] = folder;
+        _persistent?.Write(client, folder);
     }
 
     /// <summary>Chooses an existing initial folder, remembered folder, or default, in that order.</summary>

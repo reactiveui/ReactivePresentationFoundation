@@ -204,7 +204,7 @@ internal static class MacFolderDialog
             return true;
         }
 
-        using var commit = new FolderDialogHistoryCommit(History, value, names[0]);
+        using var commit = new FolderDialogHistoryCommit(History.Remember, value, names[0]);
         return FolderDialogStartupWait.Run(commit.TryTake, () => PumpStartup(ownerClosed), ownerClosed);
     }
 

@@ -45,12 +45,12 @@ public sealed class FolderDialogHistoryCommitTests
         var store = new DialogClientStateStore(null, "history-commit-test", static _ => null, Write);
         var history = new FolderDialogHistory(store);
         var client = Guid.NewGuid();
-        using var initial = new FolderDialogHistoryCommit(history, client, first);
+        using var initial = new FolderDialogHistoryCommit(history.Remember, client, first);
         try
         {
             await Assert.That(entered.Wait(Timeout)).IsTrue();
-            using var next = new FolderDialogHistoryCommit(history, client, second);
-            using var cancelled = new FolderDialogHistoryCommit(history, client, skipped);
+            using var next = new FolderDialogHistoryCommit(history.Remember, client, second);
+            using var cancelled = new FolderDialogHistoryCommit(history.Remember, client, skipped);
             cancelled.Dispose();
             release.Set();
             await Assert.That(SpinWait.SpinUntil(() => initial.TryTake() && next.TryTake(), Timeout)).IsTrue();
@@ -90,12 +90,12 @@ public sealed class FolderDialogHistoryCommitTests
 
         var history = new FolderDialogHistory(new DialogClientStateStore(null, "history-isolation-test", static _ => null, Write));
         var client = Guid.NewGuid();
-        using var initial = new FolderDialogHistoryCommit(history, client, first);
+        using var initial = new FolderDialogHistoryCommit(history.Remember, client, first);
         try
         {
             await Assert.That(entered.Wait(Timeout)).IsTrue();
-            using var same = new FolderDialogHistoryCommit(history, client, next);
-            using var independent = new FolderDialogHistoryCommit(history, Guid.NewGuid(), other);
+            using var same = new FolderDialogHistoryCommit(history.Remember, client, next);
+            using var independent = new FolderDialogHistoryCommit(history.Remember, Guid.NewGuid(), other);
             await Assert.That(SpinWait.SpinUntil(independent.TryTake, Timeout)).IsTrue();
             await Assert.That(same.TryTake()).IsFalse();
             await Assert.That(writes.ToArray().SequenceEqual([first, other], StringComparer.Ordinal)).IsTrue();
@@ -141,13 +141,13 @@ public sealed class FolderDialogHistoryCommitTests
 
         var history = new FolderDialogHistory(new DialogClientStateStore(null, "history-failure-test", static _ => null, Write));
         var client = Guid.NewGuid();
-        using var initial = new FolderDialogHistoryCommit(history, client, first);
+        using var initial = new FolderDialogHistoryCommit(history.Remember, client, first);
         try
         {
             await Assert.That(entered.Wait(Timeout)).IsTrue();
             initial.Dispose();
-            using var same = new FolderDialogHistoryCommit(history, client, next);
-            using var independent = new FolderDialogHistoryCommit(history, Guid.NewGuid(), other);
+            using var same = new FolderDialogHistoryCommit(history.Remember, client, next);
+            using var independent = new FolderDialogHistoryCommit(history.Remember, Guid.NewGuid(), other);
             await Assert.That(SpinWait.SpinUntil(independent.TryTake, Timeout)).IsTrue();
             await Assert.That(nextStarted.IsSet).IsFalse();
             release.Set();
@@ -194,13 +194,13 @@ public sealed class FolderDialogHistoryCommitTests
         }
 
         var history = new FolderDialogHistory(new DialogClientStateStore(null, "history-bound-test", static _ => null, Write));
-        using var firstCommit = new FolderDialogHistoryCommit(history, Guid.NewGuid(), first);
-        using var secondCommit = new FolderDialogHistoryCommit(history, Guid.NewGuid(), second);
+        using var firstCommit = new FolderDialogHistoryCommit(history.Remember, Guid.NewGuid(), first);
+        using var secondCommit = new FolderDialogHistoryCommit(history.Remember, Guid.NewGuid(), second);
         try
         {
             await Assert.That(firstEntered.Wait(Timeout)).IsTrue();
             await Assert.That(secondEntered.Wait(Timeout)).IsTrue();
-            using var thirdCommit = new FolderDialogHistoryCommit(history, Guid.NewGuid(), third);
+            using var thirdCommit = new FolderDialogHistoryCommit(history.Remember, Guid.NewGuid(), third);
             await Assert.That(thirdEntered.Wait(WorkerObservation)).IsFalse();
             firstRelease.Set();
             await Assert.That(thirdEntered.Wait(Timeout)).IsTrue();
@@ -221,7 +221,7 @@ public sealed class FolderDialogHistoryCommitTests
     {
         var expected = new IOException("history write failed");
         var store = new DialogClientStateStore(null, "history-commit-test", static _ => null, (_, _) => throw expected);
-        using var commit = new FolderDialogHistoryCommit(new(store), Guid.NewGuid(), Path.GetFullPath("folder"));
+        using var commit = new FolderDialogHistoryCommit(new FolderDialogHistory(store).Remember, Guid.NewGuid(), Path.GetFullPath("folder"));
         Exception? observed = null;
         var finished = SpinWait.SpinUntil(
             () =>

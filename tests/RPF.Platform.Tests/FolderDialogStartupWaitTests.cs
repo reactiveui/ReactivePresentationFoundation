@@ -143,7 +143,7 @@ public sealed class FolderDialogStartupWaitTests
             var result = RunOnOwner(() =>
             {
                 using var owner = new CancellationTokenSource();
-                using var commit = new FolderDialogHistoryCommit(new(store), Guid.NewGuid(), Path.GetFullPath("folder"));
+                using var commit = new FolderDialogHistoryCommit(new FolderDialogHistory(store).Remember, Guid.NewGuid(), Path.GetFullPath("folder"));
                 var pumps = 0;
                 var ready = FolderDialogStartupWait.Run(
                     commit.TryTake,
