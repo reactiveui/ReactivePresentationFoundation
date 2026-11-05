@@ -28,6 +28,9 @@ public sealed partial class FileDialogNativeTests
     /// <summary>The native signal connection method.</summary>
     private const string ConnectMethod = "Connect";
 
+    /// <summary>The chooser's native selection notification.</summary>
+    private const string SelectionChangedSignal = "selection-changed";
+
     /// <summary>The edit followed by selection callback order.</summary>
     private const string EditSelectOrder = "edit-select";
 
@@ -137,6 +140,11 @@ public sealed partial class FileDialogNativeTests
         await Assert.That(directEdit.NativeSelection.Contains(directEdit.Expected, StringComparer.Ordinal)).IsFalse();
         await Assert.That(directEdit.EntryText).IsEqualTo(directEdit.Edited);
         await Assert.That(directEdit.Retry).IsEquivalentTo([directEdit.Edited], CollectionOrdering.Matching);
+        var isolated = ObserveReentrantClearSelection(root, manualClear: true, isolation: true);
+        await VerifyDirectEntryClear(isolated);
+        await Assert.That(isolated.Callback.IsolationObservedEmpty).IsTrue();
+        await Assert.That(isolated.Callback.IsolationSignalDelivered).IsTrue();
+        await Assert.That(isolated.Callback.IsolationAffectedActiveChooser).IsFalse();
     }
 
     /// <summary>Checks a selection made during the clear triggered directly by an entry edit.</summary>
@@ -210,19 +218,20 @@ public sealed partial class FileDialogNativeTests
     /// <param name="order">The order of the mixed changes, if any.</param>
     /// <param name="manualClear">Whether an entry edit initiates the native clear directly.</param>
     /// <param name="early">Whether the probe runs before the backend's handler.</param>
+    /// <param name="isolation">Whether to emit a signal from a second chooser during the clear.</param>
     /// <returns>The callback, capture, and selection observations.</returns>
     private static (bool DuringClear, bool EditedDuringCallback, bool SelectedDuringCallback, bool Superseded, string[] First,
         string[] NativeSelection, string[] Retry, string? EntryText, string Expected, string Edited, ReentrantClearSelection Callback)
-        ObserveReentrantClearSelection(string root, bool editOnly = false, string? order = null, bool manualClear = false, bool early = false)
+        ObserveReentrantClearSelection(string root, bool editOnly = false, string? order = null, bool manualClear = false, bool early = false, bool isolation = false)
     {
-        var scenarioName = manualClear ? $"direct-clear-{order ?? "selection"}" : order ?? (editOnly ? "reentrant-clear-edit" : "reentrant-clear");
-        var scenario = Directory.CreateDirectory(Path.Combine(root, early ? $"early-{scenarioName}" : scenarioName)).FullName;
+        var scenario = Directory.CreateDirectory(Path.Combine(root, ClearScenarioName(editOnly, order, manualClear, early, isolation))).FullName;
         var old = Directory.CreateDirectory(Path.Combine(scenario, "old")).FullName;
         var folder = Directory.CreateDirectory(Path.Combine(scenario, "current")).FullName;
         var initial = Directory.CreateDirectory(Path.Combine(folder, "initial")).FullName;
         var replacement = Directory.CreateDirectory(Path.Combine(folder, "replacement")).FullName;
         var edited = Directory.CreateDirectory(Path.Combine(scenario, "edited")).FullName;
         using var backend = CreateBackend(new OpenFolderDialog { InitialDirectory = folder, AddToRecent = false });
+        using var second = isolation ? new OtherChooserProbe(folder) : null;
         var state = Backend.GetField(FolderNameEntryField, BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(backend)!;
         var type = state.GetType();
         var currentFolder = type.GetField(CurrentFolderField, BindingFlags.NonPublic | BindingFlags.Instance)!;
@@ -242,7 +251,7 @@ public sealed partial class FileDialogNativeTests
                 return;
             }
 
-            callbackState = new(state, clearing, FindFolderNameEntry(window), replacement, edited, editOnly, order);
+            callbackState = new(state, clearing, FindFolderNameEntry(window), replacement, edited, editOnly, order) { Isolation = second };
             FolderEntryChanged callback = callbackState.Handle;
             var (signal, originalSignal, originalCallback, replaySignal) = ConnectOrderedTestSignals(window, state, callback, early);
             try
@@ -272,6 +281,24 @@ public sealed partial class FileDialogNativeTests
         var completed = callbackState ?? throw new InvalidOperationException("The reentrant clear probe did not run.");
         return (completed.DuringClear, completed.Edited, completed.Selected,
             superseded, first, nativeSelection!, retry!, entryText, replacement, edited, completed);
+    }
+
+    /// <summary>Names a clear scenario without reusing another scenario's files.</summary>
+    /// <param name="editOnly">Whether only an edit occurs.</param>
+    /// <param name="order">The mixed callback order.</param>
+    /// <param name="manualClear">Whether entry editing starts the clear.</param>
+    /// <param name="early">Whether the probe handler runs first.</param>
+    /// <param name="isolation">Whether another chooser is involved.</param>
+    /// <returns>The scenario directory name.</returns>
+    private static string ClearScenarioName(bool editOnly, string? order, bool manualClear, bool early, bool isolation)
+    {
+        if (isolation)
+        {
+            return "isolated-clear";
+        }
+
+        var name = manualClear ? $"direct-clear-{order ?? "selection"}" : order ?? (editOnly ? "reentrant-clear-edit" : "reentrant-clear");
+        return early ? $"early-{name}" : name;
     }
 
     /// <summary>Restores the backend's original signal handler.</summary>
@@ -309,9 +336,9 @@ public sealed partial class FileDialogNativeTests
             NativeMethods.BlockTestSignal(window, originalSignal);
         }
 
-        var signal = (nuint)Call(ConnectMethod, window, "selection-changed", Marshal.GetFunctionPointerForDelegate(callback), (nint)0, (nint)0, 0)!;
+        var signal = (nuint)Call(ConnectMethod, window, SelectionChangedSignal, Marshal.GetFunctionPointerForDelegate(callback), (nint)0, (nint)0, 0)!;
         var replaySignal = early
-            ? (nuint)Call(ConnectMethod, window, "selection-changed", Marshal.GetFunctionPointerForDelegate(originalCallback), (nint)0, (nint)0, 0)!
+            ? (nuint)Call(ConnectMethod, window, SelectionChangedSignal, Marshal.GetFunctionPointerForDelegate(originalCallback), (nint)0, (nint)0, 0)!
             : 0;
         return (signal, originalSignal, originalCallback, replaySignal);
     }
@@ -608,6 +635,13 @@ public sealed partial class FileDialogNativeTests
         [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
         [LibraryImport("libgobject-2.0.so.0", EntryPoint = "g_signal_handler_unblock")]
         internal static partial void UnblockTestSignal(nint instance, nuint signal);
+
+        /// <summary>Emits a no-argument GTK signal synchronously.</summary>
+        /// <param name="instance">The emitting object.</param>
+        /// <param name="signal">The signal name.</param>
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libgobject-2.0.so.0", EntryPoint = "g_signal_emit_by_name", StringMarshalling = StringMarshalling.Utf8)]
+        internal static partial void EmitTestSignal(nint instance, string signal);
     }
 
     /// <summary>Replaces a selection only while the backend's native clear is on the stack.</summary>
@@ -620,6 +654,9 @@ public sealed partial class FileDialogNativeTests
     /// <param name="order">The order of the mixed changes, if any.</param>
     private sealed class ReentrantClearSelection(object state, FieldInfo clearing, nint entry, string replacement, string edited, bool editOnly, string? order)
     {
+        /// <summary>Gets the optional second chooser used by the isolation probe.</summary>
+        public OtherChooserProbe? Isolation { get; init; }
+
         /// <summary>Gets the state after each ordered operation.</summary>
         public List<(bool IsEdit, string? Text, string[] Selection)> Steps { get; } = [];
 
@@ -631,6 +668,15 @@ public sealed partial class FileDialogNativeTests
 
         /// <summary>Gets whether the replacement was visible in the callback.</summary>
         public bool Selected { get; private set; }
+
+        /// <summary>Gets whether the active clear had observed an empty selection.</summary>
+        public bool IsolationObservedEmpty { get; private set; }
+
+        /// <summary>Gets whether the other chooser received its signal.</summary>
+        public bool IsolationSignalDelivered { get; private set; }
+
+        /// <summary>Gets whether the other chooser altered the active clear.</summary>
+        public bool IsolationAffectedActiveChooser { get; private set; }
 
         /// <summary>Gets a failure captured at the native boundary.</summary>
         public ExceptionDispatchInfo? Failure { get; private set; }
@@ -651,6 +697,11 @@ public sealed partial class FileDialogNativeTests
                 if ((bool)clearing.GetValue(state)!)
                 {
                     DuringClear = true;
+                    if (Isolation is not null)
+                    {
+                        ProbeOtherChooser();
+                    }
+
                     if (editOnly || order == EditSelectOrder)
                     {
                         _ = Call(EntrySetterName, entry, edited);
@@ -677,6 +728,55 @@ public sealed partial class FileDialogNativeTests
                 Failure = ExceptionDispatchInfo.Capture(exception);
             }
         }
+
+        /// <summary>Emits an unrelated chooser signal while the active clear hook is installed.</summary>
+        private void ProbeOtherChooser()
+        {
+            var empty = state.GetType().GetField("_clearReportedEmpty", BindingFlags.NonPublic | BindingFlags.Instance)!;
+            var other = Isolation!;
+            var revision = other.State.GetType().GetProperty("Revision", BindingFlags.NonPublic | BindingFlags.Instance)!;
+            var previousRevision = (long)revision.GetValue(other.State)!;
+            IsolationObservedEmpty = (bool)empty.GetValue(state)!;
+            empty.SetValue(state, false);
+            try
+            {
+                other.EmitSelectionChanged();
+                IsolationSignalDelivered = (long)revision.GetValue(other.State)! > previousRevision;
+                IsolationAffectedActiveChooser = (bool)empty.GetValue(state)!;
+            }
+            finally
+            {
+                empty.SetValue(state, IsolationObservedEmpty);
+            }
+        }
+    }
+
+    /// <summary>Owns a second chooser for testing a signal emitted during another chooser's clear.</summary>
+    private sealed class OtherChooserProbe : IDisposable
+    {
+        /// <summary>The owned backend.</summary>
+        private readonly IDisposable _backend;
+
+        /// <summary>The native chooser owned by the backend.</summary>
+        private readonly nint _chooser;
+
+        /// <summary>Initializes a new instance of the <see cref="OtherChooserProbe"/> class.</summary>
+        /// <param name="folder">The initial directory.</param>
+        public OtherChooserProbe(string folder)
+        {
+            _backend = CreateBackend(new OpenFolderDialog { InitialDirectory = folder, AddToRecent = false });
+            _chooser = (nint)Backend.GetField("_dialog", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(_backend)!;
+            State = Backend.GetField(FolderNameEntryField, BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(_backend)!;
+        }
+
+        /// <summary>Gets the second entry state.</summary>
+        public object State { get; }
+
+        /// <summary>Emits a selection notification from the second chooser.</summary>
+        public void EmitSelectionChanged() => NativeMethods.EmitTestSignal(_chooser, SelectionChangedSignal);
+
+        /// <inheritdoc/>
+        public void Dispose() => _backend.Dispose();
     }
 
     /// <summary>Replaces the notified value once, containing errors at the native boundary.</summary>
