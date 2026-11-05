@@ -9,6 +9,9 @@ namespace RPF.Presentation.Tests;
 [NotInParallel]
 public sealed class BindingGeneratedNamedTargetTests
 {
+    /// <summary>Explains why startup registration is not enabled in the current process.</summary>
+    private const string RegisteredOnlyRequired = "Run with RPF.ReflectionFallbackEnabled disabled at startup.";
+
     /// <summary>The target's CLR metadata is registered during registered-only startup.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
@@ -16,7 +19,7 @@ public sealed class BindingGeneratedNamedTargetTests
     {
         if (RuntimeTypeRegistry.ReflectionFallbackEnabled)
         {
-            Skip.Test("Run with RPF.ReflectionFallbackEnabled disabled at startup.");
+            Skip.Test(RegisteredOnlyRequired);
             return;
         }
 
@@ -33,7 +36,7 @@ public sealed class BindingGeneratedNamedTargetTests
     {
         if (RuntimeTypeRegistry.ReflectionFallbackEnabled)
         {
-            Skip.Test("Run with RPF.ReflectionFallbackEnabled disabled at startup.");
+            Skip.Test(RegisteredOnlyRequired);
             return;
         }
 
@@ -42,5 +45,21 @@ public sealed class BindingGeneratedNamedTargetTests
         var property = RuntimeTypeRegistry.GetPublicProperty(target.GetType(), nameof(LocalNamedBindingTarget.Label));
         await Assert.That(property).IsNotNull();
         await Assert.That(((LocalNamedBindingTarget)expression.Target).Label).IsEqualTo("local");
+    }
+
+    /// <summary>Generated registration includes the named target's dependency-property field.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task DirectDependencyPropertyTargetIsRegisteredAtStartup()
+    {
+        if (RuntimeTypeRegistry.ReflectionFallbackEnabled)
+        {
+            Skip.Test(RegisteredOnlyRequired);
+            return;
+        }
+
+        using var expression = new GeneratedDependencyTarget().SetBinding(nameof(GeneratedDependencyTarget.Label), new Binding { Source = "generated" });
+        await Assert.That(expression.TargetProperty).IsSameReferenceAs(GeneratedDependencyTarget.LabelProperty);
+        await Assert.That(((GeneratedDependencyTarget)expression.Target).Label).IsEqualTo("generated");
     }
 }

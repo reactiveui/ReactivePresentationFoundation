@@ -23,7 +23,7 @@ public static class RuntimeTypeRegistry
     /// <summary>Retains the public methods used by the default binding parser.</summary>
     private static readonly ConcurrentDictionary<Type, ConversionType> ConversionTypes = new();
 
-    /// <summary>Retains public CLR property metadata for registered binding source types.</summary>
+    /// <summary>Retains public CLR property and field metadata for registered binding types.</summary>
     private static readonly ConcurrentDictionary<Type, PropertyLookupType> PropertyLookupTypes = new();
 
     /// <summary>Registers the bounded built-in conversion set only when reflection is unavailable.</summary>
@@ -165,9 +165,10 @@ public static class RuntimeTypeRegistry
         return TypeDescriptor.GetPropertiesFromRegisteredType(instance);
     }
 
-    /// <summary>Preserves public CLR properties for registered-only binding lookup.</summary>
-    /// <param name="type">The exact runtime type used as a binding path owner.</param>
-    public static void RegisterPropertyLookup([DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties)] Type type)
+    /// <summary>Preserves public CLR properties and dependency-property fields for registered-only binding lookup.</summary>
+    /// <param name="type">The exact runtime type used as a binding source or target.</param>
+    public static void RegisterPropertyLookup(
+        [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties | DynamicallyAccessedMemberTypes.PublicFields)] Type type)
     {
         ArgumentNullException.ThrowIfNull(type);
         _ = PropertyLookupTypes.TryAdd(type, new(type));
@@ -181,14 +182,9 @@ public static class RuntimeTypeRegistry
     {
         ArgumentNullException.ThrowIfNull(type);
         ArgumentNullException.ThrowIfNull(name);
-        if (ReflectionFallbackEnabled)
-        {
-            return GetPublicPropertyWithReflection(type, name);
-        }
-
-        return PropertyLookupTypes.TryGetValue(type, out var registration)
-            ? registration.Type.GetProperty(name)
-            : throw new RuntimeTypeRegistrationException($"Type '{type}' needs RPF.RuntimeTypeRegistry.RegisterPropertyLookup(typeof(T)) before Native AOT CLR property lookup.");
+        return ReflectionFallbackEnabled
+            ? GetPublicPropertyWithReflection(type, name)
+            : GetPropertyLookupType(type).Type.GetProperty(name);
     }
 
     /// <summary>Gets the preserved type metadata needed to find public Parse overloads.</summary>
@@ -212,6 +208,15 @@ public static class RuntimeTypeRegistry
         return parsingType is not null;
     }
 
+    /// <summary>Looks up a public static field, including fields inherited from base types.</summary>
+    /// <param name="type">The exact runtime type.</param>
+    /// <param name="name">The case-sensitive field name.</param>
+    /// <returns>The reflected field, or null if it is absent.</returns>
+    internal static FieldInfo? GetPublicStaticField(Type type, string name) =>
+        ReflectionFallbackEnabled
+            ? GetPublicStaticFieldWithReflection(type, name)
+            : GetPropertyLookupType(type).Type.GetField(name, BindingFlags.Public | BindingFlags.Static | BindingFlags.FlattenHierarchy);
+
     /// <summary>Retains the registered conversion type's public parsing methods.</summary>
     /// <param name="type">The type with preserved public methods.</param>
     /// <param name="registerProvider">Registers the type with the current TypeDescriptor provider.</param>
@@ -227,18 +232,35 @@ public static class RuntimeTypeRegistry
     [RequiresUnreferencedCode("CLR property lookup requires preserved public properties.")]
     private static PropertyInfo? GetPublicPropertyWithReflection(Type type, string name) => type.GetProperty(name);
 
+    /// <summary>Performs legacy CLR field discovery when reflection fallback is enabled.</summary>
+    /// <param name="type">The runtime type.</param>
+    /// <param name="name">The field name.</param>
+    /// <returns>The field, or null.</returns>
+    [RequiresUnreferencedCode("CLR field lookup requires preserved public fields.")]
+    private static FieldInfo? GetPublicStaticFieldWithReflection(Type type, string name) =>
+        type.GetField(name, BindingFlags.Public | BindingFlags.Static | BindingFlags.FlattenHierarchy);
+
+    /// <summary>Gets the metadata preserved for CLR binding property lookup.</summary>
+    /// <param name="type">The exact runtime type.</param>
+    /// <returns>The registered metadata.</returns>
+    private static PropertyLookupType GetPropertyLookupType(Type type) =>
+        PropertyLookupTypes.TryGetValue(type, out var registration)
+            ? registration
+            : throw new RuntimeTypeRegistrationException($"Type '{type}' needs RPF.RuntimeTypeRegistry.RegisterPropertyLookup(typeof(T)) before Native AOT CLR property lookup.");
+
     /// <summary>Creates an actionable error for a missing conversion registration.</summary>
     /// <param name="type">The missing type.</param>
     /// <returns>The registration exception.</returns>
     private static RuntimeTypeRegistrationException MissingConverter(Type type) =>
         new($"Type '{type}' needs RPF.RuntimeTypeRegistration<T>.RegisterConverter() before Native AOT conversion.");
 
-    /// <summary>Retains an annotated runtime type without widening converter registration requirements.</summary>
+    /// <summary>Retains the public property and field metadata required for binding lookup.</summary>
     /// <param name="type">The exact preserved type.</param>
-    private sealed class PropertyLookupType([DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties)] Type type)
+    private sealed class PropertyLookupType(
+        [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties | DynamicallyAccessedMemberTypes.PublicFields)] Type type)
     {
         /// <summary>Gets the preserved type.</summary>
-        [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties)]
+        [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties | DynamicallyAccessedMemberTypes.PublicFields)]
         internal Type Type { get; } = type;
     }
 
