@@ -219,6 +219,9 @@ public sealed class FolderDialogNameStateTests
         var fallback = new FolderDialogNameState("hint", folders.First, allowResolvedInitialSelection: true);
         await Assert.That(fallback.TryResolve(folders.First, [folders.First], out var names)).IsTrue();
         await Assert.That(names).IsEquivalentTo(new[] { hinted });
+        var relative = new FolderDialogNameState("hint", folders.First, allowResolvedInitialSelection: true);
+        await Assert.That(relative.TryResolve(folders.First, ["relative-native-path"], out names)).IsTrue();
+        await Assert.That(names).IsEquivalentTo(new[] { hinted });
 
         var edited = new FolderDialogNameState(string.Empty, folders.First, allowResolvedInitialSelection: true);
         edited.EntryChanged("hint", folders.First);
@@ -229,12 +232,46 @@ public sealed class FolderDialogNameStateTests
         navigated.FolderChanged(folders.First);
         await Assert.That(navigated.TryResolve(folders.First, [folders.Second], out names)).IsTrue();
         await Assert.That(names).IsEquivalentTo(new[] { folders.First });
+        await Assert.That(navigated.TryResolve(folders.First, [folders.First, hinted], out names)).IsTrue();
+        await Assert.That(names).IsEquivalentTo(new[] { folders.First });
 
         var multiple = new FolderDialogNameState(string.Empty, folders.First, multiselect: true, allowResolvedInitialSelection: true);
         await Assert.That(multiple.TryResolve(folders.First, [folders.Second, hinted], out names)).IsTrue();
         await Assert.That(names.Length).IsEqualTo(ExpectedSelectionCount);
         await Assert.That(names[0]).IsEqualTo(folders.Second);
         await Assert.That(names[1]).IsEqualTo(hinted);
+    }
+
+    /// <summary>A current-folder path in a multi-selection is not mistaken for the single-folder fallback.</summary>
+    /// <param name="folderFirst">Whether the current folder is the first selected path.</param>
+    /// <param name="external">Whether the other path is outside the displayed folder.</param>
+    /// <param name="resolveAliases">Whether the panel resolves aliases.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(true, true, true)]
+    [Arguments(false, true, true)]
+    [Arguments(true, false, true)]
+    [Arguments(false, false, true)]
+    [Arguments(true, false, false)]
+    [Arguments(false, false, false)]
+    public async Task InitialMixedSelectionDoesNotDependOnNotificationOrder(bool folderFirst, bool external, bool resolveAliases)
+    {
+        const int ExpectedCount = 2;
+        using var folders = new TestFolders();
+        var child = Directory.CreateDirectory(Path.Combine(folders.First, "child")).FullName;
+        var other = external ? folders.Second : child;
+        string[] selection = folderFirst ? [folders.First, other] : [other, folders.First];
+        var before = new FolderDialogNameState(string.Empty, folders.First, multiselect: true, allowResolvedInitialSelection: resolveAliases);
+        var notified = new FolderDialogNameState(string.Empty, folders.First, multiselect: true, allowResolvedInitialSelection: resolveAliases);
+        notified.SelectionChanged(folders.First, selection);
+        await Assert.That(before.TryResolve(folders.First, selection, out var first)).IsTrue();
+        await Assert.That(notified.TryResolve(folders.First, selection, out var second)).IsTrue();
+        await Assert.That(first.Length).IsEqualTo(ExpectedCount);
+        await Assert.That(second.Length).IsEqualTo(ExpectedCount);
+        await Assert.That(first[0]).IsEqualTo(selection[0]);
+        await Assert.That(first[1]).IsEqualTo(selection[1]);
+        await Assert.That(second[0]).IsEqualTo(selection[0]);
+        await Assert.That(second[1]).IsEqualTo(selection[1]);
     }
 
     /// <summary>Quoted names resolve according to the multi-selection option.</summary>

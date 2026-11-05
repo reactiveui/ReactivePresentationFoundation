@@ -114,6 +114,43 @@ public sealed class FolderDialogAcceptanceProbeTests
         }
     }
 
+    /// <summary>Detached acceptance preserves an initial selection containing the current folder and another target.</summary>
+    /// <param name="external">Whether the other target is outside the current folder.</param>
+    /// <returns>The assertions.</returns>
+    [Test]
+    [Arguments(true)]
+    [Arguments(false)]
+    public async Task DetachedAcceptanceKeepsMixedInitialResolvedSelection(bool external)
+    {
+        const int ExpectedCount = 2;
+        var root = Directory.CreateTempSubdirectory("rpf-cocoa-mixed-");
+        try
+        {
+            var current = Directory.CreateDirectory(Path.Combine(root.FullName, Folder));
+            var target = Directory.CreateDirectory(Path.Combine(external ? root.FullName : current.FullName, Child));
+            var state = new FolderDialogNameState(string.Empty, current.FullName, multiselect: true, allowResolvedInitialSelection: external);
+            var snapshot = new FolderDialogAcceptanceSnapshot(state, current.FullName, [current.FullName, target.FullName], state.Text, 1);
+            using var probe = new FolderDialogAcceptanceProbe(
+                cancelled =>
+                {
+                    var valid = snapshot.State.TryResolveCancellable(snapshot.Folder, snapshot.Selection, cancelled, out var paths);
+                    return (valid, paths);
+                },
+                false);
+            var validResult = false;
+            string[] names = [];
+            await Assert.That(SpinWait.SpinUntil(() => probe.TryTake(out validResult, out names), Timeout)).IsTrue();
+            await Assert.That(validResult).IsTrue();
+            await Assert.That(names.Length).IsEqualTo(ExpectedCount);
+            await Assert.That(names[0]).IsEqualTo(current.FullName);
+            await Assert.That(names[1]).IsEqualTo(target.FullName);
+        }
+        finally
+        {
+            root.Delete(recursive: true);
+        }
+    }
+
     /// <summary>Validation resolves a detached typed name without changing the live state.</summary>
     /// <returns>The assertions.</returns>
     [Test]

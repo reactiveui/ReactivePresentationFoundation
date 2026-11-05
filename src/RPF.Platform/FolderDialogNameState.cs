@@ -335,7 +335,8 @@ internal sealed class FolderDialogNameState
     private bool TryObserveSelection(string? currentFolder, string[] nativeSelection, Func<bool> isCancelled)
     {
         if ((_source is not (CurrentFolder or InitialEntry)) || currentFolder is null ||
-            (!IsChildSelection(currentFolder, nativeSelection) && !IsResolvedInitialSelection(currentFolder, nativeSelection)))
+            (!IsChildSelection(currentFolder, nativeSelection) && !IsInitialFolderAndChildren(currentFolder, nativeSelection) &&
+             !IsResolvedInitialSelection(currentFolder, nativeSelection)))
         {
             return true;
         }
@@ -353,6 +354,39 @@ internal sealed class FolderDialogNameState
         return true;
     }
 
+    /// <summary>Recognizes an initial multi-selection consisting of the current folder and its children.</summary>
+    /// <param name="folder">The displayed folder.</param>
+    /// <param name="selection">The native paths.</param>
+    /// <returns>Whether the report contains the folder and at least one direct child only.</returns>
+    private bool IsInitialFolderAndChildren(string folder, string[] selection)
+    {
+        if (_source != InitialEntry || selection.Length < 2)
+        {
+            return false;
+        }
+
+        var hasFolder = false;
+        var hasChild = false;
+        foreach (var path in selection)
+        {
+            UnixFileSystemPath.Validate(path);
+            if (SamePath(path, folder))
+            {
+                hasFolder = true;
+            }
+            else if (!string.IsNullOrEmpty(path) && SamePath(Path.GetDirectoryName(Path.TrimEndingDirectorySeparator(path)), folder))
+            {
+                hasChild = true;
+            }
+            else
+            {
+                return false;
+            }
+        }
+
+        return hasFolder && hasChild;
+    }
+
     /// <summary>Recognizes an initial native selection whose alias target may be outside the displayed folder.</summary>
     /// <param name="folder">The displayed folder.</param>
     /// <param name="selection">The native paths.</param>
@@ -364,10 +398,15 @@ internal sealed class FolderDialogNameState
             return false;
         }
 
+        if (selection.Length == 1 && SamePath(selection[0], folder))
+        {
+            return false;
+        }
+
         foreach (var path in selection)
         {
             UnixFileSystemPath.Validate(path);
-            if (string.IsNullOrEmpty(path) || !Path.IsPathFullyQualified(path) || SamePath(path, folder))
+            if (string.IsNullOrEmpty(path) || !Path.IsPathFullyQualified(path))
             {
                 return false;
             }
