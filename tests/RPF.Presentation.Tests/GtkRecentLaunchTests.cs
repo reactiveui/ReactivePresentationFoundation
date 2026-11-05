@@ -37,9 +37,11 @@ public sealed partial class GtkRecentLaunchTests
 
         const string Uri = "file:///tmp/rpf-launch-item";
         const int ExpectedCount = 4;
+        const int ExpectedBuiltCount = 3;
         (string? CommandLine, string[] Arguments) basic;
         (string? CommandLine, string[] Arguments) quoted;
         (string? CommandLine, string[] Arguments) deferred;
+        (string[] Literal, string[] Deferred, string[] Canonical) built;
         using (var harness = new RecentLaunchHarness())
         {
             basic = harness.Launch($"{harness.ScriptPath} --probe", Uri);
@@ -50,6 +52,7 @@ public sealed partial class GtkRecentLaunchTests
             var executable = harness.ScriptPath.Replace("%", "%%%%", StringComparison.Ordinal);
             quoted = harness.Launch($"\"{executable}\" \"arg space\" \"quote'arg\" %%%%u %u", Uri);
             deferred = harness.Launch($"\"{executable}\" \"arg space\" \"quote'arg\" %%%%u %%u", "file:///tmp/rpf%20space%25u", passFile: true);
+            built = ProbeRecentCommand(harness);
         }
 
         await Assert.That(basic.Arguments.Length).IsEqualTo(1);
@@ -65,6 +68,19 @@ public sealed partial class GtkRecentLaunchTests
         await Assert.That(deferred.Arguments[1]).IsEqualTo("quote'arg");
         await Assert.That(deferred.Arguments[2]).IsEqualTo("%u");
         await Assert.That(deferred.Arguments[3]).IsEqualTo("/tmp/rpf space%u");
+        const string SpecialArgument = "space ' \" \\ $ ` %u";
+        await Assert.That(built.Literal.Length).IsEqualTo(ExpectedBuiltCount);
+        await Assert.That(built.Literal[0]).IsEqualTo(SpecialArgument);
+        await Assert.That(built.Literal[1]).IsEqualTo(string.Empty);
+        await Assert.That(built.Literal[2]).IsEqualTo("file:///tmp/rpf%20space%25u");
+        await Assert.That(built.Deferred.Length).IsEqualTo(ExpectedBuiltCount);
+        await Assert.That(built.Deferred[0]).IsEqualTo(SpecialArgument);
+        await Assert.That(built.Deferred[1]).IsEqualTo(string.Empty);
+        await Assert.That(built.Deferred[2]).IsEqualTo("/tmp/rpf space%u");
+        await Assert.That(built.Canonical.Length).IsEqualTo(ExpectedBuiltCount);
+        await Assert.That(built.Canonical[0]).IsEqualTo(SpecialArgument);
+        await Assert.That(built.Canonical[1]).IsEqualTo(string.Empty);
+        await Assert.That(built.Canonical[2]).IsEqualTo(Uri);
     }
 
     /// <summary>Private recent-item database and executable for launch round trips.</summary>

@@ -204,6 +204,8 @@ internal sealed class GtkFileDialog : IDisposable
                 return;
             }
 
+            GtkRecentFolders.PrepareLaunchIdentity(_model, _addToRecent);
+
             InitializeGtk();
             if (_ownerLifetime.IsCancelled)
             {

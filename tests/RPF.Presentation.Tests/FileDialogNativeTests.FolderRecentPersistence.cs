@@ -13,6 +13,9 @@ namespace RPF.Presentation.Tests;
 /// <summary>Exercises real GTK chooser windows on an isolated Linux display.</summary>
 public sealed partial class FileDialogNativeTests
 {
+    /// <summary>Enables the controlled real-process launch identity check.</summary>
+    private const string RecentIdentityTestVariable = "RPF_GTK_RECENT_IDENTITY_TESTS";
+
     /// <summary>Seeds the isolated default database before GTK creates its recent manager.</summary>
     /// <param name="dataDirectory">The validated, initially empty XDG data directory.</param>
     private static void SeedFolderRecentPersistence(string dataDirectory) =>
@@ -41,6 +44,9 @@ public sealed partial class FileDialogNativeTests
 
             // This frame pumps only RPF work. The test never calls a GLib iteration API.
             var afterAccepted = ObservePersistedBookmarks(file);
+            var launchCommand = Environment.GetEnvironmentVariable(RecentIdentityTestVariable) == "1"
+                ? ReadRecentLaunchCommand(file, new Uri(enabled).AbsoluteUri)
+                : null;
             var acceptedAgain = SelectFolderForPersistence(root.FullName, enabled, addToRecent: true, veto: false);
             var rejectedByOption = SelectFolderForPersistence(root.FullName, disabled, addToRecent: false, veto: false);
             var rejectedByHandler = SelectFolderForPersistence(root.FullName, vetoed, addToRecent: true, veto: true);
@@ -50,6 +56,13 @@ public sealed partial class FileDialogNativeTests
             await Assert.That(accepted.Selected).IsEqualTo(enabled);
             await Assert.That(BookmarkCount(afterAccepted, new Uri(enabled).AbsoluteUri)).IsEqualTo(1);
             await Assert.That(BookmarkCount(afterAccepted, sentinel)).IsEqualTo(1);
+            if (Environment.GetEnvironmentVariable(RecentIdentityTestVariable) == "1")
+            {
+                await Assert.That(launchCommand).IsNotNull();
+                await Assert.That(launchCommand!).Contains(Environment.ProcessPath!);
+                await Assert.That(launchCommand!).Contains(Environment.GetCommandLineArgs()[0]);
+            }
+
             await Assert.That(acceptedAgain.Result).IsTrue();
             await Assert.That(acceptedAgain.Selected).IsEqualTo(enabled);
             await Assert.That(rejectedByOption.Result).IsTrue();
@@ -79,6 +92,11 @@ public sealed partial class FileDialogNativeTests
         var vetoes = 0;
         dialog.FolderOk += (_, args) =>
         {
+            if (addToRecent && Environment.GetEnvironmentVariable(RecentIdentityTestVariable) == "1")
+            {
+                WaitForRecentLaunchIdentity();
+            }
+
             if (!veto)
             {
                 return;
@@ -121,6 +139,55 @@ public sealed partial class FileDialogNativeTests
             ClickFolderSelect(window);
         });
         return (result, dialog.FolderName, vetoes);
+    }
+
+    /// <summary>Waits for the real optional process discovery before accepting a test selection.</summary>
+    private static void WaitForRecentLaunchIdentity()
+    {
+        const int TimeoutSeconds = 5;
+        const int PollMilliseconds = 10;
+        var type = typeof(OpenFolderDialog).Assembly.GetType("Microsoft.Win32.GtkRecentFolders", throwOnError: true)!;
+        var field = type.GetField("LaunchPreparation", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic)!;
+        var preparation = field.GetValue(null)!;
+        var get = preparation.GetType().GetMethod("TryGet", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!;
+        var started = Stopwatch.GetTimestamp();
+        while (get.Invoke(preparation, null) is null)
+        {
+            if (Stopwatch.GetElapsedTime(started) >= TimeSpan.FromSeconds(TimeoutSeconds))
+            {
+                throw new TimeoutException("Recent launch identity was not prepared for this test process.");
+            }
+
+            Thread.Sleep(PollMilliseconds);
+        }
+    }
+
+    /// <summary>Reads the persisted registration command from the isolated bookmark file.</summary>
+    /// <param name="file">The isolated XBEL file.</param>
+    /// <param name="uri">The accepted folder URI.</param>
+    /// <returns>The registered command, when present.</returns>
+    private static string? ReadRecentLaunchCommand(string file, string uri)
+    {
+        XNamespace bookmarkNamespace = "http://www.freedesktop.org/standards/desktop-bookmarks";
+        using var stream = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+        var root = XDocument.Load(stream).Root;
+        if (root is null)
+        {
+            return null;
+        }
+
+        foreach (var bookmark in root.Elements("bookmark"))
+        {
+            if ((string?)bookmark.Attribute("href") != uri)
+            {
+                continue;
+            }
+
+            using var applications = bookmark.Descendants(bookmarkNamespace + "application").GetEnumerator();
+            return applications.MoveNext() ? (string?)applications.Current.Attribute("exec") : null;
+        }
+
+        return null;
     }
 
     /// <summary>Waits a bounded time using the RPF dispatcher and reads the on-disk XBEL independently.</summary>

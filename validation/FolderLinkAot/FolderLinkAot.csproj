@@ -34,6 +34,13 @@
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFolderAcceptanceProbe.cs" Link="Production/GtkFolderAcceptanceProbe.cs" />
     <Compile Include="../../tests/RPF.Presentation.Tests/GtkFolderAcceptanceProbeTests.cs" Link="GtkFolderAcceptanceProbeTests.cs" />
     <Compile Include="../../tests/RPF.Presentation.Tests/GtkRecentLaunchTests.cs" Link="GtkRecentLaunchTests.cs" />
+    <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkRecentLaunchCommand.cs" Link="Production/GtkRecentLaunchCommand.cs" />
+    <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkRecentLaunchSuffixMode.cs" Link="Production/GtkRecentLaunchSuffixMode.cs" />
+    <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkApplicationLaunchPrefix.cs" Link="Production/GtkApplicationLaunchPrefix.cs" />
+    <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkRecentLaunchPreparation.cs" Link="Production/GtkRecentLaunchPreparation.cs" />
+    <Compile Include="../../tests/RPF.Presentation.Tests/GtkRecentLaunchCommandTests.cs" Link="GtkRecentLaunchCommandTests.cs" />
+    <Compile Include="../../tests/RPF.Presentation.Tests/GtkApplicationLaunchPrefixTests.cs" Link="GtkApplicationLaunchPrefixTests.cs" />
+    <Compile Include="../../tests/RPF.Presentation.Tests/GtkRecentLaunchPreparationTests.cs" Link="GtkRecentLaunchPreparationTests.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/FileDialogCustomPlace.cs" Link="Production/FileDialogCustomPlace.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/FileDialogCustomPlaces.cs" Link="Production/FileDialogCustomPlaces.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkKnownFolders.cs" Link="Production/GtkKnownFolders.cs" />

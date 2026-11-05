@@ -11,11 +11,27 @@ namespace Microsoft.Win32;
 /// <summary>Records accepted folders using the GTK recent-files manager.</summary>
 internal static class GtkRecentFolders
 {
+    /// <summary>Prepares optional launch metadata independently of the GTK thread.</summary>
+    private static readonly GtkRecentLaunchPreparation LaunchPreparation = new(GtkRecentLaunchPreparation.ReadCurrent);
+
     /// <summary>The GTK recent-manager changed callback signature.</summary>
     /// <param name="manager">The emitting manager.</param>
     /// <param name="data">The callback data.</param>
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
     private delegate void ChangedHandler(nint manager, nint data);
+
+    /// <summary>Starts best-effort launch identity discovery without delaying the chooser.</summary>
+    /// <param name="model">The dialog being prepared.</param>
+    /// <param name="addToRecent">Whether the chooser records recent items.</param>
+    internal static void PrepareLaunchIdentity(CommonItemDialog model, bool addToRecent)
+    {
+        if (model is not OpenFolderDialog || !addToRecent)
+        {
+            return;
+        }
+
+        LaunchPreparation.Start();
+    }
 
     /// <summary>Records accepted local folders without changing GTK's global settings.</summary>
     /// <param name="names">The accepted absolute paths.</param>
@@ -50,7 +66,7 @@ internal static class GtkRecentFolders
 
             var mime = Marshal.StringToCoTaskMemUTF8("inode/directory");
             var appName = Marshal.StringToCoTaskMemUTF8(application);
-            var appExec = Marshal.StringToCoTaskMemUTF8($"{program} %u");
+            var appExec = Marshal.StringToCoTaskMemUTF8(GtkRecentLaunchCommand.ForBookmark(program, LaunchPreparation.TryGet()));
             try
             {
                 RegisterFolders(dispatcher, manager, names, mime, appName, appExec);
