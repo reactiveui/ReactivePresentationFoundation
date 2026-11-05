@@ -65,10 +65,10 @@ public sealed class RuntimeRegistrationGenerator : IIncrementalGenerator
     private static BindingSourceCandidate? FindBindingCandidate(GeneratorSyntaxContext syntax, System.Threading.CancellationToken cancellationToken) =>
         syntax.Node is AssignmentExpressionSyntax ? FindBindingSource(syntax, cancellationToken) : FindNamedBindingTarget(syntax, cancellationToken);
 
-    /// <summary>Finds a directly constructed receiver of an RPF named binding call.</summary>
+    /// <summary>Finds a constructed receiver or local initializer used by an RPF named binding call.</summary>
     /// <param name="syntax">The invocation and semantic model.</param>
     /// <param name="cancellationToken">The generator cancellation token.</param>
-    /// <returns>The exact receiver type, or null for unrelated or indirect calls.</returns>
+    /// <returns>A constructed type, or null when no construction can be identified.</returns>
     private static BindingSourceCandidate? FindNamedBindingTarget(GeneratorSyntaxContext syntax, System.Threading.CancellationToken cancellationToken)
     {
         var invocation = (InvocationExpressionSyntax)syntax.Node;
@@ -79,19 +79,51 @@ public sealed class RuntimeRegistrationGenerator : IIncrementalGenerator
             return null;
         }
 
-        var receiver = member.Expression;
-        while (receiver is ParenthesizedExpressionSyntax parenthesized)
-        {
-            receiver = parenthesized.Expression;
-        }
-
-        if (!IsDirectCreation(receiver))
+        var construction = FindTargetConstruction(member.Expression, syntax.SemanticModel, cancellationToken);
+        if (construction is null)
         {
             return null;
         }
 
-        var type = syntax.SemanticModel.GetTypeInfo(receiver, cancellationToken).Type;
-        return type is null ? null : new(type, receiver.GetLocation(), ImmutableArray<(ITypeSymbol, Location)>.Empty);
+        var type = syntax.SemanticModel.GetTypeInfo(construction, cancellationToken).Type;
+        return type is null ? null : new(type, construction.GetLocation(), ImmutableArray<(ITypeSymbol, Location)>.Empty);
+    }
+
+    /// <summary>Finds a direct construction or the direct initializer of a named local receiver.</summary>
+    /// <param name="receiver">The binding receiver.</param>
+    /// <param name="model">The consumer semantic model.</param>
+    /// <param name="cancellationToken">The generator cancellation token.</param>
+    /// <returns>The construction expression, if known.</returns>
+    private static ExpressionSyntax? FindTargetConstruction(ExpressionSyntax receiver, SemanticModel model, System.Threading.CancellationToken cancellationToken)
+    {
+        receiver = UnwrapParentheses(receiver);
+        if (IsDirectCreation(receiver))
+        {
+            return receiver;
+        }
+
+        if (model.GetSymbolInfo(receiver, cancellationToken).Symbol is not ILocalSymbol local ||
+            local.DeclaringSyntaxReferences.FirstOrDefault() is not { } reference || reference.SyntaxTree != model.SyntaxTree ||
+            reference.GetSyntax(cancellationToken) is not VariableDeclaratorSyntax { Initializer.Value: { } initializer })
+        {
+            return null;
+        }
+
+        var construction = UnwrapParentheses(initializer);
+        return IsDirectCreation(construction) ? construction : null;
+    }
+
+    /// <summary>Removes parentheses without changing the value expression.</summary>
+    /// <param name="expression">The original expression.</param>
+    /// <returns>The unwrapped expression.</returns>
+    private static ExpressionSyntax UnwrapParentheses(ExpressionSyntax expression)
+    {
+        while (expression is ParenthesizedExpressionSyntax parenthesized)
+        {
+            expression = parenthesized.Expression;
+        }
+
+        return expression;
     }
 
     /// <summary>Checks that a method is the framework's named-target binding overload.</summary>

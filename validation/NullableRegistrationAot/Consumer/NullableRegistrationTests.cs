@@ -119,6 +119,18 @@ public sealed class NullableRegistrationTests
         await Assert.That(property!.GetValue(target)).IsEqualTo("named target");
     }
 
+    /// <summary>A local target constructed before its binding call retains its public properties.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task LocalNamedTargetHasGeneratedPropertyRegistration()
+    {
+        FrameworkElement target = new LocalNamedBindingTarget();
+        _ = target.SetBinding("Label", new());
+        await Assert.That(RPF.RuntimeTypeRegistry.ReflectionFallbackEnabled).IsFalse();
+        var property = RPF.RuntimeTypeRegistry.GetPublicProperty(target.GetType(), LabelProperty);
+        await Assert.That(property!.GetValue(target)).IsEqualTo("local target");
+    }
+
     /// <summary>Underlying external types are registered for nullable properties.</summary>
     /// <returns>The assertions.</returns>
     [Test]

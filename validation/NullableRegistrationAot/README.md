@@ -18,4 +18,4 @@ The consumer fixture assigns directly constructed external collections to minima
 
 The fixture also links the production selection and display member-path reader. It checks registered nested CLR properties, mixed dictionary paths, missing values and the error for an unregistered CLR owner; it does not establish complete WPF property-path parity.
 
-The consumer also calls a named binding method on a directly constructed minimal target and verifies that the generator registers its exact public-property metadata. The focused Linux Native AOT test passes; the minimal target is not the full RPF binding engine, and indirect targets still need explicit registration.
+The consumer also calls a named binding method on directly constructed and local-initialized minimal targets and verifies that the generator registers their constructed types' public-property metadata. A local may later be reassigned, so its initializer does not guarantee the call's runtime type. The focused Linux Native AOT tests exercise metadata registration, not the full RPF binding engine; other target values still need discovery or explicit registration.

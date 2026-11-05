@@ -52,6 +52,12 @@ for each runtime type encountered along the path. Register types not already dis
 do not need CLR property registration. This preserves RPF's existing dotted CLR/dictionary lookup behavior; it does not
 yet implement the complete WPF binding property-path semantics.
 
+RPF additionally exposes `FrameworkElement.SetBinding` overloads that take a target property name and
+`SetTemplateBinding` helpers; these are RPF extensions rather than WPF 10.0.13 APIs. For a named binding call on
+a newly constructed receiver or a local initialized by a direct construction, the generator registers the constructed
+type's public-property metadata. The local may be reassigned, so applications must register any other runtime target
+types that discovery does not cover. Named-target resolution still uses reflection and is not yet fully trim-safe.
+
 Property-path typed indexer parsing and parameter formatting also use registered converters when reflection fallback
 is disabled. The indexer value type must be discovered by the generator or registered explicitly. Conversion continues
 to observe TypeDescriptor providers; parsing uses invariant culture and formatting uses the current culture.

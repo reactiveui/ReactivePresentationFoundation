@@ -25,4 +25,22 @@ public sealed class BindingGeneratedNamedTargetTests
         await Assert.That(property).IsNotNull();
         await Assert.That(((DirectNamedBindingTarget)expression.Target).Label).IsEqualTo("bound");
     }
+
+    /// <summary>A local target's constructed type is registered during registered-only startup.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task LocalNamedTargetIsRegisteredAtStartup()
+    {
+        if (RuntimeTypeRegistry.ReflectionFallbackEnabled)
+        {
+            Skip.Test("Run with RPF.ReflectionFallbackEnabled disabled at startup.");
+            return;
+        }
+
+        FrameworkElement target = new LocalNamedBindingTarget();
+        using var expression = target.SetBinding(nameof(LocalNamedBindingTarget.Label), new Binding { Source = "local" });
+        var property = RuntimeTypeRegistry.GetPublicProperty(target.GetType(), nameof(LocalNamedBindingTarget.Label));
+        await Assert.That(property).IsNotNull();
+        await Assert.That(((LocalNamedBindingTarget)expression.Target).Label).IsEqualTo("local");
+    }
 }

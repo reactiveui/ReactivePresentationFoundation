@@ -397,6 +397,37 @@ public sealed class RuntimeRegistrationGeneratorTests
         await Assert.That(result.Source.Contains("RegisterPropertyLookup(typeof(global::HiddenTarget))", StringComparison.Ordinal)).IsFalse();
     }
 
+    /// <summary>A named local initialized by construction registers the constructed type, including when later reassigned.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ConstructedLocalNamedBindingTargetsAreRegistered()
+    {
+        var result = Generate("""
+            using System.Windows;
+            using System.Windows.Data;
+            public class InitialTarget : FrameworkElement { }
+            public class ReplacementTarget : FrameworkElement { }
+            public class UnusedTarget : FrameworkElement { }
+            public class Consumer
+            {
+                public void Build(FrameworkElement indirect)
+                {
+                    FrameworkElement target = (new InitialTarget());
+                    target.SetBinding("Name", new Binding());
+                    target = new ReplacementTarget();
+                    target.SetBinding("Name", new Binding());
+                    var unused = new UnusedTarget();
+                    indirect.SetBinding("Name", new Binding());
+                    System.GC.KeepAlive(unused);
+                }
+            }
+            """);
+        await Assert.That(result.Errors).IsEqualTo(string.Empty);
+        await Assert.That(result.Source.Contains("RegisterPropertyLookup(typeof(global::InitialTarget))", StringComparison.Ordinal)).IsTrue();
+        await Assert.That(result.Source.Contains("RegisterPropertyLookup(typeof(global::ReplacementTarget))", StringComparison.Ordinal)).IsFalse();
+        await Assert.That(result.Source.Contains("RegisterPropertyLookup(typeof(global::UnusedTarget))", StringComparison.Ordinal)).IsFalse();
+    }
+
     /// <summary>Unnameable direct targets request explicit registration instead of emitting invalid types.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
