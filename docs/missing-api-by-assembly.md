@@ -17,6 +17,8 @@ Windows folder-dialog configuration checks the custom-places count before enumer
 
 The runtime registration generator now includes the underlying enum, converter-bearing or parseable type of a nullable field or property, including types defined in another assembly. A focused registered-only conversion fixture passes on Windows and under Linux Native AOT; the existing full-application Native AOT and enum-registration diagnostics remain unresolved.
 
+The dependency-object component-model provider forwards explicit `TypeDescriptor` registrations and preserves direct dependency-property descriptors in registered property queries. Windows and Linux managed tests cover type and instance queries after a provider is removed. Registered extended attached-property descriptors, custom provider combinations, and the full Native AOT folder-dialog publish remain incomplete or unverified.
+
 The XAML writer distinguishes binding markup from other extensions that set their own target. WPF 10.0.13 reassigns an extension's returned raw value and rejects a returned installed binding expression, while direct binding markup remains live; the RPF writer follows those observed cases. Its binding identity check uses a typed contract on registered-only paths, but dependency-property resolution and other XAML reflection still prevent a complete Native AOT claim.
 
 When `FolderOk` throws, WPF 10.0.13's COM sink returns success, the native picker completes, and the previously exposed folder names are restored. RPF follows this observed result on its Windows and Unix folder-dialog paths; WPF history side effects and native Cocoa behavior remain unverified.

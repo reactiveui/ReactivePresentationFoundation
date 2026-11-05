@@ -29,6 +29,37 @@ public sealed partial class DependencyPropertyDescriptorTests
     /// <summary>The descendant's independently registered default.</summary>
     private const int ShadowDefault = 11;
 
+    /// <summary>Registered component-model queries retain dependency-property identity.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task RegisteredPropertiesRetainDependencyPropertyIdentity()
+    {
+        _ = RegisteredOwner.ValueProperty;
+        var temporaryProvider = new ProjectedProvider(TypeDescriptor.GetProvider(typeof(RegisteredOwner)));
+        TypeDescriptor.AddProvider(temporaryProvider, typeof(RegisteredOwner));
+        TypeDescriptor.RemoveProvider(temporaryProvider, typeof(RegisteredOwner));
+        TypeDescriptor.Refresh(typeof(RegisteredOwner));
+        TypeDescriptor.RegisterType<RegisteredOwner>();
+        await Assert.That(TypeDescriptor.GetProvider(typeof(RegisteredOwner)).IsRegisteredType(typeof(RegisteredOwner))).IsTrue();
+        var owner = new RegisteredOwner();
+        var property = TypeDescriptor.GetPropertiesFromRegisteredType(owner)[nameof(RegisteredOwner.Value)];
+        await Assert.That(property).IsNotNull();
+        var descriptor = DependencyPropertyDescriptor.FromProperty(property!);
+        await Assert.That(descriptor).IsNotNull();
+        await Assert.That(descriptor!.DependencyProperty).IsSameReferenceAs(RegisteredOwner.ValueProperty);
+        await Assert.That(property!.GetValue(owner)).IsEqualTo(Default);
+        await Assert.That(owner.GetterCalls).IsEqualTo(0);
+        var typeProperty = TypeDescriptor.GetPropertiesFromRegisteredType(typeof(RegisteredOwner))[nameof(RegisteredOwner.Value)];
+        await Assert.That(typeProperty).IsNotNull();
+        await Assert.That(DependencyPropertyDescriptor.FromProperty(typeProperty!)!.DependencyProperty).IsSameReferenceAs(RegisteredOwner.ValueProperty);
+        await Assert.That(TypeDescriptor.GetPropertiesFromRegisteredType(owner)[nameof(RegisteredOwner.GetterCalls)]).IsNotNull();
+        await Assert.That(TypeDescriptor.GetConverterFromRegisteredType(owner).GetType()).IsEqualTo(TypeDescriptor.GetConverter(owner).GetType());
+        var direct = new MS.Internal.ComponentModel.DependencyObjectProvider().GetTypeDescriptorFromRegisteredType(typeof(RegisteredOwner), owner);
+        var directProperty = direct.GetPropertiesFromRegisteredType()[nameof(RegisteredOwner.Value)];
+        await Assert.That(directProperty).IsNotNull();
+        await Assert.That(DependencyPropertyDescriptor.FromProperty(directProperty!)!.DependencyProperty).IsSameReferenceAs(RegisteredOwner.ValueProperty);
+    }
+
     /// <summary>Ordinary descriptors cannot claim a dependency property by matching its name and type.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
@@ -119,6 +150,28 @@ public sealed partial class DependencyPropertyDescriptorTests
         await Assert.That(descriptor.Metadata.DefaultValue).IsEqualTo(ShadowDefault);
         await Assert.That(descriptor.GetValue(owner)).IsEqualTo(ShadowDefault);
         await Assert.That(owner.GetterCalls).IsEqualTo(0);
+    }
+
+    /// <summary>A separate owner for registered component-model queries.</summary>
+    public sealed class RegisteredOwner : System.Windows.DependencyObject
+    {
+        /// <summary>The registered dependency property.</summary>
+        public static readonly System.Windows.DependencyProperty ValueProperty = System.Windows.DependencyProperty.Register(nameof(Value), typeof(int), typeof(RegisteredOwner), new(Default));
+
+        /// <summary>Gets the number of CLR reads.</summary>
+        public int GetterCalls { get; private set; }
+
+        /// <summary>Gets or sets the dependency value.</summary>
+        public int Value
+        {
+            get
+            {
+                GetterCalls++;
+                return (int)GetValue(ValueProperty);
+            }
+
+            set => SetValue(ValueProperty, value);
+        }
     }
 
     /// <summary>A descendant registration sharing the inherited CLR property name.</summary>

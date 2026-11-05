@@ -19,21 +19,42 @@ internal sealed partial class DependencyObjectProvider : TypeDescriptionProvider
         DynamicallyAccessedMemberTypes.AllEvents | DynamicallyAccessedMemberTypes.AllConstructors |
         DynamicallyAccessedMemberTypes.AllNestedTypes;
 
+    /// <summary>Matches the framework's preservation contract for registered types.</summary>
+    private const DynamicallyAccessedMemberTypes RegisteredMemberTypes =
+        DynamicallyAccessedMemberTypes.PublicConstructors | DynamicallyAccessedMemberTypes.PublicFields |
+        DynamicallyAccessedMemberTypes.Interfaces | DynamicallyAccessedMemberTypes.PublicProperties |
+        DynamicallyAccessedMemberTypes.PublicMethods | DynamicallyAccessedMemberTypes.PublicEvents;
+
     /// <summary>Serializes only cache lookup/publication, never application provider callbacks.</summary>
     private static readonly Lock CacheGate = new();
 
     /// <summary>Retains stable property identities for each requested runtime type.</summary>
     private static readonly Dictionary<Type, Dictionary<PropertyDescriptor, DependencyObjectPropertyDescriptor>> Cache = [with(comparer: ReferenceEqualityComparer.Instance)];
 
+    /// <summary>The preceding provider, used to forward explicit type registration.</summary>
+    private readonly TypeDescriptionProvider _parent;
+
     /// <summary>Initializes a new instance of the <see cref="DependencyObjectProvider"/> class.</summary>
     public DependencyObjectProvider()
-        : base(TypeDescriptor.GetProvider(typeof(DependencyObject)))
+        : this(TypeDescriptor.GetProvider(typeof(DependencyObject)))
     {
     }
+
+    /// <summary>Initializes a new instance of the <see cref="DependencyObjectProvider"/> class.</summary>
+    /// <param name="parent">The preceding provider.</param>
+    private DependencyObjectProvider(TypeDescriptionProvider parent)
+        : base(parent) => _parent = parent;
+
+    /// <inheritdoc/>
+    public override void RegisterType<[DynamicallyAccessedMembers(RegisteredMemberTypes)] T>() => _parent.RegisterType<T>();
 
     /// <inheritdoc/>
     public override ICustomTypeDescriptor GetTypeDescriptor([DynamicallyAccessedMembers(DescriptorMemberTypes)] Type objectType, object instance) =>
         new Description(base.GetTypeDescriptor(objectType, instance), objectType, instance);
+
+    /// <inheritdoc/>
+    public override ICustomTypeDescriptor GetTypeDescriptorFromRegisteredType(Type objectType, object instance) =>
+        new Description(base.GetTypeDescriptorFromRegisteredType(objectType, instance), objectType, instance);
 
     /// <inheritdoc/>
     [RequiresUnreferencedCode("The Type of instance cannot be statically discovered.")]
@@ -60,6 +81,18 @@ internal sealed partial class DependencyObjectProvider : TypeDescriptionProvider
     /// <param name="instance">The instance for value-state filters, or null for type-only queries.</param>
     private sealed class Description(ICustomTypeDescriptor parent, Type objectType, object instance) : CustomTypeDescriptor(parent)
     {
+        /// <inheritdoc/>
+        public override PropertyDescriptorCollection GetPropertiesFromRegisteredType()
+        {
+            List<PropertyDescriptor> properties = [];
+            foreach (PropertyDescriptor property in base.GetPropertiesFromRegisteredType())
+            {
+                properties.Add(Wrap(property, objectType));
+            }
+
+            return new(properties.ToArray(), true);
+        }
+
         /// <inheritdoc/>
         [RequiresUnreferencedCode("PropertyDescriptor's PropertyType cannot be statically discovered.")]
         public override PropertyDescriptorCollection GetProperties() => GetProperties(null);
