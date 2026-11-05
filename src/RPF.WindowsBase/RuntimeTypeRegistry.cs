@@ -137,7 +137,7 @@ public static class RuntimeTypeRegistry
             throw MissingConverter(type);
         }
 
-        registration.EnsureProviderRegistered();
+        registration.EnsureProviderRegistered(instance);
         return TypeDescriptor.GetConverterFromRegisteredType(instance);
     }
 
@@ -155,7 +155,7 @@ public static class RuntimeTypeRegistry
 
         if (ConversionTypes.TryGetValue(instance.GetType(), out var registration))
         {
-            registration.EnsureProviderRegistered();
+            registration.EnsureProviderRegistered(instance);
         }
 
         return TypeDescriptor.GetPropertiesFromRegisteredType(instance);
@@ -210,7 +210,8 @@ public static class RuntimeTypeRegistry
         internal Type Type { get; } = type;
 
         /// <summary>Restores registration after a provider change exposes an unregistered provider.</summary>
-        internal void EnsureProviderRegistered()
+        /// <param name="instance">The object whose provider will be queried, or null for type-level lookup.</param>
+        internal void EnsureProviderRegistered(object? instance = null)
         {
             var registering = _registering ??= [];
             if (!registering.Add(this))
@@ -220,7 +221,8 @@ public static class RuntimeTypeRegistry
 
             try
             {
-                if (!TypeDescriptor.GetProvider(Type).IsRegisteredType(Type))
+                var provider = instance is null ? TypeDescriptor.GetProvider(Type) : TypeDescriptor.GetProvider(instance);
+                if (!provider.IsRegisteredType(Type))
                 {
                     registerProvider();
                 }

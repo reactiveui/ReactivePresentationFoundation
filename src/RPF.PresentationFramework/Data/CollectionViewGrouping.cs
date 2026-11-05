@@ -346,7 +346,7 @@ internal sealed partial class CollectionViewGrouping
             }
 
             if (value is CollectionViewGroupNode && !RPF.RuntimeTypeRegistry.ReflectionFallbackEnabled && !_registeringGroupType &&
-                !TypeDescriptor.GetProvider(typeof(CollectionViewGroupNode)).IsRegisteredType(typeof(CollectionViewGroupNode)))
+                !TypeDescriptor.GetProvider(value).IsRegisteredType(typeof(CollectionViewGroupNode)))
             {
                 try
                 {

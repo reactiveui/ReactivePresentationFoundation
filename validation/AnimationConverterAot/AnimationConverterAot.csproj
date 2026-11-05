@@ -10,6 +10,10 @@
     <IlcTreatWarningsAsErrors>true</IlcTreatWarningsAsErrors>
     <RPFEnableRuntimeRegistrationGenerator>false</RPFEnableRuntimeRegistrationGenerator>
   </PropertyGroup>
+  <ItemGroup Condition="'$(RPFStrictTypeDescriptor)' == 'true'">
+    <RuntimeHostConfigurationOption Include="System.ComponentModel.TypeDescriptor.RequireRegisteredTypes" Value="true" />
+    <RuntimeHostConfigurationOption Include="RPF.ReflectionFallbackEnabled" Value="false" />
+  </ItemGroup>
   <ItemGroup>
     <Compile Include="../../src/RPF.WindowsBase/RuntimeTypeRegistry.cs" Link="Production/RuntimeTypeRegistry.cs" />
     <Compile Include="../../src/RPF.WindowsBase/RuntimeTypeRegistration.cs" Link="Production/RuntimeTypeRegistration.cs" />

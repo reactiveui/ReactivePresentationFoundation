@@ -17,6 +17,17 @@ public sealed class PropertyDescriptorTests
     /// <summary>The value returned by the provider-defined property.</summary>
     private const string Provided = "provided";
 
+    /// <summary>A registered instance can be inspected without a prior type-provider lookup.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task RegisteredInstancePropertiesAreAvailable()
+    {
+        RuntimeTypeRegistration<SimpleModel>.RegisterConverter();
+        var model = new SimpleModel { Name = "registered" };
+        var property = RuntimeTypeRegistry.GetPropertiesForInstance(model)[nameof(SimpleModel.Name)];
+        await Assert.That(property!.GetValue(model)).IsEqualTo("registered");
+    }
+
     /// <summary>Registered reflection metadata remains usable through the current provider.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
@@ -56,6 +67,13 @@ public sealed class PropertyDescriptorTests
 
     /// <summary>An ordinary registered model.</summary>
     public sealed class Model
+    {
+        /// <summary>Gets or sets its name.</summary>
+        public string Name { get; set; } = string.Empty;
+    }
+
+    /// <summary>A separately registered model for strict-mode lookup.</summary>
+    public sealed class SimpleModel
     {
         /// <summary>Gets or sets its name.</summary>
         public string Name { get; set; } = string.Empty;
