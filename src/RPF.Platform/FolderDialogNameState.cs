@@ -27,6 +27,9 @@ internal sealed class FolderDialogNameState
     /// <summary>Whether the native panel returns unresolved selection paths.</summary>
     private readonly bool _trackStaleSelection;
 
+    /// <summary>Whether the native panel can resolve an initial alias outside the displayed folder.</summary>
+    private readonly bool _allowResolvedInitialSelection;
+
     /// <summary>The most recently observed folder.</summary>
     private string? _folder;
 
@@ -47,13 +50,15 @@ internal sealed class FolderDialogNameState
     /// <param name="initialDirectory">The initial folder, if specified.</param>
     /// <param name="multiselect">Whether multiple folder names can be submitted.</param>
     /// <param name="trackStaleSelection">Whether to recognize a prior folder's unresolved selection.</param>
-    internal FolderDialogNameState(string hint, string? initialDirectory, bool multiselect = false, bool trackStaleSelection = false)
+    /// <param name="allowResolvedInitialSelection">Whether an initial native selection may be a resolved alias target outside the folder.</param>
+    internal FolderDialogNameState(string hint, string? initialDirectory, bool multiselect = false, bool trackStaleSelection = false, bool allowResolvedInitialSelection = false)
     {
         UnixFileSystemPath.Validate(hint);
         Text = hint;
         _folder = initialDirectory;
         _multiselect = multiselect;
         _trackStaleSelection = trackStaleSelection;
+        _allowResolvedInitialSelection = allowResolvedInitialSelection;
         _source = InitialEntry;
     }
 
@@ -69,6 +74,7 @@ internal sealed class FolderDialogNameState
         _source = source._source;
         _multiselect = source._multiselect;
         _trackStaleSelection = source._trackStaleSelection;
+        _allowResolvedInitialSelection = source._allowResolvedInitialSelection;
     }
 
     /// <summary>Gets the text displayed in the entry.</summary>
@@ -328,7 +334,8 @@ internal sealed class FolderDialogNameState
     /// <returns>Whether an observed selection is valid, or no selection needed recording.</returns>
     private bool TryObserveSelection(string? currentFolder, string[] nativeSelection, Func<bool> isCancelled)
     {
-        if ((_source is not (CurrentFolder or InitialEntry)) || currentFolder is null || !IsChildSelection(currentFolder, nativeSelection))
+        if ((_source is not (CurrentFolder or InitialEntry)) || currentFolder is null ||
+            (!IsChildSelection(currentFolder, nativeSelection) && !IsResolvedInitialSelection(currentFolder, nativeSelection)))
         {
             return true;
         }
@@ -343,6 +350,29 @@ internal sealed class FolderDialogNameState
         }
 
         SelectionChanged(currentFolder, nativeSelection);
+        return true;
+    }
+
+    /// <summary>Recognizes an initial native selection whose alias target may be outside the displayed folder.</summary>
+    /// <param name="folder">The displayed folder.</param>
+    /// <param name="selection">The native paths.</param>
+    /// <returns>Whether these paths can be initial resolved-alias targets.</returns>
+    private bool IsResolvedInitialSelection(string folder, string[] selection)
+    {
+        if (!_allowResolvedInitialSelection || _source != InitialEntry || selection.Length == 0)
+        {
+            return false;
+        }
+
+        foreach (var path in selection)
+        {
+            UnixFileSystemPath.Validate(path);
+            if (string.IsNullOrEmpty(path) || !Path.IsPathFullyQualified(path) || SamePath(path, folder))
+            {
+                return false;
+            }
+        }
+
         return true;
     }
 

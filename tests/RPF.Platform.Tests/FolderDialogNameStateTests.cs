@@ -177,6 +177,66 @@ public sealed class FolderDialogNameStateTests
         await Assert.That(names).IsEquivalentTo(new[] { folders.First });
     }
 
+    /// <summary>Initial resolved alias targets are accepted whether or not their selection notification has arrived.</summary>
+    /// <param name="hint">The initial folder-name hint.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments("")]
+    [Arguments("hint")]
+    public async Task InitialResolvedAliasCanBeAcceptedBeforeNotification(string hint)
+    {
+        using var folders = new TestFolders();
+        var hinted = Directory.CreateDirectory(Path.Combine(folders.First, "hint")).FullName;
+        var state = new FolderDialogNameState(hint, folders.First, allowResolvedInitialSelection: true);
+        var snapshot = state.Snapshot();
+        await Assert.That(snapshot.TryResolve(folders.First, [folders.Second], out var names)).IsTrue();
+        await Assert.That(names).IsEquivalentTo(new[] { folders.Second });
+        await Assert.That(snapshot.TryResolve(folders.First, [], out names)).IsTrue();
+        await Assert.That(names).IsEquivalentTo(new[] { folders.Second });
+        var notified = new FolderDialogNameState(hint, folders.First, allowResolvedInitialSelection: true);
+        notified.SelectionChanged(folders.First, [folders.Second]);
+        await Assert.That(notified.TryResolve(folders.First, [folders.Second], out names)).IsTrue();
+        await Assert.That(names).IsEquivalentTo(new[] { folders.Second });
+
+        var unresolved = new FolderDialogNameState(hint, folders.First);
+        await Assert.That(unresolved.TryResolve(folders.First, [folders.Second], out names)).IsTrue();
+        await Assert.That(names).IsEquivalentTo(new[] { hint.Length == 0 ? folders.First : hinted });
+
+        var invalid = new FolderDialogNameState(hint, folders.First, allowResolvedInitialSelection: true);
+        await Assert.That(invalid.TryResolve(folders.First, [Path.Combine(folders.Root, "absent-alias-target")], out names)).IsFalse();
+        await Assert.That(invalid.TryResolve(folders.First, [], out names)).IsTrue();
+        await Assert.That(names).IsEquivalentTo(new[] { hint.Length == 0 ? folders.First : hinted });
+    }
+
+    /// <summary>Resolved-alias discovery does not override an edit, current-folder fallback, or later navigation.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ResolvedInitialAliasDoesNotOverrideOtherEntryStates()
+    {
+        const int ExpectedSelectionCount = 2;
+        using var folders = new TestFolders();
+        var hinted = Directory.CreateDirectory(Path.Combine(folders.First, "hint")).FullName;
+        var fallback = new FolderDialogNameState("hint", folders.First, allowResolvedInitialSelection: true);
+        await Assert.That(fallback.TryResolve(folders.First, [folders.First], out var names)).IsTrue();
+        await Assert.That(names).IsEquivalentTo(new[] { hinted });
+
+        var edited = new FolderDialogNameState(string.Empty, folders.First, allowResolvedInitialSelection: true);
+        edited.EntryChanged("hint", folders.First);
+        await Assert.That(edited.TryResolve(folders.First, [folders.Second], out names)).IsTrue();
+        await Assert.That(names).IsEquivalentTo(new[] { hinted });
+
+        var navigated = new FolderDialogNameState(string.Empty, folders.Root, allowResolvedInitialSelection: true);
+        navigated.FolderChanged(folders.First);
+        await Assert.That(navigated.TryResolve(folders.First, [folders.Second], out names)).IsTrue();
+        await Assert.That(names).IsEquivalentTo(new[] { folders.First });
+
+        var multiple = new FolderDialogNameState(string.Empty, folders.First, multiselect: true, allowResolvedInitialSelection: true);
+        await Assert.That(multiple.TryResolve(folders.First, [folders.Second, hinted], out names)).IsTrue();
+        await Assert.That(names.Length).IsEqualTo(ExpectedSelectionCount);
+        await Assert.That(names[0]).IsEqualTo(folders.Second);
+        await Assert.That(names[1]).IsEqualTo(hinted);
+    }
+
     /// <summary>Quoted names resolve according to the multi-selection option.</summary>
     /// <returns>The assertion task.</returns>
     [Test]

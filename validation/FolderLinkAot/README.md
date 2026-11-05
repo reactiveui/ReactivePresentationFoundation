@@ -8,6 +8,8 @@ The focused fixture also exercises ordered Cocoa history commits, queued cancell
 
 The fixture also checks detached Cocoa name-state snapshots, stale input matching, bounded acceptance-worker cancellation, invalid selection reconciliation and worker error delivery under Linux Native AOT; the latest focused executable passed 80 tests with four platform-specific skips. Managed dispatcher tests cover stale and blocked validation, owner closure and error propagation. Native Cocoa panel behavior remains unverified.
 
+A focused detached-acceptance test also covers an initial resolved-alias target outside the displayed folder before its selection notification. It passes under Linux Native AOT using synthetic paths; AppKit notification ordering and alias resolution still require native macOS verification.
+
 The fixture also tests nested, independently scoped Cocoa owner-close guards; the Linux Native AOT executable passed 81 tests with four skips. The AppKit delegate and native event handling require a macOS host and have not been exercised by this fixture.
 
 The portable bounded event-pump tests exercise continuous and empty event sources; the Linux Native AOT executable passed 83 tests with four skips. Actual AppKit event delivery requires native macOS verification.

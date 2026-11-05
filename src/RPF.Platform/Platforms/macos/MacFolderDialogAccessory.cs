@@ -102,7 +102,13 @@ internal sealed partial class MacFolderDialogAccessory : IDisposable
         (string? Root, FolderDialogPreflightSnapshot Snapshot) root)
     {
         _panel = panel;
-        _state = new(hint, panel.DirectoryUrl?.Path ?? directory, multiselect, trackStaleSelection: !panel.ResolvesAliases);
+        var resolvesAliases = panel.ResolvesAliases;
+        _state = new(
+            hint,
+            panel.DirectoryUrl?.Path ?? directory,
+            multiselect,
+            trackStaleSelection: !resolvesAliases,
+            allowResolvedInitialSelection: resolvesAliases);
         _baseHeight = places.Length == 0 ? RowHeight : FullHeight;
         _root = root.Snapshot.AnchorRoot(root.Root);
         _view = new(new CGRect(0, 0, Width, _baseHeight));

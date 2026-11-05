@@ -81,6 +81,39 @@ public sealed class FolderDialogAcceptanceProbeTests
         }
     }
 
+    /// <summary>A detached initial acceptance can resolve a native alias target outside the displayed folder.</summary>
+    /// <returns>The assertions.</returns>
+    [Test]
+    public async Task DetachedAcceptanceRecognizesInitialResolvedAliasTarget()
+    {
+        var root = Directory.CreateTempSubdirectory("rpf-cocoa-alias-");
+        try
+        {
+            var current = Directory.CreateDirectory(Path.Combine(root.FullName, Folder));
+            var target = Directory.CreateDirectory(Path.Combine(root.FullName, Child));
+            var state = new FolderDialogNameState(string.Empty, current.FullName, allowResolvedInitialSelection: true);
+            var snapshot = new FolderDialogAcceptanceSnapshot(state, current.FullName, [target.FullName], state.Text, 1);
+            using var probe = new FolderDialogAcceptanceProbe(
+                cancelled =>
+                {
+                    var valid = snapshot.State.TryResolveCancellable(snapshot.Folder, snapshot.Selection, cancelled, out var paths);
+                    return (valid, paths);
+                },
+                false);
+            var validResult = false;
+            string[] names = [];
+            await Assert.That(SpinWait.SpinUntil(() => probe.TryTake(out validResult, out names), Timeout)).IsTrue();
+            await Assert.That(validResult).IsTrue();
+            await Assert.That(names.Length).IsEqualTo(1);
+            await Assert.That(names[0]).IsEqualTo(target.FullName);
+            await Assert.That(state.Text).IsEqualTo(string.Empty);
+        }
+        finally
+        {
+            root.Delete(recursive: true);
+        }
+    }
+
     /// <summary>Validation resolves a detached typed name without changing the live state.</summary>
     /// <returns>The assertions.</returns>
     [Test]
