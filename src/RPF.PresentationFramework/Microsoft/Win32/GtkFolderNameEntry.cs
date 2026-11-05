@@ -102,6 +102,14 @@ internal sealed class GtkFolderNameEntry
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
     private delegate void SignalHandler(nint instance, nint data);
 
+    /// <summary>Gets the generation changed by edits, native selection and navigation.</summary>
+    internal long Revision { get; private set; }
+
+    /// <summary>Captures raw native navigation and entry state before deferred acceptance.</summary>
+    /// <returns>The immutable current folder and entry text.</returns>
+    internal (string? Folder, string? Text) CaptureState() =>
+        (CurrentFolder(_chooser), Marshal.PtrToStringUTF8(NativeMethods.GetEntryText(_entry)));
+
     /// <summary>Disconnects callbacks before the chooser is destroyed.</summary>
     /// <param name="chooser">The native chooser.</param>
     internal void Disconnect(nint chooser)
@@ -131,25 +139,34 @@ internal sealed class GtkFolderNameEntry
     /// <param name="selected">The native selected paths.</param>
     /// <returns>The resulting paths.</returns>
     internal List<string> GetSelection(nint chooser, List<string> selected)
+        => CaptureSelection(chooser, selected)();
+
+    /// <summary>Captures GTK state while deferring filesystem path traversal to a worker.</summary>
+    /// <param name="chooser">The chooser owned by the calling thread.</param>
+    /// <param name="selected">The captured native paths.</param>
+    /// <returns>A resolver containing only immutable managed state.</returns>
+    internal Func<List<string>> CaptureSelection(nint chooser, List<string> selected)
     {
         var folder = CurrentFolder(chooser);
         if (folder is not null && ReconcileNavigation(folder, selected))
         {
-            return [folder];
+            return () => [folder];
         }
 
         if (!_useEntry)
         {
-            return GetNativeSelection(folder, selected);
+            var snapshot = GetNativeSelection(folder, selected).ToArray();
+            return () => [.. snapshot];
         }
 
         var text = Marshal.PtrToStringUTF8(NativeMethods.GetEntryText(_entry)) ?? string.Empty;
         if (text.Length == 0)
         {
-            return folder is not null ? [folder] : [];
+            return () => folder is not null ? [folder] : [];
         }
 
-        return GtkFolderEntryResolver.Resolve(text, folder, _multiselect);
+        var multiselect = _multiselect;
+        return () => GtkFolderEntryResolver.Resolve(text, folder, multiselect);
     }
 
     /// <summary>Gets and releases the chooser's current folder.</summary>
@@ -251,6 +268,7 @@ internal sealed class GtkFolderNameEntry
     /// <param name="data">The unused callback data.</param>
     private void OnSelectionChanged(nint chooser, nint data)
     {
+        Revision++;
         if (_clearingSelection)
         {
             return;
@@ -308,6 +326,7 @@ internal sealed class GtkFolderNameEntry
     /// <param name="data">The unused callback data.</param>
     private void OnFolderChanged(nint chooser, nint data)
     {
+        Revision++;
         try
         {
             UpdateFolder(CurrentFolder(chooser));
@@ -370,6 +389,7 @@ internal sealed class GtkFolderNameEntry
     /// <param name="data">The unused callback data.</param>
     private void OnEntryChanged(nint entry, nint data)
     {
+        Revision++;
         if (_updating)
         {
             return;

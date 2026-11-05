@@ -262,7 +262,11 @@ internal sealed class GtkFileDialog : IDisposable
         get
         {
             var result = _acceptedFolders is null ? GetSelectedNames() : new List<string>(_acceptedFolders);
-            ResolveSelectedFolderLinks(result);
+            if (_acceptedFolders is null)
+            {
+                ResolveSelectedFolderLinks(result);
+            }
+
             return [.. result];
         }
     }
@@ -320,20 +324,18 @@ internal sealed class GtkFileDialog : IDisposable
         {
             if (_folderNameEntry is not null)
             {
-                var valid = TryGetFolderSelection(out var names);
                 CheckCallbacks();
                 if (IsCancelled)
                 {
                     return false;
                 }
 
-                if (!valid)
+                if (_acceptedFolders is null)
                 {
                     Message("Path does not exist.");
                     continue;
                 }
 
-                _acceptedFolders = names;
                 return true;
             }
 
@@ -492,7 +494,15 @@ internal sealed class GtkFileDialog : IDisposable
             GtkX11Parent.Apply(_dialog, _x11Parent);
         }
 
-        var response = GtkDialogLoop.Run(_dialog, CheckCallbacks, _ownerLifetime, PumpRootProbe);
+        using var acceptance = _folderNameEntry is null ? null : new GtkFolderAcceptanceSession(_dialog, _folderNameEntry, GetSelectedNames, _dereferenceLinks);
+        var response = GtkDialogLoop.Run(
+            _dialog,
+            CheckCallbacks,
+            _ownerLifetime,
+            PumpRootProbe,
+            acceptance is null ? null : acceptance.FilterResponse,
+            acceptance is null ? null : acceptance.CompleteResponse);
+        _acceptedFolders = acceptance?.AcceptedSelection;
         return response == FolderAccept && _folderNameEntry is not null ? Accept : response;
     }
 
@@ -540,29 +550,6 @@ internal sealed class GtkFileDialog : IDisposable
         _navigationRoot?.ThrowIfFailed();
         _folderNameEntry?.ThrowIfFailed();
         _folderRootTree?.ThrowIfFailed();
-    }
-
-    /// <summary>Resolves and validates the folder selection without closing the chooser on invalid input.</summary>
-    /// <param name="names">The validated paths.</param>
-    /// <returns>Whether every selected folder exists.</returns>
-    private bool TryGetFolderSelection(out string[] names)
-    {
-        try
-        {
-            var selection = _folderNameEntry!.GetSelection(_dialog, GetSelectedNames());
-            if (selection.Count != 0 && !selection.Exists(static name => !DirectoryExists(name)))
-            {
-                names = [.. selection];
-                return true;
-            }
-        }
-        catch (Exception exception) when (exception is ArgumentException or NotSupportedException or PathTooLongException)
-        {
-            // Invalid user-entered paths are handled like other missing paths.
-        }
-
-        names = [];
-        return false;
     }
 
     /// <summary>Reads and releases the native selected path list.</summary>

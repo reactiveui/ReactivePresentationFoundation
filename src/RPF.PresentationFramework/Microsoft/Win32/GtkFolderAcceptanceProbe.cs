@@ -1,0 +1,157 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+using System.IO;
+using System.Runtime.ExceptionServices;
+
+namespace Microsoft.Win32;
+
+/// <summary>Validates an immutable selection on a separately bounded filesystem worker.</summary>
+internal sealed class GtkFolderAcceptanceProbe : IDisposable
+{
+    /// <summary>Protects result publication.</summary>
+    private readonly Lock _gate = new();
+
+    /// <summary>The cancellable queued work.</summary>
+    private readonly GtkFolderAcceptanceExecutor.Ticket _ticket;
+
+    /// <summary>The completed selection; empty means invalid input.</summary>
+    private string[]? _result;
+
+    /// <summary>The original worker failure.</summary>
+    private ExceptionDispatchInfo? _error;
+
+    /// <summary>Whether result delivery has stopped.</summary>
+    private bool _closed;
+
+    /// <summary>Whether a result is available.</summary>
+    private bool _ready;
+
+    /// <summary>Initializes a new instance of the <see cref="GtkFolderAcceptanceProbe"/> class.</summary>
+    /// <param name="selection">Paths captured on the GTK owner thread.</param>
+    /// <param name="dereferenceLinks">Whether to resolve directory links.</param>
+    /// <param name="exists">Optional filesystem existence check.</param>
+    /// <param name="resolve">Optional filesystem link resolver.</param>
+    internal GtkFolderAcceptanceProbe(string[] selection, bool dereferenceLinks, Func<string, bool>? exists = null, Func<string, string>? resolve = null)
+    {
+        var snapshot = (string[])selection.Clone();
+        _ticket = GtkFolderAcceptanceExecutor.Enqueue(() => Read(() => snapshot, dereferenceLinks, exists ?? Directory.Exists, resolve ?? UnixFileSystemPath.ResolveDirectoryLink));
+    }
+
+    /// <summary>Initializes a new instance of the <see cref="GtkFolderAcceptanceProbe"/> class.</summary>
+    /// <param name="selection">The snapshot resolver, without GTK access.</param>
+    /// <param name="dereferenceLinks">Whether directory links should be resolved.</param>
+    internal GtkFolderAcceptanceProbe(Func<List<string>> selection, bool dereferenceLinks)
+        => _ticket = GtkFolderAcceptanceExecutor.Enqueue(() => Read(() => [.. selection()], dereferenceLinks, Directory.Exists, UnixFileSystemPath.ResolveDirectoryLink));
+
+    /// <inheritdoc/>
+    public void Dispose()
+    {
+        lock (_gate)
+        {
+            _closed = true;
+            _result = null;
+            _error = null;
+            _ready = false;
+            _ = _ticket.Cancel();
+        }
+    }
+
+    /// <summary>Consumes a completed result without doing filesystem work.</summary>
+    /// <param name="selection">Validated paths, or empty for invalid input.</param>
+    /// <returns>Whether work completed.</returns>
+    internal bool TryTake(out string[] selection)
+    {
+        lock (_gate)
+        {
+            selection = [];
+            if (_closed || !_ready)
+            {
+                return false;
+            }
+
+            _ready = false;
+            selection = _result ?? [];
+            _result = null;
+            var error = _error;
+            _error = null;
+            error?.Throw();
+            return true;
+        }
+    }
+
+    /// <summary>Checks every path and publishes only a complete result.</summary>
+    /// <param name="capture">Resolves paths from immutable captured state.</param>
+    /// <param name="dereference">Whether directory links should be resolved.</param>
+    /// <param name="exists">The filesystem existence check.</param>
+    /// <param name="resolve">The filesystem link resolver.</param>
+    private void Read(Func<string[]> capture, bool dereference, Func<string, bool> exists, Func<string, string> resolve)
+    {
+        string[] selection = [];
+        ExceptionDispatchInfo? error = null;
+        var resolvingLinks = false;
+        try
+        {
+            selection = capture();
+            selection = ValidateSelection(selection, exists);
+
+            resolvingLinks = true;
+            for (var index = 0; dereference && index < selection.Length; index++)
+            {
+                lock (_gate)
+                {
+                    if (_closed)
+                    {
+                        return;
+                    }
+                }
+
+                selection[index] = resolve(selection[index]);
+            }
+        }
+        catch (Exception exception) when (!resolvingLinks && exception is ArgumentException or NotSupportedException or PathTooLongException)
+        {
+            selection = [];
+        }
+        catch (Exception exception)
+        {
+            error = ExceptionDispatchInfo.Capture(exception);
+        }
+
+        lock (_gate)
+        {
+            if (!_closed)
+            {
+                _result = selection;
+                _error = error;
+                _ready = true;
+            }
+        }
+    }
+
+    /// <summary>Validates captured paths while skipping work after disposal.</summary>
+    /// <param name="selection">The captured paths.</param>
+    /// <param name="exists">The filesystem existence check.</param>
+    /// <returns>The validated selection, or empty for missing or cancelled paths.</returns>
+    private string[] ValidateSelection(string[] selection, Func<string, bool> exists)
+    {
+        foreach (var name in selection)
+        {
+            lock (_gate)
+            {
+                if (_closed)
+                {
+                    return [];
+                }
+            }
+
+            GtkFileSystemPath.Validate(name);
+            if (!exists(name))
+            {
+                return [];
+            }
+        }
+
+        return selection;
+    }
+}

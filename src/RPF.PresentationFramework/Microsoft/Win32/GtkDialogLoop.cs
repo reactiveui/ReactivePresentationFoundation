@@ -78,12 +78,20 @@ internal static class GtkDialogLoop
     /// <param name="checkCallback">Checks for errors captured by native callbacks.</param>
     /// <param name="lifetime">The optional owner lifetime.</param>
     /// <param name="pumpCallback">Owner-thread work allowed only while the dialog is active.</param>
+    /// <param name="responseFilter">Owner-thread response filter that can defer acceptance.</param>
+    /// <param name="completedResponse">Checks for deferred completion without blocking.</param>
     /// <returns>The selected response identifier.</returns>
-    internal static int Run(nint dialog, Action? checkCallback = null, GtkDialogOwnerLifetime? lifetime = null, Action? pumpCallback = null)
+    internal static int Run(
+        nint dialog,
+        Action? checkCallback = null,
+        GtkDialogOwnerLifetime? lifetime = null,
+        Action? pumpCallback = null,
+        Func<int, bool>? responseFilter = null,
+        Func<int?>? completedResponse = null)
     {
         var frame = new DispatcherFrame(exitWhenRequested: false, exitOnShutdown: true);
         lifetime?.AddFrame(frame);
-        var state = new ResponseState(frame);
+        var state = new ResponseState(frame, responseFilter);
         ResponseHandler handler = (_, value, _) => state.OnResponse(value);
         var signal = NativeMethods.Connect(dialog, "response", Marshal.GetFunctionPointerForDelegate(handler), 0, 0, 0);
         DeleteHandler preventDestroy = static (_, _, _) => 1;
@@ -98,16 +106,7 @@ internal static class GtkDialogLoop
                 return state.Response;
             }
 
-            NativeMethods.ShowAll(dialog);
-            Check();
-            if (!CanContinue(frame, lifetime))
-            {
-                return state.Response;
-            }
-
-            NativeMethods.Present(dialog);
-            Check();
-            if (!CanContinue(frame, lifetime))
+            if (!Present(dialog, Check, frame, lifetime))
             {
                 return state.Response;
             }
@@ -115,6 +114,7 @@ internal static class GtkDialogLoop
             timer.Start();
             Dispatcher.PushFrame(frame);
             callbacks.ThrowIfFailed();
+            state.ThrowIfFailed();
             return state.Response;
         }
         finally
@@ -129,6 +129,7 @@ internal static class GtkDialogLoop
 
         void Check()
         {
+            state.ThrowIfFailed();
             checkCallback?.Invoke();
             if (!CanContinue(frame, lifetime))
             {
@@ -136,7 +137,33 @@ internal static class GtkDialogLoop
             }
 
             pumpCallback?.Invoke();
+            if (!CanContinue(frame, lifetime) || completedResponse?.Invoke() is not int response)
+            {
+                return;
+            }
+
+            state.Complete(response);
         }
+    }
+
+    /// <summary>Shows and presents a dialog while honoring reentrant owner closure.</summary>
+    /// <param name="dialog">The native chooser.</param>
+    /// <param name="check">The owner-thread callback check.</param>
+    /// <param name="frame">The active modal frame.</param>
+    /// <param name="lifetime">The optional owner lifetime.</param>
+    /// <returns>Whether presentation completed with the frame still active.</returns>
+    private static bool Present(nint dialog, Action check, DispatcherFrame frame, GtkDialogOwnerLifetime? lifetime)
+    {
+        NativeMethods.ShowAll(dialog);
+        check();
+        if (!CanContinue(frame, lifetime))
+        {
+            return false;
+        }
+
+        NativeMethods.Present(dialog);
+        check();
+        return CanContinue(frame, lifetime);
     }
 
     /// <summary>Checks whether the modal frame can continue processing events.</summary>
@@ -198,17 +225,47 @@ internal static class GtkDialogLoop
 
     /// <summary>Retains the first response for one modal invocation.</summary>
     /// <param name="frame">The frame to stop after a response.</param>
-    private sealed class ResponseState(DispatcherFrame frame)
+    /// <param name="responseFilter">The optional deferred acceptance filter.</param>
+    private sealed class ResponseState(DispatcherFrame frame, Func<int, bool>? responseFilter)
     {
+        /// <summary>The failure captured at the unmanaged response boundary.</summary>
+        private ExceptionDispatchInfo? _failure;
+
         /// <summary>Whether a response has already been captured.</summary>
         private bool _hasResponse;
 
         /// <summary>Gets the first native response, or zero before a response.</summary>
         internal int Response { get; private set; }
 
+        /// <summary>Rethrows a response callback failure on the owner thread.</summary>
+        internal void ThrowIfFailed() => _failure?.Throw();
+
         /// <summary>Captures the first response and stops the modal frame.</summary>
         /// <param name="value">The native response.</param>
         internal void OnResponse(int value)
+        {
+            if (_hasResponse || _failure is not null)
+            {
+                return;
+            }
+
+            try
+            {
+                if (responseFilter?.Invoke(value) != false)
+                {
+                    Complete(value);
+                }
+            }
+            catch (Exception exception)
+            {
+                _failure ??= ExceptionDispatchInfo.Capture(exception);
+                frame.Continue = false;
+            }
+        }
+
+        /// <summary>Completes a response after optional asynchronous validation.</summary>
+        /// <param name="value">The response to publish.</param>
+        internal void Complete(int value)
         {
             if (_hasResponse)
             {

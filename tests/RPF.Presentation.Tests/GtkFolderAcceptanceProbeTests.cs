@@ -1,0 +1,263 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+using System.IO;
+using Microsoft.Win32;
+using TUnit.Assertions.Enums;
+
+namespace RPF.Presentation.Tests;
+
+/// <summary>Checks asynchronous GTK folder selection validation without native objects.</summary>
+[NotInParallel]
+public sealed class GtkFolderAcceptanceProbeTests
+{
+    /// <summary>The first selected path.</summary>
+    private const string FirstPath = "first";
+
+    /// <summary>A path that does not exist.</summary>
+    private const string MissingPath = "missing";
+
+    /// <summary>The maximum time to wait for background work.</summary>
+    private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(10);
+
+    /// <summary>Paths are checked in order and links are resolved only when requested.</summary>
+    /// <param name="dereference">Whether the resolver is enabled.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task ValidSelectionPreservesOrderAndOptionallyResolvesLinks(bool dereference)
+    {
+        var calls = new List<string>();
+        using var probe = new GtkFolderAcceptanceProbe(
+            [FirstPath, "second"],
+            dereference,
+            path =>
+            {
+                calls.Add($"exists:{path}");
+                return true;
+            },
+            path =>
+            {
+                calls.Add($"resolve:{path}");
+                return $"{path}-target";
+            });
+
+        var result = await TakeAsync(probe);
+        await Assert.That(result).IsEquivalentTo(dereference ? new[] { "first-target", "second-target" } : ["first", "second"], CollectionOrdering.Matching);
+        await Assert.That(calls).IsEquivalentTo(
+            dereference ? new[] { "exists:first", "exists:second", "resolve:first", "resolve:second" } : ["exists:first", "exists:second"],
+            CollectionOrdering.Matching);
+        await Assert.That(probe.TryTake(out _)).IsFalse();
+    }
+
+    /// <summary>A missing directory rejects the entire selection without processing later paths.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task MissingDirectoryRejectsWholeSelection()
+    {
+        var checkedPaths = new List<string>();
+        var resolvedPaths = new List<string>();
+        using var probe = new GtkFolderAcceptanceProbe(
+            [FirstPath, MissingPath, "later"],
+            true,
+            path =>
+            {
+                checkedPaths.Add(path);
+                return path != MissingPath;
+            },
+            path =>
+            {
+                resolvedPaths.Add(path);
+                return path;
+            });
+
+        await Assert.That(await TakeAsync(probe)).IsEmpty();
+        await Assert.That(checkedPaths).IsEquivalentTo([FirstPath, MissingPath], CollectionOrdering.Matching);
+        await Assert.That(resolvedPaths).IsEmpty();
+    }
+
+    /// <summary>Unexpected filesystem failures are delivered once with their original identity.</summary>
+    /// <param name="resolverFails">Whether the link resolver, rather than the existence check, throws.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task UnexpectedFailureIsDeliveredOnce(bool resolverFails)
+    {
+        Exception expected = resolverFails ? new ArgumentException("link resolution failure") : new IOException("filesystem failure");
+        using var probe = new GtkFolderAcceptanceProbe(
+            [FirstPath],
+            true,
+            _ => resolverFails ? true : throw expected,
+            path => resolverFails ? throw expected : path);
+
+        await Assert.That(await TakeFailureAsync(probe)).IsSameReferenceAs(expected);
+        await Assert.That(probe.TryTake(out _)).IsFalse();
+    }
+
+    /// <summary>Invalid path exceptions produce an empty selection.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task InvalidPathExceptionRejectsSelection()
+    {
+        using var probe = new GtkFolderAcceptanceProbe([FirstPath], true, static _ => throw new ArgumentException("invalid"));
+        await Assert.That(await TakeAsync(probe)).IsEmpty();
+    }
+
+    /// <summary>The constructor snapshots caller-owned paths even while workers are occupied.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task QueuedProbeSnapshotsSelectionAndCanBeCancelled()
+    {
+        const int workerCount = 2;
+        using var started = new CountdownEvent(workerCount);
+        using var finished = new CountdownEvent(workerCount);
+        using var release = new ManualResetEventSlim();
+        Action block = () =>
+        {
+            _ = started.Signal();
+            try
+            {
+                _ = release.Wait(Timeout);
+            }
+            finally
+            {
+                _ = finished.Signal();
+            }
+        };
+        var first = GtkFolderAcceptanceExecutor.Enqueue(block);
+        var second = GtkFolderAcceptanceExecutor.Enqueue(block);
+        try
+        {
+            await Assert.That(started.Wait(Timeout)).IsTrue();
+            var paths = new[] { "original" };
+            using var probe = new GtkFolderAcceptanceProbe(paths, false, static _ => true);
+            var called = 0;
+            using var cancelled = new GtkFolderAcceptanceProbe(["cancelled"], false, path =>
+            {
+                _ = Interlocked.Increment(ref called);
+                return true;
+            });
+            cancelled.Dispose();
+            paths[0] = "changed";
+            release.Set();
+            await Assert.That(await TakeAsync(probe)).IsEquivalentTo(["original"], CollectionOrdering.Matching);
+            await Assert.That(cancelled.TryTake(out _)).IsFalse();
+            await Assert.That(called).IsEqualTo(0);
+        }
+        finally
+        {
+            release.Set();
+            _ = first.Cancel();
+            _ = second.Cancel();
+            _ = finished.Wait(Timeout);
+        }
+    }
+
+    /// <summary>Disposal during a blocked check prevents link resolution and result delivery.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task DisposalWhileExistenceCheckBlocksStopsFurtherWork()
+    {
+        using var started = new ManualResetEventSlim();
+        using var release = new ManualResetEventSlim();
+        using var finished = new ManualResetEventSlim();
+        using var otherStarted = new ManualResetEventSlim();
+        using var otherRelease = new ManualResetEventSlim();
+        using var otherFinished = new ManualResetEventSlim();
+        using var completed = new ManualResetEventSlim();
+        var resolved = 0;
+        using var probe = new GtkFolderAcceptanceProbe(
+            [FirstPath],
+            true,
+            path => WaitForRelease(started, release, finished),
+            path =>
+            {
+                _ = Interlocked.Increment(ref resolved);
+                return path;
+            });
+        try
+        {
+            await Assert.That(started.Wait(Timeout)).IsTrue();
+            _ = GtkFolderAcceptanceExecutor.Enqueue(() =>
+            {
+                otherStarted.Set();
+                try
+                {
+                    _ = otherRelease.Wait(Timeout);
+                }
+                finally
+                {
+                    otherFinished.Set();
+                }
+            });
+            await Assert.That(otherStarted.Wait(Timeout)).IsTrue();
+            probe.Dispose();
+            _ = GtkFolderAcceptanceExecutor.Enqueue(completed.Set);
+            release.Set();
+            await Assert.That(completed.Wait(Timeout)).IsTrue();
+            await Assert.That(resolved).IsEqualTo(0);
+            await Assert.That(probe.TryTake(out _)).IsFalse();
+        }
+        finally
+        {
+            release.Set();
+            otherRelease.Set();
+            _ = finished.Wait(Timeout);
+            _ = otherFinished.Wait(Timeout);
+        }
+    }
+
+    /// <summary>Signals that work has started and waits until it may complete.</summary>
+    /// <param name="started">The signal set on entry.</param>
+    /// <param name="release">The signal that releases the wait.</param>
+    /// <param name="finished">The signal set on exit.</param>
+    /// <returns>True, representing an existing directory.</returns>
+    private static bool WaitForRelease(ManualResetEventSlim started, ManualResetEventSlim release, ManualResetEventSlim finished)
+    {
+        started.Set();
+        try
+        {
+            _ = release.Wait(Timeout);
+            return true;
+        }
+        finally
+        {
+            finished.Set();
+        }
+    }
+
+    /// <summary>Waits for the selection from a probe.</summary>
+    /// <param name="probe">The selection probe.</param>
+    /// <returns>The selected paths.</returns>
+    private static async Task<string[]> TakeAsync(GtkFolderAcceptanceProbe probe)
+    {
+        string[] result = [];
+        await Assert.That(SpinWait.SpinUntil(() => probe.TryTake(out result), Timeout)).IsTrue();
+        return result;
+    }
+
+    /// <summary>Waits for a failure from a probe.</summary>
+    /// <param name="probe">The selection probe.</param>
+    /// <returns>The original failure.</returns>
+    private static async Task<Exception?> TakeFailureAsync(GtkFolderAcceptanceProbe probe)
+    {
+        Exception? failure = null;
+        await Assert.That(SpinWait.SpinUntil(
+            () =>
+            {
+                try
+                {
+                    return probe.TryTake(out _);
+                }
+                catch (Exception exception)
+                {
+                    failure = exception;
+                    return true;
+                }
+            },
+            Timeout)).IsTrue();
+        return failure;
+    }
+}
