@@ -61,6 +61,9 @@ internal sealed class GtkFolderNameEntry
     /// <summary>Whether a native selection change is caused by editing the entry.</summary>
     private bool _clearingSelection;
 
+    /// <summary>Counts native selection notifications, including those during a clear.</summary>
+    private long _selectionRevision;
+
     /// <summary>Initializes a new instance of the <see cref="GtkFolderNameEntry"/> class.</summary>
     /// <param name="chooser">The native chooser.</param>
     /// <param name="name">The initial folder-name hint.</param>
@@ -139,24 +142,40 @@ internal sealed class GtkFolderNameEntry
     /// <param name="selected">The native selected paths.</param>
     /// <returns>The resulting paths.</returns>
     internal List<string> GetSelection(nint chooser, List<string> selected)
-        => CaptureSelection(chooser, selected, out _, out _)(static () => false);
+        => CaptureSelection(chooser, selected, () => new(selected), static () => true, out _, out _)?.Invoke(static () => false) ?? [];
 
     /// <summary>Captures GTK state while deferring filesystem path traversal to a worker.</summary>
     /// <param name="chooser">The chooser owned by the calling thread.</param>
     /// <param name="selected">The captured native paths.</param>
+    /// <param name="getSelectedNames">Reads the current native selection.</param>
+    /// <param name="isCurrent">Checks whether this response still owns the capture.</param>
     /// <param name="state">The native folder and entry text used for the resolver.</param>
     /// <param name="reconciled">Whether navigation replaced an older native selection.</param>
     /// <returns>A resolver containing only immutable managed state.</returns>
-    internal Func<Func<bool>, List<string>> CaptureSelection(
+    internal Func<Func<bool>, List<string>>? CaptureSelection(
         nint chooser,
         List<string> selected,
+        Func<List<string>> getSelectedNames,
+        Func<bool> isCurrent,
         out (string? Folder, string? Text) state,
         out bool reconciled)
     {
         var folder = CurrentFolder(chooser);
-        reconciled = folder is not null && ReconcileNavigation(folder, selected);
+        var navigation = folder is null ? GtkFolderNavigationResult.Unchanged : ReconcileNavigation(folder, selected, getSelectedNames, isCurrent);
+        reconciled = navigation == GtkFolderNavigationResult.Reconciled;
+        if (navigation == GtkFolderNavigationResult.Superseded || !isCurrent())
+        {
+            state = default;
+            return null;
+        }
+
         var text = Marshal.PtrToStringUTF8(NativeMethods.GetEntryText(_entry)) ?? string.Empty;
         state = (folder, text);
+        if (!isCurrent())
+        {
+            return null;
+        }
+
         if (reconciled && !_useEntry)
         {
             return _ => [folder!];
@@ -231,30 +250,70 @@ internal sealed class GtkFolderNameEntry
     /// <summary>Reconciles navigation observed before its GTK notification.</summary>
     /// <param name="folder">The current native folder.</param>
     /// <param name="selected">The native selected paths.</param>
-    /// <returns>Whether the current folder replaces a stale selection.</returns>
-    private bool ReconcileNavigation(string folder, List<string> selected)
+    /// <param name="getSelectedNames">Reads the native selection again after callbacks.</param>
+    /// <param name="isCurrent">Checks whether this response remains current.</param>
+    /// <returns>The reconciliation outcome.</returns>
+    private GtkFolderNavigationResult ReconcileNavigation(string folder, List<string> selected, Func<List<string>> getSelectedNames, Func<bool> isCurrent)
     {
         if (_currentFolder is null)
         {
             _currentFolder = folder;
-            return false;
+            return GtkFolderNavigationResult.Unchanged;
         }
 
         if (string.Equals(folder, _currentFolder, StringComparison.Ordinal))
         {
-            return false;
+            return GtkFolderNavigationResult.Unchanged;
         }
 
         if (selected.Count > 0 && IsChildSelection(folder, selected))
         {
             _currentFolder = folder;
             UpdateSelection(selected);
-            return false;
+            return GtkFolderNavigationResult.Unchanged;
         }
 
         UpdateFolder(folder);
+        if (!isCurrent())
+        {
+            return GtkFolderNavigationResult.Superseded;
+        }
+
+        if (_useEntry)
+        {
+            return GtkFolderNavigationResult.Reconciled;
+        }
+
+        if (!NavigationStateIsCurrent(folder, selected, getSelectedNames, isCurrent))
+        {
+            return GtkFolderNavigationResult.Superseded;
+        }
+
         ClearNativeSelection();
-        return true;
+        return GtkFolderNavigationResult.Reconciled;
+    }
+
+    /// <summary>Checks chooser state after callbacks before clearing the old selection.</summary>
+    /// <param name="folder">The reconciled folder.</param>
+    /// <param name="selected">The original native selection.</param>
+    /// <param name="getSelectedNames">Reads the current native selection.</param>
+    /// <param name="isCurrent">Checks whether the response remains current.</param>
+    /// <returns>Whether the original state still owns the selection.</returns>
+    private bool NavigationStateIsCurrent(string folder, List<string> selected, Func<List<string>> getSelectedNames, Func<bool> isCurrent)
+    {
+        if (!isCurrent())
+        {
+            return false;
+        }
+
+        var selectionRevision = _selectionRevision;
+        var current = getSelectedNames();
+        if (!isCurrent() || selectionRevision != _selectionRevision || !current.SequenceEqual(selected, StringComparer.Ordinal))
+        {
+            return false;
+        }
+
+        return string.Equals(CurrentFolder(_chooser), folder, StringComparison.Ordinal) && isCurrent() && selectionRevision == _selectionRevision;
     }
 
     /// <summary>Clears stale native selection without treating it as a user deselection.</summary>
@@ -277,6 +336,7 @@ internal sealed class GtkFolderNameEntry
     private void OnSelectionChanged(nint chooser, nint data)
     {
         Revision++;
+        _selectionRevision++;
         if (_clearingSelection)
         {
             return;

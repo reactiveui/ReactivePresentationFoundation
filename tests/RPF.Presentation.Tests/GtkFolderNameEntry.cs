@@ -42,20 +42,30 @@ internal sealed class GtkFolderNameEntry
     /// <summary>Captures the selected paths for asynchronous validation.</summary>
     /// <param name="dialog">The unused fake chooser.</param>
     /// <param name="names">The selected paths.</param>
+    /// <param name="getSelectedNames">Reads the simulated current selection.</param>
+    /// <param name="isCurrent">Checks whether the response remains current.</param>
     /// <param name="state">The simulated state used by the resolver.</param>
     /// <param name="reconciled">Whether the selection was reconciled.</param>
     /// <returns>The immutable selection resolver.</returns>
-    internal Func<Func<bool>, List<string>> CaptureSelection(
+    internal Func<Func<bool>, List<string>>? CaptureSelection(
         nint dialog,
         List<string> names,
+        Func<List<string>> getSelectedNames,
+        Func<bool> isCurrent,
         out (string? Folder, string? Text) state,
         out bool reconciled)
     {
         _ = dialog;
+        _ = getSelectedNames;
         ThrowIfFailed();
         OnCapture?.Invoke();
         state = (Folder, Text ?? Revision.ToString(System.Globalization.CultureInfo.InvariantCulture));
         reconciled = Reconciled;
+        if (!isCurrent())
+        {
+            return null;
+        }
+
         var snapshot = ResolvedName is null ? names.ToArray() : [ResolvedName];
         return _ => [.. snapshot];
     }

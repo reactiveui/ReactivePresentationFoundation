@@ -69,7 +69,7 @@ internal sealed class GtkFolderAcceptanceSession(nint dialog, GtkFolderNameEntry
 
         entry.ThrowIfFailed();
         CancelPending();
-        Func<Func<bool>, List<string>> selection;
+        Func<Func<bool>, List<string>>? selection;
         (string? Folder, string? Text) selectionState;
         string[] selectedNames;
         bool reconciled;
@@ -84,7 +84,7 @@ internal sealed class GtkFolderAcceptanceSession(nint dialog, GtkFolderNameEntry
 
             captureRevision = entry.Revision;
             selectedNames = selected.ToArray();
-            selection = entry.CaptureSelection(dialog, selected, out selectionState, out reconciled);
+            selection = entry.CaptureSelection(dialog, selected, getSelectedNames, () => IsCurrent(generation), out selectionState, out reconciled);
         }
         catch (Exception exception) when (exception is ArgumentException or NotSupportedException or PathTooLongException)
         {
@@ -97,7 +97,7 @@ internal sealed class GtkFolderAcceptanceSession(nint dialog, GtkFolderNameEntry
             return true;
         }
 
-        if (!IsCurrent(generation))
+        if (selection is null)
         {
             return false;
         }

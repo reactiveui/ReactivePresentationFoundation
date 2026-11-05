@@ -16,6 +16,18 @@ public sealed partial class FileDialogNativeTests
     /// <summary>The backend field containing the GTK folder entry.</summary>
     private const string FolderNameEntryField = "_folderNameEntry";
 
+    /// <summary>The child folder name used in the probes.</summary>
+    private const string ChildName = "child";
+
+    /// <summary>The backend field containing the last observed folder.</summary>
+    private const string CurrentFolderField = "_currentFolder";
+
+    /// <summary>The backend selection resolution method.</summary>
+    private const string ResolveMethod = "GetSelection";
+
+    /// <summary>The native signal connection method.</summary>
+    private const string ConnectMethod = "Connect";
+
     /// <summary>A native GTK entry change signal.</summary>
     /// <param name="entry">The emitting entry.</param>
     /// <param name="data">Unused signal data.</param>
@@ -37,8 +49,8 @@ public sealed partial class FileDialogNativeTests
         const int ShortEntryLimit = 7;
         var oldFolder = Directory.CreateDirectory(Path.Combine(root, "pending-old")).FullName;
         var folder = Directory.CreateDirectory(Path.Combine(root, "pending-new")).FullName;
-        var oldChild = Directory.CreateDirectory(Path.Combine(oldFolder, "child")).FullName;
-        var child = Directory.CreateDirectory(Path.Combine(folder, "child")).FullName;
+        var oldChild = Directory.CreateDirectory(Path.Combine(oldFolder, ChildName)).FullName;
+        var child = Directory.CreateDirectory(Path.Combine(folder, ChildName)).FullName;
         var second = Directory.CreateDirectory(Path.Combine(folder, "second")).FullName;
         var empty = ObservePendingFolderNavigation(oldFolder, folder, oldChild, []);
         var current = ObservePendingFolderNavigation(oldFolder, folder, oldChild, [folder]);
@@ -52,6 +64,8 @@ public sealed partial class FileDialogNativeTests
         var vetoFolder = ExercisePendingNavigationVeto(root, selectChild: false);
         var vetoChild = ExercisePendingNavigationVeto(root, selectChild: true);
         var reentrant = ExerciseReentrantNavigationEdit(root);
+        var reentrantSelection = ObserveReentrantNavigationSelection(root, supersede: false);
+        var cancelledSelection = ObserveReentrantNavigationSelection(root, supersede: true);
         var truncated = ObserveTruncatedSelection(folder, 'x', 0);
         var truncatedUnicode = ObserveTruncatedSelection(folder, '界', 0);
         var limited = ObserveTruncatedSelection(folder, 'x', ShortEntryLimit);
@@ -75,12 +89,80 @@ public sealed partial class FileDialogNativeTests
         await Assert.That(reentrant.Edited).IsTrue();
         await Assert.That(reentrant.Accepted).IsTrue();
         await Assert.That(reentrant.Selected).IsEqualTo(reentrant.Expected);
+        await Assert.That(reentrantSelection.SelectedDuringCallback).IsTrue();
+        await Assert.That(reentrantSelection.Superseded).IsTrue();
+        await Assert.That(reentrantSelection.NativeSelection).IsEquivalentTo([reentrantSelection.Expected], CollectionOrdering.Matching);
+        await Assert.That(reentrantSelection.Retry).IsEquivalentTo([reentrantSelection.Expected], CollectionOrdering.Matching);
+        await Assert.That(cancelledSelection.SelectedDuringCallback).IsTrue();
+        await Assert.That(cancelledSelection.Superseded).IsTrue();
+        await Assert.That(cancelledSelection.NativeSelection).IsEquivalentTo([cancelledSelection.Expected], CollectionOrdering.Matching);
+        await Assert.That(cancelledSelection.Retry).IsEquivalentTo([cancelledSelection.Expected], CollectionOrdering.Matching);
         await Assert.That(truncated).IsTrue();
         await Assert.That(truncatedUnicode).IsTrue();
         await Assert.That(limited).IsTrue();
         await Assert.That(coalesced.Edited).IsTrue();
         await Assert.That(coalesced.Text).IsEqualTo(coalesced.ExpectedText);
         await Assert.That(coalesced.Selection).IsEquivalentTo([coalesced.ExpectedSelection], CollectionOrdering.Matching);
+    }
+
+    /// <summary>Selects a fresh native child synchronously while navigation updates the entry.</summary>
+    /// <param name="root">The temporary test root.</param>
+    /// <param name="supersede">Whether the response is superseded when the callback selects the child.</param>
+    /// <returns>The callback and resolved selection observations.</returns>
+    private static (bool SelectedDuringCallback, bool Superseded, string[] NativeSelection, string[] Retry, string Expected) ObserveReentrantNavigationSelection(string root, bool supersede)
+    {
+        var scenario = Directory.CreateDirectory(Path.Combine(root, supersede ? "cancelled-reentrant-selection" : "reentrant-selection")).FullName;
+        var old = Directory.CreateDirectory(Path.Combine(scenario, "old")).FullName;
+        var folder = Directory.CreateDirectory(Path.Combine(scenario, "current")).FullName;
+        var child = Directory.CreateDirectory(Path.Combine(folder, ChildName)).FullName;
+        using var backend = CreateBackend(new OpenFolderDialog { InitialDirectory = folder, FolderName = old, AddToRecent = false });
+        var state = Backend.GetField(FolderNameEntryField, BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(backend)!;
+        var type = state.GetType();
+        var currentFolder = type.GetField(CurrentFolderField, BindingFlags.NonPublic | BindingFlags.Instance)!;
+        var resolve = type.GetMethod(ResolveMethod, BindingFlags.NonPublic | BindingFlags.Instance)!;
+        var capture = type.GetMethod("CaptureSelection", BindingFlags.NonPublic | BindingFlags.Instance)!;
+        ReentrantNativeSelection? selection = null;
+        var captured = false;
+        var superseded = false;
+        string[]? nativeSelection = null;
+        string[]? retry = null;
+        _ = Drive(() => (bool)InvokeBackend(backend, "Show")!, (window, message, tick) =>
+        {
+            if (message || tick < SelectionTick || CurrentFolder(window) != folder)
+            {
+                return;
+            }
+
+            var entry = FindFolderNameEntry(window);
+            selection = new(window, child);
+            FolderEntryChanged callback = selection.Handle;
+            var signal = (nuint)Call(ConnectMethod, entry, "changed", Marshal.GetFunctionPointerForDelegate(callback), (nint)0, (nint)0, 0)!;
+            try
+            {
+                currentFolder.SetValue(state, old);
+                Func<List<string>> readSelection = () => new(SelectedNames(window));
+                Func<bool> isCurrent = () => !supersede || selection?.Selected != true;
+                var result = capture.Invoke(state, [window, new List<string> { old }, readSelection, isCurrent, null, false]);
+                superseded = result is null;
+                captured = true;
+                selection.Failure?.Throw();
+                nativeSelection = SelectedNames(window);
+                retry = [.. (List<string>)resolve.Invoke(state, [window, new List<string>(nativeSelection)])!];
+            }
+            finally
+            {
+                DisconnectEntrySignal(entry, signal);
+                GC.KeepAlive(callback);
+                NativeMethods.Respond(window, Cancel);
+            }
+        });
+        selection?.Failure?.Throw();
+        if (!captured)
+        {
+            throw new InvalidOperationException("The reentrant selection probe did not run.");
+        }
+
+        return (selection?.Selected == true, superseded, nativeSelection!, retry!, child);
     }
 
     /// <summary>Edits to a prefix while GTK is batching a programmatic change.</summary>
@@ -96,7 +178,7 @@ public sealed partial class FileDialogNativeTests
         var entryState = Backend.GetField(FolderNameEntryField, BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(backend)!;
         var type = entryState.GetType();
         var update = type.GetMethod("UpdateSelection", BindingFlags.NonPublic | BindingFlags.Instance)!;
-        var resolve = type.GetMethod("GetSelection", BindingFlags.NonPublic | BindingFlags.Instance)!;
+        var resolve = type.GetMethod(ResolveMethod, BindingFlags.NonPublic | BindingFlags.Instance)!;
         var edit = new CoalescedPrefixEdit(FullName, Prefix);
         FolderEntryNotify callback = edit.Handle;
         string? observedText = null;
@@ -109,7 +191,7 @@ public sealed partial class FileDialogNativeTests
             }
 
             var entry = FindFolderNameEntry(window);
-            var signal = (nuint)Call("Connect", entry, "notify::text", Marshal.GetFunctionPointerForDelegate(callback), (nint)0, (nint)0, 0)!;
+            var signal = (nuint)Call(ConnectMethod, entry, "notify::text", Marshal.GetFunctionPointerForDelegate(callback), (nint)0, (nint)0, 0)!;
             try
             {
                 _ = update.Invoke(entryState, [new List<string> { selected }]);
@@ -168,14 +250,14 @@ public sealed partial class FileDialogNativeTests
     /// <returns>The edit and selection observations.</returns>
     private static (bool Edited, bool Accepted, string Selected, string Expected) ExerciseReentrantNavigationEdit(string root)
     {
-        const int RetryDelay = 10;
+        const int AcceptanceTimeout = 40;
         var old = Directory.CreateDirectory(Path.Combine(root, "reentrant-old")).FullName;
         var folder = Directory.CreateDirectory(Path.Combine(root, "reentrant-current")).FullName;
         var replacement = Directory.CreateDirectory(Path.Combine(root, "reentrant-replacement")).FullName;
         var dialog = new OpenFolderDialog { InitialDirectory = folder, FolderName = old, AddToRecent = false };
         using var backend = CreateBackend(dialog);
         var entryState = Backend.GetField(FolderNameEntryField, BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(backend)!;
-        var currentFolder = entryState.GetType().GetField("_currentFolder", BindingFlags.NonPublic | BindingFlags.Instance)!;
+        var currentFolder = entryState.GetType().GetField(CurrentFolderField, BindingFlags.NonPublic | BindingFlags.Instance)!;
         var edit = new ReentrantEntryEdit(replacement);
         var submittedTick = 0;
         nint nativeEntry = 0;
@@ -201,14 +283,14 @@ public sealed partial class FileDialogNativeTests
                         return;
                     }
 
-                    signal = (nuint)Call("Connect", nativeEntry, "changed", Marshal.GetFunctionPointerForDelegate(callback), (nint)0, (nint)0, 0)!;
+                    signal = (nuint)Call(ConnectMethod, nativeEntry, "changed", Marshal.GetFunctionPointerForDelegate(callback), (nint)0, (nint)0, 0)!;
                     currentFolder.SetValue(entryState, old);
                     submittedTick = tick;
                     ClickFolderSelect(window);
                 }
-                else if (tick == submittedTick + RetryDelay)
+                else if (tick == submittedTick + AcceptanceTimeout)
                 {
-                    ClickFolderSelect(window);
+                    NativeMethods.Respond(window, Cancel);
                 }
             });
         }
@@ -255,10 +337,10 @@ public sealed partial class FileDialogNativeTests
         using var backend = CreateBackend(new OpenFolderDialog { InitialDirectory = folder, FolderName = hint, Multiselect = multiselect, AddToRecent = false });
         var entryState = Backend.GetField(FolderNameEntryField, BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(backend)!;
         var type = entryState.GetType();
-        var currentFolder = type.GetField("_currentFolder", BindingFlags.NonPublic | BindingFlags.Instance)!;
+        var currentFolder = type.GetField(CurrentFolderField, BindingFlags.NonPublic | BindingFlags.Instance)!;
         var useEntryField = type.GetField("_useEntry", BindingFlags.NonPublic | BindingFlags.Instance)!;
         var lastSelected = type.GetField("_lastSelected", BindingFlags.NonPublic | BindingFlags.Instance)!;
-        var resolve = type.GetMethod("GetSelection", BindingFlags.NonPublic | BindingFlags.Instance)!;
+        var resolve = type.GetMethod(ResolveMethod, BindingFlags.NonPublic | BindingFlags.Instance)!;
         var folderChanged = type.GetMethod("OnFolderChanged", BindingFlags.NonPublic | BindingFlags.Instance)!;
         string[]? names = null;
         string[]? retry = null;
@@ -335,6 +417,44 @@ public sealed partial class FileDialogNativeTests
                     Edited = true;
                     _ = Call(EntrySetterName, entry, replacement);
                 }
+            }
+            catch (Exception exception)
+            {
+                Failure = ExceptionDispatchInfo.Capture(exception);
+            }
+        }
+    }
+
+    /// <summary>Selects a child once and contains exceptions at the native signal boundary.</summary>
+    /// <param name="chooser">The chooser that owns the entry.</param>
+    /// <param name="child">The desired child folder.</param>
+    private sealed class ReentrantNativeSelection(nint chooser, string child)
+    {
+        /// <summary>Whether the callback has attempted a selection.</summary>
+        private bool _attempted;
+
+        /// <summary>Gets whether GTK reported the child selected inside the callback.</summary>
+        public bool Selected { get; private set; }
+
+        /// <summary>Gets a failure captured at the native callback boundary.</summary>
+        public ExceptionDispatchInfo? Failure { get; private set; }
+
+        /// <summary>Selects the child during the first entry change.</summary>
+        /// <param name="entry">The emitting entry.</param>
+        /// <param name="data">The unused signal data.</param>
+        public void Handle(nint entry, nint data)
+        {
+            GC.KeepAlive(entry);
+            GC.KeepAlive(data);
+            if (_attempted)
+            {
+                return;
+            }
+
+            _attempted = true;
+            try
+            {
+                Selected = SelectChild(chooser, child);
             }
             catch (Exception exception)
             {
