@@ -45,15 +45,14 @@ public partial class ResourceDictionary
     ];
 
     /// <summary>Loads generic XAML with the caller's reader policy without XPS schema preprocessing.</summary>
-    /// <param name="part">The caller-owned package part.</param>
+    /// <param name="stream">The caller-owned package-part stream.</param>
     /// <param name="source">The resolved pack URI.</param>
     /// <param name="isUnsafe">Whether restrictive nodes and dictionary provenance are required.</param>
     /// <returns>The materialized root object.</returns>
-    private static object? LoadXamlSource(PackagePart part, Uri source, bool isUnsafe)
+    private static object? LoadXamlSource(Stream stream, Uri source, bool isUnsafe)
     {
         try
         {
-            using Stream stream = part.GetStream(FileMode.Open, FileAccess.Read);
             using XmlReader xml = XmlReader.Create(stream);
             XamlXmlReaderSettings settings = new()
             {
@@ -196,21 +195,21 @@ public partial class ResourceDictionary
     /// <returns>The materialized root, or null when no converter applies.</returns>
     private object? LoadRegisteredPart(PackagePart part, Uri resolved, Uri partUri)
     {
+        // WPF opens the part before choosing a converter; RPF also disposes it on failure.
+        using Stream stream = part.GetStream(FileMode.Open, FileAccess.Read);
         if (!ResourceDictionaryConverterState.IsInitialized)
         {
-            using Stream stream = part.GetStream(FileMode.Open, FileAccess.Read);
             return null;
         }
 
         if (BamlMimeType.AreTypeAndSubTypeEqual(new(part.ContentType), true) &&
             (IsUnsafe || !PackUriHelper.GetPackageUri(resolved).Scheme.Equals("application", StringComparison.OrdinalIgnoreCase)))
         {
-            using Stream stream = part.GetStream(FileMode.Open, FileAccess.Read);
             throw new InvalidOperationException("Navigation to BAML outside of the application is not supported.");
         }
 
         return HasXamlSourceConverter(part.ContentType) || (!IsUnsafe && HasXamlExtensionFallback(part.ContentType, partUri))
-            ? LoadXamlSource(part, resolved, IsUnsafe)
+            ? LoadXamlSource(stream, resolved, IsUnsafe)
             : null;
     }
 

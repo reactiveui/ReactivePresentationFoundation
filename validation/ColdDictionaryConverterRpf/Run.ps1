@@ -17,6 +17,13 @@ $cases = @(
     @{ Location = 'package'; Format = 'xaml'; Initialized = '1'; Missing = '0' }
     @{ Location = 'package'; Format = 'baml'; Initialized = '0'; Missing = '0' }
     @{ Location = 'package'; Format = 'baml'; Initialized = '1'; Missing = '0' }
+    @{ Location = 'package'; Format = 'stream'; Initialized = '0'; Missing = '0' }
+    @{ Location = 'package'; Format = 'stream'; Initialized = '1'; Missing = '0' }
+    @{ Location = 'package'; Format = 'dispose'; Initialized = '0'; Missing = '0' }
+    @{ Location = 'package'; Format = 'dispose'; Initialized = '1'; Missing = '0' }
+    @{ Location = 'package'; Format = 'dispose-baml'; Initialized = '1'; Missing = '0' }
+    @{ Location = 'package'; Format = 'dispose-xaml'; Initialized = '1'; Missing = '0' }
+    @{ Location = 'package'; Format = 'dispose-valid'; Initialized = '1'; Missing = '0' }
 )
 $original = @{}
 foreach ($name in @('RPF_PROBE_LOCATION', 'RPF_PROBE_FORMAT', 'RPF_PROBE_INITIALIZED', 'RPF_PROBE_MISSING', 'RPF_PROBE_DIRECTORY')) {

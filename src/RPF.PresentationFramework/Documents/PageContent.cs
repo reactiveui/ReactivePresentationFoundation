@@ -15,9 +15,10 @@ namespace System.Windows.Documents;
 /// Registered package-backed fixed pages use the validated restrictive materializer. Loose filesystem and basic HTTP XAML
 /// sources use generic restrictive parsing, including filesystem-supported UNC locations. Restrictive and normal dictionaries
 /// support registered package and loose filesystem XAML sources. HTTP authentication, cookies, user agent and nested HTTP
-/// dictionaries remain incomplete. Application-resource BAML decoding, HTML/XBAP conversion and unsupported-MIME stream opening
-/// for package dictionaries remain incomplete. Other source transports and BAML remain unsupported. The WPF application-level
-/// property and resource inheritance boundary is applied.
+/// dictionaries remain incomplete. Registered package streams are disposed on failed conversion, and disposal exceptions
+/// propagate; WPF retains streams on the tested failure paths. Application-resource BAML decoding and HTML/XBAP conversion remain
+/// incomplete. Other source transports and BAML remain unsupported. The WPF application-level property and resource inheritance
+/// boundary is applied.
 /// </remarks>
 [ContentProperty(nameof(Child))]
 public sealed partial class PageContent : FrameworkElement, IAddChild, IUriContext

@@ -10,4 +10,4 @@ The assertions cover loose page implicit/lazy resources, unrestricted versus res
 
 The normal source fallback uses the existing XAML schema and object writer. This oracle does not establish Native AOT support for arbitrary custom CLR XAML values. HTTP, site-of-origin resource loading, application resource discovery, and BAML decoding remain outside this source loader's supported transports; a missing default application resource reports WPF's `IOException`.
 
-The isolated rejected-file cases explicitly initialize WPF's `Application` type, which registers its XAML and BAML MIME converters. Before that initialization, a fresh WPF process can report a generic dictionary conversion failure instead; the RPF fallback currently does not model this initialization-dependent distinction.
+The isolated rejected-file cases explicitly initialize WPF's `Application` type, which registers its XAML and BAML MIME converters. Before that initialization, a fresh process can report a generic dictionary conversion failure instead. The RPF distinction is covered separately by `validation/ColdDictionaryConverterRpf`.
