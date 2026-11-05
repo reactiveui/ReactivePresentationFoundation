@@ -14,6 +14,11 @@
   <ItemGroup>
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/UnixFileSystemPath.cs" Link="Production/UnixFileSystemPath.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFileSystemPath.cs" Link="Production/GtkFileSystemPath.cs" />
+    <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFolderRootEntries.cs" Link="Production/GtkFolderRootEntries.cs" />
+    <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/NativeMethods.GtkFolderRootEntries.cs" Link="Production/NativeMethods.GtkFolderRootEntries.cs" />
+    <Compile Include="../../src/RPF.Platform/UnixFolderDialogRootEntries.cs" Link="Production/UnixFolderDialogRootEntries.cs" />
+    <Compile Include="../../src/RPF.Platform/UnixFolderSnapshotIdentity.cs" Link="Production/UnixFolderSnapshotIdentity.cs" />
+    <Compile Include="../../src/RPF.Platform/UnixFolderSnapshotIdentity.Entries.cs" Link="Production/UnixFolderSnapshotIdentity.Entries.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFolderRootMonitor.cs" Link="Production/GtkFolderRootMonitor.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFolderRootProbe.cs" Link="Production/GtkFolderRootProbe.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFolderInitialDirectoryExecutor.cs" Link="Production/GtkFolderInitialDirectoryExecutor.cs" />
@@ -41,6 +46,7 @@
     <Compile Include="../../src/RPF.Platform/FolderDialogSelection.cs" Link="Production/FolderDialogSelection.cs" />
     <PackageReference Include="TUnit" />
     <Using Include="System.Diagnostics.CodeAnalysis" />
+    <Using Include="System.Runtime.InteropServices" />
     <Using Include="System.Reflection.Assembly" Alias="Assembly" />
     <Using Include="TUnit.Core" />
     <Using Include="TUnit.Assertions" />

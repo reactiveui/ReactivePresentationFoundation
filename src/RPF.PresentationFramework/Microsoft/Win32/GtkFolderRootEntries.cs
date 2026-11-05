@@ -37,6 +37,11 @@ internal static class GtkFolderRootEntries
     /// <returns>Whether the folder was enumerated successfully.</returns>
     internal static bool TryGetChildrenWithLinks(string folder, bool showHidden, out string[] children, out bool hasLinks)
     {
+        if (OperatingSystem.IsLinux())
+        {
+            return TryGetChildrenWithLinksForTesting(folder, showHidden, out children, out hasLinks, null, null, null);
+        }
+
         if (GetChildrenCore(folder, showHidden, ignoreInaccessible: false, out children, out hasLinks))
         {
             return true;
@@ -45,6 +50,53 @@ internal static class GtkFolderRootEntries
         children = [];
         hasLinks = false;
         return false;
+    }
+
+    /// <summary>Reads the Linux snapshot with optional per-call replacement test hooks.</summary>
+    /// <param name="folder">The parent folder.</param>
+    /// <param name="showHidden">Whether hidden names are included.</param>
+    /// <param name="children">The accessible paths, or an empty array on failure.</param>
+    /// <param name="hasLinks">Whether a visible symbolic link was encountered.</param>
+    /// <param name="afterOpen">An optional action after opening the directory.</param>
+    /// <param name="afterRead">An optional action after enumeration.</param>
+    /// <param name="afterLinkFollow">An optional action after resolving a link.</param>
+    /// <returns>Whether the snapshot succeeded.</returns>
+    internal static bool TryGetChildrenWithLinksForTesting(
+        string folder,
+        bool showHidden,
+        out string[] children,
+        out bool hasLinks,
+        Action? afterOpen,
+        Action? afterRead,
+        Action<string>? afterLinkFollow)
+    {
+        ValidateFolder(folder);
+        return RPF.Platform.UnixFolderDialogRootEntries.ReadExisting(folder, showHidden, out children, out hasLinks, afterOpen, afterRead, afterLinkFollow);
+    }
+
+    /// <summary>Exercises the path-based fallback when stream identity is unavailable.</summary>
+    /// <param name="folder">The parent folder.</param>
+    /// <param name="showHidden">Whether hidden names are included.</param>
+    /// <param name="children">The accessible paths, or an empty array on failure.</param>
+    /// <param name="hasLinks">Whether a visible symbolic link was encountered.</param>
+    /// <returns>Whether the snapshot succeeded.</returns>
+    internal static bool TryGetChildrenWithLinksFallbackForTesting(string folder, bool showHidden, out string[] children, out bool hasLinks)
+    {
+        ValidateFolder(folder);
+        return RPF.Platform.UnixFolderDialogRootEntries.ReadExistingFallbackForTesting(folder, showHidden, out children, out hasLinks);
+    }
+
+    /// <summary>Validates the parent before attempting native enumeration.</summary>
+    /// <param name="folder">The parent folder.</param>
+    private static void ValidateFolder(string folder)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(folder);
+        if (folder.Contains('\0'))
+        {
+            throw new ArgumentException("The folder path contains a null character.", nameof(folder));
+        }
+
+        GtkFileSystemPath.Validate(folder);
     }
 
     /// <summary>Enumerates children while preserving any results collected before an error.</summary>
@@ -56,13 +108,7 @@ internal static class GtkFolderRootEntries
     /// <returns>Whether enumeration completed.</returns>
     private static bool GetChildrenCore(string folder, bool showHidden, bool ignoreInaccessible, out string[] result, out bool hasLinks)
     {
-        ArgumentException.ThrowIfNullOrEmpty(folder);
-        if (folder.Contains('\0'))
-        {
-            throw new ArgumentException("The folder path contains a null character.", nameof(folder));
-        }
-
-        GtkFileSystemPath.Validate(folder);
+        ValidateFolder(folder);
         return OperatingSystem.IsLinux()
             ? GetUnixChildren(folder, showHidden, ignoreInaccessible, out result, out hasLinks)
             : GetPortableChildren(folder, showHidden, ignoreInaccessible, out result, out hasLinks);

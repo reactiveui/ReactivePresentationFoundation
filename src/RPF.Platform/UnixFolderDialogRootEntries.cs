@@ -40,6 +40,49 @@ internal static partial class UnixFolderDialogRootEntries
     /// <param name="afterLinkFollow">An optional action after link resolution, used to test replacement races.</param>
     /// <returns>Whether enumeration succeeded or the folder was absent.</returns>
     internal static bool Read(string folder, bool showHidden, out string[] children, out bool hasLinks, Action? afterOpen = null, Action? afterRead = null, Action<string>? afterLinkFollow = null)
+        => ReadCore(folder, showHidden, out children, out hasLinks, (true, afterOpen, afterRead, afterLinkFollow, null));
+
+    /// <summary>Reads a snapshot that reports a missing parent as a failed enumeration.</summary>
+    /// <param name="folder">The directory to enumerate.</param>
+    /// <param name="showHidden">Whether dot-prefixed entries are included.</param>
+    /// <param name="children">The sorted child directories.</param>
+    /// <param name="hasLinks">Whether visible links were encountered.</param>
+    /// <param name="afterOpen">An optional action after opening the stream.</param>
+    /// <param name="afterRead">An optional action after enumeration.</param>
+    /// <param name="afterLinkFollow">An optional action after resolving a link.</param>
+    /// <returns>Whether the directory was enumerated successfully.</returns>
+    internal static bool ReadExisting(
+        string folder,
+        bool showHidden,
+        out string[] children,
+        out bool hasLinks,
+        Action? afterOpen = null,
+        Action? afterRead = null,
+        Action<string>? afterLinkFollow = null)
+        => ReadCore(folder, showHidden, out children, out hasLinks, (false, afterOpen, afterRead, afterLinkFollow, null));
+
+    /// <summary>Reads a GTK snapshot using the path-based fallback for test coverage.</summary>
+    /// <param name="folder">The directory to enumerate.</param>
+    /// <param name="showHidden">Whether dot-prefixed entries are included.</param>
+    /// <param name="children">The sorted child directories.</param>
+    /// <param name="hasLinks">Whether visible links were encountered.</param>
+    /// <returns>Whether the directory was enumerated successfully.</returns>
+    internal static bool ReadExistingFallbackForTesting(string folder, bool showHidden, out string[] children, out bool hasLinks)
+        => ReadCore(folder, showHidden, out children, out hasLinks, (false, null, null, null, static (_, _) => UnixFolderSnapshotIdentity.Match.Unsupported));
+
+    /// <summary>Reads an identity-checked snapshot using the caller's missing-directory policy.</summary>
+    /// <param name="folder">The directory to enumerate.</param>
+    /// <param name="showHidden">Whether dot-prefixed entries are included.</param>
+    /// <param name="children">The sorted child directories.</param>
+    /// <param name="hasLinks">Whether visible links were encountered.</param>
+    /// <param name="options">The missing-directory policy and optional test actions.</param>
+    /// <returns>Whether the snapshot meets the caller's completion policy.</returns>
+    internal static bool ReadCore(
+        string folder,
+        bool showHidden,
+        out string[] children,
+        out bool hasLinks,
+        (bool MissingIsSuccess, Action? AfterOpen, Action? AfterRead, Action<string>? AfterLinkFollow, Func<nint, string, UnixFolderSnapshotIdentity.Match>? Compare) options)
     {
         Microsoft.Win32.UnixFileSystemPath.Validate(folder);
         hasLinks = false;
@@ -47,25 +90,14 @@ internal static partial class UnixFolderDialogRootEntries
         if (directory == 0)
         {
             children = [];
-            return error == NoEntry;
+            return options.MissingIsSuccess && error == NoEntry;
         }
 
         var paths = new List<string>();
         var success = false;
         try
         {
-            var initial = UnixFolderSnapshotIdentity.Compare(directory, folder);
-            if (initial is UnixFolderSnapshotIdentity.Match.Current or UnixFolderSnapshotIdentity.Match.Unsupported)
-            {
-                afterOpen?.Invoke();
-                success = ReadEntries(directory, folder, showHidden, initial == UnixFolderSnapshotIdentity.Match.Current, paths, out hasLinks, afterLinkFollow);
-                afterRead?.Invoke();
-                if (success)
-                {
-                    var identity = UnixFolderSnapshotIdentity.Compare(directory, folder);
-                    success = AcceptFinalIdentity(initial, identity);
-                }
-            }
+            success = ReadOpenDirectory(directory, folder, showHidden, paths, out hasLinks, options);
         }
         finally
         {
@@ -105,6 +137,41 @@ internal static partial class UnixFolderDialogRootEntries
         {
             return null;
         }
+    }
+
+    /// <summary>Reads and validates a snapshot from an already-open directory.</summary>
+    /// <param name="directory">The open stream.</param>
+    /// <param name="folder">The directory path.</param>
+    /// <param name="showHidden">Whether hidden entries are included.</param>
+    /// <param name="paths">The collected directory paths.</param>
+    /// <param name="hasLinks">Whether visible links were encountered.</param>
+    /// <param name="options">The missing-directory policy and optional test actions.</param>
+    /// <returns>Whether the identity and enumeration remained valid.</returns>
+    private static bool ReadOpenDirectory(
+        nint directory,
+        string folder,
+        bool showHidden,
+        List<string> paths,
+        out bool hasLinks,
+        (bool MissingIsSuccess, Action? AfterOpen, Action? AfterRead, Action<string>? AfterLinkFollow, Func<nint, string, UnixFolderSnapshotIdentity.Match>? Compare) options)
+    {
+        hasLinks = false;
+        var initial = options.Compare?.Invoke(directory, folder) ?? UnixFolderSnapshotIdentity.Compare(directory, folder);
+        if (initial is not (UnixFolderSnapshotIdentity.Match.Current or UnixFolderSnapshotIdentity.Match.Unsupported))
+        {
+            return false;
+        }
+
+        options.AfterOpen?.Invoke();
+        var success = ReadEntries(directory, folder, showHidden, initial == UnixFolderSnapshotIdentity.Match.Current, paths, out hasLinks, options.AfterLinkFollow);
+        options.AfterRead?.Invoke();
+        if (!success)
+        {
+            return false;
+        }
+
+        var identity = options.Compare?.Invoke(directory, folder) ?? UnixFolderSnapshotIdentity.Compare(directory, folder);
+        return AcceptFinalIdentity(initial, identity);
     }
 
     /// <summary>Opens a directory, retrying an interrupted native operation.</summary>
