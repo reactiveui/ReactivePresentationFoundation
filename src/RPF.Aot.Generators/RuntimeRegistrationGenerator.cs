@@ -56,10 +56,10 @@ public sealed class RuntimeRegistrationGenerator : IIncrementalGenerator
             Generate(output, input.Left.Left, input.Left.Right, input.Right));
     }
 
-    /// <summary>Finds an exact collection type directly constructed for a binding source or data context.</summary>
+    /// <summary>Finds an exact type directly constructed for a binding source or data context.</summary>
     /// <param name="syntax">The candidate assignment and semantic model.</param>
     /// <param name="cancellationToken">The generator cancellation token.</param>
-    /// <returns>The constructed collection type, or null for an indirect or unrelated assignment.</returns>
+    /// <returns>The constructed type, or null for an indirect or unrelated assignment.</returns>
     private static BindingSourceCandidate? FindBindingSource(GeneratorSyntaxContext syntax, System.Threading.CancellationToken cancellationToken)
     {
         var assignment = (AssignmentExpressionSyntax)syntax.Node;
@@ -75,7 +75,61 @@ public sealed class RuntimeRegistrationGenerator : IIncrementalGenerator
         }
 
         var type = syntax.SemanticModel.GetTypeInfo(expression, cancellationToken).Type;
-        return IsBindingCollection(type, syntax.SemanticModel.Compilation) ? new(type!, expression.GetLocation()) : null;
+        return type is null ? null : new(type, expression.GetLocation(), FindConstructedItems(syntax.SemanticModel, expression, cancellationToken));
+    }
+
+    /// <summary>Finds directly constructed initializer items whose conversion preserves runtime identity.</summary>
+    /// <param name="model">The consumer semantic model.</param>
+    /// <param name="expression">The directly constructed source.</param>
+    /// <param name="cancellationToken">The generator cancellation token.</param>
+    /// <returns>Exact item type candidates and their construction locations.</returns>
+    private static ImmutableArray<(ITypeSymbol Type, Location Location)> FindConstructedItems(SemanticModel model, ExpressionSyntax expression, System.Threading.CancellationToken cancellationToken)
+    {
+        var initializer = expression switch
+        {
+            ObjectCreationExpressionSyntax creation => creation.Initializer,
+            ImplicitObjectCreationExpressionSyntax creation => creation.Initializer,
+            ArrayCreationExpressionSyntax creation => creation.Initializer,
+            ImplicitArrayCreationExpressionSyntax creation => creation.Initializer,
+            _ => null,
+        };
+        if (initializer is null || (!initializer.IsKind(SyntaxKind.CollectionInitializerExpression) && !initializer.IsKind(SyntaxKind.ArrayInitializerExpression)))
+        {
+            return ImmutableArray<(ITypeSymbol, Location)>.Empty;
+        }
+
+        var items = ImmutableArray.CreateBuilder<(ITypeSymbol, Location)>();
+        foreach (var original in initializer.Expressions)
+        {
+            var item = original;
+            while (item is ParenthesizedExpressionSyntax parenthesized)
+            {
+                item = parenthesized.Expression;
+            }
+
+            if (!IsDirectCreation(item))
+            {
+                continue;
+            }
+
+            if (PreservesIdentity(model, original, cancellationToken) && model.GetTypeInfo(item, cancellationToken).Type is { } itemType)
+            {
+                items.Add((itemType, item.GetLocation()));
+            }
+        }
+
+        return items.ToImmutable();
+    }
+
+    /// <summary>Checks whether an initializer conversion preserves the constructed value's runtime identity.</summary>
+    /// <param name="model">The consumer semantic model.</param>
+    /// <param name="expression">The initializer expression.</param>
+    /// <param name="cancellationToken">The generator cancellation token.</param>
+    /// <returns>Whether the conversion preserves identity.</returns>
+    private static bool PreservesIdentity(SemanticModel model, ExpressionSyntax expression, System.Threading.CancellationToken cancellationToken)
+    {
+        var conversion = model.GetConversion(expression, cancellationToken);
+        return !conversion.IsUserDefined && (conversion.IsIdentity || conversion.IsReference || conversion.IsBoxing);
     }
 
     /// <summary>Checks the syntactic forms whose constructed runtime type is known.</summary>
@@ -106,17 +160,6 @@ public sealed class RuntimeRegistrationGenerator : IIncrementalGenerator
     /// <returns>Whether the property is the requested framework property.</returns>
     private static bool IsKnownProperty(Compilation compilation, IPropertySymbol? property, string name, string ownerName) =>
         property?.Name == name && SymbolEqualityComparer.Default.Equals(property.ContainingType, compilation.GetTypeByMetadataName(ownerName));
-
-    /// <summary>Checks the collection contract used by the runtime currency probe.</summary>
-    /// <param name="type">The constructed type.</param>
-    /// <param name="compilation">The consumer compilation.</param>
-    /// <returns>Whether the value can be a collection source.</returns>
-    private static bool IsBindingCollection(ITypeSymbol? type, Compilation compilation)
-    {
-        var enumerable = compilation.GetTypeByMetadataName("System.Collections.IEnumerable");
-        return type is IArrayTypeSymbol || (type is INamedTypeSymbol named && enumerable is not null &&
-            named.SpecialType != SpecialType.System_String && named.AllInterfaces.Any(candidate => SymbolEqualityComparer.Default.Equals(candidate, enumerable)));
-    }
 
     /// <summary>Collects exact owner types and emits an assembly-local module initializer.</summary>
     /// <param name="context">The generator output sink.</param>
@@ -193,21 +236,15 @@ public sealed class RuntimeRegistrationGenerator : IIncrementalGenerator
                 continue;
             }
 
-            var name = RuntimeTypeName(candidate.Type);
-            var resolved = AccessibleBindingSource(compilation, candidate.Type) ? ResolveSourceType(compilation, name, candidate.Location) : null;
-            if (resolved is null || !SameRuntimeType(candidate.Type, resolved))
+            AddBindingSource(context, compilation, unique, candidate.Type, candidate.Location);
+            foreach (var element in CollectionElementTypes(compilation, candidate.Type))
             {
-                context.ReportDiagnostic(Diagnostic.Create(
-                    ExplicitRegistrationRequired,
-                    candidate.Location,
-                    candidate.Type.ToDisplayString(),
-                    "RPF.RuntimeTypeRegistry.RegisterPropertyLookup(typeof(T))"));
-                continue;
+                AddBindingSource(context, compilation, unique, element, candidate.Location);
             }
 
-            if (!unique.ContainsKey(resolved))
+            foreach (var item in candidate.Items)
             {
-                unique.Add(resolved, name);
+                AddBindingSource(context, compilation, unique, item.Type, item.Location);
             }
         }
 
@@ -218,6 +255,76 @@ public sealed class RuntimeRegistrationGenerator : IIncrementalGenerator
             _ = source.Append("            global::RPF.RuntimeTypeRegistry.RegisterPropertyLookup(typeof(").Append(registration).Append("));\n");
         }
     }
+
+    /// <summary>Adds a nameable exact type or reports its need for explicit registration.</summary>
+    /// <param name="context">The generator output sink.</param>
+    /// <param name="compilation">The consumer compilation.</param>
+    /// <param name="unique">The distinct registrations accumulated so far.</param>
+    /// <param name="type">The constructed source or declared element type.</param>
+    /// <param name="location">The originating assignment location.</param>
+    private static void AddBindingSource(in SourceProductionContext context, Compilation compilation, Dictionary<ITypeSymbol, string> unique, ITypeSymbol type, Location location)
+    {
+        if (type is INamedTypeSymbol { OriginalDefinition.SpecialType: SpecialType.System_Nullable_T } nullable)
+        {
+            type = nullable.TypeArguments[0];
+        }
+
+        var name = RuntimeTypeName(type);
+        var resolved = AccessibleBindingSource(compilation, type) ? ResolveSourceType(compilation, name, location) : null;
+        if (resolved is null || !SameRuntimeType(type, resolved))
+        {
+            context.ReportDiagnostic(Diagnostic.Create(
+                ExplicitRegistrationRequired,
+                location,
+                type.ToDisplayString(),
+                "RPF.RuntimeTypeRegistry.RegisterPropertyLookup(typeof(T))"));
+            return;
+        }
+
+        if (unique.ContainsKey(resolved))
+        {
+            return;
+        }
+
+        unique.Add(resolved, name);
+    }
+
+    /// <summary>Gets declared collection item types without treating object or dynamic as exact item types.</summary>
+    /// <param name="compilation">The consumer compilation.</param>
+    /// <param name="type">The directly constructed source type.</param>
+    /// <returns>Declared item types requiring independent CLR property lookup metadata.</returns>
+    private static IEnumerable<ITypeSymbol> CollectionElementTypes(Compilation compilation, ITypeSymbol type)
+    {
+        if (type is IArrayTypeSymbol array)
+        {
+            if (IsUsableElementType(array.ElementType))
+            {
+                yield return array.ElementType;
+            }
+
+            yield break;
+        }
+
+        if (type is not INamedTypeSymbol named || named.SpecialType == SpecialType.System_String)
+        {
+            yield break;
+        }
+
+        var enumerable = compilation.GetTypeByMetadataName("System.Collections.Generic.IEnumerable`1");
+        foreach (var contract in named.AllInterfaces)
+        {
+            if (SymbolEqualityComparer.Default.Equals(contract.OriginalDefinition, enumerable) &&
+                contract.TypeArguments[0] is { } element && IsUsableElementType(element))
+            {
+                yield return element;
+            }
+        }
+    }
+
+    /// <summary>Checks whether a declared item type has a useful runtime identity.</summary>
+    /// <param name="type">The declared item type.</param>
+    /// <returns>Whether property metadata can help item lookup.</returns>
+    private static bool IsUsableElementType(ITypeSymbol type) => type is not IDynamicTypeSymbol && type.SpecialType != SpecialType.System_Object;
 
     /// <summary>Writes runtime-equivalent C# type syntax, replacing only actual dynamic type symbols.</summary>
     /// <param name="type">The constructed source type.</param>
@@ -905,10 +1012,12 @@ public sealed class RuntimeRegistrationGenerator : IIncrementalGenerator
         /// <summary>Initializes a new instance of the <see cref="BindingSourceCandidate"/> class.</summary>
         /// <param name="type">The exact source type.</param>
         /// <param name="location">The construction location.</param>
-        internal BindingSourceCandidate(ITypeSymbol type, Location location)
+        /// <param name="items">Directly constructed collection items with known runtime identity.</param>
+        internal BindingSourceCandidate(ITypeSymbol type, Location location, ImmutableArray<(ITypeSymbol Type, Location Location)> items)
         {
             Type = type;
             Location = location;
+            Items = items;
         }
 
         /// <summary>Gets the source type.</summary>
@@ -916,5 +1025,8 @@ public sealed class RuntimeRegistrationGenerator : IIncrementalGenerator
 
         /// <summary>Gets the construction location.</summary>
         internal Location Location { get; }
+
+        /// <summary>Gets directly constructed initializer items.</summary>
+        internal ImmutableArray<(ITypeSymbol Type, Location Location)> Items { get; }
     }
 }

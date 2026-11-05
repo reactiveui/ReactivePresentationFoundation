@@ -178,7 +178,7 @@ internal sealed partial class BindingValueObserver
     {
         var key = (ownerType, name);
         ref var resolved = ref Runtime.InteropServices.CollectionsMarshal.GetValueRefOrAddDefault(_properties, key, out _);
-        resolved ??= ownerType.GetProperty(name);
+        resolved ??= RPF.RuntimeTypeRegistry.GetPublicProperty(ownerType, name);
         return resolved;
     }
 

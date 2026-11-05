@@ -86,7 +86,7 @@ public sealed class RuntimeRegistrationGeneratorTests
     public async Task DynamicCollectionSourcesUseRuntimeTypes()
     {
         const int ExpectedSplitCount = 2;
-        const int ExpectedRegistrationSplitCount = 7;
+        const int ExpectedRegistrationSplitCount = 10;
         var result = Generate("""
             using System.Collections.Generic;
             namespace @dynamic { public sealed class Item { } }
@@ -187,8 +187,122 @@ public sealed class RuntimeRegistrationGeneratorTests
             .IsEqualTo(ExpectedSplitCount);
         await Assert.That(result.Source.Contains("RegisterPropertyLookup(typeof(int[]))", StringComparison.Ordinal)).IsTrue();
         await Assert.That(result.Source.Contains("RegisterPropertyLookup(typeof(global::System.Collections.Generic.HashSet<int>))", StringComparison.Ordinal)).IsFalse();
+        await Assert.That(result.Source.Contains("RegisterPropertyLookup(typeof(object))", StringComparison.Ordinal)).IsTrue();
+        await Assert.That(result.Source.Contains("RegisterPropertyLookup(typeof(string))", StringComparison.Ordinal)).IsTrue();
+    }
+
+    /// <summary>Direct sources and declared collection items receive independent, deduplicated CLR metadata.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task DirectSourcesAndDeclaredItemsAreRegistered()
+    {
+        const int ExpectedSplitCount = 2;
+        var result = Generate("""
+            using System.Collections.Generic;
+            public class Model { public string Name { get; set; } = ""; }
+            public class OtherModel { }
+            public class ModelCollection : List<Model> { }
+            public class Consumer
+            {
+                public void Build(object indirect)
+                {
+                    _ = new System.Windows.Data.Binding { Source = new Model() };
+                    _ = new System.Windows.Data.Binding { Source = new List<Model>() };
+                    _ = new System.Windows.FrameworkElement { DataContext = new ModelCollection() };
+                    _ = new System.Windows.FrameworkContentElement { DataContext = new OtherModel[1] };
+                    _ = new System.Windows.Data.Binding { Source = new List<dynamic>() };
+                    _ = new System.Windows.Data.Binding { Source = new List<object>() };
+                    _ = new System.Windows.Data.Binding { Source = indirect };
+                }
+            }
+            """);
+        await Assert.That(result.Errors).IsEqualTo(string.Empty);
+        await Assert.That(Array.Exists(result.Diagnostics, static diagnostic => diagnostic.Id == ExplicitRegistrationDiagnostic)).IsFalse();
+        await Assert.That(result.Source.Split("RegisterPropertyLookup(typeof(global::Model))").Length).IsEqualTo(ExpectedSplitCount);
+        await Assert.That(result.Source.Contains("RegisterPropertyLookup(typeof(global::ModelCollection))", StringComparison.Ordinal)).IsTrue();
+        await Assert.That(result.Source.Contains("RegisterPropertyLookup(typeof(global::OtherModel))", StringComparison.Ordinal)).IsTrue();
         await Assert.That(result.Source.Contains("RegisterPropertyLookup(typeof(object))", StringComparison.Ordinal)).IsFalse();
-        await Assert.That(result.Source.Contains("RegisterPropertyLookup(typeof(string))", StringComparison.Ordinal)).IsFalse();
+    }
+
+    /// <summary>Nullable values box as their underlying value types for source and item lookup.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task NullableSourcesAndItemsRegisterBoxedTypes()
+    {
+        const int ExpectedSplitCount = 2;
+        var result = Generate("""
+            using System.Collections.Generic;
+            public struct Value { public int Number { get; set; } }
+            public class Consumer
+            {
+                public void Build()
+                {
+                    _ = new System.Windows.Data.Binding { Source = new int?(42) };
+                    _ = new System.Windows.FrameworkElement { DataContext = new List<int?>() };
+                    _ = new System.Windows.Data.Binding { Source = new Value?[] { new Value() } };
+                }
+            }
+            """);
+        await Assert.That(result.Errors).IsEqualTo(string.Empty);
+        await Assert.That(result.Source.Split("RegisterPropertyLookup(typeof(int))").Length).IsEqualTo(ExpectedSplitCount);
+        await Assert.That(result.Source.Split("RegisterPropertyLookup(typeof(global::Value))").Length).IsEqualTo(ExpectedSplitCount);
+        await Assert.That(result.Source.Contains("RegisterPropertyLookup(typeof(int?))", StringComparison.Ordinal)).IsFalse();
+        await Assert.That(result.Source.Contains("RegisterPropertyLookup(typeof(global::Value?))", StringComparison.Ordinal)).IsFalse();
+    }
+
+    /// <summary>Direct initializer items preserve exact derived identities but skip user-defined conversions.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task DirectInitializerItemsRegisterExactRuntimeTypes()
+    {
+        var result = Generate("""
+            using System.Collections.Generic;
+            public class Base { }
+            public class Derived : Base { }
+            public class ArrayItem : Base { }
+            public class Converted { public static implicit operator Base(Converted value) => new(); }
+            public class Indirect : Base { }
+            public class Consumer
+            {
+                public void Build(Indirect item)
+                {
+                    _ = new System.Windows.Data.Binding { Source = new List<Base> { (new Derived()), new Converted(), item } };
+                    _ = new System.Windows.FrameworkElement { DataContext = new Base[] { new ArrayItem() } };
+                }
+            }
+            """);
+        await Assert.That(result.Errors).IsEqualTo(string.Empty);
+        await Assert.That(result.Source.Contains("RegisterPropertyLookup(typeof(global::Base))", StringComparison.Ordinal)).IsTrue();
+        await Assert.That(result.Source.Contains("RegisterPropertyLookup(typeof(global::Derived))", StringComparison.Ordinal)).IsTrue();
+        await Assert.That(result.Source.Contains("RegisterPropertyLookup(typeof(global::ArrayItem))", StringComparison.Ordinal)).IsTrue();
+        await Assert.That(result.Source.Contains("RegisterPropertyLookup(typeof(global::Converted))", StringComparison.Ordinal)).IsFalse();
+        await Assert.That(result.Source.Contains("RegisterPropertyLookup(typeof(global::Indirect))", StringComparison.Ordinal)).IsFalse();
+    }
+
+    /// <summary>Unnameable direct sources and item declarations retain explicit-registration diagnostics.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task UnnameableDirectSourcesAndItemsAreDiagnosed()
+    {
+        var result = Generate("""
+            using System.Collections.Generic;
+            public class Consumer<T>
+            {
+                private class Hidden { }
+                public void Build()
+                {
+                    _ = new System.Windows.Data.Binding { Source = new Hidden() };
+                    _ = new System.Windows.FrameworkElement { DataContext = new List<Hidden>() };
+                    _ = new System.Windows.Data.Binding { Source = new List<T>() };
+                }
+            }
+            """);
+        await Assert.That(result.Errors).IsEqualTo(string.Empty);
+        await Assert.That(Array.Exists(result.Diagnostics, static diagnostic =>
+            diagnostic.Id == ExplicitRegistrationDiagnostic && diagnostic.GetMessage(System.Globalization.CultureInfo.InvariantCulture).Contains("Hidden", StringComparison.Ordinal))).IsTrue();
+        await Assert.That(Array.Exists(result.Diagnostics, static diagnostic =>
+            diagnostic.Id == ExplicitRegistrationDiagnostic && diagnostic.GetMessage(System.Globalization.CultureInfo.InvariantCulture).Contains("T", StringComparison.Ordinal))).IsTrue();
+        await Assert.That(result.Source.Contains("RegisterPropertyLookup(typeof(global::Consumer<", StringComparison.Ordinal)).IsFalse();
     }
 
     /// <summary>Inaccessible and open collection sources do not create invalid generated code.</summary>

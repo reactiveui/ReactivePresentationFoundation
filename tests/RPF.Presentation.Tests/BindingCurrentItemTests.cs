@@ -108,6 +108,7 @@ public sealed class BindingCurrentItemTests
         var target = new TextBlock();
         var missingTarget = new TextBlock();
         var previous = AppContext.TryGetSwitch(SwitchName, out var enabled) ? enabled : RuntimeFeature.IsDynamicCodeSupported;
+        RPF.RuntimeTypeRegistry.RegisterPropertyLookup(typeof(PlainSource));
         AppContext.SetSwitch(SwitchName, false);
         try
         {
