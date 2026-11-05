@@ -555,6 +555,7 @@ public sealed class RuntimeRegistrationGenerator : IIncrementalGenerator
     /// <returns>Whether the argument is publicly visible.</returns>
     private static bool IsVisibleArgument(ITypeSymbol argument) => argument switch
     {
+        IDynamicTypeSymbol => true,
         IArrayTypeSymbol array => IsVisibleArgument(array.ElementType),
         INamedTypeSymbol named => IsPubliclyVisible(named),
         _ => false,

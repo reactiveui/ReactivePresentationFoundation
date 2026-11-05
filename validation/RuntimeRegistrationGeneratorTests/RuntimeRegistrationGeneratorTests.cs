@@ -354,6 +354,47 @@ public sealed class RuntimeRegistrationGeneratorTests
         await Assert.That(result.Source.Split("RuntimeTypeRegistration<global::External.GenericValue<object>>.RegisterConverter()").Length).IsEqualTo(ExpectedSplitCount);
     }
 
+    /// <summary>Dynamic is publicly visible as object when inspecting external collection add methods.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task DynamicCollectionArgumentsUseRuntimeVisibility()
+    {
+        var paths = ((string)AppContext.GetData(TrustedAssemblies)!).Split(Path.PathSeparator);
+        List<MetadataReference> references = [];
+        foreach (var path in paths)
+        {
+            references.Add(MetadataReference.CreateFromFile(path));
+        }
+
+        var external = CSharpCompilation.Create(
+            "ExternalVisibility",
+            [CSharpSyntaxTree.ParseText("""
+                [assembly: System.Runtime.CompilerServices.InternalsVisibleTo("GeneratorConsumer")]
+                namespace Keys;
+                public enum Choice { First }
+                public sealed class Dictionary<T> : System.Collections.IEnumerable
+                {
+                    internal void Add(Choice key, object value) { }
+                    public System.Collections.IEnumerator GetEnumerator() => null!;
+                }
+                """)],
+            references,
+            new(OutputKind.DynamicallyLinkedLibrary));
+        await using var stream = new MemoryStream();
+        if (!external.Emit(stream).Success)
+        {
+            throw new InvalidOperationException("The external visibility fixture did not compile.");
+        }
+
+        var reference = MetadataReference.CreateFromImage(stream.ToArray());
+        var dynamicArgument = Generate("public class Consumer { public Keys.Dictionary<dynamic> Value = new(); }", reference);
+        var hiddenArgument = Generate("internal class Hidden { } public class Consumer { internal Keys.Dictionary<Hidden> Value = new(); }", reference);
+        await Assert.That(dynamicArgument.Errors).IsEqualTo(string.Empty);
+        await Assert.That(hiddenArgument.Errors).IsEqualTo(string.Empty);
+        await Assert.That(dynamicArgument.Source.Contains("RuntimeTypeRegistration<global::Keys.Choice>", StringComparison.Ordinal)).IsFalse();
+        await Assert.That(hiddenArgument.Source.Contains("RuntimeTypeRegistration<global::Keys.Choice>", StringComparison.Ordinal)).IsTrue();
+    }
+
     /// <summary>Aliased converter targets must not produce invalid or incorrectly bound global names.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
