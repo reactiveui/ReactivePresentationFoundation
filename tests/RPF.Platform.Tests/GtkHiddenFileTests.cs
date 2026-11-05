@@ -243,6 +243,30 @@ public sealed partial class GtkHiddenFileTests
         }
     }
 
+    /// <summary>The readable descriptor may also be zero after the pin and proc directory are open.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task ReadsPolicyWhenReadableOpenReturnsDescriptorZero()
+    {
+        if (!OperatingSystem.IsLinux() || Environment.GetEnvironmentVariable("RPF_TEST_CLOSED_STDIN") != "1")
+        {
+            Skip.Test("Requires an isolated Linux process with disposable standard input.");
+            return;
+        }
+
+        var root = Directory.CreateTempSubdirectory("rpf-hidden-readable-fd-zero-");
+        try
+        {
+            await File.WriteAllTextAsync(Path.Combine(root.FullName, HiddenFile), Listed);
+            var names = ReadPolicy(root.FullName, out _, static () => true, hooks: new() { BeforeReadableOpen = static () => _ = NativeMethods.Close(0) });
+            await Assert.That(names?.Contains(Listed) == true).IsTrue();
+        }
+        finally
+        {
+            root.Delete(true);
+        }
+    }
+
     /// <summary>Fallback metadata rejects nonblocking FIFOs and devices before attempting to read.</summary>
     /// <param name="fifo">Whether to create a FIFO rather than a device symlink.</param>
     /// <returns>The assertion task.</returns>
@@ -270,8 +294,10 @@ public sealed partial class GtkHiddenFileTests
                 _ = File.CreateSymbolicLink(path, "/dev/zero");
             }
 
-            var names = ReadPolicy(root.FullName, out _, static () => false);
+            var reopened = false;
+            var names = ReadPolicy(root.FullName, out _, static () => false, hooks: new() { BeforeReopen = () => reopened = true });
             await Assert.That(names).IsNull();
+            await Assert.That(reopened).IsFalse();
         }
         finally
         {
@@ -279,13 +305,151 @@ public sealed partial class GtkHiddenFileTests
         }
     }
 
+    /// <summary>Replacing the pathname after classification cannot redirect the pinned read.</summary>
+    /// <param name="fifo">Whether the replacement is a FIFO rather than a device link.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task ReadsPinnedPolicyWhenReplacedWithSpecialFile(bool fifo)
+    {
+        if (!OperatingSystem.IsLinux() || !Directory.Exists("/proc/self/fd"))
+        {
+            Skip.Test("Requires Linux procfs descriptors.");
+            return;
+        }
+
+        var root = Directory.CreateTempSubdirectory("rpf-hidden-pin-");
+        try
+        {
+            var path = Path.Combine(root.FullName, HiddenFile);
+            await File.WriteAllTextAsync(path, Listed);
+            var replacementResult = -1;
+            var names = ReadPolicy(root.FullName, out var refresh, static () => true, hooks: new()
+            {
+                BeforeReopen = () =>
+                {
+                    File.Delete(path);
+                    replacementResult = ReplaceWithSpecialFile(path, fifo);
+                },
+            });
+            await Assert.That(replacementResult).IsEqualTo(0);
+            await Assert.That(names?.Contains(Listed) == true).IsTrue();
+            await Assert.That(refresh).IsTrue();
+        }
+        finally
+        {
+            root.Delete(true);
+        }
+    }
+
+    /// <summary>When procfs is unavailable, a direct open remains functional and rechecks the opened type.</summary>
+    /// <param name="replace">Whether the policy is replaced with a FIFO.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task FallsBackWhenProcIsUnavailable(bool replace)
+    {
+        if (!OperatingSystem.IsLinux())
+        {
+            Skip.Test(RequiresLinuxDescriptors);
+            return;
+        }
+
+        var root = Directory.CreateTempSubdirectory("rpf-hidden-no-proc-");
+        try
+        {
+            var path = Path.Combine(root.FullName, HiddenFile);
+            await File.WriteAllTextAsync(path, Listed);
+            var replacementResult = 0;
+            var names = ReadPolicy(root.FullName, out var refresh, static () => true, hooks: new()
+            {
+                BeforeReopen = () => replacementResult = ReplaceWithFifoIfRequested(path, replace),
+                ProcAvailable = static () => false,
+            });
+            await Assert.That(replacementResult).IsEqualTo(0);
+            await Assert.That(names?.Contains(Listed) == true).IsEqualTo(!replace);
+            await Assert.That(refresh).IsTrue();
+        }
+        finally
+        {
+            root.Delete(true);
+        }
+    }
+
+    /// <summary>A failed procfs reopen does not retry the pathname, even if it now names a readable file.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task DoesNotFallBackWhenPinnedReopenFails()
+    {
+        if (!OperatingSystem.IsLinux() || !Directory.Exists("/proc/self/fd"))
+        {
+            Skip.Test("Requires Linux procfs descriptors.");
+            return;
+        }
+
+        var root = Directory.CreateTempSubdirectory("rpf-hidden-reopen-fail-");
+        try
+        {
+            await File.WriteAllTextAsync(Path.Combine(root.FullName, HiddenFile), Listed);
+            var attempted = false;
+            var names = ReadPolicy(root.FullName, out var refresh, static () => true, hooks: new()
+            {
+                ReopenPinned = () =>
+                {
+                    attempted = true;
+                    return -1;
+                },
+            });
+            await Assert.That(attempted).IsTrue();
+            await Assert.That(names).IsNull();
+            await Assert.That(refresh).IsTrue();
+        }
+        finally
+        {
+            root.Delete(true);
+        }
+    }
+
+    /// <summary>Creates the selected special-file replacement.</summary>
+    /// <param name="path">The policy path.</param>
+    /// <param name="fifo">Whether to create a FIFO.</param>
+    /// <returns>The native result.</returns>
+    private static int ReplaceWithSpecialFile(string path, bool fifo)
+    {
+        if (fifo)
+        {
+            return NativeMethods.MakeFifo(path, 0x180);
+        }
+
+        _ = File.CreateSymbolicLink(path, "/dev/zero");
+        return 0;
+    }
+
+    /// <summary>Optionally replaces a policy with a FIFO.</summary>
+    /// <param name="path">The policy path.</param>
+    /// <param name="replace">Whether to replace the policy.</param>
+    /// <returns>The native result.</returns>
+    private static int ReplaceWithFifoIfRequested(string path, bool replace)
+    {
+        if (!replace)
+        {
+            return 0;
+        }
+
+        File.Delete(path);
+        return NativeMethods.MakeFifo(path, 0x180);
+    }
+
     /// <summary>Retains the parent descriptor for the duration of the policy read.</summary>
     /// <param name="path">The parent directory path.</param>
     /// <param name="refresh">Whether periodic refresh is required.</param>
     /// <param name="available">The metadata availability callback.</param>
     /// <param name="beforeOpen">An optional replacement callback.</param>
+    /// <param name="hooks">Optional reopening hooks.</param>
     /// <returns>The policy names.</returns>
-    private static HashSet<string>? ReadPolicy(string path, out bool refresh, Func<bool> available, Action? beforeOpen = null)
+    private static HashSet<string>? ReadPolicy(string path, out bool refresh, Func<bool> available, Action? beforeOpen = null, GtkHiddenFile.TestHooks? hooks = null)
     {
         const int CurrentWorkingDirectory = -100;
         var descriptor = NativeMethods.OpenAt(CurrentWorkingDirectory, path, 0x10000 | 0x80000);
@@ -296,7 +460,7 @@ public sealed partial class GtkHiddenFileTests
 
         try
         {
-            return GtkHiddenFile.ReadForTesting(descriptor, out refresh, available, beforeOpen);
+            return GtkHiddenFile.ReadForTesting(descriptor, out refresh, available, beforeOpen, hooks);
         }
         finally
         {

@@ -20,36 +20,36 @@ internal static partial class GtkHiddenFile
     /// <param name="parent">The borrowed directory descriptor.</param>
     /// <param name="hasLink">Whether policy presence or uncertain metadata requires periodic rechecking.</param>
     /// <returns>The literal LF-separated names, or null when the policy file cannot be read.</returns>
-    internal static HashSet<string>? Read(int parent, out bool hasLink) => ReadCore(parent, out hasLink, null, null);
+    internal static HashSet<string>? Read(int parent, out bool hasLink) => ReadCore(parent, out hasLink, null, null, TestHooks.Empty);
 
     /// <summary>Reads with isolated metadata failure and replacement hooks.</summary>
     /// <param name="parent">The borrowed directory descriptor.</param>
     /// <param name="hasLink">Whether periodic policy rechecking is required.</param>
     /// <param name="statxAvailable">A callback that returns false or throws for unavailable statx.</param>
     /// <param name="beforeOpen">An action after entry metadata lookup and before opening.</param>
+    /// <param name="hooks">Optional per-call reopening hooks.</param>
     /// <returns>The literal names or null when unreadable.</returns>
-    internal static HashSet<string>? ReadForTesting(int parent, out bool hasLink, Func<bool> statxAvailable, Action? beforeOpen = null) =>
-        ReadCore(parent, out hasLink, statxAvailable, beforeOpen);
+    internal static HashSet<string>? ReadForTesting(int parent, out bool hasLink, Func<bool> statxAvailable, Action? beforeOpen = null, TestHooks? hooks = null) =>
+        ReadCore(parent, out hasLink, statxAvailable, beforeOpen, hooks ?? TestHooks.Empty);
 
     /// <summary>Opens and validates a regular Linux policy file.</summary>
     /// <param name="parent">The borrowed parent descriptor.</param>
     /// <param name="hasLink">Whether policy presence or uncertain metadata requires periodic rechecking.</param>
     /// <param name="statxAvailable">An optional test callback for metadata failure.</param>
     /// <param name="beforeOpen">An optional replacement test action.</param>
+    /// <param name="hooks">Optional per-call reopening hooks.</param>
     /// <returns>The literal names or null when unreadable or unsupported.</returns>
-    private static HashSet<string>? ReadCore(int parent, out bool hasLink, Func<bool>? statxAvailable, Action? beforeOpen)
+    private static HashSet<string>? ReadCore(int parent, out bool hasLink, Func<bool>? statxAvailable, Action? beforeOpen, TestHooks hooks)
     {
-        const int EmptyPath = 0x1000;
-
         // Any observed policy needs rechecking: a regular entry can become a symlink
         // between this lookup and openat. Unknown metadata is conservative as well.
         hasLink = PolicyMayExist(parent, statxAvailable);
         beforeOpen?.Invoke();
 
-        // Nonblocking open prevents a FIFO from occupying a snapshot worker indefinitely.
-        const int OpenFlags = 0x800 | 0x80000;
-        var descriptor = NativeMethods.OpenAt(parent, PolicyName, OpenFlags);
-        if (descriptor < 0)
+        // O_PATH follows policy symlinks without opening the target for I/O.
+        const int PathFlags = 0x200000 | 0x80000;
+        var pinned = NativeMethods.OpenAt(parent, PolicyName, PathFlags);
+        if (pinned < 0)
         {
             // A dangling symlink can appear after the first lookup but before openat.
             // Its target may later appear outside the watched directory.
@@ -58,6 +58,76 @@ internal static partial class GtkHiddenFile
         }
 
         hasLink = true;
+        try
+        {
+            return IsRegular(pinned, statxAvailable) ? ReadOpened(OpenPinned(parent, pinned, hooks), statxAvailable) : null;
+        }
+        finally
+        {
+            _ = NativeMethods.Close(pinned);
+        }
+    }
+
+    /// <summary>Reopens a pinned policy through procfs, or directly if procfs is unavailable.</summary>
+    /// <param name="parent">The borrowed parent descriptor.</param>
+    /// <param name="pinned">The classified O_PATH descriptor.</param>
+    /// <param name="hooks">Optional per-call test hooks.</param>
+    /// <returns>An owned readable descriptor or minus one.</returns>
+    private static int OpenPinned(int parent, int pinned, TestHooks hooks)
+    {
+        hooks.BeforeReopen?.Invoke();
+        var procDirectory = OpenProcDirectory(hooks.ProcAvailable);
+        hooks.BeforeReadableOpen?.Invoke();
+        if (procDirectory < 0)
+        {
+            // Without procfs there is no way to reopen an O_PATH descriptor. This
+            // best-effort fallback can open a replaced special file before the
+            // descriptor type is rechecked; O_NONBLOCK avoids FIFO hangs.
+            return NativeMethods.OpenAt(parent, PolicyName, 0x800 | 0x80000);
+        }
+
+        try
+        {
+            return hooks.ReopenPinned?.Invoke() ??
+                NativeMethods.OpenAt(procDirectory, pinned.ToString(System.Globalization.CultureInfo.InvariantCulture), 0x800 | 0x80000);
+        }
+        finally
+        {
+            _ = NativeMethods.Close(procDirectory);
+        }
+    }
+
+    /// <summary>Opens the process descriptor directory only if it is on procfs.</summary>
+    /// <param name="available">An optional procfs availability callback.</param>
+    /// <returns>An owned procfs directory descriptor or minus one.</returns>
+    private static int OpenProcDirectory(Func<bool>? available)
+    {
+        const int CurrentWorkingDirectory = -100;
+        const int DirectoryPathFlags = 0x200000 | 0x80000 | 0x10000;
+        const long ProcSuperMagic = 0x9fa0;
+        var procDirectory = available?.Invoke() == false
+            ? -1
+            : NativeMethods.OpenAt(CurrentWorkingDirectory, "/proc/self/fd", DirectoryPathFlags);
+        if (procDirectory >= 0 && (NativeMethods.FStatFs(procDirectory, out var fs) != 0 || fs.Type != ProcSuperMagic))
+        {
+            _ = NativeMethods.Close(procDirectory);
+            procDirectory = -1;
+        }
+
+        return procDirectory;
+    }
+
+    /// <summary>Validates and reads an owned descriptor.</summary>
+    /// <param name="descriptor">The owned descriptor, or minus one.</param>
+    /// <param name="statxAvailable">An optional test callback for metadata failure.</param>
+    /// <returns>The policy names or null.</returns>
+    private static HashSet<string>? ReadOpened(int descriptor, Func<bool>? statxAvailable)
+    {
+        if (descriptor < 0)
+        {
+            return null;
+        }
+
         if (descriptor == 0)
         {
             // SafeFileHandle treats zero as invalid even though it is a valid Unix descriptor.
@@ -73,10 +143,7 @@ internal static partial class GtkHiddenFile
         }
 
         using var handle = new SafeFileHandle(descriptor, ownsHandle: true);
-        var regular = TryStatx(descriptor, string.Empty, EmptyPath, statxAvailable, out var file) && (file.Mask & 1) != 0
-            ? (file.Mode & 0xf000) == 0x8000
-            : IsRegularWithFStat(descriptor);
-        if (!regular)
+        if (!IsRegular(descriptor, statxAvailable))
         {
             return null;
         }
@@ -94,6 +161,18 @@ internal static partial class GtkHiddenFile
         {
             return null;
         }
+    }
+
+    /// <summary>Classifies the object referred to by a descriptor without opening it.</summary>
+    /// <param name="descriptor">The descriptor to inspect.</param>
+    /// <param name="statxAvailable">An optional test callback for metadata failure.</param>
+    /// <returns>Whether the object is a regular file.</returns>
+    private static bool IsRegular(int descriptor, Func<bool>? statxAvailable)
+    {
+        const int EmptyPath = 0x1000;
+        return TryStatx(descriptor, string.Empty, EmptyPath, statxAvailable, out var file) && (file.Mask & 1) != 0
+            ? (file.Mode & 0xf000) == 0x8000
+            : IsRegularWithFStat(descriptor);
     }
 
     /// <summary>Checks for an entry without following a potentially dangling policy link.</summary>
@@ -280,6 +359,37 @@ internal static partial class GtkHiddenFile
         internal uint Arm64Mode => _arm64Mode;
     }
 
+    /// <summary>Oversized Linux statfs storage; the filesystem type is its first native word.</summary>
+    [StructLayout(LayoutKind.Explicit, Size = 256)]
+    private readonly struct StatFs
+    {
+        /// <summary>The filesystem magic value.</summary>
+        [FieldOffset(0)]
+        private readonly nint _type;
+
+        /// <summary>Gets the filesystem magic value.</summary>
+        internal nint Type => _type;
+    }
+
+    /// <summary>Per-call hooks for exercising descriptor races and failures.</summary>
+    internal sealed class TestHooks
+    {
+        /// <summary>Gets an empty immutable hook set for production reads.</summary>
+        internal static TestHooks Empty { get; } = new();
+
+        /// <summary>Gets the action after classification.</summary>
+        internal Action? BeforeReopen { get; init; }
+
+        /// <summary>Gets a callback simulating procfs availability.</summary>
+        internal Func<bool>? ProcAvailable { get; init; }
+
+        /// <summary>Gets a callback simulating a procfs reopen result.</summary>
+        internal Func<int>? ReopenPinned { get; init; }
+
+        /// <summary>Gets the action immediately before opening for reading.</summary>
+        internal Action? BeforeReadableOpen { get; init; }
+    }
+
     /// <summary>Native Linux calls with source-generated interop.</summary>
     private static partial class NativeMethods
     {
@@ -310,6 +420,14 @@ internal static partial class GtkHiddenFile
         [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
         [LibraryImport("libc", EntryPoint = "fstat")]
         internal static partial int FStat(int descriptor, out Stat result);
+
+        /// <summary>Reads the filesystem type associated with a descriptor.</summary>
+        /// <param name="descriptor">The filesystem descriptor.</param>
+        /// <param name="result">The native statfs buffer.</param>
+        /// <returns>Zero on success.</returns>
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libc", EntryPoint = "fstatfs")]
+        internal static partial int FStatFs(int descriptor, out StatFs result);
 
         /// <summary>Duplicates a descriptor with close-on-exec set.</summary>
         /// <param name="descriptor">The descriptor to duplicate.</param>
