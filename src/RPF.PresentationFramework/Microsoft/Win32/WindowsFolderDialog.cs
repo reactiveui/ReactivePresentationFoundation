@@ -205,7 +205,7 @@ internal static unsafe class WindowsFolderDialog
         SetText(dialog, model.FolderName, SetFileNameSlot);
         var options = GetOptions(model);
         Marshal.ThrowExceptionForHR(((delegate* unmanaged[Stdcall]<nint, uint, int>)Table(dialog)[9])(dialog, options));
-        if (model.CustomPlaces is not { } places)
+        if (model.CustomPlaces is not { Count: not 0 } places)
         {
             return;
         }
