@@ -144,7 +144,7 @@ public partial class XamlObjectWriter
         var value = fixup.Member is null && _settings.SkipProvideValueOnRoot
             ? extension
             : _initializationRuntime.ProvideValue(this, extension, provider);
-        if (provider.IsLocallyAssignedValue(value))
+        if (provider.IsLocallyAssignedValue(extension, value))
         {
             return value;
         }

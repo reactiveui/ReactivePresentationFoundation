@@ -5,13 +5,14 @@
 // Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
 using System.ComponentModel;
+using System.Xaml;
 
 namespace System.Windows.Data;
 
 /// <summary>Supplies common target-value policies and markup attachment for binding definitions.</summary>
 [Markup.MarkupExtensionReturnType(typeof(object))]
 [Localizability(LocalizationCategory.None, Modifiability = Modifiability.Unmodifiable, Readability = Readability.Unreadable)]
-public abstract class BindingBase : Markup.MarkupExtension
+public abstract class BindingBase : Markup.MarkupExtension, IXamlBindingMarkup
 {
     /// <summary>Whether this definition has begun creating an expression.</summary>
     private bool _isSealed;
@@ -86,6 +87,10 @@ public abstract class BindingBase : Markup.MarkupExtension
             ? BindingOperations.SetBinding(owner, property, this)
             : this;
     }
+
+    /// <inheritdoc/>
+    bool IXamlBindingMarkup.IsInstalledExpression(object value, object target, object property) =>
+        value is BindingExpressionBase expression && ReferenceEquals(expression.Target, target) && ReferenceEquals(expression.TargetProperty, property);
 
 #nullable restore annotations
     /// <summary>Reports whether a fallback value has been explicitly assigned.</summary>

@@ -3,7 +3,9 @@
 // See the LICENSE file in the project root for full license information.
 #nullable disable
 using System.ComponentModel;
+using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using System.Windows.Markup;
 
 namespace System.Xaml;
@@ -16,6 +18,9 @@ public partial class XamlObjectWriter
 
     /// <summary>The canonical binding-expression base type without introducing a PresentationFramework dependency.</summary>
     private const string BindingExpressionBaseTypeName = "System.Windows.Data.BindingExpressionBase";
+
+    /// <summary>The canonical binding markup base type without introducing a PresentationFramework dependency.</summary>
+    private const string BindingBaseTypeName = "System.Windows.Data.BindingBase";
 
     /// <summary>Captures a value operation's destination and access to writer services.</summary>
     private sealed partial class WriterServiceProvider : ITypeDescriptorContext, IProvideValueTarget, IRootObjectProvider,
@@ -100,6 +105,16 @@ public partial class XamlObjectWriter
             set => throw new InvalidOperationException("This setter is not intended to be used directly from your code. Do not call this setter.");
         }
 
+        /// <summary>Gets whether reflection discovery is available for foreign implementations.</summary>
+        [FeatureSwitchDefinition("RPF.ReflectionFallbackEnabled")]
+        [FeatureGuard(typeof(RequiresUnreferencedCodeAttribute))]
+#if RPF_REGISTERED_TYPES_ONLY
+        private static bool ReflectionFallbackEnabled => false;
+#else
+        private static bool ReflectionFallbackEnabled =>
+            AppContext.TryGetSwitch("RPF.ReflectionFallbackEnabled", out var enabled) ? enabled : RuntimeFeature.IsDynamicCodeSupported;
+#endif
+
         /// <inheritdoc/>
         public object GetService(Type serviceType)
         {
@@ -135,11 +150,17 @@ public partial class XamlObjectWriter
             return new(writer, target, member, useLiveParent);
         }
 
-        /// <summary>Checks whether a markup extension already installed its returned value in dependency-property storage.</summary>
+        /// <summary>Checks whether binding markup installed its returned expression on its target.</summary>
+        /// <param name="extension">The evaluated markup extension.</param>
         /// <param name="value">The value returned by the markup extension.</param>
-        /// <returns>Whether the value is already the target's raw local value.</returns>
-        internal bool IsLocallyAssignedValue(object value)
+        /// <returns>Whether binding markup already installed the returned expression.</returns>
+        internal bool IsLocallyAssignedValue(MarkupExtension extension, object value)
         {
+            if (extension is not IXamlBindingMarkup && !(ReflectionFallbackEnabled && IsForeignBindingMarkup(extension)))
+            {
+                return false;
+            }
+
             var targetProperty = ResolveTargetProperty();
             var targetObject = TargetObject;
             if (targetObject is null || !string.Equals(targetProperty?.GetType().FullName, DependencyPropertyTypeName, StringComparison.Ordinal))
@@ -147,23 +168,25 @@ public partial class XamlObjectWriter
                 return false;
             }
 
-            return IsRawLocalValue(targetObject, targetProperty, value) || IsInstalledBindingExpression(targetObject, targetProperty, value);
+            return extension is IXamlBindingMarkup binding
+                ? binding.IsInstalledExpression(value, targetObject, targetProperty)
+                : ReflectionFallbackEnabled && IsInstalledBindingExpression(targetObject, targetProperty, value);
         }
 
-        /// <summary>Checks dependency-property storage without referencing WindowsBase.</summary>
-        /// <param name="targetObject">The dependency object.</param>
-        /// <param name="targetProperty">The dependency-property identifier.</param>
-        /// <param name="value">The markup extension result.</param>
-        /// <returns>Whether raw local storage contains the returned identity.</returns>
-        private static bool IsRawLocalValue(object targetObject, object targetProperty, object value)
+        /// <summary>Checks the ancestry of foreign binding markup without a framework reference.</summary>
+        /// <param name="extension">The evaluated markup extension.</param>
+        /// <returns>Whether the extension derives from the canonical binding base.</returns>
+        private static bool IsForeignBindingMarkup(MarkupExtension extension)
         {
-            var reader = targetObject.GetType().GetMethod(
-                "ReadLocalValue",
-                BindingFlags.Public | BindingFlags.Instance,
-                binder: null,
-                [targetProperty.GetType()],
-                modifiers: null);
-            return reader is not null && ReferenceEquals(reader.Invoke(targetObject, [targetProperty]), value);
+            for (var type = extension.GetType(); type is not null; type = type.BaseType)
+            {
+                if (string.Equals(type.FullName, BindingBaseTypeName, StringComparison.Ordinal))
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         /// <summary>Checks the public identity exposed by an installed binding expression without referencing PresentationFramework.</summary>
@@ -171,6 +194,7 @@ public partial class XamlObjectWriter
         /// <param name="targetProperty">The expected dependency-property identifier.</param>
         /// <param name="value">The markup extension result.</param>
         /// <returns>Whether the returned binding expression already owns this target and property.</returns>
+        [RequiresUnreferencedCode("Foreign binding-expression implementations require reflection to discover target identities.")]
         private static bool IsInstalledBindingExpression(object targetObject, object targetProperty, object value)
         {
             var valueType = value?.GetType();

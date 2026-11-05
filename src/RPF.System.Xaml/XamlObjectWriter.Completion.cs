@@ -259,7 +259,7 @@ public partial class XamlObjectWriter
         }
 
         var value = _initializationRuntime.ProvideValue(this, extension, provider);
-        handled = provider.IsLocallyAssignedValue(value);
+        handled = provider.IsLocallyAssignedValue(extension, value);
         if (value is NameFixup { Direct: false } fixup)
         {
             fixup.Extension = extension;

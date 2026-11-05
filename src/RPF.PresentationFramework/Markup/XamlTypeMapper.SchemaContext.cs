@@ -122,7 +122,7 @@ public partial class XamlTypeMapper
         /// <param name="name">The local type name.</param>
         /// <param name="typeArguments">The generic arguments.</param>
         /// <returns>The matching descriptor, or null.</returns>
-        protected override XamlType GetXamlType(string xamlNamespace, string name, params XamlType[] typeArguments)
+        protected internal override XamlType GetXamlType(string xamlNamespace, string name, params XamlType[] typeArguments)
         {
             var entries = new List<NamespaceMapEntry>();
             _mapper.AddExplicitMappings(xamlNamespace, entries);
@@ -159,7 +159,7 @@ public partial class XamlTypeMapper
         /// <summary>Resolves an assembly through the mapper's registered path policy.</summary>
         /// <param name="assemblyName">The assembly identity.</param>
         /// <returns>The resolved assembly, or null.</returns>
-        protected override Assembly OnAssemblyResolve(string assemblyName) => LoadAssembly(assemblyName, _mapper.AssemblyPathFor(assemblyName));
+        protected internal override Assembly OnAssemblyResolve(string assemblyName) => LoadAssembly(assemblyName, _mapper.AssemblyPathFor(assemblyName));
 
         /// <summary>Adds a mapping to its namespace's ordered export list.</summary>
         /// <param name="mappings">The export table.</param>

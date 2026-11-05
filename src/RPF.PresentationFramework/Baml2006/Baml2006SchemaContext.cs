@@ -85,7 +85,7 @@ internal sealed class Baml2006SchemaContext : XamlSchemaContext
     /// <param name="name">The local type name.</param>
     /// <param name="typeArguments">The optional generic type arguments.</param>
     /// <returns>The parent's descriptor, or null when the type is unknown.</returns>
-    protected override XamlType GetXamlType(string xamlNamespace, string name, params XamlType[] typeArguments)
+    protected internal override XamlType GetXamlType(string xamlNamespace, string name, params XamlType[] typeArguments)
     {
         ArgumentNullException.ThrowIfNull(xamlNamespace);
         ArgumentNullException.ThrowIfNull(name);

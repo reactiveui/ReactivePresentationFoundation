@@ -8,6 +8,7 @@
 #nullable disable annotations
 
 using System.Reflection;
+using System.Windows.Data;
 using System.Xaml.Schema;
 
 namespace System.Windows.Baml2006;
@@ -32,6 +33,12 @@ internal sealed class WpfMemberInvoker(WpfXamlMember member) : XamlMemberInvoker
     {
         if (instance is DependencyObject dependencyObject && _member.DependencyProperty is not null)
         {
+            if (value is BindingExpressionBase expression && ReferenceEquals(expression.Target, dependencyObject)
+                && ReferenceEquals(expression.TargetProperty, _member.DependencyProperty))
+            {
+                throw new ArgumentException("A binding expression cannot be assigned as a XAML property value.", nameof(value));
+            }
+
             dependencyObject.SetValue(_member.DependencyProperty, value);
             return;
         }
