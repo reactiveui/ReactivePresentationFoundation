@@ -151,10 +151,10 @@ public sealed partial class DarwinFinderVisibilityTests
                 ? UnixFolderDialogRootEntries.ReadExistingFallbackForTesting(root.FullName, false, out var children, out var links)
                 : UnixFolderDialogRootEntries.Read(root.FullName, false, out children, out links);
             await Assert.That(success).IsTrue();
-            await Assert.That(children).IsEquivalentTo(new[] { link });
+            await Assert.That(children.Length == 1 && children[0] == link).IsTrue();
             await Assert.That(links).IsTrue();
             await Assert.That(UnixFolderDialogRootEntries.Read(root.FullName, true, out children, out links)).IsTrue();
-            await Assert.That(children).IsEquivalentTo(new[] { target, link, hiddenLink });
+            await Assert.That(children.Length == 3 && new HashSet<string>(children, StringComparer.Ordinal).SetEquals([target, link, hiddenLink])).IsTrue();
         }
         finally
         {

@@ -20,6 +20,7 @@
     <Compile Include="../../src/RPF.Platform/UnixFolderDialogRootEntries.cs" Link="Production/UnixFolderDialogRootEntries.cs" />
     <Compile Include="../../src/RPF.Platform/UnixFolderSnapshotIdentity.cs" Link="Production/UnixFolderSnapshotIdentity.cs" />
     <Compile Include="../../src/RPF.Platform/UnixFolderSnapshotIdentity.Entries.cs" Link="Production/UnixFolderSnapshotIdentity.Entries.cs" />
+    <Compile Include="../../tests/RPF.Platform.Tests/DarwinFinderVisibilityTests.cs" Link="DarwinFinderVisibilityTests.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFolderRootMonitor.cs" Link="Production/GtkFolderRootMonitor.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFolderRootProbe.cs" Link="Production/GtkFolderRootProbe.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFolderInitialDirectoryExecutor.cs" Link="Production/GtkFolderInitialDirectoryExecutor.cs" />
