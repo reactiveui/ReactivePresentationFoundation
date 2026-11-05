@@ -12,6 +12,9 @@ namespace RPF.Platform.MacOS;
 /// <summary>A Cocoa window that reports ordered input and shows frames drawn by the host.</summary>
 internal sealed class MacWindow : IDisposable
 {
+    /// <summary>The maximum native events processed before yielding to managed work.</summary>
+    private const int NativeEventBurst = 64;
+
     /// <summary>The host identity of the left mouse button.</summary>
     private const uint LeftButton = 1;
 
@@ -179,19 +182,11 @@ internal sealed class MacWindow : IDisposable
     /// <returns>The scale factor.</returns>
     internal static double SystemScale() => NSScreen.MainScreen?.BackingScaleFactor ?? 1;
 
-    /// <summary>Handles every waiting event for this thread's windows.</summary>
+    /// <summary>Handles a bounded batch of waiting events for this thread's windows.</summary>
     internal static void PumpEvents()
     {
         using NSAutoreleasePool pool = new();
-        var application = NSApplication.SharedApplication;
-        while (application.NextEvent(NSEventMask.AnyEvent, NSDate.DistantPast, NSRunLoopMode.Default, true) is { } nativeEvent)
-        {
-            var handled = nativeEvent.Window is { } target && Windows.TryGetValue(target.Handle, out var window) && window.Handle(nativeEvent);
-            if (!handled || !IsKeyboardEvent(nativeEvent.Type))
-            {
-                application.SendEvent(nativeEvent);
-            }
-        }
+        BoundedNativeEventPump.Drain(ProcessOneEvent, NativeEventBurst);
     }
 
     /// <summary>Starts the Cocoa application the first time a window or dialog is shown.</summary>
@@ -287,6 +282,26 @@ internal sealed class MacWindow : IDisposable
     /// <param name="type">The event type.</param>
     /// <returns>Whether the event is a keyboard event.</returns>
     private static bool IsKeyboardEvent(NSEventType type) => type is NSEventType.KeyDown or NSEventType.KeyUp or NSEventType.FlagsChanged;
+
+    /// <summary>Processes one waiting AppKit event, if available.</summary>
+    /// <returns>Whether an event was processed.</returns>
+    private static bool ProcessOneEvent()
+    {
+        var application = NSApplication.SharedApplication;
+        if (application.NextEvent(NSEventMask.AnyEvent, NSDate.DistantPast, NSRunLoopMode.Default, true) is not { } nativeEvent)
+        {
+            return false;
+        }
+
+        var handled = nativeEvent.Window is { } target && Windows.TryGetValue(target.Handle, out var window) && window.Handle(nativeEvent);
+        if (handled && IsKeyboardEvent(nativeEvent.Type))
+        {
+            return true;
+        }
+
+        application.SendEvent(nativeEvent);
+        return true;
+    }
 
     /// <summary>Converts a top-left logical screen rectangle to Cocoa's bottom-left coordinates.</summary>
     /// <param name="bounds">The rectangle.</param>

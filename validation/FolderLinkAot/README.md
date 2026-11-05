@@ -10,6 +10,8 @@ The fixture also checks detached Cocoa name-state snapshots, stale input matchin
 
 The fixture also tests nested, independently scoped Cocoa owner-close guards; the Linux Native AOT executable passed 81 tests with four skips. The AppKit delegate and native event handling require a macOS host and have not been exercised by this fixture.
 
+The portable bounded event-pump tests exercise continuous and empty event sources; the Linux Native AOT executable passed 83 tests with four skips. Actual AppKit event delivery requires native macOS verification.
+
 The GTK acceptance-probe subset passed all 12 tests in a strict Linux Native AOT publish after adding checks for cancellation between typed paths, parent lookups and link lookups. A filesystem call already in progress remains non-interruptible.
 
 The same strict Linux Native AOT fixture passed all 12 GTK root-probe tests and the Cocoa preflight known-folder cancellation test after adding cancellation checks to startup path resolution. Native Cocoa execution remains unverified.
