@@ -46,6 +46,41 @@ public sealed class FolderDialogAcceptanceProbeTests
         await Assert.That(snapshot.Matches(Folder, ["one", "two"], Initial, NextRevision)).IsFalse();
     }
 
+    /// <summary>A detached acceptance keeps the known previous selection from replacing the navigated folder.</summary>
+    /// <returns>The assertions.</returns>
+    [Test]
+    public async Task DetachedAcceptanceIgnoresKnownStaleUnresolvedSelection()
+    {
+        var root = Directory.CreateTempSubdirectory("rpf-cocoa-stale-");
+        try
+        {
+            var old = Directory.CreateDirectory(Path.Combine(root.FullName, Child));
+            var current = Directory.CreateDirectory(Path.Combine(root.FullName, Folder));
+            var state = new FolderDialogNameState(string.Empty, root.FullName, trackStaleSelection: true);
+            state.SelectionChanged(root.FullName, [old.FullName]);
+            state.FolderChanged(current.FullName);
+            var snapshot = new FolderDialogAcceptanceSnapshot(state, current.FullName, [old.FullName], state.Text, 1);
+            using var probe = new FolderDialogAcceptanceProbe(
+                cancelled =>
+                {
+                    var valid = snapshot.State.TryResolveCancellable(snapshot.Folder, snapshot.Selection, cancelled, out var paths);
+                    return (valid, paths);
+                },
+                false);
+            var validResult = false;
+            string[] names = [];
+            await Assert.That(SpinWait.SpinUntil(() => probe.TryTake(out validResult, out names), Timeout)).IsTrue();
+            await Assert.That(validResult).IsTrue();
+            await Assert.That(names.Length).IsEqualTo(1);
+            await Assert.That(names[0]).IsEqualTo(current.FullName);
+            await Assert.That(state.Text).IsEqualTo(Folder);
+        }
+        finally
+        {
+            root.Delete(recursive: true);
+        }
+    }
+
     /// <summary>Validation resolves a detached typed name without changing the live state.</summary>
     /// <returns>The assertions.</returns>
     [Test]

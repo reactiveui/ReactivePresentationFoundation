@@ -265,6 +265,59 @@ public sealed class FolderDialogNameStateTests
         await Assert.That(state.Text).IsEqualTo(FirstName);
     }
 
+    /// <summary>A known selection from the preceding folder cannot replace the new folder when paths are unresolved.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task UnresolvedPreviousSelectionDoesNotOverrideNavigation()
+    {
+        using var folders = new TestFolders();
+        var child = Directory.CreateDirectory(Path.Combine(folders.Second, FirstName)).FullName;
+        var state = new FolderDialogNameState(string.Empty, folders.Root, multiselect: true, trackStaleSelection: true);
+        state.SelectionChanged(folders.Root, [folders.First]);
+        state.FolderChanged(folders.Second);
+        state.SelectionChanged(folders.Second, [folders.First]);
+        await Assert.That(state.Text).IsEqualTo(SecondName);
+        await Assert.That(state.TryResolve(folders.Second, [folders.First], out var names)).IsTrue();
+        await Assert.That(names).IsEquivalentTo(new[] { folders.Second });
+
+        state.SelectionChanged(folders.Second, [child]);
+        state.SelectionChanged(folders.Second, [child, folders.First]);
+        await Assert.That(state.Text).IsEqualTo(FirstName);
+        var snapshot = state.Snapshot();
+        await Assert.That(snapshot.TryResolve(folders.Second, [child, folders.First], out names)).IsTrue();
+        await Assert.That(names).IsEquivalentTo(new[] { child });
+        await Assert.That(snapshot.TryResolve(folders.Second, [], out names)).IsTrue();
+        await Assert.That(names).IsEquivalentTo(new[] { child });
+        state.EntryChanged(FirstName, folders.Second);
+        state.SelectionChanged(folders.Second, [folders.First]);
+        await Assert.That(state.TryResolve(folders.Second, [folders.First], out names)).IsTrue();
+        await Assert.That(names).IsEquivalentTo(new[] { child });
+    }
+
+    /// <summary>Navigation observed at acceptance filters only known stale unresolved paths.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task AcceptanceFiltersKnownPreviousSelectionWithoutRejectingResolvedAliases()
+    {
+        using var folders = new TestFolders();
+        var state = new FolderDialogNameState(string.Empty, folders.Root, trackStaleSelection: true);
+        state.SelectionChanged(folders.Root, [folders.First]);
+        await Assert.That(state.TryResolve(folders.Second, [folders.First], out var names)).IsTrue();
+        await Assert.That(names).IsEquivalentTo(new[] { folders.Second });
+
+        var callbackFirst = new FolderDialogNameState(string.Empty, folders.Root, trackStaleSelection: true);
+        callbackFirst.SelectionChanged(folders.Root, [folders.First]);
+        callbackFirst.SelectionChanged(folders.Second, [folders.First]);
+        await Assert.That(callbackFirst.Text).IsEqualTo(SecondName);
+        await Assert.That(callbackFirst.TryResolve(folders.Second, [folders.First], out names)).IsTrue();
+        await Assert.That(names).IsEquivalentTo(new[] { folders.Second });
+
+        var resolved = new FolderDialogNameState(string.Empty, folders.Root);
+        resolved.SelectionChanged(folders.Root, [folders.First]);
+        await Assert.That(resolved.TryResolve(folders.Second, [folders.First], out names)).IsTrue();
+        await Assert.That(names).IsEquivalentTo(new[] { folders.First });
+    }
+
     /// <summary>Navigation observed at acceptance replaces an older hint or edit.</summary>
     /// <param name="edited">Whether the entry was edited in the old folder.</param>
     /// <returns>The assertion task.</returns>

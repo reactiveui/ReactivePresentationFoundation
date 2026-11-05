@@ -24,6 +24,9 @@ internal sealed class FolderDialogNameState
     /// <summary>Whether multiple typed folder names can be submitted.</summary>
     private readonly bool _multiselect;
 
+    /// <summary>Whether the native panel returns unresolved selection paths.</summary>
+    private readonly bool _trackStaleSelection;
+
     /// <summary>The most recently observed folder.</summary>
     private string? _folder;
 
@@ -33,6 +36,9 @@ internal sealed class FolderDialogNameState
     /// <summary>The most recent native selection.</summary>
     private string[] _selection = [];
 
+    /// <summary>Selection from the immediately preceding folder, when its paths were not resolved by the panel.</summary>
+    private string[] _previousSelection = [];
+
     /// <summary>The origin of the current entry.</summary>
     private int _source;
 
@@ -40,12 +46,14 @@ internal sealed class FolderDialogNameState
     /// <param name="hint">Initial name or path to select.</param>
     /// <param name="initialDirectory">The initial folder, if specified.</param>
     /// <param name="multiselect">Whether multiple folder names can be submitted.</param>
-    internal FolderDialogNameState(string hint, string? initialDirectory, bool multiselect = false)
+    /// <param name="trackStaleSelection">Whether to recognize a prior folder's unresolved selection.</param>
+    internal FolderDialogNameState(string hint, string? initialDirectory, bool multiselect = false, bool trackStaleSelection = false)
     {
         UnixFileSystemPath.Validate(hint);
         Text = hint;
         _folder = initialDirectory;
         _multiselect = multiselect;
+        _trackStaleSelection = trackStaleSelection;
         _source = InitialEntry;
     }
 
@@ -57,8 +65,10 @@ internal sealed class FolderDialogNameState
         _folder = source._folder;
         _selectionFolder = source._selectionFolder;
         _selection = (string[])source._selection.Clone();
+        _previousSelection = (string[])source._previousSelection.Clone();
         _source = source._source;
         _multiselect = source._multiselect;
+        _trackStaleSelection = source._trackStaleSelection;
     }
 
     /// <summary>Gets the text displayed in the entry.</summary>
@@ -93,7 +103,14 @@ internal sealed class FolderDialogNameState
             UnixFileSystemPath.Validate(path);
         }
 
+        ObserveSelectionFolder(currentFolder);
+
         if (selected.Length == 1 && SamePath(selected[0], currentFolder))
+        {
+            return;
+        }
+
+        if (ContainsPreviousSelection(selected))
         {
             return;
         }
@@ -353,11 +370,24 @@ internal sealed class FolderDialogNameState
     /// <param name="folder">The current folder.</param>
     private void SetCurrentFolder(string folder)
     {
+        _previousSelection = _trackStaleSelection && _source == Selection ? _selection : [];
         _folder = folder;
         _selection = [];
         _selectionFolder = null;
         Text = DisplayName(folder);
         _source = CurrentFolder;
+    }
+
+    /// <summary>Records navigation first when a selection notification arrives before its folder notification.</summary>
+    /// <param name="folder">The folder reported alongside the selection.</param>
+    private void ObserveSelectionFolder(string? folder)
+    {
+        if (!_trackStaleSelection || _source != Selection || folder is null || SamePath(_selectionFolder, folder))
+        {
+            return;
+        }
+
+        SetCurrentFolder(folder);
     }
 
     /// <summary>Validates and copies the current or remembered native selection.</summary>
@@ -368,7 +398,7 @@ internal sealed class FolderDialogNameState
     /// <returns>Whether the selection exists.</returns>
     private bool TryResolveSelection(string? currentFolder, string[] nativeSelection, Func<bool> isCancelled, out string[] names)
     {
-        var transient = nativeSelection.Length == 0 || (nativeSelection.Length == 1 && SamePath(nativeSelection[0], currentFolder));
+        var transient = nativeSelection.Length == 0 || (nativeSelection.Length == 1 && SamePath(nativeSelection[0], currentFolder)) || ContainsPreviousSelection(nativeSelection);
         var selection = transient ? _selection : nativeSelection;
         foreach (var name in selection)
         {
@@ -390,6 +420,25 @@ internal sealed class FolderDialogNameState
 
         names = (string[])selection.Clone();
         return names.Length != 0;
+    }
+
+    /// <summary>Checks whether a report contains a selection from the preceding folder.</summary>
+    /// <param name="selected">The native paths.</param>
+    /// <returns>Whether a previously selected path is still present.</returns>
+    private bool ContainsPreviousSelection(string[] selected)
+    {
+        foreach (var path in selected)
+        {
+            foreach (var previous in _previousSelection)
+            {
+                if (SamePath(path, previous))
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     /// <summary>Combines the current folder and the typed entry where needed.</summary>
