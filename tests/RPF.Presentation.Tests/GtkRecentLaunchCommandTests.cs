@@ -66,7 +66,7 @@ public sealed partial class GtkRecentLaunchTests
         string[] prefix = [harness.ScriptPath, SpecialArgument, string.Empty];
         var literal = harness.Launch(GtkRecentLaunchCommand.Create(prefix, Uri, GtkRecentLaunchSuffixMode.Literal), Uri);
         var deferred = harness.Launch(GtkRecentLaunchCommand.Create(prefix, "%u", GtkRecentLaunchSuffixMode.DeferredPlaceholder), Uri, passFile: true);
-        var canonical = harness.Launch(GtkRecentLaunchCommand.ForBookmark(Fallback, prefix), "file:///tmp/rpf-launch-item");
+        var canonical = harness.Launch(GtkRecentLaunchCommand.ForBookmark(Fallback, prefix), Uri);
         var fallback = harness.Launch(GtkRecentLaunchCommand.ForBookmark(harness.ScriptPath, ["/app", "bad\nargument"]), "file:///tmp/rpf-launch-item");
         return (literal.Arguments, deferred.Arguments, canonical.Arguments, fallback.Arguments);
     }
