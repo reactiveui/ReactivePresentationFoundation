@@ -71,26 +71,37 @@ internal sealed class GtkFolderAcceptanceSession(nint dialog, GtkFolderNameEntry
     /// <returns>The affirmative response after validation, or null while still waiting.</returns>
     internal int? CompleteResponse()
     {
-        if (_pending is null)
+        var pending = _pending;
+        if (pending is null)
         {
             return null;
         }
 
-        if (_revision != entry.Revision || _capturedState != entry.CaptureState() || !_capturedNames.SequenceEqual(getSelectedNames(), StringComparer.Ordinal))
+        var revision = _revision;
+        var state = _capturedState;
+        var names = _capturedNames;
+        var matches = revision == entry.Revision && state == entry.CaptureState() &&
+            names.SequenceEqual(getSelectedNames(), StringComparer.Ordinal) && revision == entry.Revision;
+        if (!ReferenceEquals(pending, _pending))
         {
-            _pending.Dispose();
+            return null;
+        }
+
+        if (!matches)
+        {
+            pending.Dispose();
             _pending = null;
             return null;
         }
 
-        if (!_pending.TryTake(out var names))
+        if (!pending.TryTake(out var acceptedNames))
         {
             return null;
         }
 
-        _pending.Dispose();
+        pending.Dispose();
         _pending = null;
-        AcceptedSelection = names.Length == 0 ? null : names;
+        AcceptedSelection = acceptedNames.Length == 0 ? null : acceptedNames;
         return FolderAccept;
     }
 }

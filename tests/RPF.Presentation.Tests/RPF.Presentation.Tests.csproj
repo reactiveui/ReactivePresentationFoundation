@@ -15,6 +15,7 @@
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFolderCustomPlacesProbe.cs" Link="GtkFolderCustomPlacesProbe.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFolderCustomPlacesExecutor.cs" Link="GtkFolderCustomPlacesExecutor.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFolderAcceptanceProbe.cs" Link="GtkFolderAcceptanceProbe.cs" />
+    <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFolderAcceptanceSession.cs" Link="GtkFolderAcceptanceSession.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFolderAcceptanceExecutor.cs" Link="GtkFolderAcceptanceExecutor.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkKnownFolders.cs" Link="GtkKnownFolders.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFolderSnapshotExecutor.cs" Link="GtkFolderSnapshotExecutor.cs" />

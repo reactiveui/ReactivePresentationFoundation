@@ -1,0 +1,42 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+
+namespace Microsoft.Win32;
+
+/// <summary>Supplies deterministic entry observations to the linked acceptance-session tests.</summary>
+internal sealed class GtkFolderNameEntry
+{
+    /// <summary>Gets or sets the simulated callback revision.</summary>
+    internal long Revision { get; set; }
+
+    /// <summary>Gets or sets a simulated callback failure.</summary>
+    internal Exception? Failure { get; set; }
+
+    /// <summary>Captures stable fake chooser state.</summary>
+    /// <returns>The simulated folder and entry.</returns>
+    internal (string? Folder, string? Text) CaptureState() => (null, Revision.ToString(System.Globalization.CultureInfo.InvariantCulture));
+
+    /// <summary>Captures the selected paths for asynchronous validation.</summary>
+    /// <param name="dialog">The unused fake chooser.</param>
+    /// <param name="names">The selected paths.</param>
+    /// <returns>The immutable selection resolver.</returns>
+    internal Func<Func<bool>, List<string>> CaptureSelection(nint dialog, List<string> names)
+    {
+        _ = dialog;
+        ThrowIfFailed();
+        var snapshot = names.ToArray();
+        return _ => [.. snapshot];
+    }
+
+    /// <summary>Provides the callback-failure contract.</summary>
+    internal void ThrowIfFailed()
+    {
+        if (Failure is null)
+        {
+            return;
+        }
+
+        throw Failure;
+    }
+}
