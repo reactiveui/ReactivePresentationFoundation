@@ -114,6 +114,11 @@ public sealed partial class FileDialogNativeTests
     /// <returns>The asynchronous assertions.</returns>
     private static Task ExecuteSelectedNativeScenarios()
     {
+        if (Environment.GetEnvironmentVariable("RPF_ROOT_HIDDEN_FILE_FOCUSED_TESTS") == "1")
+        {
+            return VerifyFocusedHiddenFile();
+        }
+
         if (Environment.GetEnvironmentVariable("RPF_ROOT_REFRESH_FOCUSED_TESTS") == "1")
         {
             return VerifyFocusedRootRefresh();

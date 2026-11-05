@@ -25,6 +25,90 @@ public sealed class GtkFolderRootMonitorTests
     /// <summary>Polling interval for expected notifications.</summary>
     private const int PollMilliseconds = 25;
 
+    /// <summary>Initial test file content.</summary>
+    private const string First = "initial content";
+
+    /// <summary>Updated test file content.</summary>
+    private const string Second = "updated content";
+
+    /// <summary>Editing the hidden-name policy invalidates its parent without reacting to ordinary writes.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task WatchesHiddenPolicyContentChangesOnly()
+    {
+        var root = Directory.CreateTempSubdirectory(TempPrefix);
+        var policy = Path.Combine(root.FullName, ".hidden");
+        var ordinary = Path.Combine(root.FullName, "ordinary");
+        await File.WriteAllTextAsync(policy, First);
+        await File.WriteAllTextAsync(ordinary, First);
+        var changes = new ConcurrentQueue<string?>();
+        using var monitor = new Monitor(changes.Enqueue);
+        try
+        {
+            await Assert.That(monitor.Watch(root.FullName)).IsTrue();
+            await File.WriteAllTextAsync(ordinary, Second);
+            await Task.Delay(QuietMilliseconds);
+            await Assert.That(changes.IsEmpty).IsTrue();
+            await File.WriteAllTextAsync(policy, Second);
+            await Assert.That(await WaitForAsync(changes, root.FullName)).IsTrue();
+        }
+        finally
+        {
+            monitor.Dispose();
+            root.Delete(true);
+        }
+    }
+
+    /// <summary>Changing policy attributes invalidates its parent while ordinary attribute changes do not.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task WatchesHiddenPolicyAttributeChangesOnly()
+    {
+        var root = Directory.CreateTempSubdirectory(TempPrefix);
+        var policy = Path.Combine(root.FullName, ".hidden");
+        var ordinary = Path.Combine(root.FullName, "ordinary");
+        await File.WriteAllTextAsync(policy, First);
+        await File.WriteAllTextAsync(ordinary, First);
+        var changes = new ConcurrentQueue<string?>();
+        using var monitor = new Monitor(changes.Enqueue);
+        try
+        {
+            await Assert.That(monitor.Watch(root.FullName)).IsTrue();
+            if (OperatingSystem.IsWindows())
+            {
+                File.SetAttributes(ordinary, File.GetAttributes(ordinary) | FileAttributes.ReadOnly);
+            }
+            else
+            {
+                File.SetUnixFileMode(ordinary, File.GetUnixFileMode(ordinary) ^ UnixFileMode.UserExecute);
+            }
+
+            await Task.Delay(QuietMilliseconds);
+            await Assert.That(changes.IsEmpty).IsTrue();
+            if (OperatingSystem.IsWindows())
+            {
+                File.SetAttributes(policy, File.GetAttributes(policy) | FileAttributes.ReadOnly);
+            }
+            else
+            {
+                File.SetUnixFileMode(policy, File.GetUnixFileMode(policy) ^ UnixFileMode.UserExecute);
+            }
+
+            await Assert.That(await WaitForAsync(changes, root.FullName)).IsTrue();
+        }
+        finally
+        {
+            monitor.Dispose();
+            if (OperatingSystem.IsWindows())
+            {
+                File.SetAttributes(policy, FileAttributes.Normal);
+                File.SetAttributes(ordinary, FileAttributes.Normal);
+            }
+
+            root.Delete(recursive: true);
+        }
+    }
+
     /// <summary>File-name notifications cover symbolic-link entry changes.</summary>
     /// <returns>The assertion task.</returns>
     [Test]

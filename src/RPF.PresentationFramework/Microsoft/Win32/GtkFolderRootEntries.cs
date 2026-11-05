@@ -15,6 +15,11 @@ internal static class GtkFolderRootEntries
     /// <returns>The accessible directory paths. Names that cannot be represented in .NET are skipped.</returns>
     internal static string[] GetChildren(string folder, bool showHidden)
     {
+        if (OperatingSystem.IsLinux() && TryGetChildren(folder, showHidden, out var snapshot))
+        {
+            return snapshot;
+        }
+
         _ = GetChildrenCore(folder, showHidden, ignoreInaccessible: true, out var children, out _);
         return children;
     }

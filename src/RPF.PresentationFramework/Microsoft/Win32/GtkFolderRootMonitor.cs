@@ -337,10 +337,19 @@ internal sealed class GtkFolderRootMonitor : IDisposable
     private void ConfigureWatcher(FileSystemWatcher watcher, string path, WatchState watch)
     {
         watcher.IncludeSubdirectories = false;
-        watcher.NotifyFilter = NotifyFilters.DirectoryName | NotifyFilters.FileName;
+        watcher.NotifyFilter = NotifyFilters.DirectoryName | NotifyFilters.FileName | NotifyFilters.LastWrite | NotifyFilters.Attributes | NotifyFilters.Security;
         watcher.Created += (_, _) => QueueChange(path, watch);
         watcher.Deleted += (_, _) => QueueChange(path, watch);
         watcher.Renamed += (_, _) => QueueChange(path, watch);
+        watcher.Changed += (_, change) =>
+        {
+            if (!string.Equals(change.Name, ".hidden", StringComparison.Ordinal))
+            {
+                return;
+            }
+
+            QueueChange(path, watch);
+        };
         watcher.Error += (_, _) => OnError(path, watch);
         watcher.EnableRaisingEvents = true;
     }

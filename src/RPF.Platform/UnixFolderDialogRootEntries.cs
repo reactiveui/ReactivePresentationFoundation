@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Text;
 
@@ -139,6 +140,12 @@ internal static partial class UnixFolderDialogRootEntries
         }
     }
 
+    /// <summary>Tests literal policy membership without case or whitespace normalization.</summary>
+    /// <param name="name">The decoded entry name.</param>
+    /// <param name="hidden">The optional directory policy.</param>
+    /// <returns>Whether the policy lists this exact name.</returns>
+    internal static bool IsListedHidden(string name, HashSet<string>? hidden) => hidden?.Contains(name) == true;
+
     /// <summary>Reads and validates a snapshot from an already-open directory.</summary>
     /// <param name="directory">The open stream.</param>
     /// <param name="folder">The directory path.</param>
@@ -205,13 +212,18 @@ internal static partial class UnixFolderDialogRootEntries
     private static bool ReadEntries(nint directory, string folder, bool showHidden, bool relative, List<string> paths, out bool hasLinks, Action<string>? afterLinkFollow)
     {
         hasLinks = false;
-        var descriptor = relative ? UnixFolderSnapshotIdentity.GetDescriptor(directory) : -1;
+        var descriptor = GetReadDescriptor(directory, relative);
         if (relative && descriptor < 0)
         {
             return false;
         }
 
         var darwin = OperatingSystem.IsMacOS();
+        HashSet<string>? hidden = null;
+        if (!showHidden && OperatingSystem.IsLinux())
+        {
+            hidden = GtkHiddenFile.Read(descriptor, out hasLinks);
+        }
         while (true)
         {
             var entry = ReadEntry(directory);
@@ -221,7 +233,7 @@ internal static partial class UnixFolderDialogRootEntries
             }
 
             var name = DecodeName(entry, darwin);
-            if (name is null || !IsVisible(name, showHidden))
+            if (!IsVisible(name, showHidden, hidden))
             {
                 continue;
             }
@@ -237,12 +249,20 @@ internal static partial class UnixFolderDialogRootEntries
         }
     }
 
+    /// <summary>Obtains a descriptor only for relative classification or Linux policy reading.</summary>
+    /// <param name="directory">The open native stream.</param>
+    /// <param name="relative">Whether classification uses the descriptor.</param>
+    /// <returns>The borrowed descriptor, or minus one for Darwin's path fallback.</returns>
+    private static int GetReadDescriptor(nint directory, bool relative) =>
+        relative || OperatingSystem.IsLinux() ? UnixFolderSnapshotIdentity.GetDescriptor(directory) : -1;
+
     /// <summary>Checks whether a decoded name should be considered for the tree.</summary>
     /// <param name="name">The decoded child name.</param>
     /// <param name="showHidden">Whether dot-prefixed names are shown.</param>
+    /// <param name="hidden">The optional literal hidden-name list.</param>
     /// <returns>Whether the name is visible.</returns>
-    private static bool IsVisible(string name, bool showHidden) =>
-        name is not ("." or "..") && (showHidden || !name.StartsWith('.'));
+    private static bool IsVisible([NotNullWhen(true)] string? name, bool showHidden, HashSet<string>? hidden) =>
+        name is not (null or "." or "..") && (showHidden || (!name.StartsWith('.') && !IsListedHidden(name, hidden)));
 
     /// <summary>Adds a child classified relative to its already-open parent.</summary>
     /// <param name="descriptor">The borrowed parent descriptor.</param>
