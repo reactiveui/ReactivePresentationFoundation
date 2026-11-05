@@ -98,10 +98,10 @@ internal sealed class FolderDialogPreflightSnapshot
         return new(client, initial, fallback, currentDirectory ?? string.Empty, currentDirectoryError, copied);
     }
 
-    /// <summary>Resolves a navigation root against the process directory captured before dispatcher reentry.</summary>
+    /// <summary>Anchors a navigation root to the process directory captured before dispatcher reentry.</summary>
     /// <param name="root">The captured root option.</param>
-    /// <returns>The absolute root, or null when no root was specified.</returns>
-    internal string? ResolveRoot(string? root)
+    /// <returns>The anchored root, or null when no root was specified.</returns>
+    internal string? AnchorRoot(string? root)
     {
         UnixFileSystemPath.Validate(root);
         if (string.IsNullOrEmpty(root))
@@ -109,13 +109,15 @@ internal sealed class FolderDialogPreflightSnapshot
             return null;
         }
 
-        if (Path.IsPathFullyQualified(root))
+        if (!Path.IsPathFullyQualified(root))
         {
-            return Path.GetFullPath(root);
+            CurrentDirectoryError?.Throw();
+            root = Path.Combine(CurrentDirectory, root);
         }
 
-        CurrentDirectoryError?.Throw();
-        return Path.GetFullPath(root, CurrentDirectory);
+        // Validate now, but retain parent components for filesystem-aware worker resolution.
+        _ = Path.GetFullPath(root);
+        return root;
     }
 
     /// <summary>Checks whether startup requires no history, hint or shortcut work.</summary>

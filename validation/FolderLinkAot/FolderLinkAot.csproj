@@ -31,6 +31,9 @@
     <Compile Include="../../src/RPF.Platform/FolderDialogPreflightResult.cs" Link="Production/FolderDialogPreflightResult.cs" />
     <Compile Include="../../src/RPF.Platform/FolderDialogPreflightExecutor.cs" Link="Production/FolderDialogPreflightExecutor.cs" />
     <Compile Include="../../src/RPF.Platform/FolderDialogPreflight.cs" Link="Production/FolderDialogPreflight.cs" />
+    <Compile Include="../../src/RPF.Platform/FolderDialogRootProbe.cs" Link="Production/FolderDialogRootProbe.cs" />
+    <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFolderSnapshotScheduler.cs" Link="Production/GtkFolderSnapshotScheduler.cs" />
+    <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFolderSnapshotExecutor.cs" Link="Production/GtkFolderSnapshotExecutor.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFolderMaintenanceExecutor.cs" Link="Production/GtkFolderMaintenanceExecutor.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFolderIdentity.cs" Link="Production/GtkFolderIdentity.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFolderWatchExecutor.cs" Link="Production/GtkFolderWatchExecutor.cs" />

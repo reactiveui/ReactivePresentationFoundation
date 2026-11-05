@@ -18,6 +18,9 @@ public sealed class FolderStartupTests
     /// <summary>The shortcut directory name in the fixture.</summary>
     private const string PlaceName = "place";
 
+    /// <summary>The symbolic-link directory name in the fixture.</summary>
+    private const string AliasName = "alias";
+
     /// <summary>Maximum time to await the worker.</summary>
     private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(10);
 
@@ -29,7 +32,34 @@ public sealed class FolderStartupTests
         await Assert.That(RuntimeFeature.IsDynamicCodeSupported).IsFalse();
         var directory = Path.GetFullPath(Path.GetTempPath());
         var snapshot = FolderDialogPreflightSnapshot.Capture(null, string.Empty, string.Empty, null, directory, root: PlaceName);
-        await Assert.That(snapshot.ResolveRoot(PlaceName)).IsEqualTo(Path.Combine(directory, PlaceName));
+        await Assert.That(snapshot.AnchorRoot(PlaceName)).IsEqualTo(Path.Combine(directory, PlaceName));
+    }
+
+    /// <summary>Resolves a rooted navigation path through a symbolic-link parent under Native AOT.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task ResolvesRootLinkParentWithoutDynamicCode()
+    {
+        await Assert.That(RuntimeFeature.IsDynamicCodeSupported).IsFalse();
+        var root = Directory.CreateTempSubdirectory("rpf-root-aot-");
+        try
+        {
+            var physical = Directory.CreateDirectory(Path.Combine(root.FullName, "physical"));
+            var deep = Directory.CreateDirectory(Path.Combine(physical.FullName, "deep"));
+            var expected = Directory.CreateDirectory(Path.Combine(physical.FullName, PlaceName));
+            _ = Directory.CreateSymbolicLink(Path.Combine(root.FullName, AliasName), deep.FullName);
+            var hint = Path.Combine(AliasName, "..", PlaceName);
+            var snapshot = FolderDialogPreflightSnapshot.Capture(null, string.Empty, string.Empty, null, root.FullName, root: hint);
+            using var probe = new FolderDialogRootProbe(snapshot.AnchorRoot(hint)!);
+            string? resolved = null;
+            var ready = SpinWait.SpinUntil(() => probe.TryTake(out resolved), Timeout);
+            await Assert.That(ready).IsTrue();
+            await Assert.That(resolved).IsEqualTo(expected.FullName);
+        }
+        finally
+        {
+            root.Delete(recursive: true);
+        }
     }
 
     /// <summary>Resolves an initial directory and a custom place without dynamic code.</summary>
@@ -43,8 +73,8 @@ public sealed class FolderStartupTests
         var deep = Directory.CreateDirectory(Path.Combine(physical, "deep")).FullName;
         var shortcut = Directory.CreateDirectory(Path.Combine(physical, PlaceName)).FullName;
         _ = Directory.CreateDirectory(Path.Combine(root.FullName, PlaceName));
-        _ = Directory.CreateSymbolicLink(Path.Combine(root.FullName, "alias"), deep);
-        var shortcutInput = Path.Combine(root.FullName, "alias", "..", PlaceName);
+        _ = Directory.CreateSymbolicLink(Path.Combine(root.FullName, AliasName), deep);
+        var shortcutInput = Path.Combine(root.FullName, AliasName, "..", PlaceName);
         var client = Guid.NewGuid();
         var history = new FolderDialogHistory(new DialogClientStateStore(root.FullName, "folder-startup-aot"));
         history.Remember(client, [shortcut]);

@@ -59,7 +59,7 @@ internal sealed partial class MacFolderDialogAccessory : IDisposable
     /// <summary>The optional custom places control.</summary>
     private readonly MacFolderDialogPlaces? _places;
 
-    /// <summary>The captured absolute root, if specified.</summary>
+    /// <summary>The captured anchored root, if specified.</summary>
     private readonly string? _root;
 
     /// <summary>Whether the tree includes hidden folders.</summary>
@@ -107,7 +107,7 @@ internal sealed partial class MacFolderDialogAccessory : IDisposable
         _state = new(hint, panel.DirectoryUrl?.Path ?? directory, multiselect);
         _baseHeight = places.Length == 0 ? RowHeight : FullHeight;
         _showHidden = showHidden;
-        _root = root.Snapshot.ResolveRoot(root.Root);
+        _root = root.Snapshot.AnchorRoot(root.Root);
         _view = new(new CGRect(0, 0, Width, _baseHeight));
 
         _label = NSTextField.CreateLabel("Folder name:");
@@ -159,19 +159,19 @@ internal sealed partial class MacFolderDialogAccessory : IDisposable
     /// <summary>Delivers a completed root check on the AppKit thread.</summary>
     internal void PumpRootProbe()
     {
-        if (_rootProbe is null || !_rootProbe.TryTake(out var exists))
+        if (_rootProbe is null || !_rootProbe.TryTake(out var root))
         {
             return;
         }
 
         _rootProbe.Dispose();
         _rootProbe = null;
-        if (!exists)
+        if (root is null)
         {
             return;
         }
 
-        _rootTree = MacFolderDialogRootTree.Create(_panel, _root!, _showHidden);
+        _rootTree = MacFolderDialogRootTree.Create(_panel, root, _showHidden);
         _rootTree.View.Frame = new(0, _baseHeight, Width, TreeHeight);
         _view.AddSubview(_rootTree.View);
         _view.SetFrameSize(new(Width, _baseHeight + TreeHeight));

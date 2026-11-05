@@ -33,16 +33,54 @@ public sealed class FolderDialogRootProbeTests
             var missingReady = WaitForResult(missing, out var missingResult);
             var fileReady = WaitForResult(nonDirectory, out var fileResult);
             await Assert.That(presentReady).IsTrue();
-            await Assert.That(presentResult).IsTrue();
+            await Assert.That(presentResult).IsEqualTo(root.FullName);
             await Assert.That(missingReady).IsTrue();
-            await Assert.That(missingResult).IsFalse();
+            await Assert.That(missingResult).IsNull();
             await Assert.That(fileReady).IsTrue();
-            await Assert.That(fileResult).IsFalse();
+            await Assert.That(fileResult).IsNull();
             await Assert.That(present.TryTake(out _)).IsFalse();
         }
         finally
         {
             root.Delete(true);
+        }
+    }
+
+    /// <summary>Root probing follows link parents and rejects missing intermediate components.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task ResolvesRootParentTraversalThroughFilesystem()
+    {
+        const string Target = "target";
+        const string LexicalOnly = "lexical-only";
+        const string Alias = "alias";
+        if (OperatingSystem.IsWindows())
+        {
+            Skip.Test("Unix symbolic-link traversal requires a Unix filesystem.");
+            return;
+        }
+
+        var root = Directory.CreateTempSubdirectory("rpf-root-parent-");
+        try
+        {
+            var physical = Directory.CreateDirectory(Path.Combine(root.FullName, "physical"));
+            var deep = Directory.CreateDirectory(Path.Combine(physical.FullName, "deep"));
+            var expected = Directory.CreateDirectory(Path.Combine(physical.FullName, Target));
+            _ = Directory.CreateDirectory(Path.Combine(root.FullName, LexicalOnly));
+            _ = Directory.CreateSymbolicLink(Path.Combine(root.FullName, Alias), deep.FullName);
+            using var throughLink = new FolderDialogRootProbe(Path.Combine(root.FullName, Alias, "..", Target));
+            using var absentTarget = new FolderDialogRootProbe(Path.Combine(root.FullName, Alias, "..", LexicalOnly));
+            using var missingParent = new FolderDialogRootProbe(Path.Combine(root.FullName, "missing", "..", LexicalOnly));
+            await Assert.That(WaitForResult(throughLink, out var resolved)).IsTrue();
+            await Assert.That(resolved).IsEqualTo(expected.FullName);
+            await Assert.That(WaitForResult(absentTarget, out var absent)).IsTrue();
+            await Assert.That(absent).IsNull();
+            await Assert.That(WaitForResult(missingParent, out var missing)).IsTrue();
+            await Assert.That(missing).IsNull();
+        }
+        finally
+        {
+            root.Delete(recursive: true);
         }
     }
 
@@ -59,7 +97,7 @@ public sealed class FolderDialogRootProbeTests
             started.Set();
             try
             {
-                return release.Wait(Timeout);
+                return release.Wait(Timeout) ? "root" : null;
             }
             finally
             {
@@ -97,13 +135,13 @@ public sealed class FolderDialogRootProbeTests
         using var release = new ManualResetEventSlim();
         using var finished = new CountdownEvent(WorkerCount);
         using var queuedCalled = new ManualResetEventSlim();
-        bool Block(string path)
+        string? Block(string path)
         {
             ArgumentException.ThrowIfNullOrEmpty(path);
             _ = started.Signal();
             try
             {
-                return release.Wait(Timeout);
+                return release.Wait(Timeout) ? path : null;
             }
             finally
             {
@@ -119,7 +157,7 @@ public sealed class FolderDialogRootProbeTests
             using var queued = new FolderDialogRootProbe("queued", _ =>
             {
                 queuedCalled.Set();
-                return true;
+                return "queued";
             });
             queued.Dispose();
             release.Set();
@@ -156,11 +194,11 @@ public sealed class FolderDialogRootProbeTests
 
     /// <summary>Polls without moving delivery off the test's owning thread.</summary>
     /// <param name="probe">The probe.</param>
-    /// <param name="result">Whether the root exists.</param>
+    /// <param name="result">The resolved root, if available.</param>
     /// <returns>Whether a result arrived before the deadline.</returns>
-    private static bool WaitForResult(FolderDialogRootProbe probe, out bool result)
+    private static bool WaitForResult(FolderDialogRootProbe probe, out string? result)
     {
-        var found = false;
+        string? found = null;
         var ready = SpinWait.SpinUntil(() => probe.TryTake(out found), Timeout);
         result = found;
         return ready;

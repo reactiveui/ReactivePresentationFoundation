@@ -75,7 +75,7 @@ public sealed class FolderDialogPreflightTests
             Environment.CurrentDirectory = directory.FullName;
             var snapshot = FolderDialogPreflightSnapshot.Capture(null, string.Empty, string.Empty, null, root: "root");
             Environment.CurrentDirectory = later.FullName;
-            await Assert.That(snapshot.ResolveRoot("root")).IsEqualTo(Path.Combine(directory.FullName, "root"));
+            await Assert.That(snapshot.AnchorRoot("root")).IsEqualTo(Path.Combine(directory.FullName, "root"));
             using var preflight = new FolderDialogPreflight(snapshot, new FolderDialogHistory());
             await Assert.That(preflight.TryTake(out var result)).IsTrue();
             await Assert.That(result).IsNotNull();
@@ -95,13 +95,13 @@ public sealed class FolderDialogPreflightTests
         var expected = new IOException("root base directory unavailable");
         string Fail() => throw expected;
         var relative = FolderDialogPreflightSnapshot.Capture(null, string.Empty, string.Empty, null, getCurrentDirectory: Fail, root: "root");
-        await Assert.That(() => relative.ResolveRoot("root")).Throws<IOException>();
-        await Assert.That(relative.ResolveRoot(null)).IsNull();
+        await Assert.That(() => relative.AnchorRoot("root")).Throws<IOException>();
+        await Assert.That(relative.AnchorRoot(null)).IsNull();
         var absolute = Path.GetFullPath("root");
-        await Assert.That(relative.ResolveRoot(absolute)).IsEqualTo(absolute);
+        await Assert.That(relative.AnchorRoot(absolute)).IsEqualTo(absolute);
         var rootOnly = FolderDialogPreflightSnapshot.Capture(null, string.Empty, string.Empty, null, getCurrentDirectory: Fail, root: absolute);
         await Assert.That(rootOnly.CurrentDirectoryError).IsNull();
-        await Assert.That(rootOnly.ResolveRoot(absolute)).IsEqualTo(absolute);
+        await Assert.That(rootOnly.AnchorRoot(absolute)).IsEqualTo(absolute);
     }
 
     /// <summary>History priority precedes ordered place resolution and completion is consumed once.</summary>
