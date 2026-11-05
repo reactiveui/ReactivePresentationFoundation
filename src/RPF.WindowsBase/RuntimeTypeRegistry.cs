@@ -4,6 +4,7 @@
 
 using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
+using System.Reflection;
 using System.Runtime.CompilerServices;
 
 namespace RPF;
@@ -21,6 +22,9 @@ public static class RuntimeTypeRegistry
 
     /// <summary>Retains the public methods used by the default binding parser.</summary>
     private static readonly ConcurrentDictionary<Type, ConversionType> ConversionTypes = new();
+
+    /// <summary>Retains public CLR property metadata for registered binding source types.</summary>
+    private static readonly ConcurrentDictionary<Type, PropertyLookupType> PropertyLookupTypes = new();
 
     /// <summary>Registers the bounded built-in conversion set only when reflection is unavailable.</summary>
     static RuntimeTypeRegistry()
@@ -161,6 +165,32 @@ public static class RuntimeTypeRegistry
         return TypeDescriptor.GetPropertiesFromRegisteredType(instance);
     }
 
+    /// <summary>Preserves public CLR properties for registered-only binding lookup.</summary>
+    /// <param name="type">The exact runtime type used as a binding path owner.</param>
+    public static void RegisterPropertyLookup([DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties)] Type type)
+    {
+        ArgumentNullException.ThrowIfNull(type);
+        _ = PropertyLookupTypes.TryAdd(type, new(type));
+    }
+
+    /// <summary>Looks up a public CLR property using the supported discovery path.</summary>
+    /// <param name="type">The exact runtime type.</param>
+    /// <param name="name">The case-sensitive property name.</param>
+    /// <returns>The reflected property, or null if it is absent.</returns>
+    public static PropertyInfo? GetPublicProperty(Type type, string name)
+    {
+        ArgumentNullException.ThrowIfNull(type);
+        ArgumentNullException.ThrowIfNull(name);
+        if (ReflectionFallbackEnabled)
+        {
+            return GetPublicPropertyWithReflection(type, name);
+        }
+
+        return PropertyLookupTypes.TryGetValue(type, out var registration)
+            ? registration.Type.GetProperty(name)
+            : throw new RuntimeTypeRegistrationException($"Type '{type}' needs RPF.RuntimeTypeRegistry.RegisterPropertyLookup(typeof(T)) before Native AOT CLR property lookup.");
+    }
+
     /// <summary>Gets the preserved type metadata needed to find public Parse overloads.</summary>
     /// <param name="type">The parsing target type.</param>
     /// <returns>The registered type, with public methods preserved.</returns>
@@ -190,11 +220,27 @@ public static class RuntimeTypeRegistry
         _ = ConversionTypes.TryAdd(type, new(type, registerProvider));
     }
 
+    /// <summary>Performs legacy CLR property discovery when reflection fallback is enabled.</summary>
+    /// <param name="type">The runtime type.</param>
+    /// <param name="name">The property name.</param>
+    /// <returns>The property, or null.</returns>
+    [RequiresUnreferencedCode("CLR property lookup requires preserved public properties.")]
+    private static PropertyInfo? GetPublicPropertyWithReflection(Type type, string name) => type.GetProperty(name);
+
     /// <summary>Creates an actionable error for a missing conversion registration.</summary>
     /// <param name="type">The missing type.</param>
     /// <returns>The registration exception.</returns>
     private static RuntimeTypeRegistrationException MissingConverter(Type type) =>
         new($"Type '{type}' needs RPF.RuntimeTypeRegistration<T>.RegisterConverter() before Native AOT conversion.");
+
+    /// <summary>Retains an annotated runtime type without widening converter registration requirements.</summary>
+    /// <param name="type">The exact preserved type.</param>
+    private sealed class PropertyLookupType([DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties)] Type type)
+    {
+        /// <summary>Gets the preserved type.</summary>
+        [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties)]
+        internal Type Type { get; } = type;
+    }
 
     /// <summary>Stores annotated type metadata without losing the public-method preservation contract.</summary>
     /// <param name="type">The preserved conversion type.</param>

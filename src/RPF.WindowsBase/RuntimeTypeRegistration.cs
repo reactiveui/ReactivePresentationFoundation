@@ -19,5 +19,6 @@ public static class RuntimeTypeRegistration<
     {
         TypeDescriptor.RegisterType<T>();
         RuntimeTypeRegistry.RegisterParsingType(typeof(T), static () => TypeDescriptor.RegisterType<T>());
+        RuntimeTypeRegistry.RegisterPropertyLookup(typeof(T));
     }
 }

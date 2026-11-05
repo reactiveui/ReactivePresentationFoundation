@@ -56,7 +56,7 @@ internal sealed partial class BindingValueObserver
         var accessor = _pathOwnerTypes[index] == source.GetType() && _pathProperties[index] is not PropertyDescriptor
             ? _pathProperties[index]
             : ResolveParameterAccessor(index);
-        return step.DrillIn == PathDrillIn.Always || (accessor is null && source.GetType().GetProperty(step.Name) is null);
+        return step.DrillIn == PathDrillIn.Always || (accessor is null && RPF.RuntimeTypeRegistry.GetPublicProperty(source.GetType(), step.Name) is null);
     }
 
     /// <summary>Unwraps a CollectionViewSource unless the binding requests its object directly.</summary>

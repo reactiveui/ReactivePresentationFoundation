@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
+using System.Reflection;
 using RPF;
 
 namespace AnimationConverterAot;
@@ -17,15 +18,61 @@ public sealed class PropertyDescriptorTests
     /// <summary>The value returned by the provider-defined property.</summary>
     private const string Provided = "provided";
 
+    /// <summary>Registered CLR lookup retains public and static properties without consulting providers.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task RegisteredClrPropertyLookupUsesClrMetadata()
+    {
+        RuntimeTypeRegistry.RegisterPropertyLookup(typeof(ClrModel));
+        var property = RuntimeTypeRegistry.GetPublicProperty(typeof(ClrModel), nameof(ClrModel.Name));
+        var staticProperty = RuntimeTypeRegistry.GetPublicProperty(typeof(ClrModel), nameof(ClrModel.StaticName));
+        await Assert.That(property!.GetValue(new ClrModel())).IsEqualTo("instance");
+        await Assert.That(staticProperty!.GetValue(null)).IsEqualTo("static");
+        await Assert.That(RuntimeTypeRegistry.GetPublicProperty(typeof(ClrModel), "NoSuchProperty123")).IsNull();
+        await Assert.That(RuntimeTypeRegistry.GetPublicProperty(typeof(ClrModel), "name")).IsNull();
+        TypeDescriptor.RegisterType<ClrModel>();
+        var provider = new ProbeProvider();
+        TypeDescriptor.AddProvider(provider, typeof(ClrModel));
+        try
+        {
+            await Assert.That(RuntimeTypeRegistry.GetPublicProperty(typeof(ClrModel), nameof(ClrModel.Name))).IsNotNull();
+            await Assert.That(RuntimeTypeRegistry.GetPublicProperty(typeof(ClrModel), VirtualProperty)).IsNull();
+        }
+        finally
+        {
+            TypeDescriptor.RemoveProvider(provider, typeof(ClrModel));
+        }
+
+        RuntimeTypeRegistry.RegisterPropertyLookup(typeof(AmbiguousIndexers));
+        await Assert.That(static () => RuntimeTypeRegistry.GetPublicProperty(typeof(AmbiguousIndexers), "Item")).Throws<AmbiguousMatchException>();
+    }
+
+    /// <summary>Registered-only CLR lookup reports missing metadata instead of guessing.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task UnregisteredClrPropertyReportsMissingMetadata()
+    {
+        if (RuntimeTypeRegistry.ReflectionFallbackEnabled)
+        {
+            await Assert.That(RuntimeTypeRegistry.GetPublicProperty(typeof(UnregisteredClrModel), nameof(UnregisteredClrModel.Name))).IsNotNull();
+            return;
+        }
+
+        await Assert.That(static () => RuntimeTypeRegistry.GetPublicProperty(typeof(UnregisteredClrModel), nameof(UnregisteredClrModel.Name)))
+            .Throws<RuntimeTypeRegistrationException>();
+    }
+
     /// <summary>A registered instance can be inspected without a prior type-provider lookup.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     public async Task RegisteredInstancePropertiesAreAvailable()
     {
+        const string Registered = "registered";
         RuntimeTypeRegistration<SimpleModel>.RegisterConverter();
-        var model = new SimpleModel { Name = "registered" };
+        var model = new SimpleModel { Name = Registered };
         var property = RuntimeTypeRegistry.GetPropertiesForInstance(model)[nameof(SimpleModel.Name)];
-        await Assert.That(property!.GetValue(model)).IsEqualTo("registered");
+        await Assert.That(property!.GetValue(model)).IsEqualTo(Registered);
+        await Assert.That(RuntimeTypeRegistry.GetPublicProperty(typeof(SimpleModel), nameof(SimpleModel.Name))!.GetValue(model)).IsEqualTo(Registered);
     }
 
     /// <summary>Registered reflection metadata remains usable through the current provider.</summary>
@@ -77,6 +124,37 @@ public sealed class PropertyDescriptorTests
     {
         /// <summary>Gets or sets its name.</summary>
         public string Name { get; set; } = string.Empty;
+    }
+
+    /// <summary>A type registered only for CLR property lookup.</summary>
+    public sealed class ClrModel
+    {
+        /// <summary>Gets a static property.</summary>
+        public static string StaticName => "static";
+
+        /// <summary>Gets an instance property.</summary>
+        public string Name => "instance";
+    }
+
+    /// <summary>A CLR type with overloaded default properties.</summary>
+    public sealed class AmbiguousIndexers
+    {
+        /// <summary>Gets an integer-indexed value.</summary>
+        /// <param name="index">The numeric index.</param>
+        /// <returns>The integer value passed to the indexer.</returns>
+        public int this[int index] => index;
+
+        /// <summary>Gets a string-indexed value.</summary>
+        /// <param name="index">The text index.</param>
+        /// <returns>The string value passed to the indexer.</returns>
+        public string this[string index] => index;
+    }
+
+    /// <summary>A type intentionally omitted from the CLR property registry.</summary>
+    public sealed class UnregisteredClrModel
+    {
+        /// <summary>Gets a property that must not be discovered without registration.</summary>
+        public string Name => "unregistered";
     }
 
     /// <summary>Provides an instance-specific descriptor for either discovery mode.</summary>

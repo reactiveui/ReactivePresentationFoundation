@@ -30,6 +30,42 @@ public sealed class BindingCurrentItemTests
     /// <summary>The collection size after insertion.</summary>
     private const int AddedCount = 3;
 
+    /// <summary>Registered collection CLR properties retain precedence over currency.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [NotInParallel]
+    public async Task RegisteredCollectionPropertyPrecedesCurrentItem()
+    {
+        const string SwitchName = "RPF.ReflectionFallbackEnabled";
+        var source = new ObservableCollection<TextBlock> { new() { Text = FirstText }, new() { Text = SecondText } };
+        var target = new ContentControl();
+        var view = new CurrencyView([new TextBlock { Text = FirstText }, new TextBlock { Text = SecondText }]);
+        var textTarget = new TextBlock();
+        var slashTarget = new TextBlock();
+        var previous = AppContext.TryGetSwitch(SwitchName, out var enabled) ? enabled : RuntimeFeature.IsDynamicCodeSupported;
+        RPF.RuntimeTypeRegistry.RegisterPropertyLookup(typeof(ObservableCollection<TextBlock>));
+        RPF.RuntimeTypeRegistry.RegisterPropertyLookup(typeof(TextBlock));
+        AppContext.SetSwitch(SwitchName, false);
+        try
+        {
+            using var expression = target.SetBinding(ContentControl.ContentProperty, new Binding("Count") { Source = source });
+            await Assert.That(target.Content).IsEqualTo(InitialCount);
+            source.Add(new());
+            await Assert.That(target.Content).IsEqualTo(AddedCount);
+            using var explicitCurrent = slashTarget.SetBinding(TextBlock.TextProperty, new Binding($"/{nameof(TextBlock.Text)}") { Source = view });
+            await Assert.That(slashTarget.Text).IsEqualTo(FirstText);
+            RPF.RuntimeTypeRegistry.RegisterPropertyLookup(typeof(CurrencyView));
+            using var current = textTarget.SetBinding(TextBlock.TextProperty, new Binding("Text") { Source = view });
+            await Assert.That(textTarget.Text).IsEqualTo(FirstText);
+            _ = view.MoveCurrentToNext();
+            await Assert.That(textTarget.Text).IsEqualTo(SecondText);
+        }
+        finally
+        {
+            AppContext.SetSwitch(SwitchName, previous);
+        }
+    }
+
     /// <summary>An unprefixed first member resolves against the current item when the source lacks that member.</summary>
     /// <param name="path">The implicit or explicit current-item path.</param>
     /// <returns>The assertion task.</returns>
