@@ -24,6 +24,21 @@ public sealed class NullableRegistrationTests
     /// <summary>The external collection metadata property.</summary>
     private const string LabelProperty = "Label";
 
+    /// <summary>Gets or sets the number of constructed owner initializations.</summary>
+    public static int DynamicOwnerInitializations { get; set; }
+
+    /// <summary>Dynamic owner and converter arguments resolve through their object runtime identities.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task DynamicOwnerAndConverterAreRegistered()
+    {
+        await Assert.That(RPF.RuntimeTypeRegistry.ReflectionFallbackEnabled).IsFalse();
+        await Assert.That(DynamicOwnerInitializations).IsEqualTo(0);
+        RPF.RuntimeTypeRegistry.EnsureInitialized(typeof(DynamicOwner<object>));
+        await Assert.That(DynamicOwnerInitializations).IsEqualTo(1);
+        await Assert.That(RPF.RuntimeTypeRegistry.TryGetRegisteredParsingType(typeof(DynamicParsed<object>), out _)).IsTrue();
+    }
+
     /// <summary>Dynamic source types retain runtime-equivalent property metadata under Native AOT.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
@@ -131,6 +146,40 @@ public sealed class NullableRegistrationTests
         await Assert.That(DefaultValueConverter.ConvertBack(null, typeof(ConvertedValue?), culture)).IsNull();
         await Assert.That(DefaultValueConverter.Convert("invalid", typeof(ParsedValue?), culture)).IsSameReferenceAs(DependencyProperty.UnsetValue);
         await Assert.That(DefaultValueConverter.ConvertBack("invalid", typeof(ConvertedValue?), culture)).IsSameReferenceAs(DependencyProperty.UnsetValue);
+    }
+
+    /// <summary>A generic owner reached through its constructed base.</summary>
+    /// <typeparam name="T">The owner argument.</typeparam>
+    public class DynamicOwner<T> : DependencyObject
+    {
+        /// <summary>Initializes this constructed owner on demand.</summary>
+        static DynamicOwner() => DynamicOwnerInitializations++;
+
+        /// <summary>Gets the owner argument.</summary>
+        public Type Argument => typeof(T);
+    }
+
+    /// <summary>Causes discovery of the dynamic owner.</summary>
+    public sealed class DynamicOwnerUse : DynamicOwner<dynamic>;
+
+    /// <summary>A parsing type whose argument is discovered through a property.</summary>
+    /// <typeparam name="T">The parsing type argument.</typeparam>
+    public sealed class DynamicParsed<T>
+    {
+        /// <summary>Gets or sets the parsed value.</summary>
+        public T? Value { get; set; }
+
+        /// <summary>Parses a fixture value.</summary>
+        /// <param name="text">The input text.</param>
+        /// <returns>A new parsed value.</returns>
+        public static DynamicParsed<T> Parse(string text) => new();
+    }
+
+    /// <summary>Causes discovery of the constructed parsing type.</summary>
+    public sealed class DynamicConversionUse
+    {
+        /// <summary>Gets or sets the converter target.</summary>
+        public DynamicParsed<dynamic> Value { get; set; } = new();
     }
 
     /// <summary>Distinguishes a provider installed after generated registration.</summary>

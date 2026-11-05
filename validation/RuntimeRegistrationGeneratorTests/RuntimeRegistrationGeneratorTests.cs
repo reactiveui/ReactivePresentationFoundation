@@ -14,6 +14,12 @@ public sealed class RuntimeRegistrationGeneratorTests
     /// <summary>The generated registration for the external enum.</summary>
     private const string ChoiceRegistration = "RuntimeTypeRegistration<global::External.Choice>";
 
+    /// <summary>The trusted platform assemblies data key.</summary>
+    private const string TrustedAssemblies = "TRUSTED_PLATFORM_ASSEMBLIES";
+
+    /// <summary>The implicit global reference alias.</summary>
+    private const string GlobalAlias = "global";
+
     /// <summary>The diagnostic for an inaccessible generated registration.</summary>
     private const string ExplicitRegistrationDiagnostic = "RPFAOT001";
 
@@ -244,7 +250,7 @@ public sealed class RuntimeRegistrationGeneratorTests
     [Test]
     public async Task ExternOnlyBindingSourceDoesNotEmitInvalidGlobalReference()
     {
-        var paths = ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!).Split(Path.PathSeparator);
+        var paths = ((string)AppContext.GetData(TrustedAssemblies)!).Split(Path.PathSeparator);
         List<MetadataReference> references = [];
         foreach (var path in paths)
         {
@@ -325,6 +331,93 @@ public sealed class RuntimeRegistrationGeneratorTests
         await Assert.That(result.Errors).IsEqualTo(string.Empty);
         await Assert.That(result.Source.Contains("typeof(global::Owner<global::System.Collections.Generic.List<int[]>>)", StringComparison.Ordinal)).IsTrue();
         await Assert.That(result.Source.Contains("typeof(global::Derived)", StringComparison.Ordinal)).IsTrue();
+    }
+
+    /// <summary>Dynamic owner and converter arguments are emitted using their runtime identity.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task DynamicOwnerAndConverterUseRuntimeTypes()
+    {
+        const int ExpectedSplitCount = 2;
+        var result = Generate("""
+            public class Owner<T> : System.Windows.DependencyObject { }
+            public class Derived : Owner<dynamic> { }
+            public class Other : Owner<object> { }
+            public class Consumer
+            {
+                public External.GenericValue<dynamic> First { get; set; }
+                public External.GenericValue<object> Second { get; set; }
+            }
+            """);
+        await Assert.That(result.Errors).IsEqualTo(string.Empty);
+        await Assert.That(result.Source.Split("RegisterInitializer(typeof(global::Owner<object>))").Length).IsEqualTo(ExpectedSplitCount);
+        await Assert.That(result.Source.Split("RuntimeTypeRegistration<global::External.GenericValue<object>>.RegisterConverter()").Length).IsEqualTo(ExpectedSplitCount);
+    }
+
+    /// <summary>Aliased converter targets must not produce invalid or incorrectly bound global names.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task AliasedConvertersPreserveTypeIdentity()
+    {
+        const string Registration = "RuntimeTypeRegistration<global::Choice>";
+        var paths = ((string)AppContext.GetData(TrustedAssemblies)!).Split(Path.PathSeparator);
+        List<MetadataReference> references = [];
+        foreach (var path in paths)
+        {
+            references.Add(MetadataReference.CreateFromFile(path));
+        }
+
+        var contracts = CSharpCompilation.Create("GeneratorContracts", [CSharpSyntaxTree.ParseText(Contracts)], references, new(OutputKind.DynamicallyLinkedLibrary));
+        await using var contractImage = new MemoryStream();
+        if (!contracts.Emit(contractImage).Success)
+        {
+            throw new InvalidOperationException("The test contracts did not compile.");
+        }
+
+        references.Add(MetadataReference.CreateFromImage(contractImage.ToArray()));
+        var external = CSharpCompilation.Create(
+            "AliasedConverters",
+            [CSharpSyntaxTree.ParseText("public enum Choice { First } public enum RpfRegistrationIdentityProbe { First } public class AliasedOwner : System.Windows.DependencyObject { }")],
+            references,
+            new(OutputKind.DynamicallyLinkedLibrary));
+        await using var image = new MemoryStream();
+        if (!external.Emit(image).Success)
+        {
+            throw new InvalidOperationException("The aliased test assembly did not compile.");
+        }
+
+        const string Consumer = "extern alias only; public class Consumer { public only::Choice Value; }";
+        var aliasOnly = Generate(Consumer, MetadataReference.CreateFromImage(image.ToArray(), new(aliases: ["only"])));
+        await Assert.That(aliasOnly.Errors).IsEqualTo(string.Empty);
+        await Assert.That(aliasOnly.Source.Contains(Registration, StringComparison.Ordinal)).IsFalse();
+        await Assert.That(Array.Exists(aliasOnly.Diagnostics, static diagnostic => diagnostic.Id == ExplicitRegistrationDiagnostic)).IsTrue();
+        var diagnostic = Array.Find(aliasOnly.Diagnostics, static item => item.Id == ExplicitRegistrationDiagnostic)!;
+        await Assert.That(diagnostic.Location.IsInSource).IsTrue();
+        await Assert.That((await diagnostic.Location.SourceTree!.GetTextAsync()).ToString(diagnostic.Location.SourceSpan)).IsEqualTo("Consumer");
+
+        var owner = Generate("extern alias only; public class Derived : only::AliasedOwner { }", MetadataReference.CreateFromImage(image.ToArray(), new(aliases: ["only"])));
+        await Assert.That(owner.Errors).IsEqualTo(string.Empty);
+        await Assert.That(owner.Source.Contains("RegisterInitializer(typeof(global::AliasedOwner))", StringComparison.Ordinal)).IsFalse();
+        await Assert.That(owner.Source.Contains("RegisterInitializer(typeof(global::Derived))", StringComparison.Ordinal)).IsTrue();
+        await Assert.That(Array.Exists(owner.Diagnostics, static item => item.Id == ExplicitRegistrationDiagnostic && item.Location.IsInSource)).IsTrue();
+
+        var reference = MetadataReference.CreateFromImage(image.ToArray(), new(aliases: [GlobalAlias, "only"]));
+        var unique = Generate(Consumer, reference);
+        await Assert.That(unique.Errors).IsEqualTo(string.Empty);
+        await Assert.That(unique.Source.Contains(Registration, StringComparison.Ordinal)).IsTrue();
+        var probeCollision = Generate("public class Consumer { public RpfRegistrationIdentityProbe Value; }", reference);
+        await Assert.That(probeCollision.Errors).IsEqualTo(string.Empty);
+        await Assert.That(probeCollision.Source.Contains("RuntimeTypeRegistration<global::RpfRegistrationIdentityProbe>", StringComparison.Ordinal)).IsTrue();
+        var fileLocal = Generate("extern alias only; file class Choice { } public class Consumer { public only::Choice Value; }", reference);
+        await Assert.That(fileLocal.Errors).IsEqualTo(string.Empty);
+        await Assert.That(fileLocal.Source.Contains(Registration, StringComparison.Ordinal)).IsTrue();
+        await VerifyProbePathCollision(reference);
+        var collision = Generate("extern alias only; public class Choice { } public class Consumer { public only::Choice Value; }", reference);
+        await Assert.That(collision.Errors).IsEqualTo(string.Empty);
+        await Assert.That(collision.Source.Contains(Registration, StringComparison.Ordinal)).IsFalse();
+        await Assert.That(Array.Exists(collision.Diagnostics, static diagnostic => diagnostic.Id == ExplicitRegistrationDiagnostic)).IsTrue();
+
+        await VerifyReusedSourceTree(references);
     }
 
     /// <summary>Dictionary keys nested in declared collection shapes retain their converter registration.</summary>
@@ -584,13 +677,39 @@ public sealed class RuntimeRegistrationGeneratorTests
         await Assert.That(result.Source.Contains("RuntimeTypeRegistration<global::StackParsed>", StringComparison.Ordinal)).IsFalse();
     }
 
+    /// <summary>A consumer path matching the probe path must not affect generated scope.</summary>
+    /// <param name="reference">The external assembly reference.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    private static async Task VerifyProbePathCollision(MetadataReference reference)
+    {
+        var probePath = CSharpSyntaxTree.ParseText("file class Choice { }", path: "RpfRuntimeIdentityProbe.g.cs");
+        var result = Generate("extern alias only; public class Consumer { public only::Choice Value; }", reference, additionalTree: probePath);
+        await Assert.That(result.Errors).IsEqualTo(string.Empty);
+        await Assert.That(result.Source.Contains("RuntimeTypeRegistration<global::Choice>", StringComparison.Ordinal)).IsTrue();
+    }
+
+    /// <summary>Distinct assemblies may refer to declarations from the same syntax tree.</summary>
+    /// <param name="references">Platform and contract references.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    private static async Task VerifyReusedSourceTree(List<MetadataReference> references)
+    {
+        var sharedTree = CSharpSyntaxTree.ParseText("public enum SharedChoice { First }");
+        var sharedExternal = CSharpCompilation.Create("SharedExternal", [sharedTree], references, new(OutputKind.DynamicallyLinkedLibrary));
+        var reusedTree = Generate(
+            "extern alias only; public class Consumer { public only::SharedChoice Value; }",
+            sharedExternal.ToMetadataReference(aliases: [GlobalAlias, "only"]),
+            additionalTree: sharedTree);
+        await Assert.That(reusedTree.Errors).IsEqualTo(string.Empty);
+        await Assert.That(Array.Exists(reusedTree.Diagnostics, static item => item.Id == ExplicitRegistrationDiagnostic && item.Location.IsInSource)).IsTrue();
+    }
+
     /// <summary>Checks both unambiguous and conflicting global names for an aliased assembly.</summary>
     /// <param name="image">The external test assembly.</param>
     /// <param name="secondImage">A second assembly with the same metadata name.</param>
     /// <returns>The asynchronous assertions.</returns>
     private static async Task VerifyGlobalAlias(byte[] image, byte[] secondImage)
     {
-        var globalReference = MetadataReference.CreateFromImage(image, new(aliases: ["global", "only"]));
+        var globalReference = MetadataReference.CreateFromImage(image, new(aliases: [GlobalAlias, "only"]));
         var unique = Generate(AliasedConsumerSource, globalReference);
         await Assert.That(unique.Errors).IsEqualTo(string.Empty);
         await Assert.That(unique.Source.Contains(AliasedRegistration, StringComparison.Ordinal)).IsTrue();
@@ -625,7 +744,7 @@ public sealed class RuntimeRegistrationGeneratorTests
     /// <returns>The asynchronous assertions.</returns>
     private static async Task VerifyNamespaceCollision(byte[] image)
     {
-        var reference = MetadataReference.CreateFromImage(image, new(aliases: ["global", "only"]));
+        var reference = MetadataReference.CreateFromImage(image, new(aliases: [GlobalAlias, "only"]));
         var result = Generate(
             """
             extern alias only;
@@ -645,10 +764,15 @@ public sealed class RuntimeRegistrationGeneratorTests
     /// <param name="source">The application declarations.</param>
     /// <param name="additionalReference">An optional aliased external assembly.</param>
     /// <param name="secondReference">An optional second external assembly.</param>
+    /// <param name="additionalTree">An optional source tree reused by an external compilation.</param>
     /// <returns>The generated source, diagnostics and compilation errors.</returns>
-    private static (string Source, Diagnostic[] Diagnostics, string Errors) Generate(string source, MetadataReference? additionalReference = null, MetadataReference? secondReference = null)
+    private static (string Source, Diagnostic[] Diagnostics, string Errors) Generate(
+        string source,
+        MetadataReference? additionalReference = null,
+        MetadataReference? secondReference = null,
+        SyntaxTree? additionalTree = null)
     {
-        var paths = ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!).Split(Path.PathSeparator);
+        var paths = ((string)AppContext.GetData(TrustedAssemblies)!).Split(Path.PathSeparator);
         List<MetadataReference> references = [];
         foreach (var path in paths)
         {
@@ -668,19 +792,14 @@ public sealed class RuntimeRegistrationGeneratorTests
         }
 
         references.Add(MetadataReference.CreateFromImage(contractStream.ToArray()));
-        if (additionalReference is not null)
-        {
-            references.Add(additionalReference);
-        }
+        AddReference(references, additionalReference);
+        AddReference(references, secondReference);
 
-        if (secondReference is not null)
-        {
-            references.Add(secondReference);
-        }
+        List<SyntaxTree> treesToCompile = additionalTree is null ? [CSharpSyntaxTree.ParseText(source)] : [CSharpSyntaxTree.ParseText(source), additionalTree];
 
         var compilation = CSharpCompilation.Create(
             "GeneratorConsumer",
-            [CSharpSyntaxTree.ParseText(source)],
+            treesToCompile,
             references,
             new(OutputKind.DynamicallyLinkedLibrary));
         GeneratorDriver driver = CSharpGeneratorDriver.Create(new RuntimeRegistrationGenerator().AsSourceGenerator());
@@ -711,5 +830,18 @@ public sealed class RuntimeRegistrationGeneratorTests
         var generated = string.Join(Environment.NewLine, trees);
         var errors = string.Join(Environment.NewLine, errorMessages);
         return (generated, diagnostics.ToArray(), errors);
+    }
+
+    /// <summary>Adds an optional reference to the consumer compilation.</summary>
+    /// <param name="references">The consumer references.</param>
+    /// <param name="reference">The optional reference.</param>
+    private static void AddReference(List<MetadataReference> references, MetadataReference? reference)
+    {
+        if (reference is null)
+        {
+            return;
+        }
+
+        references.Add(reference);
     }
 }
