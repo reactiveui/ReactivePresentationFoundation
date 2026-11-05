@@ -18,6 +18,9 @@ internal sealed partial class BindingValueObserver
     /// <summary>Distinguishes a preceding null item from an unavailable occurrence.</summary>
     private bool _hasPreviousData;
 
+    /// <summary>Retains the explicit ancestor source selected when this observer first attaches successfully.</summary>
+    private DependencyObject? _ancestorSource;
+
     /// <summary>Selects visual ancestry before falling back to logical ownership.</summary>
     /// <param name="element">The child whose parent is required.</param>
     /// <returns>The current relative-source parent.</returns>
@@ -79,13 +82,28 @@ internal sealed partial class BindingValueObserver
             };
         }
 
-        RefreshRelativeScopes();
         if (relative.Mode == RelativeSourceMode.FindAncestor)
         {
             SetRelativeItems(null);
-            return FindRelativeAncestor(relative);
+            if (_ancestorSource is not null)
+            {
+                return _ancestorSource;
+            }
+
+            var ancestor = FindRelativeAncestor(relative);
+            if (ancestor is not null)
+            {
+                // WPF attaches its path worker to this explicit source, independently of later tree changes.
+                _ancestorSource = ancestor;
+                ClearRelativeScopes();
+                return ancestor;
+            }
+
+            RefreshRelativeScopes();
+            return null;
         }
 
+        RefreshRelativeScopes();
         return FindPreviousData();
     }
 

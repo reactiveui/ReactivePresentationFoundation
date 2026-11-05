@@ -16,10 +16,10 @@ public sealed class RelativeSourceAuthorityTests
     /// <summary>The container realization extent.</summary>
     private const double LayoutExtent = 200;
 
-    /// <summary>Rejects a captured old getter value after a nested ancestor replacement.</summary>
+    /// <summary>Retains the selected ancestor and its captured getter value after reparenting.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task GetterReparentingKeepsNestedAncestorWinner()
+    public async Task GetterReparentingRetainsSelectedAncestor()
     {
         var target = new Border();
         var oldOwner = new SourceBorder { Value = OriginalValue, Child = target };
@@ -34,8 +34,8 @@ public sealed class RelativeSourceAuthorityTests
             newOwner.Child = target;
         };
         expression.UpdateTarget();
-        await Assert.That(target.Height).IsEqualTo(WinnerValue);
-        await Assert.That(((BindingExpression)expression).DataItem).IsSameReferenceAs(newOwner);
+        await Assert.That(target.Height).IsEqualTo(OriginalValue);
+        await Assert.That(((BindingExpression)expression).DataItem).IsSameReferenceAs(oldOwner);
         expression.Dispose();
     }
 

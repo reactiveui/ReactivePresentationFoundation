@@ -22,10 +22,10 @@ public sealed class RelativeSourceCleanupAuthorityTests
     /// <summary>The actual three-layer path with independent notified branch and leaf owners.</summary>
     private const string ThreeLayerPath = $"{nameof(SourceOwner.Node)}.{nameof(SourceNode.Next)}.{nameof(SourceNode.Value)}";
 
-    /// <summary>Stops obsolete cleanup before a later layer installed by a nested refresh.</summary>
+    /// <summary>Reparenting during cleanup retains the attached ancestor's replacement path.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task ThreeLayerRemovalPreservesNestedLeafSubscription()
+    public async Task ThreeLayerRemovalRetainsAttachedAncestorReplacementPath()
     {
         var target = new Border();
         var originalLeaf = new SourceNode { Value = OriginalValue };
@@ -35,25 +35,31 @@ public sealed class RelativeSourceCleanupAuthorityTests
         var first = new SourceOwner { Node = originalBranch, Child = target };
         var second = new SourceOwner { Node = winnerBranch };
         var expression = Attach(target, ThreeLayerPath);
-        first.Node = new() { Next = new() { Value = LaterValue } };
+        var replacementLeaf = new SourceNode { Value = LaterValue };
+        var replacementBranch = new SourceNode { Next = replacementLeaf };
+        first.Node = replacementBranch;
         originalBranch.OnRemove = () => Move(first, second, target);
         expression.UpdateTarget();
-        await Assert.That(target.Height).IsEqualTo(WinnerValue);
+        await Assert.That(target.Height).IsEqualTo(LaterValue);
         await Assert.That(originalBranch.SubscriberCount).IsEqualTo(0);
         await Assert.That(originalLeaf.SubscriberCount).IsEqualTo(0);
-        await Assert.That(winnerBranch.SubscriberCount).IsEqualTo(1);
-        await Assert.That(winnerLeaf.SubscriberCount).IsEqualTo(1);
-        winnerLeaf.Write(LaterValue);
-        await Assert.That(target.Height).IsEqualTo(LaterValue);
+        await Assert.That(winnerBranch.SubscriberCount).IsEqualTo(0);
+        await Assert.That(winnerLeaf.SubscriberCount).IsEqualTo(0);
+        await Assert.That(replacementBranch.SubscriberCount).IsEqualTo(1);
+        await Assert.That(replacementLeaf.SubscriberCount).IsEqualTo(1);
+        replacementLeaf.Write(OriginalValue);
+        await Assert.That(target.Height).IsEqualTo(OriginalValue);
         expression.Dispose();
         await Assert.That(winnerBranch.SubscriberCount).IsEqualTo(0);
         await Assert.That(winnerLeaf.SubscriberCount).IsEqualTo(0);
+        await Assert.That(replacementBranch.SubscriberCount).IsEqualTo(0);
+        await Assert.That(replacementLeaf.SubscriberCount).IsEqualTo(0);
     }
 
-    /// <summary>Prevents later outer cleanup layers from retiring newly installed nested subscriptions.</summary>
+    /// <summary>Removing a target retains its source until explicit clearing and reattachment.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task RootRemovalCannotClearNestedRemainingLayer()
+    public async Task RootRemovalRetainsAttachedSourceUntilReattachment()
     {
         var target = new Border();
         var original = new SourceNode { Value = OriginalValue };
@@ -63,6 +69,13 @@ public sealed class RelativeSourceCleanupAuthorityTests
         var expression = Attach(target);
         first.OnRemove = () => Move(first, second, target);
         first.Child = null;
+        await Assert.That(target.Height).IsEqualTo(OriginalValue);
+        await Assert.That(first.SubscriberCount).IsEqualTo(1);
+        await Assert.That(original.SubscriberCount).IsEqualTo(1);
+        await Assert.That(second.SubscriberCount).IsEqualTo(0);
+        await Assert.That(winner.SubscriberCount).IsEqualTo(0);
+        BindingOperations.ClearBinding(target, FrameworkElement.HeightProperty);
+        expression = Attach(target);
         await Assert.That(target.Height).IsEqualTo(WinnerValue);
         await Assert.That(first.SubscriberCount).IsEqualTo(0);
         await Assert.That(original.SubscriberCount).IsEqualTo(0);
@@ -75,10 +88,10 @@ public sealed class RelativeSourceCleanupAuthorityTests
         await Assert.That(winner.SubscriberCount).IsEqualTo(0);
     }
 
-    /// <summary>Preserves the original removal error and the nested winner's later delivery.</summary>
+    /// <summary>Preserves a removal error and recovers the attached ancestor's replacement path.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task RemovalErrorPreservesOriginalAndNestedWinner()
+    public async Task RemovalErrorPreservesOriginalAndAttachedAncestor()
     {
         var target = new Border();
         var original = new SourceNode { Value = OriginalValue };
@@ -86,7 +99,8 @@ public sealed class RelativeSourceCleanupAuthorityTests
         var first = new SourceOwner { Node = original, Child = target };
         var second = new SourceOwner { Node = winner };
         var expression = Attach(target);
-        first.Node = new() { Value = LaterValue };
+        var replacement = new SourceNode { Value = LaterValue };
+        first.Node = replacement;
         var expected = new InvalidOperationException("original removal failure");
         original.OnRemove = () =>
         {
@@ -95,17 +109,21 @@ public sealed class RelativeSourceCleanupAuthorityTests
         };
         var actual = await Assert.That(expression.UpdateTarget).Throws<InvalidOperationException>();
         await Assert.That(actual).IsSameReferenceAs(expected);
-        await Assert.That(winner.SubscriberCount).IsEqualTo(1);
-        winner.Write(LaterValue);
+        await Assert.That(winner.SubscriberCount).IsEqualTo(0);
+        expression.UpdateTarget();
+        await Assert.That(replacement.SubscriberCount).IsEqualTo(1);
         await Assert.That(target.Height).IsEqualTo(LaterValue);
+        replacement.Write(OriginalValue);
+        await Assert.That(target.Height).IsEqualTo(OriginalValue);
         expression.Dispose();
         await Assert.That(winner.SubscriberCount).IsEqualTo(0);
+        await Assert.That(replacement.SubscriberCount).IsEqualTo(0);
     }
 
-    /// <summary>Retires only a rejected add-accessor subscription after nested reparenting.</summary>
+    /// <summary>Reparenting in an add accessor keeps the attached ancestor's replacement subscription.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task AddAccessorReparentingRetainsOnlyWinnerSubscription()
+    public async Task AddAccessorReparentingRetainsAttachedAncestorSubscription()
     {
         var target = new Border();
         var original = new SourceNode { Value = OriginalValue };
@@ -117,14 +135,15 @@ public sealed class RelativeSourceCleanupAuthorityTests
         first.Node = rejected;
         rejected.OnAdd = () => Move(first, second, target);
         expression.UpdateTarget();
-        await Assert.That(target.Height).IsEqualTo(WinnerValue);
-        await Assert.That(rejected.SubscriberCount).IsEqualTo(0);
-        await Assert.That(original.SubscriberCount).IsEqualTo(0);
-        await Assert.That(winner.SubscriberCount).IsEqualTo(1);
-        winner.Write(LaterValue);
         await Assert.That(target.Height).IsEqualTo(LaterValue);
+        await Assert.That(rejected.SubscriberCount).IsEqualTo(1);
+        await Assert.That(original.SubscriberCount).IsEqualTo(0);
+        await Assert.That(winner.SubscriberCount).IsEqualTo(0);
+        rejected.Write(OriginalValue);
+        await Assert.That(target.Height).IsEqualTo(OriginalValue);
         expression.Dispose();
         await Assert.That(winner.SubscriberCount).IsEqualTo(0);
+        await Assert.That(rejected.SubscriberCount).IsEqualTo(0);
     }
 
     /// <summary>Does not revive an expression replaced from its actual subscription add accessor.</summary>

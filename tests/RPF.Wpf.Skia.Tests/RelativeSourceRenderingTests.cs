@@ -56,31 +56,45 @@ public sealed class RelativeSourceRenderingTests
         await Assert.That(after.GetPixel(InsidePixel, ExpandedPixel)).IsEqualTo(SKColors.Red);
     }
 
-    /// <summary>Checks a target moved between ancestors immediately paints the new bound width.</summary>
+    /// <summary>Checks ancestor reparenting retains painted width until the binding is attached again.</summary>
     /// <returns>The asynchronous assertion task.</returns>
     [Test]
-    public async Task AncestorReparentingChangesPaintedWidth()
+    public async Task AncestorReparentingRetainsPaintedWidthUntilReattachment()
     {
         var target = new Controls.Border { Height = SmallExtent, Background = Brushes.Blue };
         var first = new Controls.Canvas { Width = SmallExtent, Height = SurfaceExtent, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top };
         _ = first.Children.Add(target);
-        _ = BindingOperations.SetBinding(target, FrameworkElement.WidthProperty, new Binding(nameof(FrameworkElement.Width))
+        var binding = new Binding(nameof(FrameworkElement.Width))
         {
             RelativeSource = new(RelativeSourceMode.FindAncestor, typeof(Controls.Canvas), 1),
-        });
+        };
+        _ = BindingOperations.SetBinding(target, FrameworkElement.WidthProperty, binding);
         using var before = Render(first);
         var beforeBounds = target.RenderSize;
         first.Children.Remove(target);
         var second = new Controls.Canvas { Width = LargeExtent, Height = SurfaceExtent, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top };
         _ = second.Children.Add(target);
-        using var after = Render(second);
+        using var moved = Render(second);
+        var movedBounds = target.RenderSize;
+        var movedWidth = target.Width;
+        BindingOperations.ClearBinding(target, FrameworkElement.WidthProperty);
+        _ = BindingOperations.SetBinding(target, FrameworkElement.WidthProperty, binding);
+        var reboundWidth = target.Width;
+        using var rebound = Render(second);
         await Assert.That(beforeBounds).IsEqualTo(new(SmallExtent, SmallExtent));
+        await Assert.That(movedBounds).IsEqualTo(new(SmallExtent, SmallExtent));
+        await Assert.That(movedWidth).IsEqualTo(first.Width);
+        await Assert.That(reboundWidth).IsEqualTo(second.Width);
         await Assert.That(target.RenderSize).IsEqualTo(new(LargeExtent, SmallExtent));
         await Assert.That(VisualTreeHelper.GetParent(target)).IsSameReferenceAs(second);
         await Assert.That(target.Width).IsEqualTo(second.Width);
         await Assert.That(before.GetPixel(InsidePixel, InsidePixel)).IsEqualTo(SKColors.Blue);
         await Assert.That(before.GetPixel(ExpandedPixel, InsidePixel)).IsEqualTo(SKColors.White);
-        await Assert.That(after.GetPixel(ExpandedPixel, InsidePixel)).IsEqualTo(SKColors.Blue);
+        await Assert.That(moved.GetPixel(InsidePixel, InsidePixel)).IsEqualTo(SKColors.Blue);
+        await Assert.That(moved.GetPixel(ExpandedPixel, InsidePixel)).IsEqualTo(SKColors.White);
+        await Assert.That(rebound.GetPixel(InsidePixel, InsidePixel)).IsEqualTo(SKColors.Blue);
+        await Assert.That(rebound.GetPixel(ExpandedPixel, InsidePixel)).IsEqualTo(SKColors.Blue);
+        await Assert.That(rebound.GetPixel(InsidePixel, ExpandedPixel)).IsEqualTo(SKColors.White);
     }
 
     /// <summary>Checks preceding data colors are rasterized and update after a real collection replacement.</summary>
@@ -135,6 +149,7 @@ public sealed class RelativeSourceRenderingTests
     {
         root.Measure(new(SurfaceExtent, SurfaceExtent));
         root.Arrange(new(0, 0, SurfaceExtent, SurfaceExtent));
+        root.UpdateLayout();
         var bitmap = new SKBitmap(SurfaceExtent, SurfaceExtent);
         using var canvas = new SKCanvas(bitmap);
         canvas.Clear(SKColors.White);

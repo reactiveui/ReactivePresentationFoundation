@@ -19,16 +19,13 @@ public sealed class RelativeSourceGetterReentryTests
     /// <summary>The existing defensive target-transfer pass limit.</summary>
     private const int TransferLimit = 32;
 
-    /// <summary>The nested read and the explicit pending refresh read.</summary>
-    private const int WinnerReadCount = 2;
-
     /// <summary>The relative two-layer property path.</summary>
     private const string SourcePath = $"{nameof(SourceOwner.Node)}.{nameof(SourceNode.Value)}";
 
-    /// <summary>Checks the pending pass rereads the latest two-layer source without duplicating subscriptions.</summary>
+    /// <summary>Checks getter reparenting retains the attached ancestor and its subscription.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task TwoLayerGetterReparentingRereadsCurrentWinner()
+    public async Task TwoLayerGetterReparentingRetainsAttachedAncestor()
     {
         var target = new Border();
         var original = new SourceNode { Value = OriginalValue };
@@ -38,20 +35,23 @@ public sealed class RelativeSourceGetterReentryTests
         var expression = Attach(target);
         original.OnRead = () => Move(first, second, target);
         expression.UpdateTarget();
-        await Assert.That(target.Height).IsEqualTo(WinnerValue);
-        await Assert.That(winner.ReadCount).IsEqualTo(WinnerReadCount);
-        await Assert.That(winner.SubscriberCount).IsEqualTo(1);
-        await Assert.That(original.SubscriberCount).IsEqualTo(0);
+        await Assert.That(target.Height).IsEqualTo(OriginalValue);
+        await Assert.That(winner.ReadCount).IsEqualTo(0);
+        await Assert.That(winner.SubscriberCount).IsEqualTo(0);
+        await Assert.That(original.SubscriberCount).IsEqualTo(1);
         winner.Write(LaterValue);
+        await Assert.That(target.Height).IsEqualTo(OriginalValue);
+        original.Write(LaterValue);
         await Assert.That(target.Height).IsEqualTo(LaterValue);
         expression.Dispose();
+        await Assert.That(original.SubscriberCount).IsEqualTo(0);
         await Assert.That(winner.SubscriberCount).IsEqualTo(0);
     }
 
-    /// <summary>Checks a removal accessor cannot leave an untracked subscription on the nested winner.</summary>
+    /// <summary>Checks removal reparenting keeps the replacement leaf on the attached ancestor.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task RemovalCallbackRetainsOnlyNestedWinnerSubscription()
+    public async Task RemovalCallbackRetainsAttachedAncestorReplacementSubscription()
     {
         var target = new Border();
         var original = new SourceNode { Value = OriginalValue };
@@ -59,14 +59,20 @@ public sealed class RelativeSourceGetterReentryTests
         var first = new SourceOwner { Node = original, Child = target };
         var second = new SourceOwner { Node = winner };
         var expression = Attach(target);
-        first.Node = new() { Value = LaterValue };
+        var replacement = new SourceNode { Value = LaterValue };
+        first.Node = replacement;
         original.OnRemove = () => Move(first, second, target);
         expression.UpdateTarget();
-        await Assert.That(target.Height).IsEqualTo(WinnerValue);
-        await Assert.That(winner.SubscriberCount).IsEqualTo(1);
-        winner.Write(LaterValue);
         await Assert.That(target.Height).IsEqualTo(LaterValue);
+        await Assert.That(winner.SubscriberCount).IsEqualTo(0);
+        await Assert.That(original.SubscriberCount).IsEqualTo(0);
+        await Assert.That(replacement.SubscriberCount).IsEqualTo(1);
+        winner.Write(WinnerValue);
+        await Assert.That(target.Height).IsEqualTo(LaterValue);
+        replacement.Write(OriginalValue);
+        await Assert.That(target.Height).IsEqualTo(OriginalValue);
         expression.Dispose();
+        await Assert.That(replacement.SubscriberCount).IsEqualTo(0);
         await Assert.That(winner.SubscriberCount).IsEqualTo(0);
     }
 
@@ -97,10 +103,10 @@ public sealed class RelativeSourceGetterReentryTests
         GC.KeepAlive(owner);
     }
 
-    /// <summary>Preserves the original reflection-wrapped getter exception and the live winner's future delivery.</summary>
+    /// <summary>A failed getter retains the original ancestor and recovers through its notification.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task GetterFailurePreservesOriginalAndWinnerSubscription()
+    public async Task GetterFailurePreservesOriginalAncestorSubscription()
     {
         var target = new Border();
         var original = new SourceNode { Value = OriginalValue };
@@ -114,14 +120,84 @@ public sealed class RelativeSourceGetterReentryTests
             Move(first, second, target);
             throw expected;
         };
-        var failure = await Assert.That(expression.UpdateTarget).Throws<TargetInvocationException>();
-        var actual = await Assert.That(failure).IsNotNull();
-        await Assert.That(actual.InnerException).IsSameReferenceAs(expected);
-        await Assert.That(original.SubscriberCount).IsEqualTo(0);
-        await Assert.That(winner.SubscriberCount).IsEqualTo(1);
+        expression.UpdateTarget();
+        await Assert.That(double.IsNaN(target.Height)).IsTrue();
+        await Assert.That(expression.Status).IsEqualTo(BindingStatus.UpdateTargetError);
+        await Assert.That(original.SubscriberCount).IsEqualTo(1);
+        await Assert.That(winner.SubscriberCount).IsEqualTo(0);
         winner.Write(LaterValue);
+        await Assert.That(double.IsNaN(target.Height)).IsTrue();
+        original.Write(LaterValue);
         await Assert.That(target.Height).IsEqualTo(LaterValue);
+        await Assert.That(expression.Status).IsEqualTo(BindingStatus.Active);
         expression.Dispose();
+        await Assert.That(original.SubscriberCount).IsEqualTo(0);
+    }
+
+    /// <summary>Tree changes preserve source identity until the binding is cleared and attached again.</summary>
+    /// <param name="remove">Whether the target is removed instead of moved to the second ancestor.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task TreeChangesRetainAncestorUntilReattachment(bool remove)
+    {
+        var target = new Border();
+        var original = new SourceNode { Value = OriginalValue };
+        var winner = new SourceNode { Value = WinnerValue };
+        var first = new SourceOwner { Node = original, Child = target };
+        var second = new SourceOwner { Node = winner };
+        var expression = Attach(target);
+        first.Child = null;
+        if (!remove)
+        {
+            second.Child = target;
+        }
+
+        expression.UpdateTarget();
+        await Assert.That(target.Height).IsEqualTo(OriginalValue);
+        await Assert.That(original.SubscriberCount).IsEqualTo(1);
+        await Assert.That(winner.SubscriberCount).IsEqualTo(0);
+        winner.Write(LaterValue);
+        await Assert.That(target.Height).IsEqualTo(OriginalValue);
+        original.Write(LaterValue);
+        await Assert.That(target.Height).IsEqualTo(LaterValue);
+        BindingOperations.ClearBinding(target, FrameworkElement.HeightProperty);
+        await Assert.That(original.SubscriberCount).IsEqualTo(0);
+        await Assert.That(winner.SubscriberCount).IsEqualTo(0);
+        var replacement = Attach(target);
+        await Assert.That(replacement.Status).IsEqualTo(remove ? BindingStatus.PathError : BindingStatus.Active);
+        if (remove)
+        {
+            await Assert.That(double.IsNaN(target.Height)).IsTrue();
+        }
+        else
+        {
+            await Assert.That(target.Height).IsEqualTo(LaterValue);
+            await Assert.That(winner.SubscriberCount).IsEqualTo(1);
+        }
+
+        replacement.Dispose();
+        await Assert.That(original.SubscriberCount).IsEqualTo(0);
+        await Assert.That(winner.SubscriberCount).IsEqualTo(0);
+    }
+
+    /// <summary>A context property unrelated to the explicit ancestor cannot re-read its getter.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task DataContextChangesDoNotRefreshExplicitAncestor()
+    {
+        var target = new Border();
+        var source = new SourceNode { Value = OriginalValue };
+        var owner = new SourceOwner { Node = source, Child = target };
+        var expression = Attach(target);
+        var reads = source.ReadCount;
+        owner.DataContext = new();
+        target.DataContext = new();
+        await Assert.That(source.ReadCount).IsEqualTo(reads);
+        await Assert.That(target.Height).IsEqualTo(OriginalValue);
+        expression.Dispose();
+        await Assert.That(source.SubscriberCount).IsEqualTo(0);
     }
 
     /// <summary>Retains the existing finite bound when conversion continuously requests another source transfer.</summary>

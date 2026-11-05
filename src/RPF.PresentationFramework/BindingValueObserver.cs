@@ -221,7 +221,11 @@ internal sealed partial class BindingValueObserver : IDisposable
         }
 
         _started = true;
-        ContextTarget.DataContextChanged += ContextChanged;
+        if (_binding.RelativeSource?.Mode != RelativeSourceMode.FindAncestor)
+        {
+            ContextTarget.DataContextChanged += ContextChanged;
+        }
+
         _initializing = failOnRetiredRegistration;
         try
         {
@@ -362,6 +366,7 @@ internal sealed partial class BindingValueObserver : IDisposable
         _valueType = typeof(object);
         Value = null;
         Root = null;
+        _ancestorSource = null;
         ClearNameSubscriptions();
         ClearRelativeSubscriptions();
         var viewSource = _viewSourceSubscription;

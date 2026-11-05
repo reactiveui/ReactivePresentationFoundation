@@ -120,10 +120,10 @@ public sealed class RelativeSourceTests
         await Assert.That(double.IsNaN(target.Height)).IsTrue();
     }
 
-    /// <summary>Checks matching levels, subclasses, disappearance and reparenting above the direct parent.</summary>
+    /// <summary>Checks matching levels and subclasses retain their selected ancestor across reparenting.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task AncestorTracksReparentingOfAnIntermediateOwner()
+    public async Task AncestorRetainsSourceAcrossIntermediateOwnerReparenting()
     {
         var target = new Border();
         var inner = new Border { Child = target };
@@ -141,17 +141,17 @@ public sealed class RelativeSourceTests
         var unchanged = target.Height;
         expression.Dispose();
         await Assert.That(initial).IsEqualTo(AncestorWidth);
-        await Assert.That(missing).IsEqualTo(MissingWidth);
-        await Assert.That(replaced).IsEqualTo(NewAncestorWidth);
-        await Assert.That(changed).IsEqualTo(CurrentWidth);
-        await Assert.That(unchanged).IsEqualTo(CurrentWidth);
+        await Assert.That(missing).IsEqualTo(AncestorWidth);
+        await Assert.That(replaced).IsEqualTo(AncestorWidth);
+        await Assert.That(changed).IsEqualTo(AncestorWidth);
+        await Assert.That(unchanged).IsEqualTo(StaleWidth);
         await Assert.That(((Binding)expression.ParentBindingBase).RelativeSource).IsSameReferenceAs(definition.RelativeSource);
     }
 
-    /// <summary>Checks logical-only parents participate without requiring visual membership.</summary>
+    /// <summary>Checks a selected logical-only parent remains the source after reparenting.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task AncestorUsesLogicalParentWhenNoVisualParentExists()
+    public async Task AncestorRetainsSelectedLogicalParent()
     {
         var target = new Border();
         var first = new LogicalHost { Width = LogicalWidth };
@@ -168,14 +168,14 @@ public sealed class RelativeSourceTests
         var changed = target.Height;
         expression.Dispose();
         await Assert.That(initial).IsEqualTo(LogicalWidth);
-        await Assert.That(missing).IsEqualTo(MissingWidth);
-        await Assert.That(changed).IsEqualTo(NewLogicalWidth);
+        await Assert.That(missing).IsEqualTo(LogicalWidth);
+        await Assert.That(changed).IsEqualTo(LogicalWidth);
     }
 
-    /// <summary>Checks visual ancestry takes precedence over an independent logical owner.</summary>
+    /// <summary>Checks visual ancestry takes precedence and retains its source after visual removal.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task AncestorPrefersVisualParentAndFallsBackAfterVisualRemoval()
+    public async Task AncestorRetainsPreferredVisualParentAfterRemoval()
     {
         var target = new Border();
         var logical = new LogicalHost { Width = LogicalWidth };
@@ -191,13 +191,13 @@ public sealed class RelativeSourceTests
         var fallback = target.Height;
         expression.Dispose();
         await Assert.That(initial).IsEqualTo(VisualWidth);
-        await Assert.That(fallback).IsEqualTo(LogicalWidth);
+        await Assert.That(fallback).IsEqualTo(VisualWidth);
     }
 
-    /// <summary>Checks a converter's reparenting cannot publish its captured former ancestor value.</summary>
+    /// <summary>Checks a converter's reparenting preserves the selected ancestor value.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task AncestorConverterReparentingKeepsTheLatestOwnerValue()
+    public async Task AncestorConverterReparentingRetainsSelectedSource()
     {
         var target = new Border();
         var first = new Border { Width = InitialWidth, Child = target };
@@ -217,7 +217,7 @@ public sealed class RelativeSourceTests
         var value = target.Height;
         var previousObservers = CountParentObservers(first);
         expression.Dispose();
-        await Assert.That(value).IsEqualTo(AncestorWidth);
+        await Assert.That(value).IsEqualTo(ChangedWidth);
         await Assert.That(previousObservers).IsEqualTo(0);
         await Assert.That(CountParentObservers(second)).IsEqualTo(0);
     }
@@ -384,10 +384,10 @@ public sealed class RelativeSourceTests
         await Assert.That(CountItemObservers(owner)).IsEqualTo(0);
     }
 
-    /// <summary>Checks clearing a relative binding retires every real ancestor event subscription.</summary>
+    /// <summary>Checks a resolved ancestor needs no parent observers and clearing keeps it detached.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task ClearingAncestorBindingDetachesAllParentObservers()
+    public async Task ResolvedAncestorBindingRetainsNoParentObservers()
     {
         var target = new Border();
         var owner = new Border { Width = OwnerWidth, Child = target };
@@ -395,7 +395,7 @@ public sealed class RelativeSourceTests
         _ = target.SetBinding(FrameworkElement.HeightProperty, new Binding(nameof(FrameworkElement.Width)) { RelativeSource = new(RelativeSourceMode.FindAncestor, typeof(Border), 1) });
         var attached = CountParentObservers(owner);
         BindingOperations.ClearBinding(target, FrameworkElement.HeightProperty);
-        await Assert.That(attached).IsEqualTo(before + 1);
+        await Assert.That(attached).IsEqualTo(before);
         await Assert.That(CountParentObservers(owner)).IsEqualTo(before);
     }
 
