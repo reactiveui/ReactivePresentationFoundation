@@ -1,6 +1,6 @@
 # Animation converter Native AOT validation
 
-This TUnit fixture links the production `KeyTime`, `RepeatBehavior`, and `Duration` implementations and the runtime type registry. It verifies culture-sensitive conversions, late type and instance providers, `TypeDescriptor.AddAttributes`, provider removal, and forwarding of the caller's context and culture. The fixture disables the assembly-wide registration generator so it can exercise this bounded converter path independently of the remaining full-application AOT regression.
+This TUnit fixture links the production `KeyTime`, `RepeatBehavior`, and `Duration` implementations and the runtime type registry. It verifies culture-sensitive conversions, late type and instance providers, `TypeDescriptor.AddAttributes`, provider removal, and forwarding of the caller's context and culture. It also checks registered instance-property descriptors and type and instance provider replacement and removal. The fixture disables the assembly-wide registration generator so it can exercise these bounded paths independently of the remaining full-application AOT regression.
 
 ```sh
 dotnet publish validation/AnimationConverterAot/AnimationConverterAot.csproj -c Release -r linux-x64 --self-contained true

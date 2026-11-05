@@ -219,7 +219,7 @@ public class PropertyGroupDescription : GroupDescription
             end = path.Length;
         }
 
-        var property = TypeDescriptor.GetProperties(value)[path[offset..end].Trim()];
+        var property = RPF.RuntimeTypeRegistry.GetPropertiesForInstance(value)[path[offset..end].Trim()];
         offset = end;
         return property is null ? DependencyProperty.UnsetValue : property.GetValue(value);
     }

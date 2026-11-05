@@ -141,6 +141,26 @@ public static class RuntimeTypeRegistry
         return TypeDescriptor.GetConverterFromRegisteredType(instance);
     }
 
+    /// <summary>Gets current property descriptors for an instance using the supported discovery path.</summary>
+    /// <param name="instance">The object, including any instance-specific provider.</param>
+    /// <returns>The instance's current property descriptors.</returns>
+    /// <remarks>Registered-only applications must register the instance type or provide registered-type descriptors.</remarks>
+    public static PropertyDescriptorCollection GetPropertiesForInstance(object instance)
+    {
+        ArgumentNullException.ThrowIfNull(instance);
+        if (ReflectionFallbackEnabled)
+        {
+            return TypeDescriptor.GetProperties(instance);
+        }
+
+        if (ConversionTypes.TryGetValue(instance.GetType(), out var registration))
+        {
+            registration.EnsureProviderRegistered();
+        }
+
+        return TypeDescriptor.GetPropertiesFromRegisteredType(instance);
+    }
+
     /// <summary>Gets the preserved type metadata needed to find public Parse overloads.</summary>
     /// <param name="type">The parsing target type.</param>
     /// <returns>The registered type, with public methods preserved.</returns>

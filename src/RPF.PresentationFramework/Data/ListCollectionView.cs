@@ -673,7 +673,7 @@ public partial class ListCollectionView : CollectionView, IComparer, IEditableCo
                 return null;
             }
 
-            var property = TypeDescriptor.GetProperties(value)[segment];
+            var property = RPF.RuntimeTypeRegistry.GetPropertiesForInstance(value)[segment];
             if (property is null)
             {
                 return null;

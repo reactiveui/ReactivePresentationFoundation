@@ -13,6 +13,10 @@ namespace System.Windows.Data;
 #nullable disable annotations
 internal sealed partial class CollectionViewGrouping
 {
+    /// <summary>Prevents recursive framework group registration on one thread.</summary>
+    [ThreadStatic]
+    private static bool _registeringGroupType;
+
     /// <summary>Stores the owning view's refresh callback.</summary>
     private readonly Action _invalidate;
 
@@ -341,7 +345,21 @@ internal sealed partial class CollectionViewGrouping
                 return null;
             }
 
-            value = TypeDescriptor.GetProperties(value)[segment]?.GetValue(value);
+            if (value is CollectionViewGroupNode && !RPF.RuntimeTypeRegistry.ReflectionFallbackEnabled && !_registeringGroupType &&
+                !TypeDescriptor.GetProvider(typeof(CollectionViewGroupNode)).IsRegisteredType(typeof(CollectionViewGroupNode)))
+            {
+                try
+                {
+                    _registeringGroupType = true;
+                    RPF.RuntimeTypeRegistration<CollectionViewGroupNode>.RegisterConverter();
+                }
+                finally
+                {
+                    _registeringGroupType = false;
+                }
+            }
+
+            value = RPF.RuntimeTypeRegistry.GetPropertiesForInstance(value)[segment]?.GetValue(value);
         }
 
         return value;
