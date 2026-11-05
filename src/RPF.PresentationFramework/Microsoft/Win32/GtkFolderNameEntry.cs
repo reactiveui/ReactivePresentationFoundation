@@ -2,6 +2,7 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.IO;
+using System.Runtime.CompilerServices;
 using System.Runtime.ExceptionServices;
 using System.Runtime.InteropServices;
 
@@ -201,6 +202,43 @@ internal sealed class GtkFolderNameEntry
         var multiselect = _multiselect;
         return cancelled => GtkFolderEntryResolver.ResolveCancellable(text, folder, multiselect, cancelled);
     }
+
+    /// <summary>Observes the clear before ordinary selection handlers run.</summary>
+    /// <param name="hint">The unused signal invocation hint.</param>
+    /// <param name="count">The number of signal parameters.</param>
+    /// <param name="values">The signal parameters, beginning with the chooser.</param>
+    /// <param name="data">The rooted managed observer.</param>
+    /// <returns>One to keep the hook installed until the clear completes.</returns>
+    [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
+    private static int ObserveClearEmission(nint hint, uint count, nint values, nint data)
+    {
+        var entry = (GtkFolderNameEntry)GCHandle.FromIntPtr(data).Target!;
+        try
+        {
+            if (count != 0 && NativeMethods.GetValueObject(values) == entry._chooser && entry._clearingSelection)
+            {
+                var revision = entry.Revision;
+                var selected = ReadNativeSelection(entry._chooser);
+                var folder = selected.Count == 1 ? CurrentFolder(entry._chooser) : null;
+                if (entry.Revision == revision &&
+                    (selected.Count == 0 || (selected.Count == 1 && string.Equals(selected[0], folder, StringComparison.Ordinal))))
+                {
+                    entry._clearReportedEmpty = true;
+                }
+            }
+        }
+        catch (Exception exception)
+        {
+            entry._failure ??= ExceptionDispatchInfo.Capture(exception);
+        }
+
+        return 1;
+    }
+
+    /// <summary>Releases a clear observer after GLib has finished with it.</summary>
+    /// <param name="data">The rooted managed observer.</param>
+    [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
+    private static void ReleaseClearObserver(nint data) => GCHandle.FromIntPtr(data).Free();
 
     /// <summary>Gets and releases the chooser's current folder.</summary>
     /// <param name="chooser">The native chooser.</param>
@@ -429,20 +467,49 @@ internal sealed class GtkFolderNameEntry
     }
 
     /// <summary>Clears stale native selection without treating it as a user deselection.</summary>
-    private void ClearNativeSelection()
+    private unsafe void ClearNativeSelection()
     {
         var previous = _clearingSelection;
         var previousEmpty = _clearReportedEmpty;
         _clearingSelection = true;
         _clearReportedEmpty = false;
+        uint signal = 0;
+        GCHandle handle = default;
+        nuint hook = 0;
         try
         {
+            signal = NativeMethods.LookupSignal("selection-changed", NativeMethods.GetFileChooserType());
+            if (signal != 0)
+            {
+                handle = GCHandle.Alloc(this);
+                hook = NativeMethods.AddEmissionHook(
+                    signal,
+                    0,
+                    (nint)(delegate* unmanaged[Cdecl]<nint, uint, nint, nint, int>)&ObserveClearEmission,
+                    GCHandle.ToIntPtr(handle),
+                    (nint)(delegate* unmanaged[Cdecl]<nint, void>)&ReleaseClearObserver);
+            }
+
             NativeMethods.UnselectAllFolders(_chooser);
         }
         finally
         {
-            _clearingSelection = previous;
-            _clearReportedEmpty = previous && (previousEmpty || _clearReportedEmpty);
+            try
+            {
+                if (hook != 0)
+                {
+                    NativeMethods.RemoveEmissionHook(signal, hook);
+                }
+                else if (handle.IsAllocated)
+                {
+                    handle.Free();
+                }
+            }
+            finally
+            {
+                _clearingSelection = previous;
+                _clearReportedEmpty = previous && (previousEmpty || _clearReportedEmpty);
+            }
         }
     }
 

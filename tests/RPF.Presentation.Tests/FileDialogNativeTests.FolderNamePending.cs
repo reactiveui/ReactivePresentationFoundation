@@ -28,6 +28,12 @@ public sealed partial class FileDialogNativeTests
     /// <summary>The native signal connection method.</summary>
     private const string ConnectMethod = "Connect";
 
+    /// <summary>The edit followed by selection callback order.</summary>
+    private const string EditSelectOrder = "edit-select";
+
+    /// <summary>The selection followed by edit callback order.</summary>
+    private const string SelectEditOrder = "select-edit";
+
     /// <summary>A native GTK entry change signal.</summary>
     /// <param name="entry">The emitting entry.</param>
     /// <param name="data">Unused signal data.</param>
@@ -116,11 +122,21 @@ public sealed partial class FileDialogNativeTests
         await Assert.That(editOnly.Superseded).IsFalse();
         await Assert.That(editOnly.First).IsEquivalentTo([editOnly.Edited], CollectionOrdering.Matching);
         await VerifyReentrantClearSelection(ObserveReentrantClearSelection(root));
-        var editThenSelection = ObserveReentrantClearSelection(root, order: "edit-select");
-        var selectionThenEdit = ObserveReentrantClearSelection(root, order: "select-edit");
+        var editThenSelection = ObserveReentrantClearSelection(root, order: EditSelectOrder);
+        var selectionThenEdit = ObserveReentrantClearSelection(root, order: SelectEditOrder);
         await VerifyMixedClearSelection(editThenSelection, selectionWins: true);
         await VerifyMixedClearSelection(selectionThenEdit, selectionWins: false);
+        await VerifyMixedClearSelection(ObserveReentrantClearSelection(root, order: EditSelectOrder, early: true), selectionWins: true);
+        await VerifyMixedClearSelection(ObserveReentrantClearSelection(root, order: SelectEditOrder, early: true), selectionWins: false);
         await VerifyDirectEntryClear(ObserveReentrantClearSelection(root, manualClear: true));
+        await VerifyDirectEntryClear(ObserveReentrantClearSelection(root, manualClear: true, early: true));
+        await VerifyDirectEntryClear(ObserveReentrantClearSelection(root, order: EditSelectOrder, manualClear: true, early: true));
+        var directEdit = ObserveReentrantClearSelection(root, order: SelectEditOrder, manualClear: true, early: true);
+        await Assert.That(directEdit.SelectedDuringCallback).IsTrue();
+        await Assert.That(directEdit.EditedDuringCallback).IsTrue();
+        await Assert.That(directEdit.NativeSelection.Contains(directEdit.Expected, StringComparer.Ordinal)).IsFalse();
+        await Assert.That(directEdit.EntryText).IsEqualTo(directEdit.Edited);
+        await Assert.That(directEdit.Retry).IsEquivalentTo([directEdit.Edited], CollectionOrdering.Matching);
     }
 
     /// <summary>Checks a selection made during the clear triggered directly by an entry edit.</summary>
@@ -193,12 +209,14 @@ public sealed partial class FileDialogNativeTests
     /// <param name="editOnly">Whether to edit the entry instead of selecting a replacement.</param>
     /// <param name="order">The order of the mixed changes, if any.</param>
     /// <param name="manualClear">Whether an entry edit initiates the native clear directly.</param>
+    /// <param name="early">Whether the probe runs before the backend's handler.</param>
     /// <returns>The callback, capture, and selection observations.</returns>
     private static (bool DuringClear, bool EditedDuringCallback, bool SelectedDuringCallback, bool Superseded, string[] First,
         string[] NativeSelection, string[] Retry, string? EntryText, string Expected, string Edited, ReentrantClearSelection Callback)
-        ObserveReentrantClearSelection(string root, bool editOnly = false, string? order = null, bool manualClear = false)
+        ObserveReentrantClearSelection(string root, bool editOnly = false, string? order = null, bool manualClear = false, bool early = false)
     {
-        var scenario = Directory.CreateDirectory(Path.Combine(root, manualClear ? "direct-clear" : order ?? (editOnly ? "reentrant-clear-edit" : "reentrant-clear"))).FullName;
+        var scenarioName = manualClear ? $"direct-clear-{order ?? "selection"}" : order ?? (editOnly ? "reentrant-clear-edit" : "reentrant-clear");
+        var scenario = Directory.CreateDirectory(Path.Combine(root, early ? $"early-{scenarioName}" : scenarioName)).FullName;
         var old = Directory.CreateDirectory(Path.Combine(scenario, "old")).FullName;
         var folder = Directory.CreateDirectory(Path.Combine(scenario, "current")).FullName;
         var initial = Directory.CreateDirectory(Path.Combine(folder, "initial")).FullName;
@@ -226,7 +244,7 @@ public sealed partial class FileDialogNativeTests
 
             callbackState = new(state, clearing, FindFolderNameEntry(window), replacement, edited, editOnly, order);
             FolderEntryChanged callback = callbackState.Handle;
-            var signal = (nuint)Call(ConnectMethod, window, "selection-changed", Marshal.GetFunctionPointerForDelegate(callback), (nint)0, (nint)0, 0)!;
+            var (signal, originalSignal, originalCallback, replaySignal) = ConnectOrderedTestSignals(window, state, callback, early);
             try
             {
                 // Supply a stale pre-navigation snapshot so reconciliation reaches the native clear.
@@ -244,8 +262,9 @@ public sealed partial class FileDialogNativeTests
             }
             finally
             {
-                DisconnectEntrySignal(window, signal);
+                DisconnectOrderedTestSignals(window, signal, originalSignal, replaySignal, early);
                 GC.KeepAlive(callback);
+                GC.KeepAlive(originalCallback);
                 NativeMethods.Respond(window, Cancel);
             }
         });
@@ -253,6 +272,48 @@ public sealed partial class FileDialogNativeTests
         var completed = callbackState ?? throw new InvalidOperationException("The reentrant clear probe did not run.");
         return (completed.DuringClear, completed.Edited, completed.Selected,
             superseded, first, nativeSelection!, retry!, entryText, replacement, edited, completed);
+    }
+
+    /// <summary>Restores the backend's original signal handler.</summary>
+    /// <param name="window">The chooser.</param>
+    /// <param name="signal">The probe handler.</param>
+    /// <param name="originalSignal">The original backend handler.</param>
+    /// <param name="replaySignal">The temporary backend handler.</param>
+    /// <param name="early">Whether the backend handler was reordered.</param>
+    private static void DisconnectOrderedTestSignals(nint window, nuint signal, nuint originalSignal, nuint replaySignal, bool early)
+    {
+        DisconnectEntrySignal(window, signal);
+        if (!early)
+        {
+            return;
+        }
+
+        DisconnectEntrySignal(window, replaySignal);
+        NativeMethods.UnblockTestSignal(window, originalSignal);
+    }
+
+    /// <summary>Connects the probe before the backend callback when requested.</summary>
+    /// <param name="window">The chooser.</param>
+    /// <param name="state">The backend entry state.</param>
+    /// <param name="callback">The probe callback.</param>
+    /// <param name="early">Whether to run the probe before the backend callback.</param>
+    /// <returns>The handlers to restore after the probe.</returns>
+    private static (nuint Signal, nuint OriginalSignal, Delegate OriginalCallback, nuint ReplaySignal)
+        ConnectOrderedTestSignals(nint window, object state, FolderEntryChanged callback, bool early)
+    {
+        var type = state.GetType();
+        var originalSignal = (nuint)type.GetField("_selectionSignal", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(state)!;
+        var originalCallback = (Delegate)type.GetField("_selectionChanged", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(state)!;
+        if (early)
+        {
+            NativeMethods.BlockTestSignal(window, originalSignal);
+        }
+
+        var signal = (nuint)Call(ConnectMethod, window, "selection-changed", Marshal.GetFunctionPointerForDelegate(callback), (nint)0, (nint)0, 0)!;
+        var replaySignal = early
+            ? (nuint)Call(ConnectMethod, window, "selection-changed", Marshal.GetFunctionPointerForDelegate(originalCallback), (nint)0, (nint)0, 0)!
+            : 0;
+        return (signal, originalSignal, originalCallback, replaySignal);
     }
 
     /// <summary>Selects a fresh native child synchronously while navigation updates the entry.</summary>
@@ -533,6 +594,20 @@ public sealed partial class FileDialogNativeTests
         [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
         [LibraryImport("libgtk-3.so.0", EntryPoint = "gtk_entry_set_max_length")]
         internal static partial void SetTestEntryMaxLength(nint entry, int length);
+
+        /// <summary>Blocks the backend handler while its ordered replacement is connected.</summary>
+        /// <param name="instance">The emitting object.</param>
+        /// <param name="signal">The handler identifier.</param>
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libgobject-2.0.so.0", EntryPoint = "g_signal_handler_block")]
+        internal static partial void BlockTestSignal(nint instance, nuint signal);
+
+        /// <summary>Restores the backend handler before chooser teardown.</summary>
+        /// <param name="instance">The emitting object.</param>
+        /// <param name="signal">The handler identifier.</param>
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libgobject-2.0.so.0", EntryPoint = "g_signal_handler_unblock")]
+        internal static partial void UnblockTestSignal(nint instance, nuint signal);
     }
 
     /// <summary>Replaces a selection only while the backend's native clear is on the stack.</summary>
@@ -576,7 +651,7 @@ public sealed partial class FileDialogNativeTests
                 if ((bool)clearing.GetValue(state)!)
                 {
                     DuringClear = true;
-                    if (editOnly || order == "edit-select")
+                    if (editOnly || order == EditSelectOrder)
                     {
                         _ = Call(EntrySetterName, entry, edited);
                         Edited = string.Equals(EntryText(entry), edited, StringComparison.Ordinal);
@@ -589,7 +664,7 @@ public sealed partial class FileDialogNativeTests
                         Steps.Add((false, EntryText(entry), SelectedNames(chooser)));
                     }
 
-                    if (order == "select-edit")
+                    if (order == SelectEditOrder)
                     {
                         _ = Call(EntrySetterName, entry, edited);
                         Edited = string.Equals(EntryText(entry), edited, StringComparison.Ordinal);

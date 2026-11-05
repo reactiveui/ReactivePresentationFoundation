@@ -81,6 +81,45 @@ internal static partial class NativeMethods
     [LibraryImport(Gtk, EntryPoint = "gtk_file_chooser_unselect_all")]
     internal static partial void UnselectAllFolders(nint chooser);
 
+    /// <summary>Gets the GTK file chooser interface type.</summary>
+    /// <returns>The file chooser GType.</returns>
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    [LibraryImport(Gtk, EntryPoint = "gtk_file_chooser_get_type")]
+    internal static partial nuint GetFileChooserType();
+
+    /// <summary>Looks up a signal on a GType.</summary>
+    /// <param name="name">The signal name.</param>
+    /// <param name="type">The owning GType.</param>
+    /// <returns>The signal identifier, or zero.</returns>
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    [LibraryImport(GObject, EntryPoint = "g_signal_lookup", StringMarshalling = StringMarshalling.Utf8)]
+    internal static partial uint LookupSignal(string name, nuint type);
+
+    /// <summary>Registers a signal-wide emission observer.</summary>
+    /// <param name="signal">The signal identifier.</param>
+    /// <param name="detail">The signal detail.</param>
+    /// <param name="callback">The observer function.</param>
+    /// <param name="data">The observer state.</param>
+    /// <param name="destroy">The state cleanup function.</param>
+    /// <returns>The hook identifier, or zero.</returns>
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    [LibraryImport(GObject, EntryPoint = "g_signal_add_emission_hook")]
+    internal static partial nuint AddEmissionHook(uint signal, uint detail, nint callback, nint data, nint destroy);
+
+    /// <summary>Removes a signal-wide emission observer.</summary>
+    /// <param name="signal">The signal identifier.</param>
+    /// <param name="hook">The hook identifier.</param>
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    [LibraryImport(GObject, EntryPoint = "g_signal_remove_emission_hook")]
+    internal static partial void RemoveEmissionHook(uint signal, nuint hook);
+
+    /// <summary>Gets the object stored in a GValue.</summary>
+    /// <param name="value">A pointer to the GValue.</param>
+    /// <returns>The borrowed object pointer.</returns>
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    [LibraryImport(GObject, EntryPoint = "g_value_get_object")]
+    internal static partial nint GetValueObject(nint value);
+
     /// <summary>Sets the entry text.</summary>
     /// <param name="entry">The entry.</param>
     /// <param name="text">The text.</param>
