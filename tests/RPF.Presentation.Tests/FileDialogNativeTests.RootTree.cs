@@ -17,6 +17,7 @@ public sealed partial class FileDialogNativeTests
         var root = Directory.CreateTempSubdirectory("rpf-native-root-tree-");
         try
         {
+            var periodicRefresh = ExerciseRootTreePeriodicRefresh(root.FullName);
             var stubUnsupported = ConfigureIdentityStub(root.FullName);
             var tree = ExerciseFolderRootTree(root.FullName);
             var sync = ExerciseFolderRootTreeSync(root.FullName);
@@ -42,6 +43,7 @@ public sealed partial class FileDialogNativeTests
             await VerifyFolderRootTree(tree);
             await VerifyFolderRootTreeSync(sync);
             await VerifyFolderRootTreeRefresh(refresh);
+            await VerifyRootTreePeriodicRefresh(periodicRefresh);
             await VerifyFolderRootTreeCyclicLink(cyclicLink);
             await VerifyFolderRootTreeReplacement(replacement);
             await VerifyRootRecreation(recreation);

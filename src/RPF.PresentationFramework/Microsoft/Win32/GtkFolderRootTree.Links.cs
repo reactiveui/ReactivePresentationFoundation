@@ -11,8 +11,11 @@ internal sealed partial class GtkFolderRootTree
     /// <summary>Minimum time between scans for externally changed link targets.</summary>
     private const int LinkRescanMilliseconds = 2000;
 
-    /// <summary>Limits direct link-parent scans per event-pump tick.</summary>
-    private const int LinkRescanBatchSize = 2;
+    /// <summary>Limits scans from each periodic sweep per event-pump tick.</summary>
+    private const int RescanBatchSize = 2;
+
+    /// <summary>Minimum delay between sweeps for changes missed by filesystem notifications.</summary>
+    private const int FolderRescanMilliseconds = 5000;
 
     /// <summary>Loaded directories whose snapshots contained visible links.</summary>
     private readonly HashSet<string> _linkParents = [];
@@ -20,8 +23,42 @@ internal sealed partial class GtkFolderRootTree
     /// <summary>Pending link-parent checks, processed fairly independently of watcher events.</summary>
     private readonly Queue<string> _linkRescans = [];
 
+    /// <summary>Loaded folders awaiting a periodic content check.</summary>
+    private readonly Queue<string> _folderRescans = [];
+
     /// <summary>Earliest time to start a new link-parent sweep.</summary>
     private long _linkRescanAt;
+
+    /// <summary>Earliest time to start another complete folder sweep.</summary>
+    private long _folderRescanAt;
+
+    /// <summary>Rechecks loaded folders for changes that a watcher cannot observe.</summary>
+    private void DrainFolderRescans()
+    {
+        if (_folderRescans.Count == 0)
+        {
+            var now = Environment.TickCount64;
+            if (now < _folderRescanAt || _loaded.Count == 0)
+            {
+                return;
+            }
+
+            _folderRescanAt = now + FolderRescanMilliseconds;
+            foreach (var folder in _loaded)
+            {
+                _folderRescans.Enqueue(folder);
+            }
+        }
+
+        for (var count = 0; count < RescanBatchSize && _folderRescans.TryDequeue(out var folder); count++)
+        {
+            // Link parents have their own more frequent sweep.
+            if (!_linkParents.Contains(folder) && _loaded.Contains(folder) && TryFindLoadedFolder(folder, out _))
+            {
+                ProcessFolder(folder);
+            }
+        }
+    }
 
     /// <summary>Records link presence only after a successful snapshot.</summary>
     /// <param name="folder">The enumerated directory.</param>
@@ -52,7 +89,7 @@ internal sealed partial class GtkFolderRootTree
             StartLinkRescan(now);
         }
 
-        for (var count = 0; count < LinkRescanBatchSize && _linkRescans.TryDequeue(out var folder); count++)
+        for (var count = 0; count < RescanBatchSize && _linkRescans.TryDequeue(out var folder); count++)
         {
             if (_linkParents.Contains(folder) && _loaded.Contains(folder) && TryFindLoadedFolder(folder, out _))
             {

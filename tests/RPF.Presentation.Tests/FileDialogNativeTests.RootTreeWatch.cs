@@ -19,12 +19,14 @@ public sealed partial class FileDialogNativeTests
         {
             var child = Directory.CreateDirectory(Path.Combine(root.FullName, "child")).FullName;
             var observed = ExerciseRootWatch(root.FullName, child);
+            var periodicRefresh = ExerciseRootTreePeriodicRefresh(root.FullName);
             await Assert.That(observed.Result).IsFalse();
             await Assert.That(observed.ResponsiveTicks >= BlockedResponsiveTicks).IsTrue();
             await Assert.That(observed.WorkerThread).IsTrue();
             await Assert.That(observed.TimedOut).IsFalse();
             await Assert.That(observed.ScannedBeforeRelease).IsFalse();
             await Assert.That(observed.ChildVisible).IsTrue();
+            await VerifyRootTreePeriodicRefresh(periodicRefresh);
         }
         finally
         {

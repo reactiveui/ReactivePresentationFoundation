@@ -83,6 +83,7 @@ internal sealed partial class GtkFolderRootTree
         }
 
         DrainLinkRescans();
+        DrainFolderRescans();
         FlushPreparedSnapshots();
         DrainSnapshotResults();
     }
