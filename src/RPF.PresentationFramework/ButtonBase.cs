@@ -9,7 +9,11 @@ namespace System.Windows.Controls.Primitives;
 public partial class ButtonBase : ContentControl
 {
     /// <summary>Stores the click event.</summary>
-    public static readonly RoutedEvent ClickEvent = new(nameof(Click));
+    public static readonly RoutedEvent ClickEvent = EventManager.RegisterRoutedEvent(
+        nameof(Click),
+        RoutingStrategy.Bubble,
+        typeof(RoutedEventHandler),
+        typeof(ButtonBase));
 
     /// <summary>Identifies when a button raises its click event.</summary>
     public static readonly DependencyProperty ClickModeProperty = DependencyProperty.Register(

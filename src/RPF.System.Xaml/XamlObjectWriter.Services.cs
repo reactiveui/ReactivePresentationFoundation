@@ -22,6 +22,11 @@ public partial class XamlObjectWriter
     /// <summary>The canonical binding markup base type without introducing a PresentationFramework dependency.</summary>
     private const string BindingBaseTypeName = "System.Windows.Data.BindingBase";
 
+    /// <summary>Identifies a service context created by this writer.</summary>
+    /// <param name="context">The context to examine.</param>
+    /// <returns>Whether the context belongs to the XAML writer.</returns>
+    internal static bool IsWriterServiceContext(ITypeDescriptorContext context) => context is WriterServiceProvider;
+
     /// <summary>Captures a value operation's destination and access to writer services.</summary>
     private sealed partial class WriterServiceProvider : ITypeDescriptorContext, IProvideValueTarget, IRootObjectProvider,
         IXamlSchemaContextProvider, IXamlNameResolver, IXamlNamespaceResolver, IXamlTypeResolver,

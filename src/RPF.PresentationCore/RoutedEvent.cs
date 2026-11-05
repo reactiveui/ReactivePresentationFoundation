@@ -6,6 +6,7 @@ namespace System.Windows;
 /// <summary>Provides routed event behavior.</summary>
 /// <param name = "name">The name value.</param>
 /// <param name="routingStrategy">The event routing strategy.</param>
+[System.ComponentModel.TypeConverter("System.Windows.Markup.RoutedEventConverter, PresentationFramework, Version=4.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, Custom=null")]
 public sealed class RoutedEvent(string name, RoutingStrategy routingStrategy = RoutingStrategy.Bubble)
 {
     /// <summary>Initializes a new instance of the <see cref="RoutedEvent"/> class.</summary>

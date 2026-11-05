@@ -42,6 +42,7 @@ public class EventSetter : SetterBase
 
     /// <summary>Gets or sets the handler attached to the styled element.</summary>
     [DefaultValue(null)]
+    [TypeConverter(typeof(Markup.EventSetterHandlerConverter))]
     public Delegate Handler
     {
         get;
