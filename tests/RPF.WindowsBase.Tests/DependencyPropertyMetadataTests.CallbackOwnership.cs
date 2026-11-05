@@ -171,16 +171,27 @@ public sealed partial class DependencyPropertyMetadataTests
     /// <param name="readOnly">Whether to register with a key.</param>
     /// <param name="metadata">The optional supplied metadata.</param>
     /// <returns>The registered identity.</returns>
-    private static DependencyProperty RegisterFamily(string name, Type valueType, bool attached, bool readOnly, PropertyMetadata? metadata)
+    private static DependencyProperty RegisterFamily(string name, Type valueType, bool attached, bool readOnly, PropertyMetadata? metadata) =>
+        RegisterFamily(name, valueType, typeof(OriginalOwner), attached, readOnly, metadata);
+
+    /// <summary>Selects each public short registration family with the supplied owner.</summary>
+    /// <param name="name">The unique scenario name.</param>
+    /// <param name="valueType">The property type.</param>
+    /// <param name="ownerType">The registering owner.</param>
+    /// <param name="attached">Whether to register attached metadata.</param>
+    /// <param name="readOnly">Whether to register with a key.</param>
+    /// <param name="metadata">The optional supplied metadata.</param>
+    /// <returns>The registered identity.</returns>
+    private static DependencyProperty RegisterFamily(string name, Type valueType, Type ownerType, bool attached, bool readOnly, PropertyMetadata? metadata)
     {
         return (attached, readOnly, metadata is not null) switch
         {
-            (true, true, _) => DependencyProperty.RegisterAttachedReadOnly(name, valueType, typeof(OriginalOwner), metadata).DependencyProperty,
-            (false, true, _) => DependencyProperty.RegisterReadOnly(name, valueType, typeof(OriginalOwner), metadata).DependencyProperty,
-            (true, false, false) => DependencyProperty.RegisterAttached(name, valueType, typeof(OriginalOwner)),
-            (false, false, false) => DependencyProperty.Register(name, valueType, typeof(OriginalOwner)),
-            (true, false, true) => DependencyProperty.RegisterAttached(name, valueType, typeof(OriginalOwner), metadata),
-            (false, false, true) => DependencyProperty.Register(name, valueType, typeof(OriginalOwner), metadata),
+            (true, true, _) => DependencyProperty.RegisterAttachedReadOnly(name, valueType, ownerType, metadata).DependencyProperty,
+            (false, true, _) => DependencyProperty.RegisterReadOnly(name, valueType, ownerType, metadata).DependencyProperty,
+            (true, false, false) => DependencyProperty.RegisterAttached(name, valueType, ownerType),
+            (false, false, false) => DependencyProperty.Register(name, valueType, ownerType),
+            (true, false, true) => DependencyProperty.RegisterAttached(name, valueType, ownerType, metadata),
+            (false, false, true) => DependencyProperty.Register(name, valueType, ownerType, metadata),
         };
     }
 

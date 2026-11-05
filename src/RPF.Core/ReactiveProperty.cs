@@ -33,8 +33,27 @@ public sealed class ReactiveProperty<T>
     /// <param name="validate">The optional admission predicate.</param>
     /// <param name="comparer">The host framework's value comparison.</param>
     internal ReactiveProperty(string name, T defaultValue, Func<T, bool>? validate, IEqualityComparer<T> comparer)
+        : this(name, defaultValue, validate, comparer, allowWhitespace: false)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(name);
+    }
+
+    /// <summary>Initializes a new instance of the <see cref="ReactiveProperty{T}"/> class with host-specific name validation.</summary>
+    /// <param name="name">The diagnostic property name.</param>
+    /// <param name="defaultValue">The value returned without a local assignment.</param>
+    /// <param name="validate">The optional admission predicate.</param>
+    /// <param name="comparer">The host framework's value comparison.</param>
+    /// <param name="allowWhitespace">Whether a nonempty whitespace name is valid for the host.</param>
+    internal ReactiveProperty(string name, T defaultValue, Func<T, bool>? validate, IEqualityComparer<T> comparer, bool allowWhitespace)
+    {
+        if (allowWhitespace)
+        {
+            ArgumentException.ThrowIfNullOrEmpty(name);
+        }
+        else
+        {
+            ArgumentException.ThrowIfNullOrWhiteSpace(name);
+        }
+
         Name = name;
         DefaultValue = defaultValue;
         _validate = validate;
