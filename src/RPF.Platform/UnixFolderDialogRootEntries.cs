@@ -296,10 +296,9 @@ internal static partial class UnixFolderDialogRootEntries
     {
         try
         {
-            var attributes = File.GetAttributes(path);
-            if (OperatingSystem.IsMacOS() && !showHidden && (attributes & FileAttributes.Hidden) != 0)
+            if (!TryGetFallbackAttributes(path, showHidden, out var attributes))
             {
-                return true;
+                return false;
             }
 
             var link = (attributes & FileAttributes.ReparsePoint) != 0;
@@ -338,6 +337,28 @@ internal static partial class UnixFolderDialogRootEntries
         {
             return false;
         }
+    }
+
+    /// <summary>Reads fallback attributes, clearing the directory bit for hidden entries.</summary>
+    /// <param name="path">The lexical entry path.</param>
+    /// <param name="showHidden">Whether visibility filtering is disabled.</param>
+    /// <param name="attributes">The entry attributes or zero for a hidden entry.</param>
+    /// <returns>Whether visibility and attributes could be determined.</returns>
+    private static bool TryGetFallbackAttributes(string path, bool showHidden, out FileAttributes attributes)
+    {
+        attributes = File.GetAttributes(path);
+        if (!OperatingSystem.IsMacOS() || showHidden)
+        {
+            return true;
+        }
+
+        if (!UnixFolderSnapshotIdentity.TryGetPathVisibility(path, out var visible))
+        {
+            return false;
+        }
+
+        attributes = visible && (attributes & FileAttributes.Hidden) == 0 ? attributes : 0;
+        return true;
     }
 
     /// <summary>Distinguishes a non-navigable link cycle from an uncertain filesystem error.</summary>

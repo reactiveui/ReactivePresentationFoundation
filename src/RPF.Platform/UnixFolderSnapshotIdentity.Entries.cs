@@ -18,6 +18,18 @@ internal static partial class UnixFolderSnapshotIdentity
     /// <summary>The symbolic-link file type.</summary>
     private const ushort LinkType = 0xa000;
 
+    /// <summary>Reads no-follow native identity.</summary>
+    /// <param name="metadata">The entry metadata.</param>
+    /// <param name="error">The native errno.</param>
+    /// <returns>Whether the read succeeded.</returns>
+    internal delegate bool MetadataReader(out EntryMetadata metadata, out int error);
+
+    /// <summary>Reads no-follow Finder flags.</summary>
+    /// <param name="flags">The Finder flags.</param>
+    /// <param name="error">The native errno.</param>
+    /// <returns>Whether the read succeeded.</returns>
+    internal delegate bool FinderReader(out ushort flags, out int error);
+
     /// <summary>Classifies one name relative to the open directory descriptor.</summary>
     /// <param name="descriptor">The borrowed parent descriptor.</param>
     /// <param name="directory">The borrowed directory stream.</param>
@@ -33,7 +45,7 @@ internal static partial class UnixFolderSnapshotIdentity
         isLink = false;
         try
         {
-            if (!TryGetMetadata(descriptor, name, follow: false, out var entry, out var error))
+            if (!TryGetMetadata(descriptor, name, follow: false, out var entry, out var error, readFinder: !options.ShowHidden))
             {
                 return IsGone(error, followingLink: false);
             }
@@ -45,7 +57,7 @@ internal static partial class UnixFolderSnapshotIdentity
 
             isLink = (entry.Mode & TypeMask) == LinkType;
             var mode = entry.Mode;
-            if (isLink && !TryFollowLink(directory, parent, name, entry, options.AfterLinkFollow, out mode, out error))
+            if (isLink && !TryFollowLink(directory, parent, name, entry, (options.AfterLinkFollow, !options.ShowHidden), out mode, out error))
             {
                 return IsGone(error, followingLink: true);
             }
@@ -67,18 +79,73 @@ internal static partial class UnixFolderSnapshotIdentity
     /// <param name="entry">The no-follow metadata.</param>
     /// <param name="showHidden">Whether hidden entries are included.</param>
     /// <returns>Whether the entry is visible.</returns>
-    internal static bool IsVisible(in EntryMetadata entry, bool showHidden) => showHidden || (entry.Flags & DarwinHidden) == 0;
+    internal static bool IsVisible(in EntryMetadata entry, bool showHidden) => showHidden || ((entry.Flags & DarwinHidden) == 0 && (entry.FinderFlags & 0x4000) == 0);
+
+    /// <summary>Reads entry visibility for the path-based Darwin fallback without following the final link.</summary>
+    /// <param name="path">The absolute path.</param>
+    /// <param name="visible">Whether the entry is visible.</param>
+    /// <returns>Whether visibility could be determined.</returns>
+    internal static bool TryGetPathVisibility(string path, out bool visible)
+    {
+        // Darwin AT_FDCWD; absolute paths ignore the descriptor.
+        const int CurrentDirectory = -2;
+        visible = false;
+        try
+        {
+            var success = DarwinFinderVisibility.TryRead(CurrentDirectory, path, out var finderFlags, out var error);
+            visible = success && (finderFlags & 0x4000) == 0;
+            return success || IsGone(error, followingLink: false);
+        }
+        catch (EntryPointNotFoundException)
+        {
+            return false;
+        }
+        catch (DllNotFoundException)
+        {
+            return false;
+        }
+    }
+
+    /// <summary>Checks both entry identity and Finder flags around two no-follow attribute reads.</summary>
+    /// <param name="metadata">The entry identity, enriched with stable Finder flags.</param>
+    /// <param name="readMetadata">The no-follow identity reader.</param>
+    /// <param name="readFinder">The no-follow Finder reader.</param>
+    /// <param name="error">The native error, or zero for a detected change.</param>
+    /// <returns>Whether the entry remained consistent across the reads.</returns>
+    internal static bool TryReadFinderMetadata(ref EntryMetadata metadata, MetadataReader readMetadata, FinderReader readFinder, out int error)
+    {
+        if (!readFinder(out var finderFlags, out error))
+        {
+            return false;
+        }
+
+        if (!readMetadata(out var current, out error) ||
+            !readFinder(out var currentFinderFlags, out error) ||
+            !readMetadata(out var final, out error))
+        {
+            return false;
+        }
+
+        if (current != metadata || final != metadata || currentFinderFlags != finderFlags)
+        {
+            error = 0;
+            return false;
+        }
+
+        metadata = metadata with { FinderFlags = finderFlags };
+        return true;
+    }
 
     /// <summary>Follows a link only while the stream still identifies its lexical parent.</summary>
     /// <param name="directory">The borrowed directory stream.</param>
     /// <param name="parent">The lexical parent path.</param>
     /// <param name="name">The link name.</param>
     /// <param name="entry">The original link identity.</param>
-    /// <param name="afterLinkFollow">Optional test action after resolving the target.</param>
+    /// <param name="options">Optional test action and whether Finder visibility is needed.</param>
     /// <param name="mode">The target's native mode.</param>
     /// <param name="error">The native error, or zero when the parent changed.</param>
     /// <returns>Whether the target type was read while the parent identity remained current.</returns>
-    private static bool TryFollowLink(nint directory, string parent, string name, in EntryMetadata entry, Action<string>? afterLinkFollow, out ushort mode, out int error)
+    private static bool TryFollowLink(nint directory, string parent, string name, in EntryMetadata entry, (Action<string>? AfterLinkFollow, bool ReadFinder) options, out ushort mode, out int error)
     {
         mode = 0;
         error = 0;
@@ -89,8 +156,8 @@ internal static partial class UnixFolderSnapshotIdentity
 
         var descriptor = GetDescriptor(directory);
         var success = TryGetMetadata(descriptor, name, follow: true, out var target, out var followError);
-        afterLinkFollow?.Invoke(name);
-        if (TryGetMetadata(descriptor, name, follow: false, out var current, out _) &&
+        options.AfterLinkFollow?.Invoke(name);
+        if (TryGetMetadata(descriptor, name, follow: false, out var current, out _, options.ReadFinder) &&
             current == entry && Compare(directory, parent) == Match.Current)
         {
             mode = target.Mode;
@@ -108,8 +175,26 @@ internal static partial class UnixFolderSnapshotIdentity
     /// <param name="follow">Whether to follow the final symbolic link.</param>
     /// <param name="metadata">The returned native type and identity.</param>
     /// <param name="error">The native failure code, or zero if data is incomplete.</param>
+    /// <param name="readFinder">Whether Finder visibility is required.</param>
     /// <returns>Whether a file type was returned.</returns>
-    private static bool TryGetMetadata(int descriptor, string name, bool follow, out EntryMetadata metadata, out int error)
+    private static bool TryGetMetadata(int descriptor, string name, bool follow, out EntryMetadata metadata, out int error, bool readFinder = true)
+    {
+        var success = TryGetBasicMetadata(descriptor, name, follow, out metadata, out error);
+        return !success || follow || !readFinder || !OperatingSystem.IsMacOS() ? success : TryReadFinderMetadata(
+            ref metadata,
+            (out EntryMetadata current, out int nativeError) => TryGetBasicMetadata(descriptor, name, follow: false, out current, out nativeError),
+            (out ushort flags, out int nativeError) => DarwinFinderVisibility.TryRead(descriptor, name, out flags, out nativeError),
+            out error);
+    }
+
+    /// <summary>Reads native type and identity without Finder metadata.</summary>
+    /// <param name="descriptor">The parent descriptor.</param>
+    /// <param name="name">The child name or absolute path.</param>
+    /// <param name="follow">Whether the final link is followed.</param>
+    /// <param name="metadata">The native metadata.</param>
+    /// <param name="error">The native error or zero for incomplete data.</param>
+    /// <returns>Whether metadata was read.</returns>
+    private static bool TryGetBasicMetadata(int descriptor, string name, bool follow, out EntryMetadata metadata, out int error)
     {
         const int DarwinNoFollow = 0x0020;
         if (OperatingSystem.IsLinux())
@@ -181,7 +266,8 @@ internal static partial class UnixFolderSnapshotIdentity
     /// <param name="DeviceMinor">The minor number on Linux.</param>
     /// <param name="Inode">The inode number.</param>
     /// <param name="Flags">The Darwin BSD flags, or zero on Linux.</param>
-    internal readonly record struct EntryMetadata(ushort Mode, uint DeviceMajor, uint DeviceMinor, ulong Inode, uint Flags);
+    /// <param name="FinderFlags">The entry's Finder flags, or zero when unsupported.</param>
+    internal readonly record struct EntryMetadata(ushort Mode, uint DeviceMajor, uint DeviceMinor, ulong Inode, uint Flags, ushort FinderFlags = 0);
 
     /// <summary>Native Darwin descriptor-relative metadata operations.</summary>
     private static partial class NativeMethods

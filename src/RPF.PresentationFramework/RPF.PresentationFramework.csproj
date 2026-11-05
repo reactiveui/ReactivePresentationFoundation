@@ -12,6 +12,7 @@
     <ProjectReference Include="../RPF.ReachFramework/RPF.ReachFramework.csproj" />
     <Compile Remove="Clipboard.cs;DataFormats.cs;DataObject.cs;IDataObject.cs;TextDataFormat.cs;IClipboardBackend.cs" />
     <Compile Include="../RPF.Platform/UnixFolderDialogRootEntries.cs" Link="Microsoft/Win32/UnixFolderDialogRootEntries.cs" />
+    <Compile Include="../RPF.Platform/DarwinFinderVisibility.cs" Link="Microsoft/Win32/DarwinFinderVisibility.cs" />
     <Compile Include="../RPF.Platform/UnixFolderSnapshotIdentity.cs" Link="Microsoft/Win32/UnixFolderSnapshotIdentity.cs" />
     <Compile Include="../RPF.Platform/UnixFolderSnapshotIdentity.Entries.cs" Link="Microsoft/Win32/UnixFolderSnapshotIdentity.Entries.cs" />
     <Using Include="System.ComponentModel" />

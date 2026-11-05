@@ -12,6 +12,7 @@
     <RPFEnableRuntimeRegistrationGenerator>false</RPFEnableRuntimeRegistrationGenerator>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="../../src/RPF.Platform/DarwinFinderVisibility.cs" Link="DarwinFinderVisibility.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/UnixFileSystemPath.cs" Link="Production/UnixFileSystemPath.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFileSystemPath.cs" Link="Production/GtkFileSystemPath.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFolderRootEntries.cs" Link="Production/GtkFolderRootEntries.cs" />
