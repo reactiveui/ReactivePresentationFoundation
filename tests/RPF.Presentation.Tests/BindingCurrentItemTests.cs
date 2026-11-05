@@ -24,11 +24,30 @@ public sealed class BindingCurrentItemTests
     /// <summary>The unavailable-value fallback.</summary>
     private const string MissingText = "missing";
 
+    /// <summary>The startup configuration required by generated registration tests.</summary>
+    private const string RegisteredOnlyRequired = "Run with RPF.ReflectionFallbackEnabled disabled at process startup.";
+
     /// <summary>The initial collection size.</summary>
     private const int InitialCount = 2;
 
     /// <summary>The collection size after insertion.</summary>
     private const int AddedCount = 3;
+
+    /// <summary>Dynamic collection arguments use the registered runtime type during binding.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task GeneratedDynamicCollectionResolvesBinding()
+    {
+        if (RPF.RuntimeTypeRegistry.ReflectionFallbackEnabled)
+        {
+            Skip.Test(RegisteredOnlyRequired);
+            return;
+        }
+
+        var target = new ContentControl { DataContext = new DynamicContextItems<dynamic> { FirstText, SecondText } };
+        using var binding = target.SetBinding(ContentControl.ContentProperty, new Binding(nameof(ObservableCollection<>.Count)));
+        await Assert.That(target.Content).IsEqualTo(InitialCount);
+    }
 
     /// <summary>Direct element and content-element data contexts receive generated currency metadata.</summary>
     /// <returns>The asynchronous assertions.</returns>
@@ -37,7 +56,7 @@ public sealed class BindingCurrentItemTests
     {
         if (RPF.RuntimeTypeRegistry.ReflectionFallbackEnabled)
         {
-            Skip.Test("Run with RPF.ReflectionFallbackEnabled disabled at process startup.");
+            Skip.Test(RegisteredOnlyRequired);
             return;
         }
 
@@ -59,7 +78,7 @@ public sealed class BindingCurrentItemTests
     {
         if (RPF.RuntimeTypeRegistry.ReflectionFallbackEnabled)
         {
-            Skip.Test("Run with RPF.ReflectionFallbackEnabled disabled at process startup.");
+            Skip.Test(RegisteredOnlyRequired);
             return;
         }
 
@@ -489,6 +508,10 @@ public sealed class BindingCurrentItemTests
 
     /// <summary>A collection assigned directly to an element data context.</summary>
     public sealed class ElementContextItems : ObservableCollection<string>;
+
+    /// <summary>A unique generic context type used to verify generated dynamic registrations.</summary>
+    /// <typeparam name="T">The collection item type.</typeparam>
+    public sealed class DynamicContextItems<T> : ObservableCollection<T>;
 
     /// <summary>A collection assigned directly to a content-element data context.</summary>
     public sealed class ContentContextItems : ObservableCollection<string>;

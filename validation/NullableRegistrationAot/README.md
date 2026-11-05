@@ -14,4 +14,4 @@ The strict Linux Native AOT publish and executable passed all four original test
 
 ## Direct binding source metadata
 
-The consumer fixture assigns directly constructed external collections to minimal `Binding.Source`, `FrameworkElement.DataContext`, and `FrameworkContentElement.DataContext` contracts, and also assigns an array to `Binding.Source`. With generated registrations enabled and reflection fallback disabled, it checks that CLR property metadata for the exact types is available. These focused tests passed in Windows registered-only managed execution and Linux Native AOT under WSL. They do not execute the full RPF binding engine.
+The consumer fixture assigns directly constructed external collections to minimal `Binding.Source`, `FrameworkElement.DataContext`, and `FrameworkContentElement.DataContext` contracts, and also assigns arrays and a `List<dynamic>`. With generated registrations enabled and reflection fallback disabled, it checks that CLR property metadata for the runtime types is available. These focused tests passed in Windows registered-only managed execution and Linux Native AOT under WSL. They do not execute the full RPF binding engine.

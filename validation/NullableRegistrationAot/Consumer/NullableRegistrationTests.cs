@@ -24,6 +24,21 @@ public sealed class NullableRegistrationTests
     /// <summary>The external collection metadata property.</summary>
     private const string LabelProperty = "Label";
 
+    /// <summary>Dynamic source types retain runtime-equivalent property metadata under Native AOT.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task DynamicCollectionsHaveGeneratedPropertyRegistration()
+    {
+        const int ExpectedLength = 2;
+        var binding = new Binding { Source = new List<dynamic> { 1 } };
+        var element = new FrameworkElement { DataContext = new dynamic[ExpectedLength] };
+        var count = RPF.RuntimeTypeRegistry.GetPublicProperty(binding.Source!.GetType(), "Count");
+        var length = RPF.RuntimeTypeRegistry.GetPublicProperty(element.DataContext!.GetType(), nameof(Array.Length));
+        await Assert.That(RPF.RuntimeTypeRegistry.ReflectionFallbackEnabled).IsFalse();
+        await Assert.That(count!.GetValue(binding.Source)).IsEqualTo(1);
+        await Assert.That(length!.GetValue(element.DataContext)).IsEqualTo(ExpectedLength);
+    }
+
     /// <summary>Both framework context owners discover their direct external collection types.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]

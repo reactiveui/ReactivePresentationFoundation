@@ -160,51 +160,120 @@ public sealed class RuntimeRegistrationGenerator : IIncrementalGenerator
     /// <param name="types">Directly constructed source types.</param>
     private static void AppendBindingSources(in SourceProductionContext context, Compilation compilation, StringBuilder source, ImmutableArray<BindingSourceCandidate?> types)
     {
-        var unique = new Dictionary<ITypeSymbol, Location>(SymbolEqualityComparer.Default);
+        var unique = new Dictionary<ITypeSymbol, string>(SymbolEqualityComparer.Default);
         foreach (var candidate in types)
         {
-            if (candidate is not null && !unique.ContainsKey(candidate.Type))
+            if (candidate is null)
             {
-                unique.Add(candidate.Type, candidate.Location);
+                continue;
             }
-        }
 
-        var ordered = new List<ITypeSymbol>(unique.Keys);
-        ordered.Sort(static (left, right) => StringComparer.Ordinal.Compare(
-            left.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat),
-            right.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat)));
-        foreach (var type in ordered)
-        {
-            if (!AccessibleBindingSource(compilation, type) || !ResolvesToSourceType(compilation, type, unique[type]))
+            var name = RuntimeTypeName(candidate.Type);
+            var resolved = AccessibleBindingSource(compilation, candidate.Type) ? ResolveSourceType(compilation, name, candidate.Location) : null;
+            if (resolved is null || !SameRuntimeType(candidate.Type, resolved))
             {
                 context.ReportDiagnostic(Diagnostic.Create(
                     ExplicitRegistrationRequired,
-                    unique[type],
-                    type.ToDisplayString(),
+                    candidate.Location,
+                    candidate.Type.ToDisplayString(),
                     "RPF.RuntimeTypeRegistry.RegisterPropertyLookup(typeof(T))"));
                 continue;
             }
 
-            _ = source.Append("            global::RPF.RuntimeTypeRegistry.RegisterPropertyLookup(typeof(").Append(type.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat)).Append("));\n");
+            if (!unique.ContainsKey(resolved))
+            {
+                unique.Add(resolved, name);
+            }
+        }
+
+        var ordered = new List<string>(unique.Values);
+        ordered.Sort(StringComparer.Ordinal);
+        foreach (var registration in ordered)
+        {
+            _ = source.Append("            global::RPF.RuntimeTypeRegistry.RegisterPropertyLookup(typeof(").Append(registration).Append("));\n");
         }
     }
 
-    /// <summary>Checks that generated type syntax binds to the original source type.</summary>
+    /// <summary>Writes runtime-equivalent C# type syntax, replacing only actual dynamic type symbols.</summary>
+    /// <param name="type">The constructed source type.</param>
+    /// <returns>A type name valid in typeof.</returns>
+    private static string RuntimeTypeName(ITypeSymbol type)
+    {
+        var name = new StringBuilder();
+        foreach (var part in type.ToDisplayParts(SymbolDisplayFormat.FullyQualifiedFormat))
+        {
+            _ = name.Append(part.Symbol is IDynamicTypeSymbol ? "object" : part.ToString());
+        }
+
+        return name.ToString();
+    }
+
+    /// <summary>Resolves generated type syntax in the consumer compilation.</summary>
     /// <param name="compilation">The consumer compilation.</param>
-    /// <param name="type">The exact constructed type.</param>
+    /// <param name="name">The generated type name.</param>
     /// <param name="location">The construction in the consumer source.</param>
-    /// <returns>Whether the generated global spelling resolves to that type.</returns>
-    private static bool ResolvesToSourceType(Compilation compilation, ITypeSymbol type, Location location)
+    /// <returns>The resolved type, if available.</returns>
+    private static ITypeSymbol? ResolveSourceType(Compilation compilation, string name, Location location)
     {
         if (location.SourceTree is null)
+        {
+            return null;
+        }
+
+        var syntax = SyntaxFactory.ParseTypeName(name);
+        var model = compilation.GetSemanticModel(location.SourceTree);
+        return model.GetSpeculativeTypeInfo(location.SourceSpan.Start, syntax, SpeculativeBindingOption.BindAsTypeOrNamespace).Type;
+    }
+
+    /// <summary>Compares CLR type identities while treating dynamic as System.Object.</summary>
+    /// <param name="source">The constructed source type.</param>
+    /// <param name="resolved">The type resolved from generated syntax.</param>
+    /// <returns>Whether both types have the same runtime identity.</returns>
+    private static bool SameRuntimeType(ITypeSymbol source, ITypeSymbol resolved)
+    {
+        if (source is IDynamicTypeSymbol)
+        {
+            return resolved.SpecialType == SpecialType.System_Object;
+        }
+
+        if (source is IArrayTypeSymbol sourceArray && resolved is IArrayTypeSymbol resolvedArray)
+        {
+            return sourceArray.Rank == resolvedArray.Rank && sourceArray.IsSZArray == resolvedArray.IsSZArray &&
+                SameRuntimeType(sourceArray.ElementType, resolvedArray.ElementType);
+        }
+
+        return source is INamedTypeSymbol sourceNamed && resolved is INamedTypeSymbol resolvedNamed
+            ? SameNamedRuntimeType(sourceNamed.TupleUnderlyingType ?? sourceNamed, resolvedNamed.TupleUnderlyingType ?? resolvedNamed)
+            : SymbolEqualityComparer.Default.Equals(source, resolved);
+    }
+
+    /// <summary>Compares constructed named types, including their constructed containing types.</summary>
+    /// <param name="source">The constructed source type.</param>
+    /// <param name="resolved">The generated type.</param>
+    /// <returns>Whether the named types have identical runtime identities.</returns>
+    private static bool SameNamedRuntimeType(INamedTypeSymbol source, INamedTypeSymbol resolved)
+    {
+        if (!SymbolEqualityComparer.Default.Equals(source.OriginalDefinition, resolved.OriginalDefinition) ||
+            source.TypeArguments.Length != resolved.TypeArguments.Length ||
+            (source.ContainingType is null) != (resolved.ContainingType is null))
         {
             return false;
         }
 
-        var syntax = SyntaxFactory.ParseTypeName(type.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat));
-        var model = compilation.GetSemanticModel(location.SourceTree);
-        var resolved = model.GetSpeculativeTypeInfo(location.SourceSpan.Start, syntax, SpeculativeBindingOption.BindAsTypeOrNamespace).Type;
-        return SymbolEqualityComparer.Default.Equals(resolved, type);
+        if (source.ContainingType is not null && !SameRuntimeType(source.ContainingType, resolved.ContainingType!))
+        {
+            return false;
+        }
+
+        for (var index = 0; index < source.TypeArguments.Length; index++)
+        {
+            if (!SameRuntimeType(source.TypeArguments[index], resolved.TypeArguments[index]))
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /// <summary>Checks whether a binding source can be named from generated assembly code.</summary>
@@ -213,6 +282,11 @@ public sealed class RuntimeRegistrationGenerator : IIncrementalGenerator
     /// <returns>Whether the closed type is accessible using the global alias.</returns>
     private static bool AccessibleBindingSource(Compilation compilation, ITypeSymbol type)
     {
+        if (type is IDynamicTypeSymbol)
+        {
+            return true;
+        }
+
         if (type is IArrayTypeSymbol array)
         {
             return AccessibleBindingSource(compilation, array.ElementType);

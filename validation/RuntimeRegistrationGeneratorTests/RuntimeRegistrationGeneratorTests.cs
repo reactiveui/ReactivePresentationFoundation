@@ -74,6 +74,40 @@ public sealed class RuntimeRegistrationGeneratorTests
         }
         """;
 
+    /// <summary>Dynamic collection arguments use their object runtime identity without changing named identifiers.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task DynamicCollectionSourcesUseRuntimeTypes()
+    {
+        const int ExpectedSplitCount = 2;
+        const int ExpectedRegistrationSplitCount = 7;
+        var result = Generate("""
+            using System.Collections.Generic;
+            namespace @dynamic { public sealed class Item { } }
+            public class Outer<T> { public class Inner : List<int> { } }
+            public class Consumer
+            {
+                public void Build()
+                {
+                    _ = new System.Windows.Data.Binding { Source = new List<dynamic>() };
+                    _ = new System.Windows.Data.Binding { Source = new List<object>() };
+                    _ = new System.Windows.FrameworkElement { DataContext = new dynamic[1, 2] };
+                    _ = new System.Windows.FrameworkContentElement { DataContext = new List<List<dynamic>>() };
+                    _ = new System.Windows.Data.Binding { Source = new List<(dynamic Value, int Count)>() };
+                    _ = new System.Windows.Data.Binding { Source = new Outer<dynamic>.Inner() };
+                    _ = new System.Windows.Data.Binding { Source = new List<@dynamic.Item>() };
+                }
+            }
+            """);
+        await Assert.That(result.Errors).IsEqualTo(string.Empty);
+        await Assert.That(Array.Exists(result.Diagnostics, static diagnostic => diagnostic.Id == ExplicitRegistrationDiagnostic)).IsFalse();
+        await Assert.That(result.Source.Split("RegisterPropertyLookup(typeof(").Length).IsEqualTo(ExpectedRegistrationSplitCount);
+        await Assert.That(result.Source.Split("RegisterPropertyLookup(typeof(global::System.Collections.Generic.List<object>))").Length).IsEqualTo(ExpectedSplitCount);
+        await Assert.That(result.Source.Contains("RegisterPropertyLookup(typeof(object[,]))", StringComparison.Ordinal)).IsTrue();
+        await Assert.That(result.Source.Contains("RegisterPropertyLookup(typeof(global::Outer<object>.Inner))", StringComparison.Ordinal)).IsTrue();
+        await Assert.That(result.Source.Contains("global::dynamic.Item", StringComparison.Ordinal)).IsTrue();
+    }
+
     /// <summary>Direct data-context collection assignments register only framework properties.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
