@@ -134,6 +134,11 @@ public sealed class RuntimeRegistrationGenerator : IIncrementalGenerator
     /// <param name="converters">The unique conversion types.</param>
     private static void AddConversionType(ITypeSymbol type, HashSet<INamedTypeSymbol> converters)
     {
+        if (type is INamedTypeSymbol nullable && nullable.OriginalDefinition.SpecialType == SpecialType.System_Nullable_T)
+        {
+            AddConversionType(nullable.TypeArguments[0], converters);
+        }
+
         if (type is not INamedTypeSymbol named || named.IsStatic || (named.TypeKind != TypeKind.Enum && !HasConverter(named) && !HasPublicParse(named)))
         {
             return;

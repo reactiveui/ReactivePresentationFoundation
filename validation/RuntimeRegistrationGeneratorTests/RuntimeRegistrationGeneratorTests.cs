@@ -25,6 +25,12 @@ public sealed class RuntimeRegistrationGeneratorTests
             public class FieldValue { public static FieldValue Parse(string text) => new(); }
             public class StaticFieldValue { public static StaticFieldValue Parse(string text) => new(); }
             public class PropertyValue { public static PropertyValue Parse(string text) => new(); }
+            public enum Choice { First }
+            [System.ComponentModel.TypeConverter(typeof(System.ComponentModel.TypeConverter))]
+            public struct ConvertedValue { }
+            public struct ParsedValue { public static ParsedValue Parse(string text) => default; }
+            public struct GenericValue<T> { public static GenericValue<T> Parse(string text) => default; }
+            public struct OrdinaryValue { }
         }
         namespace RPF
         {
@@ -88,6 +94,47 @@ public sealed class RuntimeRegistrationGeneratorTests
             """);
         await Assert.That(result.Errors).IsEqualTo(string.Empty);
         await Assert.That(result.Source.Contains("global::RPF.RuntimeTypeRegistration<global::ParsedValue>.RegisterConverter();", StringComparison.Ordinal)).IsTrue();
+    }
+
+    /// <summary>Nullable external member types preserve the underlying conversion target, including closed generic types.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task NullableMembersRegisterExternalUnderlyingConversionTypes()
+    {
+        var result = Generate("""
+            public class Consumer
+            {
+                public External.Choice? Choice { get; set; }
+                public External.ConvertedValue? Converted;
+                public External.ParsedValue? Parsed { get; set; }
+                public External.GenericValue<int>? Generic { get; set; }
+                public External.Choice? Duplicate;
+                public External.OrdinaryValue? Ordinary { get; set; }
+            }
+            """);
+        await Assert.That(result.Errors).IsEqualTo(string.Empty);
+        await Assert.That(result.Source.Contains("RuntimeTypeRegistration<global::External.Choice>.RegisterConverter();", StringComparison.Ordinal)).IsTrue();
+        await Assert.That(result.Source.Contains("RuntimeTypeRegistration<global::External.ConvertedValue>.RegisterConverter();", StringComparison.Ordinal)).IsTrue();
+        await Assert.That(result.Source.Contains("RuntimeTypeRegistration<global::External.ParsedValue>.RegisterConverter();", StringComparison.Ordinal)).IsTrue();
+        await Assert.That(result.Source.Contains("RuntimeTypeRegistration<global::External.GenericValue<int>>.RegisterConverter();", StringComparison.Ordinal)).IsTrue();
+        await Assert.That(result.Source.Contains("RuntimeTypeRegistration<global::External.OrdinaryValue>", StringComparison.Ordinal)).IsFalse();
+        await Assert.That(result.Source.IndexOf("RuntimeTypeRegistration<global::External.Choice>", StringComparison.Ordinal))
+            .IsEqualTo(result.Source.LastIndexOf("RuntimeTypeRegistration<global::External.Choice>", StringComparison.Ordinal));
+    }
+
+    /// <summary>Open generic nullable members do not produce unusable assembly-level registrations.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task NullableOpenGenericConversionTargetDoesNotEmitInvalidRegistration()
+    {
+        var result = Generate("""
+            public class Consumer<T>
+            {
+                public External.GenericValue<T>? Value { get; set; }
+            }
+            """);
+        await Assert.That(result.Errors).IsEqualTo(string.Empty);
+        await Assert.That(result.Source.Contains("RuntimeTypeRegistration<global::External.GenericValue<T>>", StringComparison.Ordinal)).IsFalse();
     }
 
     /// <summary>Framework identity fields retain their owner without adding unrelated conversion registrations.</summary>
