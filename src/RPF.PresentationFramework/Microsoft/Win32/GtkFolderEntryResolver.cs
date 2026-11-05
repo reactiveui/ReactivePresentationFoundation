@@ -12,11 +12,31 @@ internal static class GtkFolderEntryResolver
     /// <param name="multiselect">Whether multiple entries are accepted.</param>
     /// <returns>The resolved paths, or an empty list if a relative name has no base.</returns>
     internal static List<string> Resolve(string text, string? currentFolder, bool multiselect)
+        => ResolveCore(text, currentFolder, multiselect, static () => false, UnixFileSystemPath.ResolveEntryCancellable);
+
+    /// <summary>Resolves an entry while observing cancellation between filesystem lookups.</summary>
+    /// <param name="text">The entered text.</param>
+    /// <param name="currentFolder">The chooser folder.</param>
+    /// <param name="multiselect">Whether multiple names are accepted.</param>
+    /// <param name="isCancelled">Reports whether the operation has ended.</param>
+    /// <returns>The resolved paths.</returns>
+    internal static List<string> ResolveCancellable(string text, string? currentFolder, bool multiselect, Func<bool> isCancelled) =>
+        ResolveCore(text, currentFolder, multiselect, isCancelled, UnixFileSystemPath.ResolveEntryCancellable);
+
+    /// <summary>Resolves names using an injectable path operation.</summary>
+    /// <param name="text">The entered text.</param>
+    /// <param name="currentFolder">The chooser folder.</param>
+    /// <param name="multiselect">Whether multiple names are accepted.</param>
+    /// <param name="isCancelled">Reports whether the operation has ended.</param>
+    /// <param name="resolve">The filesystem-aware path operation.</param>
+    /// <returns>The resolved paths.</returns>
+    internal static List<string> ResolveCore(string text, string? currentFolder, bool multiselect, Func<bool> isCancelled, Func<string, string?, Func<bool>, string?> resolve)
     {
         GtkFileSystemPath.Validate(text);
         if (!FolderDialogNameSyntax.TryParseQuotedNames(text, out var names))
         {
-            var path = ResolvePath(text, currentFolder);
+            ThrowIfCancelled(isCancelled);
+            var path = resolve(text, currentFolder, isCancelled);
             return path is null ? [] : [path];
         }
 
@@ -25,7 +45,8 @@ internal static class GtkFolderEntryResolver
         for (var index = 0; index < count; index++)
         {
             GtkFileSystemPath.Validate(names[index]);
-            var path = ResolvePath(names[index], currentFolder);
+            ThrowIfCancelled(isCancelled);
+            var path = resolve(names[index], currentFolder, isCancelled);
             if (path is null)
             {
                 return [];
@@ -37,12 +58,15 @@ internal static class GtkFolderEntryResolver
         return paths;
     }
 
-    /// <summary>Resolves one name when its base is known.</summary>
-    /// <param name="name">The entered name.</param>
-    /// <param name="currentFolder">The chooser's current folder.</param>
-    /// <returns>The path, or null for a relative name with no base.</returns>
-    private static string? ResolvePath(string name, string? currentFolder)
+    /// <summary>Stops an abandoned selection before another path lookup.</summary>
+    /// <param name="isCancelled">The owning operation's cancellation check.</param>
+    private static void ThrowIfCancelled(Func<bool> isCancelled)
     {
-        return UnixFileSystemPath.ResolveEntry(name, currentFolder);
+        if (!isCancelled())
+        {
+            return;
+        }
+
+        throw new OperationCanceledException();
     }
 }

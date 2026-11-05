@@ -20,6 +20,8 @@
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFolderRootMonitor.cs" Link="GtkFolderRootMonitor.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFolderIdentity.cs" Link="GtkFolderIdentity.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFileSystemPath.cs" Link="GtkFileSystemPath.cs" />
+    <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFolderEntryResolver.cs" Link="GtkFolderEntryResolver.cs" />
+    <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/FolderDialogNameSyntax.cs" Link="FolderDialogNameSyntax.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/UnixFileSystemPath.cs" Link="UnixFileSystemPath.cs" />
     <Compile Include="../../validation/PrintTicketXml/FocusedTests/PrintTicketTests*.cs" Link="%(Filename)%(Extension)" />
     <Compile Include="../../validation/FixedDocumentSequenceInline/SequenceOracleTests.cs" Link="SequenceOracleTests.cs" />

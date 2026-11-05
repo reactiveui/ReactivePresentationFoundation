@@ -49,7 +49,7 @@ internal sealed class GtkFolderAcceptanceSession(nint dialog, GtkFolderNameEntry
         entry.ThrowIfFailed();
         _pending?.Dispose();
         _pending = null;
-        Func<List<string>> selection;
+        Func<Func<bool>, List<string>> selection;
         try
         {
             selection = entry.CaptureSelection(dialog, getSelectedNames());

@@ -35,7 +35,7 @@ internal sealed class GtkFolderAcceptanceProbe : IDisposable
     internal GtkFolderAcceptanceProbe(string[] selection, bool dereferenceLinks, Func<string, bool>? exists = null, Func<string, string>? resolve = null)
     {
         var snapshot = (string[])selection.Clone();
-        _ticket = GtkFolderAcceptanceExecutor.Enqueue(() => Read(() => snapshot, dereferenceLinks, exists ?? Directory.Exists, resolve ?? UnixFileSystemPath.ResolveDirectoryLink));
+        _ticket = GtkFolderAcceptanceExecutor.Enqueue(() => Read(() => snapshot, dereferenceLinks, exists ?? Directory.Exists, resolve ?? ResolveLink));
     }
 
     /// <summary>Initializes a new instance of the <see cref="GtkFolderAcceptanceProbe"/> class.</summary>
@@ -43,7 +43,16 @@ internal sealed class GtkFolderAcceptanceProbe : IDisposable
     /// <param name="dereferenceLinks">Whether directory links should be resolved.</param>
     /// <param name="enqueue">Optional work scheduler.</param>
     internal GtkFolderAcceptanceProbe(Func<List<string>> selection, bool dereferenceLinks, Func<Action, GtkFolderAcceptanceExecutor.Ticket>? enqueue = null)
-        => _ticket = (enqueue ?? GtkFolderAcceptanceExecutor.Enqueue)(() => Read(() => [.. selection()], dereferenceLinks, Directory.Exists, UnixFileSystemPath.ResolveDirectoryLink));
+        : this(_ => selection(), dereferenceLinks, enqueue)
+    {
+    }
+
+    /// <summary>Initializes a new instance of the <see cref="GtkFolderAcceptanceProbe"/> class with cancellable selection capture.</summary>
+    /// <param name="selection">The snapshot resolver with an operation-cancellation check.</param>
+    /// <param name="dereferenceLinks">Whether directory links should be resolved.</param>
+    /// <param name="enqueue">Optional work scheduler.</param>
+    internal GtkFolderAcceptanceProbe(Func<Func<bool>, List<string>> selection, bool dereferenceLinks, Func<Action, GtkFolderAcceptanceExecutor.Ticket>? enqueue = null)
+        => _ticket = (enqueue ?? GtkFolderAcceptanceExecutor.Enqueue)(() => Read(() => [.. selection(IsClosed)], dereferenceLinks, Directory.Exists, ResolveLink));
 
     /// <inheritdoc/>
     public void Dispose()
@@ -80,6 +89,21 @@ internal sealed class GtkFolderAcceptanceProbe : IDisposable
             return true;
         }
     }
+
+    /// <summary>Checks whether the owning dialog has abandoned this operation.</summary>
+    /// <returns>Whether work must stop.</returns>
+    private bool IsClosed()
+    {
+        lock (_gate)
+        {
+            return _closed;
+        }
+    }
+
+    /// <summary>Checks for disposal before each selected-link lookup.</summary>
+    /// <param name="path">The selected directory.</param>
+    /// <returns>The directory or its resolved target.</returns>
+    private string ResolveLink(string path) => UnixFileSystemPath.ResolveDirectoryLinkCancellable(path, IsClosed);
 
     /// <summary>Checks every path and publishes only a complete result.</summary>
     /// <param name="capture">Resolves paths from immutable captured state.</param>

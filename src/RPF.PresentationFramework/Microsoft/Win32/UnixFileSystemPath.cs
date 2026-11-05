@@ -65,6 +65,14 @@ internal static partial class UnixFileSystemPath
     /// <param name="currentFolder">The chooser's current folder, if known.</param>
     /// <returns>An absolute path, or null when no base is known or a parent component cannot be traversed.</returns>
     internal static string? ResolveEntry(string name, string? currentFolder)
+        => ResolveEntryCancellable(name, currentFolder, static () => false);
+
+    /// <summary>Resolves an entry while allowing an abandoned operation to stop between native lookups.</summary>
+    /// <param name="name">The entered path.</param>
+    /// <param name="currentFolder">The chooser's current folder, if known.</param>
+    /// <param name="isCancelled">Reports whether the owning operation has ended.</param>
+    /// <returns>The resolved path, or null when its base or parent is unavailable.</returns>
+    internal static string? ResolveEntryCancellable(string name, string? currentFolder, Func<bool> isCancelled)
     {
         var absolute = Path.IsPathFullyQualified(name);
         if (!absolute && string.IsNullOrEmpty(currentFolder))
@@ -87,6 +95,7 @@ internal static partial class UnixFileSystemPath
 
         // Resolve only through the last parent: a later final link must remain selectable.
         var prefix = raw[..lastParentEnd];
+        ThrowIfCancelled(isCancelled);
         var actual = ResolveCanonicalPath(prefix, out _);
         if (actual is null)
         {
@@ -94,6 +103,7 @@ internal static partial class UnixFileSystemPath
         }
 
         var lexicalPrefix = Path.GetFullPath(prefix);
+        ThrowIfCancelled(isCancelled);
         return string.Equals(ResolveCanonicalPath(lexicalPrefix, out _), actual, StringComparison.Ordinal)
             ? lexical
             : Path.GetFullPath(actual + raw[lastParentEnd..]);
@@ -103,13 +113,22 @@ internal static partial class UnixFileSystemPath
     /// <param name="path">An existing directory path.</param>
     /// <returns>The final link target, or the original path when it is not a link.</returns>
     internal static string ResolveDirectoryLink(string path)
+        => ResolveDirectoryLinkCancellable(path, static () => false);
+
+    /// <summary>Resolves a selected directory link while checking for abandoned work.</summary>
+    /// <param name="path">An existing directory path.</param>
+    /// <param name="isCancelled">Reports whether the owning operation has ended.</param>
+    /// <returns>The final link target, or the original path when it is not a link.</returns>
+    internal static string ResolveDirectoryLinkCancellable(string path, Func<bool> isCancelled)
     {
         var lookup = TrimDirectorySeparators(path);
+        ThrowIfCancelled(isCancelled);
         if (new DirectoryInfo(lookup).LinkTarget is null)
         {
             return path;
         }
 
+        ThrowIfCancelled(isCancelled);
         if (OperatingSystem.IsWindows())
         {
             return Directory.ResolveLinkTarget(lookup, returnFinalTarget: true)?.FullName ?? path;
@@ -118,6 +137,18 @@ internal static partial class UnixFileSystemPath
         var actual = ResolveCanonicalPath(lookup, out var error)
             ?? throw new IOException("The selected directory link could not be resolved.", new Win32Exception(error));
         return PreserveEquivalentSpelling(lookup, actual);
+    }
+
+    /// <summary>Stops a cancelled path operation before another filesystem call.</summary>
+    /// <param name="isCancelled">The owning operation's cancellation check.</param>
+    private static void ThrowIfCancelled(Func<bool> isCancelled)
+    {
+        if (!isCancelled())
+        {
+            return;
+        }
+
+        throw new OperationCanceledException();
     }
 
     /// <summary>Finds the end of the last complete Unix parent component.</summary>

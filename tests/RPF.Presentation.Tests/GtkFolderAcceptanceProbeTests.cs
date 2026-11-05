@@ -19,6 +19,115 @@ public sealed class GtkFolderAcceptanceProbeTests
     /// <summary>The maximum time to wait for background work.</summary>
     private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(10);
 
+    /// <summary>Disposal during a typed-name lookup prevents later names from starting filesystem work.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task DisposalDuringTypedPathLookupSkipsRemainingNames()
+    {
+        using var started = new ManualResetEventSlim();
+        using var release = new ManualResetEventSlim();
+        using var observedCancellation = new ManualResetEventSlim();
+        var calls = 0;
+        string? ResolvePath(string name, string? folder, Func<bool> cancelled)
+        {
+            _ = folder;
+            _ = cancelled;
+            _ = Interlocked.Increment(ref calls);
+            started.Set();
+            _ = release.Wait(Timeout);
+            return name;
+        }
+
+        List<string> Capture(Func<bool> cancelled)
+        {
+            bool IsCancelled()
+            {
+                var closed = cancelled();
+                if (closed)
+                {
+                    observedCancellation.Set();
+                }
+
+                return closed;
+            }
+
+            return GtkFolderEntryResolver.ResolveCore("\"first\" \"second\"", Path.GetTempPath(), true, IsCancelled, ResolvePath);
+        }
+
+        using var probe = new GtkFolderAcceptanceProbe(Capture, false);
+        try
+        {
+            await Assert.That(started.Wait(Timeout)).IsTrue();
+            probe.Dispose();
+            release.Set();
+            await Assert.That(observedCancellation.Wait(Timeout)).IsTrue();
+            await Assert.That(Volatile.Read(ref calls)).IsEqualTo(1);
+            await Assert.That(probe.TryTake(out _)).IsFalse();
+        }
+        finally
+        {
+            release.Set();
+        }
+    }
+
+    /// <summary>Cancellation between Unix parent lookups prevents the second native resolution.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task ParentTraversalChecksCancellationBetweenNativeLookups()
+    {
+        if (OperatingSystem.IsWindows())
+        {
+            Skip.Test("Unix parent traversal requires a Unix filesystem.");
+            return;
+        }
+
+        const int secondCheck = 2;
+        var checks = 0;
+        bool IsCancelled()
+        {
+            checks++;
+            return checks == secondCheck;
+        }
+
+        await Assert.That(() => UnixFileSystemPath.ResolveEntryCancellable("../child", Path.GetTempPath(), IsCancelled))
+            .Throws<OperationCanceledException>();
+        await Assert.That(checks).IsEqualTo(secondCheck);
+    }
+
+    /// <summary>Cancellation after link inspection prevents starting the target-resolution call.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task LinkResolutionChecksCancellationBetweenNativeLookups()
+    {
+        if (OperatingSystem.IsWindows())
+        {
+            Skip.Test("The test creates a Unix directory symbolic link.");
+            return;
+        }
+
+        var root = Directory.CreateTempSubdirectory("rpf-accept-link-");
+        try
+        {
+            var target = Directory.CreateDirectory(Path.Combine(root.FullName, "target")).FullName;
+            var link = Path.Combine(root.FullName, "link");
+            _ = Directory.CreateSymbolicLink(link, target);
+            const int secondCheck = 2;
+            var checks = 0;
+            bool IsCancelled()
+            {
+                checks++;
+                return checks == secondCheck;
+            }
+
+            await Assert.That(() => UnixFileSystemPath.ResolveDirectoryLinkCancellable(link, IsCancelled)).Throws<OperationCanceledException>();
+            await Assert.That(checks).IsEqualTo(secondCheck);
+        }
+        finally
+        {
+            root.Delete(recursive: true);
+        }
+    }
+
     /// <summary>Paths are checked in order and links are resolved only when requested.</summary>
     /// <param name="dereference">Whether the resolver is enabled.</param>
     /// <returns>The assertion task.</returns>

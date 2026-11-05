@@ -15,6 +15,8 @@
     <Compile Include="../../src/RPF.Platform/DarwinFinderVisibility.cs" Link="DarwinFinderVisibility.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/UnixFileSystemPath.cs" Link="Production/UnixFileSystemPath.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFileSystemPath.cs" Link="Production/GtkFileSystemPath.cs" />
+    <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFolderEntryResolver.cs" Link="Production/GtkFolderEntryResolver.cs" />
+    <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/FolderDialogNameSyntax.cs" Link="Production/FolderDialogNameSyntax.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFolderRootEntries.cs" Link="Production/GtkFolderRootEntries.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/NativeMethods.GtkFolderRootEntries.cs" Link="Production/NativeMethods.GtkFolderRootEntries.cs" />
     <Compile Include="../../src/RPF.Platform/UnixFolderDialogRootEntries.cs" Link="Production/UnixFolderDialogRootEntries.cs" />

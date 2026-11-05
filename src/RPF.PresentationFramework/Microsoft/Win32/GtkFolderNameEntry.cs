@@ -139,34 +139,34 @@ internal sealed class GtkFolderNameEntry
     /// <param name="selected">The native selected paths.</param>
     /// <returns>The resulting paths.</returns>
     internal List<string> GetSelection(nint chooser, List<string> selected)
-        => CaptureSelection(chooser, selected)();
+        => CaptureSelection(chooser, selected)(static () => false);
 
     /// <summary>Captures GTK state while deferring filesystem path traversal to a worker.</summary>
     /// <param name="chooser">The chooser owned by the calling thread.</param>
     /// <param name="selected">The captured native paths.</param>
     /// <returns>A resolver containing only immutable managed state.</returns>
-    internal Func<List<string>> CaptureSelection(nint chooser, List<string> selected)
+    internal Func<Func<bool>, List<string>> CaptureSelection(nint chooser, List<string> selected)
     {
         var folder = CurrentFolder(chooser);
         if (folder is not null && ReconcileNavigation(folder, selected))
         {
-            return () => [folder];
+            return _ => [folder];
         }
 
         if (!_useEntry)
         {
             var snapshot = GetNativeSelection(folder, selected).ToArray();
-            return () => [.. snapshot];
+            return _ => [.. snapshot];
         }
 
         var text = Marshal.PtrToStringUTF8(NativeMethods.GetEntryText(_entry)) ?? string.Empty;
         if (text.Length == 0)
         {
-            return () => folder is not null ? [folder] : [];
+            return _ => folder is not null ? [folder] : [];
         }
 
         var multiselect = _multiselect;
-        return () => GtkFolderEntryResolver.Resolve(text, folder, multiselect);
+        return cancelled => GtkFolderEntryResolver.ResolveCancellable(text, folder, multiselect, cancelled);
     }
 
     /// <summary>Gets and releases the chooser's current folder.</summary>
