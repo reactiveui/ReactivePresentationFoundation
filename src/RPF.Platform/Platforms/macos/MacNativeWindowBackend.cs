@@ -8,7 +8,7 @@ using CoreGraphics;
 namespace RPF.Platform.MacOS;
 
 /// <summary>Provides the host's window services over Cocoa.</summary>
-internal sealed class MacNativeWindowBackend : INativeWindowBackend, IInputSuppressionBackend, IDisposable
+internal sealed class MacNativeWindowBackend : INativeWindowBackend, IInputSuppressionBackend, IDialogModalBackend, IDisposable
 {
     /// <summary>The status for an unknown window handle.</summary>
     private const int InvalidHandle = -1;
@@ -50,6 +50,10 @@ internal sealed class MacNativeWindowBackend : INativeWindowBackend, IInputSuppr
 
     /// <inheritdoc />
     public int IsMainThread() => Environment.CurrentManagedThreadId == 1 || NSThreadIsMain() ? 1 : 0;
+
+    /// <inheritdoc />
+    public IDisposable? EnterDialogModal(ulong handle) =>
+        _windows.TryGetValue(handle, out var window) && window.IsOpen ? window.EnterDialogModal() : null;
 
     /// <inheritdoc />
     public void SetInputSuppressed(ulong handle, bool suppressed)

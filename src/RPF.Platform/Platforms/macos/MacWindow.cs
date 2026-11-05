@@ -63,6 +63,12 @@ internal sealed class MacWindow : IDisposable
     /// <summary>The Cocoa window.</summary>
     private readonly NSWindow _window;
 
+    /// <summary>Tracks user-close suppression during owned native dialogs.</summary>
+    private readonly FolderDialogCloseGuard _dialogClose = new();
+
+    /// <summary>Roots the native close delegate for the lifetime of the window.</summary>
+    private readonly CloseDelegate _closeDelegate;
+
     /// <summary>The modifier keys currently down, by Mac key code.</summary>
     private readonly HashSet<ushort> _heldModifierKeys = [];
 
@@ -77,6 +83,8 @@ internal sealed class MacWindow : IDisposable
     private MacWindow(NSWindow window)
     {
         _window = window;
+        _closeDelegate = new(_dialogClose);
+        _window.Delegate = _closeDelegate;
         Windows[window.Handle] = this;
     }
 
@@ -108,7 +116,15 @@ internal sealed class MacWindow : IDisposable
     public void Dispose()
     {
         _ = Windows.Remove(_window.Handle);
-        _window.Close();
+        try
+        {
+            _window.Close();
+        }
+        finally
+        {
+            _window.Delegate = null;
+            _closeDelegate.Dispose();
+        }
     }
 
     /// <summary>Creates a titled window and shows it.</summary>
@@ -194,6 +210,10 @@ internal sealed class MacWindow : IDisposable
         // NSRunningApplication.Activate works on every supported macOS; NSApplication's activateIgnoringOtherApps is deprecated from 14.
         _ = NSRunningApplication.CurrentApplication.Activate(NSApplicationActivationOptions.ActivateAllWindows);
     }
+
+    /// <summary>Rejects native user-close requests until the returned lease ends.</summary>
+    /// <returns>A nesting-aware modal lease.</returns>
+    internal IDisposable EnterDialogModal() => _dialogClose.Enter();
 
     /// <summary>Reads the client size in points.</summary>
     /// <param name="width">Receives the width.</param>
@@ -481,4 +501,12 @@ internal sealed class MacWindow : IDisposable
         Y = PointerY,
         Button = button,
     };
+
+    /// <summary>Adapts the close guard to AppKit's user-close delegate callback.</summary>
+    /// <param name="guard">The per-window modal state.</param>
+    private sealed class CloseDelegate(FolderDialogCloseGuard guard) : NSWindowDelegate
+    {
+        /// <inheritdoc />
+        public override bool WindowShouldClose(NSObject sender) => guard.AllowsUserClose;
+    }
 }
