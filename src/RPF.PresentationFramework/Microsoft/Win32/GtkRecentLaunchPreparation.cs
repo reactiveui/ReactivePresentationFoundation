@@ -7,7 +7,7 @@ using System.Security;
 
 namespace Microsoft.Win32;
 
-/// <summary>Prepares a process launch prefix once without waiting on the GTK thread.</summary>
+/// <summary>Prepares and caches a process launch prefix without waiting on the GTK thread.</summary>
 internal sealed class GtkRecentLaunchPreparation
 {
     /// <summary>Protects starting and publishing the work.</summary>
@@ -22,8 +22,8 @@ internal sealed class GtkRecentLaunchPreparation
     /// <summary>The completed prefix, when identity could be established.</summary>
     private string[]? _prefix;
 
-    /// <summary>Whether a reader was already scheduled.</summary>
-    private bool _started;
+    /// <summary>Whether an identity reader is pending or running.</summary>
+    private bool _running;
 
     /// <summary>Initializes a new instance of the <see cref="GtkRecentLaunchPreparation"/> class.</summary>
     /// <param name="read">The potentially blocking identity reader.</param>
@@ -60,17 +60,17 @@ internal sealed class GtkRecentLaunchPreparation
         return GtkApplicationLaunchPrefix.TryCreate(bytes.AsSpan(0, count), Environment.GetCommandLineArgs(), Environment.ProcessPath, out var prefix) ? prefix : null;
     }
 
-    /// <summary>Starts the reader at most once without awaiting its result.</summary>
+    /// <summary>Starts at most one reader when a result is not already cached.</summary>
     internal void Start()
     {
         lock (_gate)
         {
-            if (_started)
+            if (_running || _prefix is not null)
             {
                 return;
             }
 
-            _started = true;
+            _running = true;
         }
 
         try
@@ -79,7 +79,10 @@ internal sealed class GtkRecentLaunchPreparation
         }
         catch (Exception exception) when (exception is OutOfMemoryException or ThreadStateException or SecurityException or PlatformNotSupportedException)
         {
-            // Recent-item metadata is optional; keep the original fallback on scheduling failure.
+            lock (_gate)
+            {
+                _running = false;
+            }
         }
     }
 
@@ -108,12 +111,18 @@ internal sealed class GtkRecentLaunchPreparation
         catch (Exception)
         {
             // A failed background identity read must not terminate the application.
+            lock (_gate)
+            {
+                _running = false;
+            }
+
             return;
         }
 
         lock (_gate)
         {
             _prefix = prefix is null ? null : (string[])prefix.Clone();
+            _running = false;
         }
     }
 }
