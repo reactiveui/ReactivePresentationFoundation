@@ -187,7 +187,7 @@ public sealed class ControlContentAlignmentTests
     public async Task WindowDefaultContentSurfaceRetainsStretch()
     {
         var child = new NaturalContent();
-        var window = new Window { Content = child, Width = Extent, Height = Extent };
+        var window = new Window { Content = child, Width = Extent, Height = Extent, Visibility = Visibility.Visible };
         Layout(window);
         await Assert.That(child.RenderSize).IsEqualTo(new(Extent, Extent));
         await Assert.That(window.ReadLocalValue(Control.HorizontalContentAlignmentProperty)).IsSameReferenceAs(DependencyProperty.UnsetValue);

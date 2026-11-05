@@ -852,12 +852,6 @@ public partial class FrameworkElement : UIElement
     /// <param name = "child">The child value.</param>
     protected void RemoveChildVisual(Visual child) => DetachVisual(child);
 
-    /// <summary>Checks explicit measure effects or legacy metadata without layout flags.</summary>
-    /// <param name="metadata">The property metadata.</param>
-    /// <returns>Whether changing the property requires measurement.</returns>
-    private static bool NeedsMeasure(FrameworkPropertyMetadata? metadata) => metadata?.AffectsMeasure != false ||
-        metadata is { HasExplicitLayoutFlags: false, AffectsArrange: false, AffectsRender: false, AffectsParentMeasure: false, AffectsParentArrange: false };
-
     /// <summary>Refreshes the original parent-dependent property notifications before mandatory lifetime reconciliation.</summary>
     private void RefreshParentContext()
     {
@@ -872,8 +866,7 @@ public partial class FrameworkElement : UIElement
         var metadata = property.GetMetadata(GetType()) as FrameworkPropertyMetadata;
         InvalidateParentLayout(metadata);
 
-        if (!ReferenceEquals(property, OpacityProperty) && !ReferenceEquals(property, ClipToBoundsProperty) &&
-            !ReferenceEquals(property, VisibilityProperty) && !ReferenceEquals(property, FocusableProperty) && NeedsMeasure(metadata))
+        if (NeedsPropertyMeasure(property, metadata))
         {
             InvalidateMeasureForLayoutChange();
         }

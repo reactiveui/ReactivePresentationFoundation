@@ -81,6 +81,22 @@ public partial class FrameworkElement
 #nullable restore annotations
     { get => GetValue(DefaultStyleKeyProperty); set => SetValue(DefaultStyleKeyProperty, value); }
 
+    /// <summary>Checks explicit measure effects or legacy metadata without layout flags.</summary>
+    /// <param name="metadata">The property metadata.</param>
+    /// <returns>Whether changing the property requires measurement.</returns>
+    private static bool NeedsMeasure(FrameworkPropertyMetadata? metadata) => metadata?.AffectsMeasure != false ||
+        metadata is { HasExplicitLayoutFlags: false, AffectsArrange: false, AffectsRender: false, AffectsParentMeasure: false, AffectsParentArrange: false };
+
+    /// <summary>Checks metadata measurement effects while preserving properties with dedicated layout handling.</summary>
+    /// <param name="property">The changed dependency property.</param>
+    /// <param name="metadata">The property metadata.</param>
+    /// <returns>Whether the property requires the general measurement invalidation path.</returns>
+    private static bool NeedsPropertyMeasure(DependencyProperty property, FrameworkPropertyMetadata? metadata) =>
+        ReferenceEquals(property, IsVisibleProperty)
+            ? metadata?.AffectsMeasure == true
+            : !ReferenceEquals(property, OpacityProperty) && !ReferenceEquals(property, ClipToBoundsProperty) &&
+                !ReferenceEquals(property, VisibilityProperty) && !ReferenceEquals(property, FocusableProperty) && NeedsMeasure(metadata);
+
     /// <summary>Compares two dimensions with the relative tolerance of WPF's DoubleUtil.AreClose.</summary>
     /// <param name="value1">The first dimension.</param>
     /// <param name="value2">The second dimension.</param>

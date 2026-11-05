@@ -236,6 +236,13 @@ public partial class Control : FrameworkElement
             RefreshCurrentTemplateOwner();
         }
 
+        // Effective visibility is published by ancestor and presentation changes.
+        // Those changes invalidate their owning visual; WPF gives IsVisible no render flags.
+        if (e.Property == IsVisibleProperty)
+        {
+            return;
+        }
+
         InvalidateRenderOnly();
     }
 

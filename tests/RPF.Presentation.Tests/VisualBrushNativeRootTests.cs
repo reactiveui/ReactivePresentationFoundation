@@ -210,6 +210,9 @@ public sealed class VisualBrushNativeRootTests
         /// <summary>The detached fixture's desired height.</summary>
         private const double ContentHeight = 31;
 
+        /// <summary>Keeps layout eligibility independent of Window's collapsed default without showing a host.</summary>
+        static LayoutWindow() => VisibilityProperty.OverrideMetadata(typeof(LayoutWindow), new FrameworkPropertyMetadata(Visibility.Visible));
+
         /// <summary>Gets the measurement count.</summary>
         public int MeasureCount { get; private set; }
 

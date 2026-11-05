@@ -343,6 +343,45 @@ public sealed class ProgressBarIndeterminateTests
         await Assert.That(result.Stopped).IsTrue();
     }
 
+    /// <summary>Publishes inherited visibility without redundant child redraw while preserving requested visibility redraw.</summary>
+    /// <returns>The actual owner visibility and invalidation assertions.</returns>
+    [Test]
+    public async Task AncestorVisibilityPublicationPreservesOwnerRedraw()
+    {
+        const int expectedVisibilityChanges = 4;
+        var result = ObserveOnOwner(static () =>
+        {
+            using var scope = new PresentationScope();
+            var progress = CreateProgress(false);
+            var parent = new StackPanel();
+            _ = parent.Children.Add(progress);
+            scope.Window.Content = parent;
+            scope.Window.Show();
+            scope.Advance(0);
+            var childCalls = 0;
+            var parentCalls = 0;
+            var visibilityCalls = 0;
+            progress.Invalidated += (_, _) => childCalls++;
+            parent.Invalidated += (_, _) => parentCalls++;
+            progress.IsVisibleChanged += (_, _) => visibilityCalls++;
+            parent.Visibility = Visibility.Hidden;
+            var hidden = !progress.IsVisible;
+            parent.Visibility = Visibility.Visible;
+            var inheritedCalls = childCalls;
+            var visible = progress.IsVisible;
+            progress.Visibility = Visibility.Hidden;
+            progress.Visibility = Visibility.Visible;
+            return (hidden, visible, inheritedCalls, parentCalls, ownCalls: childCalls - inheritedCalls, visibilityCalls);
+        });
+
+        await Assert.That(result.hidden).IsTrue();
+        await Assert.That(result.visible).IsTrue();
+        await Assert.That(result.inheritedCalls).IsEqualTo(0);
+        await Assert.That(result.parentCalls).IsGreaterThan(0);
+        await Assert.That(result.ownCalls).IsGreaterThan(0);
+        await Assert.That(result.visibilityCalls).IsEqualTo(expectedVisibilityChanges);
+    }
+
     /// <summary>Starts every actual loaded peer before preceding handled or throwing public handlers can block them.</summary>
     /// <param name="throwing">Whether the preceding actual control callback throws its original error.</param>
     /// <returns>The actual owner lifecycle assertions.</returns>
