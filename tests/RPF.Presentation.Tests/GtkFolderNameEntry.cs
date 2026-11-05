@@ -16,9 +16,16 @@ internal sealed class GtkFolderNameEntry
     /// <summary>Gets or sets a callback invoked during selection capture.</summary>
     internal Action? OnCapture { get; set; }
 
+    /// <summary>Gets or sets a callback invoked during chooser-state capture.</summary>
+    internal Action? OnState { get; set; }
+
     /// <summary>Captures stable fake chooser state.</summary>
     /// <returns>The simulated folder and entry.</returns>
-    internal (string? Folder, string? Text) CaptureState() => (null, Revision.ToString(System.Globalization.CultureInfo.InvariantCulture));
+    internal (string? Folder, string? Text) CaptureState()
+    {
+        OnState?.Invoke();
+        return (null, Revision.ToString(System.Globalization.CultureInfo.InvariantCulture));
+    }
 
     /// <summary>Captures the selected paths for asynchronous validation.</summary>
     /// <param name="dialog">The unused fake chooser.</param>

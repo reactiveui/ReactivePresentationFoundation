@@ -70,19 +70,21 @@ internal sealed class GtkFolderAcceptanceSession(nint dialog, GtkFolderNameEntry
         entry.ThrowIfFailed();
         CancelPending();
         Func<Func<bool>, List<string>> selection;
+        var captureRevision = entry.Revision;
         try
         {
-            var selected = ReadStableSelection(generation);
+            var selected = ReadStableSelection(generation, out captureRevision);
             if (selected is null)
             {
                 return false;
             }
 
+            captureRevision = entry.Revision;
             selection = entry.CaptureSelection(dialog, selected);
         }
         catch (Exception exception) when (exception is ArgumentException or NotSupportedException or PathTooLongException)
         {
-            if (!IsCurrent(generation))
+            if (!IsCurrent(generation) || captureRevision != entry.Revision)
             {
                 return false;
             }
@@ -145,13 +147,13 @@ internal sealed class GtkFolderAcceptanceSession(nint dialog, GtkFolderNameEntry
     {
         var revision = entry.Revision;
         var state = entry.CaptureState();
-        if (!IsCurrent(generation))
+        if (!IsCurrent(generation) || revision != entry.Revision)
         {
             return;
         }
 
         var names = getSelectedNames().ToArray();
-        if (!IsCurrent(generation))
+        if (!IsCurrent(generation) || revision != entry.Revision)
         {
             return;
         }
@@ -169,14 +171,16 @@ internal sealed class GtkFolderAcceptanceSession(nint dialog, GtkFolderNameEntry
 
     /// <summary>Reads a selection without using a result invalidated by a synchronous entry callback.</summary>
     /// <param name="generation">The response generation being captured.</param>
+    /// <param name="observedRevision">The revision observed immediately before the latest read.</param>
     /// <returns>The stable selection, or null when superseded or continuously changing.</returns>
-    private List<string>? ReadStableSelection(long generation)
+    private List<string>? ReadStableSelection(long generation, out long observedRevision)
     {
+        observedRevision = entry.Revision;
         for (var attempt = 0; attempt < SelectionReadAttempts && IsCurrent(generation); attempt++)
         {
-            var revision = entry.Revision;
+            observedRevision = entry.Revision;
             var selected = getSelectedNames();
-            if (IsCurrent(generation) && revision == entry.Revision)
+            if (IsCurrent(generation) && observedRevision == entry.Revision)
             {
                 return selected;
             }

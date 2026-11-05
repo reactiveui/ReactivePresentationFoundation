@@ -472,6 +472,132 @@ public sealed class GtkFolderAcceptanceSessionTests
         }
     }
 
+    /// <summary>A callback during final state capture must not queue an already stale worker.</summary>
+    /// <param name="changeDuringState">Whether to change during state instead of selection capture.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task FinalCaptureRevisionChangeDoesNotQueueWorker(bool changeDuringState)
+    {
+        const int FinalRead = 2;
+        var folder = Directory.CreateTempSubdirectory("rpf-acceptance-final-read-");
+        try
+        {
+            var entry = new GtkFolderNameEntry();
+            var reads = 0;
+            if (changeDuringState)
+            {
+                entry.OnState = () =>
+                {
+                    entry.OnState = null;
+                    entry.Revision++;
+                };
+            }
+
+            List<string> Names()
+            {
+                reads++;
+                if (!changeDuringState && reads == FinalRead)
+                {
+                    entry.Revision++;
+                }
+
+                return [folder.FullName];
+            }
+
+            using var session = new GtkFolderAcceptanceSession(0, entry, Names, false);
+            await Assert.That(session.FilterResponse(Accept)).IsFalse();
+            await Assert.That(typeof(GtkFolderAcceptanceSession).GetField(PendingField, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(session)).IsNull();
+            await Assert.That(session.CompleteResponse()).IsNull();
+            await Assert.That(session.FilterResponse(Accept)).IsFalse();
+            await Assert.That(WaitUntilReady(session)).IsTrue();
+            await Assert.That(session.CompleteResponse()).IsEqualTo(Accept);
+        }
+        finally
+        {
+            folder.Delete(recursive: true);
+        }
+    }
+
+    /// <summary>A failure from a superseded entry revision must not dismiss the chooser.</summary>
+    /// <param name="changeRevision">Whether the failure follows a revision change.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task CaptureFailureHonorsRevisionChanges(bool changeRevision)
+    {
+        var folder = Directory.CreateTempSubdirectory("rpf-acceptance-stale-failure-");
+        try
+        {
+            var entry = new GtkFolderNameEntry();
+            using var session = new GtkFolderAcceptanceSession(0, entry, () => [folder.FullName], false);
+            entry.OnCapture = () =>
+            {
+                entry.OnCapture = null;
+                if (changeRevision)
+                {
+                    entry.Revision++;
+                }
+
+                throw new ArgumentException("Invalid captured path.");
+            };
+            await Assert.That(session.FilterResponse(Accept)).IsEqualTo(!changeRevision);
+            await Assert.That(session.CompleteResponse()).IsNull();
+            await Assert.That(session.FilterResponse(Accept)).IsFalse();
+            await Assert.That(WaitUntilReady(session)).IsTrue();
+            await Assert.That(session.CompleteResponse()).IsEqualTo(Accept);
+        }
+        finally
+        {
+            folder.Delete(recursive: true);
+        }
+    }
+
+    /// <summary>A failure after a retry is compared with the revision of that individual read.</summary>
+    /// <param name="changeBeforeFailure">Whether the failing read also changes the revision.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task RetryFailureUsesItsOwnObservedRevision(bool changeBeforeFailure)
+    {
+        const int FailingRead = 2;
+        var folder = Directory.CreateTempSubdirectory("rpf-acceptance-retry-failure-");
+        try
+        {
+            var entry = new GtkFolderNameEntry();
+            var reads = 0;
+            List<string> Names()
+            {
+                reads++;
+                if (reads == 1 || (reads == FailingRead && changeBeforeFailure))
+                {
+                    entry.Revision++;
+                }
+
+                if (reads == FailingRead)
+                {
+                    throw new ArgumentException("Invalid current selection.");
+                }
+
+                return [folder.FullName];
+            }
+
+            using var session = new GtkFolderAcceptanceSession(0, entry, Names, false);
+            await Assert.That(session.FilterResponse(Accept)).IsEqualTo(!changeBeforeFailure);
+            await Assert.That(session.CompleteResponse()).IsNull();
+            await Assert.That(session.FilterResponse(Accept)).IsFalse();
+            await Assert.That(WaitUntilReady(session)).IsTrue();
+            await Assert.That(session.CompleteResponse()).IsEqualTo(Accept);
+        }
+        finally
+        {
+            folder.Delete(recursive: true);
+        }
+    }
+
     /// <summary>Waits until the session's current worker has published a result.</summary>
     /// <param name="session">The session under test.</param>
     /// <returns>Whether the worker completed in time.</returns>
