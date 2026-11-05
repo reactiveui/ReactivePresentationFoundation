@@ -58,17 +58,21 @@ internal static class GtkRecentFolders
                 program = AppDomain.CurrentDomain.FriendlyName;
             }
 
-            var application = Marshal.PtrToStringUTF8(NativeMethods.GetApplicationName());
-            if (string.IsNullOrEmpty(application))
+            var application = GtkRecentLaunchCommand.SelectApplicationName(Marshal.PtrToStringUTF8(NativeMethods.GetApplicationName()), program);
+            if (application is null)
             {
-                application = program;
+                return;
             }
 
-            var mime = Marshal.StringToCoTaskMemUTF8("inode/directory");
-            var appName = Marshal.StringToCoTaskMemUTF8(application);
-            var appExec = Marshal.StringToCoTaskMemUTF8(GtkRecentLaunchCommand.ForBookmark(program, LaunchPreparation.TryGet()));
+            var command = GtkRecentLaunchCommand.ForBookmark(program, LaunchPreparation.TryGet());
+            nint mime = 0;
+            nint appName = 0;
+            nint appExec = 0;
             try
             {
+                mime = Marshal.StringToCoTaskMemUTF8("inode/directory");
+                appName = Marshal.StringToCoTaskMemUTF8(application);
+                appExec = Marshal.StringToCoTaskMemUTF8(command);
                 RegisterFolders(dispatcher, manager, names, mime, appName, appExec);
             }
             finally

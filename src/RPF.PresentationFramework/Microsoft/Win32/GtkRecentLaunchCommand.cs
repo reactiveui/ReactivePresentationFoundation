@@ -8,12 +8,26 @@ namespace Microsoft.Win32;
 /// <summary>Builds a GTK bookmark command for subsequent GIO desktop Exec parsing.</summary>
 internal static class GtkRecentLaunchCommand
 {
-    /// <summary>Builds the GTK command, retaining its previous fallback when identity is unavailable.</summary>
+    /// <summary>Builds the GTK command, falling back when identity cannot be represented safely.</summary>
     /// <param name="fallbackProgram">GTK's application program name.</param>
     /// <param name="prefix">A prepared launch prefix, if available.</param>
     /// <returns>The command to register with GTK.</returns>
     internal static string ForBookmark(string fallbackProgram, string[]? prefix) =>
-        prefix is null ? $"{fallbackProgram} %u" : Create(prefix, "%u", GtkRecentLaunchSuffixMode.BookmarkPlaceholder);
+        Create(IsSafePrefix(prefix) ? prefix! : [fallbackProgram], "%u", GtkRecentLaunchSuffixMode.BookmarkPlaceholder);
+
+    /// <summary>Selects an application name that GTK can preserve in the bookmark.</summary>
+    /// <param name="application">The optional GTK application name.</param>
+    /// <param name="program">The fallback program name.</param>
+    /// <returns>A usable name, or null if neither can be preserved.</returns>
+    internal static string? SelectApplicationName(string? application, string program)
+    {
+        if (!string.IsNullOrEmpty(application) && IsBookmarkSafe(application))
+        {
+            return application;
+        }
+
+        return !string.IsNullOrEmpty(program) && IsBookmarkSafe(program) ? program : null;
+    }
 
     /// <summary>Creates a command with an executable, its fixed arguments, and one suffix.</summary>
     /// <param name="prefix">The executable followed by its fixed arguments.</param>
@@ -53,6 +67,35 @@ internal static class GtkRecentLaunchCommand
         return result.ToString();
     }
 
+    /// <summary>Rejects XML-invalid or attribute-normalized characters and malformed UTF-16.</summary>
+    /// <param name="value">The argument to inspect.</param>
+    /// <returns>Whether GTK can preserve the literal argument.</returns>
+    internal static bool IsBookmarkSafe(string value)
+    {
+        for (var index = 0; index < value.Length; index++)
+        {
+            var character = value[index];
+            if (character < ' ' || character is '\ufffe' or '\uffff')
+            {
+                return false;
+            }
+
+            if (!char.IsSurrogate(character))
+            {
+                continue;
+            }
+
+            if (!char.IsHighSurrogate(character) || index + 1 >= value.Length || !char.IsLowSurrogate(value[index + 1]))
+            {
+                return false;
+            }
+
+            index++;
+        }
+
+        return true;
+    }
+
     /// <summary>Appends the suffix at the requested expansion stage.</summary>
     /// <param name="result">The destination command.</param>
     /// <param name="suffix">The literal argument or supported field code.</param>
@@ -88,9 +131,9 @@ internal static class GtkRecentLaunchCommand
     /// <param name="value">The argument to preserve.</param>
     private static void AppendLiteral(StringBuilder result, string value)
     {
-        if (value.Contains('\0'))
+        if (!IsBookmarkSafe(value))
         {
-            throw new ArgumentException("Arguments cannot contain NUL characters.", nameof(value));
+            throw new ArgumentException("The argument cannot be preserved in GTK bookmark metadata.", nameof(value));
         }
 
         _ = result.Append('"');
@@ -111,5 +154,26 @@ internal static class GtkRecentLaunchCommand
         }
 
         _ = result.Append('"');
+    }
+
+    /// <summary>Checks a complete prefix before deciding whether to use its fallback.</summary>
+    /// <param name="prefix">The prepared launch prefix.</param>
+    /// <returns>Whether every argument can be preserved.</returns>
+    private static bool IsSafePrefix(string[]? prefix)
+    {
+        if (prefix is null || prefix.Length == 0 || string.IsNullOrEmpty(prefix[0]))
+        {
+            return false;
+        }
+
+        foreach (var argument in prefix)
+        {
+            if (argument is null || !IsBookmarkSafe(argument))
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 }

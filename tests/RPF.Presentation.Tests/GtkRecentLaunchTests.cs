@@ -41,7 +41,7 @@ public sealed partial class GtkRecentLaunchTests
         (string? CommandLine, string[] Arguments) basic;
         (string? CommandLine, string[] Arguments) quoted;
         (string? CommandLine, string[] Arguments) deferred;
-        (string[] Literal, string[] Deferred, string[] Canonical) built;
+        (string[] Literal, string[] Deferred, string[] Canonical, string[] Fallback) built;
         using (var harness = new RecentLaunchHarness())
         {
             basic = harness.Launch($"{harness.ScriptPath} --probe", Uri);
@@ -68,7 +68,7 @@ public sealed partial class GtkRecentLaunchTests
         await Assert.That(deferred.Arguments[1]).IsEqualTo("quote'arg");
         await Assert.That(deferred.Arguments[2]).IsEqualTo("%u");
         await Assert.That(deferred.Arguments[3]).IsEqualTo("/tmp/rpf space%u");
-        const string SpecialArgument = "space ' \" \\ $ ` %u";
+        const string SpecialArgument = "space ' \" \\ $ ` %u é😀";
         await Assert.That(built.Literal.Length).IsEqualTo(ExpectedBuiltCount);
         await Assert.That(built.Literal[0]).IsEqualTo(SpecialArgument);
         await Assert.That(built.Literal[1]).IsEqualTo(string.Empty);
@@ -81,6 +81,8 @@ public sealed partial class GtkRecentLaunchTests
         await Assert.That(built.Canonical[0]).IsEqualTo(SpecialArgument);
         await Assert.That(built.Canonical[1]).IsEqualTo(string.Empty);
         await Assert.That(built.Canonical[2]).IsEqualTo(Uri);
+        await Assert.That(built.Fallback.Length).IsEqualTo(1);
+        await Assert.That(built.Fallback[0]).IsEqualTo(Uri);
     }
 
     /// <summary>Private recent-item database and executable for launch round trips.</summary>

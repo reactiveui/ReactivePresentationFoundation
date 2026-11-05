@@ -23,22 +23,51 @@ public sealed partial class GtkRecentLaunchTests
         await Assert.That(GtkRecentLaunchCommand.Create(prefix, "%u", GtkRecentLaunchSuffixMode.Literal)).IsEqualTo($"{EncodedPrefix}\"%%%%u\"");
         await Assert.That(GtkRecentLaunchCommand.Create(prefix, "%u", GtkRecentLaunchSuffixMode.BookmarkPlaceholder)).IsEqualTo($"{EncodedPrefix}%u");
         await Assert.That(GtkRecentLaunchCommand.Create(prefix, "%u", GtkRecentLaunchSuffixMode.DeferredPlaceholder)).IsEqualTo($"{EncodedPrefix}%%u");
-        await Assert.That(GtkRecentLaunchCommand.ForBookmark(Fallback, null)).IsEqualTo($"{Fallback} %u");
+        await Assert.That(GtkRecentLaunchCommand.ForBookmark(Fallback, null)).IsEqualTo($"\"{Fallback}\" %u");
         await Assert.That(GtkRecentLaunchCommand.ForBookmark(Fallback, prefix)).IsEqualTo($"{EncodedPrefix}%u");
+    }
+
+    /// <summary>Rejects XML-invalid, normalized and malformed arguments before storage.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task RecentCommandRejectsUnrepresentableArguments()
+    {
+        foreach (var value in new[] { "\0", "\u0001", "\t", "\n", "\r", "\u001f", "\ufffe", "\uffff", "\ud800", "\udc00", "\ud800x" })
+        {
+            await Assert.That(GtkRecentLaunchCommand.IsBookmarkSafe(value)).IsFalse();
+            await Assert.That(() => GtkRecentLaunchCommand.Create(["/app", value], "%u", GtkRecentLaunchSuffixMode.BookmarkPlaceholder)).Throws<ArgumentException>();
+            await Assert.That(() => GtkRecentLaunchCommand.Create(["/app"], value, GtkRecentLaunchSuffixMode.Literal)).Throws<ArgumentException>();
+            await Assert.That(() => GtkRecentLaunchCommand.ForBookmark(value, null)).Throws<ArgumentException>();
+            await Assert.That(GtkRecentLaunchCommand.ForBookmark(Fallback, ["/app", value])).IsEqualTo($"\"{Fallback}\" %u");
+        }
+
+        await Assert.That(GtkRecentLaunchCommand.IsBookmarkSafe("\u007f\u0085\u009f\u00e9\U0001f600")).IsTrue();
+    }
+
+    /// <summary>Uses a safe application name or avoids unrepresentable metadata.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task RecentApplicationNameUsesSafeFallback()
+    {
+        await Assert.That(GtkRecentLaunchCommand.SelectApplicationName("name", Fallback)).IsEqualTo("name");
+        await Assert.That(GtkRecentLaunchCommand.SelectApplicationName("bad\nname", Fallback)).IsEqualTo(Fallback);
+        await Assert.That(GtkRecentLaunchCommand.SelectApplicationName(null, Fallback)).IsEqualTo(Fallback);
+        await Assert.That(GtkRecentLaunchCommand.SelectApplicationName("bad\nname", "bad\tprogram")).IsNull();
     }
 
     /// <summary>Runs command-builder round trips while the GTK owner thread is active.</summary>
     /// <param name="harness">The isolated GTK launch harness.</param>
-    /// <returns>The captured literal, deferred and canonical launch arguments.</returns>
+    /// <returns>The captured launch arguments for each command form.</returns>
     [SupportedOSPlatform("linux")]
-    private static (string[] Literal, string[] Deferred, string[] Canonical) ProbeRecentCommand(RecentLaunchHarness harness)
+    private static (string[] Literal, string[] Deferred, string[] Canonical, string[] Fallback) ProbeRecentCommand(RecentLaunchHarness harness)
     {
         const string Uri = "file:///tmp/rpf%20space%25u";
-        const string SpecialArgument = "space ' \" \\ $ ` %u";
+        const string SpecialArgument = "space ' \" \\ $ ` %u é😀";
         string[] prefix = [harness.ScriptPath, SpecialArgument, string.Empty];
         var literal = harness.Launch(GtkRecentLaunchCommand.Create(prefix, Uri, GtkRecentLaunchSuffixMode.Literal), Uri);
         var deferred = harness.Launch(GtkRecentLaunchCommand.Create(prefix, "%u", GtkRecentLaunchSuffixMode.DeferredPlaceholder), Uri, passFile: true);
         var canonical = harness.Launch(GtkRecentLaunchCommand.ForBookmark(Fallback, prefix), "file:///tmp/rpf-launch-item");
-        return (literal.Arguments, deferred.Arguments, canonical.Arguments);
+        var fallback = harness.Launch(GtkRecentLaunchCommand.ForBookmark(harness.ScriptPath, ["/app", "bad\nargument"]), "file:///tmp/rpf-launch-item");
+        return (literal.Arguments, deferred.Arguments, canonical.Arguments, fallback.Arguments);
     }
 }
