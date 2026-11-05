@@ -2,7 +2,6 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Windows.Controls;
-using System.Windows.Input;
 using RPF.DesktopMenuValidation;
 using RPF.Presentation;
 
@@ -52,10 +51,15 @@ public sealed partial class DesktopControlRenderingTests
         }
         finally
         {
-            owner.Close();
-            _ = Keyboard.Focus(null);
-            PresentationRuntime.HostFactory = previousHost;
-            TextServices.Measurer = previousMeasurer;
+            try
+            {
+                CloseMenuOwner(owner);
+            }
+            finally
+            {
+                PresentationRuntime.HostFactory = previousHost;
+                TextServices.Measurer = previousMeasurer;
+            }
         }
     }
 

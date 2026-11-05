@@ -11,6 +11,33 @@ namespace RPF.Wpf.Skia.Tests;
 [NotInParallel]
 public sealed class TextLayoutIsolationTests
 {
+    /// <summary>Closing a content-sized submenu must settle text layout before restoring text services.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task MenuSizingFixtureDoesNotLeaveTextLayoutForBorderOnlyWindow()
+    {
+        var shown = await OnOwner(new DesktopControlRenderingTests().MenuSeparatorPreservesContentSizedOwnedPopup);
+        await Assert.That(shown).IsTrue();
+    }
+
+    /// <summary>Closing nested menus must settle text layout before restoring text services.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task NestedMenuFixtureDoesNotLeaveTextLayoutForBorderOnlyWindow()
+    {
+        var shown = await OnOwner(new DesktopControlRenderingTests().NestedMenusPaintOwnedPopupSurfacesAndCloseWithOwner);
+        await Assert.That(shown).IsTrue();
+    }
+
+    /// <summary>Closing tooltip text must settle layout before restoring text services.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task ToolTipFixtureDoesNotLeaveTextLayoutForBorderOnlyWindow()
+    {
+        var shown = await OnOwner(new DesktopControlRenderingTests().ToolTipServicePaintsLegiblePlainStringWithoutActivatingItsSurface);
+        await Assert.That(shown).IsTrue();
+    }
+
     /// <summary>The dropdown fixture must retire queued text work before restoring its temporary backend.</summary>
     /// <returns>The assertion task.</returns>
     [Test]

@@ -118,10 +118,15 @@ public sealed partial class DesktopControlRenderingTests
         }
         finally
         {
-            owner.Close();
-            _ = Keyboard.Focus(null);
-            PresentationRuntime.HostFactory = previousHost;
-            TextServices.Measurer = previousMeasurer;
+            try
+            {
+                CloseMenuOwner(owner);
+            }
+            finally
+            {
+                PresentationRuntime.HostFactory = previousHost;
+                TextServices.Measurer = previousMeasurer;
+            }
         }
     }
 
@@ -165,6 +170,15 @@ public sealed partial class DesktopControlRenderingTests
             _ = Keyboard.Focus(null);
             PresentationRuntime.HostFactory = previous;
         }
+    }
+
+    /// <summary>Closes menu surfaces and settles detached text layout before the fixture restores text services.</summary>
+    /// <param name="owner">The menu fixture's presentation root.</param>
+    private static void CloseMenuOwner(Window owner)
+    {
+        owner.Close();
+        _ = Keyboard.Focus(null);
+        owner.UpdateLayout();
     }
 
     /// <summary>Counts antialiased foreground glyph pixels in the direction gutter, excluding header text and colored selection.</summary>

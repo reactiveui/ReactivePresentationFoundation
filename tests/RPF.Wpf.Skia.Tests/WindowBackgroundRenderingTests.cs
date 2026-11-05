@@ -25,6 +25,7 @@ public sealed class WindowBackgroundRenderingTests
     {
         var window = new Window
         {
+            Visibility = Visibility.Visible,
             Width = WindowExtent,
             Height = WindowExtent,
             Background = Brushes.Red,
@@ -56,6 +57,7 @@ public sealed class WindowBackgroundRenderingTests
     {
         var window = new Window
         {
+            Visibility = Visibility.Visible,
             Width = WindowExtent,
             Height = WindowExtent,
             Content = new Controls.Border
@@ -75,6 +77,7 @@ public sealed class WindowBackgroundRenderingTests
         canvas.Clear(SKColors.White);
         new SkiaVisualRenderer().Render(window, canvas);
 
+        await Assert.That(bitmap.GetPixel(ChildInteriorCoordinate, ChildInteriorCoordinate)).IsEqualTo(SKColors.Blue);
         await Assert.That(bitmap.GetPixel(GutterCoordinate, GutterCoordinate)).IsEqualTo(SKColors.White);
     }
 }

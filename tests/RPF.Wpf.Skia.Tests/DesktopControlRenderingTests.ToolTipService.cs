@@ -52,9 +52,16 @@ public sealed partial class DesktopControlRenderingTests
         }
         finally
         {
-            owner.Close();
-            PresentationRuntime.HostFactory = previousFactory;
-            TextServices.Measurer = previousMeasurer;
+            try
+            {
+                owner.Close();
+                owner.UpdateLayout();
+            }
+            finally
+            {
+                PresentationRuntime.HostFactory = previousFactory;
+                TextServices.Measurer = previousMeasurer;
+            }
         }
     }
 }
