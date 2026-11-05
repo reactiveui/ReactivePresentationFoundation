@@ -97,8 +97,10 @@ internal static class GtkDialogLoop
         DeleteHandler preventDestroy = static (_, _, _) => 1;
         var deleteSignal = NativeMethods.Connect(dialog, "delete-event", Marshal.GetFunctionPointerForDelegate(preventDestroy), 0, 0, 0);
         var callbacks = new CallbackState(frame, Check);
+        var completion = new CallbackState(frame, () => CompleteWhenReady(frame, lifetime, state, completedResponse));
+        using var completionSource = new CompletionSource(completion.Check);
         var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(PumpInterval) };
-        timer.Tick += (_, _) => Pump(frame, lifetime, callbacks.Check);
+        timer.Tick += (_, _) => Pump(frame, lifetime, callbacks.Check, completedResponse is null ? null : completionSource.Schedule);
         try
         {
             if (!CanContinue(frame, lifetime))
@@ -114,12 +116,14 @@ internal static class GtkDialogLoop
             timer.Start();
             Dispatcher.PushFrame(frame);
             callbacks.ThrowIfFailed();
+            completion.ThrowIfFailed();
             state.ThrowIfFailed();
             return state.Response;
         }
         finally
         {
             timer.Stop();
+            completionSource.Dispose();
             NativeMethods.Disconnect(dialog, deleteSignal);
             NativeMethods.Disconnect(dialog, signal);
             lifetime?.RemoveFrame(frame);
@@ -137,13 +141,22 @@ internal static class GtkDialogLoop
             }
 
             pumpCallback?.Invoke();
-            if (!CanContinue(frame, lifetime) || completedResponse?.Invoke() is not int response)
-            {
-                return;
-            }
-
-            state.Complete(response);
         }
+    }
+
+    /// <summary>Completes a validated response while the modal frame remains active.</summary>
+    /// <param name="frame">The active frame.</param>
+    /// <param name="lifetime">The optional owner lifetime.</param>
+    /// <param name="state">The response state.</param>
+    /// <param name="completedResponse">The nonblocking completion check.</param>
+    private static void CompleteWhenReady(DispatcherFrame frame, GtkDialogOwnerLifetime? lifetime, ResponseState state, Func<int?>? completedResponse)
+    {
+        if (!CanContinue(frame, lifetime) || completedResponse?.Invoke() is not int response)
+        {
+            return;
+        }
+
+        state.Complete(response);
     }
 
     /// <summary>Shows and presents a dialog while honoring reentrant owner closure.</summary>
@@ -177,18 +190,96 @@ internal static class GtkDialogLoop
     /// <param name="frame">The nested dispatcher frame.</param>
     /// <param name="lifetime">The optional owner lifetime.</param>
     /// <param name="checkCallback">Checks for failures from native callbacks.</param>
-    private static void Pump(DispatcherFrame frame, GtkDialogOwnerLifetime? lifetime, Action? checkCallback)
+    /// <param name="scheduleCompletion">Schedules completion behind native input events.</param>
+    private static void Pump(DispatcherFrame frame, GtkDialogOwnerLifetime? lifetime, Action? checkCallback, Action? scheduleCompletion = null)
     {
         checkCallback?.Invoke();
-        if (CanContinue(frame, lifetime) && Application.CurrentOrNull is { } app && app.CheckAccess())
+        if (!CanContinue(frame, lifetime))
         {
-            app.PumpWindows();
+            return;
         }
 
+        PumpWindows();
+        if (!CanContinue(frame, lifetime))
+        {
+            return;
+        }
+
+        scheduleCompletion?.Invoke();
         for (var count = 0; count < EventBurst && CanContinue(frame, lifetime) && NativeMethods.EventsPending() != 0; count++)
         {
             _ = NativeMethods.Iterate(0);
             checkCallback?.Invoke();
+        }
+    }
+
+    /// <summary>Repaints managed windows on their application thread.</summary>
+    private static void PumpWindows()
+    {
+        if (Application.CurrentOrNull is not { } app || !app.CheckAccess())
+        {
+            return;
+        }
+
+        app.PumpWindows();
+    }
+
+    /// <summary>Owns one idle check at a time for a modal invocation.</summary>
+    private sealed class CompletionSource : IDisposable
+    {
+        /// <summary>The rooted native callback.</summary>
+        private readonly IdleHandler _handler;
+
+        /// <summary>The pending source identifier, or zero.</summary>
+        private uint _source;
+
+        /// <summary>Whether this modal invocation has ended.</summary>
+        private bool _disposed;
+
+        /// <summary>Initializes a new instance of the <see cref="CompletionSource"/> class.</summary>
+        /// <param name="check">The exception-capturing completion check.</param>
+        internal CompletionSource(Action check)
+        {
+            _handler = _ =>
+            {
+                _source = 0;
+                if (!_disposed)
+                {
+                    check();
+                }
+
+                return 0;
+            };
+        }
+
+        /// <summary>The GLib idle callback signature.</summary>
+        /// <param name="data">The unused callback data.</param>
+        /// <returns>Zero to remove this one-shot source.</returns>
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+        private delegate int IdleHandler(nint data);
+
+        /// <summary>Removes pending work on the owner thread before native dialog teardown.</summary>
+        public void Dispose()
+        {
+            _disposed = true;
+            if (_source != 0)
+            {
+                _ = NativeMethods.RemoveSource(_source);
+                _source = 0;
+            }
+
+            GC.KeepAlive(_handler);
+        }
+
+        /// <summary>Schedules behind native input without waiting for unrelated idle sources.</summary>
+        internal void Schedule()
+        {
+            if (_disposed || _source != 0)
+            {
+                return;
+            }
+
+            _source = NativeMethods.AddIdle(Marshal.GetFunctionPointerForDelegate(_handler), 0);
         }
     }
 

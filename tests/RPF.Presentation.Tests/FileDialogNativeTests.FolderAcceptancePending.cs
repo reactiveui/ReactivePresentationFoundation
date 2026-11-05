@@ -29,6 +29,8 @@ public sealed partial class FileDialogNativeTests
         var root = Directory.CreateTempSubdirectory("rpf-pending-acceptance-");
         try
         {
+            await VerifyQueuedCancelBeforeReadyAcceptance(root.FullName);
+            await VerifyAcceptanceWithRepeatingIdle(root.FullName);
             foreach (var change in new[] { PendingCancel, PendingEdit, PendingNavigate })
             {
                 var observed = ExercisePendingAcceptance(root.FullName, change);

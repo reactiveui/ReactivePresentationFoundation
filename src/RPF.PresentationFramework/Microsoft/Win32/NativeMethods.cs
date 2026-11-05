@@ -89,6 +89,21 @@ internal static partial class NativeMethods
     [LibraryImport(Gtk, EntryPoint = "gtk_main_iteration_do")]
     internal static partial int Iterate(int blocking);
 
+    /// <summary>Adds a default-priority idle source to the default GLib context.</summary>
+    /// <param name="callback">The rooted native callback.</param>
+    /// <param name="data">The callback data.</param>
+    /// <returns>The source identifier.</returns>
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    [LibraryImport(GLib, EntryPoint = "g_idle_add")]
+    internal static partial uint AddIdle(nint callback, nint data);
+
+    /// <summary>Removes a pending source from the default GLib context.</summary>
+    /// <param name="source">The pending source identifier.</param>
+    /// <returns>Nonzero when the source was removed.</returns>
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    [LibraryImport(GLib, EntryPoint = "g_source_remove")]
+    internal static partial int RemoveSource(uint source);
+
     /// <summary>Calls gtk_file_chooser_set_select_multiple.</summary>
     /// <param name="dialog">The native dialog argument.</param>
     /// <param name="multiple">The native multiple argument.</param>
