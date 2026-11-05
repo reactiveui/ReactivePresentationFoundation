@@ -13,6 +13,9 @@ internal sealed class CollectionViewGroupNode(object name) : CollectionViewGroup
     /// <summary>Stores whether this group contains leaves directly.</summary>
     private bool _isBottomLevel = true;
 
+    /// <summary>Registers framework-owned group metadata before ordinary descriptor lookup can cache it.</summary>
+    static CollectionViewGroupNode() => RPF.RuntimeTypeRegistration<CollectionViewGroupNode>.RegisterConverter();
+
     /// <inheritdoc/>
     public override bool IsBottomLevel => _isBottomLevel;
 

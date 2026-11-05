@@ -12,6 +12,39 @@ namespace RPF.Presentation.Tests;
 [NotInParallel]
 public sealed class ListCollectionViewRegisteredPropertiesTests
 {
+    /// <summary>Framework group registration precedes reflection lookups and survives a registered-only transition.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ReflectionSortedGroupsRemainAvailableInRegisteredOnlyMode()
+    {
+        const string SwitchName = "RPF.ReflectionFallbackEnabled";
+        var previous = AppContext.TryGetSwitch(SwitchName, out var enabled) ? enabled : System.Runtime.CompilerServices.RuntimeFeature.IsDynamicCodeSupported;
+        RuntimeTypeRegistration<Row>.RegisterConverter();
+        try
+        {
+            foreach (var reflectionEnabled in (bool[])[true, false])
+            {
+                AppContext.SetSwitch(SwitchName, reflectionEnabled);
+                var view = new ListCollectionView(new ObservableCollection<Row>
+                {
+                    new() { Category = "B" },
+                    new() { Category = "A" },
+                });
+                var groups = new PropertyGroupDescription(nameof(Row.Category));
+                groups.SortDescriptions.Add(new(nameof(CollectionViewGroup.Name), ListSortDirection.Ascending));
+                view.GroupDescriptions.Add(groups);
+                var first = (CollectionViewGroup)view.Groups[0];
+                await Assert.That(first.Name).IsEqualTo("A");
+                await Assert.That(((CollectionViewGroup)view.Groups[1]).Name).IsEqualTo("B");
+                await Assert.That(TypeDescriptor.GetProvider(first).IsRegisteredType(first.GetType())).IsTrue();
+            }
+        }
+        finally
+        {
+            AppContext.SetSwitch(SwitchName, previous);
+        }
+    }
+
     /// <summary>Registered item properties and framework group properties can be sorted.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
