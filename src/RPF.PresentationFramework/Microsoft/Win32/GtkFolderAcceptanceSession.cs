@@ -70,6 +70,9 @@ internal sealed class GtkFolderAcceptanceSession(nint dialog, GtkFolderNameEntry
         entry.ThrowIfFailed();
         CancelPending();
         Func<Func<bool>, List<string>> selection;
+        (string? Folder, string? Text) selectionState;
+        string[] selectedNames;
+        bool reconciled;
         var captureRevision = entry.Revision;
         try
         {
@@ -80,7 +83,8 @@ internal sealed class GtkFolderAcceptanceSession(nint dialog, GtkFolderNameEntry
             }
 
             captureRevision = entry.Revision;
-            selection = entry.CaptureSelection(dialog, selected);
+            selectedNames = selected.ToArray();
+            selection = entry.CaptureSelection(dialog, selected, out selectionState, out reconciled);
         }
         catch (Exception exception) when (exception is ArgumentException or NotSupportedException or PathTooLongException)
         {
@@ -98,7 +102,7 @@ internal sealed class GtkFolderAcceptanceSession(nint dialog, GtkFolderNameEntry
             return false;
         }
 
-        CapturePending(selection, generation);
+        CapturePending(selection, generation, selectionState, selectedNames, reconciled);
         return false;
     }
 
@@ -116,7 +120,7 @@ internal sealed class GtkFolderAcceptanceSession(nint dialog, GtkFolderNameEntry
         var state = _capturedState;
         var names = _capturedNames;
         var matches = revision == entry.Revision && state == entry.CaptureState() &&
-            names.SequenceEqual(getSelectedNames(), StringComparer.Ordinal) && revision == entry.Revision;
+            names.SequenceEqual(getSelectedNames(), StringComparer.Ordinal) && state == entry.CaptureState() && revision == entry.Revision;
         if (!ReferenceEquals(pending, _pending))
         {
             return null;
@@ -140,20 +144,39 @@ internal sealed class GtkFolderAcceptanceSession(nint dialog, GtkFolderNameEntry
         return FolderAccept;
     }
 
+    /// <summary>Checks whether the final selection still matches the resolver's input.</summary>
+    /// <param name="names">The final native selection.</param>
+    /// <param name="selectedNames">The resolver's native selection.</param>
+    /// <param name="folder">The captured folder.</param>
+    /// <param name="reconciled">Whether navigation cleared an older selection.</param>
+    /// <returns>Whether the observations are compatible.</returns>
+    private static bool SelectionMatches(string[] names, string[] selectedNames, string? folder, bool reconciled) =>
+        names.SequenceEqual(selectedNames, StringComparer.Ordinal) ||
+        (reconciled && (names.Length == 0 || (names.Length == 1 && string.Equals(names[0], folder, StringComparison.Ordinal))));
+
     /// <summary>Publishes a worker only if the response remains current across chooser reads.</summary>
     /// <param name="selection">The captured selection resolver.</param>
     /// <param name="generation">The response generation being captured.</param>
-    private void CapturePending(Func<Func<bool>, List<string>> selection, long generation)
+    /// <param name="selectionState">The native state used to construct the resolver.</param>
+    /// <param name="selectedNames">The native selection used to construct the resolver.</param>
+    /// <param name="reconciled">Whether navigation cleared a stale selection.</param>
+    private void CapturePending(
+        Func<Func<bool>, List<string>> selection,
+        long generation,
+        (string? Folder, string? Text) selectionState,
+        string[] selectedNames,
+        bool reconciled)
     {
         var revision = entry.Revision;
         var state = entry.CaptureState();
-        if (!IsCurrent(generation) || revision != entry.Revision)
+        if (!IsCurrent(generation) || revision != entry.Revision || state != selectionState)
         {
             return;
         }
 
         var names = getSelectedNames().ToArray();
-        if (!IsCurrent(generation) || revision != entry.Revision)
+        if (!IsCurrent(generation) || revision != entry.Revision || !SelectionMatches(names, selectedNames, state.Folder, reconciled) ||
+            state != entry.CaptureState() || !IsCurrent(generation) || revision != entry.Revision)
         {
             return;
         }

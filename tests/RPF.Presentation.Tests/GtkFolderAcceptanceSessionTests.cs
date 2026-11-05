@@ -20,6 +20,150 @@ public sealed class GtkFolderAcceptanceSessionTests
     /// <summary>Maximum time to wait for a validation worker.</summary>
     private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(10);
 
+    /// <summary>A silent selection change cannot pair an old resolver with a newer guard.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task SilentSelectionChangeDoesNotValidateOlderSelection()
+    {
+        var root = Directory.CreateTempSubdirectory("rpf-acceptance-silent-");
+        try
+        {
+            var oldFolder = Directory.CreateDirectory(Path.Combine(root.FullName, "old")).FullName;
+            var newFolder = Directory.CreateDirectory(Path.Combine(root.FullName, "new")).FullName;
+            var current = oldFolder;
+            var entry = new GtkFolderNameEntry();
+            entry.OnCapture = () =>
+            {
+                entry.OnCapture = null;
+                current = newFolder;
+            };
+
+            using var session = new GtkFolderAcceptanceSession(0, entry, () => [current], false);
+            await Assert.That(session.FilterResponse(Accept)).IsFalse();
+            await Assert.That(typeof(GtkFolderAcceptanceSession).GetField(PendingField, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(session)).IsNull();
+            await Assert.That(session.CompleteResponse()).IsNull();
+            await Assert.That(session.FilterResponse(Accept)).IsFalse();
+            await Assert.That(WaitUntilReady(session)).IsTrue();
+            await Assert.That(session.CompleteResponse()).IsEqualTo(Accept);
+            await Assert.That(session.AcceptedSelection![0]).IsEqualTo(newFolder);
+        }
+        finally
+        {
+            root.Delete(recursive: true);
+        }
+    }
+
+    /// <summary>A silent entry change cannot be adopted as the resolver's original state.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task SilentEntryChangeDoesNotQueueOlderCapture()
+    {
+        var folder = Directory.CreateTempSubdirectory("rpf-acceptance-silent-entry-");
+        try
+        {
+            var entry = new GtkFolderNameEntry { Text = "old" };
+            entry.OnState = () =>
+            {
+                entry.OnState = null;
+                entry.Text = "new";
+            };
+
+            using var session = new GtkFolderAcceptanceSession(0, entry, () => [folder.FullName], false);
+            await Assert.That(session.FilterResponse(Accept)).IsFalse();
+            await Assert.That(typeof(GtkFolderAcceptanceSession).GetField(PendingField, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(session)).IsNull();
+            await Assert.That(session.CompleteResponse()).IsNull();
+            await Assert.That(session.FilterResponse(Accept)).IsFalse();
+            await Assert.That(WaitUntilReady(session)).IsTrue();
+            await Assert.That(session.CompleteResponse()).IsEqualTo(Accept);
+        }
+        finally
+        {
+            folder.Delete(recursive: true);
+        }
+    }
+
+    /// <summary>A silent entry change during the selection read invalidates the observation.</summary>
+    /// <param name="duringCompletion">Whether to change state during completion rather than capture.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task SelectionReadCannotHideSilentEntryChange(bool duringCompletion)
+    {
+        const int FinalCaptureRead = 2;
+        var folder = Directory.CreateTempSubdirectory("rpf-acceptance-silent-read-");
+        try
+        {
+            var entry = new GtkFolderNameEntry { Text = "old" };
+            var reads = 0;
+            var armed = false;
+            List<string> Names()
+            {
+                reads++;
+                if ((duringCompletion && armed) || (!duringCompletion && reads == FinalCaptureRead))
+                {
+                    armed = false;
+                    entry.Text = "new";
+                }
+
+                return [folder.FullName];
+            }
+
+            using var session = new GtkFolderAcceptanceSession(0, entry, Names, false);
+            await Assert.That(session.FilterResponse(Accept)).IsFalse();
+            if (duringCompletion)
+            {
+                await Assert.That(WaitUntilReady(session)).IsTrue();
+                armed = true;
+            }
+
+            await Assert.That(session.CompleteResponse()).IsNull();
+            await Assert.That(session.FilterResponse(Accept)).IsFalse();
+            await Assert.That(WaitUntilReady(session)).IsTrue();
+            await Assert.That(session.CompleteResponse()).IsEqualTo(Accept);
+        }
+        finally
+        {
+            folder.Delete(recursive: true);
+        }
+    }
+
+    /// <summary>Navigation reconciliation may clear or replace the stale native selection with the current folder.</summary>
+    /// <param name="reportFolder">Whether GTK reports the folder itself after clearing.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task ReconciledNavigationAcceptsClearedSelection(bool reportFolder)
+    {
+        var root = Directory.CreateTempSubdirectory("rpf-acceptance-navigation-");
+        try
+        {
+            var oldFolder = Directory.CreateDirectory(Path.Combine(root.FullName, "old")).FullName;
+            var newFolder = Directory.CreateDirectory(Path.Combine(root.FullName, "new")).FullName;
+            var names = new List<string> { oldFolder };
+            var entry = new GtkFolderNameEntry();
+            entry.OnCapture = () =>
+            {
+                entry.Folder = newFolder;
+                entry.Reconciled = true;
+                entry.ResolvedName = newFolder;
+                entry.Revision++;
+                names = reportFolder ? [newFolder] : [];
+            };
+
+            using var session = new GtkFolderAcceptanceSession(0, entry, () => new(names), false);
+            await Assert.That(session.FilterResponse(Accept)).IsFalse();
+            await Assert.That(WaitUntilReady(session)).IsTrue();
+            await Assert.That(session.CompleteResponse()).IsEqualTo(Accept);
+            await Assert.That(session.AcceptedSelection![0]).IsEqualTo(newFolder);
+        }
+        finally
+        {
+            root.Delete(recursive: true);
+        }
+    }
+
     /// <summary>A callback changing the revision during selection lookup invalidates completion.</summary>
     /// <param name="changeRevision">Whether the selection getter fires a callback.</param>
     /// <returns>The asynchronous assertions.</returns>

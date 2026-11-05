@@ -139,18 +139,27 @@ internal sealed class GtkFolderNameEntry
     /// <param name="selected">The native selected paths.</param>
     /// <returns>The resulting paths.</returns>
     internal List<string> GetSelection(nint chooser, List<string> selected)
-        => CaptureSelection(chooser, selected)(static () => false);
+        => CaptureSelection(chooser, selected, out _, out _)(static () => false);
 
     /// <summary>Captures GTK state while deferring filesystem path traversal to a worker.</summary>
     /// <param name="chooser">The chooser owned by the calling thread.</param>
     /// <param name="selected">The captured native paths.</param>
+    /// <param name="state">The native folder and entry text used for the resolver.</param>
+    /// <param name="reconciled">Whether navigation replaced an older native selection.</param>
     /// <returns>A resolver containing only immutable managed state.</returns>
-    internal Func<Func<bool>, List<string>> CaptureSelection(nint chooser, List<string> selected)
+    internal Func<Func<bool>, List<string>> CaptureSelection(
+        nint chooser,
+        List<string> selected,
+        out (string? Folder, string? Text) state,
+        out bool reconciled)
     {
         var folder = CurrentFolder(chooser);
-        if (folder is not null && ReconcileNavigation(folder, selected) && !_useEntry)
+        reconciled = folder is not null && ReconcileNavigation(folder, selected);
+        var text = Marshal.PtrToStringUTF8(NativeMethods.GetEntryText(_entry)) ?? string.Empty;
+        state = (folder, text);
+        if (reconciled && !_useEntry)
         {
-            return _ => [folder];
+            return _ => [folder!];
         }
 
         if (!_useEntry)
@@ -159,7 +168,6 @@ internal sealed class GtkFolderNameEntry
             return _ => [.. snapshot];
         }
 
-        var text = Marshal.PtrToStringUTF8(NativeMethods.GetEntryText(_entry)) ?? string.Empty;
         if (text.Length == 0)
         {
             return _ => folder is not null ? [folder] : [];
