@@ -47,7 +47,10 @@ internal sealed class GtkFolderNameEntry
     private ExceptionDispatchInfo? _failure;
 
     /// <summary>Whether an entry change is programmatic.</summary>
-    private bool _updating;
+    private string? _updatingText;
+
+    /// <summary>Whether the current programmatic update has emitted its first change.</summary>
+    private bool _programmaticChangeSeen;
 
     /// <summary>Whether the entry overrides the native selection.</summary>
     private bool _useEntry;
@@ -148,7 +151,7 @@ internal sealed class GtkFolderNameEntry
     internal Func<Func<bool>, List<string>> CaptureSelection(nint chooser, List<string> selected)
     {
         var folder = CurrentFolder(chooser);
-        if (folder is not null && ReconcileNavigation(folder, selected))
+        if (folder is not null && ReconcileNavigation(folder, selected) && !_useEntry)
         {
             return _ => [folder];
         }
@@ -354,33 +357,36 @@ internal sealed class GtkFolderNameEntry
         }
 
         var name = Path.GetFileName(Path.TrimEndingDirectorySeparator(folder));
-        _updating = true;
-        try
-        {
-            NativeMethods.SetEntryText(_entry, name.Length == 0 ? folder : name);
-            _lastSelected = null;
-            _useEntry = false;
-        }
-        finally
-        {
-            _updating = false;
-        }
+        _lastSelected = null;
+        _useEntry = false;
+        SetEntryText(name.Length == 0 ? folder : name);
     }
 
     /// <summary>Records a native child selection in the displayed entry.</summary>
     /// <param name="selected">The selected child paths.</param>
     private void UpdateSelection(List<string> selected)
     {
-        _updating = true;
+        _lastSelected = new(selected);
+        _useEntry = false;
+        SetEntryText(FolderDialogNameSyntax.Format(selected));
+    }
+
+    /// <summary>Updates the entry while preserving reentrant edits made by another callback.</summary>
+    /// <param name="text">The programmatic entry text.</param>
+    private void SetEntryText(string text)
+    {
+        var previous = _updatingText;
+        var previousChangeSeen = _programmaticChangeSeen;
+        _updatingText = text;
+        _programmaticChangeSeen = false;
         try
         {
-            NativeMethods.SetEntryText(_entry, FolderDialogNameSyntax.Format(selected));
-            _lastSelected = new(selected);
-            _useEntry = false;
+            NativeMethods.SetEntryText(_entry, text);
         }
         finally
         {
-            _updating = false;
+            _updatingText = previous;
+            _programmaticChangeSeen = previousChangeSeen;
         }
     }
 
@@ -390,13 +396,22 @@ internal sealed class GtkFolderNameEntry
     private void OnEntryChanged(nint entry, nint data)
     {
         Revision++;
-        if (_updating)
-        {
-            return;
-        }
-
         try
         {
+            if (_updatingText is not null)
+            {
+                var text = Marshal.PtrToStringUTF8(NativeMethods.GetEntryText(entry)) ?? string.Empty;
+                var firstChange = !_programmaticChangeSeen;
+                _programmaticChangeSeen = true;
+                // GTK can truncate the text in its first change notification. Later
+                // changes with different text may be edits made by another handler.
+                if (string.Equals(text, _updatingText, StringComparison.Ordinal) ||
+                    (firstChange && _updatingText.StartsWith(text, StringComparison.Ordinal)))
+                {
+                    return;
+                }
+            }
+
             var folder = CurrentFolder(_chooser);
             if (folder is not null)
             {
