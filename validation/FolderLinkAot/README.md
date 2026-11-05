@@ -4,6 +4,8 @@ This focused TUnit fixture links the production Unix path, folder-selection, GTK
 
 After adding device/inode checks for the GTK hidden-policy pathname fallback, the Linux Native AOT executable passed 67 tests with four platform-specific skips. The fallback can still open a replacement special device before comparing identities.
 
+The focused fixture also exercises ordered Cocoa history commits, queued cancellation and worker failure delivery. Portable dispatcher tests cover owner closure during a blocked write. A single blocked history worker can delay later commits, and an in-flight write can still persist after closure; native Cocoa execution remains unverified.
+
 The GTK acceptance-probe subset passed all 12 tests in a strict Linux Native AOT publish after adding checks for cancellation between typed paths, parent lookups and link lookups. A filesystem call already in progress remains non-interruptible.
 
 The same strict Linux Native AOT fixture passed all 12 GTK root-probe tests and the Cocoa preflight known-folder cancellation test after adding cancellation checks to startup path resolution. Native Cocoa execution remains unverified.

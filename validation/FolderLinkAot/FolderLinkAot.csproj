@@ -40,6 +40,8 @@
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFolderCustomPlacesProbe.cs" Link="Production/GtkFolderCustomPlacesProbe.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/DialogClientStateStore.cs" Link="Production/DialogClientStateStore.cs" />
     <Compile Include="../../src/RPF.Platform/FolderDialogHistory.cs" Link="Production/FolderDialogHistory.cs" />
+    <Compile Include="../../src/RPF.Platform/FolderDialogHistoryCommit.cs" Link="Production/FolderDialogHistoryCommit.cs" />
+    <Compile Include="../../tests/RPF.Platform.Tests/FolderDialogHistoryCommitTests.cs" Link="FolderDialogHistoryCommitTests.cs" />
     <Compile Include="../../src/RPF.Platform/FolderDialogPlaces.cs" Link="Production/FolderDialogPlaces.cs" />
     <Compile Include="../../src/RPF.Platform/FolderDialogPlaceSnapshot.cs" Link="Production/FolderDialogPlaceSnapshot.cs" />
     <Compile Include="../../src/RPF.Platform/FolderDialogPreflightSnapshot.cs" Link="Production/FolderDialogPreflightSnapshot.cs" />

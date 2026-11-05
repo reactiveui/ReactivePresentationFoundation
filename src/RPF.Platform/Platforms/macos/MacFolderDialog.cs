@@ -126,13 +126,31 @@ internal static class MacFolderDialog
             }
 
             FolderDialogSelection.ResolveLinks(names, options.DereferenceLinks);
-            if (History.TryAccept(options.Client, names, tryAccept, ownerClosed))
+            if (!FolderDialogHistory.TryPublish(names, tryAccept, ownerClosed))
             {
-                return true;
+                continue;
             }
+
+            return CommitAcceptedSelection(options.Client, names, ownerClosed);
         }
 
         return false;
+    }
+
+    /// <summary>Waits responsively for accepted history to be persisted.</summary>
+    /// <param name="client">The captured client identifier.</param>
+    /// <param name="names">The accepted paths.</param>
+    /// <param name="ownerClosed">The committed owner closure token.</param>
+    /// <returns>Whether the commit completed before closure or dispatcher shutdown.</returns>
+    private static bool CommitAcceptedSelection(Guid? client, string[] names, CancellationToken ownerClosed)
+    {
+        if (client is not Guid value || names.Length == 0)
+        {
+            return true;
+        }
+
+        using var commit = new FolderDialogHistoryCommit(History, value, names[0]);
+        return FolderDialogStartupWait.Run(commit.TryTake, () => PumpStartup(ownerClosed), ownerClosed);
     }
 
     /// <summary>Services platform events while startup filesystem work is pending.</summary>

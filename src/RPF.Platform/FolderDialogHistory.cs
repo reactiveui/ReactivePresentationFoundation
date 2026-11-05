@@ -19,6 +19,17 @@ internal sealed class FolderDialogHistory
     /// <param name="persistent">The store to use for accepted folders.</param>
     internal FolderDialogHistory(DialogClientStateStore? persistent = null) => _persistent = persistent;
 
+    /// <summary>Invokes acceptance on the owner thread while its owner remains open.</summary>
+    /// <param name="names">The tentative selection.</param>
+    /// <param name="accept">The selection callback.</param>
+    /// <param name="ownerClosed">The token that signals committed owner closure.</param>
+    /// <returns>Whether the selection was accepted before closure.</returns>
+    internal static bool TryPublish(string[] names, Func<string[], bool> accept, CancellationToken ownerClosed)
+    {
+        ArgumentNullException.ThrowIfNull(accept);
+        return !ownerClosed.IsCancellationRequested && accept(names) && !ownerClosed.IsCancellationRequested;
+    }
+
     /// <summary>Publishes a tentative selection and remembers it only after it is accepted.</summary>
     /// <param name="client">The identifier captured before the dialog is shown.</param>
     /// <param name="names">The tentative selection.</param>
@@ -27,8 +38,7 @@ internal sealed class FolderDialogHistory
     /// <returns>Whether the selection was accepted.</returns>
     internal bool TryAccept(Guid? client, string[] names, Func<string[], bool> accept, CancellationToken ownerClosed = default)
     {
-        ArgumentNullException.ThrowIfNull(accept);
-        if (ownerClosed.IsCancellationRequested || !accept(names) || ownerClosed.IsCancellationRequested)
+        if (!TryPublish(names, accept, ownerClosed))
         {
             return false;
         }

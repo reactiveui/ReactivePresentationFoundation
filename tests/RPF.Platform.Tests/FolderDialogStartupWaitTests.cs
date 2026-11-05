@@ -1,8 +1,10 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.IO;
 using System.Runtime.ExceptionServices;
 using System.Windows.Threading;
+using Microsoft.Win32;
 
 namespace RPF.Platform.Tests;
 
@@ -109,6 +111,58 @@ public sealed class FolderDialogStartupWaitTests
         await Assert.That(result.checks).IsEqualTo(1);
     }
 
+    /// <summary>An owner can close while accepted history is blocked in filesystem I/O.</summary>
+    /// <returns>The assertions.</returns>
+    [Test]
+    public async Task BlockedHistoryWriteDoesNotPreventOwnerClosure()
+    {
+        using var entered = new ManualResetEventSlim();
+        using var release = new ManualResetEventSlim();
+        using var exited = new ManualResetEventSlim();
+        var store = new DialogClientStateStore(null, "history-pump-test", static _ => null, (client, path) =>
+        {
+            _ = client;
+            _ = path;
+            entered.Set();
+            try
+            {
+                _ = release.Wait(Timeout);
+                return true;
+            }
+            finally
+            {
+                exited.Set();
+            }
+        });
+
+        try
+        {
+            var result = RunOnOwner(() =>
+            {
+                using var owner = new CancellationTokenSource();
+                using var commit = new FolderDialogHistoryCommit(new(store), Guid.NewGuid(), Path.GetFullPath("folder"));
+                var pumps = 0;
+                var ready = FolderDialogStartupWait.Run(
+                    commit.TryTake,
+                    () =>
+                    {
+                        pumps++;
+                        CancelWhenEntered(entered, owner);
+                    },
+                    owner.Token);
+                return (ready, pumps, writing: entered.IsSet);
+            });
+            await Assert.That(result.ready).IsFalse();
+            await Assert.That(result.pumps).IsGreaterThan(0);
+            await Assert.That(result.writing).IsTrue();
+        }
+        finally
+        {
+            release.Set();
+            _ = exited.Wait(Timeout);
+        }
+    }
+
     /// <summary>Dispatcher shutdown while waiting returns cancellation.</summary>
     /// <returns>The assertions.</returns>
     [Test]
@@ -205,6 +259,19 @@ public sealed class FolderDialogStartupWaitTests
         await Assert.That(result.ready).IsTrue();
         await Assert.That(result.calls).IsEqualTo(1);
         await Assert.That(result.maximumDepth).IsEqualTo(1);
+    }
+
+    /// <summary>Cancels the owner after the writer has entered its blocking operation.</summary>
+    /// <param name="entered">The worker entry signal.</param>
+    /// <param name="owner">The owner closure source.</param>
+    private static void CancelWhenEntered(ManualResetEventSlim entered, CancellationTokenSource owner)
+    {
+        if (!entered.IsSet)
+        {
+            return;
+        }
+
+        owner.Cancel();
     }
 
     /// <summary>Runs a scenario on a dedicated dispatcher thread.</summary>
