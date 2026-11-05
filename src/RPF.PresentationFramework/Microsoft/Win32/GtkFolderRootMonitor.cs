@@ -144,6 +144,42 @@ internal sealed class GtkFolderRootMonitor : IDisposable
         }
     }
 
+    /// <summary>Records the owner's acceptance of the identity bracket for an installed watch.</summary>
+    /// <param name="path">The watched directory.</param>
+    /// <param name="generation">The completed generation.</param>
+    /// <param name="confirmed">Whether the bracket verified the directory's identity.</param>
+    internal void ConfirmWatch(string path, Generation generation, bool confirmed)
+    {
+        lock (_gate)
+        {
+            if (IsCurrentCore(path, generation) && _watchers.TryGetValue(path, out var watch) && watch.Watcher is not null)
+            {
+                watch.Confirmed = confirmed;
+            }
+        }
+    }
+
+    /// <summary>Retires a running generation while retaining its previously confirmed watcher.</summary>
+    /// <param name="path">The watched directory.</param>
+    /// <param name="generation">The generation to supersede.</param>
+    /// <returns>The replacement generation, or null if there is no current confirmed watcher.</returns>
+    internal Generation? TrySupersedeConfirmedWatch(string path, Generation generation)
+    {
+        lock (_gate)
+        {
+            if (!IsCurrentCore(path, generation) || !_watchers.TryGetValue(path, out var watch) || !watch.Confirmed)
+            {
+                return null;
+            }
+
+            // Keep the watcher state so callbacks already queued for it can still deliver.
+            var replacement = new Generation();
+            generation.Retired = true;
+            _generations[path] = replacement;
+            return replacement;
+        }
+    }
+
     /// <summary>Retires exactly the lifetime owned by a cancelled operation.</summary>
     /// <param name="path">The watched directory.</param>
     /// <param name="generation">The cancelled generation.</param>
@@ -487,6 +523,9 @@ internal sealed class GtkFolderRootMonitor : IDisposable
     {
         /// <summary>Gets or sets the installed operating-system watcher.</summary>
         internal FileSystemWatcher? Watcher { get; set; }
+
+        /// <summary>Gets or sets whether the owner accepted this watcher's identity bracket.</summary>
+        internal bool Confirmed { get; set; }
 
         /// <summary>Gets or sets whether an invalidation is queued.</summary>
         internal bool Pending { get; set; }

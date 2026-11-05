@@ -126,14 +126,38 @@ internal sealed partial class GtkFolderRootTree
             _parentRebindPeriodic = false;
         }
 
+        var foreground = _snapshotPending.ContainsValue(false);
         var now = Environment.TickCount64;
-        if (now < _parentWatchAt)
+        if (now >= _parentWatchAt)
+        {
+            _parentWatchAt = now + RetryDelayMilliseconds;
+        }
+        else if (!foreground || !_watches.IsPending(_rootParent))
         {
             return;
         }
 
-        _parentWatchAt = now + RetryDelayMilliseconds;
-        _watches.Request(_rootParent, _monitor);
+        RequestParentWatch(_rootParent, _monitor, foreground);
+    }
+
+    /// <summary>Requests the parent watch using the strongest pending priority.</summary>
+    /// <param name="parent">The root's parent.</param>
+    /// <param name="monitor">The tree's monitor.</param>
+    /// <param name="foreground">Whether a foreground snapshot is pending.</param>
+    private void RequestParentWatch(string parent, GtkFolderRootMonitor monitor, bool foreground)
+    {
+        if (!foreground && _parentRebindPeriodic != false)
+        {
+            if (!_parentWatched)
+            {
+                _parentRebindPeriodic = true;
+            }
+
+            _watches.Request(parent, monitor, periodic: true);
+            return;
+        }
+
+        _watches.Request(parent, monitor);
     }
 
     /// <summary>Moves due retries into the coalesced invalidation queue.</summary>
@@ -168,9 +192,9 @@ internal sealed partial class GtkFolderRootTree
 
         foreach (var folder in TakeDueRetries(_backgroundWatchRetryAt, RescanBatchSize))
         {
-            if (_loaded.Contains(folder))
+            if (_loaded.Contains(folder) && !HasForegroundSnapshotPending(folder))
             {
-                _watches.Request(folder, _monitor);
+                _watches.Request(folder, _monitor, periodic: true);
             }
         }
     }
@@ -180,6 +204,15 @@ internal sealed partial class GtkFolderRootTree
     /// <param name="periodic">Whether this is periodic maintenance.</param>
     private void RebindSubtree(string folder, bool periodic)
     {
+        QueueDescendantRefreshes(folder, periodic);
+        RetireWatchTree(folder, preserveForeground: periodic);
+    }
+
+    /// <summary>Queues replacement scans for loaded descendants of a rebound folder.</summary>
+    /// <param name="folder">The rebound folder.</param>
+    /// <param name="periodic">Whether descendant refreshes are periodic maintenance.</param>
+    private void QueueDescendantRefreshes(string folder, bool periodic)
+    {
         var prefix = Path.EndsInDirectorySeparator(folder) ? folder : $"{folder}{Path.DirectorySeparatorChar}";
         foreach (var loaded in _loaded)
         {
@@ -188,8 +221,6 @@ internal sealed partial class GtkFolderRootTree
                 QueueDirty(loaded, periodic ? PeriodicInvalidation : (byte)0);
             }
         }
-
-        RetireWatchTree(folder, preserveForeground: periodic);
     }
 
     /// <summary>Starts monitoring before scanning and retries transient failures.</summary>
@@ -197,24 +228,21 @@ internal sealed partial class GtkFolderRootTree
     /// <param name="periodic">Whether the scan is background periodic work.</param>
     private void ProcessFolder(string folder, bool periodic = false)
     {
-        EnsureRootParentWatch();
-        if (periodic)
+        var alreadyPending = _snapshotPending.TryGetValue(folder, out var previousPeriodic);
+        if (!alreadyPending || !periodic)
         {
-            _ = _snapshotPending.TryAdd(folder, true);
-        }
-        else
-        {
-            _snapshotPending[folder] = false;
+            _snapshotPending[folder] = periodic;
         }
 
+        EnsureRootParentWatch();
         _ = _periodicSnapshotRetryAt.Remove(folder);
-        _ = _watchReady.Remove(folder);
-        if (_monitor is null)
+        if (_monitor is null || (alreadyPending && (periodic || !previousPeriodic) && _watchReady.Contains(folder)))
         {
             return;
         }
 
-        _watches.Request(folder, _monitor);
+        _ = _watchReady.Remove(folder);
+        _watches.Request(folder, _monitor, _snapshotPending[folder]);
     }
 
     /// <summary>Finds an already-populated folder without expanding new rows.</summary>
@@ -369,7 +397,7 @@ internal sealed partial class GtkFolderRootTree
     /// <returns>Whether a replacement is pending in the tree or snapshot scheduler.</returns>
     private bool HasForegroundReplacement(string folder) =>
         (_dirty.TryGetValue(folder, out var flags) && (flags & PeriodicInvalidation) == 0) ||
-        (_snapshotPending.TryGetValue(folder, out var periodic) && !periodic) ||
+        HasForegroundSnapshotPending(folder) ||
         _snapshots.HasQueuedForeground(folder);
 
     /// <summary>Retains unchanged rows and their subtrees while applying additions and removals.</summary>

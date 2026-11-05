@@ -59,9 +59,9 @@ internal sealed partial class GtkFolderRootTree
 
         for (var count = 0; count < RefreshBatchSize && _identityPending.TryDequeue(out var folder); count++)
         {
-            if (string.Equals(folder, _rootParent, StringComparison.Ordinal) || _loaded.Contains(folder))
+            if (_loaded.Contains(folder) && !HasForegroundSnapshotPending(folder))
             {
-                _watches.Request(folder, _monitor);
+                _watches.Request(folder, _monitor, periodic: true);
             }
         }
     }
@@ -71,11 +71,6 @@ internal sealed partial class GtkFolderRootTree
     private void StartIdentitySweep(long now)
     {
         _identitySweepAt = now + (_identityUnsupported ? IdentityFallbackMilliseconds : IdentitySweepMilliseconds);
-        if (_rootParent is not null && !_identityUnsupported)
-        {
-            _identityPending.Enqueue(_rootParent);
-        }
-
         if (_identityUnsupported)
         {
             // Identity-less filesystems still need periodic complete watcher rebinding.
@@ -110,30 +105,60 @@ internal sealed partial class GtkFolderRootTree
         }
 
         result.Error?.Throw();
-        if (!AcceptIdentityBracket(result))
+        var accepted = AcceptIdentityBracket(result);
+        ConfirmAcceptedWatch(result, accepted);
+
+        if (!accepted)
         {
-            RebindChangedIdentity(folder);
+            _ = _watchReady.Remove(folder);
+            RebindChangedIdentity(folder, result.Periodic);
             return;
         }
 
         if (parent)
         {
-            if (result.Watched && !_parentWatched)
-            {
-                QueueInvalidation(_root, _parentRebindPeriodic == true);
-            }
-
-            _parentWatched = result.Watched;
-            if (result.Watched)
-            {
-                _parentRebindPeriodic = null;
-            }
-
+            ApplyParentWatchResult(result);
             return;
         }
 
         _ = _watchReady.Add(folder);
         UpdateWatchRetry(folder, result.Watched);
+    }
+
+    /// <summary>Marks an installed watch reusable only after a verified identity bracket.</summary>
+    /// <param name="result">The completed watch preparation.</param>
+    /// <param name="accepted">Whether the owner accepted the bracket.</param>
+    private void ConfirmAcceptedWatch(GtkFolderWatchScheduler.Result result, bool accepted)
+    {
+        if (result.Generation is not { } generation)
+        {
+            return;
+        }
+
+        _monitor?.ConfirmWatch(
+            result.Folder,
+            generation,
+            accepted && result.Watched &&
+            result.BeforeStatus == GtkFolderIdentity.Status.Available &&
+            result.AfterStatus == GtkFolderIdentity.Status.Available);
+    }
+
+    /// <summary>Applies a completed parent watch bracket.</summary>
+    /// <param name="result">The parent watch result.</param>
+    private void ApplyParentWatchResult(GtkFolderWatchScheduler.Result result)
+    {
+        if (result.Watched && !_parentWatched)
+        {
+            QueueInvalidation(_root, _parentRebindPeriodic ?? result.Periodic);
+        }
+
+        _parentWatched = result.Watched;
+        if (!result.Watched)
+        {
+            return;
+        }
+
+        _parentRebindPeriodic = null;
     }
 
     /// <summary>Schedules the appropriate retry after watch preparation.</summary>
@@ -149,12 +174,16 @@ internal sealed partial class GtkFolderRootTree
         else
         {
             // A background bracket can repair a missing watch without generating foreground scans.
-            var retries = _snapshotPending.TryGetValue(folder, out var periodic) && !periodic
-                ? _retryAt
-                : _backgroundWatchRetryAt;
+            var retries = HasForegroundSnapshotPending(folder) ? _retryAt : _backgroundWatchRetryAt;
             _ = retries.TryAdd(folder, Environment.TickCount64 + RetryDelayMilliseconds);
         }
     }
+
+    /// <summary>Checks whether the folder needs a foreground snapshot after watch setup.</summary>
+    /// <param name="folder">The watched folder.</param>
+    /// <returns>Whether a foreground scan is pending.</returns>
+    private bool HasForegroundSnapshotPending(string folder) =>
+        _snapshotPending.TryGetValue(folder, out var periodic) && !periodic;
 
     /// <summary>Accepts a stable bracket and rejects replacement observed before or during setup.</summary>
     /// <param name="result">The completed bracket.</param>
@@ -227,7 +256,7 @@ internal sealed partial class GtkFolderRootTree
     /// <summary>Invalidates a replaced path and, for the parent, its old watch.</summary>
     /// <param name="folder">The changed directory.</param>
     /// <param name="periodic">Whether the rebind is periodic maintenance.</param>
-    private void RebindChangedIdentity(string folder, bool periodic = false)
+    private void RebindChangedIdentity(string folder, bool periodic)
     {
         if (string.Equals(folder, _rootParent, StringComparison.Ordinal))
         {

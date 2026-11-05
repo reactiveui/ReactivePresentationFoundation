@@ -8,6 +8,7 @@ using System.Runtime.ExceptionServices;
 using System.Runtime.InteropServices;
 using System.Security;
 using System.Windows;
+using RPF.Platform;
 using RPF.Presentation;
 
 namespace Microsoft.Win32;
@@ -63,6 +64,9 @@ internal sealed class GtkFileDialog : IDisposable
 
     /// <summary>The client identity captured when the chooser is configured.</summary>
     private readonly Guid? _clientGuid;
+
+    /// <summary>Persists accepted directories without accessing GTK from a worker.</summary>
+    private readonly Action<Guid, string> _writeRememberedDirectory;
 
     /// <summary>The recent-history option captured when the chooser is configured.</summary>
     private readonly bool _addToRecent;
@@ -189,9 +193,30 @@ internal sealed class GtkFileDialog : IDisposable
         Func<Guid, string?>? readRememberedDirectory,
         Func<Guid, string?, string?>? resolveCustomPlace,
         Func<string, bool>? customPlaceExists)
+        : this(model, rootExists, initialDirectoryResolver, readRememberedDirectory, resolveCustomPlace, customPlaceExists, null)
+    {
+    }
+
+    /// <summary>Initializes a new instance of the <see cref="GtkFileDialog"/> class with injectable folder persistence.</summary>
+    /// <param name="model">The managed options.</param>
+    /// <param name="rootExists">An optional filesystem operation for root discovery tests.</param>
+    /// <param name="initialDirectoryResolver">An optional folder startup resolver for tests.</param>
+    /// <param name="readRememberedDirectory">An optional persistent-state reader for tests.</param>
+    /// <param name="resolveCustomPlace">An optional known-folder resolver for tests.</param>
+    /// <param name="customPlaceExists">An optional custom shortcut filesystem check for tests.</param>
+    /// <param name="writeRememberedDirectory">An optional persistent-state writer for tests.</param>
+    internal GtkFileDialog(
+        CommonItemDialog model,
+        Func<string, bool>? rootExists,
+        Func<string, string?>? initialDirectoryResolver,
+        Func<Guid, string?>? readRememberedDirectory,
+        Func<Guid, string?, string?>? resolveCustomPlace,
+        Func<string, bool>? customPlaceExists,
+        Action<Guid, string>? writeRememberedDirectory)
     {
         _model = model;
         _clientGuid = model.ClientGuid;
+        _writeRememberedDirectory = writeRememberedDirectory ?? (static (client, directory) => ClientDirectories.Write(client, directory));
         _addToRecent = model.AddToRecent;
         _dereferenceLinks = model.DereferenceLinks;
         _rootExists = rootExists;
@@ -363,14 +388,20 @@ internal sealed class GtkFileDialog : IDisposable
 
     /// <summary>Remembers a location only after the application accepts it.</summary>
     /// <param name="names">The accepted item paths.</param>
-    internal void RememberAcceptedSelection(string[] names)
+    /// <returns>Whether the accepted selection survived owner closure or shutdown.</returns>
+    internal bool RememberAcceptedSelection(string[] names)
     {
+        if (!CommitAcceptedDirectory(names))
+        {
+            return false;
+        }
+
         if (_model is OpenFolderDialog && _addToRecent)
         {
             GtkRecentFolders.AddAccepted(names);
         }
 
-        RememberDirectory(names);
+        return !IsCancelled;
     }
 
     /// <summary>Captures the process directory without failing unused absolute hints.</summary>
@@ -438,6 +469,38 @@ internal sealed class GtkFileDialog : IDisposable
 
             _gtkThread = Thread.CurrentThread;
         }
+    }
+
+    /// <summary>Persists accepted history while keeping the dispatcher responsive.</summary>
+    /// <param name="names">The accepted item paths.</param>
+    /// <returns>Whether persistence completed before owner closure or shutdown.</returns>
+    private bool CommitAcceptedDirectory(string[] names)
+    {
+        if (_clientGuid is not Guid client || names.Length == 0)
+        {
+            return !IsCancelled;
+        }
+
+        var directory = _model is OpenFolderDialog ? names[0] : Path.GetDirectoryName(names[0]);
+        if (directory is null)
+        {
+            return !IsCancelled;
+        }
+
+        NativeMethods.Hide(_dialog);
+        if (IsCancelled)
+        {
+            return false;
+        }
+
+        using var commit = new FolderDialogHistoryCommit(_writeRememberedDirectory, client, directory);
+        return GtkDialogLoop.WaitUntil(
+            () =>
+            {
+                CheckCallbacks();
+                return commit.TryTake();
+            },
+            _ownerLifetime);
     }
 
     /// <summary>Applies the prepared initial folder before the chooser is presented.</summary>
@@ -690,19 +753,6 @@ internal sealed class GtkFileDialog : IDisposable
             currentDirectoryError);
         _folderRootProbe = new(dialog.RootDirectory, _rootExists);
         _folderNameEntry = new(_dialog, dialog.FolderName, dialog.Multiselect);
-    }
-
-    /// <summary>Remembers the selected location for an explicit client identifier.</summary>
-    /// <param name="names">The selected paths.</param>
-    private void RememberDirectory(string[] names)
-    {
-        if (_clientGuid is not Guid client || names.Length == 0)
-        {
-            return;
-        }
-
-        var directory = _model is OpenFolderDialog ? names[0] : Path.GetDirectoryName(names[0]);
-        ClientDirectories.Write(client, directory);
     }
 
     /// <summary>Selects the configured initial folder, falling back to remembered state and root hints.</summary>

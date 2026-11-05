@@ -71,6 +71,21 @@ public sealed class OpenFolderDialog : CommonItemDialog
         }
     }
 
+    /// <summary>Completes an accepted result after any reentrant persistence wait.</summary>
+    /// <param name="commit">The accepted-history operation.</param>
+    /// <returns>Whether the accepted result completed.</returns>
+    internal bool CompleteAcceptedSelection(Func<bool> commit)
+    {
+        var acceptedItems = Items;
+        if (!commit())
+        {
+            return false;
+        }
+
+        Items = acceptedItems;
+        return true;
+    }
+
     /// <inheritdoc/>
     protected override void OnItemOk(CancelEventArgs e) => FolderOk?.Invoke(this, e);
 
@@ -98,8 +113,7 @@ public sealed class OpenFolderDialog : CommonItemDialog
                     return false;
                 }
 
-                dialog.RememberAcceptedSelection(names);
-                return true;
+                return CompleteAcceptedSelection(() => dialog.RememberAcceptedSelection(names));
             }
         }
 

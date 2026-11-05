@@ -104,7 +104,8 @@ public partial class FrameworkElement
     private object ResolveBindingProperty(string property)
     {
         var type = GetType();
-        var clrProperty = type.GetProperty(property) ?? throw new InvalidOperationException($"Binding target '{property}' does not exist.");
+        var clrProperty = RPF.RuntimeTypeRegistry.GetPublicProperty(type, property) ??
+            throw new InvalidOperationException($"Binding target '{property}' does not exist.");
         return (object?)Data.BindingValueObserver.FindDependencyProperty(type, property) ?? clrProperty;
     }
 

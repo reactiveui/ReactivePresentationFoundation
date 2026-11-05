@@ -70,6 +70,12 @@ internal static partial class NativeMethods
     [LibraryImport(Gtk, EntryPoint = "gtk_widget_show_all")]
     internal static partial void ShowAll(nint dialog);
 
+    /// <summary>Calls gtk_widget_hide.</summary>
+    /// <param name="dialog">The native dialog argument.</param>
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    [LibraryImport(Gtk, EntryPoint = "gtk_widget_hide")]
+    internal static partial void Hide(nint dialog);
+
     /// <summary>Calls gtk_widget_destroy.</summary>
     /// <param name="dialog">The native dialog argument.</param>
     [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]

@@ -29,8 +29,8 @@ internal sealed class FolderDialogHistoryCommit : IDisposable
     /// <summary>Protects completion and disposal.</summary>
     private readonly Lock _gate = new();
 
-    /// <summary>The accepted history owner.</summary>
-    private readonly FolderDialogHistory _history;
+    /// <summary>The managed history writer.</summary>
+    private readonly Action<Guid, string> _write;
 
     /// <summary>The captured client.</summary>
     private readonly Guid _client;
@@ -55,18 +55,18 @@ internal sealed class FolderDialogHistoryCommit : IDisposable
     {
         for (var index = 0; index < WorkerCount; index++)
         {
-            var thread = new Thread(WorkLoop) { IsBackground = true, Name = "RPF Cocoa folder history" };
+            var thread = new Thread(WorkLoop) { IsBackground = true, Name = "RPF folder history" };
             thread.Start();
         }
     }
 
     /// <summary>Initializes a new instance of the <see cref="FolderDialogHistoryCommit"/> class.</summary>
-    /// <param name="history">The history service.</param>
+    /// <param name="write">The managed history writer.</param>
     /// <param name="client">The captured client identifier.</param>
     /// <param name="folder">The first accepted path.</param>
-    internal FolderDialogHistoryCommit(FolderDialogHistory history, Guid client, string folder)
+    internal FolderDialogHistoryCommit(Action<Guid, string> write, Guid client, string folder)
     {
-        _history = history;
+        _write = write;
         _client = client;
         _folder = folder;
         lock (QueueGate)
@@ -191,7 +191,7 @@ internal sealed class FolderDialogHistoryCommit : IDisposable
         ExceptionDispatchInfo? failure = null;
         try
         {
-            _history.Remember(_client, [_folder]);
+            _write(_client, _folder);
         }
         catch (Exception exception)
         {

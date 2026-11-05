@@ -104,6 +104,23 @@ public abstract partial class FileDialog : CommonItemDialog
     /// <returns>Whether the concrete dialog accepts the path.</returns>
     internal virtual bool ValidateSelectedPath(string name, Func<string, bool> confirm, Action<string> message) => true;
 
+    /// <summary>Completes an accepted result after any reentrant persistence wait.</summary>
+    /// <param name="commit">The accepted-history operation.</param>
+    /// <returns>Whether the accepted result completed.</returns>
+    internal bool CompleteAcceptedSelection(Func<bool> commit)
+    {
+        var acceptedItems = Items;
+        var acceptedFilterIndex = FilterIndex;
+        if (!commit())
+        {
+            return false;
+        }
+
+        Items = acceptedItems;
+        FilterIndex = acceptedFilterIndex;
+        return true;
+    }
+
     /// <inheritdoc/>
     protected override void OnItemOk(CancelEventArgs e) => FileOk?.Invoke(this, e);
 
@@ -121,8 +138,7 @@ public abstract partial class FileDialog : CommonItemDialog
                     return false;
                 }
 
-                dialog.RememberAcceptedSelection(names);
-                return true;
+                return CompleteAcceptedSelection(() => dialog.RememberAcceptedSelection(names));
             }
         }
 

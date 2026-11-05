@@ -592,7 +592,11 @@ public sealed partial class DependencyProperty
             metadata.SetDefaultFrom(typeMetadata);
         }
 
-        metadata.SetDefaultIfUnspecified(propertyType.IsValueType ? Activator.CreateInstance(propertyType) : null);
+        if (!metadata.IsDefaultValueModified)
+        {
+            metadata.SetDefaultIfUnspecified(propertyType.IsValueType ? Activator.CreateInstance(propertyType) : null);
+        }
+
         return metadata;
     }
 

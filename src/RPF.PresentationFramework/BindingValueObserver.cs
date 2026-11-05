@@ -209,7 +209,7 @@ internal sealed partial class BindingValueObserver : IDisposable
     /// <param name="name">The property name.</param>
     /// <returns>The property identity.</returns>
     internal static DependencyProperty? FindDependencyProperty(Type type, string name) =>
-        type.GetField($"{name}Property", Reflection.BindingFlags.Public | Reflection.BindingFlags.Static | Reflection.BindingFlags.FlattenHierarchy)?.GetValue(null) as DependencyProperty;
+        RPF.RuntimeTypeRegistry.GetPublicStaticField(type, $"{name}Property")?.GetValue(null) as DependencyProperty;
 
     /// <summary>Starts observation after the expression has retained this observer.</summary>
     /// <param name="failOnRetiredRegistration">Whether initial registration follows ordinary WPF binding attachment.</param>
