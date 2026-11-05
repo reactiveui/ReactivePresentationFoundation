@@ -58,9 +58,10 @@ public sealed class BrushMaterialSharingTests
         Require(secondChanges.Count == 1 && groupChanges.Count == 1, "The remaining shared graph must still invalidate.");
     }
 
-    /// <summary>Checks material clones preserve shared identity while deeply copying mutable brush state.</summary>
+    /// <summary>Checks material clones independently copy each mutable brush occurrence, matching WPF.</summary>
+    /// <returns>The asynchronous assertion sequence.</returns>
     [Test]
-    public void MaterialCloneCopiesMutableBrushAndPreservesSharing()
+    public async Task MaterialCloneCopiesEachMutableBrushOccurrence()
     {
         var brush = new SolidColorBrush(Colors.Red) { Opacity = MaterialOpacity };
         var group = new MaterialGroup();
@@ -69,16 +70,21 @@ public sealed class BrushMaterialSharingTests
         var copy = group.Clone();
         var first = ((DiffuseMaterial)copy.Children[0]).Brush;
         var second = ((EmissiveMaterial)copy.Children[1]).Brush;
-        Require(ReferenceEquals(first, second), "Cloning must preserve brush sharing within the copied graph.");
-        Require(!ReferenceEquals(first, brush), "A mutable source brush must be copied independently.");
+        await Assert.That(ReferenceEquals(first, second)).IsFalse();
+        await Assert.That(ReferenceEquals(first, brush)).IsFalse();
+        await Assert.That(ReferenceEquals(second, brush)).IsFalse();
         ((SolidColorBrush)first).Color = Colors.Blue;
         first.Opacity = CloneOpacity;
-        Require(brush.Color == Colors.Red && BrushFreezableTests.ExactStoredDoubleEqual(brush.Opacity, MaterialOpacity), "The source paint must remain independent of material clone edits.");
+        await Assert.That(brush.Color).IsEqualTo(Colors.Red);
+        await Assert.That(brush.Opacity).IsEqualTo(MaterialOpacity);
+        await Assert.That(((SolidColorBrush)second).Color).IsEqualTo(Colors.Red);
+        await Assert.That(second.Opacity).IsEqualTo(MaterialOpacity);
         group.Freeze();
-        Require(group.IsFrozen && brush.IsFrozen, "Freezing material ownership must freeze its actual brush children.");
-        Require(brush.Dispatcher is null, "Frozen material brush data must not retain a creator dispatcher.");
+        await Assert.That(group.IsFrozen).IsTrue();
+        await Assert.That(brush.IsFrozen).IsTrue();
+        await Assert.That(brush.Dispatcher).IsNull();
         var frozenCopy = (MaterialGroup)group.GetAsFrozen();
-        Require(ReferenceEquals(frozenCopy, group), "An already frozen root may be reused by a frozen-copy operation.");
+        await Assert.That(ReferenceEquals(frozenCopy, group)).IsTrue();
     }
 
     /// <summary>Checks ordinary dependency-object metadata invalidates live controls after paint subproperty changes.</summary>

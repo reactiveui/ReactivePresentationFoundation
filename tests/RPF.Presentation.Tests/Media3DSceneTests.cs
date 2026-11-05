@@ -167,10 +167,10 @@ public sealed class Media3DSceneTests
         await Assert.That(changes).IsEqualTo(0);
     }
 
-    /// <summary>Checks deep copies preserve sharing without keeping mutable source children.</summary>
+    /// <summary>Checks WPF copies each mutable mesh occurrence and its collection independently.</summary>
     /// <returns>The asynchronous assertion sequence.</returns>
     [Test]
-    public async Task ClonePreservesSharedMeshIdentityAndCopiesCollectionChildren()
+    public async Task CloneCopiesEachMutableMeshOccurrenceAndCollectionChildren()
     {
         var mesh = new MeshGeometry3D();
         mesh.Positions.Add(new(1, Fixture2, Fixture3));
@@ -180,11 +180,14 @@ public sealed class Media3DSceneTests
         var clone = scene.Clone();
         var first = (MeshGeometry3D)((GeometryModel3D)clone.Children[0]).Geometry;
         var second = (MeshGeometry3D)((GeometryModel3D)clone.Children[1]).Geometry;
-        await Assert.That(ReferenceEquals(first, second)).IsTrue();
+        await Assert.That(ReferenceEquals(first, second)).IsFalse();
         await Assert.That(ReferenceEquals(first, mesh)).IsFalse();
+        await Assert.That(ReferenceEquals(second, mesh)).IsFalse();
+        await Assert.That(ReferenceEquals(first.Positions, second.Positions)).IsFalse();
         await Assert.That(ReferenceEquals(first.Positions, mesh.Positions)).IsFalse();
         first.Positions[0] = new(Fixture4, Fixture5, Fixture6);
         await Assert.That(mesh.Positions[0]).IsEqualTo(new(1, Fixture2, Fixture3));
+        await Assert.That(second.Positions[0]).IsEqualTo(new(1, Fixture2, Fixture3));
         await Assert.That(clone.IsFrozen).IsFalse();
         var empty = new MeshGeometry3D();
         var emptyClone = empty.Clone();
