@@ -13,16 +13,19 @@ public sealed class GtkFolderRootProbeTests
     /// <summary>A child directory used by root path tests.</summary>
     private const string ChildName = "child";
 
+    /// <summary>Sentinel used before a result is delivered.</summary>
+    private const string InitialResult = "initial";
+
     /// <summary>The number of workers blocked in the disposal test.</summary>
     private const int WorkerCount = 2;
 
     /// <summary>The deadline for worker synchronization.</summary>
     private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(10);
 
-    /// <summary>Existing roots are normalized only after the unnormalized path is checked.</summary>
+    /// <summary>Root existence is checked after filesystem-aware normalization.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
-    public async Task ExistingRootIsNormalizedAfterExistenceCheck()
+    public async Task ExistingRootIsResolvedBeforeExistenceCheck()
     {
         var directory = Directory.CreateTempSubdirectory("rpf-probe-");
         _ = Directory.CreateDirectory(Path.Combine(directory.FullName, ChildName));
@@ -38,7 +41,7 @@ public sealed class GtkFolderRootProbeTests
         {
             string? result = null;
             await Assert.That(SpinWait.SpinUntil(() => probe.TryTake(out result), Timeout)).IsTrue();
-            await Assert.That(checkedPath).IsEqualTo(input);
+            await Assert.That(checkedPath).IsEqualTo(Path.GetFullPath(input));
             await Assert.That(result).IsEqualTo(Path.GetFullPath(input));
             await Assert.That(probe.TryTake(out _)).IsFalse();
         }
@@ -53,6 +56,7 @@ public sealed class GtkFolderRootProbeTests
     [Test]
     public async Task RootParentTraversalFollowsDirectoryLinks()
     {
+        const string Decoy = "decoy";
         if (OperatingSystem.IsWindows())
         {
             return;
@@ -64,13 +68,21 @@ public sealed class GtkFolderRootProbeTests
             var target = Directory.CreateDirectory(Path.Combine(directory.FullName, "target"));
             var inner = Directory.CreateDirectory(Path.Combine(target.FullName, "inner"));
             var actual = Directory.CreateDirectory(Path.Combine(target.FullName, "leaf"));
-            _ = Directory.CreateDirectory(Path.Combine(directory.FullName, "leaf"));
             var link = Path.Combine(directory.FullName, "link");
             _ = Directory.CreateSymbolicLink(link, inner.FullName);
             using var probe = new GtkFolderRootProbe(Path.Combine(link, "..", "leaf"));
             string? result = null;
             await Assert.That(SpinWait.SpinUntil(() => probe.TryTake(out result), Timeout)).IsTrue();
             await Assert.That(result).IsEqualTo(actual.FullName);
+            _ = Directory.CreateDirectory(Path.Combine(directory.FullName, Decoy));
+            using var absent = new GtkFolderRootProbe(Path.Combine(link, "..", Decoy));
+            using var missing = new GtkFolderRootProbe(Path.Combine(directory.FullName, "missing", "..", Decoy));
+            string? absentResult = InitialResult;
+            string? missingResult = InitialResult;
+            await Assert.That(SpinWait.SpinUntil(() => absent.TryTake(out absentResult), Timeout)).IsTrue();
+            await Assert.That(SpinWait.SpinUntil(() => missing.TryTake(out missingResult), Timeout)).IsTrue();
+            await Assert.That(absentResult).IsNull();
+            await Assert.That(missingResult).IsNull();
         }
         finally
         {
@@ -135,8 +147,8 @@ public sealed class GtkFolderRootProbeTests
         var path = Path.Combine(Path.GetTempPath(), "rpf-probe-missing");
         using var missing = new GtkFolderRootProbe(path, static _ => false);
         using var failed = new GtkFolderRootProbe(path, static _ => throw new IOException("unavailable"));
-        string? missingResult = "initial";
-        string? failedResult = "initial";
+        string? missingResult = InitialResult;
+        string? failedResult = InitialResult;
         await Assert.That(SpinWait.SpinUntil(() => missing.TryTake(out missingResult), Timeout)).IsTrue();
         await Assert.That(SpinWait.SpinUntil(() => failed.TryTake(out failedResult), Timeout)).IsTrue();
         await Assert.That(missingResult).IsNull();
@@ -158,10 +170,14 @@ public sealed class GtkFolderRootProbeTests
 
         using var invalid = new GtkFolderRootProbe("\ud800", Exists);
         using var empty = new GtkFolderRootProbe(string.Empty, Exists);
+        using var malformed = new GtkFolderRootProbe("bad\0root", Exists);
         await Assert.That(invalid.TryTake(out var invalidResult)).IsTrue();
         await Assert.That(empty.TryTake(out var emptyResult)).IsTrue();
         await Assert.That(invalidResult).IsNull();
         await Assert.That(emptyResult).IsNull();
+        string? malformedResult = InitialResult;
+        await Assert.That(SpinWait.SpinUntil(() => malformed.TryTake(out malformedResult), Timeout)).IsTrue();
+        await Assert.That(malformedResult).IsNull();
         await Assert.That(invalid.TryTake(out _)).IsFalse();
         await Assert.That(reads).IsEqualTo(0);
     }
@@ -192,6 +208,32 @@ public sealed class GtkFolderRootProbeTests
         await Assert.That(completed).IsTrue();
         await Assert.That(observed).IsSameReferenceAs(failure);
         await Assert.That(probe.TryTake(out _)).IsFalse();
+    }
+
+    /// <summary>An injected existence-check argument failure is not mistaken for an invalid path.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task ExistenceCheckArgumentFailureIsDelivered()
+    {
+        var failure = new ArgumentException("injected check failure");
+        using var probe = new GtkFolderRootProbe(Path.GetTempPath(), _ => throw failure);
+        Exception? observed = null;
+        var completed = SpinWait.SpinUntil(
+            () =>
+            {
+                try
+                {
+                    _ = probe.TryTake(out _);
+                    return false;
+                }
+                catch (ArgumentException exception)
+                {
+                    observed = exception;
+                    return true;
+                }
+            }, Timeout);
+        await Assert.That(completed).IsTrue();
+        await Assert.That(observed).IsSameReferenceAs(failure);
     }
 
     /// <summary>Closing blocked and queued probes returns promptly and discards their work.</summary>

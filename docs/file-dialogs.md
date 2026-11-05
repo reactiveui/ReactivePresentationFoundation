@@ -105,7 +105,7 @@ Set `RPF_ROOT_CLEANUP_FOCUSED_TESTS=1` with `RPF_FILE_DIALOG_NATIVE_TESTS=1` to 
 
 Set `RPF_ROOT_WATCH_FOCUSED_TESTS=1` with `RPF_FILE_DIALOG_NATIVE_TESTS=1` to check that a blocked watch factory does not stop GTK and that the first snapshot waits for preparation. This focused test passed on X11 and headless Weston Wayland.
 
-Set `RPF_ROOT_PROBE_FOCUSED_TESTS=1` with `RPF_FILE_DIALOG_NATIVE_TESTS=1` to exercise delayed GTK root attachment and cancellation while discovery is blocked. The probe preserves edits to the folder-name entry and resolves symbolic-link parent traversal before returning the root. The focused native checks passed on X11 and headless Weston Wayland; filesystem replacement races remain unverified.
+Set `RPF_ROOT_PROBE_FOCUSED_TESTS=1` with `RPF_FILE_DIALOG_NATIVE_TESTS=1` to exercise delayed GTK root attachment and cancellation while discovery is blocked. The probe preserves edits to the folder-name entry and resolves symbolic-link parent traversal before checking the resulting root, including when a lexical decoy differs from the physical target. The focused native checks passed on X11 and headless Weston Wayland; filesystem replacement races remain unverified.
 
 Set `RPF_INITIAL_HINT_FOCUSED_TESTS=1` with `RPF_FILE_DIALOG_NATIVE_TESTS=1` to check dispatcher responsiveness, owner cancellation, disposal and nested waits while folder initial-directory resolution is blocked. The focused native checks passed on X11 and headless Weston Wayland.
 

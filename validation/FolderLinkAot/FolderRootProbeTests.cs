@@ -56,13 +56,14 @@ public sealed class FolderRootProbeTests
     [Test]
     public async Task ResolvesLinkParentTraversal()
     {
+        const string Decoy = "decoy";
         var root = Directory.CreateTempSubdirectory("rpf-root-probe-link-aot-");
         try
         {
             var target = Directory.CreateDirectory(Path.Combine(root.FullName, "target"));
             var inner = Directory.CreateDirectory(Path.Combine(target.FullName, "inner"));
             var actual = Directory.CreateDirectory(Path.Combine(target.FullName, "leaf"));
-            _ = Directory.CreateDirectory(Path.Combine(root.FullName, "leaf"));
+            _ = Directory.CreateDirectory(Path.Combine(root.FullName, Decoy));
             var link = Path.Combine(root.FullName, "link");
             _ = Directory.CreateSymbolicLink(link, inner.FullName);
             using var probe = new GtkFolderRootProbe(Path.Combine(link, "..", "leaf"));
@@ -83,6 +84,14 @@ public sealed class FolderRootProbeTests
             await Assert.That(RuntimeFeature.IsDynamicCodeSupported).IsFalse();
             await Assert.That(complete).IsTrue();
             await Assert.That(result).IsEqualTo(actual.FullName);
+            using var absent = new GtkFolderRootProbe(Path.Combine(link, "..", Decoy));
+            using var missing = new GtkFolderRootProbe(Path.Combine(root.FullName, "missing", "..", Decoy));
+            string? absentResult = "initial";
+            string? missingResult = "initial";
+            await Assert.That(SpinWait.SpinUntil(() => absent.TryTake(out absentResult), Timeout)).IsTrue();
+            await Assert.That(SpinWait.SpinUntil(() => missing.TryTake(out missingResult), Timeout)).IsTrue();
+            await Assert.That(absentResult).IsNull();
+            await Assert.That(missingResult).IsNull();
         }
         finally
         {

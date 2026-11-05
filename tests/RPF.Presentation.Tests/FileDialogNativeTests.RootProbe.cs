@@ -22,6 +22,7 @@ public sealed partial class FileDialogNativeTests
         {
             var attached = ExerciseRootProbe(root.FullName, cancelWhileBlocked: false);
             var cancelled = ExerciseRootProbe(root.FullName, cancelWhileBlocked: true);
+            var resolvedRoot = ObserveLinkParentRoot(root.FullName);
             await Assert.That(attached.Accepted).IsFalse();
             await Assert.That(attached.Ticks >= BlockedResponsiveTicks).IsTrue();
             await Assert.That(attached.WorkerThread).IsTrue();
@@ -34,11 +35,45 @@ public sealed partial class FileDialogNativeTests
             await Assert.That(cancelled.WorkerThread).IsTrue();
             await Assert.That(cancelled.TimedOut).IsFalse();
             await Assert.That(cancelled.TreeVisible).IsFalse();
+            await Assert.That(resolvedRoot.Actual).IsEqualTo(resolvedRoot.Expected);
         }
         finally
         {
             root.Delete(recursive: true);
         }
+    }
+
+    /// <summary>Observes the tree root when a symbolic-link parent differs from its lexical path.</summary>
+    /// <param name="parent">The isolated temporary directory.</param>
+    /// <returns>The observed and expected root paths.</returns>
+    private static (string? Actual, string Expected) ObserveLinkParentRoot(string parent)
+    {
+        const int Deadline = 200;
+        var physical = Directory.CreateDirectory(Path.Combine(parent, "physical"));
+        var deep = Directory.CreateDirectory(Path.Combine(physical.FullName, "deep"));
+        var expected = Directory.CreateDirectory(Path.Combine(physical.FullName, "leaf"));
+        var link = Path.Combine(parent, "link");
+        _ = Directory.CreateSymbolicLink(link, deep.FullName);
+        var model = new OpenFolderDialog { InitialDirectory = parent, RootDirectory = Path.Combine(link, "..", "leaf"), AddToRecent = false };
+        string? actual = null;
+        _ = Drive(() => model.ShowDialog(), (window, _, tick) =>
+        {
+            var tree = FindRootTree(NativeMethods.ExtraWidget(window));
+            actual = tree != 0 ? TreeRowFolder(tree, "0") : null;
+            if (actual is not null)
+            {
+                NativeMethods.Respond(window, Cancel);
+                return;
+            }
+
+            if (tick < Deadline)
+            {
+                return;
+            }
+
+            throw new InvalidOperationException("The resolved root tree was not attached.");
+        });
+        return (actual, expected.FullName);
     }
 
     /// <summary>Holds the initial root probe while driving a real chooser.</summary>

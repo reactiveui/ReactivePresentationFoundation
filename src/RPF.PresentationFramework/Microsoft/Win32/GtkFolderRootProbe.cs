@@ -92,7 +92,7 @@ internal sealed class GtkFolderRootProbe : IDisposable
         }
     }
 
-    /// <summary>Checks existence before normalizing, preserving missing-path short-circuit behavior.</summary>
+    /// <summary>Resolves parent traversal before checking the resulting directory.</summary>
     /// <param name="folder">The captured root path.</param>
     private void Read(string folder)
     {
@@ -108,9 +108,20 @@ internal sealed class GtkFolderRootProbe : IDisposable
         ExceptionDispatchInfo? error = null;
         try
         {
-            if (_exists(folder))
+            string? resolved;
+            try
             {
-                root = UnixFileSystemPath.ResolveEntry(folder, null);
+                resolved = UnixFileSystemPath.ResolveEntry(folder, null);
+            }
+            catch (Exception exception) when (exception is ArgumentException or NotSupportedException)
+            {
+                // Invalid optional hints remain unavailable, as with Directory.Exists.
+                resolved = null;
+            }
+
+            if (resolved is not null && _exists(resolved))
+            {
+                root = resolved;
             }
         }
         catch (IOException)
