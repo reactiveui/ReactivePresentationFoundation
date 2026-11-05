@@ -42,6 +42,10 @@
     <Compile Include="../../src/RPF.Platform/FolderDialogHistory.cs" Link="Production/FolderDialogHistory.cs" />
     <Compile Include="../../src/RPF.Platform/FolderDialogHistoryCommit.cs" Link="Production/FolderDialogHistoryCommit.cs" />
     <Compile Include="../../tests/RPF.Platform.Tests/FolderDialogHistoryCommitTests.cs" Link="FolderDialogHistoryCommitTests.cs" />
+    <Compile Include="../../src/RPF.Platform/FolderDialogNameState.cs" Link="Production/FolderDialogNameState.cs" />
+    <Compile Include="../../src/RPF.Platform/FolderDialogAcceptanceSnapshot.cs" Link="Production/FolderDialogAcceptanceSnapshot.cs" />
+    <Compile Include="../../src/RPF.Platform/FolderDialogAcceptanceProbe.cs" Link="Production/FolderDialogAcceptanceProbe.cs" />
+    <Compile Include="../../tests/RPF.Platform.Tests/FolderDialogAcceptanceProbeTests.cs" Link="FolderDialogAcceptanceProbeTests.cs" />
     <Compile Include="../../src/RPF.Platform/FolderDialogPlaces.cs" Link="Production/FolderDialogPlaces.cs" />
     <Compile Include="../../src/RPF.Platform/FolderDialogPlaceSnapshot.cs" Link="Production/FolderDialogPlaceSnapshot.cs" />
     <Compile Include="../../src/RPF.Platform/FolderDialogPreflightSnapshot.cs" Link="Production/FolderDialogPreflightSnapshot.cs" />

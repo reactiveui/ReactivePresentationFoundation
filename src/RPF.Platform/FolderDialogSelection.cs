@@ -13,8 +13,16 @@ internal static class FolderDialogSelection
     /// <param name="names">The selected paths, updated in place.</param>
     /// <param name="dereferenceLinks">Whether to return final link targets.</param>
     internal static void ResolveLinks(string[] names, bool dereferenceLinks)
+        => ResolveLinksCancellable(names, dereferenceLinks, static () => false);
+
+    /// <summary>Resolves selected links while stopping between filesystem calls when abandoned.</summary>
+    /// <param name="names">The selected paths, updated in place.</param>
+    /// <param name="dereferenceLinks">Whether to return final link targets.</param>
+    /// <param name="isCancelled">Whether the operation was abandoned.</param>
+    internal static void ResolveLinksCancellable(string[] names, bool dereferenceLinks, Func<bool> isCancelled)
     {
         ArgumentNullException.ThrowIfNull(names);
+        ArgumentNullException.ThrowIfNull(isCancelled);
         if (!dereferenceLinks)
         {
             return;
@@ -22,11 +30,16 @@ internal static class FolderDialogSelection
 
         for (var index = 0; index < names.Length; index++)
         {
+            if (isCancelled())
+            {
+                throw new OperationCanceledException();
+            }
+
             var name = names[index];
             UnixFileSystemPath.Validate(name);
             if (Directory.Exists(name))
             {
-                names[index] = UnixFileSystemPath.ResolveDirectoryLink(name);
+                names[index] = UnixFileSystemPath.ResolveDirectoryLinkCancellable(name, isCancelled);
             }
         }
     }

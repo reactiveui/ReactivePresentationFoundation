@@ -114,7 +114,12 @@ internal static class MacFolderDialog
                 return false;
             }
 
-            if (!accessory.TryResolve(out var names))
+            if (!ResolveSelection(accessory, options.DereferenceLinks, ownerClosed, out var valid, out var names))
+            {
+                return false;
+            }
+
+            if (!valid)
             {
                 if (ownerClosed.IsCancellationRequested)
                 {
@@ -125,13 +130,63 @@ internal static class MacFolderDialog
                 continue;
             }
 
-            FolderDialogSelection.ResolveLinks(names, options.DereferenceLinks);
             if (!FolderDialogHistory.TryPublish(names, tryAccept, ownerClosed))
             {
                 continue;
             }
 
             return CommitAcceptedSelection(options.Client, names, ownerClosed);
+        }
+
+        return false;
+    }
+
+    /// <summary>Resolves captured selection state on a bounded worker while pumping the owner thread.</summary>
+    /// <param name="accessory">The AppKit-owned selection state.</param>
+    /// <param name="dereferenceLinks">Whether selected links are resolved.</param>
+    /// <param name="ownerClosed">The committed owner closure token.</param>
+    /// <param name="valid">Whether the completed selection is valid.</param>
+    /// <param name="names">The resolved paths.</param>
+    /// <returns>Whether validation completed before closure or shutdown.</returns>
+    private static bool ResolveSelection(MacFolderDialogAccessory accessory, bool dereferenceLinks, CancellationToken ownerClosed, out bool valid, out string[] names)
+    {
+        valid = false;
+        names = [];
+        while (!ownerClosed.IsCancellationRequested)
+        {
+            var snapshot = accessory.CaptureAcceptance();
+            using var probe = new FolderDialogAcceptanceProbe(
+                cancelled =>
+                {
+                    var resolved = snapshot.State.TryResolveCancellable(snapshot.Folder, snapshot.Selection, cancelled, out var paths);
+                    return (resolved, paths);
+                },
+                dereferenceLinks);
+            if (!FolderDialogAcceptanceWait.Run(
+                probe,
+                () => accessory.IsCurrentAcceptance(snapshot),
+                () => PumpStartup(ownerClosed),
+                ownerClosed,
+                out var stale,
+                out var resultValid,
+                out var resultNames))
+            {
+                return false;
+            }
+
+            if (stale)
+            {
+                continue;
+            }
+
+            if (!accessory.TryApplyAcceptance(snapshot))
+            {
+                continue;
+            }
+
+            valid = resultValid;
+            names = resultNames;
+            return true;
         }
 
         return false;

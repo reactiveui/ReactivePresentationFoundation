@@ -49,8 +49,24 @@ internal sealed class FolderDialogNameState
         _source = InitialEntry;
     }
 
+    /// <summary>Initializes a new instance of the <see cref="FolderDialogNameState"/> class as a detached copy.</summary>
+    /// <param name="source">The owner-thread state.</param>
+    private FolderDialogNameState(FolderDialogNameState source)
+    {
+        Text = source.Text;
+        _folder = source._folder;
+        _selectionFolder = source._selectionFolder;
+        _selection = (string[])source._selection.Clone();
+        _source = source._source;
+        _multiselect = source._multiselect;
+    }
+
     /// <summary>Gets the text displayed in the entry.</summary>
     internal string Text { get; private set; }
+
+    /// <summary>Copies mutable entry state before background validation.</summary>
+    /// <returns>A detached state instance.</returns>
+    internal FolderDialogNameState Snapshot() => new(this);
 
     /// <summary>Updates the entry when the chooser navigates to a different folder.</summary>
     /// <param name="folder">The chooser's current folder.</param>
@@ -129,11 +145,22 @@ internal sealed class FolderDialogNameState
     /// <param name="names">The resolved folders, or an empty array if invalid.</param>
     /// <returns>Whether a valid folder selection was resolved.</returns>
     internal bool TryResolve(string? currentFolder, string[] nativeSelection, out string[] names)
+        => TryResolveCancellable(currentFolder, nativeSelection, static () => false, out names);
+
+    /// <summary>Resolves a detached entry while allowing abandoned filesystem work to stop.</summary>
+    /// <param name="currentFolder">The chooser's current folder.</param>
+    /// <param name="nativeSelection">The captured native selection.</param>
+    /// <param name="isCancelled">Whether the owning operation ended.</param>
+    /// <param name="names">The resolved folders, or an empty array if invalid.</param>
+    /// <returns>Whether a valid selection was resolved.</returns>
+    internal bool TryResolveCancellable(string? currentFolder, string[] nativeSelection, Func<bool> isCancelled, out string[] names)
     {
         ArgumentNullException.ThrowIfNull(nativeSelection);
+        ArgumentNullException.ThrowIfNull(isCancelled);
+        ThrowIfCancelled(isCancelled);
         UnixFileSystemPath.Validate(currentFolder);
         ReconcileNavigation(currentFolder, nativeSelection);
-        if (!TryObserveSelection(currentFolder, nativeSelection))
+        if (!TryObserveSelection(currentFolder, nativeSelection, isCancelled))
         {
             names = [];
             return false;
@@ -141,7 +168,7 @@ internal sealed class FolderDialogNameState
 
         if (_source == Selection && SamePath(_selectionFolder, currentFolder))
         {
-            return TryResolveSelection(currentFolder, nativeSelection, out names);
+            return TryResolveSelection(currentFolder, nativeSelection, isCancelled, out names);
         }
 
         names = [];
@@ -154,11 +181,12 @@ internal sealed class FolderDialogNameState
         {
             if ((_source is Entry or InitialEntry) && FolderDialogNameSyntax.TryParseQuotedNames(Text, out var entries))
             {
-                return TryResolveEntries(entries, currentFolder, _multiselect, out names);
+                return TryResolveEntries(entries, currentFolder, _multiselect, isCancelled, out names);
             }
 
-            var path = ResolveEntryPath(currentFolder);
+            var path = ResolveEntryPath(currentFolder, isCancelled);
 
+            ThrowIfCancelled(isCancelled);
             if (!Directory.Exists(path))
             {
                 return false;
@@ -179,6 +207,18 @@ internal sealed class FolderDialogNameState
         {
             return false;
         }
+    }
+
+    /// <summary>Stops an abandoned operation before additional filesystem work.</summary>
+    /// <param name="isCancelled">The cancellation check.</param>
+    private static void ThrowIfCancelled(Func<bool> isCancelled)
+    {
+        if (!isCancelled())
+        {
+            return;
+        }
+
+        throw new OperationCanceledException();
     }
 
     /// <summary>Compares folder paths using the platform's usual case rules.</summary>
@@ -232,9 +272,10 @@ internal sealed class FolderDialogNameState
     /// <param name="entries">The typed names.</param>
     /// <param name="currentFolder">The current directory for relative names.</param>
     /// <param name="multiselect">Whether to include every typed name.</param>
+    /// <param name="isCancelled">Whether the operation was abandoned.</param>
     /// <param name="names">The complete resolved selection when valid.</param>
     /// <returns>Whether every name resolves to an existing directory.</returns>
-    private static bool TryResolveEntries(string[] entries, string? currentFolder, bool multiselect, out string[] names)
+    private static bool TryResolveEntries(string[] entries, string? currentFolder, bool multiselect, Func<bool> isCancelled, out string[] names)
     {
         var paths = new string[multiselect ? entries.Length : 1];
         for (var index = 0; index < paths.Length; index++)
@@ -247,7 +288,9 @@ internal sealed class FolderDialogNameState
                 return false;
             }
 
-            var path = UnixFileSystemPath.ResolveEntry(entry, currentFolder);
+            ThrowIfCancelled(isCancelled);
+            var path = UnixFileSystemPath.ResolveEntryCancellable(entry, currentFolder, isCancelled);
+            ThrowIfCancelled(isCancelled);
             if (!Directory.Exists(path))
             {
                 names = [];
@@ -264,8 +307,9 @@ internal sealed class FolderDialogNameState
     /// <summary>Records a valid direct-child selection observed before its notification.</summary>
     /// <param name="currentFolder">The chooser's current folder.</param>
     /// <param name="nativeSelection">The chooser's current selection.</param>
+    /// <param name="isCancelled">Whether the operation was abandoned.</param>
     /// <returns>Whether an observed selection is valid, or no selection needed recording.</returns>
-    private bool TryObserveSelection(string? currentFolder, string[] nativeSelection)
+    private bool TryObserveSelection(string? currentFolder, string[] nativeSelection, Func<bool> isCancelled)
     {
         if ((_source is not (CurrentFolder or InitialEntry)) || currentFolder is null || !IsChildSelection(currentFolder, nativeSelection))
         {
@@ -274,6 +318,7 @@ internal sealed class FolderDialogNameState
 
         foreach (var selected in nativeSelection)
         {
+            ThrowIfCancelled(isCancelled);
             if (!Directory.Exists(selected))
             {
                 return false;
@@ -318,14 +363,16 @@ internal sealed class FolderDialogNameState
     /// <summary>Validates and copies the current or remembered native selection.</summary>
     /// <param name="currentFolder">The chooser's current folder.</param>
     /// <param name="nativeSelection">The current native selection.</param>
+    /// <param name="isCancelled">Whether the operation was abandoned.</param>
     /// <param name="names">The selected names when valid.</param>
     /// <returns>Whether the selection exists.</returns>
-    private bool TryResolveSelection(string? currentFolder, string[] nativeSelection, out string[] names)
+    private bool TryResolveSelection(string? currentFolder, string[] nativeSelection, Func<bool> isCancelled, out string[] names)
     {
         var transient = nativeSelection.Length == 0 || (nativeSelection.Length == 1 && SamePath(nativeSelection[0], currentFolder));
         var selection = transient ? _selection : nativeSelection;
         foreach (var name in selection)
         {
+            ThrowIfCancelled(isCancelled);
             UnixFileSystemPath.Validate(name);
             if (!Directory.Exists(name))
             {
@@ -347,7 +394,8 @@ internal sealed class FolderDialogNameState
 
     /// <summary>Combines the current folder and the typed entry where needed.</summary>
     /// <param name="currentFolder">The chooser's current folder.</param>
+    /// <param name="isCancelled">Whether the operation was abandoned.</param>
     /// <returns>The candidate path, if one can be constructed.</returns>
-    private string? ResolveEntryPath(string? currentFolder) =>
-        _source == CurrentFolder || Text.Length == 0 ? currentFolder : UnixFileSystemPath.ResolveEntry(Text, currentFolder);
+    private string? ResolveEntryPath(string? currentFolder, Func<bool> isCancelled) =>
+        _source == CurrentFolder || Text.Length == 0 ? currentFolder : UnixFileSystemPath.ResolveEntryCancellable(Text, currentFolder, isCancelled);
 }

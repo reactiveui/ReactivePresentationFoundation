@@ -66,7 +66,10 @@ internal sealed partial class MacFolderDialogAccessory : IDisposable
     private readonly int _baseHeight;
 
     /// <summary>The platform-independent selection state.</summary>
-    private readonly FolderDialogNameState _state;
+    private FolderDialogNameState _state;
+
+    /// <summary>The generation of native or user changes to the selection state.</summary>
+    private long _revision;
 
     /// <summary>The one-shot background root check.</summary>
     private FolderDialogRootProbe? _rootProbe;
@@ -174,20 +177,53 @@ internal sealed partial class MacFolderDialogAccessory : IDisposable
         NativeMethods.SetAccessoryViewDisclosed(_panel.Handle, ObjCRuntime.Selector.GetHandle("setAccessoryViewDisclosed:"), 1);
     }
 
-    /// <summary>Checks callback failures and resolves the tentative selection.</summary>
-    /// <param name="names">The resolved folder paths.</param>
-    /// <returns>Whether the selection identifies existing folders.</returns>
-    internal bool TryResolve(out string[] names)
+    /// <summary>Captures detached state and native selection on the AppKit thread.</summary>
+    /// <returns>The immutable acceptance inputs.</returns>
+    internal FolderDialogAcceptanceSnapshot CaptureAcceptance()
     {
         ThrowIfFailed();
-        var previous = _state.Text;
-        var resolved = _state.TryResolve(_panel.DirectoryUrl?.Path, MacFolderDialog.ReadSelection(_panel), out names);
-        if (!string.Equals(previous, _state.Text, StringComparison.Ordinal))
+        var folder = _panel.DirectoryUrl?.Path;
+        var selection = MacFolderDialog.ReadSelection(_panel);
+        var text = _entry.StringValue;
+        return new(_state, folder, selection, text, _revision);
+    }
+
+    /// <summary>Applies a resolved snapshot only if no native or managed state changed.</summary>
+    /// <param name="snapshot">The completed detached state.</param>
+    /// <returns>Whether the result still belongs to the current accessory state.</returns>
+    internal bool TryApplyAcceptance(FolderDialogAcceptanceSnapshot snapshot)
+    {
+        if (!IsCurrentAcceptance(snapshot))
         {
-            UpdateText();
+            return false;
         }
 
-        return resolved;
+        var previous = _state.Text;
+        _state = snapshot.State;
+        if (string.Equals(previous, _state.Text, StringComparison.Ordinal))
+        {
+            return true;
+        }
+
+        UpdateText();
+        return true;
+    }
+
+    /// <summary>Checks whether a pending worker still matches the AppKit-owned state.</summary>
+    /// <param name="snapshot">The captured acceptance inputs.</param>
+    /// <returns>Whether the snapshot remains current.</returns>
+    internal bool IsCurrentAcceptance(FolderDialogAcceptanceSnapshot snapshot)
+    {
+        ThrowIfFailed();
+        if (_revision != snapshot.Revision)
+        {
+            return false;
+        }
+
+        var folder = _panel.DirectoryUrl?.Path;
+        var selection = MacFolderDialog.ReadSelection(_panel);
+        var text = _entry.StringValue;
+        return snapshot.Matches(folder, selection, text, _revision);
     }
 
     /// <summary>Rethrows a failure captured by a native event callback.</summary>
@@ -208,6 +244,7 @@ internal sealed partial class MacFolderDialogAccessory : IDisposable
             return;
         }
 
+        _revision++;
         Capture(() => _state.EntryChanged(_entry.StringValue, _panel.DirectoryUrl?.Path));
     }
 
@@ -216,6 +253,7 @@ internal sealed partial class MacFolderDialogAccessory : IDisposable
     /// <param name="e">The event data.</param>
     private void SelectionChanged(object? sender, EventArgs e) => Capture(() =>
     {
+        _revision++;
         _state.SelectionChanged(_panel.DirectoryUrl?.Path, MacFolderDialog.ReadSelection(_panel));
         UpdateText();
     });
@@ -225,6 +263,7 @@ internal sealed partial class MacFolderDialogAccessory : IDisposable
     /// <param name="e">The new directory.</param>
     private void DirectoryChanged(object? sender, NSOpenSavePanelUrlEventArgs e) => Capture(() =>
     {
+        _revision++;
         _state.FolderChanged(e.NewDirectoryUrl?.Path);
         UpdateText();
         _rootTree?.Synchronize();

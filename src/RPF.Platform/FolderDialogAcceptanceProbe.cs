@@ -1,0 +1,133 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+using System.Runtime.ExceptionServices;
+using Microsoft.Win32;
+
+namespace RPF.Platform;
+
+/// <summary>Validates a detached folder selection on bounded filesystem workers.</summary>
+internal sealed class FolderDialogAcceptanceProbe : IDisposable
+{
+    /// <summary>Protects result delivery and closure.</summary>
+    private readonly Lock _gate = new();
+
+    /// <summary>The removable queued operation.</summary>
+    private readonly GtkFolderAcceptanceExecutor.Ticket _ticket;
+
+    /// <summary>The completed paths.</summary>
+    private string[]? _names;
+
+    /// <summary>The worker's original failure.</summary>
+    private ExceptionDispatchInfo? _error;
+
+    /// <summary>Whether the selection was valid.</summary>
+    private bool _valid;
+
+    /// <summary>Whether a result is ready.</summary>
+    private bool _ready;
+
+    /// <summary>Whether delivery was abandoned.</summary>
+    private bool _closed;
+
+    /// <summary>Initializes a new instance of the <see cref="FolderDialogAcceptanceProbe"/> class.</summary>
+    /// <param name="resolve">The detached state resolver.</param>
+    /// <param name="dereferenceLinks">Whether selected directory links are resolved.</param>
+    /// <param name="resolveLinks">An optional link resolver for testing.</param>
+    internal FolderDialogAcceptanceProbe(
+        Func<Func<bool>, (bool Valid, string[] Names)> resolve,
+        bool dereferenceLinks,
+        Action<string[], bool, Func<bool>>? resolveLinks = null)
+    {
+        ArgumentNullException.ThrowIfNull(resolve);
+        _ticket = GtkFolderAcceptanceExecutor.Enqueue(() => Run(resolve, dereferenceLinks, resolveLinks ?? FolderDialogSelection.ResolveLinksCancellable));
+    }
+
+    /// <summary>Cancels queued work and discards a running result without waiting for I/O.</summary>
+    public void Dispose()
+    {
+        lock (_gate)
+        {
+            _closed = true;
+            _names = null;
+            _error = null;
+            _ready = false;
+            _ = _ticket.Cancel();
+        }
+    }
+
+    /// <summary>Consumes a completed result and rethrows worker errors on the owner thread.</summary>
+    /// <param name="valid">Whether the selection was valid.</param>
+    /// <param name="names">The resolved paths.</param>
+    /// <returns>Whether a result was available.</returns>
+    internal bool TryTake(out bool valid, out string[] names)
+    {
+        lock (_gate)
+        {
+            valid = false;
+            names = [];
+            if (_closed || !_ready)
+            {
+                return false;
+            }
+
+            _ready = false;
+            valid = _valid;
+            names = _names ?? [];
+            _names = null;
+            var error = _error;
+            _error = null;
+            error?.Throw();
+            return true;
+        }
+    }
+
+    /// <summary>Checks whether the owner abandoned this operation.</summary>
+    /// <returns>Whether further work must stop.</returns>
+    private bool IsClosed()
+    {
+        lock (_gate)
+        {
+            return _closed;
+        }
+    }
+
+    /// <summary>Resolves detached state and publishes only while still observed.</summary>
+    /// <param name="resolve">The detached resolver.</param>
+    /// <param name="dereferenceLinks">Whether links are dereferenced.</param>
+    /// <param name="resolveLinks">The link resolver.</param>
+    private void Run(Func<Func<bool>, (bool Valid, string[] Names)> resolve, bool dereferenceLinks, Action<string[], bool, Func<bool>> resolveLinks)
+    {
+        if (IsClosed())
+        {
+            return;
+        }
+
+        var valid = false;
+        string[] names = [];
+        ExceptionDispatchInfo? error = null;
+        try
+        {
+            (valid, names) = resolve(IsClosed);
+            if (valid && !IsClosed())
+            {
+                resolveLinks(names, dereferenceLinks, IsClosed);
+            }
+        }
+        catch (Exception exception)
+        {
+            error = ExceptionDispatchInfo.Capture(exception);
+        }
+
+        lock (_gate)
+        {
+            if (!_closed)
+            {
+                _valid = valid;
+                _names = names;
+                _error = error;
+                _ready = true;
+            }
+        }
+    }
+}

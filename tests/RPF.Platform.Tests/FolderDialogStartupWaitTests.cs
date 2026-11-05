@@ -11,6 +11,9 @@ namespace RPF.Platform.Tests;
 /// <summary>Checks responsive startup waiting without native platform windows.</summary>
 public sealed class FolderDialogStartupWaitTests
 {
+    /// <summary>The selected path used in detached result tests.</summary>
+    private const string Selected = "selected";
+
     /// <summary>Bounds isolated dispatcher scenarios.</summary>
     private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(10);
 
@@ -161,6 +164,195 @@ public sealed class FolderDialogStartupWaitTests
             release.Set();
             _ = exited.Wait(Timeout);
         }
+    }
+
+    /// <summary>An owner can close while detached folder validation is blocked in filesystem work.</summary>
+    /// <returns>The assertions.</returns>
+    [Test]
+    public async Task BlockedAcceptanceDoesNotPreventOwnerClosure()
+    {
+        using var entered = new ManualResetEventSlim();
+        using var release = new ManualResetEventSlim();
+        using var exited = new ManualResetEventSlim();
+        try
+        {
+            var result = RunOnOwner(() =>
+            {
+                using var owner = new CancellationTokenSource();
+                using var probe = new FolderDialogAcceptanceProbe(
+                    cancelled =>
+                    {
+                        entered.Set();
+                        try
+                        {
+                            _ = release.Wait(Timeout);
+                            return (!cancelled(), []);
+                        }
+                        finally
+                        {
+                            exited.Set();
+                        }
+                    },
+                    false);
+                var pumps = 0;
+                var ready = FolderDialogAcceptanceWait.Run(
+                    probe,
+                    static () => true,
+                    () =>
+                    {
+                        pumps++;
+                        CancelWhenEntered(entered, owner);
+                    },
+                    owner.Token,
+                    out var stale,
+                    out var valid,
+                    out var names);
+                return (ready, stale, valid, count: names.Length, pumps, reading: entered.IsSet);
+            });
+            await Assert.That(result.ready).IsFalse();
+            await Assert.That(result.stale).IsFalse();
+            await Assert.That(result.valid).IsFalse();
+            await Assert.That(result.count).IsEqualTo(0);
+            await Assert.That(result.pumps).IsGreaterThan(0);
+            await Assert.That(result.reading).IsTrue();
+        }
+        finally
+        {
+            release.Set();
+            _ = exited.Wait(Timeout);
+        }
+    }
+
+    /// <summary>A state change abandons blocked validation without waiting for its result.</summary>
+    /// <returns>The assertions.</returns>
+    [Test]
+    public async Task StaleAcceptanceStopsWaitingForBlockedWorker()
+    {
+        using var entered = new ManualResetEventSlim();
+        using var release = new ManualResetEventSlim();
+        using var exited = new ManualResetEventSlim();
+        try
+        {
+            var result = RunOnOwner(() =>
+            {
+                var current = true;
+                using var probe = new FolderDialogAcceptanceProbe(
+                    cancelled =>
+                    {
+                        entered.Set();
+                        try
+                        {
+                            _ = release.Wait(Timeout);
+                            return (!cancelled(), []);
+                        }
+                        finally
+                        {
+                            exited.Set();
+                        }
+                    },
+                    false);
+                var completed = FolderDialogAcceptanceWait.Run(
+                    probe,
+                    () => current,
+                    () => current = !entered.IsSet,
+                    default,
+                    out var stale,
+                    out var valid,
+                    out var names);
+                return (completed, stale, valid, count: names.Length, reading: entered.IsSet);
+            });
+            await Assert.That(result.completed).IsTrue();
+            await Assert.That(result.stale).IsTrue();
+            await Assert.That(result.valid).IsFalse();
+            await Assert.That(result.count).IsEqualTo(0);
+            await Assert.That(result.reading).IsTrue();
+        }
+        finally
+        {
+            release.Set();
+            _ = exited.Wait(Timeout);
+        }
+    }
+
+    /// <summary>A current validation failure is rethrown on the dispatcher owner.</summary>
+    /// <returns>The assertions.</returns>
+    [Test]
+    public async Task CurrentAcceptanceFailureReachesOwner()
+    {
+        var expected = new IOException("selection failed");
+        var observed = RunOnOwner(() =>
+        {
+            using var probe = new FolderDialogAcceptanceProbe(_ => throw expected, false);
+            try
+            {
+                _ = FolderDialogAcceptanceWait.Run(probe, static () => true, static () => { }, default, out _, out _, out _);
+                return null;
+            }
+            catch (IOException exception)
+            {
+                return exception;
+            }
+        });
+        await Assert.That(observed).IsSameReferenceAs(expected);
+    }
+
+    /// <summary>A current successful worker result reaches the owner unchanged.</summary>
+    /// <returns>The assertions.</returns>
+    [Test]
+    public async Task CurrentAcceptanceResultReachesOwner()
+    {
+        var result = RunOnOwner(static () =>
+        {
+            using var probe = new FolderDialogAcceptanceProbe(static _ => (true, [Selected]), false, static (_, _, _) => { });
+            var completed = FolderDialogAcceptanceWait.Run(probe, static () => true, static () => { }, default, out var stale, out var valid, out var names);
+            return (completed, stale, valid, names);
+        });
+        await Assert.That(result.completed).IsTrue();
+        await Assert.That(result.stale).IsFalse();
+        await Assert.That(result.valid).IsTrue();
+        await Assert.That(result.names.Length).IsEqualTo(1);
+        await Assert.That(result.names[0]).IsEqualTo(Selected);
+    }
+
+    /// <summary>An already closed owner cannot consume a validation result.</summary>
+    /// <returns>The assertions.</returns>
+    [Test]
+    public async Task ClosedOwnerDoesNotConsumeAcceptance()
+    {
+        var result = RunOnOwner(static () =>
+        {
+            using var probe = new FolderDialogAcceptanceProbe(static _ => (true, [Selected]), false);
+            var completed = FolderDialogAcceptanceWait.Run(probe, static () => true, static () => { }, new(true), out var stale, out var valid, out var names);
+            return (completed, stale, valid, count: names.Length);
+        });
+        await Assert.That(result.completed).IsFalse();
+        await Assert.That(result.stale).IsFalse();
+        await Assert.That(result.valid).IsFalse();
+        await Assert.That(result.count).IsEqualTo(0);
+    }
+
+    /// <summary>Owner closure during a freshness check prevents result delivery.</summary>
+    /// <returns>The assertions.</returns>
+    [Test]
+    public async Task ClosureDuringAcceptanceFreshnessCheckStopsDelivery()
+    {
+        var result = RunOnOwner(static () =>
+        {
+            using var owner = new CancellationTokenSource();
+            using var probe = new FolderDialogAcceptanceProbe(static _ => (true, [Selected]), false);
+            bool CloseOwner()
+            {
+                owner.Cancel();
+                return true;
+            }
+
+            var completed = FolderDialogAcceptanceWait.Run(probe, CloseOwner, static () => { }, owner.Token, out var stale, out var valid, out var names);
+            return (completed, stale, valid, count: names.Length);
+        });
+        await Assert.That(result.completed).IsFalse();
+        await Assert.That(result.stale).IsFalse();
+        await Assert.That(result.valid).IsFalse();
+        await Assert.That(result.count).IsEqualTo(0);
     }
 
     /// <summary>Dispatcher shutdown while waiting returns cancellation.</summary>

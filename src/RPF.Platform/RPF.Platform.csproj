@@ -20,6 +20,7 @@
   <ItemGroup>
     <Compile Include="../RPF.PresentationFramework/Microsoft/Win32/GtkFolderSnapshotScheduler.cs" Link="FolderSnapshotScheduler.cs" />
     <Compile Include="../RPF.PresentationFramework/Microsoft/Win32/GtkFolderSnapshotExecutor.cs" Link="FolderSnapshotExecutor.cs" />
+    <Compile Include="../RPF.PresentationFramework/Microsoft/Win32/GtkFolderAcceptanceExecutor.cs" Link="FolderAcceptanceExecutor.cs" />
     <Compile Include="../RPF.PresentationFramework/Microsoft/Win32/DialogClientStateStore.cs" Link="DialogClientStateStore.cs" />
     <Compile Include="../RPF.PresentationFramework/Microsoft/Win32/FolderDialogNameSyntax.cs" Link="FolderDialogNameSyntax.cs" />
     <Compile Include="../RPF.PresentationFramework/Microsoft/Win32/UnixFileSystemPath.cs" Link="UnixFileSystemPath.cs" />
