@@ -15,6 +15,9 @@ internal sealed class GtkFolderRootProbe : IDisposable
     /// <summary>The filesystem operation, without any GTK state.</summary>
     private readonly Func<string, bool> _exists;
 
+    /// <summary>The filesystem-aware path resolver.</summary>
+    private readonly Func<string, Func<bool>, string?> _resolve;
+
     /// <summary>The cancellable pending operation, if any.</summary>
     private readonly ProbeExecutor.Ticket? _ticket;
 
@@ -33,9 +36,11 @@ internal sealed class GtkFolderRootProbe : IDisposable
     /// <summary>Initializes a new instance of the <see cref="GtkFolderRootProbe"/> class.</summary>
     /// <param name="root">The requested root hint.</param>
     /// <param name="exists">An optional filesystem operation for testing.</param>
-    internal GtkFolderRootProbe(string root, Func<string, bool>? exists = null)
+    /// <param name="resolve">An optional path resolver for testing.</param>
+    internal GtkFolderRootProbe(string root, Func<string, bool>? exists = null, Func<string, Func<bool>, string?>? resolve = null)
     {
         _exists = exists ?? Directory.Exists;
+        _resolve = resolve ?? ResolveRoot;
         try
         {
             GtkFileSystemPath.Validate(root);
@@ -92,6 +97,12 @@ internal sealed class GtkFolderRootProbe : IDisposable
         }
     }
 
+    /// <summary>Resolves a root while allowing disposal between native filesystem lookups.</summary>
+    /// <param name="root">The absolute root path.</param>
+    /// <param name="isClosed">Reports whether the probe has ended.</param>
+    /// <returns>The resolved root, or null.</returns>
+    private static string? ResolveRoot(string root, Func<bool> isClosed) => UnixFileSystemPath.ResolveEntryCancellable(root, null, isClosed);
+
     /// <summary>Resolves parent traversal before checking the resulting directory.</summary>
     /// <param name="folder">The captured root path.</param>
     private void Read(string folder)
@@ -111,7 +122,7 @@ internal sealed class GtkFolderRootProbe : IDisposable
             string? resolved;
             try
             {
-                resolved = UnixFileSystemPath.ResolveEntry(folder, null);
+                resolved = _resolve(folder, IsClosed);
             }
             catch (Exception exception) when (exception is ArgumentException or NotSupportedException)
             {
@@ -119,7 +130,7 @@ internal sealed class GtkFolderRootProbe : IDisposable
                 resolved = null;
             }
 
-            if (resolved is not null && _exists(resolved))
+            if (resolved is not null && !IsClosed() && _exists(resolved))
             {
                 root = resolved;
             }
@@ -141,6 +152,16 @@ internal sealed class GtkFolderRootProbe : IDisposable
                 _error = error;
                 _ready = true;
             }
+        }
+    }
+
+    /// <summary>Checks whether the owner has discarded this probe.</summary>
+    /// <returns>Whether further work should stop.</returns>
+    private bool IsClosed()
+    {
+        lock (_gate)
+        {
+            return _closed;
         }
     }
 

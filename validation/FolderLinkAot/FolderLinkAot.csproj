@@ -27,6 +27,7 @@
     <Compile Include="../../tests/RPF.Platform.Tests/GtkHiddenFileTests.cs" Link="GtkHiddenFileTests.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFolderRootMonitor.cs" Link="Production/GtkFolderRootMonitor.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFolderRootProbe.cs" Link="Production/GtkFolderRootProbe.cs" />
+    <Compile Include="../../tests/RPF.Presentation.Tests/GtkFolderRootProbeTests.cs" Link="GtkFolderRootProbeTests.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFolderInitialDirectoryExecutor.cs" Link="Production/GtkFolderInitialDirectoryExecutor.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFolderInitialDirectoryProbe.cs" Link="Production/GtkFolderInitialDirectoryProbe.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFolderAcceptanceExecutor.cs" Link="Production/GtkFolderAcceptanceExecutor.cs" />

@@ -78,12 +78,50 @@ internal static class FolderDialogPlaces
         return [.. paths];
     }
 
+    /// <summary>Resolves a detached shortcut, stopping between known-folder and filesystem work.</summary>
+    /// <param name="place">The detached descriptor.</param>
+    /// <param name="currentDirectory">The captured process directory.</param>
+    /// <param name="currentDirectoryError">A deferred process-directory failure.</param>
+    /// <param name="isCancelled">Whether the operation was discarded.</param>
+    /// <param name="getKnownFolder">An optional known-folder lookup for testing.</param>
+    /// <param name="resolvePath">An optional filesystem resolver for testing.</param>
+    /// <returns>The existing absolute directory, or null.</returns>
+    internal static string? ResolveCancellable(
+        FolderDialogPlaceSnapshot place,
+        string currentDirectory,
+        ExceptionDispatchInfo? currentDirectoryError,
+        Func<bool> isCancelled,
+        Func<Environment.SpecialFolder, string>? getKnownFolder = null,
+        Func<string?, string?, ExceptionDispatchInfo?, Func<bool>, string?>? resolvePath = null)
+    {
+        if (isCancelled())
+        {
+            return null;
+        }
+
+        place.Error?.Throw();
+        var path = KnownFolders.TryGetValue(place.KnownFolder, out var folder)
+            ? (getKnownFolder ?? GetKnownFolder)(folder)
+            : place.Path;
+        return isCancelled() ? null : (resolvePath ?? ResolvePathCancellable)(path, currentDirectory, currentDirectoryError, isCancelled);
+    }
+
     /// <summary>Anchors a relative hint without erasing Unix parent traversal.</summary>
     /// <param name="path">The supplied hint.</param>
     /// <param name="currentDirectory">The captured process directory.</param>
     /// <returns>The resolved existing directory, or null.</returns>
     internal static string? ResolveHint(string? path, string currentDirectory) =>
         UnixFileSystemPath.ResolveDirectoryHint(string.IsNullOrEmpty(path) || Path.IsPathFullyQualified(path) ? path : Path.Combine(currentDirectory, path));
+
+    /// <summary>Resolves a hint while observing cancellation during filesystem traversal.</summary>
+    /// <param name="path">The supplied hint.</param>
+    /// <param name="currentDirectory">The captured process directory.</param>
+    /// <param name="isCancelled">Whether the operation was discarded.</param>
+    /// <returns>The existing directory, or null.</returns>
+    internal static string? ResolveHintCancellable(string? path, string currentDirectory, Func<bool> isCancelled) =>
+        isCancelled() ? null : UnixFileSystemPath.ResolveDirectoryHintCancellable(
+            string.IsNullOrEmpty(path) || Path.IsPathFullyQualified(path) ? path : Path.Combine(currentDirectory, path),
+            isCancelled);
 
     /// <summary>Maps a menu selection to a place, excluding the menu's title item.</summary>
     /// <param name="paths">The resolved places in menu order.</param>
@@ -98,7 +136,30 @@ internal static class FolderDialogPlaces
     /// <param name="currentDirectoryError">A captured failure to obtain the process directory.</param>
     /// <returns>The existing directory for the native menu, or null.</returns>
     private static string? ResolvePath(string? path, string? currentDirectory, ExceptionDispatchInfo? currentDirectoryError)
+        => ResolvePathCore(path, currentDirectory, currentDirectoryError, null);
+
+    /// <summary>Resolves a shortcut while observing cancellation between filesystem calls.</summary>
+    /// <param name="path">The supplied path.</param>
+    /// <param name="currentDirectory">The captured base directory.</param>
+    /// <param name="currentDirectoryError">A captured process-directory failure.</param>
+    /// <param name="isCancelled">Whether the operation was discarded.</param>
+    /// <returns>The existing directory, or null.</returns>
+    private static string? ResolvePathCancellable(string? path, string? currentDirectory, ExceptionDispatchInfo? currentDirectoryError, Func<bool> isCancelled)
+        => ResolvePathCore(path, currentDirectory, currentDirectoryError, isCancelled);
+
+    /// <summary>Performs the shared shortcut path normalization.</summary>
+    /// <param name="path">The supplied path.</param>
+    /// <param name="currentDirectory">The captured base directory.</param>
+    /// <param name="currentDirectoryError">A captured process-directory failure.</param>
+    /// <param name="isCancelled">An optional cancellation check.</param>
+    /// <returns>The existing directory, or null.</returns>
+    private static string? ResolvePathCore(string? path, string? currentDirectory, ExceptionDispatchInfo? currentDirectoryError, Func<bool>? isCancelled)
     {
+        if (isCancelled?.Invoke() == true)
+        {
+            return null;
+        }
+
         UnixFileSystemPath.Validate(path);
         if (string.IsNullOrEmpty(path))
         {
@@ -114,7 +175,7 @@ internal static class FolderDialogPlaces
         var anchored = !absolute && currentDirectory is not null ? Path.Combine(currentDirectory, path) : path;
         return OperatingSystem.IsWindows()
             ? ResolveWindowsPath(path, anchored, absolute)
-            : ResolveUnixPath(path, anchored, absolute);
+            : ResolveUnixPath(path, anchored, absolute, isCancelled);
     }
 
     /// <summary>Retains the existing Windows custom-place normalization behavior.</summary>
@@ -136,10 +197,19 @@ internal static class FolderDialogPlaces
     /// <param name="path">The supplied path.</param>
     /// <param name="anchored">The path anchored to its captured base.</param>
     /// <param name="absolute">Whether the supplied path is absolute.</param>
+    /// <param name="isCancelled">An optional cancellation check.</param>
     /// <returns>The existing directory, or null.</returns>
-    private static string? ResolveUnixPath(string path, string anchored, bool absolute)
+    private static string? ResolveUnixPath(string path, string anchored, bool absolute, Func<bool>? isCancelled)
     {
-        var resolved = UnixFileSystemPath.ResolveDirectoryHint(anchored);
+        var resolved = isCancelled is null
+            ? UnixFileSystemPath.ResolveDirectoryHint(anchored)
+            : UnixFileSystemPath.ResolveDirectoryHintCancellable(anchored, isCancelled);
         return resolved is not null && absolute && string.Equals(resolved, Path.GetFullPath(path), StringComparison.Ordinal) ? path : resolved;
     }
+
+    /// <summary>Looks up a known folder without checking its existence.</summary>
+    /// <param name="folder">The requested special folder.</param>
+    /// <returns>The configured folder path.</returns>
+    private static string GetKnownFolder(Environment.SpecialFolder folder) =>
+        Environment.GetFolderPath(folder, Environment.SpecialFolderOption.DoNotVerify);
 }

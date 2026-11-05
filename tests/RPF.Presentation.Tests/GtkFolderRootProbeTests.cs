@@ -22,6 +22,83 @@ public sealed class GtkFolderRootProbeTests
     /// <summary>The deadline for worker synchronization.</summary>
     private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(10);
 
+    /// <summary>Closing during path resolution prevents a subsequent root-existence check.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task DisposalDuringResolutionSkipsExistenceCheck()
+    {
+        using var resolverStarted = new ManualResetEventSlim();
+        using var resolverRelease = new ManualResetEventSlim();
+        using var otherStarted = new ManualResetEventSlim();
+        using var otherRelease = new ManualResetEventSlim();
+        using var otherFinished = new ManualResetEventSlim();
+        using var sentinel = new ManualResetEventSlim();
+        var existenceChecks = 0;
+        var other = GtkFolderRootProbe.ProbeExecutor.Enqueue(() =>
+        {
+            otherStarted.Set();
+            _ = otherRelease.Wait(Timeout);
+            otherFinished.Set();
+        });
+        using var probe = new GtkFolderRootProbe(
+            Path.GetTempPath(),
+            candidate =>
+            {
+                _ = candidate;
+                _ = Interlocked.Increment(ref existenceChecks);
+                return true;
+            },
+            (path, isCancelled) =>
+            {
+                _ = isCancelled;
+                resolverStarted.Set();
+                _ = resolverRelease.Wait(Timeout);
+                return path;
+            });
+        try
+        {
+            await Assert.That(otherStarted.Wait(Timeout)).IsTrue();
+            await Assert.That(resolverStarted.Wait(Timeout)).IsTrue();
+            probe.Dispose();
+            _ = GtkFolderRootProbe.ProbeExecutor.Enqueue(sentinel.Set);
+            resolverRelease.Set();
+            await Assert.That(sentinel.Wait(Timeout)).IsTrue();
+            await Assert.That(Volatile.Read(ref existenceChecks)).IsEqualTo(0);
+            await Assert.That(probe.TryTake(out _)).IsFalse();
+        }
+        finally
+        {
+            resolverRelease.Set();
+            otherRelease.Set();
+            _ = other.Cancel();
+            _ = otherFinished.Wait(Timeout);
+        }
+    }
+
+    /// <summary>A cancelled hint stops after parent traversal and before the existence lookup.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task CancelledHintStopsBeforeExistenceLookup()
+    {
+        if (OperatingSystem.IsWindows())
+        {
+            Skip.Test("Unix parent traversal requires a Unix filesystem.");
+            return;
+        }
+
+        const int existenceCheck = 3;
+        var checks = 0;
+        bool IsCancelled()
+        {
+            checks++;
+            return checks == existenceCheck;
+        }
+
+        var path = Path.Combine(Path.GetTempPath(), "..");
+        await Assert.That(() => UnixFileSystemPath.ResolveDirectoryHintCancellable(path, IsCancelled)).Throws<OperationCanceledException>();
+        await Assert.That(checks).IsEqualTo(existenceCheck);
+    }
+
     /// <summary>Root existence is checked after filesystem-aware normalization.</summary>
     /// <returns>The assertion task.</returns>
     [Test]

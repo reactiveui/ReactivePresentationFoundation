@@ -209,10 +209,10 @@ internal sealed class GtkFolderCustomPlacesProbe : IDisposable
         {
             if (path.Length == 0 || Path.IsPathFullyQualified(path))
             {
-                return UnixFileSystemPath.ResolveDirectoryHint(path);
+                return UnixFileSystemPath.ResolveDirectoryHintCancellable(path, IsClosed);
             }
 
-            return _currentDirectory is null ? null : UnixFileSystemPath.ResolveDirectoryHint(Path.Combine(_currentDirectory, path));
+            return _currentDirectory is null ? null : UnixFileSystemPath.ResolveDirectoryHintCancellable(Path.Combine(_currentDirectory, path), IsClosed);
         }
         catch (Exception exception) when (exception is ArgumentException or NotSupportedException or PathTooLongException)
         {

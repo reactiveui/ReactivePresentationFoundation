@@ -4,6 +4,8 @@ This focused TUnit fixture links the production Unix path, folder-selection, GTK
 
 The GTK acceptance-probe subset passed all 12 tests in a strict Linux Native AOT publish after adding checks for cancellation between typed paths, parent lookups and link lookups. A filesystem call already in progress remains non-interruptible.
 
+The same strict Linux Native AOT fixture passed all 12 GTK root-probe tests and the Cocoa preflight known-folder cancellation test after adding cancellation checks to startup path resolution. Native Cocoa execution remains unverified.
+
 ```sh
 dotnet publish validation/FolderLinkAot/FolderLinkAot.csproj -c Release -r linux-x64 --self-contained true
 ./validation/FolderLinkAot/bin/Release/net10.0/linux-x64/publish/FolderLinkAot

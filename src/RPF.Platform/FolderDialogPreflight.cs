@@ -34,8 +34,8 @@ internal sealed class FolderDialogPreflight : IDisposable
         _operation = new(
             snapshot,
             history,
-            resolveDirectory ?? FolderDialogPlaces.ResolveHint,
-            resolvePlace ?? ((place, directory) => FolderDialogPlaces.Resolve(place, directory, snapshot.CurrentDirectoryError)));
+            resolveDirectory,
+            resolvePlace);
         _registration = ownerClosed.UnsafeRegister(static state => ((Operation)state!).Cancel(), _operation);
         if (_operation.IsCancelled)
         {
@@ -72,8 +72,8 @@ internal sealed class FolderDialogPreflight : IDisposable
     private sealed class Operation(
         FolderDialogPreflightSnapshot snapshot,
         FolderDialogHistory history,
-        Func<string?, string, string?> resolveDirectory,
-        Func<FolderDialogPlaceSnapshot, string, string?> resolvePlace)
+        Func<string?, string, string?>? resolveDirectory,
+        Func<FolderDialogPlaceSnapshot, string, string?>? resolvePlace)
     {
         /// <summary>Protects result delivery and queue-ticket publication.</summary>
         private readonly Lock _gate = new();
@@ -156,7 +156,9 @@ internal sealed class FolderDialogPreflight : IDisposable
                     }
 
                     place.Error?.Throw();
-                    var path = resolvePlace(place, snapshot.CurrentDirectory);
+                    var path = resolvePlace is null
+                        ? FolderDialogPlaces.ResolveCancellable(place, snapshot.CurrentDirectory, snapshot.CurrentDirectoryError, () => IsCancelled)
+                        : resolvePlace(place, snapshot.CurrentDirectory);
                     if (path is not null)
                     {
                         places.Add(path);
@@ -218,7 +220,9 @@ internal sealed class FolderDialogPreflight : IDisposable
                 snapshot.CurrentDirectoryError?.Throw();
             }
 
-            return resolveDirectory(path, snapshot.CurrentDirectory);
+            return resolveDirectory is null
+                ? FolderDialogPlaces.ResolveHintCancellable(path, snapshot.CurrentDirectory, () => IsCancelled)
+                : resolveDirectory(path, snapshot.CurrentDirectory);
         }
     }
 }

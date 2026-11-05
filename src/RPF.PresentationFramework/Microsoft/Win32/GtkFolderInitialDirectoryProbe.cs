@@ -58,7 +58,7 @@ internal sealed class GtkFolderInitialDirectoryProbe : IDisposable
     {
         _currentDirectory = currentDirectory;
         _currentDirectoryError = currentDirectoryError;
-        _resolveDirectory = resolveDirectory ?? UnixFileSystemPath.ResolveDirectoryHint;
+        _resolveDirectory = resolveDirectory ?? ResolveDirectory;
         _readRemembered = readRemembered ?? (static _ => null);
         _ticket = GtkFolderInitialDirectoryExecutor.Enqueue(() => Read(initial, fallback, client));
     }
@@ -172,4 +172,9 @@ internal sealed class GtkFolderInitialDirectoryProbe : IDisposable
             return _closed;
         }
     }
+
+    /// <summary>Checks cancellation inside the default hint resolver.</summary>
+    /// <param name="path">The anchored hint.</param>
+    /// <returns>The resolved directory, or null when unavailable.</returns>
+    private string? ResolveDirectory(string path) => UnixFileSystemPath.ResolveDirectoryHintCancellable(path, IsClosed);
 }

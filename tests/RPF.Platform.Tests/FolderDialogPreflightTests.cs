@@ -193,6 +193,57 @@ public sealed class FolderDialogPreflightTests
         await Assert.That(calls).IsEqualTo(0);
     }
 
+    /// <summary>Cancellation during a known-folder lookup prevents the following filesystem resolution.</summary>
+    /// <param name="cancel">Whether the owner closes while the lookup is blocked.</param>
+    /// <returns>The assertions.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task KnownFolderLookupObservesCancellationBeforeFilesystemResolution(bool cancel)
+    {
+        using var started = new ManualResetEventSlim();
+        using var release = new ManualResetEventSlim();
+        using var owner = new CancellationTokenSource();
+        var calls = 0;
+        var place = new FolderDialogPlaceSnapshot(FileDialogCustomPlaces.Documents.KnownFolder, string.Empty, null);
+        var work = Task.Run(() => FolderDialogPlaces.ResolveCancellable(
+            place,
+            Path.GetTempPath(),
+            null,
+            () => owner.IsCancellationRequested,
+            folder =>
+            {
+                _ = folder;
+                started.Set();
+                _ = release.Wait(Timeout);
+                return "known-folder";
+            },
+            (path, _, _, _) =>
+            {
+                _ = Interlocked.Increment(ref calls);
+                return path;
+            }));
+
+        try
+        {
+            await Assert.That(started.Wait(Timeout)).IsTrue();
+            if (cancel)
+            {
+                await owner.CancelAsync();
+            }
+
+            release.Set();
+            var result = await work.WaitAsync(Timeout);
+            await Assert.That(result).IsEqualTo(cancel ? null : "known-folder");
+            await Assert.That(calls).IsEqualTo(cancel ? 0 : 1);
+        }
+        finally
+        {
+            release.Set();
+            await work.WaitAsync(Timeout);
+        }
+    }
+
     /// <summary>Two blocked workers bound concurrency and queued cancellation removes filesystem work.</summary>
     /// <returns>The assertions.</returns>
     [Test]

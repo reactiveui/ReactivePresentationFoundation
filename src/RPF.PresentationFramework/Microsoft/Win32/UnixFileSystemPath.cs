@@ -37,6 +37,13 @@ internal static partial class UnixFileSystemPath
     /// <param name="path">The absolute or process-relative hint.</param>
     /// <returns>The absolute directory, or null when the hint is invalid or unavailable.</returns>
     internal static string? ResolveDirectoryHint(string? path)
+        => ResolveDirectoryHintCancellable(path, static () => false);
+
+    /// <summary>Resolves a directory hint while checking whether its owner still needs the result.</summary>
+    /// <param name="path">The absolute or process-relative hint.</param>
+    /// <param name="isCancelled">Reports whether the operation has ended.</param>
+    /// <returns>The absolute directory, or null when the hint is invalid or unavailable.</returns>
+    internal static string? ResolveDirectoryHintCancellable(string? path, Func<bool> isCancelled)
     {
         Validate(path);
         if (string.IsNullOrEmpty(path))
@@ -48,10 +55,12 @@ internal static partial class UnixFileSystemPath
         {
             if (OperatingSystem.IsWindows())
             {
+                ThrowIfCancelled(isCancelled);
                 return Directory.Exists(path) ? Path.GetFullPath(path) : null;
             }
 
-            var resolved = ResolveEntry(path, Path.IsPathFullyQualified(path) ? null : Environment.CurrentDirectory);
+            var resolved = ResolveEntryCancellable(path, Path.IsPathFullyQualified(path) ? null : Environment.CurrentDirectory, isCancelled);
+            ThrowIfCancelled(isCancelled);
             return Directory.Exists(resolved) ? resolved : null;
         }
         catch (Exception exception) when (exception is ArgumentException or NotSupportedException or PathTooLongException)
