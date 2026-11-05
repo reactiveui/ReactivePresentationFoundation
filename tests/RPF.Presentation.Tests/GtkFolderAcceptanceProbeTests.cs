@@ -3,7 +3,6 @@
 // See the LICENSE file in the project root for full license information.
 using System.IO;
 using Microsoft.Win32;
-using TUnit.Assertions.Enums;
 
 namespace RPF.Presentation.Tests;
 
@@ -44,10 +43,9 @@ public sealed class GtkFolderAcceptanceProbeTests
             });
 
         var result = await TakeAsync(probe);
-        await Assert.That(result).IsEquivalentTo(dereference ? new[] { "first-target", "second-target" } : ["first", "second"], CollectionOrdering.Matching);
-        await Assert.That(calls).IsEquivalentTo(
-            dereference ? new[] { "exists:first", "exists:second", "resolve:first", "resolve:second" } : ["exists:first", "exists:second"],
-            CollectionOrdering.Matching);
+        await Assert.That(result.SequenceEqual(dereference ? new[] { "first-target", "second-target" } : ["first", "second"])).IsTrue();
+        await Assert.That(calls.SequenceEqual(
+            dereference ? new[] { "exists:first", "exists:second", "resolve:first", "resolve:second" } : ["exists:first", "exists:second"])).IsTrue();
         await Assert.That(probe.TryTake(out _)).IsFalse();
     }
 
@@ -73,7 +71,7 @@ public sealed class GtkFolderAcceptanceProbeTests
             });
 
         await Assert.That(await TakeAsync(probe)).IsEmpty();
-        await Assert.That(checkedPaths).IsEquivalentTo([FirstPath, MissingPath], CollectionOrdering.Matching);
+        await Assert.That(checkedPaths.SequenceEqual([FirstPath, MissingPath])).IsTrue();
         await Assert.That(resolvedPaths).IsEmpty();
     }
 
@@ -142,7 +140,7 @@ public sealed class GtkFolderAcceptanceProbeTests
             cancelled.Dispose();
             paths[0] = "changed";
             release.Set();
-            await Assert.That(await TakeAsync(probe)).IsEquivalentTo(["original"], CollectionOrdering.Matching);
+            await Assert.That((await TakeAsync(probe)).SequenceEqual(["original"])).IsTrue();
             await Assert.That(cancelled.TryTake(out _)).IsFalse();
             await Assert.That(called).IsEqualTo(0);
         }
@@ -153,6 +151,29 @@ public sealed class GtkFolderAcceptanceProbeTests
             _ = second.Cancel();
             _ = finished.Wait(Timeout);
         }
+    }
+
+    /// <summary>Disposal prevents capture when a worker has dequeued but not started the read.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task DisposalBeforeDequeuedReadSkipsCapture()
+    {
+        GtkFolderAcceptanceExecutor.Ticket? dequeued = null;
+        var captureCalls = 0;
+        using var probe = new GtkFolderAcceptanceProbe(
+            () =>
+            {
+                _ = Interlocked.Increment(ref captureCalls);
+                return [FirstPath];
+            },
+            false,
+            action => dequeued = new(action));
+
+        probe.Dispose();
+        dequeued!.Run();
+
+        await Assert.That(captureCalls).IsEqualTo(0);
+        await Assert.That(probe.TryTake(out _)).IsFalse();
     }
 
     /// <summary>Disposal during a blocked check prevents link resolution and result delivery.</summary>

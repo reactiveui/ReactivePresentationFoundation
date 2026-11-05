@@ -41,8 +41,9 @@ internal sealed class GtkFolderAcceptanceProbe : IDisposable
     /// <summary>Initializes a new instance of the <see cref="GtkFolderAcceptanceProbe"/> class.</summary>
     /// <param name="selection">The snapshot resolver, without GTK access.</param>
     /// <param name="dereferenceLinks">Whether directory links should be resolved.</param>
-    internal GtkFolderAcceptanceProbe(Func<List<string>> selection, bool dereferenceLinks)
-        => _ticket = GtkFolderAcceptanceExecutor.Enqueue(() => Read(() => [.. selection()], dereferenceLinks, Directory.Exists, UnixFileSystemPath.ResolveDirectoryLink));
+    /// <param name="enqueue">Optional work scheduler.</param>
+    internal GtkFolderAcceptanceProbe(Func<List<string>> selection, bool dereferenceLinks, Func<Action, GtkFolderAcceptanceExecutor.Ticket>? enqueue = null)
+        => _ticket = (enqueue ?? GtkFolderAcceptanceExecutor.Enqueue)(() => Read(() => [.. selection()], dereferenceLinks, Directory.Exists, UnixFileSystemPath.ResolveDirectoryLink));
 
     /// <inheritdoc/>
     public void Dispose()
@@ -92,6 +93,14 @@ internal sealed class GtkFolderAcceptanceProbe : IDisposable
         var resolvingLinks = false;
         try
         {
+            lock (_gate)
+            {
+                if (_closed)
+                {
+                    return;
+                }
+            }
+
             selection = capture();
             selection = ValidateSelection(selection, exists);
 

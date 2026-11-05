@@ -23,6 +23,9 @@
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFolderRootProbe.cs" Link="Production/GtkFolderRootProbe.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFolderInitialDirectoryExecutor.cs" Link="Production/GtkFolderInitialDirectoryExecutor.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFolderInitialDirectoryProbe.cs" Link="Production/GtkFolderInitialDirectoryProbe.cs" />
+    <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFolderAcceptanceExecutor.cs" Link="Production/GtkFolderAcceptanceExecutor.cs" />
+    <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFolderAcceptanceProbe.cs" Link="Production/GtkFolderAcceptanceProbe.cs" />
+    <Compile Include="../../tests/RPF.Presentation.Tests/GtkFolderAcceptanceProbeTests.cs" Link="GtkFolderAcceptanceProbeTests.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/FileDialogCustomPlace.cs" Link="Production/FileDialogCustomPlace.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/FileDialogCustomPlaces.cs" Link="Production/FileDialogCustomPlaces.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkKnownFolders.cs" Link="Production/GtkKnownFolders.cs" />
