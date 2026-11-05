@@ -36,6 +36,8 @@ Successful loaded roots have IUriContext.BaseUri equal to the resolved ORIGINAL 
 
 The four `PageContentHttpAsyncTests` also pass against genuine WPF on Windows and, through `validation/PageContentHttpAsyncParity`, against RPF on Windows and Fedora 45. They cover deferred first completion, synchronous cache reuse, forced reload, MIME error completion, protocol errors on the dispatcher, and cancellation before dispatch.
 
+The four `HttpDocumentCookieTests` pass against WPF 10.0.13: a session cookie from one document or page source is sent to a subsequent matching document or page source. RPF currently does not share these cookies. This probe uses a unique loopback path per case; browser integration, persistence, redirects and HTTPS are not established by it.
+
 Limits: this oracle verifies HTTP. HTTPS success, TLS validation, package transport/boundary enforcement, authentication, proxy behavior, cancellation, malformed redirects, response disposal and resource URI traversal are not tested. A successful HTTPS oracle would require a trusted localhost certificate; no certificate validation bypass or trust-store mutation was introduced. Package-before-request enforcement belongs to the RPF implementation and regression tests rather than the genuine WPF transport oracle. Linux/macOS cannot run genuine WPF and were not run.
 
 The Mtpunittestmcp coverage tools were consulted against the generated Cobertura report. This test-only oracle has no instrumented production module, so the report has no coverage data; its 56 TUnit cases passed independently of coverage collection.
