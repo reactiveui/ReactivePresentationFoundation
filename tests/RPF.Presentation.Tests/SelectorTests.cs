@@ -149,4 +149,43 @@ public sealed class SelectorTests
         await Assert.That(combo.SelectedItem).IsSameReferenceAs(second);
         await Assert.That(combo.SelectedValue).IsEqualTo(SecondItem);
     }
+
+    /// <summary>Registered-only selection reads nested public CLR properties.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task RegisteredOnlySelectedValuePathResolvesNestedProperties()
+    {
+        if (RPF.RuntimeTypeRegistry.ReflectionFallbackEnabled)
+        {
+            Skip.Test("Run with RPF.ReflectionFallbackEnabled disabled at process startup.");
+            return;
+        }
+
+        RPF.RuntimeTypeRegistry.RegisterPropertyLookup(typeof(SelectionRoot));
+        RPF.RuntimeTypeRegistry.RegisterPropertyLookup(typeof(SelectionLeaf));
+        var first = new SelectionRoot { Child = new SelectionLeaf { Name = FirstItem } };
+        var second = new SelectionRoot { Child = new SelectionLeaf { Name = SecondItem } };
+        var combo = new ComboBox { SelectedValuePath = "Child.Name", DisplayMemberPath = "Child.Name" };
+        _ = combo.Items.Add(first);
+        _ = combo.Items.Add(second);
+        combo.SelectedValue = SecondItem;
+        await Assert.That(combo.SelectedIndex).IsEqualTo(1);
+        await Assert.That(combo.SelectedItem).IsSameReferenceAs(second);
+        await Assert.That(combo.SelectedValue).IsEqualTo(SecondItem);
+        await Assert.That(combo.SelectionBoxItem).IsEqualTo(SecondItem);
+    }
+
+    /// <summary>A selection item with a nested value.</summary>
+    public sealed class SelectionRoot
+    {
+        /// <summary>Gets or sets the nested value.</summary>
+        public SelectionLeaf? Child { get; set; }
+    }
+
+    /// <summary>A nested selection value.</summary>
+    public sealed class SelectionLeaf
+    {
+        /// <summary>Gets or sets the selected name.</summary>
+        public string? Name { get; set; }
+    }
 }

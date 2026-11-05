@@ -46,6 +46,12 @@ Binding does not silently turn this setup error into an unavailable value. `Runt
 the public-method preservation contract for RPF's default conversion pipeline; applications should normally use the
 registration APIs rather than calling parsing metadata helpers directly.
 
+In registered-only mode, selection and display member paths that read CLR properties require public-property metadata
+for each runtime type encountered along the path. Register types not already discovered by the generator with
+`RPF.RuntimeTypeRegistry.RegisterPropertyLookup(typeof(MyItem))`, including intermediate values. Dictionary segments
+do not need CLR property registration. This preserves RPF's existing dotted CLR/dictionary lookup behavior; it does not
+yet implement the complete WPF binding property-path semantics.
+
 Property-path typed indexer parsing and parameter formatting also use registered converters when reflection fallback
 is disabled. The indexer value type must be discovered by the generator or registered explicitly. Conversion continues
 to observe TypeDescriptor providers; parsing uses invariant culture and formatting uses the current culture.

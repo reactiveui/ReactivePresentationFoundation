@@ -2,9 +2,11 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Collections;
 using System.ComponentModel;
 using System.Globalization;
 using System.Windows;
+using System.Windows.Controls.Primitives;
 using System.Windows.Data;
 using System.Xaml;
 using NullableRegistration.ExternalTypes;
@@ -26,6 +28,29 @@ public sealed class NullableRegistrationTests
 
     /// <summary>Gets or sets the number of constructed owner initializations.</summary>
     public static int DynamicOwnerInitializations { get; set; }
+
+    /// <summary>Registered selection paths retain CLR and dictionary lookup behavior under Native AOT.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task RegisteredSelectionPathsUsePublicPropertyMetadata()
+    {
+        const string Selected = "selected";
+        RPF.RuntimeTypeRegistry.RegisterPropertyLookup(typeof(PathRoot));
+        RPF.RuntimeTypeRegistry.RegisterPropertyLookup(typeof(PathLeaf));
+        var leaf = new PathLeaf { Name = Selected };
+        var root = new PathRoot { Child = leaf };
+        root.Entries["entry"] = leaf;
+        var dictionary = new Hashtable { ["root"] = root };
+        await Assert.That(RPF.RuntimeTypeRegistry.ReflectionFallbackEnabled).IsFalse();
+        await Assert.That(SelectionMemberPath.Read(root, "Child.Name")).IsEqualTo(Selected);
+        await Assert.That(SelectionMemberPath.Read(root, "Entries.entry.Name")).IsEqualTo(Selected);
+        await Assert.That(SelectionMemberPath.Read(dictionary, "root.Child.Name")).IsEqualTo(Selected);
+        await Assert.That(SelectionMemberPath.Read(root, "Child.Missing")).IsNull();
+        await Assert.That(SelectionMemberPath.Read(root, ".Child..Name.")).IsEqualTo(Selected);
+        await Assert.That(SelectionMemberPath.Read(root, string.Empty)).IsSameReferenceAs(root);
+        await Assert.That(SelectionMemberPath.Read(new PathRoot(), "Child.Name")).IsNull();
+        await Assert.That(static () => SelectionMemberPath.Read(new UnregisteredPath(), "Value")).Throws<RuntimeTypeRegistrationException>();
+    }
 
     /// <summary>Dynamic owner and converter arguments resolve through their object runtime identities.</summary>
     /// <returns>The asynchronous assertions.</returns>
@@ -146,6 +171,30 @@ public sealed class NullableRegistrationTests
         await Assert.That(DefaultValueConverter.ConvertBack(null, typeof(ConvertedValue?), culture)).IsNull();
         await Assert.That(DefaultValueConverter.Convert("invalid", typeof(ParsedValue?), culture)).IsSameReferenceAs(DependencyProperty.UnsetValue);
         await Assert.That(DefaultValueConverter.ConvertBack("invalid", typeof(ConvertedValue?), culture)).IsSameReferenceAs(DependencyProperty.UnsetValue);
+    }
+
+    /// <summary>A path root containing both a CLR value and dictionary.</summary>
+    public sealed class PathRoot
+    {
+        /// <summary>Gets or sets the next CLR value.</summary>
+        public PathLeaf? Child { get; set; }
+
+        /// <summary>Gets the dictionary value.</summary>
+        public IDictionary Entries { get; } = new Hashtable();
+    }
+
+    /// <summary>A leaf used by a registered selection path.</summary>
+    public sealed class PathLeaf
+    {
+        /// <summary>Gets or sets the leaf name.</summary>
+        public string? Name { get; set; }
+    }
+
+    /// <summary>A path owner deliberately omitted from the registry.</summary>
+    public sealed class UnregisteredPath
+    {
+        /// <summary>Gets the fixture value.</summary>
+        public string Value => "value";
     }
 
     /// <summary>A generic owner reached through its constructed base.</summary>

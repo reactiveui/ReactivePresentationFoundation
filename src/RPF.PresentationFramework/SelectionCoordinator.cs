@@ -28,20 +28,7 @@ internal sealed class SelectionCoordinator
     /// <param name = "item">The item value.</param>
     /// <param name = "path">The path value.</param>
     /// <returns>The operation result.</returns>
-    internal static object? ReadMemberPath(object? item, string path)
-    {
-        foreach (var member in path.Split('.', StringSplitOptions.RemoveEmptyEntries))
-        {
-            if (item is null)
-            {
-                return null;
-            }
-
-            item = item is IDictionary dictionary ? dictionary[member] : item.GetType().GetProperty(member)?.GetValue(item);
-        }
-
-        return item;
-    }
+    internal static object? ReadMemberPath(object? item, string path) => SelectionMemberPath.Read(item, path);
 
     /// <summary>Provides CoerceItem.</summary>
     /// <param name = "owner">The owner value.</param>

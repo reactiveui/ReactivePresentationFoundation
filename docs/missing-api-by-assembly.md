@@ -29,6 +29,8 @@ The runtime registration generator also discovers exact collection types directl
 
 The generator treats `dynamic` as its public `object` runtime identity when determining whether a constructed collection can expose non-public dictionary add methods. This avoids registering an unrelated key converter for a publicly visible collection while retaining that discovery for non-public constructed types; Windows and Linux generator tests cover the distinction.
 
+Selection and display member-path CLR lookup uses the registered public-property metadata in registered-only mode, while retaining RPF's existing dictionary and CLR lookup behavior. Each runtime type encountered on a CLR path must be registered; the full WPF binding property-path semantics and automatic registration of arbitrary item types remain incomplete.
+
 A clean Fedora Native AOT folder-smoke publish at `161e182d5` failed with 353 emitted trim and AOT error lines. An incremental retry produced an executable without repeating those diagnostics, and that executable passed the isolated GTK veto-and-accept smoke test; the clean-build failure and unverified paths remain. This baseline predates the dynamic visibility correction.
 
 The strict folder-smoke fixture now invalidates its generated native object before each strict AOT compilation, so a failed analysis cannot be skipped by an incremental retry. Two consecutive Fedora publishes with this safeguard reran analysis and failed with the same 353 error lines; the safeguard does not address those errors or remove old published executables.

@@ -16,6 +16,7 @@
     <Compile Include="../../../src/RPF.System.Xaml/IXamlRegisteredConverter.cs" Link="Production/IXamlRegisteredConverter.cs" />
     <Compile Include="../../../src/RPF.System.Xaml/XamlRegisteredConverter.cs" Link="Production/XamlRegisteredConverter.cs" />
     <Compile Include="../../../src/RPF.PresentationFramework/DefaultValueConverter.cs" Link="Production/DefaultValueConverter.cs" />
+    <Compile Include="../../../src/RPF.PresentationFramework/SelectionMemberPath.cs" Link="Production/SelectionMemberPath.cs" />
     <PackageReference Include="TUnit" />
     <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />
     <Using Include="System.Collections.Concurrent" />
