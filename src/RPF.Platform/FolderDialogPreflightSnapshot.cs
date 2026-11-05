@@ -65,20 +65,7 @@ internal sealed class FolderDialogPreflightSnapshot
         string? root = null)
     {
         var copied = new List<FolderDialogPlaceSnapshot>();
-        try
-        {
-            if (places is not null)
-            {
-                foreach (var place in places)
-                {
-                    copied.Add(new(place.KnownFolder, place.Path, null));
-                }
-            }
-        }
-        catch (Exception exception)
-        {
-            copied.Add(new(default, null, ExceptionDispatchInfo.Capture(exception)));
-        }
+        CapturePlaces(places, copied);
 
         if (HasNoWork(client, initial, fallback, copied.Count) && (string.IsNullOrEmpty(root) || Path.IsPathFullyQualified(root)))
         {
@@ -118,6 +105,27 @@ internal sealed class FolderDialogPreflightSnapshot
         // Validate now, but retain parent components for filesystem-aware worker resolution.
         _ = Path.GetFullPath(root);
         return root;
+    }
+
+    /// <summary>Copies caller-provided places or records the first enumeration failure.</summary>
+    /// <param name="places">The caller-owned shortcuts.</param>
+    /// <param name="copied">The destination for captured descriptors.</param>
+    private static void CapturePlaces(IList<FileDialogCustomPlace>? places, List<FolderDialogPlaceSnapshot> copied)
+    {
+        try
+        {
+            if (places is not null && places.Count != 0)
+            {
+                foreach (var place in places)
+                {
+                    copied.Add(new(place.KnownFolder, place.Path, null));
+                }
+            }
+        }
+        catch (Exception exception)
+        {
+            copied.Add(new(default, null, ExceptionDispatchInfo.Capture(exception)));
+        }
     }
 
     /// <summary>Checks whether startup requires no history, hint or shortcut work.</summary>
