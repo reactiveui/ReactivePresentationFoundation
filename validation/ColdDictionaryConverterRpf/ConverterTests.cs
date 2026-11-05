@@ -15,6 +15,9 @@ public sealed class ConverterTests
     private const string Markup = "<ResourceDictionary xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' " +
         "xmlns:x='http://schemas.microsoft.com/winfx/2006/xaml'><SolidColorBrush x:Key='loaded' Color='Red'/></ResourceDictionary>";
 
+    /// <summary>The package source location selector.</summary>
+    private const string PackageLocation = "package";
+
     /// <summary>Checks source conversion and dictionary state for the selected scenario.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
@@ -26,11 +29,11 @@ public sealed class ConverterTests
         bool initialized = Environment.GetEnvironmentVariable("RPF_PROBE_INITIALIZED") == "1";
         bool missing = Environment.GetEnvironmentVariable("RPF_PROBE_MISSING") == "1";
         await Assert.That(format is "xaml" or "baml").IsTrue();
-        await Assert.That(location is "file" or "package").IsTrue();
+        await Assert.That(location is "file" or PackageLocation).IsTrue();
         await Assert.That(Directory.Exists(directory)).IsTrue();
 
         await using var storage = new MemoryStream();
-        using Package? package = location == "package" ? Package.Open(storage, FileMode.Create, FileAccess.ReadWrite) : null;
+        using Package? package = location == PackageLocation ? Package.Open(storage, FileMode.Create, FileAccess.ReadWrite) : null;
         var packageUri = new Uri($"file:///rpf-converter-{Guid.NewGuid():N}.xps");
         Uri source = await CreateSourceAsync(package, packageUri, directory, format, missing);
 
@@ -89,8 +92,10 @@ public sealed class ConverterTests
     {
         if (package is not null)
         {
-            Uri partUri = PackUriHelper.CreatePartUri(new($"source.{format}", UriKind.Relative));
-            PackagePart part = package.CreatePart(partUri, "application/xaml+xml");
+            string partName = format == "baml" ? "source.data" : "source.xaml";
+            string mimeType = format == "baml" ? "application/baml+xml" : "application/xaml+xml";
+            Uri partUri = PackUriHelper.CreatePartUri(new(partName, UriKind.Relative));
+            PackagePart part = package.CreatePart(partUri, mimeType);
             await using (var writer = new StreamWriter(part.GetStream(FileMode.Create, FileAccess.Write)))
             {
                 await writer.WriteAsync(Markup);
@@ -146,6 +151,7 @@ public sealed class ConverterTests
         }
 
         await Assert.That(failure).IsTypeOf<InvalidOperationException>();
+        await Assert.That(failure?.InnerException).IsNull();
         string message = initialized && format == "baml"
             ? "Navigation to BAML outside of the application is not supported."
             : $"ResourceDictionary LoadFrom operation failed with URI '{source}'.";

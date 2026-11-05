@@ -13,8 +13,8 @@ namespace System.Windows.Documents;
 /// HTTP XAML sources use generic restrictive parsing, including filesystem-supported UNC locations.
 /// Restrictive and normal dictionaries support registered package and loose filesystem XAML sources.
 /// The application-level inheritance boundary is applied. HTTP authentication, cookies, user agent and nested HTTP
-/// dictionaries remain incomplete. Package dictionary BAML and HTML/XBAP conversion and unsupported-MIME stream
-/// opening remain incomplete. BAML and other document source transports are unsupported.
+/// dictionaries remain incomplete. Application-resource BAML decoding, HTML/XBAP conversion and unsupported-MIME
+/// stream opening for package dictionaries remain incomplete. BAML and other document source transports are unsupported.
 /// </remarks>
 [UsableDuringInitialization(false)]
 public sealed partial class DocumentReference : FrameworkElement, IUriContext

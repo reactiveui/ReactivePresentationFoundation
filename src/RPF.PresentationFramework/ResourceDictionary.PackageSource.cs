@@ -27,6 +27,9 @@ public partial class ResourceDictionary
     /// <summary>The generic XAML media type accepted by WPF's dictionary converter.</summary>
     private static readonly ContentType XamlMimeType = new("application/xaml+xml");
 
+    /// <summary>The BAML media type recognized by WPF's dictionary converter.</summary>
+    private static readonly ContentType BamlMimeType = new("application/baml+xml");
+
     /// <summary>The unspecified text MIME type whose file extension supplies WPF's converter.</summary>
     private static readonly ContentType PlainTextMimeType = new("text/plain");
 
@@ -197,6 +200,13 @@ public partial class ResourceDictionary
         {
             using Stream stream = part.GetStream(FileMode.Open, FileAccess.Read);
             return null;
+        }
+
+        if (BamlMimeType.AreTypeAndSubTypeEqual(new(part.ContentType), true) &&
+            (IsUnsafe || !PackUriHelper.GetPackageUri(resolved).Scheme.Equals("application", StringComparison.OrdinalIgnoreCase)))
+        {
+            using Stream stream = part.GetStream(FileMode.Open, FileAccess.Read);
+            throw new InvalidOperationException("Navigation to BAML outside of the application is not supported.");
         }
 
         return HasXamlSourceConverter(part.ContentType) || (!IsUnsafe && HasXamlExtensionFallback(part.ContentType, partUri))

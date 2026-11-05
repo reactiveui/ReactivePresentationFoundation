@@ -15,6 +15,8 @@ $cases = @(
     @{ Location = 'file'; Format = 'baml'; Initialized = '1'; Missing = '1' }
     @{ Location = 'package'; Format = 'xaml'; Initialized = '0'; Missing = '0' }
     @{ Location = 'package'; Format = 'xaml'; Initialized = '1'; Missing = '0' }
+    @{ Location = 'package'; Format = 'baml'; Initialized = '0'; Missing = '0' }
+    @{ Location = 'package'; Format = 'baml'; Initialized = '1'; Missing = '0' }
 )
 $original = @{}
 foreach ($name in @('RPF_PROBE_LOCATION', 'RPF_PROBE_FORMAT', 'RPF_PROBE_INITIALIZED', 'RPF_PROBE_MISSING', 'RPF_PROBE_DIRECTORY')) {
