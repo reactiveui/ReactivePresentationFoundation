@@ -183,6 +183,42 @@ public sealed partial class GtkHiddenFileTests
         }
     }
 
+    /// <summary>A dangling policy link appearing during lookup still requests periodic refresh.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task RechecksDanglingPolicyCreatedBeforeOpen()
+    {
+        if (!OperatingSystem.IsLinux())
+        {
+            Skip.Test(RequiresLinuxDescriptors);
+            return;
+        }
+
+        var root = Directory.CreateTempSubdirectory("rpf-hidden-dangling-");
+        var external = Directory.CreateTempSubdirectory("rpf-hidden-target-");
+        try
+        {
+            var target = Path.Combine(external.FullName, "target");
+            var missing = ReadPolicy(root.FullName, out var missingRefresh, static () => true);
+            await Assert.That(missing).IsNull();
+            await Assert.That(missingRefresh).IsFalse();
+
+            var names = ReadPolicy(root.FullName, out var refresh, static () => true, () =>
+                _ = File.CreateSymbolicLink(Path.Combine(root.FullName, HiddenFile), target));
+            await Assert.That(names).IsNull();
+            await Assert.That(refresh).IsTrue();
+
+            await File.WriteAllTextAsync(target, Listed);
+            var resolved = ReadPolicy(root.FullName, out _, static () => true);
+            await Assert.That(resolved?.Contains(Listed) == true).IsTrue();
+        }
+        finally
+        {
+            root.Delete(true);
+            external.Delete(true);
+        }
+    }
+
     /// <summary>An isolated process can open the policy as descriptor zero after stdin closes.</summary>
     /// <returns>The assertion task.</returns>
     [Test]

@@ -10,6 +10,9 @@ namespace RPF.Platform;
 /// <summary>Reads GTK's per-directory hidden-name list without decoding arbitrary filename bytes lossily.</summary>
 internal static partial class GtkHiddenFile
 {
+    /// <summary>The directory-local GTK policy filename.</summary>
+    private const string PolicyName = ".hidden";
+
     /// <summary>Strict UTF-8 prevents malformed native names from aliasing representable names.</summary>
     private static readonly UTF8Encoding Utf8 = new(false, true);
 
@@ -36,21 +39,21 @@ internal static partial class GtkHiddenFile
     /// <returns>The literal names or null when unreadable or unsupported.</returns>
     private static HashSet<string>? ReadCore(int parent, out bool hasLink, Func<bool>? statxAvailable, Action? beforeOpen)
     {
-        const int NoFollow = 0x100;
         const int EmptyPath = 0x1000;
-        const int NoSuchFile = 2;
 
         // Any observed policy needs rechecking: a regular entry can become a symlink
         // between this lookup and openat. Unknown metadata is conservative as well.
-        hasLink = TryStatx(parent, ".hidden", NoFollow, statxAvailable, out _) ||
-            Marshal.GetLastPInvokeError() != NoSuchFile;
+        hasLink = PolicyMayExist(parent, statxAvailable);
         beforeOpen?.Invoke();
 
         // Nonblocking open prevents a FIFO from occupying a snapshot worker indefinitely.
         const int OpenFlags = 0x800 | 0x80000;
-        var descriptor = NativeMethods.OpenAt(parent, ".hidden", OpenFlags);
+        var descriptor = NativeMethods.OpenAt(parent, PolicyName, OpenFlags);
         if (descriptor < 0)
         {
+            // A dangling symlink can appear after the first lookup but before openat.
+            // Its target may later appear outside the watched directory.
+            hasLink = NeedsPolicyRecheck(hasLink, parent, statxAvailable);
             return null;
         }
 
@@ -92,6 +95,26 @@ internal static partial class GtkHiddenFile
             return null;
         }
     }
+
+    /// <summary>Checks for an entry without following a potentially dangling policy link.</summary>
+    /// <param name="parent">The borrowed parent descriptor.</param>
+    /// <param name="statxAvailable">An optional test callback for metadata failure.</param>
+    /// <returns>Whether the entry exists or its status is uncertain.</returns>
+    private static bool PolicyMayExist(int parent, Func<bool>? statxAvailable)
+    {
+        const int NoFollow = 0x100;
+        const int NoSuchFile = 2;
+        return TryStatx(parent, PolicyName, NoFollow, statxAvailable, out _) ||
+            Marshal.GetLastPInvokeError() != NoSuchFile;
+    }
+
+    /// <summary>A known policy needs no second metadata lookup.</summary>
+    /// <param name="hasLink">Whether the first lookup already requested rechecking.</param>
+    /// <param name="parent">The borrowed parent descriptor.</param>
+    /// <param name="statxAvailable">An optional test callback for metadata failure.</param>
+    /// <returns>Whether periodic rechecking is needed.</returns>
+    private static bool NeedsPolicyRecheck(bool hasLink, int parent, Func<bool>? statxAvailable) =>
+        hasLink || PolicyMayExist(parent, statxAvailable);
 
     /// <summary>Uses statx where available, allowing old libc, old kernels and syscall filters.</summary>
     /// <param name="descriptor">The parent or file descriptor.</param>
