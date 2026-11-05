@@ -35,6 +35,9 @@ internal sealed partial class GtkFolderRootTree
     /// <summary>Whether identity queries are unsupported by the host.</summary>
     private bool _identityUnsupported;
 
+    /// <summary>Whether the pending parent-watch recovery is periodic maintenance.</summary>
+    private bool? _parentRebindPeriodic;
+
     /// <summary>Queues a bounded number of identity brackets on each event-pump tick.</summary>
     private void CheckWatchedIdentities()
     {
@@ -76,7 +79,7 @@ internal sealed partial class GtkFolderRootTree
         if (_identityUnsupported)
         {
             // Identity-less filesystems still need periodic complete watcher rebinding.
-            RebindChangedIdentity(_rootParent ?? _root);
+            RebindChangedIdentity(_rootParent ?? _root, periodic: true);
             return;
         }
 
@@ -117,10 +120,15 @@ internal sealed partial class GtkFolderRootTree
         {
             if (result.Watched && !_parentWatched)
             {
-                QueueInvalidation(_root);
+                QueueInvalidation(_root, _parentRebindPeriodic == true);
             }
 
             _parentWatched = result.Watched;
+            if (result.Watched)
+            {
+                _parentRebindPeriodic = null;
+            }
+
             return;
         }
 
@@ -198,7 +206,8 @@ internal sealed partial class GtkFolderRootTree
         List<string> ready = [];
         foreach (var folder in _snapshotPending.Keys)
         {
-            if (_watchReady.Contains(folder) && !_watches.IsPending(folder))
+            if (_watchReady.Contains(folder) && !_watches.IsPending(folder) &&
+                !(_dirty.TryGetValue(folder, out var dirty) && (dirty & PeriodicInvalidation) == 0))
             {
                 ready.Add(folder);
             }
@@ -217,18 +226,24 @@ internal sealed partial class GtkFolderRootTree
 
     /// <summary>Invalidates a replaced path and, for the parent, its old watch.</summary>
     /// <param name="folder">The changed directory.</param>
-    private void RebindChangedIdentity(string folder)
+    /// <param name="periodic">Whether the rebind is periodic maintenance.</param>
+    private void RebindChangedIdentity(string folder, bool periodic = false)
     {
         if (string.Equals(folder, _rootParent, StringComparison.Ordinal))
         {
-            RetireWatchTree(folder);
+            if (!periodic || _parentRebindPeriodic is null)
+            {
+                _parentRebindPeriodic = periodic;
+            }
+
+            RetireWatchTree(folder, preserveForeground: periodic);
             _parentWatched = false;
             _parentWatchAt = 0;
-            QueueInvalidation(_root);
+            QueueInvalidation(_root, periodic);
         }
         else
         {
-            QueueInvalidation(folder);
+            QueueInvalidation(folder, periodic);
         }
     }
 

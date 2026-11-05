@@ -29,9 +29,22 @@ internal sealed partial class GtkFolderRootTree
 
     /// <summary>Detaches a watched subtree before queuing its cleanup.</summary>
     /// <param name="folder">The removed subtree root.</param>
-    private void RetireWatchTree(string folder)
+    /// <param name="preserveForeground">Whether foreground snapshots need replacement after maintenance.</param>
+    private void RetireWatchTree(string folder, bool preserveForeground = false)
     {
-        _snapshots.ForgetTree(folder);
+        if (preserveForeground)
+        {
+            foreach (var path in _snapshots.ForgetTreePreservingForeground(folder))
+            {
+                _snapshotPending[path] = false;
+                QueueDirty(path, 0);
+            }
+        }
+        else
+        {
+            _snapshots.ForgetTree(folder);
+        }
+
         if (_monitor is null)
         {
             return;

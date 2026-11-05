@@ -31,6 +31,7 @@
     <Compile Include="../../../src/RPF.Platform/Platforms/macos/FolderTreeVisibility.cs" Link="FolderTreeVisibility.cs" />
     <Compile Include="../../../tests/RPF.Presentation.Tests/GtkFolderSnapshotSchedulerTests.cs" Link="GtkFolderSnapshotSchedulerTests.cs" />
     <Compile Include="../../../tests/RPF.Presentation.Tests/GtkFolderSnapshotPriorityTests.cs" Link="GtkFolderSnapshotPriorityTests.cs" />
+    <Compile Include="../../../tests/RPF.Presentation.Tests/GtkFolderSnapshotRetirementTests.cs" Link="GtkFolderSnapshotRetirementTests.cs" />
     <Compile Include="../../../tests/RPF.Presentation.Tests/GtkFolderPortableEntriesTests.cs" Link="GtkFolderPortableEntriesTests.cs" />
   </ItemGroup>
   <PropertyGroup Condition="'$(TargetFramework)' == 'net10.0'">

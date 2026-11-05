@@ -6,6 +6,20 @@ namespace Microsoft.Win32;
 /// <content>Manages cached tree paths and retry deadlines.</content>
 internal sealed partial class GtkFolderRootTree
 {
+    /// <summary>Merges scan and descendant priorities without promoting unrelated descendants.</summary>
+    /// <param name="existing">The pending invalidation.</param>
+    /// <param name="incoming">The new invalidation.</param>
+    /// <returns>The combined recursive and priority flags.</returns>
+    private static byte MergeInvalidation(byte existing, byte incoming)
+    {
+        var recursive = (existing | incoming) & RecursiveInvalidation;
+        var scan = existing & incoming & PeriodicInvalidation;
+        var existingDescendants = (existing & RecursiveInvalidation) != 0 ? existing : PeriodicDescendants;
+        var incomingDescendants = (incoming & RecursiveInvalidation) != 0 ? incoming : PeriodicDescendants;
+        var descendants = recursive != 0 ? existingDescendants & incomingDescendants & PeriodicDescendants : 0;
+        return (byte)(recursive | scan | descendants);
+    }
+
     /// <summary>Removes and returns due retries up to the requested limit.</summary>
     /// <param name="retries">The earliest retry times.</param>
     /// <param name="limit">The maximum number to return.</param>

@@ -14,6 +14,15 @@ internal sealed partial class GtkFolderRootTree
     /// <summary>Delays retries after a temporarily unavailable watch or snapshot.</summary>
     private const int RetryDelayMilliseconds = 1000;
 
+    /// <summary>Marks a recursive invalidation.</summary>
+    private const byte RecursiveInvalidation = 1;
+
+    /// <summary>Marks periodic maintenance work.</summary>
+    private const byte PeriodicInvalidation = 2;
+
+    /// <summary>Marks recursive maintenance whose descendants remain periodic.</summary>
+    private const byte PeriodicDescendants = 4;
+
     /// <summary>Queues a directory invalidation without accessing GTK from the watcher thread.</summary>
     /// <param name="folder">The watched folder, or null when all watches need reconciliation.</param>
     private void InvalidateFolder(string? folder)
@@ -37,11 +46,22 @@ internal sealed partial class GtkFolderRootTree
 
     /// <summary>Queues a recursive invalidation, promoting a pending descendant refresh if necessary.</summary>
     /// <param name="folder">The changed directory.</param>
-    private void QueueInvalidation(string folder)
+    /// <param name="periodic">Whether this is periodic maintenance.</param>
+    private void QueueInvalidation(string folder, bool periodic = false)
     {
         _snapshots.Invalidate(folder);
-        _ = _dirty.AddOrUpdate(folder, 1, static (_, _) => 1);
+        QueueDirty(folder, (byte)(RecursiveInvalidation | (periodic ? PeriodicInvalidation | PeriodicDescendants : 0)));
     }
+
+    /// <summary>Coalesces dirty work, preserving recursive and foreground requests.</summary>
+    /// <param name="folder">The folder to refresh.</param>
+    /// <param name="flags">The requested invalidation flags.</param>
+    private void QueueDirty(string folder, byte flags) =>
+        _ = _dirty.AddOrUpdate(
+            folder,
+            static (_, value) => value,
+            static (_, existing, value) => MergeInvalidation(existing, value),
+            flags);
 
     /// <summary>Applies coalesced changes from the GTK event pump.</summary>
     private void DrainInvalidations()
@@ -70,14 +90,15 @@ internal sealed partial class GtkFolderRootTree
             }
 
             var folder = entry.Key;
-            if (_dirty.TryRemove(folder, out var recursive) && _loaded.Contains(folder) && TryFindLoadedFolder(folder, out _))
+            if (_dirty.TryRemove(folder, out var flags) && _loaded.Contains(folder) && TryFindLoadedFolder(folder, out _))
             {
-                if (recursive != 0)
+                var periodic = (flags & PeriodicInvalidation) != 0;
+                if ((flags & RecursiveInvalidation) != 0)
                 {
-                    RebindSubtree(folder);
+                    RebindSubtree(folder, (flags & PeriodicDescendants) != 0);
                 }
 
-                ProcessFolder(folder);
+                ProcessFolder(folder, periodic);
                 processed++;
             }
         }
@@ -102,6 +123,7 @@ internal sealed partial class GtkFolderRootTree
             RetireWatchTree(_rootParent);
             _parentWatched = false;
             _parentWatchAt = 0;
+            _parentRebindPeriodic = false;
         }
 
         var now = Environment.TickCount64;
@@ -155,18 +177,19 @@ internal sealed partial class GtkFolderRootTree
 
     /// <summary>Reopens descendant watches after a possible same-path replacement.</summary>
     /// <param name="folder">The changed folder.</param>
-    private void RebindSubtree(string folder)
+    /// <param name="periodic">Whether this is periodic maintenance.</param>
+    private void RebindSubtree(string folder, bool periodic)
     {
         var prefix = Path.EndsInDirectorySeparator(folder) ? folder : $"{folder}{Path.DirectorySeparatorChar}";
         foreach (var loaded in _loaded)
         {
             if (loaded.StartsWith(prefix, StringComparison.Ordinal))
             {
-                _ = _dirty.TryAdd(loaded, 0);
+                QueueDirty(loaded, periodic ? PeriodicInvalidation : (byte)0);
             }
         }
 
-        RetireWatchTree(folder);
+        RetireWatchTree(folder, preserveForeground: periodic);
     }
 
     /// <summary>Starts monitoring before scanning and retries transient failures.</summary>
@@ -292,7 +315,7 @@ internal sealed partial class GtkFolderRootTree
 
         if (!current)
         {
-            _ = _deferredSnapshotRequests.TryAdd(result.Folder, result.Periodic);
+            ApplyStaleSnapshot(result);
             return;
         }
 
@@ -328,6 +351,26 @@ internal sealed partial class GtkFolderRootTree
 
         _snapshotNeedsSelection = true;
     }
+
+    /// <summary>Retries a stale snapshot unless its retired foreground work has been replaced.</summary>
+    /// <param name="result">The stale snapshot.</param>
+    private void ApplyStaleSnapshot(GtkFolderSnapshotScheduler.Result result)
+    {
+        if (result.Retired && !result.Periodic && HasForegroundReplacement(result.Folder))
+        {
+            return;
+        }
+
+        _ = _deferredSnapshotRequests.TryAdd(result.Folder, result.Periodic);
+    }
+
+    /// <summary>Checks whether a retired foreground read already has a foreground replacement.</summary>
+    /// <param name="folder">The retired folder.</param>
+    /// <returns>Whether a replacement is pending in the tree or snapshot scheduler.</returns>
+    private bool HasForegroundReplacement(string folder) =>
+        (_dirty.TryGetValue(folder, out var flags) && (flags & PeriodicInvalidation) == 0) ||
+        (_snapshotPending.TryGetValue(folder, out var periodic) && !periodic) ||
+        _snapshots.HasQueuedForeground(folder);
 
     /// <summary>Retains unchanged rows and their subtrees while applying additions and removals.</summary>
     /// <param name="parent">The parent row.</param>

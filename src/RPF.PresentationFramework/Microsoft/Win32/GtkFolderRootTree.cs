@@ -65,7 +65,7 @@ internal sealed partial class GtkFolderRootTree : IDisposable
     /// <summary>Earliest retry times for watches that failed during background preparation.</summary>
     private readonly Dictionary<string, long> _backgroundWatchRetryAt = [];
 
-    /// <summary>Invalidated directories; nonzero values require descendant invalidation.</summary>
+    /// <summary>Invalidated directories and their recursive and periodic flags.</summary>
     private readonly ConcurrentDictionary<string, byte> _dirty = [];
 
     /// <summary>Performs managed filesystem snapshots away from the GTK thread.</summary>

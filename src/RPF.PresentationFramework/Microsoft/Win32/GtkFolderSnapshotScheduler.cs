@@ -126,28 +126,21 @@ internal sealed class GtkFolderSnapshotScheduler : IDisposable
 
     /// <summary>Invalidates a removed subtree and drops its queued work.</summary>
     /// <param name="folder">The removed subtree root.</param>
-    internal void ForgetTree(string folder)
+    internal void ForgetTree(string folder) => _ = ForgetTreeCore(folder, preserveForeground: false);
+
+    /// <summary>Retires a subtree while identifying foreground work needing another watch bracket.</summary>
+    /// <param name="folder">The subtree being rebound.</param>
+    /// <returns>Distinct foreground paths retired or removed from the queue.</returns>
+    internal string[] ForgetTreePreservingForeground(string folder) => ForgetTreeCore(folder, preserveForeground: true);
+
+    /// <summary>Checks whether a foreground replacement is queued for a path.</summary>
+    /// <param name="folder">The requested folder.</param>
+    /// <returns>Whether a foreground request is queued.</returns>
+    internal bool HasQueuedForeground(string folder)
     {
         lock (_gate)
         {
-            Invalidate(folder);
-            var prefix = Path.EndsInDirectorySeparator(folder) ? folder : $"{folder}{Path.DirectorySeparatorChar}";
-            List<string> removed = [];
-            foreach (var item in _queued.Keys)
-            {
-                if (string.Equals(item, folder, StringComparison.Ordinal) || item.StartsWith(prefix, StringComparison.Ordinal))
-                {
-                    removed.Add(item);
-                }
-            }
-
-            foreach (var item in removed)
-            {
-                RemoveQueued(item);
-            }
-
-            CancelPendingSubtree(folder, prefix);
-            StartReady();
+            return _queued.TryGetValue(folder, out var pending) && !pending.Periodic;
         }
     }
 
@@ -210,7 +203,8 @@ internal sealed class GtkFolderSnapshotScheduler : IDisposable
 
             try
             {
-                deliver(completed.Result, !completed.Work.Stale);
+                var result = completed.Work.Retired ? completed.Result with { Retired = true } : completed.Result;
+                deliver(result, !completed.Work.Stale);
             }
             finally
             {
@@ -218,6 +212,74 @@ internal sealed class GtkFolderSnapshotScheduler : IDisposable
             }
 
             return true;
+        }
+    }
+
+    /// <summary>Retires queued and active work under the scheduling gate.</summary>
+    /// <param name="folder">The retired subtree.</param>
+    /// <param name="preserveForeground">Whether to return foreground work requiring replacement.</param>
+    /// <returns>The foreground paths requiring replacement.</returns>
+    private string[] ForgetTreeCore(string folder, bool preserveForeground)
+    {
+        lock (_gate)
+        {
+            Invalidate(folder);
+            var prefix = Path.EndsInDirectorySeparator(folder) ? folder : $"{folder}{Path.DirectorySeparatorChar}";
+            HashSet<string>? foreground = preserveForeground ? [with(comparer: StringComparer.Ordinal)] : null;
+            var removed = FindQueuedSubtree(folder, prefix, foreground);
+            if (foreground is not null)
+            {
+                CollectActiveForeground(folder, prefix, foreground);
+            }
+
+            foreach (var item in removed)
+            {
+                RemoveQueued(item);
+            }
+
+            CancelPendingSubtree(folder, prefix);
+            StartReady();
+            return foreground is null ? [] : [.. foreground];
+        }
+    }
+
+    /// <summary>Finds queued work and records foreground requests in a retired subtree.</summary>
+    /// <param name="folder">The subtree root.</param>
+    /// <param name="prefix">The descendant prefix.</param>
+    /// <param name="foreground">An optional set to receive foreground paths.</param>
+    /// <returns>The queued paths to remove.</returns>
+    private List<string> FindQueuedSubtree(string folder, string prefix, HashSet<string>? foreground)
+    {
+        List<string> removed = [];
+        foreach (var (item, pending) in _queued)
+        {
+            if (!string.Equals(item, folder, StringComparison.Ordinal) && !item.StartsWith(prefix, StringComparison.Ordinal))
+            {
+                continue;
+            }
+
+            removed.Add(item);
+            if (foreground is not null && !pending.Periodic)
+            {
+                _ = foreground.Add(item);
+            }
+        }
+
+        return removed;
+    }
+
+    /// <summary>Records active foreground reads in a retired subtree.</summary>
+    /// <param name="folder">The subtree root.</param>
+    /// <param name="prefix">The descendant prefix.</param>
+    /// <param name="foreground">The foreground paths collected so far.</param>
+    private void CollectActiveForeground(string folder, string prefix, HashSet<string> foreground)
+    {
+        foreach (var work in _active.Values)
+        {
+            if (!work.Periodic && (string.Equals(work.Folder, folder, StringComparison.Ordinal) || work.Folder.StartsWith(prefix, StringComparison.Ordinal)))
+            {
+                _ = foreground.Add(work.Folder);
+            }
         }
     }
 
@@ -387,7 +449,11 @@ internal sealed class GtkFolderSnapshotScheduler : IDisposable
     /// <param name="HasLinks">Whether visible links were found.</param>
     /// <param name="Error">An unexpected failure, if any.</param>
     /// <param name="Periodic">Whether the snapshot used the periodic lane.</param>
-    internal sealed record Result(string Folder, bool Success, string[] Paths, bool HasLinks, ExceptionDispatchInfo? Error, bool Periodic);
+    internal sealed record Result(string Folder, bool Success, string[] Paths, bool HasLinks, ExceptionDispatchInfo? Error, bool Periodic)
+    {
+        /// <summary>Gets whether the work's subtree was retired before delivery.</summary>
+        internal bool Retired { get; init; }
+    }
 
     /// <summary>A coalesced pending request and its lane.</summary>
     /// <param name="Node">The linked queue entry.</param>

@@ -21,6 +21,8 @@ public sealed partial class FileDialogNativeTests
             var observed = ExerciseRootWatch(root.FullName, child);
             var periodicRefresh = ExerciseRootTreePeriodicRefresh(root.FullName);
             var priority = ExerciseRootTreePriority(root.FullName);
+            var unsupportedPriority = ExerciseRootTreeUnsupportedPriority(root.FullName);
+            var foregroundRetirement = ExerciseRootTreeForegroundRetirement(root.FullName);
             var retryRace = ExerciseRootTreeRetryRace(root.FullName);
             await Assert.That(observed.Result).IsFalse();
             await Assert.That(observed.ResponsiveTicks >= BlockedResponsiveTicks).IsTrue();
@@ -30,6 +32,8 @@ public sealed partial class FileDialogNativeTests
             await Assert.That(observed.ChildVisible).IsTrue();
             await VerifyRootTreePeriodicRefresh(periodicRefresh);
             await VerifyRootTreePriority(priority);
+            await VerifyRootTreeUnsupportedPriority(unsupportedPriority);
+            await VerifyRootTreeForegroundRetirement(foregroundRetirement);
             await VerifyRootTreeRetryRace(retryRace);
         }
         finally
