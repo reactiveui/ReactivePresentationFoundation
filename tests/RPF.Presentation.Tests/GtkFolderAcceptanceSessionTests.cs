@@ -346,6 +346,132 @@ public sealed class GtkFolderAcceptanceSessionTests
         }
     }
 
+    /// <summary>A changed selection during the initial read must be recaptured before validation.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task InitialSelectionReadRecapturesAfterRevisionChange()
+    {
+        var root = Directory.CreateTempSubdirectory("rpf-acceptance-initial-read-");
+        try
+        {
+            var oldPath = Directory.CreateDirectory(Path.Combine(root.FullName, "old")).FullName;
+            var newPath = Directory.CreateDirectory(Path.Combine(root.FullName, "new")).FullName;
+            var entry = new GtkFolderNameEntry();
+            var reads = 0;
+            List<string> Names()
+            {
+                reads++;
+                if (reads == 1)
+                {
+                    entry.Revision++;
+                    return [oldPath];
+                }
+
+                return [newPath];
+            }
+
+            using var session = new GtkFolderAcceptanceSession(0, entry, Names, false);
+            await Assert.That(session.FilterResponse(Accept)).IsFalse();
+            await Assert.That(WaitUntilReady(session)).IsTrue();
+            await Assert.That(session.CompleteResponse()).IsEqualTo(Accept);
+            await Assert.That(session.AcceptedSelection![0]).IsEqualTo(newPath);
+        }
+        finally
+        {
+            root.Delete(recursive: true);
+        }
+    }
+
+    /// <summary>Repeated revision changes do not start a worker and a later stable response can succeed.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task UnstableInitialReadsAreBoundedAndRetryable()
+    {
+        const int MaxReads = 3;
+        var folder = Directory.CreateTempSubdirectory("rpf-acceptance-unstable-");
+        try
+        {
+            var entry = new GtkFolderNameEntry();
+            var unstable = true;
+            var reads = 0;
+            List<string> Names()
+            {
+                reads++;
+                if (unstable)
+                {
+                    entry.Revision++;
+                }
+
+                return [folder.FullName];
+            }
+
+            using var session = new GtkFolderAcceptanceSession(0, entry, Names, false);
+            await Assert.That(session.FilterResponse(Accept)).IsFalse();
+            await Assert.That(reads).IsLessThanOrEqualTo(MaxReads);
+            await Assert.That(typeof(GtkFolderAcceptanceSession).GetField(PendingField, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(session)).IsNull();
+            unstable = false;
+            await Assert.That(session.FilterResponse(Accept)).IsFalse();
+            await Assert.That(WaitUntilReady(session)).IsTrue();
+            await Assert.That(session.CompleteResponse()).IsEqualTo(Accept);
+            await Assert.That(session.AcceptedSelection![0]).IsEqualTo(folder.FullName);
+        }
+        finally
+        {
+            folder.Delete(recursive: true);
+        }
+    }
+
+    /// <summary>A nested response while retrying an unstable read remains authoritative.</summary>
+    /// <param name="nestedAccept">Whether the nested response accepts rather than cancels.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task NestedResponseDuringSelectionRetrySupersedesOuter(bool nestedAccept)
+    {
+        const int Cancel = -6;
+        const int RetryRead = 2;
+        var folder = Directory.CreateTempSubdirectory("rpf-acceptance-retry-nested-");
+        try
+        {
+            var entry = new GtkFolderNameEntry();
+            GtkFolderAcceptanceSession? session = null;
+            var reads = 0;
+            List<string> Names()
+            {
+                reads++;
+                if (reads == 1)
+                {
+                    entry.Revision++;
+                }
+                else if (reads == RetryRead)
+                {
+                    _ = session!.FilterResponse(nestedAccept ? Accept : Cancel);
+                }
+
+                return [folder.FullName];
+            }
+
+            using (session = new(0, entry, Names, false))
+            {
+                await Assert.That(session.FilterResponse(Accept)).IsFalse();
+                if (!nestedAccept)
+                {
+                    await Assert.That(session.CompleteResponse()).IsNull();
+                    return;
+                }
+
+                await Assert.That(WaitUntilReady(session)).IsTrue();
+                await Assert.That(session.CompleteResponse()).IsEqualTo(Accept);
+                await Assert.That(session.AcceptedSelection![0]).IsEqualTo(folder.FullName);
+            }
+        }
+        finally
+        {
+            folder.Delete(recursive: true);
+        }
+    }
+
     /// <summary>Waits until the session's current worker has published a result.</summary>
     /// <param name="session">The session under test.</param>
     /// <returns>Whether the worker completed in time.</returns>

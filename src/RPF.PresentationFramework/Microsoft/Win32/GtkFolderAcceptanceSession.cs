@@ -18,6 +18,9 @@ internal sealed class GtkFolderAcceptanceSession(nint dialog, GtkFolderNameEntry
     /// <summary>The custom affirmative folder response.</summary>
     private const int FolderAccept = 1;
 
+    /// <summary>Bounds retries when callbacks change the selection during its initial read.</summary>
+    private const int SelectionReadAttempts = 3;
+
     /// <summary>The current cancellable acceptance operation.</summary>
     private GtkFolderAcceptanceProbe? _pending;
 
@@ -69,8 +72,8 @@ internal sealed class GtkFolderAcceptanceSession(nint dialog, GtkFolderNameEntry
         Func<Func<bool>, List<string>> selection;
         try
         {
-            var selected = getSelectedNames();
-            if (!IsCurrent(generation))
+            var selected = ReadStableSelection(generation);
+            if (selected is null)
             {
                 return false;
             }
@@ -163,6 +166,24 @@ internal sealed class GtkFolderAcceptanceSession(nint dialog, GtkFolderNameEntry
     /// <param name="generation">The response generation being captured.</param>
     /// <returns>Whether the session remains active for that response.</returns>
     private bool IsCurrent(long generation) => !_disposed && _responseGeneration == generation;
+
+    /// <summary>Reads a selection without using a result invalidated by a synchronous entry callback.</summary>
+    /// <param name="generation">The response generation being captured.</param>
+    /// <returns>The stable selection, or null when superseded or continuously changing.</returns>
+    private List<string>? ReadStableSelection(long generation)
+    {
+        for (var attempt = 0; attempt < SelectionReadAttempts && IsCurrent(generation); attempt++)
+        {
+            var revision = entry.Revision;
+            var selected = getSelectedNames();
+            if (IsCurrent(generation) && revision == entry.Revision)
+            {
+                return selected;
+            }
+        }
+
+        return null;
+    }
 
     /// <summary>Removes and cancels the current worker, if present.</summary>
     private void CancelPending()
