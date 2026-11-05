@@ -50,14 +50,14 @@ internal static class GtkApplicationLaunchPrefix
         return true;
     }
 
-    /// <summary>Validates the native data and required absolute paths.</summary>
+    /// <summary>Validates the native data and required executable path.</summary>
     /// <param name="commandLine">The complete native command line.</param>
     /// <param name="managedArguments">The managed arguments.</param>
     /// <param name="processPath">The executable path.</param>
     /// <returns>Whether all required inputs are present.</returns>
     private static bool HasValidInput(ReadOnlySpan<byte> commandLine, string[]? managedArguments, string? processPath) =>
         !commandLine.IsEmpty && commandLine.Length <= MaximumCommandLineBytes && commandLine[^1] == 0 &&
-        managedArguments is { Length: > 0 } && IsAbsolute(processPath) && IsAbsolute(managedArguments[0]);
+        managedArguments is { Length: > 0 } && IsAbsolute(processPath) && !string.IsNullOrEmpty(managedArguments[0]);
 
     /// <summary>Decodes the NUL-separated arguments without replacing invalid bytes.</summary>
     /// <param name="commandLine">The validated native command line.</param>
@@ -112,8 +112,9 @@ internal static class GtkApplicationLaunchPrefix
         // Native AOT uses the executable as its entry path; an apphost normally
         // loads the matching DLL beside itself. Other custom hosts are ambiguous.
         return prefixLength == 1
-            ? string.Equals(application, processPath, StringComparison.Ordinal) || string.Equals(application, $"{processPath}.dll", StringComparison.Ordinal)
-            : IsDotNetLaunch(arguments, prefixLength, application, processPath);
+            ? string.Equals(application, processPath, StringComparison.Ordinal) || string.Equals(application, $"{processPath}.dll", StringComparison.Ordinal) ||
+              (string.Equals(application, arguments[0], StringComparison.Ordinal) && MatchesPath(application, processPath))
+            : IsAbsolute(application) && IsDotNetLaunch(arguments, prefixLength, application, processPath);
     }
 
     /// <summary>Accepts known dotnet host command forms with stable replay operands.</summary>
@@ -126,7 +127,7 @@ internal static class GtkApplicationLaunchPrefix
     {
         if (prefixLength < DirectHostPrefixLength || !processPath.EndsWith("/dotnet", StringComparison.Ordinal) ||
             !application.EndsWith(".dll", StringComparison.OrdinalIgnoreCase) ||
-            !MatchesEntryAssembly(arguments[prefixLength - 1], application))
+            !MatchesPath(arguments[prefixLength - 1], application))
         {
             return false;
         }
@@ -152,20 +153,19 @@ internal static class GtkApplicationLaunchPrefix
         return true;
     }
 
-    /// <summary>Checks lexical evidence that a native operand names the managed entry assembly.</summary>
-    /// <param name="operand">The original host operand.</param>
-    /// <param name="application">The runtime-resolved entry path.</param>
-    /// <returns>Whether the operand is compatible with the entry path.</returns>
-    private static bool MatchesEntryAssembly(string operand, string application)
+    /// <summary>Checks lexical evidence that an argument names an absolute path.</summary>
+    /// <param name="operand">The original argument.</param>
+    /// <param name="application">The runtime-reported absolute path.</param>
+    /// <returns>Whether the argument is compatible with the absolute path.</returns>
+    private static bool MatchesPath(string operand, string application)
     {
         if (string.Equals(operand, application, StringComparison.Ordinal))
         {
             return true;
         }
 
-        // This relies on the existing assumption that the executable named
-        // dotnet is the real host and its proc arguments are unchanged. Lexical
-        // matching cannot establish symlink identity or the original directory.
+        // Lexical matching assumes the reported arguments are unchanged; it
+        // cannot establish symlink identity or the original working directory.
         var relative = operand.AsSpan();
         if (relative.StartsWith("./", StringComparison.Ordinal))
         {

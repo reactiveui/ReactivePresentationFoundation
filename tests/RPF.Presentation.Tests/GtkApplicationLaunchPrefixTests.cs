@@ -148,6 +148,27 @@ public sealed class GtkApplicationLaunchPrefixTests
         await AssertPrefix(prefix, [AppPath]);
     }
 
+    /// <summary>A relative Native AOT entry is replayed using the absolute executable path.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task RelativeNativeEntryUsesAbsoluteExecutable()
+    {
+        foreach (var relative in new[] { "app", "./app", "app/app", "./app/app" })
+        {
+            var success = GtkApplicationLaunchPrefix.TryCreate(
+                Bytes(relative, Secret, string.Empty, Secret, PrivateArgument),
+                [relative, Secret, string.Empty, Secret, PrivateArgument],
+                AppPath,
+                out var prefix);
+            await Assert.That(success).IsTrue();
+            await AssertPrefix(prefix, [AppPath]);
+        }
+
+        var unicode = GtkApplicationLaunchPrefix.TryCreate(Bytes("./日本 語"), ["./日本 語"], "/app/日本 語", out var unicodePrefix);
+        await Assert.That(unicode).IsTrue();
+        await AssertPrefix(unicodePrefix, ["/app/日本 語"]);
+    }
+
     /// <summary>Malformed or unavailable proc snapshots never yield a prefix.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
@@ -183,6 +204,11 @@ public sealed class GtkApplicationLaunchPrefixTests
         await AssertFailure(Bytes(DotNet, AssemblyPath), [AssemblyPath], DotNet);
         await AssertFailure(Bytes(CustomHost), [AssemblyPath], CustomHostPath);
         await AssertFailure(Bytes("app"), ["/app/app.dll"], "/app/\ud800");
+        await AssertFailure(Bytes("app"), [CustomHost], AppPath);
+        await AssertFailure(Bytes(CustomHost), [CustomHost], AppPath);
+        await AssertFailure(Bytes("../app/app"), ["../app/app"], AppPath);
+        await AssertFailure(Bytes("app//app"), ["app//app"], AppPath);
+        await AssertFailure(Bytes(DotNet, RelativeAssembly), [RelativeAssembly], DotNetPath);
     }
 
     /// <summary>Converts exact proc argument elements to bytes.</summary>
