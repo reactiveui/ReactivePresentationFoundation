@@ -4,6 +4,7 @@
 // Adapted from dotnet/wpf commit 4726a1a94599e1c2aa090f5326e2ca930f016c7d.
 using System.Collections;
 using System.Collections.Concurrent;
+using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 using System.Xaml;
@@ -14,7 +15,7 @@ using System.Xaml.Schema;
 namespace System.Windows.Baml2006;
 
 /// <summary>Describes a CLR type using WPF dependency property and routed event metadata.</summary>
-internal class WpfXamlType : XamlType
+internal class WpfXamlType : XamlType, IXamlRegisteredConverter
 {
     /// <summary>The cache of regular members.</summary>
     private readonly ConcurrentDictionary<string, XamlMember> _members = new(StringComparer.Ordinal);
@@ -34,6 +35,9 @@ internal class WpfXamlType : XamlType
     {
         _useV3Rules = useV3Rules;
     }
+
+    /// <inheritdoc/>
+    TypeConverter IXamlRegisteredConverter.GetRegisteredConverter() => RPF.RuntimeTypeRegistry.GetConverter(UnderlyingType);
 
     /// <summary>Gets the inherited reflection member without applying WPF metadata wrapping.</summary>
     /// <param name="name">The local member name.</param>

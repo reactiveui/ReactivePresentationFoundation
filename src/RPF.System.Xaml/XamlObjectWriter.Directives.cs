@@ -2,7 +2,6 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 #nullable disable
-using System.ComponentModel;
 using System.Globalization;
 using System.Runtime.InteropServices;
 
@@ -20,10 +19,11 @@ public partial class XamlObjectWriter
     /// <returns>The compatible or converted dictionary key.</returns>
     private static object ConvertDictionaryKey(ObjectFrame frame, object key)
     {
-        var type = frame.Type.KeyType.UnderlyingType;
+        var keyType = frame.Type.KeyType;
+        var type = keyType.UnderlyingType;
         return key is null || type?.IsInstanceOfType(key) != false
             ? key
-            : TypeDescriptor.GetConverter(type).ConvertFrom(null, CultureInfo.InvariantCulture, key);
+            : XamlRegisteredConverter.GetConverter(type, keyType as IXamlRegisteredConverter).ConvertFrom(null, CultureInfo.InvariantCulture, key);
     }
 
     /// <summary>Applies a directive to an object's construction or scope state.</summary>

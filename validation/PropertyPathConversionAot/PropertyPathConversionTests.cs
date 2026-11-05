@@ -4,6 +4,7 @@
 using System.ComponentModel;
 using System.Globalization;
 using System.Windows;
+using System.Xaml;
 
 namespace RPF.Validation;
 
@@ -11,6 +12,12 @@ namespace RPF.Validation;
 [NotInParallel]
 public sealed class PropertyPathConversionTests
 {
+    /// <summary>The result of the default converter for the test token.</summary>
+    private const string BaseToken = "base:token";
+
+    /// <summary>The result of the override converter for the test token.</summary>
+    private const string OverrideToken = "override:token";
+
     /// <summary>The indexer argument used in provider tests.</summary>
     private const string Token = "token";
 
@@ -45,7 +52,7 @@ public sealed class PropertyPathConversionTests
         try
         {
             var result = (Value)PropertyPathValueConversion.ConvertFromString(typeof(Value), Token, new Context())!;
-            await Assert.That(result.Text).IsEqualTo("override:token");
+            await Assert.That(result.Text).IsEqualTo(OverrideToken);
             await Assert.That(PropertyPathValueConversion.ConvertToString(result, typeof(Value))).IsEqualTo("override:override:token");
         }
         finally
@@ -55,7 +62,61 @@ public sealed class PropertyPathConversionTests
         }
 
         var restored = (Value)PropertyPathValueConversion.ConvertFromString(typeof(Value), Token, new Context())!;
-        await Assert.That(restored.Text).IsEqualTo("base:token");
+        await Assert.That(restored.Text).IsEqualTo(BaseToken);
+    }
+
+    /// <summary>Dictionary-key lookup observes the current provider rather than caching a converter.</summary>
+    /// <returns>The assertions.</returns>
+    [Test]
+    public async Task XamlKeyConverterObservesProviderChanges()
+    {
+        const int ExpectedRegisteredCalls = 3;
+        RuntimeTypeRegistration<Value>.RegisterConverter();
+        var bridge = new RegisteredSchema();
+        var first = (Value)XamlRegisteredConverter.GetConverter(typeof(Value), bridge).ConvertFrom(null, CultureInfo.InvariantCulture, Token)!;
+        await Assert.That(first.Text).IsEqualTo(BaseToken);
+        var provider = TypeDescriptor.AddAttributes(typeof(Value), new TypeConverterAttribute(typeof(OverrideConverter)));
+        try
+        {
+            var next = (Value)XamlRegisteredConverter.GetConverter(typeof(Value), bridge).ConvertFrom(null, CultureInfo.InvariantCulture, Token)!;
+            await Assert.That(next.Text).IsEqualTo(OverrideToken);
+        }
+        finally
+        {
+            TypeDescriptor.RemoveProvider(provider, typeof(Value));
+            TypeDescriptor.Refresh(typeof(Value));
+        }
+
+        var restored = (Value)XamlRegisteredConverter.GetConverter(typeof(Value), bridge).ConvertFrom(null, CultureInfo.InvariantCulture, Token)!;
+        await Assert.That(restored.Text).IsEqualTo(BaseToken);
+        await Assert.That(bridge.Calls).IsEqualTo(RuntimeTypeRegistry.ReflectionFallbackEnabled ? 0 : ExpectedRegisteredCalls);
+    }
+
+    /// <summary>Standalone registered schema lookup supports explicitly registered primitive keys.</summary>
+    /// <returns>The assertions.</returns>
+    [Test]
+    public async Task XamlKeyConverterSupportsRegisteredStandaloneTypes()
+    {
+        const int Expected = 42;
+        RuntimeTypeRegistration<int>.RegisterConverter();
+        var value = XamlRegisteredConverter.GetConverter(typeof(int), null).ConvertFrom(null, CultureInfo.InvariantCulture, "42");
+        await Assert.That(value).IsEqualTo((object)Expected);
+    }
+
+    /// <summary>Registered schema lookups report a missing application converter registration.</summary>
+    /// <returns>The assertions.</returns>
+    [Test]
+    public async Task XamlKeyConverterReportsMissingSchemaRegistration()
+    {
+        if (RuntimeTypeRegistry.ReflectionFallbackEnabled)
+        {
+            await Assert.That(XamlRegisteredConverter.GetConverter(typeof(Unregistered), new MissingSchema())).IsNotNull();
+        }
+        else
+        {
+            await Assert.That(static () => XamlRegisteredConverter.GetConverter(typeof(Unregistered), new MissingSchema()))
+                .Throws<RuntimeTypeRegistrationException>();
+        }
     }
 
     /// <summary>Grouping index conversion sees providers installed after type registration.</summary>
@@ -71,7 +132,7 @@ public sealed class PropertyPathConversionTests
         {
             CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("fr-FR");
             var converted = (Value)PropertyPathValueConversion.ConvertGroupIndex(typeof(Value), Token)!;
-            await Assert.That(converted.Text).IsEqualTo("override:token");
+            await Assert.That(converted.Text).IsEqualTo(OverrideToken);
             await Assert.That(PropertyPathValueConversion.ConvertGroupIndex(typeof(double), "1.5")).IsEqualTo((object)Expected);
         }
         finally
@@ -82,7 +143,7 @@ public sealed class PropertyPathConversionTests
         }
 
         var restored = (Value)PropertyPathValueConversion.ConvertGroupIndex(typeof(Value), Token)!;
-        await Assert.That(restored.Text).IsEqualTo("base:token");
+        await Assert.That(restored.Text).IsEqualTo(BaseToken);
         await Assert.That(static () => PropertyPathValueConversion.ConvertGroupIndex(typeof(int), "invalid")).Throws<ArgumentException>();
     }
 
@@ -136,6 +197,27 @@ public sealed class PropertyPathConversionTests
     {
         /// <inheritdoc/>
         protected override string Prefix => "override:";
+    }
+
+    /// <summary>Represents the WPF schema's converter bridge.</summary>
+    private sealed class RegisteredSchema : IXamlRegisteredConverter
+    {
+        /// <summary>Gets the number of schema lookups.</summary>
+        internal int Calls { get; private set; }
+
+        /// <inheritdoc/>
+        public TypeConverter GetRegisteredConverter()
+        {
+            Calls++;
+            return RuntimeTypeRegistry.GetConverter(typeof(Value));
+        }
+    }
+
+    /// <summary>Requests an intentionally unregistered schema type.</summary>
+    private sealed class MissingSchema : IXamlRegisteredConverter
+    {
+        /// <inheritdoc/>
+        public TypeConverter GetRegisteredConverter() => RuntimeTypeRegistry.GetConverter(typeof(Unregistered));
     }
 
     /// <summary>Represents a non-null type-resolution context.</summary>
