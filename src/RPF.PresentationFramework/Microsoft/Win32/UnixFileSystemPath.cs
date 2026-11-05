@@ -145,7 +145,7 @@ internal static partial class UnixFileSystemPath
 
         var actual = ResolveCanonicalPath(lookup, out var error)
             ?? throw new IOException("The selected directory link could not be resolved.", new Win32Exception(error));
-        return PreserveEquivalentSpelling(lookup, actual);
+        return PreserveEquivalentSpelling(lookup, actual, isCancelled);
     }
 
     /// <summary>Stops a cancelled path operation before another filesystem call.</summary>
@@ -208,12 +208,15 @@ internal static partial class UnixFileSystemPath
     /// <summary>Retains the previous link spelling only when it identifies the same physical target.</summary>
     /// <param name="path">The selected link.</param>
     /// <param name="actual">The successfully resolved physical target.</param>
+    /// <param name="isCancelled">Reports whether the owning operation has ended.</param>
     /// <returns>The equivalent original spelling or the physical target.</returns>
-    private static string PreserveEquivalentSpelling(string path, string actual)
+    private static string PreserveEquivalentSpelling(string path, string actual, Func<bool> isCancelled)
     {
         try
         {
+            ThrowIfCancelled(isCancelled);
             var candidate = Directory.ResolveLinkTarget(path, returnFinalTarget: true)?.FullName;
+            ThrowIfCancelled(isCancelled);
             return candidate is not null && string.Equals(ResolveCanonicalPath(candidate, out _), actual, StringComparison.Ordinal)
                 ? candidate
                 : actual;

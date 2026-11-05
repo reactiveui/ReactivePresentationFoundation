@@ -94,10 +94,14 @@ public sealed class GtkFolderAcceptanceProbeTests
         await Assert.That(checks).IsEqualTo(secondCheck);
     }
 
-    /// <summary>Cancellation after link inspection prevents starting the target-resolution call.</summary>
+    /// <summary>Cancellation between link-resolution stages prevents further filesystem work.</summary>
+    /// <param name="cancelAt">The stage at which the operation is abandoned.</param>
     /// <returns>The assertion task.</returns>
     [Test]
-    public async Task LinkResolutionChecksCancellationBetweenNativeLookups()
+    [Arguments(2)]
+    [Arguments(3)]
+    [Arguments(4)]
+    public async Task LinkResolutionChecksCancellationBetweenNativeLookups(int cancelAt)
     {
         if (OperatingSystem.IsWindows())
         {
@@ -111,16 +115,15 @@ public sealed class GtkFolderAcceptanceProbeTests
             var target = Directory.CreateDirectory(Path.Combine(root.FullName, "target")).FullName;
             var link = Path.Combine(root.FullName, "link");
             _ = Directory.CreateSymbolicLink(link, target);
-            const int secondCheck = 2;
             var checks = 0;
             bool IsCancelled()
             {
                 checks++;
-                return checks == secondCheck;
+                return checks == cancelAt;
             }
 
             await Assert.That(() => UnixFileSystemPath.ResolveDirectoryLinkCancellable(link, IsCancelled)).Throws<OperationCanceledException>();
-            await Assert.That(checks).IsEqualTo(secondCheck);
+            await Assert.That(checks).IsEqualTo(cancelAt);
         }
         finally
         {
