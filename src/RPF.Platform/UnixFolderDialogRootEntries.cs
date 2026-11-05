@@ -32,7 +32,7 @@ internal static partial class UnixFolderDialogRootEntries
 
     /// <summary>Reads a sorted snapshot, ignoring names that cannot round-trip through .NET paths.</summary>
     /// <param name="folder">The directory to enumerate.</param>
-    /// <param name="showHidden">Whether dot-prefixed entries are included.</param>
+    /// <param name="showHidden">Whether dot-prefixed and Darwin UF_HIDDEN entries are included.</param>
     /// <param name="children">The sorted child directories.</param>
     /// <param name="hasLinks">Whether visible links were encountered.</param>
     /// <param name="afterOpen">An optional action after opening the stream, used to test replacement races.</param>
@@ -44,7 +44,7 @@ internal static partial class UnixFolderDialogRootEntries
 
     /// <summary>Reads a snapshot that reports a missing parent as a failed enumeration.</summary>
     /// <param name="folder">The directory to enumerate.</param>
-    /// <param name="showHidden">Whether dot-prefixed entries are included.</param>
+    /// <param name="showHidden">Whether dot-prefixed and Darwin UF_HIDDEN entries are included.</param>
     /// <param name="children">The sorted child directories.</param>
     /// <param name="hasLinks">Whether visible links were encountered.</param>
     /// <param name="afterOpen">An optional action after opening the stream.</param>
@@ -228,8 +228,8 @@ internal static partial class UnixFolderDialogRootEntries
 
             var path = Path.Combine(folder, name);
             var classified = relative
-                ? TryAddRelative(descriptor, directory, folder, name, paths, ref hasLinks, afterLinkFollow)
-                : TryAdd(path, paths, ref hasLinks);
+                ? TryAddRelative(descriptor, directory, folder, name, paths, ref hasLinks, (showHidden, afterLinkFollow))
+                : TryAdd(path, showHidden, paths, ref hasLinks);
             if (!classified)
             {
                 return false;
@@ -251,11 +251,11 @@ internal static partial class UnixFolderDialogRootEntries
     /// <param name="name">The decoded child name.</param>
     /// <param name="paths">The collected directory paths.</param>
     /// <param name="hasLinks">Whether a visible link was observed.</param>
-    /// <param name="afterLinkFollow">Optional test action after resolving a link.</param>
+    /// <param name="options">The hidden-entry policy and optional test action after resolving a link.</param>
     /// <returns>Whether classification succeeded.</returns>
-    private static bool TryAddRelative(int descriptor, nint directory, string parent, string name, List<string> paths, ref bool hasLinks, Action<string>? afterLinkFollow)
+    private static bool TryAddRelative(int descriptor, nint directory, string parent, string name, List<string> paths, ref bool hasLinks, (bool ShowHidden, Action<string>? AfterLinkFollow) options)
     {
-        if (!UnixFolderSnapshotIdentity.TryClassify(descriptor, directory, parent, name, out var isDirectory, out var isLink, afterLinkFollow))
+        if (!UnixFolderSnapshotIdentity.TryClassify(descriptor, directory, parent, name, out var isDirectory, out var isLink, options))
         {
             return false;
         }
@@ -286,15 +286,22 @@ internal static partial class UnixFolderDialogRootEntries
     }
 
     /// <summary>Adds a directory while preserving uncertainty from failed attribute reads.</summary>
+    /// <remarks>This unsupported-identity fallback is path-based and cannot detect parent replacement races.</remarks>
     /// <param name="path">The decoded entry path.</param>
+    /// <param name="showHidden">Whether hidden entries are included.</param>
     /// <param name="paths">The child directory list.</param>
     /// <param name="hasLinks">Whether a visible link was observed.</param>
     /// <returns>Whether the entry was classified or disappeared.</returns>
-    private static bool TryAdd(string path, List<string> paths, ref bool hasLinks)
+    private static bool TryAdd(string path, bool showHidden, List<string> paths, ref bool hasLinks)
     {
         try
         {
             var attributes = File.GetAttributes(path);
+            if (OperatingSystem.IsMacOS() && !showHidden && (attributes & FileAttributes.Hidden) != 0)
+            {
+                return true;
+            }
+
             var link = (attributes & FileAttributes.ReparsePoint) != 0;
             hasLinks |= link;
             if (link && (attributes & FileAttributes.Directory) == 0)

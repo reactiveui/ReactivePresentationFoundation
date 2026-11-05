@@ -6,6 +6,9 @@ namespace RPF.Platform;
 /// <summary>Compares and classifies entries relative to an open directory stream.</summary>
 internal static partial class UnixFolderSnapshotIdentity
 {
+    /// <summary>The Darwin flag requesting that an entry be hidden in a GUI.</summary>
+    internal const uint DarwinHidden = 0x00008000;
+
     /// <summary>The file type bit mask.</summary>
     private const ushort TypeMask = 0xf000;
 
@@ -22,9 +25,9 @@ internal static partial class UnixFolderSnapshotIdentity
     /// <param name="name">The strictly decoded child name.</param>
     /// <param name="isDirectory">Whether it resolves to a directory.</param>
     /// <param name="isLink">Whether the entry itself is a link.</param>
-    /// <param name="afterLinkFollow">Optional test action after resolving a link.</param>
+    /// <param name="options">The hidden-entry policy and optional test action after resolving a link.</param>
     /// <returns>Whether the entry was classified or disappeared.</returns>
-    internal static bool TryClassify(int descriptor, nint directory, string parent, string name, out bool isDirectory, out bool isLink, Action<string>? afterLinkFollow = null)
+    internal static bool TryClassify(int descriptor, nint directory, string parent, string name, out bool isDirectory, out bool isLink, (bool ShowHidden, Action<string>? AfterLinkFollow) options)
     {
         isDirectory = false;
         isLink = false;
@@ -35,9 +38,14 @@ internal static partial class UnixFolderSnapshotIdentity
                 return IsGone(error, followingLink: false);
             }
 
+            if (!IsVisible(entry, options.ShowHidden))
+            {
+                return true;
+            }
+
             isLink = (entry.Mode & TypeMask) == LinkType;
             var mode = entry.Mode;
-            if (isLink && !TryFollowLink(directory, parent, name, entry, afterLinkFollow, out mode, out error))
+            if (isLink && !TryFollowLink(directory, parent, name, entry, options.AfterLinkFollow, out mode, out error))
             {
                 return IsGone(error, followingLink: true);
             }
@@ -55,6 +63,12 @@ internal static partial class UnixFolderSnapshotIdentity
         }
     }
 
+    /// <summary>Tests visibility using the entry's own flags, before any link target is read.</summary>
+    /// <param name="entry">The no-follow metadata.</param>
+    /// <param name="showHidden">Whether hidden entries are included.</param>
+    /// <returns>Whether the entry is visible.</returns>
+    internal static bool IsVisible(in EntryMetadata entry, bool showHidden) => showHidden || (entry.Flags & DarwinHidden) == 0;
+
     /// <summary>Follows a link only while the stream still identifies its lexical parent.</summary>
     /// <param name="directory">The borrowed directory stream.</param>
     /// <param name="parent">The lexical parent path.</param>
@@ -64,7 +78,7 @@ internal static partial class UnixFolderSnapshotIdentity
     /// <param name="mode">The target's native mode.</param>
     /// <param name="error">The native error, or zero when the parent changed.</param>
     /// <returns>Whether the target type was read while the parent identity remained current.</returns>
-    private static bool TryFollowLink(nint directory, string parent, string name, EntryMetadata entry, Action<string>? afterLinkFollow, out ushort mode, out int error)
+    private static bool TryFollowLink(nint directory, string parent, string name, in EntryMetadata entry, Action<string>? afterLinkFollow, out ushort mode, out int error)
     {
         mode = 0;
         error = 0;
@@ -109,7 +123,7 @@ internal static partial class UnixFolderSnapshotIdentity
             : NativeMethods.FStatAtDarwin(descriptor, name, out result, flags);
         if (status == 0)
         {
-            metadata = new(result.Mode, unchecked((uint)result.Device), 0, result.Inode);
+            metadata = new(result.Mode, unchecked((uint)result.Device), 0, result.Inode, result.Flags);
             error = 0;
             return true;
         }
@@ -141,7 +155,7 @@ internal static partial class UnixFolderSnapshotIdentity
             return false;
         }
 
-        metadata = new(result.Mode, result.DeviceMajor, result.DeviceMinor, result.Inode);
+        metadata = new(result.Mode, result.DeviceMajor, result.DeviceMinor, result.Inode, 0);
         error = 0;
         var required = !follow && (result.Mode & TypeMask) == LinkType ? fields : Type;
         return (result.Mask & required) == required;
@@ -166,7 +180,8 @@ internal static partial class UnixFolderSnapshotIdentity
     /// <param name="DeviceMajor">The device or major number.</param>
     /// <param name="DeviceMinor">The minor number on Linux.</param>
     /// <param name="Inode">The inode number.</param>
-    private readonly record struct EntryMetadata(ushort Mode, uint DeviceMajor, uint DeviceMinor, ulong Inode);
+    /// <param name="Flags">The Darwin BSD flags, or zero on Linux.</param>
+    internal readonly record struct EntryMetadata(ushort Mode, uint DeviceMajor, uint DeviceMinor, ulong Inode, uint Flags);
 
     /// <summary>Native Darwin descriptor-relative metadata operations.</summary>
     private static partial class NativeMethods

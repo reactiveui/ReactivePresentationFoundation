@@ -122,6 +122,39 @@ internal static partial class UnixFolderSnapshotIdentity
         return stream.Device == current.Device && stream.Inode == current.Inode ? Match.Current : Match.Changed;
     }
 
+    /// <summary>The prefix of Darwin's 64-bit-inode stat structure.</summary>
+    [StructLayout(LayoutKind.Explicit, Size = 256)]
+    internal readonly record struct DarwinStat
+    {
+        /// <summary>The containing device.</summary>
+        [FieldOffset(0)]
+        private readonly int _device;
+
+        /// <summary>The file type and mode.</summary>
+        [FieldOffset(4)]
+        private readonly ushort _mode;
+
+        /// <summary>The inode.</summary>
+        [FieldOffset(8)]
+        private readonly ulong _inode;
+
+        /// <summary>The BSD user flags, at the LP64 stat64 offset on Intel and ARM.</summary>
+        [FieldOffset(116)]
+        private readonly uint _flags;
+
+        /// <summary>Gets the BSD user flags.</summary>
+        internal uint Flags => _flags;
+
+        /// <summary>Gets the containing device.</summary>
+        internal int Device => _device;
+
+        /// <summary>Gets the file type and mode.</summary>
+        internal ushort Mode => _mode;
+
+        /// <summary>Gets the inode.</summary>
+        internal ulong Inode => _inode;
+    }
+
     /// <summary>The fields needed from Linux's 256-byte statx structure.</summary>
     [StructLayout(LayoutKind.Explicit, Size = 256)]
     private readonly struct LinuxStatx
@@ -160,32 +193,6 @@ internal static partial class UnixFolderSnapshotIdentity
 
         /// <summary>Gets the device minor number.</summary>
         internal uint DeviceMinor => _deviceMinor;
-    }
-
-    /// <summary>The prefix of Darwin's 64-bit-inode stat structure.</summary>
-    [StructLayout(LayoutKind.Explicit, Size = 256)]
-    private readonly struct DarwinStat
-    {
-        /// <summary>The containing device.</summary>
-        [FieldOffset(0)]
-        private readonly int _device;
-
-        /// <summary>The file type and mode.</summary>
-        [FieldOffset(4)]
-        private readonly ushort _mode;
-
-        /// <summary>The inode.</summary>
-        [FieldOffset(8)]
-        private readonly ulong _inode;
-
-        /// <summary>Gets the containing device.</summary>
-        internal int Device => _device;
-
-        /// <summary>Gets the file type and mode.</summary>
-        internal ushort Mode => _mode;
-
-        /// <summary>Gets the inode.</summary>
-        internal ulong Inode => _inode;
     }
 
     /// <summary>Native directory identity operations.</summary>
