@@ -93,13 +93,14 @@ public sealed class KeyboardNavigationTests
     [Test]
     public async Task TabIndexAndIsTabStopSelectStableOrder()
     {
-        var root = new Window();
+        var root = new StackPanel();
+        KeyboardNavigation.SetTabNavigation(root, KeyboardNavigationMode.Cycle);
         var panel = new StackPanel();
         var late = new Button { TabIndex = LateIndex };
         var first = new Button { TabIndex = FirstIndex };
         var skipped = new Button { TabIndex = -1, IsTabStop = false };
         var middle = new Button { TabIndex = MiddleIndex };
-        root.Content = panel;
+        _ = root.Children.Add(panel);
         _ = panel.Children.Add(late);
         _ = panel.Children.Add(first);
         _ = panel.Children.Add(skipped);
@@ -330,14 +331,15 @@ public sealed class KeyboardNavigationTests
     /// <returns>The fixture.</returns>
     private static GroupFixture CreateGroup(KeyboardNavigationMode mode)
     {
-        var root = new Window();
+        var root = new StackPanel();
+        KeyboardNavigation.SetTabNavigation(root, KeyboardNavigationMode.Cycle);
         var panel = new StackPanel();
         var before = new Button();
         var group = new StackPanel();
         var first = new Button();
         var last = new Button();
         var after = new Button();
-        root.Content = panel;
+        _ = root.Children.Add(panel);
         _ = panel.Children.Add(before);
         _ = panel.Children.Add(group);
         _ = panel.Children.Add(after);
@@ -385,5 +387,5 @@ public sealed class KeyboardNavigationTests
     /// <param name="First">The first group target.</param>
     /// <param name="Last">The last group target.</param>
     /// <param name="After">The target after the group.</param>
-    private sealed record GroupFixture(Window Root, Button Before, Button First, Button Last, Button After);
+    private sealed record GroupFixture(StackPanel Root, Button Before, Button First, Button Last, Button After);
 }

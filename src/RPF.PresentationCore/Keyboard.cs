@@ -355,8 +355,10 @@ public static class Keyboard
     {
         try
         {
+            // Once acquisition starts, eligibility changes from its routed callbacks
+            // belong to the queued input-priority reevaluation, like later mutations.
             if (element is not null && IsCurrentNotification(element, true, generation) &&
-                (!GetPublishedKeyboardFocus(element) || !CanFocus(element)) && IsCurrentNotification(element, true, generation))
+                (!GetPublishedKeyboardFocus(element) || (_acquiredFocusGeneration != generation && !CanFocus(element))) && IsCurrentNotification(element, true, generation))
             {
                 _ = Focus(null);
             }
@@ -451,13 +453,6 @@ public static class Keyboard
             return;
         }
 
-        if (focused)
-        {
-            // A redirect inside Got must be able to publish this element's Lost.
-            // A redirect before Got must not create an orphan Lost notification.
-            _acquiredFocusGeneration = generation;
-        }
-
         try
         {
             element.RaiseEvent(new KeyboardFocusChangedEventArgs(PrimaryDevice, Environment.TickCount, oldFocus, newFocus)
@@ -466,6 +461,13 @@ public static class Keyboard
             });
             if (CanContinueNotification(element, focused, generation))
             {
+                if (focused)
+                {
+                    // A redirect inside Got must publish Lost; a redirect or
+                    // eligibility change during PreviewGot has not acquired focus.
+                    _acquiredFocusGeneration = generation;
+                }
+
                 element.RaiseEvent(new KeyboardFocusChangedEventArgs(PrimaryDevice, Environment.TickCount, oldFocus, newFocus)
                 {
                     RoutedEvent = focused ? UIElement.GotKeyboardFocusEvent : UIElement.LostKeyboardFocusEvent,

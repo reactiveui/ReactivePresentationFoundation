@@ -186,18 +186,29 @@ public sealed class KeyboardEligibilityTests
     }
 
     /// <summary>An acquired focus invalidated by its Got callback remains selected until queued recovery runs.</summary>
+    /// <param name="change">The property invalidated by the acquisition callback.</param>
     /// <returns>A task representing the asynchronous test.</returns>
     [Test]
-    public async Task GotFocusEligibilityChangeWaitsForDispatcher()
+    [Arguments("Disabled")]
+    [Arguments("Hidden")]
+    [Arguments("Collapsed")]
+    [Arguments("Focusable")]
+    public async Task GotFocusEligibilityChangeWaitsForDispatcher(string change)
     {
         var child = new UIElement { Focusable = true };
         var parent = new Border { Focusable = true, Child = child };
         IInputElement? result;
         IInputElement? selected;
+        var lost = 0;
+        bool focusedBeforePump;
+        int lostBeforePump;
         try
         {
-            child.AddHandler(UIElement.GotKeyboardFocusEvent, (_, _) => child.IsEnabled = false);
+            child.AddHandler(UIElement.GotKeyboardFocusEvent, (_, _) => ChangeEligibility(child, change, false));
+            child.AddHandler(UIElement.LostKeyboardFocusEvent, (_, _) => lost++);
             result = Keyboard.Focus(child);
+            focusedBeforePump = child.IsKeyboardFocused && ReferenceEquals(Keyboard.FocusedElement, child);
+            lostBeforePump = lost;
             child.Dispatcher.Pump();
             selected = Keyboard.FocusedElement;
         }
@@ -207,7 +218,41 @@ public sealed class KeyboardEligibilityTests
         }
 
         await Assert.That(result).IsSameReferenceAs(child);
+        await Assert.That(focusedBeforePump).IsTrue();
+        await Assert.That(lostBeforePump).IsEqualTo(0);
         await Assert.That(selected).IsSameReferenceAs(parent);
+    }
+
+    /// <summary>An ineligible target rejected during preview must not acquire routed focus.</summary>
+    /// <returns>A task representing the asynchronous assertions.</returns>
+    [Test]
+    public async Task PreviewEligibilityChangeRejectsUnacquiredFocus()
+    {
+        var child = new UIElement { Focusable = true };
+        var routedEvents = 0;
+        IInputElement? result;
+        IInputElement? selected;
+        bool childFocused;
+        try
+        {
+            child.AddHandler(Keyboard.PreviewGotKeyboardFocusEvent, (_, _) => child.IsEnabled = false);
+            child.AddHandler(Keyboard.GotKeyboardFocusEvent, (_, _) => routedEvents++);
+            child.AddHandler(Keyboard.LostKeyboardFocusEvent, (_, _) => routedEvents++);
+            result = Keyboard.Focus(child);
+            child.Dispatcher.Pump();
+            selected = Keyboard.FocusedElement;
+            childFocused = child.IsKeyboardFocused;
+        }
+        finally
+        {
+            _ = Keyboard.Focus(null);
+            child.Dispatcher.Pump();
+        }
+
+        await Assert.That(result).IsNull();
+        await Assert.That(selected).IsNull();
+        await Assert.That(childFocused).IsFalse();
+        await Assert.That(routedEvents).IsEqualTo(0);
     }
 
     /// <summary>Changes or restores the selected eligibility property.</summary>
