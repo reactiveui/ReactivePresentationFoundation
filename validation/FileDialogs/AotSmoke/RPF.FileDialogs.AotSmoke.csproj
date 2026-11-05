@@ -24,4 +24,5 @@
       <Reference Remove="@(Reference)" Condition="'%(Reference.Filename)' == 'WindowsBase' And $([System.String]::Copy('%(Reference.RootDir)%(Reference.Directory)').Contains('microsoft.netcore.app.ref'))" />
     </ItemGroup>
   </Target>
+  <Import Project="StrictAotAnalysis.targets" />
 </Project>

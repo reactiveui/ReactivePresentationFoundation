@@ -6,6 +6,7 @@
     <RPFEnableRuntimeRegistrationGenerator>false</RPFEnableRuntimeRegistrationGenerator>
   </PropertyGroup>
   <ItemGroup>
+    <None Include="../FileDialogs/AotSmoke/StrictAotAnalysis.targets" Link="StrictAotAnalysis.targets" CopyToOutputDirectory="PreserveNewest" />
     <ProjectReference Include="../../src/RPF.Aot.Generators/RPF.Aot.Generators.csproj" />
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
     <PackageReference Include="TUnit" />

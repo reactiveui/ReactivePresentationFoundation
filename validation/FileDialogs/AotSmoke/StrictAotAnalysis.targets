@@ -1,0 +1,10 @@
+<Project>
+  <!-- ILC can leave an object behind after failing strict analysis. Recheck it on
+       every strict publish rather than treating it as a successful compilation. -->
+  <Target Name="RequireFreshStrictAotAnalysis"
+          BeforeTargets="IlcCompile"
+          DependsOnTargets="ComputeIlcCompileInputs"
+          Condition="'$(PublishAot)' == 'true' and '$(IlcTreatWarningsAsErrors)' == 'true'">
+    <Delete Files="@(ManagedBinary->'%(IlcOutputFile)')" />
+  </Target>
+</Project>
