@@ -14,8 +14,16 @@ namespace System.Windows.Documents;
 /// <remarks>
 /// Registered package-backed fixed pages use the validated restrictive materializer. Loose filesystem and basic HTTP XAML
 /// sources use generic restrictive parsing, including filesystem-supported UNC locations. Restrictive and normal dictionaries
-/// support registered package and loose filesystem XAML sources. HTTP authentication, cookies, user agent and nested HTTP
-/// dictionaries remain incomplete. Registered package streams are disposed on failed conversion, and disposal exceptions
+/// support registered package, loose filesystem and HTTP(S) XAML sources, including nested sources subject to package
+/// boundaries. Restrictive parsing blocks implicitly allowed MediaElement types by default; trusted types can override
+/// the filter and the WPF navigation-type compatibility switch can opt out. Other navigation-type implementations and
+/// restrictive URI filtering remain incomplete.
+/// As in serviced WPF 10.0.13, an outer NullReferenceException from
+/// the page XAML loader returns null by default; setting the AppContext switch
+/// <c>Switch.System.Windows.Markup.OptOutOfNavigationTypeRestrictiveXamlBlock</c> before its first use opts out. Stream acquisition and disposal,
+/// and wrapped exceptions, are outside this guard. In particular, RPF propagates stream disposal failures even when WPF's
+/// page loader returns null. HTTPS runtime behavior is unverified; WPF HTTP authentication, cookies,
+/// user agent and zone-based default credentials remain incomplete. Registered package streams are disposed on failed conversion, and disposal exceptions
 /// propagate; WPF retains streams on the tested failure paths. Application-resource BAML decoding and HTML/XBAP conversion remain
 /// incomplete. Other source transports and BAML remain unsupported. The WPF application-level property and resource inheritance
 /// boundary is applied.

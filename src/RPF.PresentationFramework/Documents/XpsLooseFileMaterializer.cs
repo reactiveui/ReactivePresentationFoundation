@@ -30,8 +30,15 @@ internal static class XpsLooseFileMaterializer
     /// <param name="unsupportedBaml">The dictionary loader's external BAML rejection, when supplied.</param>
     /// <param name="isUnsafe">Whether the caller requires restrictive nodes and dictionary provenance.</param>
     /// <param name="requireDictionaryConverter">Whether dictionary converter registration is required.</param>
+    /// <param name="isPageContent">Whether the serviced WPF PageContent XAML failure policy applies.</param>
     /// <returns>The root object produced by the selected writer.</returns>
-    internal static object? Load(Uri source, Func<object?>? unsupportedMimeType = null, Func<object?>? unsupportedBaml = null, bool isUnsafe = true, bool requireDictionaryConverter = false)
+    internal static object? Load(
+        Uri source,
+        Func<object?>? unsupportedMimeType = null,
+        Func<object?>? unsupportedBaml = null,
+        bool isUnsafe = true,
+        bool requireDictionaryConverter = false,
+        bool isPageContent = false)
     {
         Uri requestUri = new(source.GetLeftPart(UriPartial.Path));
         using Stream stream = OpenLocalFile(requestUri);
@@ -53,15 +60,18 @@ internal static class XpsLooseFileMaterializer
             throw new NotSupportedException("Loose document sources support only local .xaml files.");
         }
 
-        return LoadStream(stream, source, isUnsafe);
+        return LoadStream(stream, source, isUnsafe, isPageContent);
     }
 
     /// <summary>Parses an owned-by-caller loose XAML stream using its original source URI.</summary>
     /// <param name="stream">The readable XAML stream.</param>
     /// <param name="source">The original source URI, including its query and fragment.</param>
     /// <param name="isUnsafe">Whether restrictive node loading is required.</param>
+    /// <param name="isPageContent">Whether the serviced WPF PageContent XAML failure policy applies.</param>
     /// <returns>The parsed root object.</returns>
-    internal static object? LoadStream(Stream stream, Uri source, bool isUnsafe = true)
+    [SuppressMessage("Design", "SST2401", Justification =
+        "Serviced WPF PageContent returns null for an outer NullReferenceException from its restrictive XAML loader unless the compatibility switch opts out.")]
+    internal static object? LoadStream(Stream stream, Uri source, bool isUnsafe = true, bool isPageContent = false)
     {
         try
         {
@@ -88,6 +98,12 @@ internal static class XpsLooseFileMaterializer
             Markup.XamlParseException wrapped = PresentationXamlErrors.Wrap(exception, null!, source);
             wrapped.BaseUri ??= source;
             throw wrapped;
+        }
+        catch (Exception exception) when (isPageContent && exception is NullReferenceException && !NavigationTypeRestrictionSwitch.OptOutOfNavigationTypeRestrictiveXamlBlock)
+        {
+            // Serviced WPF guards only the PageContent XAML loader, after request and MIME selection.
+            // Wrapped failures and the caller-owned response/stream disposal remain outside this policy.
+            return null;
         }
     }
 

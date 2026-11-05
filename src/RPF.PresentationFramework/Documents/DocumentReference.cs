@@ -11,9 +11,12 @@ namespace System.Windows.Documents;
 /// <remarks>
 /// Registered sources use schema validation and restrictive object construction. Loose filesystem and basic
 /// HTTP XAML sources use generic restrictive parsing, including filesystem-supported UNC locations.
-/// Restrictive and normal dictionaries support registered package and loose filesystem XAML sources.
-/// The application-level inheritance boundary is applied. HTTP authentication, cookies, user agent and nested HTTP
-/// dictionaries remain incomplete. Registered package streams are disposed on failed conversion, and disposal exceptions
+/// Restrictive and normal dictionaries support registered package, loose filesystem and HTTP(S) XAML sources,
+/// including nested dictionary sources subject to package boundaries. Restrictive parsing blocks implicitly allowed
+/// MediaElement types by default; trusted types can override the filter and the WPF navigation-type compatibility switch
+/// can opt out. Other navigation-type implementations and restrictive URI filtering remain incomplete. The application-level inheritance boundary is applied.
+/// HTTPS runtime behavior is unverified; WPF HTTP authentication, cookies, user agent and zone-based default credentials
+/// remain incomplete. Registered package streams are disposed on failed conversion, and disposal exceptions
 /// propagate; WPF retains streams on the tested failure paths. Application-resource BAML decoding and HTML/XBAP conversion remain
 /// incomplete. BAML and other document source transports are unsupported.
 /// </remarks>

@@ -1,0 +1,78 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+using System.Reflection;
+using System.Windows.Controls;
+using System.Xaml;
+using NodeReader = System.Xaml.XamlReader;
+
+namespace System.Windows.Markup.Tests;
+
+/// <summary>Checks navigation types in the restrictive XAML type policy.</summary>
+public sealed class RestrictiveXamlNodeReaderNavigationTests
+{
+    /// <summary>Blocks navigation types and derived types while retaining ordinary controls.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task DefaultPolicyBlocksNavigationTypesAndSubclasses()
+    {
+        using NodeReader reader = CreateReader([typeof(WebBrowser), typeof(MediaElement), typeof(DerivedMediaElement), typeof(Grid)]);
+
+        await Assert.That(ReadTypes(reader)).IsEquivalentTo(new[] { typeof(Grid) });
+    }
+
+    /// <summary>Trusted explicit policy takes precedence over the navigation restriction.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task TrustedPoliciesAllowNavigationTypes()
+    {
+        using NodeReader explicitType = CreateReader([typeof(MediaElement)], safeTypes: [typeof(MediaElement)]);
+        using NodeReader configuredName = CreateReader([typeof(MediaElement)], names: [typeof(MediaElement).FullName!]);
+        using NodeReader wildcard = CreateReader([typeof(MediaElement)], names: ["*"]);
+
+        await Assert.That(ReadTypes(explicitType)).IsEquivalentTo(new[] { typeof(MediaElement) });
+        await Assert.That(ReadTypes(configuredName)).IsEquivalentTo(new[] { typeof(MediaElement) });
+        await Assert.That(ReadTypes(wildcard)).IsEquivalentTo(new[] { typeof(MediaElement) });
+    }
+
+    /// <summary>Constructs a filter over the supplied object types.</summary>
+    /// <param name="types">Types to write into the input stream.</param>
+    /// <param name="names">Trusted configured type names.</param>
+    /// <param name="safeTypes">Trusted explicit types.</param>
+    /// <returns>The filtering reader.</returns>
+    private static NodeReader CreateReader(Type[] types, IEnumerable<string>? names = null, IEnumerable<Type>? safeTypes = null)
+    {
+        XamlSchemaContext schema = new();
+        XamlNodeList nodes = new(schema);
+        foreach (Type type in types)
+        {
+            nodes.Writer.WriteStartObject(schema.GetXamlType(type));
+            nodes.Writer.WriteEndObject();
+        }
+
+        nodes.Writer.Close();
+        Type readerType = typeof(XamlReader).Assembly.GetType("System.Windows.Markup.RestrictiveXamlNodeReader", true)!;
+        MethodInfo factory = readerType.GetMethod("Create", BindingFlags.Static | BindingFlags.NonPublic)!;
+        return (NodeReader)factory.Invoke(null, [nodes.GetReader(), safeTypes, names])!;
+    }
+
+    /// <summary>Collects object types retained by the filter.</summary>
+    /// <param name="reader">The reader to consume.</param>
+    /// <returns>The retained types.</returns>
+    private static Type[] ReadTypes(NodeReader reader)
+    {
+        List<Type> retained = [];
+        while (reader.Read())
+        {
+            if (reader.NodeType == XamlNodeType.StartObject)
+            {
+                retained.Add(reader.Type.UnderlyingType);
+            }
+        }
+
+        return [.. retained];
+    }
+
+    /// <summary>Provides a navigation-derived type in the implicit WPF namespace family.</summary>
+    public sealed class DerivedMediaElement : MediaElement;
+}

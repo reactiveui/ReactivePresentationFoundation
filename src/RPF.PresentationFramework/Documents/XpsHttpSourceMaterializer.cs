@@ -7,7 +7,7 @@ using MS.Internal;
 
 namespace System.Windows.Documents;
 
-/// <summary>Loads HTTP loose XAML responses through the shared restrictive parser.</summary>
+/// <summary>Opens HTTP sources and loads loose document XAML through the shared restrictive parser.</summary>
 /// <remarks>
 /// Responses are streamed while the owning response remains alive. WPF's request cookies,
 /// user agent and zone-based default credentials are not yet implemented.
@@ -41,14 +41,11 @@ internal static class XpsHttpSourceMaterializer
     /// <summary>Fetches and parses a loose source while retaining the original base URI.</summary>
     /// <param name="source">The original absolute source URI.</param>
     /// <param name="unsupportedMimeType">The caller's WPF unsupported-stream failure.</param>
+    /// <param name="isPageContent">Whether the serviced WPF PageContent XAML failure policy applies.</param>
     /// <returns>The parsed root object.</returns>
-    [SuppressMessage("Style", "SST1426", Justification = "SYSLIB0014 is a compiler diagnostic and cannot be suppressed by SuppressMessage; WPF requires the concrete HttpWebResponse.")]
-    internal static object? Load(Uri source, Func<object?> unsupportedMimeType)
+    internal static object? Load(Uri source, Func<object?> unsupportedMimeType, bool isPageContent = false)
     {
-#pragma warning disable SYSLIB0014 // WPF requires WebRequest's concrete HttpWebResponse on protocol errors.
-        WebRequest request = WebRequest.Create(source);
-#pragma warning restore SYSLIB0014
-        using WebResponse response = request.GetResponse();
+        using WebResponse response = OpenResponse(source);
         ContentType contentType = new(response.ContentType);
         bool useExtension = contentType.OriginalString.Length == 0 ||
             PlainTextMimeType.AreTypeAndSubTypeEqual(contentType, true) ||
@@ -60,7 +57,19 @@ internal static class XpsHttpSourceMaterializer
         }
 
         using Stream stream = response.GetResponseStream();
-        return XpsLooseFileMaterializer.LoadStream(stream, source);
+        return XpsLooseFileMaterializer.LoadStream(stream, source, isPageContent: isPageContent);
+    }
+
+    /// <summary>Opens an owned response while preserving WPF's concrete HTTP protocol failures.</summary>
+    /// <param name="source">The original absolute HTTP or HTTPS source URI.</param>
+    /// <returns>The response that the caller must dispose after consuming its stream.</returns>
+    [SuppressMessage("Style", "SST1426", Justification = "SYSLIB0014 is a compiler diagnostic and cannot be suppressed by SuppressMessage; WPF requires the concrete HttpWebResponse.")]
+    internal static WebResponse OpenResponse(Uri source)
+    {
+#pragma warning disable SYSLIB0014 // WPF requires WebRequest's concrete HttpWebResponse on protocol errors.
+        WebRequest request = WebRequest.Create(source);
+#pragma warning restore SYSLIB0014
+        return request.GetResponse();
     }
 
     /// <summary>Checks WPF's exact XAML and fixed-payload media types without parameters.</summary>

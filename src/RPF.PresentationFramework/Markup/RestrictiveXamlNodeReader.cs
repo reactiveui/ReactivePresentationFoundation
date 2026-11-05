@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 // Adapted from dotnet/wpf commit 4726a1a94599e1c2aa090f5326e2ca930f016c7d.
 // Licensed to the .NET Foundation under one or more agreements under the MIT license.
+using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Documents.DocumentStructures;
 using System.Xaml;
@@ -195,7 +196,9 @@ internal sealed class RestrictiveXamlNodeReader : System.Xaml.XamlReader, IXamlL
             return true;
         }
 
-        if (!IsImplicitlyAllowedType(type))
+        if (!IsImplicitlyAllowedType(type) ||
+            (!NavigationTypeRestrictionSwitch.OptOutOfNavigationTypeRestrictiveXamlBlock &&
+             (typeof(WebBrowser).IsAssignableFrom(type) || typeof(MediaElement).IsAssignableFrom(type))))
         {
             return false;
         }

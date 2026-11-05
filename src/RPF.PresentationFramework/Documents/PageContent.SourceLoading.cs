@@ -64,8 +64,8 @@ public sealed partial class PageContent
         if (source.IsFile || XpsHttpSourceMaterializer.IsHttpSource(source))
         {
             object? result = source.IsFile
-                ? XpsLooseFileMaterializer.Load(source, ThrowUnsupportedPageMimeType)
-                : XpsHttpSourceMaterializer.Load(source, ThrowUnsupportedPageMimeType);
+                ? XpsLooseFileMaterializer.Load(source, ThrowUnsupportedPageMimeType, isPageContent: true)
+                : XpsHttpSourceMaterializer.Load(source, ThrowUnsupportedPageMimeType, isPageContent: true);
             return result is null or FixedPage ? (FixedPage?)result : ThrowUnsupportedPageType(result.GetType());
         }
 

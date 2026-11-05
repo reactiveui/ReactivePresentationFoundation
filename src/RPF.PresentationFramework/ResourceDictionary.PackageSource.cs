@@ -5,6 +5,7 @@
 // Licensed to the .NET Foundation under one or more agreements under the MIT license.
 using System.IO;
 using System.IO.Packaging;
+using System.Net;
 using System.Windows.Documents;
 using System.Windows.Markup;
 using System.Windows.Navigation;
@@ -14,13 +15,16 @@ using MS.Internal;
 
 namespace System.Windows;
 
-/// <summary>Loads package and local file dictionaries with their originating reader policy.</summary>
+/// <summary>Loads package, local file and HTTP dictionaries with their originating reader policy.</summary>
 /// <remarks>
 /// Source conversion uses generic XAML rather than XPS schema validation. Active source cycles
 /// are rejected explicitly instead of reproducing WPF's process-terminating recursion on read-only packages.
 /// </remarks>
 public partial class ResourceDictionary
 {
+    /// <summary>The error for BAML loaded from an external source.</summary>
+    private const string ExternalBamlNavigationError = "Navigation to BAML outside of the application is not supported.";
+
     /// <summary>The XPS dictionary media type.</summary>
     private static readonly ContentType DictionaryMimeType = new("application/vnd.ms-package.xps-resourcedictionary+xml");
 
@@ -45,8 +49,8 @@ public partial class ResourceDictionary
     ];
 
     /// <summary>Loads generic XAML with the caller's reader policy without XPS schema preprocessing.</summary>
-    /// <param name="stream">The caller-owned package-part stream.</param>
-    /// <param name="source">The resolved pack URI.</param>
+    /// <param name="stream">The caller-owned source stream.</param>
+    /// <param name="source">The original resolved source URI.</param>
     /// <param name="isUnsafe">Whether restrictive nodes and dictionary provenance are required.</param>
     /// <returns>The materialized root object.</returns>
     private static object? LoadXamlSource(Stream stream, Uri source, bool isUnsafe)
@@ -111,7 +115,7 @@ public partial class ResourceDictionary
             Path.GetExtension(partUri.OriginalString).Equals(".xaml", StringComparison.OrdinalIgnoreCase);
     }
 
-    /// <summary>Preserves WPF's eager mutation ordering before resolving a file or package source.</summary>
+    /// <summary>Preserves WPF's eager mutation ordering before resolving a source.</summary>
     /// <param name="source">The nonempty URI already recorded by the Source setter.</param>
     private void LoadPackageSource(Uri source)
     {
@@ -123,10 +127,10 @@ public partial class ResourceDictionary
             ? XpsLooseFileMaterializer.Load(
                 resolved,
                 static () => null,
-                static () => throw new InvalidOperationException("Navigation to BAML outside of the application is not supported."),
+                static () => throw new InvalidOperationException(ExternalBamlNavigationError),
                 IsUnsafe,
                 requireDictionaryConverter: true)
-            : LoadRegisteredPackageSource(resolved);
+            : LoadNonFileSource(resolved);
 
         if (result is not ResourceDictionary loaded)
         {
@@ -135,6 +139,13 @@ public partial class ResourceDictionary
 
         AdoptPackageSource(loaded);
     }
+
+    /// <summary>Dispatches a non-file dictionary source to its transport.</summary>
+    /// <param name="resolved">The resolved source URI.</param>
+    /// <returns>The materialized root, or null when no converter applies.</returns>
+    private object? LoadNonFileSource(Uri resolved) => XpsHttpSourceMaterializer.IsHttpSource(resolved)
+        ? LoadHttpSource(resolved)
+        : LoadRegisteredPackageSource(resolved);
 
     /// <summary>Resolves URI-backed sources without changing the receiver's base URI.</summary>
     /// <param name="source">The source selected for loading.</param>
@@ -162,6 +173,36 @@ public partial class ResourceDictionary
         XpsLoadingContext.EnforcePackageRelativeUri(_baseUri, ResolveSourceUri(source));
     }
 
+    /// <summary>Converts an HTTP response while retaining its original parser URI and reader policy.</summary>
+    /// <param name="resolved">The original absolute URI after package-boundary enforcement.</param>
+    /// <returns>The materialized root, or null when no supported converter applies.</returns>
+    private object? LoadHttpSource(Uri resolved)
+    {
+        using WebResponse response = XpsHttpSourceMaterializer.OpenResponse(resolved);
+        using Stream stream = response.GetResponseStream();
+        if (!ResourceDictionaryConverterState.IsInitialized)
+        {
+            return null;
+        }
+
+        ContentType contentType = new(response.ContentType);
+        string extension = Path.GetExtension(response.ResponseUri.AbsolutePath);
+        bool emptyContentType = contentType.OriginalString.Length == 0;
+        bool useExtension = emptyContentType ||
+            PlainTextMimeType.AreTypeAndSubTypeEqual(contentType, true) ||
+            BinaryMimeType.AreTypeAndSubTypeEqual(contentType, true);
+        if (BamlMimeType.AreTypeAndSubTypeEqual(contentType, true) ||
+            (emptyContentType && extension.Equals(".baml", StringComparison.OrdinalIgnoreCase)))
+        {
+            throw new InvalidOperationException(ExternalBamlNavigationError);
+        }
+
+        return HasXamlSourceConverter(response.ContentType) ||
+            (useExtension && extension.Equals(".xaml", StringComparison.OrdinalIgnoreCase))
+            ? LoadXamlSource(stream, resolved, IsUnsafe)
+            : null;
+    }
+
     /// <summary>Converts a registered package response using its MIME type and the dictionary's reader policy.</summary>
     /// <param name="resolved">The absolute source URI after package-boundary enforcement.</param>
     /// <returns>The materialized root, or null when no XAML converter applies.</returns>
@@ -169,7 +210,7 @@ public partial class ResourceDictionary
     {
         if (!resolved.Scheme.Equals(PackUriHelper.UriSchemePack, StringComparison.OrdinalIgnoreCase))
         {
-            throw new NotSupportedException("Dictionary sources support only local .xaml files and registered package-backed XAML parts.");
+            throw new NotSupportedException("Dictionary sources support only local .xaml files, HTTP(S) XAML responses and registered package-backed XAML parts.");
         }
 
         Uri packageUri = PackUriHelper.GetPackageUri(resolved);
@@ -205,7 +246,7 @@ public partial class ResourceDictionary
         if (BamlMimeType.AreTypeAndSubTypeEqual(new(part.ContentType), true) &&
             (IsUnsafe || !PackUriHelper.GetPackageUri(resolved).Scheme.Equals("application", StringComparison.OrdinalIgnoreCase)))
         {
-            throw new InvalidOperationException("Navigation to BAML outside of the application is not supported.");
+            throw new InvalidOperationException(ExternalBamlNavigationError);
         }
 
         return HasXamlSourceConverter(part.ContentType) || (!IsUnsafe && HasXamlExtensionFallback(part.ContentType, partUri))

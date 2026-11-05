@@ -41,7 +41,7 @@ internal static class XpsFixedPageMaterializer
     /// <returns>The materialized fixed page, or null if no root object was produced.</returns>
     internal static FixedPage? Load(Package package, Uri packageUri, Uri partUri, Uri? parentUri)
     {
-        object? result = LoadFixedPayload(package, packageUri, partUri, parentUri, "application/vnd.ms-package.xps-fixedpage+xml");
+        object? result = LoadFixedPayload(package, packageUri, partUri, parentUri, "application/vnd.ms-package.xps-fixedpage+xml", true);
         return result is null or FixedPage ? (FixedPage?)result : ThrowUnsupportedPageType(result.GetType());
     }
 
@@ -69,8 +69,9 @@ internal static class XpsFixedPageMaterializer
     /// <param name="partUri">The fixed payload location.</param>
     /// <param name="parentUri">The referring part URI.</param>
     /// <param name="contentType">The exact MIME type required by this internal entry point.</param>
+    /// <param name="isPageContent">Whether the serviced WPF PageContent XAML failure policy applies.</param>
     /// <returns>The root object.</returns>
-    private static object? LoadFixedPayload(Package package, Uri packageUri, Uri partUri, Uri? parentUri, string contentType)
+    private static object? LoadFixedPayload(Package package, Uri packageUri, Uri partUri, Uri? parentUri, string contentType, bool isPageContent = false)
     {
         ArgumentNullException.ThrowIfNull(package);
         Uri absolutePartUri = PackUriHelper.Create(packageUri, partUri);
@@ -89,15 +90,8 @@ internal static class XpsFixedPageMaterializer
         try
         {
             PackagePart part = package.GetPart(partUri);
-            XpsPartPolicy policy = XpsPartPolicy.Create(part.ContentType);
-            ContentType expected = new(contentType);
-            if (!expected.AreTypeAndSubTypeEqual(new(part.ContentType)))
-            {
-                throw new FileFormatException(XpsValidationMessages.UnsupportedMimeType);
-            }
-
-            XpsFixedPayloadRelationshipValidator.Validate(package, packageUri, partUri, part.ContentType);
-            return LoadValidatedPart(package, packageUri, partUri, absolutePartUri, part, policy);
+            using Stream stream = part.GetStream(FileMode.Open, FileAccess.Read);
+            return LoadValidatedPart(package, packageUri, partUri, absolutePartUri, part, stream, new(contentType, isPageContent));
         }
         finally
         {
@@ -111,18 +105,52 @@ internal static class XpsFixedPageMaterializer
     /// <param name="partUri">The fixed-page part location.</param>
     /// <param name="absolutePartUri">The full pack URI used by object URI contexts.</param>
     /// <param name="part">The source package part.</param>
-    /// <param name="policy">The fixed payload schema policy.</param>
+    /// <param name="stream">The caller-owned source stream.</param>
+    /// <param name="options">The expected content type and PageContent failure policy.</param>
     /// <returns>The materialized root object.</returns>
-    private static object? LoadValidatedPart(Package package, Uri packageUri, Uri partUri, Uri absolutePartUri, PackagePart part, XpsPartPolicy policy)
+    [SuppressMessage("Design", "SST2401", Justification =
+        "Serviced WPF PageContent returns null for an outer NullReferenceException from its restrictive XAML loader unless the compatibility switch opts out.")]
+    private static object? LoadValidatedPart(Package package, Uri packageUri, Uri partUri, Uri absolutePartUri, PackagePart part, Stream stream, LoadOptions options)
     {
-        XpsRequiredResourceSet? resources = policy.HasRequiredResources ? XpsRequiredResourceSet.Create(package, packageUri, partUri) : null;
-        XpsUriReferenceValidator references = XpsUriReferenceValidator.Create(policy, resources);
-        using Stream stream = part.GetStream(FileMode.Open, FileAccess.Read);
-        using XmlReader source = XpsXmlSourceReader.CreateSource(stream);
-        using XmlReader compatibility = XmlCompatibilityReader.CreateCompatibleReader(source, [policy.RootNamespace, ResourceKeyNamespace]);
-        using XmlReader schema = XmlReader.Create(compatibility, policy.CreateSchemaSettings());
-        using XmlReader validated = XpsRootUriReader.Create(schema, policy, packageUri, partUri, references);
-        object? result = MaterializeXml(validated, absolutePartUri);
+        XmlReader? source = null;
+        XmlReader? compatibility = null;
+        XmlReader? schema = null;
+        XmlReader? validated = null;
+        object? result;
+        try
+        {
+            XpsPartPolicy policy = XpsPartPolicy.Create(part.ContentType);
+            ContentType expected = new(options.ContentType);
+            if (!expected.AreTypeAndSubTypeEqual(new(part.ContentType)))
+            {
+                throw new FileFormatException(XpsValidationMessages.UnsupportedMimeType);
+            }
+
+            XpsFixedPayloadRelationshipValidator.Validate(package, packageUri, partUri, part.ContentType);
+            XpsRequiredResourceSet? resources = policy.HasRequiredResources ? XpsRequiredResourceSet.Create(package, packageUri, partUri) : null;
+            XpsUriReferenceValidator references = XpsUriReferenceValidator.Create(policy, resources);
+            source = XpsXmlSourceReader.CreateSource(stream);
+            compatibility = XmlCompatibilityReader.CreateCompatibleReader(source, [policy.RootNamespace, ResourceKeyNamespace]);
+            schema = XmlReader.Create(compatibility, policy.CreateSchemaSettings());
+            validated = XpsRootUriReader.Create(schema, policy, packageUri, partUri, references);
+            result = MaterializeXml(validated, absolutePartUri);
+        }
+        catch (Exception exception) when (options.IsPageContent && exception is NullReferenceException && !NavigationTypeRestrictionSwitch.OptOutOfNavigationTypeRestrictiveXamlBlock)
+        {
+            // Serviced WPF guards only the PageContent validating loader; acquiring and disposing
+            // its caller-owned package stream and validating the loaded root remain outside the guard.
+            return null;
+        }
+        finally
+        {
+            // The source reader owns the package stream. Keep all reader disposal outside the guard,
+            // preserving reverse-order cleanup even when an inner reader's Dispose throws.
+            using XmlReader? sourceToDispose = source;
+            using XmlReader? compatibilityToDispose = compatibility;
+            using XmlReader? schemaToDispose = schema;
+            using XmlReader? validatedToDispose = validated;
+        }
+
         if (result is DependencyObject dependencyObject)
         {
             dependencyObject.SetValue(BaseUriHelper.BaseUriProperty, absolutePartUri);
@@ -166,4 +194,9 @@ internal static class XpsFixedPageMaterializer
     [SuppressMessage("Design", "SST2409", Justification = "Pinned WPF PageContent._LoadPageImpl throws ApplicationException for an unexpected root type.")]
     private static FixedPage? ThrowUnsupportedPageType(Type resultType) =>
         throw new ApplicationException(string.Format(CultureInfo.CurrentCulture, UnsupportedPageFormat, resultType));
+
+    /// <summary>Specifies the content type and exception policy for a fixed-payload load.</summary>
+    /// <param name="ContentType">The expected content type.</param>
+    /// <param name="IsPageContent">Whether the PageContent exception policy applies.</param>
+    private readonly record struct LoadOptions(string ContentType, bool IsPageContent);
 }

@@ -204,9 +204,20 @@ internal class WpfXamlType : XamlType, IXamlRegisteredConverter
     private XamlMember FindClrMember(string name, bool skipReadOnlyCheck)
     {
         XamlMember reflected = base.LookupMember(name, skipReadOnlyCheck);
-        return reflected?.UnderlyingMember is PropertyInfo property && property.DeclaringType == typeof(RichTextBox) && name == nameof(RichTextBox.Document)
-            ? CacheMember(_members, name, new WpfRichTextBoxDocumentMember(property, SchemaContext))
-            : reflected ?? CacheMember(_members, name, WpfKnownTypes.GetRuntimeContentMember(this, name) ?? WpfKnownTypes.GetRuntimeClrMember(this, name));
+        if (reflected?.UnderlyingMember is PropertyInfo property)
+        {
+            if (property.DeclaringType == typeof(RichTextBox) && name == nameof(RichTextBox.Document))
+            {
+                return CacheMember(_members, name, new WpfRichTextBoxDocumentMember(property, SchemaContext));
+            }
+
+            if (property.DeclaringType == typeof(ResourceDictionary) && name == nameof(ResourceDictionary.Source))
+            {
+                return CacheMember(_members, name, new WpfResourceDictionarySourceMember(property, SchemaContext));
+            }
+        }
+
+        return reflected ?? CacheMember(_members, name, WpfKnownTypes.GetRuntimeContentMember(this, name) ?? WpfKnownTypes.GetRuntimeClrMember(this, name));
     }
 
     /// <summary>Builds a WPF member wrapper for a registered dependency property.</summary>
