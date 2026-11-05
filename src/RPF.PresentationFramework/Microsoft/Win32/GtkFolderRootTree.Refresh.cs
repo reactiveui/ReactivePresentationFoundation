@@ -82,6 +82,7 @@ internal sealed partial class GtkFolderRootTree
             }
         }
 
+        DrainBackgroundRetries();
         DrainLinkRescans();
         DrainFolderRescans();
         FlushPreparedSnapshots();
@@ -116,20 +117,39 @@ internal sealed partial class GtkFolderRootTree
     /// <summary>Moves due retries into the coalesced invalidation queue.</summary>
     private void QueueDueRetries()
     {
-        var now = Environment.TickCount64;
-        List<string> due = [];
-        foreach (var entry in _retryAt)
+        foreach (var folder in TakeDueRetries(_retryAt, int.MaxValue))
         {
-            if (entry.Value <= now)
+            QueueInvalidation(folder);
+        }
+
+        foreach (var folder in TakeDueRetries(_foregroundSnapshotRetryAt, int.MaxValue))
+        {
+            QueueInvalidation(folder);
+        }
+    }
+
+    /// <summary>Retries periodic snapshots and background watch preparations with bounded work.</summary>
+    private void DrainBackgroundRetries()
+    {
+        foreach (var folder in TakeDueRetries(_periodicSnapshotRetryAt, RescanBatchSize))
+        {
+            if (_loaded.Contains(folder) && TryFindLoadedFolder(folder, out _))
             {
-                due.Add(entry.Key);
+                ProcessFolder(folder, periodic: true);
             }
         }
 
-        foreach (var folder in due)
+        if (_monitor is null)
         {
-            _ = _retryAt.Remove(folder);
-            QueueInvalidation(folder);
+            return;
+        }
+
+        foreach (var folder in TakeDueRetries(_backgroundWatchRetryAt, RescanBatchSize))
+        {
+            if (_loaded.Contains(folder))
+            {
+                _watches.Request(folder, _monitor);
+            }
         }
     }
 
@@ -151,10 +171,20 @@ internal sealed partial class GtkFolderRootTree
 
     /// <summary>Starts monitoring before scanning and retries transient failures.</summary>
     /// <param name="folder">The folder path.</param>
-    private void ProcessFolder(string folder)
+    /// <param name="periodic">Whether the scan is background periodic work.</param>
+    private void ProcessFolder(string folder, bool periodic = false)
     {
         EnsureRootParentWatch();
-        _ = _snapshotPending.Add(folder);
+        if (periodic)
+        {
+            _ = _snapshotPending.TryAdd(folder, true);
+        }
+        else
+        {
+            _snapshotPending[folder] = false;
+        }
+
+        _ = _periodicSnapshotRetryAt.Remove(folder);
         _ = _watchReady.Remove(folder);
         if (_monitor is null)
         {
@@ -232,15 +262,15 @@ internal sealed partial class GtkFolderRootTree
         }
 
         _deferredUnwatch.Clear();
-        foreach (var folder in _deferredExpansions)
+        foreach (var (folder, periodic) in _deferredSnapshotRequests)
         {
             if (_loaded.Contains(folder))
             {
-                ProcessFolder(folder);
+                ProcessFolder(folder, periodic);
             }
         }
 
-        _deferredExpansions.Clear();
+        _deferredSnapshotRequests.Clear();
         if (!_snapshotNeedsSelection)
         {
             return;
@@ -262,17 +292,20 @@ internal sealed partial class GtkFolderRootTree
 
         if (!current)
         {
-            _ = _deferredExpansions.Add(result.Folder);
+            _ = _deferredSnapshotRequests.TryAdd(result.Folder, result.Periodic);
             return;
         }
 
         result.Error?.Throw();
         if (!result.Success)
         {
-            _ = _retryAt.TryAdd(result.Folder, Environment.TickCount64 + RetryDelayMilliseconds);
+            var retries = result.Periodic ? _periodicSnapshotRetryAt : _foregroundSnapshotRetryAt;
+            _ = retries.TryAdd(result.Folder, Environment.TickCount64 + RetryDelayMilliseconds);
             return;
         }
 
+        _ = _periodicSnapshotRetryAt.Remove(result.Folder);
+        _ = _foregroundSnapshotRetryAt.Remove(result.Folder);
         UpdateLinkParent(result.Folder, result.HasLinks);
 
         var previous = _synchronizing;
@@ -383,18 +416,10 @@ internal sealed partial class GtkFolderRootTree
         ForgetLinkParents(folder);
         var prefix = Path.EndsInDirectorySeparator(folder) ? folder : $"{folder}{Path.DirectorySeparatorChar}";
         _ = _loaded.RemoveWhere(path => string.Equals(path, folder, StringComparison.Ordinal) || path.StartsWith(prefix, StringComparison.Ordinal));
-        List<string> retries = [];
-        foreach (var entry in _retryAt)
-        {
-            if (string.Equals(entry.Key, folder, StringComparison.Ordinal) || entry.Key.StartsWith(prefix, StringComparison.Ordinal))
-            {
-                retries.Add(entry.Key);
-            }
-        }
-
-        foreach (var path in retries)
-        {
-            _ = _retryAt.Remove(path);
-        }
+        ForgetSubtreeEntries(_retryAt, folder, prefix);
+        ForgetSubtreeEntries(_foregroundSnapshotRetryAt, folder, prefix);
+        ForgetSubtreeEntries(_periodicSnapshotRetryAt, folder, prefix);
+        ForgetSubtreeEntries(_backgroundWatchRetryAt, folder, prefix);
+        ForgetSubtreeEntries(_deferredSnapshotRequests, folder, prefix);
     }
 }

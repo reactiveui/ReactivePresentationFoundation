@@ -53,8 +53,17 @@ internal sealed partial class GtkFolderRootTree : IDisposable
     /// <summary>Folders whose rows have been expanded and need monitoring.</summary>
     private readonly HashSet<string> _loaded = [];
 
-    /// <summary>Earliest retry times for temporarily unavailable snapshots or watches.</summary>
+    /// <summary>Earliest retry times for temporarily unavailable foreground watches.</summary>
     private readonly Dictionary<string, long> _retryAt = [];
+
+    /// <summary>Earliest retry times for temporarily unavailable foreground snapshots.</summary>
+    private readonly Dictionary<string, long> _foregroundSnapshotRetryAt = [];
+
+    /// <summary>Earliest retry times for temporarily unavailable periodic snapshots.</summary>
+    private readonly Dictionary<string, long> _periodicSnapshotRetryAt = [];
+
+    /// <summary>Earliest retry times for watches that failed during background preparation.</summary>
+    private readonly Dictionary<string, long> _backgroundWatchRetryAt = [];
 
     /// <summary>Invalidated directories; nonzero values require descendant invalidation.</summary>
     private readonly ConcurrentDictionary<string, byte> _dirty = [];
@@ -71,8 +80,8 @@ internal sealed partial class GtkFolderRootTree : IDisposable
     /// <summary>Watcher removals deferred until the snapshot gate has been released.</summary>
     private readonly List<string> _deferredUnwatch = [];
 
-    /// <summary>Row expansions deferred while a snapshot is being reconciled.</summary>
-    private readonly HashSet<string> _deferredExpansions = [];
+    /// <summary>Requests and their periodic flags deferred while the snapshot gate is held.</summary>
+    private readonly Dictionary<string, bool> _deferredSnapshotRequests = [];
 
     /// <summary>Whether snapshot reconciliation is active.</summary>
     private bool _applyingSnapshot;
@@ -412,7 +421,7 @@ internal sealed partial class GtkFolderRootTree : IDisposable
             _ = _loaded.Add(folder);
             if (_applyingSnapshot)
             {
-                _ = _deferredExpansions.Add(folder);
+                _deferredSnapshotRequests[folder] = false;
             }
             else
             {

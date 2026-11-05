@@ -55,7 +55,7 @@ internal sealed partial class GtkFolderRootTree
             // Link parents have their own more frequent sweep.
             if (!_linkParents.Contains(folder) && _loaded.Contains(folder) && TryFindLoadedFolder(folder, out _))
             {
-                ProcessFolder(folder);
+                ProcessFolder(folder, periodic: true);
             }
         }
     }
@@ -93,7 +93,7 @@ internal sealed partial class GtkFolderRootTree
         {
             if (_linkParents.Contains(folder) && _loaded.Contains(folder) && TryFindLoadedFolder(folder, out _))
             {
-                ProcessFolder(folder);
+                ProcessFolder(folder, periodic: true);
             }
         }
     }

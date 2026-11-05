@@ -9,17 +9,20 @@ namespace Microsoft.Win32;
 /// <summary>Runs bounded folder snapshots without retaining GTK objects on worker threads.</summary>
 internal sealed class GtkFolderSnapshotScheduler : IDisposable
 {
-    /// <summary>The maximum number of filesystem calls that can be in flight.</summary>
+    /// <summary>The maximum number of foreground filesystem calls in flight per scheduler.</summary>
     private const int MaximumActive = 2;
 
     /// <summary>Protects scheduling and version state.</summary>
     private readonly Lock _gate = new();
 
-    /// <summary>Queued directories, coalesced by path.</summary>
-    private readonly Queue<string> _pending = new();
+    /// <summary>Foreground directories awaiting an available slot.</summary>
+    private readonly LinkedList<string> _pending = [];
 
-    /// <summary>Directories already in the pending queue.</summary>
-    private readonly HashSet<string> _queued = [with(comparer: StringComparer.Ordinal)];
+    /// <summary>Periodic directories awaiting separate periodic slots.</summary>
+    private readonly LinkedList<string> _periodicPending = [];
+
+    /// <summary>Queued requests indexed by path for coalescing and promotion.</summary>
+    private readonly Dictionary<string, Pending> _queued = [with(comparer: StringComparer.Ordinal)];
 
     /// <summary>Work currently being enumerated or awaiting delivery.</summary>
     private readonly Dictionary<string, Work> _active = [with(comparer: StringComparer.Ordinal)];
@@ -32,6 +35,12 @@ internal sealed class GtkFolderSnapshotScheduler : IDisposable
 
     /// <summary>Whether hidden entries are included.</summary>
     private bool _showHidden;
+
+    /// <summary>Foreground requests running or awaiting delivery.</summary>
+    private int _activeForeground;
+
+    /// <summary>Periodic requests running or awaiting delivery.</summary>
+    private int _activePeriodic;
 
     /// <summary>Whether the scheduler has been closed.</summary>
     private bool _closed;
@@ -52,6 +61,7 @@ internal sealed class GtkFolderSnapshotScheduler : IDisposable
         {
             _closed = true;
             _pending.Clear();
+            _periodicPending.Clear();
             _queued.Clear();
             _completed.Clear();
             foreach (var work in _active.Values)
@@ -122,18 +132,18 @@ internal sealed class GtkFolderSnapshotScheduler : IDisposable
         {
             Invalidate(folder);
             var prefix = Path.EndsInDirectorySeparator(folder) ? folder : $"{folder}{Path.DirectorySeparatorChar}";
-            var count = _pending.Count;
-            while (count > 0 && _pending.TryDequeue(out var item))
+            List<string> removed = [];
+            foreach (var item in _queued.Keys)
             {
-                count--;
                 if (string.Equals(item, folder, StringComparison.Ordinal) || item.StartsWith(prefix, StringComparison.Ordinal))
                 {
-                    _ = _queued.Remove(item);
+                    removed.Add(item);
                 }
-                else
-                {
-                    _pending.Enqueue(item);
-                }
+            }
+
+            foreach (var item in removed)
+            {
+                RemoveQueued(item);
             }
 
             CancelPendingSubtree(folder, prefix);
@@ -143,16 +153,35 @@ internal sealed class GtkFolderSnapshotScheduler : IDisposable
 
     /// <summary>Queues a snapshot, coalescing duplicate requests.</summary>
     /// <param name="folder">The directory to enumerate.</param>
-    internal void Request(string folder)
+    /// <param name="periodic">Whether this is background periodic work.</param>
+    internal void Request(string folder, bool periodic = false)
     {
         lock (_gate)
         {
-            if (_closed || !_queued.Add(folder))
+            if (_closed)
             {
                 return;
             }
 
-            _pending.Enqueue(folder);
+            if (_queued.TryGetValue(folder, out var queued))
+            {
+                if (!periodic && queued.Periodic)
+                {
+                    RemoveQueued(folder);
+                    AddQueued(folder, periodic: false);
+                }
+            }
+            else
+            {
+                AddQueued(folder, periodic);
+            }
+
+            if (!periodic && _active.TryGetValue(folder, out var active) && active.Periodic && active.Ticket?.Cancel() == true)
+            {
+                _ = _active.Remove(folder);
+                _activePeriodic--;
+            }
+
             StartReady();
         }
     }
@@ -170,6 +199,15 @@ internal sealed class GtkFolderSnapshotScheduler : IDisposable
             }
 
             _ = _active.Remove(completed.Result.Folder);
+            if (completed.Work.Periodic)
+            {
+                _activePeriodic--;
+            }
+            else
+            {
+                _activeForeground--;
+            }
+
             try
             {
                 deliver(completed.Result, !completed.Work.Stale);
@@ -205,27 +243,77 @@ internal sealed class GtkFolderSnapshotScheduler : IDisposable
 
         foreach (var item in cancelled)
         {
+            var work = _active[item];
             _ = _active.Remove(item);
+            if (work.Periodic)
+            {
+                _activePeriodic--;
+            }
+            else
+            {
+                _activeForeground--;
+            }
         }
+    }
+
+    /// <summary>Adds a coalesced request while holding the scheduler gate.</summary>
+    /// <param name="folder">The directory to enumerate.</param>
+    /// <param name="periodic">Whether to use the periodic lane.</param>
+    private void AddQueued(string folder, bool periodic)
+    {
+        var queue = periodic ? _periodicPending : _pending;
+        _queued.Add(folder, new(queue.AddLast(folder), periodic));
+    }
+
+    /// <summary>Removes a queued request while holding the scheduler gate.</summary>
+    /// <param name="folder">The directory to remove.</param>
+    private void RemoveQueued(string folder)
+    {
+        if (!_queued.Remove(folder, out var request))
+        {
+            return;
+        }
+
+        (request.Periodic ? _periodicPending : _pending).Remove(request.Node);
     }
 
     /// <summary>Starts available distinct pending directories while holding the gate.</summary>
     private void StartReady()
     {
-        var remaining = _pending.Count;
-        while (!_closed && _active.Count < MaximumActive && remaining > 0 && _pending.TryDequeue(out var folder))
+        StartLane(_pending, periodic: false);
+        StartLane(_periodicPending, periodic: true);
+    }
+
+    /// <summary>Starts queued work in one lane, retaining same-path serialization.</summary>
+    /// <param name="queue">The lane's pending paths.</param>
+    /// <param name="periodic">Whether this is the periodic lane.</param>
+    private void StartLane(LinkedList<string> queue, bool periodic)
+    {
+        var remaining = queue.Count;
+        while (!_closed && (periodic ? _activePeriodic < MaximumActive : _activeForeground < MaximumActive) && remaining > 0 && queue.First is { } node)
         {
             remaining--;
+            var folder = node.Value;
             if (_active.ContainsKey(folder))
             {
-                _pending.Enqueue(folder);
+                queue.Remove(node);
+                queue.AddLast(node);
                 continue;
             }
 
-            _ = _queued.Remove(folder);
-            var work = new Work(folder);
+            RemoveQueued(folder);
+            var work = new Work(folder, periodic);
             _active.Add(folder, work);
-            work.Ticket = GtkFolderSnapshotExecutor.Enqueue(() => Read(work));
+            if (periodic)
+            {
+                _activePeriodic++;
+            }
+            else
+            {
+                _activeForeground++;
+            }
+
+            work.Ticket = GtkFolderSnapshotExecutor.Enqueue(() => Read(work), periodic);
         }
     }
 
@@ -255,11 +343,11 @@ internal sealed class GtkFolderSnapshotScheduler : IDisposable
         try
         {
             var success = _reader(work.Folder, showHidden, out var paths, out var hasLinks);
-            result = new(work.Folder, success, paths, hasLinks, null);
+            result = new(work.Folder, success, paths, hasLinks, null, work.Periodic);
         }
         catch (Exception exception)
         {
-            result = new(work.Folder, false, [], false, ExceptionDispatchInfo.Capture(exception));
+            result = new(work.Folder, false, [], false, ExceptionDispatchInfo.Capture(exception), work.Periodic);
         }
 
         lock (_gate)
@@ -273,10 +361,14 @@ internal sealed class GtkFolderSnapshotScheduler : IDisposable
 
     /// <summary>Tracks invalidation of one running or completed snapshot.</summary>
     /// <param name="folder">The enumerated directory.</param>
-    private sealed class Work(string folder)
+    /// <param name="periodic">Whether the periodic lane owns this work.</param>
+    private sealed class Work(string folder, bool periodic)
     {
         /// <summary>Gets the enumerated directory.</summary>
         internal string Folder { get; } = folder;
+
+        /// <summary>Gets whether the read uses the periodic lane.</summary>
+        internal bool Periodic { get; } = periodic;
 
         /// <summary>Gets or sets whether the result was invalidated.</summary>
         internal bool Stale { get; set; }
@@ -294,7 +386,13 @@ internal sealed class GtkFolderSnapshotScheduler : IDisposable
     /// <param name="Paths">The sorted child paths.</param>
     /// <param name="HasLinks">Whether visible links were found.</param>
     /// <param name="Error">An unexpected failure, if any.</param>
-    internal sealed record Result(string Folder, bool Success, string[] Paths, bool HasLinks, ExceptionDispatchInfo? Error);
+    /// <param name="Periodic">Whether the snapshot used the periodic lane.</param>
+    internal sealed record Result(string Folder, bool Success, string[] Paths, bool HasLinks, ExceptionDispatchInfo? Error, bool Periodic);
+
+    /// <summary>A coalesced pending request and its lane.</summary>
+    /// <param name="Node">The linked queue entry.</param>
+    /// <param name="Periodic">Whether the request uses the periodic lane.</param>
+    private sealed record Pending(LinkedListNode<string> Node, bool Periodic);
 
     /// <summary>A result and its still-active work ticket.</summary>
     /// <param name="Result">The managed result.</param>

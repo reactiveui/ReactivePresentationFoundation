@@ -23,8 +23,8 @@ internal sealed partial class GtkFolderRootTree
     /// <summary>Paths awaiting asynchronous verification.</summary>
     private readonly Queue<string> _identityPending = [];
 
-    /// <summary>Paths requiring a snapshot once their watch preparation completes.</summary>
-    private readonly HashSet<string> _snapshotPending = [];
+    /// <summary>Paths requiring a snapshot once their watch preparation completes, with their periodic flags.</summary>
+    private readonly Dictionary<string, bool> _snapshotPending = [];
 
     /// <summary>Paths whose latest watch bracket completed successfully.</summary>
     private readonly HashSet<string> _watchReady = [];
@@ -125,13 +125,26 @@ internal sealed partial class GtkFolderRootTree
         }
 
         _ = _watchReady.Add(folder);
-        if (result.Watched)
+        UpdateWatchRetry(folder, result.Watched);
+    }
+
+    /// <summary>Schedules the appropriate retry after watch preparation.</summary>
+    /// <param name="folder">The watched folder.</param>
+    /// <param name="watched">Whether watch preparation succeeded.</param>
+    private void UpdateWatchRetry(string folder, bool watched)
+    {
+        if (watched)
         {
             _ = _retryAt.Remove(folder);
+            _ = _backgroundWatchRetryAt.Remove(folder);
         }
         else
         {
-            _ = _retryAt.TryAdd(folder, Environment.TickCount64 + RetryDelayMilliseconds);
+            // A background bracket can repair a missing watch without generating foreground scans.
+            var retries = _snapshotPending.TryGetValue(folder, out var periodic) && !periodic
+                ? _retryAt
+                : _backgroundWatchRetryAt;
+            _ = retries.TryAdd(folder, Environment.TickCount64 + RetryDelayMilliseconds);
         }
     }
 
@@ -183,7 +196,7 @@ internal sealed partial class GtkFolderRootTree
         }
 
         List<string> ready = [];
-        foreach (var folder in _snapshotPending)
+        foreach (var folder in _snapshotPending.Keys)
         {
             if (_watchReady.Contains(folder) && !_watches.IsPending(folder))
             {
@@ -193,11 +206,11 @@ internal sealed partial class GtkFolderRootTree
 
         foreach (var folder in ready)
         {
-            _ = _snapshotPending.Remove(folder);
+            _ = _snapshotPending.Remove(folder, out var periodic);
             _ = _watchReady.Remove(folder);
             if (_loaded.Contains(folder))
             {
-                _snapshots.Request(folder);
+                _snapshots.Request(folder, periodic);
             }
         }
     }
@@ -224,22 +237,9 @@ internal sealed partial class GtkFolderRootTree
     private void ForgetIdentities(string folder)
     {
         var prefix = Path.EndsInDirectorySeparator(folder) ? folder : $"{folder}{Path.DirectorySeparatorChar}";
-        List<string> removed = [];
-        foreach (var path in _identities.Keys)
-        {
-            if (string.Equals(path, folder, StringComparison.Ordinal) || path.StartsWith(prefix, StringComparison.Ordinal))
-            {
-                removed.Add(path);
-            }
-        }
-
-        foreach (var path in removed)
-        {
-            _ = _identities.Remove(path);
-        }
-
+        ForgetSubtreeEntries(_identities, folder, prefix);
+        ForgetSubtreeEntries(_snapshotPending, folder, prefix);
         _ = _identityUnavailable.RemoveWhere(path => string.Equals(path, folder, StringComparison.Ordinal) || path.StartsWith(prefix, StringComparison.Ordinal));
-        _ = _snapshotPending.RemoveWhere(path => string.Equals(path, folder, StringComparison.Ordinal) || path.StartsWith(prefix, StringComparison.Ordinal));
         _ = _watchReady.RemoveWhere(path => string.Equals(path, folder, StringComparison.Ordinal) || path.StartsWith(prefix, StringComparison.Ordinal));
     }
 }
