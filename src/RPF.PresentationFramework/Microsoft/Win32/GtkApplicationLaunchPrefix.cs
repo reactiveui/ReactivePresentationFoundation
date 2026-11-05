@@ -40,6 +40,13 @@ internal static class GtkApplicationLaunchPrefix
         prefix = new string[prefixLength];
         prefix[0] = processPath!;
         Array.Copy(arguments, 1, prefix, 1, prefixLength - 1);
+        if (prefixLength == 1)
+        {
+            return true;
+        }
+
+        // Replaying a relative operand would depend on the launcher's working directory.
+        prefix[^1] = managedArguments![0];
         return true;
     }
 
@@ -109,7 +116,7 @@ internal static class GtkApplicationLaunchPrefix
             : IsDotNetLaunch(arguments, prefixLength, application, processPath);
     }
 
-    /// <summary>Accepts only the known dotnet host command forms with stable absolute path operands.</summary>
+    /// <summary>Accepts known dotnet host command forms with stable replay operands.</summary>
     /// <param name="arguments">The proc command-line elements.</param>
     /// <param name="prefixLength">The number of elements before application arguments.</param>
     /// <param name="application">The managed entry assembly path.</param>
@@ -119,7 +126,7 @@ internal static class GtkApplicationLaunchPrefix
     {
         if (prefixLength < DirectHostPrefixLength || !processPath.EndsWith("/dotnet", StringComparison.Ordinal) ||
             !application.EndsWith(".dll", StringComparison.OrdinalIgnoreCase) ||
-            !string.Equals(arguments[prefixLength - 1], application, StringComparison.Ordinal))
+            !MatchesEntryAssembly(arguments[prefixLength - 1], application))
         {
             return false;
         }
@@ -137,6 +144,52 @@ internal static class GtkApplicationLaunchPrefix
         for (var i = DirectHostPrefixLength; i < prefixLength - 1; i += OptionPairLength)
         {
             if (i + 1 >= prefixLength - 1 || !IsStableOption(arguments[i], arguments[i + 1]))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /// <summary>Checks lexical evidence that a native operand names the managed entry assembly.</summary>
+    /// <param name="operand">The original host operand.</param>
+    /// <param name="application">The runtime-resolved entry path.</param>
+    /// <returns>Whether the operand is compatible with the entry path.</returns>
+    private static bool MatchesEntryAssembly(string operand, string application)
+    {
+        if (string.Equals(operand, application, StringComparison.Ordinal))
+        {
+            return true;
+        }
+
+        // This relies on the existing assumption that the executable named
+        // dotnet is the real host and its proc arguments are unchanged. Lexical
+        // matching cannot establish symlink identity or the original directory.
+        var relative = operand.AsSpan();
+        if (relative.StartsWith("./", StringComparison.Ordinal))
+        {
+            relative = relative["./".Length..];
+        }
+
+        return IsCleanRelativePath(relative) && application.Length > relative.Length && application[^(relative.Length + 1)] == '/' &&
+            application.AsSpan().EndsWith(relative, StringComparison.Ordinal);
+    }
+
+    /// <summary>Rejects relative operands with empty, traversal or ambiguous components.</summary>
+    /// <param name="relative">The candidate relative operand.</param>
+    /// <returns>Whether the operand has only ordinary path components.</returns>
+    private static bool IsCleanRelativePath(ReadOnlySpan<char> relative)
+    {
+        if (relative.IsEmpty || relative[0] == '/' || relative[^1] == '/')
+        {
+            return false;
+        }
+
+        foreach (var component in relative.Split('/'))
+        {
+            var part = relative[component];
+            if (part.IsEmpty || part.SequenceEqual(".") || part.SequenceEqual(".."))
             {
                 return false;
             }

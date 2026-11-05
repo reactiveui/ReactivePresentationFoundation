@@ -9,6 +9,27 @@ namespace RPF.Presentation.Tests;
 /// <summary>Checks conservative Linux process launch reconstruction.</summary>
 public sealed class GtkApplicationLaunchPrefixTests
 {
+    /// <summary>An option-shaped application argument.</summary>
+    private const string PrivateArgument = "--private";
+
+    /// <summary>An absolute host runtime configuration.</summary>
+    private const string RuntimeConfigPath = "/app/runtime.json";
+
+    /// <summary>A host runtime version option.</summary>
+    private const string FxVersionOption = "--fx-version";
+
+    /// <summary>A runtime version.</summary>
+    private const string RuntimeVersion = "10.0.0";
+
+    /// <summary>A relative assembly operand.</summary>
+    private const string RelativeAssembly = "a.dll";
+
+    /// <summary>An unknown host executable name.</summary>
+    private const string CustomHost = "custom";
+
+    /// <summary>An unknown host executable path.</summary>
+    private const string CustomHostPath = "/app/custom";
+
     /// <summary>The host program name.</summary>
     private const string DotNet = "dotnet";
 
@@ -48,7 +69,7 @@ public sealed class GtkApplicationLaunchPrefixTests
     [Test]
     public async Task HostedAssemblyRetainsOnlyLaunchPrefix()
     {
-        var success = GtkApplicationLaunchPrefix.TryCreate(Bytes(DotNet, UnicodeAssembly, Secret, "--private"), [UnicodeAssembly, Secret, "--private"], DotNetPath, out var prefix);
+        var success = GtkApplicationLaunchPrefix.TryCreate(Bytes(DotNet, UnicodeAssembly, Secret, PrivateArgument), [UnicodeAssembly, Secret, PrivateArgument], DotNetPath, out var prefix);
         await Assert.That(success).IsTrue();
         await AssertPrefix(prefix, [DotNetPath, UnicodeAssembly]);
     }
@@ -59,12 +80,52 @@ public sealed class GtkApplicationLaunchPrefixTests
     public async Task ExecOptionsAreRetained()
     {
         var success = GtkApplicationLaunchPrefix.TryCreate(
-            Bytes(DotNet, "exec", RuntimeConfigOption, "/app/runtime.json", "--fx-version", "10.0.0", AssemblyPath, Secret),
+            Bytes(DotNet, "exec", RuntimeConfigOption, RuntimeConfigPath, FxVersionOption, RuntimeVersion, AssemblyPath, Secret),
             [AssemblyPath, Secret],
             DotNetPath,
             out var prefix);
         await Assert.That(success).IsTrue();
-        await AssertPrefix(prefix, [DotNetPath, "exec", RuntimeConfigOption, "/app/runtime.json", "--fx-version", "10.0.0", AssemblyPath]);
+        await AssertPrefix(prefix, [DotNetPath, "exec", RuntimeConfigOption, RuntimeConfigPath, FxVersionOption, RuntimeVersion, AssemblyPath]);
+    }
+
+    /// <summary>A relative entry is replaced by its runtime-resolved path for replay from any directory.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task RelativeEntryUsesManagedAbsolutePath()
+    {
+        var success = GtkApplicationLaunchPrefix.TryCreate(
+            Bytes(DotNet, "./app/a.dll", Secret, PrivateArgument),
+            [AssemblyPath, Secret, PrivateArgument],
+            DotNetPath,
+            out var prefix);
+        await Assert.That(success).IsTrue();
+        await AssertPrefix(prefix, [DotNetPath, AssemblyPath]);
+
+        success = GtkApplicationLaunchPrefix.TryCreate(Bytes(DotNet, RelativeAssembly), [AssemblyPath], DotNetPath, out prefix);
+        await Assert.That(success).IsTrue();
+        await AssertPrefix(prefix, [DotNetPath, AssemblyPath]);
+
+        success = GtkApplicationLaunchPrefix.TryCreate(
+            Bytes(DotNet, RelativeAssembly, string.Empty, Secret, Secret, RuntimeConfigOption),
+            [AssemblyPath, string.Empty, Secret, Secret, RuntimeConfigOption],
+            DotNetPath,
+            out prefix);
+        await Assert.That(success).IsTrue();
+        await AssertPrefix(prefix, [DotNetPath, AssemblyPath]);
+    }
+
+    /// <summary>Relative entries retain recognized host options without retaining application arguments.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task RelativeExecEntryRetainsOptionsOnly()
+    {
+        var success = GtkApplicationLaunchPrefix.TryCreate(
+            Bytes(DotNet, "exec", RuntimeConfigOption, RuntimeConfigPath, FxVersionOption, RuntimeVersion, "app/a.dll", Secret),
+            [AssemblyPath, Secret],
+            DotNetPath,
+            out var prefix);
+        await Assert.That(success).IsTrue();
+        await AssertPrefix(prefix, [DotNetPath, "exec", RuntimeConfigOption, RuntimeConfigPath, FxVersionOption, RuntimeVersion, AssemblyPath]);
     }
 
     /// <summary>Zero application arguments require no special suffix marker.</summary>
@@ -107,12 +168,20 @@ public sealed class GtkApplicationLaunchPrefixTests
     {
         await AssertFailure(Bytes("app", Secret), [AppPath, "different"], AppPath);
         await AssertFailure(Bytes("app", "extra", Secret), [AppPath, Secret], AppPath);
-        await AssertFailure(Bytes("custom", AssemblyPath), [AssemblyPath], "/app/custom");
-        await AssertFailure(Bytes(DotNet, "a.dll"), [AssemblyPath], DotNetPath);
+        await AssertFailure(Bytes(CustomHost, AssemblyPath), [AssemblyPath], CustomHostPath);
+        await AssertFailure(Bytes(DotNet, "other/a.dll"), [AssemblyPath], DotNetPath);
+        await AssertFailure(Bytes(DotNet, RelativeAssembly, Secret), [AssemblyPath, "different"], DotNetPath);
+        await AssertFailure(Bytes(DotNet, "pp/a.dll"), [AssemblyPath], DotNetPath);
+        await AssertFailure(Bytes(DotNet, "../app/a.dll"), [AssemblyPath], DotNetPath);
+        await AssertFailure(Bytes(DotNet, "app/../app/a.dll"), [AssemblyPath], DotNetPath);
+        await AssertFailure(Bytes(DotNet, "app/./a.dll"), [AssemblyPath], DotNetPath);
+        await AssertFailure(Bytes(DotNet, "app//a.dll"), [AssemblyPath], DotNetPath);
+        await AssertFailure(Bytes(DotNet, "././app/a.dll"), [AssemblyPath], DotNetPath);
+        await AssertFailure(Bytes(CustomHost, "app/a.dll"), [AssemblyPath], CustomHostPath);
         await AssertFailure(Bytes(DotNet, "exec", RuntimeConfigOption, "runtime.json", AssemblyPath), [AssemblyPath], DotNetPath);
         await AssertFailure(Bytes(DotNet, "exec", "--unknown", Secret, AssemblyPath), [AssemblyPath], DotNetPath);
         await AssertFailure(Bytes(DotNet, AssemblyPath), [AssemblyPath], DotNet);
-        await AssertFailure(Bytes("custom"), [AssemblyPath], "/app/custom");
+        await AssertFailure(Bytes(CustomHost), [AssemblyPath], CustomHostPath);
         await AssertFailure(Bytes("app"), ["/app/app.dll"], "/app/\ud800");
     }
 

@@ -28,8 +28,14 @@ public sealed partial class FileDialogNativeTests
     {
         const int OwnerBlockMilliseconds = 2300;
         var root = Directory.CreateTempSubdirectory("rpf-recent-persistence-");
+        var originalDirectory = Environment.CurrentDirectory;
         try
         {
+            if (Environment.GetEnvironmentVariable("RPF_GTK_RECENT_CHANGED_CWD") == "1")
+            {
+                Environment.CurrentDirectory = root.FullName;
+            }
+
             var enabled = Directory.CreateDirectory(Path.Combine(root.FullName, "enabled")).FullName;
             var disabled = Directory.CreateDirectory(Path.Combine(root.FullName, "disabled")).FullName;
             var vetoed = Directory.CreateDirectory(Path.Combine(root.FullName, "vetoed")).FullName;
@@ -58,9 +64,7 @@ public sealed partial class FileDialogNativeTests
             await Assert.That(BookmarkCount(afterAccepted, sentinel)).IsEqualTo(1);
             if (Environment.GetEnvironmentVariable(RecentIdentityTestVariable) == "1")
             {
-                await Assert.That(launchCommand).IsNotNull();
-                await Assert.That(launchCommand!).Contains(Environment.ProcessPath!);
-                await Assert.That(launchCommand!).Contains(Environment.GetCommandLineArgs()[0]);
+                await VerifyRecentLaunchCommand(launchCommand);
             }
 
             await Assert.That(acceptedAgain.Result).IsTrue();
@@ -76,8 +80,33 @@ public sealed partial class FileDialogNativeTests
         }
         finally
         {
+            Environment.CurrentDirectory = originalDirectory;
             root.Delete(recursive: true);
         }
+    }
+
+    /// <summary>Checks the persisted command and the controlled native invocation.</summary>
+    /// <param name="launchCommand">The command read from the recent-item database.</param>
+    /// <returns>The assertion task.</returns>
+    private static async Task VerifyRecentLaunchCommand(string? launchCommand)
+    {
+        await Assert.That(launchCommand).IsNotNull();
+        await Assert.That(launchCommand!).Contains(Environment.ProcessPath!);
+        await Assert.That(launchCommand!).Contains(Environment.GetCommandLineArgs()[0]);
+        await Assert.That(launchCommand!.Contains("--treenode-filter", StringComparison.Ordinal)).IsFalse();
+        var rawEntry = Environment.GetEnvironmentVariable("RPF_GTK_RECENT_RAW_ENTRY");
+        if (!string.IsNullOrEmpty(rawEntry))
+        {
+            var rawArguments = (await File.ReadAllTextAsync("/proc/self/cmdline")).Split('\0');
+            await Assert.That(rawArguments).Contains(rawEntry);
+        }
+
+        if (Environment.GetEnvironmentVariable("RPF_GTK_RECENT_EXPECT_EXEC") != "1")
+        {
+            return;
+        }
+
+        await Assert.That(launchCommand!).Contains("--roll-forward");
     }
 
     /// <summary>Selects a folder in the native chooser, optionally vetoing acceptance.</summary>
