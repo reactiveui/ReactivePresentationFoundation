@@ -21,6 +21,12 @@ internal sealed class GtkFolderAcceptanceSession(nint dialog, GtkFolderNameEntry
     /// <summary>The current cancellable acceptance operation.</summary>
     private GtkFolderAcceptanceProbe? _pending;
 
+    /// <summary>Identifies the latest native response or disposal.</summary>
+    private long _responseGeneration;
+
+    /// <summary>Whether this session no longer accepts responses.</summary>
+    private bool _disposed;
+
     /// <summary>The entry generation captured before validation.</summary>
     private long _revision;
 
@@ -34,36 +40,60 @@ internal sealed class GtkFolderAcceptanceSession(nint dialog, GtkFolderNameEntry
     internal string[]? AcceptedSelection { get; private set; }
 
     /// <inheritdoc/>
-    public void Dispose() => _pending?.Dispose();
+    public void Dispose()
+    {
+        _disposed = true;
+        _responseGeneration++;
+        CancelPending();
+    }
 
     /// <summary>Defers affirmative responses while leaving cancellation connected.</summary>
     /// <param name="value">The native response identifier.</param>
     /// <returns>Whether the modal frame may finish immediately.</returns>
     internal bool FilterResponse(int value)
     {
+        var generation = ++_responseGeneration;
         if (value is not (FolderAccept or Accept))
         {
+            CancelPending();
             return true;
         }
 
+        if (_disposed)
+        {
+            return false;
+        }
+
         entry.ThrowIfFailed();
-        _pending?.Dispose();
-        _pending = null;
+        CancelPending();
         Func<Func<bool>, List<string>> selection;
         try
         {
-            selection = entry.CaptureSelection(dialog, getSelectedNames());
+            var selected = getSelectedNames();
+            if (!IsCurrent(generation))
+            {
+                return false;
+            }
+
+            selection = entry.CaptureSelection(dialog, selected);
         }
         catch (Exception exception) when (exception is ArgumentException or NotSupportedException or PathTooLongException)
         {
+            if (!IsCurrent(generation))
+            {
+                return false;
+            }
+
             AcceptedSelection = null;
             return true;
         }
 
-        _revision = entry.Revision;
-        _capturedState = entry.CaptureState();
-        _capturedNames = [.. getSelectedNames()];
-        _pending = new(selection, dereferenceLinks);
+        if (!IsCurrent(generation))
+        {
+            return false;
+        }
+
+        CapturePending(selection, generation);
         return false;
     }
 
@@ -103,5 +133,42 @@ internal sealed class GtkFolderAcceptanceSession(nint dialog, GtkFolderNameEntry
         _pending = null;
         AcceptedSelection = acceptedNames.Length == 0 ? null : acceptedNames;
         return FolderAccept;
+    }
+
+    /// <summary>Publishes a worker only if the response remains current across chooser reads.</summary>
+    /// <param name="selection">The captured selection resolver.</param>
+    /// <param name="generation">The response generation being captured.</param>
+    private void CapturePending(Func<Func<bool>, List<string>> selection, long generation)
+    {
+        var revision = entry.Revision;
+        var state = entry.CaptureState();
+        if (!IsCurrent(generation))
+        {
+            return;
+        }
+
+        var names = getSelectedNames().ToArray();
+        if (!IsCurrent(generation))
+        {
+            return;
+        }
+
+        _revision = revision;
+        _capturedState = state;
+        _capturedNames = names;
+        _pending = new(selection, dereferenceLinks);
+    }
+
+    /// <summary>Checks whether a capture still belongs to the latest live response.</summary>
+    /// <param name="generation">The response generation being captured.</param>
+    /// <returns>Whether the session remains active for that response.</returns>
+    private bool IsCurrent(long generation) => !_disposed && _responseGeneration == generation;
+
+    /// <summary>Removes and cancels the current worker, if present.</summary>
+    private void CancelPending()
+    {
+        var pending = _pending;
+        _pending = null;
+        pending?.Dispose();
     }
 }

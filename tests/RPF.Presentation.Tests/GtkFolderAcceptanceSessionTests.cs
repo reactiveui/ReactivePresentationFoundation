@@ -14,6 +14,9 @@ public sealed class GtkFolderAcceptanceSessionTests
     /// <summary>The affirmative response.</summary>
     private const int Accept = 1;
 
+    /// <summary>The session's pending-worker field.</summary>
+    private const string PendingField = "_pending";
+
     /// <summary>Maximum time to wait for a validation worker.</summary>
     private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(10);
 
@@ -98,12 +101,257 @@ public sealed class GtkFolderAcceptanceSessionTests
         }
     }
 
+    /// <summary>A nested response during capture supersedes the older affirmative response.</summary>
+    /// <param name="triggerRead">Which selection read triggers the nested response.</param>
+    /// <param name="nestedAccept">Whether the nested response accepts rather than cancels.</param>
+    /// <param name="captureFails">Whether the superseded capture subsequently fails.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(1, true, false)]
+    [Arguments(1, false, false)]
+    [Arguments(1, true, true)]
+    [Arguments(1, false, true)]
+    [Arguments(2, true, false)]
+    [Arguments(2, false, false)]
+    public async Task NestedResponseSupersedesInitialCapture(int triggerRead, bool nestedAccept, bool captureFails)
+    {
+        const int Cancel = -6;
+        var root = Directory.CreateTempSubdirectory("rpf-acceptance-capture-");
+        try
+        {
+            var outer = Directory.CreateDirectory(Path.Combine(root.FullName, "outer")).FullName;
+            var inner = Directory.CreateDirectory(Path.Combine(root.FullName, "inner")).FullName;
+            var entry = new GtkFolderNameEntry();
+            GtkFolderAcceptanceSession? session = null;
+            var nested = false;
+            var nestedResult = false;
+            var reads = 0;
+            List<string> Names()
+            {
+                reads++;
+                if (!nested && reads == triggerRead)
+                {
+                    nested = true;
+                    nestedResult = session!.FilterResponse(nestedAccept ? Accept : Cancel);
+                    if (captureFails)
+                    {
+                        entry.Failure = new ArgumentException("Superseded capture failed.");
+                    }
+
+                    return [outer];
+                }
+
+                return [nested ? inner : outer];
+            }
+
+            using (session = new(0, entry, Names, false))
+            {
+                await Assert.That(session.FilterResponse(Accept)).IsFalse();
+                await Assert.That(nestedResult).IsEqualTo(!nestedAccept);
+                if (!nestedAccept)
+                {
+                    await Assert.That(typeof(GtkFolderAcceptanceSession).GetField(PendingField, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(session)).IsNull();
+                    await Assert.That(session.CompleteResponse()).IsNull();
+                    return;
+                }
+
+                await Assert.That(WaitUntilReady(session)).IsTrue();
+                await Assert.That(session.CompleteResponse()).IsEqualTo(Accept);
+                await Assert.That(session.AcceptedSelection![0]).IsEqualTo(inner);
+            }
+        }
+        finally
+        {
+            root.Delete(recursive: true);
+        }
+    }
+
+    /// <summary>A superseded capture failure cannot replace the result of a nested response.</summary>
+    /// <param name="nestedAccept">Whether the nested response accepts rather than cancels.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task SupersededCaptureFailureKeepsNestedResponse(bool nestedAccept)
+    {
+        const int Cancel = -6;
+        var folder = Directory.CreateTempSubdirectory("rpf-acceptance-failure-");
+        try
+        {
+            var entry = new GtkFolderNameEntry();
+            using var session = new GtkFolderAcceptanceSession(0, entry, () => [folder.FullName], false);
+            entry.OnCapture = () =>
+            {
+                entry.OnCapture = null;
+                _ = session.FilterResponse(nestedAccept ? Accept : Cancel);
+                throw new ArgumentException("Superseded capture failed.");
+            };
+            await Assert.That(session.FilterResponse(Accept)).IsFalse();
+            if (!nestedAccept)
+            {
+                await Assert.That(session.CompleteResponse()).IsNull();
+                return;
+            }
+
+            await Assert.That(WaitUntilReady(session)).IsTrue();
+            await Assert.That(session.CompleteResponse()).IsEqualTo(Accept);
+            await Assert.That(session.AcceptedSelection![0]).IsEqualTo(folder.FullName);
+        }
+        finally
+        {
+            folder.Delete(recursive: true);
+        }
+    }
+
+    /// <summary>Cancellation or disposal invalidates an already completed worker.</summary>
+    /// <param name="dispose">Whether to dispose instead of sending a cancel response.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task CancellationStopsPendingCompletion(bool dispose)
+    {
+        const int Cancel = -6;
+        var folder = Directory.CreateTempSubdirectory("rpf-acceptance-cancel-");
+        try
+        {
+            using var session = new GtkFolderAcceptanceSession(0, new GtkFolderNameEntry(), () => [folder.FullName], false);
+            await Assert.That(session.FilterResponse(Accept)).IsFalse();
+            await Assert.That(WaitUntilReady(session)).IsTrue();
+            if (dispose)
+            {
+                session.Dispose();
+            }
+            else
+            {
+                await Assert.That(session.FilterResponse(Cancel)).IsTrue();
+            }
+
+            await Assert.That(session.CompleteResponse()).IsNull();
+            await Assert.That(session.AcceptedSelection).IsNull();
+            if (!dispose)
+            {
+                await Assert.That(session.FilterResponse(Accept)).IsFalse();
+                await Assert.That(WaitUntilReady(session)).IsTrue();
+                await Assert.That(session.CompleteResponse()).IsEqualTo(Accept);
+            }
+        }
+        finally
+        {
+            folder.Delete(recursive: true);
+        }
+    }
+
+    /// <summary>Disposal during either chooser read prevents an older capture from queuing work.</summary>
+    /// <param name="triggerRead">The read on which disposal occurs.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(1)]
+    [Arguments(2)]
+    public async Task DisposalDuringCapturePreventsNewWorker(int triggerRead)
+    {
+        var folder = Directory.CreateTempSubdirectory("rpf-acceptance-dispose-");
+        try
+        {
+            GtkFolderAcceptanceSession? session = null;
+            var reads = 0;
+            List<string> Names()
+            {
+                reads++;
+                if (reads == triggerRead)
+                {
+                    session!.Dispose();
+                }
+
+                return [folder.FullName];
+            }
+
+            using (session = new(0, new GtkFolderNameEntry(), Names, false))
+            {
+                await Assert.That(session.FilterResponse(Accept)).IsFalse();
+                await Assert.That(reads).IsEqualTo(triggerRead);
+                await Assert.That(typeof(GtkFolderAcceptanceSession).GetField(PendingField, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(session)).IsNull();
+                await Assert.That(session.CompleteResponse()).IsNull();
+                await Assert.That(session.FilterResponse(Accept)).IsFalse();
+            }
+        }
+        finally
+        {
+            folder.Delete(recursive: true);
+        }
+    }
+
+    /// <summary>Disposal within entry capture prevents subsequent chooser reads and worker creation.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task DisposalDuringEntryCaptureStopsTheResponse()
+    {
+        var folder = Directory.CreateTempSubdirectory("rpf-acceptance-dispose-entry-");
+        try
+        {
+            var entry = new GtkFolderNameEntry();
+            var reads = 0;
+            List<string> Names()
+            {
+                reads++;
+                return [folder.FullName];
+            }
+
+            using var session = new GtkFolderAcceptanceSession(0, entry, Names, false);
+            entry.OnCapture = session.Dispose;
+            await Assert.That(session.FilterResponse(Accept)).IsFalse();
+            await Assert.That(reads).IsEqualTo(1);
+            await Assert.That(session.CompleteResponse()).IsNull();
+        }
+        finally
+        {
+            folder.Delete(recursive: true);
+        }
+    }
+
+    /// <summary>A nested cancellation while checking completion cannot publish an accepted response.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task CancellationDuringCompletionStopsTheWorker()
+    {
+        const int Cancel = -6;
+        var folder = Directory.CreateTempSubdirectory("rpf-acceptance-cancel-read-");
+        try
+        {
+            GtkFolderAcceptanceSession? session = null;
+            var armed = false;
+            List<string> Names()
+            {
+                if (armed)
+                {
+                    armed = false;
+                    _ = session!.FilterResponse(Cancel);
+                }
+
+                return [folder.FullName];
+            }
+
+            using (session = new(0, new GtkFolderNameEntry(), Names, false))
+            {
+                await Assert.That(session.FilterResponse(Accept)).IsFalse();
+                await Assert.That(WaitUntilReady(session)).IsTrue();
+                armed = true;
+                await Assert.That(session.CompleteResponse()).IsNull();
+                await Assert.That(session.AcceptedSelection).IsNull();
+            }
+        }
+        finally
+        {
+            folder.Delete(recursive: true);
+        }
+    }
+
     /// <summary>Waits until the session's current worker has published a result.</summary>
     /// <param name="session">The session under test.</param>
     /// <returns>Whether the worker completed in time.</returns>
     private static bool WaitUntilReady(GtkFolderAcceptanceSession session)
     {
-        var pending = typeof(GtkFolderAcceptanceSession).GetField("_pending", BindingFlags.Instance | BindingFlags.NonPublic)!;
+        var pending = typeof(GtkFolderAcceptanceSession).GetField(PendingField, BindingFlags.Instance | BindingFlags.NonPublic)!;
         var gate = typeof(GtkFolderAcceptanceProbe).GetField("_gate", BindingFlags.Instance | BindingFlags.NonPublic)!;
         var ready = typeof(GtkFolderAcceptanceProbe).GetField("_ready", BindingFlags.Instance | BindingFlags.NonPublic)!;
         return SpinWait.SpinUntil(

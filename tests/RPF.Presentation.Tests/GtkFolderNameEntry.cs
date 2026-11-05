@@ -13,6 +13,9 @@ internal sealed class GtkFolderNameEntry
     /// <summary>Gets or sets a simulated callback failure.</summary>
     internal Exception? Failure { get; set; }
 
+    /// <summary>Gets or sets a callback invoked during selection capture.</summary>
+    internal Action? OnCapture { get; set; }
+
     /// <summary>Captures stable fake chooser state.</summary>
     /// <returns>The simulated folder and entry.</returns>
     internal (string? Folder, string? Text) CaptureState() => (null, Revision.ToString(System.Globalization.CultureInfo.InvariantCulture));
@@ -25,6 +28,7 @@ internal sealed class GtkFolderNameEntry
     {
         _ = dialog;
         ThrowIfFailed();
+        OnCapture?.Invoke();
         var snapshot = names.ToArray();
         return _ => [.. snapshot];
     }
