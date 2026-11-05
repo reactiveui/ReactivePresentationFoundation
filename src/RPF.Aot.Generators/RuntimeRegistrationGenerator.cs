@@ -149,8 +149,8 @@ public sealed class RuntimeRegistrationGenerator : IIncrementalGenerator
             CollectDictionaryKeys(named.ContainingType, converters, visited, compilation);
         }
 
-        CollectDictionaryInterfaces(named, converters, compilation);
-        if (!IsEnumerable(named, compilation))
+        var dictionaryCount = CollectDictionaryInterfaces(named, converters, compilation);
+        if (!UsesConcreteDictionaryAdd(named, dictionaryCount, compilation))
         {
             return;
         }
@@ -158,23 +158,55 @@ public sealed class RuntimeRegistrationGenerator : IIncrementalGenerator
         CollectDictionaryAddMethods(named, converters);
     }
 
+    /// <summary>Checks whether XAML collection classification can select a concrete dictionary add method.</summary>
+    /// <param name="type">The collection type.</param>
+    /// <param name="dictionaryCount">The number of generic dictionary interfaces.</param>
+    /// <param name="compilation">The consumer compilation.</param>
+    /// <returns>Whether concrete add signatures may determine the dictionary key.</returns>
+    // Match XamlTypeCollectionReflector: dictionaries precede collections, and a single
+    // generic dictionary interface supplies Add without consulting concrete overloads.
+    private static bool UsesConcreteDictionaryAdd(INamedTypeSymbol type, int dictionaryCount, Compilation compilation) =>
+        dictionaryCount != 1 && IsEnumerable(type, compilation) &&
+        (dictionaryCount > 0 || Implements(type, compilation.GetTypeByMetadataName("System.Collections.IDictionary")) ||
+         (!Implements(type, compilation.GetTypeByMetadataName("System.Collections.IList")) &&
+          !Implements(type, compilation.GetTypeByMetadataName("System.Collections.Generic.ICollection`1"))));
+
+    /// <summary>Checks a non-generic or constructed generic interface contract.</summary>
+    /// <param name="type">The candidate type.</param>
+    /// <param name="definition">The interface definition, if available.</param>
+    /// <returns>Whether the candidate implements the interface.</returns>
+    private static bool Implements(INamedTypeSymbol type, INamedTypeSymbol? definition) => definition is not null &&
+        (SymbolEqualityComparer.Default.Equals(type.OriginalDefinition, definition) ||
+         type.AllInterfaces.Any(candidate => SymbolEqualityComparer.Default.Equals(candidate.OriginalDefinition, definition)));
+
     /// <summary>Finds generic dictionary interfaces on a reachable type.</summary>
     /// <param name="named">The reachable type.</param>
     /// <param name="converters">The unique converter targets.</param>
     /// <param name="compilation">The consumer compilation.</param>
-    private static void CollectDictionaryInterfaces(INamedTypeSymbol named, HashSet<INamedTypeSymbol> converters, Compilation compilation)
+    /// <returns>The number of applicable generic dictionary interfaces.</returns>
+    private static int CollectDictionaryInterfaces(INamedTypeSymbol named, HashSet<INamedTypeSymbol> converters, Compilation compilation)
     {
         var dictionary = compilation.GetTypeByMetadataName("System.Collections.Generic.IDictionary`2");
         if (dictionary is null)
         {
-            return;
+            return 0;
         }
 
-        AddDictionaryInterface(named, dictionary, converters);
+        if (AddDictionaryInterface(named, dictionary, converters))
+        {
+            return 1;
+        }
+
+        var count = 0;
         foreach (var candidate in named.AllInterfaces)
         {
-            AddDictionaryInterface(candidate, dictionary, converters);
+            if (AddDictionaryInterface(candidate, dictionary, converters))
+            {
+                count++;
+            }
         }
+
+        return count;
     }
 
     /// <summary>Finds custom dictionary add-method key types.</summary>
@@ -246,14 +278,16 @@ public sealed class RuntimeRegistrationGenerator : IIncrementalGenerator
     /// <param name="candidate">The candidate interface.</param>
     /// <param name="definition">The generic dictionary definition.</param>
     /// <param name="converters">The unique converter targets.</param>
-    private static void AddDictionaryInterface(INamedTypeSymbol candidate, INamedTypeSymbol definition, HashSet<INamedTypeSymbol> converters)
+    /// <returns>Whether the candidate is a generic dictionary interface.</returns>
+    private static bool AddDictionaryInterface(INamedTypeSymbol candidate, INamedTypeSymbol definition, HashSet<INamedTypeSymbol> converters)
     {
         if (!SymbolEqualityComparer.Default.Equals(candidate.OriginalDefinition, definition))
         {
-            return;
+            return false;
         }
 
         AddConversionType(candidate.TypeArguments[0], converters);
+        return true;
     }
 
     /// <summary>Checks the enumerable contract used by XAML collection discovery.</summary>

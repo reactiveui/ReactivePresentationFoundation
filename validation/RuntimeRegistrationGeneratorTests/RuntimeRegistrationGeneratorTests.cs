@@ -115,6 +115,61 @@ public sealed class RuntimeRegistrationGeneratorTests
         await Assert.That(result.Source.Contains("RuntimeTypeRegistration<global::External.StaticFieldValue>", StringComparison.Ordinal)).IsTrue();
     }
 
+    /// <summary>A single dictionary interface takes precedence over unrelated concrete add overloads.</summary>
+    /// <returns>The assertions.</returns>
+    [Test]
+    public async Task SingleDictionaryInterfaceDoesNotRegisterOtherAddKeys()
+    {
+        var result = Generate("""
+            public class DictionaryWithOverload : System.Collections.Generic.Dictionary<External.ConvertedValue, int>
+            {
+                public void Add(External.Choice key, object value) { }
+            }
+            """);
+        await Assert.That(result.Errors).IsEqualTo(string.Empty);
+        await Assert.That(result.Source.Contains("RuntimeTypeRegistration<global::External.ConvertedValue>", StringComparison.Ordinal)).IsTrue();
+        await Assert.That(result.Source.Contains(ChoiceRegistration, StringComparison.Ordinal)).IsFalse();
+    }
+
+    /// <summary>A collection interface takes precedence over a dictionary-shaped add overload.</summary>
+    /// <returns>The assertions.</returns>
+    [Test]
+    public async Task CollectionInterfaceDoesNotRegisterAddOverloadKey()
+    {
+        var result = Generate("""
+            public class ListWithOverload : System.Collections.Generic.List<string>
+            {
+                public void Add(External.Choice key, object value) { }
+            }
+            """);
+        await Assert.That(result.Errors).IsEqualTo(string.Empty);
+        await Assert.That(result.Source.Contains(ChoiceRegistration, StringComparison.Ordinal)).IsFalse();
+    }
+
+    /// <summary>A nongeneric dictionary takes precedence over a collection interface.</summary>
+    /// <returns>The assertions.</returns>
+    [Test]
+    public async Task NongenericDictionaryStillDiscoversConcreteAddKey()
+    {
+        var result = Generate("""
+            public class Mixed : System.Collections.ArrayList, System.Collections.IDictionary
+            {
+                object System.Collections.IDictionary.this[object key] { get => null!; set { } }
+                System.Collections.ICollection System.Collections.IDictionary.Keys => null!;
+                System.Collections.ICollection System.Collections.IDictionary.Values => null!;
+                bool System.Collections.IDictionary.IsFixedSize => false;
+                bool System.Collections.IDictionary.IsReadOnly => false;
+                void System.Collections.IDictionary.Add(object key, object value) { }
+                bool System.Collections.IDictionary.Contains(object key) => false;
+                System.Collections.IDictionaryEnumerator System.Collections.IDictionary.GetEnumerator() => null!;
+                void System.Collections.IDictionary.Remove(object key) { }
+                public void Add(External.Choice key, object value) { }
+            }
+            """);
+        await Assert.That(result.Errors).IsEqualTo(string.Empty);
+        await Assert.That(result.Source.Contains(ChoiceRegistration, StringComparison.Ordinal)).IsTrue();
+    }
+
     /// <summary>Open dictionary keys are not emitted as invalid assembly-level generic registrations.</summary>
     /// <returns>The assertions.</returns>
     [Test]
