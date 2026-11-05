@@ -495,12 +495,7 @@ public partial class Window : ContentControl
                 return;
             }
 
-            LayoutClientSurface();
-            UpdateLayout();
-            VerifyCanShow();
-            _retirePresentationSource = new WindowPresentationSource(this).Dispose;
-            UpdateIsVisibleCache();
-            if (_closed)
+            if (!PrepareShowPresentationSource())
             {
                 return;
             }
@@ -533,6 +528,23 @@ public partial class Window : ContentControl
 
             failure?.Throw();
         }
+    }
+
+    /// <summary>Completes layout and publishes the presentation source if reentrant callbacks leave the window open.</summary>
+    /// <returns>Whether the acquired host may continue showing.</returns>
+    private bool PrepareShowPresentationSource()
+    {
+        LayoutClientSurface();
+        UpdateLayout();
+        if (_closed && !Dispatcher.HasShutdownStarted)
+        {
+            return false;
+        }
+
+        VerifyCanShow();
+        _retirePresentationSource = new WindowPresentationSource(this).Dispose;
+        UpdateIsVisibleCache();
+        return !_closed;
     }
 
     /// <summary>Acquires the existing, prepared, or new host for a show request.</summary>

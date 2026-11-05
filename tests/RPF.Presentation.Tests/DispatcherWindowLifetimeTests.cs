@@ -145,10 +145,10 @@ public sealed class DispatcherWindowLifetimeTests
         await Assert.That(result.NoHost).IsTrue();
     }
 
-    /// <summary>Rechecks dispatcher admission after genuine layout callbacks before calling the host factory.</summary>
+    /// <summary>Rechecks dispatcher admission after genuine layout callbacks and releases the already acquired host.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task DispatcherShutdownDuringLayoutPreventsHostCreation()
+    public async Task DispatcherShutdownDuringLayoutReleasesHostBeforeShow()
     {
         var result = await OnUiThread(static () =>
         {
@@ -156,14 +156,36 @@ public sealed class DispatcherWindowLifetimeTests
             PresentationRuntime.HostFactory = factory;
             var window = new ShutdownLayoutWindow();
             var failure = CaptureFailure(window.Show);
-            return (Rejected: failure is InvalidOperationException, factory.Created, factory.Shown,
+            return (Rejected: failure is InvalidOperationException, factory.Created, factory.Shown, factory.Disposed,
                 Finished: window.Dispatcher.HasShutdownFinished, NoHost: window.NativeHost is null);
         });
         await Assert.That(result.Rejected).IsTrue();
-        await Assert.That(result.Created).IsEqualTo(0);
+        await Assert.That(result.Created).IsEqualTo(1);
         await Assert.That(result.Shown).IsEqualTo(0);
+        await Assert.That(result.Disposed).IsEqualTo(1);
         await Assert.That(result.Finished).IsTrue();
         await Assert.That(result.NoHost).IsTrue();
+    }
+
+    /// <summary>Matches WPF's successful Show return when measurement closes the already acquired window.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task CloseDuringLayoutReturnsNormallyAndReleasesHostBeforeShow()
+    {
+        var result = await OnUiThread(static () =>
+        {
+            var factory = new HostFactory();
+            PresentationRuntime.HostFactory = factory;
+            var window = new ClosingLayoutWindow();
+            var failure = CaptureFailure(window.Show);
+            return (Completed: failure is null, factory.Created, factory.Shown, factory.Disposed,
+                Retired: window.NativeHost is null && !window.IsVisible);
+        });
+        await Assert.That(result.Completed).IsTrue();
+        await Assert.That(result.Created).IsEqualTo(1);
+        await Assert.That(result.Shown).IsEqualTo(0);
+        await Assert.That(result.Disposed).IsEqualTo(1);
+        await Assert.That(result.Retired).IsTrue();
     }
 
     /// <summary>Disposes a returned host when real factory callbacks retire the dispatcher or close the window before attachment.</summary>
@@ -531,6 +553,17 @@ public sealed class DispatcherWindowLifetimeTests
         /// <param name="sender">The actual child.</param>
         /// <param name="args">The routed arguments.</param>
         internal void OnChildUnloaded(object? sender, RoutedEventArgs args) => ChildUnloaded++;
+    }
+
+    /// <summary>Closes the window during its actual measurement callback.</summary>
+    private sealed class ClosingLayoutWindow : Window
+    {
+        /// <inheritdoc/>
+        protected override Size MeasureLayoutCore(Size availableSize)
+        {
+            Close();
+            return base.MeasureLayoutCore(availableSize);
+        }
     }
 
     /// <summary>Retires the real owner dispatcher during Window's actual measurement callback.</summary>

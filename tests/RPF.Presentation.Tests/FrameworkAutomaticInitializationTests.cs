@@ -473,22 +473,22 @@ public sealed class FrameworkAutomaticInitializationTests
         await Assert.That(result.Disposals).IsEqualTo(1);
     }
 
-    /// <summary>Rejects host creation after Initialized reentrantly closes a not-yet-shown Window.</summary>
+    /// <summary>Completes Show normally and releases the acquired host when Initialized closes the Window, matching WPF.</summary>
     /// <returns>The owner-captured assertions.</returns>
     [Test]
-    public async Task ReentrantCloseDuringShowInitializationPreventsHostCreation()
+    public async Task ReentrantCloseDuringShowInitializationReleasesHost()
     {
         var result = await WithHostAsync(static factory =>
         {
             var window = new Window();
             window.Initialized += (_, _) => window.Close();
             var actual = CaptureFailure(window.Show);
-            return (Rejected: actual is InvalidOperationException, Initialized: window.IsInitialized, factory.Created,
+            return (Completed: actual is null, Initialized: window.IsInitialized, factory.Created,
                 factory.Host.Disposals, Hidden: !window.IsVisible);
         });
-        await Assert.That(result.Rejected && result.Initialized && result.Hidden).IsTrue();
-        await Assert.That(result.Created).IsEqualTo(0);
-        await Assert.That(result.Disposals).IsEqualTo(0);
+        await Assert.That(result.Completed && result.Initialized && result.Hidden).IsTrue();
+        await Assert.That(result.Created).IsEqualTo(1);
+        await Assert.That(result.Disposals).IsEqualTo(1);
     }
 
     /// <summary>Retains a replacement chosen by a genuine template initialization callback before its outer factory returns.</summary>

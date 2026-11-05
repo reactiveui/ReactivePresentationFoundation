@@ -206,6 +206,9 @@ public sealed class ForceShutdownTests
     /// <param name="disposeFailure">The optional exception after host release.</param>
     private sealed class TestHost(TestHostFactory factory, Exception? pumpFailure, Exception? disposeFailure) : IWindowHost
     {
+        /// <summary>Tracks release independently of whether the acquired host has been shown.</summary>
+        private bool _disposed;
+
         /// <summary>Gets whether the host is open.</summary>
         public bool IsOpen { get; private set; }
 
@@ -213,7 +216,11 @@ public sealed class ForceShutdownTests
         public bool Topmost { get; set; }
 
         /// <inheritdoc/>
-        public void Show() => IsOpen = true;
+        public void Show()
+        {
+            ObjectDisposedException.ThrowIf(_disposed, this);
+            IsOpen = true;
+        }
 
         /// <inheritdoc/>
         public void Pump()
@@ -227,7 +234,7 @@ public sealed class ForceShutdownTests
         }
 
         /// <inheritdoc/>
-        public void Invalidate() => ObjectDisposedException.ThrowIf(!IsOpen, this);
+        public void Invalidate() => ObjectDisposedException.ThrowIf(_disposed, this);
 
         /// <inheritdoc/>
         [System.Diagnostics.CodeAnalysis.SuppressMessage(
@@ -236,11 +243,12 @@ public sealed class ForceShutdownTests
             Justification = "This test host intentionally throws after releasing its owned resource to prove mandatory shutdown completes later cleanup and preserves the first lifecycle failure.")]
         public void Dispose()
         {
-            if (!IsOpen)
+            if (_disposed)
             {
                 return;
             }
 
+            _disposed = true;
             IsOpen = false;
             factory.Released();
             if (disposeFailure is not { } failure)
