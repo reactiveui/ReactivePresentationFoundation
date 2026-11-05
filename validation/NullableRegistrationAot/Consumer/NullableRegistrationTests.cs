@@ -21,6 +21,21 @@ public sealed class NullableRegistrationTests
     /// <summary>The alternate converter's result.</summary>
     private const int AlternateKeyValue = 99;
 
+    /// <summary>A directly constructed external binding collection retains its CLR metadata.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task DirectBindingCollectionHasGeneratedPropertyRegistration()
+    {
+        const int ExpectedLength = 2;
+        var binding = new Binding { Source = new BindingCollection() };
+        await Assert.That(RPF.RuntimeTypeRegistry.ReflectionFallbackEnabled).IsFalse();
+        var property = RPF.RuntimeTypeRegistry.GetPublicProperty(binding.Source!.GetType(), "Label");
+        await Assert.That(property!.GetValue(binding.Source)).IsEqualTo("external collection");
+        var arrayBinding = new Binding { Source = new[] { 1, ExpectedLength } };
+        var length = RPF.RuntimeTypeRegistry.GetPublicProperty(arrayBinding.Source!.GetType(), nameof(Array.Length));
+        await Assert.That(length!.GetValue(arrayBinding.Source)).IsEqualTo(ExpectedLength);
+    }
+
     /// <summary>Underlying external types are registered for nullable properties.</summary>
     /// <returns>The assertions.</returns>
     [Test]

@@ -10,4 +10,8 @@ dotnet run --project validation/NullableRegistrationAot/Consumer/Consumer.csproj
 
 `ILLinkTreatWarningsAsErrors` and `IlcTreatWarningsAsErrors` make the publish strict. The fixture tests this bounded path, not Native AOT compatibility of the full framework.
 
-The strict Linux Native AOT publish and executable passed all four tests in WSL. The Windows registered-only managed run also passed all four tests. Windows Native AOT and macOS execution were not verified.
+The strict Linux Native AOT publish and executable passed all four original tests in WSL. The Windows registered-only managed run also passed those four tests. Windows Native AOT and macOS execution were not verified.
+
+## Direct binding source metadata
+
+The consumer fixture assigns a directly constructed collection from the external assembly and an array to a minimal `Binding.Source` contract. With generated registrations enabled and reflection fallback disabled, it checks that CLR property metadata for both exact types is available. This focused test passed in Windows registered-only managed execution and Linux Native AOT under WSL. It does not execute the full RPF binding engine.

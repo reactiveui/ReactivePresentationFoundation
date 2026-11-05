@@ -14,6 +14,9 @@ public sealed class RuntimeRegistrationGeneratorTests
     /// <summary>The generated registration for the external enum.</summary>
     private const string ChoiceRegistration = "RuntimeTypeRegistration<global::External.Choice>";
 
+    /// <summary>The diagnostic for an inaccessible generated registration.</summary>
+    private const string ExplicitRegistrationDiagnostic = "RPFAOT001";
+
     /// <summary>The minimal runtime contract understood by the generator.</summary>
     private const string Contracts = """
         namespace System.Windows
@@ -35,12 +38,17 @@ public sealed class RuntimeRegistrationGeneratorTests
             public struct GenericValue<T> { public static GenericValue<T> Parse(string text) => default; }
             public struct OrdinaryValue { }
         }
+        namespace System.Windows.Data
+        {
+            public class Binding { public object Source { get; set; } = null!; }
+        }
         namespace RPF
         {
             public static class RuntimeTypeRegistry
             {
                 public static bool ReflectionFallbackEnabled => false;
                 public static void RegisterInitializer(System.Type type) { }
+                public static void RegisterPropertyLookup(System.Type type) { }
             }
             public static class RuntimeTypeRegistration<T>
             {
@@ -48,6 +56,139 @@ public sealed class RuntimeRegistrationGeneratorTests
             }
         }
         """;
+
+    /// <summary>Only exact constructed collection types assigned to Binding.Source are registered.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task DirectBindingCollectionSourcesAreRegistered()
+    {
+        const int ExpectedSplitCount = 2;
+        var result = Generate("""
+            #nullable enable
+            using Alias = System.Windows.Data.Binding;
+            public class Container
+            {
+                public void Build(object dynamicSource)
+                {
+                    var first = new Alias { Source = new System.Collections.Generic.List<string>() };
+                    first.Source = (new System.Collections.Generic.List<string>());
+                    first.Source = new System.Collections.Generic.List<string?>();
+                    first.Source = new System.Collections.Generic.List<(int Count, string Label)>();
+                    first.Source = new int[] { 1 };
+                    first.Source = new[] { 1, 2 };
+                    first.Source = new[] { new { Name = "anonymous" } };
+                    first.Source = dynamicSource;
+                    first.Source = new object();
+                    first.Source = new string('x', 1);
+                    var other = new Other { Source = new System.Collections.Generic.HashSet<int>() };
+                }
+            }
+            public class Other { public object Source { get; set; } = null!; }
+            """);
+        await Assert.That(result.Errors).IsEqualTo(string.Empty);
+        await Assert.That(result.Source.Contains("RegisterPropertyLookup(typeof(global::System.Collections.Generic.List<string>))", StringComparison.Ordinal)).IsTrue();
+        await Assert.That(result.Source.Split("RegisterPropertyLookup(typeof(global::System.Collections.Generic.List<string>))").Length)
+            .IsEqualTo(ExpectedSplitCount);
+        await Assert.That(result.Source.Contains("RegisterPropertyLookup(typeof(int[]))", StringComparison.Ordinal)).IsTrue();
+        await Assert.That(result.Source.Contains("RegisterPropertyLookup(typeof(global::System.Collections.Generic.HashSet<int>))", StringComparison.Ordinal)).IsFalse();
+        await Assert.That(result.Source.Contains("RegisterPropertyLookup(typeof(object))", StringComparison.Ordinal)).IsFalse();
+        await Assert.That(result.Source.Contains("RegisterPropertyLookup(typeof(string))", StringComparison.Ordinal)).IsFalse();
+    }
+
+    /// <summary>Inaccessible and open collection sources do not create invalid generated code.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task InaccessibleAndOpenBindingSourcesDoNotBreakCompilation()
+    {
+        var result = Generate("""
+            public class Outer<T>
+            {
+                private sealed class Hidden : System.Collections.Generic.List<int> { }
+                public void Build()
+                {
+                    _ = new System.Windows.Data.Binding { Source = new Hidden() };
+                    _ = new System.Windows.Data.Binding { Source = new System.Collections.Generic.List<Hidden>() };
+                    _ = new System.Windows.Data.Binding { Source = new System.Collections.Generic.List<T>() };
+                }
+            }
+            """);
+        await Assert.That(result.Errors).IsEqualTo(string.Empty);
+        await Assert.That(result.Source.Contains("RegisterPropertyLookup(typeof(global::Outer<", StringComparison.Ordinal)).IsFalse();
+        await Assert.That(result.Source.Contains("RegisterPropertyLookup(typeof(global::System.Collections.Generic.List<global::Outer", StringComparison.Ordinal)).IsFalse();
+        await Assert.That(result.Source.Contains("RegisterPropertyLookup(typeof(global::System.Collections.Generic.List<T>", StringComparison.Ordinal)).IsFalse();
+        await Assert.That(Array.Exists(result.Diagnostics, static diagnostic => diagnostic.Id == ExplicitRegistrationDiagnostic)).IsTrue();
+    }
+
+    /// <summary>Inherited binding properties are recognized while hidden and indirect sources are ignored.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task BindingSourceIdentityAndExactRuntimeTypeAreRespected()
+    {
+        var result = Generate("""
+            using System.Collections.Generic;
+            using System.Windows.Data;
+            public class Derived : Binding { }
+            public class Hidden : Binding { public new object Source { get; set; } = null!; }
+            public class Constructed<T> : List<T> { }
+            public class Container
+            {
+                public void Build(List<long> existing)
+                {
+                    Binding target = new() { Source = new Constructed<int>() };
+                    _ = new Derived { Source = new List<byte>() };
+                    _ = new Hidden { Source = new List<short>() };
+                    target.Source = existing;
+                    target.Source = new();
+                }
+            }
+            """);
+        await Assert.That(result.Errors).IsEqualTo(string.Empty);
+        await Assert.That(result.Source.Contains("RegisterPropertyLookup(typeof(global::Constructed<int>))", StringComparison.Ordinal)).IsTrue();
+        await Assert.That(result.Source.Contains("RegisterPropertyLookup(typeof(global::System.Collections.Generic.List<byte>))", StringComparison.Ordinal)).IsTrue();
+        await Assert.That(result.Source.Contains("RegisterPropertyLookup(typeof(global::System.Collections.Generic.List<short>))", StringComparison.Ordinal)).IsFalse();
+        await Assert.That(result.Source.Contains("RegisterPropertyLookup(typeof(global::System.Collections.Generic.List<long>))", StringComparison.Ordinal)).IsFalse();
+    }
+
+    /// <summary>An extern-only assembly cannot be named using the generated global alias.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ExternOnlyBindingSourceDoesNotEmitInvalidGlobalReference()
+    {
+        var paths = ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!).Split(Path.PathSeparator);
+        List<MetadataReference> references = [];
+        foreach (var path in paths)
+        {
+            references.Add(MetadataReference.CreateFromFile(path));
+        }
+
+        var external = CSharpCompilation.Create(
+            "AliasedBindingSources",
+            [CSharpSyntaxTree.ParseText("public sealed class AliasedCollection : System.Collections.Generic.List<int> { }")],
+            references,
+            new(OutputKind.DynamicallyLinkedLibrary));
+        await using var stream = new MemoryStream();
+        if (!external.Emit(stream).Success)
+        {
+            throw new InvalidOperationException("The aliased test assembly did not compile.");
+        }
+
+        var reference = MetadataReference.CreateFromImage(stream.ToArray(), new(aliases: ["only"]));
+        var result = Generate(
+            """
+            extern alias only;
+            public class Consumer
+            {
+                public object Build() => new System.Windows.Data.Binding { Source = new only::AliasedCollection() };
+            }
+            """,
+            reference);
+        await Assert.That(result.Errors).IsEqualTo(string.Empty);
+        await Assert.That(result.Source.Contains("RegisterPropertyLookup(typeof(global::AliasedCollection))", StringComparison.Ordinal)).IsFalse();
+        await Assert.That(Array.Exists(result.Diagnostics, static diagnostic => diagnostic.Id == ExplicitRegistrationDiagnostic)).IsTrue();
+        var diagnostic = Array.Find(result.Diagnostics, static item => item.Id == ExplicitRegistrationDiagnostic)!;
+        var diagnosticText = await diagnostic.Location.SourceTree!.GetTextAsync();
+        await Assert.That(diagnosticText.ToString(diagnostic.Location.SourceSpan)).IsEqualTo("new only::AliasedCollection()");
+    }
 
     /// <summary>Open generic arguments must produce guidance rather than invalid assembly-level references.</summary>
     /// <param name="argument">The nested open generic argument syntax.</param>
@@ -64,7 +205,7 @@ public sealed class RuntimeRegistrationGeneratorTests
             """;
         var result = Generate(source);
         await Assert.That(result.Errors).IsEqualTo(string.Empty);
-        await Assert.That(Array.Exists(result.Diagnostics, static diagnostic => diagnostic.Id == "RPFAOT001")).IsTrue();
+        await Assert.That(Array.Exists(result.Diagnostics, static diagnostic => diagnostic.Id == ExplicitRegistrationDiagnostic)).IsTrue();
         await Assert.That(result.Source.Contains("typeof(global::Owner<", StringComparison.Ordinal)).IsFalse();
         await Assert.That(result.Source.Contains("typeof(global::Derived<", StringComparison.Ordinal)).IsFalse();
         await Assert.That(result.Source.Contains("typeof(global::System.Windows.DependencyObject)", StringComparison.Ordinal)).IsTrue();
@@ -343,8 +484,9 @@ public sealed class RuntimeRegistrationGeneratorTests
 
     /// <summary>Runs the production generator and compiles its complete output against minimal contracts.</summary>
     /// <param name="source">The application declarations.</param>
+    /// <param name="additionalReference">An optional aliased external assembly.</param>
     /// <returns>The generated source, diagnostics and compilation errors.</returns>
-    private static (string Source, Diagnostic[] Diagnostics, string Errors) Generate(string source)
+    private static (string Source, Diagnostic[] Diagnostics, string Errors) Generate(string source, MetadataReference? additionalReference = null)
     {
         var paths = ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!).Split(Path.PathSeparator);
         List<MetadataReference> references = [];
@@ -366,6 +508,11 @@ public sealed class RuntimeRegistrationGeneratorTests
         }
 
         references.Add(MetadataReference.CreateFromImage(contractStream.ToArray()));
+        if (additionalReference is not null)
+        {
+            references.Add(additionalReference);
+        }
+
         var compilation = CSharpCompilation.Create(
             "GeneratorConsumer",
             [CSharpSyntaxTree.ParseText(source)],

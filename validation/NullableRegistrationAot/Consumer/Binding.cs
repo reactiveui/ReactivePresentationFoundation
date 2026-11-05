@@ -5,8 +5,11 @@
 namespace System.Windows.Data;
 
 /// <summary>Minimal sentinel used by the linked converter.</summary>
-public static class Binding
+public sealed class Binding
 {
     /// <summary>Gets the sentinel for an unchanged value.</summary>
     public static object DoNothing { get; } = new();
+
+    /// <summary>Gets or sets the source in the registration fixture.</summary>
+    public object? Source { get; set; }
 }

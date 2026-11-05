@@ -24,7 +24,7 @@ public sealed class RuntimeRegistrationGenerator : IIncrementalGenerator
     private static readonly DiagnosticDescriptor ExplicitRegistrationRequired = new(
         "RPFAOT001",
         "Explicit Native AOT registration required",
-        "Type '{0}' cannot be registered from generated assembly code; register its closed accessible form explicitly with {1} before Native AOT lookup",
+        "Type '{0}' cannot be registered from generated assembly code; use a named accessible closed type or register it explicitly with {1} before Native AOT lookup",
         "NativeAOT",
         DiagnosticSeverity.Info,
         isEnabledByDefault: true);
@@ -46,15 +46,72 @@ public sealed class RuntimeRegistrationGenerator : IIncrementalGenerator
             static (syntax, cancellationToken) => syntax.SemanticModel.GetDeclaredSymbol((BaseTypeDeclarationSyntax)syntax.Node, cancellationToken) as INamedTypeSymbol)
             .Where(static type => type is not null)
             .Collect();
-        context.RegisterSourceOutput(context.CompilationProvider.Combine(types), static (output, input) =>
-            Generate(output, input.Left, input.Right));
+        var bindingSources = context.SyntaxProvider.CreateSyntaxProvider(
+            static (node, _) => node is AssignmentExpressionSyntax,
+            FindBindingSource)
+            .Where(static type => type is not null)
+            .Collect();
+        context.RegisterSourceOutput(context.CompilationProvider.Combine(types).Combine(bindingSources), static (output, input) =>
+            Generate(output, input.Left.Left, input.Left.Right, input.Right));
+    }
+
+    /// <summary>Finds an exact collection type directly constructed for Binding.Source.</summary>
+    /// <param name="syntax">The candidate assignment and semantic model.</param>
+    /// <param name="cancellationToken">The generator cancellation token.</param>
+    /// <returns>The constructed collection type, or null for an indirect or unrelated assignment.</returns>
+    private static BindingSourceCandidate? FindBindingSource(GeneratorSyntaxContext syntax, System.Threading.CancellationToken cancellationToken)
+    {
+        var assignment = (AssignmentExpressionSyntax)syntax.Node;
+        var expression = assignment.Right;
+        while (expression is ParenthesizedExpressionSyntax parenthesized)
+        {
+            expression = parenthesized.Expression;
+        }
+
+        if (!IsDirectCreation(expression) || !IsBindingSource(syntax, assignment, cancellationToken))
+        {
+            return null;
+        }
+
+        var type = syntax.SemanticModel.GetTypeInfo(expression, cancellationToken).Type;
+        return IsBindingCollection(type, syntax.SemanticModel.Compilation) ? new(type!, expression.GetLocation()) : null;
+    }
+
+    /// <summary>Checks the syntactic forms whose constructed runtime type is known.</summary>
+    /// <param name="expression">The source expression.</param>
+    /// <returns>Whether it directly constructs an object or array.</returns>
+    private static bool IsDirectCreation(ExpressionSyntax expression) =>
+        expression is ObjectCreationExpressionSyntax or ImplicitObjectCreationExpressionSyntax or ArrayCreationExpressionSyntax or ImplicitArrayCreationExpressionSyntax;
+
+    /// <summary>Checks the semantic identity of a binding source assignment.</summary>
+    /// <param name="syntax">The candidate and semantic model.</param>
+    /// <param name="assignment">The assignment.</param>
+    /// <param name="cancellationToken">The generator cancellation token.</param>
+    /// <returns>Whether the assigned property is Binding.Source.</returns>
+    private static bool IsBindingSource(GeneratorSyntaxContext syntax, AssignmentExpressionSyntax assignment, System.Threading.CancellationToken cancellationToken)
+    {
+        var binding = syntax.SemanticModel.Compilation.GetTypeByMetadataName("System.Windows.Data.Binding");
+        var property = syntax.SemanticModel.GetSymbolInfo(assignment.Left, cancellationToken).Symbol as IPropertySymbol;
+        return binding is not null && property?.Name == "Source" && SymbolEqualityComparer.Default.Equals(property.ContainingType, binding);
+    }
+
+    /// <summary>Checks the collection contract used by the runtime currency probe.</summary>
+    /// <param name="type">The constructed type.</param>
+    /// <param name="compilation">The consumer compilation.</param>
+    /// <returns>Whether the value can be a collection source.</returns>
+    private static bool IsBindingCollection(ITypeSymbol? type, Compilation compilation)
+    {
+        var enumerable = compilation.GetTypeByMetadataName("System.Collections.IEnumerable");
+        return type is IArrayTypeSymbol || (type is INamedTypeSymbol named && enumerable is not null &&
+            named.SpecialType != SpecialType.System_String && named.AllInterfaces.Any(candidate => SymbolEqualityComparer.Default.Equals(candidate, enumerable)));
     }
 
     /// <summary>Collects exact owner types and emits an assembly-local module initializer.</summary>
     /// <param name="context">The generator output sink.</param>
     /// <param name="compilation">The consumer compilation.</param>
     /// <param name="sourceTypes">The declared source symbols.</param>
-    private static void Generate(in SourceProductionContext context, Compilation compilation, ImmutableArray<INamedTypeSymbol?> sourceTypes)
+    /// <param name="bindingSources">The directly constructed binding source types.</param>
+    private static void Generate(in SourceProductionContext context, Compilation compilation, ImmutableArray<INamedTypeSymbol?> sourceTypes, ImmutableArray<BindingSourceCandidate?> bindingSources)
     {
         if (compilation.GetTypeByMetadataName("RPF.RuntimeTypeRegistry") is null)
         {
@@ -79,8 +136,80 @@ public sealed class RuntimeRegistrationGenerator : IIncrementalGenerator
         AppendRegistrations(context, compilation, source, owners, initializer: true);
         _ = source.Append("        if (!global::RPF.RuntimeTypeRegistry.ReflectionFallbackEnabled)\n        {\n");
         AppendRegistrations(context, compilation, source, converters, initializer: false);
+        AppendBindingSources(context, compilation, source, bindingSources);
         _ = source.Append("        }\n    }\n}\n");
         context.AddSource("RpfRuntimeRegistrations.g.cs", SourceText.From(source.ToString(), Encoding.UTF8));
+    }
+
+    /// <summary>Writes distinct binding source registrations in deterministic order.</summary>
+    /// <param name="context">The generator output sink.</param>
+    /// <param name="compilation">The consumer compilation.</param>
+    /// <param name="source">The generated source builder.</param>
+    /// <param name="types">Directly constructed source types.</param>
+    private static void AppendBindingSources(in SourceProductionContext context, Compilation compilation, StringBuilder source, ImmutableArray<BindingSourceCandidate?> types)
+    {
+        var unique = new Dictionary<ITypeSymbol, Location>(SymbolEqualityComparer.Default);
+        foreach (var candidate in types)
+        {
+            if (candidate is not null && !unique.ContainsKey(candidate.Type))
+            {
+                unique.Add(candidate.Type, candidate.Location);
+            }
+        }
+
+        var ordered = new List<ITypeSymbol>(unique.Keys);
+        ordered.Sort(static (left, right) => StringComparer.Ordinal.Compare(
+            left.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat),
+            right.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat)));
+        foreach (var type in ordered)
+        {
+            if (!AccessibleBindingSource(compilation, type))
+            {
+                context.ReportDiagnostic(Diagnostic.Create(
+                    ExplicitRegistrationRequired,
+                    unique[type],
+                    type.ToDisplayString(),
+                    "RPF.RuntimeTypeRegistry.RegisterPropertyLookup(typeof(T))"));
+                continue;
+            }
+
+            _ = source.Append("            global::RPF.RuntimeTypeRegistry.RegisterPropertyLookup(typeof(").Append(type.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat)).Append("));\n");
+        }
+    }
+
+    /// <summary>Checks whether a binding source can be named from generated assembly code.</summary>
+    /// <param name="compilation">The consumer compilation.</param>
+    /// <param name="type">The candidate type.</param>
+    /// <returns>Whether the closed type is accessible using the global alias.</returns>
+    private static bool AccessibleBindingSource(Compilation compilation, ITypeSymbol type)
+    {
+        if (type is IArrayTypeSymbol array)
+        {
+            return AccessibleBindingSource(compilation, array.ElementType);
+        }
+
+        if (type is not INamedTypeSymbol named || named.IsAnonymousType || named.TypeKind == TypeKind.Error || !AccessibleClosedType(compilation, named))
+        {
+            return false;
+        }
+
+        if (!HasGlobalAlias(compilation, named))
+        {
+            return false;
+        }
+
+        return (named.ContainingType is null || AccessibleBindingSource(compilation, named.ContainingType)) &&
+            named.TypeArguments.All(argument => AccessibleBindingSource(compilation, argument));
+    }
+
+    /// <summary>Checks whether a referenced assembly is visible through the global alias.</summary>
+    /// <param name="compilation">The consumer compilation.</param>
+    /// <param name="type">The named type.</param>
+    /// <returns>Whether generated source can use its fully qualified name.</returns>
+    private static bool HasGlobalAlias(Compilation compilation, INamedTypeSymbol type)
+    {
+        var reference = compilation.GetMetadataReference(type.ContainingAssembly);
+        return reference?.Properties.Aliases is not { IsDefaultOrEmpty: false } aliases || aliases.Contains("global");
     }
 
     /// <summary>Adds a source type's owner hierarchy and reachable converter targets.</summary>
@@ -497,4 +626,23 @@ public sealed class RuntimeRegistrationGenerator : IIncrementalGenerator
             || (named.ContainingType is not null && ContainsTypeParameter(named.ContainingType)),
         _ => false,
     };
+
+    /// <summary>Retains an exact source type and its assignment location.</summary>
+    private sealed class BindingSourceCandidate
+    {
+        /// <summary>Initializes a new instance of the <see cref="BindingSourceCandidate"/> class.</summary>
+        /// <param name="type">The exact source type.</param>
+        /// <param name="location">The construction location.</param>
+        internal BindingSourceCandidate(ITypeSymbol type, Location location)
+        {
+            Type = type;
+            Location = location;
+        }
+
+        /// <summary>Gets the source type.</summary>
+        internal ITypeSymbol Type { get; }
+
+        /// <summary>Gets the construction location.</summary>
+        internal Location Location { get; }
+    }
 }

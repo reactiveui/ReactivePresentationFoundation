@@ -30,6 +30,32 @@ public sealed class BindingCurrentItemTests
     /// <summary>The collection size after insertion.</summary>
     private const int AddedCount = 3;
 
+    /// <summary>A directly constructed collection source receives generated currency metadata.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task GeneratedCollectionSourceResolvesBinding()
+    {
+        if (RPF.RuntimeTypeRegistry.ReflectionFallbackEnabled)
+        {
+            Skip.Test("Run with RPF.ReflectionFallbackEnabled disabled at process startup.");
+            return;
+        }
+
+        var target = new ContentControl();
+        using var expression = target.SetBinding(ContentControl.ContentProperty, new Binding(nameof(ObservableCollection<>.Count))
+        {
+            Source = new ObservableCollection<string> { FirstText, SecondText },
+        });
+        await Assert.That(target.Content).IsEqualTo(InitialCount);
+
+        var textTarget = new TextBlock();
+        using var current = textTarget.SetBinding(TextBlock.TextProperty, new Binding(nameof(TextBlock.Text))
+        {
+            Source = new ObservableCollection<TextBlock> { new() { Text = FirstText } },
+        });
+        await Assert.That(textTarget.Text).IsEqualTo(FirstText);
+    }
+
     /// <summary>Ordinary non-collection binding does not need currency lookup metadata.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
