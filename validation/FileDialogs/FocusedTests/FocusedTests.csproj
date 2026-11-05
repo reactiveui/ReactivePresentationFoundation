@@ -23,6 +23,7 @@
     <Compile Include="../../../tests/RPF.Presentation.Tests/FileDialogNativeTests*.cs" Link="%(Filename)%(Extension)" />
     <Compile Include="../../../tests/RPF.Presentation.Tests/OpenFolderDialogTests.cs" Link="OpenFolderDialogTests.cs" />
     <Compile Include="../../../tests/RPF.Presentation.Tests/FolderDialogServiceTests.cs" Link="FolderDialogServiceTests.cs" />
+    <Compile Include="../../../tests/RPF.Presentation.Tests/FolderDialogServiceCompletionTests.cs" Link="FolderDialogServiceCompletionTests.cs" />
     <Compile Include="../../../tests/RPF.Presentation.Tests/WindowsFolderDialogResultTests.cs" Link="WindowsFolderDialogResultTests.cs" />
     <Compile Include="../../../tests/RPF.Presentation.Tests/WindowInteropHandleTests.cs" Link="WindowInteropHandleTests.cs" />
     <Compile Include="../../../tests/RPF.Presentation.Tests/FileDialogOwnerTests.cs" Link="FileDialogOwnerTests.cs" />

@@ -54,7 +54,7 @@ internal static class MacFolderDialog
             return false;
         }
 
-        return ShowPrepared(options, prepared, snapshot, owner, tryAccept, ownerClosed);
+        return ShowPrepared(model, options, prepared, snapshot, owner, tryAccept, ownerClosed);
     }
 
     /// <summary>Reads the complete set of selected local paths from the panel.</summary>
@@ -73,6 +73,7 @@ internal static class MacFolderDialog
     }
 
     /// <summary>Shows the panel using startup values captured before dispatcher reentry.</summary>
+    /// <param name="model">The dialog whose accepted selection is finalized.</param>
     /// <param name="options">The captured managed options.</param>
     /// <param name="prepared">The resolved initial folder and shortcuts.</param>
     /// <param name="snapshot">The startup values including the captured process directory.</param>
@@ -81,6 +82,7 @@ internal static class MacFolderDialog
     /// <param name="ownerClosed">The committed owner-closure token.</param>
     /// <returns>Whether a selection was accepted.</returns>
     private static bool ShowPrepared(
+        OpenFolderDialog model,
         StartupOptions options,
         FolderDialogPreflightResult prepared,
         FolderDialogPreflightSnapshot snapshot,
@@ -135,7 +137,7 @@ internal static class MacFolderDialog
                 continue;
             }
 
-            return CommitAcceptedSelection(options.Client, names, ownerClosed);
+            return PresentationRuntime.CompleteFolderDialogSelection(model, () => CommitAcceptedSelection(options.Client, names, ownerClosed));
         }
 
         return false;
