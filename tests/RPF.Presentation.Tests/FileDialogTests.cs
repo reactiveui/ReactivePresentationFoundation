@@ -271,7 +271,7 @@ public sealed class FileDialogTests
         }
     }
 
-    /// <summary>Link dereferencing follows the configured option on Linux.</summary>
+    /// <summary>Link dereferencing follows the configured option.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
     public async Task SymbolicLinksRespectDereferenceOption()
@@ -282,7 +282,15 @@ public sealed class FileDialogTests
             var target = Path.Combine(directory.FullName, "target.txt");
             var link = Path.Combine(directory.FullName, "link.txt");
             await File.WriteAllTextAsync(target, "target");
-            _ = File.CreateSymbolicLink(link, target);
+            try
+            {
+                _ = File.CreateSymbolicLink(link, target);
+            }
+            catch (IOException exception) when (OperatingSystem.IsWindows() && exception.HResult == unchecked((int)0x80070522))
+            {
+                Skip.Test("Creating symbolic links requires a privilege that is unavailable on this Windows host.");
+            }
+
             var dialog = new OpenFileDialog();
             await Assert.That(Accept(dialog, [link])).IsTrue();
             await Assert.That(dialog.FileName).IsEqualTo(target);
