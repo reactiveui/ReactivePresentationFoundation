@@ -213,7 +213,6 @@ public partial class CollectionView
 
             if (args.Action == NotifyCollectionChangedAction.Reset)
             {
-                _changeGeneration++;
                 _pendingChanges.Clear();
             }
 

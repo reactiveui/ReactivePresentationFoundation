@@ -126,6 +126,100 @@ public sealed partial class CollectionViewCrossThreadChangesTests
         }
     }
 
+    /// <summary>A reset clears pending work but does not itself invalidate an already detached replay batch.</summary>
+    /// <param name="workerReset">Whether the reset comes from another physical thread.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task ResetReceiptPreservesDetachedBatch(bool workerReset)
+    {
+        var source = new ObservableCollection<object>();
+        var gate = new object();
+        BindingOperations.EnableCollectionSynchronization(source, gate);
+        var view = new QueueProbe(source);
+        var order = new List<string>();
+        Exception? resetFailure = null;
+        view.Processing = item =>
+        {
+            var name = item ?? "reset";
+            order.Add($"begin:{name}");
+            if (Equals(item, FirstAddedItem))
+            {
+                if (workerReset)
+                {
+                    resetFailure = RunWorker(() =>
+                    {
+                        view.Notify(ThirdAddedItem);
+                        view.NotifyReset();
+                    });
+                }
+                else
+                {
+                    view.NotifyReset();
+                }
+            }
+
+            order.Add($"end:{name}");
+        };
+        try
+        {
+            var failure = RunWorker(() =>
+            {
+                view.Notify(FirstAddedItem);
+                view.Notify(SecondAddedItem);
+            });
+            view.Dispatcher.Pump();
+            await Assert.That(failure).IsNull();
+            await Assert.That(resetFailure).IsNull();
+            var expected = workerReset
+                ? "begin:a,end:a,begin:b,end:b,begin:reset,end:reset"
+                : "begin:a,begin:reset,end:reset,end:a,begin:b,end:b";
+            await Assert.That(string.Join(Separator, order)).IsEqualTo(expected);
+        }
+        finally
+        {
+            view.DetachFromSourceCollection();
+            BindingOperations.DisableCollectionSynchronization(source);
+        }
+    }
+
+    /// <summary>Explicit clearing still invalidates the enclosing detached replay batch.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task ExplicitClearDiscardsDetachedBatchTail()
+    {
+        var source = new ObservableCollection<object>();
+        var gate = new object();
+        BindingOperations.EnableCollectionSynchronization(source, gate);
+        var view = new QueueProbe(source);
+        view.Processing = item =>
+        {
+            if (!Equals(item, FirstAddedItem))
+            {
+                return;
+            }
+
+            view.ClearQueue();
+        };
+        try
+        {
+            var failure = RunWorker(() =>
+            {
+                view.Notify(FirstAddedItem);
+                view.Notify(SecondAddedItem);
+            });
+            view.Dispatcher.Pump();
+            await Assert.That(failure).IsNull();
+            await Assert.That(string.Join(Separator, view.Processed)).IsEqualTo(FirstAddedItem);
+        }
+        finally
+        {
+            view.DetachFromSourceCollection();
+            BindingOperations.DisableCollectionSynchronization(source);
+        }
+    }
+
     /// <summary>An inline owner insertion beyond the replay shadow reports the native range failure.</summary>
     /// <returns>The assertion task.</returns>
     [Test]

@@ -1126,6 +1126,12 @@ public sealed partial class CollectionViewCrossThreadChangesTests
         /// <param name="item">The notification payload.</param>
         internal void Notify(object item) => OnCollectionChanged(SourceCollection, new(NotifyCollectionChangedAction.Add, item, 0));
 
+        /// <summary>Feeds a reset without clearing the detached replay batch.</summary>
+        internal void NotifyReset() => OnCollectionChanged(SourceCollection, new(NotifyCollectionChangedAction.Reset));
+
+        /// <summary>Exposes explicit cancellation of pending and detached notifications.</summary>
+        internal void ClearQueue() => ClearPendingChanges();
+
         /// <summary>Supplies a null notification to a derived processor that deliberately accepts it.</summary>
         internal void NotifyNull() => OnCollectionChanged(SourceCollection, null!);
 

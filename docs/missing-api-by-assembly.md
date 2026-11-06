@@ -28,14 +28,20 @@ source changes are queued. `CanAddNew` notifications for additions, replacements
 raised before the shadow update when no item type has been cached. A Windows WPF 10.0.13 probe and
 managed tests cover queued additions, removals, replacement callbacks and `AddNew` before replay;
 grouped and sorted-group replacement callbacks were also checked. Nested pending drains leave an
-enclosing replay batch with its owner and process only newer queued changes. Owner notifications
+enclosing replay batch with its owner and process only newer queued changes. A reset notification
+clears newer pending changes without cancelling a detached batch; an explicit queue clear still
+cancels it. Windows WPF 10.0.13 probes and managed tests cover owner and worker resets and explicit
+clearing during replay. Owner notifications
 run inline when no newer changes are pending, and an insertion beyond the replay shadow throws.
 Windows WPF 10.0.13 probes and managed tests cover a nested `AddNewItem` followed by the queued
 insert and removal, invalid insertion indexes, and edit cancellation with an unreplayed tail.
 After an edit-cancellation failure, the covered unshaped removal exposes the changed shadow while
 retaining its prior currency, as in the native probe. Reentrant parity remains incomplete: reset
 during a constructor capability callback differs from WPF, and non-append, silent-source, snapshot
-and other callback combinations need further checks.
+and other callback combinations need further checks. In native probes, a nested clear or refresh
+does not prevent the in-flight add or replace from continuing; a nested detach also permits the
+in-flight change to continue. Some resulting shadow indexes throw, while others can expose a
+duplicate or an item absent from the live source.
 On the same Fedora folder-dialog smoke snapshot, this change removed the representative
 `TypeDescriptor.GetReflectionType` diagnostic, reducing strict analysis-error lines from 361 to 360;
 the Native AOT publish still failed.
