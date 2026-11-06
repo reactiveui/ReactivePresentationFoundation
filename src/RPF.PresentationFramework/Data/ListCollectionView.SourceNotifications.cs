@@ -23,16 +23,23 @@ public partial class ListCollectionView
     /// <param name="args">The source notification.</param>
     private void ProcessSourceChange(NotifyCollectionChangedEventArgs args)
     {
+        var synchronizedCancellation = _synchronizedNewCancellation;
+        var isSynchronizedCancellation = IsExpectedSynchronousSourceChange(args);
+        AlignLiveResetSource(args);
+        var retainedOccurrence = CaptureLiveResetSourceOccurrence(args);
         var retiredReset = args.Action == NotifyCollectionChangedAction.Reset ? _pendingSourceAppearance : null;
         var retainResetAppearance = Groups is not null && !_pendingSourceAppearanceRemoved;
         var pendingMutation = CapturePendingSourceMutation(args);
         var cancellation = _liveGroupCancellation;
         var isGroupedCancellation = IsExpectedGroupedCancellation(cancellation, args);
-        var synchronizedCancellation = _synchronizedNewCancellation;
-        var isSynchronizedCancellation = IsExpectedSynchronousSourceChange(args);
         if (!TryPrepareSourceChange(args))
         {
             return;
+        }
+
+        if (UsesUngroupedLiveSort)
+        {
+            CompletePendingSourceAdmission(args);
         }
 
         var version = _projection.Version;
@@ -41,24 +48,66 @@ public partial class ListCollectionView
             return;
         }
 
-        if (TryCompleteGroupedCancellation(cancellation, isGroupedCancellation, version))
+        if (TryCompleteGroupedCancellation(cancellation, isGroupedCancellation, version) ||
+            TryCompleteExpectedSynchronizedCancellation(args, synchronizedCancellation, isSynchronizedCancellation, version, retainedOccurrence))
         {
             return;
         }
 
-        if (isSynchronizedCancellation && ReferenceEquals(synchronizedCancellation, _synchronizedNewCancellation))
+        CompletePendingSourceAdmission(args);
+        if (TryPublishLiveResetSourceChange(args, version, retainedOccurrence))
         {
-            CompleteSynchronizedNewCancellation(synchronizedCancellation, version);
             return;
-        }
-
-        if (_awaitingNewItem && args.Action == NotifyCollectionChangedAction.Add)
-        {
-            _newItemIdentity = ResolveAddedIdentity(args);
-            _awaitingNewItem = false;
         }
 
         CompleteAcceptedPendingSourceChange(args, version, pendingMutation, retiredReset, retainResetAppearance);
+    }
+
+    /// <summary>Publishes the source and transaction removals in their respective phases.</summary>
+    /// <param name="args">The accepted source notification.</param>
+    /// <param name="cancellation">The cancellation that initiated the source notification.</param>
+    /// <param name="expected">Whether the notification matches the intended removal.</param>
+    /// <param name="version">The source generation after removal.</param>
+    /// <param name="retainedOccurrence">The separate ordinary occurrence removed during reset, if any.</param>
+    /// <returns>Whether the cancellation handled the notification.</returns>
+    private bool TryCompleteExpectedSynchronizedCancellation(
+        NotifyCollectionChangedEventArgs args,
+        SynchronizedNewCancellation cancellation,
+        bool expected,
+        long version,
+        CollectionViewProjection.Entry? retainedOccurrence)
+    {
+        if (!expected || !ReferenceEquals(cancellation, _synchronizedNewCancellation))
+        {
+            return false;
+        }
+
+        if (RetainsLiveResetList && !ReferenceEquals(args.OldItems![0], cancellation.Item))
+        {
+            if (retainedOccurrence is not null)
+            {
+                PublishLiveResetSourceRemoval(retainedOccurrence, version);
+            }
+        }
+        else
+        {
+            CompleteSynchronizedNewCancellation(cancellation, version);
+        }
+
+        return true;
+    }
+
+    /// <summary>Records the pending occurrence outside the ordinary live local list.</summary>
+    /// <param name="args">The accepted source notification.</param>
+    private void CompletePendingSourceAdmission(NotifyCollectionChangedEventArgs args)
+    {
+        if (!_awaitingNewItem || args.Action != NotifyCollectionChangedAction.Add)
+        {
+            return;
+        }
+
+        _newItemIdentity = ResolveAddedIdentity(args);
+        _awaitingNewItem = false;
     }
 
     /// <summary>Publishes constructor capability before a synchronized shadow changes.</summary>

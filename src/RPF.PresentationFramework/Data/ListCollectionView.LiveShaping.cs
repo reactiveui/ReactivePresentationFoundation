@@ -259,7 +259,7 @@ public partial class ListCollectionView : ICollectionViewLiveShaping
 
         foreach (var entry in _projection.SourceEntries)
         {
-            if (entry.Item is not null)
+            if (entry.Item is not null && !IsPendingLiveSortEntry(entry))
             {
                 _ = items.Add(entry.Item);
             }
@@ -267,6 +267,12 @@ public partial class ListCollectionView : ICollectionViewLiveShaping
 
         return items;
     }
+
+    /// <summary>Identifies the pending occurrence excluded from the ungrouped live list.</summary>
+    /// <param name="entry">The source occurrence.</param>
+    /// <returns>Whether the occurrence belongs to the pending decoration.</returns>
+    private bool IsPendingLiveSortEntry(CollectionViewProjection.Entry entry) =>
+        UsesUngroupedLiveSort && IsAddingNew && entry.Identity == _newItemIdentity;
 
     /// <summary>Retires absent source references before application removal callbacks run.</summary>
     /// <param name="items">The current source reference snapshot.</param>
@@ -488,12 +494,82 @@ public partial class ListCollectionView : ICollectionViewLiveShaping
     /// <returns>Whether callbacks left the source generation current.</returns>
     private bool SyncLiveObserversAfterSourceChange(long version)
     {
-        if (_liveModes != LiveModes.None && !_retiringLiveRefreshObservers)
+        if (_liveModes != LiveModes.None && !_retiringLiveRefreshObservers && !RetainsLiveResetList)
         {
             SyncLiveObservers();
         }
 
         return IsSourceVersionCurrent(version);
+    }
+
+    /// <summary>Observes a newly admitted item without reconciling the retained list against the reset source.</summary>
+    /// <param name="entry">The accepted ordinary occurrence.</param>
+    private void ObserveLiveResetAddition(CollectionViewProjection.Entry entry)
+    {
+        if (_livePendingSourceReset is not { Retaining: true } reset || entry.Item is not { } item)
+        {
+            return;
+        }
+
+        _ = reset.ObservedOccurrences.TryAdd(entry.Identity, item);
+        if (_liveObservedPaths.Count == 0 || _liveObservers.ContainsKey(item))
+        {
+            return;
+        }
+
+        _ = ObserveLiveItem(item, _liveObservedPaths);
+    }
+
+    /// <summary>Searches the retained live tree with the new item's temporary sort observations.</summary>
+    /// <param name="state">The guarded insertion state.</param>
+    /// <param name="item">The prospective ordinary item.</param>
+    /// <returns>The insertion boundary before the item has a retained observation.</returns>
+    private int FindLiveResetAdditionBoundary(SortedSourceMoveState state, object? item)
+    {
+        List<LivePathObserver> probes = [];
+        try
+        {
+            if (item is not null && state.Tree is not null)
+            {
+                foreach (var (path, modes) in _liveObservedPaths)
+                {
+                    if ((modes & LiveModes.Sorting) == 0)
+                    {
+                        continue;
+                    }
+
+                    var probe = new LivePathObserver(this, item, path, LiveModes.Sorting);
+                    probes.Add(probe);
+                    probe.Start();
+                    if (!state.IsCurrent())
+                    {
+                        throw state.Interruption;
+                    }
+                }
+            }
+
+            return FindSortedSourceBoundary(state, item);
+        }
+        finally
+        {
+            DisposeLiveObservers(probes);
+        }
+    }
+
+    /// <summary>Releases the observation when the last retained occurrence of an item leaves the old list.</summary>
+    /// <param name="entry">The removed occurrence.</param>
+    private void RetireLiveResetRemoval(CollectionViewProjection.Entry entry)
+    {
+        if (_livePendingSourceReset is not { Retaining: true } reset ||
+            !reset.ObservedOccurrences.Remove(entry.Identity, out var item) ||
+            reset.Observes(item) ||
+            !_liveObservers.Remove(item, out var observers))
+        {
+            return;
+        }
+
+        _ = _liveDirtyItems.Remove(item);
+        DisposeLiveObservers(observers);
     }
 
     /// <summary>Clears observations in local-list order, retaining observations after a failed removal.</summary>

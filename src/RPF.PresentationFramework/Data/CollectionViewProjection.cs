@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 using System.Collections;
 using System.Collections.Specialized;
+using System.Runtime.InteropServices;
 
 namespace System.Windows.Data;
 
@@ -51,6 +52,41 @@ internal sealed class CollectionViewProjection
         _version++;
     }
 
+    /// <summary>Aligns source positions during reset while retaining occurrences used by the old local view.</summary>
+    /// <param name="source">The source order immediately before a nested notification.</param>
+    /// <param name="pendingIndex">The slot selected for the active add transaction.</param>
+    /// <param name="pendingIdentity">The identity of the pending decoration.</param>
+    /// <param name="pendingItem">The item represented by the pending decoration.</param>
+    /// <returns>The identity of the selected source slot, independently of the decoration.</returns>
+    internal long AlignResetSource(IList source, int pendingIndex, long pendingIdentity, object? pendingItem)
+    {
+        var nullOccurrences = new Queue<Entry>();
+        var occurrences = IndexResetOccurrences(pendingIdentity, nullOccurrences);
+        _source.Clear();
+        for (var index = 0; index < source.Count; index++)
+        {
+            var item = source[index];
+            if (index == pendingIndex && ReferenceEquals(item, pendingItem))
+            {
+                _source.Add(new(pendingIdentity, item));
+                continue;
+            }
+
+            var matches = item is null ? nullOccurrences : occurrences.GetValueOrDefault(item);
+            if (matches is not null && matches.TryDequeue(out var match))
+            {
+                _source.Add(match);
+                continue;
+            }
+
+            _nextIdentity++;
+            _source.Add(new(_nextIdentity, item));
+        }
+
+        _version++;
+        return (uint)pendingIndex < (uint)_source.Count ? _source[pendingIndex].Identity : 0;
+    }
+
     /// <summary>Applies a positioned source notification without reading the live source.</summary>
     /// <param name="args">The source change.</param>
     /// <returns>Whether the notification was applied without requiring a source snapshot.</returns>
@@ -72,6 +108,34 @@ internal sealed class CollectionViewProjection
     /// <returns>Whether the old range is valid.</returns>
     private static bool IsValidOldRange(NotifyCollectionChangedEventArgs args, int count) =>
         args.OldItems is not null && args.OldStartingIndex >= 0 && args.OldStartingIndex <= count - args.OldItems.Count;
+
+    /// <summary>Indexes the old source identities by reference in occurrence order.</summary>
+    /// <param name="pendingIdentity">The reserved decoration identity.</param>
+    /// <param name="nullOccurrences">The old occurrences of null.</param>
+    /// <returns>The old non-null occurrences grouped by reference.</returns>
+    private Dictionary<object, Queue<Entry>> IndexResetOccurrences(long pendingIdentity, Queue<Entry> nullOccurrences)
+    {
+        Dictionary<object, Queue<Entry>> occurrences = [with(comparer: ReferenceEqualityComparer.Instance)];
+        foreach (var entry in _source)
+        {
+            if (entry.Identity == pendingIdentity)
+            {
+                continue;
+            }
+
+            if (entry.Item is null)
+            {
+                nullOccurrences.Enqueue(entry);
+                continue;
+            }
+
+            ref var entries = ref CollectionsMarshal.GetValueRefOrAddDefault(occurrences, entry.Item, out _);
+            entries ??= new();
+            entries.Enqueue(entry);
+        }
+
+        return occurrences;
+    }
 
     /// <summary>Applies a positioned insertion.</summary>
     /// <param name="args">The source change.</param>

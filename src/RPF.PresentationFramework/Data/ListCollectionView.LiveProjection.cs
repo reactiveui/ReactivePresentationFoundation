@@ -56,8 +56,9 @@ public partial class ListCollectionView
         var cancellation = _synchronizedNewCancellation;
         return cancellation is not null && IsSourceVersionCurrent(cancellation.Version)
             && args.Action == NotifyCollectionChangedAction.Remove && args.OldItems?.Count == 1
-            && args.OldStartingIndex == cancellation.SourceIndex && ReferenceEquals(args.OldItems[0], cancellation.Item)
-            && FindSourceIndex(cancellation.Identity) == cancellation.SourceIndex;
+            && args.OldStartingIndex == cancellation.SourceIndex
+            && (_refreshingLivePendingAdd || ReferenceEquals(args.OldItems[0], cancellation.Item))
+            && FindLiveResetPendingSourceIndex(cancellation.Identity) == cancellation.SourceIndex;
     }
 
     /// <summary>Preserves the native ordering of duplicate occurrences restored in one batch.</summary>
@@ -128,6 +129,10 @@ public partial class ListCollectionView
     /// <summary>Identifies a pending item that uses synchronized cancellation.</summary>
     /// <returns>Whether the current projection supports synchronized cancellation.</returns>
     private bool CanCancelSynchronizedNew() => AllowsCrossThreadChanges && Groups is null && Filter is null && Comparer is null;
+
+    /// <summary>Checks whether cancellation uses the source-first path.</summary>
+    /// <returns>Whether synchronized cancellation applies.</returns>
+    private bool CanUseSynchronizedNewCancellation() => _refreshingLivePendingAdd || CanCancelSynchronizedNew();
 
     /// <summary>Identifies a pending item that uses grouped cancellation.</summary>
     /// <returns>Whether the current projection supports grouped cancellation.</returns>
@@ -368,21 +373,30 @@ public partial class ListCollectionView
                     return;
                 }
 
-                var sourceIndex = FindSourceIndex(identity);
-                if (sourceIndex < 0 || sourceIndex >= SourceList.Count || !ReferenceEquals(SourceList[sourceIndex], item))
+                var sourceIndex = FindLiveResetPendingSourceIndex(identity);
+                if (sourceIndex < 0 || sourceIndex >= SourceList.Count
+                    || (!_refreshingLivePendingAdd && !ReferenceEquals(SourceList[sourceIndex], item)))
                 {
                     return;
                 }
 
+                var notifying = SourceList is INotifyCollectionChanged;
+                var removedItem = notifying ? null : SourceList[sourceIndex];
                 var cancellation = new SynchronizedNewCancellation(item, identity, sourceIndex, _projection.Version, oldPosition, wasCurrent);
                 _synchronizedNewCancellation = cancellation;
                 try
                 {
                     SourceList.RemoveAt(sourceIndex);
-                    if (SourceList is not INotifyCollectionChanged && ReferenceEquals(cancellation, _synchronizedNewCancellation)
+                    if (!notifying && ReferenceEquals(cancellation, _synchronizedNewCancellation)
                         && IsSourceVersionCurrent(cancellation.Version))
                     {
-                        ProcessCollectionChanged(new(NotifyCollectionChangedAction.Remove, item, sourceIndex));
+                        ProcessCollectionChanged(new(NotifyCollectionChangedAction.Remove, removedItem, sourceIndex));
+                    }
+
+                    if (_refreshingLivePendingAdd && ReferenceEquals(cancellation, _synchronizedNewCancellation)
+                        && IsAddingNew && _newItemIdentity == identity && ReferenceEquals(_currentAddItem, item))
+                    {
+                        CompleteSynchronizedNewCancellation(cancellation, _projection.Version);
                     }
                 }
                 finally
@@ -403,6 +417,11 @@ public partial class ListCollectionView
     {
         _synchronizedNewCancellation = null;
         var index = FindViewIdentity(cancellation.Identity);
+        if (TryCompleteLiveResetNewCancellation(cancellation, index))
+        {
+            return;
+        }
+
         SetAddItem(false, null);
         (cancellation.Item as IEditableObject)?.CancelEdit();
         (cancellation.Item as ISupportInitialize)?.EndInit();

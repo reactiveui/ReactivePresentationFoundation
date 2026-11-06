@@ -296,7 +296,8 @@ public partial class ListCollectionView
     /// <returns>Whether the retained private list handled the admission.</returns>
     private bool TryPublishPendingRetainedLocalAddition(NotifyCollectionChangedEventArgs args, long version)
     {
-        if (args.Action != NotifyCollectionChangedAction.Add || !UsesPendingLocalList || _pendingSourceAppearance is null)
+        if (args.Action != NotifyCollectionChangedAction.Add || !UsesPendingLocalList ||
+            (_pendingSourceAppearance is null && !RetainsLiveResetList))
         {
             return false;
         }
@@ -304,16 +305,7 @@ public partial class ListCollectionView
         var state = new SortedSourceMoveState(this, version);
         try
         {
-            var included = PassesFilter(args.NewItems![0]);
-            if (!state.IsCurrent() || !included)
-            {
-                return true;
-            }
-
-            var boundary = Comparer is null
-                ? FindPendingFilteredBoundary(state, args.NewItems[0], args.NewStartingIndex)
-                : FindSortedSourceBoundary(state, args.NewItems[0]);
-            PublishSortedSourceMoveAddition(args, state, boundary);
+            PublishPendingRetainedLocalAddition(args, state);
             return true;
         }
         catch (OperationCanceledException exception) when (ReferenceEquals(exception, state.Interruption))
@@ -324,6 +316,49 @@ public partial class ListCollectionView
         {
             return true;
         }
+    }
+
+    /// <summary>Admits an ordinary occurrence against the retained local list.</summary>
+    /// <param name="args">The accepted source addition.</param>
+    /// <param name="state">The original local-list state.</param>
+    private void PublishPendingRetainedLocalAddition(NotifyCollectionChangedEventArgs args, SortedSourceMoveState state)
+    {
+        var retainedReset = RetainsLiveResetList;
+        var item = args.NewItems![0];
+        var included = PassesFilter(item);
+        if (!state.IsCurrent())
+        {
+            return;
+        }
+
+        var boundary = included ? FindPendingRetainedAdditionBoundary(state, item, args.NewStartingIndex, retainedReset) : -1;
+        if (retainedReset && state.IsCurrent())
+        {
+            ObserveLiveResetAddition(_projection.SourceEntries[args.NewStartingIndex]);
+        }
+
+        if (!included || !state.IsCurrent())
+        {
+            return;
+        }
+
+        PublishSortedSourceMoveAddition(args, state, boundary);
+    }
+
+    /// <summary>Finds an addition's rank in the retained local list.</summary>
+    /// <param name="state">The guarded insertion state.</param>
+    /// <param name="item">The prospective ordinary item.</param>
+    /// <param name="sourceIndex">The new item's source position.</param>
+    /// <param name="retainedReset">Whether the old list is retained for a pending live reset.</param>
+    /// <returns>The ordinary insertion boundary.</returns>
+    private int FindPendingRetainedAdditionBoundary(SortedSourceMoveState state, object? item, int sourceIndex, bool retainedReset)
+    {
+        if (Comparer is null)
+        {
+            return FindPendingFilteredBoundary(state, item, sourceIndex);
+        }
+
+        return retainedReset ? FindLiveResetAdditionBoundary(state, item) : FindSortedSourceBoundary(state, item);
     }
 
     /// <summary>Admits a following source addition without recreating a retired pending appearance.</summary>

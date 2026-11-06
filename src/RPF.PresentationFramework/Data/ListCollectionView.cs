@@ -311,6 +311,11 @@ public partial class ListCollectionView : CollectionView, IComparer, IEditableCo
             return;
         }
 
+        if (UsesUngroupedLiveSort)
+        {
+            SyncLiveObservers();
+        }
+
         RebuildProjectionWithDelta();
     }
 
@@ -341,7 +346,7 @@ public partial class ListCollectionView : CollectionView, IComparer, IEditableCo
         var identity = _newItemIdentity;
         var oldPosition = CurrentPosition;
         var wasCurrent = IsCurrentOccurrence(identity);
-        if (CanCancelSynchronizedNew())
+        if (CanUseSynchronizedNewCancellation())
         {
             CancelSynchronizedNew(item, identity, oldPosition, ReferenceEquals(CurrentItem, item));
             return;
@@ -856,20 +861,7 @@ public partial class ListCollectionView : CollectionView, IComparer, IEditableCo
     /// <param name="projected">The ordinary filtered, sorted and grouped projection.</param>
     private void AddTransactionEntries(List<CollectionViewProjection.Entry> projected)
     {
-        CollectionViewProjection.Entry newEntry = null;
-        if (PendingSourceAppearanceEnabled)
-        {
-            foreach (var entry in _projection.SourceEntries)
-            {
-                if (entry.Identity == _newItemIdentity)
-                {
-                    newEntry = entry;
-                    break;
-                }
-            }
-
-            newEntry ??= _pendingSourceAppearance;
-        }
+        var newEntry = PendingSourceAppearanceEnabled ? FindPendingDecoration() : null;
 
         if (NewItemPlaceholderPosition == NewItemPlaceholderPosition.AtBeginning)
         {
@@ -895,6 +887,22 @@ public partial class ListCollectionView : CollectionView, IComparer, IEditableCo
         projected.Add(new(PlaceholderIdentity, NewItemPlaceholder));
     }
 
+    /// <summary>Finds the pending decoration independently of the item in its selected source slot.</summary>
+    /// <returns>The pending view occurrence, if present.</returns>
+    private CollectionViewProjection.Entry FindPendingDecoration()
+    {
+        var sourceIndex = FindSourceIndex(_newItemIdentity);
+        if (sourceIndex < 0)
+        {
+            return IsLiveResetCancellationPending || RetainsLiveResetDecoration ? new(_newItemIdentity, _currentAddItem) : _pendingSourceAppearance;
+        }
+
+        var entry = _projection.SourceEntries[sourceIndex];
+        return UsesUngroupedLiveSort && !ReferenceEquals(entry.Item, _currentAddItem)
+            ? new(entry.Identity, _currentAddItem)
+            : entry;
+    }
+
     /// <summary>Adds one item to the source and establishes its pending transaction projection.</summary>
     /// <param name="newItem">The new item, which may be null.</param>
     /// <returns>The supplied item.</returns>
@@ -908,7 +916,7 @@ public partial class ListCollectionView : CollectionView, IComparer, IEditableCo
                 addedIdentity = AddSourceItem(newItem);
             },
             true);
-        if (addedIdentity == 0)
+        if (addedIdentity == 0 || ItemsEqual(CurrentItem, newItem))
         {
             _ = MoveCurrentTo(newItem);
         }
@@ -1138,7 +1146,7 @@ public partial class ListCollectionView : CollectionView, IComparer, IEditableCo
     /// <param name="preservePendingReplacement">Whether native retains the replaced pending transaction.</param>
     private void ReconcileAddTransactionAfterSourceChange(NotifyCollectionChangedEventArgs args, bool preservePendingReplacement = false)
     {
-        if (!IsAddingNew || _awaitingNewItem || preservePendingReplacement)
+        if (!IsAddingNew || IsAddSourceTransitionPending || preservePendingReplacement)
         {
             return;
         }

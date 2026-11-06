@@ -55,9 +55,15 @@ and failure states for registered and unregistered sources. Empty live resets pu
 cycle, and refresh retains the old current reference when an equal replacement is found. A reset
 with an active edit now cancels it before the currency transition and observer retirement; native
 WPF probes and managed tests cover detachment from observer removal and nested refresh or detach
-from cancellation, with and without synchronization. Active add transactions still use the earlier
-reset path; a pending item can survive reset, and its removal or retention affects the old list
-before observer callbacks. Separate property paths, notifications after a failed retirement,
+from cancellation, with and without synchronization. For ungrouped live-sorted resets during an
+active add, the covered removed and surviving pending-item cases retain the old list through
+callbacks, track reordered source slots, and match tested nested add, remove, replace, cancellation,
+detachment and observer-order transitions. Equal but distinct source items and repeated references
+have focused notification tests. Native WPF throws during final live-list clearing in one repeated
+reference and nested removal case; RPF's later failure state is not yet matched. Grouped and
+filter-only pending resets, filtered replacements, unpositioned notifications, callbacks during
+source indexing or observer attachment, and nested reset during equal-item cancellation remain
+unverified or incomplete. Separate property paths, notifications after a failed retirement,
 silent-source, policy-change and other callback combinations need further checks.
 A separate WPF base `CollectionView` probe that detached before
 replaying a queued addition terminated the probe process through an internal invariant; equivalent
