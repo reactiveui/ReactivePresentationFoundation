@@ -498,9 +498,14 @@ public sealed partial class DependencyProperty
         bool readOnly,
         bool attached)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(name);
-        ArgumentNullException.ThrowIfNull(propertyType);
+        ArgumentNullException.ThrowIfNull(name);
+        if (name.Length == 0)
+        {
+            throw new ArgumentException("Parameter cannot be a zero-length string.", nameof(name));
+        }
+
         ArgumentNullException.ThrowIfNull(ownerType);
+        ArgumentNullException.ThrowIfNull(propertyType);
         CheckNameAvailable(name, ownerType);
         RejectSealedRegistrationMetadata(typeMetadata, attached);
 
@@ -559,7 +564,8 @@ public sealed partial class DependencyProperty
             null,
             propertyType.IsValueType || propertyType == typeof(string)
                 ? EqualityComparer<object?>.Default
-                : ReferenceEqualityComparer.Instance);
+                : ReferenceEqualityComparer.Instance,
+            allowWhitespace: true);
 
     /// <summary>Prepares global registration defaults before property identity and authority are created.</summary>
     /// <param name="name">The property name.</param>

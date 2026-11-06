@@ -76,6 +76,13 @@ internal static partial class NativeMethods
     [LibraryImport(Gtk, EntryPoint = "gtk_widget_hide")]
     internal static partial void Hide(nint dialog);
 
+    /// <summary>Gets whether the native widget is currently mapped.</summary>
+    /// <param name="dialog">The native widget.</param>
+    /// <returns>Nonzero when the widget is mapped.</returns>
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    [LibraryImport(Gtk, EntryPoint = "gtk_widget_get_mapped")]
+    internal static partial int IsMapped(nint dialog);
+
     /// <summary>Calls gtk_widget_destroy.</summary>
     /// <param name="dialog">The native dialog argument.</param>
     [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]

@@ -18,6 +18,19 @@ public static class PresentationRuntime
     /// <summary>Gets or sets the native folder-dialog service installed by the current platform host.</summary>
     public static IFolderDialogService? FolderDialogService { get; set; }
 
+    /// <summary>Completes an accepted folder selection after the platform persists its history.</summary>
+    /// <param name="dialog">The dialog whose acceptance callback has succeeded.</param>
+    /// <param name="commit">The history operation, which may pump the dispatcher before returning.</param>
+    /// <returns>Whether the history operation completed successfully.</returns>
+    /// <remarks>Call on the dialog's dispatcher thread. If <paramref name="commit"/> returns true, the selection present when this method was called is restored after any reentrant work.</remarks>
+    /// <exception cref="ArgumentNullException"><paramref name="dialog"/> or <paramref name="commit"/> is null.</exception>
+    public static bool CompleteFolderDialogSelection(Microsoft.Win32.OpenFolderDialog dialog, Func<bool> commit)
+    {
+        ArgumentNullException.ThrowIfNull(dialog);
+        ArgumentNullException.ThrowIfNull(commit);
+        return dialog.CompleteAcceptedSelection(commit);
+    }
+
     /// <summary>Pumps the current application's windows from a nested native event loop.</summary>
     /// <remarks>Call this on the application dispatcher thread while a native modal service is active.</remarks>
     public static void PumpApplicationWindows()

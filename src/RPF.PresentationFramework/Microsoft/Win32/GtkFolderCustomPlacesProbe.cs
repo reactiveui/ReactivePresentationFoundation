@@ -50,7 +50,7 @@ internal sealed class GtkFolderCustomPlacesProbe : IDisposable
         Func<string, bool>? directoryExists = null)
     {
         var snapshot = new List<Place?>();
-        if (places is not null)
+        if (places is not null && places.Count != 0)
         {
             foreach (var place in places)
             {
