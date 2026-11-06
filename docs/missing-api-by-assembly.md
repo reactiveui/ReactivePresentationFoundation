@@ -52,10 +52,13 @@ group notifications before and after detach. For transaction-free live-sorted re
 retirement now follows the WPF 10.0.13 probes: callbacks see the old list with current position -1;
 detachment, nested refresh, nested addition and a throwing removal preserve the tested notification
 and failure states for registered and unregistered sources. Empty live resets publish the currency
-cycle, and refresh retains the old current reference when an equal replacement is found. Active
-add or edit transactions still use the earlier reset path; separate property paths, notifications
-after a failed retirement, silent-source, policy-change and other callback combinations need further
-checks.
+cycle, and refresh retains the old current reference when an equal replacement is found. A reset
+with an active edit now cancels it before the currency transition and observer retirement; native
+WPF probes and managed tests cover detachment from observer removal and nested refresh or detach
+from cancellation, with and without synchronization. Active add transactions still use the earlier
+reset path; a pending item can survive reset, and its removal or retention affects the old list
+before observer callbacks. Separate property paths, notifications after a failed retirement,
+silent-source, policy-change and other callback combinations need further checks.
 A separate WPF base `CollectionView` probe that detached before
 replaying a queued addition terminated the probe process through an internal invariant; equivalent
 base-view behavior has not been matched.

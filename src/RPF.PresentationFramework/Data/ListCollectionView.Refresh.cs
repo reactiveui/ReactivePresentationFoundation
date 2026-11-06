@@ -22,13 +22,23 @@ public partial class ListCollectionView
         return _retiringLiveRefreshObservers || (_liveModes != LiveModes.None && hasLocalList);
     }
 
-    /// <summary>Refreshes a live source reset that does not need transaction reconciliation.</summary>
+    /// <summary>Refreshes a live source reset after reconciling an active edit.</summary>
     /// <param name="action">The source notification action.</param>
     /// <returns>Whether live refresh handled the notification.</returns>
     private bool TryRefreshLiveSource(NotifyCollectionChangedAction action)
     {
-        if (action != NotifyCollectionChangedAction.Reset || IsAddingNew || IsEditingItem ||
+        if (action != NotifyCollectionChangedAction.Reset || IsAddingNew ||
             _pendingCompletion?.Ending == true || IsRefreshDeferred || !UsesLiveRefresh())
+        {
+            return false;
+        }
+
+        if (IsEditingItem)
+        {
+            ImplicitlyCancelEdit();
+        }
+
+        if (IsAddingNew || IsRefreshDeferred)
         {
             return false;
         }
