@@ -2,21 +2,29 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.ComponentModel;
+using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 using System.Runtime.ExceptionServices;
 using System.Windows.Markup;
+using RPF;
 
 namespace System.Xaml.Internal;
 
 /// <summary>Discovers current serializer metadata without adding a global RPF cache.</summary>
 internal static partial class ValueSerializerRuntime
 {
+    /// <summary>Gets whether unrestricted reflection discovery is available.</summary>
+    [FeatureSwitchDefinition("RPF.ValueSerializerReflectionFallbackEnabled")]
+    [FeatureGuard(typeof(RequiresUnreferencedCodeAttribute))]
+    private static bool ReflectionFallbackEnabled =>
+        !AppContext.TryGetSwitch("RPF.ValueSerializerReflectionFallbackEnabled", out var enabled) || enabled;
+
     /// <summary>Finds current type metadata on every lookup so providers can change it.</summary>
     /// <param name="type">The requested value type.</param>
     /// <returns>The selected serializer, if supported.</returns>
     private static ValueSerializer? DiscoverTypeSerializer(Type type)
     {
-        var attributes = TypeDescriptor.GetAttributes(type);
+        var attributes = GetAttributes(type);
         var serializer = FindAttribute<ValueSerializerAttribute>(attributes);
         return serializer is not null
             ? ConstructSerializer(serializer, nameof(type))
@@ -35,7 +43,7 @@ internal static partial class ValueSerializerRuntime
         }
 
         var type = descriptor.PropertyType;
-        var typeAttributes = TypeDescriptor.GetAttributes(type);
+        var typeAttributes = GetAttributes(type);
         if (FindAttribute<ValueSerializerAttribute>(typeAttributes) is { } typeSerializer)
         {
             return ConstructSerializer(typeSerializer, nameof(descriptor));
@@ -114,7 +122,7 @@ internal static partial class ValueSerializerRuntime
             return null;
         }
 
-        if (!typeof(ValueSerializer).IsAssignableFrom(type) || type.IsAbstract || type.ContainsGenericParameters || type.GetConstructor(Type.EmptyTypes) is not { } constructor)
+        if (!typeof(ValueSerializer).IsAssignableFrom(type) || type.IsAbstract || type.ContainsGenericParameters || GetConstructor(type) is not { } constructor)
         {
             throw new ArgumentException("An attributed serializer must be a concrete ValueSerializer with a public parameterless constructor.", argument);
         }
@@ -134,4 +142,30 @@ internal static partial class ValueSerializerRuntime
     /// <param name="attribute">The existing BCL attribute.</param>
     /// <returns>The serializer type, including the documented null suppression case.</returns>
     private static Type? ReadSerializerType(ValueSerializerAttribute attribute) => attribute.ValueSerializerType;
+
+    /// <summary>Reads current type metadata through the selected discovery path.</summary>
+    /// <param name="type">The value type.</param>
+    /// <returns>The current provider's attributes.</returns>
+    private static AttributeCollection GetAttributes(Type type) => ReflectionFallbackEnabled
+        ? GetAttributesWithReflection(type)
+        : TypeDescriptor.GetAttributes(XamlValueSerializerRegistry.GetValueType(type));
+
+    /// <summary>Reads type attributes using unrestricted reflection discovery.</summary>
+    /// <param name="type">The value type.</param>
+    /// <returns>The current provider's attributes.</returns>
+    [RequiresUnreferencedCode("Serializer discovery requires the value type's attributes.")]
+    private static AttributeCollection GetAttributesWithReflection(Type type) => TypeDescriptor.GetAttributes(type);
+
+    /// <summary>Finds the selected serializer's public parameterless constructor.</summary>
+    /// <param name="type">The serializer type.</param>
+    /// <returns>The constructor, or null if absent.</returns>
+    private static ConstructorInfo? GetConstructor(Type type) => ReflectionFallbackEnabled
+        ? GetConstructorWithReflection(type)
+        : XamlValueSerializerRegistry.GetSerializerType(type).GetConstructor(Type.EmptyTypes);
+
+    /// <summary>Finds a serializer constructor using unrestricted reflection discovery.</summary>
+    /// <param name="type">The serializer type.</param>
+    /// <returns>The constructor, or null if absent.</returns>
+    [RequiresUnreferencedCode("Serializer activation requires a public parameterless constructor.")]
+    private static ConstructorInfo? GetConstructorWithReflection(Type type) => type.GetConstructor(Type.EmptyTypes);
 }

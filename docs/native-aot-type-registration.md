@@ -56,7 +56,22 @@ lookup. TypeDescriptor provider changes concurrent with the check remain non-ato
 Property-level value serializer discovery uses `PropertyDescriptor.ConverterFromRegisteredType` when reflection
 fallback is disabled. A custom descriptor that supplies a converter must override that registered-type property to
 participate in this path; the ordinary reflection-enabled path continues to use `PropertyDescriptor.Converter`.
-Attribute discovery and serializer construction are not yet fully verified under Native AOT.
+Serializer attribute discovery and construction have a separate, opt-in registered-only mode. Set the runtime
+feature switch `RPF.ValueSerializerReflectionFallbackEnabled` to `false` (and mark it `Trim="true"` in
+`RuntimeHostConfigurationOption` for Native AOT). Before a lookup, register the exact value type with
+`RPF.XamlValueSerializerRegistry.RegisterValueType(typeof(MyValue))` and each serializer selected from an attribute
+or current provider with `RPF.XamlValueSerializerRegistry.RegisterSerializerType(typeof(MySerializer))`. A property
+with its own serializer attribute needs the serializer registration but does not query its value type. The value-type
+registration preserves all metadata required by `TypeDescriptor.GetAttributes`, which can increase application size;
+registration does not create serializer instances. Discovery reads ordinary current provider attributes on each lookup,
+including changes made after registration. Providers that expose different attributes only through their registered
+descriptor are not queried by this path. Missing registrations throw `InvalidOperationException`; dynamic types and
+providers must be registered by the application. No generator currently supplies these registrations.
+
+The switch defaults to `true` independently of `RPF.ReflectionFallbackEnabled`, preserving the existing serializer
+discovery behavior unless applications explicitly opt in. A standalone source-project fixture verifies selected type,
+string, property and provider cases under strict Linux Native AOT; it does not establish support for arbitrary runtime
+XAML, full applications or the guarded standalone System.Xaml NuGet package.
 
 The generator cannot name private nested types, file-local types, or open generic types from assembly-level code.
 Informational diagnostic `RPFAOT001` identifies these types. Register the accessible closed form explicitly from code
