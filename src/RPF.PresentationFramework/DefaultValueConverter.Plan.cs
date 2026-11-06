@@ -129,6 +129,12 @@ internal static partial class DefaultValueConverter
     /// <param name="listSource">Whether conversion uses the IListSource strategy.</param>
     internal sealed class ConverterPlan(TypeConverter? converter, Type sourceType, Type targetType, bool sourceConverter, bool forward, bool reverse, bool listSource = false)
     {
+        /// <summary>The composite format used by WPF's object-to-string strategy.</summary>
+        private static readonly System.Text.CompositeFormat ObjectFormat = System.Text.CompositeFormat.Parse("{0}");
+
+        /// <summary>The lazily created converter used by an object-source or object-target strategy.</summary>
+        private TypeConverter? _objectConverter;
+
         /// <summary>Converts a value using the retained direction and converter.</summary>
         /// <param name="value">The value to convert.</param>
         /// <param name="culture">The requested culture.</param>
@@ -136,7 +142,7 @@ internal static partial class DefaultValueConverter
         /// <returns>The converted value or unavailable sentinel.</returns>
         internal object? Convert(object? value, CultureInfo culture, bool back)
         {
-            if (ReferenceEquals(value, DependencyProperty.UnsetValue) || ReferenceEquals(value, Binding.DoNothing))
+            if (IsTransferSentinel(value))
             {
                 return value;
             }
@@ -144,6 +150,11 @@ internal static partial class DefaultValueConverter
             if (listSource)
             {
                 return back ? null : ConvertListSource(value);
+            }
+
+            if (TryConvertObject(value, culture, back, out var objectResult))
+            {
+                return objectResult;
             }
 
             var destination = back ? sourceType : targetType;
@@ -155,6 +166,12 @@ internal static partial class DefaultValueConverter
             var canConvert = back ? reverse : forward;
             return canConvert ? ConvertWithSelectedConverter(value, destination, culture, back) : AssignOrUnset(value, destination);
         }
+
+        /// <summary>Checks whether the binding transfer value must bypass conversion.</summary>
+        /// <param name="value">The incoming value.</param>
+        /// <returns>Whether the value is a transfer sentinel.</returns>
+        private static bool IsTransferSentinel(object? value) =>
+            ReferenceEquals(value, DependencyProperty.UnsetValue) || ReferenceEquals(value, Binding.DoNothing);
 
         /// <summary>Gets the list while preserving binding conversion failure semantics.</summary>
         /// <param name="value">The list source value.</param>
@@ -183,6 +200,61 @@ internal static partial class DefaultValueConverter
             }
 
             return destination.IsInstanceOfType(value) ? value : DependencyProperty.UnsetValue;
+        }
+
+        /// <summary>Applies a source-object or target-object strategy when one is selected.</summary>
+        /// <param name="value">The incoming value.</param>
+        /// <param name="culture">The conversion culture.</param>
+        /// <param name="back">Whether conversion is target-to-source.</param>
+        /// <param name="result">The converted value.</param>
+        /// <returns>Whether an object strategy handled the value.</returns>
+        private bool TryConvertObject(object? value, CultureInfo culture, bool back, out object? result)
+        {
+            if (sourceType == typeof(object) && targetType != typeof(object))
+            {
+                result = back ? value : ConvertFromObject(value, targetType, culture, back: false);
+                return true;
+            }
+
+            if (targetType == typeof(object) && sourceType != typeof(object))
+            {
+                result = back ? ConvertFromObject(value, sourceType, culture, back: true) : value;
+                return true;
+            }
+
+            result = null;
+            return false;
+        }
+
+        /// <summary>Converts an object using WPF's lazy destination converter strategy.</summary>
+        /// <param name="value">The object to convert.</param>
+        /// <param name="destination">The non-object type.</param>
+        /// <param name="culture">The conversion culture.</param>
+        /// <param name="back">Whether errors should reach source-update validation.</param>
+        /// <returns>The converted value or unavailable sentinel.</returns>
+        private object? ConvertFromObject(object? value, Type destination, CultureInfo culture, bool back)
+        {
+            if ((value is null && !destination.IsValueType) || (value is not null && destination.IsInstanceOfType(value)))
+            {
+                return value;
+            }
+
+            try
+            {
+                if (destination == typeof(string))
+                {
+                    return string.Format(culture, ObjectFormat, value);
+                }
+
+                _objectConverter ??= RPF.RuntimeTypeRegistry.GetConverter(destination);
+                return value is not null && TryParse(value, destination, culture, out var parsed)
+                    ? parsed
+                    : _objectConverter.ConvertFrom(null, culture, value!);
+            }
+            catch (Exception exception) when (!back && IsRecoverableConversionFailure(exception))
+            {
+                return DependencyProperty.UnsetValue;
+            }
         }
 
         /// <summary>Invokes the selected converter after the optional parse path.</summary>

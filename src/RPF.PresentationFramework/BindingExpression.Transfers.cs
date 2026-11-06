@@ -193,7 +193,7 @@ public sealed partial class BindingExpression
         var rawValue = value;
         value = ParentBinding.Converter is { } converter
             ? converter.ConvertBack(value, _source.ValueType, ParentBinding.ConverterParameter, culture)
-            : ConvertWithDefaultPlan(value, _source.ValueType, culture, back: true);
+            : ConvertDefaultProposedValue(value, culture);
         if (NeedsDefaultConversion(value, _source.ValueType))
         {
             value = DefaultValueConverter.ConvertBack(value, _source.ValueType, culture);
@@ -209,6 +209,23 @@ public sealed partial class BindingExpression
         }
 
         return value;
+    }
+
+    /// <summary>Applies the default reverse converter and publishes noncritical application exceptions.</summary>
+    /// <param name="value">The proposed target value.</param>
+    /// <param name="culture">The conversion culture.</param>
+    /// <returns>The converted value or unavailable sentinel.</returns>
+    private object? ConvertDefaultProposedValue(object? value, Globalization.CultureInfo culture)
+    {
+        try
+        {
+            return ConvertWithDefaultPlan(value, _source.ValueType, culture, back: true);
+        }
+        catch (Exception exception) when (exception is not RPF.RuntimeTypeRegistrationException && !IsCriticalException(exception))
+        {
+            PublishExceptionValidationError(exception);
+            return DependencyProperty.UnsetValue;
+        }
     }
 
     /// <summary>Checks transfer sentinels and expression lifetime before a source write.</summary>
