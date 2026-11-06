@@ -15,7 +15,7 @@ namespace RPF;
 /// types explicitly when they originate in assemblies built without the RPF generator. Registration does
 /// not run the registered type's static constructor. Ordinary applications retain TypeDescriptor discovery.
 /// </remarks>
-public static class RuntimeTypeRegistry
+public static partial class RuntimeTypeRegistry
 {
     /// <summary>Retains lazy initializer delegates without executing them under a registry lock.</summary>
     private static readonly ConcurrentDictionary<Type, Action> Initializers = new();

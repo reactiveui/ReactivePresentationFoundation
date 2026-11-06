@@ -157,12 +157,14 @@ internal sealed partial class BindingValueObserver : IDisposable
         _target = target;
         _binding = binding;
         _changed = changed;
-        _segments = BindingPathStep.Parse(path);
+        _pathDefinition = binding.Path;
+        _segments = string.Equals(_pathDefinition.Path, path, StringComparison.Ordinal) && _pathDefinition.ConvertedBindingSteps is { } converted
+            ? converted
+            : BindingPathStep.Parse(path);
         _owners = new object?[_segments.Length];
         _pathProperties = new object?[_segments.Length];
         _pathTypes = new Type?[_segments.Length];
         _pathOwnerTypes = new Type?[_segments.Length];
-        _pathDefinition = binding.Path;
         _notificationSubscriptions = new IDisposable?[_segments.Length];
         _dependencySubscriptions = new IDisposable?[_segments.Length];
         _currencySubscriptions = new CurrencySubscription?[_segments.Length];
@@ -190,7 +192,7 @@ internal sealed partial class BindingValueObserver : IDisposable
     internal object? SourceItem => _owner;
 
     /// <summary>Gets the currently resolved leaf property name.</summary>
-    internal string? SourcePropertyName => GetAccessorName(_leaf);
+    internal string? SourcePropertyName => _segments.Length > 0 && _segments[^1].IsIndexer ? GetIndexerSourcePropertyName() : GetAccessorName(_leaf);
 
     /// <summary>Gets the typed owner only for existing visual-context source routes.</summary>
     private FrameworkElement ContextTarget => (FrameworkElement)_target;
@@ -379,46 +381,7 @@ internal sealed partial class BindingValueObserver : IDisposable
     {
         for (var index = 0; index < _segments.Length; index++)
         {
-            var step = _segments[index];
-            current = ResolveCurrentItem(current, step, index, relativeRevision);
-            if (!IsCurrentRelativeSource(relativeRevision))
-            {
-                return DependencyProperty.UnsetValue;
-            }
-
-            if (step.Name.Length == 0)
-            {
-                _owner = null;
-                _leaf = null;
-                _valueType = typeof(object);
-                continue;
-            }
-
-            if (current is null)
-            {
-                return ClearMissingRelativePath(index, relativeRevision);
-            }
-
-            if (!TryResolveSegment(current, step.Name, index, relativeRevision, out var property))
-            {
-                return DependencyProperty.UnsetValue;
-            }
-
-            ArgumentNullException.ThrowIfNull(property);
-            _owner = current;
-            _leaf = property;
-            _valueType = _pathTypes[index] ?? typeof(object);
-            try
-            {
-                current = GetAccessorValue(property, current);
-            }
-            catch (Exception exception) when (!BindingExpression.IsCriticalException(exception))
-            {
-                // A failed getter leaves its accessor observable so a later notification can recover.
-                current = DependencyProperty.UnsetValue;
-            }
-
-            if (!IsCurrentRelativeSource(relativeRevision))
+            if (!TryResolvePathStep(ref current, _segments[index], index, relativeRevision))
             {
                 return DependencyProperty.UnsetValue;
             }
@@ -427,14 +390,89 @@ internal sealed partial class BindingValueObserver : IDisposable
         return current;
     }
 
+    /// <summary>Resolves one path step while preserving its current source authority.</summary>
+    /// <param name="current">The preceding value, replaced with the resolved value.</param>
+    /// <param name="step">The parsed path step.</param>
+    /// <param name="index">The path slot.</param>
+    /// <param name="relativeRevision">The captured source authority.</param>
+    /// <returns>Whether resolution may continue.</returns>
+    private bool TryResolvePathStep(ref object? current, BindingPathStep step, int index, SourceRevision? relativeRevision)
+    {
+        if (ReferenceEquals(current, DependencyProperty.UnsetValue))
+        {
+            _ = RetireFailedValue(index, relativeRevision);
+            return false;
+        }
+
+        current = ResolveStepOwner(current, step, index, relativeRevision, out var indexer, out var emptyCurrency);
+        if (!IsCurrentRelativeSource(relativeRevision))
+        {
+            return false;
+        }
+
+        if (current is null && emptyCurrency && index < _segments.Length - 1)
+        {
+            _ = ClearUnavailableOwner(index, relativeRevision, true);
+            return false;
+        }
+
+        if (step.Name.Length == 0)
+        {
+            _owner = null;
+            _leaf = null;
+            _valueType = typeof(object);
+            return true;
+        }
+
+        if (current is null)
+        {
+            _ = ClearUnavailableOwner(index, relativeRevision, emptyCurrency);
+            return false;
+        }
+
+        return TryReadPathStep(ref current, step.Name, index, relativeRevision, indexer);
+    }
+
+    /// <summary>Resolves an accessor and reads it without losing notification recovery.</summary>
+    /// <param name="current">The owner, replaced with its value.</param>
+    /// <param name="name">The path member name.</param>
+    /// <param name="index">The path slot.</param>
+    /// <param name="relativeRevision">The captured source authority.</param>
+    /// <param name="indexer">The preselected indexer, if any.</param>
+    /// <returns>Whether the read remains current.</returns>
+    private bool TryReadPathStep(ref object? current, string name, int index, SourceRevision? relativeRevision, BindingIndexerAccessor? indexer)
+    {
+        if (!TryResolveSegment(current!, name, index, relativeRevision, indexer, out var property))
+        {
+            return false;
+        }
+
+        ArgumentNullException.ThrowIfNull(property);
+        _owner = current;
+        _leaf = property;
+        _valueType = _pathTypes[index] ?? typeof(object);
+        try
+        {
+            current = GetAccessorValue(property, current!);
+        }
+        catch (Exception exception) when (!BindingExpression.IsCriticalException(exception))
+        {
+            // A failed getter leaves its accessor observable so a later notification can recover.
+            current = DependencyProperty.UnsetValue;
+        }
+
+        return IsCurrentRelativeSource(relativeRevision);
+    }
+
     /// <summary>Resolves and observes one path segment while retaining unchanged ownership.</summary>
     /// <param name="current">The current segment owner.</param>
     /// <param name="name">The segment name.</param>
     /// <param name="index">The segment index.</param>
     /// <param name="relativeRevision">The optional captured relative-context authority.</param>
+    /// <param name="indexer">The already resolved indexer, if this is an indexer step.</param>
     /// <param name="property">The resolved property when available.</param>
     /// <returns>Whether the property is available and the source request remains current.</returns>
-    private bool TryResolveSegment(object current, string name, int index, SourceRevision? relativeRevision, out object? property)
+    private bool TryResolveSegment(object current, string name, int index, SourceRevision? relativeRevision, BindingIndexerAccessor? indexer, out object? property)
     {
         property = _pathProperties[index];
         if (ReferenceEquals(_owners[index], current))
@@ -451,7 +489,7 @@ internal sealed partial class BindingValueObserver : IDisposable
         }
 
         var reuseAccessor = previousType == current.GetType() && property is not PropertyDescriptor;
-        var resolved = reuseAccessor ? property : ResolveParameterAccessor(index) ?? ResolveNamedProperty(current.GetType(), name);
+        var resolved = reuseAccessor ? property : ResolveUncachedAccessor(current, name, index, indexer);
         if (resolved is null)
         {
             _ = ClearMissingRelativePath(index, relativeRevision);

@@ -70,6 +70,12 @@ ordinary CLR types, so an unregistered dependency-property owner is not silently
 fallback additionally requires `RegisterPropertyLookup` for the resolved owner. Context-free type-name discovery
 still depends on reflection; this registration contract alone does not make the full converter Native AOT compatible.
 
+Binding indexer lookup also needs `RegisterPropertyLookup` for each runtime indexer owner that the generator does not
+discover, and converter registration for argument types requiring conversion from text. RPF registers metadata for its
+own default collection-view implementations when probing them. Dynamically supplied types still need explicit
+registration. A focused Native AOT fixture covers the lookup and invocation helper; it does not establish full
+Native AOT support for the binding engine.
+
 For packaged consumers, the generator is installed as an analyzer and a transitive build target disables reflection
 fallback during trimming or Native AOT publication. Repository projects use the same generator through a project
 reference. Source compilation for an actual trimmed or Native AOT publish selects `RPF_REGISTERED_TYPES_ONLY`; ordinary

@@ -10,6 +10,10 @@ namespace System.Windows.Data;
 /// <summary>Describes a property binding.</summary>
 public class Binding : BindingBase
 {
+    /// <summary>Identifies property-change notifications for an indexer.</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "SST2311", Justification = "WPF exposes IndexerName as a public constant.")]
+    public const string IndexerName = "Item[]";
+
     /// <summary>Marks a transfer that leaves the receiving property unchanged.</summary>
     public static readonly object DoNothing = new();
 

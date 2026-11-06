@@ -27,7 +27,7 @@ internal static partial class PropertyPathTextConversion
     /// <summary>Reads path parts in their original order.</summary>
     /// <param name="text">The trimmed, structurally validated path text.</param>
     /// <returns>The parsed path parts.</returns>
-    private static List<Part> ReadParts(string text)
+    internal static List<Part> ReadParts(string text)
     {
         var result = new List<Part>();
         var position = 0;
@@ -43,7 +43,7 @@ internal static partial class PropertyPathTextConversion
         // A trailing slash contributes a final Direct item when normalization occurs.
         if (separator == "/")
         {
-            result.Add(new Part { Separator = separator });
+            result.Add(new Part { Separator = separator, OriginalSeparator = separator });
         }
 
         return result;
@@ -56,7 +56,7 @@ internal static partial class PropertyPathTextConversion
     /// <returns>The parsed part.</returns>
     private static Part ReadPart(string text, ref int position, string separator)
     {
-        var part = new Part { Separator = separator };
+        var part = new Part { Separator = separator, OriginalSeparator = separator };
         if (text[position] != '[')
         {
             part.Text = ReadPropertyText(text, ref position);
@@ -69,8 +69,9 @@ internal static partial class PropertyPathTextConversion
             part.Separator = string.Empty;
         }
 
-        position++;
+        var start = position++;
         ReadArguments(text, ref position, part.Arguments);
+        part.Text = text[start..position];
         return part;
     }
 
@@ -156,10 +157,13 @@ internal static partial class PropertyPathTextConversion
     }
 
     /// <summary>Stores one property or indexer part during normalization.</summary>
-    private sealed class Part
+    internal sealed class Part
     {
         /// <summary>Gets or sets the separator preceding the part.</summary>
         internal string Separator { get; set; } = string.Empty;
+
+        /// <summary>Gets or sets the original separator before normalization.</summary>
+        internal string OriginalSeparator { get; set; } = string.Empty;
 
         /// <summary>Gets or sets the original property text.</summary>
         internal string Text { get; set; } = string.Empty;
@@ -170,12 +174,15 @@ internal static partial class PropertyPathTextConversion
         /// <summary>Gets or sets the resolved property accessor.</summary>
         internal object Accessor { get; set; }
 
+        /// <summary>Gets or sets the normalized parameter index for the resolved accessor.</summary>
+        internal int AccessorParameterIndex { get; set; } = -1;
+
         /// <summary>Gets the mutable arguments used while normalizing this private part.</summary>
         internal List<Argument> Arguments { get; } = [];
     }
 
     /// <summary>Stores one indexer argument during normalization.</summary>
-    private sealed class Argument
+    internal sealed class Argument
     {
         /// <summary>Gets or sets the optional parenthesized type or parameter prefix.</summary>
         internal string Prefix { get; set; }
@@ -185,6 +192,12 @@ internal static partial class PropertyPathTextConversion
 
         /// <summary>Gets or sets the resolved typed argument value.</summary>
         internal object TypedValue { get; set; }
+
+        /// <summary>Gets or sets the explicit type used to resolve the argument.</summary>
+        internal Type ResolvedType { get; set; }
+
+        /// <summary>Gets or sets whether converter early resolution has processed the argument.</summary>
+        internal bool IsResolved { get; set; }
     }
 
     /// <summary>Reads escaped indexer arguments without reparsing their structural syntax.</summary>

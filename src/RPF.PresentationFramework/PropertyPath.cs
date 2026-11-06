@@ -21,6 +21,9 @@ public sealed class PropertyPath
     /// <summary>Stores the exact assigned path text.</summary>
     private string _path;
 
+    /// <summary>Retains converter-resolved steps until the path or its parameters are changed.</summary>
+    private Data.BindingPathStep[] _convertedBindingSteps;
+
     /// <summary>Initializes a new instance of the <see cref="PropertyPath"/> class.</summary>
     /// <param name="parameter">A dependency property, property info, or property descriptor.</param>
     public PropertyPath(object parameter)
@@ -73,6 +76,7 @@ public sealed class PropertyPath
         set
         {
             _path = value;
+            _convertedBindingSteps = null;
             ValidatePath();
         }
     }
@@ -80,11 +84,20 @@ public sealed class PropertyPath
     /// <summary>Gets the stable mutable parameter collection used by the path.</summary>
     public Collection<object> PathParameters => _pathParameters;
 
+    /// <summary>Gets the original converter-resolved steps, if they have not been invalidated.</summary>
+    internal Data.BindingPathStep[] ConvertedBindingSteps => _convertedBindingSteps;
+
     /// <summary>Commits converter-normalized text without a second parsing pass.</summary>
     /// <param name="path">The normalized representation produced from validated input.</param>
     /// <param name="pathParameters">The resolved accessor and indexer values.</param>
+    /// <param name="bindingSteps">The original parsed and early-resolved binding steps.</param>
     /// <returns>The normalized path, retaining ordinary subsequent mutation validation.</returns>
-    internal static PropertyPath CreateNormalized(string path, object[] pathParameters) => new(path, pathParameters, false);
+    internal static PropertyPath CreateNormalized(string path, object[] pathParameters, Data.BindingPathStep[] bindingSteps)
+    {
+        var result = new PropertyPath(path, pathParameters, false);
+        result._convertedBindingSteps = bindingSteps;
+        return result;
+    }
 
     /// <summary>Reads the property names and validates structural separators.</summary>
     /// <param name="text">The trimmed path text.</param>
@@ -335,7 +348,11 @@ public sealed class PropertyPath
     private ObservableCollection<object> CreateParameters(object[] parameters)
     {
         var result = parameters is null ? new ObservableCollection<object>() : new ObservableCollection<object>(parameters);
-        result.CollectionChanged += (_, _) => ValidatePath();
+        result.CollectionChanged += (_, _) =>
+        {
+            _convertedBindingSteps = null;
+            ValidatePath();
+        };
         return result;
     }
 

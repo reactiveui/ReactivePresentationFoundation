@@ -314,19 +314,33 @@ public sealed class BindingCurrentItemTests
         await Assert.That(moved).IsEqualTo(SecondText);
     }
 
-    /// <summary>Consecutive dot or slash separators are rejected instead of silently introducing empty intermediate steps.</summary>
-    /// <param name="path">The invalid path.</param>
+    /// <summary>Consecutive separators attach and report missing paths as observed in WPF.</summary>
+    /// <param name="path">The path with consecutive separators.</param>
     /// <returns>The assertion task.</returns>
     [Test]
     [Arguments("Projects..Text")]
     [Arguments("Projects//Text")]
     [Arguments("Projects. /Text")]
     [Arguments("/ /Text")]
-    public async Task ConsecutiveSeparatorsAreRejected(string path)
+    public async Task ConsecutiveSeparatorsReportMissingPath(string path)
     {
         var target = new TextBlock();
-        var binding = new Binding(path) { Source = new ProjectsModel() };
-        await Assert.That(() => target.SetBinding(TextBlock.TextProperty, binding)).Throws<InvalidOperationException>();
+        var binding = new Binding(path) { Source = new ProjectsModel(), FallbackValue = MissingText };
+        using var expression = target.SetBinding(TextBlock.TextProperty, binding);
+        await Assert.That(target.Text).IsEqualTo(MissingText);
+        await Assert.That(expression.Status).IsEqualTo(BindingStatus.PathError);
+    }
+
+    /// <summary>A direct step followed by a slash selects collection currency, as in WPF.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task ConsecutiveDotAndSlashSelectCurrentItem()
+    {
+        var source = new ProjectsModel { Projects = new List<TextBlock> { new() { Text = FirstText } } };
+        var target = new TextBlock();
+        using var expression = target.SetBinding(TextBlock.TextProperty, new Binding("Projects. /Text") { Source = source });
+        await Assert.That(target.Text).IsEqualTo(FirstText);
+        await Assert.That(expression.Status).IsEqualTo(BindingStatus.Active);
     }
 
     /// <summary>A missing current item retains the view listener and resolves when currency returns.</summary>
@@ -339,6 +353,7 @@ public sealed class BindingCurrentItemTests
         var target = new TextBlock();
         using var expression = target.SetBinding(TextBlock.TextProperty, new Binding("/Text") { Source = view, FallbackValue = MissingText });
         var missing = target.Text;
+        var initialStatus = expression.Status;
         var subscriptions = view.CurrencySubscribers;
         _ = view.MoveCurrentToFirst();
         var resolved = target.Text;
@@ -347,6 +362,7 @@ public sealed class BindingCurrentItemTests
         _ = view.MoveCurrentToFirst();
         var resolvedAgain = target.Text;
         await Assert.That(missing).IsEqualTo(MissingText);
+        await Assert.That(initialStatus).IsEqualTo(BindingStatus.Active);
         await Assert.That(subscriptions).IsEqualTo(1);
         await Assert.That(resolved).IsEqualTo("item");
         await Assert.That(missingAgain).IsEqualTo(MissingText);

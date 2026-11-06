@@ -61,7 +61,7 @@ internal sealed partial class BindingValueObserver
         var accessor = _pathOwnerTypes[index] == source.GetType() && _pathProperties[index] is not PropertyDescriptor
             ? _pathProperties[index]
             : ResolveParameterAccessor(index);
-        return step.DrillIn == PathDrillIn.Always || (accessor is null && RPF.RuntimeTypeRegistry.GetPublicProperty(source.GetType(), step.Name) is null);
+        return step.DrillIn == PathDrillIn.Always || (accessor is null && PropertyPathIndexedAccessor.Resolve(source.GetType(), step.Name) is null);
     }
 
     /// <summary>Unwraps a CollectionViewSource unless the binding requests its object directly.</summary>
@@ -149,9 +149,11 @@ internal sealed partial class BindingValueObserver
     /// <param name="step">The parsed member and drill policy.</param>
     /// <param name="index">The step index.</param>
     /// <param name="revision">The current relative-source authority.</param>
+    /// <param name="emptyCurrency">Whether a selected view has no current item.</param>
     /// <returns>The member owner or directly selected current item.</returns>
-    private object? ResolveCurrentItem(object? source, BindingPathStep step, int index, SourceRevision? revision)
+    private object? ResolveCurrentItem(object? source, BindingPathStep step, int index, SourceRevision? revision, out bool emptyCurrency)
     {
+        emptyCurrency = false;
         var view = GetCurrentItemView(source, step, index);
 
         var previous = _currencySubscriptions[index];
@@ -160,7 +162,14 @@ internal sealed partial class BindingValueObserver
             return null;
         }
 
-        return view is null ? source : view.CurrentItem;
+        if (view is null)
+        {
+            return step.DrillIn == PathDrillIn.Always ? null : source;
+        }
+
+        var current = view.CurrentItem;
+        emptyCurrency = current is null;
+        return current;
     }
 
     /// <summary>Replaces one step's currency listener while preserving the current refresh authority.</summary>

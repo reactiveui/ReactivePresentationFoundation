@@ -6,6 +6,8 @@ The fixture also links the XAML dictionary-key converter lookup. It checks regis
 
 The fixture also exercises the registered CLR property-path lookup helper, including inherited static properties, hidden instance and static properties, and missing registrations. It links the indexed-property lookup and WPF placeholder and checks single and overloaded indexers in Native AOT. It does not link the complete property-path converter or its dependency-property registry.
 
+The fixture additionally checks binding indexer candidate selection and invocation using registered metadata, including overloads, typed and converted arguments, arrays, custom list indexers, and missing registrations. Managed binding integration is tested separately; this fixture does not establish Native AOT support for the full binding observer.
+
 ```sh
 dotnet publish validation/PropertyPathConversionAot/PropertyPathConversionAot.csproj -c Release -r linux-x64 --self-contained true
 ./validation/PropertyPathConversionAot/bin/Release/net10.0/linux-x64/publish/PropertyPathConversionAot
