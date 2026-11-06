@@ -51,7 +51,27 @@ public static class AccessKeyManager
     {
         ArgumentNullException.ThrowIfNull(scope);
         ArgumentNullException.ThrowIfNull(key);
-        return FindElements(scope, key).Length > 0;
+        foreach (var element in FindRegisteredElements(key))
+        {
+            if (element is DependencyObject dependencyObject && !dependencyObject.CheckAccess())
+            {
+                continue;
+            }
+
+            if (element is UIElement uiElement && (!uiElement.IsEnabled || uiElement.Visibility != Visibility.Visible))
+            {
+                continue;
+            }
+
+            var args = new AccessKeyPressedEventArgs(key) { RoutedEvent = AccessKeyPressedEvent };
+            RaiseOn(element, args);
+            if (args.Target is not null && ReferenceEquals(args.Scope, scope))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>Raises the access-key event on the elements registered for a key in a scope.</summary>
@@ -150,6 +170,34 @@ public static class AccessKeyManager
                 ? elements.ToArray()
                 : Array.Empty<IInputElement>();
         }
+    }
+
+    /// <summary>Snapshots registered sources before resolving their current routed scope and target.</summary>
+    /// <param name="key">The registered mnemonic.</param>
+    /// <returns>The unique registered input sources.</returns>
+    private static IInputElement[] FindRegisteredElements(string key)
+    {
+        var result = new List<IInputElement>();
+        lock (SyncRoot)
+        {
+            foreach (var bucket in Registrations)
+            {
+                if (!bucket.Value.TryGetValue(key, out var elements))
+                {
+                    continue;
+                }
+
+                foreach (var element in elements)
+                {
+                    if (!result.Contains(element))
+                    {
+                        result.Add(element);
+                    }
+                }
+            }
+        }
+
+        return result.ToArray();
     }
 
     /// <summary>Raises a routed event on an element that can receive routed events.</summary>

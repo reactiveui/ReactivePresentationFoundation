@@ -18,6 +18,7 @@ public partial class FrameworkElement : RPF.Presentation.IFocusVisualProvider
     /// <summary>Initializes framework metadata and the focus-visual property.</summary>
     static FrameworkElement()
     {
+        InitializeSystemFontMetadata();
         AllowDropProperty.OverrideMetadata(typeof(FrameworkElement), new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.Inherits));
         FocusVisualStyleProperty = DependencyProperty.Register(
             nameof(FocusVisualStyle),

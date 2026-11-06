@@ -1,8 +1,6 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
-using System.Windows.Controls;
-
 namespace System.Windows.Documents;
 
 /// <summary>Provides edits at symbol positions while retaining the flow tree.</summary>
@@ -35,7 +33,7 @@ public partial class TextPointer
     {
         ArgumentNullException.ThrowIfNull(textData);
         Container.VerifyAccess();
-        if (Container.Document is null && Container.GetSnapshot().GetParent(0) is TextBlock host)
+        if (Container.TextBlock is { } host)
         {
             InsertTextInBlock(host, textData);
             return;

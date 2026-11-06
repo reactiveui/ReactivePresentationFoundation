@@ -18,12 +18,46 @@ public sealed class AccessKeyManagerTests
     public async Task RegisteredKeyIsReportedUntilUnregistered()
     {
         var border = new Border();
+        AccessKeyManager.AddAccessKeyPressedHandler(border, (_, args) =>
+        {
+            args.Scope = border;
+            args.Target = border;
+        });
         AccessKeyManager.Register(Key, border);
         await Assert.That(AccessKeyManager.IsKeyRegistered(border, Key)).IsTrue();
         await Assert.That(AccessKeyManager.IsKeyRegistered(border, "B")).IsFalse();
 
         AccessKeyManager.Unregister(Key, border);
         await Assert.That(AccessKeyManager.IsKeyRegistered(border, Key)).IsFalse();
+    }
+
+    /// <summary>Resolves current routed scope and requires a nonnull target for registration queries.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task RegistrationQueriesResolveRoutedScopeAndTarget()
+    {
+        var border = new Border();
+        var other = new object();
+        AccessKeyManager.Register(Key, border);
+        try
+        {
+            await Assert.That(AccessKeyManager.IsKeyRegistered(border, Key)).IsFalse();
+            AccessKeyPressedEventHandler handler = (_, args) =>
+            {
+                args.Scope = other;
+                args.Target = border;
+            };
+            AccessKeyManager.AddAccessKeyPressedHandler(border, handler);
+            await Assert.That(AccessKeyManager.IsKeyRegistered(border, Key)).IsFalse();
+            await Assert.That(AccessKeyManager.IsKeyRegistered(other, Key)).IsTrue();
+            AccessKeyManager.RemoveAccessKeyPressedHandler(border, handler);
+            AccessKeyManager.AddAccessKeyPressedHandler(border, (_, args) => args.Scope = border);
+            await Assert.That(AccessKeyManager.IsKeyRegistered(border, Key)).IsFalse();
+        }
+        finally
+        {
+            AccessKeyManager.Unregister(Key, border);
+        }
     }
 
     /// <summary>Processing a registered key raises the access-key event on the element, which can handle it.</summary>

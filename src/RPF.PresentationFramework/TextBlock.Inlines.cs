@@ -91,6 +91,9 @@ public partial class TextBlock
         }
     }
 
+    /// <summary>Gets or sets the logical owner of a composed access-text renderer.</summary>
+    internal AccessText? AccessTextOwner { get; set; }
+
     /// <inheritdoc/>
     void Markup.IAddChild.AddChild(object value)
     {
@@ -135,6 +138,11 @@ public partial class TextBlock
         get
         {
             VerifyAccess();
+            if (AccessTextOwner is not null)
+            {
+                return Array.Empty<object>().GetEnumerator();
+            }
+
             return _hasComplexInlineContent ? Inlines.GetEnumerator() : new object[] { Text }.GetEnumerator();
         }
     }
@@ -163,6 +171,11 @@ public partial class TextBlock
     /// <returns>Whether simple content accepted the append.</returns>
     internal bool TryAppendSimpleText(string text)
     {
+        if (AccessTextOwner is not null)
+        {
+            return false;
+        }
+
         if (_hasComplexInlineContent)
         {
             return false;
@@ -195,6 +208,10 @@ public partial class TextBlock
         InvokeInlineNotification(InvalidateMeasure, ref failure);
         InvokeInlineNotification(InvalidateVisual, ref failure);
         InvokeInlineNotification(() => RequestInlineTextProjection(textChanged), ref failure);
+        if (textChanged && AccessTextOwner is { } accessText)
+        {
+            InvokeInlineNotification(accessText.OnTextContentChanged, ref failure);
+        }
 
         failure?.Throw();
     }
@@ -240,7 +257,7 @@ public partial class TextBlock
     /// <param name="textChanged">Whether the plain text projection changed.</param>
     private void RequestInlineTextProjection(bool textChanged)
     {
-        if (!textChanged || !_inlineTextProjectionActive)
+        if (!textChanged || !_inlineTextProjectionActive || AccessTextOwner is not null)
         {
             return;
         }

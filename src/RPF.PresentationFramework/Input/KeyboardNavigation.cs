@@ -44,6 +44,13 @@ public sealed class KeyboardNavigation
         new FrameworkPropertyMetadata(KeyboardNavigationMode.Continue),
         IsNavigationMode);
 
+    /// <summary>Identifies the inherited visibility of mnemonic underline cues.</summary>
+    internal static readonly DependencyProperty ShowKeyboardCuesProperty = DependencyProperty.RegisterAttached(
+        "ShowKeyboardCues",
+        typeof(bool),
+        typeof(KeyboardNavigation),
+        new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.Inherits | FrameworkPropertyMetadataOptions.AffectsRender, OnKeyboardCuesChanged));
+
     /// <summary>Divides dimensions into center coordinates.</summary>
     private const double CenterDivisor = 2;
 
@@ -153,6 +160,21 @@ public sealed class KeyboardNavigation
         source.VerifyAccess();
         ValidateDirectional(direction);
         return SelectDirectional(source, direction);
+    }
+
+    /// <summary>Refreshes the retained text geometry when inherited keyboard cues change.</summary>
+    /// <param name="owner">The element receiving the cue setting.</param>
+    /// <param name="args">The changed cue value.</param>
+    private static void OnKeyboardCuesChanged(DependencyObject owner, DependencyPropertyChangedEventArgs args)
+    {
+        if (owner is AccessText accessText)
+        {
+            accessText.TextBlock.OnInlineContentChanged(textChanged: false);
+        }
+        else if (owner is Documents.TextElement textElement)
+        {
+            Documents.TextElement.NotifyTextBlockChanged(textElement, textChanged: false);
+        }
     }
 
     /// <summary>Selects a target for the requested navigation operation.</summary>

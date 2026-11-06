@@ -98,6 +98,11 @@ public partial class TextPointer
     internal void PrepareRunEdit(TextSymbolSnapshot snapshot, Run run, int offset, int removed, int inserted)
     {
         SynchronizeTo(snapshot);
+        if (_accessTextRemovalAnchor is not null)
+        {
+            return;
+        }
+
         var edges = snapshot.GetElementOffsets(run);
         if (_symbolOffset < edges.ContentStart || _symbolOffset > edges.ContentStart + run.PhysicalText.Length)
         {
@@ -158,7 +163,7 @@ public partial class TextPointer
     /// <returns>Whether the anchor survives.</returns>
     private bool TryMapAnchor(TextSymbolSnapshot snapshot, out int mapped)
     {
-        if (TryMapResetMergeAnchor(snapshot, out mapped))
+        if (TryMapPreparedAnchor(snapshot, out mapped))
         {
             _editedRun = null;
             return true;
@@ -195,6 +200,13 @@ public partial class TextPointer
         mapped = 0;
         return false;
     }
+
+    /// <summary>Maps a prepared structural anchor before ordinary neighboring identities.</summary>
+    /// <param name="snapshot">The new topology.</param>
+    /// <param name="mapped">The surviving boundary.</param>
+    /// <returns>Whether a prepared structural anchor survives.</returns>
+    private bool TryMapPreparedAnchor(TextSymbolSnapshot snapshot, out int mapped) =>
+        TryMapAccessTextRemovalAnchor(snapshot, out mapped) || TryMapResetMergeAnchor(snapshot, out mapped);
 
     /// <summary>Maps an adjacent tag to a surviving element boundary.</summary>
     /// <param name="context">The tag category.</param>

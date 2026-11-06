@@ -103,6 +103,12 @@ public partial class TextBlock
     /// <summary>Stores measured fragments sharing a common line baseline.</summary>
     private sealed class InlineLayoutLine
     {
+        /// <summary>Gets the first source offset on the uncollapsed line.</summary>
+        internal int Start { get; init; }
+
+        /// <summary>Gets the exclusive source end on the uncollapsed line.</summary>
+        internal int End { get; init; }
+
         /// <summary>Gets the measured fragments.</summary>
         internal List<InlineLayoutFragment> Fragments { get; } = [];
 

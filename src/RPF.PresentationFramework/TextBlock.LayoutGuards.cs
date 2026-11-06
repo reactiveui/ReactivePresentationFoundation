@@ -148,7 +148,9 @@ public partial class TextBlock
     /// <returns>The retained parent allocation.</returns>
     private Size ArrangeInlineContent(Size finalSize)
     {
+        _inlineTrimmingRenderHeight = finalSize.Height;
         _ = LayoutInlineContent(finalSize.Width);
+        UpdateTrimmedInlineVisuals();
         var lines = _inlineLines;
         var revision = _inlineLayoutRevision;
         var generation = _inlineLayoutGeneration;

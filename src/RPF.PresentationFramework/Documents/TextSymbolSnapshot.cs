@@ -12,6 +12,9 @@ internal sealed class TextSymbolSnapshot
     /// <summary>The synthesized editor newline width.</summary>
     private const int NewlineLength = 2;
 
+    /// <summary>The editor width of a mnemonic character and its retained marker.</summary>
+    private const int MarkedCharacterLength = 2;
+
     /// <summary>Caches editing metadata without retaining collectible runtime types.</summary>
     private static readonly Runtime.CompilerServices.ConditionalWeakTable<Type, TextElementEditingBehaviorAttribute> EditingBehaviors = new();
 
@@ -32,6 +35,9 @@ internal sealed class TextSymbolSnapshot
 
     /// <summary>The captured Unicode caret boundaries.</summary>
     private readonly Dictionary<Run, int[]> _caretStops = [];
+
+    /// <summary>The runs whose physical content contains a private mnemonic scope.</summary>
+    private readonly HashSet<Run> _accessTextRuns = [];
 
     /// <summary>The run whose previous text is needed during property publication.</summary>
     private readonly Run? _changingRun;
@@ -87,11 +93,12 @@ internal sealed class TextSymbolSnapshot
     {
         _changingRun = changingRun;
         _previousText = previousText;
-        _parents.Add(host);
+        DependencyObject parent = host.AccessTextOwner is { } accessText ? accessText : host;
+        _parents.Add(parent);
         _textOffsets.Add(0);
         foreach (var child in host.Inlines.SnapshotItems())
         {
-            AppendElement(child, host);
+            AppendElement(child, parent);
         }
     }
 
@@ -165,6 +172,11 @@ internal sealed class TextSymbolSnapshot
         {
             if (symbol.Context == TextPointerContext.Text)
             {
+                if (symbol.RetainsMnemonicMarker)
+                {
+                    _ = result.Append('_');
+                }
+
                 _ = result.Append(symbol.Character);
             }
             else if (symbol.Context == TextPointerContext.EmbeddedElement ||
@@ -236,8 +248,22 @@ internal sealed class TextSymbolSnapshot
         }
 
         var run = GetTextOwner(offset, direction)!;
-        var edges = _elements[run];
-        return direction == LogicalDirection.Forward ? _texts[run].Length - (offset - edges.ContentStart) : offset - edges.ContentStart;
+        if (!_accessTextRuns.Contains(run))
+        {
+            var edges = _elements[run];
+            return direction == LogicalDirection.Forward ? _texts[run].Length - (offset - edges.ContentStart) : offset - edges.ContentStart;
+        }
+
+        var increment = direction == LogicalDirection.Forward ? 1 : -1;
+        var index = direction == LogicalDirection.Forward ? offset : offset - 1;
+        var length = 0;
+        while (index >= 0 && index < SymbolCount && _symbols[index].Context == TextPointerContext.Text)
+        {
+            length++;
+            index += increment;
+        }
+
+        return length;
     }
 
     /// <summary>Reads adjoining text in natural order.</summary>
@@ -253,8 +279,20 @@ internal sealed class TextSymbolSnapshot
         }
 
         var run = GetTextOwner(offset, direction)!;
-        var start = direction == LogicalDirection.Forward ? offset - _elements[run].ContentStart : 0;
-        return _texts[run].Substring(start, length);
+        if (!_accessTextRuns.Contains(run))
+        {
+            var textStart = direction == LogicalDirection.Forward ? offset - _elements[run].ContentStart : 0;
+            return _texts[run].Substring(textStart, length);
+        }
+
+        var start = direction == LogicalDirection.Forward ? offset : offset - length;
+        var result = new System.Text.StringBuilder(length);
+        for (var index = start; index < start + length; index++)
+        {
+            _ = result.Append(_symbols[index].Character);
+        }
+
+        return result.ToString();
     }
 
     /// <summary>Finds the next context boundary.</summary>
@@ -319,7 +357,9 @@ internal sealed class TextSymbolSnapshot
 
         if (_parents[offset] is Run run)
         {
-            var local = offset - _elements[run].ContentStart;
+            var local = _accessTextRuns.Contains(run)
+                ? _textOffsets[offset] - _textOffsets[_elements[run].ContentStart]
+                : offset - _elements[run].ContentStart;
             return local == _texts[run].Length || Array.BinarySearch(_caretStops[run], local) >= 0;
         }
 
@@ -759,6 +799,12 @@ internal sealed class TextSymbolSnapshot
             var text = ReferenceEquals(run, _changingRun) ? _previousText! : run.PhysicalText;
             _texts.Add(run, text);
             _caretStops.Add(run, GetCaretStops(text));
+            if (run.GetAccessTextMnemonic(out var marker, out var length) is { } mnemonic)
+            {
+                AppendAccessTextRun(run, text, mnemonic, marker, length);
+                return;
+            }
+
             foreach (var character in text)
             {
                 AppendSymbol(new(TextPointerContext.Text, run, null, character), run, 1);
@@ -781,6 +827,40 @@ internal sealed class TextSymbolSnapshot
         foreach (var nested in element.Children)
         {
             AppendElement(nested, element);
+        }
+    }
+
+    /// <summary>Captures a private mnemonic scope while retaining marker text in range projections.</summary>
+    /// <param name="run">The publicly exposed outer run.</param>
+    /// <param name="text">Its retained text.</param>
+    /// <param name="mnemonic">The private mnemonic run.</param>
+    /// <param name="marker">The marker position.</param>
+    /// <param name="length">The mnemonic UTF-16 length.</param>
+    private void AppendAccessTextRun(Run run, string text, Run mnemonic, int marker, int length)
+    {
+        _ = _accessTextRuns.Add(run);
+        for (var index = 0; index < marker; index++)
+        {
+            AppendSymbol(new(TextPointerContext.Text, run, null, text[index]), run, 1);
+        }
+
+        var start = SymbolCount;
+        AppendSymbol(new(TextPointerContext.ElementStart, mnemonic, null, default), mnemonic, 0);
+        var contentStart = SymbolCount;
+        var key = text.Substring(marker + 1, length);
+        _texts.Add(mnemonic, key);
+        _caretStops.Add(mnemonic, GetCaretStops(key));
+        for (var index = 0; index < key.Length; index++)
+        {
+            AppendSymbol(new(TextPointerContext.Text, mnemonic, null, key[index], index == 0), mnemonic, index == 0 ? MarkedCharacterLength : 1);
+        }
+
+        var contentEnd = SymbolCount;
+        AppendSymbol(new(TextPointerContext.ElementEnd, mnemonic, null, default), run, 0);
+        _elements.Add(mnemonic, new(start, contentStart, contentEnd, SymbolCount));
+        for (var index = marker + 1 + length; index < text.Length; index++)
+        {
+            AppendSymbol(new(TextPointerContext.Text, run, null, text[index]), run, 1);
         }
     }
 
@@ -807,5 +887,6 @@ internal sealed class TextSymbolSnapshot
     /// <param name="Owner">The logical owner.</param>
     /// <param name="Child">The embedded child.</param>
     /// <param name="Character">The UTF-16 character.</param>
-    private readonly record struct Symbol(TextPointerContext Context, TextElement Owner, DependencyObject? Child, char Character);
+    /// <param name="RetainsMnemonicMarker">Whether the range projection retains the access-key marker before this character.</param>
+    private readonly record struct Symbol(TextPointerContext Context, TextElement Owner, DependencyObject? Child, char Character, bool RetainsMnemonicMarker = false);
 }

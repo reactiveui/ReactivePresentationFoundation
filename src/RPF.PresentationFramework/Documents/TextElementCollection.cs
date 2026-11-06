@@ -169,7 +169,7 @@ public partial class TextElementCollection<TextElementType> : IList<TextElementT
     /// <returns>Whether the element was removed.</returns>
     public bool Remove(TextElementType item)
     {
-        if (item is null || (_owner is TextBlock && !ReferenceEquals(item.Parent, _owner)))
+        if (item is null || !IsInlineOwnershipCurrent(item))
         {
             return false;
         }
@@ -272,7 +272,7 @@ public partial class TextElementCollection<TextElementType> : IList<TextElementT
     {
         ArgumentNullException.ThrowIfNull(nextSibling);
         ArgumentNullException.ThrowIfNull(newItem);
-        if (_owner is TextBlock && !ReferenceEquals(nextSibling.Parent, _owner))
+        if (!IsInlineOwnershipCurrent(nextSibling))
         {
             throw new InvalidOperationException(ForeignSiblingMessage);
         }
@@ -289,7 +289,7 @@ public partial class TextElementCollection<TextElementType> : IList<TextElementT
     {
         ArgumentNullException.ThrowIfNull(previousSibling);
         ArgumentNullException.ThrowIfNull(newItem);
-        if (_owner is TextBlock && !ReferenceEquals(previousSibling.Parent, _owner))
+        if (!IsInlineOwnershipCurrent(previousSibling))
         {
             throw new InvalidOperationException(ForeignSiblingMessage);
         }
@@ -703,6 +703,13 @@ public partial class TextElementCollection<TextElementType> : IList<TextElementT
         var index = IndexOf(item);
         return index < 0 ? throw new InvalidOperationException(ForeignSiblingMessage) : index;
     }
+
+    /// <summary>Checks published logical membership while allowing a composed mnemonic renderer's physical ownership.</summary>
+    /// <param name="item">The proposed inline child or sibling.</param>
+    /// <returns>Whether the current host still owns the inline.</returns>
+    private bool IsInlineOwnershipCurrent(TextElementType item) => _owner is not TextBlock || ReferenceEquals(
+        _owner is TextBlock { AccessTextOwner: not null } ? item.PhysicalParent : item.Parent,
+        _owner);
 
     /// <summary>Provides Validate.</summary>
     /// <param name = "item">The item value.</param>

@@ -139,6 +139,11 @@ public partial class FrameworkContentElement : ContentElement, IParentContext
     /// <returns>The immutable ownership transition retained until publication.</returns>
     internal (DependencyObject? OldParent, DependencyObject? Parent, ulong Version) SetParentWithoutNotification(DependencyObject? parent)
     {
+        if (parent is TextBlock { AccessTextOwner: { } accessText })
+        {
+            parent = accessText;
+        }
+
         var oldParent = Parent;
         _parentNotificationDepth++;
         try

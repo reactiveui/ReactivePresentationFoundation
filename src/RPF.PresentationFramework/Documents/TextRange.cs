@@ -631,6 +631,11 @@ public partial class TextRange
     /// <param name="value">The replacement text.</param>
     private void ReplaceRangeText(string value)
     {
+        if (TryReplaceAccessTextRange(value))
+        {
+            return;
+        }
+
         if (TryReplaceTextBlockRange(value))
         {
             return;
@@ -652,5 +657,21 @@ public partial class TextRange
         }
 
         Changed?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <summary>Replaces the entire access text mnemonic range when applicable.</summary>
+    /// <param name="value">The replacement text.</param>
+    /// <returns>Whether the range was replaced.</returns>
+    private bool TryReplaceAccessTextRange(string value)
+    {
+        if (Start.Parent is not Run mnemonic || !ReferenceEquals(End.Parent, mnemonic) ||
+            Start.CompareTo(mnemonic.ContentStart) != 0 || End.CompareTo(mnemonic.ContentEnd) != 0 ||
+            !mnemonic.TryReplaceAccessTextMnemonicRange(value))
+        {
+            return false;
+        }
+
+        Changed?.Invoke(this, EventArgs.Empty);
+        return true;
     }
 }

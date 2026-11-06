@@ -92,6 +92,11 @@ public partial class Run : Inline
     /// <param name="publishPhysicalChanges">Whether a distinct physical setter step publishes even when accepted property values are equal.</param>
     internal void ReplaceTextRange(int offset, int removed, string inserted, bool publishRunBeforeHost = false, bool preserveActivePublication = false, bool publishPhysicalChanges = false)
     {
+        if (TryReplaceAccessTextMnemonic(offset, removed, inserted))
+        {
+            return;
+        }
+
         if (removed == 0 && inserted.Length == 0)
         {
             return;
@@ -109,14 +114,10 @@ public partial class Run : Inline
         document?.BeginMutation();
         try
         {
-            var edit = _physicalMutation.Value;
-            document?.PrepareRunEdit(this, physicalText, edit.Offset, edit.Removed, edit.Inserted);
-            if (document is null)
-            {
-                FindExistingDetachedTextContainer()?.PrepareRunEdit(this, physicalText, edit.Offset, edit.Removed, edit.Inserted);
-            }
+            PreparePhysicalTextRangeEdit(document, physicalText, _physicalMutation.Value);
 
             _physicalText = replacement;
+            UpdateAccessTextOuterEdit(offset, removed, inserted.Length);
             if (publishHostAfterRun)
             {
                 deferredHost!.Invalidate();
@@ -192,6 +193,21 @@ public partial class Run : Inline
         failure?.Throw();
     }
 
+    /// <summary>Prepares the owning text container for a physical range edit.</summary>
+    /// <param name="document">The document captured for the mutation, if attached.</param>
+    /// <param name="physicalText">The physical text before the edit.</param>
+    /// <param name="edit">The physical edit to prepare.</param>
+    private void PreparePhysicalTextRangeEdit(FlowDocument? document, string physicalText, TextEdit edit)
+    {
+        if (document is not null)
+        {
+            document.PrepareRunEdit(this, physicalText, edit.Offset, edit.Removed, edit.Inserted);
+            return;
+        }
+
+        FindExistingDetachedTextContainer()?.PrepareRunEdit(this, physicalText, edit.Offset, edit.Removed, edit.Inserted);
+    }
+
     /// <summary>Checks whether an isolated setter step changed the owned characters.</summary>
     /// <param name="requested">Whether the caller publishes genuine physical steps independently.</param>
     /// <param name="previous">The physical text before the step.</param>
@@ -262,6 +278,12 @@ public partial class Run : Inline
             throw new InvalidCastException();
         }
 
+        if (TrySetAccessTextMnemonic(change.Text))
+        {
+            return;
+        }
+
+        var removedMnemonicPointers = InvalidateAccessTextMnemonic();
         _physicalMutation = new(0, _physicalText.Length, change.Text.Length);
         try
         {
@@ -270,6 +292,10 @@ public partial class Run : Inline
         finally
         {
             _physicalMutation = null;
+            foreach (var pointer in removedMnemonicPointers)
+            {
+                pointer.CompleteAccessTextRunRemoval();
+            }
         }
     }
 

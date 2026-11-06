@@ -216,6 +216,25 @@ internal sealed class TextContainer
     /// <summary>Invalidates detached range state after a content mutation.</summary>
     internal void Invalidate() => _generation++;
 
+    /// <summary>Retains private mnemonic pointers at the outer scope during a complete text setter.</summary>
+    /// <param name="snapshot">The graph before the private scope is removed.</param>
+    /// <param name="mnemonic">The removed private scope.</param>
+    /// <param name="outer">The surviving outer run.</param>
+    /// <returns>The pointers whose temporary anchors must be released after publication.</returns>
+    internal TextPointer[] PrepareAccessTextRunRemoval(TextSymbolSnapshot snapshot, Run mnemonic, Run outer)
+    {
+        List<TextPointer> captured = [];
+        foreach (var reference in _pointers)
+        {
+            if (reference.TryGetTarget(out var pointer) && pointer.PrepareAccessTextRunRemoval(snapshot, mnemonic, outer))
+            {
+                captured.Add(pointer);
+            }
+        }
+
+        return [.. captured];
+    }
+
     /// <summary>Leaves the old orphan container empty when its root moves elsewhere.</summary>
     internal void ReleaseRoot()
     {

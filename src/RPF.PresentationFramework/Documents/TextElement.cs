@@ -196,6 +196,7 @@ public abstract partial class TextElement : FrameworkContentElement
     {
         for (DependencyObject? current = element; current is not null; current = current switch
         {
+            TextElement { Parent: AccessText, PhysicalParent: TextBlock } textElement => textElement.PhysicalParent,
             TextElement textElement => textElement.Parent ?? textElement.PhysicalParent,
             FrameworkContentElement content => content.Parent,
             _ => null,

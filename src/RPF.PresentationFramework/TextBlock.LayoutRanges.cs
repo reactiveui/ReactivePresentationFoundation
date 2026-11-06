@@ -78,18 +78,7 @@ public partial class TextBlock
             alignmentScope ?? inline.BaselineAlignment);
         if (inline is Run run)
         {
-            AdvanceInlineRunEdge(run, effectCapture);
-            var runText = run.PhysicalText;
-            var start = text.Length;
-            AppendLayoutRange(runText, style, null, text, ranges, decorations, effectCapture.Capture(run.TextEffects));
-            AttributeInlineContent(ranges, start, text.Length, run);
-            effectCapture.Position += runText.Length;
-            if (run.EditingSplitChild is { } child)
-            {
-                AppendLayoutInline(child, text, ranges, decorations, effectCapture, alignmentScope);
-            }
-
-            AdvanceInlineRunEdge(run, effectCapture);
+            AppendLayoutRun(run, style, text, ranges, decorations, effectCapture, alignmentScope);
             return;
         }
 
@@ -112,6 +101,42 @@ public partial class TextBlock
         }
 
         effectCapture.Position++;
+    }
+
+    /// <summary>Captures a text run while retaining its physical text-effect offsets.</summary>
+    /// <param name="run">The source run.</param>
+    /// <param name="style">The effective appearance.</param>
+    /// <param name="text">The captured drawing text.</param>
+    /// <param name="ranges">The corresponding appearance ranges.</param>
+    /// <param name="decorations">The enclosing decoration scopes.</param>
+    /// <param name="effectCapture">The physical effect position.</param>
+    /// <param name="alignmentScope">The enclosing baseline alignment.</param>
+    private static void AppendLayoutRun(
+        Run run,
+        InlineLayoutStyle style,
+        StringBuilder text,
+        List<InlineLayoutRange> ranges,
+        InlineDecoration[] decorations,
+        InlineTextEffectCapture effectCapture,
+        BaselineAlignment? alignmentScope)
+    {
+        AdvanceInlineRunEdge(run, effectCapture);
+        var runText = run.PhysicalText;
+        var start = text.Length;
+        if (!TryAppendAccessTextRun(run, style, text, ranges, decorations, effectCapture))
+        {
+            decorations = CaptureTransferredMnemonicDecorations(run, decorations);
+            AppendLayoutRange(runText, style, null, text, ranges, decorations, effectCapture.Capture(run.TextEffects));
+        }
+
+        AttributeInlineContent(ranges, start, text.Length, run);
+        effectCapture.Position += runText.Length;
+        if (run.EditingSplitChild is { } child)
+        {
+            AppendLayoutInline(child, text, ranges, decorations, effectCapture, alignmentScope);
+        }
+
+        AdvanceInlineRunEdge(run, effectCapture);
     }
 
     /// <summary>Attributes source leaves after effect splitting and appearance coalescing.</summary>
@@ -239,7 +264,7 @@ public partial class TextBlock
     /// <param name="lines">The unpublished formatted lines.</param>
     private static void AddInlineLine(string text, int start, int end, List<InlineLayoutRange> ranges, InlineLayoutStyle defaultStyle, List<InlineLayoutLine> lines)
     {
-        var line = new InlineLayoutLine();
+        var line = new InlineLayoutLine { Start = start, End = end };
         var descent = 0.0;
         foreach (var range in ranges)
         {

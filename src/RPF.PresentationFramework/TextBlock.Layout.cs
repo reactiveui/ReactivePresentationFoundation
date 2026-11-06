@@ -101,6 +101,17 @@ public partial class TextBlock
             measuredHeight += CalculateInlineLineAdvance(line.Height, lineHeight, lineStackingStrategy);
         }
 
+        if (TextTrimming != TextTrimming.None)
+        {
+            var trimmedSize = TrimInlineContent(text, contentWidth, ranges, defaultStyle, lines);
+            measuredWidth = trimmedSize.Width;
+            measuredHeight = trimmedSize.Height;
+        }
+        else if (_inlineFormattingPhase == InlineFormattingPhase.Measure)
+        {
+            _inlineHasParagraphEllipses = false;
+        }
+
         size = AddInlinePadding(measuredWidth, measuredHeight, padding);
         var currentLineHeight = LineHeight;
         var currentLineStackingStrategy = LineStackingStrategy;
