@@ -35,3 +35,13 @@ The independent clipboard probe has windowed `write-windowed` and `read-windowed
 Flow content supports explicit `FrameworkContentElement.Style`, `BasedOn` and local-value restoration after a style is removed. Hyperlinks have blue/underline defaults, with gray foreground when the owning editor disables document interaction. See [document architecture and limits](../architecture-and-compatibility.md) and the [control ledger](../control-compatibility.md).
 
 Native interaction, font fallback, bidi, scrolling chrome and document structures have remaining gaps. This example does not establish full RichTextBox, FlowDocument, pagination or printing parity.
+
+## Package signing certificate selection
+
+RPF adds `PackageDigitalSignatureManager.CertificateSelector`, a `Func<IntPtr, X509Certificate?>` callback for selecting a signing certificate. When `Sign(parts)` or `Countersign()` needs a certificate, RPF calls this callback on any platform if it is set, passing the manager's `ParentWindow` handle. Return a certificate with its private key to sign, or return `null` to cancel; the signing method then returns `null`.
+
+Without a callback, Windows uses the WPF-compatible certificate selector. On Linux and macOS, these selection-based overloads throw `PlatformNotSupportedException` unless a callback is configured. Overloads that accept a certificate directly do not need the selector. `CertificateSelector` is an RPF extension and is not available on Microsoft WPF.
+
+Legacy RSA/SHA-1 signing and verification may be rejected by the host cryptographic policy, for example on Fedora.
+
+When trimming, applications using custom registered XML signature algorithms must retain the runtime registry and the algorithms' constructors. Package-signature Native AOT support is not established: a strict Native AOT publish failed.
