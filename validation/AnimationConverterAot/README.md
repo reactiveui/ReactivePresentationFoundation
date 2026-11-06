@@ -15,4 +15,6 @@ The strict switch run above covers the first registered instance lookup. The ful
 
 The additive `RuntimeTypeRegistry.GetPropertiesForType` uses the current type provider in either discovery mode. Two focused tests for direct .NET type registration and type-provider replacement and removal pass under the strict switch on Windows and in a Fedora Linux Native AOT executable. These tests do not exercise collection-view type inference or the full framework.
 
+The registered-only custom-type reader test exercises distinct wrapper identities, repeated reads, replacement, null results and exception propagation in a strict Fedora Linux Native AOT executable. Its metadata is explicitly preserved by the fixture; it does not establish that arbitrary custom `Type` implementations preserve metadata automatically.
+
 The strict `linux-x64` Native AOT executable passed on Fedora 45 WSL, and both managed modes passed on Windows. The Windows Native AOT publish could not run because the C++ platform linker was unavailable. A `net10.0-macos` platform build cross-compiled on Windows; native macOS execution was not verified. This fixture does not establish Native AOT support for the full framework or folder-dialog application.

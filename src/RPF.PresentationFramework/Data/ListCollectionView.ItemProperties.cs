@@ -73,7 +73,7 @@ public partial class ListCollectionView
             }
 
             properties = item is ICustomTypeProvider provider
-                ? provider.GetCustomType().GetProperties()
+                ? RPF.RuntimeTypeRegistry.GetCustomTypeProperties(provider.GetCustomType())
                 : RPF.RuntimeTypeRegistry.GetPropertiesForInstance(item);
             break;
         }

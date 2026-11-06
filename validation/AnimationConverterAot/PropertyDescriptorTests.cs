@@ -18,6 +18,42 @@ public sealed class PropertyDescriptorTests
     /// <summary>The value returned by the provider-defined property.</summary>
     private const string Provided = "provided";
 
+    /// <summary>Custom type readers remain separate by reference and run on each request.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task CustomTypePropertyReadersPreserveIdentityAndRefresh()
+    {
+        const int ExpectedCount = 2;
+        if (RuntimeTypeRegistry.ReflectionFallbackEnabled)
+        {
+            Skip.Test("Custom type registration is used only when reflection fallback is disabled.");
+            return;
+        }
+
+        RuntimeTypeRegistry.RegisterPropertyLookup(typeof(ClrModel));
+        var property = typeof(ClrModel).GetProperty(nameof(ClrModel.Name))!;
+        var wrapper = new TypeDelegator(typeof(ClrModel));
+        var other = new TypeDelegator(typeof(ClrModel));
+        var calls = 0;
+        RuntimeTypeRegistry.RegisterCustomTypeProperties(wrapper, () =>
+        {
+            calls++;
+            return [property];
+        });
+
+        await Assert.That(RuntimeTypeRegistry.GetCustomTypeProperties(wrapper)![0]).IsSameReferenceAs(property);
+        await Assert.That(RuntimeTypeRegistry.GetCustomTypeProperties(wrapper)![0]).IsSameReferenceAs(property);
+        await Assert.That(calls).IsEqualTo(ExpectedCount);
+        await Assert.That(() => RuntimeTypeRegistry.GetCustomTypeProperties(other)).Throws<RuntimeTypeRegistrationException>();
+        await Assert.That(RuntimeTypeRegistry.GetCustomTypeProperties(typeof(ClrModel))!.Length).IsEqualTo(ExpectedCount);
+        RuntimeTypeRegistry.RegisterCustomTypeProperties(wrapper, static () => null);
+        await Assert.That(RuntimeTypeRegistry.GetCustomTypeProperties(wrapper)).IsNull();
+        var failure = new InvalidOperationException("Custom metadata failure.");
+        RuntimeTypeRegistry.RegisterCustomTypeProperties(wrapper, () => throw failure);
+        var observed = await Assert.That(() => RuntimeTypeRegistry.GetCustomTypeProperties(wrapper)).Throws<InvalidOperationException>();
+        await Assert.That(observed).IsSameReferenceAs(failure);
+    }
+
     /// <summary>Types registered directly with TypeDescriptor remain supported.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]

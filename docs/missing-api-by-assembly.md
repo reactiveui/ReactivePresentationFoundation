@@ -26,12 +26,21 @@ Typed collection views now use registered type descriptors in registered-only mo
 type providers without consulting an instance provider. The additive `RuntimeTypeRegistry.GetPropertiesForType`
 also accepts direct .NET type registrations. Windows and Linux managed tests cover empty and populated
 typed lists; focused strict Linux Native AOT tests cover type-provider changes and direct registration.
-The independent custom-runtime-type `GetProperties()` path remains reflection-dependent.
+Custom runtime-type property discovery retains the exact `Type` and performs a fresh read each time.
+With reflection fallback disabled, an exactly registered CLR type uses its preserved properties;
+applications can instead register an uncached reader for the exact custom `Type` object through the
+additive `RuntimeTypeRegistry.RegisterCustomTypeProperties` API. That reader must preserve its type's
+metadata, order and failures and retain the metadata required by trimming; it is called by the additive
+`GetCustomTypeProperties` API. The reader is ignored when reflection fallback is enabled. Unregistered
+custom types cannot be discovered in registered-only mode;
+generic type inference and full collection-view Native AOT support remain incomplete.
 On the same clean `cbbfcbb3c` Fedora source snapshot, a strict folder-dialog Native AOT publish
 reported 365 analysis-error lines before this change and 364 after it; the instance-property
 lookup's `IL2026` was absent afterward. Both publishes failed and produced no verified executable.
 Adding the registered type-descriptor lookup to that same snapshot reduced the count to 362 and
 removed the generic item-type `IL2026` and `IL2072` diagnostics; the publish still failed.
+With the custom-type registration path applied, the same strict publish reported 361 analysis-error
+lines and no longer reported the custom-type property lookup diagnostic. The full publish still failed.
 
 The Cocoa folder tree passes snapshot cancellation through its platform directory reader,
 so an abandoned scan can stop between filesystem operations. An individual blocked operating
