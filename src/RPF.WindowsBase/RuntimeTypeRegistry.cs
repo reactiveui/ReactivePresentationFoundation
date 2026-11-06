@@ -217,6 +217,15 @@ public static class RuntimeTypeRegistry
             ? GetPublicStaticFieldWithReflection(type, name)
             : GetPropertyLookupType(type).Type.GetField(name, BindingFlags.Public | BindingFlags.Static | BindingFlags.FlattenHierarchy);
 
+    /// <summary>Resolves a CLR property using WPF property-path lookup rules.</summary>
+    /// <param name="type">The property owner.</param>
+    /// <param name="name">The case-sensitive property name.</param>
+    /// <returns>The matching property, or null.</returns>
+    internal static PropertyInfo? GetPropertyPathProperty(Type type, string name) =>
+        ReflectionFallbackEnabled
+            ? GetPropertyPathPropertyWithReflection(type, name)
+            : FindPropertyPathProperty(GetPropertyLookupType(type).Type, name);
+
     /// <summary>Retains the registered conversion type's public parsing methods.</summary>
     /// <param name="type">The type with preserved public methods.</param>
     /// <param name="registerProvider">Registers the type with the current TypeDescriptor provider.</param>
@@ -239,6 +248,38 @@ public static class RuntimeTypeRegistry
     [RequiresUnreferencedCode("CLR field lookup requires preserved public fields.")]
     private static FieldInfo? GetPublicStaticFieldWithReflection(Type type, string name) =>
         type.GetField(name, BindingFlags.Public | BindingFlags.Static | BindingFlags.FlattenHierarchy);
+
+    /// <summary>Performs property-path lookup through unrestricted reflection.</summary>
+    /// <param name="type">The property owner.</param>
+    /// <param name="name">The case-sensitive property name.</param>
+    /// <returns>The matching property, or null.</returns>
+    [RequiresUnreferencedCode("Property-path CLR lookup requires preserved public properties.")]
+    private static PropertyInfo? GetPropertyPathPropertyWithReflection(Type type, string name) => FindPropertyPathProperty(type, name);
+
+    /// <summary>Finds a property, choosing the nearest instance declaration when lookup is ambiguous.</summary>
+    /// <param name="type">The property owner with preserved public properties.</param>
+    /// <param name="name">The case-sensitive property name.</param>
+    /// <returns>The matching property, or null.</returns>
+    private static PropertyInfo? FindPropertyPathProperty([DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties)] Type type, string name)
+    {
+        try
+        {
+            return type.GetProperty(name, BindingFlags.Public | BindingFlags.Instance | BindingFlags.Static | BindingFlags.FlattenHierarchy);
+        }
+        catch (AmbiguousMatchException)
+        {
+            for (var current = type; current is not null; current = current.BaseType)
+            {
+                var candidate = current.GetProperty(name, BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly);
+                if (candidate is not null)
+                {
+                    return candidate;
+                }
+            }
+
+            return null;
+        }
+    }
 
     /// <summary>Gets the metadata preserved for CLR binding property lookup.</summary>
     /// <param name="type">The exact runtime type.</param>
