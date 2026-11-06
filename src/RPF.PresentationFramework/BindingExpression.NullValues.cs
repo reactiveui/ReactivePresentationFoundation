@@ -6,23 +6,6 @@ namespace System.Windows.Data;
 /// <summary>Normalizes target null representations before source validation.</summary>
 public sealed partial class BindingExpression
 {
-    /// <summary>Maps the target's configured null representation to the raw null proposal.</summary>
-    /// <param name="value">The proposed target value.</param>
-    /// <returns>Null when the value equals the effective target-null value; otherwise the original value.</returns>
-    private object? NormalizeRawTargetNull(object? value)
-    {
-        var replacement = EffectiveTargetNullValue;
-
-        try
-        {
-            return !ReferenceEquals(replacement, DependencyProperty.UnsetValue) && Equals(value, replacement) ? null : value;
-        }
-        catch (InvalidCastException)
-        {
-            return value;
-        }
-    }
-
     /// <summary>Resolves a child declaration or its priority parent's declaration.</summary>
     /// <returns>Whether the expression remains attached.</returns>
     private bool InitializeExpressionTargetNullValue()

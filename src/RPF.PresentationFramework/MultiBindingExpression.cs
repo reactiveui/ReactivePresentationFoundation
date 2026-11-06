@@ -44,6 +44,9 @@ public sealed class MultiBindingExpression : BindingExpressionBase
     /// <summary>Tracks whether target observation and lost-focus routing have been acquired.</summary>
     private bool _initialized;
 
+    /// <summary>Prevents reentrant child creation during application conversion callbacks.</summary>
+    private bool _creatingChildren;
+
     /// <summary>Prevents nested aggregate source writes.</summary>
     private bool _updatingSource;
 
@@ -91,6 +94,11 @@ public sealed class MultiBindingExpression : BindingExpressionBase
     public override void UpdateTarget()
     {
         base.UpdateTarget();
+        if (IsInitializingTargetNullValue || _creatingChildren)
+        {
+            return;
+        }
+
         TransferTargetValue(true);
     }
 
@@ -98,12 +106,22 @@ public sealed class MultiBindingExpression : BindingExpressionBase
     public override void UpdateSource()
     {
         base.UpdateSource();
-        if (IsDetached || _updatingSource || !WritesSource || !EnsureChildren())
+        if (IsDetached || IsInitializingTargetNullValue || _updatingSource || !WritesSource || !EnsureChildren())
         {
             return;
         }
 
-        var values = ConvertProposedValue();
+        object?[]? values;
+        _updatingSource = true;
+        try
+        {
+            values = ConvertProposedValue();
+        }
+        finally
+        {
+            _updatingSource = false;
+        }
+
         if (values is null || !WriteSourceValues(values) || IsDetached)
         {
             return;
@@ -144,7 +162,7 @@ public sealed class MultiBindingExpression : BindingExpressionBase
     internal override void RefreshExpression()
     {
         Target.VerifyAccess();
-        if (IsDetached)
+        if (IsDetached || !InitializeTargetNullValue(ParentMultiBinding.TargetNullValue) || IsDetached)
         {
             return;
         }
@@ -287,7 +305,12 @@ public sealed class MultiBindingExpression : BindingExpressionBase
         }
 
         var culture = ParentMultiBinding.ConverterCulture ?? Globalization.CultureInfo.CurrentCulture;
-        var targetValue = Target.GetValue(TargetProperty!);
+        var targetValue = NormalizeRawTargetNull(Target.GetValue(TargetProperty!));
+        if (IsDetached)
+        {
+            return null;
+        }
+
         var values = converter.ConvertBack(targetValue!, targetTypes, ParentMultiBinding.ConverterParameter!, culture);
         if (IsDetached || values is null)
         {
@@ -507,24 +530,41 @@ public sealed class MultiBindingExpression : BindingExpressionBase
             return true;
         }
 
-        if (IsDetached)
+        if (IsDetached || _creatingChildren)
         {
             return false;
         }
 
+        _creatingChildren = true;
+        try
+        {
+            return CreateChildren();
+        }
+        finally
+        {
+            _creatingChildren = false;
+        }
+    }
+
+    /// <summary>Constructs and activates each child while the creation guard is held.</summary>
+    /// <returns>Whether all children were retained.</returns>
+    private bool CreateChildren()
+    {
         var children = new MultiBindingChildExpression[_definitions.Length];
         var expressions = new BindingExpressionBase[_definitions.Length];
         var created = 0;
         try
         {
-            for (; created < _definitions.Length; created++)
+            while (created < _definitions.Length)
             {
                 var child = new MultiBindingChildExpression(this, TargetElement, TargetProperty!, _definitions[created]);
                 children[created] = child;
                 expressions[created] = child;
+                created++;
+                child.Initialize();
                 if (IsDetached)
                 {
-                    var cleanupFailure = RetireChildren(children, created + 1);
+                    var cleanupFailure = RetireChildren(children, created);
                     if (cleanupFailure is not null)
                     {
                         throw cleanupFailure;
@@ -640,8 +680,8 @@ public sealed class MultiBindingExpression : BindingExpressionBase
     /// <param name="value">The converted target value.</param>
     /// <returns>The original or replacement value.</returns>
     private object? ResolveTargetNull(object? value) =>
-        value is null && !ReferenceEquals(ParentMultiBinding.TargetNullValue, DependencyProperty.UnsetValue)
-            ? ParentMultiBinding.TargetNullValue
+        BindingNullValue.IsNull(value) && !ReferenceEquals(EffectiveTargetNullValue, DependencyProperty.UnsetValue)
+            ? EffectiveTargetNullValue
             : value;
 
     /// <summary>Resolves an unavailable aggregate to the explicit fallback or metadata default.</summary>
@@ -732,7 +772,7 @@ public sealed class MultiBindingExpression : BindingExpressionBase
             _binding = binding;
             _oneTime = binding.Mode == BindingMode.OneTime || (binding.Mode == BindingMode.Default && parent._mode == BindingMode.OneTime);
             _writesSource = ResolveWritesSource(binding.Mode, property.GetMetadata(target.GetType()) as FrameworkPropertyMetadata);
-            _source = new(target, binding, SourceChanged);
+            _source = new(target, binding, SourceChanged, deferInitialization: true);
         }
 
         /// <summary>Gets the last converted value without reevaluating application converters.</summary>
@@ -755,6 +795,17 @@ public sealed class MultiBindingExpression : BindingExpressionBase
         {
             base.UpdateTarget();
             _parent.UpdateTarget();
+        }
+
+        /// <summary>Initializes the replacement before activating the source observer.</summary>
+        internal void Initialize()
+        {
+            if (!InitializeTargetNullValue(_binding.TargetNullValue) || _parent.IsDetached)
+            {
+                return;
+            }
+
+            _source.Initialize();
         }
 
         /// <inheritdoc/>
@@ -780,8 +831,8 @@ public sealed class MultiBindingExpression : BindingExpressionBase
 
             _refreshOneTime = false;
             var value = ConvertValue(_source.Value);
-            value = ResolveFallback(value);
             value = ResolveTargetNull(value);
+            value = ResolveFallback(value);
             RetainOneTimeValue(root, value);
             _currentValue = value;
             return value;
@@ -797,13 +848,14 @@ public sealed class MultiBindingExpression : BindingExpressionBase
                 return value;
             }
 
+            value = NormalizeRawTargetNull(value);
+            if (_parent.IsDetached)
+            {
+                return DependencyProperty.UnsetValue;
+            }
+
             var culture = _binding.ConverterCulture ?? _parent.ParentMultiBinding.ConverterCulture ?? Globalization.CultureInfo.CurrentCulture;
-            value = _binding.Converter is { } converter
-                ? converter.ConvertBack(value, _source.ValueType, _binding.ConverterParameter, culture)
-                : DefaultValueConverter.ConvertBack(value, _source.ValueType, culture);
-            return NeedsDefaultConversion(value, _source.ValueType)
-                ? DefaultValueConverter.ConvertBack(value, _source.ValueType, culture)
-                : value;
+            return ConvertSourceValue(value, culture);
         }
 
         /// <summary>Writes one already converted result to the resolved child source.</summary>
@@ -871,6 +923,31 @@ public sealed class MultiBindingExpression : BindingExpressionBase
             return mode is BindingMode.TwoWay or BindingMode.OneWayToSource;
         }
 
+        /// <summary>Converts and normalizes a child source proposal.</summary>
+        /// <param name="value">The raw proposal.</param>
+        /// <param name="culture">The conversion culture.</param>
+        /// <returns>The source value or transfer sentinel.</returns>
+        private object? ConvertSourceValue(object? value, Globalization.CultureInfo culture)
+        {
+            if (_binding.Converter is { } converter)
+            {
+                value = converter.ConvertBack(value, _source.ValueType, _binding.ConverterParameter, culture);
+            }
+            else if (!BindingNullValue.IsNull(value))
+            {
+                value = DefaultValueConverter.ConvertBack(value, _source.ValueType, culture);
+            }
+
+            if (BindingNullValue.IsNull(value) && (value is null || !_source.ValueType.IsInstanceOfType(value)))
+            {
+                return _source.AcceptsDatabaseNull ? DBNull.Value : BindingNullValue.ForType(_source.ValueType);
+            }
+
+            return NeedsDefaultConversion(value, _source.ValueType)
+                ? DefaultValueConverter.ConvertBack(value, _source.ValueType, culture)
+                : value;
+        }
+
         /// <summary>Applies the child converter while preserving transfer sentinels.</summary>
         /// <param name="value">The raw child value.</param>
         /// <returns>The converted value.</returns>
@@ -896,8 +973,8 @@ public sealed class MultiBindingExpression : BindingExpressionBase
         /// <param name="value">The converted child value.</param>
         /// <returns>The original or replacement value.</returns>
         private object? ResolveTargetNull(object? value) =>
-            value is null && !ReferenceEquals(_binding.TargetNullValue, DependencyProperty.UnsetValue)
-                ? _binding.TargetNullValue
+            BindingNullValue.IsNull(value) && !ReferenceEquals(EffectiveTargetNullValue, DependencyProperty.UnsetValue)
+                ? EffectiveTargetNullValue
                 : value;
 
         /// <summary>Reads the retained one-time value when its source root is unchanged.</summary>

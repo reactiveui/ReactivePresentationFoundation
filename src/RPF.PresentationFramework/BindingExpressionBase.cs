@@ -172,6 +172,21 @@ public abstract class BindingExpressionBase : Expression, IWeakEventListener, ID
         }
     }
 
+    /// <summary>Maps a proposed target replacement to the raw null value.</summary>
+    /// <param name="value">The proposed value.</param>
+    /// <returns>The normalized value.</returns>
+    internal object? NormalizeRawTargetNull(object? value)
+    {
+        try
+        {
+            return !ReferenceEquals(EffectiveTargetNullValue, DependencyProperty.UnsetValue) && Equals(value, EffectiveTargetNullValue) ? null : value;
+        }
+        catch (InvalidCastException)
+        {
+            return value;
+        }
+    }
+
     /// <summary>Updates target error publication after child activation changes.</summary>
     internal void RefreshValidationPublication()
     {
