@@ -131,10 +131,18 @@ public sealed class RuntimeRegistrationAnalyzerScopingTests
         var stderr = process.StandardError.ReadToEndAsync(cancellationToken);
         try
         {
+#if NET11_0_OR_GREATER
+            var status = await process.WaitForExitStatusAsync(cancellationToken);
+            var succeeded = status.Signal is null && !status.Canceled && status.ExitCode == 0;
+            var termination = $"Exit code: {status.ExitCode}, signal: {status.Signal}, canceled: {status.Canceled}. ";
+#else
             await process.WaitForExitAsync(cancellationToken);
+            var succeeded = process.ExitCode == 0;
+            var termination = $"Exit code: {process.ExitCode}. ";
+#endif
             var output = await stdout;
             var error = await stderr;
-            await Assert.That(process.ExitCode).IsEqualTo(0).Because(error + output);
+            await Assert.That(succeeded).IsTrue().Because(termination + error + output);
             return output;
         }
         finally
