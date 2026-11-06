@@ -19,10 +19,12 @@
     <Compile Include="../../src/RPF.PresentationFramework/Documents/LinkTarget.cs" Link="Production/LinkTarget.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/Documents/LinkTargetCollection.cs" Link="Production/LinkTargetCollection.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/PropertyPathValueConversion.cs" Link="Production/PropertyPathValueConversion.cs" />
+    <Compile Include="../../src/RPF.PresentationFramework/PropertyPathDefaultTypeResolver.cs" Link="Production/PropertyPathDefaultTypeResolver.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/PropertyPathIndexedAccessor.cs" Link="Production/PropertyPathIndexedAccessor.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/IndexerPropertyInfo.cs" Link="Production/IndexerPropertyInfo.cs" />
     <Compile Include="../../src/RPF.System.Xaml/XamlRegisteredConverter.cs" Link="Production/XamlRegisteredConverter.cs" />
     <Compile Include="../../src/RPF.System.Xaml/IXamlRegisteredConverter.cs" Link="Production/IXamlRegisteredConverter.cs" />
+    <Compile Include="../../src/RPF.System.Xaml/Markup/XmlnsDefinitionAttribute.cs" Link="Production/XmlnsDefinitionAttribute.cs" />
     <Compile Include="../../src/RPF.WindowsBase/RuntimeTypeRegistry.cs" Link="Production/RuntimeTypeRegistry.cs" />
     <Compile Include="../../src/RPF.WindowsBase/RuntimeTypeRegistry.Indexers.cs" Link="Production/RuntimeTypeRegistry.Indexers.cs" />
     <Compile Include="../../src/RPF.WindowsBase/RuntimeTypeRegistration.cs" Link="Production/RuntimeTypeRegistration.cs" />

@@ -4,7 +4,6 @@
 // Conversion semantics adapted from MIT-licensed .NET Foundation WPF source.
 // The .NET Foundation licenses its contributions under the MIT license.
 using System.ComponentModel;
-using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Text;
 using System.Windows.Markup;
@@ -60,34 +59,18 @@ internal static partial class PropertyPathTextConversion
         return parameters.Count == 0 ? path : PropertyPath.CreateNormalized(normalized.ToString(), parameters.ToArray(), System.Windows.Data.BindingPathStep.FromParts(parts, path.Path.Trim()));
     }
 
-    /// <summary>Resolves the currently supported default namespaces in assembly order.</summary>
+    /// <summary>Resolves the default presentation namespace against loaded assemblies.</summary>
     /// <param name="name">The unqualified name.</param>
     /// <returns>The matching type, if available.</returns>
     private static Type ResolveDefaultType(string name)
     {
-        var assembly = typeof(PropertyPath).Assembly;
-        return RPF.RuntimeTypeRegistry.ReflectionFallbackEnabled
-            ? ResolveDefaultTypeWithReflection(name, assembly)
-            : FindRegisteredType(assembly, $"System.Windows.{name}") ??
-                FindRegisteredType(assembly, $"System.Windows.Controls.{name}") ??
-                FindRegisteredType(typeof(DependencyObject).Assembly, $"System.Windows.{name}");
+        var presentationCore = typeof(UIElement).Assembly;
+        var windowsBase = typeof(DependencyObject).Assembly;
+        var result = PropertyPathDefaultTypeResolver.Resolve(name, AppDomain.CurrentDomain.GetAssemblies());
+        GC.KeepAlive(presentationCore);
+        GC.KeepAlive(windowsBase);
+        return result;
     }
-
-    /// <summary>Finds a retained runtime name in a particular assembly.</summary>
-    /// <param name="assembly">The assembly to search.</param>
-    /// <param name="name">The runtime full name.</param>
-    /// <returns>The registered type, or null.</returns>
-    private static Type FindRegisteredType(System.Reflection.Assembly assembly, string name) =>
-        RPF.RuntimeTypeRegistry.TryGetRegisteredType(assembly, name, out var type) ? type : null;
-
-    /// <summary>Uses the original reflection fallback for untrimmed applications.</summary>
-    /// <param name="name">The unqualified name.</param>
-    /// <param name="assembly">The framework assembly.</param>
-    /// <returns>The matching type, if available.</returns>
-    [RequiresUnreferencedCode("Unregistered type names require preserved runtime metadata.")]
-    private static Type ResolveDefaultTypeWithReflection(string name, System.Reflection.Assembly assembly) =>
-        assembly.GetType($"System.Windows.{name}") ?? assembly.GetType($"System.Windows.Controls.{name}") ??
-            typeof(DependencyObject).Assembly.GetType($"System.Windows.{name}");
 
     /// <summary>Resolves one property's accessor or one indexer's arguments.</summary>
     /// <param name="part">The parsed path part.</param>

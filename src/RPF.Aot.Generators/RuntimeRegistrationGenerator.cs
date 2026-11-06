@@ -286,54 +286,167 @@ public sealed class RuntimeRegistrationGenerator : IIncrementalGenerator
         _ = source.Append("        if (!global::RPF.RuntimeTypeRegistry.ReflectionFallbackEnabled)\n        {\n");
         AppendRegistrations(context, compilation, source, converters, initializer: false);
         AppendBindingSources(context, compilation, source, bindingSources);
-        AppendFrameworkTypeNames(compilation, source, sourceTypes);
+        AppendPresentationTypeNames(compilation, source, sourceTypes);
         _ = source.Append("        }\n    }\n}\n");
         context.AddSource("RpfRuntimeRegistrations.g.cs", SourceText.From(source.ToString(), Encoding.UTF8));
     }
 
-    /// <summary>Retains nameable types in the currently supported default property-path namespaces.</summary>
+    /// <summary>Retains nameable types in presentation XML namespace mappings.</summary>
     /// <param name="compilation">The assembly being compiled.</param>
     /// <param name="source">The generated registrations.</param>
     /// <param name="types">The declared source types.</param>
-    private static void AppendFrameworkTypeNames(Compilation compilation, StringBuilder source, ImmutableArray<INamedTypeSymbol?> types)
+    private static void AppendPresentationTypeNames(Compilation compilation, StringBuilder source, ImmutableArray<INamedTypeSymbol?> types)
     {
-        if (compilation.AssemblyName is not ("PresentationFramework" or "WindowsBase"))
-        {
-            return;
-        }
-
-        var names = new SortedSet<string>(StringComparer.Ordinal);
+        var namespaces = GetPresentationNamespaces(compilation);
+        var names = new SortedDictionary<string, (string Expression, bool VerifyModule)>(StringComparer.Ordinal);
         foreach (var type in types)
         {
-            if (type is null || !IsFrameworkTypeNameCandidate(compilation, type))
+            if (type is null || !TryGetPresentationName(compilation, namespaces, type, out var name, out var registration))
             {
                 continue;
             }
 
-            var name = RuntimeTypeName(type);
-            var location = type.Locations.FirstOrDefault(static item => item.IsInSource);
-            if (location is not null && ResolveSourceType(compilation, name, location) is { } resolved && SameRuntimeType(type, resolved))
+            names[name] = registration;
+        }
+
+        AppendTypeNameRegistrations(source, names.Values);
+    }
+
+    /// <summary>Builds a safe registration expression for one mapped declaration.</summary>
+    /// <param name="compilation">The assembly being compiled.</param>
+    /// <param name="namespaces">The mapped namespaces.</param>
+    /// <param name="type">The declared type.</param>
+    /// <param name="name">The deterministic generated type spelling.</param>
+    /// <param name="registration">The registration expression and identity-check requirement.</param>
+    /// <returns>Whether the declaration can be registered.</returns>
+    private static bool TryGetPresentationName(
+        Compilation compilation,
+        HashSet<string> namespaces,
+        INamedTypeSymbol type,
+        out string name,
+        out (string Expression, bool VerifyModule) registration)
+    {
+        name = RuntimeTypeName(type);
+        registration = default;
+        var clrNamespace = type.ContainingNamespace.IsGlobalNamespace ? string.Empty : type.ContainingNamespace.ToDisplayString();
+        if (!namespaces.Contains(clrNamespace) || !CanRegisterPresentationName(type))
+        {
+            return false;
+        }
+
+        var nameOnly = !AccessibleClosedType(compilation, type) || RequiresNameOnlyReference(type);
+        var location = type.Locations.FirstOrDefault(static item => item.IsInSource);
+        if (!nameOnly && (location is null || ResolveSourceType(compilation, name, location) is not { } resolved || !SameRuntimeType(type, resolved)))
+        {
+            return false;
+        }
+
+        var expression = nameOnly
+            ? $"global::System.Type.GetType({SymbolDisplay.FormatLiteral(RuntimeMetadataName(type), true)}, throwOnError: true)!"
+            : $"typeof({name})";
+        registration = (expression, nameOnly);
+        return true;
+    }
+
+    /// <summary>Checks whether a mapped declaration has a stable closed runtime name.</summary>
+    /// <param name="type">The declared type.</param>
+    /// <returns>Whether its metadata name can be registered.</returns>
+    private static bool CanRegisterPresentationName(INamedTypeSymbol type)
+    {
+        if (type.IsFileLocal || type.IsUnboundGenericType)
+        {
+            return false;
+        }
+
+        for (var current = type; current is not null; current = current.ContainingType)
+        {
+            if (current.IsFileLocal || current.TypeArguments.Any(ContainsTypeParameter))
             {
-                _ = names.Add(name);
+                return false;
             }
         }
 
-        // WPF's experimental types remain discoverable by name without suppressing diagnostics in consumer code.
-        _ = source.Append("#pragma warning disable WPF0001 // Preserve discoverability of WPF experimental types.\n");
-        foreach (var name in names)
-        {
-            _ = source.Append("            global::RPF.RuntimeTypeRegistry.RegisterTypeName(typeof(").Append(name).Append("));\n");
-        }
-
-        _ = source.Append("#pragma warning restore WPF0001\n");
+        return true;
     }
 
-    /// <summary>Checks whether generated code can name a type in the supported namespaces.</summary>
+    /// <summary>Writes name registrations and verifies same-module literal lookups.</summary>
+    /// <param name="source">The generated source builder.</param>
+    /// <param name="registrations">The deterministic registration expressions.</param>
+    private static void AppendTypeNameRegistrations(StringBuilder source, IEnumerable<(string Expression, bool VerifyModule)> registrations)
+    {
+        var index = 0;
+        foreach (var (expression, verifyModule) in registrations)
+        {
+            if (!verifyModule)
+            {
+                _ = source.Append("            global::RPF.RuntimeTypeRegistry.RegisterTypeName(").Append(expression).Append(");\n");
+                continue;
+            }
+
+            var variable = $"rpfMappedType{index}";
+            index++;
+            _ = source.Append("            var ").Append(variable).Append(" = ").Append(expression).Append(";\n")
+                .Append("            if (").Append(variable).Append(".Assembly != global::System.Reflection.Assembly.GetExecutingAssembly())\n")
+                .Append("                throw new global::System.InvalidOperationException(\"Mapped type resolved outside its declaring assembly.\");\n")
+                .Append("            global::RPF.RuntimeTypeRegistry.RegisterTypeName(").Append(variable).Append(");\n");
+        }
+    }
+
+    /// <summary>Checks whether source references would emit obsolete or experimental diagnostics.</summary>
+    /// <param name="type">The type to register.</param>
+    /// <returns>Whether registration should use its literal metadata name.</returns>
+    private static bool RequiresNameOnlyReference(INamedTypeSymbol type)
+    {
+        for (var current = type; current is not null; current = current.ContainingType)
+        {
+            foreach (var attribute in current.GetAttributes())
+            {
+                if (attribute.AttributeClass?.ToDisplayString() is "System.ObsoleteAttribute" or "System.Diagnostics.CodeAnalysis.ExperimentalAttribute")
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>Builds the runtime metadata name for a closed declared type.</summary>
+    /// <param name="type">The declared type.</param>
+    /// <returns>The namespace-qualified name with nested-type separators.</returns>
+    private static string RuntimeMetadataName(INamedTypeSymbol type)
+    {
+        var names = new Stack<string>();
+        for (var current = type; current is not null; current = current.ContainingType)
+        {
+            names.Push(current.MetadataName);
+        }
+
+        var name = string.Join("+", names);
+        return type.ContainingNamespace.IsGlobalNamespace ? name : $"{type.ContainingNamespace.ToDisplayString()}.{name}";
+    }
+
+    /// <summary>Collects the assembly's mapped presentation CLR namespaces.</summary>
     /// <param name="compilation">The assembly being compiled.</param>
-    /// <param name="type">The candidate type.</param>
-    /// <returns>Whether the type can be registered.</returns>
-    private static bool IsFrameworkTypeNameCandidate(Compilation compilation, INamedTypeSymbol type) =>
-        type.ContainingNamespace.ToDisplayString() is "System.Windows" or "System.Windows.Controls" && AccessibleClosedType(compilation, type);
+    /// <returns>The distinct mapped namespaces.</returns>
+    private static HashSet<string> GetPresentationNamespaces(Compilation compilation)
+    {
+        const string presentationNamespace = "http://schemas.microsoft.com/winfx/2006/xaml/presentation";
+        var namespaces = new HashSet<string>(StringComparer.Ordinal);
+        var attributeType = compilation.GetTypeByMetadataName("System.Windows.Markup.XmlnsDefinitionAttribute");
+        foreach (var attribute in compilation.Assembly.GetAttributes())
+        {
+            if (attributeType is not null && SymbolEqualityComparer.Default.Equals(attribute.AttributeClass, attributeType) &&
+                attribute.ConstructorArguments.Length == 2 &&
+                attribute.ConstructorArguments[0].Value is string xmlNamespace && xmlNamespace == presentationNamespace &&
+                attribute.ConstructorArguments[1].Value is string clrNamespace)
+            {
+                _ = namespaces.Add(clrNamespace);
+            }
+        }
+
+        return namespaces;
+    }
 
     /// <summary>Records the source declaration that caused each registration to be discovered.</summary>
     /// <param name="destinations">The accumulated candidates and their use sites.</param>

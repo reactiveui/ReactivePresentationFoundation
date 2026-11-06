@@ -6,7 +6,7 @@ The fixture also links the XAML dictionary-key converter lookup. It checks regis
 
 The fixture also exercises the registered CLR property-path lookup helper, including inherited static properties, hidden instance and static properties, and missing registrations. It links the indexed-property lookup and WPF placeholder and checks single and overloaded indexers in Native AOT. It does not link the complete property-path converter or its dependency-property registry.
 
-The fixture additionally tests the assembly-scoped registered type-name index, including late and concurrent registrations and exact runtime names. Framework-generated names and the complete property-path converter are exercised by separate managed tests; this fixture does not prove the complete converter is Native AOT compatible.
+The fixture additionally tests the assembly-scoped registered type-name index and presentation-namespace resolver, including mapping order, extension suffixes, private nested types, late registrations and same-module literal lookup of obsolete and protected types. Generated framework and application names and the complete property-path converter are exercised by separate managed tests; this fixture does not prove the complete converter is Native AOT compatible.
 
 The fixture links the binding null-value helper and verifies built-in SQL null values plus registered custom INullable static fields and properties. It does not establish Native AOT support for the complete binding transfer pipeline.
 

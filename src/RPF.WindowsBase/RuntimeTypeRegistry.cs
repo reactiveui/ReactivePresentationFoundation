@@ -27,7 +27,7 @@ public static partial class RuntimeTypeRegistry
     private static readonly ConcurrentDictionary<Type, PropertyLookupType> PropertyLookupTypes = new();
 
     /// <summary>Indexes explicitly retained type names by their defining assembly.</summary>
-    private static readonly ConcurrentDictionary<(Assembly Assembly, string Name), Type> TypeNames = new();
+    private static readonly ConditionalWeakTable<Assembly, ConcurrentDictionary<string, Type>> TypeNames = new();
 
     /// <summary>Registers the bounded built-in conversion set only when reflection is unavailable.</summary>
     static RuntimeTypeRegistry()
@@ -100,7 +100,8 @@ public static partial class RuntimeTypeRegistry
             return;
         }
 
-        _ = TypeNames.TryAdd((type.Assembly, name), type);
+        var names = TypeNames.GetValue(type.Assembly, static _ => new(StringComparer.Ordinal));
+        _ = names.TryAdd(name, type);
     }
 
     /// <summary>Finds an explicitly registered type in its exact defining assembly.</summary>
@@ -112,7 +113,8 @@ public static partial class RuntimeTypeRegistry
     {
         ArgumentNullException.ThrowIfNull(assembly);
         ArgumentNullException.ThrowIfNull(fullName);
-        return TypeNames.TryGetValue((assembly, fullName), out type);
+        type = TypeNames.TryGetValue(assembly, out var names) && names.TryGetValue(fullName, out var found) ? found : null;
+        return type is not null;
     }
 
     /// <summary>Runs an owner's static constructor at the normal WPF lookup point.</summary>

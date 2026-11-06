@@ -1,7 +1,11 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
+using System.Reflection;
+using System.Reflection.Emit;
+using System.Runtime.CompilerServices;
 using RPF;
 
 namespace RPF.Presentation.Tests;
@@ -33,6 +37,14 @@ public sealed class PropertyPathRegisteredTypeNameTests
         var path = (PropertyPath)new PropertyPathConverter().ConvertFrom(null, CultureInfo.InvariantCulture, "(TextBlock.Text)")!;
         await Assert.That(path.Path).IsEqualTo("(0)");
         await Assert.That(path.PathParameters[0]).IsEqualTo(TextBlock.TextProperty);
+        var mediaPath = (PropertyPath)new PropertyPathConverter().ConvertFrom(null, CultureInfo.InvariantCulture, "(RotateTransform.Angle)")!;
+        await Assert.That(mediaPath.Path).IsEqualTo("(0)");
+        await Assert.That(mediaPath.PathParameters[0]).IsEqualTo(RotateTransform.AngleProperty);
+        var applicationPath = (PropertyPath)new PropertyPathConverter().ConvertFrom(null, CultureInfo.InvariantCulture, "(PathNamespaceFirstOnly.Value)")!;
+        await Assert.That(applicationPath.Path).IsEqualTo("(0)");
+        await Assert.That(applicationPath.PathParameters[0]).IsEqualTo(PropertyPathNamespaceA.PathNamespaceFirstOnly.ValueProperty);
+        var privatePath = (PropertyPath)new PropertyPathConverter().ConvertFrom(null, CultureInfo.InvariantCulture, "(PathNamespaceNested+Hidden.Value)")!;
+        await Assert.That(privatePath.Path).IsEqualTo("(PathNamespaceNested+Hidden.Value)");
     }
 
     /// <summary>A retained framework name resolves without a context service.</summary>
@@ -138,5 +150,35 @@ public sealed class PropertyPathRegisteredTypeNameTests
         {
             AppContext.SetSwitch(ReflectionSwitch, previous);
         }
+    }
+
+    /// <summary>Name registration does not keep a collectible assembly alive.</summary>
+    /// <returns>The assertions.</returns>
+    [Test]
+    [SuppressMessage("Performance", "PSH1021", Justification = "The WPF-compatible weak lifetime regression must force collection to detect retained assemblies.")]
+    public async Task RegisteredNameDoesNotRootCollectibleAssembly()
+    {
+        const int collectionAttempts = 20;
+        var weakAssembly = RegisterCollectibleType();
+        for (var attempt = 0; attempt < collectionAttempts && weakAssembly.IsAlive; attempt++)
+        {
+            GC.Collect();
+            GC.WaitForPendingFinalizers();
+            GC.Collect();
+        }
+
+        await Assert.That(weakAssembly.IsAlive).IsFalse();
+    }
+
+    /// <summary>Registers a type from a collectible dynamic assembly.</summary>
+    /// <returns>A weak reference to its assembly.</returns>
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static WeakReference RegisterCollectibleType()
+    {
+        var assembly = AssemblyBuilder.DefineDynamicAssembly(new("RpfCollectiblePathNames"), AssemblyBuilderAccess.RunAndCollect);
+        var module = assembly.DefineDynamicModule("Types");
+        var type = module.DefineType("Sample.Collectible", TypeAttributes.Public).CreateType()!;
+        RuntimeTypeRegistry.RegisterTypeName(type);
+        return new(type.Assembly);
     }
 }

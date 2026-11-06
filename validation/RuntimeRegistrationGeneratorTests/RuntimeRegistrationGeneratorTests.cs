@@ -9,7 +9,7 @@ using RPF.Aot.Generators;
 namespace RPF.Validation;
 
 /// <summary>Verifies generated registrations compile for generic owners and preserve plain parsing types.</summary>
-public sealed class RuntimeRegistrationGeneratorTests
+public sealed partial class RuntimeRegistrationGeneratorTests
 {
     /// <summary>The generated registration for the external enum.</summary>
     private const string ChoiceRegistration = "RuntimeTypeRegistration<global::External.Choice>";
@@ -70,6 +70,15 @@ public sealed class RuntimeRegistrationGeneratorTests
         namespace System.Windows.Data
         {
             public class Binding { public object Source { get; set; } = null!; }
+        }
+        namespace System.Windows.Markup
+        {
+            [System.AttributeUsage(System.AttributeTargets.Assembly, AllowMultiple = true)]
+            public sealed class XmlnsDefinitionAttribute : System.Attribute
+            {
+                public XmlnsDefinitionAttribute(string xmlNamespace, string clrNamespace) { }
+                public string AssemblyName { get; set; } = null!;
+            }
         }
         namespace RPF
         {
@@ -936,6 +945,7 @@ public sealed class RuntimeRegistrationGeneratorTests
     {
         var result = Generate(
             """
+            [assembly: System.Windows.Markup.XmlnsDefinition("http://schemas.microsoft.com/winfx/2006/xaml/presentation", "System.Windows.Controls")]
             namespace System.Windows.Controls
             {
                 public class PlainOwner { }
@@ -951,7 +961,7 @@ public sealed class RuntimeRegistrationGeneratorTests
         await Assert.That(result.Source.Contains("RegisterTypeName(typeof(global::System.Windows.Controls.PlainOwner))", StringComparison.Ordinal)).IsTrue();
         await Assert.That(result.Source.Contains("RegisterTypeName(typeof(global::System.Windows.Controls.PlainCallback))", StringComparison.Ordinal)).IsTrue();
         await Assert.That(result.Source.Contains("RegisterTypeName(typeof(global::System.Windows.Controls.OpenOwner", StringComparison.Ordinal)).IsFalse();
-        await Assert.That(result.Source.Contains("RegisterTypeName(typeof(global::System.Windows.Controls.Container.Hidden))", StringComparison.Ordinal)).IsFalse();
+        await Assert.That(result.Source.Contains("Type.GetType(\"System.Windows.Controls.Container+Hidden\", throwOnError: true)", StringComparison.Ordinal)).IsTrue();
         await Assert.That(result.Source.Contains("RegisterTypeName(typeof(global::System.Windows.Other.OtherOwner))", StringComparison.Ordinal)).IsFalse();
     }
 

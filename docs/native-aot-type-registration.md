@@ -67,17 +67,19 @@ to observe TypeDescriptor providers; parsing uses invariant culture and formatti
 Owner-qualified property-path conversion searches registered dependency-property names before CLR properties. In
 registered-only mode, every owner type in the searched base chain must have an initializer registration, including
 ordinary CLR types, so an unregistered dependency-property owner is not silently mistaken for a CLR-only type. CLR
-fallback additionally requires `RegisterPropertyLookup` for the resolved owner. Registered-only default-name lookup
-uses an assembly-scoped, case-sensitive type-name registry. The generator records nameable types in the currently
-supported `System.Windows` and `System.Windows.Controls` namespaces in PresentationFramework and WindowsBase;
+fallback additionally requires `RegisterPropertyLookup` for the resolved owner. Default-name lookup searches loaded
+assemblies' presentation `XmlnsDefinition` mappings in order, with exact names before `Extension` suffixes. In
+registered-only mode it uses an assembly-scoped, case-sensitive type-name registry. The generator records closed
+types and delegates declared in presentation-mapped CLR namespaces, including application assemblies;
 `RegisterInitializer` and `RegisterPropertyLookup` also record their types' names. An application can call
 `RegisterTypeName(typeof(T))` for another type, but this records only its runtime name: owner initialization, CLR
 properties and converters still need their own registrations. Generated name registrations run when an assembly
 initializes in registered-only mode; changing the switch after an assembly has initialized does not replay them.
-Applications must finish the required registrations before lookup. Lookup retains the existing RPF assembly and namespace
-order, and supports exact registered runtime full names rather than arbitrary reflected type-name syntax. WPF's wider
-default XAML namespace and application-assembly mappings are not yet implemented, and this does not establish full
-converter Native AOT compatibility.
+Loading an assembly without running its module initializer may leave its generated names unavailable until explicit
+registration or initialization. Applications must finish the required registrations before lookup. Registered-only
+lookup uses exact runtime full names rather than arbitrary reflected type-name syntax; open generic and file-local
+declarations are not generated. Name-only registrations use weak assembly keys, but other owner and converter registries
+may still retain assemblies. The complete XAML schema, converter and binding pipeline are not yet Native AOT verified.
 
 Binding indexer lookup also needs `RegisterPropertyLookup` for each runtime indexer owner that the generator does not
 discover, and converter registration for argument types requiring conversion from text. RPF registers metadata for its
