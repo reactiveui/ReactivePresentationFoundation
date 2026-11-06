@@ -17,6 +17,15 @@ Collection-view item-type inference follows WPF's interface-name matching and st
 `ICustomTypeProvider` item contract, while continuing past an `object` contract. Native AOT
 collection metadata discovery and representative-item behavior remain incomplete.
 
+For untyped collection views, representative-item property metadata now uses registered instance
+descriptors when reflection fallback is disabled; representative runtime types need registration or
+registered-type descriptors. Managed Windows and Linux tests cover late type
+and instance providers and their removal in both discovery modes. The generic item-type and custom
+runtime-type paths still require reflection, and full collection-view Native AOT support remains incomplete.
+On the same clean `cbbfcbb3c` Fedora source snapshot, a strict folder-dialog Native AOT publish
+reported 365 analysis-error lines before this change and 364 after it; the instance-property
+lookup's `IL2026` was absent afterward. Both publishes failed and produced no verified executable.
+
 The Cocoa folder tree passes snapshot cancellation through its platform directory reader,
 so an abandoned scan can stop between filesystem operations. An individual blocked operating
 system call and native macOS panel behavior remain outside that guarantee. Periodic tree

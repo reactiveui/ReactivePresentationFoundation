@@ -74,7 +74,7 @@ public partial class ListCollectionView
 
             properties = item is ICustomTypeProvider provider
                 ? provider.GetCustomType().GetProperties()
-                : TypeDescriptor.GetProperties(item);
+                : RPF.RuntimeTypeRegistry.GetPropertiesForInstance(item);
             break;
         }
 
