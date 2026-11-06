@@ -267,11 +267,19 @@ public partial class XamlSchemaContext
                 return null;
             }
 
-            type = rank == 1 ? type.MakeArrayType() : type.MakeArrayType(rank);
+            type = RPF.XamlSchemaTypeRegistry.DynamicCodeFallbackEnabled
+                ? MakeArrayWithReflection(type, rank)
+                : RPF.XamlSchemaTypeRegistry.MakeArray(type, rank);
         }
 
         return type;
     }
+
+    /// <summary>Constructs the requested array shape using runtime reflection.</summary>
+    /// <param name="type">The array element type.</param>
+    /// <param name="rank">The rank, where one means a vector.</param>
+    /// <returns>The constructed array type.</returns>
+    private static Type MakeArrayWithReflection(Type type, int rank) => rank == 1 ? type.MakeArrayType() : type.MakeArrayType(rank);
 
     /// <summary>Reads one array-rank suffix after a generic type name.</summary>
     /// <param name="name">The type name with array suffixes.</param>
@@ -321,11 +329,29 @@ public partial class XamlSchemaContext
     {
         string clrName = string.IsNullOrEmpty(clrNamespace) ? name : $"{clrNamespace}.{name}";
         string arity = arguments.Length > 0 ? $"`{arguments.Length.ToString(System.Globalization.CultureInfo.InvariantCulture)}" : string.Empty;
-        Type type = assembly.GetType(extensionFallback ? $"{clrName}Extension{arity}" : clrName + arity);
+        string lookupName = extensionFallback ? $"{clrName}Extension{arity}" : clrName + arity;
+        Type type = FindClrType(assembly, clrNamespace, lookupName);
         type ??= extensionFallback && arguments.Length == 0 ? GetLanguageFallback(assembly, clrNamespace, name) : null;
 
-        return type is not null && arguments.Length > 0 ? type.MakeGenericType(arguments) : type;
+        if (type is null || arguments.Length == 0)
+        {
+            return type;
+        }
+
+        return RPF.XamlSchemaTypeRegistry.DynamicCodeFallbackEnabled
+            ? type.MakeGenericType(arguments)
+            : RPF.XamlSchemaTypeRegistry.CloseGeneric(type, arguments);
     }
+
+    /// <summary>Finds a CLR type through reflection or a complete registered namespace manifest.</summary>
+    /// <param name="assembly">The declaring assembly.</param>
+    /// <param name="clrNamespace">The declaring CLR namespace.</param>
+    /// <param name="name">The full CLR type name.</param>
+    /// <returns>The resolved type, or null.</returns>
+    private static Type FindClrType(Assembly assembly, string clrNamespace, string name) =>
+        RPF.XamlSchemaTypeRegistry.ReflectionFallbackEnabled
+            ? assembly.GetType(name)
+            : RPF.XamlSchemaTypeRegistry.FindType(assembly, clrNamespace, name);
 
     /// <summary>Returns language aliases supported by the framework assembly.</summary>
     /// <param name="assembly">The declaring assembly.</param>

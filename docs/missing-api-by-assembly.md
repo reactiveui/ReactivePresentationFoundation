@@ -26,9 +26,16 @@ does not apply that suffix fallback to array names. A Windows WPF 10.0.13 oracle
 plain and generic names, generic arrays, missing names and constraint failures. Broader schema and Native AOT parity
 remain incomplete. The `Member` and `Property` language aliases resolve only without generic arguments, as observed
 in WPF 10.0.13; managed tests cover generic and array lookups.
-Generic schema lookup still constructs closed generic and array types dynamically. An AOT registration path must preserve
-assembly and namespace precedence, generic constraint failures, and the exact array shape; the ArrayExtension allocation
-registry does not supply those schema type identities.
+Schema lookup can opt into registered CLR namespace manifests and constructed generic and array identities through the
+separate `RPF.XamlSchemaReflectionFallbackEnabled` and `RPF.XamlSchemaDynamicCodeFallbackEnabled` switches, both true by
+default. `RPF.XamlSchemaTypeRegistry.RegisterNamespace` requires a complete immutable manifest for each searched assembly
+namespace, including forwarded types and names that shadow later mappings; omitted types are treated as absent.
+`RPF.XamlSchemaTypeRegistration<T>.Register()` registers a closed type and intermediate array shapes. Missing manifests or
+constructed identities throw in registered-only mode, which can differ from WPF's generic constraint errors. There is no
+automatic discovery of these registrations. The ArrayExtension allocation registry is separate. Focused managed Windows
+and Linux tests cover ordered mappings and registered type identities, including forwarded types. A source-project fixture
+passes four selected tests under strict Linux Native AOT; its runtime-loaded forwarding test is skipped in that run.
+Broader schema and application AOT behavior remain incomplete.
 
 `XamlValueConverter<T>` supports opt-in registered constructor metadata through `XamlValueConverterRegistry`. The separate
 `RPF.XamlValueConverterReflectionFallbackEnabled` switch defaults to true. When disabled at module initialization, the

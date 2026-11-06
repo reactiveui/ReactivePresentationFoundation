@@ -1,0 +1,169 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+#nullable disable
+using System.Runtime.CompilerServices;
+using System.Xaml;
+using RPF;
+using ReflectionAssembly = System.Reflection.Assembly;
+
+namespace RPF.XamlSchemaTypesAot.Tests;
+
+/// <summary>Checks registered schema type identities in a source-project consumer.</summary>
+public sealed class XamlSchemaTypesAotTests
+{
+    /// <summary>The generic fixture name.</summary>
+    private const string SampleName = "Sample";
+
+    /// <summary>The vector fixture name.</summary>
+    private const string SampleVectorName = "Sample[]";
+
+    /// <summary>A namespace whose manifest is registered during a test.</summary>
+    private const string EmptyNamespace = "RPF.XamlSchemaTypesAot.Empty";
+
+    /// <summary>Resolves exact registered generic and array identities through the protected schema lookup.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task RegisteredGenericAndArrayTypesResolve()
+    {
+        await Assert.That(AppContext.TryGetSwitch("RPF.XamlSchemaDynamicCodeFallbackEnabled", out var enabled) && !enabled).IsTrue();
+        RegisterNamespaces();
+        XamlSchemaTypeRegistration<Sample<int>>.Register();
+        XamlSchemaTypeRegistration<Sample<int>[]>.Register();
+        XamlSchemaTypeRegistration<Sample<int>[][]>.Register();
+        XamlSchemaTypeRegistration<Sample<int>[, ]>.Register();
+        var context = new ExposedSchemaContext();
+        var argument = context.GetXamlType(typeof(int));
+
+        await Assert.That(context.Resolve(SampleName, argument)?.UnderlyingType).IsEqualTo(typeof(Sample<int>));
+        await Assert.That(context.Resolve(SampleVectorName, argument)?.UnderlyingType).IsEqualTo(typeof(Sample<int>[]));
+        await Assert.That(context.Resolve("Sample[][]", argument)?.UnderlyingType).IsEqualTo(typeof(Sample<int>[][]));
+        await Assert.That(context.Resolve("Sample[,]", argument)?.UnderlyingType).IsEqualTo(typeof(Sample<int>[, ]));
+        await Assert.That(() => context.Resolve("Sample[,,]", argument)).Throws<InvalidOperationException>();
+    }
+
+    /// <summary>Unregistered constructed identities fail explicitly when dynamic construction is disabled.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task UnregisteredConstructedTypesThrow()
+    {
+        RegisterNamespaces();
+        XamlSchemaTypeRegistration<Sample<long>>.Register();
+        var context = new ExposedSchemaContext();
+        var registeredArgument = context.GetXamlType(typeof(long));
+        var missingArgument = context.GetXamlType(typeof(Guid));
+        await Assert.That(() => context.Resolve(SampleName, missingArgument)).Throws<InvalidOperationException>();
+        await Assert.That(() => context.Resolve(SampleVectorName, registeredArgument)).Throws<InvalidOperationException>();
+
+        XamlSchemaTypeRegistration<Sample<Guid>>.Register();
+        XamlSchemaTypeRegistration<Sample<long>[]>.Register();
+        var resolved = context.Resolve(SampleName, missingArgument);
+        await Assert.That(resolved?.UnderlyingType).IsEqualTo(typeof(Sample<Guid>));
+        await Assert.That(context.Resolve(SampleName, missingArgument)).IsSameReferenceAs(resolved);
+        await Assert.That(context.Resolve(SampleVectorName, registeredArgument)?.UnderlyingType).IsEqualTo(typeof(Sample<long>[]));
+    }
+
+    /// <summary>An unregistered first definition must not fall through to a later registered definition.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task UnregisteredFirstDefinitionDoesNotSelectLaterMapping()
+    {
+        RegisterNamespaces();
+        XamlSchemaTypeRegistration<Second.Priority<int>>.Register();
+        var context = new ExposedSchemaContext();
+        var argument = context.GetXamlType(typeof(int));
+        await Assert.That(() => context.ResolveMapped("Priority", argument)).Throws<InvalidOperationException>();
+
+        XamlSchemaTypeRegistration<First.Priority<int>>.Register();
+        await Assert.That(context.ResolveMapped("Priority", argument)?.UnderlyingType).IsEqualTo(typeof(First.Priority<int>));
+    }
+
+    /// <summary>Missing manifests fail explicitly and published manifests cannot be replaced.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task NamespaceManifestsAreRequiredAndImmutable()
+    {
+        RegisterNamespaces();
+        var context = new ExposedSchemaContext();
+        var assembly = typeof(Sample<>).Assembly;
+        await Assert.That(() => context.ResolveEmpty()).Throws<InvalidOperationException>();
+        XamlSchemaTypeRegistry.RegisterNamespace(assembly, EmptyNamespace);
+        XamlSchemaTypeRegistry.RegisterNamespace(assembly, EmptyNamespace);
+        await Assert.That(context.ResolveEmpty()).IsNull();
+        XamlSchemaTypeRegistry.RegisterNamespace(assembly, typeof(Sample<>).Namespace!, typeof(ExposedSchemaContext), typeof(Sample<>), typeof(XamlSchemaTypesAotTests));
+        await Assert.That(() => XamlSchemaTypeRegistry.RegisterNamespace(assembly, typeof(Sample<>).Namespace!, typeof(Sample<>))).Throws<InvalidOperationException>();
+        await Assert.That(() => XamlSchemaTypeRegistry.RegisterNamespace(
+            assembly,
+            typeof(Sample<>).Namespace!,
+            typeof(Sample<>),
+            typeof(Sample<int>),
+            typeof(ExposedSchemaContext))).Throws<InvalidOperationException>();
+        await Assert.That(() => XamlSchemaTypeRegistry.RegisterNamespace(assembly, EmptyNamespace, typeof(string))).Throws<ArgumentException>();
+        await Assert.That(() => XamlSchemaTypeRegistry.RegisterNamespace(assembly, typeof(Sample<>).Namespace!, typeof(Sample<>), typeof(Sample<>))).Throws<ArgumentException>();
+    }
+
+    /// <summary>Assembly manifests can include types forwarded to another assembly.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task NamespaceManifestCanResolveForwardedType()
+    {
+        if (!RuntimeFeature.IsDynamicCodeSupported)
+        {
+            Skip.Test("This fixture checks a runtime-loaded forwarding assembly on managed runtimes.");
+            return;
+        }
+
+        var facade = ReflectionAssembly.Load("System.Runtime");
+        await Assert.That(facade).IsNotEqualTo(typeof(string).Assembly);
+        XamlSchemaTypeRegistry.RegisterNamespace(facade, "System", typeof(string));
+        var context = new ExposedSchemaContext(facade);
+        await Assert.That(context.ResolveForwarded()?.UnderlyingType).IsEqualTo(typeof(string));
+    }
+
+    /// <summary>Registers the fixture's tested namespace definitions.</summary>
+    private static void RegisterNamespaces()
+    {
+        var assembly = typeof(Sample<>).Assembly;
+        XamlSchemaTypeRegistry.RegisterNamespace(assembly, typeof(Sample<>).Namespace!, typeof(Sample<>), typeof(XamlSchemaTypesAotTests), typeof(ExposedSchemaContext));
+        XamlSchemaTypeRegistry.RegisterNamespace(assembly, typeof(First.Priority<>).Namespace!, typeof(First.Priority<>));
+        XamlSchemaTypeRegistry.RegisterNamespace(assembly, typeof(Second.Priority<>).Namespace!, typeof(Second.Priority<>));
+    }
+
+    /// <summary>Exposes the protected schema name lookup against this fixture's assembly.</summary>
+    private sealed class ExposedSchemaContext : XamlSchemaContext
+    {
+        /// <summary>Initializes a new instance of the <see cref="ExposedSchemaContext"/> class.</summary>
+        internal ExposedSchemaContext()
+            : base([typeof(Sample<>).Assembly])
+        {
+        }
+
+        /// <summary>Initializes a new instance of the <see cref="ExposedSchemaContext"/> class for one assembly.</summary>
+        /// <param name="assembly">The assembly to search.</param>
+        internal ExposedSchemaContext(ReflectionAssembly assembly)
+            : base([assembly])
+        {
+        }
+
+        /// <summary>Resolves a type name with one supplied type argument.</summary>
+        /// <param name="name">The XAML name.</param>
+        /// <param name="argument">The generic argument.</param>
+        /// <returns>The resolved descriptor, or null.</returns>
+        internal XamlType Resolve(string name, XamlType argument) =>
+            GetXamlType($"clr-namespace:{typeof(Sample<>).Namespace};assembly={typeof(Sample<>).Assembly.GetName().Name}", name, argument);
+
+        /// <summary>Resolves a name in two ordered XML namespace mappings.</summary>
+        /// <param name="name">The XAML name.</param>
+        /// <param name="argument">The generic argument.</param>
+        /// <returns>The resolved descriptor, or null.</returns>
+        internal XamlType ResolveMapped(string name, XamlType argument) => GetXamlType("urn:rpf:schema-aot-priority", name, argument);
+
+        /// <summary>Resolves a name in a separately registered empty namespace.</summary>
+        /// <returns>The descriptor, or null.</returns>
+        internal XamlType ResolveEmpty() => GetXamlType($"clr-namespace:{EmptyNamespace};assembly={typeof(Sample<>).Assembly.GetName().Name}", "Absent");
+
+        /// <summary>Resolves a framework type through its forwarding assembly.</summary>
+        /// <returns>The resolved descriptor, or null.</returns>
+        internal XamlType ResolveForwarded() => GetXamlType("clr-namespace:System;assembly=System.Runtime", nameof(String));
+    }
+}
