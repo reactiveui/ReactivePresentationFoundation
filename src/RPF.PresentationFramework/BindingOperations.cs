@@ -251,7 +251,7 @@ public static partial class BindingOperations
         var mode = GetNonvisualMode(owner, dp, single);
         ValidateNonvisualSource(owner, single, mode);
         var path = single.Path?.Path ?? string.Empty;
-        if (mode == BindingMode.TwoWay && path.Length == 0)
+        if (mode is BindingMode.TwoWay or BindingMode.OneWayToSource && path.Length == 0)
         {
             throw new InvalidOperationException("A TwoWay binding requires a nonempty source path.");
         }
@@ -282,13 +282,22 @@ public static partial class BindingOperations
     /// <param name="mode">The resolved mode.</param>
     private static void ValidateNonvisualSource(DependencyObject owner, Binding binding, BindingMode mode)
     {
-        var supportedMode = mode is BindingMode.OneTime or BindingMode.OneWay || (owner is FrameworkContentElement or Freezable && mode == BindingMode.TwoWay);
+        var supportedMode = IsSupportedNonvisualMode(owner, mode);
         if (supportedMode && (binding.Source is not null || owner is Freezable or CollectionViewSource or FrameworkContentElement))
         {
             return;
         }
 
         throw new NotSupportedException(
-            "Nonvisual binding targets require an explicit Source or supported inheritance context and admit OneTime or OneWay mode, with TwoWay also supported on framework content and Freezables.");
+            "Nonvisual binding targets require an explicit Source or supported inheritance context and admit OneTime, OneWay, or OneWayToSource mode, " +
+            "with TwoWay also supported on framework content and Freezables.");
     }
+
+    /// <summary>Checks whether a nonvisual target admits the requested direction.</summary>
+    /// <param name="owner">The target owner.</param>
+    /// <param name="mode">The resolved binding mode.</param>
+    /// <returns>Whether the mode is supported.</returns>
+    private static bool IsSupportedNonvisualMode(DependencyObject owner, BindingMode mode) =>
+        mode is BindingMode.OneTime or BindingMode.OneWay or BindingMode.OneWayToSource ||
+        (owner is FrameworkContentElement or Freezable && mode == BindingMode.TwoWay);
 }

@@ -68,7 +68,8 @@ public sealed partial class BindingExpression
         if (_prioritySourceRetired)
         {
             _prioritySourceRetired = false;
-            _source = new(TargetElement, ParentBinding, SourceChanged, true, WritesSource);
+            _source = new(TargetElement, ParentBinding, SourceChanged, true, WritesSource, observeVisualSource: ObservesVisualSource);
+            ConfigureSourceOnlyCurrency();
         }
 
         Refresh();
@@ -84,6 +85,7 @@ public sealed partial class BindingExpression
 
         _priorityAttentive = false;
         _prioritySourceRetired = true;
+        _hasSourceOnlyActivationValue = false;
         _initialized = false;
         _oneTimeSource = null;
         _priorityValue = DependencyProperty.UnsetValue;
@@ -127,6 +129,7 @@ public sealed partial class BindingExpression
 
         _lastTransferredTargetValue = transfer.Value;
         _hasTransferredTargetValue = true;
+        _hasSourceOnlyActivationValue = false;
         _isDirty = false;
         _needsValidation &= _updatingSource;
         if (transfer.PreserveCurrentTarget)

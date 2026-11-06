@@ -12,8 +12,8 @@ public partial class FrameworkElement
     /// <inheritdoc/>
     internal override IDisposable? BeginPreparedTargetPublication(DependencyProperty property, object? value, object publicationIdentity) =>
         _bindings.TryGetValue(property, out var binding) && binding is Data.BindingExpression expression
-            ? expression.BeginInitialTargetProposal(value, publicationIdentity)
-            : null;
+            ? expression.BeginInitialTargetProposal(value, publicationIdentity) ?? expression.BeginSourceOnlyTargetProposal(value, publicationIdentity)
+            : base.BeginPreparedTargetPublication(property, value, publicationIdentity);
 
     /// <summary>Captures locally attached dependency-property binding identities before retirement callbacks.</summary>
     /// <returns>The independent list of locally bound dependency properties.</returns>

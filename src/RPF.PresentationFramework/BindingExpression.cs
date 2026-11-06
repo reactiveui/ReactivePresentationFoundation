@@ -109,6 +109,18 @@ public sealed partial class BindingExpression : BindingExpressionBase
     /// <summary>Stores whether the target contains a proposed value not yet accepted by the source.</summary>
     private bool _isDirty;
 
+    /// <summary>Retains a source-only activation value until a later target edit or transfer.</summary>
+    private object? _sourceOnlyActivationValue;
+
+    /// <summary>Whether source writes still use the current activation value.</summary>
+    private bool _hasSourceOnlyActivationValue;
+
+    /// <summary>Tracks a target proposal being written before its effective publication.</summary>
+    private bool _preparingSourceOnlyProposal;
+
+    /// <summary>Tracks the provisional default exposed during source-only attachment.</summary>
+    private SourceOnlyActivationScope? _sourceOnlyActivationScope;
+
     /// <summary>Retains pending validation independently of a completed source-update lifetime.</summary>
     private bool _needsValidation;
 
@@ -173,10 +185,11 @@ public sealed partial class BindingExpression : BindingExpressionBase
         : base(target, property, binding)
     {
         _mode = mode;
-        _trigger = ResolveNonvisualTrigger(target, property, binding);
+        _trigger = ResolveNonvisualTrigger(target, property, binding, mode);
         _nonvisualSource = source;
         _nonvisualPath = path;
         _source = new(target, binding, SourceChanged, source, path, IsDynamicBinding, WritesSource);
+        ConfigureSourceOnlyCurrency();
     }
 
     /// <summary>Initializes a new instance of the <see cref="BindingExpression"/> class.</summary>
@@ -189,10 +202,11 @@ public sealed partial class BindingExpression : BindingExpressionBase
         : base(target, property, binding)
     {
         _mode = mode;
-        _trigger = ResolveNonvisualTrigger(target, property, binding);
+        _trigger = ResolveNonvisualTrigger(target, property, binding, mode);
         _nonvisualPath = path;
         _usesNonvisualContext = true;
         _source = new(target, binding, SourceChanged, path, IsDynamicBinding, property, WritesSource);
+        ConfigureSourceOnlyCurrency();
     }
 
     /// <summary>Initializes a new instance of the <see cref="BindingExpression"/> class.</summary>
@@ -220,6 +234,7 @@ public sealed partial class BindingExpression : BindingExpressionBase
             WritesSource,
             priorityOwner is null && IsDynamicBinding ? ExchangeNotificationTransfer : null,
             ObservesVisualSource);
+        ConfigureSourceOnlyCurrency();
     }
 
     /// <summary>Gets the binding definition for this single-source expression.</summary>
@@ -244,11 +259,14 @@ public sealed partial class BindingExpression : BindingExpressionBase
     internal override bool UsesRawLocalStorage => Target is not FrameworkElement;
 
     /// <inheritdoc/>
-    internal override bool UsesInitialPendingDefault => UsesRawLocalStorage && _mode != BindingMode.OneWayToSource;
+    internal override bool UsesInitialPendingDefault => UsesRawLocalStorage;
+
+    /// <inheritdoc/>
+    internal override bool UsesInitialMetadataDefault => _mode == BindingMode.OneWayToSource;
 
     /// <inheritdoc/>
     internal override bool RetainsFailedLocalAttachment =>
-        Target is FrameworkContentElement or Freezable && WritesSource && (_source.HasReadOnlySourceFailure || _invalidNonvisualFocusTrigger);
+        UsesRawLocalStorage && WritesSource && (_source.HasReadOnlySourceFailure || _invalidNonvisualFocusTrigger);
 
     /// <inheritdoc/>
     internal override bool IsDirtyCore => _isDirty;
@@ -284,7 +302,7 @@ public sealed partial class BindingExpression : BindingExpressionBase
     private bool IsDynamicBinding => _mode is BindingMode.OneWay or BindingMode.TwoWay;
 
     /// <summary>Gets whether this visual expression observes source-path member changes.</summary>
-    private bool ObservesVisualSource => _priorityOwner is not null || _mode != BindingMode.OneTime;
+    private bool ObservesVisualSource => _mode != BindingMode.OneWayToSource && (_priorityOwner is not null || _mode != BindingMode.OneTime);
 
     /// <summary>Gets whether raw local ownership uses guarded live-source transfers.</summary>
     private bool ObservesRawSource => UsesRawLocalStorage && IsDynamicBinding;
@@ -311,6 +329,7 @@ public sealed partial class BindingExpression : BindingExpressionBase
 
         var request = BeginValueRequest();
         var initialized = _initialized;
+        using var activation = BeginSourceOnlyActivation(request, initialized);
         if (!_initialized && !InitializeTargetObservers(request))
         {
             return;
@@ -344,7 +363,7 @@ public sealed partial class BindingExpression : BindingExpressionBase
             _transferStatus = BindingStatus.Active;
         }
 
-        TransferTargetValue(true);
+        TransferTargetValue(true, allowSourceOnly: true);
     }
 
     /// <summary>Copies the current target value to the source.</summary>
@@ -409,9 +428,7 @@ public sealed partial class BindingExpression : BindingExpressionBase
             throw new InvalidOperationException("The detached binding expression cannot change its validation status.");
         }
 
-        var value = TargetProperty is { } dependencyProperty
-            ? Target.GetValue(dependencyProperty)
-            : GetClrProperty().GetValue(TargetElement);
+        var value = GetSourceWriteProposal();
         if (!ValidateRules(value, ValidationStep.RawProposedValue))
         {
             return false;
@@ -446,6 +463,51 @@ public sealed partial class BindingExpression : BindingExpressionBase
     {
         _localBaseValue = value;
         _hasAcceptedLocalBase = true;
+    }
+
+    /// <inheritdoc/>
+    internal override IDisposable? BeginPreparedTargetPublication(object? value, object publicationIdentity)
+    {
+        return UsesRawLocalStorage ? BeginSourceOnlyTargetProposal(value, publicationIdentity) : null;
+    }
+
+    /// <summary>Commits a source-only property-change proposal before its target publication.</summary>
+    /// <param name="value">The proposed effective value.</param>
+    /// <param name="publicationIdentity">The exact target publication identity.</param>
+    /// <returns>The scope suppressing a duplicate post-commit transfer.</returns>
+    internal IDisposable? BeginSourceOnlyTargetProposal(object? value, object publicationIdentity)
+    {
+        if (_mode != BindingMode.OneWayToSource || _trigger != UpdateSourceTrigger.PropertyChanged ||
+            IsDetached || _transferringTarget || (_updating && _sourceOnlyActivationScope is null) || !IsPriorityActive ||
+            (BindingGroup is not null && ParentBinding.UpdateSourceTrigger == UpdateSourceTrigger.Default))
+        {
+            return null;
+        }
+
+        var scope = new InitialTargetPublicationScope(this, _initialTargetPublication);
+        _initialTargetPublication = publicationIdentity;
+        _hasSourceOnlyActivationValue = false;
+        _needsValidation = true;
+        _isDirty = true;
+        var previousUpdating = _updating;
+        var previousPreparing = _preparingSourceOnlyProposal;
+        _updating = true;
+        _preparingSourceOnlyProposal = true;
+        try
+        {
+            UpdateSourceCore(value, retransfer: false);
+            return scope;
+        }
+        catch
+        {
+            scope.Dispose();
+            throw;
+        }
+        finally
+        {
+            _updating = previousUpdating;
+            _preparingSourceOnlyProposal = previousPreparing;
+        }
     }
 
     /// <inheritdoc/>
@@ -503,6 +565,7 @@ public sealed partial class BindingExpression : BindingExpressionBase
 
         _lastTransferredTargetValue = value;
         _hasTransferredTargetValue = true;
+        _hasSourceOnlyActivationValue = false;
         _needsValidation = true;
         _isDirty = true;
         if (_trigger != UpdateSourceTrigger.PropertyChanged ||
@@ -612,12 +675,18 @@ public sealed partial class BindingExpression : BindingExpressionBase
     /// <param name="target">The receiving nonvisual owner.</param>
     /// <param name="property">The receiving property.</param>
     /// <param name="binding">The retained definition.</param>
+    /// <param name="mode">The effective binding direction.</param>
     /// <returns>The admitted source-update trigger.</returns>
-    private static UpdateSourceTrigger ResolveNonvisualTrigger(DependencyObject target, DependencyProperty property, Binding binding)
+    private static UpdateSourceTrigger ResolveNonvisualTrigger(DependencyObject target, DependencyProperty property, Binding binding, BindingMode mode)
     {
         if (target is not (FrameworkContentElement or Freezable))
         {
-            return UpdateSourceTrigger.Explicit;
+            if (mode != BindingMode.OneWayToSource)
+            {
+                return UpdateSourceTrigger.Explicit;
+            }
+
+            return binding.UpdateSourceTrigger == UpdateSourceTrigger.Default ? UpdateSourceTrigger.PropertyChanged : binding.UpdateSourceTrigger;
         }
 
         return binding.UpdateSourceTrigger == UpdateSourceTrigger.Default
@@ -744,6 +813,37 @@ public sealed partial class BindingExpression : BindingExpressionBase
         _priorityOwner is null && !IsDetached && !_updating &&
         !(BindingGroup is not null && ParentBinding.UpdateSourceTrigger == UpdateSourceTrigger.Default);
 
+    /// <summary>Begins a scoped provisional default for a visual source-only attachment.</summary>
+    /// <param name="request">The current attachment authority.</param>
+    /// <param name="initialized">Whether the expression was already initialized.</param>
+    /// <returns>The provisional scope lease.</returns>
+    private SourceOnlyActivationLease BeginSourceOnlyActivation(ulong request, bool initialized)
+    {
+        if (initialized || _mode != BindingMode.OneWayToSource || _priorityOwner is not null || TargetProperty is null || UsesRawLocalStorage || _template)
+        {
+            return default;
+        }
+
+        var scope = new SourceOnlyActivationScope(this, request);
+        _sourceOnlyActivationScope = scope;
+        return new(scope);
+    }
+
+    /// <summary>Configures source-only bindings to commit pending edits before currency moves.</summary>
+    private void ConfigureSourceOnlyCurrency() =>
+        _source.CurrencyChanging = _mode == BindingMode.OneWayToSource ? CommitSourceOnlyCurrencyChange : null;
+
+    /// <summary>Commits a pending edit while the old current item is still selected.</summary>
+    private void CommitSourceOnlyCurrencyChange()
+    {
+        if (!_isDirty || IsDetached || _updating || _updatingSource || !IsPriorityActive)
+        {
+            return;
+        }
+
+        UpdateSource();
+    }
+
     /// <summary>Determines the ordinary expression's latest transfer status.</summary>
     /// <returns>The current binding status.</returns>
     private BindingStatus GetBindingStatus()
@@ -809,18 +909,12 @@ public sealed partial class BindingExpression : BindingExpressionBase
     /// <summary>Completes the requested refresh in the binding's transfer direction.</summary>
     /// <param name="request">The current value request.</param>
     /// <param name="sourceRead">The publication authority captured around source resolution.</param>
-    private void CompleteRefresh(ulong request, (bool Current, ulong Revision) sourceRead)
+    /// <param name="initialized">Whether this expression had already initialized.</param>
+    private void CompleteRefresh(ulong request, (bool Current, ulong Revision) sourceRead, bool initialized)
     {
         if (_mode == BindingMode.OneWayToSource)
         {
-            if (_priorityOwner is not null)
-            {
-                var value = ReferenceEquals(_source.Value, DependencyProperty.UnsetValue) ? ResolveExpressionTargetValue(DependencyProperty.UnsetValue) : GetTargetValue();
-                _priorityOwner.AcceptChildValue(this, value);
-            }
-
-            RefreshNotificationErrors();
-            UpdateSource();
+            CompleteSourceOnlyRefresh(request, initialized);
         }
         else
         {
@@ -899,7 +993,7 @@ public sealed partial class BindingExpression : BindingExpressionBase
     /// <summary>Rejects a source-writing focus trigger after its nonframework identity has attached.</summary>
     private void ValidateNonvisualFocusTrigger()
     {
-        if (Target is not Freezable || !WritesSource || _trigger != UpdateSourceTrigger.LostFocus)
+        if (Target is FrameworkContentElement || !UsesRawLocalStorage || !WritesSource || _trigger != UpdateSourceTrigger.LostFocus)
         {
             return;
         }
@@ -969,6 +1063,7 @@ public sealed partial class BindingExpression : BindingExpressionBase
     /// <param name="request">The captured owner request.</param>
     private void PublishTargetValue(object? value, ulong request)
     {
+        _hasSourceOnlyActivationValue = false;
         if (TargetProperty is not { } property)
         {
             GetClrProperty().SetValue(TargetElement, value);
@@ -990,6 +1085,10 @@ public sealed partial class BindingExpression : BindingExpressionBase
         ? Target.GetValue(dependencyProperty)
         : GetClrProperty().GetValue(TargetElement);
 
+    /// <summary>Gets the current source-write proposal, including a source-only activation snapshot.</summary>
+    /// <returns>The proposal used for validation and source updates.</returns>
+    private object? GetSourceWriteProposal() => _hasSourceOnlyActivationValue ? _sourceOnlyActivationValue : GetTargetValue();
+
     /// <summary>Gets the CLR metadata for a target without a dependency property.</summary>
     /// <returns>The target CLR property.</returns>
     private PropertyInfo GetClrProperty() => _property ?? throw new InvalidOperationException("The binding target has no CLR property.");
@@ -1001,7 +1100,7 @@ public sealed partial class BindingExpression : BindingExpressionBase
     {
         if (refreshSource)
         {
-            _source.Refresh();
+            _source.Refresh(readSourceOnlyLeaf: _mode == BindingMode.OneWayToSource);
         }
 
         return _source.Value;
@@ -1023,7 +1122,7 @@ public sealed partial class BindingExpression : BindingExpressionBase
 
         try
         {
-            CompleteRefresh(request, sourceRead);
+            CompleteRefresh(request, sourceRead, initialized);
         }
         finally
         {
@@ -1055,6 +1154,25 @@ public sealed partial class BindingExpression : BindingExpressionBase
 
         if (TryTransferOneTimeSourceChange())
         {
+            return;
+        }
+
+        TransferSettledSourceChange();
+    }
+
+    /// <summary>Transfers an admitted source change after initial and reentrant handling.</summary>
+    private void TransferSettledSourceChange()
+    {
+        if (_mode == BindingMode.OneWayToSource && _source.IsCurrencyChange)
+        {
+            TransferTargetValue(allowSourceOnly: true);
+            return;
+        }
+
+        if (_mode == BindingMode.OneWayToSource && !_source.IsDirectSourceChange && !ReferenceEquals(_oneTimeSource, _source.Root))
+        {
+            _oneTimeSource = _source.Root;
+            CompleteRefresh(BeginValueRequest(), (true, CaptureValueRequestState().EffectiveRevision), initialized: true);
             return;
         }
 
@@ -1283,6 +1401,11 @@ public sealed partial class BindingExpression : BindingExpressionBase
             if (expression._initialTargetPublication is { } publication && expression.TargetProperty is { } property &&
                 ReferenceEquals(expression.Target.GetTargetPublicationIdentity(property), publication))
             {
+                if (expression._sourceOnlyActivationScope is { } activation)
+                {
+                    activation.Hide(activation.Request);
+                }
+
                 expression._initialTargetPublication = null;
                 return;
             }

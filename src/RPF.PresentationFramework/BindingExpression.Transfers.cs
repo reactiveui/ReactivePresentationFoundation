@@ -59,7 +59,7 @@ public sealed partial class BindingExpression
             _transferStatus = BindingStatus.Active;
         }
 
-        UpdateSourceCore(GetTargetValue(), retransfer: true);
+        UpdateSourceCore(GetSourceWriteProposal(), retransfer: true);
     }
 
     /// <summary>Runs source validation against an admitted target proposal.</summary>
@@ -250,10 +250,11 @@ public sealed partial class BindingExpression
     /// <param name="refreshSource">Whether to resolve the source before transfer.</param>
     /// <param name="parentRequest">The optional request already captured by context refresh.</param>
     /// <param name="sourceRead">The optional authority captured around an earlier source read.</param>
-    private void TransferTargetValue(bool refreshSource = false, ulong? parentRequest = null, (bool Current, ulong Revision)? sourceRead = null)
+    /// <param name="allowSourceOnly">Whether an explicit target update may read a source-only binding.</param>
+    private void TransferTargetValue(bool refreshSource = false, ulong? parentRequest = null, (bool Current, ulong Revision)? sourceRead = null, bool allowSourceOnly = false)
     {
         Target.VerifyAccess();
-        if (IsDetached || _updating || _mode == BindingMode.OneWayToSource)
+        if (IsDetached || _updating || (_mode == BindingMode.OneWayToSource && !allowSourceOnly))
         {
             return;
         }

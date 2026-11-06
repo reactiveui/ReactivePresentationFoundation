@@ -200,7 +200,6 @@ public sealed partial class NonvisualOneWayBindingTests
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     [Arguments(BindingMode.TwoWay)]
-    [Arguments(BindingMode.OneWayToSource)]
     public async Task UnsupportedModesDoNotRetireLiveOwner(BindingMode mode)
     {
         var source = new NotificationSource();

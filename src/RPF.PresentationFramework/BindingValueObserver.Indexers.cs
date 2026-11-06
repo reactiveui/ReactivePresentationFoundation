@@ -8,6 +8,22 @@ namespace System.Windows.Data;
 /// <summary>Resolves indexer arguments and their source or currency owner.</summary>
 internal sealed partial class BindingValueObserver
 {
+    /// <summary>Compares path owners using WPF's invalid-cast-tolerant item equality.</summary>
+    /// <param name="left">The previously resolved item.</param>
+    /// <param name="right">The newly read item.</param>
+    /// <returns>Whether the items compare equal.</returns>
+    private static bool AreSourceItemsEqual(object? left, object? right)
+    {
+        try
+        {
+            return Equals(left, right);
+        }
+        catch (InvalidCastException)
+        {
+            return false;
+        }
+    }
+
     /// <summary>Determines whether metadata can be reused for a replacement owner.</summary>
     /// <param name="current">The new owner.</param>
     /// <param name="previousType">The previous owner's type.</param>

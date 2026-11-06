@@ -85,10 +85,10 @@ public sealed class TwoWayBindingTests
         await Assert.That(detached).IsEqualTo(CurrentText);
     }
 
-    /// <summary>Verifies source-only bindings preserve the target and write edits.</summary>
+    /// <summary>Verifies source-only bindings activate with the metadata default and write edits.</summary>
     /// <returns>The test task.</returns>
     [Test]
-    public async Task SourceOnlyBindingPreservesTarget()
+    public async Task SourceOnlyBindingUsesDefaultAndWritesEdits()
     {
         var source = new TextBlock { Text = "source" };
         var target = new TextBox { Text = TargetText };
@@ -104,8 +104,8 @@ public sealed class TwoWayBindingTests
         target.SetCurrentValue(TextBox.TextProperty, "target edit");
         var edited = source.Text;
         expression.Dispose();
-        await Assert.That(initial).IsEqualTo(TargetText);
-        await Assert.That(preserved).IsEqualTo(TargetText);
+        await Assert.That(initial).IsEqualTo(string.Empty);
+        await Assert.That(preserved).IsEqualTo(string.Empty);
         await Assert.That(edited).IsEqualTo("target edit");
     }
 

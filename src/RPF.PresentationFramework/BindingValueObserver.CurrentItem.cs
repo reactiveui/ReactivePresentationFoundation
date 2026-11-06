@@ -185,7 +185,7 @@ internal sealed partial class BindingValueObserver
             return false;
         }
 
-        if (view is null || !(_target is FrameworkElement || _observeNonvisualSource))
+        if (view is null || !(_target is FrameworkElement || _observeNonvisualSource || _sourceOnly))
         {
             return true;
         }
@@ -299,6 +299,9 @@ internal sealed partial class BindingValueObserver
         /// <summary>Retires the registration before producer callbacks run.</summary>
         private bool _disposed;
 
+        /// <summary>Whether current-changing registration was attempted.</summary>
+        private bool _changingRegistered;
+
         /// <summary>Initializes a new instance of the <see cref="CurrencySubscription"/> class.</summary>
         /// <param name="observer">The weak receiving graph.</param>
         /// <param name="view">The current-item producer.</param>
@@ -334,6 +337,11 @@ internal sealed partial class BindingValueObserver
             try
             {
                 View.CurrentChanged += CurrentChanged;
+                if (!_disposed && _observer.TryGetTarget(out var observer) && observer._sourceOnly)
+                {
+                    _changingRegistered = true;
+                    View.CurrentChanging += CurrentChanging;
+                }
             }
             catch (Exception exception)
             {
@@ -369,7 +377,7 @@ internal sealed partial class BindingValueObserver
                 return;
             }
 
-            observer.PublishChange();
+            observer.PublishCurrencyChange();
         }
 
         /// <summary>Removes the listener unless an event-add callback still owns registration.</summary>
@@ -380,7 +388,7 @@ internal sealed partial class BindingValueObserver
                 return;
             }
 
-            View.CurrentChanged -= CurrentChanged;
+            UnregisterAfterRegistration(null)?.Throw();
         }
 
         /// <summary>Removes a listener retired during registration while retaining the first failure.</summary>
@@ -388,6 +396,19 @@ internal sealed partial class BindingValueObserver
         /// <returns>The registration failure or subsequent cleanup failure.</returns>
         private Runtime.ExceptionServices.ExceptionDispatchInfo? UnregisterAfterRegistration(Runtime.ExceptionServices.ExceptionDispatchInfo? failure)
         {
+            if (_changingRegistered)
+            {
+                _changingRegistered = false;
+                try
+                {
+                    View.CurrentChanging -= CurrentChanging;
+                }
+                catch (Exception exception)
+                {
+                    failure ??= Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+                }
+            }
+
             try
             {
                 View.CurrentChanged -= CurrentChanged;
@@ -398,6 +419,20 @@ internal sealed partial class BindingValueObserver
             }
 
             return failure;
+        }
+
+        /// <summary>Commits a pending target edit before the view changes its current item.</summary>
+        /// <param name="sender">The producing view.</param>
+        /// <param name="args">The current-item change.</param>
+        private void CurrentChanging(object? sender, CurrentChangingEventArgs args)
+        {
+            if (_disposed || !_observer.TryGetTarget(out var observer) || observer._disposed ||
+                !ReferenceEquals(observer._currencySubscriptions[_index], this))
+            {
+                return;
+            }
+
+            observer.CurrencyChanging?.Invoke();
         }
 
         /// <summary>Queues currency changes on the target's dispatcher.</summary>

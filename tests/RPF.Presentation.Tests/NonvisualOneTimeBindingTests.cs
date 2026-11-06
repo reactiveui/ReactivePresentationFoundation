@@ -173,7 +173,6 @@ public sealed partial class NonvisualOneTimeBindingTests
     /// <returns>The assertion task.</returns>
     [Test]
     [Arguments(BindingMode.TwoWay)]
-    [Arguments(BindingMode.OneWayToSource)]
     public async Task UnsupportedDirectionsRejectBeforeReplacingOwner(BindingMode mode)
     {
         var target = new DependencyObject();

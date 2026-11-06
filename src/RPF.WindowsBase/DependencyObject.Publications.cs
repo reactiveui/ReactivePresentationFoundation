@@ -64,7 +64,8 @@ public partial class DependencyObject
     /// <param name="value">The prepared effective proposal.</param>
     /// <param name="publicationIdentity">The exact publication delivering the proposal.</param>
     /// <returns>A scope lasting through publication, or null when no expression handles the proposal.</returns>
-    internal virtual IDisposable? BeginPreparedTargetPublication(DependencyProperty property, object? value, object publicationIdentity) => null;
+    internal virtual IDisposable? BeginPreparedTargetPublication(DependencyProperty property, object? value, object publicationIdentity) =>
+        ReadLocalExpression(property)?.BeginPreparedTargetPublication(value, publicationIdentity);
 
     /// <summary>Begins an independent, never-reused effective publication attempt.</summary>
     /// <param name="property">The target identity.</param>

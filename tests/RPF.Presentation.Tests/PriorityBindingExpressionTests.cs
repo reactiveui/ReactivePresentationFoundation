@@ -449,10 +449,10 @@ public sealed partial class PriorityBindingExpressionTests
         _ = System.Windows.Input.Keyboard.Focus(null);
     }
 
-    /// <summary>Checks source-only activation sends the existing target to the first eligible source.</summary>
+    /// <summary>Checks source-only activation sends the metadata default to the first eligible source.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
-    public async Task SourceOnlyChildUsesTheExistingTargetAndPreservesTargetEdits()
+    public async Task SourceOnlyChildUsesTheDefaultTargetAndPreservesTargetEdits()
     {
         var source = new Producer("source");
         var child = EditableChild(source);
@@ -462,7 +462,7 @@ public sealed partial class PriorityBindingExpressionTests
         var activated = source.Value;
         target.Text = SourceOnlyEdit;
         expression.UpdateSource();
-        await Assert.That(activated).IsEqualTo("existing target");
+        await Assert.That(activated).IsEqualTo(string.Empty);
         await Assert.That(source.Value).IsEqualTo(SourceOnlyEdit);
         await Assert.That(target.Text).IsEqualTo(SourceOnlyEdit);
     }

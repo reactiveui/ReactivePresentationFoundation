@@ -225,7 +225,9 @@ public partial class DependencyObject
         if (expression.UsesInitialPendingDefault)
         {
             previous = ReadPublicationPreviousValue(property, ReadCurrentAssignmentPreviousValue(property));
-            var fallback = ResolveFallbackValue(property);
+            var fallback = expression.UsesInitialMetadataDefault
+                ? property.GetMetadata(GetType()).ResolveDefault(this, property)
+                : ResolveFallbackValue(property);
             if (IsSealed || !phase.IsCurrent(this, property))
             {
                 return false;

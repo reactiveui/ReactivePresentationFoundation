@@ -184,7 +184,6 @@ public sealed class FrameworkContentElementBindingTests
     [Arguments("priority")]
     [Arguments("element")]
     [Arguments("relative")]
-    [Arguments("to-source")]
     public async Task UnsupportedRoutesPreserveInstalledBinding(string shape)
     {
         var run = new Run { DataContext = new Source() };
@@ -196,7 +195,6 @@ public sealed class FrameworkContentElementBindingTests
             "priority" => new PriorityBinding(),
             "element" => new Binding(nameof(Source.Name)) { ElementName = "source" },
             "relative" => new Binding(nameof(Source.Name)) { RelativeSource = RelativeSource.Self },
-            "to-source" => new Binding(nameof(Source.Name)) { Mode = BindingMode.OneWayToSource },
             _ => new Binding(nameof(Source.Name)),
         };
         var failure = Capture(() => run.SetBinding(property, requested));

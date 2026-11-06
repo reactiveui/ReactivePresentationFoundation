@@ -40,9 +40,7 @@ public sealed partial class BindingExpression
     /// <returns>Whether raw-value validation succeeded.</returns>
     internal bool TryGetGroupRawValue(out object? value)
     {
-        value = TargetProperty is { } dependencyProperty
-            ? Target.GetValue(dependencyProperty)
-            : GetClrProperty().GetValue(TargetElement);
+        value = GetSourceWriteProposal();
         return !NeedsValidation || ValidateRules(value, ValidationStep.RawProposedValue);
     }
 
