@@ -41,7 +41,7 @@ internal static partial class UnixFolderDialogRootEntries
     /// <param name="afterLinkFollow">An optional action after link resolution, used to test replacement races.</param>
     /// <returns>Whether enumeration succeeded or the folder was absent.</returns>
     internal static bool Read(string folder, bool showHidden, out string[] children, out bool hasLinks, Action? afterOpen = null, Action? afterRead = null, Action<string>? afterLinkFollow = null)
-        => ReadCore(folder, showHidden, out children, out hasLinks, (true, afterOpen, afterRead, afterLinkFollow, null));
+        => ReadCore(folder, showHidden, out children, out hasLinks, (true, afterOpen, afterRead, afterLinkFollow, null, null, null));
 
     /// <summary>Reads a snapshot that reports a missing parent as a failed enumeration.</summary>
     /// <param name="folder">The directory to enumerate.</param>
@@ -60,7 +60,18 @@ internal static partial class UnixFolderDialogRootEntries
         Action? afterOpen = null,
         Action? afterRead = null,
         Action<string>? afterLinkFollow = null)
-        => ReadCore(folder, showHidden, out children, out hasLinks, (false, afterOpen, afterRead, afterLinkFollow, null));
+        => ReadCore(folder, showHidden, out children, out hasLinks, (false, afterOpen, afterRead, afterLinkFollow, null, null, null));
+
+    /// <summary>Reads an existing directory with cooperative cancellation.</summary>
+    /// <param name="folder">The directory to enumerate.</param>
+    /// <param name="showHidden">Whether hidden entries are included.</param>
+    /// <param name="isCancelled">Whether the owning snapshot has been abandoned.</param>
+    /// <param name="afterPolicyRead">Optional test action after a policy read.</param>
+    /// <param name="children">The sorted child directories.</param>
+    /// <param name="hasLinks">Whether visible links were encountered.</param>
+    /// <returns>Whether the directory was enumerated successfully.</returns>
+    internal static bool ReadExistingCancellable(string folder, bool showHidden, Func<bool> isCancelled, Action? afterPolicyRead, out string[] children, out bool hasLinks)
+        => ReadCore(folder, showHidden, out children, out hasLinks, (false, null, null, null, null, isCancelled, afterPolicyRead));
 
     /// <summary>Reads a GTK snapshot using the path-based fallback for test coverage.</summary>
     /// <param name="folder">The directory to enumerate.</param>
@@ -69,7 +80,7 @@ internal static partial class UnixFolderDialogRootEntries
     /// <param name="hasLinks">Whether visible links were encountered.</param>
     /// <returns>Whether the directory was enumerated successfully.</returns>
     internal static bool ReadExistingFallbackForTesting(string folder, bool showHidden, out string[] children, out bool hasLinks)
-        => ReadCore(folder, showHidden, out children, out hasLinks, (false, null, null, null, static (_, _) => UnixFolderSnapshotIdentity.Match.Unsupported));
+        => ReadCore(folder, showHidden, out children, out hasLinks, (false, null, null, null, static (_, _) => UnixFolderSnapshotIdentity.Match.Unsupported, null, null));
 
     /// <summary>Reads an identity-checked snapshot using the caller's missing-directory policy.</summary>
     /// <param name="folder">The directory to enumerate.</param>
@@ -83,9 +94,11 @@ internal static partial class UnixFolderDialogRootEntries
         bool showHidden,
         out string[] children,
         out bool hasLinks,
-        (bool MissingIsSuccess, Action? AfterOpen, Action? AfterRead, Action<string>? AfterLinkFollow, Func<nint, string, UnixFolderSnapshotIdentity.Match>? Compare) options)
+        (bool MissingIsSuccess, Action? AfterOpen, Action? AfterRead, Action<string>? AfterLinkFollow,
+            Func<nint, string, UnixFolderSnapshotIdentity.Match>? Compare, Func<bool>? IsCancelled, Action? AfterPolicyRead) options)
     {
         Microsoft.Win32.UnixFileSystemPath.Validate(folder);
+        ThrowIfCancelled(options.IsCancelled);
         hasLinks = false;
         var directory = Open(folder, out var error);
         if (directory == 0)
@@ -160,7 +173,8 @@ internal static partial class UnixFolderDialogRootEntries
         bool showHidden,
         List<string> paths,
         out bool hasLinks,
-        (bool MissingIsSuccess, Action? AfterOpen, Action? AfterRead, Action<string>? AfterLinkFollow, Func<nint, string, UnixFolderSnapshotIdentity.Match>? Compare) options)
+        (bool MissingIsSuccess, Action? AfterOpen, Action? AfterRead, Action<string>? AfterLinkFollow,
+            Func<nint, string, UnixFolderSnapshotIdentity.Match>? Compare, Func<bool>? IsCancelled, Action? AfterPolicyRead) options)
     {
         hasLinks = false;
         var initial = options.Compare?.Invoke(directory, folder) ?? UnixFolderSnapshotIdentity.Compare(directory, folder);
@@ -170,7 +184,14 @@ internal static partial class UnixFolderDialogRootEntries
         }
 
         options.AfterOpen?.Invoke();
-        var success = ReadEntries(directory, folder, showHidden, initial == UnixFolderSnapshotIdentity.Match.Current, paths, out hasLinks, options.AfterLinkFollow);
+        var success = ReadEntries(
+            directory,
+            folder,
+            showHidden,
+            initial == UnixFolderSnapshotIdentity.Match.Current,
+            paths,
+            out hasLinks,
+            (options.AfterLinkFollow, options.IsCancelled, options.AfterPolicyRead));
         options.AfterRead?.Invoke();
         if (!success)
         {
@@ -207,9 +228,16 @@ internal static partial class UnixFolderDialogRootEntries
     /// <param name="relative">Whether entries can be classified relative to the stream.</param>
     /// <param name="paths">Receives child directories.</param>
     /// <param name="hasLinks">Whether a visible link was observed.</param>
-    /// <param name="afterLinkFollow">Optional test action after resolving a link.</param>
+    /// <param name="options">The cancellation callback and optional test actions.</param>
     /// <returns>Whether the stream and classifications succeeded.</returns>
-    private static bool ReadEntries(nint directory, string folder, bool showHidden, bool relative, List<string> paths, out bool hasLinks, Action<string>? afterLinkFollow)
+    private static bool ReadEntries(
+        nint directory,
+        string folder,
+        bool showHidden,
+        bool relative,
+        List<string> paths,
+        out bool hasLinks,
+        (Action<string>? AfterLinkFollow, Func<bool>? IsCancelled, Action? AfterPolicyRead) options)
     {
         hasLinks = false;
         var descriptor = GetReadDescriptor(directory, relative);
@@ -222,14 +250,16 @@ internal static partial class UnixFolderDialogRootEntries
         HashSet<string>? hidden = null;
         if (!showHidden && OperatingSystem.IsLinux())
         {
-            hidden = GtkHiddenFile.Read(descriptor, out hasLinks);
+            hidden = GtkHiddenFile.Read(descriptor, out hasLinks, options.IsCancelled, options.AfterPolicyRead);
         }
         while (true)
         {
-            var entry = ReadEntry(directory);
+            ThrowIfCancelled(options.IsCancelled);
+            var entry = ReadEntryWithError(directory, out var error);
+            ThrowIfCancelled(options.IsCancelled);
             if (entry == 0)
             {
-                return Marshal.GetLastPInvokeError() == 0;
+                return error == 0;
             }
 
             var name = DecodeName(entry, darwin);
@@ -240,13 +270,25 @@ internal static partial class UnixFolderDialogRootEntries
 
             var path = Path.Combine(folder, name);
             var classified = relative
-                ? TryAddRelative(descriptor, directory, folder, name, paths, ref hasLinks, (showHidden, afterLinkFollow))
+                ? TryAddRelative(descriptor, directory, folder, name, paths, ref hasLinks, (showHidden, options.AfterLinkFollow))
                 : TryAdd(path, showHidden, paths, ref hasLinks);
             if (!classified)
             {
                 return false;
             }
         }
+    }
+
+    /// <summary>Abandons a snapshot without returning partial directory entries.</summary>
+    /// <param name="isCancelled">Whether the owning snapshot has ended.</param>
+    private static void ThrowIfCancelled(Func<bool>? isCancelled)
+    {
+        if (isCancelled?.Invoke() != true)
+        {
+            return;
+        }
+
+        throw new OperationCanceledException();
     }
 
     /// <summary>Obtains a descriptor only for relative classification or Linux policy reading.</summary>
@@ -303,6 +345,17 @@ internal static partial class UnixFolderDialogRootEntries
         return RuntimeInformation.ProcessArchitecture == Architecture.X64
             ? NativeMethods.ReadDarwin64(directory)
             : NativeMethods.ReadDarwin(directory);
+    }
+
+    /// <summary>Reads an entry while preserving its error before invoking managed callbacks.</summary>
+    /// <param name="directory">The open directory stream.</param>
+    /// <param name="error">The native error when no entry is returned.</param>
+    /// <returns>The borrowed directory entry, or zero.</returns>
+    private static nint ReadEntryWithError(nint directory, out int error)
+    {
+        var entry = ReadEntry(directory);
+        error = entry == 0 ? Marshal.GetLastPInvokeError() : 0;
+        return entry;
     }
 
     /// <summary>Adds a directory while preserving uncertainty from failed attribute reads.</summary>

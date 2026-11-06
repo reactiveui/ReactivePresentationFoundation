@@ -19,8 +19,11 @@ internal static partial class GtkHiddenFile
     /// <summary>Reads a regular .hidden file relative to the enumerated parent.</summary>
     /// <param name="parent">The borrowed directory descriptor.</param>
     /// <param name="hasLink">Whether policy presence or uncertain metadata requires periodic rechecking.</param>
+    /// <param name="isCancelled">Whether the owning snapshot has been abandoned.</param>
+    /// <param name="afterRead">Optional action after each policy read.</param>
     /// <returns>The literal LF-separated names, or null when the policy file cannot be read.</returns>
-    internal static HashSet<string>? Read(int parent, out bool hasLink) => ReadCore(parent, out hasLink, null, null, TestHooks.Empty);
+    internal static HashSet<string>? Read(int parent, out bool hasLink, Func<bool>? isCancelled = null, Action? afterRead = null) =>
+        ReadCore(parent, out hasLink, null, null, TestHooks.Empty, isCancelled, afterRead);
 
     /// <summary>Reads with isolated metadata failure and replacement hooks.</summary>
     /// <param name="parent">The borrowed directory descriptor.</param>
@@ -30,7 +33,15 @@ internal static partial class GtkHiddenFile
     /// <param name="hooks">Optional per-call reopening hooks.</param>
     /// <returns>The literal names or null when unreadable.</returns>
     internal static HashSet<string>? ReadForTesting(int parent, out bool hasLink, Func<bool> statxAvailable, Action? beforeOpen = null, TestHooks? hooks = null) =>
-        ReadCore(parent, out hasLink, statxAvailable, beforeOpen, hooks ?? TestHooks.Empty);
+        ReadCore(parent, out hasLink, statxAvailable, beforeOpen, hooks ?? TestHooks.Empty, null, null);
+
+    /// <summary>Reads names from a policy stream with cooperative cancellation.</summary>
+    /// <param name="stream">The policy stream.</param>
+    /// <param name="isCancelled">Whether the owning snapshot has been abandoned.</param>
+    /// <param name="afterRead">Optional action after each policy read.</param>
+    /// <returns>The complete set of literal names.</returns>
+    internal static HashSet<string> ReadNames(Stream stream, Func<bool>? isCancelled, Action? afterRead = null) =>
+        ReadNamesCore(stream, isCancelled, afterRead);
 
     /// <summary>Opens and validates a regular Linux policy file.</summary>
     /// <param name="parent">The borrowed parent descriptor.</param>
@@ -38,8 +49,10 @@ internal static partial class GtkHiddenFile
     /// <param name="statxAvailable">An optional test callback for metadata failure.</param>
     /// <param name="beforeOpen">An optional replacement test action.</param>
     /// <param name="hooks">Optional per-call reopening hooks.</param>
+    /// <param name="isCancelled">Whether the owning snapshot has been abandoned.</param>
+    /// <param name="afterRead">Optional action after each policy read.</param>
     /// <returns>The literal names or null when unreadable or unsupported.</returns>
-    private static HashSet<string>? ReadCore(int parent, out bool hasLink, Func<bool>? statxAvailable, Action? beforeOpen, TestHooks hooks)
+    private static HashSet<string>? ReadCore(int parent, out bool hasLink, Func<bool>? statxAvailable, Action? beforeOpen, TestHooks hooks, Func<bool>? isCancelled, Action? afterRead)
     {
         // Any observed policy needs rechecking: a regular entry can become a symlink
         // between this lookup and openat. Unknown metadata is conservative as well.
@@ -60,7 +73,7 @@ internal static partial class GtkHiddenFile
         hasLink = true;
         try
         {
-            return IsRegular(pinned, statxAvailable) ? ReadOpened(OpenPinned(parent, pinned, hooks, statxAvailable), statxAvailable) : null;
+            return IsRegular(pinned, statxAvailable) ? ReadOpened(OpenPinned(parent, pinned, hooks, statxAvailable), statxAvailable, isCancelled, afterRead) : null;
         }
         finally
         {
@@ -161,8 +174,10 @@ internal static partial class GtkHiddenFile
     /// <summary>Validates and reads an owned descriptor.</summary>
     /// <param name="descriptor">The owned descriptor, or minus one.</param>
     /// <param name="statxAvailable">An optional test callback for metadata failure.</param>
+    /// <param name="isCancelled">Whether the owning snapshot has been abandoned.</param>
+    /// <param name="afterRead">Optional action after each policy read.</param>
     /// <returns>The policy names or null.</returns>
-    private static HashSet<string>? ReadOpened(int descriptor, Func<bool>? statxAvailable)
+    private static HashSet<string>? ReadOpened(int descriptor, Func<bool>? statxAvailable, Func<bool>? isCancelled, Action? afterRead)
     {
         if (descriptor < 0)
         {
@@ -192,7 +207,7 @@ internal static partial class GtkHiddenFile
         try
         {
             using var stream = new FileStream(handle, FileAccess.Read);
-            return ReadNames(stream);
+            return ReadNames(stream, isCancelled, afterRead);
         }
         catch (IOException)
         {
@@ -284,17 +299,29 @@ internal static partial class GtkHiddenFile
 
     /// <summary>Reads the initial length, or through EOF for zero-size regular pseudo-files, like GLib.</summary>
     /// <param name="stream">The opened regular file.</param>
+    /// <param name="isCancelled">Whether the owning snapshot has been abandoned.</param>
+    /// <param name="afterRead">Optional action after each policy read.</param>
     /// <returns>The literal representable names.</returns>
-    private static HashSet<string> ReadNames(Stream stream)
+    private static HashSet<string> ReadNamesCore(Stream stream, Func<bool>? isCancelled, Action? afterRead)
     {
+        ThrowIfCancelled(isCancelled);
         var names = new HashSet<string>(StringComparer.Ordinal);
         var line = new List<byte>();
         var buffer = new byte[4096];
         var overlong = false;
         var remaining = stream.Length is > 0 and var length ? length : long.MaxValue;
         int count;
-        while (remaining > 0 && (count = stream.Read(buffer, 0, (int)Math.Min(remaining, buffer.Length))) != 0)
+        while (remaining > 0)
         {
+            ThrowIfCancelled(isCancelled);
+            count = stream.Read(buffer, 0, (int)Math.Min(remaining, buffer.Length));
+            afterRead?.Invoke();
+            ThrowIfCancelled(isCancelled);
+            if (count == 0)
+            {
+                break;
+            }
+
             remaining -= count;
             if (!ReadBuffer(buffer.AsSpan(0, count), names, line, ref overlong))
             {
@@ -304,6 +331,18 @@ internal static partial class GtkHiddenFile
 
         AddName(names, line, overlong);
         return names;
+    }
+
+    /// <summary>Stops abandoned work without publishing a partial policy.</summary>
+    /// <param name="isCancelled">Whether the owning snapshot has been abandoned.</param>
+    private static void ThrowIfCancelled(Func<bool>? isCancelled)
+    {
+        if (isCancelled?.Invoke() != true)
+        {
+            return;
+        }
+
+        throw new OperationCanceledException();
     }
 
     /// <summary>Splits on LF and stops at the first NUL, like GLib's C-string split.</summary>

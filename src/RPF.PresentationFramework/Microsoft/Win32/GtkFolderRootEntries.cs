@@ -57,6 +57,44 @@ internal static class GtkFolderRootEntries
         return false;
     }
 
+    /// <summary>Reads a folder snapshot that can be abandoned after its owner closes.</summary>
+    /// <param name="folder">The parent folder.</param>
+    /// <param name="showHidden">Whether hidden names are included.</param>
+    /// <param name="isCancelled">Whether the owning work has been retired.</param>
+    /// <param name="children">The accessible paths, or an empty array on failure.</param>
+    /// <param name="hasLinks">Whether a visible symbolic link was encountered.</param>
+    /// <returns>Whether the snapshot succeeded.</returns>
+    internal static bool TryGetChildrenWithLinksCancellable(string folder, bool showHidden, Func<bool> isCancelled, out string[] children, out bool hasLinks)
+    {
+        ArgumentNullException.ThrowIfNull(isCancelled);
+        if (OperatingSystem.IsLinux())
+        {
+            ValidateFolder(folder);
+            return RPF.Platform.UnixFolderDialogRootEntries.ReadExistingCancellable(folder, showHidden, isCancelled, null, out children, out hasLinks);
+        }
+
+        if (isCancelled())
+        {
+            throw new OperationCanceledException();
+        }
+
+        return TryGetChildrenWithLinks(folder, showHidden, out children, out hasLinks);
+    }
+
+    /// <summary>Reads a Linux snapshot with a deterministic policy-read test hook.</summary>
+    /// <param name="folder">The parent folder.</param>
+    /// <param name="showHidden">Whether hidden names are included.</param>
+    /// <param name="isCancelled">Whether the owning work has been retired.</param>
+    /// <param name="afterPolicyRead">The action after a policy read.</param>
+    /// <param name="children">The accessible paths, or an empty array on failure.</param>
+    /// <param name="hasLinks">Whether a visible symbolic link was encountered.</param>
+    /// <returns>Whether the snapshot succeeded.</returns>
+    internal static bool TryGetChildrenWithPolicyHookForTesting(string folder, bool showHidden, Func<bool> isCancelled, Action afterPolicyRead, out string[] children, out bool hasLinks)
+    {
+        ValidateFolder(folder);
+        return RPF.Platform.UnixFolderDialogRootEntries.ReadExistingCancellable(folder, showHidden, isCancelled, afterPolicyRead, out children, out hasLinks);
+    }
+
     /// <summary>Reads the Linux snapshot with optional per-call replacement test hooks.</summary>
     /// <param name="folder">The parent folder.</param>
     /// <param name="showHidden">Whether hidden names are included.</param>
