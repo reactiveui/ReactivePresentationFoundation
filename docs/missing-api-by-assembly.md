@@ -52,7 +52,12 @@ group notifications before and after detach. Reentrant parity remains incomplete
 callbacks detach during a live-sorted reset, WPF exposes the old count with current position -1
 during both callbacks; the unregistered case then throws with an empty view, while the registered
 case publishes Reset. RPF's ordering and failure state differ. Separate property paths, silent-source,
-policy-change and other callback combinations need further checks.
+policy-change and other callback combinations need further checks. Additional WPF 10.0.13 probes
+show that a nested refresh during the first observer-removal callback produces two Reset events,
+while a nested source addition publishes Add against the old live list before the remaining
+observer is removed and the outer Reset installs the new list. An exception from the first removal
+aborts the reset with the old list and remaining subscription intact. These reentrant sequences
+are not yet matched or tested in RPF.
 A separate WPF base `CollectionView` probe that detached before
 replaying a queued addition terminated the probe process through an internal invariant; equivalent
 base-view behavior has not been matched.
