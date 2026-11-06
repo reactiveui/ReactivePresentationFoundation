@@ -17,7 +17,9 @@ The Windows folder picker now accepts an existing COM apartment when STA initial
 balances COM only when its own initialization succeeds. A WPF 10.0.13 probe reached configuration on an MTA; Windows
 tests cover apartment initialization and the balance decision. An isolated Windows TUnit child also reaches the real
 pre-display configuration path on an MTA and retains the caller's apartment after a controlled exception; actual MTA modal
-presentation and callbacks remain unverified.
+presentation and callbacks remain unverified. On one Windows host, separate RPF and WPF 10.0.13 MTA probes each reached
+custom-place configuration but showed no visible picker or dispatcher timer tick within 30 seconds. This observation does
+not establish the Shell's behavior on other hosts or identify where either call waited.
 
 XAML schema lookup searches all mapped CLR namespaces for an exact type name before trying the `Extension` suffix, and
 does not apply that suffix fallback to array names. A Windows WPF 10.0.13 oracle and ordered-assembly TUnit tests cover
