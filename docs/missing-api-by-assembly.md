@@ -26,6 +26,9 @@ does not apply that suffix fallback to array names. A Windows WPF 10.0.13 oracle
 plain and generic names, generic arrays, missing names and constraint failures. Broader schema and Native AOT parity
 remain incomplete. The `Member` and `Property` language aliases resolve only without generic arguments, as observed
 in WPF 10.0.13; managed tests cover generic and array lookups.
+Generic schema lookup still constructs closed generic and array types dynamically. An AOT registration path must preserve
+assembly and namespace precedence, generic constraint failures, and the exact array shape; the ArrayExtension allocation
+registry does not supply those schema type identities.
 
 `XamlValueConverter<T>` supports opt-in registered constructor metadata through `XamlValueConverterRegistry`. The separate
 `RPF.XamlValueConverterReflectionFallbackEnabled` switch defaults to true. When disabled at module initialization, the
@@ -41,6 +44,11 @@ and stand-in descriptor. A folder-dialog smoke publish with both array and conve
 fails analysis, including schema reflection requirements; its 362 error lines are not directly comparable to the earlier
 349-line snapshot because the configuration and generator had changed. Packaged System.Xaml support and complete Native
 AOT behavior remain incomplete.
+
+The default-switch strict Linux folder-dialog smoke publish at `a05a93c78` failed with 364 analysis-error lines and no
+executable. Of these, 274 are `IL3050` diagnostics attributed to generated registration initialization and
+`Enum.GetValues(Type)`; schema and collection-view reflection paths also remain. Managed build caches were retained, but
+the smoke target forced native analysis to rerun. This count is not directly comparable to the opt-in snapshots above.
 
 GTK recent-item activation remains incomplete for paths whose URIs contain escapes: the GTK bookmark placeholder can
 produce a corrupted argument when GIO parses the expanded command. A native Linux probe also shows that embedding the
