@@ -26,42 +26,12 @@ public partial class ListCollectionView
     protected override void ProcessCollectionChanged(NotifyCollectionChangedEventArgs args)
     {
         ArgumentNullException.ThrowIfNull(args);
-        var retiredReset = args.Action == NotifyCollectionChangedAction.Reset ? _pendingSourceAppearance : null;
-        var retainResetAppearance = Groups is not null && !_pendingSourceAppearanceRemoved;
-        var pendingMutation = CapturePendingSourceMutation(args);
-        var cancellation = _liveGroupCancellation;
-        var isGroupedCancellation = IsExpectedGroupedCancellation(cancellation, args);
-        var synchronizedCancellation = _synchronizedNewCancellation;
-        var isSynchronizedCancellation = IsExpectedSynchronousSourceChange(args);
-        if (!TryPrepareSourceChange(args))
+        if (!NotifySynchronizedConstructorChange(args.Action))
         {
             return;
         }
 
-        var version = _projection.Version;
-        if (!SyncLiveObserversAfterSourceChange(version))
-        {
-            return;
-        }
-
-        if (TryCompleteGroupedCancellation(cancellation, isGroupedCancellation, version))
-        {
-            return;
-        }
-
-        if (isSynchronizedCancellation && ReferenceEquals(synchronizedCancellation, _synchronizedNewCancellation))
-        {
-            CompleteSynchronizedNewCancellation(synchronizedCancellation, version);
-            return;
-        }
-
-        if (_awaitingNewItem && args.Action == NotifyCollectionChangedAction.Add)
-        {
-            _newItemIdentity = ResolveAddedIdentity(args);
-            _awaitingNewItem = false;
-        }
-
-        CompleteAcceptedPendingSourceChange(args, version, pendingMutation, retiredReset, retainResetAppearance);
+        ProcessSourceChange(args);
     }
 
     /// <inheritdoc/>

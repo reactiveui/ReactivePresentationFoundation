@@ -956,7 +956,7 @@ public partial class ListCollectionView : CollectionView, IComparer, IEditableCo
             () =>
             {
                 itemType = null;
-                foreach (var item in UsesLocalArray || Groups is not null ? (IEnumerable)this : _sourceList)
+                foreach (var item in UsesLocalArray || Groups is not null || AllowsCrossThreadChanges ? (IEnumerable)this : _sourceList)
                 {
                     if (item is not null && !ReferenceEquals(item, NewItemPlaceholder))
                     {

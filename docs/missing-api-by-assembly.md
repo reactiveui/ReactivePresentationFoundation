@@ -23,7 +23,11 @@ discovery samples the projected view when filtering, sorting or grouping is acti
 first known type's constructor result, including a missing constructor. A Windows WPF 10.0.13 probe
 and Windows and Linux tests cover provider redirection, custom types, filtering and constructor cache
 behavior. Generic interface inference and Native AOT constructor discovery remain incomplete.
-Representative selection with cross-thread shadow collections remains unverified.
+For synchronized ungrouped views, representative selection now uses the owner-thread shadow while
+source changes are queued. `CanAddNew` notifications for additions, replacements and resets are
+raised before the shadow update when no item type has been cached. A Windows WPF 10.0.13 probe and
+managed tests cover queued additions, removals, replacement callbacks and `AddNew` before replay;
+grouped and reentrant notification parity remains incomplete or unverified.
 On the same Fedora folder-dialog smoke snapshot, this change removed the representative
 `TypeDescriptor.GetReflectionType` diagnostic, reducing strict analysis-error lines from 361 to 360;
 the Native AOT publish still failed.
