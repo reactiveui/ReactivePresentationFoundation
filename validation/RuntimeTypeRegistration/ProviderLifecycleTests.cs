@@ -277,6 +277,36 @@ public sealed class ProviderLifecycleTests
         }
     }
 
+    /// <summary>WindowsBase property registration also supplies System.Xaml static-member metadata.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task PropertyRegistrationSuppliesXamlStaticMetadata()
+    {
+        var hadSwitch = AppContext.TryGetSwitch(ReflectionSwitch, out var original);
+        AppContext.SetSwitch(ReflectionSwitch, false);
+        try
+        {
+            var owner = new StaticRegistrationValue();
+            RuntimeTypeRegistry.RegisterPropertyLookup(typeof(StaticRegistrationValue));
+            var property = RPF.XamlStaticMemberRegistry.GetProperty(owner.GetType(), nameof(StaticRegistrationValue.Value));
+            await Assert.That(property!.GetValue(null)).IsEqualTo("registered");
+        }
+        finally
+        {
+            AppContext.SetSwitch(ReflectionSwitch, hadSwitch ? original : System.Runtime.CompilerServices.RuntimeFeature.IsDynamicCodeSupported);
+        }
+    }
+
+    /// <summary>Provides a static member for the registration bridge test.</summary>
+    private sealed class StaticRegistrationValue
+    {
+        /// <summary>Gets a public static value.</summary>
+        public static string Value => "registered";
+
+        /// <summary>Gets or sets an instance value.</summary>
+        public int Instance { get; set; }
+    }
+
     /// <summary>Supplies an explicit registered property converter without reflective discovery.</summary>
     private sealed class RegisteredPropertyDescriptor() : PropertyDescriptor("Value", [])
     {

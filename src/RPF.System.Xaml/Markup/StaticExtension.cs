@@ -2,7 +2,6 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.ComponentModel;
-using System.Reflection;
 using System.Runtime.CompilerServices;
 
 namespace System.Windows.Markup;
@@ -103,14 +102,14 @@ public class StaticExtension : MarkupExtension
             return Enum.Parse(resolvedType, member);
         }
 
-        var field = resolvedType.GetField(member, BindingFlags.Public | BindingFlags.Static | BindingFlags.FlattenHierarchy);
+        var field = RPF.XamlStaticMemberRegistry.GetField(resolvedType, member);
         if (field is not null)
         {
             return field.GetValue(null);
         }
 
-        var property = resolvedType.GetProperty(member, BindingFlags.Public | BindingFlags.Static | BindingFlags.FlattenHierarchy);
-        if (property is { CanRead: true })
+        var property = RPF.XamlStaticMemberRegistry.GetProperty(resolvedType, member);
+        if (property is not null)
         {
             return property.GetValue(null, null);
         }

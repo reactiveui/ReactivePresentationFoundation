@@ -10,6 +10,7 @@ These public `RPF` APIs are additive extensions to the WPF surface:
 ```csharp
 RPF.RuntimeTypeRegistry.RegisterInitializer(typeof(MyAttachedOwner));
 RPF.RuntimeTypeRegistration<MyValue>.RegisterConverter();
+RPF.XamlStaticMemberRegistry.Register(typeof(MyStaticOwner));
 ```
 
 The first registration preserves nonpublic constructors and later calls the CLR class-constructor helper at the
@@ -17,6 +18,13 @@ existing dependency-property or routed-event lookup point. The CLR retains its n
 cached initialization-failure behavior. An overload accepting `(Type, Action)` supports custom initialization bridges;
 the caller must preserve the referenced constructor, normally by using `RunClassConstructor(typeof(MyOwner).TypeHandle)`
 inside the supplied action.
+
+The static-member registration is provided by System.Xaml and is also available to standalone System.Xaml consumers.
+It preserves public fields and properties for the exact supplied type used by `StaticExtension`. Applications must
+register owners before registered-only lookup; `RuntimeTypeRegistry.RegisterPropertyLookup` also registers its type
+for this purpose. Enum lookup uses the runtime parser and does not need this registration. The registry does not cache
+member values or run type initializers at registration. Dynamically supplied types must still have their members
+preserved by the application, and a type not discovered by the generator needs explicit registration.
 
 Converter registration delegates to .NET's `TypeDescriptor.RegisterType<T>()` and preserves public Parse methods.
 Native AOT converter retrieval uses `GetConverterFromRegisteredType`, rather than an independent converter cache.

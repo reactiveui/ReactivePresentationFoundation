@@ -207,6 +207,7 @@ public static partial class RuntimeTypeRegistry
         [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties | DynamicallyAccessedMemberTypes.PublicFields)] Type type)
     {
         ArgumentNullException.ThrowIfNull(type);
+        XamlStaticMemberRegistry.Register(type);
         _ = PropertyLookupTypes.TryAdd(type, new(type));
         RegisterTypeName(type);
     }
