@@ -275,7 +275,7 @@ public static partial class RuntimeTypeRegistry
     /// <summary>Retains the registered conversion type's public parsing methods.</summary>
     /// <param name="type">The type with preserved public methods.</param>
     /// <param name="registerProvider">Registers the type with the current TypeDescriptor provider.</param>
-    internal static void RegisterParsingType([DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicMethods)] Type type, Action registerProvider)
+    internal static void RegisterParsingType([DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicMethods)] Type type, Action<TypeDescriptionProvider> registerProvider)
     {
         _ = ConversionTypes.TryAdd(type, new(type, registerProvider));
     }
@@ -370,7 +370,7 @@ public static partial class RuntimeTypeRegistry
     /// <summary>Stores annotated type metadata without losing the public-method preservation contract.</summary>
     /// <param name="type">The preserved conversion type.</param>
     /// <param name="registerProvider">Registers with the current type provider.</param>
-    private sealed class ConversionType([DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicMethods)] Type type, Action registerProvider)
+    private sealed class ConversionType([DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicMethods)] Type type, Action<TypeDescriptionProvider> registerProvider)
     {
         /// <summary>Tracks registrations currently being checked on this thread.</summary>
         [ThreadStatic]
@@ -395,7 +395,7 @@ public static partial class RuntimeTypeRegistry
                 var provider = instance is null ? TypeDescriptor.GetProvider(Type) : TypeDescriptor.GetProvider(instance);
                 if (!provider.IsRegisteredType(Type))
                 {
-                    registerProvider();
+                    registerProvider(provider);
                 }
             }
             finally

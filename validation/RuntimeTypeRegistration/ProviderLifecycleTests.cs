@@ -61,6 +61,80 @@ public sealed class ProviderLifecycleTests
         await Assert.That(ReferenceEquals(RuntimeTypeRegistry.GetConverterForInstance(first), converter)).IsFalse();
     }
 
+    /// <summary>An unregistered provider attached to one instance receives its own registration.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task InstanceProviderReceivesRegistration()
+    {
+        var hadSwitch = AppContext.TryGetSwitch(ReflectionSwitch, out var original);
+        AppContext.SetSwitch(ReflectionSwitch, false);
+        var value = new InstanceRegistrationValue();
+        var provider = new ReentrantProvider();
+        try
+        {
+            RuntimeTypeRegistration<InstanceRegistrationValue>.RegisterConverter();
+            TypeDescriptor.AddProvider(provider, value);
+            await Assert.That(RuntimeTypeRegistry.GetConverterForInstance(value)).IsSameReferenceAs(provider.Converter);
+            await Assert.That(provider.Calls).IsEqualTo(1);
+            await Assert.That(RuntimeTypeRegistry.GetConverter(typeof(InstanceRegistrationValue))).IsNotSameReferenceAs(provider.Converter);
+            await Assert.That(RuntimeTypeRegistry.GetConverterForInstance(value)).IsSameReferenceAs(provider.Converter);
+            await Assert.That(provider.Calls).IsEqualTo(1);
+        }
+        finally
+        {
+            TypeDescriptor.RemoveProvider(provider, value);
+            AppContext.SetSwitch(ReflectionSwitch, hadSwitch ? original : System.Runtime.CompilerServices.RuntimeFeature.IsDynamicCodeSupported);
+        }
+    }
+
+    /// <summary>Instance-provider failures propagate and a later lookup can register the same provider.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task InstanceProviderRegistrationFailureCanBeRetried()
+    {
+        const int expectedCalls = 2;
+        var hadSwitch = AppContext.TryGetSwitch(ReflectionSwitch, out var original);
+        AppContext.SetSwitch(ReflectionSwitch, false);
+        var value = new InstanceRegistrationRetryValue();
+        var provider = new ReentrantProvider { FailNext = true };
+        try
+        {
+            RuntimeTypeRegistration<InstanceRegistrationRetryValue>.RegisterConverter();
+            TypeDescriptor.AddProvider(provider, value);
+            await Assert.That(() => RuntimeTypeRegistry.GetConverterForInstance(value)).Throws<InvalidOperationException>();
+            await Assert.That(RuntimeTypeRegistry.GetConverterForInstance(value)).IsSameReferenceAs(provider.Converter);
+            await Assert.That(provider.Calls).IsEqualTo(expectedCalls);
+        }
+        finally
+        {
+            TypeDescriptor.RemoveProvider(provider, value);
+            AppContext.SetSwitch(ReflectionSwitch, hadSwitch ? original : System.Runtime.CompilerServices.RuntimeFeature.IsDynamicCodeSupported);
+        }
+    }
+
+    /// <summary>Registered property lookup also initializes the instance provider.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task InstanceProviderReceivesRegistrationForProperties()
+    {
+        var hadSwitch = AppContext.TryGetSwitch(ReflectionSwitch, out var original);
+        AppContext.SetSwitch(ReflectionSwitch, false);
+        var value = new InstancePropertyRegistrationValue();
+        var provider = new ReentrantProvider();
+        try
+        {
+            RuntimeTypeRegistration<InstancePropertyRegistrationValue>.RegisterConverter();
+            TypeDescriptor.AddProvider(provider, value);
+            _ = RuntimeTypeRegistry.GetPropertiesForInstance(value);
+            await Assert.That(provider.Calls).IsEqualTo(1);
+        }
+        finally
+        {
+            TypeDescriptor.RemoveProvider(provider, value);
+            AppContext.SetSwitch(ReflectionSwitch, hadSwitch ? original : System.Runtime.CompilerServices.RuntimeFeature.IsDynamicCodeSupported);
+        }
+    }
+
     /// <summary>Instance lookup restores registration when removal reveals an unregistered type provider.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
@@ -266,6 +340,27 @@ public sealed class ProviderLifecycleTests
     private sealed class InstanceProviderValue
     {
         /// <summary>Gets or sets a property retained by the default descriptor.</summary>
+        public int Value { get; set; }
+    }
+
+    /// <summary>Isolates instance-provider registration from other tests.</summary>
+    private sealed class InstanceRegistrationValue
+    {
+        /// <summary>Gets or sets a retained property.</summary>
+        public int Value { get; set; }
+    }
+
+    /// <summary>Isolates retry after failed instance-provider registration.</summary>
+    private sealed class InstanceRegistrationRetryValue
+    {
+        /// <summary>Gets or sets a retained property.</summary>
+        public int Value { get; set; }
+    }
+
+    /// <summary>Isolates registration during instance property lookup.</summary>
+    private sealed class InstancePropertyRegistrationValue
+    {
+        /// <summary>Gets or sets a retained property.</summary>
         public int Value { get; set; }
     }
 

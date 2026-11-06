@@ -18,7 +18,7 @@ public static class RuntimeTypeRegistration<
     public static void RegisterConverter()
     {
         TypeDescriptor.RegisterType<T>();
-        RuntimeTypeRegistry.RegisterParsingType(typeof(T), static () => TypeDescriptor.RegisterType<T>());
+        RuntimeTypeRegistry.RegisterParsingType(typeof(T), static provider => provider.RegisterType<T>());
         RuntimeTypeRegistry.RegisterPropertyLookup(typeof(T));
     }
 }

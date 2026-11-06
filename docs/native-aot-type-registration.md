@@ -30,7 +30,9 @@ same time. A same-thread converter lookup during a provider's registration
 does not recursively start another registration for that type. Provider failures still propagate and a later lookup may retry.
 `RuntimeTypeRegistry.GetConverterForInstance` is an additive instance-based lookup for framework code and applications
 that need instance-specific TypeDescriptor providers; it uses the corresponding registered-instance API when reflection
-fallback is disabled. Its instance type must be registered in that mode.
+fallback is disabled. Its instance type must be registered in that mode. The registration check invokes the provider
+selected for that instance, so a newly installed instance provider can register itself before converter or property
+lookup. TypeDescriptor provider changes concurrent with the check remain non-atomic.
 
 Property-level value serializer discovery uses `PropertyDescriptor.ConverterFromRegisteredType` when reflection
 fallback is disabled. A custom descriptor that supplies a converter must override that registered-type property to
