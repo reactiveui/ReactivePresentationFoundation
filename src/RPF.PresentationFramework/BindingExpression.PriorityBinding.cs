@@ -363,7 +363,7 @@ public sealed partial class BindingExpression
     {
         if (ParentBinding.Converter is { } converter)
         {
-            value = converter.Convert(value, targetType, ParentBinding.ConverterParameter, culture);
+            value = ConvertApplicationTargetValue(converter, value, targetType, culture);
         }
 
         var format = ParentBinding.StringFormat ?? _priorityOwner!.ParentPriorityBinding.StringFormat;

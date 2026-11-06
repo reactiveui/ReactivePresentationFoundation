@@ -218,6 +218,10 @@ internal sealed partial class BindingValueObserver : IDisposable
     /// <summary>Gets the object that owns the currently resolved leaf property.</summary>
     internal object? SourceItem => _owner;
 
+    /// <summary>Gets whether the resolved data column accepts database null values.</summary>
+    internal bool AcceptsDatabaseNull => _owner is System.Data.DataRowView row && _leaf is PropertyDescriptor descriptor &&
+        row.Row.Table.Columns[descriptor.Name] is { AllowDBNull: true };
+
     /// <summary>Gets the currently resolved leaf property name.</summary>
     internal string? SourcePropertyName => _segments.Length > 0 && _segments[^1].IsIndexer ? GetIndexerSourcePropertyName() : GetAccessorName(_leaf);
 

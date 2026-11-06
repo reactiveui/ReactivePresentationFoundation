@@ -50,6 +50,11 @@ public sealed partial class BindingExpression
     /// <returns>The converted value or an unavailable sentinel.</returns>
     private object? ConvertWithDefaultPlan(object? value, Type targetType, CultureInfo culture, bool back)
     {
+        if (ParentBinding.Converter is not null && value is not null)
+        {
+            return ConvertDynamically(value, targetType, culture, back);
+        }
+
         if (_defaultConverterSourceType is null || ParentBinding.Converter is not null)
         {
             return back ? DefaultValueConverter.ConvertBack(value, targetType, culture) : DefaultValueConverter.Convert(value, targetType, culture);

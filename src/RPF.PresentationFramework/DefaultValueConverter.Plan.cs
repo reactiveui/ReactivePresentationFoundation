@@ -285,7 +285,7 @@ internal static partial class DefaultValueConverter
                     ? converter!.ConvertTo(context.Context, culture, value, destination)
                     : converter!.ConvertFrom(context.Context, culture, value!);
             }
-            catch (Exception exception) when (IsRecoverableConversionFailure(exception))
+            catch (Exception exception) when (!back && IsRecoverableConversionFailure(exception))
             {
                 return DependencyProperty.UnsetValue;
             }

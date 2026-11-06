@@ -354,7 +354,7 @@ public sealed partial class BindingExpression : BindingExpressionBase
 
         _oneTimeSource = _source.Root;
         _initialized = true;
-        CompleteInitialAwareRefresh(request, sourceRead, initialized);
+        CompleteRefreshWithDynamicFailureRetention(request, sourceRead, initialized);
     }
 
     /// <summary>Copies the current source value to the target.</summary>
@@ -1348,15 +1348,10 @@ public sealed partial class BindingExpression : BindingExpressionBase
     {
         if (ParentBinding.Converter is { } converter)
         {
-            value = converter.Convert(value, targetType, ParentBinding.ConverterParameter, culture);
+            value = ConvertApplicationTargetValue(converter, value, targetType, culture);
         }
 
-        if (ReferenceEquals(value, DBNull.Value))
-        {
-            return ConvertDatabaseNullTargetValue(targetType, culture);
-        }
-
-        if (value is null && !ReferenceEquals(ParentBinding.TargetNullValue, DependencyProperty.UnsetValue))
+        if ((value is null || ReferenceEquals(value, DBNull.Value)) && !ReferenceEquals(ParentBinding.TargetNullValue, DependencyProperty.UnsetValue))
         {
             return null;
         }
@@ -1366,9 +1361,36 @@ public sealed partial class BindingExpression : BindingExpressionBase
             return value;
         }
 
+        if (ReferenceEquals(value, DBNull.Value))
+        {
+            return ConvertDatabaseNullTargetValue(targetType, culture);
+        }
+
         return ParentBinding.Converter is null || NeedsDefaultConversion(value, targetType)
             ? ConvertWithDefaultPlan(value, targetType, culture, back: false)
             : value;
+    }
+
+    /// <summary>Runs the application converter and initializes any required dynamic converter.</summary>
+    /// <param name="converter">The application converter.</param>
+    /// <param name="value">The source value.</param>
+    /// <param name="targetType">The target property type.</param>
+    /// <param name="culture">The conversion culture.</param>
+    /// <returns>The converter result or the do-nothing sentinel after detachment.</returns>
+    private object? ConvertApplicationTargetValue(IValueConverter converter, object? value, Type targetType, Globalization.CultureInfo culture)
+    {
+        value = converter.Convert(value, targetType, ParentBinding.ConverterParameter, culture);
+        if (IsDetached)
+        {
+            return Binding.DoNothing;
+        }
+
+        if (NeedsDefaultConversion(value, targetType))
+        {
+            _ = EnsureDynamicConverter();
+        }
+
+        return value;
     }
 
     /// <summary>Applies the explicit null policy before WPF's default-only DBNull compatibility rule.</summary>
@@ -1388,7 +1410,7 @@ public sealed partial class BindingExpression : BindingExpressionBase
         }
 
         return NeedsDefaultConversion(DBNull.Value, targetType)
-            ? DefaultValueConverter.Convert(DBNull.Value, targetType, culture)
+            ? ConvertDynamically(DBNull.Value, targetType, culture, back: false)
             : DBNull.Value;
     }
 

@@ -192,11 +192,14 @@ public sealed partial class BindingExpression
         var culture = ParentBinding.ConverterCulture ?? Globalization.CultureInfo.CurrentCulture;
         var rawValue = value;
         value = ParentBinding.Converter is { } converter
-            ? converter.ConvertBack(value, _source.ValueType, ParentBinding.ConverterParameter, culture)
+            ? ConvertApplicationProposedValue(converter, value, culture)
             : ConvertDefaultProposedValue(value, culture);
-        if (NeedsDefaultConversion(value, _source.ValueType))
+
+        if (RequiresSourceConversion(value))
         {
-            value = DefaultValueConverter.ConvertBack(value, _source.ValueType, culture);
+            value = ParentBinding.Converter is not null
+                ? ConvertDynamically(value!, _source.ValueType, culture, back: true)
+                : DefaultValueConverter.ConvertBack(value, _source.ValueType, culture);
         }
 
         if (ReferenceEquals(value, DependencyProperty.UnsetValue) && ValidationError is null)
@@ -209,6 +212,53 @@ public sealed partial class BindingExpression
         }
 
         return value;
+    }
+
+    /// <summary>Runs application conversion and applies the source type's null policy.</summary>
+    /// <param name="converter">The application converter.</param>
+    /// <param name="value">The target value.</param>
+    /// <param name="culture">The conversion culture.</param>
+    /// <returns>The proposed value or a transfer sentinel.</returns>
+    private object? ConvertApplicationProposedValue(IValueConverter converter, object? value, Globalization.CultureInfo culture)
+    {
+        value = converter.ConvertBack(value, _source.ValueType, ParentBinding.ConverterParameter, culture);
+        if (IsDetached)
+        {
+            return Binding.DoNothing;
+        }
+
+        if (RequiresSourceConversion(value))
+        {
+            _ = EnsureDynamicConverter();
+        }
+
+        return NormalizeApplicationSourceNull(value);
+    }
+
+    /// <summary>Checks whether a proposed value needs implicit source-type conversion.</summary>
+    /// <param name="value">The proposed source value.</param>
+    /// <returns>Whether a converter is needed.</returns>
+    private bool RequiresSourceConversion(object? value) =>
+        NeedsDefaultConversion(value, _source.ValueType) && !(ReferenceEquals(value, DBNull.Value) && _source.AcceptsDatabaseNull);
+
+    /// <summary>Maps null-like application results to the source's supported null representation.</summary>
+    /// <param name="value">The application-converter result.</param>
+    /// <returns>The source null, original value, or unavailable sentinel.</returns>
+    private object? NormalizeApplicationSourceNull(object? value)
+    {
+        if ((value is null || ReferenceEquals(value, DBNull.Value)) && _source.AcceptsDatabaseNull)
+        {
+            return DBNull.Value;
+        }
+
+        if (ReferenceEquals(value, DBNull.Value) && !_source.ValueType.IsAssignableFrom(typeof(DBNull)))
+        {
+            value = null;
+        }
+
+        return value is null && _source.ValueType.IsValueType && Nullable.GetUnderlyingType(_source.ValueType) is null
+            ? DependencyProperty.UnsetValue
+            : value;
     }
 
     /// <summary>Applies the default reverse converter and publishes noncritical application exceptions.</summary>
