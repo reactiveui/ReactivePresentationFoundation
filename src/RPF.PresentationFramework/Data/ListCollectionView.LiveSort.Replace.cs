@@ -17,6 +17,9 @@ public partial class ListCollectionView
     /// <summary>Records whether a representative source type has established native AddNew capability.</summary>
     private bool _isItemConstructorValid;
 
+    /// <summary>The constructor discovered for the first available item type, including a missing constructor.</summary>
+    private System.Reflection.ConstructorInfo? _itemConstructor;
+
     /// <summary>Restores duplicate notification registration order after native slot replacement.</summary>
     /// <param name="identities">The dirty occurrence identities.</param>
     /// <param name="first">The first occurrence of the current dirty reference.</param>

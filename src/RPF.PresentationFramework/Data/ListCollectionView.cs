@@ -927,9 +927,17 @@ public partial class ListCollectionView : CollectionView, IComparer, IEditableCo
     /// <returns>The public parameterless constructor, or null.</returns>
     private ConstructorInfo ResolveItemConstructor()
     {
-        var itemType = ResolveItemType();
-        _isItemConstructorValid |= itemType is not null;
-        return itemType?.GetConstructor(Type.EmptyTypes);
+        if (!_isItemConstructorValid)
+        {
+            var itemType = ResolveItemType();
+            if (itemType is not null)
+            {
+                _itemConstructor = itemType.GetConstructor(Type.EmptyTypes);
+                _isItemConstructorValid = true;
+            }
+        }
+
+        return _itemConstructor;
     }
 
     /// <summary>Resolves the source item type from a generic list contract or an existing item.</summary>
@@ -948,13 +956,13 @@ public partial class ListCollectionView : CollectionView, IComparer, IEditableCo
             () =>
             {
                 itemType = null;
-                foreach (var item in _sourceList)
+                foreach (var item in UsesLocalArray || Groups is not null ? (IEnumerable)this : _sourceList)
                 {
                     if (item is not null && !ReferenceEquals(item, NewItemPlaceholder))
                     {
                         itemType = item is ICustomTypeProvider customTypeProvider
                             ? customTypeProvider.GetCustomType()
-                            : TypeDescriptor.GetReflectionType(item);
+                            : item.GetType();
                         break;
                     }
                 }

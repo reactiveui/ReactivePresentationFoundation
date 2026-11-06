@@ -17,6 +17,17 @@ Collection-view item-type inference follows WPF's interface-name matching and st
 `ICustomTypeProvider` item contract, while continuing past an `object` contract. Native AOT
 collection metadata discovery and representative-item behavior remain incomplete.
 
+For `ListCollectionView.AddNew`, representative items now use their runtime type or their
+`ICustomTypeProvider` type without consulting a `TypeDescriptor` reflection provider. Constructor
+discovery samples the projected view when filtering, sorting or grouping is active and caches the
+first known type's constructor result, including a missing constructor. A Windows WPF 10.0.13 probe
+and Windows and Linux tests cover provider redirection, custom types, filtering and constructor cache
+behavior. Generic interface inference and Native AOT constructor discovery remain incomplete.
+Representative selection with cross-thread shadow collections remains unverified.
+On the same Fedora folder-dialog smoke snapshot, this change removed the representative
+`TypeDescriptor.GetReflectionType` diagnostic, reducing strict analysis-error lines from 361 to 360;
+the Native AOT publish still failed.
+
 For untyped collection views, representative-item property metadata now uses registered instance
 descriptors when reflection fallback is disabled; representative runtime types need registration or
 registered-type descriptors. Managed Windows and Linux tests cover late type
