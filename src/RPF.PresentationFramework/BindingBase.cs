@@ -136,12 +136,9 @@ public abstract class BindingBase : Markup.MarkupExtension, IXamlBindingMarkup
             return GetFallbackValue(property, target);
         }
 
-        if (value is null && !ReferenceEquals(TargetNullValue, DependencyProperty.UnsetValue))
-        {
-            value = TargetNullValue;
-        }
-
-        return FormatTargetValue(value, targetType, culture);
+        return value is null && !ReferenceEquals(TargetNullValue, DependencyProperty.UnsetValue)
+            ? TargetNullValue
+            : FormatTargetValue(value, targetType, culture);
     }
 
     /// <summary>Creates the supported expression for a dependency-property target.</summary>

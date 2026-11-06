@@ -97,7 +97,7 @@ public sealed class BindingBaseContractTests
         };
         using var convertedExpression = target.SetBinding(TextBlock.TextProperty, (BindingBase)convertedDefinition);
         await Assert.That(fallback).IsEqualTo(FallbackText);
-        await Assert.That(nullValue).IsEqualTo("<changed>");
+        await Assert.That(nullValue).IsEqualTo(ChangedText);
         await Assert.That(unchanged).IsEqualTo(nullValue);
         await Assert.That(target.Text).IsEqualTo(FallbackText);
         await Assert.That(definition.ShouldSerializeFallbackValue()).IsTrue();

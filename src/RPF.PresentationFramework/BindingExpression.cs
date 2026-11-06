@@ -1093,7 +1093,7 @@ public sealed partial class BindingExpression : BindingExpressionBase
 
     /// <summary>Gets the current source-write proposal, including a source-only activation snapshot.</summary>
     /// <returns>The proposal used for validation and source updates.</returns>
-    private object? GetSourceWriteProposal() => _hasSourceOnlyActivationValue ? _sourceOnlyActivationValue : GetTargetValue();
+    private object? GetSourceWriteProposal() => NormalizeRawTargetNull(_hasSourceOnlyActivationValue ? _sourceOnlyActivationValue : GetTargetValue());
 
     /// <summary>Gets the CLR metadata for a target without a dependency property.</summary>
     /// <returns>The target CLR property.</returns>
@@ -1351,7 +1351,7 @@ public sealed partial class BindingExpression : BindingExpressionBase
             value = ConvertApplicationTargetValue(converter, value, targetType, culture);
         }
 
-        if ((value is null || ReferenceEquals(value, DBNull.Value)) && !ReferenceEquals(ParentBinding.TargetNullValue, DependencyProperty.UnsetValue))
+        if (!ReferenceEquals(ParentBinding.TargetNullValue, DependencyProperty.UnsetValue) && BindingNullValue.IsNull(value))
         {
             return null;
         }

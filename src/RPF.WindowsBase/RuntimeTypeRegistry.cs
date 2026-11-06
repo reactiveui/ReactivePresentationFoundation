@@ -217,6 +217,15 @@ public static partial class RuntimeTypeRegistry
             ? GetPublicStaticFieldWithReflection(type, name)
             : GetPropertyLookupType(type).Type.GetField(name, BindingFlags.Public | BindingFlags.Static | BindingFlags.FlattenHierarchy);
 
+    /// <summary>Looks up a public static property, including inherited properties.</summary>
+    /// <param name="type">The exact runtime type.</param>
+    /// <param name="name">The case-sensitive property name.</param>
+    /// <returns>The reflected property, or null if it is absent.</returns>
+    internal static PropertyInfo? GetPublicStaticProperty(Type type, string name) =>
+        ReflectionFallbackEnabled
+            ? GetPublicStaticPropertyWithReflection(type, name)
+            : GetPropertyLookupType(type).Type.GetProperty(name, BindingFlags.Public | BindingFlags.Static | BindingFlags.FlattenHierarchy);
+
     /// <summary>Resolves a CLR property using WPF property-path lookup rules.</summary>
     /// <param name="type">The property owner.</param>
     /// <param name="name">The case-sensitive property name.</param>
@@ -248,6 +257,14 @@ public static partial class RuntimeTypeRegistry
     [RequiresUnreferencedCode("CLR field lookup requires preserved public fields.")]
     private static FieldInfo? GetPublicStaticFieldWithReflection(Type type, string name) =>
         type.GetField(name, BindingFlags.Public | BindingFlags.Static | BindingFlags.FlattenHierarchy);
+
+    /// <summary>Performs legacy CLR static property discovery when reflection fallback is enabled.</summary>
+    /// <param name="type">The runtime type.</param>
+    /// <param name="name">The property name.</param>
+    /// <returns>The property, or null.</returns>
+    [RequiresUnreferencedCode("CLR property lookup requires preserved public properties.")]
+    private static PropertyInfo? GetPublicStaticPropertyWithReflection(Type type, string name) =>
+        type.GetProperty(name, BindingFlags.Public | BindingFlags.Static | BindingFlags.FlattenHierarchy);
 
     /// <summary>Performs property-path lookup through unrestricted reflection.</summary>
     /// <param name="type">The property owner.</param>

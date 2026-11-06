@@ -67,6 +67,11 @@ public sealed partial class BindingExpression
     /// <param name="retransfer">Whether to retransfer the accepted source after writing.</param>
     private void UpdateSourceCore(object? value, bool retransfer)
     {
+        if (!retransfer)
+        {
+            value = NormalizeRawTargetNull(value);
+        }
+
         if (_transferStatus == BindingStatus.UpdateSourceError)
         {
             _transferStatus = BindingStatus.Active;
@@ -193,7 +198,7 @@ public sealed partial class BindingExpression
         var rawValue = value;
         value = ParentBinding.Converter is { } converter
             ? ConvertApplicationProposedValue(converter, value, culture)
-            : ConvertDefaultProposedValue(value, culture);
+            : ConvertDefaultOrNullProposedValue(value, culture);
 
         if (RequiresSourceConversion(value))
         {
@@ -246,20 +251,20 @@ public sealed partial class BindingExpression
     /// <returns>The source null, original value, or unavailable sentinel.</returns>
     private object? NormalizeApplicationSourceNull(object? value)
     {
-        if ((value is null || ReferenceEquals(value, DBNull.Value)) && _source.AcceptsDatabaseNull)
+        if (!BindingNullValue.IsNull(value) || (value is not null && _source.ValueType.IsInstanceOfType(value)))
         {
-            return DBNull.Value;
+            return value;
         }
 
-        if (ReferenceEquals(value, DBNull.Value) && !_source.ValueType.IsAssignableFrom(typeof(DBNull)))
-        {
-            value = null;
-        }
-
-        return value is null && _source.ValueType.IsValueType && Nullable.GetUnderlyingType(_source.ValueType) is null
-            ? DependencyProperty.UnsetValue
-            : value;
+        return _source.AcceptsDatabaseNull ? DBNull.Value : BindingNullValue.ForType(_source.ValueType);
     }
+
+    /// <summary>Normalizes null-like values before invoking a default reverse converter.</summary>
+    /// <param name="value">The proposed target value.</param>
+    /// <param name="culture">The conversion culture.</param>
+    /// <returns>The normalized null or converted value.</returns>
+    private object? ConvertDefaultOrNullProposedValue(object? value, Globalization.CultureInfo culture) =>
+        BindingNullValue.IsNull(value) ? NormalizeApplicationSourceNull(value) : ConvertDefaultProposedValue(value, culture);
 
     /// <summary>Applies the default reverse converter and publishes noncritical application exceptions.</summary>
     /// <param name="value">The proposed target value.</param>

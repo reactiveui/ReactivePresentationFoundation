@@ -366,6 +366,14 @@ public sealed partial class BindingExpression
             value = ConvertApplicationTargetValue(converter, value, targetType, culture);
         }
 
+        var replacement = ReferenceEquals(ParentBinding.TargetNullValue, DependencyProperty.UnsetValue)
+            ? _priorityOwner!.ParentPriorityBinding.TargetNullValue
+            : ParentBinding.TargetNullValue;
+        if (!ReferenceEquals(replacement, DependencyProperty.UnsetValue) && BindingNullValue.IsNull(value))
+        {
+            return null;
+        }
+
         var format = ParentBinding.StringFormat ?? _priorityOwner!.ParentPriorityBinding.StringFormat;
         if (format is not null && targetType == typeof(string))
         {
