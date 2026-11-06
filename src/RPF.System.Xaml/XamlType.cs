@@ -139,7 +139,6 @@ public partial class XamlType : IEquatable<XamlType>
     /// <summary>Gets the underlying CLR type.</summary>
     public Type UnderlyingType
     {
-        [return: System.Diagnostics.CodeAnalysis.DynamicallyAccessedMembers(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All)]
         get => Cached(nameof(UnderlyingType), LookupUnderlyingType);
     }
 
@@ -267,9 +266,6 @@ public partial class XamlType : IEquatable<XamlType>
 
     /// <summary>Gets the is usable as read only.</summary>
     internal bool IsUsableAsReadOnly => IsCollection || IsDictionary || IsXData;
-
-    /// <summary>Gets the cached CLR type without asserting preserved member metadata.</summary>
-    internal Type UnderlyingTypeForIdentity => Cached(nameof(UnderlyingType), LookupUnderlyingType);
 
     /// <summary>Gets the collection kind.</summary>
     private XamlCollectionKind CollectionKind => Cached(nameof(CollectionKind), () => IsUnknown ? XamlCollectionKind.None : LookupCollectionKind());

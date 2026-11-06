@@ -32,12 +32,15 @@ in WPF 10.0.13; managed tests cover generic and array lookups.
 generator registers converter types directly named with `typeof` in descriptor constructors and base initializers; indirect
 or cast type expressions, dynamically bound calls, unnameable types, runtime XAML and use before the generated initializer
 may require explicit registration. Enabling registered-only mode after module initialization does not backfill generated registrations. Enum
-conversion retains its target-type special case. Managed tests cover selected construction and failure paths. The full
-descriptor Native AOT fixture still fails on the existing `XamlType.UnderlyingType` IL2073 diagnostic. A strict Linux Native
-AOT fixture covers generated registration with a source-linked registry and stand-in descriptor, not the actual System.Xaml
-descriptor. A separate narrow source-project fixture passes strict Linux Native AOT for a generated non-enum converter;
-the enum identity check shares the same cache without asserting extra metadata. The public `UnderlyingType` annotation and
-broader schema paths remain unresolved. Packaged System.Xaml support and complete Native AOT behavior remain incomplete.
+conversion retains its target-type special case. Managed tests cover selected construction and failure paths. The
+source-project descriptor fixture passes seven selected tests under strict Linux Native AOT, including enum conversion and
+reentrant type lookup. The public `XamlType.UnderlyingType` getter no longer promises metadata preservation that its
+constructors and virtual lookup cannot guarantee, matching WPF's unannotated getter. Reflection consumers still need
+appropriate metadata. A separate strict Linux Native AOT fixture tests generated registration with a source-linked registry
+and stand-in descriptor. A folder-dialog smoke publish with both array and converter reflection fallbacks disabled still
+fails analysis, including schema reflection requirements; its 362 error lines are not directly comparable to the earlier
+349-line snapshot because the configuration and generator had changed. Packaged System.Xaml support and complete Native
+AOT behavior remain incomplete.
 
 `ArrayExtension` has an opt-in registered element-type factory for Native AOT. It retains the normal WPF conversion
 path by default; with the separate dynamic-code fallback switch disabled, each exact element type must be registered.
