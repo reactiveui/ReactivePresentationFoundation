@@ -75,6 +75,9 @@ internal sealed partial class BindingValueObserver : IDisposable
     /// <summary>Stores the leaf value.</summary>
     private object? _leaf;
 
+    /// <summary>The critical exception escaping the most recent source getter.</summary>
+    private Exception? _criticalGetterFailure;
+
     /// <summary>Retains the declared type captured when the current leaf was resolved.</summary>
     private Type _valueType = typeof(object);
 
@@ -231,9 +234,15 @@ internal sealed partial class BindingValueObserver : IDisposable
     internal static DependencyProperty? FindDependencyProperty(Type type, string name) =>
         RPF.RuntimeTypeRegistry.GetPublicStaticField(type, $"{name}Property")?.GetValue(null) as DependencyProperty;
 
+    /// <summary>Checks the exact exception escaping a source getter.</summary>
+    /// <param name="exception">The candidate exception.</param>
+    /// <returns>Whether this observer recorded it at a getter boundary.</returns>
+    internal bool IsCriticalGetterFailure(Exception exception) => ReferenceEquals(_criticalGetterFailure, exception);
+
     /// <summary>Starts observation after the expression has retained this observer.</summary>
     /// <param name="failOnRetiredRegistration">Whether initial registration follows ordinary WPF binding attachment.</param>
-    internal void Initialize(bool failOnRetiredRegistration = false)
+    /// <param name="preserveCriticalGetterFailure">Whether an initial getter failure retains its source subscriptions.</param>
+    internal void Initialize(bool failOnRetiredRegistration = false, bool preserveCriticalGetterFailure = false)
     {
         if (_started || _disposed)
         {
@@ -249,6 +258,11 @@ internal sealed partial class BindingValueObserver : IDisposable
         }
         catch (Exception exception)
         {
+            if (preserveCriticalGetterFailure && !_disposed && ReferenceEquals(_criticalGetterFailure, exception))
+            {
+                throw;
+            }
+
             var original = Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
             Runtime.ExceptionServices.ExceptionDispatchInfo? failure = original;
             DisposeCore(ref failure);
@@ -506,6 +520,7 @@ internal sealed partial class BindingValueObserver : IDisposable
 
         try
         {
+            _criticalGetterFailure = null;
             current = GetAccessorValue(property, current!);
             if (ShouldRepeatSourceOnlyIntermediate(index, previousNextOwner, current) && IsCurrentRelativeSource(relativeRevision))
             {
@@ -516,6 +531,11 @@ internal sealed partial class BindingValueObserver : IDisposable
         {
             // A failed getter leaves its accessor observable so a later notification can recover.
             current = DependencyProperty.UnsetValue;
+        }
+        catch (Exception exception)
+        {
+            _criticalGetterFailure = exception;
+            throw;
         }
 
         return IsCurrentRelativeSource(relativeRevision);

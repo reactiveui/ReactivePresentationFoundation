@@ -351,6 +351,7 @@ public sealed partial class BindingExpression
         var priorityRequest = _priorityOwner?.CaptureValueRequestState();
         var (sourceValue, sourceAuthority) = ReadTargetSourceValue(refreshSource, request, sourceRead);
         var hasPathError = _source.HasPathError;
+        RecordGetterRecovery(hasPathError, sourceValue);
         RecordSourcePathStatus(hasPathError, request, priorityRequest);
         if (!PrepareTargetTransferValidation(request))
         {
@@ -383,12 +384,25 @@ public sealed partial class BindingExpression
             return;
         }
 
-        if (CacheFailedSourceOnlyTargetValue(value, request))
+        if (CacheFailedVisualTargetValue(value, request))
         {
             return;
         }
 
         CompleteTargetTransfer(value, sourceValue, request, skipUnchanged);
+    }
+
+    /// <summary>Marks a pending initial getter as recovered when a real source value is read.</summary>
+    /// <param name="hasPathError">Whether source resolution failed.</param>
+    /// <param name="sourceValue">The resolved source value.</param>
+    private void RecordGetterRecovery(bool hasPathError, object? sourceValue)
+    {
+        if (hasPathError || ReferenceEquals(sourceValue, DependencyProperty.UnsetValue))
+        {
+            return;
+        }
+
+        _failedGetterAwaitingRead = false;
     }
 
     /// <summary>Records whether a nested initial transfer produced a target proposal.</summary>

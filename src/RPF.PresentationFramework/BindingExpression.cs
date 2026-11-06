@@ -336,7 +336,7 @@ public sealed partial class BindingExpression : BindingExpressionBase
         }
 
         var publicationCurrentBeforeSource = IsValuePublicationCurrent(request);
-        RefreshSourceObserver(initialized);
+        RefreshSourceObserverWithFailureRetention(request, initialized);
         var sourceRead = (publicationCurrentBeforeSource, CaptureValueRequestState().EffectiveRevision);
         RefreshBindingGroupMembership();
         if (!IsValueRequestCurrent(request))
@@ -372,7 +372,7 @@ public sealed partial class BindingExpression : BindingExpressionBase
         base.UpdateSource();
         _needsValidation = true;
         _isDirty = true;
-        if (IsDetached || _transferringTarget || !WritesSource || !IsPriorityActive)
+        if (IsDetached || _transferringTarget || !WritesSource || !IsPriorityActive || _failedGetterAwaitingRead)
         {
             return;
         }
@@ -550,20 +550,15 @@ public sealed partial class BindingExpression : BindingExpressionBase
             return;
         }
 
-        if (_transferringTarget)
+        if (AcceptPendingGetterTargetEdit(value) || AcceptTransferringTargetMutation(value))
         {
-            if (_source.IsReadingSourceNotification)
-            {
-                _lastTransferredTargetValue = value;
-                _hasTransferredTargetValue = true;
-            }
-
             return;
         }
 
+        RetainRecoveredGetterTargetEdit(value);
         _lastTransferredTargetValue = value;
         _hasTransferredTargetValue = true;
-        _pendingFailedSourceOnlyActivation = false;
+        _pendingFailedVisualActivation = false;
         _hasSourceOnlyActivationValue = false;
         _needsValidation = true;
         _isDirty = true;
@@ -812,13 +807,14 @@ public sealed partial class BindingExpression : BindingExpressionBase
         _priorityOwner is null && !IsDetached && !_updating &&
         !(BindingGroup is not null && ParentBinding.UpdateSourceTrigger == UpdateSourceTrigger.Default);
 
-    /// <summary>Begins a scoped provisional default for a visual source-only attachment.</summary>
+    /// <summary>Begins a scoped provisional default for a visual binding attachment.</summary>
     /// <param name="request">The current attachment authority.</param>
     /// <param name="initialized">Whether the expression was already initialized.</param>
     /// <returns>The provisional scope lease.</returns>
     private SourceOnlyActivationLease BeginSourceOnlyActivation(ulong request, bool initialized)
     {
-        if (initialized || _mode != BindingMode.OneWayToSource || _priorityOwner is not null || TargetProperty is null || UsesRawLocalStorage || _template)
+        if (initialized || _mode is not (BindingMode.OneWayToSource or BindingMode.OneWay or BindingMode.TwoWay) ||
+            _priorityOwner is not null || TargetProperty is null || UsesRawLocalStorage || _template)
         {
             return default;
         }
@@ -885,7 +881,7 @@ public sealed partial class BindingExpression : BindingExpressionBase
             _initialSourceNotified = false;
             try
             {
-                _source.Initialize(failOnRetiredRegistration: true);
+                _source.Initialize(failOnRetiredRegistration: true, preserveCriticalGetterFailure: CanRetainInitialGetterFailure());
             }
             finally
             {
@@ -1075,6 +1071,7 @@ public sealed partial class BindingExpression : BindingExpressionBase
             return;
         }
 
+        _sourceOnlyActivationScope?.Hide(request);
         Target.SetExpressionValue(property, value, this, request, _template);
     }
 
@@ -1400,7 +1397,7 @@ public sealed partial class BindingExpression : BindingExpressionBase
             if (expression._initialTargetPublication is { } publication && expression.TargetProperty is { } property &&
                 ReferenceEquals(expression.Target.GetTargetPublicationIdentity(property), publication))
             {
-                expression._pendingFailedSourceOnlyActivation = false;
+                expression._pendingFailedVisualActivation = false;
                 if (expression._sourceOnlyActivationScope is { } activation)
                 {
                     activation.Hide(activation.Request);

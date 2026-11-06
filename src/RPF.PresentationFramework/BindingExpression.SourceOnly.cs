@@ -4,11 +4,17 @@
 using System.Globalization;
 namespace System.Windows.Data;
 
-/// <summary>Projects source-only attachment values without prematurely publishing them.</summary>
+/// <summary>Retains provisional and pending values during visual binding attachment.</summary>
 public sealed partial class BindingExpression
 {
-    /// <summary>Tracks an initial source-only transfer whose visible default is awaiting invalidation.</summary>
-    private bool _pendingFailedSourceOnlyActivation;
+    /// <summary>Tracks an initial visual transfer whose visible value is awaiting invalidation.</summary>
+    private bool _pendingFailedVisualActivation;
+
+    /// <summary>Tracks an initial getter failure that has not yet produced a successful source read.</summary>
+    private bool _failedGetterAwaitingRead;
+
+    /// <summary>Tracks a null fallback that the target value type cannot accept.</summary>
+    private bool _pendingInvalidNullFallback;
 
     /// <summary>Tracks an owned visual attachment whose initial source write failed critically.</summary>
     private bool _retainsFailedVisualAttachment;
@@ -22,9 +28,14 @@ public sealed partial class BindingExpression
     /// <inheritdoc/>
     internal override IDisposable? BeginTargetInvalidation(object publicationIdentity)
     {
-        if (!_pendingFailedSourceOnlyActivation)
+        if (!_pendingFailedVisualActivation)
         {
             return null;
+        }
+
+        if (_pendingInvalidNullFallback)
+        {
+            _ = ResolveSourceOnlyActivationValue();
         }
 
         var scope = new InitialTargetPublicationScope(this, _initialTargetPublication);
@@ -33,7 +44,7 @@ public sealed partial class BindingExpression
     }
 
     /// <inheritdoc/>
-    internal override void CompleteTargetInvalidation() => _pendingFailedSourceOnlyActivation = false;
+    internal override void CompleteTargetInvalidation() => _pendingFailedVisualActivation = false;
 
     /// <summary>Gets the pending metadata default while the attachment still owns the target value.</summary>
     /// <param name="property">The target property being read.</param>
@@ -59,6 +70,122 @@ public sealed partial class BindingExpression
         _mode == BindingMode.OneWayToSource && _trigger == UpdateSourceTrigger.PropertyChanged &&
         !IsDetached && !_transferringTarget && (!_updating || _sourceOnlyActivationScope is not null) && IsPriorityActive &&
         !(BindingGroup is not null && ParentBinding.UpdateSourceTrigger == UpdateSourceTrigger.Default);
+
+    /// <summary>Checks whether the initial visual getter can retain its attachment after a critical failure.</summary>
+    /// <returns>Whether the current expression uses the supported visual attachment route.</returns>
+    private bool CanRetainInitialGetterFailure() =>
+        _mode is BindingMode.OneWay or BindingMode.TwoWay && _priorityOwner is null && TargetProperty is not null &&
+        !UsesRawLocalStorage && !_template && !IsDetached;
+
+    /// <summary>Retains a qualifying initial getter failure while preserving its original exception.</summary>
+    /// <param name="request">The initial attachment request.</param>
+    /// <param name="initialized">Whether this was already an initialized expression.</param>
+    private void RefreshSourceObserverWithFailureRetention(ulong request, bool initialized)
+    {
+        var revision = CaptureValueRequestState().EffectiveRevision;
+        try
+        {
+            RefreshSourceObserver(initialized);
+        }
+        catch (Exception exception) when (!initialized && CanRetainInitialGetterFailure() && _source.IsCriticalGetterFailure(exception))
+        {
+            RetainFailedVisualGetter(request, revision);
+            throw;
+        }
+    }
+
+    /// <summary>Installs the default and fallback cache for a failed initial getter.</summary>
+    /// <param name="request">The original attachment request.</param>
+    /// <param name="revision">The effective revision before source resolution.</param>
+    private void RetainFailedVisualGetter(ulong request, ulong revision)
+    {
+        if (TargetProperty is not { } property || !ReferenceEquals(Target.ReadProjectedLocalExpression(property), this))
+        {
+            return;
+        }
+
+        var invalidNullFallback = ParentBinding.FallbackValue is null && !property.IsValidValue(null);
+        var fallback = invalidNullFallback ? null : ResolveSourceOnlyActivationValue();
+        if (IsDetached || !ReferenceEquals(Target.ReadProjectedLocalExpression(property), this))
+        {
+            return;
+        }
+
+        _retainsFailedVisualAttachment = true;
+        _failedGetterAwaitingRead = true;
+        _pendingInvalidNullFallback = invalidNullFallback;
+        if (revision == CaptureValueRequestState().EffectiveRevision)
+        {
+            _pendingFailedVisualActivation = Target.CachePendingExpressionValue(property, fallback, this, request, initialDefault: true);
+        }
+        else
+        {
+            var value = _mode == BindingMode.TwoWay ? Target.GetValue(property) : fallback;
+            var currentRequest = BeginValueRequest();
+            _pendingFailedVisualActivation = Target.CachePendingExpressionValue(property, value, this, currentRequest, initialDefault: false);
+            _pendingInvalidNullFallback &= _mode != BindingMode.TwoWay;
+        }
+
+        RefreshBindingGroupMembership();
+    }
+
+    /// <summary>Retains a TwoWay target edit without writing to a source whose initial getter has not recovered.</summary>
+    /// <param name="value">The accepted target value.</param>
+    /// <returns>Whether the pending getter handled the edit.</returns>
+    private bool AcceptPendingGetterTargetEdit(object? value)
+    {
+        if (!_failedGetterAwaitingRead)
+        {
+            return false;
+        }
+
+        if (_mode != BindingMode.TwoWay || !_pendingFailedVisualActivation || TargetProperty is not { } property)
+        {
+            return true;
+        }
+
+        var request = BeginValueRequest();
+        if (!Target.CachePendingExpressionValue(property, value, this, request, initialDefault: false))
+        {
+            return true;
+        }
+
+        _pendingInvalidNullFallback = false;
+        return true;
+    }
+
+    /// <summary>Retains a recovered TwoWay target edit as the pending binding base.</summary>
+    /// <param name="value">The accepted target value.</param>
+    private void RetainRecoveredGetterTargetEdit(object? value)
+    {
+        if (!_pendingFailedVisualActivation || _mode != BindingMode.TwoWay || TargetProperty is not { } property)
+        {
+            return;
+        }
+
+        var request = BeginValueRequest();
+        _ = Target.CachePendingExpressionValue(property, value, this, request, initialDefault: false);
+    }
+
+    /// <summary>Records a target mutation that belongs to an in-progress source transfer.</summary>
+    /// <param name="value">The accepted target value.</param>
+    /// <returns>Whether the source transfer owns this mutation.</returns>
+    private bool AcceptTransferringTargetMutation(object? value)
+    {
+        if (!_transferringTarget)
+        {
+            return false;
+        }
+
+        if (!_source.IsReadingSourceNotification)
+        {
+            return true;
+        }
+
+        _lastTransferredTargetValue = value;
+        _hasTransferredTargetValue = true;
+        return true;
+    }
 
     /// <summary>Writes the activation value and publishes it on initial attachment.</summary>
     /// <param name="request">The current value request.</param>
@@ -147,21 +274,28 @@ public sealed partial class BindingExpression
             return;
         }
 
-        _pendingFailedSourceOnlyActivation = Target.CachePendingExpressionValue(property, value, this, request, initialDefault: true);
+        _pendingFailedVisualActivation = Target.CachePendingExpressionValue(property, value, this, request, initialDefault: true);
     }
 
     /// <summary>Caches an explicit target refresh while its initial effective publication remains pending.</summary>
     /// <param name="value">The converted target proposal.</param>
     /// <param name="request">The active transfer request.</param>
     /// <returns>Whether the pending lifetime handled this proposal.</returns>
-    private bool CacheFailedSourceOnlyTargetValue(object? value, ulong request)
+    private bool CacheFailedVisualTargetValue(object? value, ulong request)
     {
-        if (!_pendingFailedSourceOnlyActivation || TargetProperty is not { } property)
+        if (!_pendingFailedVisualActivation || TargetProperty is not { } property)
         {
             return false;
         }
 
         if (!Target.CachePendingExpressionValue(property, value, this, request, initialDefault: false))
+        {
+            return true;
+        }
+
+        _failedGetterAwaitingRead = false;
+        _pendingInvalidNullFallback = false;
+        if (_mode != BindingMode.OneWayToSource)
         {
             return true;
         }
