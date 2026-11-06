@@ -1,0 +1,267 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+using System.Reflection;
+using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
+using Microsoft.Win32;
+
+namespace RPF.Presentation.Tests;
+
+/// <summary>Checks the native file-OK callback's selection rollback boundary.</summary>
+public sealed class WindowsFolderDialogCallbackTransactionTests
+{
+    /// <summary>The initial selection.</summary>
+    private const string InitialName = "C:\\initial";
+
+    /// <summary>The selection installed during the window query.</summary>
+    private const string WindowName = "C:\\window";
+
+    /// <summary>The selection installed during result retrieval.</summary>
+    private const string ReentrantName = "C:\\reentrant";
+
+    /// <summary>The name returned by the synthetic Shell item.</summary>
+    private const string SelectedName = "C:\\selected";
+
+    /// <summary>The field containing the managed model handle.</summary>
+    private const int HandleIndex = 1;
+
+    /// <summary>The field controlling result retrieval failure.</summary>
+    private const int FailureIndex = 2;
+
+    /// <summary>The field controlling mutation during GetWindow.</summary>
+    private const int MutateWindowIndex = 3;
+
+    /// <summary>The result retrieval call count field.</summary>
+    private const int ResultsIndex = 4;
+
+    /// <summary>The GetWindow call count field.</summary>
+    private const int WindowIndex = 5;
+
+    /// <summary>The open-dialog GetResults vtable slot.</summary>
+    private const int GetResultsSlot = 27;
+
+    /// <summary>The failing HRESULT returned by the synthetic dialog.</summary>
+    private const int Failure = unchecked((int)0x80004005);
+
+    /// <summary>A failing reentrant results read restores the selection present before the read.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task FailedReadRestoresPreviousSelection()
+    {
+        var result = InvokeFileOk(fail: true, cancel: false, mutateWindow: false);
+        await Assert.That(result.HResult).IsEqualTo(0);
+        await Assert.That(result.FolderName).IsEqualTo(InitialName);
+        await Assert.That(result.Notifications).IsEqualTo(0);
+        await Assert.That(result.Results).IsEqualTo(1);
+    }
+
+    /// <summary>A veto restores the selection from before the reentrant result read.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task VetoRestoresPreviousSelection()
+    {
+        var result = InvokeFileOk(fail: false, cancel: true, mutateWindow: false);
+        await Assert.That(result.HResult).IsEqualTo(1);
+        await Assert.That(result.FolderName).IsEqualTo(InitialName);
+        await Assert.That(result.ObservedName).IsEqualTo(SelectedName);
+        await Assert.That(result.Notifications).IsEqualTo(1);
+        await Assert.That(result.Results).IsEqualTo(1);
+    }
+
+    /// <summary>A throwing handler also restores the selection from before result retrieval.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task ThrowingHandlerRestoresPreviousSelection()
+    {
+        var result = InvokeFileOk(fail: false, cancel: false, mutateWindow: false, throwOnEvent: true);
+        await Assert.That(result.HResult).IsEqualTo(0);
+        await Assert.That(result.FolderName).IsEqualTo(InitialName);
+        await Assert.That(result.ObservedName).IsEqualTo(SelectedName);
+        await Assert.That(result.Notifications).IsEqualTo(1);
+    }
+
+    /// <summary>An accepted result replaces the reentrant selection.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task AcceptedReadPublishesSelection()
+    {
+        var result = InvokeFileOk(fail: false, cancel: false, mutateWindow: false);
+        await Assert.That(result.HResult).IsEqualTo(0);
+        await Assert.That(result.FolderName).IsEqualTo(SelectedName);
+        await Assert.That(result.ObservedName).IsEqualTo(SelectedName);
+        await Assert.That(result.Notifications).IsEqualTo(1);
+        await Assert.That(result.Results).IsEqualTo(1);
+    }
+
+    /// <summary>A window-query mutation occurs before the rollback snapshot and survives a failed read.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task FailedReadRetainsWindowQueryMutation()
+    {
+        var result = InvokeFileOk(fail: true, cancel: false, mutateWindow: true);
+        await Assert.That(result.HResult).IsEqualTo(0);
+        await Assert.That(result.FolderName).IsEqualTo(WindowName);
+        await Assert.That(result.Notifications).IsEqualTo(0);
+        await Assert.That(result.Windows).IsEqualTo(1);
+        await Assert.That(result.Results).IsEqualTo(1);
+    }
+
+    /// <summary>Invokes the actual event sink against a synthetic COM dialog.</summary>
+    /// <param name="fail">Whether GetResults fails after mutating the model.</param>
+    /// <param name="cancel">Whether the FolderOk handler vetoes the selection.</param>
+    /// <param name="mutateWindow">Whether GetWindow also mutates the model.</param>
+    /// <param name="throwOnEvent">Whether the event handler throws.</param>
+    /// <returns>The callback result and observed model state.</returns>
+    private static unsafe (int HResult, string FolderName, string? ObservedName, int Notifications, int Results, int Windows) InvokeFileOk(
+        bool fail,
+        bool cancel,
+        bool mutateWindow,
+        bool throwOnEvent = false)
+    {
+        Span<nint> table = stackalloc nint[GetResultsSlot + 1];
+        table.Clear();
+        table[0] = (nint)(delegate* unmanaged[Stdcall]<nint, Guid*, nint*, int>)&Query;
+        table[2] = (nint)(delegate* unmanaged[Stdcall]<nint, uint>)&Release;
+        table[3] = (nint)(delegate* unmanaged[Stdcall]<nint, nint*, int>)&GetWindow;
+        table[5] = (nint)(delegate* unmanaged[Stdcall]<nint, uint, nint*, int>)&GetName;
+        table[7] = (nint)(delegate* unmanaged[Stdcall]<nint, uint*, int>)&GetCount;
+        table[8] = (nint)(delegate* unmanaged[Stdcall]<nint, uint, nint*, int>)&GetItem;
+        table[GetResultsSlot] = (nint)(delegate* unmanaged[Stdcall]<nint, nint*, int>)&GetResults;
+        var model = new OpenFolderDialog { FolderName = InitialName };
+        var notifications = 0;
+        string? observedName = null;
+        model.FolderOk += (_, args) =>
+        {
+            notifications++;
+            observedName = model.FolderName;
+            if (throwOnEvent)
+            {
+                throw new InvalidOperationException("Simulated FolderOk failure.");
+            }
+
+            args.Cancel = cancel;
+        };
+        var handle = GCHandle.Alloc(model);
+        try
+        {
+            Span<nint> instance = stackalloc nint[WindowIndex + 1];
+            instance.Clear();
+            instance[HandleIndex] = GCHandle.ToIntPtr(handle);
+            instance[FailureIndex] = fail ? 1 : 0;
+            instance[MutateWindowIndex] = mutateWindow ? 1 : 0;
+            fixed (nint* vtable = table, dialog = instance)
+            {
+                instance[0] = (nint)vtable;
+                var assembly = typeof(OpenFolderDialog).Assembly;
+                var stateType = assembly.GetType("Microsoft.Win32.WindowsFolderDialogCallbackState", throwOnError: true)!;
+                var sinkType = assembly.GetType("Microsoft.Win32.WindowsFolderDialogEvents", throwOnError: true)!;
+                var interfaceType = assembly.GetType("Microsoft.Win32.IWindowsFolderDialogEvents", throwOnError: true)!;
+                var state = Activator.CreateInstance(stateType, nonPublic: true)!;
+                var sink = Activator.CreateInstance(sinkType, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic, null, [model, state], null)!;
+                var hresult = (int)interfaceType.GetMethod("OnFileOk")!.Invoke(sink, [(nint)dialog])!;
+                return (hresult, model.FolderName, observedName, notifications, (int)instance[ResultsIndex], (int)instance[WindowIndex]);
+            }
+        }
+        finally
+        {
+            handle.Free();
+        }
+    }
+
+    /// <summary>Returns the requested synthetic interfaces.</summary>
+    /// <param name="self">The synthetic dialog.</param>
+    /// <param name="id">The requested interface identifier.</param>
+    /// <param name="result">The returned interface.</param>
+    /// <returns>The query HRESULT.</returns>
+    [UnmanagedCallersOnly(CallConvs = [typeof(CallConvStdcall)])]
+    private static unsafe int Query(nint self, Guid* id, nint* result)
+    {
+        if (*id != new Guid("00000114-0000-0000-c000-000000000046") && *id != new Guid("d57c7288-d4ad-4768-be02-9d969532d960"))
+        {
+            *result = 0;
+            return unchecked((int)0x80004002);
+        }
+
+        *result = self;
+        return 0;
+    }
+
+    /// <summary>Releases a synthetic interface.</summary>
+    /// <param name="self">The synthetic interface.</param>
+    /// <returns>The synthetic reference count.</returns>
+    [UnmanagedCallersOnly(CallConvs = [typeof(CallConvStdcall)])]
+    private static uint Release(nint self) => 1;
+
+    /// <summary>Optionally mutates the selection before the results transaction begins.</summary>
+    /// <param name="self">The synthetic dialog.</param>
+    /// <param name="window">The returned window handle.</param>
+    /// <returns>A successful HRESULT.</returns>
+    [UnmanagedCallersOnly(CallConvs = [typeof(CallConvStdcall)])]
+    private static unsafe int GetWindow(nint self, nint* window)
+    {
+        var instance = (nint*)self;
+        instance[WindowIndex]++;
+        if (instance[MutateWindowIndex] != 0)
+        {
+            ((OpenFolderDialog)GCHandle.FromIntPtr(instance[HandleIndex]).Target!).FolderName = WindowName;
+        }
+
+        *window = 0;
+        return 0;
+    }
+
+    /// <summary>Reenters the model and returns either a result array or an error.</summary>
+    /// <param name="self">The synthetic dialog.</param>
+    /// <param name="items">The returned result array.</param>
+    /// <returns>The configured HRESULT.</returns>
+    [UnmanagedCallersOnly(CallConvs = [typeof(CallConvStdcall)])]
+    private static unsafe int GetResults(nint self, nint* items)
+    {
+        var instance = (nint*)self;
+        instance[ResultsIndex]++;
+        ((OpenFolderDialog)GCHandle.FromIntPtr(instance[HandleIndex]).Target!).FolderName = ReentrantName;
+        *items = instance[FailureIndex] == 0 ? self : 0;
+        return instance[FailureIndex] == 0 ? 0 : Failure;
+    }
+
+    /// <summary>Returns one selected item.</summary>
+    /// <param name="self">The synthetic array.</param>
+    /// <param name="count">The item count.</param>
+    /// <returns>A successful HRESULT.</returns>
+    [UnmanagedCallersOnly(CallConvs = [typeof(CallConvStdcall)])]
+    private static unsafe int GetCount(nint self, uint* count)
+    {
+        *count = 1;
+        return 0;
+    }
+
+    /// <summary>Returns the selected synthetic item.</summary>
+    /// <param name="self">The synthetic array.</param>
+    /// <param name="index">The selected index.</param>
+    /// <param name="item">The returned item.</param>
+    /// <returns>A successful HRESULT.</returns>
+    [UnmanagedCallersOnly(CallConvs = [typeof(CallConvStdcall)])]
+    private static unsafe int GetItem(nint self, uint index, nint* item)
+    {
+        *item = self;
+        return 0;
+    }
+
+    /// <summary>Returns the selected item's desktop-absolute parsing name.</summary>
+    /// <param name="self">The synthetic item.</param>
+    /// <param name="format">The requested name format.</param>
+    /// <param name="name">The allocated name.</param>
+    /// <returns>The result HRESULT.</returns>
+    [UnmanagedCallersOnly(CallConvs = [typeof(CallConvStdcall)])]
+    private static unsafe int GetName(nint self, uint format, nint* name)
+    {
+        if (format != 0x80028000)
+        {
+            return Failure;
+        }
+
+        *name = Marshal.StringToCoTaskMemUni(SelectedName);
+        return 0;
+    }
+}

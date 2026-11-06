@@ -19,6 +19,11 @@ selection, as WPF does, and ignores `GetWindow`'s preserved HRESULT. It resolves
 multi-select items before reading their parsing names. Synthetic COM tests cover these paths; uncommon Shell failure
 timing and complete native dialog parity remain unverified.
 
+The Windows callback snapshots the prior folder names after the window query and before retrieving Shell results. A
+failed result read or a `FolderOk` veto restores that snapshot even if result retrieval reenters and changes `FolderName`;
+an accepted selection remains published. Synthetic reentrant COM tests cover the ordering, but real Shell reentry has
+not been observed.
+
 Value serializer attribute discovery has an opt-in registration path that preserves explicitly registered value-type
 metadata and serializer constructors. A focused source-project fixture passes on Windows and under strict Linux Native
 AOT for selected type, string, property and changing-provider cases. Unregistered types require explicit registration;
