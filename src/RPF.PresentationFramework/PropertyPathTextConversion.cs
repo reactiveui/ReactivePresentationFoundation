@@ -202,7 +202,7 @@ internal static partial class PropertyPathTextConversion
     /// <param name="name">The property name.</param>
     /// <returns>The resolved accessor, or null.</returns>
     private static object FindAccessor(Type owner, string name) =>
-        (object)DependencyProperty.FromName(name, owner) ?? RPF.RuntimeTypeRegistry.GetPropertyPathProperty(owner, name);
+        (object)DependencyProperty.FromName(name, owner) ?? PropertyPathIndexedAccessor.Resolve(owner, name);
 
     /// <summary>Resolves a typed indexer argument while retaining unresolved context-free text.</summary>
     /// <param name="argument">The parsed argument.</param>

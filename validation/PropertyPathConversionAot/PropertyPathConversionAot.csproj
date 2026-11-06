@@ -12,6 +12,8 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../../src/RPF.PresentationFramework/PropertyPathValueConversion.cs" Link="Production/PropertyPathValueConversion.cs" />
+    <Compile Include="../../src/RPF.PresentationFramework/PropertyPathIndexedAccessor.cs" Link="Production/PropertyPathIndexedAccessor.cs" />
+    <Compile Include="../../src/RPF.PresentationFramework/IndexerPropertyInfo.cs" Link="Production/IndexerPropertyInfo.cs" />
     <Compile Include="../../src/RPF.System.Xaml/XamlRegisteredConverter.cs" Link="Production/XamlRegisteredConverter.cs" />
     <Compile Include="../../src/RPF.System.Xaml/IXamlRegisteredConverter.cs" Link="Production/IXamlRegisteredConverter.cs" />
     <Compile Include="../../src/RPF.WindowsBase/RuntimeTypeRegistry.cs" Link="Production/RuntimeTypeRegistry.cs" />
