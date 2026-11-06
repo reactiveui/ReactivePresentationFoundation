@@ -45,3 +45,9 @@ Without a callback, Windows uses the WPF-compatible certificate selector. On Lin
 Legacy RSA/SHA-1 signing and verification may be rejected by the host cryptographic policy, for example on Fedora.
 
 When trimming, applications using custom registered XML signature algorithms must retain the runtime registry and the algorithms' constructors. Package-signature Native AOT support is not established: a strict Native AOT publish failed.
+
+## Encrypted package detection
+
+`EncryptedPackageEnvelope.IsEncryptedPackageEnvelope` can inspect a file or a readable, seekable stream for the compound-file marker used by WPF. A positive result identifies the envelope structure; it does not prove that its contents are encrypted, valid, or readable. Stream detection leaves ownership of the stream with the caller.
+
+Envelope creation, opening, decryption, package properties and rights-management operations are not yet implemented.

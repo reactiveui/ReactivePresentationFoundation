@@ -392,7 +392,7 @@ Missing types: 53. Missing members (including on missing types): 983.
 Missing types: 2. Missing members (including on missing types): 26.
 
 ### System.IO.Packaging
-- `System.IO.Packaging.EncryptedPackageEnvelope` (class) - 19 members
+- `System.IO.Packaging.EncryptedPackageEnvelope` (class) - 19 members (partial: file and stream detection inspect the compound-file marker and data-space metadata; envelope creation, opening, package access, properties, disposal, and rights-management operations remain incomplete)
 - `System.IO.Packaging.RightsManagementInformation` (class) - 7 members
 
 ## System.Xaml.dll
