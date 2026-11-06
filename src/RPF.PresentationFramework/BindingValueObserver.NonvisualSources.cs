@@ -53,7 +53,7 @@ internal sealed partial class BindingValueObserver
     {
         if (source is INotifyPropertyChanged notifications)
         {
-            var listener = new NonvisualSourceSubscription(this, source, name, index, false);
+            var listener = new NonvisualSourceSubscription(this, source, name, index, false, accessor is BindingIndexerAccessor);
             _notificationSubscriptions[index] = listener;
             listener.RegisterNotification(notifications);
         }
@@ -86,6 +86,9 @@ internal sealed partial class BindingValueObserver
         /// <summary>Identifies the dependency-source token array.</summary>
         private readonly bool _dependency;
 
+        /// <summary>Whether this subscription observes WPF indexer notifications.</summary>
+        private readonly bool _indexer;
+
         /// <summary>A cached callback whose target contains only a weak relay reference.</summary>
         private readonly Action _queued;
 
@@ -101,8 +104,9 @@ internal sealed partial class BindingValueObserver
         /// <param name="name">The observed member.</param>
         /// <param name="index">The slot identity.</param>
         /// <param name="dependency">Whether the token observes a dependency property.</param>
+        /// <param name="indexer">Whether the token observes an indexer.</param>
         [SuppressMessage("StyleSharp", "SST2403", Justification = "The final assignment stores only a private weak-reference thunk; no callout or publication occurs before return.")]
-        internal NonvisualSourceSubscription(BindingValueObserver observer, object producer, string name, int index, bool dependency)
+        internal NonvisualSourceSubscription(BindingValueObserver observer, object producer, string name, int index, bool dependency, bool indexer = false)
         {
             _observer = new(observer);
             _dispatcher = new(observer._target.Dispatcher);
@@ -110,6 +114,7 @@ internal sealed partial class BindingValueObserver
             _name = name;
             _index = index;
             _dependency = dependency;
+            _indexer = indexer;
             _queued = new QueuedSourceChange(this).Invoke;
         }
 
@@ -179,7 +184,7 @@ internal sealed partial class BindingValueObserver
         /// <param name="args">The property notification.</param>
         private void PropertyChanged(object? sender, PropertyChangedEventArgs args)
         {
-            if (!string.IsNullOrEmpty(args.PropertyName) && args.PropertyName != _name)
+            if (!string.IsNullOrEmpty(args.PropertyName) && !string.Equals(args.PropertyName, _name, _indexer ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal))
             {
                 return;
             }

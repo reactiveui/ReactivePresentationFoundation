@@ -10,6 +10,7 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../ExternalTypes/ExternalTypes.csproj" />
+    <Compile Include="../../../src/RPF.System.Xaml/XamlStaticMemberRegistry.cs" Link="Production/XamlStaticMemberRegistry.cs" />
     <Compile Include="../../../src/RPF.WindowsBase/RuntimeTypeRegistry.cs" Link="Production/RuntimeTypeRegistry.cs" />
     <Compile Include="../../../src/RPF.WindowsBase/RuntimeTypeRegistration.cs" Link="Production/RuntimeTypeRegistration.cs" />
     <Compile Include="../../../src/RPF.WindowsBase/RuntimeTypeRegistrationException.cs" Link="Production/RuntimeTypeRegistrationException.cs" />

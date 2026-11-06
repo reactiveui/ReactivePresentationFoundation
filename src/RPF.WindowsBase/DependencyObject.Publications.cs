@@ -43,6 +43,37 @@ public partial class DependencyObject
         return history;
     }
 
+    /// <summary>Caches a projected expression base without publishing an effective value change.</summary>
+    /// <param name="property">The target property.</param>
+    /// <param name="value">The expression's cached raw value.</param>
+    /// <param name="expression">The current projected local expression.</param>
+    /// <param name="request">The request authorizing this cache.</param>
+    /// <param name="initialDefault">Whether to silently install the target's metadata default.</param>
+    /// <returns>Whether the expression still owned the cache after installation.</returns>
+    internal bool CachePendingExpressionValue(DependencyProperty property, object? value, Expression expression, ulong request, bool initialDefault)
+    {
+        if (IsSealed || !expression.IsValuePublicationCurrent(request) || !ReferenceEquals(ReadProjectedLocalExpression(property), expression))
+        {
+            return false;
+        }
+
+        var defaultValue = initialDefault ? property.GetMetadata(GetType()).ResolveDefault(this, property) : null;
+        if (IsSealed || !expression.IsValuePublicationCurrent(request) || !ReferenceEquals(ReadProjectedLocalExpression(property), expression))
+        {
+            return false;
+        }
+
+        var source = CaptureCurrentValueSource();
+        CommitExpressionBase(property, value, expression, false, source);
+        if (initialDefault)
+        {
+            UpdateAcceptedEntryCache(property, defaultValue);
+            GetPropertyStore().MaterializeValue(property.Storage, defaultValue);
+        }
+
+        return expression.IsValueRequestCurrent(request) && ReferenceEquals(ReadProjectedLocalExpression(property), expression);
+    }
+
     /// <summary>Finds the live publication delivering a target property notification.</summary>
     /// <param name="property">The target property.</param>
     /// <returns>The innermost matching publication identity, or null.</returns>
@@ -64,7 +95,8 @@ public partial class DependencyObject
     /// <param name="value">The prepared effective proposal.</param>
     /// <param name="publicationIdentity">The exact publication delivering the proposal.</param>
     /// <returns>A scope lasting through publication, or null when no expression handles the proposal.</returns>
-    internal virtual IDisposable? BeginPreparedTargetPublication(DependencyProperty property, object? value, object publicationIdentity) => null;
+    internal virtual IDisposable? BeginPreparedTargetPublication(DependencyProperty property, object? value, object publicationIdentity) =>
+        ReadLocalExpression(property)?.BeginPreparedTargetPublication(value, publicationIdentity);
 
     /// <summary>Begins an independent, never-reused effective publication attempt.</summary>
     /// <param name="property">The target identity.</param>

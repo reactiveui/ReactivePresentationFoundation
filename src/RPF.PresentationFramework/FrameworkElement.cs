@@ -571,7 +571,9 @@ public partial class FrameworkElement : UIElement
             RefreshResources(false);
         }
 
-        return base.GetValueCore(dp);
+        return _bindings.GetValueOrDefault(dp) is Data.BindingExpression binding && binding.TryGetSourceOnlyActivationValue(dp, out var pending)
+            ? pending!
+            : base.GetValueCore(dp);
     }
 
     /// <summary>Assigns a local value and replaces any dynamic resource expression.</summary>

@@ -28,6 +28,7 @@ public sealed partial class BindingValidationTests
             Source = source,
             Mode = BindingMode.OneWayToSource,
             UpdateSourceTrigger = UpdateSourceTrigger.Explicit,
+            FallbackValue = ValidDataErrorValue,
             ValidatesOnDataErrors = true,
             NotifyOnValidationError = true,
         });

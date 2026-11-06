@@ -14,6 +14,22 @@ namespace System.Windows;
 /// <summary>Performs bounded static text normalization without source traversal or binding evaluation.</summary>
 internal static partial class PropertyPathTextConversion
 {
+    /// <summary>Resolves a type through context services or bounded default namespaces.</summary>
+    /// <param name="name">The type name.</param>
+    /// <param name="context">The optional resolution context.</param>
+    /// <returns>The resolved type, or null.</returns>
+    internal static Type ResolveType(string name, ITypeDescriptorContext context)
+    {
+        if (context?.GetService(typeof(IXamlTypeResolver)) is IXamlTypeResolver resolver)
+        {
+            return resolver.Resolve(name);
+        }
+
+        return context is IValueSerializerContext serializerContext && ValueSerializer.GetSerializerFor(typeof(Type), serializerContext) is { } serializer
+            ? serializer.ConvertFromString(name, serializerContext) as Type
+            : ResolveDefaultType(name);
+    }
+
     /// <summary>Resolves static accessors and typed indexer values before committing normalized text.</summary>
     /// <param name="path">The structurally validated input path.</param>
     /// <param name="context">The optional type resolution context.</param>
@@ -32,10 +48,28 @@ internal static partial class PropertyPathTextConversion
         var normalized = new StringBuilder();
         foreach (var part in parts)
         {
+            if (part.Accessor is not null)
+            {
+                part.AccessorParameterIndex = parameters.Count;
+            }
+
             AppendPart(normalized, parameters, part);
         }
 
-        return parameters.Count == 0 ? path : PropertyPath.CreateNormalized(normalized.ToString(), parameters.ToArray());
+        return parameters.Count == 0 ? path : PropertyPath.CreateNormalized(normalized.ToString(), parameters.ToArray(), System.Windows.Data.BindingPathStep.FromParts(parts, path.Path.Trim()));
+    }
+
+    /// <summary>Resolves the default presentation namespace against loaded assemblies.</summary>
+    /// <param name="name">The unqualified name.</param>
+    /// <returns>The matching type, if available.</returns>
+    private static Type ResolveDefaultType(string name)
+    {
+        var presentationCore = typeof(UIElement).Assembly;
+        var windowsBase = typeof(DependencyObject).Assembly;
+        var result = PropertyPathDefaultTypeResolver.Resolve(name, AppDomain.CurrentDomain.GetAssemblies());
+        GC.KeepAlive(presentationCore);
+        GC.KeepAlive(windowsBase);
+        return result;
     }
 
     /// <summary>Resolves one property's accessor or one indexer's arguments.</summary>
@@ -175,28 +209,6 @@ internal static partial class PropertyPathTextConversion
         parameters.Add(value);
     }
 
-    /// <summary>Resolves a type through context services or bounded default namespaces.</summary>
-    /// <param name="name">The type name.</param>
-    /// <param name="context">The optional resolution context.</param>
-    /// <returns>The resolved type, or null.</returns>
-    private static Type ResolveType(string name, ITypeDescriptorContext context)
-    {
-        if (context?.GetService(typeof(IXamlTypeResolver)) is IXamlTypeResolver resolver)
-        {
-            return resolver.Resolve(name);
-        }
-
-        if (context is IValueSerializerContext serializerContext && ValueSerializer.GetSerializerFor(typeof(Type), serializerContext) is { } serializer)
-        {
-            return serializer.ConvertFromString(name, serializerContext) as Type;
-        }
-
-        // Bounded default WPF namespaces; arbitrary CLR namespaces require context services.
-        var assembly = typeof(PropertyPath).Assembly;
-        return assembly.GetType($"System.Windows.{name}") ?? assembly.GetType($"System.Windows.Controls.{name}") ??
-            typeof(DependencyObject).Assembly.GetType($"System.Windows.{name}");
-    }
-
     /// <summary>Finds a public dependency property identity or reflection property.</summary>
     /// <param name="owner">The property owner type.</param>
     /// <param name="name">The property name.</param>
@@ -209,6 +221,7 @@ internal static partial class PropertyPathTextConversion
     /// <param name="context">The optional resolution context.</param>
     private static void ResolveArgument(Argument argument, ITypeDescriptorContext context)
     {
+        argument.IsResolved = true;
         if (string.IsNullOrEmpty(argument.Prefix))
         {
             return;
@@ -254,6 +267,7 @@ internal static partial class PropertyPathTextConversion
         if (type == typeof(string))
         {
             argument.TypedValue = text;
+            argument.ResolvedType = type;
             return;
         }
 
@@ -265,6 +279,7 @@ internal static partial class PropertyPathTextConversion
 
         if (argument.TypedValue is not null)
         {
+            argument.ResolvedType = type;
             return;
         }
 

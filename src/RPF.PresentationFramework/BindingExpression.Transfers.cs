@@ -59,7 +59,7 @@ public sealed partial class BindingExpression
             _transferStatus = BindingStatus.Active;
         }
 
-        UpdateSourceCore(GetTargetValue(), retransfer: true);
+        UpdateSourceCore(GetSourceWriteProposal(), retransfer: true);
     }
 
     /// <summary>Runs source validation against an admitted target proposal.</summary>
@@ -67,6 +67,11 @@ public sealed partial class BindingExpression
     /// <param name="retransfer">Whether to retransfer the accepted source after writing.</param>
     private void UpdateSourceCore(object? value, bool retransfer)
     {
+        if (!retransfer)
+        {
+            value = NormalizeRawTargetNull(value);
+        }
+
         if (_transferStatus == BindingStatus.UpdateSourceError)
         {
             _transferStatus = BindingStatus.Active;
@@ -192,11 +197,14 @@ public sealed partial class BindingExpression
         var culture = ParentBinding.ConverterCulture ?? Globalization.CultureInfo.CurrentCulture;
         var rawValue = value;
         value = ParentBinding.Converter is { } converter
-            ? converter.ConvertBack(value, _source.ValueType, ParentBinding.ConverterParameter, culture)
-            : DefaultValueConverter.ConvertBack(value, _source.ValueType, culture);
-        if (NeedsDefaultConversion(value, _source.ValueType))
+            ? ConvertApplicationProposedValue(converter, value, culture)
+            : ConvertDefaultOrNullProposedValue(value, culture);
+
+        if (RequiresSourceConversion(value))
         {
-            value = DefaultValueConverter.ConvertBack(value, _source.ValueType, culture);
+            value = ParentBinding.Converter is not null
+                ? ConvertDynamically(value!, _source.ValueType, culture, back: true)
+                : DefaultValueConverter.ConvertBack(value, _source.ValueType, culture);
         }
 
         if (ReferenceEquals(value, DependencyProperty.UnsetValue) && ValidationError is null)
@@ -209,6 +217,70 @@ public sealed partial class BindingExpression
         }
 
         return value;
+    }
+
+    /// <summary>Runs application conversion and applies the source type's null policy.</summary>
+    /// <param name="converter">The application converter.</param>
+    /// <param name="value">The target value.</param>
+    /// <param name="culture">The conversion culture.</param>
+    /// <returns>The proposed value or a transfer sentinel.</returns>
+    private object? ConvertApplicationProposedValue(IValueConverter converter, object? value, Globalization.CultureInfo culture)
+    {
+        value = converter.ConvertBack(value, _source.ValueType, ParentBinding.ConverterParameter, culture);
+        if (IsDetached)
+        {
+            return Binding.DoNothing;
+        }
+
+        if (RequiresSourceConversion(value))
+        {
+            _ = EnsureDynamicConverter();
+        }
+
+        return NormalizeApplicationSourceNull(value);
+    }
+
+    /// <summary>Checks whether a proposed value needs implicit source-type conversion.</summary>
+    /// <param name="value">The proposed source value.</param>
+    /// <returns>Whether a converter is needed.</returns>
+    private bool RequiresSourceConversion(object? value) =>
+        NeedsDefaultConversion(value, _source.ValueType) && !(ReferenceEquals(value, DBNull.Value) && _source.AcceptsDatabaseNull);
+
+    /// <summary>Maps null-like application results to the source's supported null representation.</summary>
+    /// <param name="value">The application-converter result.</param>
+    /// <returns>The source null, original value, or unavailable sentinel.</returns>
+    private object? NormalizeApplicationSourceNull(object? value)
+    {
+        if (!BindingNullValue.IsNull(value) || (value is not null && _source.ValueType.IsInstanceOfType(value)))
+        {
+            return value;
+        }
+
+        return _source.AcceptsDatabaseNull ? DBNull.Value : BindingNullValue.ForType(_source.ValueType);
+    }
+
+    /// <summary>Normalizes null-like values before invoking a default reverse converter.</summary>
+    /// <param name="value">The proposed target value.</param>
+    /// <param name="culture">The conversion culture.</param>
+    /// <returns>The normalized null or converted value.</returns>
+    private object? ConvertDefaultOrNullProposedValue(object? value, Globalization.CultureInfo culture) =>
+        BindingNullValue.IsNull(value) ? NormalizeApplicationSourceNull(value) : ConvertDefaultProposedValue(value, culture);
+
+    /// <summary>Applies the default reverse converter and publishes noncritical application exceptions.</summary>
+    /// <param name="value">The proposed target value.</param>
+    /// <param name="culture">The conversion culture.</param>
+    /// <returns>The converted value or unavailable sentinel.</returns>
+    private object? ConvertDefaultProposedValue(object? value, Globalization.CultureInfo culture)
+    {
+        try
+        {
+            return ConvertWithDefaultPlan(value, _source.ValueType, culture, back: true);
+        }
+        catch (Exception exception) when (exception is not RPF.RuntimeTypeRegistrationException && !IsCriticalException(exception))
+        {
+            PublishExceptionValidationError(exception);
+            return DependencyProperty.UnsetValue;
+        }
     }
 
     /// <summary>Checks transfer sentinels and expression lifetime before a source write.</summary>
@@ -232,6 +304,7 @@ public sealed partial class BindingExpression
         try
         {
             _source.SetValue(value);
+            _criticalSourceSetterFailure = false;
             return true;
         }
         catch (Exception exception) when (!IsCriticalException(exception))
@@ -244,16 +317,22 @@ public sealed partial class BindingExpression
 
             return false;
         }
+        catch
+        {
+            _criticalSourceSetterFailure = true;
+            throw;
+        }
     }
 
     /// <summary>Copies the already resolved source value to the target.</summary>
     /// <param name="refreshSource">Whether to resolve the source before transfer.</param>
     /// <param name="parentRequest">The optional request already captured by context refresh.</param>
     /// <param name="sourceRead">The optional authority captured around an earlier source read.</param>
-    private void TransferTargetValue(bool refreshSource = false, ulong? parentRequest = null, (bool Current, ulong Revision)? sourceRead = null)
+    /// <param name="allowSourceOnly">Whether an explicit target update may read a source-only binding.</param>
+    private void TransferTargetValue(bool refreshSource = false, ulong? parentRequest = null, (bool Current, ulong Revision)? sourceRead = null, bool allowSourceOnly = false)
     {
         Target.VerifyAccess();
-        if (IsDetached || _updating || _mode == BindingMode.OneWayToSource)
+        if (IsDetached || _updating || (_mode == BindingMode.OneWayToSource && !allowSourceOnly))
         {
             return;
         }
@@ -344,6 +423,7 @@ public sealed partial class BindingExpression
         var priorityRequest = _priorityOwner?.CaptureValueRequestState();
         var (sourceValue, sourceAuthority) = ReadTargetSourceValue(refreshSource, request, sourceRead);
         var hasPathError = _source.HasPathError;
+        RecordGetterRecovery(hasPathError, sourceValue);
         RecordSourcePathStatus(hasPathError, request, priorityRequest);
         if (!PrepareTargetTransferValidation(request))
         {
@@ -376,7 +456,25 @@ public sealed partial class BindingExpression
             return;
         }
 
+        if (CacheFailedVisualTargetValue(value, request))
+        {
+            return;
+        }
+
         CompleteTargetTransfer(value, sourceValue, request, skipUnchanged);
+    }
+
+    /// <summary>Marks a pending initial getter as recovered when a real source value is read.</summary>
+    /// <param name="hasPathError">Whether source resolution failed.</param>
+    /// <param name="sourceValue">The resolved source value.</param>
+    private void RecordGetterRecovery(bool hasPathError, object? sourceValue)
+    {
+        if (hasPathError || ReferenceEquals(sourceValue, DependencyProperty.UnsetValue))
+        {
+            return;
+        }
+
+        _failedGetterAwaitingRead = false;
     }
 
     /// <summary>Records whether a nested initial transfer produced a target proposal.</summary>

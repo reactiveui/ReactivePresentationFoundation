@@ -15,7 +15,7 @@ namespace RPF;
 /// types explicitly when they originate in assemblies built without the RPF generator. Registration does
 /// not run the registered type's static constructor. Ordinary applications retain TypeDescriptor discovery.
 /// </remarks>
-public static class RuntimeTypeRegistry
+public static partial class RuntimeTypeRegistry
 {
     /// <summary>Retains lazy initializer delegates without executing them under a registry lock.</summary>
     private static readonly ConcurrentDictionary<Type, Action> Initializers = new();
@@ -26,9 +26,16 @@ public static class RuntimeTypeRegistry
     /// <summary>Retains public CLR property and field metadata for registered binding types.</summary>
     private static readonly ConcurrentDictionary<Type, PropertyLookupType> PropertyLookupTypes = new();
 
+    /// <summary>Indexes explicitly retained type names by their defining assembly.</summary>
+    private static readonly ConditionalWeakTable<Assembly, ConcurrentDictionary<string, Type>> TypeNames = new();
+
+    /// <summary>Keeps the provider lifecycle callback alive while this assembly is loaded.</summary>
+    private static readonly Action<Type> ProviderRegistrationHook = EnsureRegisteredConverterProvider;
+
     /// <summary>Registers the bounded built-in conversion set only when reflection is unavailable.</summary>
     static RuntimeTypeRegistry()
     {
+        System.Xaml.XamlRegisteredConverter.SetProviderRegistrationHook(ProviderRegistrationHook);
         if (ReflectionFallbackEnabled)
         {
             return;
@@ -83,6 +90,35 @@ public static class RuntimeTypeRegistry
         ArgumentNullException.ThrowIfNull(type);
         ArgumentNullException.ThrowIfNull(initializer);
         _ = Initializers.TryAdd(type, initializer);
+        RegisterTypeName(type);
+    }
+
+    /// <summary>Registers a runtime type for assembly-qualified, registered-only name lookup.</summary>
+    /// <param name="type">The type whose runtime name will be available.</param>
+    /// <remarks>This does not preserve members, register converters, or run the type initializer.</remarks>
+    public static void RegisterTypeName(Type type)
+    {
+        ArgumentNullException.ThrowIfNull(type);
+        if (type.FullName is not { } name)
+        {
+            return;
+        }
+
+        var names = TypeNames.GetValue(type.Assembly, static _ => new(StringComparer.Ordinal));
+        _ = names.TryAdd(name, type);
+    }
+
+    /// <summary>Finds an explicitly registered type in its exact defining assembly.</summary>
+    /// <param name="assembly">The defining assembly.</param>
+    /// <param name="fullName">The case-sensitive runtime full name.</param>
+    /// <param name="type">The registered type, when found.</param>
+    /// <returns>Whether a matching type was registered.</returns>
+    public static bool TryGetRegisteredType(Assembly assembly, string fullName, [NotNullWhen(true)] out Type? type)
+    {
+        ArgumentNullException.ThrowIfNull(assembly);
+        ArgumentNullException.ThrowIfNull(fullName);
+        type = TypeNames.TryGetValue(assembly, out var names) && names.TryGetValue(fullName, out var found) ? found : null;
+        return type is not null;
     }
 
     /// <summary>Runs an owner's static constructor at the normal WPF lookup point.</summary>
@@ -171,7 +207,9 @@ public static class RuntimeTypeRegistry
         [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties | DynamicallyAccessedMemberTypes.PublicFields)] Type type)
     {
         ArgumentNullException.ThrowIfNull(type);
+        XamlStaticMemberRegistry.Register(type);
         _ = PropertyLookupTypes.TryAdd(type, new(type));
+        RegisterTypeName(type);
     }
 
     /// <summary>Looks up a public CLR property using the supported discovery path.</summary>
@@ -217,6 +255,15 @@ public static class RuntimeTypeRegistry
             ? GetPublicStaticFieldWithReflection(type, name)
             : GetPropertyLookupType(type).Type.GetField(name, BindingFlags.Public | BindingFlags.Static | BindingFlags.FlattenHierarchy);
 
+    /// <summary>Looks up a public static property, including inherited properties.</summary>
+    /// <param name="type">The exact runtime type.</param>
+    /// <param name="name">The case-sensitive property name.</param>
+    /// <returns>The reflected property, or null if it is absent.</returns>
+    internal static PropertyInfo? GetPublicStaticProperty(Type type, string name) =>
+        ReflectionFallbackEnabled
+            ? GetPublicStaticPropertyWithReflection(type, name)
+            : GetPropertyLookupType(type).Type.GetProperty(name, BindingFlags.Public | BindingFlags.Static | BindingFlags.FlattenHierarchy);
+
     /// <summary>Resolves a CLR property using WPF property-path lookup rules.</summary>
     /// <param name="type">The property owner.</param>
     /// <param name="name">The case-sensitive property name.</param>
@@ -229,9 +276,17 @@ public static class RuntimeTypeRegistry
     /// <summary>Retains the registered conversion type's public parsing methods.</summary>
     /// <param name="type">The type with preserved public methods.</param>
     /// <param name="registerProvider">Registers the type with the current TypeDescriptor provider.</param>
-    internal static void RegisterParsingType([DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicMethods)] Type type, Action registerProvider)
+    internal static void RegisterParsingType([DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicMethods)] Type type, Action<TypeDescriptionProvider> registerProvider)
     {
         _ = ConversionTypes.TryAdd(type, new(type, registerProvider));
+    }
+
+    /// <summary>Restores an RPF-registered type's current provider without requiring RPF registration for other types.</summary>
+    /// <param name="type">The type whose current provider is about to supply a converter.</param>
+    private static void EnsureRegisteredConverterProvider(Type type)
+    {
+        _ = ConversionTypes.TryGetValue(type, out var registration);
+        registration?.EnsureProviderRegistered();
     }
 
     /// <summary>Performs legacy CLR property discovery when reflection fallback is enabled.</summary>
@@ -248,6 +303,14 @@ public static class RuntimeTypeRegistry
     [RequiresUnreferencedCode("CLR field lookup requires preserved public fields.")]
     private static FieldInfo? GetPublicStaticFieldWithReflection(Type type, string name) =>
         type.GetField(name, BindingFlags.Public | BindingFlags.Static | BindingFlags.FlattenHierarchy);
+
+    /// <summary>Performs legacy CLR static property discovery when reflection fallback is enabled.</summary>
+    /// <param name="type">The runtime type.</param>
+    /// <param name="name">The property name.</param>
+    /// <returns>The property, or null.</returns>
+    [RequiresUnreferencedCode("CLR property lookup requires preserved public properties.")]
+    private static PropertyInfo? GetPublicStaticPropertyWithReflection(Type type, string name) =>
+        type.GetProperty(name, BindingFlags.Public | BindingFlags.Static | BindingFlags.FlattenHierarchy);
 
     /// <summary>Performs property-path lookup through unrestricted reflection.</summary>
     /// <param name="type">The property owner.</param>
@@ -308,7 +371,7 @@ public static class RuntimeTypeRegistry
     /// <summary>Stores annotated type metadata without losing the public-method preservation contract.</summary>
     /// <param name="type">The preserved conversion type.</param>
     /// <param name="registerProvider">Registers with the current type provider.</param>
-    private sealed class ConversionType([DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicMethods)] Type type, Action registerProvider)
+    private sealed class ConversionType([DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicMethods)] Type type, Action<TypeDescriptionProvider> registerProvider)
     {
         /// <summary>Tracks registrations currently being checked on this thread.</summary>
         [ThreadStatic]
@@ -333,7 +396,7 @@ public static class RuntimeTypeRegistry
                 var provider = instance is null ? TypeDescriptor.GetProvider(Type) : TypeDescriptor.GetProvider(instance);
                 if (!provider.IsRegisteredType(Type))
                 {
-                    registerProvider();
+                    registerProvider(provider);
                 }
             }
             finally

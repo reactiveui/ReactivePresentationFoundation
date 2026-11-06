@@ -368,6 +368,11 @@ public partial class DependencyObject : DispatcherObject
     /// <returns>The expression represented by the local slot.</returns>
     internal virtual Expression? ReadProjectedLocalExpression(DependencyProperty property) => ReadLocalExpression(property);
 
+    /// <summary>Accepts a prepared projected expression identity at the raw commit boundary.</summary>
+    /// <param name="property">The target property.</param>
+    /// <param name="expression">The expression whose invalidation was prepared.</param>
+    internal virtual void AcceptPreparedExpressionIdentity(DependencyProperty property, Expression expression) { }
+
     /// <summary>Captures expression identities maintained outside the raw local dictionary.</summary>
     /// <returns>A callback-free snapshot, or null when raw local slots already contain every expression.</returns>
     internal virtual Dictionary<DependencyProperty, Expression>? CaptureProjectedLocalExpressions() => null;

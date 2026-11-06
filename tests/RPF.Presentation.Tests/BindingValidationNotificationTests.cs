@@ -313,6 +313,7 @@ public sealed partial class BindingValidationTests
         {
             Source = holder,
             Mode = BindingMode.OneWayToSource,
+            FallbackValue = initialChild,
         });
 
         await Assert.That(owner.Value).IsEqualTo("next");

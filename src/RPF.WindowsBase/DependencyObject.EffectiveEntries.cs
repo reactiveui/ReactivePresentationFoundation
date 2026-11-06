@@ -185,6 +185,7 @@ public partial class DependencyObject
         ValuePublicationPhase? admittedPhase = null)
     {
         CaptureDetachedInheritedChildBoundary(property);
+        var prepared = PrepareExpressionInvalidation(property, invalidate, out var invalidatedExpression);
         using var ownedPhase = BeginOwnedValuePublication(property, admittedPhase);
         var phase = admittedPhase ?? ownedPhase!;
         if (!CanUseAdmittedPublication(property, admittedPhase))
@@ -192,6 +193,56 @@ public partial class DependencyObject
             return;
         }
 
+        using var pendingInvalidation = invalidatedExpression?.BeginTargetInvalidation(phase, prepared.HasValue);
+        SetAdmittedValueCore(property, value, current, recoerce, validate, invalidate, (phase, prepared, invalidatedExpression));
+        CompleteInvalidatedExpression(property, phase, invalidatedExpression);
+    }
+
+    /// <summary>Captures a pending expression proposal before its converter can reenter the target.</summary>
+    /// <param name="property">The target property.</param>
+    /// <param name="invalidate">Whether this is an explicit invalidation.</param>
+    /// <param name="expression">The expression selected for invalidation.</param>
+    /// <returns>The prepared raw value and its previous effective history, if applicable.</returns>
+    private (bool HasValue, object? Value, object? Previous) PrepareExpressionInvalidation(DependencyProperty property, bool invalidate, out Expression? expression)
+    {
+        expression = invalidate ? ReadProjectedLocalExpression(property) : null;
+        return expression is not null && expression.TryPrepareTargetInvalidation(out var value, out var previous)
+            ? (true, value, previous)
+            : default;
+    }
+
+    /// <summary>Completes the invalidation only while the original phase remains current.</summary>
+    /// <param name="property">The target property.</param>
+    /// <param name="phase">The exact publication phase.</param>
+    /// <param name="expression">The captured expression.</param>
+    private void CompleteInvalidatedExpression(DependencyProperty property, ValuePublicationPhase phase, Expression? expression)
+    {
+        if (!phase.IsCurrent(this, property))
+        {
+            return;
+        }
+
+        expression?.CompleteTargetInvalidation();
+    }
+
+    /// <summary>Prepares and publishes one admitted value candidate.</summary>
+    /// <param name="property">The target property.</param>
+    /// <param name="value">The proposed value.</param>
+    /// <param name="current">Whether the proposal modifies the current value.</param>
+    /// <param name="recoerce">Whether the value should be recoerced.</param>
+    /// <param name="validate">Whether the current input needs validation.</param>
+    /// <param name="invalidate">Whether the current input is invalidated.</param>
+    /// <param name="context">The admitted publication phase and pending expression proposal.</param>
+    private void SetAdmittedValueCore(
+        DependencyProperty property,
+        object? value,
+        bool current,
+        bool recoerce,
+        bool validate,
+        bool invalidate,
+        (ValuePublicationPhase Phase, (bool HasValue, object? Value, object? Previous) Prepared, Expression? Expression) context)
+    {
+        var (phase, prepared, expression) = context;
         var candidate = new EffectiveValueCandidate(current, value)
         {
             BaseReference = recoerce ? ReadCurrentValueModifier(property)?.Coerced?.BaseReference : null,
@@ -202,6 +253,7 @@ public partial class DependencyObject
             InvalidatesCurrent = invalidate,
             Source = CaptureCurrentValueSource(),
             HasCurrentInput = validate,
+            PreparedExpression = prepared.HasValue ? expression : null,
         };
         phase.Candidate = candidate;
         phase.IsPreparingCandidate = false;
@@ -214,7 +266,7 @@ public partial class DependencyObject
 
             InvalidateExpressionValueRequest(property, ExpressionValuePriority.Local, !current);
             InvalidateInheritedValueRequest(property);
-            candidate.RawBase = ResolveAdmittedCandidateBase(property, value, candidate, phase);
+            candidate.RawBase = ResolvePreparedInvalidationBase(property, value, candidate, phase, prepared);
             AdjudicateInheritedCandidateSource(candidate, phase);
 
             if (recoerce)
@@ -224,7 +276,7 @@ public partial class DependencyObject
 
             PrepareCachedAnimationInput(property, candidate, recoerce);
 
-            var previous = ReadCandidatePrevious(property, phase, candidate);
+            var previous = prepared.HasValue ? prepared.Previous : ReadCandidatePrevious(property, phase, candidate);
             UpdateEffectiveValue(property, value, previous, new(Phase: phase));
         }
         finally
@@ -233,6 +285,32 @@ public partial class DependencyObject
             phase.IsPreparingCandidate = false;
             ReleaseLocalExpression(candidate.RetiredExpression);
         }
+    }
+
+    /// <summary>Selects a prepared fallback as the raw local base of its invalidation.</summary>
+    /// <param name="property">The target property.</param>
+    /// <param name="value">The ordinary admitted value.</param>
+    /// <param name="candidate">The current raw candidate.</param>
+    /// <param name="phase">The publication phase.</param>
+    /// <param name="prepared">The prepared fallback and history.</param>
+    /// <returns>The selected raw base.</returns>
+    private object? ResolvePreparedInvalidationBase(
+        DependencyProperty property,
+        object? value,
+        EffectiveValueCandidate candidate,
+        ValuePublicationPhase phase,
+        (bool HasValue, object? Value, object? Previous) prepared)
+    {
+        if (!prepared.HasValue)
+        {
+            return ResolveAdmittedCandidateBase(property, value, candidate, phase);
+        }
+
+        candidate.HadLocalSource = true;
+        candidate.LocalSource = prepared.Value;
+        candidate.Origin = CurrentValueOrigin.Local;
+        phase.ResolvedSource = new(BaseValueSourceInternal.Local, true);
+        return prepared.Value;
     }
 
     /// <summary>Selects the accepted animation slot for current assignment and recoercion.</summary>
@@ -351,6 +429,7 @@ public partial class DependencyObject
             value);
         var replacement = ComposeEffectiveEntry(candidate, value, entry);
         AcceptCandidateRawSource(property, storage, candidate);
+        AcceptCandidatePreparedExpression(property, candidate);
         storage.AcceptedEntries[property] = entry;
         if (replacement is null)
         {
@@ -368,6 +447,19 @@ public partial class DependencyObject
 
         PublishAcceptedStorage(storage, frozenReplacement, frozenStored);
         InvalidateOlderValuePublications(property, phase);
+    }
+
+    /// <summary>Accepts a prepared projected expression alongside its raw base.</summary>
+    /// <param name="property">The target property.</param>
+    /// <param name="candidate">The prepared candidate.</param>
+    private void AcceptCandidatePreparedExpression(DependencyProperty property, EffectiveValueCandidate candidate)
+    {
+        if (candidate.PreparedExpression is not { } expression)
+        {
+            return;
+        }
+
+        AcceptPreparedExpressionIdentity(property, expression);
     }
 
     /// <summary>Accepts independent animated metadata composition without changing expression preparation authority.</summary>
@@ -679,7 +771,7 @@ public partial class DependencyObject
             return value;
         }
 
-        StageResolvedValueSource(property, BaseValueSourceInternal.Local);
+        StageResolvedValueSource(property, BaseValueSourceInternal.Local, ReadProjectedLocalExpression(property) is not null);
         return candidate.LocalSource;
     }
 
@@ -1054,6 +1146,9 @@ public partial class DependencyObject
 
         /// <summary>Gets or sets the expression retired by actual local acceptance.</summary>
         internal Expression? RetiredExpression { get; set; }
+
+        /// <summary>Gets or sets the projected expression whose prepared value is being accepted.</summary>
+        internal Expression? PreparedExpression { get; set; }
     }
 
     /// <summary>Owns raw source and genuine current identity independently of effective coercion.</summary>

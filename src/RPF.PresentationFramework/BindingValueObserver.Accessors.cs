@@ -26,6 +26,7 @@ internal sealed partial class BindingValueObserver
     private static Type GetAccessorType(object? accessor) => accessor switch
     {
         DependencyProperty property => property.PropertyType,
+        BindingIndexerAccessor property => property.ValueType,
         Reflection.PropertyInfo property => property.PropertyType,
         PropertyDescriptor property => property.PropertyType,
         _ => typeof(object),
@@ -37,6 +38,7 @@ internal sealed partial class BindingValueObserver
     private static string? GetAccessorName(object? accessor) => accessor switch
     {
         DependencyProperty property => property.Name,
+        BindingIndexerAccessor => Binding.IndexerName,
         Reflection.PropertyInfo property => property.Name,
         PropertyDescriptor property => property.Name,
         _ => null,
@@ -49,6 +51,7 @@ internal sealed partial class BindingValueObserver
     private static object? GetAccessorValue(object accessor, object owner) => accessor switch
     {
         DependencyProperty property => ((DependencyObject)owner).GetValue(property),
+        BindingIndexerAccessor property => property.TryGetValue(owner, out var value) ? value : DependencyProperty.UnsetValue,
         Reflection.PropertyInfo property => property.GetValue(owner),
         PropertyDescriptor property => property.GetValue(owner),
         _ => DependencyProperty.UnsetValue,
@@ -58,7 +61,8 @@ internal sealed partial class BindingValueObserver
     /// <param name="accessor">The exact resolved accessor.</param>
     /// <param name="owner">The runtime owner.</param>
     /// <param name="value">The source value.</param>
-    private static void SetAccessorValue(object accessor, object owner, object? value)
+    /// <param name="direct">Whether WPF uses a direct named CLR property setter.</param>
+    private static void SetAccessorValue(object accessor, object owner, object? value, bool direct)
     {
         if (accessor is DependencyProperty dependency)
         {
@@ -68,7 +72,13 @@ internal sealed partial class BindingValueObserver
 
         if (accessor is Reflection.PropertyInfo property)
         {
-            property.SetValue(owner, value);
+            property.SetValue(owner, value, direct ? Reflection.BindingFlags.DoNotWrapExceptions : Reflection.BindingFlags.Default, null, null, null);
+            return;
+        }
+
+        if (accessor is BindingIndexerAccessor indexer)
+        {
+            indexer.SetValue(owner, value);
             return;
         }
 
@@ -120,6 +130,7 @@ internal sealed partial class BindingValueObserver
         var readOnly = accessor switch
         {
             DependencyProperty property => property.ReadOnly,
+            BindingIndexerAccessor { Property: { } property } => IsReadOnly(property),
             PropertyDescriptor property => property.IsReadOnly,
             Reflection.PropertyInfo property => IsReadOnly(property),
             _ => false,
@@ -130,7 +141,8 @@ internal sealed partial class BindingValueObserver
             return;
         }
 
-        throw new InvalidOperationException($"A TwoWay or OneWayToSource binding cannot write to the read-only property '{GetAccessorName(accessor)}' on type '{owner.GetType()}'.");
+        var name = accessor is BindingIndexerAccessor { Property: { } indexer } ? indexer.Name : GetAccessorName(accessor);
+        throw new InvalidOperationException($"A TwoWay or OneWayToSource binding cannot write to the read-only property '{name}' on type '{owner.GetType()}'.");
     }
 
     /// <summary>Validates the final write accessor while preserving reentrant source authority.</summary>
@@ -178,7 +190,7 @@ internal sealed partial class BindingValueObserver
     {
         var key = (ownerType, name);
         ref var resolved = ref Runtime.InteropServices.CollectionsMarshal.GetValueRefOrAddDefault(_properties, key, out _);
-        resolved ??= RPF.RuntimeTypeRegistry.GetPublicProperty(ownerType, name);
+        resolved ??= PropertyPathIndexedAccessor.Resolve(ownerType, name);
         return resolved;
     }
 

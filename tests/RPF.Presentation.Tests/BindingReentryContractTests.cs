@@ -65,11 +65,19 @@ public sealed class BindingReentryContractTests
         var expression = target.SetBinding(TextBlock.TextProperty, definition);
         var subscribed = leaf.Subscribers;
         root.OnRead = () => BindingOperations.ClearBinding(target, TextBlock.TextProperty);
-        ((BindingExpression)expression).Refresh();
+        if (mode == BindingMode.OneWayToSource)
+        {
+            expression.UpdateTarget();
+        }
+        else
+        {
+            ((BindingExpression)expression).Refresh();
+        }
+
         var retained = leaf.Subscribers;
         var value = target.Text;
         expression.Dispose();
-        await Assert.That(subscribed).IsEqualTo(1);
+        await Assert.That(subscribed).IsEqualTo(mode == BindingMode.OneWayToSource ? 0 : 1);
         await Assert.That(retained).IsEqualTo(0);
         await Assert.That(leaf.Subscribers).IsEqualTo(0);
         await Assert.That(value).IsEqualTo(string.Empty);

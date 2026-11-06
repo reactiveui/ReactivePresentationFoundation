@@ -30,6 +30,15 @@ public abstract class BindingExpressionBase : Expression, IWeakEventListener, ID
     /// <summary>Distinguishes explicit collection membership from inherited membership.</summary>
     private bool _explicitBindingGroup;
 
+    /// <summary>Tracks whether the effective replacement has been determined.</summary>
+    private bool _targetNullValueInitialized;
+
+    /// <summary>Prevents source activation during a reentrant replacement conversion.</summary>
+    private bool _initializingTargetNullValue;
+
+    /// <summary>Stores the converted replacement for this expression.</summary>
+    private object? _effectiveTargetNullValue = DependencyProperty.UnsetValue;
+
     /// <summary>Initializes a new instance of the <see cref="BindingExpressionBase"/> class.</summary>
     /// <param name="target">The target element.</param>
     /// <param name="property">The target dependency property, or null for the CLR-property extension.</param>
@@ -74,6 +83,12 @@ public abstract class BindingExpressionBase : Expression, IWeakEventListener, ID
 
     /// <summary>Gets the target element supplying the source-resolution context.</summary>
     internal FrameworkElement TargetElement => (FrameworkElement)ExpressionTarget;
+
+    /// <summary>Gets the per-expression converted null replacement.</summary>
+    internal object? EffectiveTargetNullValue => _effectiveTargetNullValue;
+
+    /// <summary>Gets whether an application converter is determining the replacement.</summary>
+    internal bool IsInitializingTargetNullValue => _initializingTargetNullValue;
 
     /// <summary>Gets the root expression that owns binding-group membership.</summary>
     internal virtual BindingExpressionBase RootBindingExpression => this;
@@ -127,6 +142,49 @@ public abstract class BindingExpressionBase : Expression, IWeakEventListener, ID
         Target.VerifyAccess();
         Dispose(true);
         GC.SuppressFinalize(this);
+    }
+
+    /// <summary>Determines the effective replacement before activating the source.</summary>
+    /// <param name="declaredValue">The declaration inherited from the binding hierarchy.</param>
+    /// <returns>Whether initialization has completed.</returns>
+    internal bool InitializeTargetNullValue(object? declaredValue)
+    {
+        if (_targetNullValueInitialized)
+        {
+            return true;
+        }
+
+        if (_initializingTargetNullValue)
+        {
+            return false;
+        }
+
+        _initializingTargetNullValue = true;
+        try
+        {
+            InitializeTargetNullValueCore(declaredValue);
+            _targetNullValueInitialized = true;
+            return true;
+        }
+        finally
+        {
+            _initializingTargetNullValue = false;
+        }
+    }
+
+    /// <summary>Maps a proposed target replacement to the raw null value.</summary>
+    /// <param name="value">The proposed value.</param>
+    /// <returns>The normalized value.</returns>
+    internal object? NormalizeRawTargetNull(object? value)
+    {
+        try
+        {
+            return !ReferenceEquals(EffectiveTargetNullValue, DependencyProperty.UnsetValue) && Equals(value, EffectiveTargetNullValue) ? null : value;
+        }
+        catch (InvalidCastException)
+        {
+            return value;
+        }
     }
 
     /// <summary>Updates target error publication after child activation changes.</summary>
@@ -477,5 +535,36 @@ public abstract class BindingExpressionBase : Expression, IWeakEventListener, ID
         }
 
         throw new InvalidOperationException("The binding expression has been detached from its target.");
+    }
+
+    /// <summary>Converts the declared null replacement using the target property converter.</summary>
+    /// <param name="declaredValue">The replacement declaration.</param>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "SST1429", Justification = "WPF treats all exceptions from ConvertFrom as an invalid replacement.")]
+    private void InitializeTargetNullValueCore(object? declaredValue)
+    {
+        var property = TargetProperty;
+        if (ReferenceEquals(declaredValue, DependencyProperty.UnsetValue) || property?.IsValidValue(declaredValue!) != false)
+        {
+            _effectiveTargetNullValue = declaredValue;
+            return;
+        }
+
+        var converter = RPF.RuntimeTypeRegistry.GetConverter(property.PropertyType);
+        if (!converter.CanConvertFrom(declaredValue!.GetType()))
+        {
+            return;
+        }
+
+        try
+        {
+            var converted = converter.ConvertFrom(null, Globalization.CultureInfo.InvariantCulture, declaredValue);
+            if (property.IsValidValue(converted!))
+            {
+                _effectiveTargetNullValue = converted;
+            }
+        }
+        catch (Exception)
+        {
+        }
     }
 }

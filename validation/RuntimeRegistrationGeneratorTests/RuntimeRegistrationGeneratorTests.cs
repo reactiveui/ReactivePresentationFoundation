@@ -9,7 +9,7 @@ using RPF.Aot.Generators;
 namespace RPF.Validation;
 
 /// <summary>Verifies generated registrations compile for generic owners and preserve plain parsing types.</summary>
-public sealed class RuntimeRegistrationGeneratorTests
+public sealed partial class RuntimeRegistrationGeneratorTests
 {
     /// <summary>The generated registration for the external enum.</summary>
     private const string ChoiceRegistration = "RuntimeTypeRegistration<global::External.Choice>";
@@ -71,13 +71,31 @@ public sealed class RuntimeRegistrationGeneratorTests
         {
             public class Binding { public object Source { get; set; } = null!; }
         }
+        namespace System.Windows.Markup
+        {
+            public class StaticExtension
+            {
+                public System.Type MemberType { get; set; } = null!;
+            }
+            [System.AttributeUsage(System.AttributeTargets.Assembly, AllowMultiple = true)]
+            public sealed class XmlnsDefinitionAttribute : System.Attribute
+            {
+                public XmlnsDefinitionAttribute(string xmlNamespace, string clrNamespace) { }
+                public string AssemblyName { get; set; } = null!;
+            }
+        }
         namespace RPF
         {
+            public static class XamlStaticMemberRegistry
+            {
+                public static void Register(System.Type type) { }
+            }
             public static class RuntimeTypeRegistry
             {
                 public static bool ReflectionFallbackEnabled => false;
                 public static void RegisterInitializer(System.Type type) { }
                 public static void RegisterPropertyLookup(System.Type type) { }
+                public static void RegisterTypeName(System.Type type) { }
             }
             public static class RuntimeTypeRegistration<T>
             {
@@ -928,6 +946,33 @@ public sealed class RuntimeRegistrationGeneratorTests
         await Assert.That(result.Source.Contains("RuntimeTypeRegistration<global::StackParsed>", StringComparison.Ordinal)).IsFalse();
     }
 
+    /// <summary>Framework namespace names are registered independently of property or converter metadata.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task FrameworkTypeNamesAreGeneratedOnlyForSupportedNamespaces()
+    {
+        var result = Generate(
+            """
+            [assembly: System.Windows.Markup.XmlnsDefinition("http://schemas.microsoft.com/winfx/2006/xaml/presentation", "System.Windows.Controls")]
+            namespace System.Windows.Controls
+            {
+                public class PlainOwner { }
+                public delegate void PlainCallback();
+                public class OpenOwner<T> { }
+                public class Container { private class Hidden { } }
+            }
+            namespace System.Windows.Other { public class OtherOwner { } }
+            """,
+            assemblyName: "PresentationFramework");
+
+        await Assert.That(result.Errors).IsEqualTo(string.Empty);
+        await Assert.That(result.Source.Contains("RegisterTypeName(typeof(global::System.Windows.Controls.PlainOwner))", StringComparison.Ordinal)).IsTrue();
+        await Assert.That(result.Source.Contains("RegisterTypeName(typeof(global::System.Windows.Controls.PlainCallback))", StringComparison.Ordinal)).IsTrue();
+        await Assert.That(result.Source.Contains("RegisterTypeName(typeof(global::System.Windows.Controls.OpenOwner", StringComparison.Ordinal)).IsFalse();
+        await Assert.That(result.Source.Contains("Type.GetType(\"System.Windows.Controls.Container+Hidden\", throwOnError: true)", StringComparison.Ordinal)).IsTrue();
+        await Assert.That(result.Source.Contains("RegisterTypeName(typeof(global::System.Windows.Other.OtherOwner))", StringComparison.Ordinal)).IsFalse();
+    }
+
     /// <summary>A consumer path matching the probe path must not affect generated scope.</summary>
     /// <param name="reference">The external assembly reference.</param>
     /// <returns>The asynchronous assertions.</returns>
@@ -1016,12 +1061,16 @@ public sealed class RuntimeRegistrationGeneratorTests
     /// <param name="additionalReference">An optional aliased external assembly.</param>
     /// <param name="secondReference">An optional second external assembly.</param>
     /// <param name="additionalTree">An optional source tree reused by an external compilation.</param>
+    /// <param name="assemblyName">An optional assembly identity for framework-specific generation.</param>
+    /// <param name="contractSource">Optional standalone framework contracts.</param>
     /// <returns>The generated source, diagnostics and compilation errors.</returns>
     private static (string Source, Diagnostic[] Diagnostics, string Errors) Generate(
         string source,
         MetadataReference? additionalReference = null,
         MetadataReference? secondReference = null,
-        SyntaxTree? additionalTree = null)
+        SyntaxTree? additionalTree = null,
+        string? assemblyName = null,
+        string? contractSource = null)
     {
         var paths = ((string)AppContext.GetData(TrustedAssemblies)!).Split(Path.PathSeparator);
         List<MetadataReference> references = [];
@@ -1030,26 +1079,14 @@ public sealed class RuntimeRegistrationGeneratorTests
             references.Add(MetadataReference.CreateFromFile(path));
         }
 
-        var contracts = CSharpCompilation.Create(
-            "GeneratorContracts",
-            [CSharpSyntaxTree.ParseText(Contracts)],
-            references,
-            new(OutputKind.DynamicallyLinkedLibrary));
-        using var contractStream = new MemoryStream();
-        var contractResult = contracts.Emit(contractStream);
-        if (!contractResult.Success)
-        {
-            throw new InvalidOperationException(string.Join(Environment.NewLine, contractResult.Diagnostics));
-        }
-
-        references.Add(MetadataReference.CreateFromImage(contractStream.ToArray()));
+        references.Add(CreateContractsReference(contractSource ?? Contracts, references));
         AddReference(references, additionalReference);
         AddReference(references, secondReference);
 
         List<SyntaxTree> treesToCompile = additionalTree is null ? [CSharpSyntaxTree.ParseText(source)] : [CSharpSyntaxTree.ParseText(source), additionalTree];
 
         var compilation = CSharpCompilation.Create(
-            "GeneratorConsumer",
+            assemblyName ?? "GeneratorConsumer",
             treesToCompile,
             references,
             new(OutputKind.DynamicallyLinkedLibrary));
@@ -1081,6 +1118,27 @@ public sealed class RuntimeRegistrationGeneratorTests
         var generated = string.Join(Environment.NewLine, trees);
         var errors = string.Join(Environment.NewLine, errorMessages);
         return (generated, diagnostics.ToArray(), errors);
+    }
+
+    /// <summary>Compiles the selected minimal framework contracts for generator tests.</summary>
+    /// <param name="source">The contract declarations.</param>
+    /// <param name="references">The platform references.</param>
+    /// <returns>A metadata reference to the contracts.</returns>
+    private static PortableExecutableReference CreateContractsReference(string source, List<MetadataReference> references)
+    {
+        var contracts = CSharpCompilation.Create(
+            "GeneratorContracts",
+            [CSharpSyntaxTree.ParseText(source)],
+            references,
+            new(OutputKind.DynamicallyLinkedLibrary));
+        using var stream = new MemoryStream();
+        var result = contracts.Emit(stream);
+        if (!result.Success)
+        {
+            throw new InvalidOperationException(string.Join(Environment.NewLine, result.Diagnostics));
+        }
+
+        return MetadataReference.CreateFromImage(stream.ToArray());
     }
 
     /// <summary>Adds an optional reference to the consumer compilation.</summary>

@@ -12,8 +12,8 @@ public partial class FrameworkElement
     /// <inheritdoc/>
     internal override IDisposable? BeginPreparedTargetPublication(DependencyProperty property, object? value, object publicationIdentity) =>
         _bindings.TryGetValue(property, out var binding) && binding is Data.BindingExpression expression
-            ? expression.BeginInitialTargetProposal(value, publicationIdentity)
-            : null;
+            ? expression.BeginInitialTargetProposal(value, publicationIdentity) ?? expression.BeginSourceOnlyTargetProposal(value, publicationIdentity)
+            : base.BeginPreparedTargetPublication(property, value, publicationIdentity);
 
     /// <summary>Captures locally attached dependency-property binding identities before retirement callbacks.</summary>
     /// <returns>The independent list of locally bound dependency properties.</returns>
@@ -36,6 +36,17 @@ public partial class FrameworkElement
     internal override Expression? ReadProjectedLocalExpression(DependencyProperty property) =>
         base.ReadProjectedLocalExpression(property) ??
         (_bindings.GetValueOrDefault(property) is { IsTemplate: false } binding ? binding : null);
+
+    /// <inheritdoc/>
+    internal override void AcceptPreparedExpressionIdentity(DependencyProperty property, Expression expression)
+    {
+        if (expression is not Data.BindingExpressionBase binding || !ReferenceEquals(binding.Target, this) || !ReferenceEquals(binding.TargetProperty, property))
+        {
+            return;
+        }
+
+        _bindings[property] = binding;
+    }
 
     /// <inheritdoc/>
     internal override Dictionary<DependencyProperty, Expression>? CaptureProjectedLocalExpressions()
@@ -267,6 +278,12 @@ public partial class FrameworkElement
         }
         catch (Exception exception)
         {
+            if (expression is Data.BindingExpression { RetainsFailedVisualAttachment: true } &&
+                ReferenceEquals(_bindings.GetValueOrDefault(property), expression))
+            {
+                throw;
+            }
+
             if (ReferenceEquals(_bindings.GetValueOrDefault(property), expression))
             {
                 _ = _bindings.Remove(property);

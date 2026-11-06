@@ -7,7 +7,10 @@ TypeDescriptor converters, public Parse preservation, and explicit registration 
 Provider lifecycle tests also cover a type provider installed before registration and later removed, plus a temporary
 instance-specific provider. The registered-only converter path re-registers the type when the exposed provider reports
 it unregistered; a provider can receive repeated registration calls while it continues to report the type unregistered.
+It also checks registration and retry for a provider installed on one instance, including converter and property lookup.
 The suite also checks same-thread converter lookup from a registration callback and retry after a registration failure.
+It checks registered property-descriptor converter selection through the linked XAML helper. That focused check does
+not execute the complete value serializer metadata and construction pipeline under Native AOT.
 
 ```powershell
 dotnet run --project validation/RuntimeTypeRegistration -c Release

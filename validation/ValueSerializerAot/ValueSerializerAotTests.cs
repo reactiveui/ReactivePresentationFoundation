@@ -1,0 +1,184 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+using System.ComponentModel;
+using System.Windows.Markup;
+using RPF;
+
+namespace RPF.ValueSerializerAot.Tests;
+
+/// <summary>Exercises explicit serializer metadata registration in a source-project consumer.</summary>
+[NotInParallel]
+public sealed class ValueSerializerAotTests
+{
+    /// <summary>Type and string attributes select fresh instances with explicitly preserved constructors.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task DiscoversRegisteredSerializers()
+    {
+        XamlValueSerializerRegistry.RegisterValueType(typeof(TypeModel));
+        XamlValueSerializerRegistry.RegisterSerializerType(typeof(TypeSerializer));
+        XamlValueSerializerRegistry.RegisterValueType(typeof(StringModel));
+        XamlValueSerializerRegistry.RegisterSerializerType(typeof(StringSerializer));
+        var first = ValueSerializer.GetSerializerFor(typeof(TypeModel));
+        var second = ValueSerializer.GetSerializerFor(typeof(TypeModel));
+        await Assert.That(first?.GetType()).IsEqualTo(typeof(TypeSerializer));
+        await Assert.That(ReferenceEquals(first, second)).IsFalse();
+        await Assert.That(ValueSerializer.GetSerializerFor(typeof(StringModel))?.GetType()).IsEqualTo(typeof(StringSerializer));
+    }
+
+    /// <summary>Provider metadata added and removed after registration is observed on each lookup.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task CurrentProviderAttributesAreObserved()
+    {
+        XamlValueSerializerRegistry.RegisterValueType(typeof(ProvidedModel));
+        XamlValueSerializerRegistry.RegisterSerializerType(typeof(TypeSerializer));
+        await Assert.That(ValueSerializer.GetSerializerFor(typeof(ProvidedModel))).IsNull();
+        var provider = TypeDescriptor.AddAttributes(typeof(ProvidedModel), new ValueSerializerAttribute(typeof(TypeSerializer)));
+        try
+        {
+            await Assert.That(ValueSerializer.GetSerializerFor(typeof(ProvidedModel))?.GetType()).IsEqualTo(typeof(TypeSerializer));
+        }
+        finally
+        {
+            TypeDescriptor.RemoveProvider(provider, typeof(ProvidedModel));
+        }
+
+        await Assert.That(ValueSerializer.GetSerializerFor(typeof(ProvidedModel))).IsNull();
+    }
+
+    /// <summary>Property metadata takes precedence and registered property types supply fallback attributes.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task PropertyMetadataAndValueTypeAreUsed()
+    {
+        TypeDescriptor.RegisterType<PropertyOwner>();
+        XamlValueSerializerRegistry.RegisterValueType(typeof(TypeModel));
+        XamlValueSerializerRegistry.RegisterSerializerType(typeof(TypeSerializer));
+        var properties = TypeDescriptor.GetPropertiesFromRegisteredType(typeof(PropertyOwner));
+        await Assert.That(ValueSerializer.GetSerializerFor(properties[nameof(PropertyOwner.Direct)]!)?.GetType()).IsEqualTo(typeof(TypeSerializer));
+        await Assert.That(ValueSerializer.GetSerializerFor(properties[nameof(PropertyOwner.Inherited)]!)?.GetType()).IsEqualTo(typeof(TypeSerializer));
+    }
+
+    /// <summary>Unregistered value and serializer types fail clearly in the opt-in mode.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task UnregisteredTypesFail()
+    {
+        await Assert.That(static () => ValueSerializer.GetSerializerFor(typeof(UnregisteredModel))).Throws<InvalidOperationException>();
+        XamlValueSerializerRegistry.RegisterValueType(typeof(UnregisteredSerializerModel));
+        await Assert.That(static () => ValueSerializer.GetSerializerFor(typeof(UnregisteredSerializerModel))).Throws<InvalidOperationException>();
+    }
+
+    /// <summary>Registration rejects null rather than creating an unusable entry.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task RegistrationRejectsNull()
+    {
+        await Assert.That(static () => XamlValueSerializerRegistry.RegisterValueType(null!)).Throws<ArgumentNullException>();
+        await Assert.That(static () => XamlValueSerializerRegistry.RegisterSerializerType(null!)).Throws<ArgumentNullException>();
+    }
+
+    /// <summary>Invalid and throwing registered constructors retain the discovery error behavior.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task ConstructorFailuresArePreserved()
+    {
+        XamlValueSerializerRegistry.RegisterValueType(typeof(NoDefaultModel));
+        XamlValueSerializerRegistry.RegisterSerializerType(typeof(NoDefaultSerializer));
+        XamlValueSerializerRegistry.RegisterValueType(typeof(ThrowingModel));
+        XamlValueSerializerRegistry.RegisterSerializerType(typeof(ThrowingSerializer));
+        await Assert.That(static () => ValueSerializer.GetSerializerFor(typeof(NoDefaultModel))).Throws<ArgumentException>();
+        await Assert.That(static () => ValueSerializer.GetSerializerFor(typeof(ThrowingModel))).Throws<InvalidOperationException>();
+    }
+
+    /// <summary>Type-specified value model.</summary>
+    [ValueSerializer(typeof(TypeSerializer))]
+    public sealed class TypeModel
+    {
+        /// <summary>Gets or sets a sample value.</summary>
+        public int Value { get; set; }
+    }
+
+    /// <summary>String-specified value model.</summary>
+    [ValueSerializer("RPF.ValueSerializerAot.Tests.ValueSerializerAotTests+StringSerializer, ValueSerializerAot")]
+    public sealed class StringModel
+    {
+        /// <summary>Gets or sets a sample value.</summary>
+        public int Value { get; set; }
+    }
+
+    /// <summary>Value model whose attributes are supplied by a provider.</summary>
+    public sealed class ProvidedModel
+    {
+        /// <summary>Gets or sets a sample value.</summary>
+        public int Value { get; set; }
+    }
+
+    /// <summary>An unregistered value model.</summary>
+    public sealed class UnregisteredModel
+    {
+        /// <summary>Gets or sets a sample value.</summary>
+        public int Value { get; set; }
+    }
+
+    /// <summary>Value model with an unregistered serializer.</summary>
+    [ValueSerializer(typeof(UnregisteredSerializer))]
+    public sealed class UnregisteredSerializerModel
+    {
+        /// <summary>Gets or sets a sample value.</summary>
+        public int Value { get; set; }
+    }
+
+    /// <summary>Exposes properties with direct and value-type serializer attributes.</summary>
+    public sealed class PropertyOwner
+    {
+        /// <summary>Gets or sets a property with direct metadata.</summary>
+        [ValueSerializer(typeof(TypeSerializer))]
+        public UnregisteredModel? Direct { get; set; }
+
+        /// <summary>Gets or sets a property whose value type provides metadata.</summary>
+        public TypeModel? Inherited { get; set; }
+    }
+
+    /// <summary>Value model naming a serializer without a public default constructor.</summary>
+    [ValueSerializer(typeof(NoDefaultSerializer))]
+    public sealed class NoDefaultModel
+    {
+        /// <summary>Gets or sets a sample value.</summary>
+        public int Value { get; set; }
+    }
+
+    /// <summary>Value model naming a serializer whose constructor fails.</summary>
+    [ValueSerializer(typeof(ThrowingSerializer))]
+    public sealed class ThrowingModel
+    {
+        /// <summary>Gets or sets a sample value.</summary>
+        public int Value { get; set; }
+    }
+
+    /// <summary>Serializer identified by a type.</summary>
+    public sealed class TypeSerializer : ValueSerializer;
+
+    /// <summary>Serializer identified by a string.</summary>
+    public sealed class StringSerializer : ValueSerializer;
+
+    /// <summary>Serializer deliberately omitted from registration.</summary>
+    public sealed class UnregisteredSerializer : ValueSerializer;
+
+    /// <summary>Serializer without a parameterless constructor.</summary>
+    /// <param name="value">The required value.</param>
+    public sealed class NoDefaultSerializer(int value) : ValueSerializer
+    {
+        /// <summary>Gets the supplied value.</summary>
+        public int Value { get; } = value;
+    }
+
+    /// <summary>Serializer with a failing constructor.</summary>
+    public sealed class ThrowingSerializer : ValueSerializer
+    {
+        /// <summary>Initializes a new instance of the <see cref="ThrowingSerializer"/> class and fails.</summary>
+        public ThrowingSerializer() => throw new InvalidOperationException("serializer constructor");
+    }
+}

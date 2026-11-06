@@ -10,6 +10,7 @@ These public `RPF` APIs are additive extensions to the WPF surface:
 ```csharp
 RPF.RuntimeTypeRegistry.RegisterInitializer(typeof(MyAttachedOwner));
 RPF.RuntimeTypeRegistration<MyValue>.RegisterConverter();
+RPF.XamlStaticMemberRegistry.Register(typeof(MyStaticOwner));
 ```
 
 The first registration preserves nonpublic constructors and later calls the CLR class-constructor helper at the
@@ -18,6 +19,24 @@ cached initialization-failure behavior. An overload accepting `(Type, Action)` s
 the caller must preserve the referenced constructor, normally by using `RunClassConstructor(typeof(MyOwner).TypeHandle)`
 inside the supplied action.
 
+The static-member registration is provided by System.Xaml and is also available to standalone System.Xaml consumers.
+It preserves public fields and properties for the exact supplied type used by `StaticExtension`. Applications must
+register owners before registered-only lookup; `RuntimeTypeRegistry.RegisterPropertyLookup` also registers its type
+for this purpose. Enum lookup uses the runtime parser rather than consulting the registry, but its named fields must
+still be preserved under trimming. The registry does not cache member values or run type initializers at registration.
+Dynamically supplied types must still have their members
+preserved by the application, and a type not discovered by the generator needs explicit registration.
+
+When the RPF generator is installed, direct C# assignments of `typeof(T)` to the actual
+`StaticExtension.MemberType` property generate static-member registration for the exact type. This includes object
+initializers and assignments through inherited framework properties; indirect values and runtime XAML remain manual.
+Unnameable, alias-only, open-generic and obsolete or experimental types receive an informational explicit-registration
+diagnostic instead of an unsafe generated reference. Generated registration runs only if reflection fallback is disabled
+when the assembly initializer runs; a later switch change or an earlier initializer lookup still requires explicit
+registration. The repository source-project fixture covers standalone System.Xaml with the analyzer installed, but the
+standalone System.Xaml NuGet package does not currently distribute that analyzer and its `RPF0011` ownership guard
+rejects trimmed and Native AOT publishing. The fixture does not establish packaged standalone AOT support.
+
 Converter registration delegates to .NET's `TypeDescriptor.RegisterType<T>()` and preserves public Parse methods.
 Native AOT converter retrieval uses `GetConverterFromRegisteredType`, rather than an independent converter cache.
 Custom TypeDescriptionProvider implementations used under Native AOT must support .NET's registered-type descriptor
@@ -25,11 +44,34 @@ APIs. Ordinary applications retain the original TypeDescriptor discovery path, i
 Before registered converter lookup, RPF checks the current type provider and repeats the typed registration if that
 provider reports the type unregistered. This restores an underlying reflection provider exposed after an earlier custom
 provider is removed. Providers that continue to report a type unregistered can receive repeated registration calls;
-provider changes concurrent with lookup are not atomic. A same-thread converter lookup during a provider's registration
+provider changes concurrent with lookup are not atomic, and concurrent lookups can run registration callbacks at the
+same time. A same-thread converter lookup during a provider's registration
 does not recursively start another registration for that type. Provider failures still propagate and a later lookup may retry.
 `RuntimeTypeRegistry.GetConverterForInstance` is an additive instance-based lookup for framework code and applications
 that need instance-specific TypeDescriptor providers; it uses the corresponding registered-instance API when reflection
-fallback is disabled. Its instance type must be registered in that mode.
+fallback is disabled. Its instance type must be registered in that mode. The registration check invokes the provider
+selected for that instance, so a newly installed instance provider can register itself before converter or property
+lookup. TypeDescriptor provider changes concurrent with the check remain non-atomic.
+
+Property-level value serializer discovery uses `PropertyDescriptor.ConverterFromRegisteredType` when reflection
+fallback is disabled. A custom descriptor that supplies a converter must override that registered-type property to
+participate in this path; the ordinary reflection-enabled path continues to use `PropertyDescriptor.Converter`.
+Serializer attribute discovery and construction have a separate, opt-in registered-only mode. Set the runtime
+feature switch `RPF.ValueSerializerReflectionFallbackEnabled` to `false` (and mark it `Trim="true"` in
+`RuntimeHostConfigurationOption` for Native AOT). Before a lookup, register the exact value type with
+`RPF.XamlValueSerializerRegistry.RegisterValueType(typeof(MyValue))` and each serializer selected from an attribute
+or current provider with `RPF.XamlValueSerializerRegistry.RegisterSerializerType(typeof(MySerializer))`. A property
+with its own serializer attribute needs the serializer registration but does not query its value type. The value-type
+registration preserves all metadata required by `TypeDescriptor.GetAttributes`, which can increase application size;
+registration does not create serializer instances. Discovery reads ordinary current provider attributes on each lookup,
+including changes made after registration. Providers that expose different attributes only through their registered
+descriptor are not queried by this path. Missing registrations throw `InvalidOperationException`; dynamic types and
+providers must be registered by the application. No generator currently supplies these registrations.
+
+The switch defaults to `true` independently of `RPF.ReflectionFallbackEnabled`, preserving the existing serializer
+discovery behavior unless applications explicitly opt in. A standalone source-project fixture verifies selected type,
+string, property and provider cases under strict Linux Native AOT; it does not establish support for arbitrary runtime
+XAML, full applications or the guarded standalone System.Xaml NuGet package.
 
 The generator cannot name private nested types, file-local types, or open generic types from assembly-level code.
 Informational diagnostic `RPFAOT001` identifies these types. Register the accessible closed form explicitly from code
@@ -67,8 +109,25 @@ to observe TypeDescriptor providers; parsing uses invariant culture and formatti
 Owner-qualified property-path conversion searches registered dependency-property names before CLR properties. In
 registered-only mode, every owner type in the searched base chain must have an initializer registration, including
 ordinary CLR types, so an unregistered dependency-property owner is not silently mistaken for a CLR-only type. CLR
-fallback additionally requires `RegisterPropertyLookup` for the resolved owner. Context-free type-name discovery
-still depends on reflection; this registration contract alone does not make the full converter Native AOT compatible.
+fallback additionally requires `RegisterPropertyLookup` for the resolved owner. Default-name lookup searches loaded
+assemblies' presentation `XmlnsDefinition` mappings in order, with exact names before `Extension` suffixes. In
+registered-only mode it uses an assembly-scoped, case-sensitive type-name registry. The generator records closed
+types and delegates declared in presentation-mapped CLR namespaces, including application assemblies;
+`RegisterInitializer` and `RegisterPropertyLookup` also record their types' names. An application can call
+`RegisterTypeName(typeof(T))` for another type, but this records only its runtime name: owner initialization, CLR
+properties and converters still need their own registrations. Generated name registrations run when an assembly
+initializes in registered-only mode; changing the switch after an assembly has initialized does not replay them.
+Loading an assembly without running its module initializer may leave its generated names unavailable until explicit
+registration or initialization. Applications must finish the required registrations before lookup. Registered-only
+lookup uses exact runtime full names rather than arbitrary reflected type-name syntax; open generic and file-local
+declarations are not generated. Name-only registrations use weak assembly keys, but other owner and converter registries
+may still retain assemblies. The complete XAML schema, converter and binding pipeline are not yet Native AOT verified.
+
+Binding indexer lookup also needs `RegisterPropertyLookup` for each runtime indexer owner that the generator does not
+discover, and converter registration for argument types requiring conversion from text. RPF registers metadata for its
+own default collection-view implementations when probing them. Dynamically supplied types still need explicit
+registration. A focused Native AOT fixture covers the lookup and invocation helper; it does not establish full
+Native AOT support for the binding engine.
 
 For packaged consumers, the generator is installed as an analyzer and a transitive build target disables reflection
 fallback during trimming or Native AOT publication. Repository projects use the same generator through a project

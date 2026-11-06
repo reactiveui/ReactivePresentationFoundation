@@ -125,6 +125,17 @@ public abstract class BindingBase : Markup.MarkupExtension, IXamlBindingMarkup
     /// <param name="target">The target supplying applicable dependency-property metadata.</param>
     /// <returns>The final target value, or a sentinel that prevents transfer.</returns>
     internal object? ResolveTargetValue(object? value, Type targetType, Globalization.CultureInfo? culture, DependencyProperty? property, DependencyObject target)
+        => ResolveTargetValue(value, targetType, culture, property, target, TargetNullValue);
+
+    /// <summary>Applies target policies using the expression's converted null replacement.</summary>
+    /// <param name="value">The transferred value.</param>
+    /// <param name="targetType">The target type.</param>
+    /// <param name="culture">The formatting culture.</param>
+    /// <param name="property">The target dependency property.</param>
+    /// <param name="target">The target object.</param>
+    /// <param name="effectiveTargetNullValue">The converted null replacement.</param>
+    /// <returns>The resulting target value.</returns>
+    internal object? ResolveTargetValue(object? value, Type targetType, Globalization.CultureInfo? culture, DependencyProperty? property, DependencyObject target, object? effectiveTargetNullValue)
     {
         if (ReferenceEquals(value, Binding.DoNothing))
         {
@@ -136,12 +147,9 @@ public abstract class BindingBase : Markup.MarkupExtension, IXamlBindingMarkup
             return GetFallbackValue(property, target);
         }
 
-        if (value is null && !ReferenceEquals(TargetNullValue, DependencyProperty.UnsetValue))
-        {
-            value = TargetNullValue;
-        }
-
-        return FormatTargetValue(value, targetType, culture);
+        return value is null && !ReferenceEquals(effectiveTargetNullValue, DependencyProperty.UnsetValue)
+            ? effectiveTargetNullValue
+            : FormatTargetValue(value, targetType, culture);
     }
 
     /// <summary>Creates the supported expression for a dependency-property target.</summary>

@@ -11,6 +11,9 @@ namespace RPF.RuntimeRegistration.Tests;
 [NotInParallel]
 public sealed class ProviderLifecycleTests
 {
+    /// <summary>The switch controlling unregistered reflection discovery.</summary>
+    private const string ReflectionSwitch = "RPF.ReflectionFallbackEnabled";
+
     /// <summary>A provider installed before registration remains visible and its removal restores the underlying provider.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
@@ -56,6 +59,80 @@ public sealed class ProviderLifecycleTests
         }
 
         await Assert.That(ReferenceEquals(RuntimeTypeRegistry.GetConverterForInstance(first), converter)).IsFalse();
+    }
+
+    /// <summary>An unregistered provider attached to one instance receives its own registration.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task InstanceProviderReceivesRegistration()
+    {
+        var hadSwitch = AppContext.TryGetSwitch(ReflectionSwitch, out var original);
+        AppContext.SetSwitch(ReflectionSwitch, false);
+        var value = new InstanceRegistrationValue();
+        var provider = new ReentrantProvider();
+        try
+        {
+            RuntimeTypeRegistration<InstanceRegistrationValue>.RegisterConverter();
+            TypeDescriptor.AddProvider(provider, value);
+            await Assert.That(RuntimeTypeRegistry.GetConverterForInstance(value)).IsSameReferenceAs(provider.Converter);
+            await Assert.That(provider.Calls).IsEqualTo(1);
+            await Assert.That(RuntimeTypeRegistry.GetConverter(typeof(InstanceRegistrationValue))).IsNotSameReferenceAs(provider.Converter);
+            await Assert.That(RuntimeTypeRegistry.GetConverterForInstance(value)).IsSameReferenceAs(provider.Converter);
+            await Assert.That(provider.Calls).IsEqualTo(1);
+        }
+        finally
+        {
+            TypeDescriptor.RemoveProvider(provider, value);
+            AppContext.SetSwitch(ReflectionSwitch, hadSwitch ? original : System.Runtime.CompilerServices.RuntimeFeature.IsDynamicCodeSupported);
+        }
+    }
+
+    /// <summary>Instance-provider failures propagate and a later lookup can register the same provider.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task InstanceProviderRegistrationFailureCanBeRetried()
+    {
+        const int expectedCalls = 2;
+        var hadSwitch = AppContext.TryGetSwitch(ReflectionSwitch, out var original);
+        AppContext.SetSwitch(ReflectionSwitch, false);
+        var value = new InstanceRegistrationRetryValue();
+        var provider = new ReentrantProvider { FailNext = true };
+        try
+        {
+            RuntimeTypeRegistration<InstanceRegistrationRetryValue>.RegisterConverter();
+            TypeDescriptor.AddProvider(provider, value);
+            await Assert.That(() => RuntimeTypeRegistry.GetConverterForInstance(value)).Throws<InvalidOperationException>();
+            await Assert.That(RuntimeTypeRegistry.GetConverterForInstance(value)).IsSameReferenceAs(provider.Converter);
+            await Assert.That(provider.Calls).IsEqualTo(expectedCalls);
+        }
+        finally
+        {
+            TypeDescriptor.RemoveProvider(provider, value);
+            AppContext.SetSwitch(ReflectionSwitch, hadSwitch ? original : System.Runtime.CompilerServices.RuntimeFeature.IsDynamicCodeSupported);
+        }
+    }
+
+    /// <summary>Registered property lookup also initializes the instance provider.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task InstanceProviderReceivesRegistrationForProperties()
+    {
+        var hadSwitch = AppContext.TryGetSwitch(ReflectionSwitch, out var original);
+        AppContext.SetSwitch(ReflectionSwitch, false);
+        var value = new InstancePropertyRegistrationValue();
+        var provider = new ReentrantProvider();
+        try
+        {
+            RuntimeTypeRegistration<InstancePropertyRegistrationValue>.RegisterConverter();
+            TypeDescriptor.AddProvider(provider, value);
+            _ = RuntimeTypeRegistry.GetPropertiesForInstance(value);
+            await Assert.That(provider.Calls).IsEqualTo(1);
+        }
+        finally
+        {
+            TypeDescriptor.RemoveProvider(provider, value);
+            AppContext.SetSwitch(ReflectionSwitch, hadSwitch ? original : System.Runtime.CompilerServices.RuntimeFeature.IsDynamicCodeSupported);
+        }
     }
 
     /// <summary>Instance lookup restores registration when removal reveals an unregistered type provider.</summary>
@@ -124,6 +201,157 @@ public sealed class ProviderLifecycleTests
         }
     }
 
+    /// <summary>XAML converter lookup restores a replacement provider and permits retry after registration failure.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task XamlConverterLookupRestoresProviderAndRetries()
+    {
+        const int expectedRegistrations = 2;
+        var hadSwitch = AppContext.TryGetSwitch(ReflectionSwitch, out var original);
+        AppContext.SetSwitch(ReflectionSwitch, false);
+        ReentrantProvider? provider = null;
+        try
+        {
+            RuntimeTypeRegistration<BridgeValue>.RegisterConverter();
+            provider = new() { FailNext = true };
+            var value = new BridgeValue();
+            TypeDescriptor.AddProvider(provider, value.GetType());
+            await Assert.That(static () => System.Xaml.XamlRegisteredConverter.GetConverter(typeof(BridgeValue), null)).Throws<InvalidOperationException>();
+            await Assert.That(System.Xaml.XamlRegisteredConverter.GetConverter(typeof(BridgeValue), null)).IsSameReferenceAs(provider.Converter);
+            await Assert.That(provider.Calls).IsEqualTo(expectedRegistrations);
+        }
+        finally
+        {
+            if (provider is not null)
+            {
+                TypeDescriptor.RemoveProvider(provider, typeof(BridgeValue));
+            }
+
+            AppContext.SetSwitch(ReflectionSwitch, hadSwitch ? original : System.Runtime.CompilerServices.RuntimeFeature.IsDynamicCodeSupported);
+        }
+    }
+
+    /// <summary>Independent framework hooks remain available without one replacing another.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task XamlConverterLookupInvokesMultipleHooks()
+    {
+        var hadSwitch = AppContext.TryGetSwitch(ReflectionSwitch, out var original);
+        AppContext.SetSwitch(ReflectionSwitch, false);
+        var firstCalls = 0;
+        var secondCalls = 0;
+        Action<Type> first = _ => firstCalls++;
+        Action<Type> second = _ => secondCalls++;
+        try
+        {
+            TypeDescriptor.RegisterType<BridgeValue>();
+            System.Xaml.XamlRegisteredConverter.SetProviderRegistrationHook(first);
+            System.Xaml.XamlRegisteredConverter.SetProviderRegistrationHook(second);
+            _ = System.Xaml.XamlRegisteredConverter.GetConverter(typeof(BridgeValue), null);
+            await Assert.That(firstCalls).IsEqualTo(1);
+            await Assert.That(secondCalls).IsEqualTo(1);
+        }
+        finally
+        {
+            GC.KeepAlive(first);
+            GC.KeepAlive(second);
+            AppContext.SetSwitch(ReflectionSwitch, hadSwitch ? original : System.Runtime.CompilerServices.RuntimeFeature.IsDynamicCodeSupported);
+        }
+    }
+
+    /// <summary>XAML property conversion uses a descriptor's registered converter override.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task XamlPropertyConverterUsesRegisteredDescriptor()
+    {
+        var hadSwitch = AppContext.TryGetSwitch(ReflectionSwitch, out var original);
+        AppContext.SetSwitch(ReflectionSwitch, false);
+        try
+        {
+            var descriptor = new RegisteredPropertyDescriptor();
+            await Assert.That(System.Xaml.XamlRegisteredConverter.GetConverter(descriptor)).IsSameReferenceAs(descriptor.RegisteredConverter);
+        }
+        finally
+        {
+            AppContext.SetSwitch(ReflectionSwitch, hadSwitch ? original : System.Runtime.CompilerServices.RuntimeFeature.IsDynamicCodeSupported);
+        }
+    }
+
+    /// <summary>WindowsBase property registration also supplies System.Xaml static-member metadata.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task PropertyRegistrationSuppliesXamlStaticMetadata()
+    {
+        var hadSwitch = AppContext.TryGetSwitch(ReflectionSwitch, out var original);
+        AppContext.SetSwitch(ReflectionSwitch, false);
+        try
+        {
+            var owner = new StaticRegistrationValue();
+            RuntimeTypeRegistry.RegisterPropertyLookup(typeof(StaticRegistrationValue));
+            var property = RPF.XamlStaticMemberRegistry.GetProperty(owner.GetType(), nameof(StaticRegistrationValue.Value));
+            await Assert.That(property!.GetValue(null)).IsEqualTo("registered");
+        }
+        finally
+        {
+            AppContext.SetSwitch(ReflectionSwitch, hadSwitch ? original : System.Runtime.CompilerServices.RuntimeFeature.IsDynamicCodeSupported);
+        }
+    }
+
+    /// <summary>Provides a static member for the registration bridge test.</summary>
+    private sealed class StaticRegistrationValue
+    {
+        /// <summary>Gets a public static value.</summary>
+        public static string Value => "registered";
+
+        /// <summary>Gets or sets an instance value.</summary>
+        public int Instance { get; set; }
+    }
+
+    /// <summary>Supplies an explicit registered property converter without reflective discovery.</summary>
+    private sealed class RegisteredPropertyDescriptor() : PropertyDescriptor("Value", [])
+    {
+        /// <summary>Gets the converter returned by the registered override.</summary>
+        public TypeConverter RegisteredConverter { get; } = new();
+
+        /// <inheritdoc/>
+        public override TypeConverter ConverterFromRegisteredType => RegisteredConverter;
+
+        /// <inheritdoc/>
+        public override Type ComponentType => typeof(BridgeValue);
+
+        /// <inheritdoc/>
+        public override bool IsReadOnly => false;
+
+        /// <inheritdoc/>
+        public override Type PropertyType => typeof(int);
+
+        /// <inheritdoc/>
+        public override bool CanResetValue(object component) => false;
+
+        /// <inheritdoc/>
+        public override object? GetValue(object? component) => null;
+
+        /// <inheritdoc/>
+        public override void ResetValue(object component)
+        {
+        }
+
+        /// <inheritdoc/>
+        public override void SetValue(object? component, object? value)
+        {
+        }
+
+        /// <inheritdoc/>
+        public override bool ShouldSerializeValue(object component) => false;
+    }
+
+    /// <summary>Isolates XAML provider registration from other tests.</summary>
+    private sealed class BridgeValue
+    {
+        /// <summary>Gets or sets the fixture value.</summary>
+        public int Value { get; set; }
+    }
+
     /// <summary>Isolates type registration from other tests.</summary>
     private sealed class EarlyProviderValue
     {
@@ -142,6 +370,27 @@ public sealed class ProviderLifecycleTests
     private sealed class InstanceProviderValue
     {
         /// <summary>Gets or sets a property retained by the default descriptor.</summary>
+        public int Value { get; set; }
+    }
+
+    /// <summary>Isolates instance-provider registration from other tests.</summary>
+    private sealed class InstanceRegistrationValue
+    {
+        /// <summary>Gets or sets a retained property.</summary>
+        public int Value { get; set; }
+    }
+
+    /// <summary>Isolates retry after failed instance-provider registration.</summary>
+    private sealed class InstanceRegistrationRetryValue
+    {
+        /// <summary>Gets or sets a retained property.</summary>
+        public int Value { get; set; }
+    }
+
+    /// <summary>Isolates registration during instance property lookup.</summary>
+    private sealed class InstancePropertyRegistrationValue
+    {
+        /// <summary>Gets or sets a retained property.</summary>
         public int Value { get; set; }
     }
 
