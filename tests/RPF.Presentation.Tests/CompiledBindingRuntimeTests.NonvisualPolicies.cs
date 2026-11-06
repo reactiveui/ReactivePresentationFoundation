@@ -135,8 +135,8 @@ public sealed partial class CompiledBindingRuntimeTests
         source.Child.Text = ReplacementText;
         var fallback = target.Text;
         await Assert.That(missing).IsEqualTo(FallbackText);
-        await Assert.That(nullLeaf).IsEqualTo("<null>");
-        await Assert.That(declined).IsEqualTo("<null>");
+        await Assert.That(nullLeaf).IsEqualTo(NullText);
+        await Assert.That(declined).IsEqualTo(NullText);
         await Assert.That(fallback).IsEqualTo(FallbackText);
     }
 

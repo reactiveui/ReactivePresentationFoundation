@@ -96,7 +96,7 @@ public static class Entry
         var nullSource = new ContentControl();
         BindingBase nullValue = new Binding(nameof(ContentControl.Content)) { Source = nullSource, TargetNullValue = ChangedText, StringFormat = "<{0}>" };
         _ = target.SetBinding(TextBlock.TextProperty, nullValue);
-        Require(target.Text == "<changed>");
+        Require(target.Text == ChangedText);
         Require(unavailable.ShouldSerializeFallbackValue() && nullValue.ShouldSerializeTargetNullValue());
         BindingOperations.ClearBinding(target, TextBlock.TextProperty);
         return Success;

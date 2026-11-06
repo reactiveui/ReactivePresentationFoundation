@@ -6,6 +6,7 @@ using System.Windows.Markup;
 
 [assembly: XmlnsDefinition("http://schemas.microsoft.com/winfx/2006/xaml/presentation", "RPF.Validation.PathNames.First")]
 [assembly: XmlnsDefinition("http://schemas.microsoft.com/winfx/2006/xaml/presentation", "RPF.Validation.PathNames.Second")]
+[assembly: XmlnsDefinition("http://schemas.microsoft.com/winfx/2006/xaml/presentation", "")]
 
 namespace RPF.Validation;
 
@@ -15,6 +16,26 @@ public sealed class DefaultNamespaceResolutionTests
 {
     /// <summary>The application switch controlling reflection fallback.</summary>
     private const string ReflectionSwitch = "RPF.ReflectionFallbackEnabled";
+
+    /// <summary>Resolves the global namespace in this isolated process without affecting legacy mapper scans.</summary>
+    /// <returns>The assertions.</returns>
+    [Test]
+    public async Task GlobalNamespaceUsesRegisteredNames()
+    {
+        var previous = RuntimeTypeRegistry.ReflectionFallbackEnabled;
+        AppContext.SetSwitch(ReflectionSwitch, false);
+        try
+        {
+            RuntimeTypeRegistry.RegisterTypeName(typeof(PathNamespaceGlobal));
+            var assemblies = new[] { typeof(DefaultNamespaceResolutionTests).Assembly };
+            await Assert.That(PropertyPathDefaultTypeResolver.Resolve(nameof(PathNamespaceGlobal), assemblies)).IsEqualTo(typeof(PathNamespaceGlobal));
+            await Assert.That(new PathNamespaceGlobal().Value).IsEqualTo(nameof(PathNamespaceGlobal));
+        }
+        finally
+        {
+            AppContext.SetSwitch(ReflectionSwitch, previous);
+        }
+    }
 
     /// <summary>Mapped namespaces use declaration order, with exact names before extension names.</summary>
     /// <returns>The assertions.</returns>

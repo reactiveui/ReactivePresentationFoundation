@@ -4,8 +4,8 @@
 
 /// <summary>Provides a global-namespace XAML-mapped property owner.</summary>
 [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "SST2312", Justification = "WPF permits presentation mappings to the global CLR namespace, which this fixture must exercise.")]
-public sealed class PathNamespaceGlobal : DependencyObject
+public sealed class PathNamespaceGlobal
 {
-    /// <summary>Identifies the fixture property.</summary>
-    public static readonly DependencyProperty ValueProperty = DependencyProperty.Register("Value", typeof(string), typeof(PathNamespaceGlobal));
+    /// <summary>Gets the global fixture's property value.</summary>
+    public string Value => nameof(PathNamespaceGlobal);
 }

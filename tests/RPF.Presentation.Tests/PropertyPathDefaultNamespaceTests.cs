@@ -10,7 +10,6 @@ using Second = RPF.Presentation.Tests.PropertyPathNamespaceB;
 
 [assembly: XmlnsDefinition("http://schemas.microsoft.com/winfx/2006/xaml/presentation", "RPF.Presentation.Tests.PropertyPathNamespaceA")]
 [assembly: XmlnsDefinition("http://schemas.microsoft.com/winfx/2006/xaml/presentation", "RPF.Presentation.Tests.PropertyPathNamespaceB")]
-[assembly: XmlnsDefinition("http://schemas.microsoft.com/winfx/2006/xaml/presentation", "")]
 
 namespace RPF.Presentation.Tests;
 
@@ -40,7 +39,6 @@ public sealed class PropertyPathDefaultNamespaceTests
             await AssertAccessor("(PathNamespaceDuplicate.Value)", First.PathNamespaceDuplicate.ValueProperty);
             await AssertAccessor("(PathNamespaceExact.Value)", Second.PathNamespaceExact.ValueProperty);
             await AssertAccessor("(PathNamespaceInternal.Value)", First.PathNamespaceInternal.ValueProperty);
-            await AssertAccessor("(PathNamespaceGlobal.Value)", PathNamespaceGlobal.ValueProperty);
             var privateNested = (PropertyPath)new PropertyPathConverter().ConvertFrom(null, CultureInfo.InvariantCulture, "(PathNamespaceNested+Hidden.Value)")!;
             await Assert.That(privateNested.Path).IsEqualTo("(PathNamespaceNested+Hidden.Value)");
         }
@@ -83,7 +81,6 @@ public sealed class PropertyPathDefaultNamespaceTests
         Register(typeof(First.PathNamespaceExactExtension));
         Register(typeof(Second.PathNamespaceExact));
         Register(typeof(First.PathNamespaceInternal));
-        Register(typeof(PathNamespaceGlobal));
         RuntimeTypeRegistry.RegisterTypeName(Type.GetType("RPF.Presentation.Tests.PropertyPathNamespaceA.PathNamespaceNested+Hidden", throwOnError: true)!);
         Register(typeof(Second.PathNamespaceNested.Hidden));
     }

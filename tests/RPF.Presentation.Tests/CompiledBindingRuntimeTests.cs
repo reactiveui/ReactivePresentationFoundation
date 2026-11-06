@@ -51,7 +51,7 @@ public sealed partial class CompiledBindingRuntimeTests
         root.Child = new();
         var nullLeaf = target.Text;
         await Assert.That(missing).IsEqualTo(FallbackText);
-        await Assert.That(nullLeaf).IsEqualTo("<null>");
+        await Assert.That(nullLeaf).IsEqualTo(NullText);
     }
 
     /// <summary>Checks TextBox metadata chooses TwoWay with LostFocus by default.</summary>

@@ -10,6 +10,8 @@ The fixture additionally tests the assembly-scoped registered type-name index an
 
 The fixture links the binding null-value helper and verifies built-in SQL null values plus registered custom INullable static fields and properties. It does not establish Native AOT support for the complete binding transfer pipeline.
 
+Global CLR namespace mapping coverage runs here in its own process. WPF 10.0.13 property-path name resolution accepts that mapping, while legacy `XamlTypeMapper` rejects an empty CLR namespace during assembly scanning. Keeping its assembly attribute out of the shared presentation tests preserves both contracts.
+
 The fixture additionally checks binding indexer candidate selection and invocation using registered metadata, including overloads, typed and converted arguments, arrays, custom list indexers, and missing registrations. Managed binding integration is tested separately; this fixture does not establish Native AOT support for the full binding observer.
 
 ```sh
