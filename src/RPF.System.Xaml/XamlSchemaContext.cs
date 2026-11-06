@@ -199,9 +199,25 @@ public partial class XamlSchemaContext
             }
         }
 
+        var bindings = new List<(Assembly Assembly, string ClrNamespace)>();
         foreach (var binding in GetNamespaceBindings(xamlNamespace))
         {
-            Type type = ResolveType(binding.Assembly, binding.ClrNamespace, name, arguments);
+            bindings.Add(binding);
+            Type type = ResolveType(binding.Assembly, binding.ClrNamespace, name, arguments, extensionFallback: false);
+            if (type is not null)
+            {
+                return GetXamlType(type);
+            }
+        }
+
+        if (name.Contains('['))
+        {
+            return null;
+        }
+
+        foreach (var binding in bindings)
+        {
+            Type type = ResolveType(binding.Assembly, binding.ClrNamespace, name, arguments, extensionFallback: true);
             if (type is not null)
             {
                 return GetXamlType(type);

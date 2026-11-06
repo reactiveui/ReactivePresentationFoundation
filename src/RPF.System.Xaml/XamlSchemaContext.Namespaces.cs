@@ -248,16 +248,17 @@ public partial class XamlSchemaContext
     /// <param name="clrNamespace">The CLR namespace.</param>
     /// <param name="name">The XAML type name.</param>
     /// <param name="arguments">The CLR generic arguments.</param>
+    /// <param name="extensionFallback">Whether to search the Extension-suffixed name.</param>
     /// <returns>The CLR type, or null.</returns>
-    private static Type ResolveType(Assembly assembly, string clrNamespace, string name, Type[] arguments)
+    private static Type ResolveType(Assembly assembly, string clrNamespace, string name, Type[] arguments, bool extensionFallback)
     {
         int arrayStart = name.IndexOf('[', StringComparison.Ordinal);
         if (arguments.Length == 0 || arrayStart < 0)
         {
-            return ResolveNonArrayType(assembly, clrNamespace, name, arguments);
+            return ResolveNonArrayType(assembly, clrNamespace, name, arguments, extensionFallback);
         }
 
-        Type type = ResolveNonArrayType(assembly, clrNamespace, name[..arrayStart], arguments);
+        Type type = ResolveNonArrayType(assembly, clrNamespace, name[..arrayStart], arguments, extensionFallback);
         while (type is not null && arrayStart < name.Length)
         {
             int rank = ReadArrayRank(name, ref arrayStart);
@@ -314,24 +315,32 @@ public partial class XamlSchemaContext
     /// <param name="clrNamespace">The CLR namespace.</param>
     /// <param name="name">The type name without array suffixes.</param>
     /// <param name="arguments">The CLR generic arguments.</param>
+    /// <param name="extensionFallback">Whether to search the Extension-suffixed name.</param>
     /// <returns>The resolved CLR type, or null.</returns>
-    private static Type ResolveNonArrayType(Assembly assembly, string clrNamespace, string name, Type[] arguments)
+    private static Type ResolveNonArrayType(Assembly assembly, string clrNamespace, string name, Type[] arguments, bool extensionFallback)
     {
         string clrName = string.IsNullOrEmpty(clrNamespace) ? name : $"{clrNamespace}.{name}";
         string arity = arguments.Length > 0 ? $"`{arguments.Length.ToString(System.Globalization.CultureInfo.InvariantCulture)}" : string.Empty;
-        Type type = assembly.GetType(clrName + arity) ?? assembly.GetType($"{clrName}Extension{arity}");
-        if (type is null && assembly == typeof(XamlLanguage).Assembly && clrNamespace == "System.Windows.Markup")
-        {
-            type = name switch
+        Type type = assembly.GetType(extensionFallback ? $"{clrName}Extension{arity}" : clrName + arity);
+        type ??= extensionFallback ? GetLanguageFallback(assembly, clrNamespace, name) : null;
+
+        return type is not null && arguments.Length > 0 ? type.MakeGenericType(arguments) : type;
+    }
+
+    /// <summary>Returns language aliases supported by the framework assembly.</summary>
+    /// <param name="assembly">The declaring assembly.</param>
+    /// <param name="clrNamespace">The CLR namespace.</param>
+    /// <param name="name">The XAML type name.</param>
+    /// <returns>The mapped type, or null.</returns>
+    private static Type GetLanguageFallback(Assembly assembly, string clrNamespace, string name) =>
+        assembly == typeof(XamlLanguage).Assembly && clrNamespace == "System.Windows.Markup"
+            ? name switch
             {
                 "Member" => typeof(MemberDefinition),
                 "Property" => typeof(PropertyDefinition),
                 _ => null,
-            };
-        }
-
-        return type is not null && arguments.Length > 0 ? type.MakeGenericType(arguments) : type;
-    }
+            }
+            : null;
 
     /// <summary>Finds a single compatibility mapping and detects conflicting declarations.</summary>
     /// <param name="xamlNamespace">The requested namespace.</param>
