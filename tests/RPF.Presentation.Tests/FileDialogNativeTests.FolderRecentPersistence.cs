@@ -13,6 +13,9 @@ namespace RPF.Presentation.Tests;
 /// <summary>Exercises real GTK chooser windows on an isolated Linux display.</summary>
 public sealed partial class FileDialogNativeTests
 {
+    /// <summary>The XBEL bookmark element name.</summary>
+    private const string BookmarkElement = "bookmark";
+
     /// <summary>Enables the controlled real-process launch identity check.</summary>
     private const string RecentIdentityTestVariable = "RPF_GTK_RECENT_IDENTITY_TESTS";
 
@@ -57,6 +60,7 @@ public sealed partial class FileDialogNativeTests
             var rejectedByOption = SelectFolderForPersistence(root.FullName, disabled, addToRecent: false, veto: false);
             var rejectedByHandler = SelectFolderForPersistence(root.FullName, vetoed, addToRecent: true, veto: true);
             var afterRejections = ObservePersistedBookmarks(file);
+            var existingCheck = VerifyExistingRecentBookmark(dataDirectory, file, sentinel);
 
             await Assert.That(accepted.Result).IsTrue();
             await Assert.That(accepted.Selected).IsEqualTo(enabled);
@@ -73,6 +77,7 @@ public sealed partial class FileDialogNativeTests
             await Assert.That(rejectedByOption.Selected).IsEqualTo(disabled);
             await Assert.That(rejectedByHandler.Result).IsFalse();
             await Assert.That(rejectedByHandler.Vetoes).IsEqualTo(1);
+            await existingCheck;
             await Assert.That(BookmarkCount(afterRejections, new Uri(enabled).AbsoluteUri)).IsEqualTo(1);
             await Assert.That(BookmarkCount(afterRejections, sentinel)).IsEqualTo(1);
             await Assert.That(BookmarkCount(afterRejections, new Uri(disabled).AbsoluteUri)).IsEqualTo(0);
@@ -83,6 +88,51 @@ public sealed partial class FileDialogNativeTests
             Environment.CurrentDirectory = originalDirectory;
             root.Delete(recursive: true);
         }
+    }
+
+    /// <summary>Checks that disabled and vetoed choices do not alter an existing bookmark.</summary>
+    /// <param name="directory">The previously recorded folder.</param>
+    /// <param name="file">The isolated bookmark file.</param>
+    /// <param name="uri">The recorded folder URI.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    private static async Task VerifyExistingRecentBookmark(string directory, string file, string uri)
+    {
+        var before = ReadRecentBookmark(file, uri);
+        var parent = Path.GetDirectoryName(directory)!;
+        var disabled = SelectFolderForPersistence(parent, directory, addToRecent: false, veto: false);
+        var vetoed = SelectFolderForPersistence(parent, directory, addToRecent: true, veto: true);
+        _ = ObservePersistedBookmarks(file);
+        var after = ReadRecentBookmark(file, uri);
+        await Assert.That(disabled.Result).IsTrue();
+        await Assert.That(disabled.Selected).IsEqualTo(directory);
+        await Assert.That(vetoed.Result).IsFalse();
+        await Assert.That(vetoed.Vetoes).IsEqualTo(1);
+        await Assert.That(before).IsNotNull();
+        await Assert.That(after).IsEqualTo(before);
+    }
+
+    /// <summary>Reads one complete persisted bookmark including its metadata.</summary>
+    /// <param name="file">The isolated XBEL file.</param>
+    /// <param name="uri">The bookmark URI.</param>
+    /// <returns>The serialized bookmark, or null if absent.</returns>
+    private static string? ReadRecentBookmark(string file, string uri)
+    {
+        using var stream = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+        var root = XDocument.Load(stream).Root;
+        if (root is null)
+        {
+            return null;
+        }
+
+        foreach (var element in root.Elements(BookmarkElement))
+        {
+            if ((string?)element.Attribute("href") == uri)
+            {
+                return element.ToString(SaveOptions.DisableFormatting);
+            }
+        }
+
+        return null;
     }
 
     /// <summary>Checks the persisted command and the controlled native invocation.</summary>
@@ -205,7 +255,7 @@ public sealed partial class FileDialogNativeTests
             return null;
         }
 
-        foreach (var bookmark in root.Elements("bookmark"))
+        foreach (var bookmark in root.Elements(BookmarkElement))
         {
             if ((string?)bookmark.Attribute("href") != uri)
             {
@@ -254,7 +304,7 @@ public sealed partial class FileDialogNativeTests
             var root = XDocument.Load(stream).Root;
             if (root is not null)
             {
-                foreach (var element in root.Elements("bookmark"))
+                foreach (var element in root.Elements(BookmarkElement))
                 {
                     var uri = (string?)element.Attribute("href");
                     if (uri is not null)
