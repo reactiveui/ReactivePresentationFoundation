@@ -14,6 +14,103 @@ public partial class ListCollectionView
     /// <summary>Gets the declared hidden-root population independently of actual leaf enumeration.</summary>
     private int StreamingGroupCount => _grouping.StreamingItemCount + LiveDecorationCount;
 
+    /// <summary>Checks whether refresh replaces a private list that owns live property observations.</summary>
+    /// <returns>Whether refresh must retire live observations against the old list.</returns>
+    private bool UsesLiveRefresh()
+    {
+        var hasLocalList = UsesPendingLocalList || (IsLiveGrouping == true && Groups is not null);
+        return _retiringLiveRefreshObservers || (_liveModes != LiveModes.None && hasLocalList);
+    }
+
+    /// <summary>Refreshes a live source reset that does not need transaction reconciliation.</summary>
+    /// <param name="action">The source notification action.</param>
+    /// <returns>Whether live refresh handled the notification.</returns>
+    private bool TryRefreshLiveSource(NotifyCollectionChangedAction action)
+    {
+        if (action != NotifyCollectionChangedAction.Reset || IsAddingNew || IsEditingItem ||
+            _pendingCompletion?.Ending == true || IsRefreshDeferred || !UsesLiveRefresh())
+        {
+            return false;
+        }
+
+        RunSynchronousRefresh(RefreshLiveProjection);
+        return true;
+    }
+
+    /// <summary>Refreshes a live local list after retiring its observations against the old view.</summary>
+    private void RefreshLiveProjection()
+    {
+        if (AllowsCrossThreadChanges && !TryReadSourceSnapshot(out _))
+        {
+            return;
+        }
+
+        var currency = new SourceGroupReplacementCurrency(this);
+        OnCurrentChanging();
+        RetireLiveRefreshObservers();
+
+        // WPF reads the live source only after clearing the former local list.
+        // The synchronized path instead keeps using the shadow built before CurrentChanging.
+        if (AllowsCrossThreadChanges)
+        {
+            _projection.Reset(_shadowCollection);
+        }
+        else
+        {
+            if (SourceCollection is null)
+            {
+                _projection.Reset(Array.Empty<object>());
+                _liveSortTree = null;
+                _liveSortHandles.Clear();
+                InstallPendingEntries([]);
+            }
+
+            _projection.Reset(CaptureSourceSnapshot());
+        }
+
+        CompleteLiveRefresh(currency);
+    }
+
+    /// <summary>Installs the rebuilt live list, restores currency, and publishes the reset.</summary>
+    /// <param name="currency">The original refresh currency.</param>
+    private void CompleteLiveRefresh(SourceGroupReplacementCurrency currency)
+    {
+        var version = _projection.Version;
+        SyncLiveObservers();
+        var next = CreateProjection();
+        if (version != _projection.Version)
+        {
+            return;
+        }
+
+        var oldCount = Count;
+        var oldEmpty = IsEmpty;
+        InstallPendingEntries(next);
+        PrepareProjectionNotifications();
+        var position = FindRefreshCurrencyOccurrence(currency.Item, currency.Before, currency.After, out var matched);
+        var item = position >= 0 && position < _viewEntries.Count ? _viewEntries[position].Item : null;
+        if (matched)
+        {
+            item = currency.Item;
+        }
+
+        SetCurrent(item, position, _viewEntries.Count);
+        OnCollectionChanged(new(NotifyCollectionChangedAction.Reset));
+        if (oldCount != Count)
+        {
+            OnPropertyChanged(new(nameof(Count)));
+        }
+
+        if (oldEmpty != IsEmpty)
+        {
+            OnPropertyChanged(new(nameof(IsEmpty)));
+        }
+
+        OnCurrentChanged();
+        var state = new SortedSourceMoveState(this, version);
+        PublishGroupedReplacementCurrencyChanges(state, currency, new(this));
+    }
+
     /// <summary>Reads native declared counts while supporting base construction before grouping exists.</summary>
     /// <param name="count">The accepted base item count.</param>
     /// <returns>The native callback-visible count.</returns>

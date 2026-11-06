@@ -38,7 +38,7 @@ public partial class ListCollectionView
         _sourceCapabilityNotified = false;
         try
         {
-            if (NotifySynchronizedConstructorChange(args.Action))
+            if (NotifySynchronizedConstructorChange(args.Action) && !TryRefreshLiveSource(args.Action))
             {
                 ProcessSourceChange(args);
             }

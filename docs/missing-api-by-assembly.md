@@ -48,16 +48,14 @@ filtering and grouping modes, queued sorting work and a queued insertion, includ
 registered and unregistered filtering results. A managed lifetime test also checks that these
 retained observations do not root an abandoned detached view. Combined sorting, filtering and
 grouping with a shared observed property now preserves the covered native filter transitions and
-group notifications before and after detach. Reentrant parity remains incomplete: when observer-removal
-callbacks detach during a live-sorted reset, WPF exposes the old count with current position -1
-during both callbacks; the unregistered case then throws with an empty view, while the registered
-case publishes Reset. RPF's ordering and failure state differ. Separate property paths, silent-source,
-policy-change and other callback combinations need further checks. Additional WPF 10.0.13 probes
-show that a nested refresh during the first observer-removal callback produces two Reset events,
-while a nested source addition publishes Add against the old live list before the remaining
-observer is removed and the outer Reset installs the new list. An exception from the first removal
-aborts the reset with the old list and remaining subscription intact. These reentrant sequences
-are not yet matched or tested in RPF.
+group notifications before and after detach. For transaction-free live-sorted resets, observer
+retirement now follows the WPF 10.0.13 probes: callbacks see the old list with current position -1;
+detachment, nested refresh, nested addition and a throwing removal preserve the tested notification
+and failure states for registered and unregistered sources. Empty live resets publish the currency
+cycle, and refresh retains the old current reference when an equal replacement is found. Active
+add or edit transactions still use the earlier reset path; separate property paths, notifications
+after a failed retirement, silent-source, policy-change and other callback combinations need further
+checks.
 A separate WPF base `CollectionView` probe that detached before
 replaying a queued addition terminated the probe process through an internal invariant; equivalent
 base-view behavior has not been matched.

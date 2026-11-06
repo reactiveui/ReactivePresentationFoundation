@@ -51,6 +51,9 @@ public partial class ListCollectionView : ICollectionViewLiveShaping
     /// <summary>Requests another reconciliation after an application callback changed the source or configuration.</summary>
     private bool _liveObserversNeedSync;
 
+    /// <summary>Tracks refresh frames that still expose their old local list during observer removal.</summary>
+    private bool _retiringLiveRefreshObservers;
+
     /// <summary>Identifies the live channels affected by one property notification.</summary>
     [Flags]
     private enum LiveModes
@@ -485,12 +488,49 @@ public partial class ListCollectionView : ICollectionViewLiveShaping
     /// <returns>Whether callbacks left the source generation current.</returns>
     private bool SyncLiveObserversAfterSourceChange(long version)
     {
-        if (_liveModes != LiveModes.None)
+        if (_liveModes != LiveModes.None && !_retiringLiveRefreshObservers)
         {
             SyncLiveObservers();
         }
 
         return IsSourceVersionCurrent(version);
+    }
+
+    /// <summary>Clears observations in local-list order, retaining observations after a failed removal.</summary>
+    private void RetireLiveRefreshObservers()
+    {
+        var retired = new Dictionary<object, List<LivePathObserver>>(ReferenceEqualityComparer.Instance);
+        foreach (var entry in _viewEntries)
+        {
+            if (entry.Item is not null && _liveObservers.TryGetValue(entry.Item, out var observers))
+            {
+                _ = retired.TryAdd(entry.Item, observers);
+            }
+        }
+
+        foreach (var (item, observers) in _liveObservers)
+        {
+            _ = retired.TryAdd(item, observers);
+        }
+
+        var retiring = _retiringLiveRefreshObservers;
+        _retiringLiveRefreshObservers = true;
+        try
+        {
+            foreach (var (item, observers) in retired)
+            {
+                if (IsCurrentLiveItem(item, observers))
+                {
+                    _ = _liveObservers.Remove(item);
+                    _ = _liveDirtyItems.Remove(item);
+                    DisposeLiveObservers(observers);
+                }
+            }
+        }
+        finally
+        {
+            _retiringLiveRefreshObservers = retiring;
+        }
     }
 
     /// <summary>Combines current notifications and posts one weak dispatcher callback.</summary>

@@ -91,8 +91,18 @@ public partial class ListCollectionView
     /// <param name="before">Whether currency was before the old list.</param>
     /// <param name="after">Whether currency was after the old list.</param>
     /// <returns>The first matching item rank, the retained sentinel, or the first ordinary item.</returns>
-    private int FindRefreshCurrencyOccurrence(object? item, bool before, bool after)
+    private int FindRefreshCurrencyOccurrence(object? item, bool before, bool after) =>
+        FindRefreshCurrencyOccurrence(item, before, after, out _);
+
+    /// <summary>Finds refresh currency and records whether the original item matched.</summary>
+    /// <param name="item">The prior current item.</param>
+    /// <param name="before">Whether currency was before the old list.</param>
+    /// <param name="after">Whether currency was after the old list.</param>
+    /// <param name="matched">Whether an equal occurrence was found.</param>
+    /// <returns>The resolved position.</returns>
+    private int FindRefreshCurrencyOccurrence(object? item, bool before, bool after, out bool matched)
     {
+        matched = false;
         if (before)
         {
             return -1;
@@ -108,6 +118,7 @@ public partial class ListCollectionView
             var equal = ItemsEqual(_viewEntries[index].Item, item);
             if (equal)
             {
+                matched = true;
                 return index;
             }
         }

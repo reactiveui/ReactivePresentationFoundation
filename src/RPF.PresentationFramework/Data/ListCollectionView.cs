@@ -557,6 +557,12 @@ public partial class ListCollectionView : CollectionView, IComparer, IEditableCo
     protected override void RefreshOverride()
     {
         VerifyNoTransaction(nameof(Refresh));
+        if (UsesLiveRefresh())
+        {
+            RunSynchronousRefresh(RefreshLiveProjection);
+            return;
+        }
+
         if (TryRefreshStreamingGroups())
         {
             return;
@@ -1261,7 +1267,7 @@ public partial class ListCollectionView : CollectionView, IComparer, IEditableCo
         bool refreshCurrency = false,
         bool preserveCurrency = false)
     {
-        preserveCurrency |= IsResolvingRefreshCurrency && CurrentPosition < 0 && CurrentItem is not null;
+        preserveCurrency |= (IsResolvingRefreshCurrency || _retiringLiveRefreshObservers) && CurrentPosition < 0 && CurrentItem is not null;
         var version = _projection.Version;
         var preferred = refreshCurrency ? -1 : FindCurrentOccurrence(oldEntries, newEntries);
         if (!IsSourceVersionCurrent(version))
