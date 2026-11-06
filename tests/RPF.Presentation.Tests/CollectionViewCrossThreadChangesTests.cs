@@ -11,7 +11,7 @@ namespace RPF.Presentation.Tests;
 
 /// <summary>Checks physical source notifications, owner-thread queues and synchronized shadow replay.</summary>
 [TUnit.Core.Executors.TestExecutor<DispatcherTestExecutor>]
-public sealed class CollectionViewCrossThreadChangesTests
+public sealed partial class CollectionViewCrossThreadChangesTests
 {
     /// <summary>Names the InitialItem fixture value.</summary>
     private const string InitialItem = "initial";
@@ -1150,6 +1150,9 @@ public sealed class CollectionViewCrossThreadChangesTests
         /// <summary>Gets notifications consumed on the owner thread.</summary>
         internal List<object?> Processed { get; } = [];
 
+        /// <summary>Gets or sets an optional callback invoked during processing.</summary>
+        internal Action<object?>? Processing { get; set; }
+
         /// <summary>Gets the number of null notifications forwarded by the base entry point.</summary>
         internal int NullNotifications { get; private set; }
 
@@ -1172,6 +1175,7 @@ public sealed class CollectionViewCrossThreadChangesTests
                 return;
             }
 
+            Processing?.Invoke(args.NewItems?[0]);
             Processed.Add(args.NewItems?[0]);
         }
     }

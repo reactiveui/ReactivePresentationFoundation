@@ -29,9 +29,12 @@ raised before the shadow update when no item type has been cached. A Windows WPF
 managed tests cover queued additions, removals, replacement callbacks and `AddNew` before replay;
 grouped and sorted-group replacement callbacks were also checked. Reentrant notification parity
 remains incomplete: when a callback starts `AddNewItem` during a queued insert followed by removal,
-WPF publishes the nested add, then the insert and removal; RPF instead published a removal and reset
-in the tested case. Correct handling requires preserving the active queue and source indexes across
-nested mutations, including non-append and silent sources.
+WPF publishes the nested add, then the insert and removal. Nested pending drains now leave an
+enclosing replay batch with its owner and process only newer queued changes; managed tests cover
+both an empty nested drain and one with new work. Inline owner notifications, source indexes and
+snapshot invalidation across nested mutations, including non-append and silent sources, still need
+WPF-compatible handling. A native probe also shows that an insertion beyond the current shadow
+length throws rather than translating the live index.
 On the same Fedora folder-dialog smoke snapshot, this change removed the representative
 `TypeDescriptor.GetReflectionType` diagnostic, reducing strict analysis-error lines from 361 to 360;
 the Native AOT publish still failed.
