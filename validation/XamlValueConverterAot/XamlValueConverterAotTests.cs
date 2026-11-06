@@ -78,6 +78,19 @@ public sealed class XamlValueConverterAotTests
         await Assert.That(() => wrongBase.ConverterInstance).Throws<InvalidCastException>();
     }
 
+    /// <summary>Enum conversion and the public type property share reentrant lookup publication.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task EnumTargetUsesTheSharedReentrantTypeCache()
+    {
+        const int expectedLookups = 2;
+        var target = new ReentrantType();
+        var descriptor = new XamlValueConverter<TypeConverter>(typeof(EnumConverter), target);
+        await Assert.That(descriptor.ConverterInstance.ConvertFromInvariantString("Monday")).IsEqualTo(DayOfWeek.Monday);
+        await Assert.That(target.UnderlyingType).IsEqualTo(typeof(DayOfWeek));
+        await Assert.That(target.LookupCount).IsEqualTo(expectedLookups);
+    }
+
     /// <summary>Direct converter type arguments are registered by the consumer generator.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
@@ -130,5 +143,31 @@ public sealed class XamlValueConverterAotTests
 
         /// <summary>Gets the number of construction attempts.</summary>
         public static int Attempts => _attempts;
+    }
+
+    /// <summary>Publishes an inner underlying type while an outer lookup is in progress.</summary>
+    private sealed class ReentrantType : XamlType
+    {
+        /// <summary>Initializes a new instance of the <see cref="ReentrantType"/> class.</summary>
+        internal ReentrantType()
+            : base("reentrant", null, new XamlSchemaContext())
+        {
+        }
+
+        /// <summary>Gets the number of underlying-type lookups.</summary>
+        internal int LookupCount { get; private set; }
+
+        /// <inheritdoc/>
+        protected override Type LookupUnderlyingType()
+        {
+            LookupCount++;
+            if (LookupCount == 1)
+            {
+                _ = UnderlyingType;
+                return typeof(ConsoleColor);
+            }
+
+            return typeof(DayOfWeek);
+        }
     }
 }

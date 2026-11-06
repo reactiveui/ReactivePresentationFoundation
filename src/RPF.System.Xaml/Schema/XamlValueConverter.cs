@@ -149,9 +149,9 @@ public class XamlValueConverter<TConverterBase> : IEquatable<XamlValueConverter<
     [SuppressMessage("Style", "RCS1146", Justification = "Canonical behavior dereferences a null target for EnumConverter and must retain that exception.")]
     protected virtual TConverterBase CreateInstance()
     {
-        if (ConverterType == typeof(EnumConverter) && TargetType.UnderlyingType is not null && TargetType.UnderlyingType.IsEnum)
+        if (ConverterType == typeof(EnumConverter) && TargetType.UnderlyingTypeForIdentity is not null && TargetType.UnderlyingTypeForIdentity.IsEnum)
         {
-            return (TConverterBase)(object)new EnumConverter(TargetType.UnderlyingType);
+            return (TConverterBase)(object)new EnumConverter(TargetType.UnderlyingTypeForIdentity);
         }
 
         if (ConverterType is null)

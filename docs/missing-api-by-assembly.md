@@ -35,7 +35,9 @@ may require explicit registration. Enabling registered-only mode after module in
 conversion retains its target-type special case. Managed tests cover selected construction and failure paths. The full
 descriptor Native AOT fixture still fails on the existing `XamlType.UnderlyingType` IL2073 diagnostic. A strict Linux Native
 AOT fixture covers generated registration with a source-linked registry and stand-in descriptor, not the actual System.Xaml
-descriptor. Packaged System.Xaml support and complete Native AOT behavior remain incomplete.
+descriptor. A separate narrow source-project fixture passes strict Linux Native AOT for a generated non-enum converter;
+the enum identity check shares the same cache without asserting extra metadata. The public `UnderlyingType` annotation and
+broader schema paths remain unresolved. Packaged System.Xaml support and complete Native AOT behavior remain incomplete.
 
 `ArrayExtension` has an opt-in registered element-type factory for Native AOT. It retains the normal WPF conversion
 path by default; with the separate dynamic-code fallback switch disabled, each exact element type must be registered.
