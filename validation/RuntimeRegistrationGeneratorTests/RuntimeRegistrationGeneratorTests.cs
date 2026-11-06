@@ -78,6 +78,7 @@ public sealed class RuntimeRegistrationGeneratorTests
                 public static bool ReflectionFallbackEnabled => false;
                 public static void RegisterInitializer(System.Type type) { }
                 public static void RegisterPropertyLookup(System.Type type) { }
+                public static void RegisterTypeName(System.Type type) { }
             }
             public static class RuntimeTypeRegistration<T>
             {
@@ -928,6 +929,32 @@ public sealed class RuntimeRegistrationGeneratorTests
         await Assert.That(result.Source.Contains("RuntimeTypeRegistration<global::StackParsed>", StringComparison.Ordinal)).IsFalse();
     }
 
+    /// <summary>Framework namespace names are registered independently of property or converter metadata.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task FrameworkTypeNamesAreGeneratedOnlyForSupportedNamespaces()
+    {
+        var result = Generate(
+            """
+            namespace System.Windows.Controls
+            {
+                public class PlainOwner { }
+                public delegate void PlainCallback();
+                public class OpenOwner<T> { }
+                public class Container { private class Hidden { } }
+            }
+            namespace System.Windows.Other { public class OtherOwner { } }
+            """,
+            assemblyName: "PresentationFramework");
+
+        await Assert.That(result.Errors).IsEqualTo(string.Empty);
+        await Assert.That(result.Source.Contains("RegisterTypeName(typeof(global::System.Windows.Controls.PlainOwner))", StringComparison.Ordinal)).IsTrue();
+        await Assert.That(result.Source.Contains("RegisterTypeName(typeof(global::System.Windows.Controls.PlainCallback))", StringComparison.Ordinal)).IsTrue();
+        await Assert.That(result.Source.Contains("RegisterTypeName(typeof(global::System.Windows.Controls.OpenOwner", StringComparison.Ordinal)).IsFalse();
+        await Assert.That(result.Source.Contains("RegisterTypeName(typeof(global::System.Windows.Controls.Container.Hidden))", StringComparison.Ordinal)).IsFalse();
+        await Assert.That(result.Source.Contains("RegisterTypeName(typeof(global::System.Windows.Other.OtherOwner))", StringComparison.Ordinal)).IsFalse();
+    }
+
     /// <summary>A consumer path matching the probe path must not affect generated scope.</summary>
     /// <param name="reference">The external assembly reference.</param>
     /// <returns>The asynchronous assertions.</returns>
@@ -1016,12 +1043,14 @@ public sealed class RuntimeRegistrationGeneratorTests
     /// <param name="additionalReference">An optional aliased external assembly.</param>
     /// <param name="secondReference">An optional second external assembly.</param>
     /// <param name="additionalTree">An optional source tree reused by an external compilation.</param>
+    /// <param name="assemblyName">An optional assembly identity for framework-specific generation.</param>
     /// <returns>The generated source, diagnostics and compilation errors.</returns>
     private static (string Source, Diagnostic[] Diagnostics, string Errors) Generate(
         string source,
         MetadataReference? additionalReference = null,
         MetadataReference? secondReference = null,
-        SyntaxTree? additionalTree = null)
+        SyntaxTree? additionalTree = null,
+        string? assemblyName = null)
     {
         var paths = ((string)AppContext.GetData(TrustedAssemblies)!).Split(Path.PathSeparator);
         List<MetadataReference> references = [];
@@ -1049,7 +1078,7 @@ public sealed class RuntimeRegistrationGeneratorTests
         List<SyntaxTree> treesToCompile = additionalTree is null ? [CSharpSyntaxTree.ParseText(source)] : [CSharpSyntaxTree.ParseText(source), additionalTree];
 
         var compilation = CSharpCompilation.Create(
-            "GeneratorConsumer",
+            assemblyName ?? "GeneratorConsumer",
             treesToCompile,
             references,
             new(OutputKind.DynamicallyLinkedLibrary));

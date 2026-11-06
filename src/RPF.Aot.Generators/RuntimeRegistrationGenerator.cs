@@ -43,8 +43,13 @@ public sealed class RuntimeRegistrationGenerator : IIncrementalGenerator
     public void Initialize(IncrementalGeneratorInitializationContext context)
     {
         var types = context.SyntaxProvider.CreateSyntaxProvider(
-            static (node, _) => node is BaseTypeDeclarationSyntax,
-            static (syntax, cancellationToken) => syntax.SemanticModel.GetDeclaredSymbol((BaseTypeDeclarationSyntax)syntax.Node, cancellationToken))
+            static (node, _) => node is BaseTypeDeclarationSyntax or DelegateDeclarationSyntax,
+            static (syntax, cancellationToken) => syntax.Node switch
+            {
+                BaseTypeDeclarationSyntax declaration => syntax.SemanticModel.GetDeclaredSymbol(declaration, cancellationToken),
+                DelegateDeclarationSyntax declaration => syntax.SemanticModel.GetDeclaredSymbol(declaration, cancellationToken),
+                _ => null,
+            })
             .Where(static type => type is not null)
             .Collect();
         var bindingSources = context.SyntaxProvider.CreateSyntaxProvider(
@@ -257,7 +262,7 @@ public sealed class RuntimeRegistrationGenerator : IIncrementalGenerator
         var visitedCollections = new HashSet<ITypeSymbol>(SymbolEqualityComparer.Default);
         foreach (var type in sourceTypes)
         {
-            if (type is null)
+            if (type is null || type.TypeKind == TypeKind.Delegate)
             {
                 continue;
             }
@@ -281,9 +286,54 @@ public sealed class RuntimeRegistrationGenerator : IIncrementalGenerator
         _ = source.Append("        if (!global::RPF.RuntimeTypeRegistry.ReflectionFallbackEnabled)\n        {\n");
         AppendRegistrations(context, compilation, source, converters, initializer: false);
         AppendBindingSources(context, compilation, source, bindingSources);
+        AppendFrameworkTypeNames(compilation, source, sourceTypes);
         _ = source.Append("        }\n    }\n}\n");
         context.AddSource("RpfRuntimeRegistrations.g.cs", SourceText.From(source.ToString(), Encoding.UTF8));
     }
+
+    /// <summary>Retains nameable types in the currently supported default property-path namespaces.</summary>
+    /// <param name="compilation">The assembly being compiled.</param>
+    /// <param name="source">The generated registrations.</param>
+    /// <param name="types">The declared source types.</param>
+    private static void AppendFrameworkTypeNames(Compilation compilation, StringBuilder source, ImmutableArray<INamedTypeSymbol?> types)
+    {
+        if (compilation.AssemblyName is not ("PresentationFramework" or "WindowsBase"))
+        {
+            return;
+        }
+
+        var names = new SortedSet<string>(StringComparer.Ordinal);
+        foreach (var type in types)
+        {
+            if (type is null || !IsFrameworkTypeNameCandidate(compilation, type))
+            {
+                continue;
+            }
+
+            var name = RuntimeTypeName(type);
+            var location = type.Locations.FirstOrDefault(static item => item.IsInSource);
+            if (location is not null && ResolveSourceType(compilation, name, location) is { } resolved && SameRuntimeType(type, resolved))
+            {
+                _ = names.Add(name);
+            }
+        }
+
+        // WPF's experimental types remain discoverable by name without suppressing diagnostics in consumer code.
+        _ = source.Append("#pragma warning disable WPF0001 // Preserve discoverability of WPF experimental types.\n");
+        foreach (var name in names)
+        {
+            _ = source.Append("            global::RPF.RuntimeTypeRegistry.RegisterTypeName(typeof(").Append(name).Append("));\n");
+        }
+
+        _ = source.Append("#pragma warning restore WPF0001\n");
+    }
+
+    /// <summary>Checks whether generated code can name a type in the supported namespaces.</summary>
+    /// <param name="compilation">The assembly being compiled.</param>
+    /// <param name="type">The candidate type.</param>
+    /// <returns>Whether the type can be registered.</returns>
+    private static bool IsFrameworkTypeNameCandidate(Compilation compilation, INamedTypeSymbol type) =>
+        type.ContainingNamespace.ToDisplayString() is "System.Windows" or "System.Windows.Controls" && AccessibleClosedType(compilation, type);
 
     /// <summary>Records the source declaration that caused each registration to be discovered.</summary>
     /// <param name="destinations">The accumulated candidates and their use sites.</param>

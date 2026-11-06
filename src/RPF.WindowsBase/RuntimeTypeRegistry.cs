@@ -26,6 +26,9 @@ public static partial class RuntimeTypeRegistry
     /// <summary>Retains public CLR property and field metadata for registered binding types.</summary>
     private static readonly ConcurrentDictionary<Type, PropertyLookupType> PropertyLookupTypes = new();
 
+    /// <summary>Indexes explicitly retained type names by their defining assembly.</summary>
+    private static readonly ConcurrentDictionary<(Assembly Assembly, string Name), Type> TypeNames = new();
+
     /// <summary>Registers the bounded built-in conversion set only when reflection is unavailable.</summary>
     static RuntimeTypeRegistry()
     {
@@ -83,6 +86,33 @@ public static partial class RuntimeTypeRegistry
         ArgumentNullException.ThrowIfNull(type);
         ArgumentNullException.ThrowIfNull(initializer);
         _ = Initializers.TryAdd(type, initializer);
+        RegisterTypeName(type);
+    }
+
+    /// <summary>Registers a runtime type for assembly-qualified, registered-only name lookup.</summary>
+    /// <param name="type">The type whose runtime name will be available.</param>
+    /// <remarks>This does not preserve members, register converters, or run the type initializer.</remarks>
+    public static void RegisterTypeName(Type type)
+    {
+        ArgumentNullException.ThrowIfNull(type);
+        if (type.FullName is not { } name)
+        {
+            return;
+        }
+
+        _ = TypeNames.TryAdd((type.Assembly, name), type);
+    }
+
+    /// <summary>Finds an explicitly registered type in its exact defining assembly.</summary>
+    /// <param name="assembly">The defining assembly.</param>
+    /// <param name="fullName">The case-sensitive runtime full name.</param>
+    /// <param name="type">The registered type, when found.</param>
+    /// <returns>Whether a matching type was registered.</returns>
+    public static bool TryGetRegisteredType(Assembly assembly, string fullName, [NotNullWhen(true)] out Type? type)
+    {
+        ArgumentNullException.ThrowIfNull(assembly);
+        ArgumentNullException.ThrowIfNull(fullName);
+        return TypeNames.TryGetValue((assembly, fullName), out type);
     }
 
     /// <summary>Runs an owner's static constructor at the normal WPF lookup point.</summary>
@@ -172,6 +202,7 @@ public static partial class RuntimeTypeRegistry
     {
         ArgumentNullException.ThrowIfNull(type);
         _ = PropertyLookupTypes.TryAdd(type, new(type));
+        RegisterTypeName(type);
     }
 
     /// <summary>Looks up a public CLR property using the supported discovery path.</summary>
