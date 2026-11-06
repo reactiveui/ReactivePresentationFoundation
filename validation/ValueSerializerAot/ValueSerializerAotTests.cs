@@ -4,6 +4,7 @@
 using System.ComponentModel;
 using System.Windows.Markup;
 using RPF;
+using RPF.ValueSerializerAot.ExternalTypes;
 
 namespace RPF.ValueSerializerAot.Tests;
 
@@ -43,6 +44,16 @@ public sealed class ValueSerializerAotTests
         {
             AppContext.SetSwitch("RPF.ReflectionFallbackEnabled", false);
         }
+    }
+
+    /// <summary>Direct calls register unannotated types and serializers inherited from a library without the generator.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task DirectTypeCallsGenerateRegistrations()
+    {
+        await Assert.That(ValueSerializer.GetSerializerFor(typeof(DirectPlainModel))).IsNull();
+        await Assert.That(ValueSerializer.GetSerializerFor(type: typeof(ExternalDerived), context: null!)?.GetType().Name).IsEqualTo("ExternalSerializer");
+        await Assert.That(ValueSerializer.GetSerializerFor(typeof(ExternalInterfaceValue))?.GetType().Name).IsEqualTo("InterfaceSerializer");
     }
 
     /// <summary>Provider metadata added and removed after registration is observed on each lookup.</summary>
@@ -85,7 +96,7 @@ public sealed class ValueSerializerAotTests
     [Test]
     public async Task UnregisteredTypesFail()
     {
-        await Assert.That(static () => ValueSerializer.GetSerializerFor(typeof(UnregisteredModel))).Throws<InvalidOperationException>();
+        await Assert.That(static () => ValueSerializer.GetSerializerFor(GetUnregisteredModelType())).Throws<InvalidOperationException>();
         XamlValueSerializerRegistry.RegisterValueType(typeof(UnregisteredSerializerModel));
         var provider = TypeDescriptor.AddAttributes(typeof(UnregisteredSerializerModel), new ValueSerializerAttribute(typeof(UnregisteredSerializer)));
         try
@@ -120,6 +131,10 @@ public sealed class ValueSerializerAotTests
         await Assert.That(static () => ValueSerializer.GetSerializerFor(typeof(ThrowingModel))).Throws<InvalidOperationException>();
     }
 
+    /// <summary>Returns a value type through an indirect path that the generator cannot discover.</summary>
+    /// <returns>The unregistered value type.</returns>
+    private static Type GetUnregisteredModelType() => typeof(UnregisteredModel);
+
     /// <summary>Type-specified value model.</summary>
     [ValueSerializer(typeof(TypeSerializer))]
     public sealed class TypeModel
@@ -145,6 +160,13 @@ public sealed class ValueSerializerAotTests
 
     /// <summary>An unregistered value model.</summary>
     public sealed class UnregisteredModel
+    {
+        /// <summary>Gets or sets a sample value.</summary>
+        public int Value { get; set; }
+    }
+
+    /// <summary>Unattributed value type discovered from a direct serializer call.</summary>
+    public sealed class DirectPlainModel
     {
         /// <summary>Gets or sets a sample value.</summary>
         public int Value { get; set; }

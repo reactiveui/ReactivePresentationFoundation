@@ -69,10 +69,15 @@ descriptor are not queried by this path. Missing registrations throw `InvalidOpe
 providers must be registered by the application.
 
 When the RPF generator is installed, it discovers genuine source `ValueSerializerAttribute` declarations. It registers
-the exact attributed type and any serializer named directly with `typeof(T)` on a type, property or method; duplicate
-types are registered once per assembly. Inaccessible, open, alias-only, obsolete or experimental types receive an
-explicit-registration diagnostic. String-named serializers, serializers introduced by providers, non-attributed value
-types and derived types that merely inherit an attribute need manual registration. The generated initializer runs only
+the exact attributed type and any serializer named directly with `typeof(T)` on a type, property or method. Direct C# calls
+to the actual `ValueSerializer.GetSerializerFor` type overloads with `typeof(T)` also register the exact value type and,
+for named types, type-valued serializer attributes found on their static class and interface hierarchy, including referenced assemblies.
+These are preservation hints; the current provider still selects the serializer. Duplicate types are registered once per
+assembly. Inaccessible, open, alias-only, obsolete or experimental types receive an explicit-registration diagnostic.
+String-named serializers, serializers introduced by providers, and values supplied through indirect calls or runtime XAML
+may need manual registration. A direct serializer call does not itself register a value type for `TypeDescriptor` converter
+discovery; converter-only types from libraries without the generator need the separate converter registration described
+above. The generated initializer runs only
 when the serializer-specific switch is already false; earlier initializers and later switch changes need explicit
 registration. These registrations can retain additional metadata in a trimmed application.
 

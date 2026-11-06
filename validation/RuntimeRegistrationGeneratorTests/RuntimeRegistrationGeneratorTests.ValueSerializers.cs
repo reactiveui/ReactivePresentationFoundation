@@ -1,6 +1,10 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.IO;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+
 namespace RPF.Validation;
 
 /// <summary>Checks automatic registrations for source value serializer attributes.</summary>
@@ -11,7 +15,16 @@ public sealed partial class RuntimeRegistrationGeneratorTests
 
     /// <summary>Provides standalone serializer contracts without WindowsBase.</summary>
     private const string SerializerContracts = """
-        namespace System.Windows.Markup { public abstract class ValueSerializer { } }
+        namespace System.Windows.Markup
+        {
+            public interface IValueSerializerContext { }
+            public abstract class ValueSerializer
+            {
+                public static ValueSerializer GetSerializerFor(System.Type type) => null!;
+                public static ValueSerializer GetSerializerFor(System.Type type, IValueSerializerContext context) => null!;
+                public static ValueSerializer GetSerializerFor(System.ComponentModel.PropertyDescriptor descriptor) => null!;
+            }
+        }
         namespace RPF
         {
             public static class XamlValueSerializerRegistry
@@ -130,5 +143,136 @@ public sealed partial class RuntimeRegistrationGeneratorTests
             contractSource: SerializerContracts);
         await Assert.That(result.Errors).IsEqualTo(string.Empty);
         await Assert.That(result.Source.Contains(SerializerRegistryCall, StringComparison.Ordinal)).IsFalse();
+    }
+
+    /// <summary>Only direct typeof calls to the genuine type overload are discovered, including named arguments.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task SerializerTypeCallsUseSemanticArguments()
+    {
+        const int expectedSplitCount = 2;
+        var result = Generate(
+            """
+            using System;
+            using System.ComponentModel;
+            using System.Windows.Markup;
+            using static System.Windows.Markup.ValueSerializer;
+            public class Plain { }
+            public class Named { }
+            public class Ignored { }
+            public class Other { public static void GetSerializerFor(Type type) { } }
+            public class Consumer
+            {
+                public void Use(Type indirect, PropertyDescriptor descriptor)
+                {
+                    _ = ValueSerializer.GetSerializerFor((typeof(Plain)));
+                    _ = GetSerializerFor(context: null!, type: typeof(Named));
+                    _ = ValueSerializer.GetSerializerFor(typeof(Plain));
+                    _ = ValueSerializer.GetSerializerFor(indirect);
+                    _ = ValueSerializer.GetSerializerFor(descriptor);
+                    Other.GetSerializerFor(typeof(Ignored));
+                }
+            }
+            """,
+            contractSource: SerializerContracts);
+        await Assert.That(result.Errors).IsEqualTo(string.Empty);
+        await Assert.That(result.Source.Split("RegisterValueType(typeof(global::Plain))").Length).IsEqualTo(expectedSplitCount);
+        await Assert.That(result.Source.Contains("RegisterValueType(typeof(global::Named))", StringComparison.Ordinal)).IsTrue();
+        await Assert.That(result.Source.Contains("RegisterValueType(typeof(global::Ignored))", StringComparison.Ordinal)).IsFalse();
+    }
+
+    /// <summary>Known inherited class and interface serializer types are preserved without replacing provider selection.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task SerializerTypeCallsPreserveHierarchyCandidates()
+    {
+        const int expectedSplitCount = 2;
+        var result = Generate(
+            """
+            using System.Windows.Markup;
+            public class BaseSerializer : ValueSerializer { }
+            public class InterfaceSerializer : ValueSerializer { }
+            [ValueSerializer(typeof(BaseSerializer))] public class Base { }
+            [ValueSerializer(typeof(InterfaceSerializer))] public interface IContract { }
+            public class Derived : Base, IContract { }
+            public class Consumer { public object Use() => ValueSerializer.GetSerializerFor(typeof(Derived)); }
+            """,
+            contractSource: SerializerContracts);
+        await Assert.That(result.Errors).IsEqualTo(string.Empty);
+        await Assert.That(result.Source.Contains("RegisterValueType(typeof(global::Derived))", StringComparison.Ordinal)).IsTrue();
+        await Assert.That(result.Source.Split("RegisterSerializerType(typeof(global::BaseSerializer))").Length).IsEqualTo(expectedSplitCount);
+        await Assert.That(result.Source.Split("RegisterSerializerType(typeof(global::InterfaceSerializer))").Length).IsEqualTo(expectedSplitCount);
+    }
+
+    /// <summary>Referenced assemblies without the generator still contribute statically declared hierarchy serializers.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task SerializerTypeCallsInspectExternalHierarchy()
+    {
+        var paths = ((string)AppContext.GetData(TrustedAssemblies)!).Split(Path.PathSeparator);
+        List<MetadataReference> references = [];
+        foreach (var path in paths)
+        {
+            references.Add(MetadataReference.CreateFromFile(path));
+        }
+
+        references.Add(CreateContractsReference(SerializerContracts, references));
+        var external = CSharpCompilation.Create(
+            "ExternalSerializers",
+            [CSharpSyntaxTree.ParseText("""
+                using System.Windows.Markup;
+                namespace External
+                {
+                    public class ExternalSerializer : ValueSerializer { }
+                    [ValueSerializer(typeof(ExternalSerializer))] public class Base { }
+                    public class Derived : Base { }
+                }
+                """)],
+            references,
+            new(OutputKind.DynamicallyLinkedLibrary));
+        await using var stream = new MemoryStream();
+        await Assert.That(external.Emit(stream).Success).IsTrue();
+        var result = Generate(
+            "public class Consumer { public object Use() => System.Windows.Markup.ValueSerializer.GetSerializerFor(typeof(External.Derived)); }",
+            MetadataReference.CreateFromImage(stream.ToArray()),
+            contractSource: SerializerContracts);
+        await Assert.That(result.Errors).IsEqualTo(string.Empty);
+        await Assert.That(result.Source.Contains("RegisterValueType(typeof(global::External.Derived))", StringComparison.Ordinal)).IsTrue();
+        await Assert.That(result.Source.Contains("RegisterSerializerType(typeof(global::External.ExternalSerializer))", StringComparison.Ordinal)).IsTrue();
+    }
+
+    /// <summary>Direct calls diagnose unnameable types at the typeof use site.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task SerializerTypeCallsDiagnoseUnnameableTypes()
+    {
+        const int expectedDiagnostics = 2;
+        var result = Generate(
+            """
+            using System.Windows.Markup;
+            public class Consumer<T>
+            {
+                private sealed class Hidden { }
+                public void Use()
+                {
+                    _ = ValueSerializer.GetSerializerFor(typeof(Hidden));
+                    _ = ValueSerializer.GetSerializerFor(typeof(T));
+                }
+            }
+            """,
+            contractSource: SerializerContracts);
+        await Assert.That(result.Errors).IsEqualTo(string.Empty);
+        var count = 0;
+        foreach (var diagnostic in result.Diagnostics)
+        {
+            if (diagnostic.Id == ExplicitRegistrationDiagnostic)
+            {
+                count++;
+                var text = await diagnostic.Location.SourceTree!.GetTextAsync();
+                await Assert.That(text.ToString(diagnostic.Location.SourceSpan).StartsWith("typeof(", StringComparison.Ordinal)).IsTrue();
+            }
+        }
+
+        await Assert.That(count).IsEqualTo(expectedDiagnostics);
     }
 }

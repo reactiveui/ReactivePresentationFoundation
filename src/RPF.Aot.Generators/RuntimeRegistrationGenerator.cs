@@ -69,8 +69,11 @@ public sealed partial class RuntimeRegistrationGenerator : IIncrementalGenerator
         context.RegisterSourceOutput(context.CompilationProvider.Combine(staticOwners), static (output, input) =>
             GenerateStaticMemberRegistrations(output, input.Left, input.Right));
         var serializers = context.SyntaxProvider.CreateSyntaxProvider(
-            static (node, _) => node is AttributeSyntax,
-            FindValueSerializerAttribute)
+            static (node, _) => node is AttributeSyntax or InvocationExpressionSyntax
+            {
+                Expression: MemberAccessExpressionSyntax { Name.Identifier.ValueText: "GetSerializerFor" } or IdentifierNameSyntax { Identifier.ValueText: "GetSerializerFor" },
+            },
+            FindValueSerializerCandidate)
             .Where(static candidate => candidate is not null)
             .Collect();
         context.RegisterSourceOutput(context.CompilationProvider.Combine(serializers), static (output, input) =>
