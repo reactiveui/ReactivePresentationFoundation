@@ -19,7 +19,8 @@ collection metadata discovery and representative-item behavior remain incomplete
 
 The Cocoa folder tree passes snapshot cancellation through its platform directory reader,
 so an abandoned scan can stop between filesystem operations. An individual blocked operating
-system call and native macOS panel behavior remain outside that guarantee.
+system call and native macOS panel behavior remain outside that guarantee. Periodic tree
+refreshes use separate worker slots from user-requested folder loads, including across dialogs.
 
 The Windows folder picker now accepts an existing COM apartment when STA initialization reports a changed mode, and
 balances COM only when its own initialization succeeds. A WPF 10.0.13 probe reached configuration on an MTA; Windows
