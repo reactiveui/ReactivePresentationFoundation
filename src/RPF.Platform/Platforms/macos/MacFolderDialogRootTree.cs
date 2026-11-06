@@ -74,7 +74,7 @@ internal sealed class MacFolderDialogRootTree : IDisposable
     {
         _panel = panel;
         _root = NewNode(Path.GetFullPath(root));
-        _snapshots = new(FolderDialogRootEntries.Read, panel.ShowsHiddenFiles);
+        _snapshots = new(FolderDialogRootEntries.ReadCancellable, panel.ShowsHiddenFiles);
         _scroll = new(new CGRect(0, 0, Width, Height)) { HasVerticalScroller = true };
         _outline = new(new CGRect(0, 0, Width, Height)) { HeaderView = null };
         _column = new("folder") { Width = Width };

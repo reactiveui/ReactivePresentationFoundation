@@ -17,6 +17,10 @@ Collection-view item-type inference follows WPF's interface-name matching and st
 `ICustomTypeProvider` item contract, while continuing past an `object` contract. Native AOT
 collection metadata discovery and representative-item behavior remain incomplete.
 
+The Cocoa folder tree passes snapshot cancellation through its platform directory reader,
+so an abandoned scan can stop between filesystem operations. An individual blocked operating
+system call and native macOS panel behavior remain outside that guarantee.
+
 The Windows folder picker now accepts an existing COM apartment when STA initialization reports a changed mode, and
 balances COM only when its own initialization succeeds. A WPF 10.0.13 probe reached configuration on an MTA; Windows
 tests cover apartment initialization and the balance decision. An isolated Windows TUnit child also reaches the real
