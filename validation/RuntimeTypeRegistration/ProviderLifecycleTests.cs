@@ -11,6 +11,9 @@ namespace RPF.RuntimeRegistration.Tests;
 [NotInParallel]
 public sealed class ProviderLifecycleTests
 {
+    /// <summary>The switch controlling unregistered reflection discovery.</summary>
+    private const string ReflectionSwitch = "RPF.ReflectionFallbackEnabled";
+
     /// <summary>A provider installed before registration remains visible and its removal restores the underlying provider.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
@@ -122,6 +125,71 @@ public sealed class ProviderLifecycleTests
         {
             TypeDescriptor.RemoveProvider(provider, typeof(RetryValue));
         }
+    }
+
+    /// <summary>XAML converter lookup restores a replacement provider and permits retry after registration failure.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task XamlConverterLookupRestoresProviderAndRetries()
+    {
+        const int expectedRegistrations = 2;
+        var hadSwitch = AppContext.TryGetSwitch(ReflectionSwitch, out var original);
+        AppContext.SetSwitch(ReflectionSwitch, false);
+        ReentrantProvider? provider = null;
+        try
+        {
+            RuntimeTypeRegistration<BridgeValue>.RegisterConverter();
+            provider = new() { FailNext = true };
+            var value = new BridgeValue();
+            TypeDescriptor.AddProvider(provider, value.GetType());
+            await Assert.That(static () => System.Xaml.XamlRegisteredConverter.GetConverter(typeof(BridgeValue), null)).Throws<InvalidOperationException>();
+            await Assert.That(System.Xaml.XamlRegisteredConverter.GetConverter(typeof(BridgeValue), null)).IsSameReferenceAs(provider.Converter);
+            await Assert.That(provider.Calls).IsEqualTo(expectedRegistrations);
+        }
+        finally
+        {
+            if (provider is not null)
+            {
+                TypeDescriptor.RemoveProvider(provider, typeof(BridgeValue));
+            }
+
+            AppContext.SetSwitch(ReflectionSwitch, hadSwitch ? original : System.Runtime.CompilerServices.RuntimeFeature.IsDynamicCodeSupported);
+        }
+    }
+
+    /// <summary>Independent framework hooks remain available without one replacing another.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task XamlConverterLookupInvokesMultipleHooks()
+    {
+        var hadSwitch = AppContext.TryGetSwitch(ReflectionSwitch, out var original);
+        AppContext.SetSwitch(ReflectionSwitch, false);
+        var firstCalls = 0;
+        var secondCalls = 0;
+        Action<Type> first = _ => firstCalls++;
+        Action<Type> second = _ => secondCalls++;
+        try
+        {
+            TypeDescriptor.RegisterType<BridgeValue>();
+            System.Xaml.XamlRegisteredConverter.SetProviderRegistrationHook(first);
+            System.Xaml.XamlRegisteredConverter.SetProviderRegistrationHook(second);
+            _ = System.Xaml.XamlRegisteredConverter.GetConverter(typeof(BridgeValue), null);
+            await Assert.That(firstCalls).IsEqualTo(1);
+            await Assert.That(secondCalls).IsEqualTo(1);
+        }
+        finally
+        {
+            GC.KeepAlive(first);
+            GC.KeepAlive(second);
+            AppContext.SetSwitch(ReflectionSwitch, hadSwitch ? original : System.Runtime.CompilerServices.RuntimeFeature.IsDynamicCodeSupported);
+        }
+    }
+
+    /// <summary>Isolates XAML provider registration from other tests.</summary>
+    private sealed class BridgeValue
+    {
+        /// <summary>Gets or sets the fixture value.</summary>
+        public int Value { get; set; }
     }
 
     /// <summary>Isolates type registration from other tests.</summary>

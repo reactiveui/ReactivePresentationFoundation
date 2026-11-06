@@ -10,6 +10,12 @@ namespace System.Xaml;
 /// <summary>Resolves converters without caching application provider results.</summary>
 internal static class XamlRegisteredConverter
 {
+    /// <summary>Serializes hook updates without holding a lock during provider callbacks.</summary>
+    private static readonly Lock ProviderRegistrationLock = new();
+
+    /// <summary>Weak framework hooks for restoring registrations after provider changes.</summary>
+    private static WeakReference<Action<Type>>[] _providerRegistrationHooks = [];
+
     /// <summary>Gets whether ordinary reflection discovery is available.</summary>
     [FeatureSwitchDefinition("RPF.ReflectionFallbackEnabled")]
     [FeatureGuard(typeof(RequiresUnreferencedCodeAttribute))]
@@ -31,6 +37,44 @@ internal static class XamlRegisteredConverter
             return TypeDescriptor.GetConverter(type);
         }
 
-        return schema is null ? TypeDescriptor.GetConverterFromRegisteredType(type) : schema.GetRegisteredConverter();
+        if (schema is not null)
+        {
+            return schema.GetRegisteredConverter();
+        }
+
+        foreach (var hook in Volatile.Read(ref _providerRegistrationHooks))
+        {
+            if (hook.TryGetTarget(out var ensure))
+            {
+                ensure(type);
+            }
+        }
+
+        return TypeDescriptor.GetConverterFromRegisteredType(type);
+    }
+
+    /// <summary>Installs a framework's registered-provider lifecycle hook without retaining its load context.</summary>
+    /// <param name="ensure">The non-reflective provider registration check.</param>
+    internal static void SetProviderRegistrationHook(Action<Type> ensure)
+    {
+        lock (ProviderRegistrationLock)
+        {
+            var hooks = new List<WeakReference<Action<Type>>>(_providerRegistrationHooks.Length + 1);
+            foreach (var hook in _providerRegistrationHooks)
+            {
+                if (hook.TryGetTarget(out var target))
+                {
+                    if (ReferenceEquals(target, ensure))
+                    {
+                        return;
+                    }
+
+                    hooks.Add(hook);
+                }
+            }
+
+            hooks.Add(new(ensure));
+            Volatile.Write(ref _providerRegistrationHooks, [.. hooks]);
+        }
     }
 }

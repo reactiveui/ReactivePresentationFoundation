@@ -29,9 +29,13 @@ public static partial class RuntimeTypeRegistry
     /// <summary>Indexes explicitly retained type names by their defining assembly.</summary>
     private static readonly ConditionalWeakTable<Assembly, ConcurrentDictionary<string, Type>> TypeNames = new();
 
+    /// <summary>Keeps the provider lifecycle callback alive while this assembly is loaded.</summary>
+    private static readonly Action<Type> ProviderRegistrationHook = EnsureRegisteredConverterProvider;
+
     /// <summary>Registers the bounded built-in conversion set only when reflection is unavailable.</summary>
     static RuntimeTypeRegistry()
     {
+        System.Xaml.XamlRegisteredConverter.SetProviderRegistrationHook(ProviderRegistrationHook);
         if (ReflectionFallbackEnabled)
         {
             return;
@@ -274,6 +278,14 @@ public static partial class RuntimeTypeRegistry
     internal static void RegisterParsingType([DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicMethods)] Type type, Action registerProvider)
     {
         _ = ConversionTypes.TryAdd(type, new(type, registerProvider));
+    }
+
+    /// <summary>Restores an RPF-registered type's current provider without requiring RPF registration for other types.</summary>
+    /// <param name="type">The type whose current provider is about to supply a converter.</param>
+    private static void EnsureRegisteredConverterProvider(Type type)
+    {
+        _ = ConversionTypes.TryGetValue(type, out var registration);
+        registration?.EnsureProviderRegistered();
     }
 
     /// <summary>Performs legacy CLR property discovery when reflection fallback is enabled.</summary>
