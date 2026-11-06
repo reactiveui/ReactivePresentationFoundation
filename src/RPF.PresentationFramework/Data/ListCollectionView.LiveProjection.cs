@@ -26,12 +26,19 @@ public partial class ListCollectionView
     protected override void ProcessCollectionChanged(NotifyCollectionChangedEventArgs args)
     {
         ArgumentNullException.ThrowIfNull(args);
-        if (!NotifySynchronizedConstructorChange(args.Action))
+        var previous = _sourceCapabilityNotified;
+        _sourceCapabilityNotified = false;
+        try
         {
-            return;
+            if (NotifySynchronizedConstructorChange(args.Action))
+            {
+                ProcessSourceChange(args);
+            }
         }
-
-        ProcessSourceChange(args);
+        finally
+        {
+            _sourceCapabilityNotified = previous;
+        }
     }
 
     /// <inheritdoc/>

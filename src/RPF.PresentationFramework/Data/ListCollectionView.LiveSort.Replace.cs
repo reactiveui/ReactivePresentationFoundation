@@ -93,7 +93,7 @@ public partial class ListCollectionView
     /// <param name="state">The captured grouped publication state.</param>
     private void PrepareSortedReplacementPublication(SortedSourceMoveState state)
     {
-        if (!state.IsGrouped || _isItemConstructorValid)
+        if (!state.IsGrouped || _sourceCapabilityNotified || _isItemConstructorValid)
         {
             return;
         }

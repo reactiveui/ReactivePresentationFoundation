@@ -319,7 +319,11 @@ public partial class ListCollectionView
     private void PublishPendingCompletionAddition(NotifyCollectionChangedEventArgs args, bool special)
     {
         var appearance = special ? _projection.SourceEntries[args.NewStartingIndex] : null;
-        OnPropertyChanged(new(nameof(CanAddNew)));
+        if (!_sourceCapabilityNotified)
+        {
+            OnPropertyChanged(new(nameof(CanAddNew)));
+        }
+
         if (special)
         {
             PublishPendingCompletionSpecial(args, _projection.Version, appearance);

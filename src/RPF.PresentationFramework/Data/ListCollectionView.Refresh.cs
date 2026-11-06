@@ -141,7 +141,7 @@ public partial class ListCollectionView
     /// <param name="action">The accepted source action.</param>
     private void InvalidateStreamingItemConstructor(NotifyCollectionChangedAction action)
     {
-        if (_isItemConstructorValid || action is not (NotifyCollectionChangedAction.Add or NotifyCollectionChangedAction.Replace or NotifyCollectionChangedAction.Reset))
+        if (_sourceCapabilityNotified || _isItemConstructorValid || action is not (NotifyCollectionChangedAction.Add or NotifyCollectionChangedAction.Replace or NotifyCollectionChangedAction.Reset))
         {
             return;
         }
@@ -304,7 +304,11 @@ public partial class ListCollectionView
             return false;
         }
 
-        OnPropertyChanged(new(nameof(CanAddNew)));
+        if (!_sourceCapabilityNotified)
+        {
+            OnPropertyChanged(new(nameof(CanAddNew)));
+        }
+
         CancelPendingCompletionTransactionForReset();
         var currency = new PendingCompletionCurrency(this);
         var oldCount = _viewEntries.Count;

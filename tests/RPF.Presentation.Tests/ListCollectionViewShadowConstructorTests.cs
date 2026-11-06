@@ -140,6 +140,65 @@ public sealed class ListCollectionViewShadowConstructorTests
         }
     }
 
+    /// <summary>Grouped views notify once before the old representative is replaced.</summary>
+    /// <param name="observe">Whether the handler queries capability during the notification.</param>
+    /// <param name="sorted">Whether the view also sorts its items.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments(true, true)]
+    [Arguments(true, false)]
+    [Arguments(false, true)]
+    [Arguments(false, false)]
+    public async Task GroupedCapabilityUsesOldShadowBeforeReplacement(bool observe, bool sorted)
+    {
+        var gate = new object();
+        var source = new ObservableCollection<object> { new GroupRow() };
+        BindingOperations.EnableCollectionSynchronization(source, gate);
+        var view = new ListCollectionView(source);
+        view.GroupDescriptions.Add(new PropertyGroupDescription(nameof(GroupRow.Group)));
+        if (sorted)
+        {
+            view.CustomSort = Comparer<object>.Create(static (_, _) => 0);
+        }
+
+        bool? during = null;
+        var calls = 0;
+        void OnPropertyChanged(object? sender, PropertyChangedEventArgs args)
+        {
+            _ = sender;
+            if (args.PropertyName != nameof(ListCollectionView.CanAddNew))
+            {
+                return;
+            }
+
+            calls++;
+            during = observe ? view.CanAddNew : during;
+        }
+
+        ((INotifyPropertyChanged)view).PropertyChanged += OnPropertyChanged;
+        try
+        {
+            var failure = RunWorker(() =>
+            {
+                lock (gate)
+                {
+                    source[0] = new GroupNoDefault(0);
+                }
+            });
+            view.Dispatcher.Pump();
+            var after = view.CanAddNew;
+            await Assert.That(failure).IsNull();
+            await Assert.That(calls).IsEqualTo(1);
+            await Assert.That(during).IsEqualTo(observe ? true : null);
+            await Assert.That(after).IsEqualTo(observe);
+        }
+        finally
+        {
+            view.DetachFromSourceCollection();
+            BindingOperations.DisableCollectionSynchronization(source);
+        }
+    }
+
     /// <summary>Runs a source mutation on a physical worker thread.</summary>
     /// <param name="action">The mutation.</param>
     /// <returns>The captured failure, if any.</returns>
@@ -164,5 +223,23 @@ public sealed class ListCollectionViewShadowConstructorTests
         }
 
         return failure;
+    }
+
+    /// <summary>A constructible representative with a stable grouping key.</summary>
+    public sealed class GroupRow
+    {
+        /// <summary>Gets the grouping key.</summary>
+        public string Group => "g";
+    }
+
+    /// <summary>A representative lacking a default constructor.</summary>
+    /// <param name="value">The constructor argument.</param>
+    public sealed class GroupNoDefault(int value)
+    {
+        /// <summary>Gets the constructor argument.</summary>
+        public int Value { get; } = value;
+
+        /// <summary>Gets the grouping key.</summary>
+        public string Group => "g";
     }
 }

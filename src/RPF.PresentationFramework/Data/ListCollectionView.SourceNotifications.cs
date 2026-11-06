@@ -8,6 +8,9 @@ namespace System.Windows.Data;
 /// <summary>Orders source notifications and constructor capability updates.</summary>
 public partial class ListCollectionView
 {
+    /// <summary>Whether the current source notification already published constructor capability.</summary>
+    private bool _sourceCapabilityNotified;
+
     /// <summary>Processes an accepted source notification after its capability callback.</summary>
     /// <param name="args">The source notification.</param>
     private void ProcessSourceChange(NotifyCollectionChangedEventArgs args)
@@ -50,18 +53,19 @@ public partial class ListCollectionView
         CompleteAcceptedPendingSourceChange(args, version, pendingMutation, retiredReset, retainResetAppearance);
     }
 
-    /// <summary>Publishes constructor capability before an ungrouped shadow changes.</summary>
+    /// <summary>Publishes constructor capability before a synchronized shadow changes.</summary>
     /// <param name="action">The source change.</param>
     /// <returns>Whether the source state still belongs to this notification.</returns>
     private bool NotifySynchronizedConstructorChange(NotifyCollectionChangedAction action)
     {
-        if (!AllowsCrossThreadChanges || Groups is not null || _isItemConstructorValid ||
+        if (!AllowsCrossThreadChanges || _isItemConstructorValid ||
             action is not (NotifyCollectionChangedAction.Add or NotifyCollectionChangedAction.Replace or NotifyCollectionChangedAction.Reset))
         {
             return true;
         }
 
         var previousVersion = _projection.Version;
+        _sourceCapabilityNotified = true;
         OnPropertyChanged(new(nameof(CanAddNew)));
         return IsSourceVersionCurrent(previousVersion);
     }
