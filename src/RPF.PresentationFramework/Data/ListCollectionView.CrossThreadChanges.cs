@@ -100,6 +100,41 @@ public partial class ListCollectionView
         _projection.Reset(source);
     }
 
+    /// <summary>Exposes an applied unshaped removal when edit cancellation throws before publication.</summary>
+    /// <param name="args">The applied source notification.</param>
+    /// <param name="version">The source version after applying it.</param>
+    private void ReconcileSynchronizedEditBeforeSourceChange(NotifyCollectionChangedEventArgs args, long version)
+    {
+        var authority = CaptureSourceChangeAuthority();
+        try
+        {
+            ReconcileEditTransactionBeforeSourceChange(args);
+        }
+        catch
+        {
+            if (args.Action == NotifyCollectionChangedAction.Remove && IsSourceVersionCurrent(version) && IsSourceChangeAuthorityCurrent(authority)
+                && Groups is null && Filter is null && Comparer is null && !IsAddingNew
+                && NewItemPlaceholderPosition == NewItemPlaceholderPosition.None)
+            {
+                InstallPendingEntries([.. _projection.SourceEntries]);
+            }
+
+            throw;
+        }
+    }
+
+    /// <summary>Preserves the shadow insertion's range failure for a live index beyond the replayed source.</summary>
+    /// <param name="args">The source notification.</param>
+    private void ValidateSynchronizedInsertionIndex(NotifyCollectionChangedEventArgs args)
+    {
+        if (args.Action != NotifyCollectionChangedAction.Add || _shadowCollection is null || args.NewStartingIndex <= _shadowCollection.Count)
+        {
+            return;
+        }
+
+        AdjustShadowCopy(args);
+    }
+
     /// <summary>Rejects an outer proposal after callbacks detached the view or installed newer source occurrences.</summary>
     /// <param name="version">The source version used by the proposal.</param>
     /// <returns>Whether the proposal can still be published.</returns>

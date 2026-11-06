@@ -64,9 +64,9 @@ public partial class ListCollectionView
             return true;
         }
 
-        var previousVersion = _projection.Version;
+        var authority = CaptureSourceChangeAuthority();
         _sourceCapabilityNotified = true;
         OnPropertyChanged(new(nameof(CanAddNew)));
-        return IsSourceVersionCurrent(previousVersion);
+        return IsSourceChangeAuthorityCurrent(authority);
     }
 }

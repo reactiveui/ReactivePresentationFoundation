@@ -696,6 +696,7 @@ public partial class ListCollectionView : CollectionView, IComparer, IEditableCo
         if (AllowsCrossThreadChanges && args.Action != NotifyCollectionChangedAction.Reset &&
             !CollectionViewProjection.CanApply(args, _projection.SourceEntries.Count))
         {
+            ValidateSynchronizedInsertionIndex(args);
             return false;
         }
 
@@ -712,7 +713,7 @@ public partial class ListCollectionView : CollectionView, IComparer, IEditableCo
         var version = _projection.Version;
         if (AllowsCrossThreadChanges)
         {
-            ReconcileEditTransactionBeforeSourceChange(args);
+            ReconcileSynchronizedEditBeforeSourceChange(args, version);
             if (!IsSourceVersionCurrent(version))
             {
                 return false;

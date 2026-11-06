@@ -163,6 +163,28 @@ public partial class CollectionView
         }
     }
 
+    /// <summary>Captures authority for a source notification across application callbacks.</summary>
+    /// <returns>The queue generation, snapshot generation and synchronization policy.</returns>
+    private protected (long Changes, long Snapshots, bool Synchronized) CaptureSourceChangeAuthority()
+    {
+        lock (_changeLogLock)
+        {
+            return (_changeGeneration, _sourceSnapshotGeneration, _allowsCrossThreadChanges);
+        }
+    }
+
+    /// <summary>Checks whether a callback superseded an in-flight source notification.</summary>
+    /// <param name="authority">The authority captured before the callback.</param>
+    /// <returns>Whether the notification may continue.</returns>
+    private protected bool IsSourceChangeAuthorityCurrent((long Changes, long Snapshots, bool Synchronized) authority)
+    {
+        lock (_changeLogLock)
+        {
+            return !_detached && authority.Changes == _changeGeneration && authority.Snapshots == _sourceSnapshotGeneration
+                && authority.Synchronized == _allowsCrossThreadChanges;
+        }
+    }
+
     /// <summary>Identifies an expected owner-thread notification from a scoped source transaction.</summary>
     /// <param name="args">The source notification.</param>
     /// <returns>Whether this exact notification must complete the active source transaction inline.</returns>
@@ -195,7 +217,7 @@ public partial class CollectionView
                 _pendingChanges.Clear();
             }
 
-            if (_changeProcessingDepth == 0 && _pendingChanges.Count == 0 && CheckAccess())
+            if (_pendingChanges.Count == 0 && CheckAccess())
             {
                 _changeProcessingDepth++;
                 processDirectly = true;
