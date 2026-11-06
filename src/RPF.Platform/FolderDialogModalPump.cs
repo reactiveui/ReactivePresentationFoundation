@@ -10,7 +10,8 @@ namespace RPF.Platform;
 /// <param name="pump">Runs a bounded amount of managed work.</param>
 /// <param name="abort">Aborts the current native modal loop.</param>
 /// <param name="ownerClosed">Signals that the managed owner has closed.</param>
-internal sealed class FolderDialogModalPump(Func<bool> isCurrent, Action pump, Action abort, CancellationToken ownerClosed)
+/// <param name="isStopping">Signals that the dispatcher is shutting down.</param>
+internal sealed class FolderDialogModalPump(Func<bool> isCurrent, Action pump, Action abort, CancellationToken ownerClosed, Func<bool>? isStopping = null)
 {
     /// <summary>The first failure deferred until the native loop exits.</summary>
     private ExceptionDispatchInfo? _failure;
@@ -37,12 +38,12 @@ internal sealed class FolderDialogModalPump(Func<bool> isCurrent, Action pump, A
                 return;
             }
 
-            if (_failure is null && !ownerClosed.IsCancellationRequested)
+            if (!ShouldAbort())
             {
                 pump();
             }
 
-            if ((_failure is not null || ownerClosed.IsCancellationRequested) && isCurrent())
+            if (ShouldAbort() && isCurrent())
             {
                 abort();
                 _aborted = true;
@@ -61,6 +62,10 @@ internal sealed class FolderDialogModalPump(Func<bool> isCurrent, Action pump, A
 
     /// <summary>Rethrows a callback failure after the native modal loop has exited.</summary>
     internal void ThrowIfFailed() => _failure?.Throw();
+
+    /// <summary>Checks whether the target loop must end.</summary>
+    /// <returns>Whether a failure, owner closure, or dispatcher shutdown requires aborting.</returns>
+    private bool ShouldAbort() => _failure is not null || ownerClosed.IsCancellationRequested || isStopping?.Invoke() == true;
 
     /// <summary>Attempts to leave the target modal loop without throwing across the native callback.</summary>
     private void TryAbortAfterFailure()

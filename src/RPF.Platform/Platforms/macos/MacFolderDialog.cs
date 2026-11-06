@@ -227,7 +227,7 @@ internal static class MacFolderDialog
     /// <param name="ownerClosed">The token signalled when the managed owner commits to closing.</param>
     private static void ShowValidationAlert(CancellationToken ownerClosed)
     {
-        if (ownerClosed.IsCancellationRequested)
+        if (ownerClosed.IsCancellationRequested || Dispatcher.CurrentDispatcher.HasShutdownStarted)
         {
             return;
         }
@@ -239,7 +239,8 @@ internal static class MacFolderDialog
             () => application.ModalWindow?.Handle == window.Handle,
             static () => PresentationRuntime.PumpNativeModalDispatcher(ModalOperationBurst),
             application.AbortModal,
-            ownerClosed);
+            ownerClosed,
+            static () => Dispatcher.CurrentDispatcher.HasShutdownStarted);
         using var timer = NSTimer.CreateRepeatingTimer(TimeSpan.FromMilliseconds(PumpInterval), _ => pump.Tick());
         NSRunLoop.Main.AddTimer(timer, NSRunLoopMode.ModalPanel);
         try
@@ -322,7 +323,7 @@ internal static class MacFolderDialog
     /// <returns>Whether the panel was accepted.</returns>
     private static bool RunApplicationModal(NSOpenPanel panel, MacFolderDialogAccessory accessory, CancellationToken ownerClosed)
     {
-        if (ownerClosed.IsCancellationRequested)
+        if (ownerClosed.IsCancellationRequested || Dispatcher.CurrentDispatcher.HasShutdownStarted)
         {
             return false;
         }
@@ -337,7 +338,8 @@ internal static class MacFolderDialog
             () => application.ModalWindow?.Handle == panel.Handle,
             work.Run,
             application.AbortModal,
-            ownerClosed);
+            ownerClosed,
+            static () => Dispatcher.CurrentDispatcher.HasShutdownStarted);
         using var timer = NSTimer.CreateRepeatingTimer(TimeSpan.FromMilliseconds(PumpInterval), _ => pump.Tick());
         NSRunLoop.Main.AddTimer(timer, NSRunLoopMode.ModalPanel);
         nint response;
@@ -352,7 +354,7 @@ internal static class MacFolderDialog
         }
 
         pump.ThrowIfFailed();
-        return response == (nint)NSModalResponse.OK && !ownerClosed.IsCancellationRequested;
+        return response == (nint)NSModalResponse.OK && !ownerClosed.IsCancellationRequested && !Dispatcher.CurrentDispatcher.HasShutdownStarted;
     }
 
     /// <summary>Processes one panel tick and delivers a pending root check.</summary>

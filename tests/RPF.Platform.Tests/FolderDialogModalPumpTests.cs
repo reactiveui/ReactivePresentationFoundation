@@ -6,6 +6,80 @@ namespace RPF.Platform.Tests;
 /// <summary>Exercises managed work and cancellation during a native validation alert.</summary>
 public sealed class FolderDialogModalPumpTests
 {
+    /// <summary>Bounds the dispatcher-thread shutdown test.</summary>
+    private static readonly TimeSpan ThreadTimeout = TimeSpan.FromSeconds(5);
+
+    /// <summary>Shutdown during a dispatcher slice aborts the active native modal loop once.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task DispatcherShutdownDuringWorkAbortsOnce()
+    {
+        var completion = new TaskCompletionSource<(int Calls, int Aborts)>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var thread = new Thread(() =>
+        {
+            try
+            {
+                var dispatcher = System.Windows.Threading.Dispatcher.CurrentDispatcher;
+                var calls = 0;
+                var aborts = 0;
+                _ = dispatcher.BeginInvoke(dispatcher.InvokeShutdown);
+                var pump = new FolderDialogModalPump(
+                    static () => true,
+                    () =>
+                    {
+                        calls++;
+                        PresentationRuntime.PumpNativeModalDispatcher(1);
+                    },
+                    () => aborts++,
+                    CancellationToken.None,
+                    () => dispatcher.HasShutdownStarted);
+                pump.Tick();
+                pump.Tick();
+                pump.ThrowIfFailed();
+                completion.SetResult((calls, aborts));
+            }
+            catch (Exception exception)
+            {
+                completion.SetException(exception);
+            }
+        }) { IsBackground = true };
+        thread.Start();
+        var result = await completion.Task.WaitAsync(ThreadTimeout);
+        await Assert.That(result.Calls).IsEqualTo(1);
+        await Assert.That(result.Aborts).IsEqualTo(1);
+    }
+
+    /// <summary>Shutdown waits for a nested modal window to return before aborting its parent.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task ShutdownWaitsUntilTargetIsCurrent()
+    {
+        var current = true;
+        var stopping = false;
+        var calls = 0;
+        var aborts = 0;
+        var pump = new FolderDialogModalPump(
+            () => current,
+            () =>
+            {
+                calls++;
+                current = false;
+                stopping = true;
+            },
+            () => aborts++,
+            CancellationToken.None,
+            () => stopping);
+        pump.Tick();
+        pump.Tick();
+        var before = aborts;
+        current = true;
+        pump.Tick();
+        pump.Tick();
+        await Assert.That(before).IsEqualTo(0);
+        await Assert.That(calls).IsEqualTo(1);
+        await Assert.That(aborts).IsEqualTo(1);
+    }
+
     /// <summary>A native callback failure stops the panel pump and is rethrown after the frame exits.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
