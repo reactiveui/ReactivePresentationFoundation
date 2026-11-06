@@ -10,7 +10,7 @@ using SystemConvert = System.Convert;
 namespace System.Windows.Data;
 
 /// <summary>Provides WPF-compatible implicit conversion when a Binding has no application converter.</summary>
-internal static class DefaultValueConverter
+internal static partial class DefaultValueConverter
 {
     /// <summary>The primitive types for which WPF delegates conversion to <see cref="SystemConvert"/>.</summary>
     private static readonly HashSet<Type> SystemConvertTypes =

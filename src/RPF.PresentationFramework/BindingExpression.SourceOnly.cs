@@ -94,6 +94,11 @@ public sealed partial class BindingExpression
         _mode is BindingMode.OneWay or BindingMode.TwoWay && _priorityOwner is null && TargetProperty is not null &&
         !UsesRawLocalStorage && !_template && !IsDetached;
 
+    /// <summary>Checks whether initial converter setup can retain this visual expression.</summary>
+    /// <returns>Whether the current expression uses a supported visual attachment route.</returns>
+    private bool CanRetainInitialConverterFailure() =>
+        _priorityOwner is null && TargetProperty is not null && !UsesRawLocalStorage && !_template && !IsDetached;
+
     /// <summary>Retains a qualifying initial getter failure while preserving its original exception.</summary>
     /// <param name="request">The initial attachment request.</param>
     /// <param name="initialized">Whether this was already an initialized expression.</param>
@@ -104,7 +109,9 @@ public sealed partial class BindingExpression
         {
             RefreshSourceObserver(initialized);
         }
-        catch (Exception exception) when (!initialized && CanRetainInitialGetterFailure() && _source.IsCriticalGetterFailure(exception))
+        catch (Exception exception) when (!initialized &&
+            ((CanRetainInitialGetterFailure() && _source.IsCriticalGetterFailure(exception)) ||
+             (CanRetainInitialConverterFailure() && _source.IsConverterSetupFailure(exception))))
         {
             RetainFailedVisualGetter(request, revision);
             throw;

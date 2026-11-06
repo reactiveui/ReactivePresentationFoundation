@@ -193,7 +193,7 @@ public sealed partial class BindingExpression
         var rawValue = value;
         value = ParentBinding.Converter is { } converter
             ? converter.ConvertBack(value, _source.ValueType, ParentBinding.ConverterParameter, culture)
-            : DefaultValueConverter.ConvertBack(value, _source.ValueType, culture);
+            : ConvertWithDefaultPlan(value, _source.ValueType, culture, back: true);
         if (NeedsDefaultConversion(value, _source.ValueType))
         {
             value = DefaultValueConverter.ConvertBack(value, _source.ValueType, culture);

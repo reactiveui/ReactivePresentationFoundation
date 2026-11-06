@@ -189,6 +189,7 @@ public sealed partial class BindingExpression : BindingExpressionBase
         _nonvisualSource = source;
         _nonvisualPath = path;
         _source = new(target, binding, SourceChanged, source, path, IsDynamicBinding, WritesSource);
+        ConfigureDefaultConverter();
         ConfigureSourceOnlyCurrency();
     }
 
@@ -206,6 +207,7 @@ public sealed partial class BindingExpression : BindingExpressionBase
         _nonvisualPath = path;
         _usesNonvisualContext = true;
         _source = new(target, binding, SourceChanged, path, IsDynamicBinding, property, WritesSource);
+        ConfigureDefaultConverter();
         ConfigureSourceOnlyCurrency();
     }
 
@@ -234,6 +236,7 @@ public sealed partial class BindingExpression : BindingExpressionBase
             WritesSource,
             priorityOwner is null && IsDynamicBinding ? ExchangeNotificationTransfer : null,
             ObservesVisualSource);
+        ConfigureDefaultConverter();
         ConfigureSourceOnlyCurrency();
     }
 
@@ -372,6 +375,13 @@ public sealed partial class BindingExpression : BindingExpressionBase
         base.UpdateSource();
         _needsValidation = true;
         _isDirty = true;
+        if (_failedConverterSetup && WritesSource)
+        {
+            _transferStatus = BindingStatus.UpdateSourceError;
+            _isDirty = false;
+            return;
+        }
+
         if (IsDetached || _transferringTarget || !WritesSource || !IsPriorityActive || _failedGetterAwaitingRead)
         {
             return;
@@ -881,7 +891,7 @@ public sealed partial class BindingExpression : BindingExpressionBase
             _initialSourceNotified = false;
             try
             {
-                _source.Initialize(failOnRetiredRegistration: true, preserveCriticalGetterFailure: CanRetainInitialGetterFailure());
+                _source.Initialize(failOnRetiredRegistration: true, preserveCriticalGetterFailure: CanRetainInitialGetterFailure(), preserveConverterSetupFailure: CanRetainInitialConverterFailure());
             }
             finally
             {
@@ -1346,8 +1356,13 @@ public sealed partial class BindingExpression : BindingExpressionBase
             return ConvertDatabaseNullTargetValue(targetType, culture);
         }
 
+        if (ParentBinding.StringFormat is not null && targetType == typeof(string))
+        {
+            return value;
+        }
+
         return ParentBinding.Converter is null || NeedsDefaultConversion(value, targetType)
-            ? DefaultValueConverter.Convert(value, targetType, culture)
+            ? ConvertWithDefaultPlan(value, targetType, culture, back: false)
             : value;
     }
 

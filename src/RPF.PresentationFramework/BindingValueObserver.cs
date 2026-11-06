@@ -78,6 +78,9 @@ internal sealed partial class BindingValueObserver : IDisposable
     /// <summary>The critical exception escaping the most recent source getter.</summary>
     private Exception? _criticalGetterFailure;
 
+    /// <summary>The exception escaping default converter preparation.</summary>
+    private Exception? _converterSetupFailure;
+
     /// <summary>Retains the declared type captured when the current leaf was resolved.</summary>
     private Type _valueType = typeof(object);
 
@@ -197,6 +200,9 @@ internal sealed partial class BindingValueObserver : IDisposable
     /// <summary>Gets or sets the source-only callback for a pending current-item change.</summary>
     internal Action? CurrencyChanging { get; set; }
 
+    /// <summary>Gets or sets the owning expression's leaf-type preparation callback.</summary>
+    internal Action<Type>? PrepareValueType { get; set; }
+
     /// <summary>Gets whether application code is running within a source notification read.</summary>
     internal bool IsReadingSourceNotification { get; private set; }
 
@@ -239,10 +245,16 @@ internal sealed partial class BindingValueObserver : IDisposable
     /// <returns>Whether this observer recorded it at a getter boundary.</returns>
     internal bool IsCriticalGetterFailure(Exception exception) => ReferenceEquals(_criticalGetterFailure, exception);
 
+    /// <summary>Checks whether an exception escaped converter preparation.</summary>
+    /// <param name="exception">The candidate exception.</param>
+    /// <returns>Whether preparation raised this exception.</returns>
+    internal bool IsConverterSetupFailure(Exception exception) => ReferenceEquals(_converterSetupFailure, exception);
+
     /// <summary>Starts observation after the expression has retained this observer.</summary>
     /// <param name="failOnRetiredRegistration">Whether initial registration follows ordinary WPF binding attachment.</param>
     /// <param name="preserveCriticalGetterFailure">Whether an initial getter failure retains its source subscriptions.</param>
-    internal void Initialize(bool failOnRetiredRegistration = false, bool preserveCriticalGetterFailure = false)
+    /// <param name="preserveConverterSetupFailure">Whether an initial converter setup failure retains its source subscriptions.</param>
+    internal void Initialize(bool failOnRetiredRegistration = false, bool preserveCriticalGetterFailure = false, bool preserveConverterSetupFailure = false)
     {
         if (_started || _disposed)
         {
@@ -258,7 +270,8 @@ internal sealed partial class BindingValueObserver : IDisposable
         }
         catch (Exception exception)
         {
-            if (preserveCriticalGetterFailure && !_disposed && ReferenceEquals(_criticalGetterFailure, exception))
+            if (!_disposed && ((preserveCriticalGetterFailure && ReferenceEquals(_criticalGetterFailure, exception)) ||
+                (preserveConverterSetupFailure && ReferenceEquals(_converterSetupFailure, exception))))
             {
                 throw;
             }
@@ -512,6 +525,11 @@ internal sealed partial class BindingValueObserver : IDisposable
         _owner = current;
         _leaf = property;
         _valueType = _pathTypes[index] ?? typeof(object);
+        if (!PrepareLeafValueType(index, relativeRevision))
+        {
+            return false;
+        }
+
         if (_sourceOnly && !_readSourceOnlyLeaf && index == _segments.Length - 1)
         {
             current = DependencyProperty.UnsetValue;
@@ -539,6 +557,31 @@ internal sealed partial class BindingValueObserver : IDisposable
         }
 
         return IsCurrentRelativeSource(relativeRevision);
+    }
+
+    /// <summary>Prepares the leaf's declared value type while preserving path ownership.</summary>
+    /// <param name="index">The resolved path slot.</param>
+    /// <param name="revision">The captured source authority.</param>
+    /// <returns>Whether the path still owns the pending getter.</returns>
+    private bool PrepareLeafValueType(int index, SourceRevision? revision)
+    {
+        if (index != _segments.Length - 1 || PrepareValueType is not { } prepare)
+        {
+            return IsCurrentRelativeSource(revision);
+        }
+
+        _converterSetupFailure = null;
+        try
+        {
+            prepare(_valueType);
+        }
+        catch (Exception exception)
+        {
+            _converterSetupFailure = exception;
+            throw;
+        }
+
+        return IsCurrentRelativeSource(revision);
     }
 
     /// <summary>Matches WPF's second parent read when an explicit refresh replaces the next path item.</summary>

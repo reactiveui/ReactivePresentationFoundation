@@ -69,6 +69,7 @@ public sealed partial class BindingExpression
         {
             _prioritySourceRetired = false;
             _source = new(TargetElement, ParentBinding, SourceChanged, true, WritesSource, observeVisualSource: ObservesVisualSource);
+            ConfigureDefaultConverter();
             ConfigureSourceOnlyCurrency();
         }
 
@@ -371,6 +372,6 @@ public sealed partial class BindingExpression
             return value;
         }
 
-        return NeedsDefaultConversion(value, targetType) ? DefaultValueConverter.Convert(value, targetType, culture) : value;
+        return NeedsDefaultConversion(value, targetType) ? ConvertWithDefaultPlan(value, targetType, culture, back: false) : value;
     }
 }
