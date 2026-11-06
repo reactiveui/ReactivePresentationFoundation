@@ -86,7 +86,7 @@ internal static partial class ValueSerializerRuntime
             return DateTimeValueSerializer.Instance;
         }
 
-        return HasConverterAttribute(attributes) ? AdaptConverter(TypeDescriptor.GetConverter(type)) : null;
+        return HasConverterAttribute(attributes) ? AdaptConverter(XamlRegisteredConverter.GetConverter(type, null)) : null;
     }
 
     /// <summary>Qualifies conversion through capability checks without performing a conversion.</summary>
