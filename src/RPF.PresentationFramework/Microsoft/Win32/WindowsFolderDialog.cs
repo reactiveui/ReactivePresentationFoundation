@@ -42,6 +42,12 @@ internal static unsafe class WindowsFolderDialog
     /// <summary>The interface requested by WPF when parsing a Shell path.</summary>
     private static readonly Guid ShellItem2Id = new("7e9fb0d3-919f-4307-ab2e-9b1860310c93");
 
+    /// <summary>The interface WPF queries before processing the acceptance callback.</summary>
+    private static readonly Guid OleWindowId = new("00000114-0000-0000-c000-000000000046");
+
+    /// <summary>The interface used by WPF for multiple selected items.</summary>
+    private static readonly Guid FileOpenDialogId = new("d57c7288-d4ad-4768-be02-9d969532d960");
+
     /// <summary>Shows the picker on the calling apartment thread.</summary>
     /// <param name="model">The options and selection callback.</param>
     /// <param name="owner">The optional native owner window.</param>
@@ -57,7 +63,7 @@ internal static unsafe class WindowsFolderDialog
         try
         {
             var classId = new Guid("dc1c5a9c-e88a-4dde-a5a1-60f82a20aef7");
-            var interfaceId = new Guid("d57c7288-d4ad-4768-be02-9d969532d960");
+            var interfaceId = FileOpenDialogId;
             Marshal.ThrowExceptionForHR(NativeMethods.CreateInstance(in classId, 0, 1, in interfaceId, out dialog));
             Configure(dialog, model);
             accepted = ShowCore(dialog, model, owner, callbacks);
@@ -73,41 +79,50 @@ internal static unsafe class WindowsFolderDialog
     }
 
     /// <summary>Gets all accepted Shell items while OnFileOk is running.</summary>
-    /// <param name="dialog">The IFileOpenDialog pointer.</param>
+    /// <param name="dialog">The borrowed IFileDialog callback pointer.</param>
     /// <returns>The absolute parsing names.</returns>
     internal static string[] ReadResults(nint dialog)
     {
-        nint items = 0;
+        nint openDialog = 0;
+        var id = FileOpenDialogId;
+        var queryResult = ((delegate* unmanaged[Stdcall]<nint, Guid*, nint*, int>)Table(dialog)[0])(dialog, &id, &openDialog);
+        if (queryResult < 0)
+        {
+            return [ReadSingleResult(dialog)];
+        }
+
         try
         {
-            Marshal.ThrowExceptionForHR(((delegate* unmanaged[Stdcall]<nint, nint*, int>)Table(dialog)[27])(dialog, &items));
-            uint count = 0;
-            Marshal.ThrowExceptionForHR(((delegate* unmanaged[Stdcall]<nint, uint*, int>)Table(items)[7])(items, &count));
-            var result = new string[checked((int)count)];
-            for (uint index = 0; index < count; index++)
-            {
-                nint item = 0;
-                nint name = 0;
-                try
-                {
-                    Marshal.ThrowExceptionForHR(((delegate* unmanaged[Stdcall]<nint, uint, nint*, int>)Table(items)[8])(items, index, &item));
-
-                    // SIGDN_DESKTOPABSOLUTEPARSING matches CommonItemDialog's WPF contract.
-                    Marshal.ThrowExceptionForHR(((delegate* unmanaged[Stdcall]<nint, uint, nint*, int>)Table(item)[5])(item, 0x80028000, &name));
-                    result[index] = Marshal.PtrToStringUni(name) ?? string.Empty;
-                }
-                finally
-                {
-                    Marshal.FreeCoTaskMem(name);
-                    Release(item);
-                }
-            }
-
-            return result;
+            return ReadOpenResults(openDialog);
         }
         finally
         {
-            Release(items);
+            Release(openDialog);
+        }
+    }
+
+    /// <summary>Queries the callback dialog's window as WPF does before reading results.</summary>
+    /// <param name="dialog">The borrowed IFileDialog callback interface.</param>
+    internal static void ObserveDialogWindow(nint dialog)
+    {
+        if (dialog == 0)
+        {
+            throw new ArgumentNullException(nameof(dialog));
+        }
+
+        nint window = 0;
+        var id = OleWindowId;
+        Marshal.ThrowExceptionForHR(((delegate* unmanaged[Stdcall]<nint, Guid*, nint*, int>)Table(dialog)[0])(dialog, &id, &window));
+        try
+        {
+            nint handle = 0;
+
+            // IOleWindow.GetWindow is PreserveSig in WPF; its HRESULT is ignored.
+            _ = ((delegate* unmanaged[Stdcall]<nint, nint*, int>)Table(window)[3])(window, &handle);
+        }
+        finally
+        {
+            Release(window);
         }
     }
 
@@ -143,6 +158,89 @@ internal static unsafe class WindowsFolderDialog
         throw error;
     }
 
+    /// <summary>Reads the items from the queried open-dialog interface.</summary>
+    /// <param name="dialog">The borrowed IFileOpenDialog pointer.</param>
+    /// <returns>The absolute parsing names.</returns>
+    private static string[] ReadOpenResults(nint dialog)
+    {
+        nint items = 0;
+        try
+        {
+            Marshal.ThrowExceptionForHR(((delegate* unmanaged[Stdcall]<nint, nint*, int>)Table(dialog)[27])(dialog, &items));
+            uint count = 0;
+            Marshal.ThrowExceptionForHR(((delegate* unmanaged[Stdcall]<nint, uint*, int>)Table(items)[7])(items, &count));
+            var shellItems = new nint[checked((int)count)];
+            try
+            {
+                for (uint index = 0; index < count; index++)
+                {
+                    nint item = 0;
+                    try
+                    {
+                        Marshal.ThrowExceptionForHR(((delegate* unmanaged[Stdcall]<nint, uint, nint*, int>)Table(items)[8])(items, index, &item));
+                    }
+                    finally
+                    {
+                        shellItems[index] = item;
+                    }
+                }
+
+                var result = new string[shellItems.Length];
+                for (var index = 0; index < result.Length; index++)
+                {
+                    result[index] = ReadParsingName(shellItems[index]);
+                }
+
+                return result;
+            }
+            finally
+            {
+                foreach (var item in shellItems)
+                {
+                    Release(item);
+                }
+            }
+        }
+        finally
+        {
+            Release(items);
+        }
+    }
+
+    /// <summary>Reads the single-result fallback from the callback dialog.</summary>
+    /// <param name="dialog">The borrowed IFileDialog pointer.</param>
+    /// <returns>The absolute parsing name.</returns>
+    private static string ReadSingleResult(nint dialog)
+    {
+        nint item = 0;
+        try
+        {
+            Marshal.ThrowExceptionForHR(((delegate* unmanaged[Stdcall]<nint, nint*, int>)Table(dialog)[20])(dialog, &item));
+            return ReadParsingName(item);
+        }
+        finally
+        {
+            Release(item);
+        }
+    }
+
+    /// <summary>Reads the Shell's desktop-absolute parsing name.</summary>
+    /// <param name="item">The borrowed Shell item.</param>
+    /// <returns>The parsing name.</returns>
+    private static string ReadParsingName(nint item)
+    {
+        nint name = 0;
+        try
+        {
+            Marshal.ThrowExceptionForHR(((delegate* unmanaged[Stdcall]<nint, uint, nint*, int>)Table(item)[5])(item, 0x80028000, &name));
+            return Marshal.PtrToStringUni(name) ?? string.Empty;
+        }
+        finally
+        {
+            Marshal.FreeCoTaskMem(name);
+        }
+    }
+
     /// <summary>Subscribes for selection validation until the modal call returns.</summary>
     /// <param name="dialog">The dialog argument.</param>
     /// <param name="model">The model argument.</param>
@@ -151,7 +249,7 @@ internal static unsafe class WindowsFolderDialog
     /// <returns>The native result.</returns>
     private static bool ShowCore(nint dialog, OpenFolderDialog model, nint owner, WindowsFolderDialogCallbackState callbacks)
     {
-        var events = new WindowsFolderDialogEvents(model, dialog, callbacks);
+        var events = new WindowsFolderDialogEvents(model, callbacks);
         var sink = ComInterfaceMarshaller<IWindowsFolderDialogEvents>.ConvertToUnmanaged(events);
         uint cookie = 0;
         var subscribed = false;
