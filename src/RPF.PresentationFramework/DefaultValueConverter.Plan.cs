@@ -139,8 +139,9 @@ internal static partial class DefaultValueConverter
         /// <param name="value">The value to convert.</param>
         /// <param name="culture">The requested culture.</param>
         /// <param name="back">Whether conversion is target-to-source.</param>
+        /// <param name="target">The binding target providing URI context.</param>
         /// <returns>The converted value or unavailable sentinel.</returns>
-        internal object? Convert(object? value, CultureInfo culture, bool back)
+        internal object? Convert(object? value, CultureInfo culture, bool back, DependencyObject target)
         {
             if (IsTransferSentinel(value))
             {
@@ -152,7 +153,7 @@ internal static partial class DefaultValueConverter
                 return back ? null : ConvertListSource(value);
             }
 
-            if (TryConvertObject(value, culture, back, out var objectResult))
+            if (TryConvertObject(value, culture, back, target, out var objectResult))
             {
                 return objectResult;
             }
@@ -164,7 +165,7 @@ internal static partial class DefaultValueConverter
             }
 
             var canConvert = back ? reverse : forward;
-            return canConvert ? ConvertWithSelectedConverter(value, destination, culture, back) : AssignOrUnset(value, destination);
+            return canConvert ? ConvertWithSelectedConverter(value, destination, culture, back, target) : AssignOrUnset(value, destination);
         }
 
         /// <summary>Checks whether the binding transfer value must bypass conversion.</summary>
@@ -206,19 +207,20 @@ internal static partial class DefaultValueConverter
         /// <param name="value">The incoming value.</param>
         /// <param name="culture">The conversion culture.</param>
         /// <param name="back">Whether conversion is target-to-source.</param>
+        /// <param name="target">The binding target providing URI context.</param>
         /// <param name="result">The converted value.</param>
         /// <returns>Whether an object strategy handled the value.</returns>
-        private bool TryConvertObject(object? value, CultureInfo culture, bool back, out object? result)
+        private bool TryConvertObject(object? value, CultureInfo culture, bool back, DependencyObject target, out object? result)
         {
             if (sourceType == typeof(object) && targetType != typeof(object))
             {
-                result = back ? value : ConvertFromObject(value, targetType, culture, back: false);
+                result = back ? value : ConvertFromObject(value, targetType, culture, back: false, target);
                 return true;
             }
 
             if (targetType == typeof(object) && sourceType != typeof(object))
             {
-                result = back ? ConvertFromObject(value, sourceType, culture, back: true) : value;
+                result = back ? ConvertFromObject(value, sourceType, culture, back: true, target) : value;
                 return true;
             }
 
@@ -231,8 +233,9 @@ internal static partial class DefaultValueConverter
         /// <param name="destination">The non-object type.</param>
         /// <param name="culture">The conversion culture.</param>
         /// <param name="back">Whether errors should reach source-update validation.</param>
+        /// <param name="target">The binding target providing URI context.</param>
         /// <returns>The converted value or unavailable sentinel.</returns>
-        private object? ConvertFromObject(object? value, Type destination, CultureInfo culture, bool back)
+        private object? ConvertFromObject(object? value, Type destination, CultureInfo culture, bool back, DependencyObject target)
         {
             if ((value is null && !destination.IsValueType) || (value is not null && destination.IsInstanceOfType(value)))
             {
@@ -247,9 +250,13 @@ internal static partial class DefaultValueConverter
                 }
 
                 _objectConverter ??= RPF.RuntimeTypeRegistry.GetConverter(destination);
-                return value is not null && TryParse(value, destination, culture, out var parsed)
-                    ? parsed
-                    : _objectConverter.ConvertFrom(null, culture, value!);
+                if (value is not null && TryParse(value, destination, culture, out var parsed))
+                {
+                    return parsed;
+                }
+
+                using var context = BindingConverterContext.Acquire(target);
+                return _objectConverter.ConvertFrom(context.Context, culture, value!);
             }
             catch (Exception exception) when (!back && IsRecoverableConversionFailure(exception))
             {
@@ -262,8 +269,9 @@ internal static partial class DefaultValueConverter
         /// <param name="destination">The destination type.</param>
         /// <param name="culture">The requested culture.</param>
         /// <param name="back">Whether conversion is target-to-source.</param>
+        /// <param name="target">The binding target providing URI context.</param>
         /// <returns>The converted value or unavailable sentinel.</returns>
-        private object? ConvertWithSelectedConverter(object? value, Type destination, CultureInfo culture, bool back)
+        private object? ConvertWithSelectedConverter(object? value, Type destination, CultureInfo culture, bool back, DependencyObject target)
         {
             try
             {
@@ -272,9 +280,10 @@ internal static partial class DefaultValueConverter
                     return parsed;
                 }
 
+                using var context = BindingConverterContext.Acquire(target);
                 return sourceConverter != back
-                    ? converter!.ConvertTo(null, culture, value, destination)
-                    : converter!.ConvertFrom(null, culture, value!);
+                    ? converter!.ConvertTo(context.Context, culture, value, destination)
+                    : converter!.ConvertFrom(context.Context, culture, value!);
             }
             catch (Exception exception) when (IsRecoverableConversionFailure(exception))
             {

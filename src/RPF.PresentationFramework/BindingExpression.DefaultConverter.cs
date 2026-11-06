@@ -55,6 +55,6 @@ public sealed partial class BindingExpression
             return back ? DefaultValueConverter.ConvertBack(value, targetType, culture) : DefaultValueConverter.Convert(value, targetType, culture);
         }
 
-        return _defaultConverterPlan is null ? DependencyProperty.UnsetValue : _defaultConverterPlan.Convert(value, culture, back);
+        return _defaultConverterPlan is null ? DependencyProperty.UnsetValue : _defaultConverterPlan.Convert(value, culture, back, Target);
     }
 }
