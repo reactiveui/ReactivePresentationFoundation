@@ -119,6 +119,57 @@ public sealed class ListCollectionViewItemPropertiesTests
         await Assert.That(view.ItemProperties[0].Descriptor is PropertyInfo).IsTrue();
     }
 
+    /// <summary>A custom-type contract stops generic inference even when a later contract names a concrete type.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task CustomTypeContractTakesPrecedenceOverLaterGenericContract()
+    {
+        var source = new MixedMetadataList { new ProvidedMetadata() };
+        var contracts = source.GetType().GetInterfaces();
+        await Assert.That(Array.IndexOf(contracts, typeof(IEnumerable<ProvidedMetadata>)) < Array.IndexOf(contracts, typeof(IEnumerable<OtherMetadata>))).IsTrue();
+        var view = new ListCollectionView(source);
+        await Assert.That(view.ItemProperties.Count).IsEqualTo(1);
+        await Assert.That(view.ItemProperties[0].Name).IsEqualTo(nameof(MetadataItem.Value));
+        await Assert.That(view.ItemProperties[0].Descriptor is PropertyInfo).IsTrue();
+        using var deferred = view.DeferRefresh();
+        await Assert.That(() => view.ItemProperties).Throws<InvalidOperationException>();
+    }
+
+    /// <summary>A generic object contract does not hide a later concrete item type.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ObjectContractDoesNotHideLaterConcreteContract()
+    {
+        var source = new MixedObjectList { new OtherMetadata() };
+        var contracts = source.GetType().GetInterfaces();
+        await Assert.That(Array.IndexOf(contracts, typeof(IEnumerable<object>)) < Array.IndexOf(contracts, typeof(IEnumerable<OtherMetadata>))).IsTrue();
+        var view = new ListCollectionView(source);
+        await Assert.That(view.ItemProperties.Count).IsEqualTo(1);
+        await Assert.That(view.ItemProperties[0].Name).IsEqualTo(nameof(OtherMetadata.Other));
+    }
+
+    /// <summary>WPF recognizes interface names without requiring the framework generic interface.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task GenericInterfaceNameMatchesWpfInference()
+    {
+        var view = new ListCollectionView(new ForeignContractList());
+        await Assert.That(view.ItemProperties.Count).IsEqualTo(1);
+        await Assert.That(view.ItemProperties[0].Name).IsEqualTo(nameof(OtherMetadata.Other));
+    }
+
+    /// <summary>Contains a deliberately unrelated interface with the WPF-recognized name.</summary>
+    private static class ForeignContracts
+    {
+        /// <summary>Provides a generic interface name without the framework enumeration contract.</summary>
+        /// <typeparam name="T">The inferred item type.</typeparam>
+        public interface IEnumerable<T>
+        {
+            /// <summary>Gets a value of the advertised type.</summary>
+            T Item { get; }
+        }
+    }
+
     /// <summary>Provides a readable descriptor whose value must never be evaluated by metadata discovery.</summary>
     private sealed class MetadataItem
     {
@@ -131,6 +182,60 @@ public sealed class ListCollectionViewItemPropertiesTests
     {
         /// <inheritdoc/>
         public Type GetCustomType() => typeof(MetadataItem);
+    }
+
+    /// <summary>A distinct concrete type used to detect incorrect generic inference.</summary>
+    private sealed class OtherMetadata
+    {
+        /// <summary>Gets a marker property.</summary>
+        public int Other => 0;
+    }
+
+    /// <summary>Lists custom-type items while advertising a second generic contract.</summary>
+    private sealed class MixedMetadataList : ArrayList, IEnumerable<ProvidedMetadata>, IEnumerable<OtherMetadata>
+    {
+        IEnumerator<ProvidedMetadata> IEnumerable<ProvidedMetadata>.GetEnumerator()
+        {
+            foreach (var item in this)
+            {
+                yield return (ProvidedMetadata)item!;
+            }
+        }
+
+        IEnumerator<OtherMetadata> IEnumerable<OtherMetadata>.GetEnumerator()
+        {
+            foreach (var item in this)
+            {
+                yield return (OtherMetadata)item!;
+            }
+        }
+    }
+
+    /// <summary>Advertises both an object contract and a more specific contract.</summary>
+    private sealed class MixedObjectList : ArrayList, IEnumerable<object>, IEnumerable<OtherMetadata>
+    {
+        IEnumerator<object> IEnumerable<object>.GetEnumerator()
+        {
+            foreach (var item in this)
+            {
+                yield return item!;
+            }
+        }
+
+        IEnumerator<OtherMetadata> IEnumerable<OtherMetadata>.GetEnumerator()
+        {
+            foreach (var item in this)
+            {
+                yield return (OtherMetadata)item!;
+            }
+        }
+    }
+
+    /// <summary>Implements an unrelated interface with the name WPF inspects.</summary>
+    private sealed class ForeignContractList : ArrayList, ForeignContracts.IEnumerable<OtherMetadata>
+    {
+        /// <inheritdoc/>
+        public OtherMetadata Item => new();
     }
 
     /// <summary>Supplies a synthetic property descriptor for an individual source item.</summary>

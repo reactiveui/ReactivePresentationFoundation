@@ -628,31 +628,24 @@ public partial class ListCollectionView : CollectionView, IComparer, IEditableCo
     /// <returns>The generic item type, or null.</returns>
     private static Type ResolveGenericItemType(Type sourceType)
     {
-        if (sourceType.IsGenericType && sourceType.GetGenericTypeDefinition() == typeof(IEnumerable<>))
-        {
-            return NormalizeInferredItemType(sourceType.GetGenericArguments()[0]);
-        }
-
         foreach (var contract in sourceType.GetInterfaces())
         {
-            if (contract.IsGenericType && contract.GetGenericTypeDefinition() == typeof(IEnumerable<>))
+            if (contract.Name == "IEnumerable`1" && contract.GetGenericArguments() is [var itemType])
             {
-                var inferred = NormalizeInferredItemType(contract.GetGenericArguments()[0]);
-                if (inferred is not null)
+                if (typeof(ICustomTypeProvider).IsAssignableFrom(itemType))
                 {
-                    return inferred;
+                    break;
+                }
+
+                if (itemType != typeof(object))
+                {
+                    return itemType;
                 }
             }
         }
 
         return null;
     }
-
-    /// <summary>Rejects generic item types for which WPF requires a representative item.</summary>
-    /// <param name="itemType">The inferred generic item type.</param>
-    /// <returns>The usable type, or null.</returns>
-    private static Type NormalizeInferredItemType(Type itemType) =>
-        itemType == typeof(object) || typeof(ICustomTypeProvider).IsAssignableFrom(itemType) ? null : itemType;
 
     /// <summary>Reads a possibly nested property path for declarative sorting.</summary>
     /// <param name="item">The item to inspect.</param>
