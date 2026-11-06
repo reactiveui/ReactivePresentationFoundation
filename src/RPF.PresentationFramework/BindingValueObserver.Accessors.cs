@@ -129,7 +129,7 @@ internal sealed partial class BindingValueObserver
         var readOnly = accessor switch
         {
             DependencyProperty property => property.ReadOnly,
-            BindingIndexerAccessor property => IsReadOnly(property.Property),
+            BindingIndexerAccessor { Property: { } property } => IsReadOnly(property),
             PropertyDescriptor property => property.IsReadOnly,
             Reflection.PropertyInfo property => IsReadOnly(property),
             _ => false,
@@ -140,7 +140,7 @@ internal sealed partial class BindingValueObserver
             return;
         }
 
-        var name = accessor is BindingIndexerAccessor indexer ? indexer.Property.Name : GetAccessorName(accessor);
+        var name = accessor is BindingIndexerAccessor { Property: { } indexer } ? indexer.Name : GetAccessorName(accessor);
         throw new InvalidOperationException($"A TwoWay or OneWayToSource binding cannot write to the read-only property '{name}' on type '{owner.GetType()}'.");
     }
 

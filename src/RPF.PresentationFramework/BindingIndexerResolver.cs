@@ -2,14 +2,16 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 // Indexer matching semantics adapted from MIT-licensed .NET Foundation WPF source.
+using System.Dynamic;
 using System.Globalization;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using System.Windows.Documents;
 using RPF;
 
 namespace System.Windows.Data;
 
-/// <summary>Resolves CLR binding indexers against ordinary or registered Native AOT metadata.</summary>
+/// <summary>Resolves CLR indexers and the WPF dynamic indexer fallback.</summary>
 internal static class BindingIndexerResolver
 {
     /// <summary>Identifies WPF's legacy IList compatibility switch.</summary>
@@ -18,7 +20,7 @@ internal static class BindingIndexerResolver
     /// <summary>Retains the fallback accessor for arrays and lists with explicit indexers.</summary>
     private static readonly PropertyInfo ListIndexer = typeof(IList).GetProperty("Item")!;
 
-    /// <summary>Resolves the first applicable public indexer, then tries the IList indexer.</summary>
+    /// <summary>Resolves the first applicable public indexer, then tries IList and dynamic indexers.</summary>
     /// <param name="ownerType">The exact runtime owner type.</param>
     /// <param name="name">The preceding named indexed property, or null for the default member.</param>
     /// <param name="arguments">The parsed indexer arguments.</param>
@@ -43,7 +45,30 @@ internal static class BindingIndexerResolver
 
         return isList && Matches(ListIndexer.GetIndexParameters(), arguments, converted)
             ? new(ListIndexer, converted, ownerType.GetElementType() ?? ListIndexer.PropertyType, usesList: true)
-            : null;
+            : ResolveDynamic(ownerType, arguments, converted);
+    }
+
+    /// <summary>Tries WPF's dynamic fallback after all CLR indexers fail.</summary>
+    /// <param name="ownerType">The runtime source type.</param>
+    /// <param name="arguments">The parsed arguments.</param>
+    /// <param name="converted">Storage for matched arguments.</param>
+    /// <returns>The dynamic accessor when available.</returns>
+    private static BindingIndexerAccessor? ResolveDynamic(Type ownerType, ReadOnlySpan<BindingIndexerArgument> arguments, object?[] converted)
+    {
+        if (!RuntimeFeature.IsDynamicCodeSupported || !typeof(IDynamicMetaObjectProvider).IsAssignableFrom(ownerType))
+        {
+            return null;
+        }
+
+        for (var i = 0; i < arguments.Length; i++)
+        {
+            if (!TryMatch(typeof(object), arguments[i], out converted[i]))
+            {
+                return null;
+            }
+        }
+
+        return new(BindingDynamicIndexer.ForRank(arguments.Length), converted);
     }
 
     /// <summary>Matches arity and converts the arguments for one candidate.</summary>

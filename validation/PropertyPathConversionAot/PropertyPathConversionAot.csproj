@@ -12,6 +12,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../../src/RPF.PresentationFramework/BindingIndexerAccessor.cs" Link="Production/BindingIndexerAccessor.cs" />
+    <Compile Include="../../src/RPF.PresentationFramework/BindingDynamicIndexer.cs" Link="Production/BindingDynamicIndexer.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/BindingIndexerArgument.cs" Link="Production/BindingIndexerArgument.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/BindingIndexerResolver.cs" Link="Production/BindingIndexerResolver.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/Documents/LinkTarget.cs" Link="Production/LinkTarget.cs" />

@@ -6,15 +6,27 @@ using System.Reflection;
 
 namespace System.Windows.Data;
 
-/// <summary>Retains the selected property and matched arguments for one binding path step.</summary>
+/// <summary>Retains the selected indexer and matched arguments for one binding path step.</summary>
 /// <param name="property">The selected CLR indexer.</param>
 /// <param name="arguments">The matched arguments in parameter order.</param>
 /// <param name="valueType">The declared value type or the array element type.</param>
 /// <param name="usesList">Whether to use the bounds-checked IList getter.</param>
-internal sealed class BindingIndexerAccessor(PropertyInfo property, object?[] arguments, Type valueType, bool usesList)
+internal sealed class BindingIndexerAccessor(PropertyInfo? property, object?[] arguments, Type valueType, bool usesList)
 {
-    /// <summary>Gets the exact CLR property selected for the indexer.</summary>
-    internal PropertyInfo Property { get; } = property;
+    /// <summary>Holds the dynamic operations when CLR lookup found no matching indexer.</summary>
+    private readonly BindingDynamicIndexer? _dynamicIndexer;
+
+    /// <summary>Initializes a new instance of the <see cref="BindingIndexerAccessor"/> class for a dynamic indexer.</summary>
+    /// <param name="dynamicIndexer">The dynamic operations for the argument count.</param>
+    /// <param name="arguments">The matched arguments in parameter order.</param>
+    internal BindingIndexerAccessor(BindingDynamicIndexer dynamicIndexer, object?[] arguments)
+        : this(null, arguments, typeof(object), usesList: false)
+    {
+        _dynamicIndexer = dynamicIndexer;
+    }
+
+    /// <summary>Gets the exact CLR property selected for the indexer, if any.</summary>
+    internal PropertyInfo? Property { get; } = property;
 
     /// <summary>Gets the arguments converted to the selected parameter types.</summary>
     internal object?[] Arguments { get; } = arguments;
@@ -31,9 +43,15 @@ internal sealed class BindingIndexerAccessor(PropertyInfo property, object?[] ar
     /// <returns>Whether the indexed value was available.</returns>
     internal bool TryGetValue(object owner, out object? value)
     {
+        if (_dynamicIndexer is { } dynamicIndexer)
+        {
+            value = dynamicIndexer.GetValue(owner, Arguments);
+            return true;
+        }
+
         if (!UsesList)
         {
-            value = Property.GetValue(owner, BindingFlags.GetProperty, null, Arguments, CultureInfo.InvariantCulture);
+            value = Property!.GetValue(owner, BindingFlags.GetProperty, null, Arguments, CultureInfo.InvariantCulture);
             return true;
         }
 
@@ -49,9 +67,17 @@ internal sealed class BindingIndexerAccessor(PropertyInfo property, object?[] ar
         return false;
     }
 
-    /// <summary>Writes through the selected CLR setter, including when reads use IList.</summary>
+    /// <summary>Writes through the selected setter, including when reads use IList.</summary>
     /// <param name="owner">The current indexer owner.</param>
     /// <param name="value">The new indexed value.</param>
-    internal void SetValue(object owner, object? value) =>
-        Property.SetValue(owner, value, BindingFlags.SetProperty, null, Arguments, CultureInfo.InvariantCulture);
+    internal void SetValue(object owner, object? value)
+    {
+        if (_dynamicIndexer is { } dynamicIndexer)
+        {
+            dynamicIndexer.SetValue(owner, Arguments, value);
+            return;
+        }
+
+        Property!.SetValue(owner, value, BindingFlags.SetProperty, null, Arguments, CultureInfo.InvariantCulture);
+    }
 }

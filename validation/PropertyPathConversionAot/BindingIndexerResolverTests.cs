@@ -14,6 +14,22 @@ public sealed class BindingIndexerResolverTests
     /// <summary>The replacement written through the resolved accessor.</summary>
     private const string UpdatedValue = "updated";
 
+    /// <summary>Does not attempt DLR call-site generation on a runtime without dynamic code.</summary>
+    /// <returns>The assertions.</returns>
+    [Test]
+    public async Task DynamicFallbackIsUnavailableWithoutDynamicCode()
+    {
+        if (RuntimeFeature.IsDynamicCodeSupported)
+        {
+            return;
+        }
+
+        var type = typeof(System.Dynamic.ExpandoObject);
+        RuntimeTypeRegistry.RegisterPropertyLookup(type);
+        var accessor = BindingIndexerResolver.Resolve(type, null, [new(typeof(int), 1)]);
+        await Assert.That(accessor).IsNull();
+    }
+
     /// <summary>Finds an inherited renamed default indexer and invokes its getter and setter.</summary>
     /// <returns>The assertions.</returns>
     [Test]
@@ -25,7 +41,7 @@ public sealed class BindingIndexerResolverTests
         var owner = new DerivedIndexer();
         var accessor = BindingIndexerResolver.Resolve(typeof(DerivedIndexer), null, [new(null, "1"), new(null, ColumnText)]);
 
-        await Assert.That(accessor?.Property.Name).IsEqualTo("Slot");
+        await Assert.That(accessor?.Property?.Name).IsEqualTo("Slot");
         await Assert.That(accessor?.ValueType).IsEqualTo(typeof(string));
         await Assert.That(accessor!.TryGetValue(owner, out var original)).IsTrue();
         await Assert.That(original).IsEqualTo((object)"initial");
