@@ -152,9 +152,9 @@ public partial class ListCollectionView
         }
     }
 
-    /// <summary>Checks source version and permits an accepted notification to finish after detachment.</summary>
+    /// <summary>Checks source version while allowing accepted notification or live work to finish after detachment.</summary>
     /// <param name="version">The source version used by the proposal.</param>
     /// <returns>Whether the proposal can still be published.</returns>
-    private bool IsSourceVersionCurrent(long version) => (!IsSourceDetached || _processingSourceNotification) && version == _projection.Version;
+    private bool IsSourceVersionCurrent(long version) => (!IsSourceDetached || _processingSourceNotification || _processingLiveRestoration) && version == _projection.Version;
 }
 #nullable restore annotations

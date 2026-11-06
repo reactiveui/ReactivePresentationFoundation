@@ -42,11 +42,13 @@ the new shadow, including WPF's range failures, duplicate occurrences, source-ab
 original replacement payload. A nested clear still discards an unprocessed queue tail. Native WPF
 10.0.13 probes and managed tests cover these unshaped cases. Detachment releases the public source
 reference, continues already queued changes, and ignores later source notifications; the covered
-unshaped callback and detached-operation exceptions match native probes. Reentrant parity remains
-incomplete: WPF can retain live-sorting item subscriptions after detach and process their changes,
-whereas RPF clears those subscriptions; shaped, silent-source, policy-change and other callback
-combinations need further checks. Observer removal can also reenter detachment while multiple
-missing-item observers are being retired; that dictionary-mutation path needs a regression test.
+unshaped callback and detached-operation exceptions match native probes. Live item observations
+also remain active after detach. WPF 10.0.13 probes and managed tests cover individual sorting,
+filtering and grouping modes, queued sorting work and a queued insertion, including the different
+registered and unregistered filtering results. A managed lifetime test also checks that these
+retained observations do not root an abandoned detached view. Reentrant parity remains incomplete: combined
+shaping modes, observer-retirement callbacks, silent-source, policy-change and other callback
+combinations need further checks.
 A separate WPF base `CollectionView` probe that detached before
 replaying a queued addition terminated the probe process through an internal invariant; equivalent
 base-view behavior has not been matched.

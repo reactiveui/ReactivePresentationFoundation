@@ -107,14 +107,6 @@ public partial class ListCollectionView : ICollectionViewLiveShaping
     /// <summary>Gets the grouping paths, with property-group paths used when this list is empty.</summary>
     public ObservableCollection<string> LiveGroupingProperties => GetLiveProperties(ref _liveGroupingProperties);
 
-    /// <inheritdoc/>
-    internal override void OnSourceDetached()
-    {
-        _liveSortTree = null;
-        _liveSortHandles.Clear();
-        ClearLiveObservers();
-    }
-
     /// <summary>Merges the modes requested for each valid explicit path.</summary>
     /// <param name="paths">The merged path dictionary.</param>
     /// <param name="properties">The public path entries.</param>
@@ -235,12 +227,6 @@ public partial class ListCollectionView : ICollectionViewLiveShaping
     /// <summary>Reconciles one immutable path and source-reference snapshot.</summary>
     private void ReconcileLiveObservers()
     {
-        if (IsSourceDetached)
-        {
-            ClearLiveObservers();
-            return;
-        }
-
         var paths = GetLivePaths();
         if (!SameLivePaths(paths))
         {
@@ -340,9 +326,8 @@ public partial class ListCollectionView : ICollectionViewLiveShaping
     {
         foreach (var item in items)
         {
-            if (IsSourceDetached || _liveObserversNeedSync)
+            if (_liveObserversNeedSync)
             {
-                _liveObserversNeedSync = !IsSourceDetached;
                 return;
             }
 
@@ -493,7 +478,7 @@ public partial class ListCollectionView : ICollectionViewLiveShaping
     /// <param name="observers">Its owned observation list.</param>
     /// <returns>Whether the source reference still owns that list.</returns>
     private bool IsCurrentLiveItem(object item, List<LivePathObserver> observers) =>
-        !IsSourceDetached && _liveObservers.TryGetValue(item, out var current) && ReferenceEquals(current, observers);
+        _liveObservers.TryGetValue(item, out var current) && ReferenceEquals(current, observers);
 
     /// <summary>Synchronizes observers after a source mutation and checks its authority.</summary>
     /// <param name="version">The accepted source generation.</param>
@@ -512,7 +497,7 @@ public partial class ListCollectionView : ICollectionViewLiveShaping
     /// <param name="observer">The source observation delivering the notification.</param>
     private void QueueLiveDirty(LivePathObserver observer)
     {
-        if (IsSourceDetached || !_liveObservers.TryGetValue(observer.Item, out var observations) || !observations.Contains(observer))
+        if (!_liveObservers.TryGetValue(observer.Item, out var observations) || !observations.Contains(observer))
         {
             return;
         }
@@ -618,7 +603,7 @@ public partial class ListCollectionView : ICollectionViewLiveShaping
     /// <param name="ticket">The queued restoration identity.</param>
     private void DrainLiveDirty(LiveRestoreTicket ticket)
     {
-        if (!ReferenceEquals(ticket, _liveRestoreTicket) || IsSourceDetached)
+        if (!ReferenceEquals(ticket, _liveRestoreTicket))
         {
             return;
         }
@@ -650,17 +635,16 @@ public partial class ListCollectionView : ICollectionViewLiveShaping
             return;
         }
 
-        RestoreLiveDirty(dirty);
-    }
-
-    /// <summary>Invalidates queued work before retiring all producer subscriptions.</summary>
-    private void ClearLiveObservers()
-    {
-        _liveRestoreTicket = null;
-        _liveDirtyItems.Clear();
-        _liveGroupDebt.Clear();
-        _liveObservedPaths.Clear();
-        RetireLiveObservers();
+        var previous = _processingLiveRestoration;
+        _processingLiveRestoration = true;
+        try
+        {
+            RestoreLiveDirty(dirty);
+        }
+        finally
+        {
+            _processingLiveRestoration = previous;
+        }
     }
 
     /// <summary>Removes every ownership identity before application event-removal callbacks run.</summary>

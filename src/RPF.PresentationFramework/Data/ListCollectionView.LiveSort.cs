@@ -153,8 +153,8 @@ public partial class ListCollectionView
         var initializing = tree is null;
         tree ??= new();
         var interruption = new OperationCanceledException();
-        bool IsCurrent() => version == _projection.Version && liveVersion == _liveVersion
-            && configurationVersion == _liveConfigurationVersion && !IsSourceDetached && ReferenceEquals(originalTree, _liveSortTree);
+        bool IsCurrent() => IsSourceVersionCurrent(version) && liveVersion == _liveVersion
+            && configurationVersion == _liveConfigurationVersion && ReferenceEquals(originalTree, _liveSortTree);
         int CompareEntries(CollectionViewProjection.Entry left, CollectionViewProjection.Entry right)
         {
             if (!IsCurrent())

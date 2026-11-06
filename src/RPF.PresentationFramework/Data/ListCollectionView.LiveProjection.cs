@@ -22,6 +22,9 @@ public partial class ListCollectionView
     /// <summary>Tracks an accepted source notification while it completes on the dispatcher.</summary>
     private bool _processingSourceNotification;
 
+    /// <summary>Tracks an accepted live-shaping restoration while it completes on the dispatcher.</summary>
+    private bool _processingLiveRestoration;
+
     /// <summary>Gets the number of placeholder and pending-new-item decorations.</summary>
     private int LiveDecorationCount => (NewItemPlaceholderPosition == NewItemPlaceholderPosition.None ? 0 : 1) + (PendingSourceAppearanceEnabled ? 1 : 0);
 
@@ -1212,6 +1215,12 @@ public partial class ListCollectionView
         var next = new List<CollectionViewProjection.Entry>(oldEntries);
         if (included)
         {
+            if (Comparer is null)
+            {
+                var source = AllowsCrossThreadChanges ? _shadowCollection : SourceList;
+                _ = source.Count;
+            }
+
             var newIndex = FindLiveInsertionIndex(next, entry);
             if (version != _projection.Version || liveVersion != _liveVersion)
             {
