@@ -8,6 +8,35 @@ namespace System.Windows.Data;
 /// <summary>Resolves indexer arguments and their source or currency owner.</summary>
 internal sealed partial class BindingValueObserver
 {
+    /// <summary>Determines whether metadata can be reused for a replacement owner.</summary>
+    /// <param name="current">The new owner.</param>
+    /// <param name="previousType">The previous owner's type.</param>
+    /// <param name="property">The previous accessor.</param>
+    /// <param name="indexer">The newly selected accessor.</param>
+    /// <returns>Whether the previous accessor remains applicable.</returns>
+    private static bool CanReuseAccessor(object current, Type? previousType, object? property, object? indexer) =>
+        indexer is null && previousType == current.GetType() && property is not PropertyDescriptor && current is not System.Data.DataRowView;
+
+    /// <summary>Gets the current row schema while preserving instance providers when reflection is enabled.</summary>
+    /// <param name="row">The row whose schema is requested.</param>
+    /// <returns>The row's column and relation descriptors.</returns>
+    private static PropertyDescriptorCollection GetDataRowProperties(System.Data.DataRowView row) =>
+        RPF.RuntimeTypeRegistry.ReflectionFallbackEnabled
+            ? RPF.RuntimeTypeRegistry.GetPropertiesForInstance(row)
+            : ((ITypedList)row.DataView).GetItemProperties(null);
+
+    /// <summary>Finds an exact descriptor name or an ordinal in the row schema.</summary>
+    /// <param name="properties">The row schema.</param>
+    /// <param name="name">The indexer argument.</param>
+    /// <returns>The selected descriptor, if present.</returns>
+    private static PropertyDescriptor? FindDataRowProperty(PropertyDescriptorCollection properties, string name)
+    {
+        var descriptor = properties[name];
+        return descriptor is null && int.TryParse(name, NumberStyles.Integer, CultureInfo.InvariantCulture, out var ordinal) && ordinal >= 0 && ordinal < properties.Count
+            ? properties[ordinal]
+            : descriptor;
+    }
+
     /// <summary>Preserves indexer metadata for views RPF creates while normalizing collection sources.</summary>
     /// <param name="type">The exact candidate view type.</param>
     private static void RegisterBuiltInViewMetadata(Type type)
@@ -61,7 +90,7 @@ internal sealed partial class BindingValueObserver
     /// <param name="indexer">The selected indexer, if any.</param>
     /// <param name="emptyCurrency">Whether a selected view has no current item.</param>
     /// <returns>The selected owner.</returns>
-    private object? ResolveStepOwner(object? source, BindingPathStep step, int index, SourceRevision? revision, out BindingIndexerAccessor? indexer, out bool emptyCurrency)
+    private object? ResolveStepOwner(object? source, BindingPathStep step, int index, SourceRevision? revision, out object? indexer, out bool emptyCurrency)
     {
         indexer = null;
         emptyCurrency = false;
@@ -114,8 +143,8 @@ internal sealed partial class BindingValueObserver
     /// <param name="index">The path slot.</param>
     /// <param name="indexer">The preselected indexer, if any.</param>
     /// <returns>The selected accessor, or null.</returns>
-    private object? ResolveUncachedAccessor(object owner, string name, int index, BindingIndexerAccessor? indexer) =>
-        (object?)indexer ?? ResolveParameterAccessor(index) ?? ResolveNamedProperty(owner.GetType(), name);
+    private object? ResolveUncachedAccessor(object owner, string name, int index, object? indexer) =>
+        indexer ?? ResolveParameterAccessor(index) ?? (owner is System.Data.DataRowView row ? GetDataRowProperties(row)[name] : null) ?? (object?)ResolveNamedProperty(owner.GetType(), name);
 
     /// <summary>Returns WPF's public bracket suffix for an indexer source property.</summary>
     /// <returns>The indexer text, or null when the path no longer contains a bracket.</returns>
@@ -210,7 +239,7 @@ internal sealed partial class BindingValueObserver
     /// <param name="accessor">The resolved indexer.</param>
     /// <param name="emptyCurrency">Whether a selected view has no current item.</param>
     /// <returns>The chosen owner, or null if no matching owner exists.</returns>
-    private object? ResolveIndexerOwner(object? source, BindingPathStep step, int index, SourceRevision? revision, out BindingIndexerAccessor? accessor, out bool emptyCurrency)
+    private object? ResolveIndexerOwner(object? source, BindingPathStep step, int index, SourceRevision? revision, out object? accessor, out bool emptyCurrency)
     {
         accessor = null;
         emptyCurrency = false;
@@ -241,7 +270,7 @@ internal sealed partial class BindingValueObserver
         var request = new IndexerRequest(name, arguments);
         if (step.DrillIn != PathDrillIn.Always)
         {
-            accessor = FindIndexer(source, request, index);
+            accessor = FindIndexer(source, request, index, revision);
             if (!IsCurrentRelativeSource(revision))
             {
                 return null;
@@ -271,7 +300,7 @@ internal sealed partial class BindingValueObserver
         int index,
         SourceRevision? revision,
         IndexerRequest request,
-        out BindingIndexerAccessor? accessor,
+        out object? accessor,
         out bool emptyCurrency)
     {
         accessor = null;
@@ -285,7 +314,7 @@ internal sealed partial class BindingValueObserver
 
         if (step.DrillIn != PathDrillIn.Always && !ReferenceEquals(view, source))
         {
-            accessor = FindIndexer(view, request, index);
+            accessor = FindIndexer(view, request, index, revision);
             if (!IsCurrentRelativeSource(revision))
             {
                 return null;
@@ -315,7 +344,7 @@ internal sealed partial class BindingValueObserver
         int index,
         SourceRevision? revision,
         IndexerRequest request,
-        out BindingIndexerAccessor? accessor,
+        out object? accessor,
         out bool emptyCurrency)
     {
         accessor = null;
@@ -333,7 +362,7 @@ internal sealed partial class BindingValueObserver
             return null;
         }
 
-        accessor = FindIndexer(current, request, index);
+        accessor = FindIndexer(current, request, index, revision);
         return IsCurrentRelativeSource(revision) && accessor is not null ? current : null;
     }
 
@@ -341,8 +370,9 @@ internal sealed partial class BindingValueObserver
     /// <param name="owner">The candidate source or view.</param>
     /// <param name="request">The requested name and arguments.</param>
     /// <param name="index">The path slot.</param>
+    /// <param name="revision">The captured source authority.</param>
     /// <returns>The matching or cached indexer.</returns>
-    private BindingIndexerAccessor? FindIndexer(object owner, IndexerRequest request, int index)
+    private object? FindIndexer(object owner, IndexerRequest request, int index, SourceRevision? revision)
     {
         var type = owner.GetType();
         if (_pathOwnerTypes[index] == type && _pathProperties[index] is BindingIndexerAccessor existing)
@@ -350,8 +380,38 @@ internal sealed partial class BindingValueObserver
             return existing;
         }
 
+        var descriptor = FindDataRowIndexer(owner, request, index, revision);
+        if (descriptor is not null)
+        {
+            return descriptor;
+        }
+
         RegisterBuiltInViewMetadata(type);
         return BindingIndexerResolver.Resolve(type, request.Name, request.Arguments);
+    }
+
+    /// <summary>Converts a row indexer to its named column or relation property.</summary>
+    /// <param name="owner">The candidate row.</param>
+    /// <param name="request">The indexer request.</param>
+    /// <param name="index">The path slot.</param>
+    /// <param name="revision">The captured source authority.</param>
+    /// <returns>The matching descriptor, if any.</returns>
+    private PropertyDescriptor? FindDataRowIndexer(object owner, IndexerRequest request, int index, SourceRevision? revision)
+    {
+        if (owner is not System.Data.DataRowView row || request.Arguments is not [{ Value: string name }] ||
+            (request.Arguments[0].ExplicitType is not null && request.Arguments[0].ExplicitType != typeof(string)))
+        {
+            return null;
+        }
+
+        var descriptor = FindDataRowProperty(GetDataRowProperties(row), name);
+        if (descriptor is null || !IsCurrentRelativeSource(revision))
+        {
+            return null;
+        }
+
+        _segments[index] = new(descriptor.Name, _segments[index].DrillIn);
+        return descriptor;
     }
 
     /// <summary>Gets an unchanged direct owner's previously resolved indexer.</summary>

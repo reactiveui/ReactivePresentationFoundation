@@ -158,8 +158,8 @@ internal sealed partial class BindingValueObserver : IDisposable
         _binding = binding;
         _changed = changed;
         _pathDefinition = binding.Path;
-        _segments = string.Equals(_pathDefinition.Path, path, StringComparison.Ordinal) && _pathDefinition.ConvertedBindingSteps is { } converted
-            ? converted
+        _segments = string.Equals(_pathDefinition.Path, path, StringComparison.Ordinal)
+            ? _pathDefinition.GetBindingSteps()
             : BindingPathStep.Parse(path);
         _owners = new object?[_segments.Length];
         _pathProperties = new object?[_segments.Length];
@@ -440,7 +440,7 @@ internal sealed partial class BindingValueObserver : IDisposable
     /// <param name="relativeRevision">The captured source authority.</param>
     /// <param name="indexer">The preselected indexer, if any.</param>
     /// <returns>Whether the read remains current.</returns>
-    private bool TryReadPathStep(ref object? current, string name, int index, SourceRevision? relativeRevision, BindingIndexerAccessor? indexer)
+    private bool TryReadPathStep(ref object? current, string name, int index, SourceRevision? relativeRevision, object? indexer)
     {
         if (!TryResolveSegment(current!, name, index, relativeRevision, indexer, out var property))
         {
@@ -472,7 +472,7 @@ internal sealed partial class BindingValueObserver : IDisposable
     /// <param name="indexer">The already resolved indexer, if this is an indexer step.</param>
     /// <param name="property">The resolved property when available.</param>
     /// <returns>Whether the property is available and the source request remains current.</returns>
-    private bool TryResolveSegment(object current, string name, int index, SourceRevision? relativeRevision, BindingIndexerAccessor? indexer, out object? property)
+    private bool TryResolveSegment(object current, string name, int index, SourceRevision? relativeRevision, object? indexer, out object? property)
     {
         property = _pathProperties[index];
         if (ReferenceEquals(_owners[index], current))
@@ -488,7 +488,7 @@ internal sealed partial class BindingValueObserver : IDisposable
             return false;
         }
 
-        var reuseAccessor = previousType == current.GetType() && property is not PropertyDescriptor;
+        var reuseAccessor = CanReuseAccessor(current, previousType, property, indexer);
         var resolved = reuseAccessor ? property : ResolveUncachedAccessor(current, name, index, indexer);
         if (resolved is null)
         {

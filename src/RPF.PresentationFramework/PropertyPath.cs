@@ -99,6 +99,10 @@ public sealed class PropertyPath
         return result;
     }
 
+    /// <summary>Gets the parsed steps shared by bindings using this path.</summary>
+    /// <returns>The retained parsed steps.</returns>
+    internal Data.BindingPathStep[] GetBindingSteps() => _convertedBindingSteps ??= Data.BindingPathStep.Parse(_path);
+
     /// <summary>Reads the property names and validates structural separators.</summary>
     /// <param name="text">The trimmed path text.</param>
     /// <returns>The property names in path order.</returns>
