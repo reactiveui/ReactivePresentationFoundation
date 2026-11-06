@@ -55,12 +55,12 @@ internal static partial class DefaultValueConverter
             : CreateNonIntrinsicPlan(sourceType, targetType, reflective);
     }
 
-    /// <summary>Checks the converter-free object, primitive, and interface strategies.</summary>
+    /// <summary>Checks the converter-free object and primitive strategies.</summary>
     /// <param name="source">The source type.</param>
     /// <param name="target">The target type.</param>
     /// <returns>Whether the pair uses an intrinsic conversion.</returns>
     private static bool UsesIntrinsicPlan(Type source, Type target) =>
-        source == typeof(object) || target == typeof(object) || CanUseSystemConvert(source, target) || source.IsInterface || target.IsInterface;
+        source == typeof(object) || target == typeof(object) || CanUseSystemConvert(source, target);
 
     /// <summary>Resolves nullable and list-source cases before checking converters.</summary>
     /// <param name="sourceType">The source type.</param>
@@ -76,7 +76,12 @@ internal static partial class DefaultValueConverter
             return CreatePlan(source, target, reflective);
         }
 
-        return typeof(IListSource).IsAssignableFrom(source) && target.IsAssignableFrom(typeof(IList))
+        if (typeof(IListSource).IsAssignableFrom(source) && target.IsAssignableFrom(typeof(IList)))
+        {
+            return new(null, source, target, false, true, true, listSource: true);
+        }
+
+        return source.IsInterface || target.IsInterface
             ? new(null, source, target, false, true, true)
             : SelectTypeConverter(source, target, reflective);
     }
@@ -121,7 +126,8 @@ internal static partial class DefaultValueConverter
     /// <param name="sourceConverter">Whether the converter belongs to the source type.</param>
     /// <param name="forward">Whether the converter can convert forward.</param>
     /// <param name="reverse">Whether the converter can convert backward.</param>
-    internal sealed class ConverterPlan(TypeConverter? converter, Type sourceType, Type targetType, bool sourceConverter, bool forward, bool reverse)
+    /// <param name="listSource">Whether conversion uses the IListSource strategy.</param>
+    internal sealed class ConverterPlan(TypeConverter? converter, Type sourceType, Type targetType, bool sourceConverter, bool forward, bool reverse, bool listSource = false)
     {
         /// <summary>Converts a value using the retained direction and converter.</summary>
         /// <param name="value">The value to convert.</param>
@@ -130,19 +136,39 @@ internal static partial class DefaultValueConverter
         /// <returns>The converted value or unavailable sentinel.</returns>
         internal object? Convert(object? value, CultureInfo culture, bool back)
         {
+            if (ReferenceEquals(value, DependencyProperty.UnsetValue) || ReferenceEquals(value, Binding.DoNothing))
+            {
+                return value;
+            }
+
+            if (listSource)
+            {
+                return back ? null : ConvertListSource(value);
+            }
+
             var destination = back ? sourceType : targetType;
             if (converter is null)
             {
                 return back ? ConvertBack(value, destination, culture) : DefaultValueConverter.Convert(value, destination, culture);
             }
 
-            if (ReferenceEquals(value, DependencyProperty.UnsetValue) || ReferenceEquals(value, Binding.DoNothing))
-            {
-                return value;
-            }
-
             var canConvert = back ? reverse : forward;
             return canConvert ? ConvertWithSelectedConverter(value, destination, culture, back) : AssignOrUnset(value, destination);
+        }
+
+        /// <summary>Gets the list while preserving binding conversion failure semantics.</summary>
+        /// <param name="value">The list source value.</param>
+        /// <returns>The list, null, or the unavailable sentinel after a recoverable failure.</returns>
+        private static object? ConvertListSource(object? value)
+        {
+            try
+            {
+                return (value as IListSource)?.GetList();
+            }
+            catch (Exception exception) when (!BindingExpression.IsCriticalException(exception))
+            {
+                return DependencyProperty.UnsetValue;
+            }
         }
 
         /// <summary>Returns an assignable value when a conversion direction is unnecessary.</summary>
