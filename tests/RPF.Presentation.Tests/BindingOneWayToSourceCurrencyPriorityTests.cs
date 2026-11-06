@@ -133,6 +133,36 @@ public sealed class BindingOneWayToSourceCurrencyPriorityTests
         await Assert.That(expression.Status).IsEqualTo(BindingStatus.Active);
     }
 
+    /// <summary>Clearing the binding during its initial setter leaves the target at its default.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task InitialSetterCanClearBinding()
+    {
+        var source = new Source(FirstValue);
+        var target = new TextBox { Text = PreviousValue };
+        var changes = new List<string>();
+        TextChangedEventHandler handler = (_, _) => changes.Add(target.Text);
+        target.AddHandler(TextBoxBase.TextChangedEvent, handler);
+        source.ReadTarget = () => target.Text;
+        source.DuringWrite = () => BindingOperations.ClearBinding(target, TextBox.TextProperty);
+        using var expression = BindingOperations.SetBinding(target, TextBox.TextProperty, new Binding(nameof(Source.Value))
+        {
+            Source = source,
+            Mode = BindingMode.OneWayToSource,
+            UpdateSourceTrigger = UpdateSourceTrigger.PropertyChanged,
+            FallbackValue = FallbackValue,
+        });
+
+        await Assert.That(expression.Status).IsEqualTo(BindingStatus.Detached);
+        await Assert.That(BindingOperations.GetBindingExpression(target, TextBox.TextProperty)).IsNull();
+        await Assert.That(target.Text).IsEqualTo(string.Empty);
+        await Assert.That(source.TargetDuringWrite).IsEqualTo(string.Empty);
+        await Assert.That(changes).IsEquivalentTo([string.Empty]);
+        await Assert.That(source.StoredValue).IsEqualTo(FallbackValue);
+        target.SetCurrentValue(TextBox.TextProperty, EditedValue);
+        await Assert.That(source.StoredValue).IsEqualTo(FallbackValue);
+    }
+
     /// <summary>A content element also exposes its metadata default during source-only activation.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
