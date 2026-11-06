@@ -114,8 +114,7 @@ public sealed partial class BrowserOverlayInputTests
         }
         finally
         {
-            input.Deactivate();
-            TextServices.Measurer = previous;
+            RetireInput(input, root, previous);
         }
     }
 
@@ -167,8 +166,31 @@ public sealed partial class BrowserOverlayInputTests
         }
         finally
         {
+            RetireInput(input, root, previous);
+        }
+    }
+
+    /// <summary>Retires input and the visual tree before restoring the ambient text backend.</summary>
+    /// <param name="input">The fixture's input dispatcher.</param>
+    /// <param name="root">The fixture's arranged root.</param>
+    /// <param name="previous">The previous text backend.</param>
+    private static void RetireInput(WindowInputDispatcher input, Grid root, ITextMeasurer? previous)
+    {
+        try
+        {
             input.Deactivate();
-            TextServices.Measurer = previous;
+        }
+        finally
+        {
+            try
+            {
+                root.Children.Clear();
+                root.UpdateLayout();
+            }
+            finally
+            {
+                TextServices.Measurer = previous;
+            }
         }
     }
 
