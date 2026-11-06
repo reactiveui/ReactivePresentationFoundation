@@ -16,6 +16,8 @@ The fixture also tests nested, independently scoped Cocoa owner-close guards; th
 
 The portable bounded event-pump tests exercise continuous and empty event sources; the Linux Native AOT executable passed 83 tests with four skips. Actual AppKit event delivery requires native macOS verification.
 
+The fixture links the Cocoa modal pump and tests shutdown across a nested modal and deferred callback failures under strict Linux Native AOT. The full fixture passed 112 tests with six platform or opt-in skips. These tests use simulated modal state; AppKit execution and full dialog Native AOT support remain unverified.
+
 The GTK recent-launch test is opt-in: run the published fixture under an isolated Xvfb display with `RPF_GTK_RECENT_LAUNCH_TESTS=1` and filter for `GtkRecentLaunchTests`. It uses a private bookmark file and a test-owned executable to check native GTK and GIO argument handling, including the production command builder. The separate live-chooser test checks the persisted registration but is not part of this focused fixture.
 
 The native launch characterization also checks the literal-URI alternative with a file supplied to GIO: both the stored URI and the supplied file reach the application as separate arguments. It therefore does not establish a general replacement for the bookmark placeholder.
