@@ -42,6 +42,10 @@ fails analysis, including schema reflection requirements; its 362 error lines ar
 349-line snapshot because the configuration and generator had changed. Packaged System.Xaml support and complete Native
 AOT behavior remain incomplete.
 
+GTK recent-item activation remains incomplete for paths whose URIs contain escapes: the GTK bookmark placeholder can
+produce a corrupted argument when GIO parses the expanded command. A native Linux probe also shows that embedding the
+literal URI produces a second argument when a launcher supplies the file, so that alternative is not a general fix.
+
 `ArrayExtension` has an opt-in registered element-type factory for Native AOT. It retains the normal WPF conversion
 path by default; with the separate dynamic-code fallback switch disabled, each exact element type must be registered.
 The generator discovers selected direct C# constructors and type assignments; indirect values and runtime XAML still need
