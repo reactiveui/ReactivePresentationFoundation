@@ -25,7 +25,7 @@ public partial class ListCollectionView
 
         try
         {
-            var sourceIndex = _sourceList.Add(newItem);
+            var sourceIndex = SourceList.Add(newItem);
             if (_awaitingNewItem)
             {
                 CompleteSilentSourceAddition(newItem, sourceIndex);
@@ -53,7 +53,7 @@ public partial class ListCollectionView
         var source = CaptureSourceSnapshot();
         if (sourceIndex < 0 || sourceIndex >= source.Count || !ItemsEqual(source[sourceIndex], item))
         {
-            sourceIndex = _sourceList.IndexOf(item);
+            sourceIndex = SourceList.IndexOf(item);
         }
 
         if (sourceIndex < 0 || sourceIndex >= source.Count || !ItemsEqual(source[sourceIndex], item))
@@ -205,9 +205,9 @@ public partial class ListCollectionView
     /// <param name="cancel">Whether cancellation removes that slot.</param>
     private void EndRetiredPendingItem(object? item, int sourceIndex, bool cancel)
     {
-        if (cancel && sourceIndex >= 0 && sourceIndex < _sourceList.Count)
+        if (cancel && sourceIndex >= 0 && sourceIndex < SourceList.Count)
         {
-            _sourceList.RemoveAt(sourceIndex);
+            SourceList.RemoveAt(sourceIndex);
         }
 
         PreparePendingCompletionCallbacks();

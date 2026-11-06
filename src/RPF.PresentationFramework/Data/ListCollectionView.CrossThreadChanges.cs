@@ -16,6 +16,9 @@ public partial class ListCollectionView
     /// <summary>Stores the owner-thread list updated from queued source notifications.</summary>
     private ArrayList _shadowCollection;
 
+    /// <summary>Gets the current indexed source, which is released on detachment.</summary>
+    private IList SourceList => (IList)SourceCollection;
+
     /// <summary>Updates the shadow list before projection callbacks can observe the corresponding source change.</summary>
     /// <param name="args">The positioned source change.</param>
     internal void AdjustShadowCopy(NotifyCollectionChangedEventArgs args)
@@ -149,9 +152,9 @@ public partial class ListCollectionView
         }
     }
 
-    /// <summary>Rejects an outer proposal after callbacks detached the view or installed newer source occurrences.</summary>
+    /// <summary>Checks source version and permits an accepted notification to finish after detachment.</summary>
     /// <param name="version">The source version used by the proposal.</param>
     /// <returns>Whether the proposal can still be published.</returns>
-    private bool IsSourceVersionCurrent(long version) => !IsSourceDetached && version == _projection.Version;
+    private bool IsSourceVersionCurrent(long version) => (!IsSourceDetached || _processingSourceNotification) && version == _projection.Version;
 }
 #nullable restore annotations

@@ -63,7 +63,7 @@ public partial class ListCollectionView
 
     /// <summary>Publishes constructor capability before a synchronized shadow changes.</summary>
     /// <param name="action">The source change.</param>
-    /// <returns>Whether the view remains attached after the callback.</returns>
+    /// <returns>Whether the notification may continue.</returns>
     private bool NotifySynchronizedConstructorChange(NotifyCollectionChangedAction action)
     {
         if (!AllowsCrossThreadChanges || _isItemConstructorValid ||
@@ -74,7 +74,7 @@ public partial class ListCollectionView
 
         _sourceCapabilityNotified = true;
         OnPropertyChanged(new(nameof(CanAddNew)));
-        return !IsSourceDetached;
+        return true;
     }
 
     /// <summary>Retains the source event's replacement payload after a reentrant shadow refresh.</summary>

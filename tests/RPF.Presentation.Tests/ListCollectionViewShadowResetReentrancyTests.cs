@@ -11,6 +11,12 @@ namespace RPF.Presentation.Tests;
 /// <summary>Checks source notifications resumed after a nested reset or refresh.</summary>
 public sealed partial class ListCollectionViewShadowReentrancyTests
 {
+    /// <summary>Names the insertion case.</summary>
+    private const string InsertAction = "insert";
+
+    /// <summary>Names the detachment callback.</summary>
+    private const string DetachAction = "detach";
+
     /// <summary>Preserves WPF's outer notification after a nested source reset or view refresh.</summary>
     /// <param name="head">The queued source notification.</param>
     /// <param name="nested">The action run in the capability callback.</param>
@@ -22,13 +28,17 @@ public sealed partial class ListCollectionViewShadowReentrancyTests
     /// <returns>The assertion task.</returns>
     [Test]
     [Arguments("replace", "clear", "ArgumentOutOfRangeException", 2, 0, "", "Reset:-1:-1")]
-    [Arguments("insert", "clear", "", 2, 0, "N", "Reset:-1:-1;Add:0:-1")]
+    [Arguments(InsertAction, "clear", "", 2, 0, "N", "Reset:-1:-1;Add:0:-1")]
     [Arguments("append", "clear", "ArgumentOutOfRangeException", 2, 0, "", "Reset:-1:-1")]
     [Arguments("reset", "clear", "", 2, 0, "", "Reset:-1:-1;Reset:-1:-1")]
     [Arguments("replace", "refresh", "", 1, 1, "N", "Reset:-1:-1;Replace:0:0")]
-    [Arguments("insert", "refresh", "", 1, 2, "NNO", "Reset:-1:-1;Add:0:-1")]
+    [Arguments(InsertAction, "refresh", "", 1, 2, "NNO", "Reset:-1:-1;Add:0:-1")]
     [Arguments("append", "refresh", "", 1, 2, "ONN", "Reset:-1:-1;Add:1:-1")]
     [Arguments("reset", "refresh", "", 1, 0, "", "Reset:-1:-1;Reset:-1:-1")]
+    [Arguments("replace", DetachAction, "", 1, 1, "N", "Replace:0:0")]
+    [Arguments(InsertAction, DetachAction, "", 1, 2, "NO", "Add:0:-1")]
+    [Arguments("append", DetachAction, "", 1, 2, "ON", "Add:1:-1")]
+    [Arguments("reset", DetachAction, "ArgumentNullException", 1, 0, "O", "")]
     public async Task CapabilityCallbackRetainsClaimedNotification(string head, string nested, string error, int calls, int sourceCount, string items, string events)
     {
         var scenario = new ResetScenario(head, nested);
@@ -42,6 +52,11 @@ public sealed partial class ListCollectionViewShadowReentrancyTests
             await Assert.That(scenario.Source.Count).IsEqualTo(sourceCount);
             await Assert.That(scenario.ViewItems()).IsEqualTo(items);
             await Assert.That(string.Join(';', scenario.Events)).IsEqualTo(events);
+            if (nested == DetachAction)
+            {
+                await Assert.That((object?)scenario.View.SourceCollection).IsNull();
+            }
+
             if (head == "replace" && nested == "refresh")
             {
                 await Assert.That(scenario.OldItem).IsSameReferenceAs(scenario.Original);
@@ -60,7 +75,7 @@ public sealed partial class ListCollectionViewShadowReentrancyTests
     public async Task NestedClearCancelsTheTailAndContinuesTheClaimedInsert()
     {
         const int expectedCalls = 2;
-        var scenario = new ResetScenario("insert", "clear", tail: true);
+        var scenario = new ResetScenario(InsertAction, "clear", tail: true);
         try
         {
             var failure = RunWorker(scenario.MutateSource);
@@ -76,6 +91,70 @@ public sealed partial class ListCollectionViewShadowReentrancyTests
         {
             scenario.View.DetachFromSourceCollection();
             BindingOperations.DisableCollectionSynchronization(scenario.Source);
+        }
+    }
+
+    /// <summary>Detachment retains already queued changes but ignores subsequent source mutations.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task NestedDetachContinuesTheClaimedInsertAndQueuedTail()
+    {
+        const int expectedCalls = 2;
+        var scenario = new ResetScenario(InsertAction, DetachAction, tail: true);
+        try
+        {
+            var failure = RunWorker(scenario.MutateSource);
+            scenario.View.Dispatcher.Pump();
+            scenario.Source.Add(new ListCollectionViewItemConstructorParityTests.Constructible());
+            scenario.View.Dispatcher.Pump();
+            await Assert.That(failure).IsNull();
+            await Assert.That(scenario.Calls).IsEqualTo(expectedCalls);
+            await Assert.That((object?)scenario.View.SourceCollection).IsNull();
+            await Assert.That(scenario.ViewItems()).IsEqualTo("NOT");
+            await Assert.That(string.Join(';', scenario.Events)).IsEqualTo("Add:0:-1;Add:2:-1");
+        }
+        finally
+        {
+            scenario.View.DetachFromSourceCollection();
+            BindingOperations.DisableCollectionSynchronization(scenario.Source);
+        }
+    }
+
+    /// <summary>Detached list operations observe the released WPF source reference.</summary>
+    /// <param name="synchronized">Whether the source has a synchronization registration.</param>
+    /// <param name="refreshError">The native refresh exception type.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments(false, nameof(NullReferenceException))]
+    [Arguments(true, "ArgumentNullException")]
+    public async Task DetachedListOperationsObserveReleasedSource(bool synchronized, string refreshError)
+    {
+        var source = new ObservableCollection<object> { new ListCollectionViewItemConstructorParityTests.Constructible() };
+        var gate = new object();
+        if (synchronized)
+        {
+            BindingOperations.EnableCollectionSynchronization(source, gate);
+        }
+
+        var view = new ListCollectionView(source);
+        try
+        {
+            view.DetachFromSourceCollection();
+            await Assert.That((object?)view.SourceCollection).IsNull();
+            await Assert.That(Capture(() => _ = view.CanAddNewItem)?.GetType().Name).IsEqualTo(nameof(NullReferenceException));
+            await Assert.That(Capture(() => _ = view.CanRemove)?.GetType().Name).IsEqualTo(nameof(NullReferenceException));
+            await Assert.That(Capture(() => view.AddNewItem(new()))?.GetType().Name).IsEqualTo(nameof(NullReferenceException));
+            var refreshFailure = Capture(view.Refresh);
+            await Assert.That(refreshFailure?.GetType().Name).IsEqualTo(refreshError);
+            if (synchronized)
+            {
+                await Assert.That(((ArgumentNullException)refreshFailure!).ParamName).IsEqualTo("c");
+            }
+        }
+        finally
+        {
+            BindingOperations.DisableCollectionSynchronization(source);
+            GC.KeepAlive(gate);
         }
     }
 
@@ -99,6 +178,9 @@ public sealed partial class ListCollectionViewShadowReentrancyTests
 
         /// <summary>The queued replacement or insertion.</summary>
         private readonly object _newItem = new ListCollectionViewItemConstructorParityTests.NoDefault(0);
+
+        /// <summary>The extra queued insertion.</summary>
+        private readonly object _tailItem = new ListCollectionViewItemConstructorParityTests.Constructible();
 
         /// <summary>Initializes a new instance of the <see cref="ResetScenario"/> class.</summary>
         /// <param name="head">The queued change.</param>
@@ -143,7 +225,7 @@ public sealed partial class ListCollectionViewShadowReentrancyTests
                 {
                     Source[0] = _newItem;
                 }
-                else if (_head == "insert")
+                else if (_head == InsertAction)
                 {
                     Source.Insert(0, _newItem);
                 }
@@ -158,7 +240,7 @@ public sealed partial class ListCollectionViewShadowReentrancyTests
 
                 if (_tail)
                 {
-                    Source.Add(new ListCollectionViewItemConstructorParityTests.Constructible());
+                    Source.Add(_tailItem);
                 }
             }
         }
@@ -170,10 +252,23 @@ public sealed partial class ListCollectionViewShadowReentrancyTests
             var labels = new List<string>();
             for (var index = 0; index < View.Count; index++)
             {
-                labels.Add(ReferenceEquals(View.GetItemAt(index), _newItem) ? "N" : "O");
+                labels.Add(Label(View.GetItemAt(index)));
             }
 
             return string.Concat(labels);
+        }
+
+        /// <summary>Maps a source occurrence to its identity label.</summary>
+        /// <param name="item">The projected item.</param>
+        /// <returns>The occurrence label.</returns>
+        private string Label(object item)
+        {
+            if (ReferenceEquals(item, _newItem))
+            {
+                return "N";
+            }
+
+            return ReferenceEquals(item, _tailItem) ? "T" : "O";
         }
 
         /// <summary>Records a collection notification and its original replacement payload.</summary>
@@ -211,6 +306,12 @@ public sealed partial class ListCollectionViewShadowReentrancyTests
             if (_nested == "clear")
             {
                 Source.Clear();
+                return;
+            }
+
+            if (_nested == DetachAction)
+            {
+                View.DetachFromSourceCollection();
                 return;
             }
 

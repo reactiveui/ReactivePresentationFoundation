@@ -48,12 +48,12 @@ public partial class ListCollectionView
     /// <returns>The source's descriptor sequence, when its item shape is known.</returns>
     private IEnumerable GetItemPropertyDescriptors()
     {
-        if (_sourceList is ITypedList typedList)
+        if (SourceList is ITypedList typedList)
         {
             return typedList.GetItemProperties(null);
         }
 
-        var itemType = ResolveGenericItemType(_sourceList.GetType());
+        var itemType = ResolveGenericItemType(SourceList.GetType());
         if (itemType is not null)
         {
             return RPF.RuntimeTypeRegistry.GetPropertiesForType(itemType);
@@ -65,7 +65,7 @@ public partial class ListCollectionView
         }
 
         IEnumerable properties = null;
-        foreach (var item in UsesLocalArray || Groups is not null ? (IEnumerable)this : _sourceList)
+        foreach (var item in UsesLocalArray || Groups is not null ? (IEnumerable)this : SourceList)
         {
             if (item is null || ReferenceEquals(item, NewItemPlaceholder))
             {

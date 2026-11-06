@@ -21,9 +21,6 @@ public partial class ListCollectionView : CollectionView, IComparer, IEditableCo
     /// <summary>Identifies the synthetic placeholder occurrence independently of source items.</summary>
     private const long PlaceholderIdentity = long.MinValue;
 
-    /// <summary>Stores the indexed source collection.</summary>
-    private readonly IList _sourceList;
-
     /// <summary>Tracks source occurrences with stable identities.</summary>
     private readonly CollectionViewProjection _projection = new();
 
@@ -69,7 +66,6 @@ public partial class ListCollectionView : CollectionView, IComparer, IEditableCo
         : base(list)
     {
         ArgumentNullException.ThrowIfNull(list);
-        _sourceList = list;
         _grouping = new(OnGroupingChanged);
         ((INotifyCollectionChanged)_sortDescriptions).CollectionChanged += OnSortDescriptionsChanged;
         if (TryReadSourceSnapshot(out var source))
@@ -188,7 +184,7 @@ public partial class ListCollectionView : CollectionView, IComparer, IEditableCo
     public bool CanAddNew => !IsEditingItem && CanAddNewItem && ResolveItemConstructor() is not null;
 
     /// <summary>Gets whether the view can add a caller-supplied item.</summary>
-    public bool CanAddNewItem => !IsEditingItem && !_sourceList.IsFixedSize;
+    public bool CanAddNewItem => !IsEditingItem && !SourceList.IsFixedSize;
 
     /// <summary>Gets whether an add transaction is active.</summary>
     public bool IsAddingNew => _isAddingNew;
@@ -197,7 +193,7 @@ public partial class ListCollectionView : CollectionView, IComparer, IEditableCo
     public object CurrentAddItem => _currentAddItem;
 
     /// <summary>Gets whether source items can be removed.</summary>
-    public bool CanRemove => !IsEditingItem && !IsAddingNew && !_sourceList.IsFixedSize;
+    public bool CanRemove => !IsEditingItem && !IsAddingNew && !SourceList.IsFixedSize;
 
     /// <summary>Gets whether the current edit transaction can be canceled.</summary>
     public bool CanCancelEdit => _currentEditItem is IEditableObject;
@@ -720,7 +716,7 @@ public partial class ListCollectionView : CollectionView, IComparer, IEditableCo
             }
         }
 
-        return !IsSourceDetached;
+        return IsSourceVersionCurrent(version);
     }
 
     /// <summary>Compares two resolved sort values using the view culture.</summary>
@@ -945,7 +941,7 @@ public partial class ListCollectionView : CollectionView, IComparer, IEditableCo
     /// <returns>The inferred item type, or null.</returns>
     private Type ResolveItemType()
     {
-        var sourceType = _sourceList.GetType();
+        var sourceType = SourceList.GetType();
         var genericType = ResolveGenericItemType(sourceType);
         if (genericType is not null)
         {
@@ -957,7 +953,7 @@ public partial class ListCollectionView : CollectionView, IComparer, IEditableCo
             () =>
             {
                 itemType = null;
-                foreach (var item in UsesLocalArray || Groups is not null || AllowsCrossThreadChanges ? (IEnumerable)this : _sourceList)
+                foreach (var item in UsesLocalArray || Groups is not null || AllowsCrossThreadChanges ? (IEnumerable)this : SourceList)
                 {
                     if (item is not null && !ReferenceEquals(item, NewItemPlaceholder))
                     {
@@ -1008,7 +1004,7 @@ public partial class ListCollectionView : CollectionView, IComparer, IEditableCo
     private List<object> CaptureSourceSnapshot()
     {
         var source = new List<object>();
-        foreach (var item in _sourceList)
+        foreach (var item in SourceList)
         {
             source.Add(item);
         }
@@ -1078,10 +1074,10 @@ public partial class ListCollectionView : CollectionView, IComparer, IEditableCo
                     return;
                 }
 
-                var removedItem = _sourceList[sourceIndex];
+                var removedItem = SourceList[sourceIndex];
                 var version = _projection.Version;
-                _sourceList.RemoveAt(sourceIndex);
-                if (_sourceList is INotifyCollectionChanged)
+                SourceList.RemoveAt(sourceIndex);
+                if (SourceList is INotifyCollectionChanged)
                 {
                     return;
                 }

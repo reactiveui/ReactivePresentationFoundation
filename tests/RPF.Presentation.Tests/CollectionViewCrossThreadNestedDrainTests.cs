@@ -220,6 +220,40 @@ public sealed partial class CollectionViewCrossThreadChangesTests
         }
     }
 
+    /// <summary>Notifications queued before detachment still replay, but later source writes do not.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task DetachBeforeDrainPreservesQueuedChanges()
+    {
+        var gate = new object();
+        var source = new ObservableCollection<object> { InitialItem };
+        BindingOperations.EnableCollectionSynchronization(source, gate);
+        var view = new ListCollectionView(source);
+        try
+        {
+            var failure = RunWorker(() =>
+            {
+                lock (gate)
+                {
+                    source.Add(FirstAddedItem);
+                    source.Add(SecondAddedItem);
+                }
+            });
+            view.DetachFromSourceCollection();
+            view.Dispatcher.Pump();
+            source.Add(ThirdAddedItem);
+            view.Dispatcher.Pump();
+            await Assert.That(failure).IsNull();
+            await Assert.That((object?)view.SourceCollection).IsNull();
+            await Assert.That(Items(view)).IsEqualTo(ShortBurst);
+        }
+        finally
+        {
+            view.DetachFromSourceCollection();
+            BindingOperations.DisableCollectionSynchronization(source);
+        }
+    }
+
     /// <summary>An inline owner insertion beyond the replay shadow reports the native range failure.</summary>
     /// <returns>The assertion task.</returns>
     [Test]

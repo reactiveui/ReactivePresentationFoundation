@@ -334,10 +334,10 @@ public sealed partial class CollectionViewCrossThreadChangesTests
         await Assert.That(ShadowItems(view)).IsEqualTo(CompleteBurst);
     }
 
-    /// <summary>Detaching from a callback cancels the active replay tail and all later source observations.</summary>
+    /// <summary>Detaching from a callback retains queued notifications but ignores later source observations.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
-    public async Task DetachDuringReplayDiscardsTheActiveBatchTail()
+    public async Task DetachDuringReplayPreservesTheActiveBatchTail()
     {
         var gate = new object();
         var source = new ObservableCollection<object> { InitialItem };
@@ -365,7 +365,8 @@ public sealed partial class CollectionViewCrossThreadChangesTests
         BindingOperations.DisableCollectionSynchronization(source);
         await Assert.That(failure).IsNull();
         await Assert.That(laterFailure).IsNull();
-        await Assert.That(Items(view)).IsEqualTo("initial,a");
+        await Assert.That((object?)view.SourceCollection).IsNull();
+        await Assert.That(Items(view)).IsEqualTo(CompleteBurst);
     }
 
     /// <summary>A failing subscriber consumes its change once and preserves its tail and later arrivals.</summary>

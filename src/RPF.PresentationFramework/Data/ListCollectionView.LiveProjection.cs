@@ -19,6 +19,9 @@ public partial class ListCollectionView
     /// <summary>Tracks dirty-sort enumeration while move callbacks are published.</summary>
     private LiveSortRestoration? _liveSortRestoration;
 
+    /// <summary>Tracks an accepted source notification while it completes on the dispatcher.</summary>
+    private bool _processingSourceNotification;
+
     /// <summary>Gets the number of placeholder and pending-new-item decorations.</summary>
     private int LiveDecorationCount => (NewItemPlaceholderPosition == NewItemPlaceholderPosition.None ? 0 : 1) + (PendingSourceAppearanceEnabled ? 1 : 0);
 
@@ -27,6 +30,8 @@ public partial class ListCollectionView
     {
         ArgumentNullException.ThrowIfNull(args);
         var previous = _sourceCapabilityNotified;
+        var previousProcessing = _processingSourceNotification;
+        _processingSourceNotification = true;
         _sourceCapabilityNotified = false;
         try
         {
@@ -38,6 +43,7 @@ public partial class ListCollectionView
         finally
         {
             _sourceCapabilityNotified = previous;
+            _processingSourceNotification = previousProcessing;
         }
     }
 
@@ -355,7 +361,7 @@ public partial class ListCollectionView
                 }
 
                 var sourceIndex = FindSourceIndex(identity);
-                if (sourceIndex < 0 || sourceIndex >= _sourceList.Count || !ReferenceEquals(_sourceList[sourceIndex], item))
+                if (sourceIndex < 0 || sourceIndex >= SourceList.Count || !ReferenceEquals(SourceList[sourceIndex], item))
                 {
                     return;
                 }
@@ -364,8 +370,8 @@ public partial class ListCollectionView
                 _synchronizedNewCancellation = cancellation;
                 try
                 {
-                    _sourceList.RemoveAt(sourceIndex);
-                    if (_sourceList is not INotifyCollectionChanged && ReferenceEquals(cancellation, _synchronizedNewCancellation)
+                    SourceList.RemoveAt(sourceIndex);
+                    if (SourceList is not INotifyCollectionChanged && ReferenceEquals(cancellation, _synchronizedNewCancellation)
                         && IsSourceVersionCurrent(cancellation.Version))
                     {
                         ProcessCollectionChanged(new(NotifyCollectionChangedAction.Remove, item, sourceIndex));

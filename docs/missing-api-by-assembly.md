@@ -40,9 +40,16 @@ retaining its prior currency, as in the native probe. After a nested clear or re
 constructor capability callback, the covered in-flight add, replace or reset continues against
 the new shadow, including WPF's range failures, duplicate occurrences, source-absent items and
 original replacement payload. A nested clear still discards an unprocessed queue tail. Native WPF
-10.0.13 probes and managed tests cover these unshaped cases. Reentrant parity remains incomplete:
-WPF also continues an in-flight change after a nested detach, while RPF currently drops it; shaped,
-silent-source, policy-change and other callback combinations need further checks.
+10.0.13 probes and managed tests cover these unshaped cases. Detachment releases the public source
+reference, continues already queued changes, and ignores later source notifications; the covered
+unshaped callback and detached-operation exceptions match native probes. Reentrant parity remains
+incomplete: WPF can retain live-sorting item subscriptions after detach and process their changes,
+whereas RPF clears those subscriptions; shaped, silent-source, policy-change and other callback
+combinations need further checks. Observer removal can also reenter detachment while multiple
+missing-item observers are being retired; that dictionary-mutation path needs a regression test.
+A separate WPF base `CollectionView` probe that detached before
+replaying a queued addition terminated the probe process through an internal invariant; equivalent
+base-view behavior has not been matched.
 On the same Fedora folder-dialog smoke snapshot, this change removed the representative
 `TypeDescriptor.GetReflectionType` diagnostic, reducing strict analysis-error lines from 361 to 360;
 the Native AOT publish still failed.

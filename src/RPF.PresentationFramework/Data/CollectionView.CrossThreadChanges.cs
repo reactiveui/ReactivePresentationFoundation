@@ -61,8 +61,15 @@ public partial class CollectionView
     /// <summary>Runs live source access using the captured owner's current registration.</summary>
     /// <param name="accessMethod">The source access.</param>
     /// <param name="writeAccess">Whether the source may be modified.</param>
-    internal void AccessSourceCollection(Action accessMethod, bool writeAccess) =>
+    internal void AccessSourceCollection(Action accessMethod, bool writeAccess)
+    {
+        if (AllowsCrossThreadChanges)
+        {
+            ArgumentNullException.ThrowIfNull(_sourceCollection, "c");
+        }
+
         _synchronizationRegistry.AccessCollection(_sourceCollection, accessMethod, writeAccess);
+    }
 
     /// <summary>Begins a snapshot request whose authority spans the entire synchronization callback.</summary>
     /// <returns>The request identity.</returns>
@@ -250,7 +257,7 @@ public partial class CollectionView
         ChangeTicket ticket;
         lock (_changeLogLock)
         {
-            if (_detached || _changeProcessingDepth != 0 || _pendingChanges.Count == 0 || _changeTicket is not null)
+            if (_changeProcessingDepth != 0 || _pendingChanges.Count == 0 || _changeTicket is not null)
             {
                 return;
             }
@@ -300,7 +307,7 @@ public partial class CollectionView
     {
         lock (_changeLogLock)
         {
-            if (!ReferenceEquals(_changeTicket, ticket) || _detached)
+            if (!ReferenceEquals(_changeTicket, ticket))
             {
                 return;
             }
@@ -329,7 +336,7 @@ public partial class CollectionView
     {
         lock (_changeLogLock)
         {
-            if (_pendingChanges.Count == 0 || _detached)
+            if (_pendingChanges.Count == 0)
             {
                 return null;
             }
@@ -364,7 +371,7 @@ public partial class CollectionView
     {
         lock (_changeLogLock)
         {
-            if (_detached || batch.Generation != _changeGeneration || batch.Index >= batch.Changes.Count)
+            if (batch.Generation != _changeGeneration || batch.Index >= batch.Changes.Count)
             {
                 args = null;
                 return false;
