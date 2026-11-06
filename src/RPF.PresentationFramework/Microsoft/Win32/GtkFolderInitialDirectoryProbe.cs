@@ -21,8 +21,8 @@ internal sealed class GtkFolderInitialDirectoryProbe : IDisposable
     /// <summary>The filesystem resolver, without GTK state.</summary>
     private readonly Func<string, string?> _resolveDirectory;
 
-    /// <summary>The optional persistent-state reader, without GTK state.</summary>
-    private readonly Func<Guid, string?> _readRemembered;
+    /// <summary>The cancellation-aware persistent-state reader, without GTK state.</summary>
+    private readonly Func<Guid, Func<bool>, string?> _readRemembered;
 
     /// <summary>The cancellable queued operation.</summary>
     private readonly GtkFolderInitialDirectoryExecutor.Ticket _ticket;
@@ -55,11 +55,38 @@ internal sealed class GtkFolderInitialDirectoryProbe : IDisposable
         Func<string, string?>? resolveDirectory = null,
         Func<Guid, string?>? readRemembered = null,
         ExceptionDispatchInfo? currentDirectoryError = null)
+        : this(
+            initial,
+            fallback,
+            client,
+            currentDirectory,
+            resolveDirectory,
+            readRemembered is null ? static (_, _) => null : (value, _) => readRemembered(value),
+            currentDirectoryError)
+    {
+    }
+
+    /// <summary>Initializes a new instance of the <see cref="GtkFolderInitialDirectoryProbe"/> class.</summary>
+    /// <param name="initial">The captured initial-directory hint.</param>
+    /// <param name="fallback">The captured default-directory hint.</param>
+    /// <param name="client">The captured optional client identity.</param>
+    /// <param name="currentDirectory">The process directory captured during dialog setup.</param>
+    /// <param name="resolveDirectory">An optional filesystem resolver for testing.</param>
+    /// <param name="readRemembered">The cancellation-aware history reader.</param>
+    /// <param name="currentDirectoryError">A captured failure to obtain the process directory.</param>
+    private GtkFolderInitialDirectoryProbe(
+        string initial,
+        string fallback,
+        Guid? client,
+        string currentDirectory,
+        Func<string, string?>? resolveDirectory,
+        Func<Guid, Func<bool>, string?> readRemembered,
+        ExceptionDispatchInfo? currentDirectoryError)
     {
         _currentDirectory = currentDirectory;
         _currentDirectoryError = currentDirectoryError;
         _resolveDirectory = resolveDirectory ?? ResolveDirectory;
-        _readRemembered = readRemembered ?? (static _ => null);
+        _readRemembered = readRemembered;
         _ticket = GtkFolderInitialDirectoryExecutor.Enqueue(() => Read(initial, fallback, client));
     }
 
@@ -68,13 +95,32 @@ internal sealed class GtkFolderInitialDirectoryProbe : IDisposable
     {
         lock (_gate)
         {
-            _closed = true;
+            Volatile.Write(ref _closed, true);
             _ready = false;
             _directory = string.Empty;
             _error = null;
             _ = _ticket.Cancel();
         }
     }
+
+    /// <summary>Starts a probe with a cancellation-aware persistent-state reader.</summary>
+    /// <param name="initial">The captured initial-directory hint.</param>
+    /// <param name="fallback">The captured default-directory hint.</param>
+    /// <param name="client">The captured optional client identity.</param>
+    /// <param name="currentDirectory">The captured process directory.</param>
+    /// <param name="resolveDirectory">An optional filesystem resolver.</param>
+    /// <param name="readRemembered">The cancellation-aware history reader.</param>
+    /// <param name="currentDirectoryError">A captured process-directory failure.</param>
+    /// <returns>The started probe.</returns>
+    internal static GtkFolderInitialDirectoryProbe CreateWithCancellation(
+        string initial,
+        string fallback,
+        Guid? client,
+        string currentDirectory,
+        Func<string, string?>? resolveDirectory,
+        Func<Guid, Func<bool>, string?> readRemembered,
+        ExceptionDispatchInfo? currentDirectoryError) =>
+        new(initial, fallback, client, currentDirectory, resolveDirectory, readRemembered, currentDirectoryError);
 
     /// <summary>Consumes the result without performing filesystem or persistent-state work.</summary>
     /// <param name="directory">The resolved folder, or an empty string if no hint is usable.</param>
@@ -112,7 +158,7 @@ internal sealed class GtkFolderInitialDirectoryProbe : IDisposable
             directory = Resolve(initial);
             if (directory is null && !IsClosed() && client is Guid value)
             {
-                directory = Resolve(_readRemembered(value));
+                directory = Resolve(_readRemembered(value, IsClosed));
             }
 
             if (directory is null && !IsClosed())
@@ -165,13 +211,7 @@ internal sealed class GtkFolderInitialDirectoryProbe : IDisposable
 
     /// <summary>Checks cancellation between potentially blocking precedence steps.</summary>
     /// <returns>Whether the dialog no longer needs a result.</returns>
-    private bool IsClosed()
-    {
-        lock (_gate)
-        {
-            return _closed;
-        }
-    }
+    private bool IsClosed() => Volatile.Read(ref _closed);
 
     /// <summary>Checks cancellation inside the default hint resolver.</summary>
     /// <param name="path">The anchored hint.</param>

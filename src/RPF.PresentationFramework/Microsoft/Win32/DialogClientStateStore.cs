@@ -2,7 +2,6 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.IO;
-using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Security;
 using System.Security.Cryptography;
@@ -69,10 +68,11 @@ internal sealed class DialogClientStateStore
 
     /// <summary>Reads a remembered absolute directory, or null when none is available.</summary>
     /// <param name="clientGuid">Explicit client identifier, or null.</param>
+    /// <param name="isCancelled">A nonblocking check for whether the requesting dialog has abandoned the read.</param>
     /// <returns>The remembered directory, if available.</returns>
-    internal string? Read(Guid? clientGuid)
+    internal string? Read(Guid? clientGuid, Func<bool>? isCancelled = null)
     {
-        if (clientGuid is not Guid client)
+        if (clientGuid is not Guid client || isCancelled?.Invoke() == true)
         {
             return null;
         }
@@ -83,7 +83,7 @@ internal sealed class DialogClientStateStore
             var current = _read(client);
             lock (_gate)
             {
-                return ReconcileRead(client, state, version, initialFallback, current);
+                return isCancelled?.Invoke() == true ? null : ReconcileRead(client, state, version, initialFallback, current);
             }
         }
         finally
@@ -172,7 +172,7 @@ internal sealed class DialogClientStateStore
     /// <returns>The application identity.</returns>
     private static string GetDefaultApplicationIdentity()
     {
-        var assembly = Assembly.GetEntryAssembly();
+        var assembly = System.Reflection.Assembly.GetEntryAssembly();
         var name = assembly?.GetName().Name ?? AppDomain.CurrentDomain.FriendlyName;
         return Path.Combine(AppContext.BaseDirectory, name);
     }

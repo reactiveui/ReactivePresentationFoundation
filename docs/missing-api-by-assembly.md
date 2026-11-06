@@ -26,6 +26,12 @@ invalidated, while reads that have not started use the latest visibility setting
 Cancellation is cooperative and cannot interrupt an operating-system call already in progress. GTK
 tree synchronization and refresh passed on X11 and headless Weston; real Wayland keyboard input was not tested.
 
+Cancelled GTK and Cocoa startup history reads skip failed-write recovery reconciliation when cancellation
+is observed before the store reconciles the disk sample. An already-running read is not interrupted,
+and cancellation after the reconciliation check does not roll back an earlier change. Three shared
+history cancellation cases pass in the isolated strict Linux Native AOT folder-link fixture. GTK startup
+and accepted-history scenarios pass on X11 and headless Weston; native Cocoa remains unverified.
+
 Common-dialog thread-affinity and noninteractive diagnostics use the WPF 10.0.13 neutral and
 13 satellite resource translations. A Windows WPF probe confirmed wrong-thread messages in
 English, French, German and Japanese; the noninteractive guard uses a synthetic portable test

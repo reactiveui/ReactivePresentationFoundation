@@ -771,13 +771,16 @@ internal sealed partial class GtkFileDialog : IDisposable
     {
         GtkFileSystemPath.Validate(dialog.FolderName);
         var (currentDirectory, currentDirectoryError) = CaptureCurrentDirectory();
-        _folderInitialDirectoryProbe = new(
+        Func<Guid, Func<bool>, string?> readHistory = readRememberedDirectory is null
+            ? static (client, cancelled) => ClientDirectories.Read(client, cancelled)
+            : (client, _) => readRememberedDirectory(client);
+        _folderInitialDirectoryProbe = GtkFolderInitialDirectoryProbe.CreateWithCancellation(
             dialog.InitialDirectory,
             dialog.DefaultDirectory,
             _clientGuid,
             currentDirectory,
             initialDirectoryResolver,
-            readRememberedDirectory ?? (static client => ClientDirectories.Read(client)),
+            readHistory,
             currentDirectoryError);
         _folderRootProbe = new(dialog.RootDirectory, _rootExists);
         _folderNameEntry = new(_dialog, dialog.FolderName, dialog.Multiselect);

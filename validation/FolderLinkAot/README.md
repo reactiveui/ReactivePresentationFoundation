@@ -6,6 +6,8 @@ After adding device/inode checks for the GTK hidden-policy pathname fallback, th
 
 The focused fixture also exercises ordered Cocoa history commits, queued cancellation and worker failure delivery. Portable dispatcher tests cover owner closure during a blocked write. Two blocked history workers can delay later commits, same-client writes retain enqueue order, pending work is not capacity-bounded, and an in-flight write can still persist after closure; native Cocoa execution remains unverified.
 
+The linked shared history cancellation tests passed all three cases in a strict Linux x64 Native AOT publish. They cover a read cancelled before storage and abandoned disk samples before and after a failed-write recovery baseline is established. The GTK probe and native dialog are not exercised by those three cases.
+
 The fixture also checks detached Cocoa name-state snapshots, stale input matching, bounded acceptance-worker cancellation, invalid selection reconciliation and worker error delivery under Linux Native AOT; the latest focused executable passed 80 tests with four platform-specific skips. Managed dispatcher tests cover stale and blocked validation, owner closure and error propagation. Native Cocoa panel behavior remains unverified.
 
 Focused detached-acceptance tests also cover an initial resolved-alias target outside the displayed folder and mixed current-folder selections before their notifications. They pass under Linux Native AOT using synthetic paths; AppKit notification ordering and alias resolution still require native macOS verification.
