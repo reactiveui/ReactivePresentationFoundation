@@ -233,7 +233,7 @@ public sealed class PlatformWpfWindow : IPopupWindowHost, IWin32WindowHost, IWin
     IDisposable? IDialogInputModalHost.EnterDialogInputModal()
     {
         VerifyAccess();
-        if (!IsOpen || _handle == 0 || _backend is not IInputSuppressionBackend || _backend is not IDialogModalBackend)
+        if (!IsOpen || _handle == 0 || _backend is not IInputSuppressionBackend)
         {
             return null;
         }
