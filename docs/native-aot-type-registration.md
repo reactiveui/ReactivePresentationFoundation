@@ -14,6 +14,8 @@ RPF.XamlStaticMemberRegistry.Register(typeof(MyStaticOwner));
 RPF.XamlArrayRegistration<MyElement>.Register();
 ```
 
+`RPF.XamlArrayRegistry.DynamicCodeFallbackEnabled` exposes the array fallback switch for generated and application code.
+
 The first registration preserves nonpublic constructors and later calls the CLR class-constructor helper at the
 existing dependency-property or routed-event lookup point. The CLR retains its normal concurrency, reentrancy and
 cached initialization-failure behavior. An overload accepting `(Type, Action)` supports custom initialization bridges;
@@ -112,12 +114,21 @@ array. For Native AOT, configure the switch at publish time:
 ```
 
 Registered allocation creates a fresh `MyElement[]` and copies items using `ArrayList.CopyTo`. Missing registrations
-throw `InvalidOperationException`; runtime-supplied types, custom `Type` wrappers, pointer types and open generic types
-are not automatically registered. The registry uses weak identity keys; collectible type unloading has not been
+throw `InvalidOperationException`. The registry uses weak identity keys; collectible type unloading has not been
 verified. The switch defaults to `true`, leaving ordinary `ArrayList.ToArray(Type)` behavior unchanged, including its
-custom type callbacks. With that fallback retained, strict Native AOT publishing can still report `IL3050`. The
-generator does not yet discover array registrations, and the focused source-project fixture does not establish full
-application, arbitrary runtime XAML or packaged standalone System.Xaml Native AOT support.
+custom type callbacks. With that fallback retained, strict Native AOT publishing can still report `IL3050`.
+
+When installed, the generator discovers direct C# `typeof(T)` assignments to the genuine `ArrayExtension.Type`
+property and direct type or newly constructed array arguments to the genuine constructors, including base-constructor
+initializers. It registers the exact element type once per assembly; an array supplied through a variable or cast can
+have a different runtime element type and is not inferred. The generated module initializer registers types only when
+the array fallback switch is already false. Earlier initializers, later switch changes, indirect types, custom `Type`
+wrappers and runtime XAML need explicit registration. A referenced assembly's generated initializer runs only when its
+module is initialized. Inaccessible or ambiguous type names receive `RPFAOT001`; `RPFAOT004` identifies types that
+cannot be generic registration arguments, such as pointers, ref-like types and open generic definitions. Some such types
+are not valid array elements even on the ordinary path. Focused source-project fixtures cover selected manual and generated
+registrations under strict Linux Native AOT; they do not establish full application, arbitrary runtime XAML or packaged
+standalone System.Xaml Native AOT support.
 
 The generator cannot name private nested types, file-local types, or open generic types from assembly-level code.
 Informational diagnostic `RPFAOT001` identifies these types. Register the accessible closed form explicitly from code

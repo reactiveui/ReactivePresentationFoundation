@@ -48,6 +48,15 @@ public sealed partial class RuntimeRegistrationGenerator : IIncrementalGenerator
         DiagnosticSeverity.Info,
         isEnabledByDefault: true);
 
+    /// <summary>Explains why a type cannot be a generic array registration argument.</summary>
+    private static readonly DiagnosticDescriptor ArrayElementRegistrationUnsupported = new(
+        "RPFAOT004",
+        "Array element registration is unsupported",
+        "Type '{0}' cannot be used as a generic array registration argument; the type may not be a supported array element",
+        "NativeAOT",
+        DiagnosticSeverity.Info,
+        isEnabledByDefault: true);
+
     /// <inheritdoc/>
     public void Initialize(IncrementalGeneratorInitializationContext context)
     {
@@ -75,6 +84,20 @@ public sealed partial class RuntimeRegistrationGenerator : IIncrementalGenerator
             .Collect();
         context.RegisterSourceOutput(context.CompilationProvider.Combine(staticOwners), static (output, input) =>
             GenerateStaticMemberRegistrations(output, input.Left, input.Right));
+        var arrays = context.SyntaxProvider.CreateSyntaxProvider(
+            static (node, _) => node switch
+            {
+                AssignmentExpressionSyntax assignment => UnwrapParentheses(assignment.Right) is TypeOfExpressionSyntax,
+                ObjectCreationExpressionSyntax { ArgumentList.Arguments.Count: 1 } creation => IsPotentialArrayArgument(creation.ArgumentList.Arguments[0].Expression),
+                ImplicitObjectCreationExpressionSyntax { ArgumentList.Arguments.Count: 1 } creation => IsPotentialArrayArgument(creation.ArgumentList.Arguments[0].Expression),
+                ConstructorInitializerSyntax { ArgumentList.Arguments.Count: 1 } initializer => IsPotentialArrayArgument(initializer.ArgumentList.Arguments[0].Expression),
+                _ => false,
+            },
+            FindArrayElement)
+            .Where(static candidate => candidate is not null)
+            .Collect();
+        context.RegisterSourceOutput(context.CompilationProvider.Combine(arrays), static (output, input) =>
+            GenerateArrayRegistrations(output, input.Left, input.Right));
         var serializers = context.SyntaxProvider.CreateSyntaxProvider(
             static (node, _) => node is AttributeSyntax or InvocationExpressionSyntax
             {

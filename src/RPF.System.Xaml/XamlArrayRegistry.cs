@@ -7,17 +7,17 @@ using System.Runtime.CompilerServices;
 
 namespace RPF;
 
-/// <summary>Registers array element types for opt-in Native AOT XAML array creation.</summary>
+/// <summary>Exposes the fallback setting for opt-in Native AOT XAML array creation.</summary>
 /// <remarks>When RPF.XamlArrayDynamicCodeFallbackEnabled is false, applications must register each exact element type
-/// used by ArrayExtension before it creates an array.</remarks>
-internal static class XamlArrayRegistry
+/// with <see cref="XamlArrayRegistration{T}.Register"/> before ArrayExtension creates an array.</remarks>
+public static class XamlArrayRegistry
 {
     /// <summary>Retains factories without preventing collectible element types from unloading.</summary>
     private static readonly ConditionalWeakTable<Type, ArrayFactory> Factories = new();
 
     /// <summary>Gets whether ArrayExtension may use the runtime's dynamic array creation path.</summary>
     [FeatureSwitchDefinition("RPF.XamlArrayDynamicCodeFallbackEnabled")]
-    internal static bool DynamicCodeFallbackEnabled =>
+    public static bool DynamicCodeFallbackEnabled =>
         !AppContext.TryGetSwitch("RPF.XamlArrayDynamicCodeFallbackEnabled", out var enabled) || enabled;
 
     /// <summary>Registers a factory for a particular array element type.</summary>
