@@ -85,7 +85,7 @@ public sealed partial class RuntimeRegistrationGenerator
             return;
         }
 
-        var registrations = CollectStaticMemberRegistrations(context, compilation, candidates);
+        var registrations = CollectStaticMemberRegistrations(context, compilation, candidates, "RPF.XamlStaticMemberRegistry.Register(typeof(T))");
         if (registrations.Count == 0)
         {
             return;
@@ -98,11 +98,13 @@ public sealed partial class RuntimeRegistrationGenerator
     /// <param name="context">The generator output sink.</param>
     /// <param name="compilation">The consumer compilation.</param>
     /// <param name="candidates">The discovered owners.</param>
+    /// <param name="registrationApi">The explicit registration API shown in diagnostics.</param>
     /// <returns>Distinct, valid generated type names.</returns>
     private static List<string> CollectStaticMemberRegistrations(
         in SourceProductionContext context,
         Compilation compilation,
-        ImmutableArray<StaticMemberOwner?> candidates)
+        ImmutableArray<StaticMemberOwner?> candidates,
+        string registrationApi)
     {
         var distinct = new Dictionary<ITypeSymbol, Location>(SymbolEqualityComparer.Default);
         foreach (var candidate in candidates)
@@ -128,7 +130,7 @@ public sealed partial class RuntimeRegistrationGenerator
                     ExplicitRegistrationRequired,
                     distinct[type],
                     type.ToDisplayString(),
-                    "RPF.XamlStaticMemberRegistry.Register(typeof(T))"));
+                    registrationApi));
                 continue;
             }
 

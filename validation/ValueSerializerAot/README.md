@@ -1,7 +1,7 @@
 # Value serializer Native AOT fixture
 
 This source-project TUnit fixture opts into registered-only serializer discovery and tests selected type, string,
-property and changing-provider attribute cases. Publish and run it on a Native AOT-capable host, for example:
+property and changing-provider attribute cases, including selected generator registrations. Publish and run it on a Native AOT-capable host, for example:
 
 ```sh
 dotnet publish validation/ValueSerializerAot/ValueSerializerAot.csproj -c Release -r linux-x64 -o /tmp/rpf-value-serializer-aot

@@ -13,12 +13,6 @@ namespace System.Xaml.Internal;
 /// <summary>Discovers current serializer metadata without adding a global RPF cache.</summary>
 internal static partial class ValueSerializerRuntime
 {
-    /// <summary>Gets whether unrestricted reflection discovery is available.</summary>
-    [FeatureSwitchDefinition("RPF.ValueSerializerReflectionFallbackEnabled")]
-    [FeatureGuard(typeof(RequiresUnreferencedCodeAttribute))]
-    private static bool ReflectionFallbackEnabled =>
-        !AppContext.TryGetSwitch("RPF.ValueSerializerReflectionFallbackEnabled", out var enabled) || enabled;
-
     /// <summary>Finds current type metadata on every lookup so providers can change it.</summary>
     /// <param name="type">The requested value type.</param>
     /// <returns>The selected serializer, if supported.</returns>
@@ -146,7 +140,7 @@ internal static partial class ValueSerializerRuntime
     /// <summary>Reads current type metadata through the selected discovery path.</summary>
     /// <param name="type">The value type.</param>
     /// <returns>The current provider's attributes.</returns>
-    private static AttributeCollection GetAttributes(Type type) => ReflectionFallbackEnabled
+    private static AttributeCollection GetAttributes(Type type) => XamlValueSerializerRegistry.ReflectionFallbackEnabled
         ? GetAttributesWithReflection(type)
         : TypeDescriptor.GetAttributes(XamlValueSerializerRegistry.GetValueType(type));
 
@@ -159,7 +153,7 @@ internal static partial class ValueSerializerRuntime
     /// <summary>Finds the selected serializer's public parameterless constructor.</summary>
     /// <param name="type">The serializer type.</param>
     /// <returns>The constructor, or null if absent.</returns>
-    private static ConstructorInfo? GetConstructor(Type type) => ReflectionFallbackEnabled
+    private static ConstructorInfo? GetConstructor(Type type) => XamlValueSerializerRegistry.ReflectionFallbackEnabled
         ? GetConstructorWithReflection(type)
         : XamlValueSerializerRegistry.GetSerializerType(type).GetConstructor(Type.EmptyTypes);
 

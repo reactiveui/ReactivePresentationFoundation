@@ -1,5 +1,7 @@
 <Project>
   <ItemGroup Condition="'$(PublishTrimmed)' == 'true' or '$(PublishAot)' == 'true'">
     <RuntimeHostConfigurationOption Include="RPF.ReflectionFallbackEnabled" Value="false" Trim="true" />
+    <RuntimeHostConfigurationOption Include="RPF.ValueSerializerReflectionFallbackEnabled" Value="true" Trim="true"
+      Condition="'@(RuntimeHostConfigurationOption->WithMetadataValue('Identity', 'RPF.ValueSerializerReflectionFallbackEnabled'))' == ''" />
   </ItemGroup>
 </Project>

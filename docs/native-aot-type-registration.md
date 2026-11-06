@@ -66,12 +66,24 @@ registration preserves all metadata required by `TypeDescriptor.GetAttributes`, 
 registration does not create serializer instances. Discovery reads ordinary current provider attributes on each lookup,
 including changes made after registration. Providers that expose different attributes only through their registered
 descriptor are not queried by this path. Missing registrations throw `InvalidOperationException`; dynamic types and
-providers must be registered by the application. No generator currently supplies these registrations.
+providers must be registered by the application.
+
+When the RPF generator is installed, it discovers genuine source `ValueSerializerAttribute` declarations. It registers
+the exact attributed type and any serializer named directly with `typeof(T)` on a type, property or method; duplicate
+types are registered once per assembly. Inaccessible, open, alias-only, obsolete or experimental types receive an
+explicit-registration diagnostic. String-named serializers, serializers introduced by providers, non-attributed value
+types and derived types that merely inherit an attribute need manual registration. The generated initializer runs only
+when the serializer-specific switch is already false; earlier initializers and later switch changes need explicit
+registration. These registrations can retain additional metadata in a trimmed application.
 
 The switch defaults to `true` independently of `RPF.ReflectionFallbackEnabled`, preserving the existing serializer
-discovery behavior unless applications explicitly opt in. A standalone source-project fixture verifies selected type,
-string, property and provider cases under strict Linux Native AOT; it does not establish support for arbitrary runtime
-XAML, full applications or the guarded standalone System.Xaml NuGet package.
+discovery behavior unless applications explicitly opt in. RPF's source and canonical WindowsBase package build targets
+provide that default as a trim-time switch for trimmed and Native AOT publishing when no value was supplied. Set the
+switch at publish time to opt in; a trim-time switch may be compiled as a constant. Consumers installing the analyzer
+without those targets should explicitly configure the switch with `Trim="true"` to avoid retaining both paths. A
+standalone source-project fixture verifies selected type,
+string, property and provider cases, including selected generated registrations, under strict Linux Native AOT; it does
+not establish support for arbitrary runtime XAML, full applications or the guarded standalone System.Xaml NuGet package.
 
 The generator cannot name private nested types, file-local types, or open generic types from assembly-level code.
 Informational diagnostic `RPFAOT001` identifies these types. Register the accessible closed form explicitly from code

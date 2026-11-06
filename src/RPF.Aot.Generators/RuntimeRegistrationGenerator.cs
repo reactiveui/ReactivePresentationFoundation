@@ -68,6 +68,13 @@ public sealed partial class RuntimeRegistrationGenerator : IIncrementalGenerator
             .Collect();
         context.RegisterSourceOutput(context.CompilationProvider.Combine(staticOwners), static (output, input) =>
             GenerateStaticMemberRegistrations(output, input.Left, input.Right));
+        var serializers = context.SyntaxProvider.CreateSyntaxProvider(
+            static (node, _) => node is AttributeSyntax,
+            FindValueSerializerAttribute)
+            .Where(static candidate => candidate is not null)
+            .Collect();
+        context.RegisterSourceOutput(context.CompilationProvider.Combine(serializers), static (output, input) =>
+            GenerateValueSerializerRegistrations(output, input.Left, input.Right));
     }
 
     /// <summary>Finds directly constructed binding sources and named binding targets.</summary>
@@ -1081,6 +1088,11 @@ public sealed partial class RuntimeRegistrationGenerator : IIncrementalGenerator
     /// <returns>Types resolved in the generated file, including errors for invalid names.</returns>
     private static List<ITypeSymbol?> ResolveRegistrationTypes(Compilation compilation, IReadOnlyList<ITypeSymbol> types)
     {
+        if (types.Count == 0)
+        {
+            return [];
+        }
+
         var probeName = new StringBuilder("RpfRegistrationIdentityProbe");
         while (HasGlobalMember(compilation, probeName.ToString()))
         {

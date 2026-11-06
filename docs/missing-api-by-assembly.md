@@ -18,6 +18,11 @@ metadata and serializer constructors. A focused source-project fixture passes on
 AOT for selected type, string, property and changing-provider cases. Unregistered types require explicit registration;
 the existing default discovery path, runtime XAML, full dialog AOT and standalone package guard remain unchanged.
 
+With the analyzer installed, the generator registers directly attributed value types and serializers named by `typeof`
+on genuine source serializer attributes when the serializer-specific switch is disabled at module initialization.
+String-named serializers, inherited derived types, dynamic providers and non-attributed value types still need explicit
+registration; the guarded standalone System.Xaml package does not ship the analyzer.
+
 The runtime registration generator discovers direct C# `typeof(T)` assignments to the real
 `StaticExtension.MemberType` property and registers exact owner metadata when reflection fallback is disabled at module
 initialization. It leaves indirect values and runtime XAML to explicit registration and diagnoses unnameable references.
