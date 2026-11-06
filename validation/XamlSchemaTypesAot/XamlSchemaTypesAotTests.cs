@@ -80,6 +80,22 @@ public sealed class XamlSchemaTypesAotTests
         await Assert.That(context.Resolve(SampleName, inner)?.UnderlyingType).IsEqualTo(typeof(Sample<Sample<short>[, ]>));
     }
 
+    /// <summary>Uses generated registration before the direct Type lookup has run.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task DirectTypeLookupGeneratesNestedRegistrations()
+    {
+        RegisterNamespaces();
+        var context = new ExposedSchemaContext();
+        var argument = context.GetXamlType(typeof(byte));
+        var nested = context.Resolve(SampleVectorName, argument);
+        await Assert.That(nested?.UnderlyingType).IsEqualTo(typeof(Sample<byte>[]));
+        await Assert.That(context.Resolve("Generated[,]", nested)?.UnderlyingType).IsEqualTo(typeof(Generated<Sample<byte>[]>[, ]));
+
+        // The generator finds this direct call even though the earlier lookups execute first.
+        _ = context.GetXamlType(typeof(Generated<Sample<byte>[]>[, ]));
+    }
+
     /// <summary>Checks registered array shapes when CLR name reflection remains enabled.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
@@ -188,7 +204,14 @@ public sealed class XamlSchemaTypesAotTests
         XamlSchemaTypeRegistry.RegisterNamespace(assembly, EmptyNamespace);
         XamlSchemaTypeRegistry.RegisterNamespace(assembly, EmptyNamespace);
         await Assert.That(context.ResolveEmpty()).IsNull();
-        XamlSchemaTypeRegistry.RegisterNamespace(assembly, typeof(Sample<>).Namespace!, typeof(ExposedSchemaContext), typeof(Sample<>), typeof(Plain), typeof(XamlSchemaTypesAotTests));
+        XamlSchemaTypeRegistry.RegisterNamespace(
+            assembly,
+            typeof(Sample<>).Namespace!,
+            typeof(ExposedSchemaContext),
+            typeof(Sample<>),
+            typeof(Plain),
+            typeof(Generated<>),
+            typeof(XamlSchemaTypesAotTests));
         await Assert.That(() => XamlSchemaTypeRegistry.RegisterNamespace(assembly, typeof(Sample<>).Namespace!, typeof(Sample<>))).Throws<InvalidOperationException>();
         await Assert.That(() => XamlSchemaTypeRegistry.RegisterNamespace(
             assembly,
@@ -196,6 +219,7 @@ public sealed class XamlSchemaTypesAotTests
             typeof(Sample<>),
             typeof(Sample<int>),
             typeof(Plain),
+            typeof(Generated<>),
             typeof(ExposedSchemaContext))).Throws<InvalidOperationException>();
         await Assert.That(() => XamlSchemaTypeRegistry.RegisterNamespace(assembly, EmptyNamespace, typeof(string))).Throws<ArgumentException>();
         await Assert.That(() => XamlSchemaTypeRegistry.RegisterNamespace(assembly, typeof(Sample<>).Namespace!, typeof(Sample<>), typeof(Sample<>))).Throws<ArgumentException>();
@@ -224,7 +248,14 @@ public sealed class XamlSchemaTypesAotTests
     private static void RegisterNamespaces()
     {
         var assembly = typeof(Sample<>).Assembly;
-        XamlSchemaTypeRegistry.RegisterNamespace(assembly, typeof(Sample<>).Namespace!, typeof(Sample<>), typeof(Plain), typeof(XamlSchemaTypesAotTests), typeof(ExposedSchemaContext));
+        XamlSchemaTypeRegistry.RegisterNamespace(
+            assembly,
+            typeof(Sample<>).Namespace!,
+            typeof(Sample<>),
+            typeof(Plain),
+            typeof(Generated<>),
+            typeof(XamlSchemaTypesAotTests),
+            typeof(ExposedSchemaContext));
         XamlSchemaTypeRegistry.RegisterNamespace(assembly, typeof(First.Priority<>).Namespace!, typeof(First.Priority<>));
         XamlSchemaTypeRegistry.RegisterNamespace(assembly, typeof(Second.Priority<>).Namespace!, typeof(Second.Priority<>));
         XamlSchemaTypeRegistry.RegisterNamespace(assembly, typeof(Direct.Marker).Namespace!, typeof(Direct.Marker), typeof(Direct.Marker[]));

@@ -34,8 +34,12 @@ namespace, including forwarded types and names that shadow later mappings; omitt
 array shapes. Nongeneric array names use a directly manifested array identity or the registered shapes when dynamic
 construction is disabled; the `Register(Type)` overload accepts a supplied rank-one non-vector identity. Creating such a
 type dynamically is a separate Native AOT limitation. Missing manifests or constructed identities throw in registered-only
-mode, which can differ from WPF's generic constraint errors. There is no automatic discovery of these registrations. The
-ArrayExtension allocation registry is separate. Focused managed Windows
+mode, which can differ from WPF's generic constraint errors. When dynamic fallback is disabled at module initialization,
+the runtime registration generator discovers closed generic and array identities directly named by `typeof` in calls to
+the framework `XamlSchemaContext.GetXamlType(Type)` overload, including overrides and conditional calls. Indirect types,
+runtime XAML and lookups before initialization still require explicit registration; changing the switch later does not
+backfill generated entries. Namespace manifests remain explicit and must be complete. The ArrayExtension allocation
+registry is separate. Focused managed Windows
 and Linux tests cover ordered mappings and registered type identities, including forwarded types. A source-project fixture
 also exercises registered lookup under strict Linux Native AOT; runtime-loaded forwarding and runtime switch changes are
 tested only on managed runtimes.

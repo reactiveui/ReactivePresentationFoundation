@@ -19,6 +19,19 @@ public sealed partial class RuntimeRegistrationGenerator
     /// <summary>The number of parameters in the named descriptor constructor.</summary>
     private const int NamedXamlConverterParameterCount = 3;
 
+    /// <summary>Registers the XAML converter discovery pipeline.</summary>
+    /// <param name="context">The generator initialization context.</param>
+    private static void InitializeXamlConverterRegistrations(in IncrementalGeneratorInitializationContext context)
+    {
+        var candidates = context.SyntaxProvider.CreateSyntaxProvider(
+            static (node, _) => node is ObjectCreationExpressionSyntax or ImplicitObjectCreationExpressionSyntax or ConstructorInitializerSyntax,
+            FindXamlConverterType)
+            .Where(static candidate => candidate is not null)
+            .Collect();
+        context.RegisterSourceOutput(context.CompilationProvider.Combine(candidates), static (output, input) =>
+            GenerateXamlConverterRegistrations(output, input.Left, input.Right));
+    }
+
     /// <summary>Finds a direct converter type argument to a framework descriptor constructor.</summary>
     /// <param name="syntax">The candidate constructor and semantic model.</param>
     /// <param name="cancellationToken">The generator cancellation token.</param>
