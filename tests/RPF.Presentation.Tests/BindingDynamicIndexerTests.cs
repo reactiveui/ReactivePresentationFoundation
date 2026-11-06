@@ -3,7 +3,9 @@
 // See the LICENSE file in the project root for full license information.
 using System.ComponentModel;
 using System.Dynamic;
+using System.Reflection;
 using System.Runtime.CompilerServices;
+using System.Security;
 
 namespace RPF.Presentation.Tests;
 
@@ -161,6 +163,108 @@ public sealed class BindingDynamicIndexerTests
         await Assert.That(expression.Status).IsEqualTo(BindingStatus.UpdateSourceError);
     }
 
+    /// <summary>A rejected dynamic setter supplies its original error to the exception filter and validation.</summary>
+    /// <returns>The assertions.</returns>
+    [Test]
+    public async Task RejectedDynamicSetterSuppliesUnwrappedValidationError()
+    {
+        var source = new DynamicSource { Value = Initial, AllowSet = false };
+        var target = new TextBox();
+        Exception? filtered = null;
+        using var expression = (BindingExpression)BindingOperations.SetBinding(target, TextBox.TextProperty, new Binding(KeyPath)
+        {
+            Source = source,
+            Mode = BindingMode.TwoWay,
+            UpdateSourceTrigger = UpdateSourceTrigger.Explicit,
+            ValidatesOnExceptions = true,
+            UpdateSourceExceptionFilter = (_, error) =>
+            {
+                filtered = error;
+                return Changed;
+            },
+        });
+
+        target.SetCurrentValue(TextBox.TextProperty, Changed);
+        expression.UpdateSource();
+
+        await Assert.That(filtered).IsTypeOf<InvalidOperationException>();
+        await Assert.That(filtered!.Message).IsEqualTo("Property path is not valid. 'System.Dynamic.DynamicObject+MetaDynamic' does not have a public property named 'Items'.");
+        await Assert.That(expression.ValidationError!.Exception).IsSameReferenceAs(filtered);
+        await Assert.That(expression.ValidationError.ErrorContent).IsEqualTo(Changed);
+        await Assert.That(expression.Status).IsEqualTo(BindingStatus.UpdateSourceError);
+    }
+
+    /// <summary>Critical setter errors retain the DLR invocation wrapper exposed by WPF.</summary>
+    /// <param name="wrapInSetter">Whether the application also throws a reflection wrapper.</param>
+    /// <returns>The assertions.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task CriticalDynamicSetterPreservesInvocationWrappers(bool wrapInSetter)
+    {
+        var source = new DynamicSource { Value = Initial, ThrowSecurity = true, WrapSecurity = wrapInSetter };
+        var target = new TextBox();
+        var filterCalled = false;
+        using var expression = (BindingExpression)BindingOperations.SetBinding(target, TextBox.TextProperty, new Binding(KeyPath)
+        {
+            Source = source,
+            Mode = BindingMode.TwoWay,
+            UpdateSourceTrigger = UpdateSourceTrigger.Explicit,
+            ValidatesOnExceptions = true,
+            UpdateSourceExceptionFilter = (_, error) =>
+            {
+                filterCalled = true;
+                return error;
+            },
+        });
+
+        target.SetCurrentValue(TextBox.TextProperty, Changed);
+        var failure = await Assert.That(expression.UpdateSource).Throws<TargetInvocationException>();
+        var cause = failure!.InnerException;
+        if (wrapInSetter)
+        {
+            await Assert.That(cause).IsTypeOf<TargetInvocationException>();
+            cause = cause!.InnerException;
+        }
+
+        await Assert.That(cause).IsTypeOf<SecurityException>();
+        await Assert.That(filterCalled).IsFalse();
+        await Assert.That(expression.HasError).IsFalse();
+        await Assert.That(expression.Status).IsEqualTo(BindingStatus.Active);
+    }
+
+    /// <summary>Critical getter errors retain the DLR invocation wrapper exposed by WPF.</summary>
+    /// <param name="wrapInGetter">Whether the application also throws a reflection wrapper.</param>
+    /// <returns>The assertions.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task CriticalDynamicGetterPreservesInvocationWrappers(bool wrapInGetter)
+    {
+        var source = new DynamicSource { Value = Initial };
+        var target = new TextBox();
+        using var expression = (BindingExpression)BindingOperations.SetBinding(target, TextBox.TextProperty, new Binding(KeyPath)
+        {
+            Source = source,
+            FallbackValue = Fallback,
+        });
+        source.ThrowGetterSecurity = true;
+        source.WrapSecurity = wrapInGetter;
+
+        var failure = await Assert.That(expression.UpdateTarget).Throws<TargetInvocationException>();
+        var cause = failure!.InnerException;
+        if (wrapInGetter)
+        {
+            await Assert.That(cause).IsTypeOf<TargetInvocationException>();
+            cause = cause!.InnerException;
+        }
+
+        await Assert.That(cause).IsTypeOf<SecurityException>();
+        await Assert.That(target.Text).IsEqualTo(Initial);
+        await Assert.That(expression.HasError).IsFalse();
+        await Assert.That(expression.Status).IsEqualTo(BindingStatus.Active);
+    }
+
     /// <summary>A matching CLR indexer takes precedence over dynamic binding.</summary>
     /// <returns>The assertions.</returns>
     [Test]
@@ -198,6 +302,9 @@ public sealed class BindingDynamicIndexerTests
     /// <summary>Provides dynamic access without a CLR indexer.</summary>
     private sealed class DynamicSource : DynamicObject, INotifyPropertyChanged
     {
+        /// <summary>The application security error text.</summary>
+        private const string SecurityMessage = "security boom";
+
         /// <inheritdoc/>
         public event PropertyChangedEventHandler? PropertyChanged;
 
@@ -210,6 +317,15 @@ public sealed class BindingDynamicIndexerTests
         /// <summary>Gets or sets whether the setter succeeds.</summary>
         internal bool AllowSet { get; set; } = true;
 
+        /// <summary>Gets or sets whether writes throw a security exception.</summary>
+        internal bool ThrowSecurity { get; set; }
+
+        /// <summary>Gets or sets whether reads throw a security exception.</summary>
+        internal bool ThrowGetterSecurity { get; set; }
+
+        /// <summary>Gets or sets whether the application wraps that exception.</summary>
+        internal bool WrapSecurity { get; set; }
+
         /// <summary>Gets the last supplied index arguments.</summary>
         internal object[]? LastIndexes { get; private set; }
 
@@ -217,6 +333,12 @@ public sealed class BindingDynamicIndexerTests
         public override bool TryGetIndex(GetIndexBinder binder, object[] indexes, out object? result)
         {
             LastIndexes = indexes;
+            if (ThrowGetterSecurity)
+            {
+                var exception = new SecurityException(SecurityMessage);
+                throw WrapSecurity ? new TargetInvocationException(exception) : exception;
+            }
+
             result = Value;
             return AllowGet;
         }
@@ -225,6 +347,12 @@ public sealed class BindingDynamicIndexerTests
         public override bool TrySetIndex(SetIndexBinder binder, object[] indexes, object? value)
         {
             LastIndexes = indexes;
+            if (ThrowSecurity)
+            {
+                var exception = new SecurityException(SecurityMessage);
+                throw WrapSecurity ? new TargetInvocationException(exception) : exception;
+            }
+
             if (!AllowSet)
             {
                 return false;

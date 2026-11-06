@@ -5,6 +5,7 @@
 using System.Collections.Concurrent;
 using System.Dynamic;
 using System.Linq.Expressions;
+using System.Reflection;
 using LinqExpression = System.Linq.Expressions.Expression;
 
 namespace System.Windows.Data;
@@ -35,13 +36,35 @@ internal sealed class BindingDynamicIndexer(
     /// <param name="owner">The dynamic object.</param>
     /// <param name="arguments">The index arguments.</param>
     /// <returns>The indexed value.</returns>
-    internal object? GetValue(object owner, object?[] arguments) => getValue(owner, arguments);
+    internal object? GetValue(object owner, object?[] arguments)
+    {
+        try
+        {
+            return getValue(owner, arguments);
+        }
+        catch (Exception exception)
+        {
+            // WPF invokes the DLR site through Delegate.DynamicInvoke, which wraps failures.
+            throw new TargetInvocationException(exception);
+        }
+    }
 
     /// <summary>Writes a dynamic indexer value.</summary>
     /// <param name="owner">The dynamic object.</param>
     /// <param name="arguments">The index arguments.</param>
     /// <param name="value">The assigned value.</param>
-    internal void SetValue(object owner, object?[] arguments, object? value) => setValue(owner, arguments, value);
+    internal void SetValue(object owner, object?[] arguments, object? value)
+    {
+        try
+        {
+            setValue(owner, arguments, value);
+        }
+        catch (Exception exception)
+        {
+            // Preserve the same invocation wrapper even for critical application failures.
+            throw new TargetInvocationException(exception);
+        }
+    }
 
     /// <summary>Creates DLR call sites without reflection over generated delegate types.</summary>
     /// <param name="rank">The number of index arguments.</param>
