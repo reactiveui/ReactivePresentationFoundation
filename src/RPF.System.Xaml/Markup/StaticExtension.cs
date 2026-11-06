@@ -65,11 +65,12 @@ public class StaticExtension : MarkupExtension
     {
         if (_member is null)
         {
-            throw new InvalidOperationException("The static member has not been set.");
+            throw new InvalidOperationException("StaticExtension must have Member property set before ProvideValue can be called.");
         }
 
         var type = _memberType;
         string member;
+        string typeNameForError = null;
         if (type is null)
         {
             var delimiter = _member.IndexOf('.');
@@ -82,7 +83,7 @@ public class StaticExtension : MarkupExtension
             ArgumentNullException.ThrowIfNull(serviceProvider);
             if (serviceProvider.GetService(typeof(IXamlTypeResolver)) is not IXamlTypeResolver resolver)
             {
-                throw new ArgumentException("The service provider must supply IXamlTypeResolver.");
+                throw new ArgumentException($"Markup extension '{GetType().Name}' requires 'IXamlTypeResolver' be implemented in the IServiceProvider for ProvideValue.");
             }
 
             type = resolver.Resolve(typeName);
@@ -94,6 +95,7 @@ public class StaticExtension : MarkupExtension
         else
         {
             member = _member;
+            typeNameForError = type.FullName;
         }
 
         var resolvedType = type!;
@@ -114,12 +116,13 @@ public class StaticExtension : MarkupExtension
             return property.GetValue(null, null);
         }
 
-        throw UnresolvedMember();
+        throw UnresolvedMember(typeNameForError);
     }
 
     /// <summary>Creates the common unresolved-member error without changing extension state.</summary>
+    /// <param name="typeName">The captured explicit type name, or null for qualified lookup.</param>
     /// <returns>A parameterless argument error for the current member text.</returns>
-    private ArgumentException UnresolvedMember() =>
-        new($"'{_member}' StaticExtension value cannot be resolved to an enumeration, static field, or static property.");
+    private ArgumentException UnresolvedMember(string typeName = null) =>
+        new($"'{(typeName is null ? _member : $"{typeName}.{_member}")}' StaticExtension value cannot be resolved to an enumeration, static field, or static property.");
 }
 #nullable restore annotations
