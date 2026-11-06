@@ -95,7 +95,7 @@ internal sealed class GtkFolderSnapshotScheduler : IDisposable
             {
                 if (string.Equals(work.Folder, folder, StringComparison.Ordinal) || work.Folder.StartsWith(prefix, StringComparison.Ordinal))
                 {
-                    work.Stale = true;
+                    work.Invalidate();
                 }
             }
         }
@@ -108,7 +108,7 @@ internal sealed class GtkFolderSnapshotScheduler : IDisposable
         {
             foreach (var work in _active.Values)
             {
-                work.Stale = true;
+                work.Invalidate();
             }
         }
     }
@@ -128,7 +128,7 @@ internal sealed class GtkFolderSnapshotScheduler : IDisposable
             _showHidden = showHidden;
             foreach (var work in _active.Values)
             {
-                work.Stale = true;
+                work.Invalidate();
             }
 
             return true;
@@ -410,6 +410,7 @@ internal sealed class GtkFolderSnapshotScheduler : IDisposable
                 work.Stale = false;
             }
 
+            work.Started = true;
             showHidden = _showHidden;
         }
 
@@ -454,6 +455,9 @@ internal sealed class GtkFolderSnapshotScheduler : IDisposable
         /// <summary>Gets or sets whether the result was invalidated.</summary>
         internal bool Stale { get; set; }
 
+        /// <summary>Gets or sets whether the worker sampled snapshot settings, under the scheduler gate.</summary>
+        internal bool Started { get; set; }
+
         /// <summary>Gets or sets whether the original subtree has been forgotten.</summary>
         internal bool Retired { get; set; }
 
@@ -462,6 +466,18 @@ internal sealed class GtkFolderSnapshotScheduler : IDisposable
 
         /// <summary>Signals cancellation to a running snapshot without blocking it.</summary>
         internal void Cancel() => Volatile.Write(ref _cancelled, 1);
+
+        /// <summary>Invalidates a snapshot under the scheduler gate and stops a started read.</summary>
+        internal void Invalidate()
+        {
+            Stale = true;
+            if (!Started)
+            {
+                return;
+            }
+
+            Cancel();
+        }
 
         /// <summary>Checks cancellation from the snapshot worker.</summary>
         /// <returns>Whether cancellation has been requested.</returns>

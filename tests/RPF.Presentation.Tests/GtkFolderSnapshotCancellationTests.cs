@@ -17,6 +17,12 @@ public sealed class GtkFolderSnapshotCancellationTests
     /// <summary>Number of shared foreground worker slots.</summary>
     private const int WorkerCount = 2;
 
+    /// <summary>The hidden-visibility invalidation test mode.</summary>
+    private const int HiddenMode = 2;
+
+    /// <summary>A foreground path outside the invalidated subtree.</summary>
+    private const string UnrelatedFolder = "unrelated";
+
     /// <summary>Maximum wait for a scheduling transition.</summary>
     private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(10);
 
@@ -128,6 +134,200 @@ public sealed class GtkFolderSnapshotCancellationTests
             abandoned.Dispose();
             live.Dispose();
             reader.ReleaseAndWait();
+        }
+    }
+
+    /// <summary>Invalidating a running snapshot cancels it without overlapping its replacement.</summary>
+    /// <param name="mode">The ancestor, global, or hidden-visibility invalidation.</param>
+    /// <returns>The assertions.</returns>
+    [Test]
+    [Arguments(0)]
+    [Arguments(1)]
+    [Arguments(2)]
+    public async Task InvalidationCancelsRunningSnapshotBeforeReplacement(int mode)
+    {
+        using var reader = new InvalidatedReader();
+        using var scheduler = new GtkFolderSnapshotScheduler(reader.Read, false);
+        var root = Path.Combine(Path.GetTempPath(), "rpf-invalidation-cancel");
+        var folder = Path.Combine(root, "child");
+        scheduler.Request(folder);
+        try
+        {
+            await Assert.That(reader.Started.Wait(Timeout)).IsTrue();
+            await Assert.That(Invalidate(scheduler, root, mode)).IsTrue();
+            scheduler.Request(folder);
+            scheduler.Request(UnrelatedFolder);
+            await Assert.That(reader.Cancelled.Wait(Timeout)).IsTrue();
+            await Assert.That(reader.ReplacementStarted.IsSet).IsFalse();
+            var unrelatedDelivered = false;
+            await Assert.That(SpinWait.SpinUntil(
+                () => scheduler.TryDeliver((result, current) => unrelatedDelivered = result.Folder == UnrelatedFolder && current && result.Success),
+                Timeout)).IsTrue();
+            await Assert.That(unrelatedDelivered).IsTrue();
+
+            reader.Release();
+            List<(bool Current, bool Success, bool Hidden, bool HasError)> results = [];
+            await Assert.That(SpinWait.SpinUntil(
+                () =>
+                {
+                    while (scheduler.TryDeliver((result, current) => results.Add((current, result.Success, result.HasLinks, result.Error is not null))))
+                    {
+                        // Deliver the stale result before the same-path replacement can start.
+                    }
+
+                    return results.Count == WorkerCount;
+                },
+                Timeout)).IsTrue();
+            await Assert.That(results[0]).IsEqualTo((false, false, false, false));
+            await Assert.That(results[1]).IsEqualTo((true, true, mode == HiddenMode, false));
+            await Assert.That(reader.ReplacementStarted.IsSet).IsTrue();
+        }
+        finally
+        {
+            reader.Release();
+            scheduler.Dispose();
+            _ = reader.Finished.Wait(Timeout);
+        }
+    }
+
+    /// <summary>Invalidation before enumeration starts keeps the queued read current and uncancelled.</summary>
+    /// <returns>The assertions.</returns>
+    [Test]
+    public async Task QueuedSnapshotUsesLatestSettingsWithoutCancellation()
+    {
+        using var blocker = new CooperativeReader();
+        using var occupied = new GtkFolderSnapshotScheduler(blocker.Read, false);
+        using var waiting = new GtkFolderSnapshotScheduler(Read, false);
+        var root = Path.Combine(Path.GetTempPath(), "rpf-queued-invalidation");
+        var folder = Path.Combine(root, "waiting");
+        var observedCancellation = true;
+        try
+        {
+            occupied.Request(Path.Combine(root, "block-one"));
+            occupied.Request(Path.Combine(root, "block-two"));
+            await Assert.That(SpinWait.SpinUntil(() => blocker.Started == WorkerCount, Timeout)).IsTrue();
+            waiting.Request(folder);
+            waiting.Invalidate(root);
+            await Assert.That(waiting.SetShowHidden(true)).IsTrue();
+            blocker.ReleaseAndWait();
+            var accepted = false;
+            await Assert.That(SpinWait.SpinUntil(
+                () => waiting.TryDeliver((result, current) => accepted = current && result.Success && result.HasLinks),
+                Timeout)).IsTrue();
+            await Assert.That(accepted).IsTrue();
+            await Assert.That(observedCancellation).IsFalse();
+        }
+        finally
+        {
+            occupied.Dispose();
+            waiting.Dispose();
+            blocker.ReleaseAndWait();
+        }
+
+        bool Read(string path, bool showHidden, Func<bool> isCancelled, out string[] paths, out bool hasLinks)
+        {
+            paths = [path];
+            hasLinks = showHidden;
+            observedCancellation = isCancelled();
+            return true;
+        }
+    }
+
+    /// <summary>Applies the selected kind of snapshot invalidation.</summary>
+    /// <param name="scheduler">The snapshot scheduler.</param>
+    /// <param name="root">The ancestor of the tested folder.</param>
+    /// <param name="mode">The invalidation mode.</param>
+    /// <returns>Whether the requested state change was accepted.</returns>
+    private static bool Invalidate(GtkFolderSnapshotScheduler scheduler, string root, int mode)
+    {
+        if (mode == 0)
+        {
+            scheduler.Invalidate(root);
+            return true;
+        }
+
+        if (mode == 1)
+        {
+            scheduler.InvalidateAll();
+            return true;
+        }
+
+        return scheduler.SetShowHidden(true);
+    }
+
+    /// <summary>Holds an invalidated read after it observes cancellation.</summary>
+    private sealed class InvalidatedReader : IDisposable
+    {
+        /// <summary>Releases the first reader after the no-overlap check.</summary>
+        private readonly ManualResetEventSlim _release = new();
+
+        /// <summary>Counts reads of the target folder.</summary>
+        private int _reads;
+
+        /// <summary>Gets the first-reader start signal.</summary>
+        internal ManualResetEventSlim Started { get; } = new();
+
+        /// <summary>Gets the first-reader cancellation signal.</summary>
+        internal ManualResetEventSlim Cancelled { get; } = new();
+
+        /// <summary>Gets the replacement-reader start signal.</summary>
+        internal ManualResetEventSlim ReplacementStarted { get; } = new();
+
+        /// <summary>Gets the first-reader completion signal.</summary>
+        internal ManualResetEventSlim Finished { get; } = new();
+
+        /// <inheritdoc/>
+        public void Dispose()
+        {
+            _release.Dispose();
+            Started.Dispose();
+            Cancelled.Dispose();
+            ReplacementStarted.Dispose();
+            Finished.Dispose();
+        }
+
+        /// <summary>Allows the first read to finish.</summary>
+        internal void Release() => _release.Set();
+
+        /// <summary>Reads a test snapshot, blocking the first target read until cancellation.</summary>
+        /// <param name="folder">The requested folder.</param>
+        /// <param name="showHidden">The current hidden-file policy.</param>
+        /// <param name="isCancelled">The scheduler cancellation predicate.</param>
+        /// <param name="paths">The discovered paths.</param>
+        /// <param name="hasLinks">Echoes the hidden policy for assertions.</param>
+        /// <returns>Whether the snapshot succeeded.</returns>
+        internal bool Read(string folder, bool showHidden, Func<bool> isCancelled, out string[] paths, out bool hasLinks)
+        {
+            paths = [];
+            hasLinks = showHidden;
+            if (folder == UnrelatedFolder)
+            {
+                return true;
+            }
+
+            if (Interlocked.Increment(ref _reads) != 1)
+            {
+                ReplacementStarted.Set();
+                return true;
+            }
+
+            try
+            {
+                Started.Set();
+                _ = SpinWait.SpinUntil(() => isCancelled() || _release.IsSet, Timeout);
+                if (isCancelled())
+                {
+                    Cancelled.Set();
+                    _ = _release.Wait(Timeout);
+                    throw new OperationCanceledException();
+                }
+
+                return false;
+            }
+            finally
+            {
+                Finished.Set();
+            }
         }
     }
 

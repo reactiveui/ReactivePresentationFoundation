@@ -21,6 +21,10 @@ The Cocoa folder tree passes snapshot cancellation through its platform director
 so an abandoned scan can stop between filesystem operations. An individual blocked operating
 system call and native macOS panel behavior remain outside that guarantee. Periodic tree
 refreshes use separate worker slots from user-requested folder loads, including across dialogs.
+The shared folder snapshot scheduler also requests cancellation when an in-progress snapshot is
+invalidated, while reads that have not started use the latest visibility settings and remain current.
+Cancellation is cooperative and cannot interrupt an operating-system call already in progress. GTK
+tree synchronization and refresh passed on X11 and headless Weston; real Wayland keyboard input was not tested.
 
 Common-dialog thread-affinity and noninteractive diagnostics use the WPF 10.0.13 neutral and
 13 satellite resource translations. A Windows WPF probe confirmed wrong-thread messages in
