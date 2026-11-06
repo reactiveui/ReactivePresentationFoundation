@@ -185,6 +185,62 @@ public sealed class ProviderLifecycleTests
         }
     }
 
+    /// <summary>XAML property conversion uses a descriptor's registered converter override.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task XamlPropertyConverterUsesRegisteredDescriptor()
+    {
+        var hadSwitch = AppContext.TryGetSwitch(ReflectionSwitch, out var original);
+        AppContext.SetSwitch(ReflectionSwitch, false);
+        try
+        {
+            var descriptor = new RegisteredPropertyDescriptor();
+            await Assert.That(System.Xaml.XamlRegisteredConverter.GetConverter(descriptor)).IsSameReferenceAs(descriptor.RegisteredConverter);
+        }
+        finally
+        {
+            AppContext.SetSwitch(ReflectionSwitch, hadSwitch ? original : System.Runtime.CompilerServices.RuntimeFeature.IsDynamicCodeSupported);
+        }
+    }
+
+    /// <summary>Supplies an explicit registered property converter without reflective discovery.</summary>
+    private sealed class RegisteredPropertyDescriptor() : PropertyDescriptor("Value", [])
+    {
+        /// <summary>Gets the converter returned by the registered override.</summary>
+        public TypeConverter RegisteredConverter { get; } = new();
+
+        /// <inheritdoc/>
+        public override TypeConverter ConverterFromRegisteredType => RegisteredConverter;
+
+        /// <inheritdoc/>
+        public override Type ComponentType => typeof(BridgeValue);
+
+        /// <inheritdoc/>
+        public override bool IsReadOnly => false;
+
+        /// <inheritdoc/>
+        public override Type PropertyType => typeof(int);
+
+        /// <inheritdoc/>
+        public override bool CanResetValue(object component) => false;
+
+        /// <inheritdoc/>
+        public override object? GetValue(object? component) => null;
+
+        /// <inheritdoc/>
+        public override void ResetValue(object component)
+        {
+        }
+
+        /// <inheritdoc/>
+        public override void SetValue(object? component, object? value)
+        {
+        }
+
+        /// <inheritdoc/>
+        public override bool ShouldSerializeValue(object component) => false;
+    }
+
     /// <summary>Isolates XAML provider registration from other tests.</summary>
     private sealed class BridgeValue
     {

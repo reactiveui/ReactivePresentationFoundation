@@ -26,6 +26,12 @@ internal static class XamlRegisteredConverter
         AppContext.TryGetSwitch("RPF.ReflectionFallbackEnabled", out var enabled) ? enabled : RuntimeFeature.IsDynamicCodeSupported;
 #endif
 
+    /// <summary>Gets a property descriptor's converter using the supported discovery path.</summary>
+    /// <param name="descriptor">The descriptor providing property-level metadata.</param>
+    /// <returns>The descriptor's current converter.</returns>
+    internal static TypeConverter GetConverter(PropertyDescriptor descriptor) =>
+        ReflectionFallbackEnabled ? descriptor.Converter : descriptor.ConverterFromRegisteredType;
+
     /// <summary>Gets a current converter using the schema's registration when required.</summary>
     /// <param name="type">The conversion target.</param>
     /// <param name="schema">The optional registered schema type.</param>

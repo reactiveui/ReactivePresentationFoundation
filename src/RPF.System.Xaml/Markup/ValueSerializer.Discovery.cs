@@ -42,7 +42,7 @@ internal static partial class ValueSerializerRuntime
         }
 
         return HasConverterAttribute(attributes)
-            ? AdaptConverter(descriptor.Converter)
+            ? AdaptConverter(XamlRegisteredConverter.GetConverter(descriptor))
             : DiscoverConverterSerializer(type, typeAttributes);
     }
 
