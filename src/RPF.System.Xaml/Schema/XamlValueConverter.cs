@@ -164,7 +164,9 @@ public class XamlValueConverter<TConverterBase> : IEquatable<XamlValueConverter<
             throw new XamlSchemaException($"Converter type '{ConverterType}' must derive from '{typeof(TConverterBase)}'.");
         }
 
-        return (TConverterBase)Activator.CreateInstance(ConverterType, null);
+        return (TConverterBase)(RPF.XamlValueConverterRegistry.ReflectionFallbackEnabled
+            ? Activator.CreateInstance(ConverterType, null)
+            : RPF.XamlValueConverterRegistry.CreateInstance(ConverterType));
     }
 
     /// <summary>Derives the descriptor name from its available type information.</summary>
