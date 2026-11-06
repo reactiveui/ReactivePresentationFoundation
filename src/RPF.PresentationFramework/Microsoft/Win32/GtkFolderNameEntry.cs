@@ -115,6 +115,9 @@ internal sealed class GtkFolderNameEntry
     /// <summary>Gets the generation changed by edits, native selection and navigation.</summary>
     internal long Revision { get; private set; }
 
+    /// <summary>Gets the chooser-owned extra widget containing the folder-name entry.</summary>
+    internal nint Widget => _content;
+
     /// <summary>Captures raw native navigation and entry state before deferred acceptance.</summary>
     /// <returns>The immutable current folder and entry text.</returns>
     internal (string? Folder, string? Text) CaptureState() =>

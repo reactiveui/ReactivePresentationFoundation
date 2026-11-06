@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 using System.IO;
 using System.Reflection;
+using System.Runtime.InteropServices;
 using Microsoft.Win32;
 
 namespace RPF.Presentation.Tests;
@@ -27,19 +28,32 @@ public sealed partial class FileDialogNativeTests
             await Assert.That(selected.Ticks >= BlockedResponsiveTicks).IsTrue();
             await Assert.That(selected.WorkerThread).IsTrue();
             await Assert.That(selected.TimedOut).IsFalse();
-            await Assert.That(selected.VisibleWhileBlocked).IsFalse();
+            await Assert.That(selected.VisibleWhileBlocked).IsTrue();
+            await Assert.That(selected.ContentDisabledWhileBlocked).IsTrue();
+            await Assert.That(selected.AcceptDisabledWhileBlocked).IsTrue();
+            await Assert.That(selected.CancelEnabledWhileBlocked).IsTrue();
             await Assert.That(selected.Selected).IsTrue();
             await Assert.That(selected.NamePreserved).IsTrue();
+            await Assert.That(selected.EnabledAfterResolution).IsTrue();
+            await Assert.That(selected.WorkerFinishedAfterRelease).IsTrue();
             await Assert.That(cancelled.Accepted).IsFalse();
             await Assert.That(cancelled.Ticks >= BlockedResponsiveTicks).IsTrue();
             await Assert.That(cancelled.WorkerThread).IsTrue();
             await Assert.That(cancelled.TimedOut).IsFalse();
-            await Assert.That(cancelled.VisibleWhileBlocked).IsFalse();
+            await Assert.That(cancelled.VisibleWhileBlocked).IsTrue();
+            await Assert.That(cancelled.ContentDisabledWhileBlocked).IsTrue();
+            await Assert.That(cancelled.AcceptDisabledWhileBlocked).IsTrue();
+            await Assert.That(cancelled.CancelEnabledWhileBlocked).IsTrue();
+            await Assert.That(cancelled.CancelClicked).IsTrue();
+            await Assert.That(cancelled.ReturnedWhileBlocked).IsTrue();
             await Assert.That(cancelled.Selected).IsFalse();
+            await Assert.That(cancelled.WorkerFinishedAfterRelease).IsTrue();
             await Assert.That(disposed.Accepted).IsFalse();
             await Assert.That(disposed.Ticks >= BlockedResponsiveTicks).IsTrue();
             await Assert.That(disposed.TimedOut).IsFalse();
-            await Assert.That(disposed.VisibleWhileBlocked).IsFalse();
+            await Assert.That(disposed.VisibleWhileBlocked).IsTrue();
+            await Assert.That(disposed.ReturnedWhileBlocked).IsTrue();
+            await Assert.That(disposed.WorkerFinishedAfterRelease).IsTrue();
             await Assert.That(ExerciseNestedInitialHint(root.FullName)).IsTrue();
         }
         finally
@@ -50,10 +64,13 @@ public sealed partial class FileDialogNativeTests
 
     /// <summary>Holds the initial resolver before driving the native chooser.</summary>
     /// <param name="root">The valid initial directory.</param>
-    /// <param name="cancelWhileBlocked">Whether the owner lifetime is cancelled before resolution.</param>
+    /// <param name="cancelWhileBlocked">Whether the chooser is cancelled before resolution.</param>
     /// <param name="disposeWhileBlocked">Whether cancellation occurs by disposing the backend.</param>
     /// <returns>The native observations.</returns>
-    private static (bool Accepted, int Ticks, bool WorkerThread, bool TimedOut, bool VisibleWhileBlocked, bool Selected, bool NamePreserved) ExerciseInitialHint(
+    private static (bool Accepted, int Ticks, bool WorkerThread, bool TimedOut, bool VisibleWhileBlocked,
+        bool ContentDisabledWhileBlocked, bool AcceptDisabledWhileBlocked, bool CancelEnabledWhileBlocked,
+        bool CancelClicked, bool ReturnedWhileBlocked, bool Selected, bool NamePreserved,
+        bool EnabledAfterResolution, bool WorkerFinishedAfterRelease) ExerciseInitialHint(
         string root,
         bool cancelWhileBlocked,
         bool disposeWhileBlocked)
@@ -69,14 +86,20 @@ public sealed partial class FileDialogNativeTests
         try
         {
             var accepted = Drive(() => (bool)InvokeBackend(backend, "Show")!, state.Step);
-            return (accepted, state.Ticks, gate.WorkerThread, gate.TimedOut, state.VisibleWhileBlocked, state.Selected, state.NamePreserved);
+            var returnedWhileBlocked = !gate.Released && !gate.Finished;
+            gate.Release();
+            var workerFinished = gate.WaitForFinish();
+            return (accepted, state.Ticks, gate.WorkerThread, gate.TimedOut, state.VisibleWhileBlocked,
+                state.ContentDisabledWhileBlocked, state.AcceptDisabledWhileBlocked, state.CancelEnabledWhileBlocked,
+                state.CancelClicked, returnedWhileBlocked, state.Selected, state.NamePreserved,
+                state.EnabledAfterResolution, workerFinished);
         }
         finally
         {
             timer.Stop();
             backend.Dispose();
             gate.Release();
-            gate.WaitForFinish();
+            _ = gate.WaitForFinish();
         }
     }
 
@@ -107,8 +130,19 @@ public sealed partial class FileDialogNativeTests
             releaseTimer.Stop();
             backend.Dispose();
             gate.Release();
-            gate.WaitForFinish();
+            _ = gate.WaitForFinish();
         }
+    }
+
+    /// <summary>Declares GTK startup sensitivity inspection operations.</summary>
+    private static partial class NativeMethods
+    {
+        /// <summary>Gets a widget's effective sensitivity, including its ancestors.</summary>
+        /// <param name="widget">The widget.</param>
+        /// <returns>Nonzero when the widget is sensitive.</returns>
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libgtk-3.so.0", EntryPoint = "gtk_widget_is_sensitive")]
+        internal static partial int InitialHintSensitive(nint widget);
     }
 
     /// <summary>Drives a nested wait while the initial resolver is blocked.</summary>
@@ -187,7 +221,7 @@ public sealed partial class FileDialogNativeTests
     /// <param name="gate">The controlled filesystem operation.</param>
     /// <param name="backend">The native backend.</param>
     /// <param name="cancelWhileBlocked">Whether to cancel before discovery finishes.</param>
-    /// <param name="disposeWhileBlocked">Whether to dispose instead of cancelling the owner lifetime.</param>
+    /// <param name="disposeWhileBlocked">Whether to dispose instead of clicking Cancel.</param>
     private sealed class InitialHintObservation(string root, InitialHintGate gate, IDisposable backend, bool cancelWhileBlocked, bool disposeWhileBlocked)
     {
         /// <summary>Gets the number of responsive dispatcher ticks.</summary>
@@ -196,13 +230,28 @@ public sealed partial class FileDialogNativeTests
         /// <summary>Gets whether a chooser appeared before discovery completed.</summary>
         internal bool VisibleWhileBlocked { get; private set; }
 
+        /// <summary>Gets whether the chooser content was disabled during discovery.</summary>
+        internal bool ContentDisabledWhileBlocked { get; private set; } = true;
+
+        /// <summary>Gets whether Select was disabled during discovery.</summary>
+        internal bool AcceptDisabledWhileBlocked { get; private set; } = true;
+
+        /// <summary>Gets whether Cancel remained enabled during discovery.</summary>
+        internal bool CancelEnabledWhileBlocked { get; private set; } = true;
+
+        /// <summary>Gets whether the actual Cancel button was clicked.</summary>
+        internal bool CancelClicked { get; private set; }
+
         /// <summary>Gets whether the intended folder was selected.</summary>
         internal bool Selected { get; private set; }
 
         /// <summary>Gets whether the original entry text survived setup.</summary>
         internal bool NamePreserved { get; private set; }
 
-        /// <summary>Releases or cancels a held operation while no chooser is shown.</summary>
+        /// <summary>Gets whether the content and Select were enabled after discovery.</summary>
+        internal bool EnabledAfterResolution { get; private set; }
+
+        /// <summary>Observes and releases or cancels a held operation.</summary>
         /// <param name="sender">The dispatcher timer.</param>
         /// <param name="args">The timer arguments.</param>
         internal void Tick(object? sender, EventArgs args)
@@ -217,33 +266,31 @@ public sealed partial class FileDialogNativeTests
             var windows = NativeMethods.Windows();
             try
             {
-                VisibleWhileBlocked |= FindWindow(windows, message: false) != 0;
+                var window = FindWindow(windows, message: false);
+                if (window == 0)
+                {
+                    return;
+                }
+
+                VisibleWhileBlocked = true;
+                var content = FindFolderNameEntry(window);
+                var accept = NativeMethods.ResponseWidget(window, 1);
+                var cancel = NativeMethods.ResponseWidget(window, Cancel);
+                ContentDisabledWhileBlocked &= content != 0 && NativeMethods.InitialHintSensitive(content) == 0;
+                AcceptDisabledWhileBlocked &= accept != 0 && NativeMethods.InitialHintSensitive(accept) == 0;
+                CancelEnabledWhileBlocked &= cancel != 0 && NativeMethods.InitialHintSensitive(cancel) != 0;
+
+                Ticks++;
+                if (Ticks < BlockedResponsiveTicks)
+                {
+                    return;
+                }
+
+                CompleteBlockedObservation(cancel);
             }
             finally
             {
                 NativeMethods.FreeWindows(windows);
-            }
-
-            Ticks++;
-            if (Ticks < BlockedResponsiveTicks)
-            {
-                return;
-            }
-
-            if (cancelWhileBlocked)
-            {
-                if (disposeWhileBlocked)
-                {
-                    backend.Dispose();
-                    return;
-                }
-
-                var lifetime = Backend.GetField("_ownerLifetime", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(backend)!;
-                _ = lifetime.GetType().GetMethod(nameof(Cancel), BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(lifetime, null);
-            }
-            else
-            {
-                gate.Release();
             }
         }
 
@@ -266,7 +313,30 @@ public sealed partial class FileDialogNativeTests
 
             Selected = true;
             NamePreserved = EntryText(entry) == InitialHintName;
+            var content = FindFolderNameEntry(window);
+            var accept = NativeMethods.ResponseWidget(window, 1);
+            EnabledAfterResolution = content != 0 && accept != 0 &&
+                NativeMethods.InitialHintSensitive(content) != 0 && NativeMethods.InitialHintSensitive(accept) != 0;
             NativeMethods.Respond(window, Cancel);
+        }
+
+        /// <summary>Releases or cancels the chooser after enough responsive ticks.</summary>
+        /// <param name="cancel">The native cancel widget.</param>
+        private void CompleteBlockedObservation(nint cancel)
+        {
+            if (!cancelWhileBlocked)
+            {
+                gate.Release();
+            }
+            else if (disposeWhileBlocked)
+            {
+                backend.Dispose();
+            }
+            else if (cancel != 0 && NativeMethods.InitialHintSensitive(cancel) != 0)
+            {
+                CancelClicked = true;
+                NativeMethods.ClickButton(cancel);
+            }
         }
     }
 
@@ -295,6 +365,9 @@ public sealed partial class FileDialogNativeTests
         /// <summary>Gets whether the operation was released.</summary>
         internal bool Released => Volatile.Read(ref _released) != 0;
 
+        /// <summary>Gets whether the operation finished.</summary>
+        internal bool Finished => Volatile.Read(ref _finished) != 0;
+
         /// <summary>Gets whether the operation ran off the owner thread.</summary>
         internal bool WorkerThread => Volatile.Read(ref _workerThread) != 0;
 
@@ -305,14 +378,15 @@ public sealed partial class FileDialogNativeTests
         internal void Release() => Volatile.Write(ref _released, 1);
 
         /// <summary>Waits for an entered worker to finish.</summary>
-        internal void WaitForFinish()
+        /// <returns>Whether the worker finished before the timeout.</returns>
+        internal bool WaitForFinish()
         {
             if (!Started)
             {
-                return;
+                return false;
             }
 
-            _ = SpinWait.SpinUntil(() => Volatile.Read(ref _finished) != 0, TimeSpan.FromSeconds(BlockedTimeoutSeconds));
+            return SpinWait.SpinUntil(() => Finished, TimeSpan.FromSeconds(BlockedTimeoutSeconds));
         }
 
         /// <summary>Waits for release and returns the supplied directory.</summary>

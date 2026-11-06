@@ -34,13 +34,24 @@ public sealed partial class FileDialogNativeTests
             await Assert.That(shown.Ticks >= BlockedResponsiveTicks).IsTrue();
             await Assert.That(shown.WorkerThread).IsTrue();
             await Assert.That(shown.TimedOut).IsFalse();
-            await Assert.That(shown.VisibleWhileBlocked).IsFalse();
+            await Assert.That(shown.VisibleWhileBlocked).IsTrue();
+            await Assert.That(shown.ContentDisabledWhileBlocked).IsTrue();
+            await Assert.That(shown.AcceptDisabledWhileBlocked).IsTrue();
+            await Assert.That(shown.CancelEnabledWhileBlocked).IsTrue();
+            await Assert.That(shown.WorkerFinishedAfterRelease).IsTrue();
             await Assert.That(shown.Places).IsEquivalentTo([first, second], TUnit.Assertions.Enums.CollectionOrdering.Matching);
             await Assert.That(cancelled.Accepted).IsFalse();
             await Assert.That(cancelled.Ticks >= BlockedResponsiveTicks).IsTrue();
             await Assert.That(cancelled.WorkerThread).IsTrue();
             await Assert.That(cancelled.TimedOut).IsFalse();
-            await Assert.That(cancelled.VisibleWhileBlocked).IsFalse();
+            await Assert.That(cancelled.VisibleWhileBlocked).IsTrue();
+            await Assert.That(cancelled.ContentDisabledWhileBlocked).IsTrue();
+            await Assert.That(cancelled.AcceptDisabledWhileBlocked).IsTrue();
+            await Assert.That(cancelled.CancelEnabledWhileBlocked).IsTrue();
+            await Assert.That(cancelled.CancelClicked).IsTrue();
+            await Assert.That(cancelled.ReturnedWhileBlocked).IsTrue();
+            await Assert.That(cancelled.HasAcceptedFolders).IsFalse();
+            await Assert.That(cancelled.WorkerFinishedAfterRelease).IsTrue();
             await Assert.That(cancelled.Places).IsEmpty();
         }
         finally
@@ -55,7 +66,10 @@ public sealed partial class FileDialogNativeTests
     /// <param name="second">The second existing shortcut.</param>
     /// <param name="cancelWhileBlocked">Whether to cancel before resolution completes.</param>
     /// <returns>The native observations.</returns>
-    private static (bool Accepted, int Ticks, bool WorkerThread, bool TimedOut, bool VisibleWhileBlocked, string[] Places) ExerciseCustomPlaces(
+    private static (bool Accepted, int Ticks, bool WorkerThread, bool TimedOut, bool VisibleWhileBlocked,
+        bool ContentDisabledWhileBlocked, bool AcceptDisabledWhileBlocked, bool CancelEnabledWhileBlocked,
+        bool CancelClicked, bool ReturnedWhileBlocked, bool HasAcceptedFolders, bool WorkerFinishedAfterRelease,
+        string[] Places) ExerciseCustomPlaces(
         string root,
         string first,
         string second,
@@ -68,21 +82,27 @@ public sealed partial class FileDialogNativeTests
         model.CustomPlaces.Add(new(second));
         Func<Guid, string?, string?> resolver = gate.Resolve;
         using var backend = (IDisposable)Activator.CreateInstance(Backend, BindingFlags.Instance | BindingFlags.NonPublic, null, [model, null, null, null, resolver, null], null)!;
-        var state = new CustomPlaceObservation(root, gate, backend, cancelWhileBlocked);
+        var state = new CustomPlaceObservation(root, gate, cancelWhileBlocked);
         var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(TickMilliseconds) };
         timer.Tick += state.Tick;
         timer.Start();
         try
         {
             var accepted = Drive(() => (bool)InvokeBackend(backend, "Show")!, state.Step);
-            return (accepted, state.Ticks, gate.WorkerThread, gate.TimedOut, state.VisibleWhileBlocked, state.Places);
+            var returnedWhileBlocked = !gate.Released && !gate.Finished;
+            var hasAcceptedFolders = Backend.GetField("_acceptedFolders", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(backend) is not null;
+            gate.Release();
+            var workerFinished = gate.WaitForFinish();
+            return (accepted, state.Ticks, gate.WorkerThread, gate.TimedOut, state.VisibleWhileBlocked,
+                state.ContentDisabledWhileBlocked, state.AcceptDisabledWhileBlocked, state.CancelEnabledWhileBlocked,
+                state.CancelClicked, returnedWhileBlocked, hasAcceptedFolders, workerFinished, state.Places);
         }
         finally
         {
             timer.Stop();
             backend.Dispose();
             gate.Release();
-            gate.WaitForFinish();
+            _ = gate.WaitForFinish();
         }
     }
 
@@ -122,20 +142,38 @@ public sealed partial class FileDialogNativeTests
         [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
         [LibraryImport("libgtk-3.so.0", EntryPoint = "gtk_file_chooser_list_shortcut_folders")]
         internal static partial nint ShortcutFolders(nint chooser);
+
+        /// <summary>Gets effective widget sensitivity, including its ancestors.</summary>
+        /// <param name="widget">The GTK widget.</param>
+        /// <returns>Nonzero when the widget is sensitive.</returns>
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libgtk-3.so.0", EntryPoint = "gtk_widget_is_sensitive")]
+        internal static partial int CustomPlaceSensitive(nint widget);
     }
 
     /// <summary>Tracks a chooser while custom places are prepared.</summary>
     /// <param name="root">The initial directory.</param>
     /// <param name="gate">The controlled resolver.</param>
-    /// <param name="backend">The native backend.</param>
     /// <param name="cancelWhileBlocked">Whether to cancel before preparation finishes.</param>
-    private sealed class CustomPlaceObservation(string root, CustomPlaceGate gate, IDisposable backend, bool cancelWhileBlocked)
+    private sealed class CustomPlaceObservation(string root, CustomPlaceGate gate, bool cancelWhileBlocked)
     {
         /// <summary>Gets the number of responsive dispatcher ticks.</summary>
         internal int Ticks { get; private set; }
 
         /// <summary>Gets whether a chooser was visible while preparation was held.</summary>
         internal bool VisibleWhileBlocked { get; private set; }
+
+        /// <summary>Gets whether chooser content stayed disabled while preparation was held.</summary>
+        internal bool ContentDisabledWhileBlocked { get; private set; } = true;
+
+        /// <summary>Gets whether Select stayed disabled while preparation was held.</summary>
+        internal bool AcceptDisabledWhileBlocked { get; private set; } = true;
+
+        /// <summary>Gets whether Cancel stayed sensitive while preparation was held.</summary>
+        internal bool CancelEnabledWhileBlocked { get; private set; } = true;
+
+        /// <summary>Gets whether the actual GTK Cancel button was clicked.</summary>
+        internal bool CancelClicked { get; private set; }
 
         /// <summary>Gets the shortcut paths returned by GTK.</summary>
         internal string[] Places { get; private set; } = [];
@@ -155,27 +193,17 @@ public sealed partial class FileDialogNativeTests
             var windows = NativeMethods.Windows();
             try
             {
-                VisibleWhileBlocked |= FindWindow(windows, message: false) != 0;
+                var window = FindWindow(windows, message: false);
+                if (window == 0)
+                {
+                    return;
+                }
+
+                ObserveBlockedChooser(window);
             }
             finally
             {
                 NativeMethods.FreeWindows(windows);
-            }
-
-            Ticks++;
-            if (Ticks < BlockedResponsiveTicks)
-            {
-                return;
-            }
-
-            if (cancelWhileBlocked)
-            {
-                var lifetime = Backend.GetField("_ownerLifetime", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(backend)!;
-                _ = lifetime.GetType().GetMethod(nameof(Cancel), BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(lifetime, null);
-            }
-            else
-            {
-                gate.Release();
             }
         }
 
@@ -185,7 +213,13 @@ public sealed partial class FileDialogNativeTests
         /// <param name="tick">The dispatcher tick.</param>
         internal void Step(nint window, bool message, int tick)
         {
-            if (message || tick < SelectionTick || CurrentFolder(window) != root)
+            if (!gate.Released || cancelWhileBlocked || message || tick < SelectionTick || CurrentFolder(window) != root)
+            {
+                return;
+            }
+
+            var content = FindFolderNameEntry(window);
+            if (content == 0 || NativeMethods.CustomPlaceSensitive(content) == 0)
             {
                 return;
             }
@@ -202,6 +236,38 @@ public sealed partial class FileDialogNativeTests
 
             Places = [.. fixturePlaces];
             NativeMethods.Respond(window, Cancel);
+        }
+
+        /// <summary>Records widget sensitivity and acts after enough responsive ticks.</summary>
+        /// <param name="window">The visible chooser.</param>
+        private void ObserveBlockedChooser(nint window)
+        {
+            VisibleWhileBlocked = true;
+            var content = FindFolderNameEntry(window);
+            var accept = NativeMethods.ResponseWidget(window, 1);
+            var cancel = NativeMethods.ResponseWidget(window, Cancel);
+            ContentDisabledWhileBlocked &= content != 0 && NativeMethods.CustomPlaceSensitive(content) == 0;
+            AcceptDisabledWhileBlocked &= accept != 0 && NativeMethods.CustomPlaceSensitive(accept) == 0;
+            var enabled = cancel != 0 && NativeMethods.CustomPlaceSensitive(cancel) != 0;
+            CancelEnabledWhileBlocked &= enabled;
+            Ticks++;
+            if (Ticks < BlockedResponsiveTicks)
+            {
+                return;
+            }
+
+            if (cancelWhileBlocked)
+            {
+                if (enabled && !CancelClicked)
+                {
+                    CancelClicked = true;
+                    NativeMethods.ClickButton(cancel);
+                }
+            }
+            else
+            {
+                gate.Release();
+            }
         }
     }
 
@@ -231,6 +297,9 @@ public sealed partial class FileDialogNativeTests
         /// <summary>Gets whether the gate was released.</summary>
         internal bool Released => Volatile.Read(ref _released) != 0;
 
+        /// <summary>Gets whether the resolver returned.</summary>
+        internal bool Finished => Volatile.Read(ref _finished) != 0;
+
         /// <summary>Gets whether the resolver ran off the owner thread.</summary>
         internal bool WorkerThread => Volatile.Read(ref _workerThread) != 0;
 
@@ -241,14 +310,15 @@ public sealed partial class FileDialogNativeTests
         internal void Release() => Volatile.Write(ref _released, 1);
 
         /// <summary>Waits for an entered worker before removing its fixture.</summary>
-        internal void WaitForFinish()
+        /// <returns>Whether the worker finished before the timeout.</returns>
+        internal bool WaitForFinish()
         {
             if (!Started)
             {
-                return;
+                return false;
             }
 
-            _ = SpinWait.SpinUntil(() => Volatile.Read(ref _finished) != 0, TimeSpan.FromSeconds(BlockedTimeoutSeconds));
+            return SpinWait.SpinUntil(() => Finished, TimeSpan.FromSeconds(BlockedTimeoutSeconds));
         }
 
         /// <summary>Returns the descriptor path after holding the first item.</summary>
