@@ -11,6 +11,7 @@ These public `RPF` APIs are additive extensions to the WPF surface:
 RPF.RuntimeTypeRegistry.RegisterInitializer(typeof(MyAttachedOwner));
 RPF.RuntimeTypeRegistration<MyValue>.RegisterConverter();
 RPF.XamlStaticMemberRegistry.Register(typeof(MyStaticOwner));
+RPF.XamlArrayRegistration<MyElement>.Register();
 ```
 
 The first registration preserves nonpublic constructors and later calls the CLR class-constructor helper at the
@@ -93,7 +94,7 @@ Native AOT; no suppression is used. The generated initializer runs only
 when the serializer-specific switch is already false; earlier initializers and later switch changes need explicit
 registration. These registrations can retain additional metadata in a trimmed application.
 
-The switch defaults to `true` independently of `RPF.ReflectionFallbackEnabled`, preserving the existing serializer
+The `RPF.ValueSerializerReflectionFallbackEnabled` switch defaults to `true` independently of `RPF.ReflectionFallbackEnabled`, preserving the existing serializer
 discovery behavior unless applications explicitly opt in. RPF's source and canonical WindowsBase package build targets
 provide that default as a trim-time switch for trimmed and Native AOT publishing when no value was supplied. Set the
 switch at publish time to opt in; a trim-time switch may be compiled as a constant. Consumers installing the analyzer
@@ -101,6 +102,22 @@ without those targets should explicitly configure the switch with `Trim="true"` 
 standalone source-project fixture verifies selected type,
 string, property and provider cases, including selected generated registrations, under strict Linux Native AOT; it does
 not establish support for arbitrary runtime XAML, full applications or the guarded standalone System.Xaml NuGet package.
+
+`ArrayExtension` also offers an opt-in typed-array path. Set `RPF.XamlArrayDynamicCodeFallbackEnabled` to `false` and
+register each exact element type with `RPF.XamlArrayRegistration<MyElement>.Register()` before the extension creates an
+array. For Native AOT, configure the switch at publish time:
+
+```xml
+<RuntimeHostConfigurationOption Include="RPF.XamlArrayDynamicCodeFallbackEnabled" Value="false" Trim="true" />
+```
+
+Registered allocation creates a fresh `MyElement[]` and copies items using `ArrayList.CopyTo`. Missing registrations
+throw `InvalidOperationException`; runtime-supplied types, custom `Type` wrappers, pointer types and open generic types
+are not automatically registered. The registry uses weak identity keys; collectible type unloading has not been
+verified. The switch defaults to `true`, leaving ordinary `ArrayList.ToArray(Type)` behavior unchanged, including its
+custom type callbacks. With that fallback retained, strict Native AOT publishing can still report `IL3050`. The
+generator does not yet discover array registrations, and the focused source-project fixture does not establish full
+application, arbitrary runtime XAML or packaged standalone System.Xaml Native AOT support.
 
 The generator cannot name private nested types, file-local types, or open generic types from assembly-level code.
 Informational diagnostic `RPFAOT001` identifies these types. Register the accessible closed form explicitly from code

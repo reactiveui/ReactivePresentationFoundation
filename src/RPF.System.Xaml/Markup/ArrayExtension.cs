@@ -88,7 +88,9 @@ public class ArrayExtension : MarkupExtension
         var items = _items ??= new ArrayList();
         try
         {
-            return items.ToArray(type);
+            return RPF.XamlArrayRegistry.DynamicCodeFallbackEnabled
+                ? items.ToArray(type)
+                : RPF.XamlArrayRegistry.Create(type, items);
         }
         catch (InvalidCastException)
         {
