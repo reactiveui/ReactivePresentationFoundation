@@ -607,6 +607,7 @@ namespace RPF.Tools
                 "-c",
                 ReleaseConfiguration,
                 $"-p:RPFTestProbeSource={probe}",
+                $"-p:RPFTestProbeProject={Full("samples/WpfSdkSwitch/WpfSdkSwitch.csproj")}",
                 $"-p:OutputPath={output}{Path.DirectorySeparatorChar}",
                 DisableBuildServers
             };

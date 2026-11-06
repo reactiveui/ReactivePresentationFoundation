@@ -23,7 +23,7 @@ The final seven-case source adds a bounded five-second join/background test thre
 Reproduce the bounded focused compile without cascading product builds after staging the tested product references:
 
 ```sh
-dotnet build tests/RPF.Presentation.Tests/RPF.Presentation.Tests.csproj -c Release -f net10.0 --no-restore -p:BuildProjectReferences=false -p:UseSharedCompilation=false -p:EnableDefaultCompileItems=false -p:RPFTestProbeSource=/absolute/repository/tests/RPF.Presentation.Tests/ResourceDictionaryCollectionApiTests.cs -p:OutputPath=/new/focused-output/ -m:1 -nr:false -warnaserror
+dotnet build tests/RPF.Presentation.Tests/RPF.Presentation.Tests.csproj -c Release -f net10.0 --no-restore -p:BuildProjectReferences=false -p:UseSharedCompilation=false -p:EnableDefaultCompileItems=false -p:RPFTestProbeSource=/absolute/repository/tests/RPF.Presentation.Tests/ResourceDictionaryCollectionApiTests.cs -p:RPFTestProbeProject=/absolute/repository/tests/RPF.Presentation.Tests/RPF.Presentation.Tests.csproj -p:OutputPath=/new/focused-output/ -m:1 -nr:false -warnaserror
 dotnet /new/focused-output/RPF.Presentation.Tests.dll --treenode-filter '/*/*/ResourceDictionaryCollectionApiTests/*' --results-directory /new/results
 ```
 

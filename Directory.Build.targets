@@ -2,6 +2,14 @@
   <ItemGroup Condition="'$(UsingMicrosoftNETSdk)' == 'true' and '$(MSBuildProjectName)' != 'RPF.Aot.Generators' and '$(RPFEnableRuntimeRegistrationGenerator)' != 'false'">
     <ProjectReference Include="$(MSBuildThisFileDirectory)src/RPF.Aot.Generators/RPF.Aot.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" PrivateAssets="all" />
   </ItemGroup>
+  <!-- A package consumer already receives the same generator from WindowsBase. -->
+  <Target Name="RPFSelectRuntimeRegistrationGenerator" BeforeTargets="AssignProjectConfiguration" DependsOnTargets="ResolveLockFileAnalyzers"
+          Condition="'$(UsingMicrosoftNETSdk)' == 'true' and '$(MSBuildProjectName)' != 'RPF.Aot.Generators' and '$(RPFEnableRuntimeRegistrationGenerator)' != 'false'">
+    <ItemGroup>
+      <_RPFPackagedRegistrationAnalyzer Include="@(ResolvedAnalyzers)" Condition="'%(ResolvedAnalyzers.NuGetPackageId)' == 'RPF.WindowsBase.Canonical' and '%(ResolvedAnalyzers.Filename)' == 'RPF.Aot.Generators' and '%(ResolvedAnalyzers.Extension)' == '.dll'" />
+      <ProjectReference Remove="$(MSBuildThisFileDirectory)src/RPF.Aot.Generators/RPF.Aot.Generators.csproj" Condition="'@(_RPFPackagedRegistrationAnalyzer)' != ''" />
+    </ItemGroup>
+  </Target>
   <ItemGroup Condition="'$(PublishTrimmed)' == 'true' or '$(PublishAot)' == 'true'">
     <RuntimeHostConfigurationOption Include="RPF.ReflectionFallbackEnabled" Value="false" Trim="true" />
   </ItemGroup>
@@ -72,9 +80,14 @@
   <Target Name="RPFRequirePackageReadme" BeforeTargets="_GetPackageFiles" Condition="'$(IsPackable)' != 'false'">
     <Error Condition="!Exists('$(MSBuildProjectDirectory)/README.md')" Text="Packable projects require a package-specific README.md beside the project file." />
   </Target>
-  <ItemGroup Condition="'$(RPFTestProbeSource)' != ''">
+  <!-- The command-line properties also reach project references; only the named owner compiles the probe. -->
+  <ItemGroup Condition="'$(RPFTestProbeSource)' != '' and '$(MSBuildProjectFullPath)' == '$(RPFTestProbeProject)'">
     <Compile Include="$(RPFTestProbeSource)" />
   </ItemGroup>
+  <Target Name="RPFValidateTestProbe" BeforeTargets="PrepareForBuild" Condition="'$(RPFTestProbeSource)' != ''">
+    <Error Condition="'$(RPFTestProbeProject)' == '' or !$([System.IO.Path]::IsPathRooted('$(RPFTestProbeProject)'))" Text="RPFTestProbeProject must be the absolute path to the project that owns RPFTestProbeSource." />
+    <Error Condition="!Exists('$(RPFTestProbeProject)')" Text="RPFTestProbeProject does not identify an existing project." />
+  </Target>
   <Target Name="RPFGenerateWpfEventApi" BeforeTargets="CoreCompile" Condition="'$(GenerateWpfApi)' == 'true' and ('$(MSBuildProjectName)' == 'RPF.System.Xaml' or '$(MSBuildProjectName)' == 'RPF.WindowsBase' or '$(MSBuildProjectName)' == 'RPF.WindowsBase.Tests' or '$(MSBuildProjectName)' == 'RPF.PresentationCore' or '$(MSBuildProjectName)' == 'RPF.PresentationFramework' or '$(MSBuildProjectName)' == 'RPF.Ribbon')">
     <PropertyGroup>
       <RPFGeneratedWpfEventApi>$([System.IO.Path]::GetFullPath('$(IntermediateOutputPath)WpfEventApi.g.cs', '$(MSBuildProjectDirectory)'))</RPFGeneratedWpfEventApi>
