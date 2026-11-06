@@ -10,7 +10,7 @@ namespace RPF.Presentation.Tests;
 
 /// <summary>Checks synchronized constructor callbacks that mutate a source during replay.</summary>
 [TUnit.Core.Executors.TestExecutor<DispatcherTestExecutor>]
-public sealed class ListCollectionViewShadowReentrancyTests
+public sealed partial class ListCollectionViewShadowReentrancyTests
 {
     /// <summary>Bounds the source worker.</summary>
     private static readonly TimeSpan WorkerTimeout = TimeSpan.FromSeconds(5);

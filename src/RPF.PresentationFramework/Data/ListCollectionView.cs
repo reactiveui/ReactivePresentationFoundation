@@ -696,7 +696,7 @@ public partial class ListCollectionView : CollectionView, IComparer, IEditableCo
         if (AllowsCrossThreadChanges && args.Action != NotifyCollectionChangedAction.Reset &&
             !CollectionViewProjection.CanApply(args, _projection.SourceEntries.Count))
         {
-            ValidateSynchronizedInsertionIndex(args);
+            ValidateSynchronizedShadowRange(args);
             return false;
         }
 

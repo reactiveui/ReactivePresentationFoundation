@@ -36,12 +36,13 @@ run inline when no newer changes are pending, and an insertion beyond the replay
 Windows WPF 10.0.13 probes and managed tests cover a nested `AddNewItem` followed by the queued
 insert and removal, invalid insertion indexes, and edit cancellation with an unreplayed tail.
 After an edit-cancellation failure, the covered unshaped removal exposes the changed shadow while
-retaining its prior currency, as in the native probe. Reentrant parity remains incomplete: reset
-during a constructor capability callback differs from WPF, and non-append, silent-source, snapshot
-and other callback combinations need further checks. In native probes, a nested clear or refresh
-does not prevent the in-flight add or replace from continuing; a nested detach also permits the
-in-flight change to continue. Some resulting shadow indexes throw, while others can expose a
-duplicate or an item absent from the live source.
+retaining its prior currency, as in the native probe. After a nested clear or refresh in a
+constructor capability callback, the covered in-flight add, replace or reset continues against
+the new shadow, including WPF's range failures, duplicate occurrences, source-absent items and
+original replacement payload. A nested clear still discards an unprocessed queue tail. Native WPF
+10.0.13 probes and managed tests cover these unshaped cases. Reentrant parity remains incomplete:
+WPF also continues an in-flight change after a nested detach, while RPF currently drops it; shaped,
+silent-source, policy-change and other callback combinations need further checks.
 On the same Fedora folder-dialog smoke snapshot, this change removed the representative
 `TypeDescriptor.GetReflectionType` diagnostic, reducing strict analysis-error lines from 361 to 360;
 the Native AOT publish still failed.

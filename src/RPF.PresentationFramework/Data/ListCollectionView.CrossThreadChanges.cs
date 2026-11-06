@@ -34,6 +34,12 @@ public partial class ListCollectionView
 
         if (args.Action == NotifyCollectionChangedAction.Replace)
         {
+            if (args.OldItems!.Count == 1 && args.NewItems!.Count == 1)
+            {
+                _shadowCollection[args.OldStartingIndex] = args.NewItems[0];
+                return;
+            }
+
             _shadowCollection.RemoveRange(args.OldStartingIndex, args.OldItems!.Count);
             _shadowCollection.InsertRange(args.NewStartingIndex, args.NewItems!);
             return;
@@ -123,16 +129,24 @@ public partial class ListCollectionView
         }
     }
 
-    /// <summary>Preserves the shadow insertion's range failure for a live index beyond the replayed source.</summary>
+    /// <summary>Preserves shadow range failures for positioned insertions and replacements.</summary>
     /// <param name="args">The source notification.</param>
-    private void ValidateSynchronizedInsertionIndex(NotifyCollectionChangedEventArgs args)
+    private void ValidateSynchronizedShadowRange(NotifyCollectionChangedEventArgs args)
     {
-        if (args.Action != NotifyCollectionChangedAction.Add || _shadowCollection is null || args.NewStartingIndex <= _shadowCollection.Count)
+        if (_shadowCollection is null)
         {
             return;
         }
 
-        AdjustShadowCopy(args);
+        if (args.Action == NotifyCollectionChangedAction.Add && args.NewStartingIndex > _shadowCollection.Count)
+        {
+            AdjustShadowCopy(args);
+        }
+        else if (args.Action == NotifyCollectionChangedAction.Replace && args.OldItems is not null && args.OldStartingIndex >= 0
+            && args.OldStartingIndex > _shadowCollection.Count - args.OldItems.Count)
+        {
+            AdjustShadowCopy(args);
+        }
     }
 
     /// <summary>Rejects an outer proposal after callbacks detached the view or installed newer source occurrences.</summary>

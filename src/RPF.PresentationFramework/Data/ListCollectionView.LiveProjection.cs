@@ -83,6 +83,7 @@ public partial class ListCollectionView
         NotifyCollectionChangedEventArgs? change = args.Action == NotifyCollectionChangedAction.Reset
             ? new(NotifyCollectionChangedAction.Reset)
             : CollectionViewProjectionChange.Describe(oldEntries, newEntries);
+        change = PreserveUnshapedReplacementPayload(args, change);
         var preservePendingCurrency = ShouldPreservePendingCurrency(args, change);
         var previousPendingAddition = _publishingSynchronizedPendingAddition;
         _publishingSynchronizedPendingAddition = preservePendingCurrency;
