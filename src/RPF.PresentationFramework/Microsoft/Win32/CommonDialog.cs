@@ -113,7 +113,7 @@ public abstract class CommonDialog
             return;
         }
 
-        throw new InvalidOperationException("Show the dialog on its construction thread.");
+        throw new InvalidOperationException(CommonDialogResources.GetString("CantShowOnDifferentThread"));
     }
 
     /// <summary>Rejects modal presentation from a noninteractive process.</summary>
@@ -125,7 +125,7 @@ public abstract class CommonDialog
             return;
         }
 
-        throw new InvalidOperationException("Cannot show a file dialog unless the application is running in UserInteractive mode.");
+        throw new InvalidOperationException(CommonDialogResources.GetString("CantShowModalOnNonInteractive"));
     }
 
     /// <summary>Finds the active managed owner or a compatible main-window fallback.</summary>

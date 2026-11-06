@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- dotnet/wpf v10.0.13 PresentationFramework resources; MIT licensed. -->
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="CantShowOnDifferentThread" xml:space="preserve"><value>Не удается показать диалог, созданный на другом потоке.</value></data>
+  <data name="CantShowModalOnNonInteractive" xml:space="preserve"><value>Невозможно отобразить диалоговое окно файла, если приложение не выполняется в режиме UserInteractive.</value></data>
+</root>

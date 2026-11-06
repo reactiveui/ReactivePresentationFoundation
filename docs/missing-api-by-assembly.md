@@ -22,6 +22,13 @@ so an abandoned scan can stop between filesystem operations. An individual block
 system call and native macOS panel behavior remain outside that guarantee. Periodic tree
 refreshes use separate worker slots from user-requested folder loads, including across dialogs.
 
+Common-dialog thread-affinity and noninteractive diagnostics use the WPF 10.0.13 neutral and
+13 satellite resource translations. A Windows WPF probe confirmed wrong-thread messages in
+English, French, German and Japanese; the noninteractive guard uses a synthetic portable test
+because the Windows host denied creation of a noninteractive window station.
+An isolated strict Linux Native AOT fixture exercises neutral and localized resource lookup;
+it does not establish Native AOT support for the full dialog.
+
 The Windows folder picker now accepts an existing COM apartment when STA initialization reports a changed mode, and
 balances COM only when its own initialization succeeds. A WPF 10.0.13 probe reached configuration on an MTA; Windows
 tests cover apartment initialization and the balance decision. An isolated Windows TUnit child also reaches the real
