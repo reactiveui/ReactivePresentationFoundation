@@ -322,7 +322,7 @@ public partial class XamlSchemaContext
         string clrName = string.IsNullOrEmpty(clrNamespace) ? name : $"{clrNamespace}.{name}";
         string arity = arguments.Length > 0 ? $"`{arguments.Length.ToString(System.Globalization.CultureInfo.InvariantCulture)}" : string.Empty;
         Type type = assembly.GetType(extensionFallback ? $"{clrName}Extension{arity}" : clrName + arity);
-        type ??= extensionFallback ? GetLanguageFallback(assembly, clrNamespace, name) : null;
+        type ??= extensionFallback && arguments.Length == 0 ? GetLanguageFallback(assembly, clrNamespace, name) : null;
 
         return type is not null && arguments.Length > 0 ? type.MakeGenericType(arguments) : type;
     }

@@ -84,6 +84,33 @@ public sealed class XamlNamespacePrecedenceTests
         await Assert.That(fixture.Schema.Resolve(fixture.XmlNamespace, "Generic[]x", argument)).IsNull();
     }
 
+    /// <summary>Language aliases cannot be closed with generic arguments.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task LanguageAliasesRejectGenericArguments()
+    {
+        const string markupNamespace = "clr-namespace:System.Windows.Markup;assembly=System.Xaml";
+        const string member = "Member";
+        const string property = "Property";
+        const string memberArray = "Member[]";
+        const string propertyArray = "Property[]";
+        var schema = new TestSchemaContext([typeof(XamlLanguage).Assembly]);
+        XamlType argument = schema.GetXamlType(typeof(string));
+
+        await Assert.That(schema.Resolve(markupNamespace, member)?.UnderlyingType).IsEqualTo(typeof(MemberDefinition));
+        await Assert.That(schema.Resolve(markupNamespace, property)?.UnderlyingType).IsEqualTo(typeof(PropertyDefinition));
+        await Assert.That(schema.Resolve(markupNamespace, member, argument)).IsNull();
+        await Assert.That(schema.Resolve(markupNamespace, property, argument)).IsNull();
+        await Assert.That(schema.Resolve(markupNamespace, member, argument, argument)).IsNull();
+        await Assert.That(schema.Resolve(markupNamespace, property, argument, argument)).IsNull();
+        await Assert.That(schema.Resolve(markupNamespace, memberArray)).IsNull();
+        await Assert.That(schema.Resolve(markupNamespace, propertyArray)).IsNull();
+        await Assert.That(schema.Resolve(markupNamespace, memberArray, argument)).IsNull();
+        await Assert.That(schema.Resolve(markupNamespace, propertyArray, argument)).IsNull();
+        await Assert.That(schema.Resolve(markupNamespace, memberArray, argument, argument)).IsNull();
+        await Assert.That(schema.Resolve(markupNamespace, propertyArray, argument, argument)).IsNull();
+    }
+
     /// <summary>Creates two ordered dynamic assemblies mapped to one fresh XML namespace.</summary>
     /// <returns>The schema, XML namespace, and emitted assemblies.</returns>
     private static (TestSchemaContext Schema, string XmlNamespace, Assembly First, Assembly Second) CreateFixture()

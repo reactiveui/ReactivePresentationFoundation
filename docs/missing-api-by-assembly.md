@@ -16,7 +16,8 @@ Missing types: 156. Missing members (including on missing types): 2217.
 XAML schema lookup searches all mapped CLR namespaces for an exact type name before trying the `Extension` suffix, and
 does not apply that suffix fallback to array names. A Windows WPF 10.0.13 oracle and ordered-assembly TUnit tests cover
 plain and generic names, generic arrays, missing names and constraint failures. Broader schema and Native AOT parity
-remain incomplete.
+remain incomplete. The `Member` and `Property` language aliases resolve only without generic arguments, as observed
+in WPF 10.0.13; managed tests cover generic and array lookups.
 
 `ArrayExtension` has an opt-in registered element-type factory for Native AOT. It retains the normal WPF conversion
 path by default; with the separate dynamic-code fallback switch disabled, each exact element type must be registered.
