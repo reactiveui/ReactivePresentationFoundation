@@ -186,7 +186,9 @@ public partial class ListCollectionView
     /// <param name="dirty">The affected items and modes.</param>
     private void RestoreLiveGrouping(IReadOnlyList<LiveDirty> dirty)
     {
-        if ((Comparer is null || RestoreLiveSort(dirty)) && RestoreLiveGroupedFilters(dirty) && RestoreLiveGroupedMemberships(dirty))
+        // Only this pass's filter removals invalidate grouping debt; older edit debt can still publish.
+        HashSet<long> filteredOut = [];
+        if ((Comparer is null || RestoreLiveSort(dirty)) && RestoreLiveGroupedFilters(dirty, filteredOut) && RestoreLiveGroupedMemberships(dirty, filteredOut))
         {
             return;
         }
@@ -196,12 +198,13 @@ public partial class ListCollectionView
 
     /// <summary>Restores filtering before evaluating dirty group memberships.</summary>
     /// <param name="dirty">The current dirty batch.</param>
+    /// <param name="filteredOut">Receives identities removed by this filtering pass.</param>
     /// <returns>Whether the batch remains current.</returns>
-    private bool RestoreLiveGroupedFilters(IReadOnlyList<LiveDirty> dirty)
+    private bool RestoreLiveGroupedFilters(IReadOnlyList<LiveDirty> dirty, HashSet<long> filteredOut)
     {
         foreach (var change in dirty)
         {
-            if ((change.Modes & LiveModes.Filtering) != 0 && Filter is not null && !RestoreLiveGroupedFilter(change.Item))
+            if ((change.Modes & LiveModes.Filtering) != 0 && Filter is not null && !RestoreLiveGroupedFilter(change.Item, filteredOut))
             {
                 return false;
             }
@@ -212,15 +215,16 @@ public partial class ListCollectionView
 
     /// <summary>Restores dirty group memberships after filtering.</summary>
     /// <param name="dirty">The current dirty batch.</param>
+    /// <param name="filteredOut">Identities removed by this filtering pass.</param>
     /// <returns>Whether the batch remains current.</returns>
-    private bool RestoreLiveGroupedMemberships(IReadOnlyList<LiveDirty> dirty)
+    private bool RestoreLiveGroupedMemberships(IReadOnlyList<LiveDirty> dirty, HashSet<long> filteredOut)
     {
         var version = _projection.Version;
         var liveVersion = _liveVersion;
         List<CollectionViewGrouping.LiveGroupingPlan> abandoned = [];
         foreach (var change in dirty)
         {
-            if ((change.Modes & LiveModes.Grouping) != 0 && !RestoreLiveGroupMembership(change, abandoned))
+            if ((change.Modes & LiveModes.Grouping) != 0 && !RestoreLiveGroupMembership(change, abandoned, filteredOut))
             {
                 return false;
             }
@@ -243,15 +247,16 @@ public partial class ListCollectionView
     /// <summary>Restores each accepted occurrence of a dirty grouped item.</summary>
     /// <param name="change">The grouping debt captured while its occurrences were accepted.</param>
     /// <param name="abandoned">Receives old appearances to remove after all batch additions.</param>
+    /// <param name="filteredOut">Identities removed by this filtering pass.</param>
     /// <returns>Whether the batch remained current.</returns>
-    private bool RestoreLiveGroupMembership(LiveDirty change, List<CollectionViewGrouping.LiveGroupingPlan> abandoned)
+    private bool RestoreLiveGroupMembership(LiveDirty change, List<CollectionViewGrouping.LiveGroupingPlan> abandoned, HashSet<long> filteredOut)
     {
         var version = _projection.Version;
         var liveVersion = _liveVersion;
         var backbone = new List<CollectionViewProjection.Entry>(_grouping.Backbone);
         foreach (var entry in OrderLiveGroupRegistrations(change.Grouping))
         {
-            if (FindSourceOccurrence(entry.Identity) == int.MaxValue)
+            if (FindSourceOccurrence(entry.Identity) == int.MaxValue || filteredOut.Contains(entry.Identity))
             {
                 continue;
             }
@@ -553,8 +558,9 @@ public partial class ListCollectionView
 
     /// <summary>Restores filter membership without reevaluating retained group names.</summary>
     /// <param name="item">The item whose filtering properties changed.</param>
+    /// <param name="filteredOut">Receives identities removed by this filtering pass.</param>
     /// <returns>Whether the batch remained current.</returns>
-    private bool RestoreLiveGroupedFilter(object item)
+    private bool RestoreLiveGroupedFilter(object item, HashSet<long> filteredOut)
     {
         var version = _projection.Version;
         var liveVersion = _liveVersion;
@@ -567,7 +573,7 @@ public partial class ListCollectionView
 
             var included = PassesFilter(entry.Item);
             if (version != _projection.Version || liveVersion != _liveVersion
-                || !ApplyLiveGroupedFilterOccurrence(entry, included, version, liveVersion))
+                || !ApplyLiveGroupedFilterOccurrence(entry, included, version, liveVersion, filteredOut))
             {
                 return false;
             }
@@ -581,8 +587,9 @@ public partial class ListCollectionView
     /// <param name="included">Whether the predicate accepts it.</param>
     /// <param name="version">The captured source generation.</param>
     /// <param name="liveVersion">The captured live generation.</param>
+    /// <param name="filteredOut">Receives identities removed by this filtering pass.</param>
     /// <returns>Whether the proposal remains current.</returns>
-    private bool ApplyLiveGroupedFilterOccurrence(CollectionViewProjection.Entry entry, bool included, long version, long liveVersion)
+    private bool ApplyLiveGroupedFilterOccurrence(CollectionViewProjection.Entry entry, bool included, long version, long liveVersion, HashSet<long>? filteredOut = null)
     {
         var backbone = new List<CollectionViewProjection.Entry>(_grouping.Backbone);
         var index = backbone.FindIndex(candidate => candidate.Identity == entry.Identity);
@@ -593,6 +600,7 @@ public partial class ListCollectionView
 
         if (included)
         {
+            ValidateLiveFilterAdmissionSource();
             index = FindLiveInsertionIndex(backbone, entry);
             if (version != _projection.Version || liveVersion != _liveVersion)
             {
@@ -604,6 +612,7 @@ public partial class ListCollectionView
         else
         {
             backbone.RemoveAt(index);
+            _ = filteredOut?.Add(entry.Identity);
         }
 
         return ApplyLiveGroupOccurrence(entry, backbone, included, version, liveVersion);
@@ -1215,12 +1224,7 @@ public partial class ListCollectionView
         var next = new List<CollectionViewProjection.Entry>(oldEntries);
         if (included)
         {
-            if (Comparer is null)
-            {
-                var source = AllowsCrossThreadChanges ? _shadowCollection : SourceList;
-                _ = source.Count;
-            }
-
+            ValidateLiveFilterAdmissionSource();
             var newIndex = FindLiveInsertionIndex(next, entry);
             if (version != _projection.Version || liveVersion != _liveVersion)
             {
@@ -1237,6 +1241,18 @@ public partial class ListCollectionView
         }
 
         return version == _projection.Version && liveVersion == _liveVersion;
+    }
+
+    /// <summary>Reads the native backing-list count before an unsorted live-filter admission.</summary>
+    private void ValidateLiveFilterAdmissionSource()
+    {
+        if (Comparer is not null)
+        {
+            return;
+        }
+
+        var source = AllowsCrossThreadChanges ? _shadowCollection : SourceList;
+        _ = source.Count;
     }
 
     /// <summary>Finds the current index of a stable occurrence.</summary>

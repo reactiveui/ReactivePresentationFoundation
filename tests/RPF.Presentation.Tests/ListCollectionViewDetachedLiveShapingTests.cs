@@ -11,7 +11,7 @@ namespace RPF.Presentation.Tests;
 
 /// <summary>Checks live item changes after a collection view is detached from its source.</summary>
 [TUnit.Core.Executors.TestExecutor<DispatcherTestExecutor>]
-public sealed class ListCollectionViewDetachedLiveShapingTests
+public sealed partial class ListCollectionViewDetachedLiveShapingTests
 {
     /// <summary>The second value and filtering threshold.</summary>
     private const int SecondValue = 2;

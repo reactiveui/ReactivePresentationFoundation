@@ -46,9 +46,13 @@ unshaped callback and detached-operation exceptions match native probes. Live it
 also remain active after detach. WPF 10.0.13 probes and managed tests cover individual sorting,
 filtering and grouping modes, queued sorting work and a queued insertion, including the different
 registered and unregistered filtering results. A managed lifetime test also checks that these
-retained observations do not root an abandoned detached view. Reentrant parity remains incomplete: combined
-shaping modes, observer-retirement callbacks, silent-source, policy-change and other callback
-combinations need further checks.
+retained observations do not root an abandoned detached view. Combined sorting, filtering and
+grouping with a shared observed property now preserves the covered native filter transitions and
+group notifications before and after detach. Reentrant parity remains incomplete: when observer-removal
+callbacks detach during a live-sorted reset, WPF exposes the old count with current position -1
+during both callbacks; the unregistered case then throws with an empty view, while the registered
+case publishes Reset. RPF's ordering and failure state differ. Separate property paths, silent-source,
+policy-change and other callback combinations need further checks.
 A separate WPF base `CollectionView` probe that detached before
 replaying a queued addition terminated the probe process through an internal invariant; equivalent
 base-view behavior has not been matched.
