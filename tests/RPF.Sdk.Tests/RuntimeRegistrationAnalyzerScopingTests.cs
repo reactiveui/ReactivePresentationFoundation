@@ -10,6 +10,9 @@ namespace RPF.Sdk.Tests;
 /// <summary>Checks selection of the runtime registration generator for source and package consumers.</summary>
 public sealed class RuntimeRegistrationAnalyzerScopingTests
 {
+    /// <summary>The repository-wide MSBuild targets file name.</summary>
+    private const string BuildTargetsFile = "Directory.Build.targets";
+
     /// <summary>Exactly one generator is selected according to the analyzer assets actually delivered by NuGet.</summary>
     /// <param name="packageMode">Whether the package is absent, included, excludes analyzers, or has no analyzer.</param>
     /// <param name="cancellationToken">Cancellation of the test run.</param>
@@ -24,16 +27,15 @@ public sealed class RuntimeRegistrationAnalyzerScopingTests
         var root = Directory.CreateTempSubdirectory("rpf-generator-scope-").FullName;
         try
         {
-            File.Copy(Path.Combine(SourceRoot(), "Directory.Build.targets"), Path.Combine(root, "Directory.Build.targets"));
+            File.Copy(Path.Combine(SourceRoot(), BuildTargetsFile), Path.Combine(root, BuildTargetsFile));
             await File.WriteAllTextAsync(Path.Combine(root, "Directory.Build.props"), "<Project />", cancellationToken);
             var generator = await CreateProjectAsync(root, "src/RPF.Aot.Generators/RPF.Aot.Generators.csproj", string.Empty, cancellationToken);
             var owner = await CreateProjectAsync(root, "build/tasks/SystemWindowsExtensionsOwner/SystemWindowsExtensionsOwner.csproj", string.Empty, cancellationToken);
-            await File.WriteAllTextAsync(Path.Combine(Path.GetDirectoryName(owner)!, "Directory.Build.targets"), "<Project />", cancellationToken);
+            await File.WriteAllTextAsync(Path.Combine(Path.GetDirectoryName(owner)!, BuildTargetsFile), "<Project />", cancellationToken);
             var package = packageMode switch
             {
-                "included" => "<PackageReference Include=\"RPF.WindowsBase.Canonical\" Version=\"1.0.0\" />",
+                "included" or "no-analyzer" => "<PackageReference Include=\"RPF.WindowsBase.Canonical\" Version=\"1.0.0\" />",
                 "excluded" => "<PackageReference Include=\"RPF.WindowsBase.Canonical\" Version=\"1.0.0\" ExcludeAssets=\"analyzers\" />",
-                "no-analyzer" => "<PackageReference Include=\"RPF.WindowsBase.Canonical\" Version=\"1.0.0\" />",
                 _ => string.Empty,
             };
             var consumer = await CreateProjectAsync(root, "Consumer/Consumer.csproj", package, cancellationToken);
@@ -42,7 +44,10 @@ public sealed class RuntimeRegistrationAnalyzerScopingTests
             CreatePackage(feed, packageMode != "no-analyzer");
             var cache = Path.Combine(root, "packages");
             await RunAsync(root, ["restore", consumer, "--source", feed, $"-p:RestorePackagesPath={cache}", "--disable-parallel"], cancellationToken);
-            var output = await RunAsync(root, ["msbuild", consumer, "-nologo", "-target:RPFSelectRuntimeRegistrationGenerator", "-getItem:ProjectReference,ResolvedAnalyzers,Analyzer", $"-p:RestorePackagesPath={cache}"], cancellationToken);
+            var output = await RunAsync(
+                root,
+                ["msbuild", consumer, "-nologo", "-target:RPFSelectRuntimeRegistrationGenerator", "-getItem:ProjectReference,ResolvedAnalyzers,Analyzer", $"-p:RestorePackagesPath={cache}"],
+                cancellationToken);
 
             var sourceReferences = CountReference(output, generator);
             var packageAnalyzers = CountPackageAnalyzers(output);
@@ -72,7 +77,8 @@ public sealed class RuntimeRegistrationAnalyzerScopingTests
     {
         var project = Path.GetFullPath(Path.Combine(root, relativePath));
         _ = Directory.CreateDirectory(Path.GetDirectoryName(project)!);
-        await File.WriteAllTextAsync(project, $"<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><TargetFramework>net11.0</TargetFramework></PropertyGroup><ItemGroup>{items}</ItemGroup></Project>", cancellationToken);
+        var xml = $"<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><TargetFramework>net11.0</TargetFramework></PropertyGroup><ItemGroup>{items}</ItemGroup></Project>";
+        await File.WriteAllTextAsync(project, xml, cancellationToken);
         return project;
     }
 
@@ -84,14 +90,17 @@ public sealed class RuntimeRegistrationAnalyzerScopingTests
         using var archive = ZipFile.Open(Path.Combine(feed, "RPF.WindowsBase.Canonical.1.0.0.nupkg"), ZipArchiveMode.Create);
         using (var writer = new StreamWriter(archive.CreateEntry("RPF.WindowsBase.Canonical.nuspec").Open(), Encoding.UTF8))
         {
-            writer.Write("<package><metadata><id>RPF.WindowsBase.Canonical</id><version>1.0.0</version><authors>RPF</authors><description>Analyzer selection fixture</description></metadata></package>");
+            writer.Write("<package><metadata><id>RPF.WindowsBase.Canonical</id><version>1.0.0</version><authors>RPF</authors>" +
+                "<description>Analyzer selection fixture</description></metadata></package>");
         }
 
-        if (includeAnalyzer)
+        if (!includeAnalyzer)
         {
-            using var stream = archive.CreateEntry("analyzers/dotnet/cs/RPF.Aot.Generators.dll").Open();
-            stream.WriteByte(0);
+            return;
         }
+
+        using var stream = archive.CreateEntry("analyzers/dotnet/cs/RPF.Aot.Generators.dll").Open();
+        stream.WriteByte(0);
     }
 
     /// <summary>Runs dotnet in the isolated root and checks its exit status.</summary>
@@ -147,7 +156,16 @@ public sealed class RuntimeRegistrationAnalyzerScopingTests
         using var document = JsonDocument.Parse(output);
         var items = document.RootElement.GetProperty("Items").GetProperty("ProjectReference");
         var comparison = OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
-        return items.EnumerateArray().Count(item => string.Equals(item.GetProperty("FullPath").GetString(), project, comparison));
+        var count = 0;
+        foreach (var item in items.EnumerateArray())
+        {
+            if (string.Equals(item.GetProperty("FullPath").GetString(), project, comparison))
+            {
+                count++;
+            }
+        }
+
+        return count;
     }
 
     /// <summary>Counts the canonical package's generator among the resolved analyzer items.</summary>
@@ -157,10 +175,18 @@ public sealed class RuntimeRegistrationAnalyzerScopingTests
     {
         using var document = JsonDocument.Parse(output);
         var items = document.RootElement.GetProperty("Items").GetProperty("Analyzer");
-        return items.EnumerateArray().Count(item =>
-            item.TryGetProperty("NuGetPackageId", out var package) &&
-            string.Equals(package.GetString(), "RPF.WindowsBase.Canonical", StringComparison.OrdinalIgnoreCase) &&
-            string.Equals(item.GetProperty("Filename").GetString(), "RPF.Aot.Generators", StringComparison.OrdinalIgnoreCase));
+        var count = 0;
+        foreach (var item in items.EnumerateArray())
+        {
+            if (item.TryGetProperty("NuGetPackageId", out var package) &&
+                string.Equals(package.GetString(), "RPF.WindowsBase.Canonical", StringComparison.OrdinalIgnoreCase) &&
+                string.Equals(item.GetProperty("Filename").GetString(), "RPF.Aot.Generators", StringComparison.OrdinalIgnoreCase))
+            {
+                count++;
+            }
+        }
+
+        return count;
     }
 
     /// <summary>Finds the source root even when test binaries use isolated output directories.</summary>

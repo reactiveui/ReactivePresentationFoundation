@@ -48,7 +48,7 @@ public sealed class ProbeSourceScopingTests
     {
         var directory = Path.Combine(root, name);
         _ = Directory.CreateDirectory(directory);
-        var project = Path.Combine(directory, name + ".csproj");
+        var project = Path.Combine(directory, $"{name}.csproj");
         await File.WriteAllTextAsync(project, "<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><TargetFramework>net10.0</TargetFramework></PropertyGroup></Project>", cancellationToken);
         return project;
     }
@@ -113,7 +113,16 @@ public sealed class ProbeSourceScopingTests
         using var document = JsonDocument.Parse(output);
         var items = document.RootElement.GetProperty("Items").GetProperty("Compile");
         var comparison = OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
-        return items.EnumerateArray().Count(item => string.Equals(item.GetProperty("FullPath").GetString(), probe, comparison));
+        var count = 0;
+        foreach (var item in items.EnumerateArray())
+        {
+            if (string.Equals(item.GetProperty("FullPath").GetString(), probe, comparison))
+            {
+                count++;
+            }
+        }
+
+        return count;
     }
 
     /// <summary>Finds the source root even when test binaries use isolated output directories.</summary>
