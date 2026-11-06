@@ -302,12 +302,18 @@ public partial class ListCollectionView : CollectionView, IComparer, IEditableCo
         var identity = _newItemIdentity;
         var oldPosition = CurrentPosition;
         var wasCurrent = IsCurrentOccurrence(identity);
+        var liveFilterPendingIndex = BeginLiveFilterAddCompletion(identity);
         SetAddItem(false, null);
         (item as IEditableObject)?.EndEdit();
         (item as ISupportInitialize)?.EndInit();
         if (Groups is not null)
         {
             CommitGroupedNew(item, identity, oldPosition, wasCurrent);
+            return;
+        }
+
+        if (TryCommitLiveFilterNew(identity, item, liveFilterPendingIndex))
+        {
             return;
         }
 
@@ -792,7 +798,7 @@ public partial class ListCollectionView : CollectionView, IComparer, IEditableCo
         var projected = new List<CollectionViewProjection.Entry>();
         foreach (var entry in new List<CollectionViewProjection.Entry>(_projection.SourceEntries))
         {
-            if (IsAddingNew && entry.Identity == _newItemIdentity)
+            if ((IsAddingNew && entry.Identity == _newItemIdentity) || IsExcludedLiveFilterAdd(entry.Identity))
             {
                 continue;
             }

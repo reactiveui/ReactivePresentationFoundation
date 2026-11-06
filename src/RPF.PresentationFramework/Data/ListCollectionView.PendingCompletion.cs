@@ -429,6 +429,7 @@ public partial class ListCollectionView
     /// <param name="oldCount">The count before removal.</param>
     private void PublishPendingCompletionRemoveChange(object? item, int index, int oldCount)
     {
+        var version = _projection.Version;
         var currency = new PendingCompletionCurrency(this);
         var removedCurrent = index == CurrentPosition;
         if (index < CurrentPosition)
@@ -443,9 +444,19 @@ public partial class ListCollectionView
             OnPropertyChanged(new(nameof(IsEmpty)));
         }
 
-        if (removedCurrent)
+        if (!IsSourceVersionCurrent(version))
         {
-            RepairPendingDeletedCurrency(index, _projection.Version);
+            return;
+        }
+
+        if (removedCurrent && ReferenceEquals(currency.Item, CurrentItem))
+        {
+            RepairPendingDeletedCurrency(index, version);
+        }
+
+        if (!IsSourceVersionCurrent(version))
+        {
+            return;
         }
 
         PublishPendingCompletionCurrency(currency);

@@ -37,7 +37,7 @@ public partial class ListCollectionView
             return;
         }
 
-        if (UsesUngroupedLiveSort)
+        if (UsesUngroupedLiveSort || UsesUngroupedLiveFilter)
         {
             CompletePendingSourceAdmission(args);
         }

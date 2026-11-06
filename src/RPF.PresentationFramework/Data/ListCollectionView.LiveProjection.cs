@@ -803,6 +803,7 @@ public partial class ListCollectionView
             return;
         }
 
+        _excludedLiveFilterAdds.Clear();
         var version = _projection.Version;
         var entries = CreateProjection();
         if (!IsSourceVersionCurrent(version))
@@ -1211,7 +1212,7 @@ public partial class ListCollectionView
         var liveVersion = _liveVersion;
         foreach (var entry in new List<CollectionViewProjection.Entry>(_projection.SourceEntries))
         {
-            if (!ReferenceEquals(entry.Item, item) || (IsAddingNew && entry.Identity == _newItemIdentity))
+            if (!ReferenceEquals(entry.Item, item) || (IsAddingNew && entry.Identity == _newItemIdentity) || IsExcludedLiveFilterAdd(entry.Identity))
             {
                 continue;
             }

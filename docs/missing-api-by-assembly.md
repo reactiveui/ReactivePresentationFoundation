@@ -65,6 +65,13 @@ filter-only pending resets, filtered replacements, unpositioned notifications, c
 source indexing or observer attachment, and nested reset during equal-item cancellation remain
 unverified or incomplete. Separate property paths, notifications after a failed retirement,
 silent-source, policy-change and other callback combinations need further checks.
+For ungrouped live-filter-only add transactions, the pending occurrence is unobserved while an
+existing duplicate reference retains its observer. A passing commit is observed; a rejected commit
+remains unobserved across covered unrelated source changes until refresh or live configuration
+rebuild. WPF probes and managed tests cover callback-visible commit state, removal and currency
+order, changed pending values, source-index validation and the tested duplicate cases. Silent
+sources, reentrant cancellation and other transaction callback combinations remain unverified;
+native probes also show that filtered-out observers can survive a pending source reset.
 A separate WPF base `CollectionView` probe that detached before
 replaying a queued addition terminated the probe process through an internal invariant; equivalent
 base-view behavior has not been matched.
