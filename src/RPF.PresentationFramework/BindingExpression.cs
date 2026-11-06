@@ -558,7 +558,7 @@ public sealed partial class BindingExpression : BindingExpressionBase
         RetainRecoveredGetterTargetEdit(value);
         _lastTransferredTargetValue = value;
         _hasTransferredTargetValue = true;
-        _pendingFailedVisualActivation = false;
+        _pendingFailedVisualActivation = _retainsDeferredTargetPublication;
         _hasSourceOnlyActivationValue = false;
         _needsValidation = true;
         _isDirty = true;
@@ -1397,7 +1397,7 @@ public sealed partial class BindingExpression : BindingExpressionBase
             if (expression._initialTargetPublication is { } publication && expression.TargetProperty is { } property &&
                 ReferenceEquals(expression.Target.GetTargetPublicationIdentity(property), publication))
             {
-                expression._pendingFailedVisualActivation = false;
+                expression._pendingFailedVisualActivation = expression._retainsDeferredTargetPublication;
                 if (expression._sourceOnlyActivationScope is { } activation)
                 {
                     activation.Hide(activation.Request);

@@ -13,8 +13,11 @@ public sealed partial class BindingExpression
     /// <summary>Tracks an initial getter failure that has not yet produced a successful source read.</summary>
     private bool _failedGetterAwaitingRead;
 
-    /// <summary>Tracks a null fallback that the target value type cannot accept.</summary>
-    private bool _pendingInvalidNullFallback;
+    /// <summary>Tracks an initial getter fallback that has not yet been evaluated.</summary>
+    private bool _pendingGetterFallback;
+
+    /// <summary>Tracks a failed expression whose later target transfers remain deferred.</summary>
+    private bool _retainsDeferredTargetPublication;
 
     /// <summary>Tracks an owned visual attachment whose initial source write failed critically.</summary>
     private bool _retainsFailedVisualAttachment;
@@ -26,16 +29,11 @@ public sealed partial class BindingExpression
     internal bool RetainsFailedVisualAttachment => _retainsFailedVisualAttachment && !IsDetached;
 
     /// <inheritdoc/>
-    internal override IDisposable? BeginTargetInvalidation(object publicationIdentity)
+    internal override IDisposable? BeginTargetInvalidation(object publicationIdentity, bool prepared)
     {
-        if (!_pendingFailedVisualActivation)
+        if (!_pendingFailedVisualActivation && !prepared)
         {
             return null;
-        }
-
-        if (_pendingInvalidNullFallback)
-        {
-            _ = ResolveSourceOnlyActivationValue();
         }
 
         var scope = new InitialTargetPublicationScope(this, _initialTargetPublication);
@@ -44,7 +42,26 @@ public sealed partial class BindingExpression
     }
 
     /// <inheritdoc/>
-    internal override void CompleteTargetInvalidation() => _pendingFailedVisualActivation = false;
+    internal override void CompleteTargetInvalidation()
+    {
+        _pendingFailedVisualActivation = _retainsDeferredTargetPublication && !IsDetached;
+        _pendingGetterFallback = false;
+    }
+
+    /// <inheritdoc/>
+    internal override bool TryPrepareTargetInvalidation(out object? value, out object? previous)
+    {
+        if (!_pendingFailedVisualActivation || !_pendingGetterFallback || TargetProperty is not { } property)
+        {
+            value = null;
+            previous = null;
+            return false;
+        }
+
+        previous = Target.GetValue(property);
+        value = ResolveSourceOnlyActivationValue();
+        return true;
+    }
 
     /// <summary>Gets the pending metadata default while the attachment still owns the target value.</summary>
     /// <param name="property">The target property being read.</param>
@@ -104,26 +121,20 @@ public sealed partial class BindingExpression
             return;
         }
 
-        var invalidNullFallback = ParentBinding.FallbackValue is null && !property.IsValidValue(null);
-        var fallback = invalidNullFallback ? null : ResolveSourceOnlyActivationValue();
-        if (IsDetached || !ReferenceEquals(Target.ReadProjectedLocalExpression(property), this))
-        {
-            return;
-        }
-
         _retainsFailedVisualAttachment = true;
+        _retainsDeferredTargetPublication = true;
         _failedGetterAwaitingRead = true;
-        _pendingInvalidNullFallback = invalidNullFallback;
+        _pendingGetterFallback = true;
         if (revision == CaptureValueRequestState().EffectiveRevision)
         {
-            _pendingFailedVisualActivation = Target.CachePendingExpressionValue(property, fallback, this, request, initialDefault: true);
+            _pendingFailedVisualActivation = Target.CachePendingExpressionValue(property, DependencyProperty.UnsetValue, this, request, initialDefault: true);
         }
         else
         {
-            var value = _mode == BindingMode.TwoWay ? Target.GetValue(property) : fallback;
+            var value = _mode == BindingMode.TwoWay ? Target.GetValue(property) : DependencyProperty.UnsetValue;
             var currentRequest = BeginValueRequest();
             _pendingFailedVisualActivation = Target.CachePendingExpressionValue(property, value, this, currentRequest, initialDefault: false);
-            _pendingInvalidNullFallback &= _mode != BindingMode.TwoWay;
+            _pendingGetterFallback = _mode != BindingMode.TwoWay;
         }
 
         RefreshBindingGroupMembership();
@@ -150,7 +161,7 @@ public sealed partial class BindingExpression
             return true;
         }
 
-        _pendingInvalidNullFallback = false;
+        _pendingGetterFallback = false;
         return true;
     }
 
@@ -261,6 +272,7 @@ public sealed partial class BindingExpression
         }
 
         _retainsFailedVisualAttachment = true;
+        _retainsDeferredTargetPublication = true;
         if (revision != CaptureValueRequestState().EffectiveRevision)
         {
             var retainedState = CaptureValueRequestState();
@@ -268,7 +280,7 @@ public sealed partial class BindingExpression
             if (retainedState == CaptureValueRequestState() && !IsDetached && ReferenceEquals(Target.ReadProjectedLocalExpression(property), this))
             {
                 var retainedRequest = BeginValueRequest();
-                _ = Target.CachePendingExpressionValue(property, retainedValue, this, retainedRequest, initialDefault: false);
+                _pendingFailedVisualActivation = Target.CachePendingExpressionValue(property, retainedValue, this, retainedRequest, initialDefault: false);
             }
 
             return;
@@ -294,7 +306,7 @@ public sealed partial class BindingExpression
         }
 
         _failedGetterAwaitingRead = false;
-        _pendingInvalidNullFallback = false;
+        _pendingGetterFallback = false;
         if (_mode != BindingMode.OneWayToSource)
         {
             return true;

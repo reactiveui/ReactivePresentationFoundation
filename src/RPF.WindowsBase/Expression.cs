@@ -86,10 +86,22 @@ public class Expression
     /// <returns>An optional scope lasting through publication.</returns>
     internal virtual IDisposable? BeginPreparedTargetPublication(object? value, object publicationIdentity) => null;
 
+    /// <summary>Prepares a pending expression value and its previous effective history for invalidation.</summary>
+    /// <param name="value">The prepared raw value, if one is required.</param>
+    /// <param name="previous">The effective value captured before preparation callbacks.</param>
+    /// <returns>Whether invalidation should publish the prepared value.</returns>
+    internal virtual bool TryPrepareTargetInvalidation(out object? value, out object? previous)
+    {
+        value = null;
+        previous = null;
+        return false;
+    }
+
     /// <summary>Scopes invalidation of a pending target value.</summary>
     /// <param name="publicationIdentity">The exact invalidation publication.</param>
+    /// <param name="prepared">Whether a value was prepared before callbacks reentered.</param>
     /// <returns>The optional expression-owned scope.</returns>
-    internal virtual IDisposable? BeginTargetInvalidation(object publicationIdentity) => null;
+    internal virtual IDisposable? BeginTargetInvalidation(object publicationIdentity, bool prepared) => null;
 
     /// <summary>Completes a successful target invalidation.</summary>
     internal virtual void CompleteTargetInvalidation() { }

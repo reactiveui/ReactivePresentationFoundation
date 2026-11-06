@@ -22,8 +22,43 @@ public sealed class BindingOneWayToSourceInitialFailureTests
     /// <summary>The source value returned by a target refresh.</summary>
     private const string SourceValue = "source";
 
+    /// <summary>A later source value.</summary>
+    private const string LaterSourceValue = "later";
+
     /// <summary>The number of changes after publication and clearing.</summary>
     private const int PublishedAndClearedChanges = 2;
+
+    /// <summary>Subsequent explicit target updates remain deferred after a critical initial setter failure.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task InitialSetterFailureKeepsLaterTargetUpdatesDeferred()
+    {
+        var target = new ObservedContentControl();
+        var source = new ThrowingSource();
+        var binding = new Binding(nameof(ThrowingSource.Value))
+        {
+            Source = source,
+            Mode = BindingMode.OneWayToSource,
+            UpdateSourceTrigger = UpdateSourceTrigger.PropertyChanged,
+            FallbackValue = Fallback,
+        };
+        await Assert.That(() => BindingOperations.SetBinding(target, ContentControl.ContentProperty, binding)).Throws<SecurityException>();
+        var expression = BindingOperations.GetBindingExpression(target, ContentControl.ContentProperty)!;
+        source.ThrowOnWrite = false;
+        target.InvalidateProperty(ContentControl.ContentProperty);
+        expression.UpdateTarget();
+        await Assert.That(target.Content).IsEqualTo(Fallback);
+        target.InvalidateProperty(ContentControl.ContentProperty);
+        await Assert.That(target.Content).IsEqualTo(SourceValue);
+        target.SetCurrentValue(ContentControl.ContentProperty, "edited");
+        source.ReadValue = LaterSourceValue;
+
+        expression.UpdateTarget();
+
+        await Assert.That(target.Content).IsEqualTo("edited");
+        target.InvalidateProperty(ContentControl.ContentProperty);
+        await Assert.That(target.Content).IsEqualTo(LaterSourceValue);
+    }
 
     /// <summary>Failed activation keeps the expression and publishes its cached value only on invalidation.</summary>
     /// <param name="refresh">Whether to read the source before invalidation.</param>
@@ -283,13 +318,16 @@ public sealed class BindingOneWayToSourceInitialFailureTests
         /// <summary>Gets or sets a callback invoked inside a source setter.</summary>
         public Action? DuringWrite { get; set; }
 
+        /// <summary>Gets or sets the value returned by the source getter.</summary>
+        public string ReadValue { get; set; } = SourceValue;
+
         /// <summary>Gets or sets the source value; the setter throws a critical exception.</summary>
         public string Value
         {
             get
             {
                 ReadCount++;
-                return SourceValue;
+                return ReadValue;
             }
 
             set

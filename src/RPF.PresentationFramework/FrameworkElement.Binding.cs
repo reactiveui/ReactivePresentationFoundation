@@ -38,6 +38,17 @@ public partial class FrameworkElement
         (_bindings.GetValueOrDefault(property) is { IsTemplate: false } binding ? binding : null);
 
     /// <inheritdoc/>
+    internal override void AcceptPreparedExpressionIdentity(DependencyProperty property, Expression expression)
+    {
+        if (expression is not Data.BindingExpressionBase binding || !ReferenceEquals(binding.Target, this) || !ReferenceEquals(binding.TargetProperty, property))
+        {
+            return;
+        }
+
+        _bindings[property] = binding;
+    }
+
+    /// <inheritdoc/>
     internal override Dictionary<DependencyProperty, Expression>? CaptureProjectedLocalExpressions()
     {
         Dictionary<DependencyProperty, Expression>? expressions = null;
