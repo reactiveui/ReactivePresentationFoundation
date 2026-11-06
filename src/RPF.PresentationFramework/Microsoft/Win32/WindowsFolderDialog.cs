@@ -24,6 +24,9 @@ internal static unsafe class WindowsFolderDialog
     /// <summary>STA initialization with obsolete OLE 1 DDE disabled.</summary>
     private const uint ApartmentFlags = 6;
 
+    /// <summary>The caller already uses a different COM apartment model.</summary>
+    private const int ChangedApartmentMode = unchecked((int)0x80010106);
+
     /// <summary>The IFileDialog.SetDefaultFolder virtual method slot.</summary>
     private const int SetDefaultFolderSlot = 11;
 
@@ -54,14 +57,13 @@ internal static unsafe class WindowsFolderDialog
     /// <returns>Whether the user accepted the selection.</returns>
     internal static bool Show(OpenFolderDialog model, nint owner = 0)
     {
-        // COINIT_APARTMENTTHREADED | COINIT_DISABLE_OLE1DDE. An already initialized
-        // MTA fails with RPC_E_CHANGED_MODE rather than moving callbacks to another thread.
-        Marshal.ThrowExceptionForHR(NativeMethods.InitializeCom(0, ApartmentFlags));
+        var initialized = InitializeApartment();
         nint dialog = 0;
-        var callbacks = new WindowsFolderDialogCallbackState();
+        WindowsFolderDialogCallbackState callbacks;
         bool accepted;
         try
         {
+            callbacks = new();
             var classId = new Guid("dc1c5a9c-e88a-4dde-a5a1-60f82a20aef7");
             var interfaceId = FileOpenDialogId;
             Marshal.ThrowExceptionForHR(NativeMethods.CreateInstance(in classId, 0, 1, in interfaceId, out dialog));
@@ -71,7 +73,10 @@ internal static unsafe class WindowsFolderDialog
         finally
         {
             Release(dialog);
-            NativeMethods.UninitializeCom();
+            if (initialized)
+            {
+                NativeMethods.UninitializeCom();
+            }
         }
 
         callbacks.Error?.Throw();
@@ -158,9 +163,23 @@ internal static unsafe class WindowsFolderDialog
         throw error;
     }
 
-    /// <summary>Reads the items from the queried open-dialog interface.</summary>
-    /// <param name="dialog">The borrowed IFileOpenDialog pointer.</param>
-    /// <returns>The absolute parsing names.</returns>
+    /// <summary>Initializes COM unless the caller already has a different apartment model.</summary>
+    /// <returns>Whether this call requires a matching uninitialization.</returns>
+    private static bool InitializeApartment()
+    {
+        var result = NativeMethods.InitializeCom(0, ApartmentFlags);
+        if (result == ChangedApartmentMode)
+        {
+            return false;
+        }
+
+        Marshal.ThrowExceptionForHR(result);
+        return true;
+    }
+
+    /// <summary>Reads all Shell results from the open-dialog interface.</summary>
+    /// <param name="dialog">The borrowed open-dialog interface.</param>
+    /// <returns>The selected parsing names.</returns>
     private static string[] ReadOpenResults(nint dialog)
     {
         nint items = 0;
