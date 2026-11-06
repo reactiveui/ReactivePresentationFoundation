@@ -192,6 +192,43 @@ public partial class DependencyObject
             return;
         }
 
+        var invalidatedExpression = GetInvalidatedExpression(property, invalidate);
+        using var pendingInvalidation = invalidatedExpression?.BeginTargetInvalidation(phase);
+        SetAdmittedValueCore(property, value, current, recoerce, validate, invalidate, phase);
+        CompleteInvalidatedExpression(property, phase, invalidatedExpression);
+    }
+
+    /// <summary>Gets the target expression for an explicit invalidation.</summary>
+    /// <param name="property">The target property.</param>
+    /// <param name="invalidate">Whether this is an explicit invalidation.</param>
+    /// <returns>The owned expression, if applicable.</returns>
+    private Expression? GetInvalidatedExpression(DependencyProperty property, bool invalidate) =>
+        invalidate ? ReadProjectedLocalExpression(property) : null;
+
+    /// <summary>Completes the invalidation only while the original phase remains current.</summary>
+    /// <param name="property">The target property.</param>
+    /// <param name="phase">The exact publication phase.</param>
+    /// <param name="expression">The captured expression.</param>
+    private void CompleteInvalidatedExpression(DependencyProperty property, ValuePublicationPhase phase, Expression? expression)
+    {
+        if (!phase.IsCurrent(this, property))
+        {
+            return;
+        }
+
+        expression?.CompleteTargetInvalidation();
+    }
+
+    /// <summary>Prepares and publishes one admitted value candidate.</summary>
+    /// <param name="property">The target property.</param>
+    /// <param name="value">The proposed value.</param>
+    /// <param name="current">Whether the proposal modifies the current value.</param>
+    /// <param name="recoerce">Whether the value should be recoerced.</param>
+    /// <param name="validate">Whether the current input needs validation.</param>
+    /// <param name="invalidate">Whether the current input is invalidated.</param>
+    /// <param name="phase">The admitted publication phase.</param>
+    private void SetAdmittedValueCore(DependencyProperty property, object? value, bool current, bool recoerce, bool validate, bool invalidate, ValuePublicationPhase phase)
+    {
         var candidate = new EffectiveValueCandidate(current, value)
         {
             BaseReference = recoerce ? ReadCurrentValueModifier(property)?.Coerced?.BaseReference : null,

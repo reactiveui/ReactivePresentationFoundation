@@ -259,7 +259,7 @@ public sealed partial class BindingValidationTests
         await Assert.That(suppressedExpression.IsDirty).IsFalse();
         await Assert.That(filteredExpression.ValidationError).IsNotNull();
         await Assert.That(filteredExpression.ValidationError!.ErrorContent).IsEqualTo("filter-only: rejected by model");
-        await Assert.That(() => criticalExpression.UpdateSource()).Throws<TargetInvocationException>();
+        await Assert.That(() => criticalExpression.UpdateSource()).Throws<SecurityException>();
         await Assert.That(criticalTarget.Text).IsEqualTo(InitialValue);
         await Assert.That(criticalExpression.HasError).IsFalse();
         await Assert.That(criticalExpression.IsDirty).IsFalse();

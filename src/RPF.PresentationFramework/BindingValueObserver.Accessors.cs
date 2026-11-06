@@ -61,7 +61,8 @@ internal sealed partial class BindingValueObserver
     /// <param name="accessor">The exact resolved accessor.</param>
     /// <param name="owner">The runtime owner.</param>
     /// <param name="value">The source value.</param>
-    private static void SetAccessorValue(object accessor, object owner, object? value)
+    /// <param name="direct">Whether WPF uses a direct named CLR property setter.</param>
+    private static void SetAccessorValue(object accessor, object owner, object? value, bool direct)
     {
         if (accessor is DependencyProperty dependency)
         {
@@ -71,7 +72,7 @@ internal sealed partial class BindingValueObserver
 
         if (accessor is Reflection.PropertyInfo property)
         {
-            property.SetValue(owner, value);
+            property.SetValue(owner, value, direct ? Reflection.BindingFlags.DoNotWrapExceptions : Reflection.BindingFlags.Default, null, null, null);
             return;
         }
 

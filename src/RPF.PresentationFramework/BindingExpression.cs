@@ -477,9 +477,7 @@ public sealed partial class BindingExpression : BindingExpressionBase
     /// <returns>The scope suppressing a duplicate post-commit transfer.</returns>
     internal IDisposable? BeginSourceOnlyTargetProposal(object? value, object publicationIdentity)
     {
-        if (_mode != BindingMode.OneWayToSource || _trigger != UpdateSourceTrigger.PropertyChanged ||
-            IsDetached || _transferringTarget || (_updating && _sourceOnlyActivationScope is null) || !IsPriorityActive ||
-            (BindingGroup is not null && ParentBinding.UpdateSourceTrigger == UpdateSourceTrigger.Default))
+        if (!CanPrepareSourceOnlyTargetProposal())
         {
             return null;
         }
@@ -565,6 +563,7 @@ public sealed partial class BindingExpression : BindingExpressionBase
 
         _lastTransferredTargetValue = value;
         _hasTransferredTargetValue = true;
+        _pendingFailedSourceOnlyActivation = false;
         _hasSourceOnlyActivationValue = false;
         _needsValidation = true;
         _isDirty = true;
@@ -1401,6 +1400,7 @@ public sealed partial class BindingExpression : BindingExpressionBase
             if (expression._initialTargetPublication is { } publication && expression.TargetProperty is { } property &&
                 ReferenceEquals(expression.Target.GetTargetPublicationIdentity(property), publication))
             {
+                expression._pendingFailedSourceOnlyActivation = false;
                 if (expression._sourceOnlyActivationScope is { } activation)
                 {
                     activation.Hide(activation.Request);

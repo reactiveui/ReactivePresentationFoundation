@@ -267,6 +267,12 @@ public partial class FrameworkElement
         }
         catch (Exception exception)
         {
+            if (expression is Data.BindingExpression { RetainsFailedVisualAttachment: true } &&
+                ReferenceEquals(_bindings.GetValueOrDefault(property), expression))
+            {
+                throw;
+            }
+
             if (ReferenceEquals(_bindings.GetValueOrDefault(property), expression))
             {
                 _ = _bindings.Remove(property);

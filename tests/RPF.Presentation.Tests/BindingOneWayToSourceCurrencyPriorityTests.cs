@@ -1,7 +1,6 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
-using System.Reflection;
 using System.Security;
 using System.Windows.Documents;
 
@@ -228,11 +227,10 @@ public sealed class BindingOneWayToSourceCurrencyPriorityTests
         target.SetCurrentValue(PlainValueProperty, EditedValue);
         var observedDuringWrite = source.TargetDuringWrite;
         source.ThrowSecurity = true;
-        var failure = await Assert.That(() => target.SetCurrentValue(PlainValueProperty, SecondValue)).Throws<TargetInvocationException>();
+        await Assert.That(() => target.SetCurrentValue(PlainValueProperty, SecondValue)).Throws<SecurityException>();
 
         await Assert.That(observedDuringWrite).IsEqualTo(FallbackValue);
         await Assert.That(source.StoredValue).IsEqualTo(EditedValue);
-        await Assert.That(failure!.InnerException).IsTypeOf<SecurityException>();
         await Assert.That(target.GetValue(PlainValueProperty)).IsEqualTo(EditedValue);
         await Assert.That(expression.Status).IsEqualTo(BindingStatus.Active);
     }
@@ -254,12 +252,11 @@ public sealed class BindingOneWayToSourceCurrencyPriorityTests
         });
 
         source.ThrowSecurity = true;
-        var failure = await Assert.That(() => target.SetCurrentValue(TextBox.TextProperty, EditedValue)).Throws<TargetInvocationException>();
+        await Assert.That(() => target.SetCurrentValue(TextBox.TextProperty, EditedValue)).Throws<SecurityException>();
         var afterFailure = target.Text;
         source.ThrowSecurity = false;
         target.SetCurrentValue(TextBox.TextProperty, EditedValue);
 
-        await Assert.That(failure!.InnerException).IsTypeOf<SecurityException>();
         await Assert.That(afterFailure).IsEqualTo(FallbackValue);
         await Assert.That(source.TargetDuringWrite).IsEqualTo(FallbackValue);
         await Assert.That(source.StoredValue).IsEqualTo(EditedValue);

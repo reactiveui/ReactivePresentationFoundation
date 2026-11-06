@@ -299,7 +299,8 @@ internal sealed partial class BindingValueObserver : IDisposable
             return;
         }
 
-        SetAccessorValue(_leaf, _owner, value);
+        var direct = _owner is not INotifyPropertyChanged && ResolveParameterAccessor(_segments.Length - 1) is not Reflection.PropertyInfo;
+        SetAccessorValue(_leaf, _owner, value, direct);
     }
 
     /// <summary>Attempts one owned release while retaining the first exception.</summary>

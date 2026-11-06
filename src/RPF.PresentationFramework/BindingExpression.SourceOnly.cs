@@ -7,6 +7,34 @@ namespace System.Windows.Data;
 /// <summary>Projects source-only attachment values without prematurely publishing them.</summary>
 public sealed partial class BindingExpression
 {
+    /// <summary>Tracks an initial source-only transfer whose visible default is awaiting invalidation.</summary>
+    private bool _pendingFailedSourceOnlyActivation;
+
+    /// <summary>Tracks an owned visual attachment whose initial source write failed critically.</summary>
+    private bool _retainsFailedVisualAttachment;
+
+    /// <summary>Tracks whether the current source update failed in the source setter.</summary>
+    private bool _criticalSourceSetterFailure;
+
+    /// <summary>Gets whether a failed initial transfer retains this visual binding.</summary>
+    internal bool RetainsFailedVisualAttachment => _retainsFailedVisualAttachment && !IsDetached;
+
+    /// <inheritdoc/>
+    internal override IDisposable? BeginTargetInvalidation(object publicationIdentity)
+    {
+        if (!_pendingFailedSourceOnlyActivation)
+        {
+            return null;
+        }
+
+        var scope = new InitialTargetPublicationScope(this, _initialTargetPublication);
+        _initialTargetPublication = publicationIdentity;
+        return scope;
+    }
+
+    /// <inheritdoc/>
+    internal override void CompleteTargetInvalidation() => _pendingFailedSourceOnlyActivation = false;
+
     /// <summary>Gets the pending metadata default while the attachment still owns the target value.</summary>
     /// <param name="property">The target property being read.</param>
     /// <param name="value">The provisional value, when available.</param>
@@ -24,6 +52,13 @@ public sealed partial class BindingExpression
         value = null;
         return false;
     }
+
+    /// <summary>Checks whether a target proposal may update its source before publication.</summary>
+    /// <returns>Whether source-only proposal processing is active.</returns>
+    private bool CanPrepareSourceOnlyTargetProposal() =>
+        _mode == BindingMode.OneWayToSource && _trigger == UpdateSourceTrigger.PropertyChanged &&
+        !IsDetached && !_transferringTarget && (!_updating || _sourceOnlyActivationScope is not null) && IsPriorityActive &&
+        !(BindingGroup is not null && ParentBinding.UpdateSourceTrigger == UpdateSourceTrigger.Default);
 
     /// <summary>Writes the activation value and publishes it on initial attachment.</summary>
     /// <param name="request">The current value request.</param>
@@ -61,7 +96,17 @@ public sealed partial class BindingExpression
         var property = !initialized && _priorityOwner is null ? TargetProperty : null;
         var previous = property is null ? null : Target.CaptureExpressionPublicationPrevious(property);
         var revision = CaptureValueRequestState().EffectiveRevision;
-        UpdateSource();
+        _criticalSourceSetterFailure = false;
+        try
+        {
+            UpdateSource();
+        }
+        catch (Exception exception) when (_criticalSourceSetterFailure && IsCriticalException(exception))
+        {
+            RetainFailedSourceOnlyActivation(property, activationValue, request, revision);
+            throw;
+        }
+
         if (PublishReenteredSourceOnlyActivation(property, previous, revision, request))
         {
             return;
@@ -73,6 +118,57 @@ public sealed partial class BindingExpression
         }
 
         PublishSourceOnlyActivation(TargetProperty!, activationValue, request);
+    }
+
+    /// <summary>Retains the uncommitted visual expression after its initial critical source failure.</summary>
+    /// <param name="property">The initial target identity, if applicable.</param>
+    /// <param name="value">The cached initial expression value.</param>
+    /// <param name="request">The attachment authority.</param>
+    /// <param name="revision">The target revision before entering the setter.</param>
+    private void RetainFailedSourceOnlyActivation(DependencyProperty? property, object? value, ulong request, ulong revision)
+    {
+        if (property is null || UsesRawLocalStorage || _template || IsDetached ||
+            !ReferenceEquals(Target.ReadProjectedLocalExpression(property), this))
+        {
+            return;
+        }
+
+        _retainsFailedVisualAttachment = true;
+        if (revision != CaptureValueRequestState().EffectiveRevision)
+        {
+            var retainedState = CaptureValueRequestState();
+            var retainedValue = Target.GetValue(property);
+            if (retainedState == CaptureValueRequestState() && !IsDetached && ReferenceEquals(Target.ReadProjectedLocalExpression(property), this))
+            {
+                var retainedRequest = BeginValueRequest();
+                _ = Target.CachePendingExpressionValue(property, retainedValue, this, retainedRequest, initialDefault: false);
+            }
+
+            return;
+        }
+
+        _pendingFailedSourceOnlyActivation = Target.CachePendingExpressionValue(property, value, this, request, initialDefault: true);
+    }
+
+    /// <summary>Caches an explicit target refresh while its initial effective publication remains pending.</summary>
+    /// <param name="value">The converted target proposal.</param>
+    /// <param name="request">The active transfer request.</param>
+    /// <returns>Whether the pending lifetime handled this proposal.</returns>
+    private bool CacheFailedSourceOnlyTargetValue(object? value, ulong request)
+    {
+        if (!_pendingFailedSourceOnlyActivation || TargetProperty is not { } property)
+        {
+            return false;
+        }
+
+        if (!Target.CachePendingExpressionValue(property, value, this, request, initialDefault: false))
+        {
+            return true;
+        }
+
+        _sourceOnlyActivationValue = value;
+        _hasSourceOnlyActivationValue = true;
+        return true;
     }
 
     /// <summary>Checks whether the initial source-only target publication is still authoritative.</summary>

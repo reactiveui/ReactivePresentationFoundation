@@ -86,6 +86,14 @@ public class Expression
     /// <returns>An optional scope lasting through publication.</returns>
     internal virtual IDisposable? BeginPreparedTargetPublication(object? value, object publicationIdentity) => null;
 
+    /// <summary>Scopes invalidation of a pending target value.</summary>
+    /// <param name="publicationIdentity">The exact invalidation publication.</param>
+    /// <returns>The optional expression-owned scope.</returns>
+    internal virtual IDisposable? BeginTargetInvalidation(object publicationIdentity) => null;
+
+    /// <summary>Completes a successful target invalidation.</summary>
+    internal virtual void CompleteTargetInvalidation() { }
+
     /// <summary>Validates library-specific target metadata within the admission phase.</summary>
     internal virtual void ValidateLocalTarget() { }
 

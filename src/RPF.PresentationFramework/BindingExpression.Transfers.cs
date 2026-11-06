@@ -232,6 +232,7 @@ public sealed partial class BindingExpression
         try
         {
             _source.SetValue(value);
+            _criticalSourceSetterFailure = false;
             return true;
         }
         catch (Exception exception) when (!IsCriticalException(exception))
@@ -243,6 +244,11 @@ public sealed partial class BindingExpression
             }
 
             return false;
+        }
+        catch
+        {
+            _criticalSourceSetterFailure = true;
+            throw;
         }
     }
 
@@ -373,6 +379,11 @@ public sealed partial class BindingExpression
         RecordTargetTransferStatus(hasPathError, sourceValue, convertedValue, value, request, priorityRequest);
 
         if (!AcceptPriorityTargetValue(value, sourceValue, request, skipUnchanged, priorityRequest) || !CanPublishTargetValue(request, value))
+        {
+            return;
+        }
+
+        if (CacheFailedSourceOnlyTargetValue(value, request))
         {
             return;
         }
