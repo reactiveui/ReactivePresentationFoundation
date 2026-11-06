@@ -114,6 +114,11 @@ public sealed partial class FileDialogNativeTests
     /// <returns>The asynchronous assertions.</returns>
     private static Task ExecuteSelectedNativeScenarios()
     {
+        if (Environment.GetEnvironmentVariable("RPF_FOLDER_STALE_SELECTION_FOCUSED_TESTS") == "1")
+        {
+            return Task.WhenAll(VerifyStaleFolderSelection(), VerifyStaleFolderSelectionControls());
+        }
+
         if (Environment.GetEnvironmentVariable("RPF_ROOT_NETWORK_FOCUSED_TESTS") == "1")
         {
             return VerifyFocusedRootNetwork();
@@ -241,6 +246,8 @@ public sealed partial class FileDialogNativeTests
             // Folder dialogs must run before application owner cleanup shuts down this dispatcher.
             folderTests = Task.WhenAll(
                 VerifyFolderDialogs(),
+                VerifyStaleFolderSelection(),
+                VerifyStaleFolderSelectionControls(),
                 VerifyFolderRowActivation(),
                 VerifyFocusedFolderFailure(),
                 VerifyFocusedPendingAcceptance(),

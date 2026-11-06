@@ -56,6 +56,9 @@ internal sealed class GtkFolderNameEntry
     /// <summary>The last child reflected in the name entry.</summary>
     private List<string>? _lastSelected;
 
+    /// <summary>The last local selection from the folder just left.</summary>
+    private List<string>? _previousFolderSelection;
+
     /// <summary>The last folder reported by GTK.</summary>
     private string? _currentFolder;
 
@@ -115,8 +118,21 @@ internal sealed class GtkFolderNameEntry
     /// <summary>Gets the generation changed by edits, native selection and navigation.</summary>
     internal long Revision { get; private set; }
 
-    /// <summary>Gets the chooser-owned extra widget containing the folder-name entry.</summary>
-    internal nint Widget => _content;
+    /// <summary>Finds the file chooser widget that owns the extra widget.</summary>
+    /// <returns>The borrowed chooser widget, or zero if it is unavailable.</returns>
+    internal nint FindChooserWidget()
+    {
+        var type = NativeMethods.GetFileChooserWidgetType();
+        for (var widget = _content; widget != 0; widget = NativeMethods.GetStartupParent(widget))
+        {
+            if (NativeMethods.IsInstanceOf(widget, type) != 0)
+            {
+                return widget;
+            }
+        }
+
+        return 0;
+    }
 
     /// <summary>Captures raw native navigation and entry state before deferred acceptance.</summary>
     /// <returns>The immutable current folder and entry text.</returns>
@@ -308,6 +324,13 @@ internal sealed class GtkFolderNameEntry
     private static bool MatchesClearedSelection(string folder, List<string> selected, List<string> current) =>
         current.Count == 0 || (current.Count == 1 && string.Equals(current[0], folder, StringComparison.Ordinal)) ||
         current.SequenceEqual(selected, StringComparer.Ordinal);
+
+    /// <summary>Checks for GTK's empty or current-folder selection.</summary>
+    /// <param name="selected">The native selection.</param>
+    /// <param name="folder">The current native folder.</param>
+    /// <returns>Whether no child is selected.</returns>
+    private static bool IsEmptySelection(List<string> selected, string? folder) =>
+        selected.Count == 0 || (selected.Count == 1 && string.Equals(selected[0], folder, StringComparison.Ordinal));
 
     /// <summary>Resolves the native selection while retaining a deselected name hint.</summary>
     /// <param name="folder">The chooser's current folder.</param>
@@ -550,7 +573,7 @@ internal sealed class GtkFolderNameEntry
     private void ApplySelectionNotification(List<string> selected, string? folder)
     {
         // GTK can report the current folder itself while its initial model loads.
-        if (selected.Count == 0 || (selected.Count == 1 && string.Equals(selected[0], folder, StringComparison.Ordinal)))
+        if (IsEmptySelection(selected, folder))
         {
             if (_clearingSelection)
             {
@@ -565,12 +588,69 @@ internal sealed class GtkFolderNameEntry
             return;
         }
 
+        var revision = Revision;
+        var stale = IsPreviousFolderSelection(selected, folder);
+        if (Revision != revision || stale)
+        {
+            return;
+        }
+
         if (folder is not null && IsChildSelection(folder, selected))
         {
             _currentFolder = folder;
         }
 
         UpdateSelection(selected);
+    }
+
+    /// <summary>Checks whether a selection repeats the previous folder's observed selection.</summary>
+    /// <param name="selected">The notified selection.</param>
+    /// <param name="folder">The current native folder.</param>
+    /// <returns>Whether the selection is stale in the known browse view.</returns>
+    private bool IsPreviousFolderSelection(List<string> selected, string? folder) =>
+        _useEntry && folder is not null && string.Equals(folder, _currentFolder, StringComparison.Ordinal) &&
+        _previousFolderSelection?.SequenceEqual(selected, StringComparer.Ordinal) == true &&
+        !IsChildSelection(folder, selected) && IsBrowsing();
+
+    /// <summary>Checks for GTK's ordinary folder list and path bar.</summary>
+    /// <returns>Whether the known chooser widgets show the browse view.</returns>
+    private bool IsBrowsing()
+    {
+        var widget = FindChooserWidget();
+        if (widget == 0)
+        {
+            return false;
+        }
+
+        var type = NativeMethods.GetFileChooserWidgetType();
+        var header = NativeMethods.GetWidgetTemplateChild(widget, type, "browse_header_stack");
+        var files = NativeMethods.GetWidgetTemplateChild(widget, type, "browse_files_stack");
+        var stackType = NativeMethods.GetStackType();
+        if (header == 0 || files == 0 ||
+            NativeMethods.IsInstanceOf(header, stackType) == 0 || NativeMethods.IsInstanceOf(files, stackType) == 0 ||
+            NativeMethods.FindObjectProperty(Marshal.ReadIntPtr(widget), "search-mode") == 0)
+        {
+            return false;
+        }
+
+        // Recent has no current folder. Check search-mode too because GTK can emit
+        // selection changes while switching views, before the stacks reflect the mode.
+        NativeMethods.GetBooleanProperty(widget, "search-mode", out var search, 0);
+        return search == 0 &&
+            string.Equals(Marshal.PtrToStringUTF8(NativeMethods.GetStackVisibleChildName(header)), "pathbar", StringComparison.Ordinal) &&
+            string.Equals(Marshal.PtrToStringUTF8(NativeMethods.GetStackVisibleChildName(files)), "list", StringComparison.Ordinal);
+    }
+
+    /// <summary>Remembers the prior folder selection before recording navigation.</summary>
+    /// <param name="folder">The newly observed folder.</param>
+    private void RememberFolderChange(string folder)
+    {
+        if (_currentFolder is not null && _lastSelected is { Count: > 0 })
+        {
+            _previousFolderSelection = IsChildSelection(_currentFolder, _lastSelected) ? _lastSelected : null;
+        }
+
+        _currentFolder = folder;
     }
 
     /// <summary>Updates the displayed name when the user navigates to another folder.</summary>
@@ -599,7 +679,7 @@ internal sealed class GtkFolderNameEntry
         }
 
         var previous = _currentFolder;
-        _currentFolder = folder;
+        RememberFolderChange(folder);
         if (previous is null)
         {
             return;
@@ -615,6 +695,7 @@ internal sealed class GtkFolderNameEntry
     /// <param name="selected">The selected child paths.</param>
     private void UpdateSelection(List<string> selected)
     {
+        _previousFolderSelection = null;
         _lastSelected = new(selected);
         _useEntry = false;
         SetEntryText(FolderDialogNameSyntax.Format(selected));
@@ -673,9 +754,9 @@ internal sealed class GtkFolderNameEntry
 
             _entryEditRevision++;
             var folder = CurrentFolder(_chooser);
-            if (folder is not null)
+            if (folder is not null && !string.Equals(folder, _currentFolder, StringComparison.Ordinal))
             {
-                _currentFolder = folder;
+                RememberFolderChange(folder);
             }
 
             _useEntry = true;
