@@ -140,6 +140,11 @@ public sealed class PriorityBindingExpression : BindingExpressionBase
             return;
         }
 
+        if (!InitializeTargetNullValue(ParentPriorityBinding.TargetNullValue) || IsDetached)
+        {
+            return;
+        }
+
         if (_status == BindingStatus.Unattached)
         {
             _status = BindingStatus.Active;

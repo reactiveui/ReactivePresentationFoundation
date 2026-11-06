@@ -133,15 +133,15 @@ public sealed class BindingBaseContractTests
         await Assert.That(converter.Calls).IsEqualTo(0);
     }
 
-    /// <summary>Checks a null replacement directive is not formatted into a literal object string.</summary>
+    /// <summary>Checks an invalid null replacement is ignored before formatting the source null.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
-    public async Task NullDoNothingReplacementRemainsATransferDirective()
+    public async Task NullDoNothingReplacementIsIgnored()
     {
         var target = new TextBlock { Text = InitialText };
         BindingBase definition = new Binding(NestedPath) { Source = new NullSource(), TargetNullValue = Binding.DoNothing, StringFormat = "{0}" };
         using var expression = target.SetBinding(TextBlock.TextProperty, definition);
-        await Assert.That(target.Text).IsEqualTo(InitialText);
+        await Assert.That(target.Text).IsEqualTo(string.Empty);
     }
 
     /// <summary>Checks an ordinary literal assignment removes the legacy map entry after direct extension disposal.</summary>

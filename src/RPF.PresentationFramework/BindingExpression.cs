@@ -314,12 +314,7 @@ public sealed partial class BindingExpression : BindingExpressionBase
     public void Refresh()
     {
         Target.VerifyAccess();
-        if (IsDetached)
-        {
-            return;
-        }
-
-        if (!CanRefreshPriorityChild())
+        if (!CanInitializeForRefresh())
         {
             return;
         }
@@ -361,6 +356,11 @@ public sealed partial class BindingExpression : BindingExpressionBase
     public override void UpdateTarget()
     {
         base.UpdateTarget();
+        if (IsInitializingTargetNullValue)
+        {
+            return;
+        }
+
         if (!_updating && _mode != BindingMode.OneWayToSource)
         {
             _transferStatus = BindingStatus.Active;
@@ -1351,7 +1351,7 @@ public sealed partial class BindingExpression : BindingExpressionBase
             value = ConvertApplicationTargetValue(converter, value, targetType, culture);
         }
 
-        if (!ReferenceEquals(ParentBinding.TargetNullValue, DependencyProperty.UnsetValue) && BindingNullValue.IsNull(value))
+        if (!ReferenceEquals(EffectiveTargetNullValue, DependencyProperty.UnsetValue) && BindingNullValue.IsNull(value))
         {
             return null;
         }
@@ -1399,7 +1399,7 @@ public sealed partial class BindingExpression : BindingExpressionBase
     /// <returns>The null replacement input, unavailable sentinel, or application converter's converted result.</returns>
     private object? ConvertDatabaseNullTargetValue(Type targetType, Globalization.CultureInfo culture)
     {
-        if (!ReferenceEquals(ParentBinding.TargetNullValue, DependencyProperty.UnsetValue))
+        if (!ReferenceEquals(EffectiveTargetNullValue, DependencyProperty.UnsetValue))
         {
             return null;
         }

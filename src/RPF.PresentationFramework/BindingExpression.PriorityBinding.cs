@@ -279,7 +279,7 @@ public sealed partial class BindingExpression
         var targetType = TargetProperty?.PropertyType ?? GetClrProperty().PropertyType;
         if (_priorityOwner is null)
         {
-            return ParentBinding.ResolveTargetValue(value, targetType, ParentBinding.ConverterCulture, TargetProperty, Target);
+            return ParentBinding.ResolveTargetValue(value, targetType, ParentBinding.ConverterCulture, TargetProperty, Target, EffectiveTargetNullValue);
         }
 
         if (ReferenceEquals(value, Binding.DoNothing))
@@ -305,16 +305,10 @@ public sealed partial class BindingExpression
         }
 
         var parent = _priorityOwner!.ParentPriorityBinding;
-        var replacement = ReferenceEquals(ParentBinding.TargetNullValue, DependencyProperty.UnsetValue)
-            ? parent.TargetNullValue
-            : ParentBinding.TargetNullValue;
+        var replacement = EffectiveTargetNullValue;
         if (value is null && !ReferenceEquals(replacement, DependencyProperty.UnsetValue))
         {
-            var converted = ConvertPriorityPolicyValue(replacement);
-            if (!ReferenceEquals(converted, DependencyProperty.UnsetValue))
-            {
-                return converted;
-            }
+            return replacement;
         }
 
         var format = ParentBinding.StringFormat ?? parent.StringFormat;
@@ -366,9 +360,7 @@ public sealed partial class BindingExpression
             value = ConvertApplicationTargetValue(converter, value, targetType, culture);
         }
 
-        var replacement = ReferenceEquals(ParentBinding.TargetNullValue, DependencyProperty.UnsetValue)
-            ? _priorityOwner!.ParentPriorityBinding.TargetNullValue
-            : ParentBinding.TargetNullValue;
+        var replacement = EffectiveTargetNullValue;
         if (!ReferenceEquals(replacement, DependencyProperty.UnsetValue) && BindingNullValue.IsNull(value))
         {
             return null;

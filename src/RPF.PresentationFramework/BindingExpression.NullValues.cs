@@ -11,11 +11,7 @@ public sealed partial class BindingExpression
     /// <returns>Null when the value equals the effective target-null value; otherwise the original value.</returns>
     private object? NormalizeRawTargetNull(object? value)
     {
-        var replacement = ParentBinding.TargetNullValue;
-        if (ReferenceEquals(replacement, DependencyProperty.UnsetValue) && _priorityOwner is not null)
-        {
-            replacement = _priorityOwner.ParentPriorityBinding.TargetNullValue;
-        }
+        var replacement = EffectiveTargetNullValue;
 
         try
         {
@@ -26,4 +22,21 @@ public sealed partial class BindingExpression
             return value;
         }
     }
+
+    /// <summary>Resolves a child declaration or its priority parent's declaration.</summary>
+    /// <returns>Whether the expression remains attached.</returns>
+    private bool InitializeExpressionTargetNullValue()
+    {
+        var declaredNull = ParentBinding.TargetNullValue;
+        if (ReferenceEquals(declaredNull, DependencyProperty.UnsetValue) && _priorityOwner is not null)
+        {
+            declaredNull = _priorityOwner.ParentPriorityBinding.TargetNullValue;
+        }
+
+        return InitializeTargetNullValue(declaredNull) && !IsDetached;
+    }
+
+    /// <summary>Checks attachment and initializes policies before evaluating a source.</summary>
+    /// <returns>Whether refresh can proceed.</returns>
+    private bool CanInitializeForRefresh() => !IsDetached && CanRefreshPriorityChild() && InitializeExpressionTargetNullValue();
 }
