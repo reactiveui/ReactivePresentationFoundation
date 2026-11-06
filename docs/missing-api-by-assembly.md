@@ -15,7 +15,9 @@ Missing types: 156. Missing members (including on missing types): 2217.
 
 The Windows folder picker now accepts an existing COM apartment when STA initialization reports a changed mode, and
 balances COM only when its own initialization succeeds. A WPF 10.0.13 probe reached configuration on an MTA; Windows
-tests cover apartment initialization and the balance decision, while actual MTA modal presentation and callbacks remain unverified.
+tests cover apartment initialization and the balance decision. An isolated Windows TUnit child also reaches the real
+pre-display configuration path on an MTA and retains the caller's apartment after a controlled exception; actual MTA modal
+presentation and callbacks remain unverified.
 
 XAML schema lookup searches all mapped CLR namespaces for an exact type name before trying the `Extension` suffix, and
 does not apply that suffix fallback to array names. A Windows WPF 10.0.13 oracle and ordered-assembly TUnit tests cover
