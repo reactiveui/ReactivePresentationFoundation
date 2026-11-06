@@ -22,9 +22,20 @@ inside the supplied action.
 The static-member registration is provided by System.Xaml and is also available to standalone System.Xaml consumers.
 It preserves public fields and properties for the exact supplied type used by `StaticExtension`. Applications must
 register owners before registered-only lookup; `RuntimeTypeRegistry.RegisterPropertyLookup` also registers its type
-for this purpose. Enum lookup uses the runtime parser and does not need this registration. The registry does not cache
-member values or run type initializers at registration. Dynamically supplied types must still have their members
+for this purpose. Enum lookup uses the runtime parser rather than consulting the registry, but its named fields must
+still be preserved under trimming. The registry does not cache member values or run type initializers at registration.
+Dynamically supplied types must still have their members
 preserved by the application, and a type not discovered by the generator needs explicit registration.
+
+When the RPF generator is installed, direct C# assignments of `typeof(T)` to the actual
+`StaticExtension.MemberType` property generate static-member registration for the exact type. This includes object
+initializers and assignments through inherited framework properties; indirect values and runtime XAML remain manual.
+Unnameable, alias-only, open-generic and obsolete or experimental types receive an informational explicit-registration
+diagnostic instead of an unsafe generated reference. Generated registration runs only if reflection fallback is disabled
+when the assembly initializer runs; a later switch change or an earlier initializer lookup still requires explicit
+registration. The repository source-project fixture covers standalone System.Xaml with the analyzer installed, but the
+standalone System.Xaml NuGet package does not currently distribute that analyzer and its `RPF0011` ownership guard
+rejects trimmed and Native AOT publishing. The fixture does not establish packaged standalone AOT support.
 
 Converter registration delegates to .NET's `TypeDescriptor.RegisterType<T>()` and preserves public Parse methods.
 Native AOT converter retrieval uses `GetConverterFromRegisteredType`, rather than an independent converter cache.

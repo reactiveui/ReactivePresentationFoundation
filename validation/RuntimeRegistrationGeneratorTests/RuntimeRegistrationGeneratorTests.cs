@@ -73,6 +73,10 @@ public sealed partial class RuntimeRegistrationGeneratorTests
         }
         namespace System.Windows.Markup
         {
+            public class StaticExtension
+            {
+                public System.Type MemberType { get; set; } = null!;
+            }
             [System.AttributeUsage(System.AttributeTargets.Assembly, AllowMultiple = true)]
             public sealed class XmlnsDefinitionAttribute : System.Attribute
             {
@@ -82,6 +86,10 @@ public sealed partial class RuntimeRegistrationGeneratorTests
         }
         namespace RPF
         {
+            public static class XamlStaticMemberRegistry
+            {
+                public static void Register(System.Type type) { }
+            }
             public static class RuntimeTypeRegistry
             {
                 public static bool ReflectionFallbackEnabled => false;
@@ -1054,13 +1062,15 @@ public sealed partial class RuntimeRegistrationGeneratorTests
     /// <param name="secondReference">An optional second external assembly.</param>
     /// <param name="additionalTree">An optional source tree reused by an external compilation.</param>
     /// <param name="assemblyName">An optional assembly identity for framework-specific generation.</param>
+    /// <param name="contractSource">Optional standalone framework contracts.</param>
     /// <returns>The generated source, diagnostics and compilation errors.</returns>
     private static (string Source, Diagnostic[] Diagnostics, string Errors) Generate(
         string source,
         MetadataReference? additionalReference = null,
         MetadataReference? secondReference = null,
         SyntaxTree? additionalTree = null,
-        string? assemblyName = null)
+        string? assemblyName = null,
+        string? contractSource = null)
     {
         var paths = ((string)AppContext.GetData(TrustedAssemblies)!).Split(Path.PathSeparator);
         List<MetadataReference> references = [];
@@ -1069,19 +1079,7 @@ public sealed partial class RuntimeRegistrationGeneratorTests
             references.Add(MetadataReference.CreateFromFile(path));
         }
 
-        var contracts = CSharpCompilation.Create(
-            "GeneratorContracts",
-            [CSharpSyntaxTree.ParseText(Contracts)],
-            references,
-            new(OutputKind.DynamicallyLinkedLibrary));
-        using var contractStream = new MemoryStream();
-        var contractResult = contracts.Emit(contractStream);
-        if (!contractResult.Success)
-        {
-            throw new InvalidOperationException(string.Join(Environment.NewLine, contractResult.Diagnostics));
-        }
-
-        references.Add(MetadataReference.CreateFromImage(contractStream.ToArray()));
+        references.Add(CreateContractsReference(contractSource ?? Contracts, references));
         AddReference(references, additionalReference);
         AddReference(references, secondReference);
 
@@ -1120,6 +1118,27 @@ public sealed partial class RuntimeRegistrationGeneratorTests
         var generated = string.Join(Environment.NewLine, trees);
         var errors = string.Join(Environment.NewLine, errorMessages);
         return (generated, diagnostics.ToArray(), errors);
+    }
+
+    /// <summary>Compiles the selected minimal framework contracts for generator tests.</summary>
+    /// <param name="source">The contract declarations.</param>
+    /// <param name="references">The platform references.</param>
+    /// <returns>A metadata reference to the contracts.</returns>
+    private static PortableExecutableReference CreateContractsReference(string source, List<MetadataReference> references)
+    {
+        var contracts = CSharpCompilation.Create(
+            "GeneratorContracts",
+            [CSharpSyntaxTree.ParseText(source)],
+            references,
+            new(OutputKind.DynamicallyLinkedLibrary));
+        using var stream = new MemoryStream();
+        var result = contracts.Emit(stream);
+        if (!result.Success)
+        {
+            throw new InvalidOperationException(string.Join(Environment.NewLine, result.Diagnostics));
+        }
+
+        return MetadataReference.CreateFromImage(stream.ToArray());
     }
 
     /// <summary>Adds an optional reference to the consumer compilation.</summary>

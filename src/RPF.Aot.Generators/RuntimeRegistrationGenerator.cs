@@ -16,7 +16,7 @@ namespace RPF.Aot.Generators;
 
 /// <summary>Preserves discoverable owner initialization and converter metadata without eagerly initializing owners.</summary>
 [Generator(LanguageNames.CSharp)]
-public sealed class RuntimeRegistrationGenerator : IIncrementalGenerator
+public sealed partial class RuntimeRegistrationGenerator : IIncrementalGenerator
 {
     /// <summary>The number of arguments in a dictionary add method.</summary>
     private const int DictionaryArity = 2;
@@ -61,6 +61,13 @@ public sealed class RuntimeRegistrationGenerator : IIncrementalGenerator
             .Collect();
         context.RegisterSourceOutput(context.CompilationProvider.Combine(types).Combine(bindingSources), static (output, input) =>
             Generate(output, input.Left.Left, input.Left.Right, input.Right));
+        var staticOwners = context.SyntaxProvider.CreateSyntaxProvider(
+            static (node, _) => node is AssignmentExpressionSyntax,
+            FindStaticMemberOwner)
+            .Where(static candidate => candidate is not null)
+            .Collect();
+        context.RegisterSourceOutput(context.CompilationProvider.Combine(staticOwners), static (output, input) =>
+            GenerateStaticMemberRegistrations(output, input.Left, input.Right));
     }
 
     /// <summary>Finds directly constructed binding sources and named binding targets.</summary>
@@ -1072,7 +1079,7 @@ public sealed class RuntimeRegistrationGenerator : IIncrementalGenerator
     /// <param name="compilation">The consumer compilation.</param>
     /// <param name="types">The candidate types in registration order.</param>
     /// <returns>Types resolved in the generated file, including errors for invalid names.</returns>
-    private static List<ITypeSymbol?> ResolveRegistrationTypes(Compilation compilation, List<INamedTypeSymbol> types)
+    private static List<ITypeSymbol?> ResolveRegistrationTypes(Compilation compilation, IReadOnlyList<ITypeSymbol> types)
     {
         var probeName = new StringBuilder("RpfRegistrationIdentityProbe");
         while (HasGlobalMember(compilation, probeName.ToString()))
