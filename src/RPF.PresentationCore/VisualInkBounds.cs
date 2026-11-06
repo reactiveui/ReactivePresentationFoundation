@@ -83,17 +83,9 @@ internal static class VisualInkBounds
     /// <returns>The outer-space rectangle.</returns>
     private static Rect ApplyOuterBounds(Visual visual, Rect bounds)
     {
-        if (visual is ContainerVisual container)
+        if (visual is ContainerVisual { Clip: { } geometry })
         {
-            if (container.Clip is { } geometry)
-            {
-                bounds.Intersect(geometry.Bounds);
-            }
-
-            if (container.Transform is { } transform && !bounds.IsEmpty)
-            {
-                bounds = transform.TransformBounds(bounds);
-            }
+            bounds.Intersect(geometry.Bounds);
         }
 
         if (visual is UIElement { ClipToBounds: true } element)
@@ -104,6 +96,11 @@ internal static class VisualInkBounds
         if (visual is RPF.Presentation.IVisualLayoutClipProvider { LayoutClip: { } clip })
         {
             bounds.Intersect(clip);
+        }
+
+        if (visual.LocalTransform is { } transform && !bounds.IsEmpty)
+        {
+            bounds = transform.TransformBounds(bounds);
         }
 
         if (!bounds.IsEmpty)

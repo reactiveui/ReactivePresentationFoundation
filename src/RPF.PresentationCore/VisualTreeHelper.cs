@@ -49,6 +49,17 @@ public static class VisualTreeHelper
         return VisualInkBounds.GetContentBounds(reference);
     }
 
+    /// <summary>Gets the local transform retained by a visual.</summary>
+    /// <param name="reference">The visual whose transform is read.</param>
+    /// <returns>The retained transform, or null when the visual has no transform.</returns>
+#nullable disable annotations
+    public static Transform GetTransform(Visual reference)
+#nullable restore annotations
+    {
+        ArgumentNullException.ThrowIfNull(reference);
+        return reference.LocalTransform!;
+    }
+
     /// <summary>Gets a drawing tree representing the visual's retained local content.</summary>
     /// <param name="reference">The visual whose content is read.</param>
     /// <returns>A mutable drawing tree, or null when the visual has no retained drawing.</returns>
@@ -186,7 +197,7 @@ public static class VisualTreeHelper
             }
 
             var childPoint = new Point(point.X - child.Bounds.X, point.Y - child.Bounds.Y);
-            if (child is ContainerVisual { Transform: { } transform } &&
+            if (child.LocalTransform is { } transform &&
                 (transform.Inverse is not { } inverse || !inverse.TryTransform(childPoint, out childPoint)))
             {
                 continue;
@@ -315,7 +326,7 @@ public static class VisualTreeHelper
 
             var matrix = Matrix.Identity;
             matrix.Translate(-child.Bounds.X, -child.Bounds.Y);
-            if (child is ContainerVisual { Transform: { } transform })
+            if (child.LocalTransform is { } transform)
             {
                 var inverse = transform.Value;
                 if (!inverse.HasInverse)

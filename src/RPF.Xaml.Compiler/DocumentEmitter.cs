@@ -120,8 +120,7 @@ internal sealed class DocumentEmitter(XamlSyntax syntax, XamlEmitter emitter)
     /// <param name="template">Whether it belongs to a template.</param>
     private void Attach(XamlElement child, string variable, string member, bool template)
     {
-        var nested = emitter.Emit(child, null, template);
-        _ = emitter.Statements.AppendLine(member.EndsWith(".Add", StringComparison.Ordinal)
+        emitter.EmitAttachedChild(child, template, nested => member.EndsWith(".Add", StringComparison.Ordinal)
             ? $"{variable}.{member}({nested});"
             : $"{variable}.{member} = {nested};");
     }

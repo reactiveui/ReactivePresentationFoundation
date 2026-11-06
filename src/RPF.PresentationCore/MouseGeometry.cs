@@ -37,6 +37,11 @@ internal static class MouseGeometry
         var current = source;
         while (current.VisualParent is not null)
         {
+            if (current.LocalTransform is { } transform)
+            {
+                position = transform.Transform(position);
+            }
+
             position = new(position.X + current.Bounds.X, position.Y + current.Bounds.Y);
             current = current.VisualParent;
         }
@@ -58,15 +63,24 @@ internal static class MouseGeometry
     internal static Point FromRoot(Point root, IInputElement relativeTo)
     {
         var target = relativeTo as Visual ?? throw new ArgumentException("The element must be a visual element.", nameof(relativeTo));
-        var position = root;
-        var current = target;
-        while (current.VisualParent is not null)
+        var matrix = Matrix.Identity;
+        for (var current = target; current.VisualParent is not null; current = current.VisualParent)
         {
-            position = new(position.X - current.Bounds.X, position.Y - current.Bounds.Y);
-            current = current.VisualParent;
+            if (current.LocalTransform is { } transform)
+            {
+                matrix *= transform.Value;
+            }
+
+            matrix.Translate(current.Bounds.X, current.Bounds.Y);
         }
 
-        return position;
+        if (!matrix.HasInverse)
+        {
+            return default;
+        }
+
+        matrix.Invert();
+        return matrix.Transform(root);
     }
 }
 

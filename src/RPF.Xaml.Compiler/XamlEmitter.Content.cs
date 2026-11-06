@@ -118,8 +118,7 @@ internal sealed partial class XamlEmitter
             return;
         }
 
-        var nested = Emit(child, null, template);
-        _ = Statements.AppendLine(CultureInfo.InvariantCulture, $"((global::System.Windows.Markup.IAddChild){variable}).AddChild({nested});");
+        EmitAttachedChild(child, template, nested => $"((global::System.Windows.Markup.IAddChild){variable}).AddChild({nested});");
     }
 
     /// <summary>Rejects repeated writes to a known or explicitly selected single visual slot.</summary>
@@ -172,8 +171,7 @@ internal sealed partial class XamlEmitter
         }
 
         var target = ChildPropertyTarget(property, variable, parts[0]);
-        var nested = Emit(_syntax.SingleChild(property, "A Child property requires exactly one visual child."), null, template);
-        _ = Statements.AppendLine(CultureInfo.InvariantCulture, $"{target}.Child = {nested};");
+        EmitAttachedChild(_syntax.SingleChild(property, "A Child property requires exactly one visual child."), template, nested => $"{target}.Child = {nested};");
         return true;
     }
 

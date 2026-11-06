@@ -148,7 +148,9 @@ internal sealed class ResourceEmitter
     {
         ValidateNamespace(element);
         var pageNameScope = _emitter.PageNameScope;
+        var templateInitialization = _emitter.TemplateInitialization;
         _emitter.PageNameScope = null;
+        _emitter.TemplateInitialization = null;
         try
         {
             if (GroupingElementEmitter.IsObject(element))
@@ -180,6 +182,7 @@ internal sealed class ResourceEmitter
         finally
         {
             _emitter.PageNameScope = pageNameScope;
+            _emitter.TemplateInitialization = templateInitialization;
         }
     }
 
@@ -405,13 +408,15 @@ internal sealed class ResourceEmitter
             Append($"{typeAttribute} = typeof({XamlTypes.ResolveType(element, type.Value)}),");
         }
 
-        Append("Factory = owner => {");
+        Append("};");
+        var initialize = $"{variable}InitializeTemplateNode";
+        Append($"global::System.Windows.Markup.CompiledTemplate.SetFactory({variable}, (owner, {initialize}) => {{");
         var previous = _emitter.ResourceLookup;
         _emitter.ResourceLookup = dictionary;
         string body;
         try
         {
-            body = _emitter.EmitFactoryInitialization(TemplateRoot(element));
+            body = _emitter.EmitFactoryInitialization(TemplateRoot(element), initialize);
         }
         finally
         {
@@ -419,7 +424,7 @@ internal sealed class ResourceEmitter
         }
 
         Append(body);
-        Append("} };");
+        Append("});");
         var names = TemplateNames(TemplateRoot(element));
         foreach (var triggers in element.Elements())
         {

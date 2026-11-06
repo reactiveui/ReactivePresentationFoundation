@@ -65,8 +65,7 @@ internal sealed partial class XamlEmitter
             throw _syntax.Error(child, "The compiled-bound child must be a DependencyObject assignable to the receiving property.");
         }
 
-        var nested = Emit(child, null, template);
-        _ = Statements.AppendLine(CultureInfo.InvariantCulture, $"{variable}.@{parts[1]} = {nested};");
+        EmitAttachedChild(child, template, nested => $"{variable}.@{parts[1]} = {nested};");
         return true;
     }
 

@@ -4,6 +4,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
+using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 
@@ -16,6 +17,24 @@ public class AdornerLayer : FrameworkElement
 {
     /// <summary>Stores the adorners in visual order, so that the last one is drawn on top.</summary>
     private readonly List<Adorner> _adorners = [];
+
+    /// <summary>Tracks adorned sizes used for the last adorner measurement.</summary>
+    private readonly Dictionary<Adorner, Size> _measuredSizes = [];
+
+    /// <summary>Tracks the element mapping used for each adorner's placement.</summary>
+    private readonly Dictionary<Adorner, Matrix> _elementTransforms = [];
+
+    /// <summary>Refreshes placement after an outer layout pass without retaining the layer.</summary>
+    private Action _layoutCallback;
+
+    /// <summary>Refreshes placement after a decorated visual changes its rendering state.</summary>
+    private EventHandler _visualCallback;
+
+    /// <summary>Stores the parent whose subtree invalidations are observed.</summary>
+    private Visual _observedParent;
+
+    /// <summary>Prevents transform assignment from recursively refreshing placement.</summary>
+    private bool _refreshingTransforms;
 
     /// <summary>Initializes a new instance of the <see cref="AdornerLayer"/> class.</summary>
     internal AdornerLayer()
@@ -75,7 +94,15 @@ public class AdornerLayer : FrameworkElement
         }
 
         _adorners.Add(adorner);
+        if (_adorners.Count == 1)
+        {
+            EnsureCallbacks();
+            LayoutCompletion.AddWeak(Dispatcher, _layoutCallback);
+            ObserveParent();
+        }
+
         AddVisualChild(adorner);
+        InvalidateMeasure();
         InvalidateArrange();
     }
 
@@ -90,6 +117,14 @@ public class AdornerLayer : FrameworkElement
         }
 
         RemoveVisualChild(adorner);
+        _ = _measuredSizes.Remove(adorner);
+        _ = _elementTransforms.Remove(adorner);
+        if (_adorners.Count == 0)
+        {
+            LayoutCompletion.RemoveWeak(Dispatcher, _layoutCallback);
+            ObserveParent();
+        }
+
         InvalidateArrange();
     }
 
@@ -121,6 +156,9 @@ public class AdornerLayer : FrameworkElement
         InvalidateArrange();
     }
 
+    /// <summary>Preserves the layer's explicit Add and Remove layout scheduling.</summary>
+    internal override void OnVisualChildrenLayoutChanged() => InvalidateRenderOnly();
+
     /// <summary>Gets an adorner by its visual index.</summary>
     /// <param name="index">The index.</param>
     /// <returns>The adorner.</returns>
@@ -135,19 +173,44 @@ public class AdornerLayer : FrameworkElement
         return _adorners[index];
     }
 
+    /// <summary>Moves placement observation when the layer changes its visual parent.</summary>
+    protected override void OnVisualParentChanged()
+    {
+        base.OnVisualParentChanged();
+        ObserveParent();
+    }
+
     /// <summary>Measures every adorner against the available size.</summary>
     /// <param name="constraint">The available size.</param>
-    /// <returns>The constraint, which the layer fills.</returns>
+    /// <returns>An empty size, so adorners do not consume parent layout space.</returns>
     [SuppressMessage("Naming", "CA1725", Justification = "Retains the pinned WPF Adorner layer override parameter name.")]
     [SuppressMessage("Style", "SST1318", Justification = "Retains the pinned WPF Adorner layer override parameter name.")]
     protected override Size MeasureOverride(Size constraint)
     {
-        for (var index = 0; index < _adorners.Count; index++)
+        var adorners = _adorners.ToArray();
+        for (var index = 0; index < adorners.Length; index++)
         {
-            _adorners[index].Measure(constraint);
+            var adorner = adorners[index];
+            if (!_adorners.Contains(adorner))
+            {
+                continue;
+            }
+
+            if (adorner is TemplatedAdorner templated)
+            {
+                templated.UpdateVisibility();
+            }
+
+            adorner.Measure(constraint);
+            if (!_adorners.Contains(adorner))
+            {
+                continue;
+            }
+
+            _measuredSizes[adorner] = adorner.AdornedElement.RenderSize;
         }
 
-        return constraint;
+        return default;
     }
 
     /// <summary>Places every adorner over the element it decorates.</summary>
@@ -157,21 +220,211 @@ public class AdornerLayer : FrameworkElement
     [SuppressMessage("Style", "SST1318", Justification = "Retains the pinned WPF Adorner layer override parameter name.")]
     protected override Size ArrangeOverride(Size finalSize)
     {
+        // WPF advances through the live list: removing the current adorner during
+        // Arrange deliberately skips the sibling shifted into its previous position.
         for (var index = 0; index < _adorners.Count; index++)
         {
             var adorner = _adorners[index];
-            var origin = LayoutOrigin(adorner);
-            var size = adorner.AdornedElement.RenderSize;
-            adorner.Arrange(new(origin.X, origin.Y, size.Width, size.Height));
+            if (adorner is TemplatedAdorner templated)
+            {
+                templated.UpdateVisibility();
+            }
+
+            if (!_measuredSizes.TryGetValue(adorner, out var measuredSize) || measuredSize != adorner.AdornedElement.RenderSize)
+            {
+                adorner.InvalidateMeasure();
+                adorner.Measure(finalSize);
+                if (!_adorners.Contains(adorner))
+                {
+                    continue;
+                }
+
+                _measuredSizes[adorner] = adorner.AdornedElement.RenderSize;
+            }
+
+            // Arrange before consulting the transform: template placeholders acquire their
+            // position during arrangement, and adorners may desire more space than their element.
+            adorner.Arrange(new(adorner.DesiredSize));
+            if (!_adorners.Contains(adorner))
+            {
+                continue;
+            }
+
+            var transform = ElementTransform(adorner);
+            _elementTransforms[adorner] = transform.Value;
+            adorner.LocalTransform = ToAffineTransform(adorner.GetDesiredTransform(transform));
         }
 
         return finalSize;
     }
 
-    /// <summary>Gets the position of an adorned element's origin in the layer's coordinates.</summary>
+    /// <summary>Extracts affine transforms, skipping non-affine children as WPF does.</summary>
+    /// <param name="transform">The desired adorner transform.</param>
+    /// <returns>The affine transform, or null when none is supplied.</returns>
+    private static Transform ToAffineTransform(GeneralTransform transform)
+    {
+        if (transform is Transform affine)
+        {
+            return affine;
+        }
+
+        if (transform is not GeneralTransformGroup group)
+        {
+            return null;
+        }
+
+        var matrix = Matrix.Identity;
+        for (var index = 0; index < group.Children.Count; index++)
+        {
+            if (ToAffineTransform(group.Children[index]) is { } child)
+            {
+                matrix.Append(child.Value);
+            }
+        }
+
+        return new MatrixTransform(matrix);
+    }
+
+    /// <summary>Refreshes a weakly observed layer while it remains alive.</summary>
+    /// <param name="weak">The observed layer.</param>
+    /// <param name="removeOrphans">Whether layout completion permits removing detached adorners.</param>
+    private static void RefreshWeak(WeakReference<AdornerLayer> weak, bool removeOrphans)
+    {
+        if (!weak.TryGetTarget(out var layer))
+        {
+            return;
+        }
+
+        layer.RefreshTransforms(removeOrphans);
+    }
+
+    /// <summary>Creates weak callbacks after construction and before observation starts.</summary>
+    private void EnsureCallbacks()
+    {
+        if (_layoutCallback is not null)
+        {
+            return;
+        }
+
+        var weak = new WeakReference<AdornerLayer>(this);
+        _layoutCallback = () => RefreshWeak(weak, true);
+        _visualCallback = (_, _) => RefreshWeak(weak, false);
+    }
+
+    /// <summary>Gets the adorned element's affine transform into the layer's coordinates.</summary>
     /// <param name="adorner">The adorner.</param>
-    /// <returns>The origin.</returns>
-    private Point LayoutOrigin(Adorner adorner) => MouseGeometry.Transform(adorner.AdornedElement, default, this);
+    /// <returns>The element-to-layer transform.</returns>
+    private MatrixTransform ElementTransform(Adorner adorner)
+    {
+        var origin = MouseGeometry.Transform(adorner.AdornedElement, default, this);
+        var horizontal = MouseGeometry.Transform(adorner.AdornedElement, new(1, 0), this);
+        var vertical = MouseGeometry.Transform(adorner.AdornedElement, new(0, 1), this);
+        return new(new Matrix(horizontal.X - origin.X, horizontal.Y - origin.Y, vertical.X - origin.X, vertical.Y - origin.Y, origin.X, origin.Y));
+    }
+
+    /// <summary>Subscribes to visual invalidations within the decorated subtree.</summary>
+    private void ObserveParent()
+    {
+        if (_observedParent is not null)
+        {
+            _observedParent.Invalidated -= _visualCallback;
+        }
+
+        _observedParent = _adorners.Count == 0 ? null : VisualParent;
+        if (_observedParent is null)
+        {
+            return;
+        }
+
+        _observedParent.Invalidated += _visualCallback;
+    }
+
+    /// <summary>Refreshes changed element mappings after layout or rendering changes.</summary>
+    /// <param name="removeOrphans">Whether layout completion permits removing detached adorners.</param>
+    private void RefreshTransforms(bool removeOrphans)
+    {
+        if (_refreshingTransforms || VisualParent is null)
+        {
+            return;
+        }
+
+        _refreshingTransforms = true;
+        try
+        {
+            var adorners = _adorners.ToArray();
+            for (var index = 0; index < adorners.Length; index++)
+            {
+                RefreshAdorner(adorners[index], removeOrphans);
+            }
+        }
+        finally
+        {
+            _refreshingTransforms = false;
+        }
+    }
+
+    /// <summary>Refreshes one retained adorner's visibility, size and placement.</summary>
+    /// <param name="adorner">The adorner to refresh.</param>
+    /// <param name="removeOrphans">Whether layout completion permits removing detached adorners.</param>
+    private void RefreshAdorner(Adorner adorner, bool removeOrphans)
+    {
+        if (!_adorners.Contains(adorner))
+        {
+            return;
+        }
+
+        if (!IsAdornedDescendant(adorner))
+        {
+            if (removeOrphans)
+            {
+                Remove(adorner);
+            }
+
+            return;
+        }
+
+        if (adorner is TemplatedAdorner templated)
+        {
+            templated.UpdateVisibility();
+        }
+
+        if (!adorner.IsArrangeValid)
+        {
+            return;
+        }
+
+        if (_measuredSizes.TryGetValue(adorner, out var measuredSize) && measuredSize != adorner.AdornedElement.RenderSize)
+        {
+            adorner.InvalidateMeasure();
+            InvalidateMeasure();
+            return;
+        }
+
+        var transform = ElementTransform(adorner);
+        if (_elementTransforms.TryGetValue(adorner, out var previous) && previous == transform.Value)
+        {
+            return;
+        }
+
+        _elementTransforms[adorner] = transform.Value;
+        adorner.LocalTransform = ToAffineTransform(adorner.GetDesiredTransform(transform));
+    }
+
+    /// <summary>Checks whether an adorned element remains in the decorated subtree.</summary>
+    /// <param name="adorner">The adorner whose element is checked.</param>
+    /// <returns>Whether the element is a descendant of the layer's visual parent.</returns>
+    private bool IsAdornedDescendant(Adorner adorner)
+    {
+        for (var visual = adorner.AdornedElement.VisualParent; visual is not null; visual = visual.VisualParent)
+        {
+            if (ReferenceEquals(visual, VisualParent))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
 
     /// <summary>Checks whether a point lies within an adorner's placed bounds.</summary>
     /// <param name="adorner">The adorner.</param>
@@ -179,10 +432,16 @@ public class AdornerLayer : FrameworkElement
     /// <returns>Whether the point lies within the adorner.</returns>
     private bool ContainsPoint(Adorner adorner, Point point)
     {
-        var origin = LayoutOrigin(adorner);
-        var size = adorner.AdornedElement.RenderSize;
+        point = new(point.X - adorner.Bounds.X, point.Y - adorner.Bounds.Y);
+        if (adorner.LocalTransform is { } transform &&
+            (transform.Inverse is not { } inverse || !inverse.TryTransform(point, out point)))
+        {
+            return false;
+        }
 
-        return point.X >= origin.X && point.X <= origin.X + size.Width && point.Y >= origin.Y && point.Y <= origin.Y + size.Height;
+        var size = adorner.RenderSize;
+
+        return point.X >= 0 && point.X <= size.Width && point.Y >= 0 && point.Y <= size.Height;
     }
 }
 

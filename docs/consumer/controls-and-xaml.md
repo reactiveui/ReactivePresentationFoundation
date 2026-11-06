@@ -58,6 +58,12 @@ Use a merged dictionary for shared themes and a component URI for library resour
 
 The [gallery XAML](../../samples/ControlGallery/MainWindow.xaml) provides complete implicit/explicit styles, focus triggers, TemplateBinding and a named template target. The [task board](../../samples/TaskBoard) adds converter resources and nested item templates. Prefer these complete source examples when migrating a feature, then verify your application's behavior on each backend.
 
+For default `ContentControl` presentation, a `DataTemplate` using `VisualTree`, runtime-deferred XAML, or portable compiled XAML is applied by a `ContentPresenter`. Elements created by that template receive the presenter as their `TemplatedParent`.
+
+RPF also provides the additive C# `DataTemplate.Factory` property; WPF does not expose this property. Its delegate receives the content item and must return a non-null, unowned `FrameworkElement`; RPF assigns the item to the returned root's `DataContext`. When a manually supplied factory template provides a `ContentControl`'s initial default presentation, RPF attaches the returned root directly. An existing presenter can remain in use after a template change, so applications should not rely on a fixed visual parent when switching templates. Use WPF-style templates for source shared with WPF.
+
+Portable compiled XAML registers generated data and control templates through the compiler-facing `System.Windows.Markup.CompiledTemplate.SetFactory` service. This service is an additive RPF API, not part of WPF. Before a template is sealed, assigning its `Factory` property replaces its generated registration with the manually supplied factory.
+
 ### Control and event options
 
 StackPanel supports horizontal or vertical orientation. Border supports padding, thickness, solid brushes and uniform corner radii; nonuniform corner radii throw rather than silently matching WPF. TextBox exposes `Text`, `IsReadOnly`, `AcceptsReturn`, `AcceptsTab`, `MaxLength`, `CharacterCasing`, caret/selection offsets and selected text. [CharacterCasing](../textbox-character-casing.md) applies Normal, Lower or Upper to committed user input while preserving programmatic text. CheckBox supports checked, unchecked and indeterminate state. Common supported scalar attributes include width/height, margin, alignment, font size, opacity and enabled state; these are a subset of the WPF property surface.

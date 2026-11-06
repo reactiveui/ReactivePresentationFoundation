@@ -28,6 +28,9 @@ public class DataTemplate : FrameworkTemplate
     /// <summary>The lazily allocated trigger definitions.</summary>
     private TriggerCollection _triggers;
 
+    /// <summary>The owner-aware factory supplied by the portable XAML compiler.</summary>
+    private Func<object, Action<DependencyObject>, FrameworkElement> _compiledFactory;
+
     /// <summary>Initializes a new instance of the <see cref="DataTemplate"/> class.</summary>
     public DataTemplate()
     {
@@ -62,6 +65,7 @@ public class DataTemplate : FrameworkTemplate
         set
         {
             CheckSealed();
+            _compiledFactory = null;
             field = value;
             StandaloneFactory = value is null ? null : () => CreateContent(null);
             ContentVersion++;
@@ -95,6 +99,9 @@ public class DataTemplate : FrameworkTemplate
     /// <inheritdoc/>
     internal override Type TargetTypeInternal => typeof(ContentPresenter);
 
+    /// <summary>Gets whether generated construction assigns template ownership before initialization.</summary>
+    internal bool HasCompiledFactory => _compiledFactory is not null;
+
     /// <inheritdoc/>
 #nullable enable annotations
     internal override TriggerCollection? TriggersInternal => _triggers;
@@ -104,15 +111,36 @@ public class DataTemplate : FrameworkTemplate
     /// <param name="element">The admitted root.</param>
     /// <param name="owner">The retaining content owner.</param>
     /// <param name="template">The creating template.</param>
-    internal static void AssociateContent(FrameworkElement element, ContentControl owner, DataTemplate template)
+    /// <param name="initializedNodes">The nodes provisionally assigned to a presenter.</param>
+    internal static void AssociateContent(FrameworkElement element, ContentControl owner, DataTemplate template, List<FrameworkElement> initializedNodes)
     {
         _ = ContentTemplates.Remove(element);
-        ContentTemplates.Add(element, new(owner, template));
+        ContentTemplates.Add(element, new(owner, template, initializedNodes));
     }
 
     /// <summary>Releases a retiring root before callbacks can reuse it.</summary>
     /// <param name="element">The retiring root.</param>
-    internal static void ReleaseContent(FrameworkElement element) => ContentTemplates.Remove(element);
+    internal static void ReleaseContent(FrameworkElement element)
+    {
+        if (!ContentTemplates.TryGetValue(element, out var association))
+        {
+            return;
+        }
+
+        _ = ContentTemplates.Remove(element);
+        if (!association.Owner.TryGetTarget(out var owner))
+        {
+            return;
+        }
+
+        foreach (var node in association.InitializedNodes)
+        {
+            if (ReferenceEquals(node.RawTemplatedParent, owner))
+            {
+                node.RawTemplatedParent = null;
+            }
+        }
+    }
 
     /// <summary>Reads only a definition still retained by its actual content owner.</summary>
     /// <param name="element">The generated visual root.</param>
@@ -132,32 +160,42 @@ public class DataTemplate : FrameworkTemplate
 
     /// <summary>Creates and initializes the visual tree for an item.</summary>
     /// <param name="item">The data item.</param>
+    /// <param name="initialize">Optional owner assignment before template nodes initialize.</param>
     /// <returns>The new visual tree.</returns>
-    internal FrameworkElement CreateContent(object item)
+    internal FrameworkElement CreateContent(object item, Action<DependencyObject> initialize = null)
     {
-        FrameworkElement element;
-        if (Factory is { } factory)
-        {
-            element = factory(item) ?? throw new InvalidOperationException("A data template factory must return a visual.");
-        }
-        else
-        {
-            Seal();
-            element = LoadContent() as FrameworkElement;
-        }
-
+        var element = ConstructContent(item, initialize);
         if (element is null)
         {
             return null;
         }
 
-        if (element.VisualParent is not null || GetContentTemplate(element) is not null)
+        ValidateContentOwnership(element);
+
+        if (Factory is not null && _compiledFactory is null)
         {
-            throw new InvalidOperationException("A data template factory must return an unowned visual.");
+            if (initialize is not null)
+            {
+                InitializeFactoryTree(element, initialize);
+            }
+
+            element.DataContext = item;
         }
 
-        element.DataContext = item;
         return element;
+    }
+
+    /// <summary>Installs generated construction while preserving the public portable factory adapter.</summary>
+    /// <param name="factory">The generated owner-aware constructor.</param>
+    internal void SetCompiledFactory(Func<object, Action<DependencyObject>, FrameworkElement> factory)
+    {
+        Factory = item => factory(item, CompiledTemplate.IgnoreNode);
+        _compiledFactory = factory;
+        StandaloneFactory = () =>
+        {
+            Seal();
+            return CompiledTemplate.LoadStandalone(factory, null);
+        };
     }
 
     /// <inheritdoc/>
@@ -185,15 +223,76 @@ public class DataTemplate : FrameworkTemplate
         throw new ArgumentException(string.Format(CultureInfo.CurrentCulture, TargetMismatchMessage, nameof(ContentPresenter), templatedParent.GetType().Name));
     }
 
+    /// <summary>Assigns an owner to uninitialized visuals returned by a portable factory.</summary>
+    /// <param name="visual">The current visual in the factory result.</param>
+    /// <param name="initialize">The presenter's owner assignment callback.</param>
+    private static void InitializeFactoryTree(Visual visual, Action<DependencyObject> initialize)
+    {
+        initialize(visual);
+        foreach (var child in visual.VisualChildren)
+        {
+            if (child is FrameworkElement element &&
+                (element.RawTemplatedParent is not null || (visual is ContentControl owner && owner.RetainsContentVisual(element))))
+            {
+                continue;
+            }
+
+            InitializeFactoryTree(child, initialize);
+        }
+    }
+
+    /// <summary>Accepts an unowned result or the canonical root provisionally admitted by its presenter.</summary>
+    /// <param name="element">The constructed root.</param>
+    private void ValidateContentOwnership(FrameworkElement element)
+    {
+        if ((Factory is null || _compiledFactory is not null) && element.RawTemplatedParent is ContentPresenter presenter &&
+            presenter.RetainsContentVisual(element) && ReferenceEquals(GetContentTemplate(element), this))
+        {
+            return;
+        }
+
+        if (element.VisualParent is null && GetContentTemplate(element) is null)
+        {
+            return;
+        }
+
+        throw new InvalidOperationException("A data template factory must return an unowned visual.");
+    }
+
+    /// <summary>Invokes the active template construction strategy.</summary>
+    /// <param name="item">The presented data item.</param>
+    /// <param name="initialize">The optional owner initialization callback.</param>
+    /// <returns>The newly constructed visual, or null for an empty definition.</returns>
+    private FrameworkElement ConstructContent(object item, Action<DependencyObject> initialize)
+    {
+        if (_compiledFactory is { } compiledFactory)
+        {
+            Seal();
+            return CompiledTemplate.Construct(compiledFactory, item, initialize ?? CompiledTemplate.IgnoreNode);
+        }
+
+        if (Factory is { } factory)
+        {
+            return factory(item) ?? throw new InvalidOperationException("A data template factory must return a visual.");
+        }
+
+        Seal();
+        return LoadContent(initialize) as FrameworkElement;
+    }
+
     /// <summary>Retains a definition without retaining its content owner.</summary>
     /// <param name="owner">The retaining content owner.</param>
     /// <param name="template">The creating template.</param>
-    private sealed class ContentAssociation(ContentControl owner, DataTemplate template)
+    /// <param name="initializedNodes">The nodes assigned to the retaining presenter.</param>
+    private sealed class ContentAssociation(ContentControl owner, DataTemplate template, List<FrameworkElement> initializedNodes)
     {
         /// <summary>Gets the retaining content owner.</summary>
         internal WeakReference<ContentControl> Owner { get; } = new(owner);
 
         /// <summary>Gets the creating definition.</summary>
         internal DataTemplate Template { get; } = template;
+
+        /// <summary>Gets the nodes whose provisional template ownership was retained.</summary>
+        internal List<FrameworkElement> InitializedNodes { get; } = initializedNodes;
     }
 }

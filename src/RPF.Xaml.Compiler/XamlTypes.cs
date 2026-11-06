@@ -18,6 +18,7 @@ internal static class XamlTypes
     [
         with(comparer: StringComparer.Ordinal),
         "Control", "Button", "ContentPresenter", "ItemsPresenter", "UserControl", "ContentControl", "Label", "CheckBox", "TextBox", "ProgressBar", "Slider", "Validation",
+        "AdornedElementPlaceholder",
         "DataErrorValidationRule", "ExceptionValidationRule", "GroupStyle", "GroupItem", "StyleSelector",
         "Menu", "MenuItem",
         "HeaderedContentControl", "HeaderedItemsControl", "GroupBox", "Expander", "RadioButton", "DataTemplateSelector", "RichTextBox", "Image", "RowDefinition", "ColumnDefinition",

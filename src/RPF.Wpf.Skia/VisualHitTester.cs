@@ -18,7 +18,11 @@ public static class VisualHitTester
             return null;
         }
 
-        var local = new Point(point.X - root.Bounds.X, point.Y - root.Bounds.Y);
+        if (!TryGetLocalPoint(root, point, out var local))
+        {
+            return null;
+        }
+
         var outsideBounds = IsOutsideBounds(root, local);
         if (outsideBounds && root is UIElement { ClipToBounds: true })
         {
@@ -41,6 +45,18 @@ public static class VisualHitTester
         }
 
         return outsideBounds ? null : root;
+    }
+
+    /// <summary>Converts a parent-space pointer through a visual's affine placement.</summary>
+    /// <param name="visual">The visual whose coordinates are requested.</param>
+    /// <param name="point">The parent-space pointer.</param>
+    /// <param name="local">The converted local pointer.</param>
+    /// <returns>Whether the affine placement is invertible.</returns>
+    private static bool TryGetLocalPoint(Visual visual, Point point, out Point local)
+    {
+        local = new(point.X - visual.Bounds.X, point.Y - visual.Bounds.Y);
+        return VisualTreeHelper.GetTransform(visual) is not { } transform ||
+            (transform.Inverse is { } inverse && inverse.TryTransform(local, out local));
     }
 
     /// <summary>Checks whether a point lies outside a supplied layout clip.</summary>

@@ -192,13 +192,12 @@ public abstract class FrameworkTemplate : DispatcherObject, INameScope, IQueryAm
     /// <returns>The constructed root, or null when the definition is empty.</returns>
     public DependencyObject LoadContent()
     {
-        VerifyAccess();
-        if (_visualTree is not null)
+        if (_template is not null)
         {
-            return _visualTree.CreateInstance(new NameScope());
+            Seal();
         }
 
-        return _template is not null ? _template.LoadContent() : StandaloneFactory?.Invoke();
+        return LoadContent(null);
     }
 
     /// <summary>Registers a name in the template definition scope.</summary>
@@ -259,6 +258,20 @@ public abstract class FrameworkTemplate : DispatcherObject, INameScope, IQueryAm
     {
         VerifyAccess();
         _nameScope.UnregisterName(name);
+    }
+
+    /// <summary>Constructs a tree with optional per-node initialization for its owner.</summary>
+    /// <param name="initialize">The initialization applied to each factory node.</param>
+    /// <returns>The constructed root, or null when the definition is empty.</returns>
+    internal DependencyObject LoadContent(Action<DependencyObject> initialize)
+    {
+        VerifyAccess();
+        if (_visualTree is not null)
+        {
+            return _visualTree.CreateInstance(new NameScope(), initialize);
+        }
+
+        return _template is not null ? _template.LoadOwnedContent(initialize) : StandaloneFactory?.Invoke();
     }
 
     /// <summary>Rejects changes to sealed definitions.</summary>

@@ -96,8 +96,7 @@ internal sealed partial class XamlEmitter
         }
 
         var target = ContentPropertyTarget(property, variable, parts[0]);
-        var value = EmitContentValue(property, template);
-        _ = Statements.AppendLine(CultureInfo.InvariantCulture, $"{target}.Content = {value};");
+        EmitContentValue(property, template, target);
         return true;
     }
 
@@ -127,8 +126,8 @@ internal sealed partial class XamlEmitter
     /// <summary>Emits exactly one object or a text-only lexical value, preserving CDATA text order.</summary>
     /// <param name="property">The actual Content property.</param>
     /// <param name="template">Whether its object belongs to a template.</param>
-    /// <returns>The actual generated value expression.</returns>
-    private string EmitContentValue(XamlElement property, bool template)
+    /// <param name="target">The receiving content control expression.</param>
+    private void EmitContentValue(XamlElement property, bool template, string target)
     {
         XamlElement? content = null;
         string? text = null;
@@ -153,7 +152,13 @@ internal sealed partial class XamlEmitter
 
         if (content is null)
         {
-            return text is null ? throw _syntax.Error(property, "A Content property requires one object or text value.") : XamlSyntax.Quote(text);
+            if (text is null)
+            {
+                throw _syntax.Error(property, "A Content property requires one object or text value.");
+            }
+
+            _ = Statements.AppendLine(CultureInfo.InvariantCulture, $"{target}.Content = {XamlSyntax.Quote(text)};");
+            return;
         }
 
         if (significant)
@@ -161,6 +166,6 @@ internal sealed partial class XamlEmitter
             throw _syntax.Error(property, "A Content property cannot mix text and an object.");
         }
 
-        return Emit(content, null, template);
+        EmitAttachedChild(content, template, value => $"{target}.Content = {value};");
     }
 }

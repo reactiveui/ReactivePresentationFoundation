@@ -12,6 +12,7 @@ internal sealed class AttributeValues
     [
         with(comparer: StringComparer.Ordinal),
         "Text", "Content", "Title", "Name", "Header", "HeaderStringFormat", "GroupName", "DisplayMemberPath", "SelectedValuePath", "ContentStringFormat", "Password", "ToolTip", "CommandParameter",
+        "DataContext",
     ];
 
     /// <summary>The Boolean property names accepted by the compiler.</summary>

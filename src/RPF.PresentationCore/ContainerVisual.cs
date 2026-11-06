@@ -152,8 +152,8 @@ public class ContainerVisual : Visual
     public Transform Transform
 #nullable restore annotations
     {
-        get => ReadResource(field)!;
-        set => SetResource(ref field, value);
+        get => LocalTransform!;
+        set => LocalTransform = value;
     }
 
     /// <summary>Gets or sets the translation relative to the parent.</summary>

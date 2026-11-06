@@ -83,7 +83,12 @@ public class TemplateContent
 
     /// <summary>Constructs an independent dependency-object tree from the retained nodes.</summary>
     /// <returns>The constructed root, or null for an empty or null node stream.</returns>
-    internal DependencyObject? LoadContent()
+    internal DependencyObject? LoadContent() => LoadOwnedContent(null);
+
+    /// <summary>Constructs a dependency-object tree with optional template ownership.</summary>
+    /// <param name="initialize">Optional initialization for nodes in this template's own scope.</param>
+    /// <returns>The constructed root, or null for an empty or null node stream.</returns>
+    internal DependencyObject? LoadOwnedContent(Action<DependencyObject>? initialize)
     {
         var settings = new XamlObjectWriterSettings(_parentSettings)
         {
@@ -91,10 +96,72 @@ public class TemplateContent
             ExternalNameScope = null,
             RegisterNamesOnExternalNamescope = false,
         };
+
+        // A nested deferred template may have captured the enclosing replay's settings.
+        // Its own load must not reuse the enclosing template's owner callback.
+        var previous = settings.AfterBeginInitHandler;
+        if (previous?.Target is ReplayInitialization enclosing)
+        {
+            previous = enclosing.Previous;
+        }
+
+        var previousSetValue = settings.XamlSetValueHandler;
+        if (previousSetValue?.Target is ReplayInitialization enclosingValues)
+        {
+            previousSetValue = enclosingValues.PreviousSetValue;
+        }
+
+        var replay = initialize is null ? null : new ReplayInitialization(initialize, previous, previousSetValue);
+        settings.AfterBeginInitHandler = replay is null ? previous : replay.OnAfterBeginInit;
+        settings.XamlSetValueHandler = replay is null ? previousSetValue : replay.OnSetValue;
         using var reader = _nodes.GetReader();
-        using var writer = _factory.GetXamlObjectWriter(settings);
-        XamlServices.Transform(reader, writer);
-        return (DependencyObject?)writer.Result;
+
+        // Transform closes the writer on success. A failed writer must not retry
+        // incomplete initialization callbacks during disposal and replace the cause.
+        var writer = _factory.GetXamlObjectWriter(settings);
+
+        try
+        {
+            if (replay is null)
+            {
+                XamlServices.Transform(reader, writer);
+            }
+            else
+            {
+                TransformOwnedContent(reader, writer, replay);
+            }
+
+            return (DependencyObject?)writer.Result;
+        }
+        catch (Exception exception) when (PresentationXamlErrors.IsCritical(exception) || !PresentationXamlErrors.ShouldRewrap(exception, null))
+        {
+            throw;
+        }
+        catch (Exception exception)
+        {
+            throw PresentationXamlErrors.Wrap(exception, reader as IXamlLineInfo, null);
+        }
+    }
+
+    /// <summary>Copies owned content while retaining line information and lexical scope.</summary>
+    /// <param name="reader">The retained node reader.</param>
+    /// <param name="writer">The instance writer.</param>
+    /// <param name="replay">The owner initialization tracker.</param>
+    private static void TransformOwnedContent(System.Xaml.XamlReader reader, XamlObjectWriter writer, ReplayInitialization replay)
+    {
+        var lineInfo = reader as IXamlLineInfo;
+        var passLineInfo = lineInfo?.HasLineInfo == true && writer.ShouldProvideLineInfo;
+        while (reader.Read())
+        {
+            if (passLineInfo && lineInfo!.LineNumber != 0)
+            {
+                writer.SetLineInfo(lineInfo.LineNumber, lineInfo.LinePosition);
+            }
+
+            replay.WriteNode(reader, writer);
+        }
+
+        writer.Close();
     }
 
 #nullable disable annotations
@@ -138,5 +205,94 @@ public class TemplateContent
             typeof(ResourceDictionary).IsAssignableFrom(Type?.UnderlyingType) ||
             typeof(Style).IsAssignableFrom(Type?.UnderlyingType) ||
             typeof(FrameworkTemplate).IsAssignableFrom(Type?.UnderlyingType);
+    }
+
+#nullable enable annotations
+
+    /// <summary>Tracks lexical name scopes while replaying an owned template instance.</summary>
+    /// <param name="initialize">The owner callback.</param>
+    /// <param name="previous">The callback inherited from the enclosing writer.</param>
+    /// <param name="previousSetValue">The assignment callback inherited from the enclosing writer.</param>
+    private sealed class ReplayInitialization(
+        Action<DependencyObject> initialize,
+        EventHandler<XamlObjectEventArgs>? previous,
+        EventHandler<XamlSetValueEventArgs>? previousSetValue)
+    {
+        /// <summary>The active object frames, including existing collection objects.</summary>
+        private readonly Stack<NameFrame> _frames = new();
+
+        /// <summary>Gets the callback that preceded owner initialization.</summary>
+        internal EventHandler<XamlObjectEventArgs>? Previous { get; } = previous;
+
+        /// <summary>Gets the assignment callback preceding this owned replay.</summary>
+        internal EventHandler<XamlSetValueEventArgs>? PreviousSetValue { get; } = previousSetValue;
+
+        /// <summary>Initializes only elements in this template's own name scope.</summary>
+        /// <param name="sender">The writer raising the callback.</param>
+        /// <param name="args">The instance beginning initialization.</param>
+        internal void OnAfterBeginInit(object? sender, XamlObjectEventArgs args)
+        {
+            Previous?.Invoke(sender, args);
+            if (_frames.Count == 0 || _frames.Peek().Excluded || args.Instance is not DependencyObject instance)
+            {
+                return;
+            }
+
+            initialize(instance);
+        }
+
+        /// <summary>Preserves template-defined data context beneath later local assignments.</summary>
+        /// <param name="sender">The actual object receiving the member.</param>
+        /// <param name="args">The converted member assignment.</param>
+        internal void OnSetValue(object? sender, XamlSetValueEventArgs args)
+        {
+            PreviousSetValue?.Invoke(sender, args);
+            if (args.Handled || _frames.Count == 0 || _frames.Peek().Excluded ||
+                sender is not FrameworkElement { RawTemplatedParent: not null } element ||
+                args.Member is not Baml2006.WpfXamlMember { DependencyProperty: { } property } || property != FrameworkElement.DataContextProperty)
+            {
+                return;
+            }
+
+            if (args.Value is Data.BindingBase binding)
+            {
+                _ = element.SetTemplateBinding(property, binding);
+            }
+            else
+            {
+                element.SetTemplateValue(property, args.Value);
+            }
+
+            args.Handled = true;
+        }
+
+        /// <summary>Forwards one node while keeping the lexical scope visible to callbacks.</summary>
+        /// <param name="reader">The retained node reader.</param>
+        /// <param name="writer">The instance writer.</param>
+        internal void WriteNode(System.Xaml.XamlReader reader, XamlObjectWriter writer)
+        {
+            if (reader.NodeType == XamlNodeType.StartMember)
+            {
+                _frames.Peek().Member = reader.Member;
+            }
+
+            writer.WriteNode(reader);
+            if (reader.NodeType == XamlNodeType.StartObject)
+            {
+                _frames.Push(new(reader.Type, _frames.Count > 0 && _frames.Peek().ExcludesChildren));
+            }
+            else if (reader.NodeType == XamlNodeType.GetObject)
+            {
+                _frames.Push(new(_frames.Peek().Member?.Type, _frames.Peek().ExcludesChildren));
+            }
+            else if (reader.NodeType == XamlNodeType.EndObject)
+            {
+                _ = _frames.Pop();
+            }
+            else if (reader.NodeType == XamlNodeType.EndMember)
+            {
+                _frames.Peek().Member = null;
+            }
+        }
     }
 }

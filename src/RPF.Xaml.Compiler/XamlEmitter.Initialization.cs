@@ -9,6 +9,9 @@ internal sealed partial class XamlEmitter
     /// <summary>The active-reference local names for the currently emitted lexical runtime region.</summary>
     private List<string> _initializationSites = [];
 
+    /// <summary>Gets or sets the callback supplied by the active generated template scope.</summary>
+    internal string? TemplateInitialization { get; set; }
+
     /// <summary>Renders the ordinary method body without moving its deferred assignments before completion.</summary>
     /// <param name="result">The optional dictionary expression returned from a generated factory.</param>
     /// <returns>The generated method region.</returns>
@@ -17,13 +20,16 @@ internal sealed partial class XamlEmitter
 
     /// <summary>Emits independently acquired local phases inside each actual template factory invocation.</summary>
     /// <param name="root">The factory's visual root.</param>
+    /// <param name="initialize">The generated factory callback parameter.</param>
     /// <returns>The isolated generated factory body including its return.</returns>
-    internal string EmitFactoryInitialization(XamlElement root)
+    internal string EmitFactoryInitialization(XamlElement root, string initialize)
     {
         var previous = _initializationSites;
+        var previousTemplateInitialization = TemplateInitialization;
         var statementsStart = Statements.Length;
         var deferredStart = DeferredStatements.Length;
         _initializationSites = [];
+        TemplateInitialization = initialize;
         try
         {
             var result = Emit(root, null, true);
@@ -36,6 +42,7 @@ internal sealed partial class XamlEmitter
             Statements.Length = statementsStart;
             DeferredStatements.Length = deferredStart;
             _initializationSites = previous;
+            TemplateInitialization = previousTemplateInitialization;
         }
     }
 
@@ -51,6 +58,13 @@ internal sealed partial class XamlEmitter
         _ = Statements.AppendLine(CultureInfo.InvariantCulture, $"var {pending} = (object){variable} as global::System.ComponentModel.ISupportInitialize;");
         _ = Statements.AppendLine(CultureInfo.InvariantCulture, $"{pending}?.BeginInit();");
         _ = Statements.AppendLine(CultureInfo.InvariantCulture, $"{site} = {pending};");
+        if (TemplateInitialization is { } initialize)
+        {
+            _ = Statements.AppendLine(
+                CultureInfo.InvariantCulture,
+                $"if ((object){variable} is global::System.Windows.DependencyObject {site}Node) {initialize}({site}Node);");
+        }
+
         return site;
     }
 
@@ -62,6 +76,22 @@ internal sealed partial class XamlEmitter
         _ = Statements.AppendLine(CultureInfo.InvariantCulture, $"var {ending} = {site};");
         _ = Statements.AppendLine(CultureInfo.InvariantCulture, $"{site} = null;");
         _ = Statements.AppendLine(CultureInfo.InvariantCulture, $"{ending}?.EndInit();");
+    }
+
+    /// <summary>Emits a visual child while admitting template nodes before their initialized event.</summary>
+    /// <param name="element">The child declaration.</param>
+    /// <param name="template">Whether the child belongs to template content.</param>
+    /// <param name="assignment">The actual receiving content operation.</param>
+    internal void EmitAttachedChild(XamlElement element, bool template, Func<string, string> assignment)
+    {
+        if (template && TemplateInitialization is not null)
+        {
+            _ = Emit(element, null, true, value => _ = Statements.AppendLine(assignment(value)));
+            return;
+        }
+
+        var result = Emit(element, null, template);
+        _ = Statements.AppendLine(assignment(result));
     }
 
     /// <summary>Wraps flat locals once and settles only acquired, not-yet-completed phases on failure.</summary>
@@ -98,5 +128,41 @@ internal sealed partial class XamlEmitter
 
         _ = source.AppendLine("throw;\n}");
         return source.ToString();
+    }
+
+    /// <summary>Attaches framework objects while their acquired initialization phase is active.</summary>
+    /// <param name="variable">The new object expression.</param>
+    /// <param name="initialization">Its stable initialization-local prefix.</param>
+    /// <param name="attach">The optional parent admission emitter.</param>
+    /// <returns>The early-admission flag, or null when ordinary admission remains with the caller.</returns>
+    private string? BeginTemplateAttachment(string variable, string initialization, Action<string>? attach)
+    {
+        if (attach is null)
+        {
+            return null;
+        }
+
+        var attached = $"{initialization}Attached";
+        _ = Statements.AppendLine(CultureInfo.InvariantCulture, $"var {attached} = (object){variable} is global::System.Windows.FrameworkElement or global::System.Windows.FrameworkContentElement;");
+        _ = Statements.AppendLine(CultureInfo.InvariantCulture, $"if ({attached}) {{");
+        attach(variable);
+        _ = Statements.AppendLine("}");
+        return attached;
+    }
+
+    /// <summary>Preserves the ordinary late-admission contract for nonframework objects.</summary>
+    /// <param name="variable">The constructed object expression.</param>
+    /// <param name="attached">The early-admission flag.</param>
+    /// <param name="attach">The optional parent admission emitter.</param>
+    private void EndTemplateAttachment(string variable, string? attached, Action<string>? attach)
+    {
+        if (attach is null)
+        {
+            return;
+        }
+
+        _ = Statements.AppendLine(CultureInfo.InvariantCulture, $"if (!{attached}) {{");
+        attach(variable);
+        _ = Statements.AppendLine("}");
     }
 }

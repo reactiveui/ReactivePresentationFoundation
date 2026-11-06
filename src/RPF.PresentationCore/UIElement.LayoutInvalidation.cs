@@ -22,6 +22,9 @@ public partial class UIElement
     /// <summary>Preserves the existing structural and property scheduling path while a layout callback is active.</summary>
     internal void InvalidateMeasureForLayoutChange() => InvalidateMeasureLayout(true);
 
+    /// <summary>Schedules layout after a visual child changes, unless an owning layout host supplies its own policy.</summary>
+    internal virtual void OnVisualChildrenLayoutChanged() => InvalidateMeasureForLayoutChange();
+
     /// <summary>Invalidates measurement locally and queues previously measured elements.</summary>
     /// <param name="preserveActivePass">Whether retained property or structural scheduling must survive an active pass.</param>
     private void InvalidateMeasureLayout(bool preserveActivePass = false)

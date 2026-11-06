@@ -65,7 +65,11 @@ public partial class Control : FrameworkElement
         new FrameworkPropertyMetadata(default(Thickness), FrameworkPropertyMetadataOptions.AffectsParentMeasure));
 
     /// <summary>Identifies the control template.</summary>
-    public static readonly DependencyProperty TemplateProperty = DependencyProperty.Register(nameof(Template), typeof(ControlTemplate), typeof(Control));
+    public static readonly DependencyProperty TemplateProperty = DependencyProperty.Register(
+        nameof(Template),
+        typeof(ControlTemplate),
+        typeof(Control),
+        new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsMeasure, OnTemplateChanged));
 
     /// <summary>Stores the template root.</summary>
     private FrameworkElement? _templateRoot;
@@ -81,6 +85,9 @@ public partial class Control : FrameworkElement
 
     /// <summary>Prevents a factory from recursively applying the same template request.</summary>
     private ulong? _templateFactoryVersion;
+
+    /// <summary>Defers visual state updates until the current template is ready.</summary>
+    private bool _visualStateChangeSuspended;
 
     /// <summary>Initializes the default control focus behavior.</summary>
     static Control() => FocusableProperty.OverrideMetadata(typeof(Control), new FrameworkPropertyMetadata(true));
@@ -198,6 +205,27 @@ public partial class Control : FrameworkElement
     /// <returns>The named dependency object or null.</returns>
     internal override DependencyObject? GetTemplateChildCore(string childName) => FindTemplateName(childName) as DependencyObject;
 
+    /// <summary>Moves the current template to the state represented by validation and keyboard focus.</summary>
+    /// <param name="useTransitions">Whether the state change should use transitions.</param>
+    internal void UpdateValidationVisualState(bool useTransitions)
+    {
+        if (_visualStateChangeSuspended)
+        {
+            return;
+        }
+
+        var stateRoot = VisualChildren.Count > 0 && VisualChildren[0] is FrameworkElement root ? root : this;
+        if (stateRoot.GetValue(VisualStateManager.VisualStateGroupsProperty) is null &&
+            VisualStateManager.GetCustomVisualStateManager(this) is null)
+        {
+            return;
+        }
+
+        var invalidState = IsKeyboardFocused ? "InvalidFocused" : "InvalidUnfocused";
+        var state = Validation.GetHasError(this) ? invalidState : "Valid";
+        _ = VisualStateManager.GoToState(this, state, useTransitions);
+    }
+
     /// <inheritdoc/>
     protected override object? BeginPropertyChange(DependencyPropertyChangedEventArgs args)
     {
@@ -217,6 +245,11 @@ public partial class Control : FrameworkElement
         if (!e.IsValueChange)
         {
             return;
+        }
+
+        if (e.Property == IsKeyboardFocusedProperty)
+        {
+            UpdateValidationVisualState(true);
         }
 
         if (e.Property == PaddingProperty)
@@ -246,6 +279,19 @@ public partial class Control : FrameworkElement
         InvalidateRenderOnly();
     }
 
+    /// <summary>Seals canonical template definitions when they become a control's effective template.</summary>
+    /// <param name="owner">The control receiving the definition.</param>
+    /// <param name="args">The effective template change.</param>
+    private static void OnTemplateChanged(DependencyObject owner, DependencyPropertyChangedEventArgs args)
+    {
+        if (args.NewValue is not ControlTemplate template || (template.Factory is not null && !template.HasCompiledFactory))
+        {
+            return;
+        }
+
+        template.Seal();
+    }
+
     /// <summary>Admits a factory result before binding, ancestry and trigger callbacks can reenter.</summary>
     /// <param name="template">The captured template.</param>
     /// <param name="contentVersion">The captured template definition revision.</param>
@@ -254,25 +300,24 @@ public partial class Control : FrameworkElement
     private bool ApplyTemplateFactory(ControlTemplate template, ulong contentVersion, ulong version)
     {
         var previousFactoryVersion = _templateFactoryVersion;
+        var previousStateSuspension = _visualStateChangeSuspended;
+        var initializedNodes = new List<FrameworkElement>();
         _templateFactoryVersion = version;
+        _visualStateChangeSuspended = true;
         try
         {
-            var root = template.CreateContent(this);
+            var root = ConstructTemplateRoot(template, contentVersion, version, initializedNodes);
             if (root is null || version != _templateChangeVersion || template.ContentVersion != contentVersion)
             {
                 return false;
             }
 
-            ValidateTemplateRoot(root);
-            _templateRootVersion = version;
-            _templateRoot = root;
-            if (!TryCommitTemplateRoot(root, version, out var notification))
+            if (!AdmitTemplateRoot(root, version))
             {
                 return false;
             }
 
             Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
-            CaptureInitializationFailure(notification, ref failure);
             InitializeCurrentTemplateRoot(root, version, ref failure);
 
             failure?.Throw();
@@ -287,12 +332,69 @@ public partial class Control : FrameworkElement
                 return false;
             }
 
-            OnApplyTemplate();
-            return IsCurrentTemplateRoot(root, version);
+            return CompleteTemplateApplication(root, version, previousStateSuspension);
         }
         finally
         {
+            ReleaseUnattachedTemplateNodes(initializedNodes);
             _templateFactoryVersion = previousFactoryVersion;
+            _visualStateChangeSuspended = previousStateSuspension;
+        }
+    }
+
+    /// <summary>Publishes template application and initializes its visual state.</summary>
+    /// <param name="root">The applied root.</param>
+    /// <param name="version">The captured owner revision.</param>
+    /// <param name="previousStateSuspension">The enclosing visual-state suspension.</param>
+    /// <returns>Whether this request retains ownership.</returns>
+    private bool CompleteTemplateApplication(FrameworkElement root, ulong version, bool previousStateSuspension)
+    {
+        OnApplyTemplate();
+        _visualStateChangeSuspended = previousStateSuspension;
+        if (!IsCurrentTemplateRoot(root, version))
+        {
+            return false;
+        }
+
+        UpdateValidationVisualState(false);
+        return IsCurrentTemplateRoot(root, version);
+    }
+
+    /// <summary>Assigns the owner before a constructed template node finishes initialization.</summary>
+    /// <param name="instance">The newly constructed node.</param>
+    /// <param name="template">The captured template.</param>
+    /// <param name="contentVersion">The captured definition revision.</param>
+    /// <param name="version">The captured owner revision.</param>
+    /// <param name="initializedNodes">The nodes assigned by this construction.</param>
+    private void InitializeTemplateNode(DependencyObject instance, ControlTemplate template, ulong contentVersion, ulong version, List<FrameworkElement> initializedNodes)
+    {
+        if (version != _templateChangeVersion || template.ContentVersion != contentVersion || instance is not FrameworkElement element)
+        {
+            return;
+        }
+
+        element.RawTemplatedParent = this;
+        initializedNodes.Add(element);
+        if (initializedNodes.Count != 1)
+        {
+            return;
+        }
+
+        _ = AdmitTemplateRoot(element, version);
+    }
+
+    /// <summary>Releases provisional ownership from nodes not admitted into the current tree.</summary>
+    /// <param name="initializedNodes">The nodes assigned by this construction.</param>
+    private void ReleaseUnattachedTemplateNodes(List<FrameworkElement> initializedNodes)
+    {
+        foreach (var element in initializedNodes)
+        {
+            if (!ReferenceEquals(element.RawTemplatedParent, this) || IsInCurrentTemplate(element))
+            {
+                continue;
+            }
+
+            element.RawTemplatedParent = null;
         }
     }
 

@@ -31,6 +31,9 @@ public class ControlTemplate : FrameworkTemplate
     /// <summary>The lazily allocated trigger definitions.</summary>
     private TriggerCollection _triggers;
 
+    /// <summary>The owner-aware factory supplied by the portable XAML compiler.</summary>
+    private Func<Control, Action<DependencyObject>, FrameworkElement> _compiledFactory;
+
     /// <summary>Initializes a new instance of the <see cref="ControlTemplate"/> class.</summary>
     public ControlTemplate()
     {
@@ -65,6 +68,8 @@ public class ControlTemplate : FrameworkTemplate
         set
         {
             CheckSealed();
+            _compiledFactory = null;
+            StandaloneFactory = null;
             field = value;
             ContentVersion++;
         }
@@ -94,6 +99,9 @@ public class ControlTemplate : FrameworkTemplate
     /// <summary>Gets whether either canonical content or a portable factory is available.</summary>
     internal bool HasTemplateContent => Factory is not null || VisualTree is not null || HasContent;
 
+    /// <summary>Gets whether the portable compiler supplies canonical template construction.</summary>
+    internal bool HasCompiledFactory => _compiledFactory is not null;
+
     /// <inheritdoc/>
     internal override Type TargetTypeInternal => TargetType ?? typeof(Control);
 
@@ -104,17 +112,37 @@ public class ControlTemplate : FrameworkTemplate
 
     /// <summary>Constructs content through the active canonical or portable definition.</summary>
     /// <param name="owner">The control receiving the template.</param>
+    /// <param name="initialize">The initialization applied to each factory node.</param>
     /// <returns>The fresh control visual.</returns>
-    internal FrameworkElement CreateContent(Control owner)
+    internal FrameworkElement CreateContent(Control owner, Action<DependencyObject> initialize)
     {
         ValidateTemplatedParent(owner);
+        if (_compiledFactory is { } compiledFactory)
+        {
+            Seal();
+            return CompiledTemplate.Construct(compiledFactory, owner, initialize);
+        }
+
         if (Factory is { } factory)
         {
             return factory(owner);
         }
 
         Seal();
-        return LoadContent() as FrameworkElement;
+        return LoadContent(initialize) as FrameworkElement;
+    }
+
+    /// <summary>Installs generated construction while preserving the public portable factory adapter.</summary>
+    /// <param name="factory">The generated owner-aware constructor.</param>
+    internal void SetCompiledFactory(Func<Control, Action<DependencyObject>, FrameworkElement> factory)
+    {
+        Factory = owner => factory(owner, CompiledTemplate.IgnoreNode);
+        _compiledFactory = factory;
+        StandaloneFactory = () =>
+        {
+            Seal();
+            return CompiledTemplate.LoadStandalone(factory, (Control)null);
+        };
     }
 
     /// <inheritdoc/>

@@ -233,7 +233,7 @@ public sealed partial class FrameworkInitializationCompilerTests
             Journal.ThrowEnd = true;
             Exception? first = null;
             try { template.LoadContent(); } catch (Exception error) { first = error; }
-            if (!ReferenceEquals(first, Journal.Body) || Journal.Elements.Count != 1 ||
+            if (first is not global::System.Windows.Markup.XamlParseException || !ReferenceEquals(first.InnerException, Journal.Body) || Journal.Elements.Count != 1 ||
                 !Journal.Elements[0].IsInitialized || Journal.TemplateEnds != 1) return false;
             Journal.ThrowBody = false;
             Journal.ThrowEnd = false;
@@ -314,7 +314,8 @@ public sealed partial class FrameworkInitializationCompilerTests
             Journal.ThrowEnd = true;
             Exception? first = null;
             try { inner.LoadContent(); } catch (Exception error) { first = error; }
-            if (!ReferenceEquals(first, Journal.Body) || Journal.TemplateEnds != 1 || FactoryHost.Ends != 1) return false;
+            if (first is not global::System.Windows.Markup.XamlParseException || !ReferenceEquals(first.InnerException, Journal.Body) ||
+                Journal.TemplateEnds != 1 || FactoryHost.Ends != 1) return false;
             Journal.ThrowBody = false;
             Journal.ThrowEnd = false;
             var second = inner.LoadContent();

@@ -1,8 +1,12 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Collections;
 using System.Collections.ObjectModel;
 using System.Runtime.CompilerServices;
+using System.Windows.Documents;
+using System.Windows.Media;
+using System.Windows.Threading;
 
 namespace System.Windows.Controls;
 
@@ -37,6 +41,9 @@ public static class Validation
     /// <summary>Stores mutable collections without making them public dependency-property values.</summary>
     private static readonly ConditionalWeakTable<DependencyObject, ErrorStore> ErrorStores = new();
 
+    /// <summary>Tracks the feedback attached to each visual site.</summary>
+    private static readonly ConditionalWeakTable<UIElement, AdornerStore> AdornerStores = new();
+
     /// <summary>Authorizes internal updates to <see cref="ErrorsProperty"/>.</summary>
     private static readonly DependencyPropertyKey ErrorsPropertyKey;
 
@@ -61,23 +68,23 @@ public static class Validation
             "HasError",
             typeof(bool),
             typeof(Validation),
-            new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.NotDataBindable));
+            new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.NotDataBindable, OnHasErrorChanged));
         HasErrorProperty = HasErrorPropertyKey.DependencyProperty;
         ErrorTemplateProperty = DependencyProperty.RegisterAttached(
             "ErrorTemplate",
             typeof(ControlTemplate),
             typeof(Validation),
-            new FrameworkPropertyMetadata(DefaultErrorTemplate, FrameworkPropertyMetadataOptions.NotDataBindable));
+            new FrameworkPropertyMetadata(DefaultErrorTemplate, FrameworkPropertyMetadataOptions.NotDataBindable, OnErrorTemplateChanged));
         ValidationAdornerSiteProperty = DependencyProperty.RegisterAttached(
             "ValidationAdornerSite",
             typeof(DependencyObject),
             typeof(Validation),
-            new((object?)null, OnValidationAdornerSiteChanged));
+            new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.None, OnValidationAdornerSiteChanged));
         ValidationAdornerSiteForProperty = DependencyProperty.RegisterAttached(
             "ValidationAdornerSiteFor",
             typeof(DependencyObject),
             typeof(Validation),
-            new((object?)null, OnValidationAdornerSiteForChanged));
+            new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.None, OnValidationAdornerSiteForChanged));
     }
 
     /// <summary>Adds a handler for bubbling validation-error changes.</summary>
@@ -209,12 +216,17 @@ public static class Validation
             }
         }
 
-        if (!shouldRaiseEvent)
+        if (shouldRaiseEvent)
+        {
+            RaiseErrorEvent(target, new(error, ValidationErrorEventAction.Added));
+        }
+
+        if (!wasValid)
         {
             return;
         }
 
-        RaiseErrorEvent(target, new(error, ValidationErrorEventAction.Added));
+        ShowValidationAdorner(target, true);
     }
 
     /// <summary>Removes an error from an element and optionally raises the bubbling event.</summary>
@@ -228,7 +240,8 @@ public static class Validation
             return;
         }
 
-        if (store.Mutable.Count == 1)
+        var wasLast = store.Mutable.Count == 1;
+        if (wasLast)
         {
             _ = ErrorStores.Remove(target);
             target.ClearValue(HasErrorPropertyKey);
@@ -242,12 +255,33 @@ public static class Validation
             _ = store.Mutable.Remove(error);
         }
 
-        if (!shouldRaiseEvent)
+        if (shouldRaiseEvent)
+        {
+            RaiseErrorEvent(target, new(error, ValidationErrorEventAction.Removed));
+        }
+
+        if (!wasLast)
         {
             return;
         }
 
-        RaiseErrorEvent(target, new(error, ValidationErrorEventAction.Removed));
+        ShowValidationAdorner(target, false);
+    }
+
+    /// <summary>Updates validation feedback at its configured visual site.</summary>
+    /// <param name="target">The validated element.</param>
+    /// <param name="show">Whether feedback should be displayed.</param>
+    internal static void ShowValidationAdorner(DependencyObject target, bool show)
+    {
+        if (target is FrameworkElement element &&
+            (HasValidationGroup(element) ||
+            (element.VisualChildren.Count > 0 && element.VisualChildren[0] is FrameworkElement root &&
+            ReferenceEquals(root.TemplatedParent, element) && HasValidationGroup(root))))
+        {
+            return;
+        }
+
+        ShowValidationAdornerAtSite(target, GetValidationAdornerSite(target) ?? target, show, true);
     }
 
     /// <summary>Creates an immutable, dispatcher-independent shared metadata default.</summary>
@@ -255,8 +289,141 @@ public static class Validation
     private static ControlTemplate CreateDefaultErrorTemplate()
     {
         var template = new ControlTemplate(typeof(Control));
+        var border = new FrameworkElementFactory(typeof(Border), nameof(Border));
+        border.SetValue(Border.BorderBrushProperty, Brushes.Red);
+        border.SetValue(Border.BorderThicknessProperty, new Thickness(1));
+        FrameworkElementFactory placeholder = new(typeof(AdornedElementPlaceholder), "Placeholder");
+        border.AppendChild(placeholder);
+        template.VisualTree = border;
         template.Seal();
         return template;
+    }
+
+    /// <summary>Replaces visible feedback when its template changes.</summary>
+    /// <param name="element">The validated element.</param>
+    /// <param name="args">The template change.</param>
+    private static void OnErrorTemplateChanged(DependencyObject element, DependencyPropertyChangedEventArgs args)
+    {
+        if (!GetHasError(element))
+        {
+            return;
+        }
+
+        ShowValidationAdorner(element, false);
+        ShowValidationAdorner(element, true);
+    }
+
+    /// <summary>Updates a control's validation visual state after its error flag changes.</summary>
+    /// <param name="element">The validation target.</param>
+    /// <param name="args">The error-state change.</param>
+    private static void OnHasErrorChanged(DependencyObject element, DependencyPropertyChangedEventArgs args)
+    {
+        if (element is not Control control)
+        {
+            return;
+        }
+
+        control.UpdateValidationVisualState(true);
+    }
+
+    /// <summary>Checks for feedback handled by visual states.</summary>
+    /// <param name="element">The element hosting state groups.</param>
+    /// <returns>Whether the element handles validation states.</returns>
+    private static bool HasValidationGroup(FrameworkElement element)
+    {
+        if (element.GetValue(VisualStateManager.VisualStateGroupsProperty) is not IList groups)
+        {
+            return false;
+        }
+
+        foreach (var item in groups)
+        {
+            if (item is VisualStateGroup { Name: "ValidationStates" })
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>Creates or removes feedback, retrying once after layout when necessary.</summary>
+    /// <param name="target">The validated element.</param>
+    /// <param name="site">The visual feedback site.</param>
+    /// <param name="show">Whether feedback should be displayed.</param>
+    /// <param name="retry">Whether to defer one attempt until layout.</param>
+    private static void ShowValidationAdornerAtSite(DependencyObject target, DependencyObject site, bool show, bool retry)
+    {
+        if (site is not UIElement visual)
+        {
+            return;
+        }
+
+        var layer = AdornerLayer.GetAdornerLayer(visual);
+        if (layer is null)
+        {
+            if (retry)
+            {
+                _ = visual.Dispatcher.BeginInvoke(
+                    () =>
+                    {
+                        if (!visual.IsVisible)
+                        {
+                            visual.IsVisibleChanged -= OnAdornerSiteVisible;
+                            visual.IsVisibleChanged += OnAdornerSiteVisible;
+                        }
+                        else
+                        {
+                            ShowValidationAdornerAtSite(target, site, show, false);
+                        }
+                    },
+                    DispatcherPriority.Loaded);
+            }
+
+            return;
+        }
+
+        if (!show)
+        {
+            if (AdornerStores.TryGetValue(visual, out var previous))
+            {
+                previous.Adorner.ClearChild();
+                layer.Remove(previous.Adorner);
+                _ = AdornerStores.Remove(visual);
+            }
+
+            return;
+        }
+
+        if (AdornerStores.TryGetValue(visual, out _))
+        {
+            return;
+        }
+
+        var template = GetErrorTemplate(visual) ?? GetErrorTemplate(target);
+        if (template is null)
+        {
+            return;
+        }
+
+        var adorner = new TemplatedAdorner(visual, template);
+        AdornerStores.Add(visual, new(adorner));
+        layer.Add(adorner);
+    }
+
+    /// <summary>Retries feedback for a site that becomes visible after deferred layout.</summary>
+    /// <param name="sender">The feedback site.</param>
+    /// <param name="args">The visibility change.</param>
+    private static void OnAdornerSiteVisible(object sender, DependencyPropertyChangedEventArgs args)
+    {
+        if (sender is not UIElement site)
+        {
+            return;
+        }
+
+        site.IsVisibleChanged -= OnAdornerSiteVisible;
+        var target = GetValidationAdornerSiteFor(site) ?? site;
+        ShowValidationAdornerAtSite(target, site, site.IsVisible && GetHasError(target), false);
     }
 
     /// <summary>Checks that reentrant callbacks have not retired or replaced an error store.</summary>
@@ -277,12 +444,18 @@ public static class Validation
             oldSite.ClearValue(ValidationAdornerSiteForProperty);
         }
 
-        if (args.NewValue is not DependencyObject newSite || ReferenceEquals(element, GetValidationAdornerSiteFor(newSite)))
+        if (args.NewValue is DependencyObject newSite && !ReferenceEquals(element, GetValidationAdornerSiteFor(newSite)))
+        {
+            SetValidationAdornerSiteFor(newSite, element);
+        }
+
+        if (!GetHasError(element))
         {
             return;
         }
 
-        SetValidationAdornerSiteFor(newSite, element);
+        ShowValidationAdornerAtSite(element, args.OldValue as DependencyObject ?? element, false, false);
+        ShowValidationAdorner(element, true);
     }
 
     /// <summary>Maintains the reciprocal alternate-feedback-site relationship for a validated element.</summary>
@@ -374,4 +547,8 @@ public static class Validation
         /// <summary>Gets the public read-only error view.</summary>
         internal ReadOnlyObservableCollection<ValidationError> Errors { get; }
     }
+
+    /// <summary>Retains the feedback associated with a visual site.</summary>
+    /// <param name="Adorner">The validation feedback.</param>
+    private sealed record AdornerStore(TemplatedAdorner Adorner);
 }

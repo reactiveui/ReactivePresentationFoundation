@@ -773,7 +773,7 @@ public partial class UIElement : Media.Visual, IInputElement
     /// <summary>Invalidates layout after child collection changes.</summary>
     protected override void OnVisualChildrenChanged()
     {
-        InvalidateMeasureForLayoutChange();
+        OnVisualChildrenLayoutChanged();
         NotifyAutomationChanged(AutomationPeerInvalidation.Children);
     }
 

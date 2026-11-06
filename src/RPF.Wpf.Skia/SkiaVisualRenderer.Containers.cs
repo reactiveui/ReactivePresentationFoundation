@@ -11,17 +11,12 @@ public sealed partial class SkiaVisualRenderer
     /// <param name="canvas">The target canvas.</param>
     private static void ApplyContainerVisualState(Visual visual, SKCanvas canvas)
     {
-        if (visual is not ContainerVisual container)
-        {
-            return;
-        }
-
-        if (container.Transform is { } transform)
+        if (VisualTreeHelper.GetTransform(visual) is { } transform)
         {
             PushDrawingTransform(canvas, new(transform));
         }
 
-        if (container.Clip is not { } clip)
+        if (visual is not ContainerVisual { Clip: { } clip })
         {
             return;
         }

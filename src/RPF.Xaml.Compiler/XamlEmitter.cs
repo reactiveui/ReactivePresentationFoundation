@@ -42,7 +42,7 @@ internal sealed partial class XamlEmitter
     private static readonly HashSet<string> ChildTypes =
     [
         with(comparer: StringComparer.Ordinal),
-        "Popup", "Border", "Decorator",
+        "Popup", "Border", "Decorator", "AdornedElementPlaceholder",
     ];
 
     /// <summary>The panels whose children belong to their visual collection.</summary>
@@ -156,11 +156,13 @@ internal sealed partial class XamlEmitter
     /// <param name="element">The visual element to emit.</param>
     /// <param name="existing">An existing instance name, or null to create an instance.</param>
     /// <param name="template">True when traversing a template factory.</param>
+    /// <param name="attach">Optional template child admission emitted around initialization.</param>
     /// <returns>The generated or existing C# variable.</returns>
-    internal string Emit(XamlElement element, string? existing, bool template)
+    internal string Emit(XamlElement element, string? existing, bool template, Action<string>? attach = null)
     {
         if (TryEmitGroupingObject(element, existing, out var groupingObject))
         {
+            attach?.Invoke(groupingObject);
             return groupingObject;
         }
 
@@ -183,6 +185,7 @@ internal sealed partial class XamlEmitter
         }
 
         var initialization = BeginInitialization(variable);
+        var earlyAttachment = BeginTemplateAttachment(variable, initialization, attach);
 
         InitializeContext(element, variable, type);
 
@@ -190,6 +193,7 @@ internal sealed partial class XamlEmitter
         {
             new ResourceEmitter(_syntax, this).EmitDictionary(element, variable);
             EndInitialization(initialization);
+            EndTemplateAttachment(variable, earlyAttachment, attach);
             return variable;
         }
 
@@ -212,6 +216,7 @@ internal sealed partial class XamlEmitter
         EmitChildren(element, variable, template);
         ValidateText(element);
         EndInitialization(initialization);
+        EndTemplateAttachment(variable, earlyAttachment, attach);
         return variable;
     }
 
@@ -313,8 +318,7 @@ internal sealed partial class XamlEmitter
 
         if (IsContentProperty(child.Name.LocalName))
         {
-            var content = Emit(_syntax.SingleChild(child, UnsupportedProperty), null, template);
-            _ = Statements.AppendLine(CultureInfo.InvariantCulture, $"{variable}.{property} = {content};");
+            EmitAttachedChild(_syntax.SingleChild(child, UnsupportedProperty), template, content => $"{variable}.{property} = {content};");
             return;
         }
 
@@ -655,8 +659,7 @@ internal sealed partial class XamlEmitter
 
         foreach (var item in element.Elements())
         {
-            var child = Emit(item, null, template);
-            _ = Statements.AppendLine(CultureInfo.InvariantCulture, $"_ = {variable}.Items.Add({child});");
+            EmitAttachedChild(item, template, child => $"_ = {variable}.Items.Add({child});");
         }
 
         return true;
@@ -698,10 +701,11 @@ internal sealed partial class XamlEmitter
                 continue;
             }
 
-            var nested = Emit(child, null, template);
             var member = GetChildMember(element.Name.LocalName, child);
             var discard = member == "Items.Add" ? "_ = " : string.Empty;
-            _ = Statements.AppendLine(member.EndsWith(".Add", StringComparison.Ordinal) ? $"{discard}{variable}.{member}({nested});" : $"{variable}.{member} = {nested};");
+            EmitAttachedChild(child, template, nested => member.EndsWith(".Add", StringComparison.Ordinal)
+                ? $"{discard}{variable}.{member}({nested});"
+                : $"{variable}.{member} = {nested};");
         }
     }
 

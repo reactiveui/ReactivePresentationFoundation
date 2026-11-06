@@ -14,6 +14,29 @@ internal static class LayoutCompletion
     /// <param name="callback">The one-shot listener.</param>
     internal static void Add(Threading.Dispatcher dispatcher, Action callback) => States.GetOrCreateValue(dispatcher).Listeners.Add(callback);
 
+    /// <summary>Observes layout without retaining a long-lived callback or its closure.</summary>
+    /// <param name="dispatcher">The owner dispatcher.</param>
+    /// <param name="callback">The callback retained by its observer.</param>
+    internal static void AddWeak(Threading.Dispatcher dispatcher, Action callback)
+    {
+        var listeners = States.GetOrCreateValue(dispatcher).WeakListeners;
+        _ = listeners.RemoveAll(static listener => !listener.TryGetTarget(out _));
+        listeners.Add(new(callback));
+    }
+
+    /// <summary>Removes a weak layout observation and any expired observations.</summary>
+    /// <param name="dispatcher">The owner dispatcher.</param>
+    /// <param name="callback">The observer's callback.</param>
+    internal static void RemoveWeak(Threading.Dispatcher dispatcher, Action callback)
+    {
+        if (!States.TryGetValue(dispatcher, out var state))
+        {
+            return;
+        }
+
+        _ = state.WeakListeners.RemoveAll(listener => !listener.TryGetTarget(out var target) || target == callback);
+    }
+
     /// <summary>Removes a pending layout callback.</summary>
     /// <param name="dispatcher">The owner dispatcher.</param>
     /// <param name="callback">The listener.</param>
@@ -38,7 +61,7 @@ internal static class LayoutCompletion
     {
         var state = States.GetOrCreateValue(dispatcher);
         state.Depth--;
-        if (state.Depth != 0 || !completed || state.Notifying || state.Listeners.Count == 0)
+        if (state.Depth != 0 || !completed || state.Notifying || (state.Listeners.Count == 0 && state.WeakListeners.Count == 0))
         {
             return;
         }
@@ -46,9 +69,22 @@ internal static class LayoutCompletion
         state.Notifying = true;
         try
         {
+            var weakListeners = state.WeakListeners.ToArray();
             foreach (var callback in state.Listeners.ToArray())
             {
                 callback();
+            }
+
+            foreach (var listener in weakListeners)
+            {
+                if (listener.TryGetTarget(out var callback))
+                {
+                    callback();
+                }
+                else
+                {
+                    _ = state.WeakListeners.Remove(listener);
+                }
             }
         }
         finally
@@ -62,6 +98,9 @@ internal static class LayoutCompletion
     {
         /// <summary>Gets pending listeners.</summary>
         internal List<Action> Listeners { get; } = new();
+
+        /// <summary>Gets weak observations whose owners retain the delegates.</summary>
+        internal List<WeakReference<Action>> WeakListeners { get; } = new();
 
         /// <summary>Gets or sets the actual arrangement nesting.</summary>
         internal int Depth { get; set; }

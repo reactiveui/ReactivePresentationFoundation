@@ -9,6 +9,12 @@ public partial class Visual : DependencyObject
     /// <summary>Stores the children.</summary>
     private readonly List<Visual> _children = [];
 
+    /// <summary>Retains the affine mapping from local coordinates to the parent before offset.</summary>
+    private Transform? _localTransform;
+
+    /// <summary>Retains a weak resource notification callback.</summary>
+    private EventHandler? _localTransformChanged;
+
     /// <summary>Notifies subscribers when the invalidated changes.</summary>
     public event EventHandler? Invalidated;
 
@@ -29,6 +35,41 @@ public partial class Visual : DependencyObject
 
     /// <summary>Gets whether this visual starts an independent document layout island.</summary>
     internal bool IsLayoutIslandRoot { get; init; }
+
+    /// <summary>Gets or sets the shared affine rendering transform.</summary>
+    internal Transform? LocalTransform
+    {
+        get
+        {
+            VerifyAccess();
+            return _localTransform;
+        }
+
+        set
+        {
+            VerifyAccess();
+            value?.VerifyAccess();
+            if (ReferenceEquals(_localTransform, value))
+            {
+                return;
+            }
+
+            if (_localTransform is { IsFrozen: false } previous)
+            {
+                previous.Changed -= _localTransformChanged;
+            }
+
+            _localTransform = value;
+            if (value is { IsFrozen: false })
+            {
+                var weak = new WeakReference<Visual>(this);
+                _localTransformChanged ??= (_, _) => OnLocalTransformChanged(weak);
+                value.Changed += _localTransformChanged;
+            }
+
+            InvalidateVisualResource();
+        }
+    }
 
     /// <summary>Performs the invalidate visual operation.</summary>
     public void InvalidateVisual()
@@ -195,6 +236,18 @@ public partial class Visual : DependencyObject
     /// <summary>Performs the on visual parent changed operation.</summary>
     protected virtual void OnVisualParentChanged()
     {
+    }
+
+    /// <summary>Requests presentation when the retained affine transform changes.</summary>
+    /// <param name="weak">The weak visual owner.</param>
+    private static void OnLocalTransformChanged(WeakReference<Visual> weak)
+    {
+        if (!weak.TryGetTarget(out var owner))
+        {
+            return;
+        }
+
+        owner.InvalidateVisualResource();
     }
 
     /// <summary>Propagates presentation invalidation without rebuilding ancestor drawings.</summary>

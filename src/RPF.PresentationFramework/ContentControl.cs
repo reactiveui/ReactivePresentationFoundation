@@ -31,6 +31,9 @@ public partial class ContentControl : Control, Markup.IAddChild
     /// <summary>Stores whether content needs to be recreated.</summary>
     private bool _contentDirty = true;
 
+    /// <summary>Rejects recursive construction of the same content presentation request.</summary>
+    private ulong? _contentFactoryVersion;
+
     /// <summary>Stores logical membership and publication authority only after content is used.</summary>
     private ContentState? _contentState;
 
@@ -112,6 +115,30 @@ public partial class ContentControl : Control, Markup.IAddChild
 
         associated = true;
         return NameScope.GetNameScope(root)?.FindName(name) ?? root.FindBindingName(name, null);
+    }
+
+    /// <summary>Realizes canonical presenter content at the public template application boundary.</summary>
+    /// <returns>Whether this call installed a current canonical data-template root.</returns>
+    internal override bool ApplyTemplateCore()
+    {
+        if (_contentFactoryVersion == ContentPresentationVersion)
+        {
+            return false;
+        }
+
+        if (Template is not null || this is not ContentPresenter || !_contentDirty)
+        {
+            return base.ApplyTemplateCore();
+        }
+
+        var version = ContentPresentationVersion;
+        var template = SelectContentTemplate(Content);
+        if (version != ContentPresentationVersion || template is null || (template.Factory is not null && !template.HasCompiledFactory))
+        {
+            return false;
+        }
+
+        return ApplyCanonicalContentTemplate(template, version);
     }
 
     /// <summary>Continues presentation only while this request still owns its visual production.</summary>
@@ -311,6 +338,12 @@ public partial class ContentControl : Control, Markup.IAddChild
     /// <param name="version">The captured presentation revision.</param>
     private void RefreshDirectContentVisual(ulong version)
     {
+        if (RefreshDefaultContentPresenter(version))
+        {
+            InvalidateMeasure();
+            return;
+        }
+
         Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
         try
         {
@@ -397,9 +430,33 @@ public partial class ContentControl : Control, Markup.IAddChild
 
     /// <summary>Admits a factory result only while its content revision still belongs to the same request.</summary>
     /// <param name="removeExisting">Whether the current measured visual must first be retired.</param>
-    private void CreateAndAttachContentVisual(bool removeExisting)
+    /// <param name="selectedTemplate">The canonical template already selected by template application, if any.</param>
+    private void CreateAndAttachContentVisual(bool removeExisting, DataTemplate? selectedTemplate = null)
     {
         var version = ContentPresentationVersion;
+        if (_contentFactoryVersion == version)
+        {
+            return;
+        }
+
+        var previousFactoryVersion = _contentFactoryVersion;
+        _contentFactoryVersion = version;
+        try
+        {
+            CreateContentVisualRequest(removeExisting, selectedTemplate, version);
+        }
+        finally
+        {
+            _contentFactoryVersion = previousFactoryVersion;
+        }
+    }
+
+    /// <summary>Constructs a content request while retaining cleanup authority for provisional roots.</summary>
+    /// <param name="removeExisting">Whether to retire the current visual first.</param>
+    /// <param name="selectedTemplate">The already selected canonical template, if any.</param>
+    /// <param name="version">The captured content request revision.</param>
+    private void CreateContentVisualRequest(bool removeExisting, DataTemplate? selectedTemplate, ulong version)
+    {
         if (removeExisting)
         {
             RemoveContentVisual();
@@ -410,25 +467,69 @@ public partial class ContentControl : Control, Markup.IAddChild
             return;
         }
 
-        var visual = CreateContentVisual(version, out var appliedTemplate, out var obsolete);
+        var initializedNodes = new List<FrameworkElement>();
+        Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
+        try
+        {
+            CreateAndAttachContentVisualCore(version, initializedNodes, selectedTemplate);
+        }
+        catch (Exception exception)
+        {
+            failure = Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+        }
+
+        try
+        {
+            ReleaseContentConstruction(initializedNodes, failure is not null);
+        }
+        catch (Exception exception)
+        {
+            failure ??= Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+        }
+
+        failure?.Throw();
+    }
+
+    /// <summary>Completes ownership cleanup even when retiring a failed root raises a callback exception.</summary>
+    /// <param name="initializedNodes">The nodes assigned by the completed construction attempt.</param>
+    /// <param name="failed">Whether construction raised an exception before final admission.</param>
+    private void ReleaseContentConstruction(List<FrameworkElement> initializedNodes, bool failed)
+    {
+        try
+        {
+            if (failed)
+            {
+                RetireFailedContentTemplateRoot(initializedNodes);
+            }
+        }
+        finally
+        {
+            ReleaseUnattachedContentTemplateNodes(initializedNodes);
+        }
+    }
+
+    /// <summary>Retains a newly constructed content tree before publishing attachment callbacks.</summary>
+    /// <param name="version">The content request revision.</param>
+    /// <param name="initializedNodes">The provisional presenter-owned template nodes.</param>
+    /// <param name="selectedTemplate">The canonical template already selected by template application, if any.</param>
+    private void CreateAndAttachContentVisualCore(ulong version, List<FrameworkElement> initializedNodes, DataTemplate? selectedTemplate)
+    {
+        var visual = CreateContentVisual(version, initializedNodes, selectedTemplate, out var appliedTemplate, out var obsolete);
         if (version != ContentPresentationVersion || obsolete)
         {
             return;
         }
 
-        if (visual is not null)
+        var alreadyAttached = ReferenceEquals(_contentVisual, visual) && ReferenceEquals(visual?.VisualParent, this);
+        if (visual is not null && !alreadyAttached)
         {
             ValidateChildAttachment(visual);
         }
 
         _contentVisual = visual;
-        if (visual is FrameworkElement root && appliedTemplate is not null)
-        {
-            DataTemplate.AssociateContent(root, this, appliedTemplate);
-        }
-
+        AssociateContentTemplate(visual, appliedTemplate, initializedNodes);
         _contentDirty = false;
-        if (visual is null)
+        if (visual is null || alreadyAttached)
         {
             return;
         }
@@ -436,12 +537,45 @@ public partial class ContentControl : Control, Markup.IAddChild
         AttachInitializedContent(visual);
     }
 
+    /// <summary>Associates an admitted generated root with the definition that created it.</summary>
+    /// <param name="visual">The retained content visual.</param>
+    /// <param name="template">The applied definition, if this visual is a data-template root.</param>
+    /// <param name="initializedNodes">The nodes whose template ownership was retained.</param>
+    private void AssociateContentTemplate(UIElement? visual, DataTemplate? template, List<FrameworkElement> initializedNodes)
+    {
+        if (visual is not FrameworkElement root || template is null)
+        {
+            return;
+        }
+
+        DataTemplate.AssociateContent(root, this, template, initializedNodes);
+    }
+
+    /// <summary>Publishes canonical content-template application only while the new tree remains current.</summary>
+    /// <param name="template">The selected canonical data template.</param>
+    /// <param name="version">The content request revision.</param>
+    /// <returns>Whether the new data-template root remains installed.</returns>
+    private bool ApplyCanonicalContentTemplate(DataTemplate template, ulong version)
+    {
+        CreateAndAttachContentVisual(true, template);
+        var root = _contentVisual;
+        if (version != ContentPresentationVersion || _contentDirty || root is null)
+        {
+            return false;
+        }
+
+        OnApplyTemplate();
+        return version == ContentPresentationVersion && ReferenceEquals(root, _contentVisual);
+    }
+
     /// <summary>Creates the visual representation of content.</summary>
     /// <param name="version">The presentation revision owning this creation attempt.</param>
+    /// <param name="initializedNodes">The nodes provisionally assigned to a presenter.</param>
+    /// <param name="selectedTemplate">The canonical template already selected by template application, if any.</param>
     /// <param name="appliedTemplate">The definition that generated the returned visual.</param>
     /// <param name="obsolete">Whether the definition changed during construction.</param>
     /// <returns>The generated visual.</returns>
-    private UIElement? CreateContentVisual(ulong version, out DataTemplate? appliedTemplate, out bool obsolete)
+    private UIElement? CreateContentVisual(ulong version, List<FrameworkElement> initializedNodes, DataTemplate? selectedTemplate, out DataTemplate? appliedTemplate, out bool obsolete)
     {
         appliedTemplate = null;
         obsolete = false;
@@ -451,27 +585,244 @@ public partial class ContentControl : Control, Markup.IAddChild
             return null;
         }
 
-        var template = SelectContentTemplate(content);
+        var template = selectedTemplate ?? SelectContentTemplate(content);
         if (version != ContentPresentationVersion || !ReferenceEquals(content, Content))
         {
             return null;
         }
 
-        if (template is not null)
-        {
-            var contentVersion = template.ContentVersion;
-            var result = template.CreateContent(content);
-            if (contentVersion != template.ContentVersion)
-            {
-                obsolete = true;
-                return null;
-            }
+        return template is null
+            ? CreateDefaultContentVisual(content)
+            : CreateTemplatedContentVisual(content, template, version, initializedNodes, out appliedTemplate, out obsolete);
+    }
 
-            appliedTemplate = template;
-            return result;
+    /// <summary>Constructs the selected template under the current presentation request.</summary>
+    /// <param name="content">The captured content item.</param>
+    /// <param name="template">The selected template definition.</param>
+    /// <param name="version">The content request revision.</param>
+    /// <param name="initializedNodes">The provisionally owned nodes.</param>
+    /// <param name="appliedTemplate">The definition that produced the returned root.</param>
+    /// <param name="obsolete">Whether the definition changed while constructing its tree.</param>
+    /// <returns>The generated visual or implicit presenter.</returns>
+    private UIElement? CreateTemplatedContentVisual(
+        object? content,
+        DataTemplate template,
+        ulong version,
+        List<FrameworkElement> initializedNodes,
+        out DataTemplate? appliedTemplate,
+        out bool obsolete)
+    {
+        appliedTemplate = null;
+        obsolete = false;
+        var canonical = template.Factory is null || template.HasCompiledFactory;
+        if (this is not ContentPresenter && canonical)
+        {
+            return CreateDefaultContentPresenter(content, template, version);
         }
 
-        return CreateDefaultContentVisual(content);
+        if (!PrepareCanonicalContentContext(content, version, canonical))
+        {
+            return null;
+        }
+
+        var contentVersion = template.ContentVersion;
+        var result = template.CreateContent(content, instance =>
+            InitializeContentTemplateNode(instance, version, template, contentVersion, initializedNodes, canonical));
+        if (contentVersion != template.ContentVersion)
+        {
+            obsolete = true;
+            return null;
+        }
+
+        appliedTemplate = template;
+        return result;
+    }
+
+    /// <summary>Publishes canonical presenter context before constructing its actual template tree.</summary>
+    /// <param name="content">The captured content item.</param>
+    /// <param name="version">The captured content request revision.</param>
+    /// <param name="canonical">Whether the template uses canonical construction.</param>
+    /// <returns>Whether the same content request still owns construction.</returns>
+    private bool PrepareCanonicalContentContext(object? content, ulong version, bool canonical)
+    {
+        if (this is not ContentPresenter || !canonical)
+        {
+            return true;
+        }
+
+        DataContext = content;
+        return version == ContentPresentationVersion && ReferenceEquals(content, Content);
+    }
+
+    /// <summary>Composes the presenter required by canonical data template ownership.</summary>
+    /// <param name="content">The captured content item.</param>
+    /// <param name="template">The selected canonical template.</param>
+    /// <param name="version">The content request revision.</param>
+    /// <returns>The initialized presenter, or null for an abandoned request.</returns>
+    private ContentPresenter? CreateDefaultContentPresenter(object? content, DataTemplate template, ulong version)
+    {
+        var presenter = new ContentPresenter { RawTemplatedParent = this };
+        Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
+        try
+        {
+            if (InitializeDefaultContentPresenter(presenter, content, template, version))
+            {
+                return presenter;
+            }
+        }
+        catch (Exception exception)
+        {
+            failure = Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+        }
+
+        try
+        {
+            RetireDefaultContentPresenter(presenter);
+        }
+        catch (Exception exception)
+        {
+            failure ??= Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+        }
+
+        failure?.Throw();
+        return null;
+    }
+
+    /// <summary>Initializes an implicit presenter only while the original content request remains current.</summary>
+    /// <param name="presenter">The provisional default presenter.</param>
+    /// <param name="content">The captured content item.</param>
+    /// <param name="template">The selected canonical data template.</param>
+    /// <param name="version">The captured content request revision.</param>
+    /// <returns>Whether initialization still belongs to the original request.</returns>
+    private bool InitializeDefaultContentPresenter(ContentPresenter presenter, object? content, DataTemplate template, ulong version)
+    {
+        presenter.SetTemplateOwner(this);
+        if (version != ContentPresentationVersion)
+        {
+            return false;
+        }
+
+        presenter.SetTemplateValue(ContentProperty, content);
+        presenter.SetTemplateValue(ContentTemplateProperty, template);
+        presenter.CreateAndAttachContentVisual(true);
+        return version == ContentPresentationVersion;
+    }
+
+    /// <summary>Refreshes an existing default presenter without replacing its template identity.</summary>
+    /// <param name="version">The current content request revision.</param>
+    /// <returns>Whether a retained default presenter handled this presentation.</returns>
+    private bool RefreshDefaultContentPresenter(ulong version)
+    {
+        if (Template is not null || UsesComposedContent || _contentVisual is not ContentPresenter presenter || !ReferenceEquals(presenter.RawTemplatedParent, this))
+        {
+            return false;
+        }
+
+        presenter.SetTemplateOwner(this);
+        if (version != ContentPresentationVersion || !ReferenceEquals(_contentVisual, presenter))
+        {
+            return true;
+        }
+
+        _contentDirty = false;
+        return true;
+    }
+
+    /// <summary>Clears generated ownership before releasing an implicit presenter.</summary>
+    /// <param name="presenter">The retiring presenter.</param>
+    private void RetireDefaultContentPresenter(ContentPresenter presenter)
+    {
+        try
+        {
+            presenter.RemoveContentVisual();
+        }
+        finally
+        {
+            ClearRetiredPresenterOwner(presenter);
+        }
+    }
+
+    /// <summary>Clears only template ownership which was not readmitted by a newer content request.</summary>
+    /// <param name="presenter">The presenter whose nested content cleanup has completed.</param>
+    private void ClearRetiredPresenterOwner(ContentPresenter presenter)
+    {
+        if (!ReferenceEquals(presenter.RawTemplatedParent, this) || ReferenceEquals(_contentVisual, presenter))
+        {
+            return;
+        }
+
+        presenter.RawTemplatedParent = null;
+    }
+
+    /// <summary>Assigns data template ownership before a node's initialization boundary.</summary>
+    /// <param name="instance">The freshly constructed template node.</param>
+    /// <param name="version">The captured presentation revision.</param>
+    /// <param name="template">The captured data template.</param>
+    /// <param name="contentVersion">The captured template definition revision.</param>
+    /// <param name="initializedNodes">The nodes assigned by this construction attempt.</param>
+    /// <param name="canonical">Whether canonical construction requires actual parenting before initialization.</param>
+    private void InitializeContentTemplateNode(DependencyObject instance, ulong version, DataTemplate template, ulong contentVersion, List<FrameworkElement> initializedNodes, bool canonical)
+    {
+        if (this is not ContentPresenter || version != ContentPresentationVersion || contentVersion != template.ContentVersion ||
+            instance is not FrameworkElement { RawTemplatedParent: null } element)
+        {
+            return;
+        }
+
+        element.RawTemplatedParent = this;
+        initializedNodes.Add(element);
+        if (!canonical || initializedNodes.Count != 1)
+        {
+            return;
+        }
+
+        ValidateChildAttachment(element);
+        _contentVisual = element;
+        DataTemplate.AssociateContent(element, this, template, initializedNodes);
+        AttachInitializedContent(element);
+    }
+
+    /// <summary>Retires only the failed construction's provisional root.</summary>
+    /// <param name="initializedNodes">The nodes assigned by the failed canonical construction.</param>
+    private void RetireFailedContentTemplateRoot(List<FrameworkElement> initializedNodes)
+    {
+        if (initializedNodes.Count == 0 || !ReferenceEquals(_contentVisual, initializedNodes[0]))
+        {
+            return;
+        }
+
+        RemoveContentVisual();
+    }
+
+    /// <summary>Clears provisional ownership when construction fails or callbacks replace its request.</summary>
+    /// <param name="initializedNodes">The nodes provisionally assigned by a construction attempt.</param>
+    private void ReleaseUnattachedContentTemplateNodes(List<FrameworkElement> initializedNodes)
+    {
+        foreach (var element in initializedNodes)
+        {
+            if (!ReferenceEquals(element.RawTemplatedParent, this) || IsRetainedContentTemplateNode(element))
+            {
+                continue;
+            }
+
+            element.RawTemplatedParent = null;
+        }
+    }
+
+    /// <summary>Checks actual visual retention before committing provisional template ownership.</summary>
+    /// <param name="element">The provisional template node.</param>
+    /// <returns>Whether the node belongs to the currently retained data template tree.</returns>
+    private bool IsRetainedContentTemplateNode(FrameworkElement element)
+    {
+        for (Visual? current = element; current is not null; current = current.VisualParent)
+        {
+            if (ReferenceEquals(current, _contentVisual))
+            {
+                return current is FrameworkElement root && RetainsContentVisual(root) && AppliedContentTemplate is not null;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>Creates built-in visual or textual presentation for content.</summary>
@@ -520,10 +871,46 @@ public partial class ContentControl : Control, Markup.IAddChild
         }
 
         var visual = _contentVisual;
+        var parentVersion = visual.ParentChangeVersion;
         _contentVisual = null;
         if (visual is FrameworkElement root)
         {
             DataTemplate.ReleaseContent(root);
+        }
+
+        Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
+        try
+        {
+            if (visual is ContentPresenter presenter && ReferenceEquals(presenter.RawTemplatedParent, this))
+            {
+                RetireDefaultContentPresenter(presenter);
+            }
+        }
+        catch (Exception exception)
+        {
+            failure = Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+        }
+
+        try
+        {
+            RemoveRetiredContentVisual(visual, parentVersion);
+        }
+        catch (Exception exception)
+        {
+            failure ??= Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+        }
+
+        failure?.Throw();
+    }
+
+    /// <summary>Detaches only a visual whose original parent transition still owns retirement.</summary>
+    /// <param name="visual">The visual captured before retirement callbacks.</param>
+    /// <param name="parentVersion">Its original physical parent revision.</param>
+    private void RemoveRetiredContentVisual(UIElement visual, ulong parentVersion)
+    {
+        if (ReferenceEquals(_contentVisual, visual) || !ReferenceEquals(visual.VisualParent, this) || visual.ParentChangeVersion != parentVersion)
+        {
+            return;
         }
 
         RemoveChildVisual(visual);

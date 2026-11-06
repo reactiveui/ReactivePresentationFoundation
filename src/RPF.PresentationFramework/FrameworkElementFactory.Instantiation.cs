@@ -23,7 +23,7 @@ public partial class FrameworkElementFactory
             throw new InvalidOperationException("FrameworkElementFactory must be in a sealed template for this operation.");
         }
 
-        return CreateNode(nameScope ?? new NameScope(), initialize, true);
+        return CreateNode(nameScope ?? new NameScope(), initialize, true, null);
     }
 
     /// <summary>Uses IAddChild where available and the existing XAML content invoker otherwise.</summary>
@@ -69,8 +69,9 @@ public partial class FrameworkElementFactory
     /// <param name="scope">The scope shared by this one instantiated tree.</param>
     /// <param name="initialize">The caller's checked owner initialization hook.</param>
     /// <param name="isRoot">Whether to attach the tree's scope to this node.</param>
+    /// <param name="parent">The receiving parent, or null for the independent root.</param>
     /// <returns>A fresh element, or null for a text node.</returns>
-    private DependencyObject CreateNode(INameScope scope, Action<DependencyObject> initialize, bool isRoot)
+    private DependencyObject CreateNode(INameScope scope, Action<DependencyObject> initialize, bool isRoot, DependencyObject parent)
     {
         if (_text is not null)
         {
@@ -81,6 +82,11 @@ public partial class FrameworkElementFactory
         var initialization = instance as ISupportInitialize;
         initialization?.BeginInit();
         initialize?.Invoke(instance);
+        if (parent is not null)
+        {
+            AddContent(parent, instance, false);
+        }
+
         if (isRoot)
         {
             NameScope.SetNameScope(instance, scope);
@@ -130,7 +136,7 @@ public partial class FrameworkElementFactory
             }
             else
             {
-                AddContent(instance, child.CreateNode(scope, initialize, false), false);
+                _ = child.CreateNode(scope, initialize, false, instance);
             }
         }
     }

@@ -16,7 +16,7 @@ public partial class FrameworkElement
         nameof(Tag),
         typeof(object),
         typeof(FrameworkElement),
-        new FrameworkPropertyMetadata((object)null));
+        new FrameworkPropertyMetadata((object)null, FrameworkPropertyMetadataOptions.None));
 
     /// <summary>Gets or sets an arbitrary object associated with this element.</summary>
     [Localizability(LocalizationCategory.NeverLocalize)]

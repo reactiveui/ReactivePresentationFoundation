@@ -28,7 +28,14 @@ public partial class FrameworkElementFactory
             value = freezable.Clone();
         }
 
-        instance.SetValue(property, value);
+        if (property == FrameworkElement.DataContextProperty && instance is FrameworkElement { RawTemplatedParent: not null })
+        {
+            instance.SetTemplateValue(property, value);
+        }
+        else
+        {
+            instance.SetValue(property, value);
+        }
     }
 
     /// <summary>Checks canonical value, logical-tree, and read-only admission in source order.</summary>
@@ -63,11 +70,18 @@ public partial class FrameworkElementFactory
             var value = pair.Value;
             if (value.IsResource)
             {
-                instance.SetValue(pair.Key, new ResourceReferenceExpression(value.Value));
+                ApplyOrdinaryValue(instance, pair.Key, new ResourceReferenceExpression(value.Value));
             }
             else if (value.Value is BindingBase binding)
             {
-                _ = BindingOperations.SetBinding(instance, pair.Key, binding);
+                if (pair.Key == FrameworkElement.DataContextProperty && instance is FrameworkElement { RawTemplatedParent: not null } element)
+                {
+                    _ = element.SetTemplateBinding(pair.Key, binding);
+                }
+                else
+                {
+                    _ = BindingOperations.SetBinding(instance, pair.Key, binding);
+                }
             }
             else
             {
