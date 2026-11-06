@@ -4,6 +4,8 @@ This TUnit fixture links the production property-path value conversion code and 
 
 The fixture also links the XAML dictionary-key converter lookup. It checks registered schema delegation, current providers after addition and removal, missing registration, and a standalone explicitly registered type. Managed writer tests separately cover the WPF schema in normal and registered-only modes. The generator discovers eligible keys in reachable generic dictionary declarations and custom enumerable dictionary shapes; dynamically supplied or otherwise undiscovered keys may still require explicit `RuntimeTypeRegistration<T>.RegisterConverter()`. The full Native AOT writer remains incomplete. Standalone System.Xaml schemas without the WPF bridge depend on the application's `TypeDescriptor` registrations and provider forwarding.
 
+The fixture also exercises the registered CLR property-path lookup helper, including inherited static properties, hidden instance and static properties, and missing registrations. It links the indexed-property lookup and WPF placeholder and checks single and overloaded indexers in Native AOT. It does not link the complete property-path converter or its dependency-property registry.
+
 ```sh
 dotnet publish validation/PropertyPathConversionAot/PropertyPathConversionAot.csproj -c Release -r linux-x64 --self-contained true
 ./validation/PropertyPathConversionAot/bin/Release/net10.0/linux-x64/publish/PropertyPathConversionAot

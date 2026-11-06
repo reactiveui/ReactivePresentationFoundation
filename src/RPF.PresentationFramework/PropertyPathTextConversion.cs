@@ -5,7 +5,6 @@
 // The .NET Foundation licenses its contributions under the MIT license.
 using System.ComponentModel;
 using System.Globalization;
-using System.Reflection;
 using System.Text;
 using System.Windows.Markup;
 
@@ -202,40 +201,8 @@ internal static partial class PropertyPathTextConversion
     /// <param name="owner">The property owner type.</param>
     /// <param name="name">The property name.</param>
     /// <returns>The resolved accessor, or null.</returns>
-    private static object FindAccessor(Type owner, string name)
-    {
-        if (owner.GetField($"{name}Property", BindingFlags.Public | BindingFlags.Static | BindingFlags.FlattenHierarchy)?.GetValue(null) is DependencyProperty property)
-        {
-            return property;
-        }
-
-        try
-        {
-            return owner.GetProperty(name, BindingFlags.Public | BindingFlags.Instance | BindingFlags.Static | BindingFlags.FlattenHierarchy);
-        }
-        catch (AmbiguousMatchException)
-        {
-            return FindDeclaredAccessor(owner, name);
-        }
-    }
-
-    /// <summary>Finds the nearest declared instance property after ambiguous inherited lookup.</summary>
-    /// <param name="owner">The first owner type to inspect.</param>
-    /// <param name="name">The property name.</param>
-    /// <returns>The resolved property, or null.</returns>
-    private static PropertyInfo FindDeclaredAccessor(Type owner, string name)
-    {
-        for (var current = owner; current is not null; current = current.BaseType)
-        {
-            var candidate = current.GetProperty(name, BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly);
-            if (candidate is not null)
-            {
-                return candidate;
-            }
-        }
-
-        return null;
-    }
+    private static object FindAccessor(Type owner, string name) =>
+        (object)DependencyProperty.FromName(name, owner) ?? PropertyPathIndexedAccessor.Resolve(owner, name);
 
     /// <summary>Resolves a typed indexer argument while retaining unresolved context-free text.</summary>
     /// <param name="argument">The parsed argument.</param>

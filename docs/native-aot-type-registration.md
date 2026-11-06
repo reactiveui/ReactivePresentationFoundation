@@ -64,6 +64,12 @@ Property-path typed indexer parsing and parameter formatting also use registered
 is disabled. The indexer value type must be discovered by the generator or registered explicitly. Conversion continues
 to observe TypeDescriptor providers; parsing uses invariant culture and formatting uses the current culture.
 
+Owner-qualified property-path conversion searches registered dependency-property names before CLR properties. In
+registered-only mode, every owner type in the searched base chain must have an initializer registration, including
+ordinary CLR types, so an unregistered dependency-property owner is not silently mistaken for a CLR-only type. CLR
+fallback additionally requires `RegisterPropertyLookup` for the resolved owner. Context-free type-name discovery
+still depends on reflection; this registration contract alone does not make the full converter Native AOT compatible.
+
 For packaged consumers, the generator is installed as an analyzer and a transitive build target disables reflection
 fallback during trimming or Native AOT publication. Repository projects use the same generator through a project
 reference. Source compilation for an actual trimmed or Native AOT publish selects `RPF_REGISTERED_TYPES_ONLY`; ordinary
