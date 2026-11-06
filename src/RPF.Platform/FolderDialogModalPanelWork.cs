@@ -9,7 +9,8 @@ namespace RPF.Platform;
 /// <param name="pumpDispatcher">Runs a bounded amount of managed dispatcher work.</param>
 /// <param name="updateAccessory">Delivers a pending accessory update.</param>
 /// <param name="ownerClosed">Signals that the dialog should stop.</param>
-internal sealed class FolderDialogModalPanelWork(Action checkFailure, Action pumpDispatcher, Action updateAccessory, CancellationToken ownerClosed)
+/// <param name="isStopping">Signals dispatcher shutdown.</param>
+internal sealed class FolderDialogModalPanelWork(Action checkFailure, Action pumpDispatcher, Action updateAccessory, CancellationToken ownerClosed, Func<bool>? isStopping = null)
 {
     /// <summary>Runs a single modal-panel work slice.</summary>
     internal void Run()
@@ -17,7 +18,7 @@ internal sealed class FolderDialogModalPanelWork(Action checkFailure, Action pum
         checkFailure();
         pumpDispatcher();
         checkFailure();
-        if (ownerClosed.IsCancellationRequested)
+        if (ownerClosed.IsCancellationRequested || isStopping?.Invoke() == true)
         {
             return;
         }

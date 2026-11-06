@@ -333,7 +333,8 @@ internal static class MacFolderDialog
             accessory.ThrowIfFailed,
             static () => PresentationRuntime.PumpNativeModalDispatcher(ModalOperationBurst),
             accessory.PumpRootProbe,
-            ownerClosed);
+            ownerClosed,
+            static () => Dispatcher.CurrentDispatcher.HasShutdownStarted);
         var pump = new FolderDialogModalPump(
             () => application.ModalWindow?.Handle == panel.Handle,
             work.Run,
