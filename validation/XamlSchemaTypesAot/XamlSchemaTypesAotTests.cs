@@ -96,6 +96,22 @@ public sealed class XamlSchemaTypesAotTests
         _ = context.GetXamlType(typeof(Generated<Sample<byte>[]>[, ]));
     }
 
+    /// <summary>Uses generated registration before a direct XamlType constructor executes.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task DirectXamlTypeConstructorGeneratesNestedRegistrations()
+    {
+        RegisterNamespaces();
+        var context = new ExposedSchemaContext();
+        var argument = context.GetXamlType(typeof(uint));
+        var nested = context.Resolve(SampleVectorName, argument);
+        await Assert.That(nested?.UnderlyingType).IsEqualTo(typeof(Sample<uint>[]));
+        await Assert.That(context.Resolve("ConstructorGenerated[,]", nested)?.UnderlyingType).IsEqualTo(typeof(ConstructorGenerated<Sample<uint>[]>[, ]));
+
+        // The generator discovers the constructor although the name lookups occur first.
+        _ = new XamlType(typeof(ConstructorGenerated<Sample<uint>[]>[, ]), context);
+    }
+
     /// <summary>Checks registered array shapes when CLR name reflection remains enabled.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
@@ -211,6 +227,7 @@ public sealed class XamlSchemaTypesAotTests
             typeof(Sample<>),
             typeof(Plain),
             typeof(Generated<>),
+            typeof(ConstructorGenerated<>),
             typeof(XamlSchemaTypesAotTests));
         await Assert.That(() => XamlSchemaTypeRegistry.RegisterNamespace(assembly, typeof(Sample<>).Namespace!, typeof(Sample<>))).Throws<InvalidOperationException>();
         await Assert.That(() => XamlSchemaTypeRegistry.RegisterNamespace(
@@ -220,6 +237,7 @@ public sealed class XamlSchemaTypesAotTests
             typeof(Sample<int>),
             typeof(Plain),
             typeof(Generated<>),
+            typeof(ConstructorGenerated<>),
             typeof(ExposedSchemaContext))).Throws<InvalidOperationException>();
         await Assert.That(() => XamlSchemaTypeRegistry.RegisterNamespace(assembly, EmptyNamespace, typeof(string))).Throws<ArgumentException>();
         await Assert.That(() => XamlSchemaTypeRegistry.RegisterNamespace(assembly, typeof(Sample<>).Namespace!, typeof(Sample<>), typeof(Sample<>))).Throws<ArgumentException>();
@@ -254,6 +272,7 @@ public sealed class XamlSchemaTypesAotTests
             typeof(Sample<>),
             typeof(Plain),
             typeof(Generated<>),
+            typeof(ConstructorGenerated<>),
             typeof(XamlSchemaTypesAotTests),
             typeof(ExposedSchemaContext));
         XamlSchemaTypeRegistry.RegisterNamespace(assembly, typeof(First.Priority<>).Namespace!, typeof(First.Priority<>));

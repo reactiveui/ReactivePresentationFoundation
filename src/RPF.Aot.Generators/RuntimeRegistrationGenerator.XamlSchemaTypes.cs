@@ -31,8 +31,13 @@ public sealed partial class RuntimeRegistrationGenerator
             FindSchemaTypeCandidate)
             .Where(static candidate => candidate is not null)
             .Collect();
-        context.RegisterSourceOutput(context.CompilationProvider.Combine(candidates), static (output, input) =>
-            GenerateSchemaTypeRegistrations(output, input.Left, input.Right));
+        var constructors = context.SyntaxProvider.CreateSyntaxProvider(
+            static (node, _) => IsPotentialSchemaConstructor(node),
+            FindSchemaConstructorCandidate)
+            .Where(static candidate => candidate is not null)
+            .Collect();
+        context.RegisterSourceOutput(context.CompilationProvider.Combine(candidates).Combine(constructors), static (output, input) =>
+            GenerateSchemaTypeRegistrations(output, input.Left.Left, input.Left.Right.AddRange(input.Right)));
     }
 
     /// <summary>Finds a direct typeof argument to the framework schema type overload.</summary>
