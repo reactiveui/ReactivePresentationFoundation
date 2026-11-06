@@ -31,9 +31,10 @@ internal static partial class GtkHiddenFile
     /// <param name="statxAvailable">A callback that returns false or throws for unavailable statx.</param>
     /// <param name="beforeOpen">An action after entry metadata lookup and before opening.</param>
     /// <param name="hooks">Optional per-call reopening hooks.</param>
+    /// <param name="isCancelled">Whether the owning snapshot has been abandoned.</param>
     /// <returns>The literal names or null when unreadable.</returns>
-    internal static HashSet<string>? ReadForTesting(int parent, out bool hasLink, Func<bool> statxAvailable, Action? beforeOpen = null, TestHooks? hooks = null) =>
-        ReadCore(parent, out hasLink, statxAvailable, beforeOpen, hooks ?? TestHooks.Empty, null, null);
+    internal static HashSet<string>? ReadForTesting(int parent, out bool hasLink, Func<bool> statxAvailable, Action? beforeOpen = null, TestHooks? hooks = null, Func<bool>? isCancelled = null) =>
+        ReadCore(parent, out hasLink, statxAvailable, beforeOpen, hooks ?? TestHooks.Empty, isCancelled, null);
 
     /// <summary>Reads names from a policy stream with cooperative cancellation.</summary>
     /// <param name="stream">The policy stream.</param>
@@ -56,28 +57,34 @@ internal static partial class GtkHiddenFile
     {
         // Any observed policy needs rechecking: a regular entry can become a symlink
         // between this lookup and openat. Unknown metadata is conservative as well.
-        hasLink = PolicyMayExist(parent, statxAvailable);
+        ThrowIfCancelled(isCancelled);
+        hasLink = PolicyMayExist(parent, statxAvailable, isCancelled);
         beforeOpen?.Invoke();
+        ThrowIfCancelled(isCancelled);
 
         // O_PATH follows policy symlinks without opening the target for I/O.
         const int PathFlags = 0x200000 | 0x80000;
         var pinned = NativeMethods.OpenAt(parent, PolicyName, PathFlags);
-        if (pinned < 0)
-        {
-            // A dangling symlink can appear after the first lookup but before openat.
-            // Its target may later appear outside the watched directory.
-            hasLink = NeedsPolicyRecheck(hasLink, parent, statxAvailable);
-            return null;
-        }
-
-        hasLink = true;
         try
         {
-            return IsRegular(pinned, statxAvailable) ? ReadOpened(OpenPinned(parent, pinned, hooks, statxAvailable), statxAvailable, isCancelled, afterRead) : null;
+            ThrowIfCancelled(isCancelled);
+            if (pinned < 0)
+            {
+                // A dangling symlink can appear after the first lookup but before openat.
+                // Its target may later appear outside the watched directory.
+                hasLink = NeedsPolicyRecheck(hasLink, parent, statxAvailable, isCancelled);
+                return null;
+            }
+
+            hasLink = true;
+            return IsRegular(pinned, statxAvailable, isCancelled) ? ReadOpened(OpenPinned(parent, pinned, hooks, statxAvailable, isCancelled), statxAvailable, isCancelled, afterRead) : null;
         }
         finally
         {
-            _ = NativeMethods.Close(pinned);
+            if (pinned >= 0)
+            {
+                _ = NativeMethods.Close(pinned);
+            }
         }
     }
 
@@ -86,57 +93,82 @@ internal static partial class GtkHiddenFile
     /// <param name="pinned">The classified O_PATH descriptor.</param>
     /// <param name="hooks">Optional per-call test hooks.</param>
     /// <param name="statxAvailable">An optional test callback for metadata failure.</param>
+    /// <param name="isCancelled">Whether the owning snapshot has been abandoned.</param>
     /// <returns>An owned readable descriptor or minus one.</returns>
-    private static int OpenPinned(int parent, int pinned, TestHooks hooks, Func<bool>? statxAvailable)
+    private static int OpenPinned(int parent, int pinned, TestHooks hooks, Func<bool>? statxAvailable, Func<bool>? isCancelled)
     {
         hooks.BeforeReopen?.Invoke();
-        var procDirectory = OpenProcDirectory(hooks.ProcAvailable);
-        hooks.BeforeReadableOpen?.Invoke();
-        if (procDirectory < 0)
-        {
-            // Without procfs there is no way to reopen an O_PATH descriptor. This
-            // best-effort fallback can open a replaced special file before the
-            // descriptor type is rechecked; O_NONBLOCK avoids FIFO hangs.
-            var reopened = NativeMethods.OpenAt(parent, PolicyName, 0x800 | 0x80000);
-            if (reopened >= 0 && !SameFile(pinned, reopened, statxAvailable))
-            {
-                _ = NativeMethods.Close(reopened);
-                return -1;
-            }
-
-            return reopened;
-        }
-
+        ThrowIfCancelled(isCancelled);
+        var procDirectory = OpenProcDirectory(hooks.ProcAvailable, isCancelled);
         try
         {
-            return hooks.ReopenPinned?.Invoke() ??
-                NativeMethods.OpenAt(procDirectory, pinned.ToString(System.Globalization.CultureInfo.InvariantCulture), 0x800 | 0x80000);
+            hooks.BeforeReadableOpen?.Invoke();
+            ThrowIfCancelled(isCancelled);
+
+            // Without procfs, opening a replaced special file remains possible.
+            // O_NONBLOCK avoids FIFO hangs and identity is checked before reading.
+            var reopened = OpenReadable(parent, pinned, procDirectory, hooks);
+            try
+            {
+                ThrowIfCancelled(isCancelled);
+                if (reopened >= 0 && procDirectory < 0 && !SameFile(pinned, reopened, statxAvailable, isCancelled))
+                {
+                    return -1;
+                }
+
+                var result = reopened;
+                reopened = -1;
+                return result;
+            }
+            finally
+            {
+                if (reopened >= 0)
+                {
+                    _ = NativeMethods.Close(reopened);
+                }
+            }
         }
         finally
         {
-            _ = NativeMethods.Close(procDirectory);
+            if (procDirectory >= 0)
+            {
+                _ = NativeMethods.Close(procDirectory);
+            }
         }
     }
+
+    /// <summary>Opens the pinned policy or falls back to its name when procfs is unavailable.</summary>
+    /// <param name="parent">The borrowed parent descriptor.</param>
+    /// <param name="pinned">The classified policy descriptor.</param>
+    /// <param name="procDirectory">The borrowed procfs directory descriptor, or minus one.</param>
+    /// <param name="hooks">Optional test hooks.</param>
+    /// <returns>The owned readable descriptor, or minus one.</returns>
+    private static int OpenReadable(int parent, int pinned, int procDirectory, TestHooks hooks) =>
+        procDirectory < 0
+            ? NativeMethods.OpenAt(parent, PolicyName, 0x800 | 0x80000)
+            : hooks.ReopenPinned?.Invoke() ?? NativeMethods.OpenAt(procDirectory, pinned.ToString(System.Globalization.CultureInfo.InvariantCulture), 0x800 | 0x80000);
 
     /// <summary>Compares the classified and reopened files before reading fallback data.</summary>
     /// <param name="pinned">The classified descriptor.</param>
     /// <param name="reopened">The readable descriptor.</param>
     /// <param name="statxAvailable">An optional test callback for metadata failure.</param>
+    /// <param name="isCancelled">Whether the owning snapshot has been abandoned.</param>
     /// <returns>Whether both descriptors identify the same file.</returns>
-    private static bool SameFile(int pinned, int reopened, Func<bool>? statxAvailable) =>
-        SameFileWithStatx(pinned, reopened, statxAvailable) ?? SameFileWithFStat(pinned, reopened);
+    private static bool SameFile(int pinned, int reopened, Func<bool>? statxAvailable, Func<bool>? isCancelled) =>
+        SameFileWithStatx(pinned, reopened, statxAvailable, isCancelled) ?? SameFileWithFStat(pinned, reopened, isCancelled);
 
     /// <summary>Compares descriptors using the Linux statx ABI when available.</summary>
     /// <param name="pinned">The classified descriptor.</param>
     /// <param name="reopened">The readable descriptor.</param>
     /// <param name="statxAvailable">An optional test callback for metadata failure.</param>
+    /// <param name="isCancelled">Whether the owning snapshot has been abandoned.</param>
     /// <returns>Whether both descriptors identify the same file, or null when unavailable.</returns>
-    private static bool? SameFileWithStatx(int pinned, int reopened, Func<bool>? statxAvailable)
+    private static bool? SameFileWithStatx(int pinned, int reopened, Func<bool>? statxAvailable, Func<bool>? isCancelled)
     {
         const int EmptyPath = 0x1000;
         const uint Inode = 0x0100;
-        return TryStatx(pinned, string.Empty, EmptyPath, statxAvailable, out var first) &&
-            TryStatx(reopened, string.Empty, EmptyPath, statxAvailable, out var second) &&
+        return TryStatx(pinned, string.Empty, EmptyPath, statxAvailable, isCancelled, out var first) &&
+            TryStatx(reopened, string.Empty, EmptyPath, statxAvailable, isCancelled, out var second) &&
             (first.Mask & Inode) != 0 && (second.Mask & Inode) != 0
             ? first.Inode == second.Inode && first.DeviceMajor == second.DeviceMajor && first.DeviceMinor == second.DeviceMinor
             : null;
@@ -145,30 +177,66 @@ internal static partial class GtkHiddenFile
     /// <summary>Compares Linux descriptor identity using supported libc stat layouts.</summary>
     /// <param name="pinned">The classified descriptor.</param>
     /// <param name="reopened">The readable descriptor.</param>
+    /// <param name="isCancelled">Whether the owning snapshot has been abandoned.</param>
     /// <returns>Whether both descriptors identify the same file.</returns>
-    private static bool SameFileWithFStat(int pinned, int reopened) =>
-        RuntimeInformation.ProcessArchitecture is Architecture.X64 or Architecture.Arm64 &&
-            NativeMethods.FStat(pinned, out var firstStat) == 0 && NativeMethods.FStat(reopened, out var secondStat) == 0 &&
-            firstStat.Device == secondStat.Device && firstStat.Inode == secondStat.Inode;
+    private static bool SameFileWithFStat(int pinned, int reopened, Func<bool>? isCancelled)
+    {
+        ThrowIfCancelled(isCancelled);
+        if (RuntimeInformation.ProcessArchitecture is not (Architecture.X64 or Architecture.Arm64))
+        {
+            return false;
+        }
+
+        var firstResult = NativeMethods.FStat(pinned, out var firstStat);
+        ThrowIfCancelled(isCancelled);
+        if (firstResult != 0)
+        {
+            return false;
+        }
+
+        var secondResult = NativeMethods.FStat(reopened, out var secondStat);
+        ThrowIfCancelled(isCancelled);
+        return secondResult == 0 && firstStat.Device == secondStat.Device && firstStat.Inode == secondStat.Inode;
+    }
 
     /// <summary>Opens the process descriptor directory only if it is on procfs.</summary>
     /// <param name="available">An optional procfs availability callback.</param>
+    /// <param name="isCancelled">Whether the owning snapshot has been abandoned.</param>
     /// <returns>An owned procfs directory descriptor or minus one.</returns>
-    private static int OpenProcDirectory(Func<bool>? available)
+    private static int OpenProcDirectory(Func<bool>? available, Func<bool>? isCancelled)
     {
         const int CurrentWorkingDirectory = -100;
         const int DirectoryPathFlags = 0x200000 | 0x80000 | 0x10000;
         const long ProcSuperMagic = 0x9fa0;
-        var procDirectory = available?.Invoke() == false
+        var procAvailable = available?.Invoke() != false;
+        ThrowIfCancelled(isCancelled);
+        var procDirectory = !procAvailable
             ? -1
             : NativeMethods.OpenAt(CurrentWorkingDirectory, "/proc/self/fd", DirectoryPathFlags);
-        if (procDirectory >= 0 && (NativeMethods.FStatFs(procDirectory, out var fs) != 0 || fs.Type != ProcSuperMagic))
+        try
         {
-            _ = NativeMethods.Close(procDirectory);
-            procDirectory = -1;
-        }
+            ThrowIfCancelled(isCancelled);
+            if (procDirectory >= 0)
+            {
+                var statResult = NativeMethods.FStatFs(procDirectory, out var fs);
+                ThrowIfCancelled(isCancelled);
+                if (statResult != 0 || fs.Type != ProcSuperMagic)
+                {
+                    return -1;
+                }
+            }
 
-        return procDirectory;
+            var result = procDirectory;
+            procDirectory = -1;
+            return result;
+        }
+        finally
+        {
+            if (procDirectory >= 0)
+            {
+                _ = NativeMethods.Close(procDirectory);
+            }
+        }
     }
 
     /// <summary>Validates and reads an owned descriptor.</summary>
@@ -179,67 +247,82 @@ internal static partial class GtkHiddenFile
     /// <returns>The policy names or null.</returns>
     private static HashSet<string>? ReadOpened(int descriptor, Func<bool>? statxAvailable, Func<bool>? isCancelled, Action? afterRead)
     {
-        if (descriptor < 0)
+        try
         {
-            return null;
-        }
-
-        if (descriptor == 0)
-        {
-            // SafeFileHandle treats zero as invalid even though it is a valid Unix descriptor.
-            const int DuplicateCloseOnExec = 1030;
-            var duplicate = NativeMethods.Fcntl(descriptor, DuplicateCloseOnExec, 1);
-            _ = NativeMethods.Close(descriptor);
-            if (duplicate < 0)
+            ThrowIfCancelled(isCancelled);
+            if (descriptor < 0)
             {
                 return null;
             }
 
-            descriptor = duplicate;
-        }
+            if (descriptor == 0)
+            {
+                // SafeFileHandle treats zero as invalid even though it is a valid Unix descriptor.
+                const int DuplicateCloseOnExec = 1030;
+                var duplicate = NativeMethods.Fcntl(descriptor, DuplicateCloseOnExec, 1);
+                _ = NativeMethods.Close(descriptor);
+                descriptor = duplicate;
+                ThrowIfCancelled(isCancelled);
+                if (descriptor < 0)
+                {
+                    return null;
+                }
+            }
 
-        using var handle = new SafeFileHandle(descriptor, ownsHandle: true);
-        if (!IsRegular(descriptor, statxAvailable))
-        {
-            return null;
-        }
+            var readable = descriptor;
+            using var handle = new SafeFileHandle(readable, ownsHandle: true);
+            descriptor = -1;
+            if (!IsRegular(readable, statxAvailable, isCancelled))
+            {
+                return null;
+            }
 
-        try
-        {
-            using var stream = new FileStream(handle, FileAccess.Read);
-            return ReadNames(stream, isCancelled, afterRead);
+            try
+            {
+                using var stream = new FileStream(handle, FileAccess.Read);
+                return ReadNames(stream, isCancelled, afterRead);
+            }
+            catch (IOException)
+            {
+                return null;
+            }
+            catch (UnauthorizedAccessException)
+            {
+                return null;
+            }
         }
-        catch (IOException)
+        finally
         {
-            return null;
-        }
-        catch (UnauthorizedAccessException)
-        {
-            return null;
+            if (descriptor >= 0)
+            {
+                _ = NativeMethods.Close(descriptor);
+            }
         }
     }
 
     /// <summary>Classifies the object referred to by a descriptor without opening it.</summary>
     /// <param name="descriptor">The descriptor to inspect.</param>
     /// <param name="statxAvailable">An optional test callback for metadata failure.</param>
+    /// <param name="isCancelled">Whether the owning snapshot has been abandoned.</param>
     /// <returns>Whether the object is a regular file.</returns>
-    private static bool IsRegular(int descriptor, Func<bool>? statxAvailable)
+    private static bool IsRegular(int descriptor, Func<bool>? statxAvailable, Func<bool>? isCancelled)
     {
         const int EmptyPath = 0x1000;
-        return TryStatx(descriptor, string.Empty, EmptyPath, statxAvailable, out var file) && (file.Mask & 1) != 0
+        return TryStatx(descriptor, string.Empty, EmptyPath, statxAvailable, isCancelled, out var file) && (file.Mask & 1) != 0
             ? (file.Mode & 0xf000) == 0x8000
-            : IsRegularWithFStat(descriptor);
+            : IsRegularWithFStat(descriptor, isCancelled);
     }
 
     /// <summary>Checks for an entry without following a potentially dangling policy link.</summary>
     /// <param name="parent">The borrowed parent descriptor.</param>
     /// <param name="statxAvailable">An optional test callback for metadata failure.</param>
+    /// <param name="isCancelled">Whether the owning snapshot has been abandoned.</param>
     /// <returns>Whether the entry exists or its status is uncertain.</returns>
-    private static bool PolicyMayExist(int parent, Func<bool>? statxAvailable)
+    private static bool PolicyMayExist(int parent, Func<bool>? statxAvailable, Func<bool>? isCancelled)
     {
         const int NoFollow = 0x100;
         const int NoSuchFile = 2;
-        return TryStatx(parent, PolicyName, NoFollow, statxAvailable, out _) ||
+        return TryStatx(parent, PolicyName, NoFollow, statxAvailable, isCancelled, out _) ||
             Marshal.GetLastPInvokeError() != NoSuchFile;
     }
 
@@ -247,48 +330,77 @@ internal static partial class GtkHiddenFile
     /// <param name="hasLink">Whether the first lookup already requested rechecking.</param>
     /// <param name="parent">The borrowed parent descriptor.</param>
     /// <param name="statxAvailable">An optional test callback for metadata failure.</param>
+    /// <param name="isCancelled">Whether the owning snapshot has been abandoned.</param>
     /// <returns>Whether periodic rechecking is needed.</returns>
-    private static bool NeedsPolicyRecheck(bool hasLink, int parent, Func<bool>? statxAvailable) =>
-        hasLink || PolicyMayExist(parent, statxAvailable);
+    private static bool NeedsPolicyRecheck(bool hasLink, int parent, Func<bool>? statxAvailable, Func<bool>? isCancelled) =>
+        hasLink || PolicyMayExist(parent, statxAvailable, isCancelled);
 
     /// <summary>Uses statx where available, allowing old libc, old kernels and syscall filters.</summary>
     /// <param name="descriptor">The parent or file descriptor.</param>
     /// <param name="name">The relative name or empty descriptor path.</param>
     /// <param name="flags">The lookup flags.</param>
     /// <param name="available">An optional failure injection callback.</param>
+    /// <param name="isCancelled">Whether the owning snapshot has been abandoned.</param>
     /// <param name="result">The returned metadata.</param>
     /// <returns>Whether metadata was returned.</returns>
-    private static bool TryStatx(int descriptor, string name, int flags, Func<bool>? available, out Statx result)
+    private static bool TryStatx(int descriptor, string name, int flags, Func<bool>? available, Func<bool>? isCancelled, out Statx result)
     {
         const int FunctionNotImplemented = 38;
         result = default;
+        ThrowIfCancelled(isCancelled);
+        bool isAvailable;
         try
         {
-            if (available?.Invoke() == false)
-            {
-                Marshal.SetLastPInvokeError(FunctionNotImplemented);
-                return false;
-            }
-
-            return NativeMethods.Statx(descriptor, name, flags, 0x0101, out result) == 0;
+            isAvailable = available?.Invoke() != false;
         }
         catch (EntryPointNotFoundException)
+        {
+            ThrowIfCancelled(isCancelled);
+            Marshal.SetLastPInvokeError(FunctionNotImplemented);
+            return false;
+        }
+
+        ThrowIfCancelled(isCancelled);
+        if (!isAvailable)
         {
             Marshal.SetLastPInvokeError(FunctionNotImplemented);
             return false;
         }
+
+        bool success;
+        try
+        {
+            success = NativeMethods.Statx(descriptor, name, flags, 0x0101, out result) == 0;
+        }
+        catch (EntryPointNotFoundException)
+        {
+            ThrowIfCancelled(isCancelled);
+            Marshal.SetLastPInvokeError(FunctionNotImplemented);
+            return false;
+        }
+
+        ThrowIfCancelled(isCancelled);
+        return success;
     }
 
     /// <summary>Checks the opened descriptor using the Linux x64 or Arm64 libc stat ABI.</summary>
     /// <param name="descriptor">The opened policy descriptor.</param>
+    /// <param name="isCancelled">Whether the owning snapshot has been abandoned.</param>
     /// <returns>Whether the descriptor is a regular file.</returns>
-    private static bool IsRegularWithFStat(int descriptor)
+    private static bool IsRegularWithFStat(int descriptor, Func<bool>? isCancelled)
     {
         // Both glibc and musl use these layouts. Other architectures retain statx.
         // never guess their stat layout or read a potentially blocking special file.
         var architecture = RuntimeInformation.ProcessArchitecture;
-        if (architecture is not (Architecture.X64 or Architecture.Arm64) ||
-            NativeMethods.FStat(descriptor, out var metadata) != 0)
+        ThrowIfCancelled(isCancelled);
+        if (architecture is not (Architecture.X64 or Architecture.Arm64))
+        {
+            return false;
+        }
+
+        var statResult = NativeMethods.FStat(descriptor, out var metadata);
+        ThrowIfCancelled(isCancelled);
+        if (statResult != 0)
         {
             return false;
         }
@@ -337,12 +449,18 @@ internal static partial class GtkHiddenFile
     /// <param name="isCancelled">Whether the owning snapshot has been abandoned.</param>
     private static void ThrowIfCancelled(Func<bool>? isCancelled)
     {
-        if (isCancelled?.Invoke() != true)
+        var lastError = Marshal.GetLastPInvokeError();
+        try
         {
-            return;
+            if (isCancelled?.Invoke() == true)
+            {
+                throw new OperationCanceledException();
+            }
         }
-
-        throw new OperationCanceledException();
+        finally
+        {
+            Marshal.SetLastPInvokeError(lastError);
+        }
     }
 
     /// <summary>Splits on LF and stops at the first NUL, like GLib's C-string split.</summary>

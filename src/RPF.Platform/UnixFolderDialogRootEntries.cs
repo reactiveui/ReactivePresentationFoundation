@@ -100,9 +100,10 @@ internal static partial class UnixFolderDialogRootEntries
         Microsoft.Win32.UnixFileSystemPath.Validate(folder);
         ThrowIfCancelled(options.IsCancelled);
         hasLinks = false;
-        var directory = Open(folder, out var error);
+        var directory = Open(folder, options.IsCancelled, out var error);
         if (directory == 0)
         {
+            ThrowIfCancelled(options.IsCancelled);
             children = [];
             return options.MissingIsSuccess && error == NoEntry;
         }
@@ -111,6 +112,7 @@ internal static partial class UnixFolderDialogRootEntries
         var success = false;
         try
         {
+            ThrowIfCancelled(options.IsCancelled);
             success = ReadOpenDirectory(directory, folder, showHidden, paths, out hasLinks, options);
         }
         finally
@@ -177,13 +179,16 @@ internal static partial class UnixFolderDialogRootEntries
             Func<nint, string, UnixFolderSnapshotIdentity.Match>? Compare, Func<bool>? IsCancelled, Action? AfterPolicyRead) options)
     {
         hasLinks = false;
-        var initial = options.Compare?.Invoke(directory, folder) ?? UnixFolderSnapshotIdentity.Compare(directory, folder);
+        ThrowIfCancelled(options.IsCancelled);
+        var initial = options.Compare?.Invoke(directory, folder) ?? UnixFolderSnapshotIdentity.CompareCancellable(directory, folder, options.IsCancelled);
+        ThrowIfCancelled(options.IsCancelled);
         if (initial is not (UnixFolderSnapshotIdentity.Match.Current or UnixFolderSnapshotIdentity.Match.Unsupported))
         {
             return false;
         }
 
         options.AfterOpen?.Invoke();
+        ThrowIfCancelled(options.IsCancelled);
         var success = ReadEntries(
             directory,
             folder,
@@ -193,24 +198,28 @@ internal static partial class UnixFolderDialogRootEntries
             out hasLinks,
             (options.AfterLinkFollow, options.IsCancelled, options.AfterPolicyRead));
         options.AfterRead?.Invoke();
+        ThrowIfCancelled(options.IsCancelled);
         if (!success)
         {
             return false;
         }
 
-        var identity = options.Compare?.Invoke(directory, folder) ?? UnixFolderSnapshotIdentity.Compare(directory, folder);
+        var identity = options.Compare?.Invoke(directory, folder) ?? UnixFolderSnapshotIdentity.CompareCancellable(directory, folder, options.IsCancelled);
+        ThrowIfCancelled(options.IsCancelled);
         return AcceptFinalIdentity(initial, identity);
     }
 
     /// <summary>Opens a directory, retrying an interrupted native operation.</summary>
     /// <param name="folder">The managed path.</param>
+    /// <param name="isCancelled">Whether the owning snapshot has ended.</param>
     /// <param name="error">The last error when opening fails.</param>
     /// <returns>The native directory stream or zero.</returns>
-    private static nint Open(string folder, out int error)
+    private static nint Open(string folder, Func<bool>? isCancelled, out int error)
     {
         nint directory;
         do
         {
+            ThrowIfCancelled(isCancelled);
             directory = OperatingSystem.IsMacOS() && RuntimeInformation.ProcessArchitecture == Architecture.X64
                 ? NativeMethods.OpenDarwin64(folder)
                 : NativeMethods.Open(folder);

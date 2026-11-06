@@ -26,7 +26,14 @@ internal static partial class UnixFolderSnapshotIdentity
     /// <param name="directory">The borrowed open directory stream.</param>
     /// <param name="path">The absolute directory path.</param>
     /// <returns>The comparison outcome.</returns>
-    internal static Match Compare(nint directory, string path)
+    internal static Match Compare(nint directory, string path) => CompareCancellable(directory, path, null);
+
+    /// <summary>Compares directory identity with cooperative cancellation.</summary>
+    /// <param name="directory">The borrowed open directory stream.</param>
+    /// <param name="path">The absolute directory path.</param>
+    /// <param name="isCancelled">Whether the owning snapshot has been abandoned.</param>
+    /// <returns>The comparison outcome.</returns>
+    internal static Match CompareCancellable(nint directory, string path, Func<bool>? isCancelled)
     {
         try
         {
@@ -36,7 +43,8 @@ internal static partial class UnixFolderSnapshotIdentity
                 return Match.Unavailable;
             }
 
-            return OperatingSystem.IsLinux() ? CompareLinux(descriptor, path) : CompareDarwin(descriptor, path);
+            ThrowIfCancelled(isCancelled);
+            return OperatingSystem.IsLinux() ? CompareLinux(descriptor, path, isCancelled) : CompareDarwin(descriptor, path, isCancelled);
         }
         catch (EntryPointNotFoundException)
         {
@@ -56,8 +64,9 @@ internal static partial class UnixFolderSnapshotIdentity
     /// <summary>Compares Linux device and inode values using the fixed statx ABI.</summary>
     /// <param name="descriptor">The directory file descriptor.</param>
     /// <param name="path">The directory path.</param>
+    /// <param name="isCancelled">Whether the owning snapshot has been abandoned.</param>
     /// <returns>The comparison outcome.</returns>
-    private static Match CompareLinux(int descriptor, string path)
+    private static Match CompareLinux(int descriptor, string path, Func<bool>? isCancelled)
     {
         const int CurrentDirectory = -100;
         const int EmptyPath = 0x1000;
@@ -67,6 +76,7 @@ internal static partial class UnixFolderSnapshotIdentity
             return LinuxFailure();
         }
 
+        ThrowIfCancelled(isCancelled);
         if ((stream.Mask & Fields) != Fields)
         {
             return Match.Unsupported;
@@ -103,8 +113,9 @@ internal static partial class UnixFolderSnapshotIdentity
     /// <summary>Compares Darwin device and inode values with the 64-bit-inode ABI.</summary>
     /// <param name="descriptor">The directory file descriptor.</param>
     /// <param name="path">The directory path.</param>
+    /// <param name="isCancelled">Whether the owning snapshot has been abandoned.</param>
     /// <returns>The comparison outcome.</returns>
-    private static Match CompareDarwin(int descriptor, string path)
+    private static Match CompareDarwin(int descriptor, string path, Func<bool>? isCancelled)
     {
         var intel = RuntimeInformation.ProcessArchitecture == Architecture.X64;
         var streamResult = intel ? NativeMethods.FStatDarwin64(descriptor, out var stream) : NativeMethods.FStatDarwin(descriptor, out stream);
@@ -113,6 +124,7 @@ internal static partial class UnixFolderSnapshotIdentity
             return Match.Unavailable;
         }
 
+        ThrowIfCancelled(isCancelled);
         var pathResult = intel ? NativeMethods.StatDarwin64(path, out var current) : NativeMethods.StatDarwin(path, out current);
         if (pathResult != 0)
         {
@@ -120,6 +132,18 @@ internal static partial class UnixFolderSnapshotIdentity
         }
 
         return stream.Device == current.Device && stream.Inode == current.Inode ? Match.Current : Match.Changed;
+    }
+
+    /// <summary>Stops between native metadata calls when the owner abandons a snapshot.</summary>
+    /// <param name="isCancelled">Whether cancellation was requested.</param>
+    private static void ThrowIfCancelled(Func<bool>? isCancelled)
+    {
+        if (isCancelled?.Invoke() != true)
+        {
+            return;
+        }
+
+        throw new OperationCanceledException();
     }
 
     /// <summary>The prefix of Darwin's 64-bit-inode stat structure.</summary>
