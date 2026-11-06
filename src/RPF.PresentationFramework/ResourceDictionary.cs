@@ -343,6 +343,13 @@ public partial class ResourceDictionary : IDictionary, IDictionary<object, objec
         PublishMutation(true);
     }
 
+    /// <summary>Refreshes resource scope selection without invalidating unrelated dictionary caches.</summary>
+    internal static void NotifyScopeChanged()
+    {
+        AdvanceVersion();
+        PublishChanged(true, null);
+    }
+
     /// <summary>Delivers an accepted owner's notification outside its storage gate.</summary>
     /// <param name="publish">Whether the accepted mutation permits immediate publication.</param>
     /// <param name="dictionary">The edited scope, or null for an application scope change.</param>

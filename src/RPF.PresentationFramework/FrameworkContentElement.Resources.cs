@@ -34,7 +34,7 @@ public partial class FrameworkContentElement
             _resources = value;
             previous?.RemoveOwner(this);
             _resources?.AddOwner(this);
-            ResourceDictionary.NotifyChanged();
+            ResourceDictionary.NotifyScopeChanged();
         }
     }
 

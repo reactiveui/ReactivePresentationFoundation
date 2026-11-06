@@ -38,7 +38,7 @@ public partial class FrameworkElement
                 return;
             }
 
-            ResourceDictionary.NotifyChanged();
+            ResourceDictionary.NotifyScopeChanged();
         }
     }
 

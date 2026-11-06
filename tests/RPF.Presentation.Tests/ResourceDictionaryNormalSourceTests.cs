@@ -291,10 +291,16 @@ public sealed class ResourceDictionaryNormalSourceTests
         await Assert.That(dictionary.Contains(ValueKey)).IsTrue();
     }
 
-    /// <summary>Source adoption preserves WPF's shared collection identity and original event-owner behavior.</summary>
+    /// <summary>Source adoption preserves its notification owner despite unrelated local scope replacements.</summary>
+    /// <param name="foreign">Whether the unrelated owner belongs to another dispatcher.</param>
+    /// <param name="content">Whether the unrelated owner is a content element.</param>
     /// <returns>The assertion task.</returns>
     [Test]
-    public async Task AdoptedMergedCollectionRetainsItsOriginalNotificationOwner()
+    [Arguments(false, false)]
+    [Arguments(false, true)]
+    [Arguments(true, false)]
+    [Arguments(true, true)]
+    public async Task AdoptedMergedCollectionRetainsItsOriginalNotificationOwner(bool foreign, bool content)
     {
         const string OriginalKey = "original";
         const string InheritedKey = "inherited";
@@ -314,6 +320,7 @@ public sealed class ResourceDictionaryNormalSourceTests
         var added = new ResourceDictionary { [ValueKey] = blue, [InheritedKey] = inherited };
 
         receiver.MergedDictionaries.Add(added);
+        ReplaceUnrelatedResourceScope(foreign, content);
 
         await Assert.That(initial).IsEqualTo(Colors.Red);
         await Assert.That(original).IsNotSameReferenceAs(receiver);
@@ -323,6 +330,60 @@ public sealed class ResourceDictionaryNormalSourceTests
         await Assert.That(receiver[ValueKey]).IsSameReferenceAs(blue);
         _ = receiver.MergedDictionaries.Remove(added);
         await Assert.That(((SolidColorBrush)consumer.Foreground).Color).IsEqualTo(Colors.Red);
+    }
+
+    /// <summary>Replaces an unrelated owner's resource scope on the requested dispatcher.</summary>
+    /// <param name="foreign">Whether to use another dispatcher.</param>
+    /// <param name="content">Whether to use a content element.</param>
+    private static void ReplaceUnrelatedResourceScope(bool foreign, bool content)
+    {
+        if (!foreign)
+        {
+            ReplaceResourceScope(content);
+            return;
+        }
+
+        Exception? failure = null;
+        var thread = new Thread(() =>
+        {
+            try
+            {
+                ReplaceResourceScope(content);
+            }
+            catch (Exception exception)
+            {
+                failure = exception;
+            }
+        });
+        if (OperatingSystem.IsWindows())
+        {
+            thread.SetApartmentState(ApartmentState.STA);
+        }
+
+        thread.Start();
+        thread.Join();
+        if (failure is null)
+        {
+            return;
+        }
+
+        System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(failure).Throw();
+    }
+
+    /// <summary>Changes a local resource dictionary without touching the consumer's scopes.</summary>
+    /// <param name="content">Whether to use a content element.</param>
+    private static void ReplaceResourceScope(bool content)
+    {
+        if (content)
+        {
+            var unrelated = new FrameworkContentElement { Resources = new() };
+            unrelated.Resources = new();
+        }
+        else
+        {
+            var unrelated = new TextBlock { Resources = new() };
+            unrelated.Resources = new();
+        }
     }
 
     /// <summary>Wraps resource entries using a namespace identifying this test assembly's custom value.</summary>
