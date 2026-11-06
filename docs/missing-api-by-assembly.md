@@ -30,11 +30,15 @@ Schema lookup can opt into registered CLR namespace manifests and constructed ge
 separate `RPF.XamlSchemaReflectionFallbackEnabled` and `RPF.XamlSchemaDynamicCodeFallbackEnabled` switches, both true by
 default. `RPF.XamlSchemaTypeRegistry.RegisterNamespace` requires a complete immutable manifest for each searched assembly
 namespace, including forwarded types and names that shadow later mappings; omitted types are treated as absent.
-`RPF.XamlSchemaTypeRegistration<T>.Register()` registers a closed type and intermediate array shapes. Missing manifests or
-constructed identities throw in registered-only mode, which can differ from WPF's generic constraint errors. There is no
-automatic discovery of these registrations. The ArrayExtension allocation registry is separate. Focused managed Windows
+`RPF.XamlSchemaTypeRegistration<T>.Register()` registers a closed type, its nested generic arguments and intermediate
+array shapes. Nongeneric array names use a directly manifested array identity or the registered shapes when dynamic
+construction is disabled; the `Register(Type)` overload accepts a supplied rank-one non-vector identity. Creating such a
+type dynamically is a separate Native AOT limitation. Missing manifests or constructed identities throw in registered-only
+mode, which can differ from WPF's generic constraint errors. There is no automatic discovery of these registrations. The
+ArrayExtension allocation registry is separate. Focused managed Windows
 and Linux tests cover ordered mappings and registered type identities, including forwarded types. A source-project fixture
-passes four selected tests under strict Linux Native AOT; its runtime-loaded forwarding test is skipped in that run.
+also exercises registered lookup under strict Linux Native AOT; runtime-loaded forwarding and runtime switch changes are
+tested only on managed runtimes.
 Broader schema and application AOT behavior remain incomplete.
 
 `XamlValueConverter<T>` supports opt-in registered constructor metadata through `XamlValueConverterRegistry`. The separate

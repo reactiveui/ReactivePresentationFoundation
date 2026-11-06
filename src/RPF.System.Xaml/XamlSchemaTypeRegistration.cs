@@ -7,6 +7,6 @@ namespace RPF;
 /// <typeparam name="T">The exact closed generic or array type.</typeparam>
 public static class XamlSchemaTypeRegistration<T>
 {
-    /// <summary>Registers the type and the intermediate array shapes needed to resolve it.</summary>
+    /// <summary>Registers the type, its generic arguments and their intermediate array shapes.</summary>
     public static void Register() => XamlSchemaTypeRegistry.Register(typeof(T));
 }

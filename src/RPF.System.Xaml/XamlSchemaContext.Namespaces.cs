@@ -253,15 +253,68 @@ public partial class XamlSchemaContext
     private static Type ResolveType(Assembly assembly, string clrNamespace, string name, Type[] arguments, bool extensionFallback)
     {
         int arrayStart = name.IndexOf('[', StringComparison.Ordinal);
-        if (arguments.Length == 0 || arrayStart < 0)
+        if (arrayStart < 0)
         {
             return ResolveNonArrayType(assembly, clrNamespace, name, arguments, extensionFallback);
         }
 
+        if (arguments.Length == 0)
+        {
+            return ResolveNonGenericArrayType(assembly, clrNamespace, name, arrayStart, extensionFallback);
+        }
+
         Type type = ResolveNonArrayType(assembly, clrNamespace, name[..arrayStart], arguments, extensionFallback);
+        return ResolveArraySuffixes(type, name, arrayStart, allowNonVector: false);
+    }
+
+    /// <summary>Resolves a nongeneric array while retaining normal CLR lookup by default.</summary>
+    /// <param name="assembly">The declaring assembly.</param>
+    /// <param name="clrNamespace">The declaring CLR namespace.</param>
+    /// <param name="name">The XAML name including array suffixes.</param>
+    /// <param name="arrayStart">The first array suffix.</param>
+    /// <param name="extensionFallback">Whether to search the extension name.</param>
+    /// <returns>The resolved array type, or null.</returns>
+    private static Type ResolveNonGenericArrayType(Assembly assembly, string clrNamespace, string name, int arrayStart, bool extensionFallback)
+    {
+        Type[] noArguments = [];
+        if (RPF.XamlSchemaTypeRegistry.ReflectionFallbackEnabled && RPF.XamlSchemaTypeRegistry.DynamicCodeFallbackEnabled)
+        {
+            return ResolveNonArrayType(assembly, clrNamespace, name, noArguments, extensionFallback);
+        }
+
+        if (!RPF.XamlSchemaTypeRegistry.ReflectionFallbackEnabled)
+        {
+            var exact = ResolveNonArrayType(assembly, clrNamespace, name, noArguments, extensionFallback);
+            if (exact is not null)
+            {
+                return exact;
+            }
+        }
+
+        var end = arrayStart;
+        while (end < name.Length)
+        {
+            if (ReadArrayRank(name, ref end, allowNonVector: true) == 0)
+            {
+                return null;
+            }
+        }
+
+        Type type = ResolveNonArrayType(assembly, clrNamespace, name[..arrayStart], noArguments, extensionFallback);
+        return ResolveArraySuffixes(type, name, arrayStart, allowNonVector: true);
+    }
+
+    /// <summary>Applies array suffixes in order to a resolved CLR element type.</summary>
+    /// <param name="type">The element type, or null.</param>
+    /// <param name="name">The complete XAML name.</param>
+    /// <param name="arrayStart">The next suffix position.</param>
+    /// <param name="allowNonVector">Whether rank-one non-vector suffixes are accepted.</param>
+    /// <returns>The resolved array type, or null.</returns>
+    private static Type ResolveArraySuffixes(Type type, string name, int arrayStart, bool allowNonVector)
+    {
         while (type is not null && arrayStart < name.Length)
         {
-            int rank = ReadArrayRank(name, ref arrayStart);
+            int rank = ReadArrayRank(name, ref arrayStart, allowNonVector);
             if (rank == 0)
             {
                 return null;
@@ -277,15 +330,21 @@ public partial class XamlSchemaContext
 
     /// <summary>Constructs the requested array shape using runtime reflection.</summary>
     /// <param name="type">The array element type.</param>
-    /// <param name="rank">The rank, where one means a vector.</param>
+    /// <param name="rank">The rank, where one means a vector and minus one means a rank-one non-vector.</param>
     /// <returns>The constructed array type.</returns>
-    private static Type MakeArrayWithReflection(Type type, int rank) => rank == 1 ? type.MakeArrayType() : type.MakeArrayType(rank);
+    private static Type MakeArrayWithReflection(Type type, int rank) => rank switch
+    {
+        -1 => type.MakeArrayType(1),
+        1 => type.MakeArrayType(),
+        _ => type.MakeArrayType(rank),
+    };
 
-    /// <summary>Reads one array-rank suffix after a generic type name.</summary>
+    /// <summary>Reads one array-rank suffix after a type name.</summary>
     /// <param name="name">The type name with array suffixes.</param>
     /// <param name="position">The current suffix position.</param>
-    /// <returns>The array rank, or zero for invalid syntax.</returns>
-    private static int ReadArrayRank(string name, ref int position)
+    /// <param name="allowNonVector">Whether rank-one non-vector suffixes are accepted.</param>
+    /// <returns>The array rank, minus one for a rank-one non-vector, or zero for invalid syntax.</returns>
+    private static int ReadArrayRank(string name, ref int position, bool allowNonVector)
     {
         char first = name[position];
         position++;
@@ -295,15 +354,12 @@ public partial class XamlSchemaContext
         }
 
         int rank = 1;
+        bool nonVector = false;
         while (position < name.Length && name[position] != ']')
         {
             char value = name[position];
             position++;
-            if (value == ',')
-            {
-                rank++;
-            }
-            else if (!char.IsWhiteSpace(value))
+            if (!AcceptArrayRankCharacter(value, allowNonVector, ref rank, ref nonVector))
             {
                 return 0;
             }
@@ -315,7 +371,30 @@ public partial class XamlSchemaContext
         }
 
         position++;
-        return rank;
+        return nonVector ? -1 : rank;
+    }
+
+    /// <summary>Reads a separator or non-vector marker within an array suffix.</summary>
+    /// <param name="value">The next suffix character.</param>
+    /// <param name="allowNonVector">Whether the non-vector marker is permitted.</param>
+    /// <param name="rank">The rank accumulated so far.</param>
+    /// <param name="nonVector">Whether the non-vector marker was seen.</param>
+    /// <returns>Whether the character is valid in this suffix.</returns>
+    private static bool AcceptArrayRankCharacter(char value, bool allowNonVector, ref int rank, ref bool nonVector)
+    {
+        if (value == ',' && !nonVector)
+        {
+            rank++;
+            return true;
+        }
+
+        if (value == '*' && allowNonVector && rank == 1 && !nonVector)
+        {
+            nonVector = true;
+            return true;
+        }
+
+        return char.IsWhiteSpace(value);
     }
 
     /// <summary>Resolves a CLR type name before generic array suffixes are applied.</summary>

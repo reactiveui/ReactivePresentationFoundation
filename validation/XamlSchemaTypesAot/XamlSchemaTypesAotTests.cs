@@ -10,6 +10,7 @@ using ReflectionAssembly = System.Reflection.Assembly;
 namespace RPF.XamlSchemaTypesAot.Tests;
 
 /// <summary>Checks registered schema type identities in a source-project consumer.</summary>
+[NotInParallel]
 public sealed class XamlSchemaTypesAotTests
 {
     /// <summary>The generic fixture name.</summary>
@@ -21,12 +22,18 @@ public sealed class XamlSchemaTypesAotTests
     /// <summary>A namespace whose manifest is registered during a test.</summary>
     private const string EmptyNamespace = "RPF.XamlSchemaTypesAot.Empty";
 
+    /// <summary>The schema dynamic-construction fallback switch.</summary>
+    private const string DynamicFallbackSwitch = "RPF.XamlSchemaDynamicCodeFallbackEnabled";
+
+    /// <summary>The schema CLR-name reflection fallback switch.</summary>
+    private const string ReflectionFallbackSwitch = "RPF.XamlSchemaReflectionFallbackEnabled";
+
     /// <summary>Resolves exact registered generic and array identities through the protected schema lookup.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
     public async Task RegisteredGenericAndArrayTypesResolve()
     {
-        await Assert.That(AppContext.TryGetSwitch("RPF.XamlSchemaDynamicCodeFallbackEnabled", out var enabled) && !enabled).IsTrue();
+        await Assert.That(AppContext.TryGetSwitch(DynamicFallbackSwitch, out var enabled) && !enabled).IsTrue();
         RegisterNamespaces();
         XamlSchemaTypeRegistration<Sample<int>>.Register();
         XamlSchemaTypeRegistration<Sample<int>[]>.Register();
@@ -40,6 +47,97 @@ public sealed class XamlSchemaTypesAotTests
         await Assert.That(context.Resolve("Sample[][]", argument)?.UnderlyingType).IsEqualTo(typeof(Sample<int>[][]));
         await Assert.That(context.Resolve("Sample[,]", argument)?.UnderlyingType).IsEqualTo(typeof(Sample<int>[, ]));
         await Assert.That(() => context.Resolve("Sample[,,]", argument)).Throws<InvalidOperationException>();
+    }
+
+    /// <summary>Registers and resolves nongeneric vectors, jagged arrays, and rectangular arrays.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task RegisteredNongenericArraysResolve()
+    {
+        RegisterNamespaces();
+        XamlSchemaTypeRegistration<Plain[][]>.Register();
+        XamlSchemaTypeRegistration<Plain[, ]>.Register();
+        var context = new ExposedSchemaContext();
+        await Assert.That(context.ResolvePlain("Plain[]")?.UnderlyingType).IsEqualTo(typeof(Plain[]));
+        await Assert.That(context.ResolvePlain("Plain[][]")?.UnderlyingType).IsEqualTo(typeof(Plain[][]));
+        await Assert.That(context.ResolvePlain("Plain[, ]")?.UnderlyingType).IsEqualTo(typeof(Plain[, ]));
+        await Assert.That(context.ResolvePlain("Plain[]x")).IsNull();
+        await Assert.That(() => context.ResolvePlain("Plain[,,]")).Throws<InvalidOperationException>();
+        await Assert.That(context.ResolveDirect("Marker[]")?.UnderlyingType).IsEqualTo(typeof(Direct.Marker[]));
+    }
+
+    /// <summary>Registers nested generic arguments and their array shapes with the outer type.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task NestedGenericArgumentsAreRegistered()
+    {
+        RegisterNamespaces();
+        XamlSchemaTypeRegistration<Sample<Sample<short>[, ]>>.Register();
+        var context = new ExposedSchemaContext();
+        var argument = context.GetXamlType(typeof(short));
+        var inner = context.Resolve("Sample[,]", argument);
+        await Assert.That(inner?.UnderlyingType).IsEqualTo(typeof(Sample<short>[, ]));
+        await Assert.That(context.Resolve(SampleName, inner)?.UnderlyingType).IsEqualTo(typeof(Sample<Sample<short>[, ]>));
+    }
+
+    /// <summary>Checks registered array shapes when CLR name reflection remains enabled.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task NongenericArrayLookupSupportsMixedFallbacks()
+    {
+        if (!RuntimeFeature.IsDynamicCodeSupported)
+        {
+            Skip.Test("This fixture changes a runtime feature switch only on managed runtimes.");
+            return;
+        }
+
+        RegisterNamespaces();
+        XamlSchemaTypeRegistration<Plain[]>.Register();
+        XamlSchemaTypeRegistration<Plain[, , , ]>.Register();
+        var nonVector = typeof(Plain).MakeArrayType(1);
+        XamlSchemaTypeRegistry.Register(nonVector);
+        AppContext.SetSwitch(ReflectionFallbackSwitch, true);
+        try
+        {
+            var context = new ExposedSchemaContext();
+            await Assert.That(context.ResolvePlain("Plain[]")?.UnderlyingType).IsEqualTo(typeof(Plain[]));
+            await Assert.That(context.ResolvePlain("Plain[,,,]")?.UnderlyingType).IsEqualTo(typeof(Plain[, , , ]));
+            await Assert.That(context.ResolvePlain("Plain[ * ]")?.UnderlyingType).IsEqualTo(nonVector);
+            await Assert.That(context.ResolvePlain("Plain[*,]")).IsNull();
+            await Assert.That(() => context.ResolvePlain("Plain[,,,,]")).Throws<InvalidOperationException>();
+            AppContext.SetSwitch(ReflectionFallbackSwitch, false);
+            await Assert.That(context.ResolvePlain("Plain[*]")?.UnderlyingType).IsEqualTo(nonVector);
+        }
+        finally
+        {
+            AppContext.SetSwitch(ReflectionFallbackSwitch, false);
+        }
+    }
+
+    /// <summary>Checks runtime array construction when CLR names use a registered manifest.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task NongenericArrayLookupSupportsRegisteredNamesWithDynamicConstruction()
+    {
+        if (!RuntimeFeature.IsDynamicCodeSupported)
+        {
+            Skip.Test("This fixture changes a runtime feature switch only on managed runtimes.");
+            return;
+        }
+
+        RegisterNamespaces();
+        var nonVector = typeof(Plain).MakeArrayType(1);
+        AppContext.SetSwitch(DynamicFallbackSwitch, true);
+        try
+        {
+            var context = new ExposedSchemaContext();
+            await Assert.That(context.ResolvePlain("Plain[,,]")?.UnderlyingType).IsEqualTo(typeof(Plain[, , ]));
+            await Assert.That(context.ResolvePlain("Plain[*]")?.UnderlyingType).IsEqualTo(nonVector);
+        }
+        finally
+        {
+            AppContext.SetSwitch(DynamicFallbackSwitch, false);
+        }
     }
 
     /// <summary>Unregistered constructed identities fail explicitly when dynamic construction is disabled.</summary>
@@ -90,16 +188,18 @@ public sealed class XamlSchemaTypesAotTests
         XamlSchemaTypeRegistry.RegisterNamespace(assembly, EmptyNamespace);
         XamlSchemaTypeRegistry.RegisterNamespace(assembly, EmptyNamespace);
         await Assert.That(context.ResolveEmpty()).IsNull();
-        XamlSchemaTypeRegistry.RegisterNamespace(assembly, typeof(Sample<>).Namespace!, typeof(ExposedSchemaContext), typeof(Sample<>), typeof(XamlSchemaTypesAotTests));
+        XamlSchemaTypeRegistry.RegisterNamespace(assembly, typeof(Sample<>).Namespace!, typeof(ExposedSchemaContext), typeof(Sample<>), typeof(Plain), typeof(XamlSchemaTypesAotTests));
         await Assert.That(() => XamlSchemaTypeRegistry.RegisterNamespace(assembly, typeof(Sample<>).Namespace!, typeof(Sample<>))).Throws<InvalidOperationException>();
         await Assert.That(() => XamlSchemaTypeRegistry.RegisterNamespace(
             assembly,
             typeof(Sample<>).Namespace!,
             typeof(Sample<>),
             typeof(Sample<int>),
+            typeof(Plain),
             typeof(ExposedSchemaContext))).Throws<InvalidOperationException>();
         await Assert.That(() => XamlSchemaTypeRegistry.RegisterNamespace(assembly, EmptyNamespace, typeof(string))).Throws<ArgumentException>();
         await Assert.That(() => XamlSchemaTypeRegistry.RegisterNamespace(assembly, typeof(Sample<>).Namespace!, typeof(Sample<>), typeof(Sample<>))).Throws<ArgumentException>();
+        await Assert.That(static () => XamlSchemaTypeRegistry.Register(typeof(Sample<>))).Throws<ArgumentException>();
     }
 
     /// <summary>Assembly manifests can include types forwarded to another assembly.</summary>
@@ -124,9 +224,10 @@ public sealed class XamlSchemaTypesAotTests
     private static void RegisterNamespaces()
     {
         var assembly = typeof(Sample<>).Assembly;
-        XamlSchemaTypeRegistry.RegisterNamespace(assembly, typeof(Sample<>).Namespace!, typeof(Sample<>), typeof(XamlSchemaTypesAotTests), typeof(ExposedSchemaContext));
+        XamlSchemaTypeRegistry.RegisterNamespace(assembly, typeof(Sample<>).Namespace!, typeof(Sample<>), typeof(Plain), typeof(XamlSchemaTypesAotTests), typeof(ExposedSchemaContext));
         XamlSchemaTypeRegistry.RegisterNamespace(assembly, typeof(First.Priority<>).Namespace!, typeof(First.Priority<>));
         XamlSchemaTypeRegistry.RegisterNamespace(assembly, typeof(Second.Priority<>).Namespace!, typeof(Second.Priority<>));
+        XamlSchemaTypeRegistry.RegisterNamespace(assembly, typeof(Direct.Marker).Namespace!, typeof(Direct.Marker), typeof(Direct.Marker[]));
     }
 
     /// <summary>Exposes the protected schema name lookup against this fixture's assembly.</summary>
@@ -151,6 +252,18 @@ public sealed class XamlSchemaTypesAotTests
         /// <returns>The resolved descriptor, or null.</returns>
         internal XamlType Resolve(string name, XamlType argument) =>
             GetXamlType($"clr-namespace:{typeof(Sample<>).Namespace};assembly={typeof(Sample<>).Assembly.GetName().Name}", name, argument);
+
+        /// <summary>Resolves a nongeneric name in the fixture's CLR namespace.</summary>
+        /// <param name="name">The XAML name.</param>
+        /// <returns>The resolved descriptor, or null.</returns>
+        internal XamlType ResolvePlain(string name) =>
+            GetXamlType($"clr-namespace:{typeof(Sample<>).Namespace};assembly={typeof(Sample<>).Assembly.GetName().Name}", name);
+
+        /// <summary>Resolves a name from a namespace with a directly manifested array type.</summary>
+        /// <param name="name">The XAML name.</param>
+        /// <returns>The resolved descriptor, or null.</returns>
+        internal XamlType ResolveDirect(string name) =>
+            GetXamlType($"clr-namespace:{typeof(Direct.Marker).Namespace};assembly={typeof(Direct.Marker).Assembly.GetName().Name}", name);
 
         /// <summary>Resolves a name in two ordered XML namespace mappings.</summary>
         /// <param name="name">The XAML name.</param>

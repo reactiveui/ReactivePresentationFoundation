@@ -2,8 +2,9 @@
 
 This fixture exercises protected schema type lookup in the real System.Xaml source project with
 `RPF.XamlSchemaDynamicCodeFallbackEnabled` and `RPF.XamlSchemaReflectionFallbackEnabled` disabled. It registers the
-fixture's namespace manifests and closed generic, vector, jagged and rectangular array identities. Tests cover missing
-registrations, retry, cached descriptors, and ordered namespace mappings. A managed-only test covers a forwarded type.
+fixture's namespace manifests and closed generic, vector, jagged and rectangular array identities. Tests cover nongeneric
+arrays, nested generic arguments, missing registrations, retry, cached descriptors, and ordered namespace mappings.
+Managed-only tests cover a forwarded type, rank-one non-vector arrays, and both mixed switch configurations.
 
 The publish uses strict Native AOT and trimming warnings as errors. A complete namespace manifest must include every CLR
 type and forwarded type that could match a name, including types that shadow later namespace mappings; an omitted entry is
@@ -12,8 +13,8 @@ constructed generic or array shape missing from the registry throws an `InvalidO
 limitation and can differ from WPF's generic constraint errors. This fixture does not establish Native AOT support for the
 broader schema or a complete application.
 
-On Fedora 45 WSL, the source-project fixture published with strict Linux Native AOT and passed its four selected native tests;
-the runtime-loaded forwarding test was skipped. All five tests passed on Windows and Linux managed runtimes.
+The nine source-project tests pass on Windows and Linux managed runtimes. The strict Linux Native AOT fixture passes six;
+runtime-loaded forwarding and the two runtime switch-change tests are skipped in that configuration.
 
 For a namespace containing only the `Sample<T>` type relevant to a lookup, an application can register its manifest and
 constructed vector before resolving the name:
@@ -23,5 +24,9 @@ XamlSchemaTypeRegistry.RegisterNamespace(typeof(Sample<>).Assembly, typeof(Sampl
 XamlSchemaTypeRegistration<Sample<int>[]>.Register();
 ```
 
-The vector registration also registers the intermediate `Sample<int>` identity. This example is complete only if no other
-type or forwarder in that assembly namespace can affect the application's schema lookups.
+The vector registration also registers the intermediate `Sample<int>` identity and any nested constructed generic arguments.
+This example is complete only if no other type or forwarder in that assembly namespace can affect the application's schema
+lookups.
+
+`XamlSchemaTypeRegistry.Register(Type)` can register an already available rank-one non-vector array identity. Obtaining such
+an identity through `Type.MakeArrayType(1)` requires dynamic code and is not established as Native AOT-safe by this fixture.

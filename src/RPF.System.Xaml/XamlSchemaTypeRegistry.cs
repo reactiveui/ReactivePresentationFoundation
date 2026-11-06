@@ -81,6 +81,47 @@ public static class XamlSchemaTypeRegistry
         }
     }
 
+    /// <summary>Registers a closed type, its generic arguments and their intermediate array shapes.</summary>
+    /// <param name="type">The exact closed generic or array type.</param>
+    /// <remarks>This overload also accepts rank-one non-vector array identities that cannot be expressed as a C# type argument.</remarks>
+    public static void Register(Type type)
+    {
+        ArgumentNullException.ThrowIfNull(type);
+        if (type.ContainsGenericParameters)
+        {
+            throw new ArgumentException("A schema type registration must be closed.", nameof(type));
+        }
+
+        lock (Gate)
+        {
+            var pending = new Stack<Type>();
+            var visited = new HashSet<Type>();
+            pending.Push(type);
+            while (pending.TryPop(out var current))
+            {
+                if (!visited.Add(current))
+                {
+                    continue;
+                }
+
+                if (current.IsArray)
+                {
+                    var element = current.GetElementType()!;
+                    Add(ArrayTypes, element, current);
+                    pending.Push(element);
+                }
+                else if (current.IsConstructedGenericType)
+                {
+                    Add(GenericTypes, current.GetGenericTypeDefinition(), current);
+                    foreach (var argument in current.GenericTypeArguments)
+                    {
+                        pending.Push(argument);
+                    }
+                }
+            }
+        }
+    }
+
     /// <summary>Finds a CLR type in a previously published complete namespace manifest.</summary>
     /// <param name="assembly">The declaring assembly.</param>
     /// <param name="clrNamespace">The declaring CLR namespace.</param>
@@ -97,26 +138,6 @@ public static class XamlSchemaTypeRegistry
         }
 
         throw new InvalidOperationException($"Register a complete schema type manifest for namespace '{clrNamespace}' in '{assembly}' before registered-only schema lookup.");
-    }
-
-    /// <summary>Registers a closed type and any intermediate array shapes needed to resolve it.</summary>
-    /// <param name="type">The exact closed generic or array type.</param>
-    internal static void Register(Type type)
-    {
-        lock (Gate)
-        {
-            while (type.IsArray)
-            {
-                var element = type.GetElementType()!;
-                Add(ArrayTypes, element, type);
-                type = element;
-            }
-
-            if (type.IsConstructedGenericType)
-            {
-                Add(GenericTypes, type.GetGenericTypeDefinition(), type);
-            }
-        }
     }
 
     /// <summary>Finds a registered closed type for the selected generic definition.</summary>
@@ -144,7 +165,7 @@ public static class XamlSchemaTypeRegistry
 
     /// <summary>Finds the registered array shape for an exact element type.</summary>
     /// <param name="element">The selected element type.</param>
-    /// <param name="rank">The requested rank, where one means a vector.</param>
+    /// <param name="rank">The requested rank, where one means a vector and minus one means a rank-one non-vector.</param>
     /// <returns>The registered array type.</returns>
     internal static Type MakeArray(Type element, int rank)
     {
@@ -154,7 +175,8 @@ public static class XamlSchemaTypeRegistry
             {
                 foreach (var candidate in candidates)
                 {
-                    if (candidate.GetArrayRank() == rank && (rank != 1 || candidate.IsSZArray))
+                    if (candidate.GetArrayRank() == (rank == -1 ? 1 : rank) &&
+                        (rank != 1 || candidate.IsSZArray) && (rank != -1 || !candidate.IsSZArray))
                     {
                         return candidate;
                     }
