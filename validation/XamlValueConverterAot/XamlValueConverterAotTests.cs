@@ -20,7 +20,7 @@ public sealed class XamlValueConverterAotTests
     {
         await Assert.That(XamlValueConverterRegistry.ReflectionFallbackEnabled).IsFalse();
         XamlValueConverterRegistry.Register(typeof(ExampleConverter));
-        var descriptor = new XamlValueConverter<TypeConverter>(typeof(ExampleConverter), null);
+        var descriptor = new XamlValueConverter<TypeConverter>(GetExampleType(), null);
         var first = descriptor.ConverterInstance;
         await Assert.That(first).IsTypeOf<ExampleConverter>();
         await Assert.That(descriptor.ConverterInstance).IsSameReferenceAs(first);
@@ -31,7 +31,7 @@ public sealed class XamlValueConverterAotTests
     [Test]
     public async Task MissingRegistrationAndWrongBaseAreDistinguished()
     {
-        var missing = new XamlValueConverter<TypeConverter>(typeof(UnregisteredConverter), null);
+        var missing = new XamlValueConverter<TypeConverter>(GetUnregisteredType(), null);
         var wrong = new XamlValueConverter<TypeConverter>(typeof(string), null);
         await Assert.That(() => missing.ConverterInstance).Throws<InvalidOperationException>();
         await Assert.That(() => wrong.ConverterInstance).Throws<XamlSchemaException>();
@@ -78,11 +78,31 @@ public sealed class XamlValueConverterAotTests
         await Assert.That(() => wrongBase.ConverterInstance).Throws<InvalidCastException>();
     }
 
+    /// <summary>Direct converter type arguments are registered by the consumer generator.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task DirectConverterTypeIsRegisteredAutomatically()
+    {
+        var descriptor = new XamlValueConverter<TypeConverter>(typeof(GeneratedConverter), null);
+        await Assert.That(descriptor.ConverterInstance).IsTypeOf<GeneratedConverter>();
+    }
+
+    /// <summary>Supplies an explicitly registered converter indirectly.</summary>
+    /// <returns>The converter type.</returns>
+    private static Type GetExampleType() => typeof(ExampleConverter);
+
+    /// <summary>Supplies a converter without a discoverable constructor argument.</summary>
+    /// <returns>The unregistered converter type.</returns>
+    private static Type GetUnregisteredType() => typeof(UnregisteredConverter);
+
     /// <summary>A converter with a public default constructor.</summary>
     public sealed class ExampleConverter : TypeConverter;
 
     /// <summary>A converter intentionally omitted from registration.</summary>
     public sealed class UnregisteredConverter : TypeConverter;
+
+    /// <summary>A converter discovered from the descriptor construction.</summary>
+    public sealed class GeneratedConverter : TypeConverter;
 
     /// <summary>A converter without a public default constructor.</summary>
     public sealed class NoPublicConstructor : TypeConverter

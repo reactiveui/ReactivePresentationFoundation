@@ -98,6 +98,13 @@ public sealed partial class RuntimeRegistrationGenerator : IIncrementalGenerator
             .Collect();
         context.RegisterSourceOutput(context.CompilationProvider.Combine(arrays), static (output, input) =>
             GenerateArrayRegistrations(output, input.Left, input.Right));
+        var xamlConverters = context.SyntaxProvider.CreateSyntaxProvider(
+            static (node, _) => node is ObjectCreationExpressionSyntax or ImplicitObjectCreationExpressionSyntax or ConstructorInitializerSyntax,
+            FindXamlConverterType)
+            .Where(static candidate => candidate is not null)
+            .Collect();
+        context.RegisterSourceOutput(context.CompilationProvider.Combine(xamlConverters), static (output, input) =>
+            GenerateXamlConverterRegistrations(output, input.Left, input.Right));
         var serializers = context.SyntaxProvider.CreateSyntaxProvider(
             static (node, _) => node is AttributeSyntax or InvocationExpressionSyntax
             {

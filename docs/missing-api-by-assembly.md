@@ -28,12 +28,14 @@ remain incomplete. The `Member` and `Property` language aliases resolve only wit
 in WPF 10.0.13; managed tests cover generic and array lookups.
 
 `XamlValueConverter<T>` supports opt-in registered constructor metadata through `XamlValueConverterRegistry`. The separate
-`RPF.XamlValueConverterReflectionFallbackEnabled` switch defaults to true; when disabled, each exact converter type must
-be registered explicitly. Enum conversion retains its target-type special case. Managed tests cover selected construction
-and failure paths. The full descriptor Native AOT fixture still fails on the existing `XamlType.UnderlyingType` IL2073
-diagnostic. A source-linked activation-helper fixture passes under strict Linux Native AOT; it does not test the descriptor
-or feature-switch integration. Generator discovery, packaged System.Xaml support and complete Native AOT behavior remain
-incomplete.
+`RPF.XamlValueConverterReflectionFallbackEnabled` switch defaults to true. When disabled at module initialization, the
+generator registers converter types directly named with `typeof` in descriptor constructors and base initializers; indirect
+or cast type expressions, dynamically bound calls, unnameable types, runtime XAML and use before the generated initializer
+may require explicit registration. Enabling registered-only mode after module initialization does not backfill generated registrations. Enum
+conversion retains its target-type special case. Managed tests cover selected construction and failure paths. The full
+descriptor Native AOT fixture still fails on the existing `XamlType.UnderlyingType` IL2073 diagnostic. A strict Linux Native
+AOT fixture covers generated registration with a source-linked registry and stand-in descriptor, not the actual System.Xaml
+descriptor. Packaged System.Xaml support and complete Native AOT behavior remain incomplete.
 
 `ArrayExtension` has an opt-in registered element-type factory for Native AOT. It retains the normal WPF conversion
 path by default; with the separate dynamic-code fallback switch disabled, each exact element type must be registered.
