@@ -21,10 +21,17 @@ For untyped collection views, representative-item property metadata now uses reg
 descriptors when reflection fallback is disabled; representative runtime types need registration or
 registered-type descriptors. Managed Windows and Linux tests cover late type
 and instance providers and their removal in both discovery modes. The generic item-type and custom
-runtime-type paths still require reflection, and full collection-view Native AOT support remains incomplete.
+runtime-type inference paths still require reflection, and full collection-view Native AOT support remains incomplete.
+Typed collection views now use registered type descriptors in registered-only mode, preserving current
+type providers without consulting an instance provider. The additive `RuntimeTypeRegistry.GetPropertiesForType`
+also accepts direct .NET type registrations. Windows and Linux managed tests cover empty and populated
+typed lists; focused strict Linux Native AOT tests cover type-provider changes and direct registration.
+The independent custom-runtime-type `GetProperties()` path remains reflection-dependent.
 On the same clean `cbbfcbb3c` Fedora source snapshot, a strict folder-dialog Native AOT publish
 reported 365 analysis-error lines before this change and 364 after it; the instance-property
 lookup's `IL2026` was absent afterward. Both publishes failed and produced no verified executable.
+Adding the registered type-descriptor lookup to that same snapshot reduced the count to 362 and
+removed the generic item-type `IL2026` and `IL2072` diagnostics; the publish still failed.
 
 The Cocoa folder tree passes snapshot cancellation through its platform directory reader,
 so an abandoned scan can stop between filesystem operations. An individual blocked operating

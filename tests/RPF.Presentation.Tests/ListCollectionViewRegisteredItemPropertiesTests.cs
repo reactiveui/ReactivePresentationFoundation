@@ -16,6 +16,58 @@ public sealed class ListCollectionViewRegisteredItemPropertiesTests
     /// <summary>The provider-defined property name.</summary>
     private const string VirtualProperty = "Virtual";
 
+    /// <summary>Typed sources use the current type provider, even when empty, and ignore instance providers.</summary>
+    /// <param name="fallback">Whether reflection fallback is enabled.</param>
+    /// <param name="populated">Whether a representative item exists.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments(true, true)]
+    [Arguments(true, false)]
+    [Arguments(false, true)]
+    [Arguments(false, false)]
+    public async Task TypedSourceTracksTypeProvider(bool fallback, bool populated)
+    {
+        const string ReflectionSwitch = "RPF.ReflectionFallbackEnabled";
+        var previous = RuntimeTypeRegistry.ReflectionFallbackEnabled;
+        AppContext.SetSwitch(ReflectionSwitch, fallback);
+        try
+        {
+            RuntimeTypeRegistration<Model>.RegisterConverter();
+            var item = new Model();
+            var source = populated ? new List<Model> { item } : [];
+            var view = new ListCollectionView(source);
+            await Assert.That(view.ItemProperties![0].Name).IsEqualTo(nameof(Model.Name));
+            var instanceProvider = new ProbeProvider();
+            TypeDescriptor.AddProvider(instanceProvider, item);
+            try
+            {
+                await Assert.That(view.ItemProperties![0].Name).IsEqualTo(nameof(Model.Name));
+            }
+            finally
+            {
+                TypeDescriptor.RemoveProvider(instanceProvider, item);
+            }
+
+            var typeProvider = new ProbeProvider();
+            TypeDescriptor.AddProvider(typeProvider, typeof(Model));
+            try
+            {
+                await Assert.That(view.ItemProperties![0].Name).IsEqualTo(VirtualProperty);
+                await Assert.That(view.ItemProperties[0].Descriptor).IsTypeOf<ProbeProperty>();
+            }
+            finally
+            {
+                TypeDescriptor.RemoveProvider(typeProvider, typeof(Model));
+            }
+
+            await Assert.That(view.ItemProperties![0].Name).IsEqualTo(nameof(Model.Name));
+        }
+        finally
+        {
+            AppContext.SetSwitch(ReflectionSwitch, previous);
+        }
+    }
+
     /// <summary>Both discovery modes observe late and instance-specific providers and restore the original metadata.</summary>
     /// <param name="fallback">Whether reflection fallback is enabled.</param>
     /// <returns>The assertion task.</returns>

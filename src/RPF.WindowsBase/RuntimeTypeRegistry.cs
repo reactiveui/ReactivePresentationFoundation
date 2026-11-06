@@ -181,6 +181,26 @@ public static partial class RuntimeTypeRegistry
         return TypeDescriptor.GetConverterFromRegisteredType(instance);
     }
 
+    /// <summary>Gets current property descriptors for a type using the supported discovery path.</summary>
+    /// <param name="type">The type whose properties are requested.</param>
+    /// <returns>The type's current property descriptors.</returns>
+    /// <remarks>Registered-only applications must register the type or provide registered-type descriptors.</remarks>
+    public static PropertyDescriptorCollection GetPropertiesForType(Type type)
+    {
+        ArgumentNullException.ThrowIfNull(type);
+        if (ReflectionFallbackEnabled)
+        {
+            return TypeDescriptor.GetProperties(type);
+        }
+
+        if (ConversionTypes.TryGetValue(type, out var registration))
+        {
+            registration.EnsureProviderRegistered();
+        }
+
+        return TypeDescriptor.GetPropertiesFromRegisteredType(type);
+    }
+
     /// <summary>Gets current property descriptors for an instance using the supported discovery path.</summary>
     /// <param name="instance">The object, including any instance-specific provider.</param>
     /// <returns>The instance's current property descriptors.</returns>

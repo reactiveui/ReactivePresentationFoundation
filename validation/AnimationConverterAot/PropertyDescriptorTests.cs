@@ -18,6 +18,36 @@ public sealed class PropertyDescriptorTests
     /// <summary>The value returned by the provider-defined property.</summary>
     private const string Provided = "provided";
 
+    /// <summary>Types registered directly with TypeDescriptor remain supported.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task DirectlyRegisteredTypePropertiesAreAvailable()
+    {
+        TypeDescriptor.RegisterType<DirectModel>();
+        await Assert.That(RuntimeTypeRegistry.GetPropertiesForType(typeof(DirectModel))[nameof(DirectModel.Name)]).IsNotNull();
+    }
+
+    /// <summary>Type metadata follows provider changes in registered-only publication.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task RegisteredTypePropertiesFollowProviderChanges()
+    {
+        RuntimeTypeRegistration<Model>.RegisterConverter();
+        await Assert.That(RuntimeTypeRegistry.GetPropertiesForType(typeof(Model))[nameof(Model.Name)]).IsNotNull();
+        var provider = new ProbeProvider();
+        TypeDescriptor.AddProvider(provider, typeof(Model));
+        try
+        {
+            await Assert.That(RuntimeTypeRegistry.GetPropertiesForType(typeof(Model))[VirtualProperty]).IsNotNull();
+        }
+        finally
+        {
+            TypeDescriptor.RemoveProvider(provider, typeof(Model));
+        }
+
+        await Assert.That(RuntimeTypeRegistry.GetPropertiesForType(typeof(Model))[nameof(Model.Name)]).IsNotNull();
+    }
+
     /// <summary>Registered CLR lookup retains public and static properties without consulting providers.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
@@ -114,6 +144,13 @@ public sealed class PropertyDescriptorTests
 
     /// <summary>An ordinary registered model.</summary>
     public sealed class Model
+    {
+        /// <summary>Gets or sets its name.</summary>
+        public string Name { get; set; } = string.Empty;
+    }
+
+    /// <summary>A model registered with TypeDescriptor directly.</summary>
+    public sealed class DirectModel
     {
         /// <summary>Gets or sets its name.</summary>
         public string Name { get; set; } = string.Empty;

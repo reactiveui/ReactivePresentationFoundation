@@ -13,4 +13,6 @@ dotnet publish validation/AnimationConverterAot/AnimationConverterAot.csproj -c 
 
 The strict switch run above covers the first registered instance lookup. The full provider replacement test still fails on Windows .NET 10.0.13 and Linux Native AOT .NET 10.0.14 after a type provider is removed because the framework's extended registered descriptor throws `NotImplementedException`; the relaxed registered-only fixture exercises the complete provider sequence.
 
+The additive `RuntimeTypeRegistry.GetPropertiesForType` uses the current type provider in either discovery mode. Two focused tests for direct .NET type registration and type-provider replacement and removal pass under the strict switch on Windows and in a Fedora Linux Native AOT executable. These tests do not exercise collection-view type inference or the full framework.
+
 The strict `linux-x64` Native AOT executable passed on Fedora 45 WSL, and both managed modes passed on Windows. The Windows Native AOT publish could not run because the C++ platform linker was unavailable. A `net10.0-macos` platform build cross-compiled on Windows; native macOS execution was not verified. This fixture does not establish Native AOT support for the full framework or folder-dialog application.

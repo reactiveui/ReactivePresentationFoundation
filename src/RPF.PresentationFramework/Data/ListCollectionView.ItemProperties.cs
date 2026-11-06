@@ -56,7 +56,7 @@ public partial class ListCollectionView
         var itemType = ResolveGenericItemType(_sourceList.GetType());
         if (itemType is not null)
         {
-            return TypeDescriptor.GetProperties(itemType);
+            return RPF.RuntimeTypeRegistry.GetPropertiesForType(itemType);
         }
 
         if (IsRefreshDeferred)
