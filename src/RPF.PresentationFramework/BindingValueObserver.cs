@@ -363,23 +363,7 @@ internal sealed partial class BindingValueObserver : IDisposable
         _valueType = typeof(object);
         if (current is null)
         {
-            ClearSubscriptions(relativeRevision: relativeRevision);
-            if (!IsCurrentRelativeSource(relativeRevision))
-            {
-                return;
-            }
-
-            if (_usesNonvisualContext && !_usesContentParentContext && _nonvisualMentor is null)
-            {
-                Value = Binding.DoNothing;
-            }
-            else
-            {
-                var hasPreviousDataValue = _hasPreviousData && _segments is [{ Name.Length: 0, DrillIn: PathDrillIn.Never }];
-                HasPathError = !hasPreviousDataValue;
-                Value = hasPreviousDataValue ? null : DependencyProperty.UnsetValue;
-            }
-
+            ResolveNullRoot(relativeRevision);
             return;
         }
 
@@ -389,8 +373,46 @@ internal sealed partial class BindingValueObserver : IDisposable
             return;
         }
 
+        if (!PrepareDirectRoot(current, relativeRevision))
+        {
+            return;
+        }
+
         Value = value;
     }
+
+    /// <summary>Resolves a null root without confusing it with an unavailable named source.</summary>
+    /// <param name="revision">The captured source authority.</param>
+    private void ResolveNullRoot(SourceRevision? revision)
+    {
+        ClearSubscriptions(relativeRevision: revision);
+        if (!IsCurrentRelativeSource(revision))
+        {
+            return;
+        }
+
+        if (_usesNonvisualContext && !_usesContentParentContext && _nonvisualMentor is null)
+        {
+            Value = Binding.DoNothing;
+            return;
+        }
+
+        var directNull = _segments is [{ Name.Length: 0, DrillIn: PathDrillIn.Never }] && (_hasPreviousData || UsesDataContext());
+        HasPathError = !directNull;
+        Value = directNull ? null : DependencyProperty.UnsetValue;
+    }
+
+    /// <summary>Checks whether the binding obtains its root from the visual data context.</summary>
+    /// <returns>Whether the target's data context is the selected source.</returns>
+    private bool UsesDataContext() => _target is FrameworkElement && _binding.Source is null &&
+        string.IsNullOrEmpty(_binding.ElementName) && _binding.RelativeSource is null;
+
+    /// <summary>Prepares a whole-source binding after the root path has attached.</summary>
+    /// <param name="root">The non-null root item.</param>
+    /// <param name="revision">The captured source authority.</param>
+    /// <returns>Whether the source remains current.</returns>
+    private bool PrepareDirectRoot(object root, SourceRevision? revision) =>
+        _segments is not [{ Name.Length: 0, DrillIn: PathDrillIn.Never }] || PrepareValueTypeCore(root.GetType(), revision);
 
     /// <summary>Resolves a source root while retaining unchanged source-only owners.</summary>
     /// <param name="revision">The captured source authority.</param>
@@ -565,7 +587,18 @@ internal sealed partial class BindingValueObserver : IDisposable
     /// <returns>Whether the path still owns the pending getter.</returns>
     private bool PrepareLeafValueType(int index, SourceRevision? revision)
     {
-        if (index != _segments.Length - 1 || PrepareValueType is not { } prepare)
+        return index != _segments.Length - 1 || PrepareValueType is null
+            ? IsCurrentRelativeSource(revision)
+            : PrepareValueTypeCore(_valueType, revision);
+    }
+
+    /// <summary>Prepares a resolved value type and tracks any exception at that boundary.</summary>
+    /// <param name="valueType">The type used for converter selection.</param>
+    /// <param name="revision">The captured source authority.</param>
+    /// <returns>Whether the observer still owns the current path.</returns>
+    private bool PrepareValueTypeCore(Type valueType, SourceRevision? revision)
+    {
+        if (PrepareValueType is not { } prepare)
         {
             return IsCurrentRelativeSource(revision);
         }
@@ -573,7 +606,7 @@ internal sealed partial class BindingValueObserver : IDisposable
         _converterSetupFailure = null;
         try
         {
-            prepare(_valueType);
+            prepare(valueType);
         }
         catch (Exception exception)
         {

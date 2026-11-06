@@ -1356,6 +1356,11 @@ public sealed partial class BindingExpression : BindingExpressionBase
             return ConvertDatabaseNullTargetValue(targetType, culture);
         }
 
+        if (value is null && !ReferenceEquals(ParentBinding.TargetNullValue, DependencyProperty.UnsetValue))
+        {
+            return null;
+        }
+
         if (ParentBinding.StringFormat is not null && targetType == typeof(string))
         {
             return value;
