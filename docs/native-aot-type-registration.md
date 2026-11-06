@@ -71,13 +71,25 @@ providers must be registered by the application.
 When the RPF generator is installed, it discovers genuine source `ValueSerializerAttribute` declarations. It registers
 the exact attributed type and any serializer named directly with `typeof(T)` on a type, property or method. Direct C# calls
 to the actual `ValueSerializer.GetSerializerFor` type overloads with `typeof(T)` also register the exact value type and,
-for named types, type-valued serializer attributes found on their static class and interface hierarchy, including referenced assemblies.
+for named types, type-valued serializer attributes found on their static class and public-interface hierarchy, including referenced assemblies.
 These are preservation hints; the current provider still selects the serializer. Duplicate types are registered once per
 assembly. Inaccessible, open, alias-only, obsolete or experimental types receive an explicit-registration diagnostic.
 String-named serializers, serializers introduced by providers, and values supplied through indirect calls or runtime XAML
-may need manual registration. A direct serializer call does not itself register a value type for `TypeDescriptor` converter
-discovery; converter-only types from libraries without the generator need the separate converter registration described
-above. The generated initializer runs only
+may need manual registration. For a direct type call whose class or interface hierarchy declares a nonempty
+`TypeConverterAttribute` on a class or public interface, the generator also registers the exact converter target under the separate converter reflection
+switch. It uses `RuntimeTypeRegistration<T>.RegisterConverter()` when WindowsBase is present and otherwise uses the
+standalone `XamlValueSerializerRegistration<T>.RegisterConverter()` API. The standalone API retains a typed callback and
+rechecks the current type provider at each registered-only serializer converter lookup; failed callbacks may be retried,
+same-thread reentry is guarded, and provider changes concurrent with lookup are not atomic. If WindowsBase also owns the
+type, its lifecycle hook handles the lookup instead of a second standalone callback. WindowsBase's initial typed
+registration shares the reentry guard, and failed initial registration can be retried. Property descriptor converter
+overrides and schema-supplied converters retain their existing paths. Types whose converter metadata is supplied only at
+runtime need an explicit typed registration. A string-named converter may also need its constructor preserved explicitly.
+
+Enum value and converter registrations generated for serializer discovery run only when dynamic code is supported. The
+generator reports informational `RPFAOT003` for such value types: .NET 10 enum registration and preserved enum metadata
+can produce `IL3050` in a strict Native AOT publish. Registered-only enum serializer discovery remains unsupported under
+Native AOT; no suppression is used. The generated initializer runs only
 when the serializer-specific switch is already false; earlier initializers and later switch changes need explicit
 registration. These registrations can retain additional metadata in a trimmed application.
 
@@ -92,8 +104,9 @@ not establish support for arbitrary runtime XAML, full applications or the guard
 
 The generator cannot name private nested types, file-local types, or open generic types from assembly-level code.
 Informational diagnostic `RPFAOT001` identifies these types. Register the accessible closed form explicitly from code
-that can name it before lookup. Types from a library compiled without the generator also need explicit registrations;
-register each owner in a base hierarchy that a lookup can visit. `object`, `ValueType`, and `Enum` need no owner registration.
+that can name it before lookup. For owner initialization, types from a library compiled without the generator also need
+explicit registrations; register each owner in a base hierarchy that a lookup can visit. `object`, `ValueType`, and `Enum`
+need no owner registration.
 
 Ref-like types such as `ref struct` values cannot be boxed for TypeDescriptor conversion. The generator skips their
 conversion registration and reports informational diagnostic `RPFAOT002`, including when they expose a public Parse

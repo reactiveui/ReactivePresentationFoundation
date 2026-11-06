@@ -2,6 +2,7 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.ComponentModel;
+using System.Runtime.CompilerServices;
 using System.Windows.Markup;
 using RPF;
 using RPF.ValueSerializerAot.ExternalTypes;
@@ -10,7 +11,7 @@ namespace RPF.ValueSerializerAot.Tests;
 
 /// <summary>Exercises explicit serializer metadata registration in a source-project consumer.</summary>
 [NotInParallel]
-public sealed class ValueSerializerAotTests
+public sealed partial class ValueSerializerAotTests
 {
     /// <summary>Type and string attributes select fresh instances with explicitly preserved constructors.</summary>
     /// <returns>The assertion task.</returns>
@@ -54,6 +55,34 @@ public sealed class ValueSerializerAotTests
         await Assert.That(ValueSerializer.GetSerializerFor(typeof(DirectPlainModel))).IsNull();
         await Assert.That(ValueSerializer.GetSerializerFor(type: typeof(ExternalDerived), context: null!)?.GetType().Name).IsEqualTo("ExternalSerializer");
         await Assert.That(ValueSerializer.GetSerializerFor(typeof(ExternalInterfaceValue))?.GetType().Name).IsEqualTo("InterfaceSerializer");
+    }
+
+    /// <summary>Discovers a serializer from a converter declared by an external library.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task DirectTypeCallFindsExternalConverter()
+    {
+        const string text = "sample";
+        var serializer = ValueSerializer.GetSerializerFor(typeof(ExternalConvertible));
+        await Assert.That(serializer).IsNotNull();
+        var value = serializer!.ConvertFromString(text, null!);
+        await Assert.That((value as ExternalConvertible)?.Text).IsEqualTo(text);
+        await Assert.That(serializer.ConvertToString(value, null!)).IsEqualTo(text);
+    }
+
+    /// <summary>Enum converter registration is generated only where dynamic code is supported.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task ExternalEnumConverterUsesSupportedRuntimePath()
+    {
+        if (RuntimeFeature.IsDynamicCodeSupported)
+        {
+            await Assert.That(ValueSerializer.GetSerializerFor(typeof(ExternalChoice))).IsNotNull();
+        }
+        else
+        {
+            await Assert.That(static () => ValueSerializer.GetSerializerFor(typeof(ExternalChoice))).Throws<InvalidOperationException>();
+        }
     }
 
     /// <summary>Provider metadata added and removed after registration is observed on each lookup.</summary>

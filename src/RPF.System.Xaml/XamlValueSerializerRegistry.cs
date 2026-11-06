@@ -24,6 +24,16 @@ public static class XamlValueSerializerRegistry
     public static bool ReflectionFallbackEnabled =>
         !AppContext.TryGetSwitch("RPF.ValueSerializerReflectionFallbackEnabled", out var enabled) || enabled;
 
+    /// <summary>Gets whether unrestricted converter reflection discovery is enabled.</summary>
+    [FeatureSwitchDefinition("RPF.ReflectionFallbackEnabled")]
+    [FeatureGuard(typeof(RequiresUnreferencedCodeAttribute))]
+#if RPF_REGISTERED_TYPES_ONLY
+    public static bool ConverterReflectionFallbackEnabled => false;
+#else
+    public static bool ConverterReflectionFallbackEnabled =>
+        AppContext.TryGetSwitch("RPF.ReflectionFallbackEnabled", out var enabled) ? enabled : RuntimeFeature.IsDynamicCodeSupported;
+#endif
+
     /// <summary>Preserves the metadata needed to query the current type descriptor's attributes.</summary>
     /// <param name="type">The exact value type queried for serializer attributes.</param>
     public static void RegisterValueType([DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.All)] Type type)

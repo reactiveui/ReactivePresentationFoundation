@@ -30,12 +30,12 @@ public static partial class RuntimeTypeRegistry
     private static readonly ConditionalWeakTable<Assembly, ConcurrentDictionary<string, Type>> TypeNames = new();
 
     /// <summary>Keeps the provider lifecycle callback alive while this assembly is loaded.</summary>
-    private static readonly Action<Type> ProviderRegistrationHook = EnsureRegisteredConverterProvider;
+    private static readonly Func<Type, bool> ProviderRegistrationHook = EnsureRegisteredConverterProvider;
 
     /// <summary>Registers the bounded built-in conversion set only when reflection is unavailable.</summary>
     static RuntimeTypeRegistry()
     {
-        System.Xaml.XamlRegisteredConverter.SetProviderRegistrationHook(ProviderRegistrationHook);
+        System.Xaml.XamlRegisteredConverter.SetOwnedProviderRegistrationHook(ProviderRegistrationHook);
         if (ReflectionFallbackEnabled)
         {
             return;
@@ -283,10 +283,12 @@ public static partial class RuntimeTypeRegistry
 
     /// <summary>Restores an RPF-registered type's current provider without requiring RPF registration for other types.</summary>
     /// <param name="type">The type whose current provider is about to supply a converter.</param>
-    private static void EnsureRegisteredConverterProvider(Type type)
+    /// <returns>Whether WindowsBase owns this type's registration.</returns>
+    private static bool EnsureRegisteredConverterProvider(Type type)
     {
         _ = ConversionTypes.TryGetValue(type, out var registration);
         registration?.EnsureProviderRegistered();
+        return registration is not null;
     }
 
     /// <summary>Performs legacy CLR property discovery when reflection fallback is enabled.</summary>

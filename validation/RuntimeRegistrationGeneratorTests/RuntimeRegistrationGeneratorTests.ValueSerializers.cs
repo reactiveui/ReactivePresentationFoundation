@@ -30,8 +30,13 @@ public sealed partial class RuntimeRegistrationGeneratorTests
             public static class XamlValueSerializerRegistry
             {
                 public static bool ReflectionFallbackEnabled => false;
+                public static bool ConverterReflectionFallbackEnabled => false;
                 public static void RegisterValueType(System.Type type) { }
                 public static void RegisterSerializerType(System.Type type) { }
+            }
+            public static class XamlValueSerializerRegistration<T>
+            {
+                public static void RegisterConverter() { }
             }
         }
         """;
@@ -274,5 +279,83 @@ public sealed partial class RuntimeRegistrationGeneratorTests
         }
 
         await Assert.That(count).IsEqualTo(expectedDiagnostics);
+    }
+
+    /// <summary>Direct converter-bearing calls use the available lifecycle registry under the independent converter switch.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task SerializerTypeCallsRegisterDeclaredConverters()
+    {
+        const string source = """
+            using System.ComponentModel;
+            using System.Windows.Markup;
+            [TypeConverter(typeof(TypeConverter))] public class Converted { }
+            [TypeConverter("")] public class EmptyDerived : Converted { }
+            [TypeConverter(typeof(TypeConverter))] public interface IConverted { }
+            public class InterfaceValue : IConverted { }
+            [TypeConverter(typeof(TypeConverter))] internal interface IHidden { }
+            public class HiddenInterfaceValue : IHidden { }
+            [TypeConverter("")] public class Empty { }
+            [TypeConverter(typeof(TypeConverter))] public enum Choice { A }
+            public class Consumer
+            {
+                public void Use()
+                {
+                    _ = ValueSerializer.GetSerializerFor(typeof(Converted));
+                    _ = ValueSerializer.GetSerializerFor(typeof(EmptyDerived));
+                    _ = ValueSerializer.GetSerializerFor(typeof(InterfaceValue));
+                    _ = ValueSerializer.GetSerializerFor(typeof(HiddenInterfaceValue));
+                    _ = ValueSerializer.GetSerializerFor(typeof(Empty));
+                    _ = ValueSerializer.GetSerializerFor(typeof(Choice));
+                }
+            }
+            """;
+        var standalone = Generate(source, contractSource: SerializerContracts);
+        await Assert.That(standalone.Errors).IsEqualTo(string.Empty);
+        await Assert.That(standalone.Source.Contains("!global::RPF.XamlValueSerializerRegistry.ConverterReflectionFallbackEnabled", StringComparison.Ordinal)).IsTrue();
+        await Assert.That(standalone.Source.Contains("RPF.XamlValueSerializerRegistration<global::Converted>.RegisterConverter()", StringComparison.Ordinal)).IsTrue();
+        await Assert.That(standalone.Source.Contains("RPF.XamlValueSerializerRegistration<global::EmptyDerived>.RegisterConverter()", StringComparison.Ordinal)).IsFalse();
+        await Assert.That(standalone.Source.Contains("RPF.XamlValueSerializerRegistration<global::InterfaceValue>.RegisterConverter()", StringComparison.Ordinal)).IsTrue();
+        await Assert.That(standalone.Source.Contains("RPF.XamlValueSerializerRegistration<global::HiddenInterfaceValue>.RegisterConverter()", StringComparison.Ordinal)).IsFalse();
+        await Assert.That(standalone.Source.Contains("RPF.XamlValueSerializerRegistration<global::Empty>.RegisterConverter()", StringComparison.Ordinal)).IsFalse();
+        await Assert.That(standalone.Source.Contains("RPF.XamlValueSerializerRegistration<global::Choice>.RegisterConverter()", StringComparison.Ordinal)).IsTrue();
+        await Assert.That(standalone.Source.Contains("global::System.Runtime.CompilerServices.RuntimeFeature.IsDynamicCodeSupported", StringComparison.Ordinal)).IsTrue();
+        await Assert.That(Array.Exists(standalone.Diagnostics, static diagnostic => diagnostic.Id == "RPFAOT003" && diagnostic.Location.IsInSource)).IsTrue();
+        var runtime = Generate(
+            source,
+            contractSource: SerializerContracts + """
+                namespace RPF
+                {
+                    public static class RuntimeTypeRegistry { public static bool ReflectionFallbackEnabled => false; }
+                    public static class RuntimeTypeRegistration<T> { public static void RegisterConverter() { } }
+                }
+                """);
+        await Assert.That(runtime.Errors).IsEqualTo(string.Empty);
+        await Assert.That(runtime.Source.Contains("RPF.RuntimeTypeRegistration<global::Converted>.RegisterConverter()", StringComparison.Ordinal)).IsTrue();
+        const string convertedRegistration = "RPF.RuntimeTypeRegistration<global::Converted>.RegisterConverter()";
+        await Assert.That(runtime.Source.IndexOf(convertedRegistration, StringComparison.Ordinal)).IsEqualTo(runtime.Source.LastIndexOf(convertedRegistration, StringComparison.Ordinal));
+    }
+
+    /// <summary>A source-defined converter attribute shadowing the framework type is not treated as framework metadata.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ShadowedConverterAttributeDoesNotGenerateConverterRegistration()
+    {
+        var result = Generate(
+            """
+            namespace System.ComponentModel
+            {
+                public sealed class TypeConverterAttribute(System.Type type) : System.Attribute { }
+            }
+            [System.ComponentModel.TypeConverter(typeof(string))] public class Value { }
+            public class Consumer
+            {
+                public object Use() => System.Windows.Markup.ValueSerializer.GetSerializerFor(typeof(Value));
+            }
+            """,
+            contractSource: SerializerContracts);
+        await Assert.That(result.Errors).IsEqualTo(string.Empty);
+        await Assert.That(result.Source.Contains("RegisterValueType(typeof(global::Value))", StringComparison.Ordinal)).IsTrue();
+        await Assert.That(result.Source.Contains("XamlValueSerializerRegistration<global::Value>.RegisterConverter()", StringComparison.Ordinal)).IsFalse();
     }
 }

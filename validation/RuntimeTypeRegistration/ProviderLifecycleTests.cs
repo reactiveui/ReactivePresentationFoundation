@@ -231,6 +231,78 @@ public sealed class ProviderLifecycleTests
         }
     }
 
+    /// <summary>WindowsBase ownership prevents a second standalone callback for the same type.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task WindowsBaseAndStandaloneRegistrationsDoNotDuplicateCallbacks()
+    {
+        var hadSwitch = AppContext.TryGetSwitch(ReflectionSwitch, out var original);
+        AppContext.SetSwitch(ReflectionSwitch, false);
+        RuntimeTypeRegistration<BridgeValue>.RegisterConverter();
+        XamlValueSerializerRegistration<BridgeValue>.RegisterConverter();
+        var provider = new UnregisteredProvider();
+        TypeDescriptor.AddProvider(provider, typeof(BridgeValue));
+        try
+        {
+            _ = System.Xaml.XamlRegisteredConverter.GetConverter(typeof(BridgeValue), null);
+            await Assert.That(provider.Calls).IsEqualTo(1);
+        }
+        finally
+        {
+            TypeDescriptor.RemoveProvider(provider, typeof(BridgeValue));
+            AppContext.SetSwitch(ReflectionSwitch, hadSwitch ? original : System.Runtime.CompilerServices.RuntimeFeature.IsDynamicCodeSupported);
+        }
+    }
+
+    /// <summary>Standalone registration shares the WindowsBase guard when a provider reenters XAML lookup.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task MixedRegistrationReentryDoesNotDuplicateCallbacks()
+    {
+        var hadSwitch = AppContext.TryGetSwitch(ReflectionSwitch, out var original);
+        AppContext.SetSwitch(ReflectionSwitch, false);
+        _ = new MixedValue();
+        RuntimeTypeRegistration<MixedValue>.RegisterConverter();
+        var provider = new MixedReentrantProvider();
+        TypeDescriptor.AddProvider(provider, typeof(MixedValue));
+        try
+        {
+            XamlValueSerializerRegistration<MixedValue>.RegisterConverter();
+            await Assert.That(provider.Calls).IsEqualTo(1);
+            await Assert.That(provider.Observed).IsNotNull();
+        }
+        finally
+        {
+            TypeDescriptor.RemoveProvider(provider, typeof(MixedValue));
+            AppContext.SetSwitch(ReflectionSwitch, hadSwitch ? original : System.Runtime.CompilerServices.RuntimeFeature.IsDynamicCodeSupported);
+        }
+    }
+
+    /// <summary>Initial WindowsBase registration guards reentry and permits retry after provider failure.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task InitialFrameworkRegistrationGuardsReentryAndRetry()
+    {
+        const int expectedCalls = 2;
+        var hadSwitch = AppContext.TryGetSwitch(ReflectionSwitch, out var original);
+        AppContext.SetSwitch(ReflectionSwitch, false);
+        _ = new InitialReentryValue();
+        var provider = new InitialReentrantProvider();
+        TypeDescriptor.AddProvider(provider, typeof(InitialReentryValue));
+        try
+        {
+            await Assert.That(static () => RuntimeTypeRegistration<InitialReentryValue>.RegisterConverter()).Throws<InvalidOperationException>();
+            RuntimeTypeRegistration<InitialReentryValue>.RegisterConverter();
+            await Assert.That(provider.Calls).IsEqualTo(expectedCalls);
+            await Assert.That(provider.Observed).IsNotNull();
+        }
+        finally
+        {
+            TypeDescriptor.RemoveProvider(provider, typeof(InitialReentryValue));
+            AppContext.SetSwitch(ReflectionSwitch, hadSwitch ? original : System.Runtime.CompilerServices.RuntimeFeature.IsDynamicCodeSupported);
+        }
+    }
+
     /// <summary>Independent framework hooks remain available without one replacing another.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
@@ -464,6 +536,116 @@ public sealed class ProviderLifecycleTests
 
         /// <inheritdoc/>
         public override bool IsRegisteredType(Type type) => Registered;
+    }
+
+    /// <summary>Isolates initial-registration reentry from other types.</summary>
+    private sealed class InitialReentryValue
+    {
+        /// <summary>Gets or sets a sample value.</summary>
+        public int Value { get; set; }
+    }
+
+    /// <summary>Fails its first registration, then reenters both standalone registration and XAML lookup.</summary>
+    private sealed class InitialReentrantProvider : TypeDescriptionProvider
+    {
+        /// <summary>Whether the provider has completed registration.</summary>
+        private bool _registered;
+
+        /// <summary>Gets the number of registration callbacks.</summary>
+        internal int Calls { get; private set; }
+
+        /// <summary>Gets the converter observed during registration.</summary>
+        internal TypeConverter? Observed { get; private set; }
+
+        /// <inheritdoc/>
+        public override bool IsRegisteredType(Type type) => _registered;
+
+        /// <inheritdoc/>
+        public override void RegisterType<
+            [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicConstructors | DynamicallyAccessedMemberTypes.PublicFields |
+                DynamicallyAccessedMemberTypes.Interfaces | DynamicallyAccessedMemberTypes.PublicProperties |
+                DynamicallyAccessedMemberTypes.PublicMethods | DynamicallyAccessedMemberTypes.PublicEvents)] T>()
+        {
+            const int expectedCalls = 2;
+            Calls++;
+            if (Calls == 1)
+            {
+                throw new InvalidOperationException("First registration failed.");
+            }
+
+            if (Calls != expectedCalls)
+            {
+                throw new InvalidOperationException("Duplicate initial registration during reentry.");
+            }
+
+            XamlValueSerializerRegistration<T>.RegisterConverter();
+            Observed = System.Xaml.XamlRegisteredConverter.GetConverter(typeof(T), null);
+            _registered = true;
+        }
+
+        /// <inheritdoc/>
+        public override ICustomTypeDescriptor GetTypeDescriptorFromRegisteredType(Type objectType, object? instance) => new ProbeDescriptor(new TypeConverter());
+    }
+
+    /// <summary>Isolates mixed-owner reentry from other type registrations.</summary>
+    private sealed class MixedValue
+    {
+        /// <summary>Gets or sets a sample value.</summary>
+        public int Value { get; set; }
+    }
+
+    /// <summary>Reenters XAML converter discovery before its registration completes.</summary>
+    private sealed class MixedReentrantProvider : TypeDescriptionProvider
+    {
+        /// <summary>Whether provider registration has completed.</summary>
+        private bool _registered;
+
+        /// <summary>Gets the number of registration callbacks.</summary>
+        internal int Calls { get; private set; }
+
+        /// <summary>Gets the converter observed during registration.</summary>
+        internal TypeConverter? Observed { get; private set; }
+
+        /// <inheritdoc/>
+        public override bool IsRegisteredType(Type type) => _registered;
+
+        /// <inheritdoc/>
+        public override void RegisterType<
+            [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicConstructors | DynamicallyAccessedMemberTypes.PublicFields |
+                DynamicallyAccessedMemberTypes.Interfaces | DynamicallyAccessedMemberTypes.PublicProperties |
+                DynamicallyAccessedMemberTypes.PublicMethods | DynamicallyAccessedMemberTypes.PublicEvents)] T>()
+        {
+            Calls++;
+            if (Calls != 1)
+            {
+                throw new InvalidOperationException("Duplicate registration during reentry.");
+            }
+
+            Observed = System.Xaml.XamlRegisteredConverter.GetConverter(typeof(T), null);
+            _registered = true;
+        }
+
+        /// <inheritdoc/>
+        public override ICustomTypeDescriptor GetTypeDescriptorFromRegisteredType(Type objectType, object? instance) => new ProbeDescriptor(new TypeConverter());
+    }
+
+    /// <summary>Counts registration without reporting the type as registered.</summary>
+    private sealed class UnregisteredProvider : TypeDescriptionProvider
+    {
+        /// <summary>Gets the number of registration attempts.</summary>
+        internal int Calls { get; private set; }
+
+        /// <inheritdoc/>
+        public override bool IsRegisteredType(Type type) => false;
+
+        /// <inheritdoc/>
+        public override void RegisterType<
+            [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicConstructors | DynamicallyAccessedMemberTypes.PublicFields |
+                DynamicallyAccessedMemberTypes.Interfaces | DynamicallyAccessedMemberTypes.PublicProperties |
+                DynamicallyAccessedMemberTypes.PublicMethods | DynamicallyAccessedMemberTypes.PublicEvents)] T>() => Calls++;
+
+        /// <inheritdoc/>
+        public override ICustomTypeDescriptor GetTypeDescriptorFromRegisteredType(Type objectType, object? instance) => new ProbeDescriptor(new TypeConverter());
     }
 
     /// <summary>Returns a supplied converter through registered and ordinary descriptor APIs.</summary>

@@ -27,6 +27,24 @@ public sealed partial class RuntimeRegistrationGenerator
     /// <summary>The serializer type registration method name.</summary>
     private const string SerializerRegistrationName = "RegisterSerializerType";
 
+    /// <summary>The WindowsBase typed converter registration contract.</summary>
+    private const string RuntimeConverterContract = "RPF.RuntimeTypeRegistration";
+
+    /// <summary>The start of a generated dynamic-code guard.</summary>
+    private const string DynamicCodeGuardStart = "            if (global::System.Runtime.CompilerServices.RuntimeFeature.IsDynamicCodeSupported)\n            {\n";
+
+    /// <summary>The end of a generated dynamic-code guard.</summary>
+    private const string DynamicCodeGuardEnd = "            }\n";
+
+    /// <summary>The WPF serializer metadata name.</summary>
+    private const string ValueSerializerTypeName = "System.Windows.Markup.ValueSerializer";
+
+    /// <summary>The value serializer attribute metadata name.</summary>
+    private const string SerializerAttributeTypeName = "System.Windows.Markup.ValueSerializerAttribute";
+
+    /// <summary>The component-model converter attribute metadata name.</summary>
+    private const string ConverterAttributeTypeName = "System.ComponentModel.TypeConverterAttribute";
+
     /// <summary>The argument count for discovery with a context.</summary>
     private const int SerializerContextArity = 2;
 
@@ -56,11 +74,78 @@ public sealed partial class RuntimeRegistrationGenerator
                 UnwrapParentheses(source.Expression) is TypeOfExpressionSyntax typeOf &&
                 syntax.SemanticModel.GetTypeInfo(typeOf.Type, cancellationToken).Type is { TypeKind: not TypeKind.Error } type)
             {
-                return new(new(type, typeOf.GetLocation()), null, FindDeclaredSerializerTypes(type, syntax.SemanticModel.Compilation, typeOf.GetLocation()));
+                var location = typeOf.GetLocation();
+                return new(
+                    new(type, location),
+                    null,
+                    FindDeclaredSerializerTypes(type, syntax.SemanticModel.Compilation, location),
+                    FindDeclaredConverterType(type, syntax.SemanticModel.Compilation, location));
             }
         }
 
         return null;
+    }
+
+    /// <summary>Finds a direct value type whose static metadata can select a type converter.</summary>
+    /// <param name="type">The exact value type.</param>
+    /// <param name="compilation">The consumer compilation.</param>
+    /// <param name="location">The discovery call.</param>
+    /// <returns>The converter target if supported, otherwise null.</returns>
+    private static StaticMemberOwner? FindDeclaredConverterType(ITypeSymbol type, Compilation compilation, Location location)
+    {
+        if (type is not INamedTypeSymbol { IsRefLikeType: false } named || GetConverterAttribute(compilation) is not { } attribute)
+        {
+            return null;
+        }
+
+        for (var current = named; current is not null; current = current.BaseType)
+        {
+            if (TryGetDeclaredConverter(current, attribute, out var hasConverter))
+            {
+                return hasConverter ? new(type, location) : null;
+            }
+        }
+
+        foreach (var interfaceType in named.AllInterfaces)
+        {
+            if (interfaceType.DeclaredAccessibility == Accessibility.Public && TryGetDeclaredConverter(interfaceType, attribute, out var hasConverter) && hasConverter)
+            {
+                return new(type, location);
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>Finds the component-model converter attribute from the expected framework assembly.</summary>
+    /// <param name="compilation">The consumer compilation.</param>
+    /// <returns>The genuine attribute, or null when unavailable or shadowed.</returns>
+    private static INamedTypeSymbol? GetConverterAttribute(Compilation compilation)
+    {
+        var attribute = compilation.GetTypeByMetadataName(ConverterAttributeTypeName);
+        var serializerAttribute = compilation.GetTypeByMetadataName(SerializerAttributeTypeName);
+        return attribute is not null && serializerAttribute is not null &&
+            SymbolEqualityComparer.Default.Equals(attribute.ContainingAssembly, serializerAttribute.ContainingAssembly) ? attribute : null;
+    }
+
+    /// <summary>Checks for type converter metadata declared on one type.</summary>
+    /// <param name="type">The type whose metadata is inspected.</param>
+    /// <param name="attribute">The genuine converter attribute type.</param>
+    /// <param name="hasConverter">Whether the declaration can select a converter.</param>
+    /// <returns>Whether the type declares the attribute, including an empty declaration.</returns>
+    private static bool TryGetDeclaredConverter(ITypeSymbol type, INamedTypeSymbol attribute, out bool hasConverter)
+    {
+        foreach (var declaration in type.GetAttributes())
+        {
+            if (SymbolEqualityComparer.Default.Equals(declaration.AttributeClass, attribute))
+            {
+                hasConverter = declaration.ConstructorArguments.Length == 1 && declaration.ConstructorArguments[0].Value is ITypeSymbol or string { Length: > 0 };
+                return true;
+            }
+        }
+
+        hasConverter = false;
+        return false;
     }
 
     /// <summary>Checks that a call targets the framework's type-based serializer API.</summary>
@@ -69,7 +154,7 @@ public sealed partial class RuntimeRegistrationGenerator
     /// <returns>Whether the supported type overload and registry are available.</returns>
     private static bool IsValueSerializerTypeDiscovery(Compilation compilation, IMethodSymbol method)
     {
-        var serializer = compilation.GetTypeByMetadataName("System.Windows.Markup.ValueSerializer");
+        var serializer = compilation.GetTypeByMetadataName(ValueSerializerTypeName);
         return serializer is not null && HasValueSerializerRegistry(compilation, serializer) && IsValueSerializerTypeSignature(compilation, method, serializer);
     }
 
@@ -107,7 +192,7 @@ public sealed partial class RuntimeRegistrationGenerator
     {
         var registry = compilation.GetTypeByMetadataName("RPF.XamlValueSerializerRegistry");
         return registry is not null && SymbolEqualityComparer.Default.Equals(serializer.ContainingAssembly, registry.ContainingAssembly) &&
-            HasSerializerSwitch(registry) && HasSerializerRegistration(registry, ValueRegistrationName) && HasSerializerRegistration(registry, SerializerRegistrationName);
+            HasBooleanProperty(registry, "ReflectionFallbackEnabled") && HasSerializerRegistration(registry, ValueRegistrationName) && HasSerializerRegistration(registry, SerializerRegistrationName);
     }
 
     /// <summary>Finds serializer types declared on the selected type, its base classes and interfaces.</summary>
@@ -117,8 +202,8 @@ public sealed partial class RuntimeRegistrationGenerator
     /// <returns>Statically known serializer types, without selecting runtime provider metadata.</returns>
     private static ImmutableArray<StaticMemberOwner?> FindDeclaredSerializerTypes(ITypeSymbol type, Compilation compilation, Location location)
     {
-        if (type is not INamedTypeSymbol named || compilation.GetTypeByMetadataName("System.Windows.Markup.ValueSerializerAttribute") is not { } attribute ||
-            compilation.GetTypeByMetadataName("System.ComponentModel.TypeConverterAttribute") is not { } componentAttribute ||
+        if (type is not INamedTypeSymbol named || compilation.GetTypeByMetadataName(SerializerAttributeTypeName) is not { } attribute ||
+            compilation.GetTypeByMetadataName(ConverterAttributeTypeName) is not { } componentAttribute ||
             !SymbolEqualityComparer.Default.Equals(attribute.ContainingAssembly, componentAttribute.ContainingAssembly))
         {
             return [];
@@ -132,7 +217,10 @@ public sealed partial class RuntimeRegistrationGenerator
 
         foreach (var interfaceType in named.AllInterfaces)
         {
-            AppendDeclaredSerializerTypes(candidates, interfaceType, attribute, location);
+            if (interfaceType.DeclaredAccessibility == Accessibility.Public)
+            {
+                AppendDeclaredSerializerTypes(candidates, interfaceType, attribute, location);
+            }
         }
 
         return candidates.ToImmutable();
@@ -184,21 +272,22 @@ public sealed partial class RuntimeRegistrationGenerator
     /// <returns>Whether the expected contracts are available.</returns>
     private static bool IsValueSerializerAttribute(Compilation compilation, IMethodSymbol constructor)
     {
-        var expected = compilation.GetTypeByMetadataName("System.Windows.Markup.ValueSerializerAttribute");
-        var componentAttribute = compilation.GetTypeByMetadataName("System.ComponentModel.TypeConverterAttribute");
-        var serializer = compilation.GetTypeByMetadataName("System.Windows.Markup.ValueSerializer");
+        var expected = compilation.GetTypeByMetadataName(SerializerAttributeTypeName);
+        var componentAttribute = compilation.GetTypeByMetadataName(ConverterAttributeTypeName);
+        var serializer = compilation.GetTypeByMetadataName(ValueSerializerTypeName);
         return expected is not null && componentAttribute is not null && serializer is not null &&
             SymbolEqualityComparer.Default.Equals(expected.ContainingAssembly, componentAttribute.ContainingAssembly) &&
             HasValueSerializerRegistry(compilation, serializer) &&
             SymbolEqualityComparer.Default.Equals(constructor.ContainingType, expected);
     }
 
-    /// <summary>Checks the public feature switch used by generated initializers.</summary>
+    /// <summary>Checks a public feature switch used by generated initializers.</summary>
     /// <param name="registry">The registry type.</param>
+    /// <param name="name">The switch property name.</param>
     /// <returns>Whether the switch has the expected shape.</returns>
-    private static bool HasSerializerSwitch(INamedTypeSymbol registry)
+    private static bool HasBooleanProperty(INamedTypeSymbol registry, string name)
     {
-        foreach (var member in registry.GetMembers("ReflectionFallbackEnabled"))
+        foreach (var member in registry.GetMembers(name))
         {
             if (member is IPropertySymbol { IsStatic: true, DeclaredAccessibility: Accessibility.Public, GetMethod.DeclaredAccessibility: Accessibility.Public } property &&
                 property.Type.SpecialType == SpecialType.System_Boolean)
@@ -260,25 +349,20 @@ public sealed partial class RuntimeRegistrationGenerator
         }
 
         var values = ImmutableArray.CreateBuilder<StaticMemberOwner?>();
+        var enumValues = ImmutableArray.CreateBuilder<StaticMemberOwner?>();
         var serializers = ImmutableArray.CreateBuilder<StaticMemberOwner?>();
-        foreach (var candidate in candidates)
-        {
-            if (candidate?.ValueType is { } value)
-            {
-                values.Add(value);
-            }
-
-            if (candidate?.SerializerType is { } serializer)
-            {
-                serializers.Add(serializer);
-            }
-
-            AddDeclaredSerializerTypes(serializers, candidate);
-        }
+        var converters = ImmutableArray.CreateBuilder<StaticMemberOwner?>();
+        var enumConverters = ImmutableArray.CreateBuilder<StaticMemberOwner?>();
+        CollectValueSerializerCandidates(candidates, values, enumValues, serializers, converters, enumConverters);
 
         var valueNames = CollectStaticMemberRegistrations(context, compilation, values.ToImmutable(), "RPF.XamlValueSerializerRegistry.RegisterValueType(typeof(T))");
+        var enumValueNames = CollectStaticMemberRegistrations(context, compilation, enumValues.ToImmutable(), "RPF.XamlValueSerializerRegistry.RegisterValueType(typeof(T))");
+        ReportEnumSerializerLimitations(context, enumValues);
         var serializerNames = CollectStaticMemberRegistrations(context, compilation, serializers.ToImmutable(), "RPF.XamlValueSerializerRegistry.RegisterSerializerType(typeof(T))");
-        if (valueNames.Count == 0 && serializerNames.Count == 0)
+        var converterContract = FindStandaloneConverterRegistrationContract(compilation);
+        var converterNames = converterContract is null ? [] : CollectStaticMemberRegistrations(context, compilation, converters.ToImmutable(), $"{converterContract}<T>.RegisterConverter()");
+        var enumNames = converterContract is null ? [] : CollectStaticMemberRegistrations(context, compilation, enumConverters.ToImmutable(), $"{converterContract}<T>.RegisterConverter()");
+        if (valueNames.Count == 0 && enumValueNames.Count == 0 && serializerNames.Count == 0 && converterNames.Count == 0 && enumNames.Count == 0)
         {
             return;
         }
@@ -295,9 +379,238 @@ public sealed partial class RuntimeRegistrationGenerator
             .Append("        {\n");
         AppendSerializerRegistrations(source, ValueRegistrationName, valueNames);
         AppendSerializerRegistrations(source, SerializerRegistrationName, serializerNames);
-        _ = source.Append("        }\n    }\n}\n");
+        AppendEnumValueRegistrations(source, enumValueNames);
+        _ = source.Append("        }\n");
+        AppendConverterRegistrations(source, converterContract, converterNames, enumNames);
+
+        _ = source.Append("    }\n}\n");
         context.AddSource("RpfValueSerializerRegistrations.g.cs", SourceText.From(source.ToString(), Encoding.UTF8));
     }
+
+    /// <summary>Finds the standalone contract when WindowsBase does not own converter registration.</summary>
+    /// <param name="compilation">The consumer compilation.</param>
+    /// <returns>The standalone contract, if available.</returns>
+    private static string? FindStandaloneConverterRegistrationContract(Compilation compilation)
+    {
+        var contract = FindConverterRegistrationContract(compilation);
+        return contract == RuntimeConverterContract ? null : contract;
+    }
+
+    /// <summary>Adds direct-call converter targets to the existing WindowsBase registration batch.</summary>
+    /// <param name="context">The generator output sink.</param>
+    /// <param name="compilation">The consumer compilation.</param>
+    /// <param name="candidates">The serializer candidates.</param>
+    /// <param name="converters">The existing converter registrations.</param>
+    /// <param name="enumConverters">New enum registrations requiring dynamic code.</param>
+    private static void CollectSerializerRuntimeConverters(
+        in SourceProductionContext context,
+        Compilation compilation,
+        ImmutableArray<ValueSerializerCandidate?> candidates,
+        Dictionary<INamedTypeSymbol, Location> converters,
+        Dictionary<INamedTypeSymbol, Location> enumConverters)
+    {
+        if (FindConverterRegistrationContract(compilation) != RuntimeConverterContract)
+        {
+            return;
+        }
+
+        foreach (var candidate in candidates)
+        {
+            if (candidate?.ConverterType is not { Type: INamedTypeSymbol type } converter || converters.ContainsKey(type))
+            {
+                continue;
+            }
+
+            if (ContainsDiagnosticReference(type))
+            {
+                context.ReportDiagnostic(Diagnostic.Create(ExplicitRegistrationRequired, converter.Location, type.ToDisplayString(), "RPF.RuntimeTypeRegistration<T>.RegisterConverter()"));
+                continue;
+            }
+
+            var destination = type.TypeKind == TypeKind.Enum ? enumConverters : converters;
+            if (!destination.ContainsKey(type))
+            {
+                destination.Add(type, converter.Location);
+            }
+        }
+    }
+
+    /// <summary>Writes new enum converter registrations only when dynamic code is available.</summary>
+    /// <param name="context">The generator output sink.</param>
+    /// <param name="compilation">The consumer compilation.</param>
+    /// <param name="source">The generated source.</param>
+    /// <param name="types">The enum converter candidates.</param>
+    private static void AppendDynamicEnumRuntimeConverters(in SourceProductionContext context, Compilation compilation, StringBuilder source, Dictionary<INamedTypeSymbol, Location> types)
+    {
+        if (types.Count == 0)
+        {
+            return;
+        }
+
+        _ = source.Append(DynamicCodeGuardStart);
+        AppendRegistrations(context, compilation, source, types, initializer: false);
+        _ = source.Append(DynamicCodeGuardEnd);
+    }
+
+    /// <summary>Writes enum value registrations only for dynamic-code runtimes.</summary>
+    /// <param name="source">The generated source.</param>
+    /// <param name="types">The enum types.</param>
+    private static void AppendEnumValueRegistrations(StringBuilder source, List<string> types)
+    {
+        if (types.Count == 0)
+        {
+            return;
+        }
+
+        _ = source.Append(DynamicCodeGuardStart);
+        AppendSerializerRegistrations(source, ValueRegistrationName, types, "                ");
+        _ = source.Append(DynamicCodeGuardEnd);
+    }
+
+    /// <summary>Separates value, serializer and converter type candidates.</summary>
+    /// <param name="candidates">The source candidates.</param>
+    /// <param name="values">The value types.</param>
+    /// <param name="enumValues">The enum value types.</param>
+    /// <param name="serializers">The serializer types.</param>
+    /// <param name="converters">The converter target types.</param>
+    /// <param name="enumConverters">The enum converter target types.</param>
+    private static void CollectValueSerializerCandidates(
+        ImmutableArray<ValueSerializerCandidate?> candidates,
+        ImmutableArray<StaticMemberOwner?>.Builder values,
+        ImmutableArray<StaticMemberOwner?>.Builder enumValues,
+        ImmutableArray<StaticMemberOwner?>.Builder serializers,
+        ImmutableArray<StaticMemberOwner?>.Builder converters,
+        ImmutableArray<StaticMemberOwner?>.Builder enumConverters)
+    {
+        foreach (var candidate in candidates)
+        {
+            if (candidate?.ValueType is { } value)
+            {
+                (value.Type.TypeKind == TypeKind.Enum ? enumValues : values).Add(value);
+            }
+
+            if (candidate?.SerializerType is { } serializer)
+            {
+                serializers.Add(serializer);
+            }
+
+            if (candidate?.ConverterType is { } converter)
+            {
+                (converter.Type.TypeKind == TypeKind.Enum ? enumConverters : converters).Add(converter);
+            }
+
+            AddDeclaredSerializerTypes(serializers, candidate);
+        }
+    }
+
+    /// <summary>Reports that enum metadata registration cannot currently be generated for Native AOT.</summary>
+    /// <param name="context">The generator output sink.</param>
+    /// <param name="values">The enum value candidates.</param>
+    private static void ReportEnumSerializerLimitations(in SourceProductionContext context, ImmutableArray<StaticMemberOwner?>.Builder values)
+    {
+        var reported = new HashSet<ITypeSymbol>(SymbolEqualityComparer.Default);
+        foreach (var value in values)
+        {
+            if (value is not null && reported.Add(value.Type))
+            {
+                context.ReportDiagnostic(Diagnostic.Create(EnumSerializerAotUnsupported, value.Location, value.Type.ToDisplayString()));
+            }
+        }
+    }
+
+    /// <summary>Writes converter registration under the converter feature switch.</summary>
+    /// <param name="source">The generated source.</param>
+    /// <param name="contract">The selected registration contract.</param>
+    /// <param name="types">The non-enum converter targets.</param>
+    /// <param name="enumTypes">The enum converter targets supported when dynamic code is available.</param>
+    private static void AppendConverterRegistrations(StringBuilder source, string? contract, List<string> types, List<string> enumTypes)
+    {
+        if (types.Count == 0 && enumTypes.Count == 0)
+        {
+            return;
+        }
+
+        _ = source.Append("        if (!global::RPF.XamlValueSerializerRegistry.ConverterReflectionFallbackEnabled)\n        {\n");
+        AppendConverterTypeNames(source, contract!, types, "            ");
+        if (enumTypes.Count != 0)
+        {
+            _ = source.Append("            if (global::System.Runtime.CompilerServices.RuntimeFeature.IsDynamicCodeSupported)\n            {\n");
+            AppendConverterTypeNames(source, contract!, enumTypes, "                ");
+            _ = source.Append("            }\n");
+        }
+
+        _ = source.Append("        }\n");
+    }
+
+    /// <summary>Writes typed converter registration calls.</summary>
+    /// <param name="source">The generated source.</param>
+    /// <param name="contract">The selected registration contract.</param>
+    /// <param name="types">The converter targets.</param>
+    /// <param name="indent">The indentation for each call.</param>
+    private static void AppendConverterTypeNames(StringBuilder source, string contract, List<string> types, string indent)
+    {
+        foreach (var type in types)
+        {
+            _ = source.Append(indent).Append("global::").Append(contract).Append('<').Append(type).Append(">.RegisterConverter();\n");
+        }
+    }
+
+    /// <summary>Chooses an available typed registration contract for converter discovery.</summary>
+    /// <param name="compilation">The consumer compilation.</param>
+    /// <returns>The registration type name, or null if the required contracts are absent.</returns>
+    private static string? FindConverterRegistrationContract(Compilation compilation)
+    {
+        var registry = compilation.GetTypeByMetadataName("RPF.XamlValueSerializerRegistry");
+        var serializer = compilation.GetTypeByMetadataName(ValueSerializerTypeName);
+        var standalone = compilation.GetTypeByMetadataName("RPF.XamlValueSerializerRegistration`1");
+        return registry is not null && serializer is not null && standalone is not null &&
+            SymbolEqualityComparer.Default.Equals(serializer.ContainingAssembly, standalone.ContainingAssembly) &&
+            HasBooleanProperty(registry, "ConverterReflectionFallbackEnabled") && HasConverterRegistrationMethod(standalone)
+            ? FindRuntimeConverterRegistrationContract(compilation) ?? "RPF.XamlValueSerializerRegistration"
+            : null;
+    }
+
+    /// <summary>Finds the WindowsBase converter registration contract when available.</summary>
+    /// <param name="compilation">The consumer compilation.</param>
+    /// <returns>The runtime registration type name, or null.</returns>
+    private static string? FindRuntimeConverterRegistrationContract(Compilation compilation)
+    {
+        var runtime = compilation.GetTypeByMetadataName("RPF.RuntimeTypeRegistry");
+        var runtimeRegistration = compilation.GetTypeByMetadataName("RPF.RuntimeTypeRegistration`1");
+        return runtime is not null && runtimeRegistration is not null &&
+            SymbolEqualityComparer.Default.Equals(runtime.ContainingAssembly, runtimeRegistration.ContainingAssembly) &&
+            HasConverterRegistrationMethod(runtimeRegistration)
+            ? RuntimeConverterContract
+            : null;
+    }
+
+    /// <summary>Checks the public non-generic registration method on a generic registration type.</summary>
+    /// <param name="type">The generic registration type.</param>
+    /// <returns>Whether it exposes the expected method.</returns>
+    private static bool HasConverterRegistrationMethod(INamedTypeSymbol type)
+    {
+        if (!type.IsStatic || type.DeclaredAccessibility != Accessibility.Public || type.Arity != 1 || HasTypeParameterConstraints(type.TypeParameters[0]))
+        {
+            return false;
+        }
+
+        foreach (var member in type.GetMembers("RegisterConverter"))
+        {
+            if (member is IMethodSymbol { IsStatic: true, DeclaredAccessibility: Accessibility.Public, Arity: 0 } method && method.Parameters.IsEmpty)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>Checks constraints that would make the generated closed registration invalid.</summary>
+    /// <param name="parameter">The generic type parameter.</param>
+    /// <returns>Whether the type has a restrictive generic constraint.</returns>
+    private static bool HasTypeParameterConstraints(ITypeParameterSymbol parameter) =>
+        parameter.HasReferenceTypeConstraint || parameter.HasValueTypeConstraint || parameter.HasUnmanagedTypeConstraint ||
+        parameter.HasConstructorConstraint || parameter.HasNotNullConstraint || !parameter.ConstraintTypes.IsEmpty;
 
     /// <summary>Adds statically declared serializer candidates from a discovery call.</summary>
     /// <param name="destination">The registration candidates.</param>
@@ -316,11 +629,12 @@ public sealed partial class RuntimeRegistrationGenerator
     /// <param name="source">The generated source.</param>
     /// <param name="method">The registry method.</param>
     /// <param name="types">The generated type names.</param>
-    private static void AppendSerializerRegistrations(StringBuilder source, string method, List<string> types)
+    /// <param name="indent">The indentation for each call.</param>
+    private static void AppendSerializerRegistrations(StringBuilder source, string method, List<string> types, string indent = "            ")
     {
         foreach (var type in types)
         {
-            _ = source.Append("            global::RPF.XamlValueSerializerRegistry.").Append(method).Append("(typeof(").Append(type).Append("));\n");
+            _ = source.Append(indent).Append("global::RPF.XamlValueSerializerRegistry.").Append(method).Append("(typeof(").Append(type).Append("));\n");
         }
     }
 
@@ -328,7 +642,12 @@ public sealed partial class RuntimeRegistrationGenerator
     /// <param name="valueType">The attributed value type, if any.</param>
     /// <param name="serializerType">The directly named serializer type, if any.</param>
     /// <param name="declaredSerializerTypes">Serializer types from the value type's static hierarchy.</param>
-    private sealed class ValueSerializerCandidate(StaticMemberOwner? valueType, StaticMemberOwner? serializerType, ImmutableArray<StaticMemberOwner?> declaredSerializerTypes = default)
+    /// <param name="converterType">The value type requiring converter registration, if known.</param>
+    private sealed class ValueSerializerCandidate(
+        StaticMemberOwner? valueType,
+        StaticMemberOwner? serializerType,
+        ImmutableArray<StaticMemberOwner?> declaredSerializerTypes = default,
+        StaticMemberOwner? converterType = null)
     {
         /// <summary>Gets the attributed value type.</summary>
         internal StaticMemberOwner? ValueType { get; } = valueType;
@@ -338,5 +657,8 @@ public sealed partial class RuntimeRegistrationGenerator
 
         /// <summary>Gets statically declared serializer types for a discovery call.</summary>
         internal ImmutableArray<StaticMemberOwner?> DeclaredSerializerTypes { get; } = declaredSerializerTypes;
+
+        /// <summary>Gets a value type whose declared metadata can select a converter.</summary>
+        internal StaticMemberOwner? ConverterType { get; } = converterType;
     }
 }
