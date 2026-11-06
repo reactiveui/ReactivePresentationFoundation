@@ -256,8 +256,15 @@ public sealed partial class ListCollectionViewDetachedLiveShapingTests
         public event PropertyChangedEventHandler? PropertyChanged
         {
             add => _handlers += value;
-            remove => _handlers -= value;
+            remove
+            {
+                _handlers -= value;
+                Removed?.Invoke(this);
+            }
         }
+
+        /// <summary>Gets or sets the observer-removal callback.</summary>
+        public Action<Row>? Removed { get; set; }
 
         /// <summary>Gets the row name.</summary>
         public string Name { get; } = name;

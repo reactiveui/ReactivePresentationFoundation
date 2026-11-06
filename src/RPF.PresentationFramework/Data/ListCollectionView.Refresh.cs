@@ -23,7 +23,10 @@ public partial class ListCollectionView
     private bool UsesUngroupedLiveSort => UsesLiveSortTree && Groups is null;
 
     /// <summary>Gets whether the live refresh can run in the current transaction state.</summary>
-    private bool CanRefreshLiveSource => !IsRefreshDeferred && (!IsAddingNew || (UsesUngroupedLiveSort && !_awaitingNewItem));
+    private bool CanRefreshLiveSource => !IsRefreshDeferred && (!IsAddingNew || CanRefreshPendingLiveSource);
+
+    /// <summary>Gets whether the pending transaction has a refreshable live list.</summary>
+    private bool CanRefreshPendingLiveSource => (UsesUngroupedLiveSort || UsesUngroupedLiveFilter) && !_awaitingNewItem;
 
     /// <summary>Gets whether the selected source removal has yet to end the pending transaction.</summary>
     private bool IsLiveResetCancellationPending =>
@@ -149,7 +152,7 @@ public partial class ListCollectionView
         return args.Action switch
         {
             NotifyCollectionChangedAction.Add when args.NewItems?.Count == 1 => TryPublishRetainedLiveResetAddition(args, version),
-            NotifyCollectionChangedAction.Replace when occurrence is not null && !IsPendingLiveSortEntry(occurrence) =>
+            NotifyCollectionChangedAction.Replace when occurrence is not null && !IsPendingLiveObservation(occurrence) =>
                 TryPublishSortedSourceReplace(args, version, occurrence),
             NotifyCollectionChangedAction.Move => occurrence is not null && FindViewIdentity(occurrence.Identity) < 0,
             _ => false,
@@ -250,10 +253,10 @@ public partial class ListCollectionView
         var sourceIndex = IsAddingNew ? SourceList.IndexOf(CurrentAddItem) : -1;
         var refreshing = _refreshingLivePendingAdd;
         var previousReset = _livePendingSourceReset;
-        var reset = new LivePendingSourceReset(sourceIndex, _newItemIdentity, _projection.Version, CurrentAddItem);
+        var reset = new LivePendingSourceReset(sourceIndex, _newItemIdentity, _projection.Version, CurrentAddItem, UsesUngroupedLiveFilter);
         foreach (var entry in _projection.SourceEntries)
         {
-            if (entry.Item is { } item && !IsPendingLiveSortEntry(entry))
+            if (entry.Item is { } item && !IsPendingLiveObservation(entry))
             {
                 reset.ObservedOccurrences.Add(entry.Identity, item);
             }
@@ -300,7 +303,7 @@ public partial class ListCollectionView
         var currency = new SourceGroupReplacementCurrency(this);
         var previousIdentity = _newItemIdentity;
         OnCurrentChanging();
-        RetireLiveRefreshObservers();
+        RetireLiveResetObservers(reset);
 
         var pendingSourceIndex = IsAddingNew ? FindLiveResetPendingSourceIndex(_newItemIdentity) : -1;
         bool? retainedEmpty = null;
@@ -331,6 +334,30 @@ public partial class ListCollectionView
 
         RebindLivePendingSource(pendingSourceIndex, previousIdentity);
         CompleteLiveRefresh(currency, retainedEmpty, removedLastPendingItem);
+    }
+
+    /// <summary>Retires observations using the reset's retained-filter policy.</summary>
+    /// <param name="reset">The active reset, if any.</param>
+    private void RetireLiveResetObservers(LivePendingSourceReset? reset)
+    {
+        if (reset?.PreservesFilteredObservers == true)
+        {
+            var retiring = _retiringLiveRefreshObservers;
+            _retiringLiveRefreshObservers = true;
+            try
+            {
+                RetireAdmittedLiveResetObservers();
+                PreserveClearedLiveFilterObservers();
+            }
+            finally
+            {
+                _retiringLiveRefreshObservers = retiring;
+            }
+
+            return;
+        }
+
+        RetireLiveRefreshObservers();
     }
 
     /// <summary>Resolves the selected source slot without consulting the pre-reset occurrence order.</summary>
@@ -838,7 +865,8 @@ public partial class ListCollectionView
     /// <param name="identity">The pending view occurrence identity.</param>
     /// <param name="version">The source projection generation before alignment.</param>
     /// <param name="item">The item displayed as the pending decoration.</param>
-    private sealed class LivePendingSourceReset(int sourceIndex, long identity, long version, object? item)
+    /// <param name="preservesFilteredObservers">Whether the old filtered list retains its observations.</param>
+    private sealed class LivePendingSourceReset(int sourceIndex, long identity, long version, object? item, bool preservesFilteredObservers)
     {
         /// <summary>Gets the source position before any nested changes.</summary>
         internal int SourceIndex { get; } = sourceIndex;
@@ -854,6 +882,9 @@ public partial class ListCollectionView
 
         /// <summary>Gets or sets whether the former list is still published.</summary>
         internal bool Retaining { get; set; } = true;
+
+        /// <summary>Gets whether clearing visits only the admitted portion of the old live list.</summary>
+        internal bool PreservesFilteredObservers { get; } = preservesFilteredObservers;
 
         /// <summary>Gets the ordinary occurrences that own old-list observations.</summary>
         internal Dictionary<long, object> ObservedOccurrences { get; } = [];

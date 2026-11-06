@@ -60,8 +60,8 @@ active add, the covered removed and surviving pending-item cases retain the old 
 callbacks, track reordered source slots, and match tested nested add, remove, replace, cancellation,
 detachment and observer-order transitions. Equal but distinct source items and repeated references
 have focused notification tests. Native WPF throws during final live-list clearing in one repeated
-reference and nested removal case; RPF's later failure state is not yet matched. Grouped and
-filter-only pending resets, filtered replacements, unpositioned notifications, callbacks during
+reference and nested removal case; RPF's later failure state is not yet matched. Grouped pending
+resets, filtered replacements, unpositioned notifications, callbacks during
 source indexing or observer attachment, and nested reset during equal-item cancellation remain
 unverified or incomplete. Separate property paths, notifications after a failed retirement,
 silent-source, policy-change and other callback combinations need further checks.
@@ -70,8 +70,13 @@ existing duplicate reference retains its observer. A passing commit is observed;
 remains unobserved across covered unrelated source changes until refresh or live configuration
 rebuild. WPF probes and managed tests cover callback-visible commit state, removal and currency
 order, changed pending values, source-index validation and the tested duplicate cases. Silent
-sources, reentrant cancellation and other transaction callback combinations remain unverified;
-native probes also show that filtered-out observers can survive a pending source reset.
+sources, reentrant cancellation and other transaction callback combinations remain unverified.
+For ungrouped live-filter-only pending resets, the tested cleared and retained source cases preserve
+WPF's observer and currency ordering, including nested additions, removals, replacements and
+detachment. Filtered-out observations survive the reset without rooting either the item or view;
+the tested returning item reuses its observation. WPF cleans abandoned weak subscriptions after
+dispatcher processing, while RPF currently removes them on the next item notification. Other
+pending-reset combinations, including moves and repeated references, remain incomplete or unverified.
 A separate WPF base `CollectionView` probe that detached before
 replaying a queued addition terminated the probe process through an internal invariant; equivalent
 base-view behavior has not been matched.

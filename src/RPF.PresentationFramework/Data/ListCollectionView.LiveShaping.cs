@@ -5,6 +5,7 @@ using System.Collections;
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using System.ComponentModel;
+using System.Runtime.CompilerServices;
 using System.Runtime.ExceptionServices;
 using System.Windows.Threading;
 
@@ -15,6 +16,9 @@ public partial class ListCollectionView : ICollectionViewLiveShaping
 {
     /// <summary>Owns observations once per source reference, including excluded items.</summary>
     private readonly Dictionary<object, List<LivePathObserver>> _liveObservers = [with(comparer: ReferenceEqualityComparer.Instance)];
+
+    /// <summary>Retains the former filtered list's subscriptions without keeping removed sources alive.</summary>
+    private readonly ConditionalWeakTable<object, List<LivePathObserver>> _clearedLiveFilterObservers = new();
 
     /// <summary>Tracks add occurrences excluded from the live filter list during completion or after rejection.</summary>
     private readonly HashSet<long> _excludedLiveFilterAdds = [];
@@ -149,11 +153,16 @@ public partial class ListCollectionView : ICollectionViewLiveShaping
 
     /// <summary>Releases all observations while preserving the first cleanup failure.</summary>
     /// <param name="observers">The retired source observations.</param>
-    private static void DisposeLiveObservers(IEnumerable<LivePathObserver> observers)
+    private void DisposeLiveObservers(IEnumerable<LivePathObserver> observers)
     {
         ExceptionDispatchInfo? failure = null;
         foreach (var observer in observers)
         {
+            if (_clearedLiveFilterObservers.TryGetValue(observer.Item, out var retained) && retained.Contains(observer))
+            {
+                continue;
+            }
+
             try
             {
                 observer.Dispose();
@@ -604,6 +613,7 @@ public partial class ListCollectionView : ICollectionViewLiveShaping
     /// <param name="paths">The current path configuration.</param>
     private void StartLiveObservers(object item, List<LivePathObserver> observers, Dictionary<string, LiveModes> paths)
     {
+        _ = _clearedLiveFilterObservers.TryGetValue(item, out var cleared);
         foreach (var path in paths)
         {
             if (!IsCurrentLiveItem(item, observers) || _liveObserversNeedSync)
@@ -611,7 +621,8 @@ public partial class ListCollectionView : ICollectionViewLiveShaping
                 break;
             }
 
-            var observer = new LivePathObserver(this, item, path.Key, path.Value);
+            var observer = cleared?.Find(observer => observer.Path == path.Key && observer.Modes == path.Value)
+                ?? new LivePathObserver(this, item, path.Key, path.Value);
             observers.Add(observer);
             observer.Start();
         }
@@ -821,6 +832,41 @@ public partial class ListCollectionView : ICollectionViewLiveShaping
         {
             _retiringLiveRefreshObservers = retiring;
         }
+    }
+
+    /// <summary>Clears only admitted observations in the mutable local list during a pending filter reset.</summary>
+    private void RetireAdmittedLiveResetObservers()
+    {
+        for (var index = 0; index < _viewEntries.Count; index++)
+        {
+            var entry = _viewEntries[index];
+            if (IsLiveResetDecoration(entry) || entry.Item is not { } item || !_liveObservers.Remove(item, out var observers))
+            {
+                continue;
+            }
+
+            _ = _liveDirtyItems.Remove(item);
+            DisposeLiveObservers(observers);
+        }
+    }
+
+    /// <summary>Transfers subscriptions skipped during clearing to weak storage until their source is observed again.</summary>
+    private void PreserveClearedLiveFilterObservers()
+    {
+        foreach (var (item, observers) in _liveObservers)
+        {
+            var retained = _clearedLiveFilterObservers.GetOrCreateValue(item);
+            foreach (var observer in observers)
+            {
+                if (!retained.Contains(observer))
+                {
+                    retained.Add(observer);
+                }
+            }
+        }
+
+        _liveObservers.Clear();
+        _liveDirtyItems.Clear();
     }
 
     /// <summary>Combines current notifications and posts one weak dispatcher callback.</summary>
@@ -1062,6 +1108,9 @@ public partial class ListCollectionView : ICollectionViewLiveShaping
 
         /// <summary>Gets the channels sharing the observed path.</summary>
         internal LiveModes Modes { get; }
+
+        /// <summary>Gets the path used to match a subscription when a removed source returns.</summary>
+        internal string Path => _path;
 
         /// <inheritdoc/>
         public void Dispose()

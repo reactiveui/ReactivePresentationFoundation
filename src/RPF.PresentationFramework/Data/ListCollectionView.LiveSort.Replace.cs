@@ -63,7 +63,7 @@ public partial class ListCollectionView
     /// <returns>Whether the native sorted replacement path handled this notification.</returns>
     private bool TryPublishSortedSourceReplace(NotifyCollectionChangedEventArgs args, long version, CollectionViewProjection.Entry? retainedOccurrence = null)
     {
-        if (args.Action != NotifyCollectionChangedAction.Replace || Comparer is null || args.NewItems?.Count != 1 || args.OldItems?.Count != 1)
+        if (!CanPublishSortedSourceReplace(args, retainedOccurrence))
         {
             return false;
         }
@@ -71,7 +71,7 @@ public partial class ListCollectionView
         var state = new SortedSourceMoveState(this, version);
         try
         {
-            PrepareSortedReplacementPublication(state);
+            PrepareSortedReplacementPublication(state, retainedOccurrence is not null && UsesUngroupedLiveFilter);
             if (!state.IsCurrent())
             {
                 return true;
@@ -98,6 +98,14 @@ public partial class ListCollectionView
         }
     }
 
+    /// <summary>Determines whether a replacement can use the retained live list.</summary>
+    /// <param name="args">The source notification.</param>
+    /// <param name="retainedOccurrence">The old occurrence, if retained during reset.</param>
+    /// <returns>Whether the replacement can be published by this path.</returns>
+    private bool CanPublishSortedSourceReplace(NotifyCollectionChangedEventArgs args, CollectionViewProjection.Entry? retainedOccurrence) =>
+        args.Action == NotifyCollectionChangedAction.Replace && args.NewItems?.Count == 1 && args.OldItems?.Count == 1 &&
+        (Comparer is not null || (retainedOccurrence is not null && UsesUngroupedLiveFilter));
+
     /// <summary>Replaces an ordinary occurrence while an outer reset retains its former live list.</summary>
     /// <param name="args">The accepted replacement notification.</param>
     /// <param name="state">The original retained list.</param>
@@ -111,7 +119,7 @@ public partial class ListCollectionView
             return;
         }
 
-        var boundary = included ? FindLiveResetAdditionBoundary(state, entry.Item) : -1;
+        var boundary = included ? FindPendingRetainedAdditionBoundary(state, entry.Item, args.NewStartingIndex, true) : -1;
         if (!state.IsCurrent())
         {
             return;
@@ -125,6 +133,11 @@ public partial class ListCollectionView
         }
 
         var target = boundary > oldIndex ? boundary - 1 : boundary;
+        if (Comparer is null)
+        {
+            target = oldIndex;
+        }
+
         var same = ItemsEqual(occurrence.Item, entry.Item);
         if (!state.IsCurrent())
         {
@@ -215,9 +228,10 @@ public partial class ListCollectionView
 
     /// <summary>Publishes native source capability invalidation before grouped replacement callbacks.</summary>
     /// <param name="state">The captured grouped publication state.</param>
-    private void PrepareSortedReplacementPublication(SortedSourceMoveState state)
+    /// <param name="retainsFilterList">Whether a pending reset retains the former filtered list.</param>
+    private void PrepareSortedReplacementPublication(SortedSourceMoveState state, bool retainsFilterList)
     {
-        if (!state.IsGrouped || _sourceCapabilityNotified || _isItemConstructorValid)
+        if ((!state.IsGrouped && !retainsFilterList) || _sourceCapabilityNotified || _isItemConstructorValid)
         {
             return;
         }
