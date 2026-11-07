@@ -74,8 +74,8 @@ internal sealed partial class GtkFileDialog : IDisposable
     /// <summary>The link-resolution option captured for this native chooser.</summary>
     private readonly bool _dereferenceLinks;
 
-    /// <summary>Whether this folder chooser forces hidden entries to be shown.</summary>
-    private readonly bool _forceHiddenFolders;
+    /// <summary>Whether this chooser forces hidden entries to be shown.</summary>
+    private readonly bool _forceHiddenItems;
 
     /// <summary>The optional managed filesystem operation used to discover a folder root.</summary>
     private readonly Func<string, bool>? _rootExists;
@@ -225,7 +225,7 @@ internal sealed partial class GtkFileDialog : IDisposable
         _writeRememberedDirectory = writeRememberedDirectory ?? (static (client, directory) => ClientDirectories.Write(client, directory));
         _addToRecent = model.AddToRecent;
         _dereferenceLinks = model.DereferenceLinks;
-        _forceHiddenFolders = model.ShowHiddenItems;
+        _forceHiddenItems = model.ShowHiddenItems;
         _rootExists = rootExists;
         _deleteHandler = OnDelete;
         _ownerLifetime = new(model.DialogOwner);
@@ -513,10 +513,10 @@ internal sealed partial class GtkFileDialog : IDisposable
             _ownerLifetime);
     }
 
-    /// <summary>Prevents a forced folder view from becoming GTK's saved preference.</summary>
+    /// <summary>Prevents a forced chooser view from becoming GTK's saved preference.</summary>
     private void RestoreHiddenPreference()
     {
-        if (!_forceHiddenFolders || _model is not OpenFolderDialog || NativeMethods.IsMapped(_dialog) == 0 || !GtkHiddenPreference.TryRead(out var showHidden))
+        if (!_forceHiddenItems || NativeMethods.IsMapped(_dialog) == 0 || !GtkHiddenPreference.TryRead(out var showHidden))
         {
             return;
         }

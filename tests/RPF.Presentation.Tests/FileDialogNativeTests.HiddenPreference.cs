@@ -23,6 +23,10 @@ public sealed partial class FileDialogNativeTests
             var changedToTrue = ObserveForcedHiddenPreference(root.FullName, false, true);
             var changedToFalse = ObserveForcedHiddenPreference(root.FullName, true, false);
             var accepted = ObserveForcedHiddenAcceptance(root.FullName, selected);
+            var openFile = ObserveForcedFileHiddenPreference(root.FullName, saving: false, initial: false, replacement: null);
+            var saveFile = ObserveForcedFileHiddenPreference(root.FullName, saving: true, initial: true, replacement: false);
+            var acceptedOpenFile = ObserveForcedFileHiddenPreference(root.FullName, saving: false, initial: false, replacement: null, accept: true);
+            var acceptedSaveFile = ObserveForcedFileHiddenPreference(root.FullName, saving: true, initial: false, replacement: null, accept: true);
 
             await Assert.That(falsePreference.Visible).IsTrue();
             await Assert.That(falsePreference.Result).IsFalse();
@@ -45,10 +49,85 @@ public sealed partial class FileDialogNativeTests
             await Assert.That(accepted.WroteHistory).IsTrue();
             await Assert.That(accepted.PreferenceDuringWrite).IsFalse();
             await Assert.That(accepted.Persisted).IsFalse();
+            await Assert.That(openFile.Visible).IsTrue();
+            await Assert.That(openFile.Result).IsFalse();
+            await Assert.That(openFile.Persisted).IsFalse();
+            await Assert.That(saveFile.Visible).IsTrue();
+            await Assert.That(saveFile.Result).IsFalse();
+            await Assert.That(saveFile.Persisted).IsFalse();
+            await Assert.That(acceptedOpenFile.Visible).IsTrue();
+            await Assert.That(acceptedOpenFile.Result).IsTrue();
+            await Assert.That(acceptedOpenFile.Persisted).IsFalse();
+            await Assert.That(acceptedSaveFile.Visible).IsTrue();
+            await Assert.That(acceptedSaveFile.Result).IsTrue();
+            await Assert.That(acceptedSaveFile.Persisted).IsFalse();
         }
         finally
         {
             root.Delete(recursive: true);
+        }
+    }
+
+    /// <summary>Shows a file chooser while observing the shared hidden-files preference.</summary>
+    /// <param name="root">The initial directory.</param>
+    /// <param name="saving">Whether to show the save chooser.</param>
+    /// <param name="initial">The initial preference.</param>
+    /// <param name="replacement">An optional external change while the chooser is visible.</param>
+    /// <param name="accept">Whether to accept a file instead of cancelling.</param>
+    /// <returns>The chooser and preference observations.</returns>
+    private static (bool Visible, bool? Result, bool Persisted) ObserveForcedFileHiddenPreference(string root, bool saving, bool initial, bool? replacement, bool accept = false)
+    {
+        var settings = CreateHiddenPreference(initial);
+        try
+        {
+            CommonItemDialog dialog = saving ? new SaveFileDialog() : new OpenFileDialog();
+            dialog.InitialDirectory = root;
+            dialog.ShowHiddenItems = true;
+            dialog.AddToRecent = false;
+            dialog.ClientGuid = accept ? Guid.NewGuid() : null;
+            var path = Path.Combine(root, saving ? "new-file.txt" : "existing-file.txt");
+            if (accept && !saving)
+            {
+                File.WriteAllText(path, "test");
+            }
+            else if (accept)
+            {
+                ((SaveFileDialog)dialog).FileName = Path.GetFileName(path);
+            }
+
+            var visible = false;
+            var changed = false;
+            var result = Drive(() => dialog.ShowDialog(), (window, message, tick) =>
+            {
+                if (message || tick < SelectionTick)
+                {
+                    return;
+                }
+
+                visible |= NativeMethods.HiddenChooserGet(window) != 0;
+                if (!visible)
+                {
+                    return;
+                }
+
+                if (replacement.HasValue && !changed)
+                {
+                    changed = NativeMethods.HiddenSettingsSet(settings, HiddenSetting, replacement.Value ? 1 : 0) != 0;
+                    return;
+                }
+
+                if (accept && !saving)
+                {
+                    _ = Call("SetFileName", window, path);
+                }
+
+                NativeMethods.Respond(window, accept ? Accept : Cancel);
+            });
+            return (visible, result, NativeMethods.HiddenSettingsGet(settings, HiddenSetting) != 0);
+        }
+        finally
+        {
+            NativeMethods.HiddenSettingsUnref(settings);
         }
     }
 
