@@ -32,6 +32,12 @@ internal sealed class OpenTypeFontData
     /// <summary>The lazily interpreted face style, weight, and stretch.</summary>
     private readonly Lazy<OpenTypeFontFaceTraits> _faceTraits;
 
+    /// <summary>The explicit vertical metrics, parsed only on glyph lookup.</summary>
+    private readonly Lazy<OpenTypeFontVerticalMetrics?> _verticalMetrics;
+
+    /// <summary>The synthesized vertical metrics for fonts without usable vertical tables.</summary>
+    private readonly Lazy<OpenTypeFontVerticalFallback> _verticalFallback;
+
     /// <summary>Initializes a new instance of the <see cref="OpenTypeFontData"/> class.</summary>
     /// <param name="sourceUri">The resolved resource identity.</param>
     /// <param name="bytes">The exclusively owned decoded SFNT bytes.</param>
@@ -48,6 +54,8 @@ internal sealed class OpenTypeFontData
         _capsHeight = new(ReadCapsHeight);
         _lowercaseHeight = new(ReadXHeight);
         _faceTraits = new(ReadFaceTraits);
+        _verticalMetrics = new(CreateVerticalMetrics);
+        _verticalFallback = new(CreateVerticalFallback);
     }
 
     /// <summary>Gets the resolved resource identity.</summary>
@@ -73,6 +81,12 @@ internal sealed class OpenTypeFontData
 
     /// <summary>Gets the face traits derived from the retained font snapshot.</summary>
     internal OpenTypeFontFaceTraits FaceTraits => _faceTraits.Value;
+
+    /// <summary>Gets explicit vertical metrics, or null when synthesized metrics are used.</summary>
+    internal OpenTypeFontVerticalMetrics? VerticalMetrics => _verticalMetrics.Value;
+
+    /// <summary>Gets the synthesized vertical ascent and descent.</summary>
+    internal OpenTypeFontVerticalFallback VerticalFallback => _verticalFallback.Value;
 
     /// <summary>Creates an independent read-only stream without exposing the owned buffer.</summary>
     /// <returns>A new stream positioned at the beginning of the decoded SFNT bytes.</returns>
@@ -101,6 +115,16 @@ internal sealed class OpenTypeFontData
     /// <returns>The width in design units.</returns>
     internal int ReadGlyphWidth(ushort glyphIndex) => _glyphBounds.Value.GetWidth(glyphIndex);
 
+    /// <summary>Reads the minimum vertical coordinate of a TrueType glyph.</summary>
+    /// <param name="glyphIndex">The glyph index.</param>
+    /// <returns>The minimum y coordinate in design units.</returns>
+    internal int ReadGlyphYMin(ushort glyphIndex) => _glyphBounds.Value.GetYMin(glyphIndex);
+
+    /// <summary>Reads the vertical maximum from a retained TrueType glyph header.</summary>
+    /// <param name="glyphIndex">The glyph index.</param>
+    /// <returns>The vertical maximum in design units, or zero when unavailable.</returns>
+    internal int ReadGlyphYMax(ushort glyphIndex) => _glyphBounds.Value.GetYMax(glyphIndex);
+
     /// <summary>Inspects naming records without selecting platform cultures or fallback names.</summary>
     /// <param name="maximumDecodedCharacters">The positive budget in total decoded UTF-16 code units.</param>
     /// <returns>The immutable raw name-table snapshot.</returns>
@@ -128,6 +152,14 @@ internal sealed class OpenTypeFontData
     /// <returns>The reader over the retained font snapshot.</returns>
     private OpenTypeFontGlyphBounds CreateGlyphBounds() => OpenTypeFontGlyphBounds.Create(_bytes, Metrics.GlyphCount);
 
+    /// <summary>Reads the optional WPF-style vertical metrics.</summary>
+    /// <returns>The explicit metrics, or null for synthesized metrics.</returns>
+    private OpenTypeFontVerticalMetrics? CreateVerticalMetrics() => OpenTypeFontVerticalMetrics.Parse(_bytes, Metrics.GlyphCount);
+
+    /// <summary>Reads the WPF-style synthesized vertical metrics.</summary>
+    /// <returns>The ascent and descent in design units.</returns>
+    private OpenTypeFontVerticalFallback CreateVerticalFallback() => OpenTypeFontVerticalFallback.Parse(_bytes);
+
     /// <summary>Interprets decoration metrics only when a caller requests them.</summary>
     /// <returns>The effective font-table values in design units.</returns>
     private OpenTypeFontDecorationMetrics CreateDecorationMetrics() => OpenTypeFontDecorationMetrics.Parse(_bytes, Metrics.UnitsPerEm);
@@ -147,11 +179,6 @@ internal sealed class OpenTypeFontData
     /// <summary>Interprets the x-height only when a caller requests it.</summary>
     /// <returns>The effective x-height in design units.</returns>
     private int ReadXHeight() => OpenTypeFontLetterHeights.ReadXHeight(_bytes, Metrics, ReadGlyphYMax);
-
-    /// <summary>Reads the vertical maximum from a retained TrueType glyph header.</summary>
-    /// <param name="glyphIndex">The glyph index.</param>
-    /// <returns>The vertical maximum in design units, or zero when unavailable.</returns>
-    private int ReadGlyphYMax(ushort glyphIndex) => _glyphBounds.Value.GetYMax(glyphIndex);
 
     /// <summary>Interprets face traits only when a caller requests them.</summary>
     /// <returns>The effective style, weight, and stretch.</returns>

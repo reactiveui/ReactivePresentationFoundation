@@ -46,6 +46,9 @@ internal sealed class OpenTypeFontGlyphBounds
     /// <summary>The offset of xMin in a glyph header.</summary>
     private const int XMinOffset = 2;
 
+    /// <summary>The offset of yMin in a glyph header.</summary>
+    private const int YMinOffset = 4;
+
     /// <summary>The offset of xMax in a glyph header.</summary>
     private const int XMaxOffset = 6;
 
@@ -128,6 +131,15 @@ internal sealed class OpenTypeFontGlyphBounds
     {
         var header = GetHeader(glyphIndex);
         return header.IsEmpty ? 0 : BinaryPrimitives.ReadInt16BigEndian(header[YMaxOffset..]);
+    }
+
+    /// <summary>Gets the glyph header's signed yMin value.</summary>
+    /// <param name="glyphIndex">The glyph index.</param>
+    /// <returns>The minimum y in design units, or zero if the header is unavailable.</returns>
+    internal int GetYMin(ushort glyphIndex)
+    {
+        var header = GetHeader(glyphIndex);
+        return header.IsEmpty ? 0 : BinaryPrimitives.ReadInt16BigEndian(header[YMinOffset..]);
     }
 
     /// <summary>Gets a bounded glyph header without examining its outline.</summary>

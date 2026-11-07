@@ -158,6 +158,18 @@ public class GlyphTypeface : ISupportInitialize
     /// <summary>Gets the normalized right side bearing of each glyph.</summary>
     public IDictionary<ushort, double> RightSideBearings => new GlyphMetricDictionary((ushort)GlyphCount, GetRightSideBearing);
 
+    /// <summary>Gets the normalized vertical advance of each glyph.</summary>
+    public IDictionary<ushort, double> AdvanceHeights => new GlyphMetricDictionary((ushort)GlyphCount, GetAdvanceHeight);
+
+    /// <summary>Gets the normalized top side bearing of each glyph.</summary>
+    public IDictionary<ushort, double> TopSideBearings => new GlyphMetricDictionary((ushort)GlyphCount, GetTopSideBearing);
+
+    /// <summary>Gets the normalized bottom side bearing of each glyph.</summary>
+    public IDictionary<ushort, double> BottomSideBearings => new GlyphMetricDictionary((ushort)GlyphCount, GetBottomSideBearing);
+
+    /// <summary>Gets each glyph's distance from the horizontal baseline to its black box bottom, in em units.</summary>
+    public IDictionary<ushort, double> DistancesFromHorizontalBaselineToBlackBoxBottom => new GlyphMetricDictionary((ushort)GlyphCount, GetDistanceFromHorizontalBaselineToBlackBoxBottom);
+
     /// <summary>Gets the initialized font snapshot.</summary>
     private OpenTypeFontData Font
     {
@@ -213,6 +225,28 @@ public class GlyphTypeface : ISupportInitialize
     {
         CheckInitializing();
         Initialize(_fontUri!, _styleSimulations);
+    }
+
+    /// <summary>Combines the font's vertical tables and glyph bounds using WPF's signed-word arithmetic.</summary>
+    /// <param name="font">The initialized font snapshot.</param>
+    /// <param name="glyphIndex">The validated glyph index.</param>
+    /// <returns>The design-unit advance, vertical origin and bottom bearing.</returns>
+    private static (int Advance, int Origin, int Bottom) GetVerticalGlyphMetrics(OpenTypeFontData font, ushort glyphIndex)
+    {
+        var vertical = font.VerticalMetrics;
+        var minimumY = font.ReadGlyphYMin(glyphIndex);
+        if (vertical is null)
+        {
+            var fallback = font.VerticalFallback;
+            return (fallback.Ascent + fallback.Descent, fallback.Ascent, unchecked((short)(fallback.Descent + minimumY)));
+        }
+
+        var maximumY = font.ReadGlyphYMax(glyphIndex);
+        var advance = vertical.GetAdvanceHeight(glyphIndex);
+        var top = vertical.GetTopSideBearing(glyphIndex);
+        var origin = unchecked((short)(top + maximumY));
+        var bottom = unchecked((short)(advance - top - (maximumY - minimumY)));
+        return (advance, origin, bottom);
     }
 
     /// <summary>Interprets OS/2 embedding permissions using WPF's precedence rules.</summary>
@@ -349,6 +383,55 @@ public class GlyphTypeface : ISupportInitialize
         var metrics = font.Metrics;
         CheckGlyphIndex(glyphIndex, metrics.GlyphCount);
         return (double)(metrics.GetAdvanceWidth(glyphIndex) - metrics.GetLeftSideBearing(glyphIndex) - font.ReadGlyphWidth(glyphIndex)) / metrics.UnitsPerEm;
+    }
+
+    /// <summary>Gets a glyph's normalized vertical advance.</summary>
+    /// <param name="glyphIndex">The glyph index.</param>
+    /// <returns>The advance in em units.</returns>
+    private double GetAdvanceHeight(ushort glyphIndex)
+    {
+        var font = Font;
+        CheckGlyphIndex(glyphIndex, font.Metrics.GlyphCount);
+        var vertical = font.VerticalMetrics;
+        var fallback = vertical is null ? font.VerticalFallback : default;
+        var advance = vertical is null ? fallback.Ascent + fallback.Descent : vertical.GetAdvanceHeight(glyphIndex);
+        return advance * (1D / font.Metrics.UnitsPerEm);
+    }
+
+    /// <summary>Gets a glyph's normalized top side bearing.</summary>
+    /// <param name="glyphIndex">The glyph index.</param>
+    /// <returns>The bearing in em units.</returns>
+    private double GetTopSideBearing(ushort glyphIndex)
+    {
+        var font = Font;
+        CheckGlyphIndex(glyphIndex, font.Metrics.GlyphCount);
+        var vertical = font.VerticalMetrics;
+        var top = vertical is null
+            ? unchecked((short)(font.VerticalFallback.Ascent - font.ReadGlyphYMax(glyphIndex)))
+            : vertical.GetTopSideBearing(glyphIndex);
+        return (double)top / font.Metrics.UnitsPerEm;
+    }
+
+    /// <summary>Gets a glyph's normalized bottom side bearing.</summary>
+    /// <param name="glyphIndex">The glyph index.</param>
+    /// <returns>The bearing in em units.</returns>
+    private double GetBottomSideBearing(ushort glyphIndex)
+    {
+        var font = Font;
+        CheckGlyphIndex(glyphIndex, font.Metrics.GlyphCount);
+        return (double)GetVerticalGlyphMetrics(font, glyphIndex).Bottom / font.Metrics.UnitsPerEm;
+    }
+
+    /// <summary>Gets a TrueType glyph's normalized distance below the horizontal baseline.</summary>
+    /// <param name="glyphIndex">The glyph index.</param>
+    /// <returns>The signed distance in em units.</returns>
+    private double GetDistanceFromHorizontalBaselineToBlackBoxBottom(ushort glyphIndex)
+    {
+        var font = Font;
+        var metrics = font.Metrics;
+        CheckGlyphIndex(glyphIndex, metrics.GlyphCount);
+        var vertical = GetVerticalGlyphMetrics(font, glyphIndex);
+        return -(double)(vertical.Origin + vertical.Bottom - vertical.Advance) / metrics.UnitsPerEm;
     }
 
     /// <summary>Requires a completed initialization.</summary>
