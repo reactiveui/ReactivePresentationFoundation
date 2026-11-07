@@ -9,8 +9,8 @@ namespace MS.Internal.ComponentModel;
 /// <summary>Retains native lazy classification independently of metadata-only descriptor refreshes.</summary>
 internal sealed partial class DependencyObjectProvider
 {
-    /// <summary>Stores classifications by exact dependency identity and requested runtime type.</summary>
-    private static readonly Dictionary<(DependencyProperty Property, Type Target), PropertyKind> Kinds = [];
+    /// <summary>Stores classifications by dependency identity and WPF's target-type equality.</summary>
+    private static readonly Dictionary<(DependencyProperty Property, Type Target), PropertyKind> Kinds = [with(comparer: PropertyKeyComparer.Instance)];
 
     /// <summary>Finds a stable classification without executing reflection/provider callbacks under the gate.</summary>
     /// <param name="property">The registered identity.</param>

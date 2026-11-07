@@ -19,7 +19,8 @@ public sealed class DependencyPropertyDescriptor : PropertyDescriptor
     private static readonly Dictionary<DependencyProperty, DependencyPropertyDescriptor> IgnorePropertyTypeCache = [];
 
     /// <summary>Retains attached descriptors for each property and target type.</summary>
-    private static readonly Dictionary<(DependencyProperty Property, Type Target), DependencyPropertyDescriptor> AttachedCache = [];
+    private static readonly Dictionary<(DependencyProperty Property, Type Target), DependencyPropertyDescriptor> AttachedCache =
+        [with(comparer: MS.Internal.ComponentModel.PropertyKeyComparer.Instance)];
 
     /// <summary>Caches the provider's Boolean reflection type until metadata refresh.</summary>
     private static Type _booleanReflectionType;
