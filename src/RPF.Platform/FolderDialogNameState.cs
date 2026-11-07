@@ -53,8 +53,9 @@ internal sealed class FolderDialogNameState
     /// <param name="allowResolvedInitialSelection">Whether an initial native selection may be a resolved alias target outside the folder.</param>
     internal FolderDialogNameState(string hint, string? initialDirectory, bool multiselect = false, bool trackStaleSelection = false, bool allowResolvedInitialSelection = false)
     {
-        UnixFileSystemPath.Validate(hint);
-        Text = hint;
+        var name = FolderDialogNameSyntax.InitialName(hint);
+        UnixFileSystemPath.Validate(name);
+        Text = name;
         _folder = initialDirectory;
         _multiselect = multiselect;
         _trackStaleSelection = trackStaleSelection;

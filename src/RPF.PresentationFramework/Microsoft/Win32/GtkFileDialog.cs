@@ -772,7 +772,8 @@ internal sealed partial class GtkFileDialog : IDisposable
     /// <param name="readRememberedDirectory">An optional persistent-state reader.</param>
     private void ConfigureFolderName(OpenFolderDialog dialog, Func<string, string?>? initialDirectoryResolver, Func<Guid, string?>? readRememberedDirectory)
     {
-        GtkFileSystemPath.Validate(dialog.FolderName);
+        var name = FolderDialogNameSyntax.InitialName(dialog.FolderName);
+        GtkFileSystemPath.Validate(name);
         var (currentDirectory, currentDirectoryError) = CaptureCurrentDirectory();
         Func<Guid, Func<bool>, string?> readHistory = readRememberedDirectory is null
             ? static (client, cancelled) => ClientDirectories.Read(client, cancelled)
@@ -786,7 +787,7 @@ internal sealed partial class GtkFileDialog : IDisposable
             readHistory,
             currentDirectoryError);
         _folderRootProbe = new(dialog.RootDirectory, _rootExists);
-        _folderNameEntry = new(_dialog, dialog.FolderName, dialog.Multiselect);
+        _folderNameEntry = new(_dialog, name, dialog.Multiselect);
     }
 
     /// <summary>Selects the configured initial folder, falling back to remembered state and root hints.</summary>
