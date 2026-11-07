@@ -232,7 +232,21 @@ public class GlyphTypeface : ISupportInitialize
     /// <summary>Gets the distance from the cell top to the baseline in em units.</summary>
     public double Baseline => (double)Font.LineMetrics.Ascent / Font.Metrics.UnitsPerEm;
 
+    /// <summary>Gets supported physical-family baseline and line spacing values.</summary>
+    /// <returns>The family metrics in em units.</returns>
+    [SuppressMessage("Ordering", "SST1202", Justification = "The family metric helper stays alongside the corresponding glyph metrics.")]
+    internal (double Baseline, double LineSpacing) ReadZeroGapFamilyMetrics()
+    {
+        if (!Style.Equals(FontStyles.Normal) || !Weight.Equals(FontWeights.Normal) || !Stretch.Equals(FontStretches.Normal))
+        {
+            throw new NotSupportedException("Only normal-style, normal-weight, normal-stretch family metrics are currently supported.");
+        }
+
+        return Font.ReadZeroGapFamilyMetrics();
+    }
+
     /// <summary>Gets the capital height in em units.</summary>
+    [SuppressMessage("Ordering", "SST1201", Justification = "The family metric helper remains beside the corresponding glyph metrics.")]
     public double CapsHeight => (double)Font.CapsHeight / Font.Metrics.UnitsPerEm;
 
     /// <summary>Gets the x-height in em units.</summary>

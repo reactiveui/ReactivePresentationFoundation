@@ -26,6 +26,9 @@ internal sealed class GtkFolderNameEntry
     /// <summary>Whether the chooser accepts multiple folders.</summary>
     private readonly bool _multiselect;
 
+    /// <summary>The safe startup preview already installed in the entry.</summary>
+    private readonly string _initialName;
+
     /// <summary>Keeps the selection callback alive.</summary>
     private readonly SignalHandler _selectionChanged;
 
@@ -104,6 +107,7 @@ internal sealed class GtkFolderNameEntry
     {
         _chooser = chooser;
         _multiselect = multiselect;
+        _initialName = name;
         var box = NativeMethods.CreateBox(0, EntrySpacing);
         var label = NativeMethods.CreateMnemonicLabel("Folder _name:");
         _entry = NativeMethods.CreateEntry();
@@ -144,6 +148,19 @@ internal sealed class GtkFolderNameEntry
 
     /// <summary>Gets or sets the callback that restores the tree after a failed request.</summary>
     internal Action? TreeNavigationRetired { get; set; }
+
+    /// <summary>Applies a changed startup hint without overwriting a reentrant edit.</summary>
+    /// <param name="name">The validated startup hint.</param>
+    internal void ApplyInitialName(string name)
+    {
+        if (_entryEditRevision != 0 || string.Equals(name, _initialName, StringComparison.Ordinal))
+        {
+            return;
+        }
+
+        _useEntry = name.Length != 0;
+        SetEntryText(name);
+    }
 
     /// <summary>Records a tree navigation before GTK begins its asynchronous request.</summary>
     /// <param name="folder">The folder selected in the tree.</param>

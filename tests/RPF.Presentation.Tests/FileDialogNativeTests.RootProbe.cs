@@ -30,11 +30,15 @@ public sealed partial class FileDialogNativeTests
             await Assert.That(attached.EarlyTree).IsFalse();
             await Assert.That(attached.TreeVisible).IsTrue();
             await Assert.That(attached.EntryPreserved).IsTrue();
+            await Assert.That(attached.EarlyPlaces).IsEqualTo(0);
+            await Assert.That(attached.PlaceCalls).IsEqualTo(1);
             await Assert.That(cancelled.Accepted).IsFalse();
             await Assert.That(cancelled.Ticks >= BlockedResponsiveTicks).IsTrue();
             await Assert.That(cancelled.WorkerThread).IsTrue();
             await Assert.That(cancelled.TimedOut).IsFalse();
             await Assert.That(cancelled.TreeVisible).IsFalse();
+            await Assert.That(cancelled.EarlyPlaces).IsEqualTo(0);
+            await Assert.That(cancelled.PlaceCalls).IsEqualTo(0);
             await Assert.That(resolvedRoot.Actual).IsEqualTo(resolvedRoot.Expected);
         }
         finally
@@ -80,14 +84,30 @@ public sealed partial class FileDialogNativeTests
     /// <param name="root">The root folder.</param>
     /// <param name="cancelWhileBlocked">Whether to close before releasing the probe.</param>
     /// <returns>Observations from the GTK owner and probe worker.</returns>
-    private static (bool Accepted, int Ticks, bool WorkerThread, bool TimedOut, bool TreeVisible, bool EntryPreserved, bool EarlyTree) ExerciseRootProbe(
+    private static (bool Accepted, int Ticks, bool WorkerThread, bool TimedOut, bool TreeVisible, bool EntryPreserved, bool EarlyTree, int EarlyPlaces, int PlaceCalls) ExerciseRootProbe(
         string root,
         bool cancelWhileBlocked)
     {
         var gate = new RootProbeGate(Environment.CurrentManagedThreadId);
         var model = new OpenFolderDialog { InitialDirectory = root, RootDirectory = root, AddToRecent = false };
+        model.CustomPlaces.Add(new(root));
+        var earlyPlaces = 0;
+        var placeCalls = 0;
+        string? ResolvePlace(Guid knownFolder, string? path)
+        {
+            _ = knownFolder;
+            _ = Interlocked.Increment(ref placeCalls);
+            if (!gate.Finished)
+            {
+                _ = Interlocked.Increment(ref earlyPlaces);
+            }
+
+            return path;
+        }
+
         Func<string, bool> exists = gate.Exists;
-        using var backend = (IDisposable)Activator.CreateInstance(Backend, BindingFlags.Instance | BindingFlags.NonPublic, null, [model, exists], null)!;
+        Func<Guid, string?, string?> resolve = ResolvePlace;
+        using var backend = (IDisposable)Activator.CreateInstance(Backend, BindingFlags.Instance | BindingFlags.NonPublic, null, [model, exists, null, null, resolve, null], null)!;
         var state = new RootProbeObservation(root, gate, cancelWhileBlocked);
         try
         {
@@ -100,7 +120,8 @@ public sealed partial class FileDialogNativeTests
                 state.TreeVisible = Backend.GetField("_folderRootTree", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(backend) is not null;
             }
 
-            return (accepted, state.Ticks, gate.WorkerThread, gate.TimedOut, state.TreeVisible, state.EntryPreserved, state.EarlyTree);
+            return (accepted, state.Ticks, gate.WorkerThread, gate.TimedOut, state.TreeVisible, state.EntryPreserved, state.EarlyTree,
+                Volatile.Read(ref earlyPlaces), Volatile.Read(ref placeCalls));
         }
         finally
         {
@@ -216,6 +237,9 @@ public sealed partial class FileDialogNativeTests
 
         /// <summary>Gets whether the probe was released.</summary>
         internal bool Released => Volatile.Read(ref _released) != 0;
+
+        /// <summary>Gets whether the worker returned.</summary>
+        internal bool Finished => Volatile.Read(ref _finished) != 0;
 
         /// <summary>Gets whether the probe ran on a worker.</summary>
         internal bool WorkerThread => Volatile.Read(ref _workerThread) != 0;

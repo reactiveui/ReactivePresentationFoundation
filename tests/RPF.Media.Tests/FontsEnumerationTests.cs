@@ -42,6 +42,28 @@ public sealed class FontsEnumerationTests
     /// <summary>The Unicode platform's BMP encoding identifier.</summary>
     private const int UnicodeBmpEncodingId = 3;
 
+    /// <summary>Single-face typographic fonts with zero line gap expose physical family metrics.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ReadsZeroGapPhysicalFamilyMetrics()
+    {
+        const double expectedBaseline = 0.601;
+        const double expectedLineSpacing = 0.732;
+        var bytes = ControlledTrueTypeFont.CreateLineMetrics([0x3E8, 0x2BD, -0xD3, 0, 0x259, -0x83, 0, 0x38F, 0x137, 0x80, -1, 0x04]);
+        var fixture = new GlyphTypefaceContractTests.FontFixture(bytes);
+        var families = Fonts.GetFontFamilies(fixture.Uri.AbsoluteUri);
+        using var enumerator = families.GetEnumerator();
+        await Assert.That(enumerator.MoveNext()).IsTrue();
+        await Assert.That(enumerator.Current.Baseline).IsEqualTo(expectedBaseline);
+        await Assert.That(enumerator.Current.LineSpacing).IsEqualTo(expectedLineSpacing);
+        await Assert.That(() => enumerator.Current.Baseline = 1).ThrowsExactly<NotSupportedException>();
+        var nonzeroGap = ControlledTrueTypeFont.CreateLineMetrics([0x3E8, 0x2BD, -0xD3, 0, 0x259, -0x83, 0x35, 0x38F, 0x137, 0x80, -1, 0x04]);
+        var other = new GlyphTypefaceContractTests.FontFixture(nonzeroGap);
+        using var otherEnumerator = Fonts.GetFontFamilies(other.Uri.AbsoluteUri).GetEnumerator();
+        await Assert.That(otherEnumerator.MoveNext()).IsTrue();
+        await Assert.That(() => otherEnumerator.Current.Baseline).ThrowsExactly<NotSupportedException>();
+    }
+
     /// <summary>Absolute file locations produce a read-only collection with an escaped family source.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]

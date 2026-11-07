@@ -37,7 +37,9 @@ internal sealed class GtkFolderRootProbe : IDisposable
     /// <param name="root">The requested root hint.</param>
     /// <param name="exists">An optional filesystem operation for testing.</param>
     /// <param name="resolve">An optional path resolver for testing.</param>
-    internal GtkFolderRootProbe(string root, Func<string, bool>? exists = null, Func<string, Func<bool>, string?>? resolve = null)
+    /// <param name="useCapturedDirectory">Whether to use the supplied startup directory.</param>
+    /// <param name="capturedDirectory">The startup directory, if it was available.</param>
+    internal GtkFolderRootProbe(string root, Func<string, bool>? exists = null, Func<string, Func<bool>, string?>? resolve = null, bool useCapturedDirectory = false, string? capturedDirectory = null)
     {
         _exists = exists ?? Directory.Exists;
         _resolve = resolve ?? ResolveRoot;
@@ -53,7 +55,9 @@ internal sealed class GtkFolderRootProbe : IDisposable
 
             // Preserve parent components for the filesystem check while capturing
             // relative roots before another caller can change the process directory.
-            var path = Path.IsPathFullyQualified(root) ? root : Path.Combine(Environment.CurrentDirectory, root);
+            var path = Path.IsPathFullyQualified(root)
+                ? root
+                : Path.Combine(useCapturedDirectory ? capturedDirectory ?? throw new IOException("The startup directory is unavailable.") : Environment.CurrentDirectory, root);
             _ticket = ProbeExecutor.Enqueue(() => Read(path));
         }
         catch (IOException)

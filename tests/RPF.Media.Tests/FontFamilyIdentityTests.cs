@@ -25,6 +25,51 @@ public sealed class FontFamilyIdentityTests
     /// <summary>A second named family used in the map tests.</summary>
     private const string TahomaName = "Tahoma";
 
+    /// <summary>Anonymous family metrics validate and clamp explicit em values.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task AnonymousFamilyMetricsValidateExplicitValues()
+    {
+        const double baseline = 0.75;
+        const double lineSpacing = 1.5;
+        const double maximum = 100;
+        var family = new FontFamily { Baseline = baseline, LineSpacing = lineSpacing };
+        await Assert.That(family.Baseline).IsEqualTo(baseline);
+        await Assert.That(family.LineSpacing).IsEqualTo(lineSpacing);
+        family.Baseline = double.PositiveInfinity;
+        family.LineSpacing = double.PositiveInfinity;
+        await Assert.That(family.Baseline).IsEqualTo(maximum);
+        await Assert.That(family.LineSpacing).IsEqualTo(maximum);
+        await Assert.That(() => family.Baseline = double.NaN).ThrowsExactly<ArgumentException>();
+        await Assert.That(() => family.Baseline = -1).ThrowsExactly<ArgumentException>();
+        family.Baseline = 0;
+        await Assert.That(() => family.LineSpacing = 0).ThrowsExactly<ArgumentException>();
+        await Assert.That(() => family.LineSpacing = double.NaN).ThrowsExactly<ArgumentException>();
+        var error = string.Empty;
+        var originalCulture = CultureInfo.CurrentUICulture;
+        try
+        {
+            CultureInfo.CurrentUICulture = CultureInfo.InvariantCulture;
+            try
+            {
+                family.Baseline = double.NaN;
+            }
+            catch (ArgumentException exception)
+            {
+                error = exception.Message;
+            }
+        }
+        finally
+        {
+            CultureInfo.CurrentUICulture = originalCulture;
+        }
+
+        await Assert.That(error).IsEqualTo("'Baseline' property value cannot be NaN.");
+        var named = new FontFamily(ArialName);
+        await Assert.That(() => named.Baseline = double.NaN).ThrowsExactly<NotSupportedException>();
+        await Assert.That(() => named.LineSpacing = double.NaN).ThrowsExactly<NotSupportedException>();
+    }
+
     /// <summary>Anonymous typeface enumeration reflects changes to the family typeface list.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]

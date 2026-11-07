@@ -125,6 +125,18 @@ internal sealed partial class GtkFileDialog : IDisposable
     /// <summary>The one-shot background check for the optional folder navigation tree.</summary>
     private GtkFolderRootProbe? _folderRootProbe;
 
+    /// <summary>Whether root preparation has completed.</summary>
+    private bool _folderRootReady;
+
+    /// <summary>Whether root preparation is active on the owner thread.</summary>
+    private bool _folderRootApplying;
+
+    /// <summary>Whether the folder-name startup hint has been applied.</summary>
+    private bool _folderInitialNameApplied;
+
+    /// <summary>Whether the folder-name hint is being installed.</summary>
+    private bool _folderInitialNameApplying;
+
     /// <summary>The independently bounded initial, remembered and default folder resolution.</summary>
     private GtkFolderInitialDirectoryProbe? _folderInitialDirectoryProbe;
 
@@ -820,7 +832,16 @@ internal sealed partial class GtkFileDialog : IDisposable
     private void ConfigureFolderName(OpenFolderDialog dialog, Func<string, string?>? initialDirectoryResolver, Func<Guid, string?>? readRememberedDirectory)
     {
         var name = FolderDialogNameSyntax.InitialName(dialog.FolderName);
-        GtkFileSystemPath.Validate(name);
+        try
+        {
+            GtkFileSystemPath.Validate(name);
+        }
+        catch (IOException)
+        {
+            // Do not pass malformed UTF-16 to GTK; validation is delivered after root preparation.
+            name = string.Empty;
+        }
+
         var (currentDirectory, currentDirectoryError) = CaptureCurrentDirectory();
         _folderCustomPlaceDirectory = currentDirectoryError is null ? currentDirectory : null;
         Func<Guid, Func<bool>, string?> readHistory = readRememberedDirectory is null
@@ -834,7 +855,6 @@ internal sealed partial class GtkFileDialog : IDisposable
             initialDirectoryResolver,
             readHistory,
             currentDirectoryError);
-        _folderRootProbe = new(dialog.RootDirectory, _rootExists);
         _folderNameEntry = new(_dialog, name, dialog.Multiselect);
     }
 
@@ -1003,7 +1023,90 @@ internal sealed partial class GtkFileDialog : IDisposable
 
     /// <summary>Prepares the folder and shortcuts before presentation.</summary>
     /// <returns>Whether presentation may proceed.</returns>
-    private bool PrepareFolderChooser() => ApplyInitialFolder() && ApplyFolderCustomPlaces();
+    private bool PrepareFolderChooser() => ApplyInitialFolder() && ApplyFolderRoot() && ApplyFolderInitialName() && ApplyFolderCustomPlaces();
+
+    /// <summary>Validates and applies the name after the root and before custom places.</summary>
+    /// <returns>Whether startup can proceed.</returns>
+    private bool ApplyFolderInitialName()
+    {
+        if (_model is not OpenFolderDialog folder || _folderInitialNameApplied)
+        {
+            return !IsCancelled && _dialog != 0 && !_folderInitialNameApplying;
+        }
+
+        var name = FolderDialogNameSyntax.InitialName(folder.FolderName);
+        GtkFileSystemPath.Validate(name);
+        _folderInitialNameApplied = true;
+        _folderInitialNameApplying = true;
+        try
+        {
+            _folderNameEntry!.ApplyInitialName(name);
+            return !IsCancelled && _dialog != 0;
+        }
+        finally
+        {
+            _folderInitialNameApplying = false;
+        }
+    }
+
+    /// <summary>Prepares the root after initial hints and before custom shortcuts.</summary>
+    /// <returns>Whether the chooser can continue startup.</returns>
+    private bool ApplyFolderRoot()
+    {
+        if (_model is not OpenFolderDialog || _folderRootReady)
+        {
+            return !FolderRootUnavailable();
+        }
+
+        if (FolderRootUnavailable())
+        {
+            return false;
+        }
+
+        _folderRootApplying = true;
+        try
+        {
+            _folderRootProbe = new(_model.RootDirectory, _rootExists, useCapturedDirectory: true, capturedDirectory: _folderCustomPlaceDirectory);
+            WaitForFolderRoot();
+            return _folderRootReady && !IsCancelled && _dialog != 0;
+        }
+        finally
+        {
+            _folderRootProbe?.Dispose();
+            _folderRootProbe = null;
+            _folderRootApplying = false;
+        }
+    }
+
+    /// <summary>Checks whether root preparation is unavailable or reentrant.</summary>
+    /// <returns>Whether startup cannot enter the root stage.</returns>
+    private bool FolderRootUnavailable() => IsCancelled || _dialog == 0 || _folderRootApplying;
+
+    /// <summary>Waits for a root while keeping the chooser cancellable.</summary>
+    private void WaitForFolderRoot()
+    {
+        if (TryCompleteFolderRoot())
+        {
+            return;
+        }
+
+        EnsureFolderPreparationVisible();
+        if (GtkDialogLoop.WaitUntil(TryCompleteFolderRoot, _ownerLifetime))
+        {
+            return;
+        }
+
+        _ownerLifetime.Cancel();
+    }
+
+    /// <summary>Consumes the root result and attaches its tree on the GTK thread.</summary>
+    /// <returns>Whether root preparation has completed.</returns>
+    private bool TryCompleteFolderRoot()
+    {
+        PumpRootProbe();
+        _folderRootReady = _folderRootProbe is null;
+        return _folderRootReady;
+    }
 
     /// <summary>Checks whether shortcut preparation cannot continue.</summary>
     /// <returns>Whether presentation is unavailable or reentrant.</returns>
