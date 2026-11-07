@@ -115,7 +115,7 @@ internal sealed partial class MacFolderDialogAccessory : IDisposable
 
         _label = NSTextField.CreateLabel("Folder name:");
         _label.Frame = new(0, LabelOffset, LabelWidth, LabelHeight);
-        _entry = new(new CGRect(EntryOffset, 1, EntryWidth, EntryHeight)) { StringValue = hint };
+        _entry = new(new CGRect(EntryOffset, 1, EntryWidth, EntryHeight)) { StringValue = _state.Text };
         _view.AddSubview(_label);
         _view.AddSubview(_entry);
         if (places.Length != 0)

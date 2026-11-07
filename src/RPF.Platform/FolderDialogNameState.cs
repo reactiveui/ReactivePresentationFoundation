@@ -54,7 +54,9 @@ internal sealed class FolderDialogNameState
     internal FolderDialogNameState(string hint, string? initialDirectory, bool multiselect = false, bool trackStaleSelection = false, bool allowResolvedInitialSelection = false)
     {
         UnixFileSystemPath.Validate(hint);
-        Text = hint;
+        // WPF presents only the prefix passed through the Shell's NUL-terminated string.
+        var terminator = hint.IndexOf('\0');
+        Text = terminator < 0 ? hint : hint[..terminator];
         _folder = initialDirectory;
         _multiselect = multiselect;
         _trackStaleSelection = trackStaleSelection;

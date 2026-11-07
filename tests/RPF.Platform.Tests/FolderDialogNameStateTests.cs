@@ -31,6 +31,20 @@ public sealed class FolderDialogNameStateTests
         await Assert.That(names).IsEquivalentTo(new[] { folders.First });
     }
 
+    /// <summary>An initial name uses the same NUL-terminated prefix as the WPF Shell entry.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task InitialHintStopsAtEmbeddedNull()
+    {
+        using var folders = new TestFolders();
+        var state = new FolderDialogNameState($"{FirstName}\0ignored", folders.Root);
+        await Assert.That(state.Text).IsEqualTo(FirstName);
+        await Assert.That(state.TryResolve(folders.Root, [], out var names)).IsTrue();
+        await Assert.That(names).IsEquivalentTo(new[] { folders.First });
+        var leadingNull = new FolderDialogNameState("\0ignored", folders.Root);
+        await Assert.That(leadingNull.Text).IsEqualTo(string.Empty);
+    }
+
     /// <summary>A nil directory does not erase the hint, while the first navigation replaces it.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
