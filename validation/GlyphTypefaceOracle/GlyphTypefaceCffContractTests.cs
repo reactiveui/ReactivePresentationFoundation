@@ -76,6 +76,61 @@ public sealed class GlyphTypefaceCffContractTests
     /// <summary>The fourth distinct fractional value in the Type 2 stack fixtures.</summary>
     private const double StackFourth = 44.125;
 
+    /// <summary>Empty-stack dotsection preserves the outline and width of the same drawing.</summary>
+    /// <param name="program">The charstring containing dotsection or its subroutine call.</param>
+    /// <param name="control">The equivalent drawing without dotsection or subroutine calls.</param>
+    /// <param name="advance">The normalized width selected by the charstring.</param>
+    /// <param name="local">The optional local subroutine body.</param>
+    /// <param name="global">The optional global subroutine body.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments("0C00A9B315EF8B8BEF050E", "A9B315EF8B8BEF050E", 0.5, null, null)] // Before default width selection.
+    [Arguments("0C00F888A9B315EF8B8BEF050E", "F888A9B315EF8B8BEF050E", 0.9, null, null)] // Before explicit width selection.
+    [Arguments("F888A9B3150C00EF8B8BEF050E", "F888A9B315EF8B8BEF050E", 0.9, null, null)] // After explicit width selection.
+    [Arguments("9FB3010C00A9B315EF8B8BEF050E", "9FB301A9B315EF8B8BEF050E", 0.5, null, null)] // After hstem.
+    [Arguments("A9B315EF8B8BEF050C000E", "A9B315EF8B8BEF050E", 0.5, null, null)] // After drawing.
+    [Arguments("A9B315200AEF8B8BEF050E", "A9B315EF8B8BEF050E", 0.5, "0C000B", null)] // Local call.
+    [Arguments("A9B315201DEF8B8BEF050E", "A9B315EF8B8BEF050E", 0.5, null, "0C000B")] // Global call.
+    [Arguments("A9B315200AEF8B8BEF050E", "A9B315EF8B8BEF050E", 0.5, "201D0B", "0C000B")] // Local call into a global subroutine.
+    public async Task EmptyStackDotSectionPreservesDrawingAndWidth(string program, string control, double advance, string? local, string? global)
+    {
+        var font = CreateCff(
+            Convert.FromHexString(program),
+            Widths(),
+            local is null ? null : [Convert.FromHexString(local)],
+            global is null ? null : [Convert.FromHexString(global)]);
+        var baseline = CreateCff(Convert.FromHexString(control), Widths());
+
+        foreach (var collection in new[] { false, true })
+        {
+            var actual = collection ? CreateFace(WrapCffInCollection(font), "1") : CreateFace(font);
+            var expected = collection ? CreateFace(WrapCffInCollection(baseline), "1") : CreateFace(baseline);
+
+            await AssertSameDrawnOutline(actual, expected);
+            await Assert.That(actual.AdvanceWidths[TestGlyph]).IsEqualTo(advance);
+            await Assert.That(actual.LeftSideBearings[TestGlyph]).IsEqualTo(expected.LeftSideBearings[TestGlyph]);
+            await Assert.That(actual.RightSideBearings[TestGlyph]).IsEqualTo(expected.RightSideBearings[TestGlyph]);
+        }
+    }
+
+    /// <summary>Empty-stack dotsection followed by endchar yields a valid glyph without any outline.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task EmptyStackDotSectionBeforeEndCharUsesDefaultWidth()
+    {
+        const byte dotSection = 0;
+        const double defaultAdvance = 0.5;
+        var font = CreateCff([Type2Escape, dotSection, EndChar], Widths());
+
+        foreach (var collection in new[] { false, true })
+        {
+            var face = collection ? CreateFace(WrapCffInCollection(font), "1") : CreateFace(font);
+
+            await Assert.That(face.GetGlyphOutline(TestGlyph, UnitsPerEm, 0).IsEmpty()).IsTrue();
+            await Assert.That(face.AdvanceWidths[TestGlyph]).IsEqualTo(defaultAdvance);
+        }
+    }
+
     /// <summary>Normalizes Type 2 outlines and metrics using the selected face's design units.</summary>
     /// <param name="unitsPerEm">The design units in the selected face's head table.</param>
     /// <param name="explicitMatrix">Whether to encode the exact reciprocal as a FontMatrix.</param>
@@ -1093,6 +1148,10 @@ public sealed class GlyphTypefaceCffContractTests
     /// <returns>The complete Type 2 program.</returns>
     internal static byte[] MixedOutline() => Convert.FromHexString("FF01C1C000FF00324000FF000A8000158BFF00644000FF006540008B8BFFFF9BC00008FFFFCDC000FFFFEB4000FFFFCD0000FF0014C000050E");
 
+    /// <summary>Encodes defaultWidthX 500 and nominalWidthX 400.</summary>
+    /// <returns>The complete Private DICT payload.</returns>
+    internal static byte[] Widths() => Convert.FromHexString("F88814F82415");
+
     /// <summary>Draws a visible contour without exceeding the signed coordinate range at any tested start.</summary>
     /// <param name="moveOperands">The Type 2 program before the relative move.</param>
     /// <returns>The complete Type 2 program.</returns>
@@ -1163,8 +1222,4 @@ public sealed class GlyphTypefaceCffContractTests
         await Assert.That(path.Figures.Count).IsEqualTo(1);
         await Assert.That(path.Figures[0].StartPoint).IsEqualTo(expected);
     }
-
-    /// <summary>Encodes defaultWidthX 500 and nominalWidthX 400.</summary>
-    /// <returns>The complete Private DICT payload.</returns>
-    private static byte[] Widths() => Convert.FromHexString("F88814F82415");
 }

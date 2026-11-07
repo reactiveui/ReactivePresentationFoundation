@@ -103,6 +103,9 @@ internal sealed partial class OpenTypeCffFont
     /// <summary>The supported escaped Type 2 opcodes.</summary>
     private enum EscapedOperator
     {
+        /// <summary>The obsolete dotsection opcode.</summary>
+        DotSection = 0,
+
         /// <summary>The and opcode.</summary>
         And = 3,
 
@@ -576,7 +579,14 @@ internal sealed partial class OpenTypeCffFont
             if (operation == Type2Operator.Escape)
             {
                 RequireGlyphData(!program.IsEmpty, "Truncated CFF escaped operator.");
-                ExecuteEscapedOperator((EscapedOperator)ReadByte(ref program));
+                var escapedOperation = (EscapedOperator)ReadByte(ref program);
+                if (escapedOperation == EscapedOperator.DotSection)
+                {
+                    RequireGlyphData(_count == 0, "Invalid CFF dotsection operands.");
+                    return;
+                }
+
+                ExecuteEscapedOperator(escapedOperation);
                 return;
             }
 

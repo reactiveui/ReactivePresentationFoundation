@@ -72,6 +72,37 @@ public sealed class GlyphTypefaceCffMalformedContractTests
         await AssertGlyphFallback(GlyphTypefaceCffContractTests.CreateFace(WrapCffInCollection(font), "1"));
     }
 
+    /// <summary>Dotsection with pending operands rejects the glyph and discards partial drawing and metrics.</summary>
+    /// <param name="program">The glyph charstring containing dotsection or its subroutine call.</param>
+    /// <param name="local">The optional local subroutine body.</param>
+    /// <param name="global">The optional global subroutine body.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments("A90C00A9B315EF8B8BEF050E", null, null)] // One operand before drawing.
+    [Arguments("A9B30C00A9B315EF8B8BEF050E", null, null)] // Two operands before drawing.
+    [Arguments("F888A9B30C00A9B315EF8B8BEF050E", null, null)] // Three operands before drawing.
+    [Arguments("A90C000C12A9B315EF8B8BEF050E", null, null)] // A subsequent drop cannot consume the operand.
+    [Arguments("A90C00B315EF8B8BEF050E", null, null)] // Pending rmoveto operand.
+    [Arguments("F888A90C00B315EF8B8BEF050E", null, null)] // Pending width and rmoveto operand.
+    [Arguments("F8889F0C00B301A9B315EF8B8BEF050E", null, null)] // Pending width and hstem operand.
+    [Arguments("A9B315EF0C008B8BEF050E", null, null)] // Pending rlineto operand.
+    [Arguments("A9B315EF8B8BEF058B0C000E", null, null)] // Extra operand after drawing.
+    [Arguments("A9B315EF200A8B8BEF050E", "0C000B", null)] // Operand inherited from the local caller.
+    [Arguments("A9B315EF201D8B8BEF050E", null, "0C000B")] // Operand inherited from the global caller.
+    [Arguments("A9B315EF200A8B8BEF050E", "201D0B", "0C000B")] // Operand inherited through nested calls.
+    [Arguments("F888A9B315EF8B8BEF058B200A0E", "201D0B", "0C000B")] // Nested call after selecting width 900 and drawing.
+    public async Task NonEmptyStackDotSectionUsesGlyphFallback(string program, string? local, string? global)
+    {
+        var font = CreateCff(
+            Convert.FromHexString(program),
+            GlyphTypefaceCffContractTests.Widths(),
+            local is null ? null : [Convert.FromHexString(local)],
+            global is null ? null : [Convert.FromHexString(global)]);
+
+        await AssertGlyphFallback(GlyphTypefaceCffContractTests.CreateFace(font));
+        await AssertGlyphFallback(GlyphTypefaceCffContractTests.CreateFace(WrapCffInCollection(font), "1"));
+    }
+
     /// <summary>Checks that fallback discards all partial glyph data while preserving the rest of the face.</summary>
     /// <param name="face">The font face containing the malformed glyph and the control glyph.</param>
     /// <returns>The asynchronous assertions.</returns>
