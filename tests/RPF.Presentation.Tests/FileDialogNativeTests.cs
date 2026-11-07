@@ -166,6 +166,13 @@ public sealed partial class FileDialogNativeTests
     /// <returns>The asynchronous assertions.</returns>
     private static Task ExecuteRootProbeOrFolderScenarios()
     {
+        if (Environment.GetEnvironmentVariable("RPF_FOLDER_RECENT_RACE_TESTS") == "1")
+        {
+            var dataDirectory = Environment.GetEnvironmentVariable(DataHomeVariable)!;
+            SeedFolderRecentPersistence(dataDirectory);
+            return VerifyFolderRecentIdentityRace(dataDirectory);
+        }
+
         return Environment.GetEnvironmentVariable("RPF_FOLDER_NULL_NAME_FOCUSED_TESTS") == "1"
             ? VerifyNullFolderName()
             : ExecuteRootProbeOrFolderSelection();
