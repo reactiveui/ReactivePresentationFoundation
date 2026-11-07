@@ -26,7 +26,7 @@ public partial class FrameworkElementFactory
         return CreateNode(nameScope ?? new NameScope(), initialize, true, null);
     }
 
-    /// <summary>Uses IAddChild where available and the existing XAML content invoker otherwise.</summary>
+    /// <summary>Adds content through the parent's factory child contract.</summary>
     /// <param name="parent">The actual receiver.</param>
     /// <param name="value">The actual child object or text.</param>
     /// <param name="isText">Whether the factory represents a text node.</param>
@@ -37,36 +37,18 @@ public partial class FrameworkElementFactory
             return;
         }
 
-        if (parent is IAddChild receiver)
+        if (parent is not IAddChild receiver)
         {
-            if (isText)
-            {
-                receiver.AddText((string)value);
-            }
-            else
-            {
-                receiver.AddChild(value);
-            }
-
-            return;
+            throw new InvalidOperationException(string.Format(CultureInfo.CurrentCulture, ContentMessage, parent.GetType().Name));
         }
 
-        if (isText && parent is TextBlock text)
+        if (isText)
         {
-            text.Inlines.Add((string)value);
-            return;
-        }
-
-        var member = GetContentMember(parent.GetType())
-            ?? throw new InvalidOperationException(string.Format(CultureInfo.CurrentCulture, ContentMessage, parent.GetType().Name));
-
-        if (member.Type.IsCollection)
-        {
-            member.Type.Invoker.AddToCollection(member.Invoker.GetValue(parent), value);
+            receiver.AddText((string)value);
         }
         else
         {
-            member.Invoker.SetValue(parent, value);
+            receiver.AddChild(value);
         }
     }
 

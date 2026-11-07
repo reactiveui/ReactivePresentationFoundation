@@ -66,6 +66,55 @@ public sealed class FrameworkElementFactoryTests
         await Assert.That(ReferenceEquals(first.RowDefinitions[0], second.RowDefinitions[0])).IsFalse();
     }
 
+    /// <summary>A content property alone cannot receive factory children without IAddChild.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task SealingRequiresIAddChildForSchemaContent()
+    {
+        var parent = new FrameworkElementFactory(typeof(SchemaOnlyElement), "~ChildID10");
+        parent.AppendChild(new(typeof(Border)));
+        var template = new FactoryTemplate { VisualTree = parent };
+        await Assert.That(() => template.Seal())
+            .ThrowsExactly<InvalidOperationException>()
+            .WithMessage("'SchemaOnlyElement' type must implement IAddChild to be used in FrameworkElementFactory AppendChild.");
+        await Assert.That(parent.IsSealed).IsFalse();
+
+        var leaf = new FrameworkElementFactory(typeof(SchemaOnlyElement));
+        SealFactory(leaf);
+        await Assert.That(leaf.IsSealed).IsTrue();
+    }
+
+    /// <summary>A seal callback can change the parent type after its first receiver check.</summary>
+    /// <param name="text">Whether the child is text rather than an object.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task ConstructionRechecksReceiverAfterSealCallback(bool text)
+    {
+        var parent = new FrameworkElementFactory(typeof(Border));
+        parent.AppendChild(text ? new("text") : new(typeof(Border)));
+        var changed = false;
+        parent.SetValue(CallbackFreezable.ValueProperty, new CallbackFreezable
+        {
+            Callback = () =>
+            {
+                if (changed)
+                {
+                    return;
+                }
+
+                changed = true;
+                parent.Type = typeof(SchemaOnlyElement);
+            },
+        });
+        SealFactory(parent);
+        await Assert.That(parent.IsSealed).IsTrue();
+        await Assert.That(() => CreateFactory(parent, null, null))
+            .ThrowsExactly<InvalidOperationException>()
+            .WithMessage("'SchemaOnlyElement' type must implement IAddChild to be used in FrameworkElementFactory AppendChild.");
+    }
+
     /// <summary>Factories retain child order and apply only canonical parent and text admission.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
@@ -372,6 +421,14 @@ public sealed class FrameworkElementFactoryTests
         await Assert.That(ReferenceEquals(second.GetValue(CallbackFreezable.ValueProperty), brush)).IsTrue();
         await Assert.That(first.Height).IsEqualTo(InitialWidth);
         await Assert.That(second.Height).IsEqualTo(ChangedWidth);
+    }
+
+    /// <summary>A schema content receiver that does not implement the factory child contract.</summary>
+    [ContentProperty(nameof(Child))]
+    public sealed class SchemaOnlyElement : FrameworkElement
+    {
+        /// <summary>Gets or sets the schema content.</summary>
+        public UIElement? Child { get; set; }
     }
 
     /// <summary>Supplies the public template sealing boundary for factory integration assertions.</summary>

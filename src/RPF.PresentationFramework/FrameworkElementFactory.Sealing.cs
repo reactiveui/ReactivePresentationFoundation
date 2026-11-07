@@ -4,10 +4,7 @@
 #nullable disable
 using System.Globalization;
 using System.Threading;
-using System.Windows.Controls;
 using System.Windows.Markup;
-using System.Xaml;
-using XamlReader = System.Windows.Markup.XamlReader;
 
 namespace System.Windows;
 
@@ -30,7 +27,7 @@ public partial class FrameworkElementFactory
             throw new InvalidOperationException("Must have non-null type.");
         }
 
-        if (_firstChild is not null && !CanReceiveContent(_type))
+        if (_firstChild is not null && !typeof(IAddChild).IsAssignableFrom(_type))
         {
             throw new InvalidOperationException(string.Format(CultureInfo.CurrentCulture, ContentMessage, _type.Name));
         }
@@ -52,17 +49,6 @@ public partial class FrameworkElementFactory
             child.Seal();
         }
     }
-
-    /// <summary>Checks the existing explicit or schema content receiver for a runtime type.</summary>
-    /// <param name="type">The proposed parent type.</param>
-    /// <returns>Whether the parent can consume factory children.</returns>
-    private static bool CanReceiveContent(Type type) => typeof(IAddChild).IsAssignableFrom(type) ||
-        typeof(TextBlock).IsAssignableFrom(type) || GetContentMember(type) is not null;
-
-    /// <summary>Finds the existing WPF XAML schema content property.</summary>
-    /// <param name="type">The parent type.</param>
-    /// <returns>The content property or null when no receiver exists.</returns>
-    private static XamlMember GetContentMember(Type type) => XamlReader.GetWpfSchemaContext().GetXamlType(type).ContentProperty;
 
     /// <summary>Seals each live property occurrence and writes it back in canonical order.</summary>
     private void SealValues()
