@@ -395,6 +395,11 @@ Cocoa modal panels and validation alerts to stop starting dispatcher operations 
 dispatcher tests cover cancellation before and during a slice and subsequent execution of queued work; the macOS
 platform target cross-compiles, but native modal timing remains unverified.
 
+An additional RPF-specific checkpoint overload checks captured native callback failures before each dispatcher
+operation in the ownerless Cocoa panel. Windows and Linux managed tests cover interruption, modal abort and later
+execution of queued work; macOS platform targets cross-compile, but AppKit behavior and full dialog Native AOT
+remain unverified.
+
 Cocoa sheet admission and startup waits now also reject a dispatcher whose shutdown notification is in progress,
 using the RPF-specific `PresentationRuntime.IsDispatcherStopping` state. A started sheet is hidden once even when
 native startup completes synchronously and then fails; incomplete sheets are cancelled before hiding. Windows and

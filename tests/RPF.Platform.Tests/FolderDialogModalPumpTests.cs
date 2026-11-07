@@ -6,8 +6,62 @@ namespace RPF.Platform.Tests;
 /// <summary>Exercises managed work and cancellation during a native validation alert.</summary>
 public sealed class FolderDialogModalPumpTests
 {
+    /// <summary>The work budget for a callback and a subsequent queued operation.</summary>
+    private const int TwoOperationBudget = 2;
+
     /// <summary>Bounds the dispatcher-thread shutdown test.</summary>
     private static readonly TimeSpan ThreadTimeout = TimeSpan.FromSeconds(5);
+
+    /// <summary>A captured native callback failure interrupts the current dispatcher slice and aborts once.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task NativeFailureInterruptsDispatcherSlice()
+    {
+        var expected = new InvalidOperationException("native callback failed");
+        var completion = new TaskCompletionSource<(Exception? Failure, bool Before, bool After, int Aborts)>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var thread = new Thread(() =>
+        {
+            try
+            {
+                var dispatcher = System.Windows.Threading.Dispatcher.CurrentDispatcher;
+                var guard = new FolderDialogCallbackGuard();
+                var later = false;
+                var aborts = 0;
+                _ = dispatcher.BeginInvoke(() => guard.Run(() => throw expected));
+                _ = dispatcher.BeginInvoke(() => later = true);
+                var pump = new FolderDialogModalPump(
+                    static () => true,
+                    () => PresentationRuntime.PumpNativeModalDispatcher(TwoOperationBudget, guard.ThrowIfFailed, CancellationToken.None),
+                    () => aborts++,
+                    CancellationToken.None);
+                pump.Tick();
+                var before = later;
+                Exception? failure = null;
+                try
+                {
+                    pump.ThrowIfFailed();
+                }
+                catch (InvalidOperationException exception)
+                {
+                    failure = exception;
+                }
+
+                PresentationRuntime.PumpNativeModalDispatcher(1);
+                dispatcher.InvokeShutdown();
+                completion.SetResult((failure, before, later, aborts));
+            }
+            catch (Exception exception)
+            {
+                completion.SetException(exception);
+            }
+        }) { IsBackground = true };
+        thread.Start();
+        var result = await completion.Task.WaitAsync(ThreadTimeout);
+        await Assert.That(result.Failure).IsSameReferenceAs(expected);
+        await Assert.That(result.Before).IsFalse();
+        await Assert.That(result.After).IsTrue();
+        await Assert.That(result.Aborts).IsEqualTo(1);
+    }
 
     /// <summary>Shutdown during a dispatcher slice aborts the active native modal loop once.</summary>
     /// <returns>The assertion task.</returns>

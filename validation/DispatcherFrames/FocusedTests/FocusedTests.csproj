@@ -17,11 +17,15 @@
     <Compile Include="../../../src/RPF.Platform/FolderDialogCompletion.cs" Link="FolderDialogCompletion.cs" />
     <Compile Include="../../../src/RPF.Platform/FolderDialogSheetFrame.cs" Link="FolderDialogSheetFrame.cs" />
     <Compile Include="../../../src/RPF.Platform/FolderDialogStartupWait.cs" Link="FolderDialogStartupWait.cs" />
+    <Compile Include="../../../src/RPF.Platform/FolderDialogCallbackGuard.cs" Link="FolderDialogCallbackGuard.cs" />
+    <Compile Include="../../../src/RPF.Platform/FolderDialogModalPump.cs" Link="FolderDialogModalPump.cs" />
+    <Compile Include="../../../tests/RPF.Platform.Tests/FolderDialogModalPumpTests.cs" Link="FolderDialogModalPumpTests.cs" />
     <Compile Include="../../../tests/RPF.Platform.Tests/FolderDialogSheetFrameTests.cs" Link="FolderDialogSheetFrameTests.cs" />
     <Compile Include="NestedEventGuardTests.cs" />
     <Using Include="TUnit.Core" />
     <Using Include="TUnit.Assertions" />
     <Using Include="TUnit.Assertions.Extensions" />
     <Using Include="System.Windows.Threading" />
+    <Using Include="RPF.Presentation" />
   </ItemGroup>
 </Project>

@@ -9,7 +9,14 @@ public sealed partial class Dispatcher
     /// <summary>Explicitly permits nested processing for one bounded native modal loop iteration.</summary>
     /// <param name="maxOperations">The positive maximum number of operations to dequeue.</param>
     /// <param name="stopToken">Stops the slice before another operation is dequeued.</param>
-    internal void PumpNativeModalSlice(int maxOperations, CancellationToken stopToken = default)
+    internal void PumpNativeModalSlice(int maxOperations, CancellationToken stopToken = default) =>
+        PumpNativeModalSlice(maxOperations, null, stopToken);
+
+    /// <summary>Processes a modal slice while checking native callback state before each operation.</summary>
+    /// <param name="maxOperations">The positive maximum number of operations to dequeue.</param>
+    /// <param name="checkpoint">Optionally checks native callback state before each operation.</param>
+    /// <param name="stopToken">Stops the slice before another operation is dequeued.</param>
+    internal void PumpNativeModalSlice(int maxOperations, Action? checkpoint, CancellationToken stopToken)
     {
         VerifyAccess();
         VerifyProcessingEnabled();
@@ -26,6 +33,12 @@ public sealed partial class Dispatcher
             PromoteDueOperations();
             for (var index = 0; index < maxOperations && !HasShutdownStarted && !stopToken.IsCancellationRequested; index++)
             {
+                checkpoint?.Invoke();
+                if (HasShutdownStarted || stopToken.IsCancellationRequested)
+                {
+                    break;
+                }
+
                 if (!TryDequeueOperation(out var operation))
                 {
                     break;
