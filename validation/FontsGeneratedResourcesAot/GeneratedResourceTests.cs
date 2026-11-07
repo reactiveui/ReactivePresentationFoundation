@@ -2,9 +2,12 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Globalization;
 using System.IO.Packaging;
 using System.Windows.Media;
 using RPF.FontOracle;
+
+[assembly: System.Windows.Resources.AssemblyAssociatedContentFile("content/prior.ttf")]
 
 #if RPF_TEST_NEUTRAL_RESOURCES
 [assembly: System.Resources.NeutralResourcesLanguage("fr-FR", System.Resources.UltimateResourceFallbackLocation.Satellite)]
@@ -15,45 +18,76 @@ using RPF.FontOracle;
 namespace RPF.FontsGeneratedResourcesAot;
 
 /// <summary>Checks bounded generated application font-resource enumeration.</summary>
+[NotInParallel]
 public sealed class GeneratedResourceTests
 {
+    /// <summary>The application package identity.</summary>
+    private const string ApplicationPackageUri = "application://";
+
 #if RPF_TEST_NEUTRAL_RESOURCES
     /// <summary>Satellite-neutral resource sets remain explicitly unsupported.</summary>
     /// <returns>The asynchronous assertion.</returns>
     [Test]
     public async Task RejectsSatelliteNeutralResourceDirectory()
     {
-        var baseUri = PackUriHelper.Create(new("application://"), new("/document.xaml", UriKind.Relative));
+        var baseUri = PackUriHelper.Create(new(ApplicationPackageUri), new("/document.xaml", UriKind.Relative));
         await Assert.That(() => Fonts.GetFontFamilies(baseUri, "fonts/")).ThrowsExactly<NotSupportedException>();
     }
 #else
-    /// <summary>An invariant generated-resource name resolves to a registered font part.</summary>
+    /// <summary>An entry-assembly generated resource resolves without a registered package.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     public async Task EnumeratesGeneratedResourceDirectory()
     {
+        var packageUri = new Uri(ApplicationPackageUri);
+        var baseUri = PackUriHelper.Create(packageUri, new("/document.xaml", UriKind.Relative));
+        var families = Fonts.GetFontFamilies(baseUri, "fonts/");
+        await Assert.That(families.Count).IsEqualTo(1);
+        using var enumerator = families.GetEnumerator();
+        await Assert.That(enumerator.MoveNext()).IsTrue();
+        await Assert.That(enumerator.Current.Source).IsEqualTo("fonts/#RPF Controlled Outline");
+        await Assert.That(Fonts.GetTypefaces(baseUri, "fonts/").Count).IsEqualTo(1);
+        await Assert.That(() => Fonts.GetFontFamilies(baseUri, "multi/")).ThrowsExactly<NotSupportedException>();
+
+        var fontUri = PackUriHelper.Create(packageUri, new("/fonts/example.ttf", UriKind.Relative));
+        var face = new GlyphTypeface(fontUri);
+        await using var stream = face.GetFontStream();
+        await Assert.That(stream.ReadByte()).IsEqualTo(0);
+    }
+
+    /// <summary>Missing resources and content-file precedence are not silently redirected to generated resources.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task PreservesMissingAndContentFileBoundaries()
+    {
+        var packageUri = new Uri(ApplicationPackageUri);
+        var missing = PackUriHelper.Create(packageUri, new("/fonts/missing.ttf", UriKind.Relative));
+        var content = PackUriHelper.Create(packageUri, new("/content/prior.ttf", UriKind.Relative));
+        await Assert.That(() => new GlyphTypeface(missing)).ThrowsExactly<FileNotFoundException>();
+        await Assert.That(() => new GlyphTypeface(content)).ThrowsExactly<NotSupportedException>();
+    }
+
+    /// <summary>A registered package remains authoritative over a generated resource at the same URI.</summary>
+    /// <returns>The asynchronous assertion.</returns>
+    [Test]
+    public async Task PrefersRegisteredPackageOverGeneratedResource()
+    {
         const int legacyFaceNameId = 2;
-        var packageUri = new Uri("application://");
+        var packageUri = new Uri(ApplicationPackageUri);
         await using var storage = new MemoryStream();
         using var package = Package.Open(storage, FileMode.Create, FileAccess.ReadWrite);
         PackageStore.AddPackage(packageUri, package);
         try
         {
-            var partUri = new Uri("/fonts/example.ttf", UriKind.Relative);
+            var partUri = new Uri("/priority/font.ttf", UriKind.Relative);
             await using (var stream = package.CreatePart(partUri, "application/vnd.ms-opentype").GetStream(FileMode.Create, FileAccess.Write))
             {
-                var bytes = ControlledTrueTypeFont.CreateFamilyNames(new(1, "Generated Family"), new(legacyFaceNameId, "Regular"));
+                var bytes = ControlledTrueTypeFont.CreateFamilyNames(new(1, "Registered Family"), new(legacyFaceNameId, "Regular"));
                 await stream.WriteAsync(bytes);
             }
 
-            var baseUri = PackUriHelper.Create(packageUri, new("/document.xaml", UriKind.Relative));
-            var families = Fonts.GetFontFamilies(baseUri, "fonts/");
-            await Assert.That(families.Count).IsEqualTo(1);
-            using var enumerator = families.GetEnumerator();
-            await Assert.That(enumerator.MoveNext()).IsTrue();
-            await Assert.That(enumerator.Current.Source).IsEqualTo("fonts/#Generated Family");
-            await Assert.That(Fonts.GetTypefaces(baseUri, "fonts/").Count).IsEqualTo(1);
-            await Assert.That(() => Fonts.GetFontFamilies(baseUri, "multi/")).ThrowsExactly<NotSupportedException>();
+            var face = new GlyphTypeface(PackUriHelper.Create(packageUri, partUri));
+            await Assert.That(face.Win32FamilyNames[CultureInfo.GetCultureInfo("en-US")]).IsEqualTo("Registered Family");
         }
         finally
         {
