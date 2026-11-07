@@ -243,14 +243,24 @@ public sealed class FontsEnumerationTests
         await Assert.That(() => Fonts.GetFontFamilies(fixture.Uri.AbsoluteUri)).ThrowsExactly<NotSupportedException>();
     }
 
-    /// <summary>A collection declaring one face can be enumerated by file or directory.</summary>
+    /// <summary>A version-one or version-two collection declaring one face can be enumerated by file or directory.</summary>
+    /// <param name="version2">Whether to build a version-two collection.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task EnumeratesSingleFaceCollection()
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task EnumeratesSingleFaceCollection(bool version2)
     {
         const int faceCountOffset = 11;
-        var bytes = ControlledTrueTypeFont.CreateCollection(false, Guid.NewGuid().ToString("N"));
+        const int dsigOffset = 16;
+        const int dsigLength = 12;
+        var bytes = ControlledTrueTypeFont.CreateCollection(version2, Guid.NewGuid().ToString("N"));
         bytes[faceCountOffset] = 1;
+        if (version2)
+        {
+            Array.Clear(bytes, dsigOffset, dsigLength);
+        }
+
         var directory = Path.Combine(Path.GetTempPath(), $"rpf-single-collection-{Guid.NewGuid():N}");
         _ = Directory.CreateDirectory(directory);
         try
