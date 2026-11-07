@@ -21,6 +21,9 @@ internal sealed partial class OpenTypeCffFont
     /// <summary>The supported single-byte Type 2 opcodes.</summary>
     private enum Type2Operator
     {
+        /// <summary>The reserved zero opcode.</summary>
+        ReservedZero = 0,
+
         /// <summary>The hstem opcode.</summary>
         HorizontalStem = 1,
 
@@ -173,14 +176,14 @@ internal sealed partial class OpenTypeCffFont
     /// <returns>The effective design metrics.</returns>
     internal GlyphMetrics ReadGlyphMetrics(int glyphId, OpenTypeFontMetrics metrics)
     {
-        if (UsesGlyphFallback)
+        if (!UsesGlyphFallback && Decode(glyphId, null, 0) is { } decoded)
         {
-            // The native fallback uses hmtx with a zero-width, zero-height glyph box.
-            var leftBearing = metrics.GetLeftSideBearing(glyphId);
-            return new(metrics.GetAdvanceWidth(glyphId), leftBearing, 0, leftBearing, 0);
+            return decoded;
         }
 
-        return Decode(glyphId, null, 0);
+        // The native fallback uses hmtx with a zero-width, zero-height glyph box.
+        var leftBearing = metrics.GetLeftSideBearing(glyphId);
+        return new(metrics.GetAdvanceWidth(glyphId), leftBearing, 0, leftBearing, 0);
     }
 
     /// <summary>Creates a frozen, unhinted outline at the font's design scale.</summary>
@@ -194,15 +197,20 @@ internal sealed partial class OpenTypeCffFont
             throw new NotSupportedException("The rendering size is outside the supported CFF glyph scale range.");
         }
 
-        var geometry = new StreamGeometry { FillRule = FillRule.Nonzero };
+        StreamGeometry? geometry = null;
         if (!UsesGlyphFallback)
         {
             // The native outline scales single-precision 16.16 coordinates.
             var fixedScale = renderingEmSize / FractionScale / _unitsPerEm;
-            using var context = geometry.Open();
-            _ = Decode(glyphId, context, fixedScale);
+            var candidate = new StreamGeometry { FillRule = FillRule.Nonzero };
+            using var context = candidate.Open();
+            if (Decode(glyphId, context, fixedScale) is not null)
+            {
+                geometry = candidate;
+            }
         }
 
+        geometry ??= new StreamGeometry { FillRule = FillRule.Nonzero };
         geometry.Freeze();
         return geometry;
     }
@@ -225,14 +233,22 @@ internal sealed partial class OpenTypeCffFont
     /// <param name="glyphId">The validated glyph index.</param>
     /// <param name="context">The geometry writer, when rendering.</param>
     /// <param name="fixedScale">The rendering scale for 16.16 coordinates.</param>
-    /// <returns>The decoded design metrics.</returns>
-    private GlyphMetrics Decode(int glyphId, StreamGeometryContext? context, float fixedScale)
+    /// <returns>The decoded design metrics, or null when the glyph requires fallback.</returns>
+    private GlyphMetrics? Decode(int glyphId, StreamGeometryContext? context, float fixedScale)
     {
         Span<double> operands = stackalloc double[MaximumOperands];
         Span<double> transientValues = stackalloc double[TransientSlotCount];
         transientValues.Clear();
         var decoder = new Decoder(this, operands, transientValues, context, fixedScale);
-        _ = decoder.Execute(_charStrings.Get(_data.Span, glyphId), 0);
+        try
+        {
+            _ = decoder.Execute(_charStrings.Get(_data.Span, glyphId), 0);
+        }
+        catch (InvalidDataException) when (decoder.RequiresFallback)
+        {
+            return null;
+        }
+
         return decoder.GetMetrics();
     }
 
@@ -269,6 +285,9 @@ internal sealed partial class OpenTypeCffFont
 
         /// <summary>The token for a signed 16.16 Type 2 number.</summary>
         private const int FixedNumberToken = 255;
+
+        /// <summary>The first compact integer token with a following byte.</summary>
+        private const int FirstTwoByteNumberToken = 247;
 
         /// <summary>The diagnostic for an attempted push onto a full operand stack.</summary>
         private const string StackOverflowMessage = "CFF charstring operand stack overflow.";
@@ -351,6 +370,9 @@ internal sealed partial class OpenTypeCffFont
         /// <summary>The maximum control y coordinate.</summary>
         private double _maximumY = double.NegativeInfinity;
 
+        /// <summary>Gets a value indicating whether decoding encountered invalid Type 2 program data.</summary>
+        internal bool RequiresFallback { get; private set; }
+
         /// <summary>Returns the rounded advance and the outward-rounded control envelope.</summary>
         /// <returns>The design metrics, with zero bounds for a glyph without segments.</returns>
         internal GlyphMetrics GetMetrics()
@@ -402,7 +424,7 @@ internal sealed partial class OpenTypeCffFont
                 }
             }
 
-            throw new InvalidDataException("CFF charstring or subroutine has no terminator.");
+            throw MalformedGlyph("CFF charstring or subroutine has no terminator.");
         }
 
         /// <summary>Determines whether the escaped opcode performs arithmetic.</summary>
@@ -453,6 +475,28 @@ internal sealed partial class OpenTypeCffFont
             return new(x, y);
         }
 
+        /// <summary>Checks Type 2 program data before using it.</summary>
+        /// <param name="condition">Whether the program data is valid.</param>
+        /// <param name="message">The diagnostic for the malformed glyph.</param>
+        private void RequireGlyphData(bool condition, string message)
+        {
+            if (condition)
+            {
+                return;
+            }
+
+            throw MalformedGlyph(message);
+        }
+
+        /// <summary>Marks a decoding error for recovery at the glyph boundary.</summary>
+        /// <param name="message">The diagnostic for the malformed glyph.</param>
+        /// <returns>The exception to throw.</returns>
+        private InvalidDataException MalformedGlyph(string message)
+        {
+            RequiresFallback = true;
+            return new(message);
+        }
+
         /// <summary>Ends a glyph or returns from a subroutine after validating its final token.</summary>
         /// <param name="operation">The terminating Type 2 opcode.</param>
         /// <param name="program">The bytes after the terminating opcode.</param>
@@ -462,7 +506,8 @@ internal sealed partial class OpenTypeCffFont
         {
             if (operation == Type2Operator.Return)
             {
-                Require(depth > 0 && program.IsEmpty, "Invalid CFF return.");
+                RequireGlyphData(depth > 0, "Invalid CFF return outside a subroutine.");
+                Require(program.IsEmpty, "Invalid CFF return.");
                 return false;
             }
 
@@ -477,6 +522,14 @@ internal sealed partial class OpenTypeCffFont
         private void PushNumber(byte token, ref ReadOnlySpan<byte> program)
         {
             Require(_count < _stack.Length, StackOverflowMessage);
+            var remainingBytes = token switch
+            {
+                FixedNumberToken => sizeof(int),
+                ShortIntegerToken => sizeof(short),
+                >= FirstTwoByteNumberToken => 1,
+                _ => 0,
+            };
+            RequireGlyphData(program.Length >= remainingBytes, "Truncated CFF charstring operand.");
             _stack[_count] = token == FixedNumberToken ? ReadInt32(ref program) / (double)FractionScale : ReadNumber(token, ref program);
             _count++;
         }
@@ -517,6 +570,7 @@ internal sealed partial class OpenTypeCffFont
         {
             if (operation == Type2Operator.Escape)
             {
+                RequireGlyphData(!program.IsEmpty, "Truncated CFF escaped operator.");
                 ExecuteEscapedOperator((EscapedOperator)ReadByte(ref program));
                 return;
             }
@@ -555,14 +609,14 @@ internal sealed partial class OpenTypeCffFont
 
             if (operation == EscapedOperator.Drop)
             {
-                Require(top >= 0, StackUnderflowMessage);
+                RequireGlyphData(top >= 0, StackUnderflowMessage);
                 _count--;
                 return;
             }
 
             if (operation == EscapedOperator.Duplicate)
             {
-                Require(top >= 0, StackUnderflowMessage);
+                RequireGlyphData(top >= 0, StackUnderflowMessage);
                 Require(_count < _stack.Length, StackOverflowMessage);
                 _stack[_count] = _stack[top];
                 _count++;
@@ -571,7 +625,7 @@ internal sealed partial class OpenTypeCffFont
 
             if (operation == EscapedOperator.Exchange)
             {
-                Require(top > 0, StackUnderflowMessage);
+                RequireGlyphData(top > 0, StackUnderflowMessage);
                 (_stack[top - 1], _stack[top]) = (_stack[top], _stack[top - 1]);
                 return;
             }
@@ -590,9 +644,9 @@ internal sealed partial class OpenTypeCffFont
         {
             var isPut = operation == EscapedOperator.Put;
             var top = _count - 1;
-            Require(top >= (isPut ? 1 : 0), StackUnderflowMessage);
+            RequireGlyphData(top >= (isPut ? 1 : 0), StackUnderflowMessage);
             var index = (int)Math.Floor(_stack[top]);
-            Require(index >= 0 && index < _transientValues.Length, "Invalid CFF transient storage index.");
+            RequireGlyphData(index >= 0 && index < _transientValues.Length, "Invalid CFF transient storage index.");
             if (isPut)
             {
                 _transientValues[index] = _stack[top - 1];
@@ -611,9 +665,9 @@ internal sealed partial class OpenTypeCffFont
             if (operation == EscapedOperator.Index)
             {
                 var top = _count - 1;
-                Require(top > 0, StackUnderflowMessage);
+                RequireGlyphData(top > 0, StackUnderflowMessage);
                 var depth = Math.Max(0, (int)Math.Floor(_stack[top]));
-                Require(depth < top, "Invalid CFF index operand.");
+                RequireGlyphData(depth < top, "Invalid CFF index operand.");
                 _stack[top] = _stack[top - 1 - depth];
                 return true;
             }
@@ -632,9 +686,9 @@ internal sealed partial class OpenTypeCffFont
         {
             const int controlOperands = 2;
             var remaining = _count - controlOperands;
-            Require(remaining >= 0, StackUnderflowMessage);
+            RequireGlyphData(remaining >= 0, StackUnderflowMessage);
             var count = (int)Math.Floor(_stack[remaining]);
-            Require(count >= 0 && count <= remaining, "Invalid CFF roll operand count.");
+            RequireGlyphData(count >= 0 && count <= remaining, "Invalid CFF roll operand count.");
             var shift = (int)Math.Floor(_stack[remaining + 1]);
             _count = remaining;
             if (count <= 1)
@@ -664,7 +718,7 @@ internal sealed partial class OpenTypeCffFont
         private void ExecuteArithmeticOperator(EscapedOperator operation)
         {
             var top = _count - 1;
-            Require(top >= 0, StackUnderflowMessage);
+            RequireGlyphData(top >= 0, StackUnderflowMessage);
             var right = (int)(_stack[top] * FractionScale);
             if (operation is EscapedOperator.Absolute or EscapedOperator.Negate)
             {
@@ -683,7 +737,7 @@ internal sealed partial class OpenTypeCffFont
                 return;
             }
 
-            Require(top > 0, StackUnderflowMessage);
+            RequireGlyphData(top > 0, StackUnderflowMessage);
             var left = (int)(_stack[top - 1] * FractionScale);
             var result = operation switch
             {
@@ -706,7 +760,7 @@ internal sealed partial class OpenTypeCffFont
             {
                 const int selectionOperands = 4;
                 var first = _count - selectionOperands;
-                Require(first >= 0, StackUnderflowMessage);
+                RequireGlyphData(first >= 0, StackUnderflowMessage);
                 _stack[first] = _stack[top - 1] <= _stack[top] ? _stack[first] : _stack[first + 1];
                 _count = first + 1;
                 return;
@@ -714,12 +768,12 @@ internal sealed partial class OpenTypeCffFont
 
             if (operation == EscapedOperator.Not)
             {
-                Require(top >= 0, StackUnderflowMessage);
+                RequireGlyphData(top >= 0, StackUnderflowMessage);
                 _stack[top] = _stack[top] == 0 ? 1 : 0;
                 return;
             }
 
-            Require(top > 0, StackUnderflowMessage);
+            RequireGlyphData(top > 0, StackUnderflowMessage);
             var left = (int)(_stack[top - 1] * FractionScale);
             var right = (int)(_stack[top] * FractionScale);
             var result = operation switch
@@ -779,7 +833,7 @@ internal sealed partial class OpenTypeCffFont
 
             Require(_stems != 0, "A CFF mask requires stem hints.");
             var length = (_stems + (BitsPerByte - 1)) / BitsPerByte;
-            Require(program.Length >= length, "Truncated CFF hint mask.");
+            RequireGlyphData(program.Length >= length, "Truncated CFF hint mask.");
             var unusedBits = (length * BitsPerByte) - _stems;
             Require((program[length - 1] & ((1 << unusedBits) - 1)) == 0, "Invalid CFF hint mask padding.");
             program = program[length..];
@@ -807,7 +861,8 @@ internal sealed partial class OpenTypeCffFont
         /// <returns>Whether the called program ended the entire glyph.</returns>
         private bool CallSubroutine(Index subroutines, int depth)
         {
-            Require(depth < MaximumSubroutineDepth && _count != 0, "Invalid CFF subroutine call or nesting limit exceeded.");
+            Require(depth < MaximumSubroutineDepth, "Invalid CFF subroutine call or nesting limit exceeded.");
+            RequireGlyphData(_count != 0, StackUnderflowMessage);
             const int firstBiasLimit = 1_240;
             const int secondBiasLimit = 33_900;
             const int firstBias = 107;
@@ -821,8 +876,9 @@ internal sealed partial class OpenTypeCffFont
                 < secondBiasLimit => secondBias,
                 _ => thirdBias,
             };
-            var target = ReadOffset(operand + bias, 0, subroutines.Count - 1);
-            return Execute(subroutines.Get(font._data.Span, target), depth + 1);
+            var target = operand + bias;
+            RequireGlyphData(target >= 0 && target < subroutines.Count && double.IsInteger(target), "Invalid CFF subroutine index.");
+            return Execute(subroutines.Get(font._data.Span, (int)target), depth + 1);
         }
 
         /// <summary>Checks the final operands and rejects deprecated composite outlines.</summary>
@@ -836,7 +892,7 @@ internal sealed partial class OpenTypeCffFont
                 throw new NotSupportedException("CFF endchar composites are unsupported.");
             }
 
-            Require(_count == first, "Invalid CFF endchar operands.");
+            RequireGlyphData(_count == first, "Invalid CFF endchar operands.");
         }
 
         /// <summary>Draws the lines or curves encoded by the current drawing operator.</summary>
@@ -846,7 +902,7 @@ internal sealed partial class OpenTypeCffFont
             var args = _stack[.._count];
             if (operation == Type2Operator.RelativeLine)
             {
-                Require(args.Length >= LineOperands && args.Length % LineOperands == 0, "Invalid CFF rlineto operands.");
+                RequireGlyphData(args.Length >= LineOperands && args.Length % LineOperands == 0, "Invalid CFF rlineto operands.");
                 DrawLines(args);
             }
             else if (operation is Type2Operator.HorizontalLine or Type2Operator.VerticalLine)
@@ -899,6 +955,7 @@ internal sealed partial class OpenTypeCffFont
                 return;
             }
 
+            RequireGlyphData(operation != Type2Operator.ReservedZero, "Invalid CFF Type 2 opcode 0.");
             throw new NotSupportedException("Unsupported CFF Type 2 operator.");
         }
 
@@ -1056,7 +1113,7 @@ internal sealed partial class OpenTypeCffFont
         /// <summary>Counts a segment and opens the figure only when it contains a drawing command.</summary>
         private void BeginSegment()
         {
-            Require(_hasMove, "CFF path data requires an initial move.");
+            RequireGlyphData(_hasMove, "CFF path data requires an initial move.");
             _segments++;
             Require(_segments <= MaximumSegments, "CFF charstring segment limit exceeded.");
             if (_startedContour)

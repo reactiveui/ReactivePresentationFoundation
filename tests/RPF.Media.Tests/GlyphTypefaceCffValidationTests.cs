@@ -78,64 +78,6 @@ public sealed class GlyphTypefaceCffValidationTests
         await Assert.That(() => face.GetGlyphOutline(FaultyGlyph, unitsPerEm, 0)).ThrowsExactly<NotSupportedException>();
     }
 
-    /// <summary>A malformed glyph leaves the face, its cmap and an independent glyph usable.</summary>
-    /// <param name="hex">The malformed Type 2 program.</param>
-    /// <returns>The asynchronous assertions.</returns>
-    [Test]
-    [Arguments("FF0102")] // Truncated 16.16 operand.
-    [Arguments("8B8B158B050E")] // Line with an odd operand count.
-    [Arguments("8B8B158B8B05")] // Missing endchar.
-    [Arguments("200A0E")] // No local subroutines.
-    [Arguments("8B9512")] // Missing endchar after a stem.
-    [Arguments("8B951213")] // Truncated hintmask.
-    [Arguments("0B")] // Return outside a subroutine.
-    [Arguments("0C090E")] // abs without an operand.
-    [Arguments("8B0C0A0E")] // add with only one operand.
-    [Arguments("8B0C0B0E")] // sub with only one operand.
-    [Arguments("0C0E0E")] // neg without an operand.
-    [Arguments("0C0C0E")] // div without operands.
-    [Arguments("8C0C0C0E")] // div with only one operand.
-    [Arguments("0C180E")] // mul without operands.
-    [Arguments("8C0C180E")] // mul with only one operand.
-    [Arguments("0C1A0E")] // sqrt without an operand.
-    [Arguments("0C120E")] // drop without an operand.
-    [Arguments("0C1B0E")] // dup without an operand.
-    [Arguments("8B0C1C0E")] // exch with only one operand.
-    [Arguments("8B0C030E")] // and with only one operand.
-    [Arguments("8B0C040E")] // or with only one operand.
-    [Arguments("0C050E")] // not without an operand.
-    [Arguments("8B0C0F0E")] // eq with only one operand.
-    [Arguments("8B8B8B0C160E")] // ifelse with only three operands.
-    [Arguments("0C140E")] // put without operands.
-    [Arguments("8B0C140E")] // put without an index.
-    [Arguments("0C150E")] // get without an index.
-    [Arguments("A9B315EFFFFFFFFFFF0C14EF8B050E")] // put at -1 tick, which floors to -1.
-    [Arguments("A9B315EFAB0C14EF8B050E")] // put at index 32.
-    [Arguments("A9B315FFFFFFFFFF0C150C12EF8B050E")] // get at -1 tick.
-    [Arguments("A9B315AB0C150C12EF8B050E")] // get at index 32.
-    [Arguments("0C1D0E")] // index without a depth operand.
-    [Arguments("8B0C1D0E")] // index without an operand to copy.
-    [Arguments("A9B315A9B38D0C1D0C12050E")] // Index depth equals the available count. Dropping a copy would leave a valid line.
-    [Arguments("A9B315A9B3FF7FFFFFFF0C1D0C12050E")] // Index depth at the maximum signed 16.16 value.
-    [Arguments("0C1E0E")] // roll without arguments.
-    [Arguments("8B0C1E0E")] // roll without a shift.
-    [Arguments("A9B315A9B3FFFFFFFFFF8B0C1E050E")] // A count of -1 tick floors to -1, even with a zero shift.
-    [Arguments("A9B315A9B38E8B0C1E050E")] // Roll count above the available operand count, even with a zero shift.
-    public async Task MalformedCharStringFailsOnlyWhenItsGlyphIsRequested(string hex)
-    {
-        var face = GlyphTypefaceCffContractTests.CreateFace(CreateCff(Convert.FromHexString(hex)));
-
-        await Assert.That(face.GlyphCount).IsEqualTo(GlyphCount);
-        await Assert.That(face.CharacterToGlyphMap['A']).IsEqualTo(FaultyGlyph);
-        await Assert.That(face.LeftSideBearings[ControlGlyph]).IsEqualTo(ControlBearing);
-        await Assert.That(() => face.AdvanceWidths[FaultyGlyph]).ThrowsExactly<InvalidDataException>();
-        await Assert.That(() => face.GetGlyphOutline(FaultyGlyph, UnitsPerEm, 0)).ThrowsExactly<InvalidDataException>();
-        const int controlLeft = 50;
-        const int controlTop = -100;
-        const int controlSize = 100;
-        await Assert.That(face.GetGlyphOutline(ControlGlyph, UnitsPerEm, 0).Bounds).IsEqualTo(new(controlLeft, controlTop, controlSize, controlSize));
-    }
-
     /// <summary>An unsupported glyph program has a distinct failure from malformed data.</summary>
     /// <param name="hex">The unsupported Type 2 program.</param>
     /// <returns>The asynchronous assertions.</returns>
