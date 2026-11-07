@@ -17,6 +17,9 @@ establish Native AOT support for that strict component-model path.
 With the reflection-guarded registered extended descriptor also overlaid, the same publish still failed with 359
 analysis-error lines. Reflection-disabled attached-property discovery remains incomplete; this comparison does not
 establish Native AOT support for registered extended descriptors.
+With the registered CLR-wrapper lookup overlaid on that snapshot, the strict publish failed with 357 analysis-error
+lines; the earlier `IsDirectProperty` and `HasPublicOwnerProperty` reflection diagnostics were absent. Attached
+accessor discovery and other descriptor, XAML and dynamic-code diagnostics remain, and no executable was produced.
 
 On the Fedora integrated source snapshot based on `98e62a882`, with the later schema generator changes overlaid and both
 `RPF.XamlSchemaDynamicCodeFallbackEnabled` and `RPF.XamlSchemaReflectionFallbackEnabled` set to false at publish time,
