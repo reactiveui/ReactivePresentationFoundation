@@ -14,6 +14,7 @@ public sealed partial class RuntimeRegistrationGeneratorTests
         namespace System.Xaml
         {
             public class XamlType { }
+            public class XamlObjectWriterSettings { public object RootObjectInstance { get; set; } }
             public class XamlSchemaContext
             {
                 public virtual XamlType GetXamlType(System.Type type) => new();
@@ -116,5 +117,39 @@ public sealed partial class RuntimeRegistrationGeneratorTests
         await Assert.That(result.Errors).IsEqualTo(string.Empty);
         await Assert.That(result.Source.Contains(FieldOwnerRegistrationCall, StringComparison.Ordinal)).IsFalse();
         await Assert.That(Array.Exists(result.Diagnostics, static diagnostic => diagnostic.Id == ExplicitRegistrationDiagnostic)).IsTrue();
+    }
+
+    /// <summary>Discovers direct and stable-local writer roots but ignores replaceable values and decoys.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task WriterSettingsRegisterConstructedRoots()
+    {
+        var result = Generate(
+            """
+            using System.Xaml;
+            public class Direct { }
+            public class Stable { }
+            public class Replaced { }
+            public class DecoyValue { }
+            public class Decoy { public object RootObjectInstance { get; set; } }
+            public class Consumer
+            {
+                public void Build()
+                {
+                    var settings = new XamlObjectWriterSettings { RootObjectInstance = new Direct() };
+                    var stable = new Stable();
+                    settings.RootObjectInstance = stable;
+                    var replaced = new Replaced();
+                    replaced = new Replaced();
+                    settings.RootObjectInstance = replaced;
+                    _ = new Decoy { RootObjectInstance = new DecoyValue() };
+                }
+            }
+            """, contractSource: FieldOwnerContracts);
+        await Assert.That(result.Errors).IsEqualTo(string.Empty);
+        await Assert.That(result.Source.Contains("XamlDependencyPropertyFieldRegistry.Register(typeof(global::Direct))", StringComparison.Ordinal)).IsTrue();
+        await Assert.That(result.Source.Contains("XamlDependencyPropertyFieldRegistry.Register(typeof(global::Stable))", StringComparison.Ordinal)).IsTrue();
+        await Assert.That(result.Source.Contains("XamlDependencyPropertyFieldRegistry.Register(typeof(global::Replaced))", StringComparison.Ordinal)).IsFalse();
+        await Assert.That(result.Source.Contains("XamlDependencyPropertyFieldRegistry.Register(typeof(global::DecoyValue))", StringComparison.Ordinal)).IsFalse();
     }
 }

@@ -13,6 +13,12 @@ namespace RPF.Aot.Generators;
 /// <summary>Discovers explicitly named XAML writer field owners.</summary>
 public sealed partial class RuntimeRegistrationGenerator
 {
+    /// <summary>The framework field registry metadata name.</summary>
+    private const string DependencyPropertyFieldRegistryName = "RPF.XamlDependencyPropertyFieldRegistry";
+
+    /// <summary>The writer settings root property name.</summary>
+    private const string WriterRootPropertyName = "RootObjectInstance";
+
     /// <summary>Initializes direct schema type discovery.</summary>
     /// <param name="context">The generator initialization context.</param>
     private static void InitializeDependencyPropertyFieldRegistrations(in IncrementalGeneratorInitializationContext context)
@@ -27,8 +33,32 @@ public sealed partial class RuntimeRegistrationGenerator
             },
             FindDependencyPropertyFieldOwner)
             .Where(static candidate => candidate is not null).Collect();
-        context.RegisterSourceOutput(context.CompilationProvider.Combine(candidates), static (output, input) =>
-            GenerateDependencyPropertyFieldRegistrations(output, input.Left, input.Right));
+        var roots = context.SyntaxProvider.CreateSyntaxProvider(
+            static (node, _) => node is AssignmentExpressionSyntax { Left: IdentifierNameSyntax { Identifier.ValueText: WriterRootPropertyName } or
+                MemberAccessExpressionSyntax { Name.Identifier.ValueText: WriterRootPropertyName } },
+            FindDependencyPropertyWriterRoot)
+            .Where(static candidate => candidate is not null).Collect();
+        context.RegisterSourceOutput(context.CompilationProvider.Combine(candidates).Combine(roots), static (output, input) =>
+            GenerateDependencyPropertyFieldRegistrations(output, input.Left.Left, input.Left.Right.AddRange(input.Right)));
+    }
+
+    /// <summary>Finds a constructed root assigned to the framework writer settings.</summary>
+    /// <param name="syntax">The candidate assignment and semantic model.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The constructed root type and location, when known.</returns>
+    private static StaticMemberOwner? FindDependencyPropertyWriterRoot(GeneratorSyntaxContext syntax, System.Threading.CancellationToken cancellationToken)
+    {
+        var model = syntax.SemanticModel;
+        var compilation = model.Compilation;
+        var settings = compilation.GetTypeByMetadataName("System.Xaml.XamlObjectWriterSettings");
+        var registry = compilation.GetTypeByMetadataName(DependencyPropertyFieldRegistryName);
+        return settings is not null && registry is not null && IsReaderRegistry(compilation, settings, registry) &&
+            model.GetOperation(syntax.Node, cancellationToken) is ISimpleAssignmentOperation
+            {
+                Target: IPropertyReferenceOperation { Property: { Name: WriterRootPropertyName, IsStatic: false } property },
+            } assignment && property.DeclaredAccessibility == Accessibility.Public && property.Type.SpecialType == SpecialType.System_Object &&
+            SymbolEqualityComparer.Default.Equals(property.ContainingType, settings) &&
+            UnwrapDictionaryArgument(assignment.Value) is { } input ? FindReaderRootConstruction(model, input, cancellationToken) : null;
     }
 
     /// <summary>Finds exact types passed directly to the framework schema overload.</summary>
@@ -41,7 +71,7 @@ public sealed partial class RuntimeRegistrationGenerator
         var model = syntax.SemanticModel;
         var compilation = model.Compilation;
         var schema = compilation.GetTypeByMetadataName("System.Xaml.XamlSchemaContext");
-        var registry = compilation.GetTypeByMetadataName("RPF.XamlDependencyPropertyFieldRegistry");
+        var registry = compilation.GetTypeByMetadataName(DependencyPropertyFieldRegistryName);
         if (schema is null || registry is null || !IsReaderRegistry(compilation, schema, registry) ||
             FindSchemaTypeOf(model, invocation.ArgumentList.Arguments[0].Expression, cancellationToken) is not { } typeOf ||
             model.GetOperation(invocation, cancellationToken) is not IInvocationOperation operation ||
@@ -61,7 +91,7 @@ public sealed partial class RuntimeRegistrationGenerator
     /// <param name="candidates">The explicitly named schema types.</param>
     private static void GenerateDependencyPropertyFieldRegistrations(in SourceProductionContext context, Compilation compilation, ImmutableArray<StaticMemberOwner?> candidates)
     {
-        if (candidates.IsDefaultOrEmpty || compilation.GetTypeByMetadataName("RPF.XamlDependencyPropertyFieldRegistry") is not { } registry)
+        if (candidates.IsDefaultOrEmpty || compilation.GetTypeByMetadataName(DependencyPropertyFieldRegistryName) is not { } registry)
         {
             return;
         }
