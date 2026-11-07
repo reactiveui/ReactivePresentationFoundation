@@ -53,7 +53,7 @@ public partial class ListCollectionView
             return typedList.GetItemProperties(null);
         }
 
-        var itemType = ResolveGenericItemType(SourceList.GetType());
+        var itemType = RPF.CollectionViewTypeRegistry.ResolveGenericItemType(SourceList.GetType());
         if (itemType is not null)
         {
             return RPF.RuntimeTypeRegistry.GetPropertiesForType(itemType);

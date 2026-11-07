@@ -627,11 +627,14 @@ internal sealed partial class GtkFileDialog : IDisposable
         var tree = new GtkFolderRootTree(_dialog, root, NativeMethods.GetShowHidden(_dialog) != 0);
         try
         {
+            tree.NavigationRequested = _folderNameEntry!.BeginTreeNavigation;
+            _folderNameEntry.TreeNavigationRetired = tree.RestoreCurrentFolderSelection;
             _folderNameEntry!.AttachRootTree(tree.Widget);
             _folderRootTree = tree;
         }
         catch
         {
+            _folderNameEntry!.TreeNavigationRetired = null;
             tree.Dispose();
             throw;
         }
