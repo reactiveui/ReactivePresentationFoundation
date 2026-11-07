@@ -15,8 +15,8 @@ namespace System.Windows.Media;
 /// </remarks>
 internal sealed partial class OpenTypeFontNames
 {
-    /// <summary>Macintosh Roman characters encoded at bytes 0x80 through 0x9f.</summary>
-    private const string MacRomanAccents = "ÄÅÇÉÑÖÜáàâäãåçéèêëíìîïñóòôöõúùûü";
+    /// <summary>The .NET code page for Macintosh Roman.</summary>
+    private const int MacintoshRomanCodePage = 10_000;
 
     /// <summary>Strict big-endian UTF-16 decoding, independent of installed code pages.</summary>
     private static readonly UnicodeEncoding Utf16 = new(bigEndian: true, byteOrderMark: false, throwOnInvalidBytes: true);
@@ -161,24 +161,9 @@ internal sealed partial class OpenTypeFontNames
             return null;
         }
 
-        foreach (var value in bytes)
-        {
-            if (value >= 0xa0)
-            {
-                return null;
-            }
-        }
-
         Require(bytes.Length <= remaining);
         remaining -= bytes.Length;
-        var characters = new char[bytes.Length];
-        for (var i = 0; i < bytes.Length; i++)
-        {
-            var value = bytes[i];
-            characters[i] = value < 0x80 ? (char)value : MacRomanAccents[value - 0x80];
-        }
-
-        return new(characters);
+        return CodePagesEncodingProvider.Instance.GetEncoding(MacintoshRomanCodePage)!.GetString(bytes);
     }
 
     /// <summary>Resolves only format-1 tag references, leaving platform-specific language IDs raw.</summary>

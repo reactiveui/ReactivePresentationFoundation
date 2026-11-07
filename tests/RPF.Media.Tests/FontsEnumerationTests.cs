@@ -373,15 +373,15 @@ public sealed class FontsEnumerationTests
     [Test]
     public async Task AcceptsMatchingMacintoshAccentedFamilyNameRecord()
     {
-        const int accentCount = 32;
+        const int accentCount = 33;
         const int firstAccent = 0x80;
-        const string accents = "ÄÅÇÉÑÖÜáàâäãåçéèêëíìîïñóòôöõúùûü";
-        const string placeholder = "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX";
+        const string accents = "ÄÅÇÉÑÖÜáàâäãåçéèêëíìîïñóòôöõúùûü†";
+        const string placeholder = "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX";
         var bytes = ControlledTrueTypeFont.CreateFamilyNames(
             new(1, accents),
             new(1, placeholder, Language: 0, Platform: MacintoshPlatformId, Encoding: 0),
             new(LegacyFaceNameId, RegularFaceName));
-        var offset = bytes.AsSpan().IndexOf("XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX"u8);
+        var offset = bytes.AsSpan().IndexOf("XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX"u8);
         await Assert.That(offset).IsGreaterThanOrEqualTo(0);
         for (var i = 0; i < accentCount; i++)
         {
