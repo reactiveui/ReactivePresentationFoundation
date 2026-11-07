@@ -128,20 +128,69 @@ public sealed class GlyphTypefaceCffCidValidationTests
         await Assert.That(() => face.GetGlyphOutline(FirstGlyph, UnitsPerEm, 0)).ThrowsExactly<NotSupportedException>();
     }
 
-    /// <summary>Rejects explicit per-Font-DICT matrices and CID Encoding entries.</summary>
-    /// <param name="includeEncoding">Whether to add Encoding instead of the matrix.</param>
+    /// <summary>Rejects Encoding entries in CID Top DICTs.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    [Arguments(false)]
-    [Arguments(true)]
-    public async Task UnsupportedDictionaryMetadataFailsAtFirstCffUse(bool includeEncoding)
+    public async Task EncodingEntryFailsAtFirstCffUse()
     {
-        const double diagonal = 1D / UnitsPerEm;
-        var matrix = includeEncoding ? null : CffFontMatrix(diagonal, diagonal);
-        var face = CreateFace(CreateCffCid(useRanges: false, dictionaryOptions: (null, matrix, includeEncoding, false, false)));
+        var face = CreateFace(CreateCffCid(useRanges: false, options: new(IncludeEncoding: true)));
 
         await Assert.That(() => face.AdvanceWidths[SecondGlyph]).ThrowsExactly<NotSupportedException>();
         await Assert.That(() => face.GetGlyphOutline(SecondGlyph, UnitsPerEm, 0)).ThrowsExactly<NotSupportedException>();
+    }
+
+    /// <summary>Rejects Font DICT matrices outside RPF's bounded uniform profile.</summary>
+    /// <param name="unitsPerEm">The head table's design units.</param>
+    /// <param name="horizontalFactor">The horizontal matrix multiplier of the reciprocal design scale.</param>
+    /// <param name="verticalFactor">The vertical matrix multiplier of the reciprocal design scale.</param>
+    /// <param name="shear">An off-diagonal matrix operand.</param>
+    /// <param name="translate">A translation matrix operand.</param>
+    /// <param name="explicitTop">Whether to emit an explicit identity Top DICT matrix.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(4097, 1D, 1D, 0D, 0D, false)]
+    [Arguments(1000, .5, .5, 0D, 0D, true)]
+    [Arguments(1000, 1D, .5, 0D, 0D, false)]
+    [Arguments(1000, 1D, 1D, .001, 0D, false)]
+    [Arguments(1000, 1D, 1D, 0D, 1D, false)]
+    [Arguments(1000, .50001, .50001, 0D, 0D, false)]
+    [Arguments(1000, 3D, 3D, 0D, 0D, false)]
+    public async Task UnsupportedFontDictionaryMatrixFailsAtFirstCffUse(
+        int unitsPerEm,
+        double horizontalFactor,
+        double verticalFactor,
+        double shear,
+        double translate,
+        bool explicitTop)
+    {
+        const byte zero = 139;
+        const byte escape = 12;
+        const byte fontMatrix = 7;
+        var reciprocal = 1D / unitsPerEm;
+        var top = explicitTop ? CffFontMatrix(reciprocal, reciprocal) : null;
+        byte[] matrix =
+        [
+            .. CffReal(horizontalFactor * reciprocal), .. CffReal(shear), zero,
+            .. CffReal(verticalFactor * reciprocal), .. CffReal(translate), zero, escape, fontMatrix,
+        ];
+        var face = CreateFace(CreateCffCid(useRanges: false, options: new(Matrices: (top, null, matrix), DesignUnits: unitsPerEm)));
+
+        await Assert.That(face.GlyphCount).IsEqualTo(GlyphCount);
+        await Assert.That(() => face.AdvanceWidths[SecondGlyph]).ThrowsExactly<NotSupportedException>();
+        await Assert.That(() => face.GetGlyphOutline(SecondGlyph, unitsPerEm, 0)).ThrowsExactly<NotSupportedException>();
+    }
+
+    /// <summary>Preserves the matrix-free CID profile above the Font DICT matrix limit.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task MatrixFreeFontDictionariesRetainTheExistingDesignScaleRange()
+    {
+        const int unitsPerEm = 4097;
+        const double secondDefaultWidth = 700;
+        var face = CreateFace(CreateCffCid(useRanges: false, options: new(DesignUnits: unitsPerEm)));
+
+        await Assert.That(face.AdvanceWidths[SecondGlyph]).IsEqualTo(secondDefaultWidth / unitsPerEm);
+        await Assert.That(face.GetGlyphOutline(SecondGlyph, unitsPerEm, 0).IsEmpty()).IsFalse();
     }
 
     /// <summary>Counts expanded global and selected local tokens against the same per-glyph limit.</summary>

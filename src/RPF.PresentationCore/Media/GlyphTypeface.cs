@@ -21,10 +21,11 @@ namespace System.Windows.Media;
 /// Format 13 includes direct mappings for surrogate code points. Other mixed directories remain incomplete.
 /// Font collection validation covers the header and table ranges for the selected face.
 /// Error behavior for malformed collections is partially verified.
-/// Name-keyed CFF1 faces with 16 through 13107 units per em and an omitted or exact reciprocal
-/// diagonal font matrix support bounded Type 2 paths and metrics. Paint and stroke values are ignored.
-/// For the same matrix profile at 13108 through 16384 units per em, glyphs use table metrics and empty outlines.
-/// CFF1 metric and geometry requests reject unsupported profiles or charstring operators.
+/// Bounded name-keyed and CID-keyed CFF1 faces support Type 2 paths and metrics. The tested matrix
+/// profiles include omitted and exact reciprocal matrices, selected uniform Top DICT multiples, and
+/// selected per-Font DICT multiples at up to 4096 units per em. Paint and stroke values are ignored.
+/// Tested high-design-unit fallback faces use table metrics and empty outlines. Unsupported profiles
+/// or charstring operators are rejected, and other CFF matrix and CID behaviors remain incomplete.
 /// CFF2, other CFF collection profiles, style simulations, additional font sources and other WPF members remain incomplete.
 /// </remarks>
 [SuppressMessage("Design", "RCS1225:Make class sealed", Justification = "WPF exposes GlyphTypeface as a nonsealed class.")]

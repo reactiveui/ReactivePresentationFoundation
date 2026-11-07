@@ -261,7 +261,7 @@ internal sealed partial class OpenTypeCffFont
 
     /// <summary>Executes a Type 2 charstring without hinting and accumulates its control bounds.</summary>
     /// <param name="font">The immutable CFF table and its validated indexes.</param>
-    /// <param name="dictionary">The private settings and local subroutines selected for this glyph.</param>
+    /// <param name="dictionary">The dictionary settings selected for this glyph.</param>
     /// <param name="stack">The Type 2 operand stack.</param>
     /// <param name="transientValues">The transient storage shared by the glyph and its subroutines.</param>
     /// <param name="context">The optional geometry writer.</param>
@@ -1179,7 +1179,7 @@ internal sealed partial class OpenTypeCffFont
         /// <returns>The transformed point shared by geometry and metrics.</returns>
         private Point Include(Point point)
         {
-            if (font._designScale is not 1)
+            if (dictionary.DesignScale is not 1)
             {
                 point = new(TransformDesignValue(point.X), TransformDesignValue(point.Y));
             }
@@ -1196,7 +1196,7 @@ internal sealed partial class OpenTypeCffFont
         /// <returns>The transformed design-space value.</returns>
         private double TransformDesignValue(double value)
         {
-            var fixedValue = Math.Round(value * FractionScale * font._designScale, MidpointRounding.AwayFromZero);
+            var fixedValue = Math.Round(value * FractionScale * dictionary.DesignScale, MidpointRounding.AwayFromZero);
             return Math.Clamp(fixedValue, int.MinValue, int.MaxValue) / FractionScale;
         }
 

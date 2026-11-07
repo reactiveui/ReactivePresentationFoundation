@@ -60,23 +60,18 @@ internal sealed partial class OpenTypeCffFont
     /// <summary>The units per em from the OpenType head table.</summary>
     private readonly ushort _unitsPerEm;
 
-    /// <summary>The uniform scale from charstring coordinates to design units.</summary>
-    private readonly double _designScale;
-
     /// <summary>Initializes a new instance of the <see cref="OpenTypeCffFont"/> class.</summary>
     /// <param name="data">The immutable CFF1 table.</param>
     /// <param name="indexes">The indexes of glyph charstrings and global subroutines.</param>
     /// <param name="charset">The Top DICT charset selector and its bounded custom bytes, if present.</param>
     /// <param name="unitsPerEm">The units per em from the OpenType head table.</param>
-    /// <param name="designScale">The uniform scale from charstring coordinates to design units.</param>
-    /// <param name="glyphDictionary">The private settings and local subroutines for a name-keyed font.</param>
-    /// <param name="cidDictionaries">The per-glyph selection and private settings for a CID-keyed font.</param>
+    /// <param name="glyphDictionary">The glyph settings for a name-keyed font.</param>
+    /// <param name="cidDictionaries">The per-glyph selection and glyph settings for a CID-keyed font.</param>
     private OpenTypeCffFont(
         ReadOnlyMemory<byte> data,
         (Index CharStrings, Index GlobalSubroutines) indexes,
         (int Offset, ReadOnlyMemory<byte> CustomBytes) charset,
         ushort unitsPerEm,
-        double designScale,
         in GlyphDictionary glyphDictionary,
         CidDictionaries? cidDictionaries)
     {
@@ -88,7 +83,6 @@ internal sealed partial class OpenTypeCffFont
         _charsetOffset = charset.Offset;
         _customCharset = charset.CustomBytes;
         _unitsPerEm = unitsPerEm;
-        _designScale = designScale;
     }
 
     /// <summary>The CFF DICT operators relevant to the supported profile.</summary>
@@ -270,8 +264,15 @@ internal sealed partial class OpenTypeCffFont
         Require(charStrings.Count == metrics.GlyphCount, "CFF CharStrings count differs from maxp.");
         if (top.Cid.ArrayOffset != 0)
         {
-            var cidDictionaries = ReadCidDictionaries(bytes, offset, top.Cid, (top.CharStringsOffset, charStringsOffset), top.CharsetOffset, charStrings.Count);
-            return new(data, (charStrings, globalSubroutines), default, metrics.UnitsPerEm, top.DesignScale, default, cidDictionaries);
+            var cidDictionaries = ReadCidDictionaries(
+                bytes,
+                offset,
+                top.Cid,
+                (top.CharStringsOffset, charStringsOffset),
+                top.CharsetOffset,
+                metrics,
+                top.DesignScale);
+            return new(data, (charStrings, globalSubroutines), default, metrics.UnitsPerEm, default, cidDictionaries);
         }
 
         var privateDict = default(PrivateDictionary);
@@ -302,7 +303,7 @@ internal sealed partial class OpenTypeCffFont
                 (localOffset, localEnd),
                 (top.EncodingOffset, top.EncodingOffset + 1),
             ]);
-        return new(data, (charStrings, globalSubroutines), (top.CharsetOffset, customCharset), metrics.UnitsPerEm, top.DesignScale, new(localSubroutines, privateDict), null);
+        return new(data, (charStrings, globalSubroutines), (top.CharsetOffset, customCharset), metrics.UnitsPerEm, new(localSubroutines, privateDict, top.DesignScale ?? 1), null);
     }
 
     /// <summary>Checks the CFF version and returns the start of the Name INDEX.</summary>
@@ -331,8 +332,8 @@ internal sealed partial class OpenTypeCffFont
     /// <param name="dataLength">The CFF table length.</param>
     /// <param name="unitsPerEm">The units per em from the OpenType head table.</param>
     /// <param name="maximumSid">The highest valid string identifier in this CFF table.</param>
-    /// <returns>Offsets, lengths and the effective scale from the Top DICT.</returns>
-    private static (int CharStringsOffset, int PrivateOffset, int PrivateLength, double DesignScale, int CharsetOffset, int EncodingOffset, CidTopDictionary Cid) ReadTopDict(
+    /// <returns>Offsets, lengths and the scale of an explicit Top DICT FontMatrix, when present.</returns>
+    private static (int CharStringsOffset, int PrivateOffset, int PrivateLength, double? DesignScale, int CharsetOffset, int EncodingOffset, CidTopDictionary Cid) ReadTopDict(
         ReadOnlySpan<byte> data,
         int dataStart,
         int dataLength,
@@ -344,7 +345,7 @@ internal sealed partial class OpenTypeCffFont
         var charStringsOffset = 0;
         var privateOffset = 0;
         var privateLength = 0;
-        var designScale = 1D;
+        double? designScale = null;
         var charsetOffset = 0;
         int? encodingOffset = null;
         var cid = new CidTopDictionary(maximumSid);
@@ -825,7 +826,8 @@ internal sealed partial class OpenTypeCffFont
     /// <summary>The settings shared by a glyph and all of its subroutines.</summary>
     /// <param name="LocalSubroutines">The local subroutines INDEX.</param>
     /// <param name="Private">The Private DICT settings.</param>
-    private readonly record struct GlyphDictionary(Index LocalSubroutines, PrivateDictionary Private);
+    /// <param name="DesignScale">The uniform scale from charstring coordinates to design units.</param>
+    private readonly record struct GlyphDictionary(Index LocalSubroutines, PrivateDictionary Private, double DesignScale);
 
     /// <summary>Reads operand groups from a bounded DICT byte span.</summary>
     /// <param name="data">The complete DICT.</param>

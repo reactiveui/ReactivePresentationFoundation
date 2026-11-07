@@ -15,7 +15,7 @@ internal static partial class ControlledTrueTypeFont
     /// <param name="tableOverrides">Replacement CFF structures placed at the end of the table.</param>
     /// <param name="fontDictionaryCount">The number of entries in FDArray.</param>
     /// <param name="offsetOverrides">Alternate offsets for the second Private DICT or Local Subrs INDEX, or a structure collision.</param>
-    /// <param name="dictionaryOptions">Optional matrix, Encoding, or shared Private DICT or local subroutines.</param>
+    /// <param name="options">Optional Font DICT metadata, design scale, and control glyph settings.</param>
     /// <param name="localPadding">Extra tokens to execute inside the second local subroutine.</param>
     /// <returns>The checksum-adjusted OpenType face.</returns>
     internal static byte[] CreateCffCid(
@@ -24,13 +24,11 @@ internal static partial class ControlledTrueTypeFont
         (byte[]? Select, byte[]? Charset, byte[]? FontArray) tableOverrides = default,
         int fontDictionaryCount = 2,
         (int? Private, int? Subrs, bool PrivateOverlapsSelect, bool PrivateOverlapsLocal) offsetOverrides = default,
-        (byte[]? TopMatrix, byte[]? FontMatrix, bool IncludeEncoding, bool SharePrivate, bool ShareLocal) dictionaryOptions = default,
+        CidFontOptions? options = null,
         byte[]? localPadding = null)
     {
+        options ??= new();
         var identity = Guid.NewGuid().ToString("N");
-        var tables = CreateCffFaceTables(identity);
-        AddVerticalTables(tables);
-
         byte[] header = [1, 0, 4, 4];
         var names = CffIndex([Encoding.ASCII.GetBytes($"CidProbe{identity}")]);
         var strings = CffIndex([
@@ -48,8 +46,8 @@ internal static partial class ControlledTrueTypeFont
         byte[] arraySelect = [0, 1, 0, 1, 0, 1, 1, 0];
         var defaultSelect = useRanges ? rangeSelect : arraySelect;
         var select = tableOverrides.Select is null ? defaultSelect : [];
-        var charStrings = CffCidCharStrings(composite);
-        var (firstPrivate, secondPrivate, firstSubrs, secondSubrs) = CffCidPrivateData(offsetOverrides.Subrs, dictionaryOptions.ShareLocal, localPadding);
+        var (charStrings, firstPrivate, secondPrivate, firstSubrs, secondSubrs) = CreateCffCidGlyphData(composite, options, offsetOverrides.Subrs, localPadding);
+        var useSharedPrivate = options.SharePrivate && !options.SeparatePrivate;
 
         var charsetOffset = header.Length + names.Length + TopDictionary(0, 0, 0, 0).Length + strings.Length + globals.Length;
         var selectOffset = charsetOffset + charset.Length;
@@ -60,7 +58,7 @@ internal static partial class ControlledTrueTypeFont
         var trailingOffset = secondPrivateOffset + secondPrivate.Length + secondSubrs.Length;
         var secondLocation = CffCidSecondPrivateLocation(offsetOverrides, (selectOffset, firstPrivateOffset + firstPrivate.Length, secondPrivateOffset));
         var array = tableOverrides.FontArray is null ? FontDictionaries(firstPrivateOffset, secondLocation) : [];
-        tables[CffFixtureTableTag] = [
+        byte[] cff = [
             .. header, .. names, .. TopDictionary(
                 StructureOffset(charsetOffset, tableOverrides.Charset),
                 StructureOffset(selectOffset, tableOverrides.Select),
@@ -68,21 +66,58 @@ internal static partial class ControlledTrueTypeFont
                 StructureOffset(fontArrayOffset, tableOverrides.FontArray)), .. strings, .. globals,
             .. charset, .. select, .. charStrings, .. array, .. firstPrivate, .. firstSubrs, .. secondPrivate, .. secondSubrs,
             .. TrailingOverride()];
-        return WrapCff(tables);
+        return WrapCffCid(identity, cff, options.DesignUnits ?? UnitsPerEm);
 
         int StructureOffset(int standard, byte[]? replacement) => replacement is null ? standard : trailingOffset;
 
         byte[] TrailingOverride() => tableOverrides.Select ?? tableOverrides.Charset ?? tableOverrides.FontArray ?? [];
 
         byte[] TopDictionary(int charsetStart, int selectStart, int charStringsStart, int fontDictionariesStart) =>
-            CffCidTopDictionary(charsetStart, selectStart, charStringsStart, fontDictionariesStart, dictionaryOptions.TopMatrix ?? [], dictionaryOptions.IncludeEncoding);
+            CffCidTopDictionary(charsetStart, selectStart, charStringsStart, fontDictionariesStart, options.Matrices.Top ?? [], options.IncludeEncoding);
 
         byte[] FontDictionaries(int firstStart, int secondStart) =>
             CffCidFontDictionaries(
                 fontDictionaryCount,
                 (firstPrivate.Length, firstStart),
-                (secondPrivate.Length, dictionaryOptions.SharePrivate ? firstStart : secondStart),
-                dictionaryOptions.FontMatrix ?? []);
+                (useSharedPrivate ? firstPrivate.Length : secondPrivate.Length, useSharedPrivate ? firstStart : secondStart),
+                (options.Matrices.First ?? [], options.Matrices.Second ?? []));
+    }
+
+    /// <summary>Packages a CID CFF table with the fixture's shared SFNT tables.</summary>
+    /// <param name="identity">The face's unique identity.</param>
+    /// <param name="cff">The complete CFF table.</param>
+    /// <param name="designUnits">The head table's units per em.</param>
+    /// <returns>The checksum-adjusted OpenType face.</returns>
+    private static byte[] WrapCffCid(string identity, byte[] cff, int designUnits)
+    {
+        const uint headTag = 0x68656164;
+        const int unitsPerEmOffset = 18;
+        var tables = CreateCffFaceTables(identity);
+        U16(tables[headTag], unitsPerEmOffset, designUnits);
+        AddVerticalTables(tables);
+        tables[CffFixtureTableTag] = cff;
+        return WrapCff(tables);
+    }
+
+    /// <summary>Builds either the basic CID programs or fractional programs for matrix testing.</summary>
+    /// <param name="composite">Whether to replace glyph three with a four-operand endchar in the basic fixture.</param>
+    /// <param name="options">The fixture settings.</param>
+    /// <param name="subrsOffsetOverride">An invalid local offset for the second Private DICT.</param>
+    /// <param name="localPadding">Extra Type 2 tokens in the second local subroutine.</param>
+    /// <returns>The glyph programs, Private DICTs and local subroutines.</returns>
+    private static (byte[] CharStrings, byte[] First, byte[] Second, byte[] FirstSubrs, byte[] SecondSubrs) CreateCffCidGlyphData(
+        bool composite,
+        CidFontOptions options,
+        int? subrsOffsetOverride,
+        byte[]? localPadding)
+    {
+        var (first, second, firstSubrs, secondSubrs) = options.CoordinateFactors is { } factors
+            ? CffCidMatrixPrivateData(factors, options.SharePrivate)
+            : CffCidPrivateData(subrsOffsetOverride, options.ShareLocal, localPadding);
+        var charStrings = options.CoordinateFactors is { } glyphFactors
+            ? CffCidMatrixCharStrings(glyphFactors)
+            : CffCidCharStrings(composite);
+        return (charStrings, first, second, firstSubrs, secondSubrs);
     }
 
     /// <summary>Resolves the second Private DICT offset, optionally pointing into another CID structure.</summary>
@@ -165,14 +200,18 @@ internal static partial class ControlledTrueTypeFont
     /// <param name="count">The number of Font DICTs.</param>
     /// <param name="firstPrivate">The first Private DICT's location.</param>
     /// <param name="secondPrivate">The second Private DICT's location.</param>
-    /// <param name="matrix">The optional matrix for the second Font DICT.</param>
+    /// <param name="matrices">The optional matrices for the two Font DICTs.</param>
     /// <returns>The FDArray INDEX bytes.</returns>
-    private static byte[] CffCidFontDictionaries(int count, (int Length, int Start) firstPrivate, (int Length, int Start) secondPrivate, byte[] matrix)
+    private static byte[] CffCidFontDictionaries(
+        int count,
+        (int Length, int Start) firstPrivate,
+        (int Length, int Start) secondPrivate,
+        (byte[] First, byte[] Second) matrices)
     {
         const int firstFontNameSid = 393;
         const int secondFontNameSid = 394;
-        var first = FontDictionary(firstFontNameSid, firstPrivate, []);
-        var second = FontDictionary(secondFontNameSid, secondPrivate, matrix);
+        var first = FontDictionary(firstFontNameSid, firstPrivate, matrices.First);
+        var second = FontDictionary(secondFontNameSid, secondPrivate, matrices.Second);
         var dictionaries = new byte[count][];
         for (var index = 0; index < dictionaries.Length; index++)
         {
@@ -203,4 +242,21 @@ internal static partial class ControlledTrueTypeFont
         byte[] entries = [.. CffDictInteger(width), 20, .. CffDictInteger(nominal), 21, .. CffDictInteger(seed), 12, 19];
         return [.. entries, .. CffDictInteger(subrsOffsetOverride ?? (entries.Length + subrsEntryLength)), subrs];
     }
+
+    /// <summary>Optional settings for a controlled CID-keyed face.</summary>
+    /// <param name="Matrices">Optional FontMatrix bytes for the Top DICT and each Font DICT.</param>
+    /// <param name="IncludeEncoding">Whether to include an Encoding entry.</param>
+    /// <param name="SharePrivate">Whether the Font DICTs use the same untransformed Private data.</param>
+    /// <param name="SeparatePrivate">Whether to place the Private DICTs separately so they can be pretransformed independently.</param>
+    /// <param name="ShareLocal">Whether the Font DICTs reference the second Local Subrs INDEX.</param>
+    /// <param name="DesignUnits">The head table's design units, if different from the default.</param>
+    /// <param name="CoordinateFactors">Whether to use fractional glyph programs and how to pretransform their data.</param>
+    internal sealed record CidFontOptions(
+        (byte[]? Top, byte[]? First, byte[]? Second) Matrices = default,
+        bool IncludeEncoding = false,
+        bool SharePrivate = false,
+        bool SeparatePrivate = false,
+        bool ShareLocal = false,
+        int? DesignUnits = null,
+        (double First, double Second)? CoordinateFactors = null);
 }

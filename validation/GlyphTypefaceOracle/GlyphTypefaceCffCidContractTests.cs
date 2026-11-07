@@ -74,13 +74,64 @@ public sealed class GlyphTypefaceCffCidContractTests
     {
         const double halfScale = .5 / UnitsPerEm;
         var matrix = CffFontMatrix(halfScale, halfScale);
-        var font = CreateCffCid(useRanges: true, dictionaryOptions: (matrix, null, false, false, false));
+        var font = CreateCffCid(useRanges: true, options: new(Matrices: (matrix, null, null)));
         var face = collection ? CreateFace(WrapCffInCollection(font), "1") : CreateFace(font);
 
         for (ushort glyph = 0; glyph < ScaledGlyphs.Length; glyph++)
         {
             await AssertGlyph(face, glyph, ScaledGlyphs[glyph]);
         }
+    }
+
+    /// <summary>Scales each selected Font DICT's widths and drawing commands before rounding.</summary>
+    /// <param name="unitsPerEm">The head table's design units.</param>
+    /// <param name="firstFactor">The first Font DICT multiplier, or null to omit its matrix.</param>
+    /// <param name="secondFactor">The second Font DICT multiplier, or null to omit its matrix.</param>
+    /// <param name="useRanges">Whether FDSelect uses ranges.</param>
+    /// <param name="collection">Whether to select the second face of a mixed TTC.</param>
+    /// <param name="sharePrivate">Whether the two actual Font DICTs use the same Private DICT and local subroutine.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(16, .25, null, false, false, false)]
+    [Arguments(777, null, .5, true, true, false)]
+    [Arguments(1000, .75, 1.5, false, true, false)]
+    [Arguments(1000, 1, 4, true, false, false)]
+    [Arguments(2048, 2, .5, true, true, true)]
+    [Arguments(4096, .25, 1.5, false, false, true)]
+    public async Task FontDictionaryMatricesMatchPretransformedGlyphs(
+        int unitsPerEm,
+        double? firstFactor,
+        double? secondFactor,
+        bool useRanges,
+        bool collection,
+        bool sharePrivate)
+    {
+        var actualFont = CreateCffCid(
+            useRanges,
+            options: new(
+                Matrices: (null, Matrix(firstFactor), Matrix(secondFactor)),
+                SharePrivate: sharePrivate,
+                DesignUnits: unitsPerEm,
+                CoordinateFactors: (1, 1)));
+        var expectedFont = CreateCffCid(
+            useRanges,
+            options: new(
+                SharePrivate: sharePrivate,
+                SeparatePrivate: true,
+                DesignUnits: unitsPerEm,
+                CoordinateFactors: (firstFactor ?? 1, secondFactor ?? 1)));
+        var actual = collection ? CreateFace(WrapCffInCollection(actualFont), "1") : CreateFace(actualFont);
+        var expected = collection ? CreateFace(WrapCffInCollection(expectedFont), "1") : CreateFace(expectedFont);
+        const ushort visibleGlyph = 1;
+        await Assert.That(expected.GetGlyphOutline(visibleGlyph, unitsPerEm, 0).IsEmpty()).IsFalse();
+
+        for (ushort glyph = 0; glyph < GlyphCount; glyph++)
+        {
+            await AssertFontDictionaryMatrixGlyph(actual, expected, glyph, unitsPerEm);
+        }
+
+        byte[]? Matrix(double? factor) =>
+            factor is double value ? CffFontMatrix(value / unitsPerEm, value / unitsPerEm) : null;
     }
 
     /// <summary>Two Font DICTs can share a complete Private DICT or share only their local subroutines.</summary>
@@ -95,7 +146,7 @@ public sealed class GlyphTypefaceCffCidContractTests
         const ushort second = 2;
         const int firstAdvance = 500;
         const int firstRight = 380;
-        var font = CreateCffCid(useRanges: true, dictionaryOptions: (null, null, false, sharePrivate, !sharePrivate));
+        var font = CreateCffCid(useRanges: true, options: new(SharePrivate: sharePrivate, ShareLocal: !sharePrivate));
         var face = CreateFace(font);
 
         if (sharePrivate)
@@ -128,6 +179,39 @@ public sealed class GlyphTypefaceCffCidContractTests
 
         await AssertGlyph(face, compositeGlyph, fallback);
         await AssertGlyph(face, controlGlyph, Glyphs[controlGlyph]);
+    }
+
+    /// <summary>Compares outlines and all public per-glyph metrics against a matrix-free control face.</summary>
+    /// <param name="actual">The face with Font DICT matrices.</param>
+    /// <param name="expected">The face with pretransformed glyph data.</param>
+    /// <param name="glyph">The glyph index.</param>
+    /// <param name="unitsPerEm">The faces' head-table design units.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    private static async Task AssertFontDictionaryMatrixGlyph(GlyphTypeface actual, GlyphTypeface expected, ushort glyph, int unitsPerEm)
+    {
+        const double fractionalSize = 37.25;
+        const double subpixelSize = .125;
+        const double tinySize = .0001;
+        double[] sizes = [unitsPerEm, fractionalSize, subpixelSize, tinySize];
+        using (Assert.Multiple())
+        {
+            foreach (var size in sizes)
+            {
+                var actualPath = actual.GetGlyphOutline(glyph, size, 0);
+                var expectedPath = expected.GetGlyphOutline(glyph, size, 0);
+                await Assert.That(actualPath.ToString(CultureInfo.InvariantCulture))
+                    .IsEqualTo(expectedPath.ToString(CultureInfo.InvariantCulture)).Because($"Glyph {glyph} at em size {size}");
+            }
+
+            await Assert.That(actual.AdvanceWidths[glyph]).IsEqualTo(expected.AdvanceWidths[glyph]).Because($"Glyph {glyph}");
+            await Assert.That(actual.AdvanceHeights[glyph]).IsEqualTo(expected.AdvanceHeights[glyph]).Because($"Glyph {glyph}");
+            await Assert.That(actual.LeftSideBearings[glyph]).IsEqualTo(expected.LeftSideBearings[glyph]).Because($"Glyph {glyph}");
+            await Assert.That(actual.RightSideBearings[glyph]).IsEqualTo(expected.RightSideBearings[glyph]).Because($"Glyph {glyph}");
+            await Assert.That(actual.TopSideBearings[glyph]).IsEqualTo(expected.TopSideBearings[glyph]).Because($"Glyph {glyph}");
+            await Assert.That(actual.BottomSideBearings[glyph]).IsEqualTo(expected.BottomSideBearings[glyph]).Because($"Glyph {glyph}");
+            await Assert.That(actual.DistancesFromHorizontalBaselineToBlackBoxBottom[glyph])
+                .IsEqualTo(expected.DistancesFromHorizontalBaselineToBlackBoxBottom[glyph]).Because($"Glyph {glyph}");
+        }
     }
 
     /// <summary>Checks the exact path and all seven public metrics in design units.</summary>
