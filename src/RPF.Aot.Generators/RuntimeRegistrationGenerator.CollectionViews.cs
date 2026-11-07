@@ -86,17 +86,41 @@ public sealed partial class RuntimeRegistrationGenerator
         bool requireDefaultList,
         System.Threading.CancellationToken cancellationToken)
     {
-        var expression = UnwrapParentheses(input);
-        if (!IsDirectCollectionConstruction(expression) ||
-            model.GetTypeInfo(expression, cancellationToken).Type is not { } source ||
-            model.ClassifyConversion(expression, parameterType).IsUserDefined ||
-            (requireDefaultList && !IsDirectDefaultList(model.Compilation, source)))
+        var expression = FindStableCollectionConstruction(model, input, cancellationToken, out var boxed);
+        if (expression is null || model.GetTypeInfo(expression, cancellationToken).Type is not { } source ||
+            model.ClassifyConversion(input, parameterType).IsUserDefined)
+        {
+            return null;
+        }
+
+        source = CollectionRuntimeType(model, expression, source, boxed || model.ClassifyConversion(input, parameterType).IsBoxing, cancellationToken);
+
+        if (requireDefaultList && !IsDirectDefaultList(model.Compilation, source))
         {
             return null;
         }
 
         var items = CollectCollectionViewItems(model, source, expression, cancellationToken);
         return new(new(source, expression.GetLocation()), items);
+    }
+
+    /// <summary>Gets the actual source type after nullable boxing.</summary>
+    /// <param name="model">The semantic model.</param>
+    /// <param name="expression">The source construction.</param>
+    /// <param name="source">The constructed type.</param>
+    /// <param name="boxed">Whether a later conversion boxes the value.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The boxed runtime type or the original type.</returns>
+    private static ITypeSymbol CollectionRuntimeType(SemanticModel model, ExpressionSyntax expression, ITypeSymbol source, bool boxed, System.Threading.CancellationToken cancellationToken)
+    {
+        ExpressionSyntax contextualExpression = expression;
+        while (contextualExpression.Parent is ParenthesizedExpressionSyntax parenthesized)
+        {
+            contextualExpression = parenthesized;
+        }
+
+        return (boxed || model.GetConversion(contextualExpression, cancellationToken).IsBoxing) &&
+            source is INamedTypeSymbol nullable && nullable.OriginalDefinition.SpecialType == SpecialType.System_Nullable_T ? nullable.TypeArguments[0] : source;
     }
 
     /// <summary>Recognizes calls that could request the framework default view.</summary>

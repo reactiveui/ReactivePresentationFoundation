@@ -39,6 +39,8 @@ Extending that generator to direct default-view and collection-source inputs kep
 lines in this snapshot. The publish still failed without producing a dialog executable.
 Including direct binding and data-context list assignments likewise left 356 analysis-error lines in this
 snapshot; the full dialog publish still failed.
+Adding stable local-source and alias discovery to that snapshot also left 356 analysis-error lines; no dialog
+executable was produced.
 
 On the Fedora integrated source snapshot based on `98e62a882`, with the later schema generator changes overlaid and both
 `RPF.XamlSchemaDynamicCodeFallbackEnabled` and `RPF.XamlSchemaReflectionFallbackEnabled` set to false at publish time,

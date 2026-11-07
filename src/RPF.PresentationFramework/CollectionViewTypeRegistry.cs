@@ -15,7 +15,9 @@ namespace RPF;
 /// The source generator registers directly constructed sources passed to ListCollectionView and ordinary
 /// list sources passed to GetDefaultView or assigned to CollectionViewSource.Source, ItemsControl.ItemsSource,
 /// Binding.Source or framework DataContext properties, along with statically identifiable candidate item constructors.
-/// Other sources and runtime item types require explicit registration. Item property discovery uses its own metadata registrations.
+/// It can follow stable local initializers and aliases when their identity is provable. Reassignment, capture, reference
+/// escape, other sources and runtime item types can require explicit registration. Collection contents remain mutable,
+/// and item property discovery uses its own metadata registrations.
 /// </remarks>
 public static class CollectionViewTypeRegistry
 {

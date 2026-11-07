@@ -66,6 +66,32 @@ public sealed class CollectionViewTypeRegistryAotTests
         await Assert.That(CollectionViewTypeRegistry.ResolveItemConstructor(typeof(GeneratedContentContextItem))).IsNotNull();
     }
 
+    /// <summary>A stable local source and alias have generated AOT registrations.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task GeneratedLocalSourceRegistrationsWork()
+    {
+        var source = new List<GeneratedLocalItem>();
+        var alias = source;
+        _ = new ListCollectionView(alias);
+        await Assert.That(source.Count).IsEqualTo(0);
+        await Assert.That(CollectionViewTypeRegistry.ResolveGenericItemType(typeof(List<GeneratedLocalItem>))).IsEqualTo(typeof(GeneratedLocalItem));
+        await Assert.That(CollectionViewTypeRegistry.ResolveItemConstructor(typeof(GeneratedLocalItem))).IsNotNull();
+    }
+
+    /// <summary>A nullable value-type source registers the type produced by boxing.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task GeneratedNullableLocalRegistersBoxedSource()
+    {
+        var value = new NullableList?(default);
+        await Assert.That(value.HasValue).IsTrue();
+        IList source = value;
+        _ = new ListCollectionView(source);
+        await Assert.That(source.GetType()).IsEqualTo(typeof(NullableList));
+        await Assert.That(CollectionViewTypeRegistry.ResolveGenericItemType(source.GetType())).IsNull();
+    }
+
     /// <summary>Registered interfaces and constructors retain the exact inference results.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
@@ -171,6 +197,13 @@ public sealed class CollectionViewTypeRegistryAotTests
 
     /// <summary>An item discovered from a binding source assignment.</summary>
     public sealed class GeneratedBindingItem
+    {
+        /// <summary>Gets a marker property.</summary>
+        public string Name => string.Empty;
+    }
+
+    /// <summary>An item discovered through stable local aliases.</summary>
+    public sealed class GeneratedLocalItem
     {
         /// <summary>Gets a marker property.</summary>
         public string Name => string.Empty;

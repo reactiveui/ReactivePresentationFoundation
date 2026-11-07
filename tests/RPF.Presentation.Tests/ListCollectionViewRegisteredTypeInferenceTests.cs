@@ -99,6 +99,31 @@ public sealed class ListCollectionViewRegisteredTypeInferenceTests
         }
     }
 
+    /// <summary>A stable local and alias preserve their source metadata in registered-only mode.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task GeneratedStableLocalSourceCanAddNew()
+    {
+        var previous = CollectionViewTypeRegistry.ReflectionFallbackEnabled;
+        AppContext.SetSwitch(ReflectionSwitch, false);
+        try
+        {
+            var source = new List<GeneratedLocalItem>();
+            var alias = source;
+            var view = new ListCollectionView(alias);
+            await Assert.That(view.CanAddNew).IsTrue();
+            var added = view.AddNew();
+            await Assert.That(added).IsTypeOf<GeneratedLocalItem>();
+            view.CommitNew();
+            await Assert.That(source.Count).IsEqualTo(1);
+            await Assert.That(source[0]).IsSameReferenceAs(added);
+        }
+        finally
+        {
+            AppContext.SetSwitch(ReflectionSwitch, previous);
+        }
+    }
+
     /// <summary>Generated metadata follows boxing and numeric conversions for representative items.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
@@ -273,7 +298,7 @@ public sealed class ListCollectionViewRegisteredTypeInferenceTests
         AppContext.SetSwitch(ReflectionSwitch, false);
         try
         {
-            var source = new List<LateItem>();
+            var source = CreateLateSource();
             var view = new ListCollectionView(source);
             await Assert.That(() => view.CanAddNew).Throws<InvalidOperationException>();
             CollectionViewTypeRegistry.RegisterCollectionType(typeof(List<LateItem>));
@@ -369,6 +394,17 @@ public sealed class ListCollectionViewRegisteredTypeInferenceTests
         {
             AppContext.SetSwitch(ReflectionSwitch, previous);
         }
+    }
+
+    /// <summary>Creates a source whose runtime type is not discovered at the view call site.</summary>
+    /// <returns>An unregistered list.</returns>
+    private static List<LateItem> CreateLateSource() => new();
+
+    /// <summary>An item discovered through a stable local source.</summary>
+    public sealed class GeneratedLocalItem
+    {
+        /// <summary>Gets a marker property.</summary>
+        public string Name => string.Empty;
     }
 
     /// <summary>An item registered by the generated collection-view source.</summary>
