@@ -157,15 +157,26 @@ public sealed partial class FileDialogNativeTests
             return VerifyFocusedRootCleanup();
         }
 
-        if (Environment.GetEnvironmentVariable("RPF_ROOT_WATCH_FOCUSED_TESTS") == "1")
-        {
-            return VerifyFocusedRootWatch();
-        }
+        return Environment.GetEnvironmentVariable("RPF_ROOT_WATCH_FOCUSED_TESTS") == "1"
+            ? VerifyFocusedRootWatch()
+            : ExecuteRootProbeOrFolderScenarios();
+    }
 
-        return Environment.GetEnvironmentVariable("RPF_ROOT_PROBE_FOCUSED_TESTS") == "1"
+    /// <summary>Runs root discovery or the remaining folder scenarios.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    private static Task ExecuteRootProbeOrFolderScenarios()
+    {
+        return Environment.GetEnvironmentVariable("RPF_FOLDER_NULL_NAME_FOCUSED_TESTS") == "1"
+            ? VerifyNullFolderName()
+            : ExecuteRootProbeOrFolderSelection();
+    }
+
+    /// <summary>Runs root discovery or the folder selection scenarios.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    private static Task ExecuteRootProbeOrFolderSelection() =>
+        Environment.GetEnvironmentVariable("RPF_ROOT_PROBE_FOCUSED_TESTS") == "1"
             ? VerifyFocusedRootProbe()
             : ExecuteSelectedFolderScenarios();
-    }
 
     /// <summary>Runs the remaining focused folder scenarios or the complete native suite.</summary>
     /// <returns>The asynchronous assertions.</returns>
