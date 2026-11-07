@@ -66,6 +66,9 @@ internal sealed class OpenTypeFontData
     /// <summary>The lazily inspected TrueType glyph bounds.</summary>
     private readonly Lazy<OpenTypeFontGlyphBounds> _glyphBounds;
 
+    /// <summary>The lazily parsed standalone CFF1 outline source.</summary>
+    private readonly Lazy<OpenTypeCffFont?> _cffFont;
+
     /// <summary>The lazily interpreted decoration metrics.</summary>
     private readonly Lazy<OpenTypeFontDecorationMetrics> _decorationMetrics;
 
@@ -105,6 +108,7 @@ internal sealed class OpenTypeFontData
         _directoryOffset = directoryOffset;
         Metrics = metrics;
         _glyphBounds = new(CreateGlyphBounds);
+        _cffFont = new(CreateCffFont);
         _decorationMetrics = new(CreateDecorationMetrics);
         _lineMetrics = new(CreateLineMetrics);
         _symbol = new(ReadSymbol);
@@ -177,15 +181,27 @@ internal sealed class OpenTypeFontData
     /// <returns>The width in design units.</returns>
     internal int ReadGlyphWidth(ushort glyphIndex) => _glyphBounds.Value.GetWidth(glyphIndex);
 
-    /// <summary>Reads the minimum vertical coordinate of a TrueType glyph.</summary>
+    /// <summary>Reads the minimum vertical coordinate of a glyph.</summary>
     /// <param name="glyphIndex">The glyph index.</param>
     /// <returns>The minimum y coordinate in design units.</returns>
-    internal int ReadGlyphYMin(ushort glyphIndex) => _glyphBounds.Value.GetYMin(glyphIndex);
+    internal int ReadGlyphYMin(ushort glyphIndex) => ReadCffGlyphMetrics(glyphIndex)?.YMin ?? _glyphBounds.Value.GetYMin(glyphIndex);
 
-    /// <summary>Reads the vertical maximum from a retained TrueType glyph header.</summary>
+    /// <summary>Reads the vertical maximum of a glyph.</summary>
     /// <param name="glyphIndex">The glyph index.</param>
     /// <returns>The vertical maximum in design units, or zero when unavailable.</returns>
-    internal int ReadGlyphYMax(ushort glyphIndex) => _glyphBounds.Value.GetYMax(glyphIndex);
+    internal int ReadGlyphYMax(ushort glyphIndex) => ReadCffGlyphMetrics(glyphIndex)?.YMax ?? _glyphBounds.Value.GetYMax(glyphIndex);
+
+    /// <summary>Reads both vertical control bounds for one glyph.</summary>
+    /// <param name="glyphIndex">The glyph index.</param>
+    /// <returns>The vertical bounds in design units.</returns>
+    internal (int Minimum, int Maximum) ReadGlyphYBounds(ushort glyphIndex) => ReadCffGlyphMetrics(glyphIndex) is { } cff
+        ? (cff.YMin, cff.YMax)
+        : (_glyphBounds.Value.GetYMin(glyphIndex), _glyphBounds.Value.GetYMax(glyphIndex));
+
+    /// <summary>Reads a Type 2 glyph's design metrics when this face has CFF1 outlines.</summary>
+    /// <param name="glyphIndex">The glyph index.</param>
+    /// <returns>The CFF1 metrics, or null for another outline format.</returns>
+    internal OpenTypeCffFont.GlyphMetrics? ReadCffGlyphMetrics(ushort glyphIndex) => _cffFont.Value?.ReadGlyphMetrics(glyphIndex);
 
     /// <summary>Inspects naming records without selecting platform cultures or fallback names.</summary>
     /// <param name="maximumDecodedCharacters">The positive budget in total decoded UTF-16 code units.</param>
@@ -239,7 +255,8 @@ internal sealed class OpenTypeFontData
     /// <param name="renderingEmSize">The positive, finite rendering size in device-independent units.</param>
     /// <returns>The frozen glyph geometry.</returns>
     internal StreamGeometry ReadGlyphGeometry(int glyphId, float renderingEmSize) =>
-        OpenTypeGlyphGeometry.Read(_bytes, glyphId, renderingEmSize, GlyphGeometryReadLimits, GlyphGeometryExpansionLimits, _directoryOffset);
+        _cffFont.Value?.ReadGlyphGeometry(glyphId, renderingEmSize)
+        ?? OpenTypeGlyphGeometry.Read(_bytes, glyphId, renderingEmSize, GlyphGeometryReadLimits, GlyphGeometryExpansionLimits, _directoryOffset);
 
     /// <summary>Reads the embedding flags from the selected OS/2 table.</summary>
     /// <param name="bytes">The complete font bytes.</param>
@@ -258,6 +275,10 @@ internal sealed class OpenTypeFontData
     /// <summary>Creates the glyph bounds reader only when a caller requests glyph widths.</summary>
     /// <returns>The reader over the retained font snapshot.</returns>
     private OpenTypeFontGlyphBounds CreateGlyphBounds() => OpenTypeFontGlyphBounds.Create(_bytes, Metrics.GlyphCount, _directoryOffset);
+
+    /// <summary>Creates the CFF1 reader only when outlines or dependent metrics are requested.</summary>
+    /// <returns>The parsed CFF1 font, or null for another format.</returns>
+    private OpenTypeCffFont? CreateCffFont() => OpenTypeCffFont.TryCreate(_bytes, Metrics, _directoryOffset);
 
     /// <summary>Reads the optional WPF-style vertical metrics.</summary>
     /// <returns>The explicit metrics, or null for synthesized metrics.</returns>

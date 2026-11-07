@@ -21,7 +21,10 @@ namespace System.Windows.Media;
 /// Format 13 includes direct mappings for surrogate code points. Other mixed directories remain incomplete.
 /// TrueType collection validation covers the header and table ranges for the selected face.
 /// Error behavior for malformed collections is partially verified.
-/// CFF collection faces, style simulations, additional font sources and other WPF members remain incomplete.
+/// Standalone name-keyed CFF1 faces with a 1000-unit em, default font matrix, zero paint type
+/// and zero stroke width support bounded unhinted Type 2 paths and charstring-derived metrics.
+/// CFF1 metric and geometry requests reject unsupported profiles or charstring operators.
+/// CFF2, CFF collection faces, style simulations, additional font sources and other WPF members remain incomplete.
 /// </remarks>
 [SuppressMessage("Design", "RCS1225:Make class sealed", Justification = "WPF exposes GlyphTypeface as a nonsealed class.")]
 public class GlyphTypeface : ISupportInitialize
@@ -321,8 +324,8 @@ public class GlyphTypeface : ISupportInitialize
     /// RPF supports TrueType outlines with signed-word coordinates and a subset of
     /// composite glyphs. Individual transform products are rounded to 1/64 design unit at
     /// each component edge. Decoding and expansion use bounded glyph,
-    /// point, contour, instruction, segment and component budgets. CFF outlines and style
-    /// simulations are unavailable.
+    /// point, contour, instruction, segment and component budgets. Supported CFF1 charstrings use
+    /// independent operand, subroutine, token and segment budgets.
     /// </remarks>
 #pragma warning disable CS3021 // Preserve WPF's CLSCompliant(false) metadata on this public method.
     [CLSCompliant(false)]
@@ -392,14 +395,13 @@ public class GlyphTypeface : ISupportInitialize
     private static (int Advance, int Origin, int Bottom) GetVerticalGlyphMetrics(OpenTypeFontData font, ushort glyphIndex)
     {
         var vertical = font.VerticalMetrics;
-        var minimumY = font.ReadGlyphYMin(glyphIndex);
         if (vertical is null)
         {
             var fallback = font.VerticalFallback;
-            return (fallback.Ascent + fallback.Descent, fallback.Ascent, unchecked((short)(fallback.Descent + minimumY)));
+            return (fallback.Ascent + fallback.Descent, fallback.Ascent, unchecked((short)(fallback.Descent + font.ReadGlyphYMin(glyphIndex))));
         }
 
-        var maximumY = font.ReadGlyphYMax(glyphIndex);
+        var (minimumY, maximumY) = font.ReadGlyphYBounds(glyphIndex);
         var advance = vertical.GetAdvanceHeight(glyphIndex);
         var top = vertical.GetTopSideBearing(glyphIndex);
         var origin = unchecked((short)(top + maximumY));
@@ -530,9 +532,10 @@ public class GlyphTypeface : ISupportInitialize
     /// <returns>The advance in em units.</returns>
     private double GetAdvanceWidth(ushort glyphIndex)
     {
-        var metrics = Font.Metrics;
+        var font = Font;
+        var metrics = font.Metrics;
         CheckGlyphIndex(glyphIndex, metrics.GlyphCount);
-        return (double)metrics.GetAdvanceWidth(glyphIndex) / metrics.UnitsPerEm;
+        return (double)(font.ReadCffGlyphMetrics(glyphIndex)?.Advance ?? metrics.GetAdvanceWidth(glyphIndex)) / metrics.UnitsPerEm;
     }
 
     /// <summary>Gets a normalized left side bearing for a glyph.</summary>
@@ -540,12 +543,13 @@ public class GlyphTypeface : ISupportInitialize
     /// <returns>The bearing in em units.</returns>
     private double GetLeftSideBearing(ushort glyphIndex)
     {
-        var metrics = Font.Metrics;
+        var font = Font;
+        var metrics = font.Metrics;
         CheckGlyphIndex(glyphIndex, metrics.GlyphCount);
-        return (double)metrics.GetLeftSideBearing(glyphIndex) / metrics.UnitsPerEm;
+        return (double)(font.ReadCffGlyphMetrics(glyphIndex)?.XMin ?? metrics.GetLeftSideBearing(glyphIndex)) / metrics.UnitsPerEm;
     }
 
-    /// <summary>Gets a normalized right side bearing for a TrueType glyph.</summary>
+    /// <summary>Gets a normalized right side bearing for a glyph.</summary>
     /// <param name="glyphIndex">The glyph index.</param>
     /// <returns>The bearing in em units.</returns>
     private double GetRightSideBearing(ushort glyphIndex)
@@ -553,7 +557,10 @@ public class GlyphTypeface : ISupportInitialize
         var font = Font;
         var metrics = font.Metrics;
         CheckGlyphIndex(glyphIndex, metrics.GlyphCount);
-        return (double)(metrics.GetAdvanceWidth(glyphIndex) - metrics.GetLeftSideBearing(glyphIndex) - font.ReadGlyphWidth(glyphIndex)) / metrics.UnitsPerEm;
+        var bearing = font.ReadCffGlyphMetrics(glyphIndex) is { } cff
+            ? unchecked((short)(cff.Advance - cff.XMax))
+            : metrics.GetAdvanceWidth(glyphIndex) - metrics.GetLeftSideBearing(glyphIndex) - font.ReadGlyphWidth(glyphIndex);
+        return (double)bearing / metrics.UnitsPerEm;
     }
 
     /// <summary>Gets a glyph's normalized vertical advance.</summary>
@@ -593,7 +600,7 @@ public class GlyphTypeface : ISupportInitialize
         return (double)GetVerticalGlyphMetrics(font, glyphIndex).Bottom / font.Metrics.UnitsPerEm;
     }
 
-    /// <summary>Gets a TrueType glyph's normalized distance below the horizontal baseline.</summary>
+    /// <summary>Gets a glyph's normalized distance below the horizontal baseline.</summary>
     /// <param name="glyphIndex">The glyph index.</param>
     /// <returns>The signed distance in em units.</returns>
     private double GetDistanceFromHorizontalBaselineToBlackBoxBottom(ushort glyphIndex)

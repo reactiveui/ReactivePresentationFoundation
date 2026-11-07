@@ -1,0 +1,362 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+
+using System.Globalization;
+using System.IO;
+using System.Windows;
+using System.Windows.Media;
+using static RPF.FontOracle.ControlledTrueTypeFont;
+
+namespace RPF.FontOracle;
+
+/// <summary>Exercises the public metrics and outline of standalone CFF1 faces.</summary>
+public sealed class GlyphTypefaceCffContractTests
+{
+    /// <summary>The independently selected fixture glyph.</summary>
+    private const ushort TestGlyph = 1;
+
+    /// <summary>The Type 2 operand encoding of zero.</summary>
+    private const int Zero = 139;
+
+    /// <summary>The Type 2 endchar operator.</summary>
+    private const int EndChar = 14;
+
+    /// <summary>The Type 2 rmoveto operator.</summary>
+    private const int RelativeMove = 21;
+
+    /// <summary>The Type 2 rlineto operator.</summary>
+    private const int RelativeLine = 5;
+
+    /// <summary>The Type 2 operand encoding of 50.</summary>
+    private const int EncodedFifty = 189;
+
+    /// <summary>The Type 2 operand encoding of 100.</summary>
+    private const int EncodedHundred = 239;
+
+    /// <summary>The width delta that exercises half-up rounding.</summary>
+    private const double HalfWidthDelta = 42.5;
+
+    /// <summary>Widths and bearings come from the charstring and its complete control envelope.</summary>
+    /// <param name="hasVerticalMetrics">Whether vertical metrics are independently supplied.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task MetricsUseCharStringWidthAndControlEnvelope(bool hasVerticalMetrics)
+    {
+        const double advance = 0.45;
+        const double left = 0.05;
+        const double right = 0.298;
+        const double topWithVerticalMetrics = 0.1;
+        const double topWithoutVerticalMetrics = 0.689;
+        const double bottomWithVerticalMetrics = 0.778;
+        const double bottomWithoutVerticalMetrics = 0.189;
+        const double baselineToBottom = 0.011;
+        var face = CreateFace(CreateCff(MixedOutline(), verticalMetrics: hasVerticalMetrics));
+
+        await Assert.That(face.AdvanceWidths[TestGlyph]).IsEqualTo(advance);
+        await Assert.That(face.LeftSideBearings[TestGlyph]).IsEqualTo(left);
+        await Assert.That(face.RightSideBearings[TestGlyph]).IsEqualTo(right);
+        await Assert.That(face.AdvanceHeights[TestGlyph]).IsEqualTo(1D);
+        await Assert.That(face.TopSideBearings[TestGlyph]).IsEqualTo(hasVerticalMetrics ? topWithVerticalMetrics : topWithoutVerticalMetrics);
+        await Assert.That(face.BottomSideBearings[TestGlyph]).IsEqualTo(hasVerticalMetrics ? bottomWithVerticalMetrics : bottomWithoutVerticalMetrics);
+        await Assert.That(face.DistancesFromHorizontalBaselineToBlackBoxBottom[TestGlyph]).IsEqualTo(baselineToBottom);
+    }
+
+    /// <summary>Outline commands preserve fractional points, native segment shape and fresh mutable geometry.</summary>
+    /// <param name="size">The requested rendering em size.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(1000D)]
+    [Arguments(11.003D)]
+    [Arguments(64.013D)]
+    [Arguments(17000.325D)]
+    [Arguments(0.1D)]
+    public async Task OutlinePreservesFractionalCubicAndClosingLines(double size)
+    {
+        const float startX = 50.25F;
+        const float startY = -10.5F;
+        const float controlY = -110.75F;
+        const float curveEndX = 151.5F;
+        const float firstLineEndX = 101.25F;
+        const float firstLineEndY = 10.25F;
+        const int mixedSegments = 2;
+        const int lineEndpoints = 2;
+        var face = CreateFace(CreateCff(MixedOutline()));
+        var path = (await Assert.That(face.GetGlyphOutline(TestGlyph, size, double.NaN)).IsTypeOf<PathGeometry>())!;
+        var scale = (float)size / UnitsPerEm;
+        Point Scaled(float x, float y) => new(x * scale, y * scale);
+
+        await Assert.That(path.IsFrozen).IsFalse();
+        await Assert.That(path.FillRule).IsEqualTo(FillRule.Nonzero);
+        await Assert.That(path.Figures.Count).IsEqualTo(1);
+        var figure = path.Figures[0];
+        await Assert.That(figure.IsClosed).IsTrue();
+        await Assert.That(figure.IsFilled).IsTrue();
+        await Assert.That(figure.StartPoint).IsEqualTo(Scaled(startX, startY));
+        await Assert.That(figure.Segments.Count).IsEqualTo(mixedSegments);
+
+        var curve = (await Assert.That(figure.Segments[0]).IsTypeOf<BezierSegment>())!;
+        await Assert.That(curve.Point1).IsEqualTo(Scaled(startX, controlY));
+        await Assert.That(curve.Point2).IsEqualTo(Scaled(curveEndX, controlY));
+        await Assert.That(curve.Point3).IsEqualTo(Scaled(curveEndX, startY));
+        await Assert.That(curve.IsStroked).IsTrue();
+        await Assert.That(curve.IsSmoothJoin).IsFalse();
+        var lines = (await Assert.That(figure.Segments[1]).IsTypeOf<PolyLineSegment>())!;
+        await Assert.That(lines.Points.Count).IsEqualTo(lineEndpoints);
+        await Assert.That(lines.Points[0]).IsEqualTo(Scaled(firstLineEndX, firstLineEndY));
+        await Assert.That(lines.Points[1]).IsEqualTo(figure.StartPoint);
+        await Assert.That(lines.IsStroked).IsTrue();
+        await Assert.That(lines.IsSmoothJoin).IsFalse();
+
+        lines.Points.Clear();
+        var fresh = (await Assert.That(face.GetGlyphOutline(TestGlyph, size, double.PositiveInfinity)).IsTypeOf<PathGeometry>())!;
+        await Assert.That(ReferenceEquals(path, fresh)).IsFalse();
+        var freshLines = (await Assert.That(fresh.Figures[0].Segments[1]).IsTypeOf<PolyLineSegment>())!;
+        await Assert.That(freshLines.Points.Count).IsEqualTo(lineEndpoints);
+    }
+
+    /// <summary>Metrics for empty glyphs retain their default width or a rounded nominal-width delta.</summary>
+    /// <param name="explicitWidth">Whether endchar supplies a width delta.</param>
+    /// <param name="advance">The expected rounded charstring width in design units.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(false, 500)]
+    [Arguments(true, 443)]
+    public async Task EmptyOutlineRetainsPrivateDefaultOrExplicitWidth(bool explicitWidth, int advance)
+    {
+        byte[] program = explicitWidth ? [.. CffFixed(HalfWidthDelta), EndChar] : [EndChar];
+        var face = CreateFace(CreateCff(program, Widths()));
+        var path = (await Assert.That(face.GetGlyphOutline(TestGlyph, UnitsPerEm, 0)).IsTypeOf<PathGeometry>())!;
+        var missing = (await Assert.That(face.GetGlyphOutline(ushort.MaxValue, UnitsPerEm, 0)).IsTypeOf<PathGeometry>())!;
+
+        await Assert.That(path.Figures.Count).IsEqualTo(0);
+        await Assert.That(path.Bounds.IsEmpty).IsTrue();
+        await Assert.That(path.FillRule).IsEqualTo(FillRule.Nonzero);
+        await Assert.That(missing.Figures.Count).IsEqualTo(0);
+        await Assert.That(ReferenceEquals(path, missing)).IsFalse();
+        await Assert.That(face.AdvanceWidths[TestGlyph]).IsEqualTo((double)advance / UnitsPerEm);
+        await Assert.That(face.LeftSideBearings[TestGlyph]).IsEqualTo(0D);
+        await Assert.That(face.RightSideBearings[TestGlyph]).IsEqualTo((double)advance / UnitsPerEm);
+    }
+
+    /// <summary>Fractional Private DICT widths are parsed before the Type 2 width is rounded.</summary>
+    /// <param name="explicitWidth">Whether endchar supplies a width delta.</param>
+    /// <param name="advance">The expected rounded charstring width in design units.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(false, 501)]
+    [Arguments(true, 443)]
+    public async Task MetricsRoundFractionalPrivateWidthsAfterAddingDelta(bool explicitWidth, int advance)
+    {
+        const double widthDelta = 42.25;
+        byte[] privateDictionary = [30, 0x50, 0x0A, 0x75, 0xFF, 20, 30, 0x40, 0x0A, 0x25, 0xFF, 21];
+        byte[] program = explicitWidth ? [.. CffFixed(widthDelta), EndChar] : [EndChar];
+        var face = CreateFace(CreateCff(program, privateDictionary));
+
+        await Assert.That(face.AdvanceWidths[TestGlyph]).IsEqualTo((double)advance / UnitsPerEm);
+    }
+
+    /// <summary>Normalization uses division and an explicitly drawn zero-length line survives.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task MetricsDivideDirectlyAndOutlineRetainsZeroLengthLine()
+    {
+        const double advance = 18;
+        const double coordinate = 9;
+        var face = CreateFace(CreateCff([.. CffFixed(advance), .. CffFixed(coordinate), .. CffFixed(-coordinate), RelativeMove, Zero, Zero, RelativeLine, EndChar]));
+        var path = (await Assert.That(face.GetGlyphOutline(TestGlyph, UnitsPerEm, 0)).IsTypeOf<PathGeometry>())!;
+        var figure = path.Figures[0];
+        var line = (await Assert.That(figure.Segments[0]).IsTypeOf<LineSegment>())!;
+
+        await Assert.That(figure.StartPoint).IsEqualTo(new(coordinate, coordinate));
+        await Assert.That(line.Point).IsEqualTo(figure.StartPoint);
+        await Assert.That(face.AdvanceWidths[TestGlyph]).IsEqualTo(advance / UnitsPerEm);
+        await Assert.That(face.LeftSideBearings[TestGlyph]).IsEqualTo(coordinate / UnitsPerEm);
+        await Assert.That(face.RightSideBearings[TestGlyph]).IsEqualTo(coordinate / UnitsPerEm);
+        await Assert.That(face.DistancesFromHorizontalBaselineToBlackBoxBottom[TestGlyph]).IsEqualTo(coordinate / UnitsPerEm);
+    }
+
+    /// <summary>Subroutine calls preserve operands, hint state and consecutive segment grouping.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task OutlineSharesOperandsAcrossSubroutinesAndSkipsBothMultiByteMasks()
+    {
+        const double advance = 0.443;
+        const double left = 0.05;
+        const double right = 0.293;
+        const int startX = 50;
+        const int endX = 150;
+        const int endY = -100;
+        const int lineEndpoints = 2;
+        const int hstemhm = 18;
+        const int cntrmask = 20;
+        const int hintmask = 19;
+        const int firstSubroutine = 32; // Type 2 encoding of -107.
+        const int callsubr = 10;
+        const int callgsubr = 29;
+        const int returnOperator = 11;
+        byte[] program =
+        [
+            .. CffFixed(HalfWidthDelta),
+            Zero, 149, 149, 149, 149, 149, 149, 149, hstemhm,
+            Zero, 149, 149, 149, 149, 149, 149, 149, 149, 149, cntrmask, 0xAA, 0x80,
+            hintmask, 0x55, 0x00,
+            EncodedFifty, Zero, RelativeMove,
+            EncodedHundred, Zero, firstSubroutine, callsubr,
+            Zero, EncodedHundred, firstSubroutine, callgsubr,
+            EndChar,
+        ];
+        var face = CreateFace(CreateCff(program, Widths(), [[RelativeLine, returnOperator]], [[firstSubroutine, callsubr, returnOperator]]));
+        var path = (await Assert.That(face.GetGlyphOutline(TestGlyph, UnitsPerEm, 0)).IsTypeOf<PathGeometry>())!;
+        var figure = path.Figures[0];
+
+        await Assert.That(face.AdvanceWidths[TestGlyph]).IsEqualTo(advance);
+        await Assert.That(face.LeftSideBearings[TestGlyph]).IsEqualTo(left);
+        await Assert.That(face.RightSideBearings[TestGlyph]).IsEqualTo(right);
+        await Assert.That(figure.StartPoint).IsEqualTo(new(startX, 0));
+        await Assert.That(figure.Segments.Count).IsEqualTo(1);
+        var lines = (await Assert.That(figure.Segments[0]).IsTypeOf<PolyLineSegment>())!;
+        await Assert.That(lines.Points.Count).IsEqualTo(lineEndpoints);
+        await Assert.That(lines.Points[0]).IsEqualTo(new(endX, 0));
+        await Assert.That(lines.Points[1]).IsEqualTo(new(endX, endY));
+    }
+
+    /// <summary>A move-only contour contributes no figure or bounds but does change the relative origin.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task OutlineOmitsMoveOnlyContoursAndPreservesNextRelativeOrigin()
+    {
+        const double startX = 200;
+        const double startY = -200;
+        const int lineLength = 100;
+        var face = CreateFace(CreateCff([EncodedHundred, EncodedHundred, RelativeMove, EncodedHundred, EncodedHundred, RelativeMove, EncodedHundred, Zero, RelativeLine, EndChar]));
+        var path = (await Assert.That(face.GetGlyphOutline(TestGlyph, UnitsPerEm, 0)).IsTypeOf<PathGeometry>())!;
+
+        await Assert.That(path.Figures.Count).IsEqualTo(1);
+        await Assert.That(path.Figures[0].StartPoint).IsEqualTo(new(startX, startY));
+        await Assert.That(path.Bounds).IsEqualTo(new(startX, startY, lineLength, 0));
+        await Assert.That(face.LeftSideBearings[TestGlyph]).IsEqualTo(startX / UnitsPerEm);
+    }
+
+    /// <summary>Compact and flex operators draw the same curves as explicit relative commands.</summary>
+    /// <param name="operatorName">The Type 2 operator under test.</param>
+    /// <param name="compactHex">The compact Type 2 program after the initial move.</param>
+    /// <param name="explicitHex">The equivalent explicit relative program.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments("vvcurveto", "959FA9B3BD1A", "959FA9B38BBD08")]
+    [Arguments("hhcurveto", "959FA9B3BD1B", "9F95A9B3BD8B08")]
+    [Arguments("hvcurveto", "9FA9B3BDC7D1DBE5EF1F", "9F8BA9B38BBD8BC7D1DBE5EF08")]
+    [Arguments("vhcurveto", "9FA9B3BDC7D1DBE5EF1E", "8B9FA9B3BD8BC78BD1DBEFE508")]
+    [Arguments("rcurveline", "959FA9B38BBDB3C718", "959FA9B38BBD08B3C705")]
+    [Arguments("rlinecurve", "B3C7959FA9B38BBD19", "B3C705959FA9B38BBD08")]
+    [Arguments("hflex", "959F8CA9B3BDC70C22", "958B9F8CA98BB38BBD8AC78B08")]
+    [Arguments("flex", "958B9F8CA98BB38BBD8AC78BBD0C23", "958B9F8CA98BB38BBD8AC78B08")]
+    [Arguments("hflex1", "958D9F8EA9B3BD89C70C24", "958D9F8EA98BB38BBD89C78808")]
+    [Arguments("flex1 x", "958D9F8EA98FB390BD91C70C25", "958D9F8EA98FB390BD91C77708")]
+    [Arguments("flex1 y", "8D958E9F8FA990B391BDC70C25", "8D958E9F8FA990B391BD77C708")]
+    public async Task CompactCurveOperatorsMatchExplicitRelativeCommands(string operatorName, string compactHex, string explicitHex)
+    {
+        var compact = CreateFace(CreateCff([EncodedFifty, Zero, RelativeMove, .. Convert.FromHexString(compactHex), EndChar]));
+        var expanded = CreateFace(CreateCff([EncodedFifty, Zero, RelativeMove, .. Convert.FromHexString(explicitHex), EndChar]));
+        var compactPath = compact.GetGlyphOutline(TestGlyph, UnitsPerEm, 0);
+        var expandedPath = expanded.GetGlyphOutline(TestGlyph, UnitsPerEm, 0);
+
+        await Assert.That(compactPath.ToString(CultureInfo.InvariantCulture))
+            .IsEqualTo(expandedPath.ToString(CultureInfo.InvariantCulture))
+            .Because(operatorName);
+        await Assert.That(compact.LeftSideBearings[TestGlyph]).IsEqualTo(expanded.LeftSideBearings[TestGlyph]);
+        await Assert.That(compact.RightSideBearings[TestGlyph]).IsEqualTo(expanded.RightSideBearings[TestGlyph]);
+        await Assert.That(compact.TopSideBearings[TestGlyph]).IsEqualTo(expanded.TopSideBearings[TestGlyph]);
+    }
+
+    /// <summary>An accepted tiny scale retains a visible line and canonical positive zero on both axes.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task OutlineAtMinimumNormalScalePreservesPositiveZeroCoordinates()
+    {
+        const int scaleExponent = -126;
+        const float lineLength = 100;
+        var scale = MathF.ScaleB(1, scaleExponent);
+        var face = CreateFace(CreateCff([Zero, Zero, RelativeMove, EncodedHundred, Zero, RelativeLine, EndChar]));
+        var path = (await Assert.That(face.GetGlyphOutline(TestGlyph, scale * UnitsPerEm, 0)).IsTypeOf<PathGeometry>())!;
+        var figure = path.Figures[0];
+        var line = (await Assert.That(figure.Segments[0]).IsTypeOf<LineSegment>())!;
+
+        await Assert.That(BitConverter.DoubleToInt64Bits(figure.StartPoint.X)).IsEqualTo(0L);
+        await Assert.That(BitConverter.DoubleToInt64Bits(figure.StartPoint.Y)).IsEqualTo(0L);
+        await Assert.That(BitConverter.DoubleToInt64Bits(line.Point.Y)).IsEqualTo(0L);
+        await Assert.That(line.Point.X).IsEqualTo((double)(lineLength * scale));
+    }
+
+    /// <summary>The Private DICT real is rounded to native fixed precision before the glyph width is rounded.</summary>
+    /// <param name="dictHex">The Private DICT width and operator.</param>
+    /// <param name="glyphHex">The complete charstring.</param>
+    /// <param name="advance">The WPF design-unit advance.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments("1E500A49999F14", "0E", 501)] // defaultWidthX 500.49999
+    [Arguments("1E500A499984FF15", "FF000000010E", 500)] // nominalWidthX 500.499984 + 1/65536
+    [Arguments("1EE0A5000076FF15", "8C0E", 0)] // nominalWidthX -0.5000076 + 1.0
+    public async Task MetricsUseNativeFixedPrecisionForPrivateRealWidths(string dictHex, string glyphHex, int advance)
+    {
+        var face = CreateFace(CreateCff(Convert.FromHexString(glyphHex), Convert.FromHexString(dictHex)));
+
+        await Assert.That(face.AdvanceWidths[TestGlyph]).IsEqualTo((double)advance / UnitsPerEm);
+    }
+
+    /// <summary>The right bearing narrows to a signed design word after subtracting the maximum X coordinate.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task MetricsNarrowLargeRightBearingToSignedWord()
+    {
+        const double left = -32.76;
+        const double right = -31.777;
+        var face = CreateFace(CreateCff(Convert.FromHexString("FA7C1C80088B158C8B050E"))); // Width 1000, move (-32760, 0), line (+1, 0).
+
+        await Assert.That(face.AdvanceWidths[TestGlyph]).IsEqualTo(1D);
+        await Assert.That(face.LeftSideBearings[TestGlyph]).IsEqualTo(left);
+        await Assert.That(face.RightSideBearings[TestGlyph]).IsEqualTo(right);
+    }
+
+    /// <summary>Valid optional metadata preserves the glyph's advance and unhinted outline.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task OutlineAcceptsExplicitDefaultMatrixAndHintMetadata()
+    {
+        // CharstringType 2, default FontMatrix, FontBBox [0 0 300 300], and isFixedPitch false.
+        var top = Convert.FromHexString("8D0C061E0A001F8B8B1E0A001F8B8B0C078B8BF7C0F7C0058B0C01");
+
+        // BlueValues [0 20] and StemSnapH [20 30], each delta-encoded.
+        var privateDictionary = Convert.FromHexString("8B9F069F950C0C");
+        var face = CreateFace(CreateCff(MixedOutline(), privateDictionary, topDictionary: top));
+        var control = CreateFace(CreateCff(MixedOutline()));
+
+        await Assert.That(face.AdvanceWidths[TestGlyph]).IsEqualTo(control.AdvanceWidths[TestGlyph]);
+        await Assert.That(face.RightSideBearings[TestGlyph]).IsEqualTo(control.RightSideBearings[TestGlyph]);
+        await Assert.That(face.GetGlyphOutline(TestGlyph, UnitsPerEm, 0).ToString(CultureInfo.InvariantCulture))
+            .IsEqualTo(control.GetGlyphOutline(TestGlyph, UnitsPerEm, 0).ToString(CultureInfo.InvariantCulture));
+    }
+
+    /// <summary>Creates an isolated font file that remains available to the native font cache.</summary>
+    /// <param name="font">The complete SFNT bytes.</param>
+    /// <returns>The initialized glyph face.</returns>
+    internal static GlyphTypeface CreateFace(byte[] font)
+    {
+        var directory = Directory.CreateTempSubdirectory("rpf-cff-contract-");
+        var path = Path.Combine(directory.FullName, "Controlled.otf");
+        File.WriteAllBytes(path, font);
+        FixtureFileLifetime.CreatedPaths.Add(path);
+        return new(new Uri(path));
+    }
+
+    /// <summary>Encodes a fractional width, a relative move, one cubic and two explicit lines.</summary>
+    /// <returns>The complete Type 2 program.</returns>
+    private static byte[] MixedOutline() => Convert.FromHexString("FF01C1C000FF00324000FF000A8000158BFF00644000FF006540008B8BFFFF9BC00008FFFFCDC000FFFFEB4000FFFFCD0000FF0014C000050E");
+
+    /// <summary>Encodes defaultWidthX 500 and nominalWidthX 400.</summary>
+    /// <returns>The complete Private DICT payload.</returns>
+    private static byte[] Widths() => Convert.FromHexString("F88814F82415");
+}

@@ -5,6 +5,7 @@
     <None Include="../../validation/IccMatrixProfile/Genuine/*.icc" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <Compile Include="../../validation/GlyphTypefaceOracle/GlyphTypefaceContractTests.cs" Link="GlyphTypefaceContractTests.cs" />
     <Compile Include="../../validation/GlyphTypefaceOracle/GlyphTypefaceFragmentContractTests.cs" Link="GlyphTypefaceFragmentContractTests.cs" />
+    <Compile Include="../../validation/GlyphTypefaceOracle/GlyphTypefaceCffContractTests.cs" Link="GlyphTypefaceCffContractTests.cs" />
     <Compile Include="../../validation/GlyphTypefaceOracle/GlyphTypefaceCollectionContractTests.cs" Link="GlyphTypefaceCollectionContractTests.cs" />
     <Compile Include="../../validation/GlyphTypefaceOracle/GlyphTypefacePackageCollectionContractTests.cs" Link="GlyphTypefacePackageCollectionContractTests.cs" />
     <Compile Include="../../validation/GlyphTypefaceOracle/GlyphTypefacePackageCacheLruContractTests.cs" Link="GlyphTypefacePackageCacheLruContractTests.cs" />

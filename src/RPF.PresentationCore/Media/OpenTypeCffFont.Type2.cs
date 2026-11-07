@@ -1,0 +1,774 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+namespace System.Windows.Media;
+
+/// <summary>Decodes Type 2 outlines and their design-unit metrics.</summary>
+internal sealed partial class OpenTypeCffFont
+{
+    /// <summary>The fixed-point denominator for Type 2 fractional operands.</summary>
+    private const int FractionScale = 65_536;
+
+    /// <summary>The largest positive advance before signed 16.16 arithmetic saturates.</summary>
+    private const double MaximumFixedWidth = int.MaxValue / (double)FractionScale;
+
+    /// <summary>The half-unit adjustment used for native fixed-point rounding.</summary>
+    private const double HalfUnit = 0.5;
+
+    /// <summary>The supported single-byte Type 2 opcodes.</summary>
+    private enum Type2Operator
+    {
+        /// <summary>The hstem opcode.</summary>
+        HorizontalStem = 1,
+
+        /// <summary>The vstem opcode.</summary>
+        VerticalStem = 3,
+
+        /// <summary>The vmoveto opcode.</summary>
+        VerticalMove = 4,
+
+        /// <summary>The rlineto opcode.</summary>
+        RelativeLine = 5,
+
+        /// <summary>The hlineto opcode.</summary>
+        HorizontalLine = 6,
+
+        /// <summary>The vlineto opcode.</summary>
+        VerticalLine = 7,
+
+        /// <summary>The rrcurveto opcode.</summary>
+        RelativeCurve = 8,
+
+        /// <summary>The callsubr opcode.</summary>
+        CallLocal = 10,
+
+        /// <summary>The return opcode.</summary>
+        Return = 11,
+
+        /// <summary>The operator escape opcode.</summary>
+        Escape = 12,
+
+        /// <summary>The endchar opcode.</summary>
+        EndChar = 14,
+
+        /// <summary>The hstemhm opcode.</summary>
+        HorizontalStemMask = 18,
+
+        /// <summary>The hintmask opcode.</summary>
+        HintMask = 19,
+
+        /// <summary>The cntrmask opcode.</summary>
+        CounterMask = 20,
+
+        /// <summary>The rmoveto opcode.</summary>
+        RelativeMove = 21,
+
+        /// <summary>The hmoveto opcode.</summary>
+        HorizontalMove = 22,
+
+        /// <summary>The vstemhm opcode.</summary>
+        VerticalStemMask = 23,
+
+        /// <summary>The rcurveline opcode.</summary>
+        CurveLine = 24,
+
+        /// <summary>The rlinecurve opcode.</summary>
+        LineCurve = 25,
+
+        /// <summary>The vvcurveto opcode.</summary>
+        VerticalCurve = 26,
+
+        /// <summary>The hhcurveto opcode.</summary>
+        HorizontalCurve = 27,
+
+        /// <summary>The callgsubr opcode.</summary>
+        CallGlobal = 29,
+
+        /// <summary>The vhcurveto opcode.</summary>
+        VerticalHorizontalCurve = 30,
+
+        /// <summary>The hvcurveto opcode.</summary>
+        HorizontalVerticalCurve = 31,
+    }
+
+    /// <summary>The supported escaped Type 2 flex opcodes.</summary>
+    private enum FlexOperator
+    {
+        /// <summary>The hflex opcode.</summary>
+        Horizontal = 34,
+
+        /// <summary>The flex opcode.</summary>
+        Relative = 35,
+
+        /// <summary>The hflex1 opcode.</summary>
+        HorizontalWithEndpoint = 36,
+
+        /// <summary>The flex1 opcode.</summary>
+        AxisWithEndpoint = 37,
+    }
+
+    /// <summary>Reads the WPF design-unit advance and rounded control bounds.</summary>
+    /// <param name="glyphId">The validated glyph index.</param>
+    /// <returns>The decoded design metrics.</returns>
+    internal GlyphMetrics ReadGlyphMetrics(int glyphId) => Decode(glyphId, null, 0);
+
+    /// <summary>Creates a frozen, unhinted outline using the default CFF1 font matrix.</summary>
+    /// <param name="glyphId">The validated glyph index.</param>
+    /// <param name="renderingEmSize">The positive finite rendering size.</param>
+    /// <returns>The complete geometry in rendering coordinates.</returns>
+    internal StreamGeometry ReadGlyphGeometry(int glyphId, float renderingEmSize)
+    {
+        var scale = renderingEmSize / SupportedUnitsPerEm;
+        if (scale == 0)
+        {
+            throw new NotSupportedException("The rendering size is outside the supported CFF glyph scale range.");
+        }
+
+        var geometry = new StreamGeometry { FillRule = FillRule.Nonzero };
+        using (var context = geometry.Open())
+        {
+            _ = Decode(glyphId, context, scale);
+        }
+
+        geometry.Freeze();
+        return geometry;
+    }
+
+    /// <summary>Converts a Private DICT width through the native single-precision and signed 16.16 formats.</summary>
+    /// <param name="value">The finite Private DICT width operand.</param>
+    /// <returns>The unscaled fixed-point width.</returns>
+    private static double ReadWidthValue(double value)
+    {
+        var fixedValue = Math.Round((double)(float)value * FractionScale, MidpointRounding.AwayFromZero);
+        if (fixedValue is >= int.MinValue and <= int.MaxValue)
+        {
+            return fixedValue / FractionScale;
+        }
+
+        throw new NotSupportedException("A CFF Private DICT width exceeds the supported fixed-point range.");
+    }
+
+    /// <summary>Executes the indexed glyph program with one shared operand stack.</summary>
+    /// <param name="glyphId">The validated glyph index.</param>
+    /// <param name="context">The geometry writer, when rendering.</param>
+    /// <param name="scale">The rendering coordinate scale.</param>
+    /// <returns>The decoded design metrics.</returns>
+    private GlyphMetrics Decode(int glyphId, StreamGeometryContext? context, float scale)
+    {
+        Span<double> operands = stackalloc double[MaximumOperands];
+        var decoder = new Decoder(this, operands, context, scale);
+        _ = decoder.Execute(_charStrings.Get(_data.Span, glyphId), 0);
+        return decoder.GetMetrics();
+    }
+
+    /// <summary>The design metrics computed from the interpreted Type 2 program.</summary>
+    /// <param name="Advance">The rounded charstring advance width.</param>
+    /// <param name="XMin">The outward-rounded left control bound.</param>
+    /// <param name="YMin">The outward-rounded bottom control bound.</param>
+    /// <param name="XMax">The outward-rounded right control bound.</param>
+    /// <param name="YMax">The outward-rounded top control bound.</param>
+    internal readonly record struct GlyphMetrics(int Advance, int XMin, int YMin, int XMax, int YMax);
+
+    /// <summary>Executes a Type 2 charstring without hinting and accumulates its control bounds.</summary>
+    /// <param name="font">The immutable CFF table and its validated indexes.</param>
+    /// <param name="stack">The Type 2 operand stack.</param>
+    /// <param name="context">The optional geometry writer.</param>
+    /// <param name="scale">The single-precision rendering scale.</param>
+    private ref struct Decoder(OpenTypeCffFont font, Span<double> stack, StreamGeometryContext? context, float scale)
+    {
+        /// <summary>The Type 2 limit on nested subroutine calls.</summary>
+        private const int MaximumSubroutineDepth = 10;
+
+        /// <summary>The Type 2 limit on stem hints in one glyph program.</summary>
+        private const int MaximumStems = 96;
+
+        /// <summary>The maximum number of tokens executed across the glyph and its subroutines.</summary>
+        private const int MaximumTokens = 65_536;
+
+        /// <summary>The per-glyph limit on work expanded from shared subroutines.</summary>
+        private const int MaximumSubroutineTokens = 4_096;
+
+        /// <summary>The maximum number of geometry segments produced by a glyph.</summary>
+        private const int MaximumSegments = 16_384;
+
+        /// <summary>The token for a signed 16.16 Type 2 number.</summary>
+        private const int FixedNumberToken = 255;
+
+        /// <summary>The x and y deltas in a relative line.</summary>
+        private const int LineOperands = 2;
+
+        /// <summary>The three pairs of deltas in a relative cubic.</summary>
+        private const int CubicOperands = 6;
+
+        /// <summary>The deltas per compact cubic with axis-aligned tangents.</summary>
+        private const int CompactCubicOperands = 4;
+
+        /// <summary>The deltas in a pair of relative cubics.</summary>
+        private const int FlexOperands = CubicOperands * 2;
+
+        /// <summary>The third relative coordinate slot.</summary>
+        private const int Control2X = 2;
+
+        /// <summary>The fourth relative coordinate slot.</summary>
+        private const int Control2Y = 3;
+
+        /// <summary>The fifth relative coordinate slot.</summary>
+        private const int EndpointX = 4;
+
+        /// <summary>The sixth relative coordinate slot.</summary>
+        private const int EndpointY = 5;
+
+        /// <summary>The fixed-size Type 2 operand stack.</summary>
+        private readonly Span<double> _stack = stack;
+
+        /// <summary>The number of occupied stack entries.</summary>
+        private int _count;
+
+        /// <summary>The number of stem hints used to compute mask lengths.</summary>
+        private int _stems;
+
+        /// <summary>The number of tokens executed across all calls.</summary>
+        private int _tokens;
+
+        /// <summary>The number of tokens executed inside local and global subroutines.</summary>
+        private int _subroutineTokens;
+
+        /// <summary>The number of drawn lines and curves.</summary>
+        private int _segments;
+
+        /// <summary>Whether the first width-bearing operator has run.</summary>
+        private bool _readWidth;
+
+        /// <summary>The glyph's unrounded advance width.</summary>
+        private double _advance = font._defaultWidth;
+
+        /// <summary>Whether the current point starts or continues a contour.</summary>
+        private bool _hasMove;
+
+        /// <summary>Whether the current contour has emitted its first segment.</summary>
+        private bool _startedContour;
+
+        /// <summary>Whether a hint mask has already fixed the number of stems.</summary>
+        private bool _hasMask;
+
+        /// <summary>The current design-space point.</summary>
+        private Point _current;
+
+        /// <summary>The minimum control x coordinate.</summary>
+        private double _minimumX = double.PositiveInfinity;
+
+        /// <summary>The minimum control y coordinate.</summary>
+        private double _minimumY = double.PositiveInfinity;
+
+        /// <summary>The maximum control x coordinate.</summary>
+        private double _maximumX = double.NegativeInfinity;
+
+        /// <summary>The maximum control y coordinate.</summary>
+        private double _maximumY = double.NegativeInfinity;
+
+        /// <summary>Returns the rounded advance and the outward-rounded control envelope.</summary>
+        /// <returns>The design metrics, with zero bounds for a glyph without segments.</returns>
+        internal GlyphMetrics GetMetrics()
+        {
+            var advance = Math.Floor(_advance + HalfUnit);
+            if (advance < 0 || _advance > MaximumFixedWidth)
+            {
+                throw new NotSupportedException("The CFF glyph width is outside the supported design-unit range.");
+            }
+
+            return _segments == 0
+                ? new((int)advance, 0, 0, 0, 0)
+                : new((int)advance, (int)Math.Floor(_minimumX), (int)Math.Floor(_minimumY), (int)Math.Ceiling(_maximumX), (int)Math.Ceiling(_maximumY));
+        }
+
+        /// <summary>Executes a glyph or subroutine, sharing all interpreter state.</summary>
+        /// <param name="program">The bounded byte span for this invocation.</param>
+        /// <param name="depth">The current subroutine nesting depth.</param>
+        /// <returns>True if endchar finished the glyph, or false if a subroutine returned.</returns>
+        internal bool Execute(ReadOnlySpan<byte> program, int depth)
+        {
+            while (!program.IsEmpty)
+            {
+                _tokens++;
+                Require(_tokens <= MaximumTokens, "CFF charstring token limit exceeded.");
+                if (depth > 0)
+                {
+                    _subroutineTokens++;
+                    Require(_subroutineTokens <= MaximumSubroutineTokens, "CFF subroutine token limit exceeded.");
+                }
+
+                var token = ReadByte(ref program);
+                if (token is ShortIntegerToken or >= FirstCompactIntegerToken)
+                {
+                    PushNumber(token, ref program);
+                    continue;
+                }
+
+                var operation = (Type2Operator)token;
+                if (operation is Type2Operator.Return or Type2Operator.EndChar)
+                {
+                    return EndProgram(operation, program, depth);
+                }
+
+                if (ExecuteOperator(operation, ref program, depth))
+                {
+                    Require(program.IsEmpty, "CFF charstring data follows endchar.");
+                    return true;
+                }
+            }
+
+            throw new InvalidDataException("CFF charstring or subroutine has no terminator.");
+        }
+
+        /// <summary>Offsets a design-space point within the supported coordinate range.</summary>
+        /// <param name="point">The current design-space point.</param>
+        /// <param name="dx">The relative horizontal displacement.</param>
+        /// <param name="dy">The relative vertical displacement.</param>
+        /// <returns>The new design-space point.</returns>
+        private static Point Offset(Point point, double dx, double dy)
+        {
+            var x = point.X + dx;
+            var y = point.Y + dy;
+            if (x is < short.MinValue or > short.MaxValue || y is < short.MinValue or > short.MaxValue)
+            {
+                throw new NotSupportedException("A CFF glyph coordinate is outside the supported design-unit range.");
+            }
+
+            return new(x, y);
+        }
+
+        /// <summary>Ends a glyph or returns from a subroutine after validating its final token.</summary>
+        /// <param name="operation">The terminating Type 2 opcode.</param>
+        /// <param name="program">The bytes after the terminating opcode.</param>
+        /// <param name="depth">The current subroutine nesting depth.</param>
+        /// <returns>Whether the terminating operator ended the glyph.</returns>
+        private bool EndProgram(Type2Operator operation, ReadOnlySpan<byte> program, int depth)
+        {
+            if (operation == Type2Operator.Return)
+            {
+                Require(depth > 0 && program.IsEmpty, "Invalid CFF return.");
+                return false;
+            }
+
+            Finish();
+            Require(program.IsEmpty, "CFF charstring data follows endchar.");
+            return true;
+        }
+
+        /// <summary>Reads and pushes one encoded Type 2 operand.</summary>
+        /// <param name="token">The operand's leading byte.</param>
+        /// <param name="program">The remaining program bytes.</param>
+        private void PushNumber(byte token, ref ReadOnlySpan<byte> program)
+        {
+            Require(_count < _stack.Length, "CFF charstring operand stack overflow.");
+            _stack[_count] = token == FixedNumberToken ? ReadInt32(ref program) / (double)FractionScale : ReadNumber(token, ref program);
+            _count++;
+        }
+
+        /// <summary>Executes a call, hint, move or drawing operator.</summary>
+        /// <param name="operation">The Type 2 opcode.</param>
+        /// <param name="program">The remaining program bytes.</param>
+        /// <param name="depth">The current subroutine nesting depth.</param>
+        /// <returns>Whether a subroutine ended the glyph.</returns>
+        private bool ExecuteOperator(Type2Operator operation, ref ReadOnlySpan<byte> program, int depth)
+        {
+            if (operation is Type2Operator.CallLocal or Type2Operator.CallGlobal)
+            {
+                var subroutines = operation == Type2Operator.CallGlobal ? font._globalSubroutines : font._localSubroutines;
+                return CallSubroutine(subroutines, depth);
+            }
+
+            if (operation is Type2Operator.HorizontalStem or Type2Operator.VerticalStem or Type2Operator.HorizontalStemMask or Type2Operator.VerticalStemMask)
+            {
+                ReadStems(isMask: false);
+                return false;
+            }
+
+            if (operation is Type2Operator.HintMask or Type2Operator.CounterMask)
+            {
+                ReadMask(ref program, operation == Type2Operator.CounterMask);
+                return false;
+            }
+
+            ExecutePathOperator(operation, ref program);
+            return false;
+        }
+
+        /// <summary>Executes a move, ordinary path operator, or escaped flex.</summary>
+        /// <param name="operation">The Type 2 opcode.</param>
+        /// <param name="program">The remaining program bytes.</param>
+        private void ExecutePathOperator(Type2Operator operation, ref ReadOnlySpan<byte> program)
+        {
+            if (operation is Type2Operator.HorizontalMove or Type2Operator.VerticalMove or Type2Operator.RelativeMove)
+            {
+                Move(operation);
+                return;
+            }
+
+            if (operation == Type2Operator.Escape)
+            {
+                DrawFlex((FlexOperator)ReadByte(ref program));
+                return;
+            }
+
+            Draw(operation);
+        }
+
+        /// <summary>Consumes the optional first width operand.</summary>
+        /// <param name="hasWidth">Whether the first operator received an explicit width.</param>
+        /// <returns>The index of the first remaining operand.</returns>
+        private int ReadWidth(bool hasWidth)
+        {
+            if (_readWidth)
+            {
+                return 0;
+            }
+
+            _readWidth = true;
+            if (!hasWidth)
+            {
+                return 0;
+            }
+
+            _advance = font._nominalWidth + _stack[0];
+            return 1;
+        }
+
+        /// <summary>Consumes stem pairs and tracks the total mask size.</summary>
+        /// <param name="isMask">Whether the stem pairs are implicit operands of a mask.</param>
+        private void ReadStems(bool isMask)
+        {
+            Require(!_hasMove && !_hasMask, "CFF stem hints must precede masks and paths.");
+            var first = ReadWidth((_count & 1) != 0);
+            var count = _count - first;
+            Require((count & 1) == 0 && (isMask || count != 0), "Invalid CFF stem operands.");
+            _stems += count / LineOperands;
+            Require(_stems <= MaximumStems, "CFF stem hint limit exceeded.");
+            _count = 0;
+        }
+
+        /// <summary>Consumes a hint or counter mask without applying hinting.</summary>
+        /// <param name="program">The current subroutine or glyph program.</param>
+        /// <param name="isCounterMask">Whether the mask applies to counter hints.</param>
+        private void ReadMask(ref ReadOnlySpan<byte> program, bool isCounterMask)
+        {
+            Require(!isCounterMask || !_hasMove, "A CFF counter mask must precede paths.");
+            if (_count != 0)
+            {
+                ReadStems(isMask: true);
+            }
+
+            Require(_stems != 0, "A CFF mask requires stem hints.");
+            var length = (_stems + (BitsPerByte - 1)) / BitsPerByte;
+            Require(program.Length >= length, "Truncated CFF hint mask.");
+            var unusedBits = (length * BitsPerByte) - _stems;
+            Require((program[length - 1] & ((1 << unusedBits) - 1)) == 0, "Invalid CFF hint mask padding.");
+            program = program[length..];
+            _hasMask = true;
+        }
+
+        /// <summary>Moves to the start of a new contour, closing the previous one implicitly.</summary>
+        /// <param name="operation">The relative move opcode.</param>
+        private void Move(Type2Operator operation)
+        {
+            var expected = operation == Type2Operator.RelativeMove ? LineOperands : 1;
+            var first = ReadWidth(_count == expected + 1);
+            Require(_count - first == expected, "Invalid CFF move operands.");
+            var dx = operation == Type2Operator.VerticalMove ? 0 : _stack[first];
+            var dy = operation == Type2Operator.HorizontalMove ? 0 : _stack[_count - 1];
+            _current = Offset(_current, dx, dy);
+            _hasMove = true;
+            _startedContour = false;
+            _count = 0;
+        }
+
+        /// <summary>Calls one local or global subroutine by its biased operand.</summary>
+        /// <param name="subroutines">The subroutine INDEX.</param>
+        /// <param name="depth">The current call depth.</param>
+        /// <returns>Whether the called program ended the entire glyph.</returns>
+        private bool CallSubroutine(Index subroutines, int depth)
+        {
+            Require(depth < MaximumSubroutineDepth && _count != 0, "Invalid CFF subroutine call or nesting limit exceeded.");
+            const int firstBiasLimit = 1_240;
+            const int secondBiasLimit = 33_900;
+            const int firstBias = 107;
+            const int secondBias = 1_131;
+            const int thirdBias = 32_768;
+            _count--;
+            var operand = _stack[_count];
+            var bias = subroutines.Count switch
+            {
+                < firstBiasLimit => firstBias,
+                < secondBiasLimit => secondBias,
+                _ => thirdBias,
+            };
+            var target = ReadOffset(operand + bias, 0, subroutines.Count - 1);
+            return Execute(subroutines.Get(font._data.Span, target), depth + 1);
+        }
+
+        /// <summary>Checks the final operands and rejects deprecated composite outlines.</summary>
+        private void Finish()
+        {
+            const int compositeOperands = 4;
+            const int explicitCompositeOperands = compositeOperands + 1;
+            var first = ReadWidth(_count is 1 or explicitCompositeOperands);
+            if (_count - first == compositeOperands)
+            {
+                throw new NotSupportedException("CFF endchar composites are unsupported.");
+            }
+
+            Require(_count == first, "Invalid CFF endchar operands.");
+        }
+
+        /// <summary>Draws the lines or curves encoded by the current drawing operator.</summary>
+        /// <param name="operation">The drawing opcode.</param>
+        private void Draw(Type2Operator operation)
+        {
+            var args = _stack[.._count];
+            if (operation == Type2Operator.RelativeLine)
+            {
+                Require(args.Length >= LineOperands && args.Length % LineOperands == 0, "Invalid CFF rlineto operands.");
+                DrawLines(args);
+            }
+            else if (operation is Type2Operator.HorizontalLine or Type2Operator.VerticalLine)
+            {
+                DrawAlternatingLines(args, horizontal: operation == Type2Operator.HorizontalLine);
+            }
+            else if (operation == Type2Operator.RelativeCurve)
+            {
+                Require(args.Length >= CubicOperands && args.Length % CubicOperands == 0, "Invalid CFF rrcurveto operands.");
+                DrawCurves(args);
+            }
+            else
+            {
+                DrawSpecializedCurves(operation, args);
+            }
+
+            _count = 0;
+        }
+
+        /// <summary>Draws mixed line and curve commands or cubics with axis-aligned tangents.</summary>
+        /// <param name="operation">The specialized drawing opcode.</param>
+        /// <param name="args">The encoded relative coordinate deltas.</param>
+        private void DrawSpecializedCurves(Type2Operator operation, scoped ReadOnlySpan<double> args)
+        {
+            if (operation == Type2Operator.CurveLine)
+            {
+                Require(args.Length >= CubicOperands + LineOperands && (args.Length - LineOperands) % CubicOperands == 0, "Invalid CFF rcurveline operands.");
+                DrawCurves(args[..^LineOperands]);
+                DrawLines(args[^LineOperands..]);
+                return;
+            }
+
+            if (operation == Type2Operator.LineCurve)
+            {
+                Require(args.Length >= LineOperands + CubicOperands && (args.Length - CubicOperands) % LineOperands == 0, "Invalid CFF rlinecurve operands.");
+                DrawLines(args[..^CubicOperands]);
+                DrawCurves(args[^CubicOperands..]);
+                return;
+            }
+
+            if (operation is Type2Operator.VerticalCurve or Type2Operator.HorizontalCurve)
+            {
+                DrawParallelCurves(args, horizontal: operation == Type2Operator.HorizontalCurve);
+                return;
+            }
+
+            if (operation is Type2Operator.VerticalHorizontalCurve or Type2Operator.HorizontalVerticalCurve)
+            {
+                DrawAlternatingCurves(args, horizontal: operation == Type2Operator.HorizontalVerticalCurve);
+                return;
+            }
+
+            throw new NotSupportedException("Unsupported CFF Type 2 operator.");
+        }
+
+        /// <summary>Draws consecutive lines with alternating horizontal and vertical displacements.</summary>
+        /// <param name="args">The relative line displacements.</param>
+        /// <param name="horizontal">Whether the first line follows the x axis.</param>
+        private void DrawAlternatingLines(scoped ReadOnlySpan<double> args, bool horizontal)
+        {
+            Require(!args.IsEmpty, "Invalid CFF alternating line operands.");
+            foreach (var distance in args)
+            {
+                Line(horizontal ? distance : 0, horizontal ? 0 : distance);
+                horizontal = !horizontal;
+            }
+        }
+
+        /// <summary>Draws relative line segments from paired offsets.</summary>
+        /// <param name="args">Complete pairs of x/y deltas.</param>
+        private void DrawLines(scoped ReadOnlySpan<double> args)
+        {
+            for (var i = 0; i < args.Length; i += LineOperands)
+            {
+                Line(args[i], args[i + 1]);
+            }
+        }
+
+        /// <summary>Draws relative cubics from three pairs of offsets per segment.</summary>
+        /// <param name="args">Complete groups of six coordinate deltas.</param>
+        private void DrawCurves(scoped ReadOnlySpan<double> args)
+        {
+            for (var i = 0; i < args.Length; i += CubicOperands)
+            {
+                Curve(args[i], args[i + 1], args[i + Control2X], args[i + Control2Y], args[i + EndpointX], args[i + EndpointY]);
+            }
+        }
+
+        /// <summary>Draws curves whose tangents follow the same axis.</summary>
+        /// <param name="args">Curve deltas with an optional initial cross-axis delta.</param>
+        /// <param name="horizontal">Whether the tangents follow the x axis.</param>
+        private void DrawParallelCurves(scoped ReadOnlySpan<double> args, bool horizontal)
+        {
+            var extra = args.Length % CompactCubicOperands;
+            Require(args.Length >= CompactCubicOperands && extra <= 1, "Invalid CFF parallel curve operands.");
+            var firstCross = extra == 1 ? args[0] : 0;
+            for (var i = extra; i < args.Length; i += CompactCubicOperands)
+            {
+                if (horizontal)
+                {
+                    Curve(args[i], firstCross, args[i + 1], args[i + Control2X], args[i + Control2Y], 0);
+                }
+                else
+                {
+                    Curve(firstCross, args[i], args[i + 1], args[i + Control2X], 0, args[i + Control2Y]);
+                }
+
+                firstCross = 0;
+            }
+        }
+
+        /// <summary>Draws curves whose start and end tangents alternate between the axes.</summary>
+        /// <param name="args">Curve deltas with an optional final cross-axis delta.</param>
+        /// <param name="horizontal">Whether the first curve begins on the x axis.</param>
+        private void DrawAlternatingCurves(scoped ReadOnlySpan<double> args, bool horizontal)
+        {
+            var extra = args.Length % CompactCubicOperands;
+            Require(args.Length >= CompactCubicOperands && extra <= 1, "Invalid CFF alternating curve operands.");
+            var end = args.Length - extra;
+            for (var i = 0; i < end; i += CompactCubicOperands)
+            {
+                var lastCross = extra == 1 && i == end - CompactCubicOperands ? args[^1] : 0;
+                if (horizontal)
+                {
+                    Curve(args[i], 0, args[i + 1], args[i + Control2X], lastCross, args[i + Control2Y]);
+                }
+                else
+                {
+                    Curve(0, args[i], args[i + 1], args[i + Control2X], args[i + Control2Y], lastCross);
+                }
+
+                horizontal = !horizontal;
+            }
+        }
+
+        /// <summary>Draws an unhinted pair of cubics from an escaped flex operator.</summary>
+        /// <param name="operation">The escaped opcode.</param>
+        private void DrawFlex(FlexOperator operation)
+        {
+            const int horizontalOperands = 7;
+            const int horizontalWithEndpointOperands = 9;
+            var a = _stack[.._count];
+            if (operation == FlexOperator.Horizontal)
+            {
+                Require(a.Length == horizontalOperands, "Invalid CFF hflex operands.");
+                Curve(a[0], 0, a[1], a[2], a[3], 0);
+                Curve(a[4], 0, a[5], -a[2], a[6], 0);
+            }
+            else if (operation == FlexOperator.Relative)
+            {
+                Require(a.Length == FlexOperands + 1, "Invalid CFF flex operands.");
+                DrawCurves(a[..FlexOperands]);
+            }
+            else if (operation == FlexOperator.HorizontalWithEndpoint)
+            {
+                Require(a.Length == horizontalWithEndpointOperands, "Invalid CFF hflex1 operands.");
+                Curve(a[0], a[1], a[2], a[3], a[4], 0);
+                Curve(a[5], 0, a[6], a[7], a[8], -(a[1] + a[3] + a[7]));
+            }
+            else if (operation == FlexOperator.AxisWithEndpoint)
+            {
+                Require(a.Length == FlexOperands - 1, "Invalid CFF flex1 operands.");
+                var dx = a[0] + a[2] + a[4] + a[6] + a[8];
+                var dy = a[1] + a[3] + a[5] + a[7] + a[9];
+                var horizontal = Math.Abs(dx) > Math.Abs(dy);
+                Curve(a[0], a[1], a[2], a[3], a[4], a[5]);
+                Curve(a[6], a[7], a[8], a[9], horizontal ? a[10] : -dx, horizontal ? -dy : a[10]);
+            }
+            else
+            {
+                throw new NotSupportedException("Unsupported escaped CFF Type 2 operator.");
+            }
+
+            _count = 0;
+        }
+
+        /// <summary>Emits one line and includes its endpoint in the control envelope.</summary>
+        /// <param name="dx">The relative horizontal displacement.</param>
+        /// <param name="dy">The relative vertical displacement.</param>
+        private void Line(double dx, double dy)
+        {
+            BeginSegment();
+            _current = Offset(_current, dx, dy);
+            Include(_current);
+            context?.LineTo(Scale(_current), true, false);
+        }
+
+        /// <summary>Emits one cubic and includes its controls and endpoint in the envelope.</summary>
+        /// <param name="dx1">The first control's horizontal displacement.</param>
+        /// <param name="dy1">The first control's vertical displacement.</param>
+        /// <param name="dx2">The second control's horizontal displacement from the first.</param>
+        /// <param name="dy2">The second control's vertical displacement from the first.</param>
+        /// <param name="dx3">The endpoint's horizontal displacement from the second control.</param>
+        /// <param name="dy3">The endpoint's vertical displacement from the second control.</param>
+        private void Curve(double dx1, double dy1, double dx2, double dy2, double dx3, double dy3)
+        {
+            BeginSegment();
+            var first = Offset(_current, dx1, dy1);
+            var second = Offset(first, dx2, dy2);
+            _current = Offset(second, dx3, dy3);
+            Include(first);
+            Include(second);
+            Include(_current);
+            context?.BezierTo(Scale(first), Scale(second), Scale(_current), true, false);
+        }
+
+        /// <summary>Counts a segment and opens the figure only when it contains a drawing command.</summary>
+        private void BeginSegment()
+        {
+            Require(_hasMove, "CFF path data requires an initial move.");
+            _segments++;
+            Require(_segments <= MaximumSegments, "CFF charstring segment limit exceeded.");
+            if (_startedContour)
+            {
+                return;
+            }
+
+            Include(_current);
+            context?.BeginFigure(Scale(_current), true, true);
+            _startedContour = true;
+        }
+
+        /// <summary>Accumulates a point in the unhinted control envelope.</summary>
+        /// <param name="point">The validated design-space point.</param>
+        private void Include(Point point)
+        {
+            _minimumX = Math.Min(_minimumX, point.X);
+            _minimumY = Math.Min(_minimumY, point.Y);
+            _maximumX = Math.Max(_maximumX, point.X);
+            _maximumY = Math.Max(_maximumY, point.Y);
+        }
+
+        /// <summary>Applies the rendering scale and inverts the baseline y axis.</summary>
+        /// <param name="point">The design-space point.</param>
+        /// <returns>The rendering-space point.</returns>
+        private Point Scale(Point point)
+        {
+            var x = (float)point.X * scale;
+            var y = (float)-point.Y * scale;
+            Require(float.IsFinite(x) && float.IsFinite(y), "A scaled CFF coordinate exceeds the supported finite range.");
+            return new(x == 0 ? 0 : x, y == 0 ? 0 : y);
+        }
+    }
+}

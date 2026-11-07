@@ -1,0 +1,249 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+
+using System.Buffers.Binary;
+using System.IO;
+using RPF.FontOracle;
+using static RPF.FontOracle.ControlledTrueTypeFont;
+
+namespace RPF.Media.Tests;
+
+/// <summary>Checks that bounded CFF1 decoding fails locally when a requested glyph cannot be decoded.</summary>
+public sealed class GlyphTypefaceCffValidationTests
+{
+    /// <summary>The glyph with an intentionally malformed program.</summary>
+    private const ushort FaultyGlyph = 1;
+
+    /// <summary>The glyph with independent valid drawing data.</summary>
+    private const ushort ControlGlyph = 2;
+
+    /// <summary>The independently known control glyph left side bearing.</summary>
+    private const double ControlBearing = 0.05;
+
+    /// <summary>A malformed glyph leaves the face, its cmap and an independent glyph usable.</summary>
+    /// <param name="hex">The malformed Type 2 program.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments("FF0102")] // Truncated 16.16 operand.
+    [Arguments("8B8B158B050E")] // Line with an odd operand count.
+    [Arguments("8B8B158B8B05")] // Missing endchar.
+    [Arguments("200A0E")] // No local subroutines.
+    [Arguments("8B9512")] // Missing endchar after a stem.
+    [Arguments("8B951213")] // Truncated hintmask.
+    [Arguments("0B")] // Return outside a subroutine.
+    public async Task MalformedCharStringFailsOnlyWhenItsGlyphIsRequested(string hex)
+    {
+        var face = GlyphTypefaceCffContractTests.CreateFace(CreateCff(Convert.FromHexString(hex)));
+
+        await Assert.That(face.GlyphCount).IsEqualTo(GlyphCount);
+        await Assert.That(face.CharacterToGlyphMap['A']).IsEqualTo(FaultyGlyph);
+        await Assert.That(face.LeftSideBearings[ControlGlyph]).IsEqualTo(ControlBearing);
+        await Assert.That(() => face.AdvanceWidths[FaultyGlyph]).ThrowsExactly<InvalidDataException>();
+        await Assert.That(() => face.GetGlyphOutline(FaultyGlyph, UnitsPerEm, 0)).ThrowsExactly<InvalidDataException>();
+        const int controlLeft = 50;
+        const int controlTop = -100;
+        const int controlSize = 100;
+        await Assert.That(face.GetGlyphOutline(ControlGlyph, UnitsPerEm, 0).Bounds).IsEqualTo(new(controlLeft, controlTop, controlSize, controlSize));
+    }
+
+    /// <summary>An unsupported glyph program has a distinct failure from malformed data.</summary>
+    /// <param name="hex">The unsupported Type 2 program.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments("8B8B8B8B0E")] // Legacy seac endchar.
+    [Arguments("0C170E")] // Random operator.
+    public async Task UnsupportedCharStringFailsOnlyWhenItsGlyphIsRequested(string hex)
+    {
+        var face = GlyphTypefaceCffContractTests.CreateFace(CreateCff(Convert.FromHexString(hex)));
+
+        await Assert.That(face.GlyphCount).IsEqualTo(GlyphCount);
+        await Assert.That(() => face.AdvanceWidths[FaultyGlyph]).ThrowsExactly<NotSupportedException>();
+        await Assert.That(() => face.GetGlyphOutline(FaultyGlyph, UnitsPerEm, 0)).ThrowsExactly<NotSupportedException>();
+        await Assert.That(face.LeftSideBearings[ControlGlyph]).IsEqualTo(ControlBearing);
+    }
+
+    /// <summary>A recursive subroutine fails at the nesting budget and an oversized stack fails at the operand budget.</summary>
+    /// <param name="recursive">Whether to exercise recursion or the operand stack.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task GlyphDecodingRejectsUnboundedPrograms(bool recursive)
+    {
+        const int firstSubroutine = 32;
+        const int callSubroutine = 10;
+        const int returnOperator = 11;
+        const int endChar = 14;
+        const int operandLimit = 48;
+        const byte zeroOperand = 139;
+        var font = recursive
+            ? CreateCff([firstSubroutine, callSubroutine, endChar], localSubroutines: [[firstSubroutine, callSubroutine, returnOperator]])
+            : CreateCff([.. Enumerable.Repeat(zeroOperand, operandLimit + 1), endChar]);
+        var face = GlyphTypefaceCffContractTests.CreateFace(font);
+
+        await Assert.That(() => face.GetGlyphOutline(FaultyGlyph, UnitsPerEm, 0)).ThrowsExactly<InvalidDataException>();
+        await Assert.That(face.AdvanceWidths[ControlGlyph]).IsEqualTo(0D);
+    }
+
+    /// <summary>Repeated calls to shared subroutines use a separate per-glyph budget.</summary>
+    /// <param name="levels">The number of subroutines that each call the preceding one four times.</param>
+    /// <param name="exceedsBudget">Whether the expanded subroutine tokens exceed the budget.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(5, false)] // 4,093 subroutine tokens.
+    [Arguments(6, true)] // 16,381 subroutine tokens.
+    public async Task GlyphDecodingBoundsExpandedSubroutineTokens(int levels, bool exceedsBudget)
+    {
+        const byte firstSubroutine = 32;
+        const byte callGlobal = 29;
+        const byte returnOperator = 11;
+        const byte endChar = 14;
+        const byte relativeMove = 21;
+        const byte relativeLine = 5;
+        const byte zero = 139;
+        const byte hundred = 239;
+        var subroutines = new byte[levels + 1][];
+        subroutines[0] = [returnOperator];
+        for (var level = 1; level < subroutines.Length; level++)
+        {
+            var target = (byte)(firstSubroutine + level - 1);
+            subroutines[level] = [target, callGlobal, target, callGlobal, target, callGlobal, target, callGlobal, returnOperator];
+        }
+
+        var face = GlyphTypefaceCffContractTests.CreateFace(CreateCff(
+            [(byte)(firstSubroutine + levels), callGlobal, zero, zero, relativeMove, hundred, hundred, relativeLine, endChar],
+            globalSubroutines: subroutines));
+
+        if (exceedsBudget)
+        {
+            await Assert.That(() => face.AdvanceWidths[FaultyGlyph]).ThrowsExactly<InvalidDataException>();
+            await Assert.That(() => face.GetGlyphOutline(FaultyGlyph, UnitsPerEm, 0)).ThrowsExactly<InvalidDataException>();
+        }
+        else
+        {
+            const int size = 100;
+            await Assert.That(face.AdvanceWidths[FaultyGlyph]).IsEqualTo(0D);
+            await Assert.That(face.GetGlyphOutline(FaultyGlyph, UnitsPerEm, 0).Bounds).IsEqualTo(new(0, -size, size, size));
+        }
+
+        await Assert.That(face.LeftSideBearings[ControlGlyph]).IsEqualTo(ControlBearing);
+    }
+
+    /// <summary>Glyph-wide limits apply even when a program has a small operand stack.</summary>
+    /// <param name="draw">Whether the program spends its budget on lines or move operators.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task GlyphDecodingRejectsExcessiveDrawingOrInstructionCount(bool draw)
+    {
+        const byte move = 21;
+        const byte line = 5;
+        const byte zero = 139;
+        const byte endChar = 14;
+        const int segmentBudget = 16_384;
+        const int tokenBudget = 65_536;
+        const int tokensPerCommand = 3;
+        var commandCount = draw ? segmentBudget + 1 : (tokenBudget / tokensPerCommand) + 1;
+        var program = new byte[(tokensPerCommand * (commandCount + 1)) + 1];
+        program[0] = zero;
+        program[1] = zero;
+        program[tokensPerCommand - 1] = move;
+        for (var index = tokensPerCommand; index < program.Length - 1; index += tokensPerCommand)
+        {
+            program[index] = zero;
+            program[index + 1] = zero;
+            program[index + tokensPerCommand - 1] = draw ? line : move;
+        }
+
+        program[^1] = endChar;
+        var face = GlyphTypefaceCffContractTests.CreateFace(CreateCff(program));
+
+        await Assert.That(() => face.AdvanceWidths[FaultyGlyph]).ThrowsExactly<InvalidDataException>();
+        await Assert.That(() => face.GetGlyphOutline(FaultyGlyph, UnitsPerEm, 0)).ThrowsExactly<InvalidDataException>();
+        await Assert.That(face.LeftSideBearings[ControlGlyph]).IsEqualTo(ControlBearing);
+    }
+
+    /// <summary>Unsupported Top DICT features fail when first requesting CFF metrics or outlines.</summary>
+    /// <param name="hex">The unsupported CFF DICT operator and operands.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments("8D0C05")] // PaintType 2.
+    [Arguments("8C0C08")] // StrokeWidth 1.
+    [Arguments("8B8B8B0C1E")] // CID-keyed ROS.
+    [Arguments("8C8B8B8C8B8B0C07")] // Nondefault FontMatrix.
+    public async Task UnsupportedTopDictionaryFailsAtFirstCffUse(string hex)
+    {
+        const int endChar = 14;
+        var face = GlyphTypefaceCffContractTests.CreateFace(CreateCff([endChar], topDictionary: Convert.FromHexString(hex)));
+
+        await Assert.That(face.GlyphCount).IsEqualTo(GlyphCount);
+        await Assert.That(face.CharacterToGlyphMap['A']).IsEqualTo(FaultyGlyph);
+        await Assert.That(() => face.LeftSideBearings[ControlGlyph]).ThrowsExactly<NotSupportedException>();
+        await Assert.That(() => face.GetGlyphOutline(ControlGlyph, UnitsPerEm, 0)).ThrowsExactly<NotSupportedException>();
+    }
+
+    /// <summary>CFF2 preserves horizontal-table metrics and rejects operations that require an outline.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task Cff2PreservesHorizontalTableMetrics()
+    {
+        const int endChar = 14;
+        const uint cff2Tag = 0x43464632;
+        const double expectedAdvance = 0.6;
+        const double expectedLeft = 0.12;
+        var font = CreateCff([endChar]);
+        BinaryPrimitives.WriteUInt32BigEndian(font.AsSpan(FindCffRecord(font)), cff2Tag);
+        var face = GlyphTypefaceCffContractTests.CreateFace(font);
+
+        await Assert.That(face.GlyphCount).IsEqualTo(GlyphCount);
+        await Assert.That(face.CharacterToGlyphMap['A']).IsEqualTo(FaultyGlyph);
+        await Assert.That(face.AdvanceWidths[FaultyGlyph]).IsEqualTo(expectedAdvance);
+        await Assert.That(face.LeftSideBearings[FaultyGlyph]).IsEqualTo(expectedLeft);
+        await Assert.That(() => face.RightSideBearings[FaultyGlyph]).ThrowsExactly<NotSupportedException>();
+        await Assert.That(() => face.GetGlyphOutline(ControlGlyph, UnitsPerEm, 0)).ThrowsExactly<NotSupportedException>();
+    }
+
+    /// <summary>A malformed INDEX is detected when first requesting CFF metrics or an outline.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task InvalidIndexFailsAtFirstCffUse()
+    {
+        const int nameIndexOffsetSize = 6;
+        const int endChar = 14;
+        const int tableOffsetField = 8;
+        var font = CreateCff([endChar]);
+        var record = FindCffRecord(font);
+        var table = checked((int)BinaryPrimitives.ReadUInt32BigEndian(font.AsSpan(record + tableOffsetField)));
+        font[table + nameIndexOffsetSize] = 0;
+        var face = GlyphTypefaceCffContractTests.CreateFace(font);
+
+        await Assert.That(face.GlyphCount).IsEqualTo(GlyphCount);
+        await Assert.That(face.CharacterToGlyphMap['A']).IsEqualTo(FaultyGlyph);
+        await Assert.That(() => face.LeftSideBearings[ControlGlyph]).ThrowsExactly<InvalidDataException>();
+        await Assert.That(() => face.GetGlyphOutline(ControlGlyph, UnitsPerEm, 0)).ThrowsExactly<InvalidDataException>();
+    }
+
+    /// <summary>Locates the CFF table record in the fixture SFNT directory.</summary>
+    /// <param name="font">The complete independent SFNT bytes.</param>
+    /// <returns>The byte offset of the CFF directory record.</returns>
+    private static int FindCffRecord(byte[] font)
+    {
+        const uint cffTag = 0x43464620;
+        const int tableCountOffset = 4;
+        const int directoryStart = 12;
+        const int recordLength = 16;
+        var tableCount = BinaryPrimitives.ReadUInt16BigEndian(font.AsSpan(tableCountOffset));
+        for (var index = 0; index < tableCount; index++)
+        {
+            var record = directoryStart + (index * recordLength);
+            if (BinaryPrimitives.ReadUInt32BigEndian(font.AsSpan(record)) == cffTag)
+            {
+                return record;
+            }
+        }
+
+        throw new InvalidOperationException("The controlled fixture has no CFF table.");
+    }
+}
