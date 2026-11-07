@@ -489,9 +489,10 @@ The folder-dialog [AOT smoke fixture](../validation/FileDialogs/AotSmoke/README.
 registered-only configuration; a clean Fedora publish with those switches still failed analysis.
 
 Cocoa's shared folder-history cache retains an uncontended storage observation for a later read outage. Overlapping
-reads and reads crossing a local write do not replace the fallback; cancelled reads do not update it. An overlapping
-read can still return its sampled value immediately. Managed and focused Native AOT tests cover the cache, while
-native macOS dialog persistence remains unverified.
+reads and reads crossing a local write do not replace the fallback; cancelled reads do not update it. A read that
+overlaps a local accepted write returns the local directory, while other overlapping reads can still return their
+own samples. A later uncontended read can observe an external update. Managed and focused Native AOT tests cover
+these cases, while native macOS dialog persistence remains unverified.
 Cocoa folder-name state and the shared selection formatter now handle repeated trailing separators when comparing
 folders, recognizing children and displaying names. Windows and Linux tests cover selected path spellings; native
 macOS notification and selection behavior remains unverified.

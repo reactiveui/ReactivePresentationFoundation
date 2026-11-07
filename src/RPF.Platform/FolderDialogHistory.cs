@@ -71,6 +71,7 @@ internal sealed class FolderDialogHistory
         {
             state.Directory = folder;
             state.Clock++;
+            state.WriteVersion++;
             state.PendingWrites++;
         }
 
@@ -142,6 +143,14 @@ internal sealed class FolderDialogHistory
     private static bool CanCache(CacheState state, string? remembered, bool eligible, long version) =>
         remembered is not null && eligible && state.PendingWrites == 0 && state.PendingReads == 1 && version == state.Clock;
 
+    /// <summary>Checks whether a local accepted write overlaps a persisted read.</summary>
+    /// <param name="state">The locked client state.</param>
+    /// <param name="writePending">Whether a write was in progress when the read began.</param>
+    /// <param name="writeVersion">The local write generation captured before storage access.</param>
+    /// <returns>Whether the accepted local directory takes precedence.</returns>
+    private static bool PreferLocal(CacheState state, bool writePending, long writeVersion) =>
+        state.Directory is not null && (writePending || state.PendingWrites != 0 || writeVersion != state.WriteVersion);
+
     /// <summary>Checks whether further startup work was cancelled.</summary>
     /// <param name="cancelled">The optional cancellation check.</param>
     /// <returns>Whether the request was cancelled.</returns>
@@ -162,10 +171,14 @@ internal sealed class FolderDialogHistory
         try
         {
             long version;
+            long writeVersion;
             bool eligible;
+            bool writePending;
             lock (state.Gate)
             {
                 version = ++state.Clock;
+                writeVersion = state.WriteVersion;
+                writePending = state.PendingWrites != 0;
                 eligible = state.PendingWrites == 0 && state.PendingReads == 0;
                 state.PendingReads++;
             }
@@ -178,6 +191,11 @@ internal sealed class FolderDialogHistory
                     if (IsCancelled(cancelled))
                     {
                         return null;
+                    }
+
+                    if (PreferLocal(state, writePending, writeVersion))
+                    {
+                        return state.Directory;
                     }
 
                     if (CanCache(state, remembered, eligible, version))
@@ -247,6 +265,9 @@ internal sealed class FolderDialogHistory
 
         /// <summary>Gets or sets the next observation sequence.</summary>
         internal long Clock { get; set; }
+
+        /// <summary>Gets or sets the generation of locally accepted writes.</summary>
+        internal long WriteVersion { get; set; }
 
         /// <summary>Gets or sets the number of writes not yet completed.</summary>
         internal int PendingWrites { get; set; }
