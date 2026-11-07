@@ -866,8 +866,9 @@ internal sealed partial class OpenTypeCffFont
         private void Move(Type2Operator operation)
         {
             var expected = operation == Type2Operator.RelativeMove ? LineOperands : 1;
-            var first = ReadWidth(_count == expected + 1);
-            Require(_count - first == expected, "Invalid CFF move operands.");
+            RequireGlyphData(_count >= expected && _count <= expected + 1, "Invalid CFF move operands.");
+            _ = ReadWidth(_count == expected + 1);
+            var first = _count - expected;
             var dx = operation == Type2Operator.VerticalMove ? 0 : _stack[first];
             var dy = operation == Type2Operator.HorizontalMove ? 0 : _stack[_count - 1];
             _current = Offset(_current, dx, dy);
