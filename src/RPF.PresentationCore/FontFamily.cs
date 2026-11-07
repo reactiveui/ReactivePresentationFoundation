@@ -32,7 +32,7 @@ public class FontFamily
     private readonly LanguageSpecificStringDictionary _familyNames;
 
     /// <summary>The mutable typefaces of an anonymous family.</summary>
-    private readonly FamilyTypefaceCollection _familyTypefaces;
+    private FamilyTypefaceCollection _familyTypefaces;
 
     /// <summary>The resolved names of a supported physical family.</summary>
     private Dictionary<XmlLanguage, string> _physicalNames;
@@ -43,12 +43,14 @@ public class FontFamily
     /// <summary>The anonymous family's explicitly specified line spacing.</summary>
     private double _lineSpacing;
 
+    /// <summary>The first resolved family used for composite metric fallback.</summary>
+    private FontFamily _firstCompositeFamily;
+
     /// <summary>Initializes a new instance of the <see cref="FontFamily"/> class as an anonymous font family.</summary>
     public FontFamily()
     {
         _familyMaps = new(new object());
         _familyNames = new(new Dictionary<XmlLanguage, string>());
-        _familyTypefaces = new();
     }
 
     /// <summary>Initializes a new instance of the <see cref = "FontFamily"/> class.</summary>
@@ -79,11 +81,12 @@ public class FontFamily
     /// <summary>Gets or sets the baseline distance relative to the em size.</summary>
     [SuppressMessage("Style", "SST2200", Justification = "WPF stores the composite baseline for fallback-aware resolution.")]
     [SuppressMessage("Style", "SST1147", Justification = "The expression keeps physical and anonymous fallback cases explicit.")]
+    [SuppressMessage("Style", "SST2015", Justification = "WPF caches the first resolved composite baseline on access.")]
     public double Baseline
     {
         get => Source is not null
             ? Fonts.ResolvePhysicalFamilyFace(Source, BaseUri).ReadTypographicFamilyMetrics().Baseline
-            : _baseline != 0 ? _baseline : throw new NotSupportedException("Font-family baseline fallback is not yet supported.");
+            : _baseline != 0 ? _baseline : (_baseline = GetFirstCompositeFamily().Baseline);
         set
         {
             VerifyAnonymousFamily();
@@ -94,11 +97,12 @@ public class FontFamily
     /// <summary>Gets or sets the recommended line spacing relative to the em size.</summary>
     [SuppressMessage("Style", "SST2200", Justification = "WPF stores composite line spacing for fallback-aware resolution.")]
     [SuppressMessage("Style", "SST1147", Justification = "The expression keeps physical and anonymous fallback cases explicit.")]
+    [SuppressMessage("Style", "SST2015", Justification = "WPF caches the first resolved composite line spacing on access.")]
     public double LineSpacing
     {
         get => Source is not null
             ? Fonts.ResolvePhysicalFamilyFace(Source, BaseUri).ReadTypographicFamilyMetrics().LineSpacing
-            : _lineSpacing != 0 ? _lineSpacing : throw new NotSupportedException("Font-family line-spacing fallback is not yet supported.");
+            : _lineSpacing != 0 ? _lineSpacing : (_lineSpacing = GetFirstCompositeFamily().LineSpacing);
         set
         {
             VerifyAnonymousFamily();
@@ -140,7 +144,10 @@ public class FontFamily
 
     /// <summary>Gets the family typeface definitions.</summary>
     [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Content)]
-    public FamilyTypefaceCollection FamilyTypefaces => _familyTypefaces ?? new FamilyTypefaceCollection(GetTypefaces());
+    [SuppressMessage("Style", "SST2015", Justification = "WPF lazily materializes anonymous family typeface definitions.")]
+    public FamilyTypefaceCollection FamilyTypefaces => Source is null
+        ? (_familyTypefaces ??= new())
+        : new FamilyTypefaceCollection(GetTypefaces());
 
     /// <summary>Gets the family source name.</summary>
     public string Source => _source;
@@ -150,7 +157,7 @@ public class FontFamily
 #pragma warning disable CS3021 // Preserve WPF's CLSCompliant(false) metadata.
     [CLSCompliant(false)]
     public ICollection<Typeface> GetTypefaces() => Source is null
-        ? new CompositeTypefaceCollection(new FontFamily(), _familyTypefaces)
+        ? new CompositeTypefaceCollection(new FontFamily(), FamilyTypefaces)
         : Fonts.ResolvePhysicalTypefaces(this);
 #pragma warning restore CS3021
 
@@ -168,6 +175,47 @@ public class FontFamily
 
     /// <inheritdoc/>
     public override string ToString() => Source ?? string.Empty;
+
+    /// <summary>Gets the first mapped family when WPF's simple-composite fast path applies.</summary>
+    /// <param name="family">The mapped family when the fast path applies.</param>
+    /// <returns>Whether the composite is a simple, unmaterialized map.</returns>
+    internal bool TryGetSimpleMappedFamily(out FontFamily family)
+    {
+        if (Source is null && _familyTypefaces is null && _familyMaps.Count == 1 && _familyMaps[0].IsSimpleFamilyMap)
+        {
+            family = GetFirstCompositeFamily();
+            return true;
+        }
+
+        family = null;
+        return false;
+    }
+
+    /// <summary>Finds the WPF best match among materialized composite typeface definitions.</summary>
+    /// <param name="style">The requested style.</param>
+    /// <param name="weight">The requested weight.</param>
+    /// <param name="stretch">The requested stretch.</param>
+    /// <returns>The matching definition, or null when none is present.</returns>
+    internal FamilyTypeface FindCompositeTypeface(FontStyle style, FontWeight weight, FontStretch stretch) =>
+        CompositeFontStyleMatcher.Find(_familyTypefaces, style, weight, stretch);
+
+    /// <summary>Resolves the first explicit composite-family map used by metric fallback.</summary>
+    /// <returns>The cached first mapped family.</returns>
+    private FontFamily GetFirstCompositeFamily()
+    {
+        if (_firstCompositeFamily is not null)
+        {
+            return _firstCompositeFamily;
+        }
+
+        if (_familyMaps.Count == 0)
+        {
+            throw new NotSupportedException("Default system-font metric fallback is not yet supported.");
+        }
+
+        _firstCompositeFamily = new(_familyMaps[0].Target);
+        return _firstCompositeFamily;
+    }
 
     /// <summary>Checks that a family can be edited.</summary>
     [SuppressMessage("Style", "RCS1208", Justification = "The check matches WPF's named-family mutation guard.")]

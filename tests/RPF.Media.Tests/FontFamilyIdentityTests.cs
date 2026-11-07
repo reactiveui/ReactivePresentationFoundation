@@ -25,6 +25,61 @@ public sealed class FontFamilyIdentityTests
     /// <summary>A second named family used in the map tests.</summary>
     private const string TahomaName = "Tahoma";
 
+    /// <summary>An empty composite family uses WPF's default composite metrics.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task EmptyCompositeTypefaceUsesDefaultMetrics()
+    {
+        const double underlinePosition = -0.15625;
+        const double decorationThickness = 0.078125;
+        const double strikethroughPosition = 0.3125;
+        const double expectedXHeight = 0.671875;
+        var typeface = new Typeface(new FontFamily(), FontStyles.Italic, FontWeights.Bold, FontStretches.Normal);
+        await Assert.That(typeface.TryGetGlyphTypeface(out var face)).IsFalse();
+        await Assert.That(face).IsNull();
+        await Assert.That(typeface.UnderlinePosition).IsEqualTo(underlinePosition);
+        await Assert.That(typeface.UnderlineThickness).IsEqualTo(decorationThickness);
+        await Assert.That(typeface.StrikethroughPosition).IsEqualTo(strikethroughPosition);
+        await Assert.That(typeface.StrikethroughThickness).IsEqualTo(decorationThickness);
+        await Assert.That(typeface.CapsHeight).IsEqualTo(1);
+        await Assert.That(typeface.XHeight).IsEqualTo(expectedXHeight);
+        await Assert.That(typeface.FaceNames[XmlLanguage.GetLanguage("en-US")]).IsEqualTo("Regular");
+    }
+
+    /// <summary>Composite matching uses WPF's vector distance and projection tie breaker.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task CompositeTypefaceSelectsNearestDefinition()
+    {
+        const int halfwayWeight = 550;
+        const double regularHeight = 0.5;
+        const double boldHeight = 0.8;
+        const double changedHeight = 0.9;
+        var family = new FontFamily();
+        family.FamilyTypefaces.Add(new() { Weight = FontWeights.Normal, CapsHeight = regularHeight });
+        var bold = new FamilyTypeface { Weight = FontWeights.Bold, CapsHeight = boldHeight };
+        family.FamilyTypefaces.Add(bold);
+        var typeface = new Typeface(family, FontStyles.Normal, FontWeight.FromOpenTypeWeight(halfwayWeight), FontStretches.Normal);
+        await Assert.That(typeface.CapsHeight).IsEqualTo(boldHeight);
+        bold.CapsHeight = changedHeight;
+        await Assert.That(typeface.CapsHeight).IsEqualTo(changedHeight);
+        await Assert.That(typeface.TryGetGlyphTypeface(out _)).IsFalse();
+    }
+
+    /// <summary>Equal-distance composite matches use WPF's component tie breaker.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task CompositeTypefaceUsesComponentTieBreaker()
+    {
+        const double lightHeight = 0.5;
+        const double mediumHeight = 0.7;
+        var family = new FontFamily();
+        family.FamilyTypefaces.Add(new() { Weight = FontWeights.Light, CapsHeight = lightHeight });
+        family.FamilyTypefaces.Add(new() { Weight = FontWeights.Medium, CapsHeight = mediumHeight });
+        var typeface = new Typeface(family, FontStyles.Normal, FontWeights.Normal, FontStretches.Normal);
+        await Assert.That(typeface.CapsHeight).IsEqualTo(mediumHeight);
+    }
+
     /// <summary>Anonymous family metrics validate and clamp explicit em values.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]

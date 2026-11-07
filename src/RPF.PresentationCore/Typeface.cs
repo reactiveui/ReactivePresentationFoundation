@@ -4,6 +4,7 @@
 // Value semantics adapted from dotnet/wpf v10.0.13 under the .NET Foundation MIT license.
 using System.Diagnostics.CodeAnalysis;
 using System.Windows.Markup;
+using MS.Internal.FontFace;
 
 namespace System.Windows.Media;
 
@@ -21,6 +22,18 @@ public class Typeface
     /// <summary>The unsigned modulus used by the WPF font-cache hash.</summary>
     private const uint HashPrime = 1_000_000_007;
 
+    /// <summary>The default composite underline position in em units.</summary>
+    private const double DefaultUnderlinePosition = -0.15625;
+
+    /// <summary>The default composite underline and strike thickness in em units.</summary>
+    private const double DefaultDecorationThickness = 0.078125;
+
+    /// <summary>The default composite strikethrough position in em units.</summary>
+    private const double DefaultStrikethroughPosition = 0.3125;
+
+    /// <summary>The default composite x-height in em units.</summary>
+    private const double DefaultXHeight = 0.671875;
+
     /// <summary>The default fallback family used by the four-argument constructor.</summary>
     private static readonly FontFamily GlobalUiFamily = new("#GLOBAL USER INTERFACE");
 
@@ -29,6 +42,12 @@ public class Typeface
 
     /// <summary>The lazily resolved physical face, when supported.</summary>
     private GlyphTypeface _physicalFace;
+
+    /// <summary>Whether resolution selected composite metrics rather than a physical face.</summary>
+    private bool _resolvedComposite;
+
+    /// <summary>The selected composite typeface definition, or null for default metrics.</summary>
+    private FamilyTypeface _compositeFace;
 
     /// <summary>Initializes a new instance of the <see cref = "Typeface"/> class.</summary>
     /// <param name = "typefaceName">The typefaceName value.</param>
@@ -76,28 +95,28 @@ public class Typeface
     public FontStretch Stretch { get; }
 
     /// <summary>Gets whether bold is algorithmically simulated.</summary>
-    public bool IsBoldSimulated => FontFamily.Source is not null && (GetPhysicalFace().StyleSimulations & StyleSimulations.BoldSimulation) != 0;
+    public bool IsBoldSimulated => TryGetGlyphTypeface(out var face) && (face.StyleSimulations & StyleSimulations.BoldSimulation) != 0;
 
     /// <summary>Gets whether oblique is algorithmically simulated.</summary>
-    public bool IsObliqueSimulated => FontFamily.Source is not null && (GetPhysicalFace().StyleSimulations & StyleSimulations.ItalicSimulation) != 0;
+    public bool IsObliqueSimulated => TryGetGlyphTypeface(out var face) && (face.StyleSimulations & StyleSimulations.ItalicSimulation) != 0;
 
     /// <summary>Gets the capital-letter height relative to em size.</summary>
-    public double CapsHeight => GetPhysicalFace().CapsHeight;
+    public double CapsHeight => TryGetGlyphTypeface(out var face) ? face.CapsHeight : _compositeFace?.CapsHeight ?? 1;
 
     /// <summary>Gets the x-height relative to em size.</summary>
-    public double XHeight => GetPhysicalFace().XHeight;
+    public double XHeight => TryGetGlyphTypeface(out var face) ? face.XHeight : _compositeFace?.XHeight ?? DefaultXHeight;
 
     /// <summary>Gets the underline position relative to the baseline.</summary>
-    public double UnderlinePosition => GetPhysicalFace().UnderlinePosition;
+    public double UnderlinePosition => TryGetGlyphTypeface(out var face) ? face.UnderlinePosition : _compositeFace?.UnderlinePosition ?? DefaultUnderlinePosition;
 
     /// <summary>Gets the underline thickness relative to em size.</summary>
-    public double UnderlineThickness => GetPhysicalFace().UnderlineThickness;
+    public double UnderlineThickness => TryGetGlyphTypeface(out var face) ? face.UnderlineThickness : _compositeFace?.UnderlineThickness ?? DefaultDecorationThickness;
 
     /// <summary>Gets the strikethrough position relative to the baseline.</summary>
-    public double StrikethroughPosition => GetPhysicalFace().StrikethroughPosition;
+    public double StrikethroughPosition => TryGetGlyphTypeface(out var face) ? face.StrikethroughPosition : _compositeFace?.StrikethroughPosition ?? DefaultStrikethroughPosition;
 
     /// <summary>Gets the strikethrough thickness relative to em size.</summary>
-    public double StrikethroughThickness => GetPhysicalFace().StrikethroughThickness;
+    public double StrikethroughThickness => TryGetGlyphTypeface(out var face) ? face.StrikethroughThickness : _compositeFace?.StrikethroughThickness ?? DefaultDecorationThickness;
 
     /// <summary>Gets the localized face names.</summary>
     [SuppressMessage("Style", "SST2227", Justification = "The explicit check keeps unsupported missing face names separate from conversion.")]
@@ -105,7 +124,14 @@ public class Typeface
     {
         get
         {
-            var names = GetPhysicalFace().FaceNames;
+            if (!TryGetGlyphTypeface(out var face))
+            {
+                var compositeNames = _compositeFace?.AdjustedFaceNames
+                    ?? FontDifferentiator.ConstructFaceNamesByStyleWeightStretch(FontStyles.Normal, FontWeights.Normal, FontStretches.Normal);
+                return new(compositeNames);
+            }
+
+            var names = face.FaceNames;
             if (names is null)
             {
                 throw new NotSupportedException("Face names are unavailable for this font.");
@@ -122,17 +148,39 @@ public class Typeface
     }
 
     /// <summary>Attempts to obtain the physical glyph typeface.</summary>
-    /// <param name="glyphTypeface">The resolved glyph typeface, or null for a composite family.</param>
+    /// <param name="glyphTypeface">The resolved glyph typeface, or null for composite metrics.</param>
     /// <returns>Whether a physical glyph typeface was resolved.</returns>
     public bool TryGetGlyphTypeface(out GlyphTypeface glyphTypeface)
     {
-        if (FontFamily.Source is null)
+        if (_physicalFace is not null)
+        {
+            glyphTypeface = _physicalFace;
+            return true;
+        }
+
+        if (_resolvedComposite)
         {
             glyphTypeface = null;
             return false;
         }
 
-        glyphTypeface = GetPhysicalFace();
+        var sourceFamily = FontFamily;
+        if (sourceFamily.Source is null && !sourceFamily.TryGetSimpleMappedFamily(out sourceFamily))
+        {
+            _compositeFace = FontFamily.FindCompositeTypeface(Style, Weight, Stretch);
+            _resolvedComposite = true;
+            glyphTypeface = null;
+            return false;
+        }
+
+        var face = Fonts.ResolvePhysicalFamilyFace(sourceFamily.Source, sourceFamily.BaseUri);
+        if (face.Style != Style || face.Weight != Weight || face.Stretch != Stretch)
+        {
+            throw new NotSupportedException("Typeface matching and simulations are not yet supported.");
+        }
+
+        _physicalFace = face;
+        glyphTypeface = face;
         return true;
     }
 
@@ -163,29 +211,5 @@ public class Typeface
             hash = (hash * HashMultiplier) + Stretch.GetHashCode();
             return (int)((uint)(HashScrambler * hash) % HashPrime);
         }
-    }
-
-    /// <summary>Resolves an exactly matching face from a supported single-face family.</summary>
-    /// <returns>The physical face.</returns>
-    private GlyphTypeface GetPhysicalFace()
-    {
-        if (_physicalFace is not null)
-        {
-            return _physicalFace;
-        }
-
-        if (FontFamily.Source is null)
-        {
-            throw new NotSupportedException("Composite typeface metrics are not yet supported.");
-        }
-
-        var face = Fonts.ResolvePhysicalFamilyFace(FontFamily.Source, FontFamily.BaseUri);
-        if (face.Style != Style || face.Weight != Weight || face.Stretch != Stretch)
-        {
-            throw new NotSupportedException("Typeface matching and simulations are not yet supported.");
-        }
-
-        _physicalFace = face;
-        return face;
     }
 }

@@ -68,6 +68,11 @@ public sealed class FontsAotTests
             await Assert.That(Fonts.GetFontFamilies(uri).Count).IsEqualTo(1);
             await Assert.That(Fonts.GetTypefaces(uri).Count).IsEqualTo(1);
             var face = new GlyphTypeface(uri);
+            var mapped = new FontFamily();
+            mapped.FamilyMaps.Add(new() { Target = familyEnumerator.Current.Source });
+            var mappedTypeface = new Typeface(mapped, face.Style, face.Weight, face.Stretch);
+            await Assert.That(mappedTypeface.TryGetGlyphTypeface(out var mappedFace)).IsTrue();
+            await Assert.That(mappedFace.FontUri).IsEqualTo(uri);
             var run = new GlyphRun(1);
             var initialization = (ISupportInitialize)run;
             initialization.BeginInit();
@@ -92,8 +97,11 @@ public sealed class FontsAotTests
             await Assert.That(new FontFamily(string.Empty).Equals(anonymous)).IsTrue();
             anonymous.FamilyMaps.Add(new FontFamilyMap { Target = "Arial" });
             await Assert.That(anonymous.FamilyMaps.Count).IsEqualTo(1);
-            anonymous.FamilyTypefaces.Add(new());
+            const double compositeHeight = 0.6;
+            anonymous.FamilyTypefaces.Add(new() { CapsHeight = compositeHeight });
             await Assert.That(anonymous.GetTypefaces().Count).IsEqualTo(1);
+            var compositeTypeface = new Typeface(anonymous, FontStyles.Normal, FontWeights.Normal, FontStretches.Normal);
+            await Assert.That(compositeTypeface.CapsHeight).IsEqualTo(compositeHeight);
             await Assert.That(familyEnumerator.Current.GetTypefaces().Count).IsEqualTo(1);
             const double baseline = 0.75;
             const double lineSpacing = 1.5;
@@ -140,6 +148,10 @@ public sealed class FontsAotTests
         await Assert.That(enumerator.MoveNext()).IsTrue();
         await Assert.That(enumerator.Current.Baseline).IsEqualTo(expectedBaseline);
         await Assert.That(enumerator.Current.LineSpacing).IsEqualTo(expectedLineSpacing);
+        var composite = new FontFamily();
+        composite.FamilyMaps.Add(new() { Target = enumerator.Current.Source });
+        await Assert.That(composite.Baseline).IsEqualTo(expectedBaseline);
+        await Assert.That(composite.LineSpacing).IsEqualTo(expectedLineSpacing);
         const double positiveGapBaseline = 0.6275;
         const double positiveGapLineSpacing = 0.785;
         var positivePath = Path.Combine(directory, "metrics-gap.ttf");

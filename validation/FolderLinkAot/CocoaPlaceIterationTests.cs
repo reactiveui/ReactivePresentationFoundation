@@ -122,6 +122,50 @@ public sealed class CocoaPlaceIterationTests
         await Assert.That(resolutions).IsEqualTo(1);
     }
 
+    /// <summary>Closing during a blocked lookup returns without waiting or advancing the collection.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task OwnerClosureAbandonsBlockedLookup()
+    {
+        using var cancellation = new CancellationTokenSource();
+        using var started = new ManualResetEventSlim();
+        using var release = new ManualResetEventSlim();
+        using var finished = new ManualResetEventSlim();
+        var events = new ConcurrentQueue<string>();
+        var preparation = Task.Run(() =>
+        {
+            var collection = new ObservedPlaces(events, Environment.CurrentManagedThreadId, false, null, static () => { }, static () => { });
+            var snapshot = FolderDialogPreflightSnapshot.Capture(null, string.Empty, string.Empty, null, Path.GetTempPath());
+            bool WaitOrCancel(Func<bool> ready) => SpinWait.SpinUntil(() => cancellation.IsCancellationRequested || ready(), Timeout) && !cancellation.IsCancellationRequested;
+            string? Resolve(FolderDialogPlaceSnapshot place, string current)
+            {
+                _ = current;
+                events.Enqueue($"resolve{place.Path}");
+                started.Set();
+                _ = release.Wait(Timeout);
+                finished.Set();
+                throw new InvalidOperationException("late lookup failure");
+            }
+
+            var request = new FolderDialogStartupRequest(snapshot, null, "name", () => collection, new(), WaitOrCancel, cancellation.Token) { ResolvePlace = Resolve };
+            return FolderDialogStartupPreparation.Run(request, out _, out _);
+        });
+        try
+        {
+            await Assert.That(started.Wait(Timeout)).IsTrue();
+            await cancellation.CancelAsync();
+            await Assert.That(SpinWait.SpinUntil(() => preparation.IsCompleted, Timeout)).IsTrue();
+            await Assert.That(await preparation).IsFalse();
+            await Assert.That(events.SequenceEqual([CountEvent, EnumeratorEvent, FirstMoveEvent, FirstCurrentEvent, FirstResolveEvent, DisposeEvent])).IsTrue();
+        }
+        finally
+        {
+            await cancellation.CancelAsync();
+            release.Set();
+            _ = finished.Wait(Timeout);
+        }
+    }
+
     /// <summary>Runs the detached startup coordinator with a controlled collection.</summary>
     /// <param name="failFirst">Whether the first resolver throws.</param>
     /// <param name="nullFirst">Whether the first descriptor is null.</param>

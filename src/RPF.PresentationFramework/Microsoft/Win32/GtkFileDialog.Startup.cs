@@ -50,7 +50,7 @@ internal sealed partial class GtkFileDialog
         {
             if (!PrepareFolderChooser())
             {
-                if (IsCancelled || _dialog == 0)
+                if (FolderPlacesClosed())
                 {
                     FinishFolderPreparation(ready: false);
                 }
