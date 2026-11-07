@@ -24,6 +24,8 @@ Native font matching paths exist for Windows/macOS; this does not establish macO
 
 `GlyphTypeface` can load standalone TrueType or OpenType SFNT files and registered package parts that contain the required horizontal metrics and a Unicode cmap in format 4 or 12. It exposes embedding rights, the glyph count, nominal character map, advance widths and left side bearings; its font stream reopens the source and belongs to the caller. This is a partial implementation: font collections, other font sources, simulation-adjusted metrics, outlines, subsetting and other members remain incomplete. Non-`None` style simulations throw `NotSupportedException` rather than returning unadjusted metrics. Some fonts accepted by WPF lack tables required by this reader, and RPF's metric snapshot does not retain WPF's font-file mapping lock.
 
+`TextRunCache` supports creating, changing and invalidating an empty cache. Populating and reusing cached runs requires `TextFormatter`, which remains incomplete.
+
 ## FlowDocument and RichTextBox
 
 The portable document subset includes rich text editing and formatting, inline images/hyperlinks, clipboard integration and supported stream formats. The [OperationsDashboard Rich report editor](../../samples/OperationsDashboard/README.md#rich-report-editor) is the complete consumer example: its reusable ribbon raises edit requests and the host applies them to the selection or future caret input.

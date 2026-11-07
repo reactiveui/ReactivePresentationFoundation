@@ -618,7 +618,7 @@ Missing types: 53. Missing members (including on missing types): 983.
 - `System.Windows.Media.TextFormatting.TextFormatter` (class) - 8 members
 - `System.Windows.Media.TextFormatting.TextLine` (class) - 36 members
 - `System.Windows.Media.TextFormatting.TextLineBreak` (class) - 3 members
-- `System.Windows.Media.TextFormatting.TextRunCache` (class) - 3 members
+- `System.Windows.Media.TextFormatting.TextRunCache` (class) - 3 members (partial: empty-cache operations are available; populated-cache behavior requires the missing text formatter)
 
 ## WindowsBase.dll
 
