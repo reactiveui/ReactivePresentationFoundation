@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.ComponentModel;
+using System.Reflection;
 using RPF.FontOracle;
 
 namespace RPF.Media.Tests;
@@ -52,5 +53,20 @@ public sealed class GlyphRunInitializationTests
         run.AdvanceWidths = [1, 2];
         init.EndInit();
         await Assert.That(run.AdvanceWidths.Count).IsEqualTo(2);
+    }
+
+    /// <summary>The implemented reference-type properties retain WPF's oblivious nullability metadata.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task DeclaredNullabilityMatchesWpfReference()
+    {
+        var context = new NullabilityInfoContext();
+        var type = typeof(GlyphRun);
+        var face = type.GetProperty(nameof(GlyphRun.GlyphTypeface))!;
+        var indices = type.GetProperty(nameof(GlyphRun.GlyphIndices))!;
+        var advances = type.GetProperty(nameof(GlyphRun.AdvanceWidths))!;
+        await Assert.That(context.Create(face).ReadState).IsEqualTo(NullabilityState.Unknown);
+        await Assert.That(context.Create(indices).ReadState).IsEqualTo(NullabilityState.Unknown);
+        await Assert.That(context.Create(advances).ReadState).IsEqualTo(NullabilityState.Unknown);
     }
 }

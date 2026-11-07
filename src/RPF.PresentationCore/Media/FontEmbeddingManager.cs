@@ -6,6 +6,8 @@ using System.Diagnostics.CodeAnalysis;
 
 namespace System.Windows.Media;
 
+#nullable disable annotations
+
 /// <summary>Collects font and glyph usage from glyph runs.</summary>
 [SuppressMessage("Design", "RCS1225:Make class sealed", Justification = "WPF exposes FontEmbeddingManager as a nonsealed class.")]
 public class FontEmbeddingManager
@@ -53,7 +55,7 @@ public class FontEmbeddingManager
         internal static readonly FontUriComparer Instance = new();
 
         /// <inheritdoc/>
-        public bool Equals(Uri? x, Uri? y) => string.Equals(x!.ToString(), y!.ToString(), StringComparison.OrdinalIgnoreCase);
+        public bool Equals(Uri x, Uri y) => string.Equals(x.ToString(), y.ToString(), StringComparison.OrdinalIgnoreCase);
 
         /// <inheritdoc/>
         public int GetHashCode(Uri obj) => obj.GetHashCode();
