@@ -227,7 +227,8 @@ public static class Fonts
     /// <returns>Whether the extension is supported.</returns>
     private static bool IsSupportedStandaloneExtension(string extension) =>
         string.Equals(extension, ".ttf", StringComparison.OrdinalIgnoreCase)
-        || string.Equals(extension, ".otf", StringComparison.OrdinalIgnoreCase);
+        || string.Equals(extension, ".otf", StringComparison.OrdinalIgnoreCase)
+        || string.Equals(extension, ".tte", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>Checks the signatures supported for standalone font enumeration.</summary>
     /// <param name="signature">The SFNT signature.</param>

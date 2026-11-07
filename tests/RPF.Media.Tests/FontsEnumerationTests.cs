@@ -148,6 +148,8 @@ public sealed class FontsEnumerationTests
     [Arguments(true, ".otf")]
     [Arguments(true, ".ttf")]
     [Arguments(true, ".OTF")]
+    [Arguments(false, ".tte")]
+    [Arguments(true, ".TTE")]
     public async Task EnumeratesStandaloneOpenTypeSources(bool cff, string extension)
     {
         const byte endChar = 14;
