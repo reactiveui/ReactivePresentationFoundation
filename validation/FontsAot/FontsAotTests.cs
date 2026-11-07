@@ -109,6 +109,18 @@ public sealed class FontsAotTests
             var baseUri = PackUriHelper.Create(packageUri, new("/document.xaml", UriKind.Relative));
             await Assert.That(Fonts.GetFontFamilies(baseUri, "fonts/fixture.ttf").Count).IsEqualTo(1);
             await Assert.That(Fonts.GetTypefaces(baseUri, "fonts/fixture.ttf").Count).IsEqualTo(1);
+            await Assert.That(Fonts.GetFontFamilies(baseUri, "fonts/ignored.txt").Count).IsEqualTo(0);
+            await Assert.That(Fonts.GetTypefaces(baseUri, "fonts/ignored.txt").Count).IsEqualTo(0);
+
+            const byte endChar = 14;
+            var cffUri = new Uri("/fonts/fixture.otf", UriKind.Relative);
+            await using (var stream = package.CreatePart(cffUri, "application/vnd.ms-opentype").GetStream(FileMode.Create, FileAccess.Write))
+            {
+                await stream.WriteAsync(ControlledTrueTypeFont.CreateCff([endChar]));
+            }
+
+            await Assert.That(Fonts.GetFontFamilies(baseUri, "fonts/fixture.otf").Count).IsEqualTo(1);
+            await Assert.That(Fonts.GetTypefaces(baseUri, "fonts/fixture.otf").Count).IsEqualTo(1);
         }
         finally
         {

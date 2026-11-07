@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Windows.Markup;
 using System.Xaml;
 
 namespace RPF.XamlSchemaMemberIntegration.Tests;
@@ -34,6 +35,53 @@ public sealed class SchemaMemberIntegrationTests
         await Assert.That(() => type.GetAllMembers()).Throws<InvalidOperationException>();
     }
 
+    /// <summary>The real schema invoker binds registered public constructors.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task InvokerConstructsRegisteredTypes()
+    {
+        var type = new XamlSchemaContext().GetXamlType(typeof(Owner));
+        const int value = 42;
+        var result = (Owner)type.Invoker.CreateInstance([value]);
+        await Assert.That(result.Value).IsEqualTo(value);
+    }
+
+    /// <summary>The object writer creates a registered root with its normal invoker.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task WriterConstructsRegisteredRoot()
+    {
+        var schema = new XamlSchemaContext();
+        var type = schema.GetXamlType(typeof(WriterOwner));
+        using var writer = new XamlObjectWriter(schema);
+        writer.WriteStartObject(type);
+        writer.WriteStartMember(type.GetMember(nameof(WriterOwner.Text)));
+        writer.WriteValue("created");
+        writer.WriteEndMember();
+        writer.WriteEndObject();
+        await Assert.That(((WriterOwner)writer.Result).Text).IsEqualTo("created");
+    }
+
+    /// <summary>The XML writer maps positional arguments through registered constructor metadata.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task XmlWriterMapsRegisteredPositionalArguments()
+    {
+        var schema = new XamlSchemaContext();
+        var type = schema.GetXamlType(typeof(PositionalExtension));
+        await using var output = new StringWriter();
+        using (var writer = new XamlXmlWriter(output, schema))
+        {
+            writer.WriteStartObject(type);
+            writer.WriteStartMember(XamlLanguage.PositionalParameters);
+            writer.WriteValue("positional");
+            writer.WriteEndMember();
+            writer.WriteEndObject();
+        }
+
+        await Assert.That(output.ToString().Contains("Value=\"positional\"", StringComparison.Ordinal)).IsTrue();
+    }
+
     /// <summary>A directly constructed reader root receives member metadata.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
@@ -47,6 +95,39 @@ public sealed class SchemaMemberIntegrationTests
             {
                 found = true;
             }
+        }
+
+        await Assert.That(found).IsTrue();
+    }
+
+    /// <summary>Constructor argument properties are available for a registered reader root.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task ReaderDiscoversConstructorArguments()
+    {
+        using var reader = new XamlObjectReader(new ConstructorOwner("argument"));
+        var foundArguments = false;
+        var foundValue = false;
+        while (reader.Read())
+        {
+            foundArguments |= reader.NodeType == XamlNodeType.StartMember && reader.Member == XamlLanguage.Arguments;
+            foundValue |= reader.NodeType == XamlNodeType.Value && Equals(reader.Value, "argument");
+        }
+
+        await Assert.That(foundArguments).IsTrue();
+        await Assert.That(foundValue).IsTrue();
+    }
+
+    /// <summary>Protected root properties remain visible when explicitly enabled.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task ReaderDiscoversProtectedRootMembers()
+    {
+        using var reader = new XamlObjectReader(new ProtectedOwner(), new XamlObjectReaderSettings { AllowProtectedMembersOnRoot = true });
+        var found = false;
+        while (reader.Read())
+        {
+            found |= reader.NodeType == XamlNodeType.StartMember && reader.Member?.Name == "Hidden";
         }
 
         await Assert.That(found).IsTrue();
@@ -99,6 +180,25 @@ public sealed class SchemaMemberIntegrationTests
     {
         /// <summary>Gets or sets a value.</summary>
         public string Text { get; set; } = string.Empty;
+    }
+
+    /// <summary>A reader root with a constructor argument property.</summary>
+    public sealed class ConstructorOwner
+    {
+        /// <summary>Initializes a new instance of the <see cref="ConstructorOwner"/> class.</summary>
+        /// <param name="value">The constructor argument.</param>
+        public ConstructorOwner(string value) => Value = value;
+
+        /// <summary>Gets the constructor argument.</summary>
+        [ConstructorArgument("value")]
+        public string Value { get; }
+    }
+
+    /// <summary>A reader root with a protected property.</summary>
+    public class ProtectedOwner
+    {
+        /// <summary>Gets or sets a protected value.</summary>
+        private protected string Hidden { get; set; } = "protected";
     }
 
     /// <summary>A writer root discovered without a direct schema lookup.</summary>

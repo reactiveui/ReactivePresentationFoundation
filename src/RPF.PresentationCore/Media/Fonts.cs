@@ -183,38 +183,57 @@ public static class Fonts
         var faceLocation = fontLocation;
         if (!fontLocation.IsFile)
         {
-            if (!FontFamilyIdentity.IsEnumerableBase(fontLocation)
-                || PackUriHelper.GetPartUri(fontLocation) is not { } partUri
-                || !IsSupportedStandaloneExtension(Path.GetExtension(partUri.OriginalString)))
-            {
-                throw new NotSupportedException("Only supported single-face application package font parts are currently supported.");
-            }
+            return ResolveApplicationFontFaceLocation(fontLocation);
         }
-        else
-        {
-            var path = fontLocation.LocalPath;
-            if (Path.EndsInDirectorySeparator(path))
-            {
-                path = FindSingleFontFile(path);
-                if (path is null)
-                {
-                    return null;
-                }
 
-                faceLocation = new(path, UriKind.Absolute);
-            }
-            else if (!IsWpfFontExtension(Path.GetExtension(path)))
+        var path = fontLocation.LocalPath;
+        if (Path.EndsInDirectorySeparator(path))
+        {
+            path = FindSingleFontFile(path);
+            if (path is null)
             {
                 return null;
             }
 
-            if (!IsSupportedStandaloneExtension(Path.GetExtension(path)) || !File.Exists(path))
-            {
-                throw new NotSupportedException("Only existing single-face TrueType and OpenType font files are currently supported.");
-            }
+            faceLocation = new(path, UriKind.Absolute);
+        }
+        else if (!IsWpfFontExtension(Path.GetExtension(path)))
+        {
+            return null;
+        }
+
+        if (!IsSupportedStandaloneExtension(Path.GetExtension(path)) || !File.Exists(path))
+        {
+            throw new NotSupportedException("Only existing single-face TrueType and OpenType font files are currently supported.");
         }
 
         return faceLocation;
+    }
+
+    /// <summary>Resolves a supported application package font part.</summary>
+    /// <param name="fontLocation">The application package location.</param>
+    /// <returns>The part URI, or null for a non-font file.</returns>
+    private static Uri ResolveApplicationFontFaceLocation(Uri fontLocation)
+    {
+        if (!FontFamilyIdentity.IsEnumerableBase(fontLocation)
+            || PackUriHelper.GetPartUri(fontLocation) is not { } partUri
+            || partUri.OriginalString.EndsWith('/'))
+        {
+            throw new NotSupportedException("Only individual application package font parts are currently supported.");
+        }
+
+        var extension = Path.GetExtension(partUri.OriginalString);
+        if (!IsWpfFontExtension(extension))
+        {
+            return null;
+        }
+
+        if (!IsSupportedStandaloneExtension(extension))
+        {
+            throw new NotSupportedException("Only supported single-face application package font parts are currently supported.");
+        }
+
+        return fontLocation;
     }
 
     /// <summary>Finds the only supported font file in a directory, if one exists.</summary>

@@ -156,7 +156,7 @@ internal sealed class XamlObjectGraph
     private static Dictionary<string, PropertyInfo> ConstructorProperties(XamlType type)
     {
         Dictionary<string, PropertyInfo> properties = [with(comparer: StringComparer.Ordinal)];
-        foreach (var property in type.UnderlyingType.GetProperties(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic))
+        foreach (var property in RPF.XamlSchemaMemberRegistry.GetProperties(type.UnderlyingType, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic))
         {
             var argument = property.GetCustomAttribute<ConstructorArgumentAttribute>();
             if (argument is not null)
@@ -174,7 +174,7 @@ internal sealed class XamlObjectGraph
     /// <returns>The matching constructor, or null.</returns>
     private static ConstructorInfo FindArgumentConstructor(XamlType type, Dictionary<string, PropertyInfo> properties)
     {
-        foreach (var constructor in type.UnderlyingType.GetConstructors())
+        foreach (var constructor in RPF.XamlSchemaMemberRegistry.GetPublicConstructors(type.UnderlyingType))
         {
             if (MatchesArguments(constructor, properties))
             {
@@ -661,7 +661,7 @@ internal sealed class XamlObjectGraph
             return members;
         }
 
-        foreach (var property in type.UnderlyingType.GetProperties(BindingFlags.Instance | BindingFlags.NonPublic))
+        foreach (var property in RPF.XamlSchemaMemberRegistry.GetProperties(type.UnderlyingType, BindingFlags.Instance | BindingFlags.NonPublic))
         {
             if (property.GetMethod?.IsFamilyAndAssembly == true && !members.Exists(member => member.Name == property.Name))
             {

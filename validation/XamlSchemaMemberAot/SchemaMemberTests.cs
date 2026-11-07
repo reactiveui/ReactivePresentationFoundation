@@ -23,6 +23,10 @@ public sealed class SchemaMemberTests
         await Assert.That(Array.Exists(XamlSchemaMemberRegistry.GetEvents(typeof(Owner), instance), static item => item.Name == nameof(Owner.Changed))).IsTrue();
         await Assert.That(Array.Exists(XamlSchemaMemberRegistry.GetMethods(typeof(Owner), methods), static item => item.Name == nameof(Owner.SetAttached))).IsTrue();
         await Assert.That(Array.Exists(XamlSchemaMemberRegistry.GetConstructors(typeof(Owner), instance), static item => item.GetParameters().Length == 1)).IsTrue();
+        await Assert.That(Array.Exists(XamlSchemaMemberRegistry.GetPublicConstructors(typeof(Owner)), static item => item.GetParameters().Length == 0)).IsTrue();
+        await Assert.That(Array.Exists(XamlSchemaMemberRegistry.GetPublicConstructors(typeof(Owner)), static item => item.GetParameters().Length == 1)).IsFalse();
+        await Assert.That(XamlSchemaMemberRegistry.GetParameterlessConstructor(typeof(Owner), instance) is not null).IsTrue();
+        await Assert.That(XamlSchemaMemberRegistry.CreateInstance(typeof(Owner), []) is Owner).IsTrue();
     }
 
     /// <summary>Unregistered types fail explicitly.</summary>
@@ -30,6 +34,15 @@ public sealed class SchemaMemberTests
     [Test]
     public async Task MissingRegistrationFails() =>
         await Assert.That(static () => XamlSchemaMemberRegistry.GetProperties(typeof(Unregistered), BindingFlags.Instance | BindingFlags.Public)).Throws<InvalidOperationException>();
+
+    /// <summary>Activation preserves the CLR nullable-value default.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task NullableActivationReturnsNull()
+    {
+        XamlSchemaMemberRegistry.Register(typeof(int?));
+        await Assert.That(XamlSchemaMemberRegistry.CreateInstance(typeof(int?), null)).IsNull();
+    }
 
     /// <summary>Direct schema, reader and writer roots receive generated registrations.</summary>
     /// <returns>The assertion task.</returns>
