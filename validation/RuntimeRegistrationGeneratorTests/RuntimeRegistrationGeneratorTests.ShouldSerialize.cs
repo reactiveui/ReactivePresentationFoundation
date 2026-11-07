@@ -10,6 +10,12 @@ public sealed partial class RuntimeRegistrationGeneratorTests
     /// <summary>The expected registration API name.</summary>
     private const string ShouldSerializeRegistration = "XamlShouldSerializeRegistry.Register";
 
+    /// <summary>The generated child registration.</summary>
+    private const string ChildRegistration = "XamlShouldSerializeRegistry.Register(typeof(global::Child))";
+
+    /// <summary>The generated other-type registration.</summary>
+    private const string OtherRegistration = "XamlShouldSerializeRegistry.Register(typeof(global::Other))";
+
     /// <summary>The reader and registration contracts used in these tests.</summary>
     private const string ShouldSerializeContracts = """
         namespace System.Xaml
@@ -54,7 +60,7 @@ public sealed partial class RuntimeRegistrationGeneratorTests
             }
             """, contractSource: ShouldSerializeContracts);
         await Assert.That(result.Errors).IsEqualTo(string.Empty);
-        await Assert.That(result.Source.Split("XamlShouldSerializeRegistry.Register(typeof(global::Child))").Length).IsEqualTo(expectedCount);
+        await Assert.That(result.Source.Split(ChildRegistration).Length).IsEqualTo(expectedCount);
         await Assert.That(result.Source.Split("XamlShouldSerializeRegistry.Register(typeof(global::Parent<int>))").Length).IsEqualTo(expectedCount);
         await Assert.That(result.Source.Contains("!global::RPF.XamlShouldSerializeRegistry.ReflectionFallbackEnabled", StringComparison.Ordinal)).IsTrue();
     }
@@ -146,10 +152,127 @@ public sealed partial class RuntimeRegistrationGeneratorTests
             }
             """, contractSource: ShouldSerializeContracts);
         await Assert.That(result.Errors).IsEqualTo(string.Empty);
-        await Assert.That(result.Source.Contains("XamlShouldSerializeRegistry.Register(typeof(global::Child))", StringComparison.Ordinal)).IsTrue();
+        await Assert.That(result.Source.Contains(ChildRegistration, StringComparison.Ordinal)).IsTrue();
         await Assert.That(result.Source.Contains("XamlShouldSerializeRegistry.Register(typeof(global::System.Collections.Generic.Dictionary<string, int>))", StringComparison.Ordinal)).IsTrue();
         await Assert.That(result.Source.Contains("XamlShouldSerializeRegistry.Register(typeof(global::System.Collections.Generic.KeyValuePair<string, int>))", StringComparison.Ordinal)).IsTrue();
-        await Assert.That(result.Source.Contains("XamlShouldSerializeRegistry.Register(typeof(global::Other))", StringComparison.Ordinal)).IsFalse();
+        await Assert.That(result.Source.Contains(OtherRegistration, StringComparison.Ordinal)).IsFalse();
+    }
+
+    /// <summary>Nested owner registrations follow a stable local root but not a captured root.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task NestedStableReaderLocalsAreRegistered()
+    {
+        var result = Generate(
+            """
+            using System;
+            using System.Xaml;
+            public class Root { public object Child { get; set; } = null!; }
+            public class Child { public int Value { get; set; } }
+            public class Other { public int Value { get; set; } }
+            public class Consumer
+            {
+                public void Build()
+                {
+                    var stable = new Root { Child = new Child() };
+                    var alias = stable;
+                    _ = new XamlObjectReader(alias);
+                    var captured = new Root { Child = new Other() };
+                    _ = new XamlObjectReader(captured);
+                    Action callback = () => Console.WriteLine(captured);
+                }
+            }
+            """, contractSource: ShouldSerializeContracts);
+        await Assert.That(result.Errors).IsEqualTo(string.Empty);
+        await Assert.That(result.Source.Contains(ChildRegistration, StringComparison.Ordinal)).IsTrue();
+        await Assert.That(result.Source.Contains(OtherRegistration, StringComparison.Ordinal)).IsFalse();
+    }
+
+    /// <summary>Discovers object types passed to collection initializer add operations.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task CollectionInitializerOwnersAreRegistered()
+    {
+        var result = Generate(
+            """
+            using System.Collections.Generic;
+            using System.Xaml;
+            public class Child { public int Value { get; set; } }
+            public class Other { public int Value { get; set; } }
+            public class Consumer
+            {
+                public void Build(XamlSchemaContext schema)
+                {
+                    var local = new List<object> { new Child() };
+                    _ = new XamlObjectReader(local);
+                    _ = new XamlObjectReader(new List<object> { new Other() }, schema);
+                }
+            }
+            """, contractSource: ShouldSerializeContracts);
+        await Assert.That(result.Errors).IsEqualTo(string.Empty);
+        await Assert.That(result.Source.Contains(ChildRegistration, StringComparison.Ordinal)).IsTrue();
+        await Assert.That(result.Source.Contains(OtherRegistration, StringComparison.Ordinal)).IsFalse();
+    }
+
+    /// <summary>Recognizes owners added through an existing collection member initializer.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task ExistingCollectionMemberOwnersAreRegistered()
+    {
+        var result = Generate(
+            """
+            using System.Collections.Generic;
+            using System.Xaml;
+            public class Root { public List<object> Items { get; } = new(); }
+            public class Child { public int Value { get; set; } }
+            public class Other { public int Value { get; set; } }
+            public class Consumer
+            {
+                public void Build(XamlSchemaContext schema)
+                {
+                    var local = new Root { Items = { new Child() } };
+                    _ = new XamlObjectReader(local);
+                    _ = new XamlObjectReader(new Root { Items = { new Other() } }, schema);
+                }
+            }
+            """, contractSource: ShouldSerializeContracts);
+        await Assert.That(result.Errors).IsEqualTo(string.Empty);
+        await Assert.That(result.Source.Contains(ChildRegistration, StringComparison.Ordinal)).IsTrue();
+        await Assert.That(result.Source.Contains(OtherRegistration, StringComparison.Ordinal)).IsFalse();
+    }
+
+    /// <summary>Recognizes target-typed constructions in an existing typed collection member.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task TypedCollectionMemberEntriesAreRegistered()
+    {
+        var result = Generate(
+            """
+            using System.Collections.Generic;
+            using System.Xaml;
+            public class Root { public List<Child> Items { get; } = new(); }
+            public class Child { public int Value { get; set; } }
+            public class Consumer { public object Build() => new XamlObjectReader(new Root { Items = { new() } }); }
+            """, contractSource: ShouldSerializeContracts);
+        await Assert.That(result.Errors).IsEqualTo(string.Empty);
+        await Assert.That(result.Source.Contains(ChildRegistration, StringComparison.Ordinal)).IsTrue();
+    }
+
+    /// <summary>User-defined element conversions are not treated as identity-preserving.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task UserConvertedCollectionElementsAreNotRegistered()
+    {
+        var result = Generate(
+            """
+            using System.Collections.Generic;
+            using System.Xaml;
+            public class Child { public int Value { get; set; } }
+            public class Wrapper { public static implicit operator Wrapper(Child value) => new(); }
+            public class Consumer { public object Build() => new XamlObjectReader(new List<Wrapper> { new Child() }); }
+            """, contractSource: ShouldSerializeContracts);
+        await Assert.That(result.Errors).IsEqualTo(string.Empty);
+        await Assert.That(result.Source.Contains(ChildRegistration, StringComparison.Ordinal)).IsFalse();
     }
 
     /// <summary>Inaccessible roots request explicit registration from an accessible scope.</summary>

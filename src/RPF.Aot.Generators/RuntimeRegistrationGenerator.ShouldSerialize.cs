@@ -32,7 +32,7 @@ public sealed partial class RuntimeRegistrationGenerator
             GenerateShouldSerializeRegistrations(output, input.Left.Left, input.Left.Right.AddRange(input.Right)));
     }
 
-    /// <summary>Finds a directly initialized nested owner in a supported reader root.</summary>
+    /// <summary>Finds a nested initializer owner in a supported reader root.</summary>
     /// <param name="syntax">The candidate construction.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The constructed owner type and location, if supported.</returns>
@@ -40,7 +40,7 @@ public sealed partial class RuntimeRegistrationGenerator
     {
         var contract = FindShouldSerializeContract(syntax.SemanticModel.Compilation);
         return contract is not null && syntax.SemanticModel.GetOperation(syntax.Node, cancellationToken) is IObjectCreationOperation creation &&
-            creation.Type is INamedTypeSymbol type && IsDirectReaderInitializer(creation, contract.Value.Reader, contract.Value.Settings)
+            creation.Type is INamedTypeSymbol type && IsReaderInitializer(creation, contract.Value.Reader, contract.Value.Settings, syntax.SemanticModel, cancellationToken)
             ? new(type, creation.Syntax.GetLocation())
             : null;
     }

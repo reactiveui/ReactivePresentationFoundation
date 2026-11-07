@@ -9,6 +9,9 @@ namespace RPF.XamlShouldSerializeAot.Tests;
 /// <summary>Exercises the registered serialization method lookup in a native executable.</summary>
 public sealed class ShouldSerializeTests
 {
+    /// <summary>The dictionary-entry serialization method name.</summary>
+    private const string SerializeKey = "ShouldSerializeKey";
+
     /// <summary>Public and private overloads retain their original reflection behavior.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
@@ -73,7 +76,41 @@ public sealed class ShouldSerializeTests
         const BindingFlags flags = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static;
         var method = XamlShouldSerializeRegistry.GetMethod(typeof(InnerOwner), nameof(InnerOwner.ShouldSerializeMap), flags, Type.EmptyTypes);
         await Assert.That((bool)method!.Invoke(new InnerOwner(), null)!).IsTrue();
-        await Assert.That(XamlShouldSerializeRegistry.GetMethod(typeof(KeyValuePair<short, string>), "ShouldSerializeKey", flags, Type.EmptyTypes)).IsNull();
+        await Assert.That(XamlShouldSerializeRegistry.GetMethod(typeof(KeyValuePair<short, string>), SerializeKey, flags, Type.EmptyTypes)).IsNull();
+    }
+
+    /// <summary>Nested owners of a stable local root receive generated metadata.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task NestedStableOwnersAndEntriesAreRegistered()
+    {
+        var root = new StableOuter { Child = new StableInner { Map = new Dictionary<byte, string>() } };
+        await Assert.That(root.Child).IsNotNull();
+        _ = new System.Xaml.XamlObjectReader(root);
+        const BindingFlags flags = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static;
+        var method = XamlShouldSerializeRegistry.GetMethod(typeof(StableInner), nameof(StableInner.ShouldSerializeMap), flags, Type.EmptyTypes);
+        await Assert.That((bool)method!.Invoke(new StableInner(), null)!).IsTrue();
+        await Assert.That(XamlShouldSerializeRegistry.GetMethod(typeof(KeyValuePair<byte, string>), SerializeKey, flags, Type.EmptyTypes)).IsNull();
+    }
+
+    /// <summary>Collection initializer dictionaries receive generated entry metadata.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task CollectionInitializerEntriesAreRegistered()
+    {
+        _ = new System.Xaml.XamlObjectReader(new List<object> { new Dictionary<long, string>() });
+        const BindingFlags flags = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static;
+        await Assert.That(XamlShouldSerializeRegistry.GetMethod(typeof(KeyValuePair<long, string>), SerializeKey, flags, Type.EmptyTypes)).IsNull();
+    }
+
+    /// <summary>Existing collection member initializers register nested entry metadata.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task ExistingCollectionMemberEntriesAreRegistered()
+    {
+        _ = new System.Xaml.XamlObjectReader(new ExistingCollectionOwner { Items = { new() } });
+        const BindingFlags flags = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static;
+        await Assert.That(XamlShouldSerializeRegistry.GetMethod(typeof(KeyValuePair<uint, string>), SerializeKey, flags, Type.EmptyTypes)).IsNull();
     }
 
     /// <summary>Provides both instance and attached serialization methods.</summary>
@@ -137,5 +174,30 @@ public sealed class ShouldSerializeTests
         /// <summary>Checks whether the map is available.</summary>
         /// <returns>The serialization decision.</returns>
         public bool ShouldSerializeMap() => Map is not null;
+    }
+
+    /// <summary>A stable reader root containing a child.</summary>
+    public sealed class StableOuter
+    {
+        /// <summary>Gets or sets the child.</summary>
+        public object Child { get; set; } = new();
+    }
+
+    /// <summary>A stable reader root's child containing a dictionary.</summary>
+    public sealed class StableInner
+    {
+        /// <summary>Gets or sets the map.</summary>
+        public object Map { get; set; } = new();
+
+        /// <summary>Checks whether the map is available.</summary>
+        /// <returns>The serialization decision.</returns>
+        public bool ShouldSerializeMap() => Map is not null;
+    }
+
+    /// <summary>A root with an existing collection property.</summary>
+    public sealed class ExistingCollectionOwner
+    {
+        /// <summary>Gets the collection initialized by the caller.</summary>
+        public List<Dictionary<uint, string>> Items { get; } = [];
     }
 }

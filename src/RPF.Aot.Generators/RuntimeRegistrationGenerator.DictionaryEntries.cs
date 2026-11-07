@@ -37,7 +37,7 @@ public sealed partial class RuntimeRegistrationGenerator
             GenerateDictionaryEntryRegistrations(output, input.Left.Left, input.Left.Right.AddRange(input.Right)));
     }
 
-    /// <summary>Finds a dictionary directly assigned in a constructed reader root's property-initializer chain.</summary>
+    /// <summary>Finds a dictionary in a constructed reader root's supported initializer chain.</summary>
     /// <param name="syntax">The candidate construction.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The entry type when its initializer chain can be established.</returns>
@@ -50,17 +50,19 @@ public sealed partial class RuntimeRegistrationGenerator
             return null;
         }
 
-        return IsDirectReaderInitializer(dictionary, contract.Value.Reader, contract.Value.Settings)
+        return IsReaderInitializer(dictionary, contract.Value.Reader, contract.Value.Settings, syntax.SemanticModel, cancellationToken)
             ? new(contract.Value.Entry.Construct(type.TypeArguments.ToArray()), dictionary.Syntax.GetLocation())
             : null;
     }
 
-    /// <summary>Checks whether an object belongs to a direct reader-root property-initializer chain.</summary>
+    /// <summary>Checks whether an object belongs to a supported reader-root initializer chain.</summary>
     /// <param name="value">The nested constructed value.</param>
     /// <param name="readerType">The framework reader type.</param>
     /// <param name="settings">The framework settings type.</param>
+    /// <param name="model">The semantic model.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>Whether the initializer is rooted in a supported reader construction.</returns>
-    private static bool IsDirectReaderInitializer(IOperation value, INamedTypeSymbol readerType, INamedTypeSymbol settings)
+    private static bool IsReaderInitializer(IOperation value, INamedTypeSymbol readerType, INamedTypeSymbol settings, SemanticModel model, System.Threading.CancellationToken cancellationToken)
     {
         var nested = false;
         while (FindInitializerOwner(value) is { } owner)
@@ -69,16 +71,105 @@ public sealed partial class RuntimeRegistrationGenerator
             value = owner;
         }
 
-        return nested && SkipIdentityConversions(value).Parent is IArgumentOperation { Parameter.Ordinal: 0 } argument &&
-            argument.Parent is IObjectCreationOperation reader && IsDefaultSchemaReaderConstructor(reader.Constructor, readerType, settings);
+        if (!nested)
+        {
+            return false;
+        }
+
+        return (SkipIdentityConversions(value).Parent is IArgumentOperation { Parameter.Ordinal: 0 } argument &&
+            argument.Parent is IObjectCreationOperation reader && IsDefaultSchemaReaderConstructor(reader.Constructor, readerType, settings)) ||
+            HasStableReaderUse(value, readerType, settings, model, cancellationToken);
     }
 
-    /// <summary>Finds the object constructed by an enclosing direct property initializer.</summary>
+    /// <summary>Finds a reader using the same construction through a proven stable local.</summary>
+    /// <param name="root">The enclosing root construction.</param>
+    /// <param name="readerType">The reader contract.</param>
+    /// <param name="settings">The settings contract.</param>
+    /// <param name="model">The semantic model.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>Whether a supported reader consumes the stable root.</returns>
+    private static bool HasStableReaderUse(IOperation root, INamedTypeSymbol readerType, INamedTypeSymbol settings, SemanticModel model, System.Threading.CancellationToken cancellationToken)
+    {
+        if (root.Syntax.FirstAncestorOrSelf<VariableDeclaratorSyntax>() is not
+            { Parent: VariableDeclarationSyntax { Parent: LocalDeclarationStatementSyntax { Parent: BlockSyntax block } } } declarator)
+        {
+            return false;
+        }
+
+        foreach (var node in block.DescendantNodes())
+        {
+            if (node.SpanStart > declarator.Span.End && node is ObjectCreationExpressionSyntax or ImplicitObjectCreationExpressionSyntax &&
+                ReaderConsumesRoot(node, root, readerType, settings, model, cancellationToken))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>Checks whether a candidate reader consumes the expected stable construction.</summary>
+    /// <param name="node">The candidate construction.</param>
+    /// <param name="root">The expected root construction.</param>
+    /// <param name="readerType">The reader contract.</param>
+    /// <param name="settings">The settings contract.</param>
+    /// <param name="model">The semantic model.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>Whether the reader uses the root through a stable local.</returns>
+    private static bool ReaderConsumesRoot(
+        SyntaxNode node,
+        IOperation root,
+        INamedTypeSymbol readerType,
+        INamedTypeSymbol settings,
+        SemanticModel model,
+        System.Threading.CancellationToken cancellationToken)
+    {
+        if (model.GetOperation(node, cancellationToken) is not IObjectCreationOperation reader || !IsDefaultSchemaReaderConstructor(reader.Constructor, readerType, settings))
+        {
+            return false;
+        }
+
+        foreach (var argument in reader.Arguments)
+        {
+            if (argument.Parameter?.Ordinal == 0 && UnwrapDictionaryArgument(argument.Value) is { } input &&
+                FindReaderRootConstruction(model, input, cancellationToken) is { } candidate && candidate.Location.SourceSpan == root.Syntax.Span)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>Finds the object constructed by an enclosing property or collection initializer.</summary>
     /// <param name="value">The initialized value.</param>
     /// <returns>The containing construction, or null.</returns>
     private static IObjectCreationOperation? FindInitializerOwner(IOperation value) =>
-        SkipIdentityConversions(value).Parent is ISimpleAssignmentOperation { Target: IPropertyReferenceOperation } assignment &&
-        assignment.Parent is IObjectOrCollectionInitializerOperation { Parent: IObjectCreationOperation owner } ? owner : null;
+        FindInitializerConstruction(GetEnclosingInitializer(value));
+
+    /// <summary>Finds the initializer containing the constructed value.</summary>
+    /// <param name="value">The constructed value.</param>
+    /// <returns>The containing initializer, or null.</returns>
+    private static IObjectOrCollectionInitializerOperation? GetEnclosingInitializer(IOperation value) =>
+        SkipIdentityConversions(value).Parent switch
+        {
+            ISimpleAssignmentOperation { Target: IPropertyReferenceOperation, Parent: IObjectOrCollectionInitializerOperation assignment } => assignment,
+            IArgumentOperation { Parent: IInvocationOperation { IsImplicit: true, TargetMethod.Name: "Add", Parent: IObjectOrCollectionInitializerOperation collection } } => collection,
+            _ => null,
+        };
+
+    /// <summary>Walks member initializers to the containing object construction.</summary>
+    /// <param name="initializer">The nested initializer, if present.</param>
+    /// <returns>The object construction, if any.</returns>
+    private static IObjectCreationOperation? FindInitializerConstruction(IObjectOrCollectionInitializerOperation? initializer)
+    {
+        while (initializer?.Parent is IMemberInitializerOperation { Parent: IObjectOrCollectionInitializerOperation outer })
+        {
+            initializer = outer;
+        }
+
+        return initializer?.Parent as IObjectCreationOperation;
+    }
 
     /// <summary>Skips implicit identity and reference conversions around a constructed value.</summary>
     /// <param name="operation">The constructed value.</param>
@@ -86,13 +177,22 @@ public sealed partial class RuntimeRegistrationGenerator
     private static IOperation SkipIdentityConversions(IOperation operation)
     {
         while (operation.Parent is IConversionOperation { IsImplicit: true } conversion &&
-            (conversion.Conversion.IsIdentity || conversion.Conversion.IsReference))
+            IsSupportedInitializerConversion(operation, conversion))
         {
             operation = conversion;
         }
 
         return operation;
     }
+
+    /// <summary>Accepts identity-preserving conversions, including target-typed object creation.</summary>
+    /// <param name="operand">The constructed value.</param>
+    /// <param name="conversion">The implicit conversion around it.</param>
+    /// <returns>Whether the conversion preserves the constructed runtime type.</returns>
+    private static bool IsSupportedInitializerConversion(IOperation operand, IConversionOperation conversion) =>
+        conversion.Conversion.IsIdentity || conversion.Conversion.IsReference ||
+        (operand is IObjectCreationOperation { Syntax: ImplicitObjectCreationExpressionSyntax } && !conversion.Conversion.IsUserDefined &&
+            SymbolEqualityComparer.Default.Equals(operand.Type, conversion.Type));
 
     /// <summary>Finds an exact BCL dictionary passed to a default-schema reader constructor.</summary>
     /// <param name="syntax">The candidate reader construction.</param>
