@@ -122,6 +122,7 @@ internal sealed class XamlDocument
             LineNumber = _lines.LineNumber,
             LinePosition = _lines.LinePosition,
             Parent = _open.Count == 0 ? null : _open[^1],
+            PreserveSpace = _reader.XmlSpace == XmlSpace.Preserve,
         };
         if (_reader.HasAttributes)
         {

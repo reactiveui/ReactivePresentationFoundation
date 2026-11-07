@@ -657,11 +657,7 @@ internal sealed partial class XamlEmitter
             return false;
         }
 
-        foreach (var item in element.Elements())
-        {
-            EmitAttachedChild(item, template, child => $"_ = {variable}.Items.Add({child});");
-        }
-
+        EmitItemNodes(element, variable, template);
         return true;
     }
 
@@ -675,6 +671,13 @@ internal sealed partial class XamlEmitter
         ValidateContentAssignments(element);
         if (EmitMarkupChildren(element, variable, template))
         {
+            return;
+        }
+
+        if (ItemTypes.Contains(element.Name.LocalName))
+        {
+            ValidateItemAssignments(element);
+            EmitItemNodes(element, variable, template);
             return;
         }
 
@@ -737,7 +740,7 @@ internal sealed partial class XamlEmitter
     /// <param name="element">The visual being validated.</param>
     private void ValidateText(XamlElement element)
     {
-        if (XamlTypes.IsCustomClrElement(element) || IsCanonicalContentMarkupOwner(element) || DocumentEmitter.AllowsText(element.Name.LocalName) ||
+        if (XamlTypes.IsCustomClrElement(element) || IsCanonicalContentMarkupOwner(element) || ItemTypes.Contains(element.Name.LocalName) || DocumentEmitter.AllowsText(element.Name.LocalName) ||
             (SceneTypes.IsScene(element) && SceneTypes.AllowsText(element.Name.LocalName)))
         {
             return;

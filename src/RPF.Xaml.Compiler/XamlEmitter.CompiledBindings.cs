@@ -38,6 +38,7 @@ internal sealed partial class XamlEmitter
     /// <param name="template">Whether the object belongs to a template.</param>
     /// <returns>Whether a specialized emitter handled the attribute.</returns>
     private bool EmitSpecializedAttribute(XamlElement element, XamlAttribute attribute, string variable, bool template) =>
+        (attribute.Name.NamespaceName == "http://www.w3.org/XML/1998/namespace" && attribute.Name.LocalName == "space") ||
         _attributes.EmitCompiledBinding(attribute, variable, template) ||
         new SceneEmitter(_syntax, this).EmitAttribute(element, attribute, variable, template);
 
