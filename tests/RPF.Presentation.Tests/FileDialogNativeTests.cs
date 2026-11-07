@@ -89,7 +89,13 @@ public sealed partial class FileDialogNativeTests
             try
             {
                 folderTests = Environment.GetEnvironmentVariable("RPF_ROOT_IMMEDIATE_ACCEPTANCE_FOCUSED_TESTS") == "1"
-                    ? Task.WhenAll(VerifyRootTreeImmediateAcceptance(), VerifyRootTreeFailureAcceptance(), VerifyRootTreeEditWhileNavigationPending())
+                    ? Task.WhenAll(
+                        VerifyRootTreeImmediateAcceptance(),
+                        VerifyRootTreeFailureAcceptance(),
+                        VerifyRootTreeEditWhileNavigationPending(),
+                        VerifyRootTreeExistingChildAcceptance(),
+                        VerifyRootTreeStaleSelection(),
+                        VerifyRootTreeSourceSelectionNotifications())
                     : ExecuteSelectedNativeScenarios();
             }
             catch (Exception exception)
@@ -255,6 +261,9 @@ public sealed partial class FileDialogNativeTests
                 VerifyRootTreeImmediateAcceptance(),
                 VerifyRootTreeFailureAcceptance(),
                 VerifyRootTreeEditWhileNavigationPending(),
+                VerifyRootTreeExistingChildAcceptance(),
+                VerifyRootTreeStaleSelection(),
+                VerifyRootTreeSourceSelectionNotifications(),
                 VerifyFocusedFolderFailure(),
                 VerifyFocusedPendingAcceptance(),
                 VerifyFocusedFolderHistoryCommit(),

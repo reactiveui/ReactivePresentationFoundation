@@ -40,12 +40,20 @@ internal sealed class GtkFolderNameEntry
     /// <summary>Gets or sets whether the simulated tree navigation committed.</summary>
     internal bool TreeCommitted { get; set; }
 
+    /// <summary>Gets the simulated stale tree-selection paths.</summary>
+    internal List<string> StaleTreeSelection { get; } = [];
+
     /// <summary>Gets or sets a simulated reconciled result.</summary>
     internal string? ResolvedName { get; set; }
 
     /// <summary>Gets a pending simulated tree request.</summary>
     /// <returns>The request before simulated commit.</returns>
     internal (string Target, long Generation, long Edit, long Selection)? PendingTreeNavigation() => TreeCommitted ? null : TreeNavigation;
+
+    /// <summary>Gets a confirmed simulated tree request.</summary>
+    /// <returns>The captured request identity, if committed.</returns>
+    internal (long Generation, long Edit, long Selection)? CommittedTreeNavigation() =>
+        TreeCommitted && TreeNavigation is { } current ? (current.Generation, current.Edit, current.Selection) : null;
 
     /// <summary>Checks captured simulated request identity.</summary>
     /// <param name="generation">The request generation.</param>
@@ -58,6 +66,14 @@ internal sealed class GtkFolderNameEntry
     /// <summary>Checks whether GTK committed the simulated request.</summary>
     /// <returns>The simulated commit state.</returns>
     internal bool TreeNavigationCommitted() => TreeCommitted;
+
+    /// <summary>Checks whether a simulated selection is a stale tree snapshot.</summary>
+    /// <param name="selected">The selected paths.</param>
+    /// <param name="folder">The current folder.</param>
+    /// <returns>Whether the simulated snapshot is stale.</returns>
+    internal bool IsStaleTreeSelection(List<string> selected, string? folder) =>
+        TreeCommitted && string.Equals(folder, Folder, StringComparison.Ordinal) &&
+        StaleTreeSelection.Count != 0 && StaleTreeSelection.SequenceEqual(selected, StringComparer.Ordinal);
 
     /// <summary>Retires a matching simulated tree request.</summary>
     /// <param name="generation">The request generation.</param>
