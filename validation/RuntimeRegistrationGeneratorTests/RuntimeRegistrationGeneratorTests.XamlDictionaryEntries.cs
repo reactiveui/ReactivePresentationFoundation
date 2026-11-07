@@ -202,6 +202,32 @@ public sealed partial class RuntimeRegistrationGeneratorTests
         await Assert.That(result.Source.Contains("KeyValuePair<char, int>", StringComparison.Ordinal)).IsFalse();
     }
 
+    /// <summary>Collection initializer entries participate in supported reader roots.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task DictionaryInCollectionInitializerIsRegistered()
+    {
+        var result = Generate(
+            """
+            using System.Collections.Generic;
+            using System.Xaml;
+            public class Consumer
+            {
+                public void Build(XamlSchemaContext schema)
+                {
+                    _ = new XamlObjectReader(new List<object> { new Dictionary<string, int>() });
+                    var local = new List<object> { new Dictionary<short, int>() };
+                    _ = new XamlObjectReader(local);
+                    _ = new XamlObjectReader(new List<object> { new Dictionary<long, int>() }, schema);
+                }
+            }
+            """, contractSource: DictionaryEntryContracts);
+        await Assert.That(result.Errors).IsEqualTo(string.Empty);
+        await Assert.That(result.Source.Contains(StringEntry, StringComparison.Ordinal)).IsTrue();
+        await Assert.That(result.Source.Contains("KeyValuePair<short, int>", StringComparison.Ordinal)).IsTrue();
+        await Assert.That(result.Source.Contains(LongEntry, StringComparison.Ordinal)).IsFalse();
+    }
+
     /// <summary>Inaccessible generic arguments request explicit registration instead of emitting invalid source.</summary>
     /// <returns>The assertion task.</returns>
     [Test]

@@ -104,6 +104,21 @@ public sealed class ShouldSerializeIntegrationTests
         await Assert.That(foundValue).IsTrue();
     }
 
+    /// <summary>Both registration paths follow collection initializer elements.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task CollectionInitializerDictionaryUsesGeneratedRegistrations()
+    {
+        using var reader = new XamlObjectReader(new List<object> { new Dictionary<long, string> { [1] = "collection-nested" } });
+        var foundValue = false;
+        while (reader.Read())
+        {
+            foundValue |= reader.NodeType == XamlNodeType.Value && Equals(reader.Value, "collection-nested");
+        }
+
+        await Assert.That(foundValue).IsTrue();
+    }
+
     /// <summary>A plain CLR member with a serialization hook.</summary>
     public sealed class OrdinaryOwner
     {

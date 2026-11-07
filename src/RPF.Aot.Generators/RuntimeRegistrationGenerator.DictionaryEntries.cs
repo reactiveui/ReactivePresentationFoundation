@@ -37,7 +37,7 @@ public sealed partial class RuntimeRegistrationGenerator
             GenerateDictionaryEntryRegistrations(output, input.Left.Left, input.Left.Right.AddRange(input.Right)));
     }
 
-    /// <summary>Finds a dictionary directly assigned in a constructed reader root's property-initializer chain.</summary>
+    /// <summary>Finds a dictionary in a constructed reader root's supported initializer chain.</summary>
     /// <param name="syntax">The candidate construction.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The entry type when its initializer chain can be established.</returns>
@@ -55,7 +55,7 @@ public sealed partial class RuntimeRegistrationGenerator
             : null;
     }
 
-    /// <summary>Checks whether an object belongs to a supported reader-root property-initializer chain.</summary>
+    /// <summary>Checks whether an object belongs to a supported reader-root initializer chain.</summary>
     /// <param name="value">The nested constructed value.</param>
     /// <param name="readerType">The framework reader type.</param>
     /// <param name="settings">The framework settings type.</param>
@@ -141,12 +141,18 @@ public sealed partial class RuntimeRegistrationGenerator
         return false;
     }
 
-    /// <summary>Finds the object constructed by an enclosing direct property initializer.</summary>
+    /// <summary>Finds the object constructed by an enclosing property or collection initializer.</summary>
     /// <param name="value">The initialized value.</param>
     /// <returns>The containing construction, or null.</returns>
-    private static IObjectCreationOperation? FindInitializerOwner(IOperation value) =>
-        SkipIdentityConversions(value).Parent is ISimpleAssignmentOperation { Target: IPropertyReferenceOperation } assignment &&
-        assignment.Parent is IObjectOrCollectionInitializerOperation { Parent: IObjectCreationOperation owner } ? owner : null;
+    private static IObjectCreationOperation? FindInitializerOwner(IOperation value) => SkipIdentityConversions(value).Parent switch
+    {
+        ISimpleAssignmentOperation { Target: IPropertyReferenceOperation, Parent: IObjectOrCollectionInitializerOperation { Parent: IObjectCreationOperation owner } } => owner,
+        IArgumentOperation
+        {
+            Parent: IInvocationOperation { IsImplicit: true, TargetMethod.Name: "Add", Parent: IObjectOrCollectionInitializerOperation { Parent: IObjectCreationOperation owner } },
+        } => owner,
+        _ => null,
+    };
 
     /// <summary>Skips implicit identity and reference conversions around a constructed value.</summary>
     /// <param name="operation">The constructed value.</param>

@@ -32,7 +32,7 @@ public sealed partial class RuntimeRegistrationGenerator
             GenerateShouldSerializeRegistrations(output, input.Left.Left, input.Left.Right.AddRange(input.Right)));
     }
 
-    /// <summary>Finds a directly initialized nested owner in a supported reader root.</summary>
+    /// <summary>Finds a nested initializer owner in a supported reader root.</summary>
     /// <param name="syntax">The candidate construction.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The constructed owner type and location, if supported.</returns>

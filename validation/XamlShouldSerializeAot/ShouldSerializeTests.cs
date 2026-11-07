@@ -9,6 +9,9 @@ namespace RPF.XamlShouldSerializeAot.Tests;
 /// <summary>Exercises the registered serialization method lookup in a native executable.</summary>
 public sealed class ShouldSerializeTests
 {
+    /// <summary>The dictionary-entry serialization method name.</summary>
+    private const string SerializeKey = "ShouldSerializeKey";
+
     /// <summary>Public and private overloads retain their original reflection behavior.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
@@ -73,7 +76,7 @@ public sealed class ShouldSerializeTests
         const BindingFlags flags = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static;
         var method = XamlShouldSerializeRegistry.GetMethod(typeof(InnerOwner), nameof(InnerOwner.ShouldSerializeMap), flags, Type.EmptyTypes);
         await Assert.That((bool)method!.Invoke(new InnerOwner(), null)!).IsTrue();
-        await Assert.That(XamlShouldSerializeRegistry.GetMethod(typeof(KeyValuePair<short, string>), "ShouldSerializeKey", flags, Type.EmptyTypes)).IsNull();
+        await Assert.That(XamlShouldSerializeRegistry.GetMethod(typeof(KeyValuePair<short, string>), SerializeKey, flags, Type.EmptyTypes)).IsNull();
     }
 
     /// <summary>Nested owners of a stable local root receive generated metadata.</summary>
@@ -87,7 +90,17 @@ public sealed class ShouldSerializeTests
         const BindingFlags flags = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static;
         var method = XamlShouldSerializeRegistry.GetMethod(typeof(StableInner), nameof(StableInner.ShouldSerializeMap), flags, Type.EmptyTypes);
         await Assert.That((bool)method!.Invoke(new StableInner(), null)!).IsTrue();
-        await Assert.That(XamlShouldSerializeRegistry.GetMethod(typeof(KeyValuePair<byte, string>), "ShouldSerializeKey", flags, Type.EmptyTypes)).IsNull();
+        await Assert.That(XamlShouldSerializeRegistry.GetMethod(typeof(KeyValuePair<byte, string>), SerializeKey, flags, Type.EmptyTypes)).IsNull();
+    }
+
+    /// <summary>Collection initializer dictionaries receive generated entry metadata.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task CollectionInitializerEntriesAreRegistered()
+    {
+        _ = new System.Xaml.XamlObjectReader(new List<object> { new Dictionary<long, string>() });
+        const BindingFlags flags = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static;
+        await Assert.That(XamlShouldSerializeRegistry.GetMethod(typeof(KeyValuePair<long, string>), SerializeKey, flags, Type.EmptyTypes)).IsNull();
     }
 
     /// <summary>Provides both instance and attached serialization methods.</summary>
