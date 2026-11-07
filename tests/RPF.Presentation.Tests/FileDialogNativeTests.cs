@@ -166,6 +166,11 @@ public sealed partial class FileDialogNativeTests
     /// <returns>The asynchronous assertions.</returns>
     private static Task ExecuteRootProbeOrFolderScenarios()
     {
+        if (Environment.GetEnvironmentVariable("RPF_FILE_ROOT_PARITY_TESTS") == "1")
+        {
+            return VerifyFileRootParity();
+        }
+
         if (Environment.GetEnvironmentVariable("RPF_FILE_HINT_TRAVERSAL_TESTS") == "1")
         {
             return VerifyFileHintTraversal();
