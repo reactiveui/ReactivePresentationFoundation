@@ -141,7 +141,7 @@ public partial class XamlObjectWriter
         ConstructorInfo constructor = null;
         if (arguments is null || arguments.Length == 0)
         {
-            constructor = owner.GetConstructor(flags, null, Type.EmptyTypes, null);
+            constructor = RPF.XamlSchemaMemberRegistry.GetParameterlessConstructor(owner, flags);
         }
 
         constructor ??= BindConstructor(owner, flags, arguments);
@@ -161,7 +161,7 @@ public partial class XamlObjectWriter
     /// <returns>The selected constructor.</returns>
     private static ConstructorInfo BindConstructor(Type owner, BindingFlags flags, object[] arguments)
     {
-        var constructors = owner.GetConstructors(flags);
+        var constructors = RPF.XamlSchemaMemberRegistry.GetConstructors(owner, flags);
         var candidates = new MethodBase[constructors.Length];
         Array.Copy(constructors, candidates, constructors.Length);
         return (ConstructorInfo)Type.DefaultBinder.BindToMethod(flags, candidates, ref arguments, null, null, null, out _);

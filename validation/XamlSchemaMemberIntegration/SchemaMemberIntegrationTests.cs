@@ -35,6 +35,53 @@ public sealed class SchemaMemberIntegrationTests
         await Assert.That(() => type.GetAllMembers()).Throws<InvalidOperationException>();
     }
 
+    /// <summary>The real schema invoker binds registered public constructors.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task InvokerConstructsRegisteredTypes()
+    {
+        var type = new XamlSchemaContext().GetXamlType(typeof(Owner));
+        const int value = 42;
+        var result = (Owner)type.Invoker.CreateInstance([value]);
+        await Assert.That(result.Value).IsEqualTo(value);
+    }
+
+    /// <summary>The object writer creates a registered root with its normal invoker.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task WriterConstructsRegisteredRoot()
+    {
+        var schema = new XamlSchemaContext();
+        var type = schema.GetXamlType(typeof(WriterOwner));
+        using var writer = new XamlObjectWriter(schema);
+        writer.WriteStartObject(type);
+        writer.WriteStartMember(type.GetMember(nameof(WriterOwner.Text)));
+        writer.WriteValue("created");
+        writer.WriteEndMember();
+        writer.WriteEndObject();
+        await Assert.That(((WriterOwner)writer.Result).Text).IsEqualTo("created");
+    }
+
+    /// <summary>The XML writer maps positional arguments through registered constructor metadata.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task XmlWriterMapsRegisteredPositionalArguments()
+    {
+        var schema = new XamlSchemaContext();
+        var type = schema.GetXamlType(typeof(PositionalExtension));
+        await using var output = new StringWriter();
+        using (var writer = new XamlXmlWriter(output, schema))
+        {
+            writer.WriteStartObject(type);
+            writer.WriteStartMember(XamlLanguage.PositionalParameters);
+            writer.WriteValue("positional");
+            writer.WriteEndMember();
+            writer.WriteEndObject();
+        }
+
+        await Assert.That(output.ToString().Contains("Value=\"positional\"", StringComparison.Ordinal)).IsTrue();
+    }
+
     /// <summary>A directly constructed reader root receives member metadata.</summary>
     /// <returns>The assertion task.</returns>
     [Test]

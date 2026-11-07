@@ -55,6 +55,22 @@ public static class XamlSchemaMemberRegistry
         ? GetPublicConstructorsWithReflection(type)
         : GetRegisteredType(type).GetConstructors();
 
+    /// <summary>Finds a parameterless constructor with the caller's binding flags.</summary>
+    /// <param name="type">The inspected type.</param>
+    /// <param name="flags">The binding flags.</param>
+    /// <returns>The matching constructor, if any.</returns>
+    internal static ConstructorInfo? GetParameterlessConstructor(Type type, BindingFlags flags) => ReflectionFallbackEnabled
+        ? GetParameterlessConstructorWithReflection(type, flags)
+        : GetRegisteredType(type).GetConstructor(flags, null, Type.EmptyTypes, null);
+
+    /// <summary>Creates an instance using the standard reflection binder.</summary>
+    /// <param name="type">The type to construct.</param>
+    /// <param name="arguments">The constructor arguments.</param>
+    /// <returns>The constructed instance.</returns>
+    internal static object? CreateInstance(Type type, object?[]? arguments) => ReflectionFallbackEnabled
+        ? CreateInstanceWithReflection(type, arguments)
+        : Activator.CreateInstance(GetRegisteredType(type), arguments);
+
     /// <summary>Enumerates properties with the schema's original flags.</summary>
     /// <param name="type">The inspected type.</param>
     /// <param name="flags">The schema binding flags.</param>
@@ -99,6 +115,21 @@ public static class XamlSchemaMemberRegistry
     /// <returns>The public constructors.</returns>
     [RequiresUnreferencedCode("Schema member discovery requires preserved constructors.")]
     private static ConstructorInfo[] GetPublicConstructorsWithReflection(Type type) => type.GetConstructors();
+
+    /// <summary>Uses unrestricted parameterless constructor reflection.</summary>
+    /// <param name="type">The inspected type.</param>
+    /// <param name="flags">The binding flags.</param>
+    /// <returns>The matching constructor, if any.</returns>
+    [RequiresUnreferencedCode("Schema member discovery requires preserved constructors.")]
+    private static ConstructorInfo? GetParameterlessConstructorWithReflection(Type type, BindingFlags flags) =>
+        type.GetConstructor(flags, null, Type.EmptyTypes, null);
+
+    /// <summary>Uses unrestricted constructor activation.</summary>
+    /// <param name="type">The type to construct.</param>
+    /// <param name="arguments">The constructor arguments.</param>
+    /// <returns>The constructed instance.</returns>
+    [RequiresUnreferencedCode("XAML construction requires preserved constructors.")]
+    private static object? CreateInstanceWithReflection(Type type, object?[]? arguments) => Activator.CreateInstance(type, arguments);
 
     /// <summary>Uses unrestricted property reflection.</summary>
     /// <param name="type">The inspected type.</param>

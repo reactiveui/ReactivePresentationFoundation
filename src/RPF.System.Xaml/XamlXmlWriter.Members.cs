@@ -161,7 +161,7 @@ public partial class XamlXmlWriter
             return XamlLanguage.Initialization;
         }
 
-        foreach (System.Reflection.ConstructorInfo constructor in type.UnderlyingType.GetConstructors())
+        foreach (System.Reflection.ConstructorInfo constructor in RPF.XamlSchemaMemberRegistry.GetPublicConstructors(type.UnderlyingType))
         {
             System.Reflection.ParameterInfo[] parameters = constructor.GetParameters();
             if (parameters.Length != 1)

@@ -98,7 +98,7 @@ public class XamlTypeInvoker
     public virtual object CreateInstance(object[] arguments)
     {
         ThrowIfUnknown();
-        return Activator.CreateInstance(_xamlType.UnderlyingType, arguments);
+        return RPF.XamlSchemaMemberRegistry.CreateInstance(_xamlType.UnderlyingType, arguments);
     }
 
     /// <summary>Finds an Add method accepting the specified content.</summary>
