@@ -11,6 +11,16 @@ namespace RPF.FrameworkElementFactoryRegistration.Tests;
 /// <summary>Exercises registered factory constructors through real templates.</summary>
 public sealed class FactoryRegistrationTests
 {
+    /// <summary>Directly named factory types are registered by the generator before template loading.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task GeneratedRegistrationCreatesTemplate()
+    {
+        var template = new DataTemplate { VisualTree = new(typeof(GeneratedElement)) };
+        template.Seal();
+        await Assert.That(template.LoadContent()).IsTypeOf<GeneratedElement>();
+    }
+
     /// <summary>Each node uses its own registered constructor and creates a fresh tree.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
@@ -35,7 +45,8 @@ public sealed class FactoryRegistrationTests
     [Test]
     public async Task MissingRegistrationCanBeAdded()
     {
-        var template = new DataTemplate { VisualTree = new(typeof(LateElement)) };
+        var lateType = typeof(LateElement);
+        var template = new DataTemplate { VisualTree = new(lateType) };
         template.Seal();
         await Assert.That(() => template.LoadContent()).ThrowsExactly<InvalidOperationException>();
         FrameworkElementFactoryTypeRegistry.Register(typeof(LateElement));
@@ -59,6 +70,9 @@ public sealed class FactoryRegistrationTests
 
     /// <summary>A normal registered element.</summary>
     public sealed class Element : FrameworkElement;
+
+    /// <summary>An element whose constructor is discovered by the generator.</summary>
+    public sealed class GeneratedElement : FrameworkElement;
 
     /// <summary>An element registered after the first attempt.</summary>
     public sealed class LateElement : FrameworkElement;

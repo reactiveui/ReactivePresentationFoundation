@@ -8,7 +8,6 @@
     <PublishAot>true</PublishAot>
     <ILLinkTreatWarningsAsErrors>true</ILLinkTreatWarningsAsErrors>
     <IlcTreatWarningsAsErrors>true</IlcTreatWarningsAsErrors>
-    <RPFEnableRuntimeRegistrationGenerator>false</RPFEnableRuntimeRegistrationGenerator>
   </PropertyGroup>
   <ItemGroup>
     <RuntimeHostConfigurationOption Include="RPF.ReflectionFallbackEnabled" Value="false" Trim="true" />

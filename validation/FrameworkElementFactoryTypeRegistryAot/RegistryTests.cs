@@ -9,6 +9,15 @@ namespace RPF.FrameworkElementFactoryTypeRegistryAot.Tests;
 /// <summary>Checks the source-linked constructor registry under Native AOT.</summary>
 public sealed class RegistryTests
 {
+    /// <summary>A directly named factory type is registered by generated code.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task GeneratedRegistrationIsAvailable()
+    {
+        var factory = new System.Windows.FrameworkElementFactory(typeof(GeneratedItem));
+        await Assert.That(factory.Create()).IsTypeOf<GeneratedItem>();
+    }
+
     /// <summary>Registration retains constructor metadata and creates distinct objects.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
@@ -46,6 +55,13 @@ public sealed class RegistryTests
 
     /// <summary>A constructible item.</summary>
     public sealed class Item
+    {
+        /// <summary>Gets a stable marker.</summary>
+        public int Marker => 1;
+    }
+
+    /// <summary>An item discovered through its factory constructor.</summary>
+    public sealed class GeneratedItem
     {
         /// <summary>Gets a stable marker.</summary>
         public int Marker => 1;
