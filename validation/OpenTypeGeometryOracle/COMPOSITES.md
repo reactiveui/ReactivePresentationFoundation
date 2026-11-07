@@ -54,11 +54,12 @@ Production support is deliberately restricted:
   signed-word domain.
 - Attachments may reference only previously appended ordinary parent points and
   ordinary child points. Future/current-component and phantom references are rejected.
-- One identity-transformed, XY-positioned `USE_MY_METRICS` component can supply
+- The last flagged identity-transformed, XY-positioned `USE_MY_METRICS` component can supply
   the horizontal origin for a composite of one or two direct XY-positioned simple
   components with nonsingleton contours and a supported profile. The selected
   component's declared x minimum minus its raw left side bearing supplies the
-  origin; its placement offset does not. Other metric-inheritance combinations,
+  origin; its placement offset does not. Every flagged component must have an identity
+  transform. Other metric-inheritance combinations,
   conflicting offset flags and nonidentity matrices with the scaled-offset flag
   remain unsupported.
 - Present zero-contour component leaves clear the outline; absent glyph records

@@ -39,7 +39,7 @@ internal static partial class OpenTypeGlyphGeometry
     private static (bool ClearsOutline, ushort? MetricGlyphId) ValidateGraph(OpenTypeGlyphGraph graph)
     {
         var clearsOutline = false;
-        ushort? metricGlyphId = null;
+        var inheritsMetrics = false;
         foreach (var glyph in graph.Glyphs.Values)
         {
             if (graph.RootComponentDepth != 0 && glyph.Components.Count == 0)
@@ -57,31 +57,35 @@ internal static partial class OpenTypeGlyphGeometry
                 ValidateComponent(component);
                 if ((component.Flags & UseMyMetricsMask) != 0)
                 {
-                    metricGlyphId = SelectMetricGlyph(component, metricGlyphId);
+                    inheritsMetrics = true;
                 }
             }
         }
 
-        if (metricGlyphId.HasValue)
+        if (!inheritsMetrics)
         {
-            ValidateMetricComponents(graph, clearsOutline);
+            return (clearsOutline, null);
         }
 
-        return (clearsOutline, metricGlyphId);
+        ValidateMetricComponents(graph, clearsOutline);
+        return (clearsOutline, FindMetricGlyphId(graph));
     }
 
-    /// <summary>Selects the sole metric source with an identity transform.</summary>
-    /// <param name="component">The component carrying the metric-inheritance flag.</param>
-    /// <param name="metricGlyphId">The previously selected source, if any.</param>
-    /// <returns>The glyph index providing the outline's horizontal origin.</returns>
-    private static ushort SelectMetricGlyph(OpenTypeGlyphGraph.Component component, ushort? metricGlyphId)
+    /// <summary>Finds the last direct component selected as a metric source.</summary>
+    /// <param name="graph">The validated reachable glyph graph.</param>
+    /// <returns>The selected metric glyph, if a direct component supplies one.</returns>
+    private static ushort? FindMetricGlyphId(OpenTypeGlyphGraph graph)
     {
-        if (metricGlyphId.HasValue || component.Transform != IdentityTransform)
+        ushort? metricGlyphId = null;
+        foreach (var component in graph.Glyphs[graph.RootGlyphId].Components)
         {
-            throw new NotSupportedException("Metric inheritance requires a single source with an identity transform.");
+            if ((component.Flags & UseMyMetricsMask) != 0)
+            {
+                metricGlyphId = component.GlyphId;
+            }
         }
 
-        return component.GlyphId;
+        return metricGlyphId;
     }
 
     /// <summary>Restricts metric inheritance to a small direct composite with XY placement.</summary>
@@ -100,6 +104,11 @@ internal static partial class OpenTypeGlyphGeometry
             if ((component.Flags & XyArgumentsMask) == 0)
             {
                 throw new NotSupportedException("Metric inheritance requires XY placement for every component.");
+            }
+
+            if ((component.Flags & UseMyMetricsMask) != 0 && component.Transform != IdentityTransform)
+            {
+                throw new NotSupportedException("Metric inheritance requires an identity transform for each source.");
             }
         }
     }

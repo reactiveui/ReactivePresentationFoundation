@@ -32,7 +32,7 @@ previously appended parent points. Default, scaled and unscaled offsets are
 equivalent for identity matrices; integer rounding flags do not change placement.
 Present zero-contour components clear the result with XY offsets and ordinary real-point
 attachments; the graph and expansion limits are still validated. Singleton component
-contours retain their attachment points and emit no figures. A single identity-transformed,
+contours retain their attachment points and emit no figures. The last flagged identity-transformed,
 XY-positioned component can supply the horizontal origin for a composite of one or two
 direct XY-positioned simple components with nonsingleton contours. These composites and
 those containing singleton contours require sufficient declared point, contour and depth limits; declarations above

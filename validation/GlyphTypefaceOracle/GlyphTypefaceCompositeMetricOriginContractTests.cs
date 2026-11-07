@@ -84,6 +84,73 @@ public sealed class GlyphTypefaceCompositeMetricOriginContractTests
         await Assert.That(inherited.AdvanceWidths[RootGlyph]).IsEqualTo((double)rootAdvance / units);
     }
 
+    /// <summary>Uses the last declared metric source for every figure while keeping the public root metrics.</summary>
+    /// <param name="reverse">Whether the polygon follows the curve in the composite declaration.</param>
+    /// <param name="polygonMatrixWords">The encoding of the polygon's identity transform.</param>
+    /// <param name="curveMatrixWords">The encoding of the curve's identity transform.</param>
+    /// <param name="longMetrics">The count of full horizontal metrics.</param>
+    /// <param name="rootAdvance">The expected root advance in design units.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(false, 0, 1, 7, 615)]
+    [Arguments(true, 0, 1, 7, 615)]
+    [Arguments(false, 2, 4, 2, 555)]
+    [Arguments(true, 2, 4, 1, 777)]
+    public async Task GetGlyphOutlineUsesLastDeclaredMetricSource(bool reverse, int polygonMatrixWords, int curveMatrixWords, int longMetrics, int rootAdvance)
+    {
+        const ushort polygonGlyph = 1;
+        const ushort curveGlyph = 2;
+        const ushort wordOffsets = 3;
+        const ushort metricWordOffsets = 0x0203;
+        const int polygonMinimum = 41;
+        const int curveMinimum = -12;
+        const int polygonBearing = 117;
+        const int curveBearing = -20;
+        const int rootMinimum = -1_200;
+        const int rootMaximum = 1_000;
+        const int rootBearing = 39;
+        const int firstPointX = 50;
+        const int polygonX = -100;
+        const int polygonY = 20;
+        const int curveX = 81;
+        const int curveY = -3;
+        const double fractionalSize = 17.25D;
+        CompositeComponent polygon = new(wordOffsets, polygonGlyph, polygonX, polygonY, EncodeIdentity(polygonMatrixWords));
+        CompositeComponent curve = new(wordOffsets, curveGlyph, curveX, curveY, EncodeIdentity(curveMatrixWords));
+        CompositeGlyph root = new(new(rootMinimum, -rootMaximum, rootMaximum, rootMaximum), reverse ? [curve, polygon] : [polygon, curve]);
+        var fixture = BuildFixture(root, UnitsPerEm, longMetrics) with
+        {
+            LeafHeaderMinimumX = polygonMinimum,
+            CurveHeaderMinimumX = curveMinimum,
+        };
+        var origin = reverse ? polygonMinimum - polygonBearing : curveMinimum - curveBearing;
+        CompositeComponent[] flagged = [root.Components[0] with { Flags = metricWordOffsets }, root.Components[1] with { Flags = metricWordOffsets }];
+        var inherited = Open(fixture with
+        {
+            Glyphs = new Dictionary<int, CompositeGlyph> { [RootGlyph] = root with { Components = flagged } },
+            Bearings = new Dictionary<int, short> { [polygonGlyph] = polygonBearing, [curveGlyph] = curveBearing, [RootGlyph] = rootBearing },
+        });
+        var equivalent = Open(fixture with
+        {
+            Bearings = new Dictionary<int, short> { [RootGlyph] = (short)(rootMinimum - origin) },
+        });
+
+        foreach (var size in new[] { 1D, fractionalSize, UnitsPerEm })
+        {
+            var path = await Assert.That(inherited.GetGlyphOutline(RootGlyph, size, double.NaN)).IsTypeOf<PathGeometry>();
+            var equivalentPath = equivalent.GetGlyphOutline(RootGlyph, size, 0);
+            var scale = (float)size / UnitsPerEm;
+            await Assert.That(path!.Figures.Count).IsEqualTo(root.Components.Length);
+            await Assert.That(path.Figures[reverse ? 1 : 0].StartPoint).IsEqualTo(new((firstPointX + polygonX - origin) * scale, -polygonY * scale));
+            await Assert.That(path.Figures[reverse ? 0 : 1].StartPoint).IsEqualTo(new((firstPointX + curveX - origin) * scale, -curveY * scale));
+            await Assert.That(path.ToString(CultureInfo.InvariantCulture)).IsEqualTo(equivalentPath.ToString(CultureInfo.InvariantCulture));
+        }
+
+        await Assert.That(inherited.LeftSideBearings[RootGlyph]).IsEqualTo((double)rootBearing / UnitsPerEm);
+        await Assert.That(inherited.AdvanceWidths[RootGlyph]).IsEqualTo((double)rootAdvance / UnitsPerEm);
+        await Assert.That(inherited.RightSideBearings[RootGlyph]).IsEqualTo((double)(rootAdvance - rootBearing - (rootMaximum - rootMinimum)) / UnitsPerEm);
+    }
+
     /// <summary>Uses the declared metric source minimum even when it differs from the raw points.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]

@@ -63,6 +63,11 @@ internal static partial class ControlledTrueTypeFont
             U16(glyphs[1], WordSize, minimum);
         }
 
+        if (fixture.CurveHeaderMinimumX is { } curveMinimum)
+        {
+            U16(glyphs[0x02], WordSize, curveMinimum);
+        }
+
         if (fixture.EmptyGlyphInstructions is { } instructions)
         {
             const int instructionLengthOffset = 10;
@@ -220,6 +225,7 @@ internal static partial class ControlledTrueTypeFont
     /// <returns>The glyph payload.</returns>
     private static byte[] EncodeComposite(CompositeGlyph glyph)
     {
+        const int instructionsFlag = 0x0100;
         using var bytes = new MemoryStream();
         WriteWord(bytes, -1);
         WriteWord(bytes, glyph.Bounds.MinimumX);
@@ -237,7 +243,13 @@ internal static partial class ControlledTrueTypeFont
                 0x04 => 0x80,
                 _ => throw new ArgumentException("A controlled component matrix must contain zero, one, two or four values.", nameof(glyph)),
             };
-            var flags = (component.Flags & ~0x00E8) | matrixFlag | (index == glyph.Components.Length - 1 ? 0 : 0x20);
+            var finalComponent = index == glyph.Components.Length - 1;
+            var flags = (component.Flags & ~0x00E8) | matrixFlag | (finalComponent ? 0 : 0x20);
+            if (finalComponent && glyph.Instructions is not null)
+            {
+                flags |= instructionsFlag;
+            }
+
             WriteWord(bytes, flags);
             WriteWord(bytes, component.Glyph);
             if ((flags & 1) != 0)
@@ -257,6 +269,12 @@ internal static partial class ControlledTrueTypeFont
             }
         }
 
+        if (glyph.Instructions is { } instructions)
+        {
+            WriteWord(bytes, instructions.Length);
+            bytes.Write(instructions);
+        }
+
         return bytes.ToArray();
     }
 
@@ -274,6 +292,11 @@ internal static partial class ControlledTrueTypeFont
             var size = MeasureComposite(pair.Key, glyphs, leaf, []);
             maximum = new(Math.Max(maximum.Points, size.Points), Math.Max(maximum.Contours, size.Contours), Math.Max(maximum.Depth, size.Depth));
             components = Math.Max(components, pair.Value.Components.Length);
+            if (pair.Value.Instructions is { } instructions)
+            {
+                const int maxInstructionsOffset = 0x1A;
+                U16(maxp, maxInstructionsOffset, Math.Max(BinaryPrimitives.ReadUInt16BigEndian(maxp.AsSpan(maxInstructionsOffset)), instructions.Length));
+            }
         }
 
         U16(maxp, 0x06, Math.Max(leaf.Points, 0x03));
@@ -411,6 +434,9 @@ internal static partial class ControlledTrueTypeFont
         /// <summary>Gets the optional independent glyph-one header minimum x.</summary>
         internal short? LeafHeaderMinimumX { get; init; }
 
+        /// <summary>Gets the optional independent glyph-two header minimum x.</summary>
+        internal short? CurveHeaderMinimumX { get; init; }
+
         /// <summary>Gets optional independently chosen horizontal advances.</summary>
         internal IReadOnlyDictionary<int, ushort>? Advances { get; init; }
 
@@ -430,7 +456,8 @@ internal static partial class ControlledTrueTypeFont
     /// <summary>Stores independently declared raw composite bounds and components.</summary>
     /// <param name="Bounds">The declared raw bounds.</param>
     /// <param name="Components">The ordered component records.</param>
-    internal sealed record CompositeGlyph(CompositeBounds Bounds, CompositeComponent[] Components);
+    /// <param name="Instructions">The optional raw instruction bytes appended after the final component.</param>
+    internal sealed record CompositeGlyph(CompositeBounds Bounds, CompositeComponent[] Components, byte[]? Instructions = null);
 
     /// <summary>Stores independent placement flags, arguments and raw F2DOT14 coefficients.</summary>
     /// <param name="Flags">The original placement and metric flags; layout flags derive from Matrix length.</param>
