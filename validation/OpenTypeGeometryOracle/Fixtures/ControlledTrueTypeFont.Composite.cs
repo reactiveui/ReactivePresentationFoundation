@@ -111,6 +111,13 @@ internal static partial class ControlledTrueTypeFont
         {
             glyphs[0x05] = Convert.FromHexString("00000000000000000000");
         }
+
+        if (fixture.EmptyGlyphHeaderMinimumX is not { } emptyMinimum)
+        {
+            return;
+        }
+
+        U16(glyphs[0x05], WordSize, emptyMinimum);
     }
 
     /// <summary>Authors full metrics and optionally encodes the repeated advance as a bearing-only tail.</summary>
@@ -477,6 +484,9 @@ internal static partial class ControlledTrueTypeFont
 
         /// <summary>Gets whether the empty component uses a zero-contour header instead of an absent loca interval.</summary>
         internal bool EmptyGlyphHasHeader { get; init; }
+
+        /// <summary>Gets the independent horizontal minimum of the present zero-contour glyph.</summary>
+        internal short? EmptyGlyphHeaderMinimumX { get; init; }
 
         /// <summary>Gets optional instructions for a present zero-contour glyph.</summary>
         internal byte[]? EmptyGlyphInstructions { get; init; }

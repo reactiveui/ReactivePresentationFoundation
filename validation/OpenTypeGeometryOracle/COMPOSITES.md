@@ -60,7 +60,7 @@ Production support is deliberately restricted:
   origin; placement offsets do not. These graphs allow at most three component
   edges per path and two children per glyph, support XY and ordinary real-point
   placement, require identity transforms on flagged components, and exclude
-  singleton and zero-contour leaves.
+  singleton leaves. Present zero-contour leaves clear the outline after validation.
   Other metric-inheritance combinations,
   conflicting offset flags and nonidentity matrices with the scaled-offset flag
   remain unsupported.

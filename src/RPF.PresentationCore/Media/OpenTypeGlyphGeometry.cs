@@ -14,7 +14,7 @@ namespace System.Windows.Media;
 /// matrices, unscaled/default integer offsets and ordinary real-point attachments.
 /// A present zero-contour component anywhere in a composite clears the entire outline
 /// after graph validation, bounded assembly and root-range validation, including when
-/// other components use ordinary real-point attachments. Singleton contours retain
+/// other components use ordinary real-point attachments or inherited metrics. Singleton contours retain
 /// their attachment points and emit no figures. Composites with singleton contours
 /// or inherited metrics must declare sufficient point, contour and depth limits. Declared simple point,
 /// composite point limits up to 65526 and direct component limits up to 65531 are
@@ -23,7 +23,7 @@ namespace System.Windows.Media;
 /// flags are present, the graph may have up to three component edges per path
 /// and up to two direct components per glyph. Components may use XY placement
 /// or ordinary real-point attachment. Every flagged component must have an
-/// identity transform, and leaves must contain only nonsingleton contours. The unplaced horizontal origin
+/// identity transform, and nonempty leaves must contain only nonsingleton contours. The unplaced horizontal origin
 /// comes from the last flagged direct component at each level, stopping at the
 /// current glyph when none is flagged. Components with no glyph record, phantom
 /// points, fractional transforms and scaled offsets with nonidentity matrices are

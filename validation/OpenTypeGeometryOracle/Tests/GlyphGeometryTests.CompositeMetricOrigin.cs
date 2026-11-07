@@ -219,12 +219,11 @@ public sealed partial class GlyphGeometryTests
         await Assert.That(() => OpenTypeGlyphGeometry.Read(bytes, 0x03, UnitsPerEm, Limits, Expansion)).Throws<NotSupportedException>();
     }
 
-    /// <summary>Applies metric policy to unselected empty or singleton leaves when the only flag is nested.</summary>
+    /// <summary>Applies metric policy to unselected absent or singleton leaves when the only flag is nested.</summary>
     /// <param name="kind">The unselected leaf form.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     [Arguments("absent")]
-    [Arguments("zero")]
     [Arguments("singleton")]
     [Arguments("singleton and visible")]
     public async Task NestedMetricFlagRejectsUnsupportedUnselectedLeaves(string kind)
@@ -236,7 +235,6 @@ public sealed partial class GlyphGeometryTests
         FontPoint point = new(0x32, 0, true);
         fixture = fixture with
         {
-            EmptyGlyphHasHeader = kind == "zero",
             LeafPoints = kind switch
             {
                 "singleton" => [point],
@@ -332,22 +330,18 @@ public sealed partial class GlyphGeometryTests
         await Assert.That(() => OpenTypeGlyphGeometry.Read(rejected, 0x03, UnitsPerEm, raw, expanded)).Throws<NotSupportedException>();
     }
 
-    /// <summary>Rejects an absent or present zero-contour glyph regardless of whether it carries the metric flag.</summary>
-    /// <param name="present">Whether the empty glyph has a zero-contour header.</param>
+    /// <summary>Rejects an absent glyph regardless of whether it carries the metric flag.</summary>
     /// <param name="metricSources">The component bits that carry the metric flag.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    [Arguments(false, 1)]
-    [Arguments(false, 2)]
-    [Arguments(false, 3)]
-    [Arguments(true, 1)]
-    [Arguments(true, 2)]
-    [Arguments(true, 3)]
-    public async Task InheritedMetricOriginRejectsEmptyComponents(bool present, int metricSources)
+    [Arguments(1)]
+    [Arguments(2)]
+    [Arguments(3)]
+    public async Task InheritedMetricOriginRejectsAbsentComponents(int metricSources)
     {
         CompositeComponent polygon = new((metricSources & 1) != 0 ? (ushort)0x0203 : (ushort)0x03, 1, 0, 0, []);
         CompositeComponent empty = new((metricSources & 0x02) != 0 ? (ushort)0x0203 : (ushort)0x03, 0x05, 0, 0, []);
-        var bytes = CreateComposite(MetricComposite([polygon, empty]) with { EmptyGlyphHasHeader = present });
+        var bytes = CreateComposite(MetricComposite([polygon, empty]));
 
         await Assert.That(() => OpenTypeGlyphGeometry.Read(bytes, 0x03, UnitsPerEm, Limits, Expansion)).Throws<NotSupportedException>();
     }

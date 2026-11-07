@@ -56,7 +56,7 @@ public sealed partial class GlyphGeometryTests
     }
 
     /// <summary>Checks unsupported policies and malformed component references are still checked after an empty leaf.</summary>
-    /// <param name="invalidReference">Whether to use an out-of-range glyph instead of an unsupported metric policy.</param>
+    /// <param name="invalidReference">Whether to use an out-of-range glyph instead of a nonidentity metric source.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     [Arguments(false)]
@@ -64,7 +64,7 @@ public sealed partial class GlyphGeometryTests
     public async Task ZeroContourComponentDoesNotHideInvalidSiblings(bool invalidReference)
     {
         CompositeComponent empty = new(0x03, 0x05, 0, 0, []);
-        CompositeComponent sibling = invalidReference ? new(0x03, GlyphCount, 0, 0, []) : new(0x0203, 1, 0, 0, []);
+        CompositeComponent sibling = invalidReference ? new(0x03, GlyphCount, 0, 0, []) : new(0x0203, 1, 0, 0, [0, 0x4000, -0x4000, 0]);
         var bytes = ZeroContourFont([empty, sibling]);
 
         if (invalidReference)

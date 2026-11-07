@@ -67,6 +67,34 @@ public sealed partial class OutlineOracleTests
         await Assert.That(managed.Bounds.IsEmpty).IsEqualTo(native.Bounds.IsEmpty);
     }
 
+    /// <summary>Compares native and managed clearing when a present zero-contour component shares a metric composite.</summary>
+    /// <param name="reverse">Whether the zero-contour component precedes the polygon.</param>
+    /// <param name="metricFlags">The component slots that inherit metrics.</param>
+    /// <param name="instructions">Whether the zero-contour glyph carries a benign instruction.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(false, 1, false)]
+    [Arguments(false, 2, true)]
+    [Arguments(true, 3, false)]
+    public async Task PresentZeroContourMetricCompositeMatchesNative(bool reverse, int metricFlags, bool instructions)
+    {
+        const int root = 3;
+        var fixture = MetricZeroDirectFixture(reverse, metricFlags, instructions);
+        var font = new FixtureFont(CreateComposite(fixture with { Identity = Guid.NewGuid().ToString("N") }));
+        var raw = new OpenTypeGlyphGraph.ReadLimits(0x03, 0x03, 0x02, 1, 1);
+        var expanded = new OpenTypeGlyphOutline.ExpansionLimits(0x06, 0x02, 0x02, 0x02, 1);
+
+        foreach (var size in new[] { (double)UnitsPerEm, float.MaxValue })
+        {
+            var native = await Assert.That(font.Face.GetGlyphOutline(root, size, double.NaN)).IsTypeOf<PathGeometry>();
+            var managed = PathGeometry.CreateFromGeometry(OpenTypeGlyphGeometry.Read(font.Bytes, root, size, raw, expanded));
+            await Assert.That(native!.Figures.Count).IsEqualTo(0);
+            await Assert.That(native.Bounds.IsEmpty).IsTrue();
+            await Assert.That(managed.Figures.Count).IsEqualTo(native.Figures.Count);
+            await Assert.That(managed.Bounds.IsEmpty).IsEqualTo(native.Bounds.IsEmpty);
+        }
+    }
+
     /// <summary>Pins native clearing and the managed rejection for components with absent glyph data.</summary>
     /// <param name="position">The absent component position.</param>
     /// <returns>The asynchronous assertions.</returns>

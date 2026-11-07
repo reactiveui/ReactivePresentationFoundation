@@ -36,7 +36,8 @@ contours retain their attachment points and emit no figures. In a verified metri
 graph, the last flagged component is followed at each level to choose the horizontal
 origin. These graphs allow at most three component edges per path and two children per
 glyph, support XY and ordinary real-point placement, require identity transforms on flagged components, and exclude
-singleton and zero-contour leaves. These composites and those containing singleton
+singleton leaves. Present zero-contour leaves clear these outlines after validation.
+These composites and those containing singleton
 contours require sufficient declared point, contour and depth limits; declarations above
 65526 simple or composite points or 65531 component elements are unsupported.
 Actual flattened outlines above 32758 points with metric flags or 32767 points with

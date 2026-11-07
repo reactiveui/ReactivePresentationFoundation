@@ -67,7 +67,7 @@ internal static partial class OpenTypeGlyphGeometry
             return (clearsOutline, false, graph.RootGlyphId);
         }
 
-        ValidateMetricComponents(graph, clearsOutline);
+        ValidateMetricComponents(graph);
         return (clearsOutline, true, FindMetricGlyphId(graph, graph.RootGlyphId));
     }
 
@@ -90,14 +90,13 @@ internal static partial class OpenTypeGlyphGeometry
         return glyphId;
     }
 
-    /// <summary>Restricts metric flags to a small composite graph with identity metric sources.</summary>
+    /// <summary>Restricts metric flags to a small composite graph with identity metric sources, including present zero-contour leaves.</summary>
     /// <param name="graph">The validated reachable glyph graph.</param>
-    /// <param name="clearsOutline">Whether the graph contains a zero-contour component.</param>
-    private static void ValidateMetricComponents(OpenTypeGlyphGraph graph, bool clearsOutline)
+    private static void ValidateMetricComponents(OpenTypeGlyphGraph graph)
     {
-        if (clearsOutline || graph.RootComponentDepth > MaximumMetricDepth)
+        if (graph.RootComponentDepth > MaximumMetricDepth)
         {
-            throw new NotSupportedException("Metric inheritance requires a composite of depth at most three with contours in every leaf.");
+            throw new NotSupportedException("Metric inheritance requires a composite of depth at most three.");
         }
 
         foreach (var glyph in graph.Glyphs.Values)

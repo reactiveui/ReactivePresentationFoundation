@@ -14,6 +14,71 @@ public sealed class GlyphTypefaceCompositeMetricOriginContractTests
     /// <summary>The composite requested through the public API.</summary>
     private const ushort RootGlyph = 3;
 
+    /// <summary>Clears the outline for a present zero-contour component and retains the independent raw root metrics.</summary>
+    /// <param name="reverse">Whether the zero-contour component precedes the polygon.</param>
+    /// <param name="metricFlags">The component slots that inherit metrics.</param>
+    /// <param name="instructions">Whether the zero-contour glyph carries a benign instruction.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(false, 1, false)]
+    [Arguments(false, 2, true)]
+    [Arguments(false, 3, false)]
+    [Arguments(true, 1, false)]
+    [Arguments(true, 2, false)]
+    [Arguments(true, 3, true)]
+    public async Task GetGlyphOutlineClearsDirectMetricCompositeWithPresentZeroContour(bool reverse, int metricFlags, bool instructions)
+    {
+        const int visibleFigureCount = 2;
+        var face = Open(MetricZeroDirectFixture(reverse, metricFlags, instructions));
+        var control = Open(MetricZeroDirectFixture(reverse, metricFlags, instructions, visibleControl: true));
+
+        await AssertMetricZeroOutline(face, UnitsPerEm);
+        await AssertMetricZeroOutline(face, float.MaxValue);
+        var visible = await Assert.That(control.GetGlyphOutline(RootGlyph, UnitsPerEm, double.NaN)).IsTypeOf<PathGeometry>();
+        await Assert.That(visible!.Figures.Count).IsEqualTo(visibleFigureCount);
+        await Assert.That(face.AdvanceWidths[RootGlyph]).IsEqualTo((double)MetricZeroRootAdvance / UnitsPerEm);
+        await Assert.That(face.LeftSideBearings[RootGlyph]).IsEqualTo((double)MetricZeroRootBearing / UnitsPerEm);
+        await Assert.That(face.RightSideBearings[RootGlyph]).IsEqualTo((double)(MetricZeroRootAdvance - MetricZeroRootBearing - MetricZeroRootWidth) / UnitsPerEm);
+    }
+
+    /// <summary>Clears after aligning ordinary real points even when the nested branch contains a zero-contour glyph.</summary>
+    /// <param name="innerIsChild">Whether the branch supplies the child point instead of the parent point.</param>
+    /// <param name="wordIndices">Whether the attachment indices use words.</param>
+    /// <param name="rootFlags">The root component slots that inherit metrics.</param>
+    /// <param name="innerFlags">The inner component slots that inherit metrics.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(false, false, 1, 2)]
+    [Arguments(false, true, 2, 0)]
+    [Arguments(true, true, 2, 3)]
+    [Arguments(true, false, 1, 2)]
+    public Task GetGlyphOutlineClearsNestedMetricAttachmentsWithPresentZeroContour(bool innerIsChild, bool wordIndices, int rootFlags, int innerFlags)
+        => AssertMetricZeroOutline(Open(MetricZeroAttachmentFixture(innerIsChild, wordIndices, rootFlags, innerFlags)), UnitsPerEm);
+
+    /// <summary>Clears even when the only metric flag is behind an unflagged root edge.</summary>
+    /// <param name="flagOnZeroBranch">Whether the metric flag is in the zero-contour branch.</param>
+    /// <param name="reverse">Whether the visible branch precedes the zero-contour branch.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(false, false)]
+    [Arguments(false, true)]
+    [Arguments(true, false)]
+    [Arguments(true, true)]
+    public Task GetGlyphOutlineClearsWithMetricFlagsOnlyUnderUnflaggedRootEdges(bool flagOnZeroBranch, bool reverse)
+        => AssertMetricZeroOutline(Open(MetricZeroHiddenFlagFixture(flagOnZeroBranch, reverse)), UnitsPerEm);
+
+    /// <summary>Returns an empty path when every component has zero contours.</summary>
+    /// <param name="metricFlags">The component slots that inherit metrics.</param>
+    /// <param name="singleComponent">Whether only one component is declared.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(1, true)]
+    [Arguments(1, false)]
+    [Arguments(2, false)]
+    [Arguments(3, false)]
+    public Task GetGlyphOutlineClearsMetricCompositeWithOnlyZeroContours(int metricFlags, bool singleComponent)
+        => AssertMetricZeroOutline(Open(MetricZeroOnlyFixture(metricFlags, singleComponent)), UnitsPerEm);
+
     /// <summary>Aligns real points through nested placements and uses the unplaced origin of the last selected source.</summary>
     /// <param name="rootFlags">The root declarations selecting metrics.</param>
     /// <param name="innerSelectsMetrics">Whether the middle glyph selects its attached child.</param>
@@ -289,6 +354,17 @@ public sealed class GlyphTypefaceCompositeMetricOriginContractTests
         await Assert.That(path!.Figures.Count).IsEqualTo(1);
         var figure = path.Figures[0];
         await Assert.That(figure.StartPoint).IsEqualTo(new(short.MinValue + offset, 0));
+    }
+
+    /// <summary>Checks the public outline type, empty figure collection and empty bounds.</summary>
+    /// <param name="face">The face with a present zero-contour component.</param>
+    /// <param name="size">The requested rendering size.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    private static async Task AssertMetricZeroOutline(GlyphTypeface face, double size)
+    {
+        var path = await Assert.That(face.GetGlyphOutline(RootGlyph, size, double.NaN)).IsTypeOf<PathGeometry>();
+        await Assert.That(path!.Figures.Count).IsEqualTo(0);
+        await Assert.That(path.Bounds.IsEmpty).IsTrue();
     }
 
     /// <summary>Sets metric flags on the specified declarations without changing geometry.</summary>
