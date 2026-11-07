@@ -100,6 +100,15 @@ public sealed class FontsEnumerationTests
         var equivalent = new FontFamily(family.BaseUri, family.Source);
         await Assert.That(equivalent.FamilyNames[language]).IsEqualTo(FamilyName);
         await Assert.That(equivalent.GetTypefaces().Count).IsEqualTo(1);
+        var definitions = equivalent.FamilyTypefaces;
+        await Assert.That(definitions.IsReadOnly).IsTrue();
+        await Assert.That(definitions.Count).IsEqualTo(1);
+        await Assert.That(() => definitions.Clear()).ThrowsExactly<NotSupportedException>();
+        await Assert.That(() => definitions.Remove(new())).ThrowsExactly<NotSupportedException>();
+        var definition = definitions[0];
+        await Assert.That(definition.Style).IsEqualTo(new GlyphTypeface(fixture.Uri).Style);
+        await Assert.That(() => definition.Style = FontStyles.Italic).ThrowsExactly<NotSupportedException>();
+        await Assert.That(() => definition.CapsHeight = double.NaN).ThrowsExactly<ArgumentException>();
         await Assert.That(() => families.Add(family)).ThrowsExactly<NotSupportedException>();
     }
 

@@ -4,6 +4,7 @@
 
 using System.ComponentModel;
 using System.IO.Packaging;
+using System.Windows;
 using System.Windows.Markup;
 using System.Windows.Media;
 using RPF.FontOracle;
@@ -60,6 +61,10 @@ public sealed class FontsAotTests
             await Assert.That(typefaceEnumerator.Current.TryGetGlyphTypeface(out var resolvedFace)).IsTrue();
             await Assert.That(resolvedFace.FontUri).IsEqualTo(uri);
             await Assert.That(typefaceEnumerator.Current.FaceNames[language]).IsEqualTo(RegularFaceName);
+            var definitions = familyEnumerator.Current.FamilyTypefaces;
+            await Assert.That(definitions.IsReadOnly).IsTrue();
+            await Assert.That(definitions.Count).IsEqualTo(1);
+            await Assert.That(() => definitions[0].Style = FontStyles.Italic).ThrowsExactly<NotSupportedException>();
             await Assert.That(Fonts.GetFontFamilies(uri).Count).IsEqualTo(1);
             await Assert.That(Fonts.GetTypefaces(uri).Count).IsEqualTo(1);
             var face = new GlyphTypeface(uri);

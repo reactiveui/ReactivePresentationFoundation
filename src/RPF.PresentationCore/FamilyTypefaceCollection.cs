@@ -20,6 +20,9 @@ public sealed class FamilyTypefaceCollection : IList<FamilyTypeface>, SC.IList
     /// <summary>The factor used when occupied storage reaches capacity.</summary>
     private const int CapacityGrowthFactor = 2;
 
+    /// <summary>The physical typeface collection wrapped by a read-only view, when present.</summary>
+    private readonly ICollection<Typeface> _innerList;
+
     /// <summary>The mutable collection's storage, allocated on its first insertion.</summary>
     private FamilyTypeface[] _items;
 
@@ -31,11 +34,19 @@ public sealed class FamilyTypefaceCollection : IList<FamilyTypeface>, SC.IList
     {
     }
 
+    /// <summary>Initializes a new instance of the <see cref="FamilyTypefaceCollection"/> class as a read-only view.</summary>
+    /// <param name="innerList">The physical typefaces.</param>
+    internal FamilyTypefaceCollection(ICollection<Typeface> innerList)
+    {
+        _innerList = innerList;
+        _count = innerList.Count;
+    }
+
     /// <summary>Gets the number of typefaces in the collection.</summary>
     public int Count => _count;
 
     /// <summary>Gets a value indicating whether the collection is read-only.</summary>
-    public bool IsReadOnly => false;
+    public bool IsReadOnly => _innerList is not null;
 
     /// <inheritdoc/>
     bool SC.ICollection.IsSynchronized => false;
@@ -96,6 +107,7 @@ public sealed class FamilyTypefaceCollection : IList<FamilyTypeface>, SC.IList
     /// <returns>Whether a matching face was removed.</returns>
     public bool Remove(FamilyTypeface item)
     {
+        VerifyChangeable();
         var index = FindItem(item);
         if (index < 0)
         {
@@ -137,6 +149,7 @@ public sealed class FamilyTypefaceCollection : IList<FamilyTypeface>, SC.IList
     /// <inheritdoc/>
     void SC.IList.Remove(object value)
     {
+        VerifyChangeable();
         var index = FindItem(value as FamilyTypeface);
         if (index < 0)
         {
@@ -165,6 +178,7 @@ public sealed class FamilyTypefaceCollection : IList<FamilyTypeface>, SC.IList
     private int InsertItem(int index, FamilyTypeface item)
     {
         ArgumentNullException.ThrowIfNull(item);
+        VerifyChangeable();
         ArgumentOutOfRangeException.ThrowIfNegative(index);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(index, Count);
         if (FindItem(item) >= 0)
@@ -210,6 +224,7 @@ public sealed class FamilyTypefaceCollection : IList<FamilyTypeface>, SC.IList
     private FamilyTypeface GetItem(int index)
     {
         RangeCheck(index);
+        InitializeItemsFromInnerList();
         return _items[index];
     }
 
@@ -219,6 +234,7 @@ public sealed class FamilyTypefaceCollection : IList<FamilyTypeface>, SC.IList
     private void SetItem(int index, FamilyTypeface item)
     {
         ArgumentNullException.ThrowIfNull(item);
+        VerifyChangeable();
         RangeCheck(index);
         _items[index] = item;
     }
@@ -226,6 +242,7 @@ public sealed class FamilyTypefaceCollection : IList<FamilyTypeface>, SC.IList
     /// <summary>Releases the storage and returns the collection to its empty state.</summary>
     private void ClearItems()
     {
+        VerifyChangeable();
         _count = 0;
         _items = null;
     }
@@ -234,6 +251,7 @@ public sealed class FamilyTypefaceCollection : IList<FamilyTypeface>, SC.IList
     /// <param name="index">The removal index.</param>
     private void RemoveItem(int index)
     {
+        VerifyChangeable();
         RangeCheck(index);
         _count--;
         for (var i = index; i < _count; ++i)
@@ -249,6 +267,7 @@ public sealed class FamilyTypefaceCollection : IList<FamilyTypeface>, SC.IList
     /// <returns>The first matching index, or minus one.</returns>
     private int FindItem(FamilyTypeface item)
     {
+        InitializeItemsFromInnerList();
         if (_count != 0 && item is not null)
         {
             for (var i = 0; i < _count; ++i)
@@ -261,6 +280,35 @@ public sealed class FamilyTypefaceCollection : IList<FamilyTypeface>, SC.IList
         }
 
         return -1;
+    }
+
+    /// <summary>Creates physical definitions when the read-only view is first accessed.</summary>
+    [SuppressMessage("Style", "SST2015", Justification = "WPF fills the captured physical typefaces in enumeration order.")]
+    private void InitializeItemsFromInnerList()
+    {
+        if (_innerList is null || _items is not null)
+        {
+            return;
+        }
+
+        var items = new FamilyTypeface[_count];
+        var index = 0;
+        foreach (var face in _innerList)
+        {
+            items[index++] = new(face);
+        }
+
+        _items = items;
+    }
+
+    /// <summary>Rejects a change to a physical-family view.</summary>
+    [SuppressMessage("Style", "RCS1208", Justification = "The explicit guard matches WPF's read-only check.")]
+    private void VerifyChangeable()
+    {
+        if (IsReadOnly)
+        {
+            throw new NotSupportedException("The object is marked 'Read Only'.");
+        }
     }
 
     /// <summary>Validates an existing item's index using the canonical BCL helpers.</summary>
@@ -312,6 +360,7 @@ public sealed class FamilyTypefaceCollection : IList<FamilyTypeface>, SC.IList
             return;
         }
 
+        InitializeItemsFromInnerList();
         Array.Copy(_items, 0, array, index, _count);
     }
 
