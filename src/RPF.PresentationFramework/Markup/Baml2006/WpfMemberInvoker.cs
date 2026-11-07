@@ -147,7 +147,7 @@ internal sealed class WpfMemberInvoker(WpfXamlMember member) : XamlMemberInvoker
             flags |= BindingFlags.Instance;
         }
 
-        return declaringType.GetMethod($"ShouldSerialize{_member.Name}", flags, null, [typeof(DependencyObject)], null);
+        return RPF.XamlShouldSerializeRegistry.GetMethod(declaringType, $"ShouldSerialize{_member.Name}", flags, [typeof(DependencyObject)]);
     }
 
     /// <summary>Invokes the ShouldSerialize method using the appropriate target.</summary>
