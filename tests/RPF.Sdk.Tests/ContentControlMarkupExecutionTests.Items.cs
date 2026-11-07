@@ -39,11 +39,14 @@ public sealed partial class ContentControlMarkupExecutionTests
     }
 
     /// <summary>Adjacent text and CDATA form one item with WPF whitespace normalization.</summary>
+    /// <param name="owner">The control that owns the implicit text.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task GeneratedItemsCoalesceAdjacentText()
+    [Arguments("ItemsControl")]
+    [Arguments("ListBox")]
+    public async Task GeneratedItemsCoalesceAdjacentText(string owner)
     {
-        const string markup = "<ItemsControl x:Name=\"Host\">a<![CDATA[  x  ]]>b</ItemsControl>";
+        var markup = $"<{owner} x:Name=\"Host\">a<![CDATA[  x  ]]>b</{owner}>";
         const string verify = """
             var view = new View(); view.InitializeComponent();
             return view.Host.Items.Count == 1 && Equals(view.Host.Items[0], "a x b");

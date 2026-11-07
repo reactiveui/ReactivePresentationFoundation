@@ -18,14 +18,13 @@ public sealed class ContentControlMarkupCompilerTests
         await Assert.That(source).Contains("((global::System.Windows.Markup.IAddChild)rpf0).AddText(\"plain text\");");
     }
 
-    /// <summary>The broad type taxonomy is not treated as a markup-interface declaration.</summary>
-    /// <param name="owner">A type outside the two admitted contracts.</param>
+    /// <summary>Controls without a supported text route retain their diagnostic.</summary>
+    /// <param name="owner">A control without a text content route.</param>
     /// <returns>The diagnostic assertion.</returns>
     [Test]
     [Arguments("TextBox")]
     [Arguments("Image")]
     [Arguments("ProgressBar")]
-    [Arguments("ListBox")]
     public async Task UnprovenCanonicalTypesKeepTheirExistingTextDiagnostic(string owner)
     {
         var failure = Capture($"<{owner}>plain text</{owner}>");
