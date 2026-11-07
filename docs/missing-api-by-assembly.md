@@ -458,8 +458,8 @@ committed tree-navigation replay. Only the replacement response publishes a resu
 These tests use simulated chooser callbacks and do not verify native GTK event ordering.
 
 XAML serialization-method lookup has an opt-in registered-only path for public and nonpublic methods; see
-[the focused fixture](../validation/XamlShouldSerializeAot/README.md). Direct default-schema reader roots receive
-limited generated registrations; other cases need manual registration. This does not establish complete XAML or
+[the focused fixture](../validation/XamlShouldSerializeAot/README.md). Direct and stable-local default-schema reader
+roots receive limited generated registrations; other cases need manual registration. This does not establish complete XAML or
 folder-dialog Native AOT support.
 
 ### Microsoft.Win32

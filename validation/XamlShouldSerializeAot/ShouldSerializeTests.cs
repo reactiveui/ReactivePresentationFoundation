@@ -47,6 +47,20 @@ public sealed class ShouldSerializeTests
         await Assert.That((bool)method!.Invoke(reader.Instance, null)!).IsTrue();
     }
 
+    /// <summary>A stable local alias also receives generated registration.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task StableReaderRootIsRegistered()
+    {
+        var owner = new StableOwner();
+        var alias = owner;
+        await Assert.That(owner.Value).IsTrue();
+        await Assert.That(alias.Value).IsTrue();
+        var reader = new System.Xaml.XamlObjectReader(alias);
+        var method = XamlShouldSerializeRegistry.GetMethod(reader.Instance.GetType(), nameof(Owner.ShouldSerializeValue), BindingFlags.Public | BindingFlags.Instance, Type.EmptyTypes);
+        await Assert.That((bool)method!.Invoke(reader.Instance, null)!).IsTrue();
+    }
+
     /// <summary>Provides both instance and attached serialization methods.</summary>
     public sealed class Owner
     {
@@ -72,6 +86,17 @@ public sealed class ShouldSerializeTests
 
     /// <summary>A directly constructed reader root.</summary>
     public sealed class GeneratedOwner
+    {
+        /// <summary>Gets the current value.</summary>
+        public bool Value => true;
+
+        /// <summary>Returns the serialization decision.</summary>
+        /// <returns>The decision.</returns>
+        public bool ShouldSerializeValue() => Value;
+    }
+
+    /// <summary>A reader root referenced through stable locals.</summary>
+    public sealed class StableOwner
     {
         /// <summary>Gets the current value.</summary>
         public bool Value => true;

@@ -59,7 +59,7 @@ public sealed partial class RuntimeRegistrationGeneratorTests
         await Assert.That(result.Source.Contains("!global::RPF.XamlShouldSerializeRegistry.ReflectionFallbackEnabled", StringComparison.Ordinal)).IsTrue();
     }
 
-    /// <summary>Does not infer indirect roots, explicit conversions, or custom schemas.</summary>
+    /// <summary>Does not infer mutable roots, explicit conversions, or custom schemas.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
     public async Task UnknownReaderRootsRemainExplicit()
@@ -73,6 +73,7 @@ public sealed partial class RuntimeRegistrationGeneratorTests
                 public void Build(XamlSchemaContext schema)
                 {
                     var local = new Value();
+                    local = new Value();
                     _ = new XamlObjectReader(local);
                     _ = new XamlObjectReader((object)new Value());
                     _ = new XamlObjectReader(new Value(), schema);
@@ -81,6 +82,46 @@ public sealed partial class RuntimeRegistrationGeneratorTests
             """, contractSource: ShouldSerializeContracts);
         await Assert.That(result.Errors).IsEqualTo(string.Empty);
         await Assert.That(result.Source.Contains(ShouldSerializeRegistration, StringComparison.Ordinal)).IsFalse();
+    }
+
+    /// <summary>Follows stable local aliases but rejects later writes, capture and reference escape.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task StableReaderLocalsAreRegistered()
+    {
+        var result = Generate(
+            """
+            using System;
+            using System.Xaml;
+            public class Stable { public int Value { get; set; } }
+            public class Mutable { public int Value { get; set; } }
+            public class Captured { public int Value { get; set; } }
+            public class Escaped { public int Value { get; set; } }
+            public class Consumer
+            {
+                static void Touch(ref Escaped value) { }
+                public void Build()
+                {
+                    var stable = new Stable();
+                    var alias = stable;
+                    _ = new XamlObjectReader(alias);
+                    var mutable = new Mutable();
+                    _ = new XamlObjectReader(mutable);
+                    mutable = new Mutable();
+                    var captured = new Captured();
+                    _ = new XamlObjectReader(captured);
+                    Action callback = () => Console.WriteLine(captured);
+                    var escaped = new Escaped();
+                    _ = new XamlObjectReader(escaped);
+                    Touch(ref escaped);
+                }
+            }
+            """, contractSource: ShouldSerializeContracts);
+        await Assert.That(result.Errors).IsEqualTo(string.Empty);
+        await Assert.That(result.Source.Contains("XamlShouldSerializeRegistry.Register(typeof(global::Stable))", StringComparison.Ordinal)).IsTrue();
+        await Assert.That(result.Source.Contains("XamlShouldSerializeRegistry.Register(typeof(global::Mutable))", StringComparison.Ordinal)).IsFalse();
+        await Assert.That(result.Source.Contains("XamlShouldSerializeRegistry.Register(typeof(global::Captured))", StringComparison.Ordinal)).IsFalse();
+        await Assert.That(result.Source.Contains("XamlShouldSerializeRegistry.Register(typeof(global::Escaped))", StringComparison.Ordinal)).IsFalse();
     }
 
     /// <summary>Inaccessible roots request explicit registration from an accessible scope.</summary>

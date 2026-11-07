@@ -42,14 +42,37 @@ public sealed partial class RuntimeRegistrationGenerator
 
         foreach (var argument in creation.Arguments)
         {
-            if (argument.Parameter?.Ordinal == 0 && UnwrapDictionaryArgument(argument.Value) is IObjectCreationOperation root &&
-                root.Type is INamedTypeSymbol type)
+            if (argument.Parameter?.Ordinal != 0 || UnwrapDictionaryArgument(argument.Value) is not { } input)
             {
-                return new(type, root.Syntax.GetLocation());
+                continue;
+            }
+
+            if (FindShouldSerializeConstruction(syntax.SemanticModel, input, cancellationToken) is { } result)
+            {
+                return result;
             }
         }
 
         return null;
+    }
+
+    /// <summary>Finds a direct construction or a stable local's original construction.</summary>
+    /// <param name="model">The semantic model.</param>
+    /// <param name="input">The reader's object argument.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The constructed type and location, when proven.</returns>
+    private static StaticMemberOwner? FindShouldSerializeConstruction(SemanticModel model, IOperation input, System.Threading.CancellationToken cancellationToken)
+    {
+        if (input is IObjectCreationOperation direct && direct.Type is INamedTypeSymbol directType)
+        {
+            return new(directType, direct.Syntax.GetLocation());
+        }
+
+        return input is ILocalReferenceOperation && input.Syntax is ExpressionSyntax expression &&
+            FindStableCollectionConstruction(model, expression, cancellationToken, out _) is { } construction &&
+            model.GetOperation(construction, cancellationToken) is IObjectCreationOperation root && root.Type is INamedTypeSymbol type
+            ? new(type, construction.GetLocation())
+            : null;
     }
 
     /// <summary>Finds the paired reader and registry contracts.</summary>
