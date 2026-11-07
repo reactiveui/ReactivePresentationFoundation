@@ -7,6 +7,7 @@ using RPF.FontOracle;
 namespace RPF.Media.Tests;
 
 /// <summary>Checks bounded standalone font family enumeration.</summary>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "SST1486", Justification = "Locale strings remain explicit in the font contract tests.")]
 public sealed class FontsEnumerationTests
 {
     /// <summary>The controlled family name, including characters escaped by WPF.</summary>
@@ -149,6 +150,17 @@ public sealed class FontsEnumerationTests
         await Assert.That(typeface.Style).IsEqualTo(physicalFace.Style);
         await Assert.That(typeface.Weight).IsEqualTo(physicalFace.Weight);
         await Assert.That(typeface.Stretch).IsEqualTo(physicalFace.Stretch);
+        await Assert.That(typeface.TryGetGlyphTypeface(out var resolved)).IsTrue();
+        await Assert.That(resolved.FontUri).IsEqualTo(physicalFace.FontUri);
+        await Assert.That(typeface.IsBoldSimulated).IsFalse();
+        await Assert.That(typeface.IsObliqueSimulated).IsFalse();
+        await Assert.That(typeface.CapsHeight).IsEqualTo(physicalFace.CapsHeight);
+        await Assert.That(typeface.XHeight).IsEqualTo(physicalFace.XHeight);
+        await Assert.That(typeface.UnderlinePosition).IsEqualTo(physicalFace.UnderlinePosition);
+        await Assert.That(typeface.UnderlineThickness).IsEqualTo(physicalFace.UnderlineThickness);
+        await Assert.That(typeface.StrikethroughPosition).IsEqualTo(physicalFace.StrikethroughPosition);
+        await Assert.That(typeface.StrikethroughThickness).IsEqualTo(physicalFace.StrikethroughThickness);
+        await Assert.That(typeface.FaceNames[XmlLanguage.GetLanguage("en-US")]).IsEqualTo(RegularFaceName);
         await Assert.That(typefaces.Contains(typeface)).IsTrue();
         await Assert.That(typefaces.Contains(null!)).IsFalse();
         Typeface[] destination = [null!];

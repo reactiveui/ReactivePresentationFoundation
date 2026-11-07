@@ -55,6 +55,11 @@ public sealed class FontsAotTests
             await Assert.That(familyEnumerator.MoveNext()).IsTrue();
             var language = XmlLanguage.GetLanguage("en-US");
             await Assert.That(familyEnumerator.Current.FamilyNames[language]).IsEqualTo("Aot Family");
+            using var typefaceEnumerator = typefaces.GetEnumerator();
+            await Assert.That(typefaceEnumerator.MoveNext()).IsTrue();
+            await Assert.That(typefaceEnumerator.Current.TryGetGlyphTypeface(out var resolvedFace)).IsTrue();
+            await Assert.That(resolvedFace.FontUri).IsEqualTo(uri);
+            await Assert.That(typefaceEnumerator.Current.FaceNames[language]).IsEqualTo(RegularFaceName);
             await Assert.That(Fonts.GetFontFamilies(uri).Count).IsEqualTo(1);
             await Assert.That(Fonts.GetTypefaces(uri).Count).IsEqualTo(1);
             var face = new GlyphTypeface(uri);
