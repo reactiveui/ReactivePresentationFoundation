@@ -78,9 +78,12 @@ public class FontFamily
 
     /// <summary>Gets or sets the baseline distance relative to the em size.</summary>
     [SuppressMessage("Style", "SST2200", Justification = "WPF stores the composite baseline for fallback-aware resolution.")]
+    [SuppressMessage("Style", "SST1147", Justification = "The expression keeps physical and anonymous fallback cases explicit.")]
     public double Baseline
     {
-        get => _baseline != 0 ? _baseline : throw new NotSupportedException("Font-family baseline fallback is not yet supported.");
+        get => Source is not null
+            ? Fonts.ResolvePhysicalFamilyFace(Source, BaseUri).ReadZeroGapFamilyMetrics().Baseline
+            : _baseline != 0 ? _baseline : throw new NotSupportedException("Font-family baseline fallback is not yet supported.");
         set
         {
             VerifyAnonymousFamily();
@@ -90,9 +93,12 @@ public class FontFamily
 
     /// <summary>Gets or sets the recommended line spacing relative to the em size.</summary>
     [SuppressMessage("Style", "SST2200", Justification = "WPF stores composite line spacing for fallback-aware resolution.")]
+    [SuppressMessage("Style", "SST1147", Justification = "The expression keeps physical and anonymous fallback cases explicit.")]
     public double LineSpacing
     {
-        get => _lineSpacing != 0 ? _lineSpacing : throw new NotSupportedException("Font-family line-spacing fallback is not yet supported.");
+        get => Source is not null
+            ? Fonts.ResolvePhysicalFamilyFace(Source, BaseUri).ReadZeroGapFamilyMetrics().LineSpacing
+            : _lineSpacing != 0 ? _lineSpacing : throw new NotSupportedException("Font-family line-spacing fallback is not yet supported.");
         set
         {
             VerifyAnonymousFamily();

@@ -94,6 +94,7 @@ public sealed class FontsAotTests
             await Assert.That(() => anonymous.LineSpacing = 0).ThrowsExactly<ArgumentException>();
 
             await CheckLocalizedNamesAsync(directory);
+            await CheckZeroGapFamilyMetricsAsync(directory);
 
             const byte endChar = 14;
             var cffPath = Path.Combine(directory, "fixture.otf");
@@ -115,9 +116,26 @@ public sealed class FontsAotTests
         }
     }
 
+    /// <summary>Checks zero-gap typographic family metrics in a native executable.</summary>
+    /// <param name="directory">The fixture directory.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    private static async Task CheckZeroGapFamilyMetricsAsync(string directory)
+    {
+        const double expectedBaseline = 0.601;
+        const double expectedLineSpacing = 0.732;
+        var path = Path.Combine(directory, "metrics.ttf");
+        var bytes = ControlledTrueTypeFont.CreateLineMetrics([0x3E8, 0x2BD, -0xD3, 0, 0x259, -0x83, 0, 0x38F, 0x137, 0x80, -1, 0x04]);
+        await File.WriteAllBytesAsync(path, bytes);
+        using var enumerator = Fonts.GetFontFamilies(new Uri(path).AbsoluteUri).GetEnumerator();
+        await Assert.That(enumerator.MoveNext()).IsTrue();
+        await Assert.That(enumerator.Current.Baseline).IsEqualTo(expectedBaseline);
+        await Assert.That(enumerator.Current.LineSpacing).IsEqualTo(expectedLineSpacing);
+    }
+
     /// <summary>Enumerates a registered application package font in a native executable.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Ordering", "SST1202", Justification = "The package test follows the related standalone fixture helper.")]
     public async Task EnumeratesApplicationPackageFont()
     {
         var packageUri = new Uri("application://");

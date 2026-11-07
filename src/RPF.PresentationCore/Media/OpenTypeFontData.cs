@@ -2,10 +2,12 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Buffers.Binary;
+using System.Diagnostics.CodeAnalysis;
 
 namespace System.Windows.Media;
 
 /// <summary>Owns a decoded font snapshot shared by metrics and future rendering consumers.</summary>
+[SuppressMessage("Ordering", "SST1201", Justification = "The family metric helper remains beside the retained line metrics it uses.")]
 internal sealed class OpenTypeFontData
 {
     /// <summary>The OS/2 metrics table tag.</summary>
@@ -131,6 +133,22 @@ internal sealed class OpenTypeFontData
 
     /// <summary>Gets the line metrics derived from the retained font snapshot.</summary>
     internal OpenTypeFontLineMetrics LineMetrics => _lineMetrics.Value;
+
+    /// <summary>Reads bounded physical-family metrics when typographic line gap is zero.</summary>
+    /// <returns>The baseline and line spacing in em units.</returns>
+    internal (double Baseline, double LineSpacing) ReadZeroGapFamilyMetrics()
+    {
+        const ushort useTypographicMetrics = 0x0080;
+        var metadata = OpenTypeFontMetadata.Parse(_bytes, _directoryOffset);
+        var os2 = metadata.Os2;
+        if (os2 is null || (os2.SelectionFlags & useTypographicMetrics) == 0
+            || os2.Typographic is not { } typo || typo.LineGap != 0 || typo.Ascent < 0 || typo.Descent > 0)
+        {
+            throw new NotSupportedException("Only zero-gap typographic family metrics are currently supported.");
+        }
+
+        return ((double)typo.Ascent / metadata.UnitsPerEm, (double)(typo.Ascent - typo.Descent) / metadata.UnitsPerEm);
+    }
 
     /// <summary>Gets whether the retained face is classified as a symbol font.</summary>
     internal bool Symbol => _symbol.Value;

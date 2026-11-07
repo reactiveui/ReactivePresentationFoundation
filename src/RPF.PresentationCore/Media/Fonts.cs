@@ -195,7 +195,7 @@ public static class Fonts
     [SuppressMessage("Ordering", "SST1202", Justification = "The helper remains alongside the standalone font resolver it uses.")]
     [SuppressMessage("Performance", "PSH1100", Justification = "The supported font name set is bounded and already materialized.")]
     [SuppressMessage("Style", "RCS1146", Justification = "The explicit checks document both missing names and an unmatched family.")]
-    private static GlyphTypeface ResolvePhysicalFamilyFace(string source, Uri baseUri)
+    internal static GlyphTypeface ResolvePhysicalFamilyFace(string source, Uri baseUri)
     {
         if (!FontFamilyIdentity.TryGetSingleLocation(source, baseUri, out var location, out var familyName))
         {
