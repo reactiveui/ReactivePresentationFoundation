@@ -15,6 +15,9 @@ internal sealed partial class OpenTypeCffFont
     /// <summary>The half-unit adjustment used for native fixed-point rounding.</summary>
     private const double HalfUnit = 0.5;
 
+    /// <summary>The number of transient storage slots in a Type 2 glyph program.</summary>
+    private const int TransientSlotCount = 32;
+
     /// <summary>The supported single-byte Type 2 opcodes.</summary>
     private enum Type2Operator
     {
@@ -124,6 +127,12 @@ internal sealed partial class OpenTypeCffFont
         /// <summary>The drop opcode.</summary>
         Drop = 18,
 
+        /// <summary>The put opcode.</summary>
+        Put = 20,
+
+        /// <summary>The get opcode.</summary>
+        Get = 21,
+
         /// <summary>The ifelse opcode.</summary>
         IfElse = 22,
 
@@ -212,7 +221,7 @@ internal sealed partial class OpenTypeCffFont
         throw new NotSupportedException("A CFF Private DICT width exceeds the supported fixed-point range.");
     }
 
-    /// <summary>Executes the indexed glyph program with one shared operand stack.</summary>
+    /// <summary>Executes the indexed glyph program with its own operand stack and transient storage.</summary>
     /// <param name="glyphId">The validated glyph index.</param>
     /// <param name="context">The geometry writer, when rendering.</param>
     /// <param name="fixedScale">The rendering scale for 16.16 coordinates.</param>
@@ -220,7 +229,9 @@ internal sealed partial class OpenTypeCffFont
     private GlyphMetrics Decode(int glyphId, StreamGeometryContext? context, float fixedScale)
     {
         Span<double> operands = stackalloc double[MaximumOperands];
-        var decoder = new Decoder(this, operands, context, fixedScale);
+        Span<double> transientValues = stackalloc double[TransientSlotCount];
+        transientValues.Clear();
+        var decoder = new Decoder(this, operands, transientValues, context, fixedScale);
         _ = decoder.Execute(_charStrings.Get(_data.Span, glyphId), 0);
         return decoder.GetMetrics();
     }
@@ -236,9 +247,10 @@ internal sealed partial class OpenTypeCffFont
     /// <summary>Executes a Type 2 charstring without hinting and accumulates its control bounds.</summary>
     /// <param name="font">The immutable CFF table and its validated indexes.</param>
     /// <param name="stack">The Type 2 operand stack.</param>
+    /// <param name="transientValues">The transient storage shared by the glyph and its subroutines.</param>
     /// <param name="context">The optional geometry writer.</param>
     /// <param name="fixedScale">The single-precision rendering scale for 16.16 coordinates.</param>
-    private ref struct Decoder(OpenTypeCffFont font, Span<double> stack, StreamGeometryContext? context, float fixedScale)
+    private ref struct Decoder(OpenTypeCffFont font, Span<double> stack, Span<double> transientValues, StreamGeometryContext? context, float fixedScale)
     {
         /// <summary>The Type 2 limit on nested subroutine calls.</summary>
         private const int MaximumSubroutineDepth = 10;
@@ -290,6 +302,9 @@ internal sealed partial class OpenTypeCffFont
 
         /// <summary>The fixed-size Type 2 operand stack.</summary>
         private readonly Span<double> _stack = stack;
+
+        /// <summary>The fixed-size Type 2 transient storage.</summary>
+        private readonly Span<double> _transientValues = transientValues;
 
         /// <summary>The number of occupied stack entries.</summary>
         private int _count;
@@ -515,7 +530,7 @@ internal sealed partial class OpenTypeCffFont
             Draw(operation);
         }
 
-        /// <summary>Executes an escaped stack, arithmetic, conditional, or flex operator.</summary>
+        /// <summary>Executes an escaped stack, arithmetic, conditional, transient storage, or flex operator.</summary>
         /// <param name="operation">The escaped opcode.</param>
         private void ExecuteEscapedOperator(EscapedOperator operation)
         {
@@ -529,6 +544,12 @@ internal sealed partial class OpenTypeCffFont
             if (IsConditionalOperator(operation))
             {
                 ExecuteConditionalOperator(operation);
+                return;
+            }
+
+            if (operation is EscapedOperator.Put or EscapedOperator.Get)
+            {
+                ExecuteTransientStorageOperator(operation);
                 return;
             }
 
@@ -561,6 +582,25 @@ internal sealed partial class OpenTypeCffFont
             }
 
             DrawFlex(operation);
+        }
+
+        /// <summary>Stores or reads one value in the glyph's transient array.</summary>
+        /// <param name="operation">The escaped storage opcode.</param>
+        private void ExecuteTransientStorageOperator(EscapedOperator operation)
+        {
+            var isPut = operation == EscapedOperator.Put;
+            var top = _count - 1;
+            Require(top >= (isPut ? 1 : 0), StackUnderflowMessage);
+            var index = (int)Math.Floor(_stack[top]);
+            Require(index >= 0 && index < _transientValues.Length, "Invalid CFF transient storage index.");
+            if (isPut)
+            {
+                _transientValues[index] = _stack[top - 1];
+                _count = top - 1;
+                return;
+            }
+
+            _stack[top] = _transientValues[index];
         }
 
         /// <summary>Executes the indexed Type 2 stack operators when selected.</summary>

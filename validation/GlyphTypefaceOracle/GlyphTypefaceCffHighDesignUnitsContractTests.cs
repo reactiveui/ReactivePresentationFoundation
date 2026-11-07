@@ -141,6 +141,8 @@ public sealed class GlyphTypefaceCffHighDesignUnitsContractTests
     [Arguments("EFFF000F80000C0AA9B315EF8B8BEF050E")] // Width computed by escaped add and a visible contour.
     [Arguments("0C030E")] // Escaped and without operands.
     [Arguments("EFB38B8B0C16A9B315EF8B8BEF050E")] // Width selected by ifelse and a visible contour.
+    [Arguments("EFAB0C140E")] // put at invalid index 32.
+    [Arguments("FFFFFFFFFF0C150E")] // get at invalid index -1 tick.
     public async Task HighDesignUnitsFallbackDoesNotInterpretCharStrings(string hex)
     {
         const int unitsPerEm = 13_108;

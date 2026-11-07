@@ -49,6 +49,20 @@ internal static partial class ControlledTrueTypeFont
         return WrapCff(tables);
     }
 
+    /// <summary>Builds a CFF1 SFNT with independent programs for glyphs one and two.</summary>
+    /// <param name="program">The Type 2 program for glyph one.</param>
+    /// <param name="controlProgram">The Type 2 program for glyph two.</param>
+    /// <returns>The checksum-adjusted SFNT bytes.</returns>
+    internal static byte[] CreateCffWithControlProgram(byte[] program, byte[] controlProgram)
+    {
+        const int endChar = 14;
+        byte[] empty = [endChar];
+        var identity = Guid.NewGuid().ToString("N");
+        var tables = CreateCffFaceTables(identity);
+        tables[CffFixtureTableTag] = CreateCffTable(identity, [empty, program, controlProgram, empty, empty, empty, empty]);
+        return WrapCff(tables);
+    }
+
     /// <summary>Builds a TTC v2 whose faces have different design scales.</summary>
     /// <param name="program">The Type 2 program shared by both glyphs.</param>
     /// <param name="unitsPerEm">The second face's design units per em.</param>

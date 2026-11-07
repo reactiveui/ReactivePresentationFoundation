@@ -12,6 +12,28 @@ public sealed class GlyphTypefaceNativeTests
     /// <summary>The normalized fixture left bearing.</summary>
     private const double NormalizedBearing = 0.12;
 
+    /// <summary>Native decoding uses an empty outline and the table advance when transient storage is malformed.</summary>
+    /// <param name="hex">A glyph with an invalid storage instruction before a visible contour.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments("EFAB0C148B8BB3")] // put at index 32.
+    [Arguments("EFFFFFFFFFFF0C148B8BB3")] // put at -1 tick.
+    [Arguments("AB0C15B3")] // get at index 32.
+    [Arguments("FFFFFFFFFF0C15B3")] // get at -1 tick.
+    [Arguments("0C148B8BB3")] // put without operands.
+    [Arguments("8B0C148B8BB3")] // put without an index.
+    [Arguments("0C158BB3")] // get without an index.
+    public async Task InvalidType2TransientStorageUsesNativeFallback(string hex)
+    {
+        const ushort glyph = 1;
+        const double tableAdvance = 0.6;
+        byte[] program = [.. Convert.FromHexString(hex), 21, 139, 239, 140, 139, 5, 14];
+        var face = GlyphTypefaceCffContractTests.CreateFace(ControlledTrueTypeFont.CreateCff(program));
+
+        await Assert.That(face.GetGlyphOutline(glyph, ControlledTrueTypeFont.UnitsPerEm, 0).Bounds.IsEmpty).IsTrue();
+        await Assert.That(face.AdvanceWidths[glyph]).IsEqualTo(tableAdvance);
+    }
+
     /// <summary>Native style simulations affect advances and trailing bearings differently.</summary>
     /// <param name="style">The native simulation flags.</param>
     /// <param name="advance">The observed glyph-one advance.</param>

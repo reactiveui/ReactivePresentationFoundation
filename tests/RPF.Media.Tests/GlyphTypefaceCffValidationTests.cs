@@ -106,6 +106,13 @@ public sealed class GlyphTypefaceCffValidationTests
     [Arguments("0C050E")] // not without an operand.
     [Arguments("8B0C0F0E")] // eq with only one operand.
     [Arguments("8B8B8B0C160E")] // ifelse with only three operands.
+    [Arguments("0C140E")] // put without operands.
+    [Arguments("8B0C140E")] // put without an index.
+    [Arguments("0C150E")] // get without an index.
+    [Arguments("A9B315EFFFFFFFFFFF0C14EF8B050E")] // put at -1 tick, which floors to -1.
+    [Arguments("A9B315EFAB0C14EF8B050E")] // put at index 32.
+    [Arguments("A9B315FFFFFFFFFF0C150C12EF8B050E")] // get at -1 tick.
+    [Arguments("A9B315AB0C150C12EF8B050E")] // get at index 32.
     [Arguments("0C1D0E")] // index without a depth operand.
     [Arguments("8B0C1D0E")] // index without an operand to copy.
     [Arguments("A9B315A9B38D0C1D0C12050E")] // Index depth equals the available count. Dropping a copy would leave a valid line.
@@ -159,8 +166,13 @@ public sealed class GlyphTypefaceCffValidationTests
         const int endChar = 14;
         const int operandLimit = 48;
         const byte zeroOperand = 139;
+        const byte escape = 12;
+        const byte put = 20;
+        const byte get = 21;
         var font = recursive
-            ? CreateCff([firstSubroutine, callSubroutine, endChar], localSubroutines: [[firstSubroutine, callSubroutine, returnOperator]])
+            ? CreateCff(
+                [firstSubroutine, callSubroutine, endChar],
+                localSubroutines: [[zeroOperand, escape, get, zeroOperand, escape, put, firstSubroutine, callSubroutine, returnOperator]])
             : CreateCff([.. Enumerable.Repeat(zeroOperand, operandLimit + 1), endChar]);
         var face = GlyphTypefaceCffContractTests.CreateFace(font);
 
@@ -216,12 +228,15 @@ public sealed class GlyphTypefaceCffValidationTests
 
     /// <summary>Repeated calls to shared subroutines use a separate per-glyph budget.</summary>
     /// <param name="levels">The number of subroutines that each call the preceding one four times.</param>
+    /// <param name="storage">Whether the leaf subroutine reads and writes transient storage.</param>
     /// <param name="exceedsBudget">Whether the expanded subroutine tokens exceed the budget.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    [Arguments(5, false)] // 4,093 subroutine tokens.
-    [Arguments(6, true)] // 16,381 subroutine tokens.
-    public async Task GlyphDecodingBoundsExpandedSubroutineTokens(int levels, bool exceedsBudget)
+    [Arguments(5, false, false)] // 4,093 subroutine tokens.
+    [Arguments(6, false, true)] // 16,381 subroutine tokens.
+    [Arguments(4, true, false)] // 2,045 subroutine tokens.
+    [Arguments(5, true, true)] // 8,189 subroutine tokens.
+    public async Task GlyphDecodingBoundsExpandedSubroutineTokens(int levels, bool storage, bool exceedsBudget)
     {
         const byte firstSubroutine = 32;
         const byte callGlobal = 29;
@@ -231,8 +246,11 @@ public sealed class GlyphTypefaceCffValidationTests
         const byte relativeLine = 5;
         const byte zero = 139;
         const byte hundred = 239;
+        const byte escape = 12;
+        const byte put = 20;
+        const byte get = 21;
         var subroutines = new byte[levels + 1][];
-        subroutines[0] = [returnOperator];
+        subroutines[0] = storage ? [zero, escape, get, zero, escape, put, returnOperator] : [returnOperator];
         for (var level = 1; level < subroutines.Length; level++)
         {
             var target = (byte)(firstSubroutine + level - 1);

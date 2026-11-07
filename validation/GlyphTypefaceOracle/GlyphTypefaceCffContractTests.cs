@@ -46,6 +46,12 @@ public sealed class GlyphTypefaceCffContractTests
     /// <summary>The Type 2 escape prefix.</summary>
     private const byte Type2Escape = 12;
 
+    /// <summary>The escaped Type 2 transient array write opcode.</summary>
+    private const byte Put = 20;
+
+    /// <summary>The escaped Type 2 transient array read opcode.</summary>
+    private const byte Get = 21;
+
     /// <summary>The escaped Type 2 division opcode.</summary>
     private const byte Divide = 12;
 
@@ -558,6 +564,108 @@ public sealed class GlyphTypefaceCffContractTests
         await AssertSameDrawnOutline(CreateFace(CreateCff(program)), CreateFace(CreateCff(expanded)));
     }
 
+    /// <summary>Storage floors both indices, preserves raw signed operands, and returns the most recent value on repeated reads.</summary>
+    /// <param name="writeIndex">The write index in signed 16.16 design units.</param>
+    /// <param name="readIndex">A different encoding of the same slot for the read.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(0.75, 0D)]
+    [Arguments(31D, 31.75)]
+    public async Task Type2TransientStorageOverwritesAndReadsFlooredSlots(double writeIndex, double readIndex)
+    {
+        const int equal = 15;
+        const int one = Zero + 1;
+        const double value = -30.5 - (1D / FixedOne);
+        var write = CffFixed(writeIndex);
+        var read = CffFixed(readIndex);
+        var expectedValue = CffFixed(value);
+        var program = LinesAfterMove([
+            .. CffFixed(StackFirst), .. write, Type2Escape, Put,
+            .. expectedValue, .. write, Type2Escape, Put,
+            .. read, Type2Escape, Get, .. expectedValue, Type2Escape, equal,
+            .. read, Type2Escape, Get, .. expectedValue, Type2Escape, equal,
+            EncodedHundred, Zero]);
+        var explicitProgram = LinesAfterMove([one, one, EncodedHundred, Zero]);
+
+        await AssertSameDrawnOutline(CreateFace(CreateCff(program)), CreateFace(CreateCff(explicitProgram)));
+    }
+
+    /// <summary>Every unwritten slot starts at zero, including after another glyph stores values in the same slots.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task Type2TransientStorageStartsAtZeroForEveryGlyph()
+    {
+        const int slotCount = 32;
+        var writes = new List<byte>();
+        var reads = new List<byte>();
+        var explicitValues = new byte[slotCount];
+        for (var slot = 0; slot < slotCount; slot++)
+        {
+            explicitValues[slot] = (byte)(Zero + slot + 1);
+            writes.AddRange([explicitValues[slot], (byte)(Zero + slot), Type2Escape, Put]);
+            reads.AddRange([(byte)(Zero + slot), Type2Escape, Get]);
+        }
+
+        byte[] visibleLine = [EncodedHundred, Zero];
+        var writer = LinesAfterMove([.. writes, .. reads, .. visibleLine]);
+        var reader = LinesAfterMove([.. reads, .. visibleLine]);
+        var explicitWriter = LinesAfterMove([.. explicitValues, .. visibleLine]);
+        var explicitReader = LinesAfterMove([.. Enumerable.Repeat((byte)Zero, slotCount), .. visibleLine]);
+        var actual = CreateFace(CreateCffWithControlProgram(writer, reader));
+        var expected = CreateFace(CreateCffWithControlProgram(explicitWriter, explicitReader));
+
+        await AssertSameDrawnOutline(actual, expected);
+        await AssertSameDrawnOutline(actual, expected, glyph: 2);
+    }
+
+    /// <summary>The caller and nested local and global subroutines use the same transient array.</summary>
+    /// <param name="localFirst">Whether the caller enters the local or global subroutine first.</param>
+    /// <param name="collection">Whether to load the CFF face from a collection.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(true, false)]
+    [Arguments(true, true)]
+    [Arguments(false, false)]
+    [Arguments(false, true)]
+    public async Task Type2TransientStorageFlowsThroughNestedSubroutines(bool localFirst, bool collection)
+    {
+        const byte returnOperator = 11;
+        const byte callLocal = 10;
+        const byte callGlobal = 29;
+        const byte firstSubroutine = 32;
+        const int lastSlot = Zero + 31;
+        const double x = -30.5;
+        const double y = 44.125;
+        var firstCall = localFirst ? callLocal : callGlobal;
+        var secondCall = localFirst ? callGlobal : callLocal;
+        byte[][] outer = [[Zero, Type2Escape, Get, firstSubroutine, secondCall, returnOperator]];
+        byte[][] inner = [[.. CffFixed(y), lastSlot, Type2Escape, Put, returnOperator]];
+        var program = LinesAfterMove([
+            .. CffFixed(x), Zero, Type2Escape, Put, firstSubroutine, firstCall,
+            lastSlot, Type2Escape, Get]);
+        var actualFont = CreateCff(program, localSubroutines: localFirst ? outer : inner, globalSubroutines: localFirst ? inner : outer);
+        var expectedFont = CreateCff(LinesAfterMove([.. CffFixed(x), .. CffFixed(y)]));
+        var actual = collection ? CreateFace(WrapCffInCollection(actualFont), "1") : CreateFace(actualFont);
+        var expected = collection ? CreateFace(WrapCffInCollection(expectedFont), "1") : CreateFace(expectedFont);
+
+        await AssertSameDrawnOutline(actual, expected);
+    }
+
+    /// <summary>Both transient array operators accept a full stack and leave the lower operands intact.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task Type2TransientStorageAcceptsFullOperandStack()
+    {
+        const int operandLimit = 48;
+        const int storageArguments = 2;
+        const int twenty = Zero + 20;
+        var prefix = Enumerable.Repeat((byte)Zero, operandLimit - storageArguments);
+        var program = LinesAfterMove([.. prefix, twenty, Zero, Type2Escape, Put, EncodedHundred, Zero, Type2Escape, Get]);
+        var expanded = LinesAfterMove([.. prefix, EncodedHundred, twenty]);
+
+        await AssertSameDrawnOutline(CreateFace(CreateCff(program)), CreateFace(CreateCff(expanded)));
+    }
+
     /// <summary>Roll with a zero count consumes both arguments even when there are no other operands.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
@@ -915,11 +1023,12 @@ public sealed class GlyphTypefaceCffContractTests
     /// <summary>Compares a visible outline to the same drawing with explicitly supplied operands.</summary>
     /// <param name="actual">The face using Type 2 operators.</param>
     /// <param name="expected">The face using explicit operands.</param>
+    /// <param name="glyph">The glyph to compare on both faces.</param>
     /// <returns>The asynchronous assertions.</returns>
-    private static async Task AssertSameDrawnOutline(GlyphTypeface actual, GlyphTypeface expected)
+    private static async Task AssertSameDrawnOutline(GlyphTypeface actual, GlyphTypeface expected, ushort glyph = TestGlyph)
     {
-        var path = actual.GetGlyphOutline(TestGlyph, UnitsPerEm, 0);
-        var baseline = expected.GetGlyphOutline(TestGlyph, UnitsPerEm, 0);
+        var path = actual.GetGlyphOutline(glyph, UnitsPerEm, 0);
+        var baseline = expected.GetGlyphOutline(glyph, UnitsPerEm, 0);
 
         await Assert.That(baseline.Bounds.IsEmpty).IsFalse();
         await Assert.That(path.ToString(CultureInfo.InvariantCulture)).IsEqualTo(baseline.ToString(CultureInfo.InvariantCulture));
