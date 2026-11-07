@@ -239,11 +239,11 @@ AOT for selected type, string, property and changing-provider cases. Unregistere
 the existing default discovery path, runtime XAML, full dialog AOT and standalone package guard remain unchanged.
 
 With the analyzer installed, the generator registers directly attributed value types and serializers named by `typeof`
-on genuine source serializer attributes when the serializer-specific switch is disabled at module initialization.
+or resolvable simple assembly-qualified strings on genuine source serializer attributes when the serializer-specific switch is disabled at module initialization.
 Direct type-based `GetSerializerFor(typeof(T))` calls also register the exact type and, for named types, statically visible
-type-valued serializer attributes on its base and public-interface hierarchy. Direct calls also register statically declared
+type-valued and supported string-valued serializer attributes on its base and public-interface hierarchy. Direct calls also register statically declared
 converter-bearing value types, using WindowsBase lifecycle registration when available or a standalone System.Xaml typed
-callback otherwise. Provider changes, retry and reentry have focused coverage. String-named serializers, dynamic providers,
+callback otherwise. Provider changes, retry and reentry have focused coverage. Other string-named serializers, dynamic providers,
 indirect calls and runtime XAML can need separate registration. Enum serializer registrations are generated only when
 dynamic code is supported; strict Native AOT enum discovery remains unsupported and reports `RPFAOT003`. The guarded
 standalone System.Xaml package does not ship the analyzer. The external enum fixture verifies that a custom converter

@@ -47,6 +47,39 @@ public sealed partial class ValueSerializerAotTests
         }
     }
 
+    /// <summary>A string-named serializer is preserved while provider overrides remain authoritative.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task StringAttributeGeneratesSerializerRegistration()
+    {
+        await Assert.That(StringInitializationProbe.Count).IsEqualTo(0);
+        var first = ValueSerializer.GetSerializerFor(typeof(GeneratedNamedModel));
+        await Assert.That(first?.GetType().Name).IsEqualTo("GeneratedNamedSerializer");
+        await Assert.That(StringInitializationProbe.Count).IsEqualTo(1);
+        XamlValueSerializerRegistry.RegisterSerializerType(typeof(TypeSerializer));
+        var provider = TypeDescriptor.AddAttributes(typeof(GeneratedNamedModel), new ValueSerializerAttribute(typeof(TypeSerializer)));
+        try
+        {
+            await Assert.That(ValueSerializer.GetSerializerFor(typeof(GeneratedNamedModel))?.GetType()).IsEqualTo(typeof(TypeSerializer));
+        }
+        finally
+        {
+            TypeDescriptor.RemoveProvider(provider, typeof(GeneratedNamedModel));
+        }
+
+        var restored = ValueSerializer.GetSerializerFor(typeof(GeneratedNamedModel));
+        await Assert.That(restored?.GetType().Name).IsEqualTo("GeneratedNamedSerializer");
+        await Assert.That(ReferenceEquals(first, restored)).IsFalse();
+    }
+
+    /// <summary>An unresolved string declaration still produces the runtime metadata error.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task UnresolvedStringSerializerStillFails()
+    {
+        await Assert.That(static () => ValueSerializer.GetSerializerFor(typeof(MissingNamedModel))).Throws<TypeLoadException>();
+    }
+
     /// <summary>Direct calls register unannotated types and serializers inherited from a library without the generator.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
@@ -54,6 +87,7 @@ public sealed partial class ValueSerializerAotTests
     {
         await Assert.That(ValueSerializer.GetSerializerFor(typeof(DirectPlainModel))).IsNull();
         await Assert.That(ValueSerializer.GetSerializerFor(type: typeof(ExternalDerived), context: null!)?.GetType().Name).IsEqualTo("ExternalSerializer");
+        await Assert.That(ValueSerializer.GetSerializerFor(typeof(ExternalNamedDerived))?.GetType().Name).IsEqualTo("ExternalNamedSerializer");
         await Assert.That(ValueSerializer.GetSerializerFor(typeof(ExternalInterfaceValue))?.GetType().Name).IsEqualTo("InterfaceSerializer");
     }
 
@@ -121,6 +155,7 @@ public sealed partial class ValueSerializerAotTests
         await Assert.That(ValueSerializer.GetSerializerFor(properties[nameof(PropertyOwner.Direct)]!)?.GetType()).IsEqualTo(typeof(TypeSerializer));
         await Assert.That(ValueSerializer.GetSerializerFor(properties[nameof(PropertyOwner.Inherited)]!)?.GetType()).IsEqualTo(typeof(TypeSerializer));
         await Assert.That(ValueSerializer.GetSerializerFor(properties[nameof(PropertyOwner.Generated)]!)?.GetType().Name).IsEqualTo("PropertyGeneratedSerializer");
+        await Assert.That(ValueSerializer.GetSerializerFor(properties[nameof(PropertyOwner.StringNamed)]!)?.GetType().Name).IsEqualTo("PropertyNamedSerializer");
     }
 
     /// <summary>Unregistered value and serializer types fail clearly in the opt-in mode.</summary>
@@ -219,6 +254,22 @@ public sealed partial class ValueSerializerAotTests
         public int Value { get; set; }
     }
 
+    /// <summary>Model naming a serializer using the runtime assembly-qualified name format.</summary>
+    [ValueSerializer("RPF.ValueSerializerAot.Tests.ValueSerializerAotTests+GeneratedNamedSerializer, ValueSerializerAot")]
+    public sealed class GeneratedNamedModel
+    {
+        /// <summary>Gets or sets a sample value.</summary>
+        public int Value { get; set; }
+    }
+
+    /// <summary>Model with a serializer name that cannot be resolved.</summary>
+    [ValueSerializer("Missing.Serializer, MissingSerializerAssembly")]
+    public sealed class MissingNamedModel
+    {
+        /// <summary>Gets or sets a sample value.</summary>
+        public int Value { get; set; }
+    }
+
     /// <summary>Exposes properties with direct and value-type serializer attributes.</summary>
     public sealed class PropertyOwner
     {
@@ -232,6 +283,10 @@ public sealed partial class ValueSerializerAotTests
         /// <summary>Gets or sets a property with a generated serializer registration.</summary>
         [ValueSerializer(typeof(PropertyGeneratedSerializer))]
         public UnregisteredModel? Generated { get; set; }
+
+        /// <summary>Gets or sets a property with a string-valued serializer declaration.</summary>
+        [ValueSerializer("RPF.ValueSerializerAot.Tests.ValueSerializerAotTests+PropertyNamedSerializer, ValueSerializerAot")]
+        public UnregisteredModel? StringNamed { get; set; }
     }
 
     /// <summary>Value model naming a serializer without a public default constructor.</summary>
@@ -266,8 +321,18 @@ public sealed partial class ValueSerializerAotTests
         static GeneratedSerializer() => InitializationProbe.Count++;
     }
 
+    /// <summary>Serializer retained by its string-valued attribute.</summary>
+    public sealed class GeneratedNamedSerializer : ValueSerializer
+    {
+        /// <summary>Records actual activation, not registration.</summary>
+        static GeneratedNamedSerializer() => StringInitializationProbe.Count++;
+    }
+
     /// <summary>Serializer registered from a property attribute.</summary>
     public sealed class PropertyGeneratedSerializer : ValueSerializer;
+
+    /// <summary>Serializer retained from a string-valued property attribute.</summary>
+    public sealed class PropertyNamedSerializer : ValueSerializer;
 
     /// <summary>Serializer without a parameterless constructor.</summary>
     /// <param name="value">The required value.</param>
@@ -288,6 +353,13 @@ public sealed partial class ValueSerializerAotTests
     private static class InitializationProbe
     {
         /// <summary>Gets or sets the number of serializer initializations.</summary>
+        internal static int Count { get; set; }
+    }
+
+    /// <summary>Records initialization of the string-named serializer.</summary>
+    private static class StringInitializationProbe
+    {
+        /// <summary>Gets or sets the initialization count.</summary>
         internal static int Count { get; set; }
     }
 }
