@@ -128,6 +128,10 @@ internal sealed class OpenTypeFontData
     /// <summary>Gets the validated default-instance font metrics.</summary>
     internal OpenTypeFontMetrics Metrics { get; }
 
+    /// <summary>Gets whether the validated CFF1 face returns empty glyph outlines without scaling coordinates.</summary>
+    internal bool UsesCffGlyphFallback => Metrics.UnitsPerEm > OpenTypeCffFont.MaximumOutlineUnitsPerEm
+        && _cffFont.Value is { UsesGlyphFallback: true };
+
     /// <summary>Gets the decoration metrics derived from the retained font snapshot.</summary>
     internal OpenTypeFontDecorationMetrics DecorationMetrics => _decorationMetrics.Value;
 
@@ -270,7 +274,7 @@ internal sealed class OpenTypeFontData
 
     /// <summary>Creates bounded rendering geometry from the retained font snapshot.</summary>
     /// <param name="glyphId">The requested glyph index.</param>
-    /// <param name="renderingEmSize">The positive, finite rendering size in device-independent units.</param>
+    /// <param name="renderingEmSize">The positive rendering size in device-independent units, finite when scaling is required.</param>
     /// <returns>The frozen glyph geometry.</returns>
     internal StreamGeometry ReadGlyphGeometry(int glyphId, float renderingEmSize) =>
         _cffFont.Value?.ReadGlyphGeometry(glyphId, renderingEmSize)

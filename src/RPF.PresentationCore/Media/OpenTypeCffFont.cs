@@ -9,6 +9,9 @@ namespace System.Windows.Media;
 /// <summary>Reads the bounded, name-keyed CFF1 data needed by the Type 2 interpreter.</summary>
 internal sealed partial class OpenTypeCffFont
 {
+    /// <summary>The largest em size in the verified CFF1 outline profile.</summary>
+    internal const int MaximumOutlineUnitsPerEm = 13_107;
+
     /// <summary>The OpenType font signature for PostScript outlines.</summary>
     private const uint OttoSignature = 0x4F54544F;
 
@@ -20,9 +23,6 @@ internal sealed partial class OpenTypeCffFont
 
     /// <summary>The Type 2 argument stack limit, also used for CFF DICT operands.</summary>
     private const int MaximumOperands = 48;
-
-    /// <summary>The largest em size in the verified CFF1 outline profile.</summary>
-    private const int MaximumOutlineUnitsPerEm = 13_107;
 
     /// <summary>The number of bits in one encoded byte.</summary>
     private const int BitsPerByte = 8;
@@ -202,6 +202,9 @@ internal sealed partial class OpenTypeCffFont
         FontName = 0x0C26,
     }
 
+    /// <summary>Gets whether the native scaler falls back to table metrics and empty glyph outlines.</summary>
+    internal bool UsesGlyphFallback => _unitsPerEm > MaximumOutlineUnitsPerEm;
+
     /// <summary>Gets the verified nonidentity scales from charstring coordinates to design units.</summary>
     private static ReadOnlySpan<double> SupportedCustomDesignScales
     {
@@ -216,9 +219,6 @@ internal sealed partial class OpenTypeCffFont
             return [quarterScale, halfScale, threeQuarterScale, oneAndHalfScale, doubleScale, quadrupleScale];
         }
     }
-
-    /// <summary>Gets whether the native scaler falls back to table metrics and empty glyph outlines.</summary>
-    private bool UsesGlyphFallback => _unitsPerEm > MaximumOutlineUnitsPerEm;
 
     /// <summary>Opens the supported CFF1 profile on demand.</summary>
     /// <param name="data">The immutable SFNT bytes.</param>

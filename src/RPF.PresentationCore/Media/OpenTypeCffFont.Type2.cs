@@ -194,18 +194,18 @@ internal sealed partial class OpenTypeCffFont
 
     /// <summary>Creates a frozen, unhinted outline at the font's design scale.</summary>
     /// <param name="glyphId">The validated glyph index.</param>
-    /// <param name="renderingEmSize">The positive finite rendering size.</param>
+    /// <param name="renderingEmSize">The positive rendering size, finite when scaling is required.</param>
     /// <returns>The complete geometry in rendering coordinates.</returns>
     internal StreamGeometry ReadGlyphGeometry(int glyphId, float renderingEmSize)
     {
-        if (renderingEmSize / _unitsPerEm == 0)
-        {
-            throw new NotSupportedException("The rendering size is outside the supported CFF glyph scale range.");
-        }
-
         StreamGeometry? geometry = null;
         if (!UsesGlyphFallback)
         {
+            if (renderingEmSize / _unitsPerEm == 0)
+            {
+                throw new NotSupportedException("The rendering size is outside the supported CFF glyph scale range.");
+            }
+
             // The native outline scales single-precision 16.16 coordinates.
             var fixedScale = renderingEmSize / FractionScale / _unitsPerEm;
             var candidate = new StreamGeometry { FillRule = FillRule.Nonzero };

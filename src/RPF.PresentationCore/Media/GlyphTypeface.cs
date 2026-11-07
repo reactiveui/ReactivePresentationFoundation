@@ -332,7 +332,8 @@ public class GlyphTypeface : ISupportInitialize
     /// <exception cref="InvalidOperationException">The glyph typeface is uninitialized.</exception>
     /// <exception cref="ArgumentException">The rendering size is zero, negative, NaN or rounds to zero in single precision.</exception>
     /// <exception cref="NotSupportedException">
-    /// The outline is outside the supported subset, or the positive rendering size produces an infinite size or a subnormal or zero scale in single precision.
+    /// The outline is outside the supported subset, or a face outside the CFF1 empty-outline fallback receives
+    /// an infinite size or a size that produces a subnormal or zero scale in single precision.
     /// </exception>
     /// <exception cref="InvalidDataException">The outline data is malformed, exceeds a resource limit or produces a nonfinite coordinate.</exception>
     /// <remarks>
@@ -354,7 +355,7 @@ public class GlyphTypeface : ISupportInitialize
             throw new ArgumentException("Value does not fall within the expected range.");
         }
 
-        if (!float.IsFinite(size) || size / font.Metrics.UnitsPerEm < minimumNormalScale)
+        if ((!float.IsFinite(size) || size / font.Metrics.UnitsPerEm < minimumNormalScale) && !font.UsesCffGlyphFallback)
         {
             throw new NotSupportedException("The rendering size is outside the supported single-precision glyph scale range.");
         }

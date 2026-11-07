@@ -68,31 +68,88 @@ public sealed class GlyphTypefaceCffHighDesignUnitsContractTests
         }
     }
 
-    /// <summary>Returns fresh mutable empty paths for ordinary, empty and out-of-range glyph indices.</summary>
+    /// <summary>Returns fresh mutable empty paths for every tested size that converts to a positive float.</summary>
     /// <param name="unitsPerEm">The selected face's design scale.</param>
-    /// <param name="size">The rendering size supported by both runtimes.</param>
+    /// <param name="explicitMatrix">Whether to include the reciprocal FontMatrix.</param>
+    /// <param name="collection">Whether to select the second face of a TTC.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    [Arguments(13_108, 37.253D)]
-    [Arguments(13_108, 1E-20D)]
-    [Arguments(16_384, 37.253D)]
-    [Arguments(16_384, (double)float.MaxValue)]
-    public async Task GetGlyphOutlineReturnsFreshEmptyPaths(int unitsPerEm, double size)
+    [Arguments(13_108, false, false)]
+    [Arguments(13_108, false, true)]
+    [Arguments(13_108, true, false)]
+    [Arguments(13_108, true, true)]
+    [Arguments(16_384, false, false)]
+    [Arguments(16_384, false, true)]
+    [Arguments(16_384, true, false)]
+    [Arguments(16_384, true, true)]
+    public async Task GetGlyphOutlineReturnsFreshEmptyPaths(int unitsPerEm, bool explicitMatrix, bool collection)
     {
-        const double hintingSize = 11;
-        var font = CreateCffHighDesignUnits(unitsPerEm, false, false, false, (0, 0));
-        var face = GlyphTypefaceCffContractTests.CreateFace(font);
+        const double halfwayToSmallestFloat = (double)float.Epsilon / 2;
+        const float minimumNormalFloat = 1.17549435E-38F;
+        double[] sizes =
+        [
+            double.BitIncrement(halfwayToSmallestFloat),
+            float.Epsilon,
+            float.BitDecrement(minimumNormalFloat),
+            minimumNormalFloat,
+            1E-20D,
+            37.253D,
+            float.MaxValue,
+            double.MaxValue,
+            double.PositiveInfinity,
+        ];
+        var font = CreateCffHighDesignUnits(unitsPerEm, explicitMatrix, false, collection, (0, 0));
+        var face = GlyphTypefaceCffContractTests.CreateFace(font, collection ? "#1" : string.Empty);
 
-        foreach (var glyph in new[] { EmptyGlyph, CapGlyph, ushort.MaxValue })
+        foreach (var size in sizes)
         {
-            var path = (await Assert.That(face.GetGlyphOutline(glyph, size, hintingSize)).IsTypeOf<PathGeometry>())!;
-            var fresh = face.GetGlyphOutline(glyph, size, hintingSize);
+            foreach (var glyph in new[] { EmptyGlyph, CapGlyph, ushort.MaxValue })
+            {
+                var path = (await Assert.That(face.GetGlyphOutline(glyph, size, double.NaN)).IsTypeOf<PathGeometry>())!;
+                await Assert.That(path.Figures.Count).IsEqualTo(0);
+                await Assert.That(path.Bounds.IsEmpty).IsTrue();
+                await Assert.That(path.FillRule).IsEqualTo(FillRule.Nonzero);
+                await Assert.That(path.IsFrozen).IsFalse();
 
-            await Assert.That(path.Figures.Count).IsEqualTo(0);
-            await Assert.That(path.Bounds.IsEmpty).IsTrue();
-            await Assert.That(path.FillRule).IsEqualTo(FillRule.Nonzero);
-            await Assert.That(path.IsFrozen).IsFalse();
-            await Assert.That(ReferenceEquals(path, fresh)).IsFalse();
+                path.FillRule = FillRule.EvenOdd;
+                path.Figures.Add(new());
+                var fresh = (await Assert.That(face.GetGlyphOutline(glyph, size, double.PositiveInfinity)).IsTypeOf<PathGeometry>())!;
+                await Assert.That(ReferenceEquals(path, fresh)).IsFalse();
+                await Assert.That(fresh.FillRule).IsEqualTo(FillRule.Nonzero);
+                await Assert.That(fresh.Figures.Count).IsEqualTo(0);
+            }
+        }
+    }
+
+    /// <summary>Rejects rendering sizes that convert to zero, a negative float or NaN.</summary>
+    /// <param name="unitsPerEm">The selected face's design scale.</param>
+    /// <param name="explicitMatrix">Whether to include the reciprocal FontMatrix.</param>
+    /// <param name="collection">Whether to select the second face of a TTC.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(13_108, false, false)]
+    [Arguments(13_108, false, true)]
+    [Arguments(13_108, true, false)]
+    [Arguments(13_108, true, true)]
+    [Arguments(16_384, false, false)]
+    [Arguments(16_384, false, true)]
+    [Arguments(16_384, true, false)]
+    [Arguments(16_384, true, true)]
+    public async Task GetGlyphOutlineRejectsInvalidRenderingSizes(int unitsPerEm, bool explicitMatrix, bool collection)
+    {
+        const double halfwayToSmallestFloat = (double)float.Epsilon / 2;
+        double[] sizes = [0D, -0D, double.Epsilon, halfwayToSmallestFloat, -(double)float.Epsilon, -1D, double.NegativeInfinity, double.NaN];
+        var font = CreateCffHighDesignUnits(unitsPerEm, explicitMatrix, false, collection, (0, 0));
+        var face = GlyphTypefaceCffContractTests.CreateFace(font, collection ? "#1" : string.Empty);
+
+        foreach (var size in sizes)
+        {
+            foreach (var glyph in new[] { EmptyGlyph, CapGlyph, ushort.MaxValue })
+            {
+                var error = await Assert.That(() => face.GetGlyphOutline(glyph, size, double.NaN)).ThrowsExactly<ArgumentException>();
+                await Assert.That(error!.ParamName).IsNull();
+                await Assert.That(error.Message).IsEqualTo("Value does not fall within the expected range.");
+            }
         }
     }
 

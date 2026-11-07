@@ -31,8 +31,12 @@ public sealed class GlyphTypefaceOutlineUnsupportedTests
     [Arguments(double.MaxValue)]
     public async Task UnsupportedPositiveRenderingSizesReportTheirBoundary(double size)
     {
-        var face = new GlyphTypeface(new GlyphTypefaceContractTests.FontFixture(ControlledTrueTypeFont.Create()).Uri);
-        await Assert.That(() => face.GetGlyphOutline(1, size, 0)).ThrowsExactly<NotSupportedException>();
+        const int highDesignUnits = 13_108;
+        foreach (var unitsPerEm in new[] { ControlledTrueTypeFont.UnitsPerEm, highDesignUnits })
+        {
+            var face = new GlyphTypeface(new GlyphTypefaceContractTests.FontFixture(ControlledTrueTypeFont.Create(unitsPerEm)).Uri);
+            await Assert.That(() => face.GetGlyphOutline(1, size, 0)).ThrowsExactly<NotSupportedException>();
+        }
     }
 
     /// <summary>The public input guard rejects the size just below its verified scale floor.</summary>

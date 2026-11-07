@@ -39,6 +39,8 @@ public sealed class GlyphTypefaceCffValidationTests
             unitsPerEm: unitsPerEm));
 
         await Assert.That(face.GlyphCount).IsEqualTo(GlyphCount);
+        await Assert.That(() => face.GetGlyphOutline(FaultyGlyph, 0, 0)).ThrowsExactly<ArgumentException>();
+        await Assert.That(() => face.GetGlyphOutline(FaultyGlyph, double.PositiveInfinity, 0)).ThrowsExactly<NotSupportedException>();
         await Assert.That(() => face.AdvanceWidths[FaultyGlyph]).ThrowsExactly<NotSupportedException>();
         await Assert.That(() => face.GetGlyphOutline(FaultyGlyph, unitsPerEm, 0)).ThrowsExactly<NotSupportedException>();
     }
@@ -60,15 +62,15 @@ public sealed class GlyphTypefaceCffValidationTests
         await Assert.That(() => face.GetGlyphOutline(FaultyGlyph, unitsPerEm, 0)).ThrowsExactly<NotSupportedException>();
     }
 
-    /// <summary>Retains RPF's rendering size limits when the CFF1 outline is empty.</summary>
+    /// <summary>Retains RPF's rendering size limits for CFF1 just below the empty-outline design-unit range.</summary>
     /// <param name="size">The rendering size outside the supported single-precision scale range.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     [Arguments(double.PositiveInfinity)]
     [Arguments((double)float.Epsilon)]
-    public async Task OutlineRenderingScaleLimitsStillApplyInHighDesignUnitsFallback(double size)
+    public async Task OutlineRenderingScaleLimitsStillApplyBelowHighDesignUnitsFallback(double size)
     {
-        const int unitsPerEm = 13_108;
+        const int unitsPerEm = 13_107;
         var face = GlyphTypefaceCffContractTests.CreateFace(CreateCff(GlyphTypefaceCffContractTests.MixedOutline(), unitsPerEm: unitsPerEm));
 
         await Assert.That(() => face.GetGlyphOutline(FaultyGlyph, size, 0)).ThrowsExactly<NotSupportedException>();
@@ -547,36 +549,44 @@ public sealed class GlyphTypefaceCffValidationTests
         await Assert.That(() => face.GetGlyphOutline(ControlGlyph, UnitsPerEm, 0)).ThrowsExactly<InvalidDataException>();
     }
 
-    /// <summary>CFF2 preserves horizontal-table metrics and rejects operations that require an outline.</summary>
+    /// <summary>CFF2 preserves horizontal-table metrics and rejects operations that require an outline at all tested design scales.</summary>
+    /// <param name="unitsPerEm">The face's design scale.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task Cff2PreservesHorizontalTableMetrics()
+    [Arguments(UnitsPerEm)]
+    [Arguments(13_108)]
+    public async Task Cff2PreservesHorizontalTableMetrics(int unitsPerEm)
     {
         const int endChar = 14;
         const uint cff2Tag = 0x43464632;
-        const double expectedAdvance = 0.6;
-        const double expectedLeft = 0.12;
-        var font = CreateCff([endChar]);
+        const double advance = 600;
+        const double left = 120;
+        var font = CreateCff([endChar], unitsPerEm: unitsPerEm);
         BinaryPrimitives.WriteUInt32BigEndian(font.AsSpan(FindCffRecord(font)), cff2Tag);
         var face = GlyphTypefaceCffContractTests.CreateFace(font);
 
         await Assert.That(face.GlyphCount).IsEqualTo(GlyphCount);
         await Assert.That(face.CharacterToGlyphMap['A']).IsEqualTo(FaultyGlyph);
-        await Assert.That(face.AdvanceWidths[FaultyGlyph]).IsEqualTo(expectedAdvance);
-        await Assert.That(face.LeftSideBearings[FaultyGlyph]).IsEqualTo(expectedLeft);
+        await Assert.That(face.AdvanceWidths[FaultyGlyph]).IsEqualTo(advance / unitsPerEm);
+        await Assert.That(face.LeftSideBearings[FaultyGlyph]).IsEqualTo(left / unitsPerEm);
         await Assert.That(() => face.RightSideBearings[FaultyGlyph]).ThrowsExactly<NotSupportedException>();
-        await Assert.That(() => face.GetGlyphOutline(ControlGlyph, UnitsPerEm, 0)).ThrowsExactly<NotSupportedException>();
+        await Assert.That(() => face.GetGlyphOutline(ControlGlyph, unitsPerEm, 0)).ThrowsExactly<NotSupportedException>();
+        await Assert.That(() => face.GetGlyphOutline(ControlGlyph, double.PositiveInfinity, 0)).ThrowsExactly<NotSupportedException>();
     }
 
     /// <summary>A malformed INDEX is detected when first requesting CFF metrics or an outline.</summary>
+    /// <param name="unitsPerEm">The face's design scale.</param>
+    /// <param name="size">The rendering size used to request an outline.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task InvalidIndexFailsAtFirstCffUse()
+    [Arguments(UnitsPerEm, (double)UnitsPerEm)]
+    [Arguments(13_108, double.PositiveInfinity)]
+    public async Task InvalidIndexFailsAtFirstCffUse(int unitsPerEm, double size)
     {
         const int nameIndexOffsetSize = 6;
         const int endChar = 14;
         const int tableOffsetField = 8;
-        var font = CreateCff([endChar]);
+        var font = CreateCff([endChar], unitsPerEm: unitsPerEm);
         var record = FindCffRecord(font);
         var table = checked((int)BinaryPrimitives.ReadUInt32BigEndian(font.AsSpan(record + tableOffsetField)));
         font[table + nameIndexOffsetSize] = 0;
@@ -584,8 +594,9 @@ public sealed class GlyphTypefaceCffValidationTests
 
         await Assert.That(face.GlyphCount).IsEqualTo(GlyphCount);
         await Assert.That(face.CharacterToGlyphMap['A']).IsEqualTo(FaultyGlyph);
+        await Assert.That(() => face.GetGlyphOutline(ControlGlyph, double.NaN, 0)).ThrowsExactly<ArgumentException>();
+        await Assert.That(() => face.GetGlyphOutline(ControlGlyph, size, 0)).ThrowsExactly<InvalidDataException>();
         await Assert.That(() => face.LeftSideBearings[ControlGlyph]).ThrowsExactly<InvalidDataException>();
-        await Assert.That(() => face.GetGlyphOutline(ControlGlyph, UnitsPerEm, 0)).ThrowsExactly<InvalidDataException>();
     }
 
     /// <summary>Checks the glyph at the budget and the failure when its program exceeds the budget.</summary>
