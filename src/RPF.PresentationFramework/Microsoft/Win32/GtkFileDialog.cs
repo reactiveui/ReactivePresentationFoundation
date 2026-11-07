@@ -855,25 +855,18 @@ internal sealed partial class GtkFileDialog : IDisposable
             return ChooseFolderDirectory();
         }
 
-        var directory = _model.InitialDirectory;
-        if (!DirectoryExists(directory) && _clientGuid is Guid client)
+        var directory = UnixFileSystemPath.ResolveDirectoryHint(_model.InitialDirectory);
+        if (directory is null && _clientGuid is Guid client)
         {
-            directory = ClientDirectories.Read(client);
+            directory = UnixFileSystemPath.ResolveDirectoryHint(ClientDirectories.Read(client));
         }
 
-        if (!DirectoryExists(directory))
-        {
-            directory = _model.DefaultDirectory;
-        }
-
-        if (_model is not OpenFolderDialog && !DirectoryExists(directory))
-        {
-            directory = _model.RootDirectory;
-        }
+        directory ??= UnixFileSystemPath.ResolveDirectoryHint(_model.DefaultDirectory);
+        directory ??= UnixFileSystemPath.ResolveDirectoryHint(_model.RootDirectory);
 
         return _navigationRoot is not null && !string.IsNullOrEmpty(directory) && !_navigationRoot.Contains(directory)
             ? _navigationRoot.Root
-            : directory;
+            : directory ?? string.Empty;
     }
 
     /// <summary>Selects an existing initial, remembered or default folder hint.</summary>
@@ -974,8 +967,8 @@ internal sealed partial class GtkFileDialog : IDisposable
         }
 
         GtkFileSystemPath.Validate(name);
-        var path = Path.GetFullPath(name, DirectoryExists(directory) ? directory : Environment.CurrentDirectory);
-        if (_navigationRoot?.Contains(path) == false)
+        var path = UnixFileSystemPath.ResolveEntry(name, DirectoryExists(directory) ? directory : Environment.CurrentDirectory);
+        if (path is null || _navigationRoot?.Contains(path) == false)
         {
             return;
         }
