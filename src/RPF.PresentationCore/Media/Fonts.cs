@@ -255,7 +255,7 @@ public static class Fonts
         var part = PackUriHelper.GetPartUri(probe)
             ?? throw new NotSupportedException("The application font directory is not supported.");
         var partPath = part.OriginalString;
-        if (!partPath.EndsWith(probeName, StringComparison.Ordinal) || partPath.Contains('%') || partPath.Contains(';'))
+        if (!partPath.EndsWith(probeName, StringComparison.Ordinal) || OpenTypeFontResourcePath.HasUnsupportedEscape(partPath) || partPath.Contains(';'))
         {
             throw new NotSupportedException("Only simple entry-assembly content directories are currently supported.");
         }
@@ -365,7 +365,7 @@ public static class Fonts
     /// <param name="name">The direct filename.</param>
     /// <returns>Whether the filename can be resolved safely.</returns>
     private static bool IsSupportedApplicationContentName(string name) =>
-        !name.Contains('%') && !name.Contains('#') && !name.Contains('?')
+        !OpenTypeFontResourcePath.HasUnsupportedEscape(name) && !name.Contains('#') && !name.Contains('?')
         && IsSupportedStandaloneExtension(Path.GetExtension(name));
 
     /// <summary>Finds the only supported font file in a directory, if one exists.</summary>

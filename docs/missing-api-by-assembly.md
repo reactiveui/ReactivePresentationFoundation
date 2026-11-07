@@ -773,6 +773,8 @@ Linux tests cover one-face version-one and version-two TrueType and CFF font col
 
 Bounded font enumeration supports individual TrueType and CFF application package font parts through a registered package, filters non-font package filenames, and supports simple entry-assembly content or main-assembly neutral generated-resource directories containing at most one font. Simple entry-assembly content files and generated font streams can also be loaded without a registered package; satellite resource directories and other package directory cases remain incomplete.
 
+Generated application font paths in this subset may contain escaped spaces; other URI escapes remain incomplete.
+
 Main-assembly neutral generated-resource directory enumeration is checked by the [FontsGeneratedResourcesAot fixture](../validation/FontsGeneratedResourcesAot/README.md).
 
 - `System.Windows.Media.Fonts` (class) - 8 members (partial: family and typeface enumeration support standalone `.ttf`, `.otf`, `.tte` and `.ttc` TrueType or CFF files and one-face collections with bounded matching family-name records, directories containing at most one such font and non-font file locations; unsupported or excessive naming data is rejected; a [focused Native AOT fixture](../validation/FontsAot/README.md) exercises part of that subset with runtime registration generation disabled; system-font, multi-font directory, multi-face collection, composite and broader naming cases remain incomplete; its `FontFamily` prerequisite supports canonical name, file-location and tested application-package identity, while other package URI cases and family resolution remain unverified or incomplete)

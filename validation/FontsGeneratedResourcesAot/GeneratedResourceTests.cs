@@ -24,13 +24,16 @@ public sealed class GeneratedResourceTests
     /// <summary>The application package identity.</summary>
     private const string ApplicationPackageUri = "application://";
 
+    /// <summary>The application document part used as a base URI.</summary>
+    private const string DocumentPart = "/document.xaml";
+
 #if RPF_TEST_NEUTRAL_RESOURCES
     /// <summary>Satellite-neutral resource sets remain explicitly unsupported.</summary>
     /// <returns>The asynchronous assertion.</returns>
     [Test]
     public async Task RejectsSatelliteNeutralResourceDirectory()
     {
-        var baseUri = PackUriHelper.Create(new(ApplicationPackageUri), new("/document.xaml", UriKind.Relative));
+        var baseUri = PackUriHelper.Create(new(ApplicationPackageUri), new(DocumentPart, UriKind.Relative));
         await Assert.That(() => Fonts.GetFontFamilies(baseUri, "fonts/")).ThrowsExactly<NotSupportedException>();
     }
 #else
@@ -40,7 +43,7 @@ public sealed class GeneratedResourceTests
     public async Task EnumeratesGeneratedResourceDirectory()
     {
         var packageUri = new Uri(ApplicationPackageUri);
-        var baseUri = PackUriHelper.Create(packageUri, new("/document.xaml", UriKind.Relative));
+        var baseUri = PackUriHelper.Create(packageUri, new(DocumentPart, UriKind.Relative));
         var families = Fonts.GetFontFamilies(baseUri, "fonts/");
         await Assert.That(families.Count).IsEqualTo(1);
         using var enumerator = families.GetEnumerator();
@@ -88,7 +91,7 @@ public sealed class GeneratedResourceTests
 
             var face = new GlyphTypeface(content);
             await Assert.That(face.Win32FamilyNames[CultureInfo.GetCultureInfo("en-US")]).IsEqualTo("Content Family");
-            var baseUri = PackUriHelper.Create(packageUri, new("/document.xaml", UriKind.Relative));
+            var baseUri = PackUriHelper.Create(packageUri, new(DocumentPart, UriKind.Relative));
             await Assert.That(Fonts.GetFontFamilies(baseUri, "content/").Count).IsEqualTo(1);
         }
         finally
@@ -103,6 +106,24 @@ public sealed class GeneratedResourceTests
                 Directory.Delete(directory);
             }
         }
+    }
+
+    /// <summary>Escaped spaces in an application resource directory and filename resolve to the generated resource.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task EnumeratesEscapedSpaceResource()
+    {
+        var packageUri = new Uri(ApplicationPackageUri);
+        var baseUri = PackUriHelper.Create(packageUri, new(DocumentPart, UriKind.Relative));
+        await Assert.That(Fonts.GetFontFamilies(baseUri, "escaped%20folder/font%20name.ttf").Count).IsEqualTo(1);
+
+        var families = Fonts.GetFontFamilies(baseUri, "escaped%20folder/");
+        await Assert.That(families.Count).IsEqualTo(1);
+        using var enumerator = families.GetEnumerator();
+        await Assert.That(enumerator.MoveNext()).IsTrue();
+        await Assert.That(enumerator.Current.Source).IsEqualTo("escaped%20folder/#RPF Controlled Outline");
+        await Assert.That(Fonts.GetTypefaces(baseUri, "escaped%20folder/").Count).IsEqualTo(1);
+        await Assert.That(() => Fonts.GetFontFamilies(baseUri, "escaped%23folder/")).ThrowsExactly<NotSupportedException>();
     }
 
     /// <summary>A registered package remains authoritative over a generated resource at the same URI.</summary>
