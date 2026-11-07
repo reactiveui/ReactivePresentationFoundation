@@ -2,6 +2,8 @@
 
 This opt-in TUnit executable exercises `OpenFolderDialog.ShowDialog` with a real GTK 3 chooser on a Linux display. It requires Native AOT, selects an existing folder through GTK, vetoes the first `FolderOk`, and checks the accepted result and both callback observations. Use fresh separate XDG directories for each run, before GTK or GLib has initialized:
 
+A synchronized Fedora WSL source snapshot of `cc7c54e1c`, retaining managed build caches but forcing the fixture's native analysis to rerun, failed the strict publish with 361 emitted analysis-error lines, including 279 `IL3050` and 30 `IL2111` lines. The errors include collection-view reflection fallback, generated registrations, XAML reflection and array dynamic-code paths. No new executable or chooser run was verified. The WPF-compatible collection-view reflection fallback remains enabled by default; applications opting into registered-only behavior must provide the required registrations.
+
 On a clean Fedora source snapshot of `cbbfcbb3c`, a strict publish produced 365 analysis-error lines. With the registered representative-item property lookup applied to the same snapshot, a second strict publish produced 364 lines and no longer reported its instance `TypeDescriptor.GetProperties` diagnostic. Both failed; generic and custom runtime-type discovery and other diagnostics remain, and no Native AOT chooser run was verified.
 
 With the subsequent registered type-descriptor lookup applied to that snapshot, a strict publish emitted 362 analysis-error lines and no longer reported the two generic item-type `TypeDescriptor.GetProperties(Type)` diagnostics. It still failed; custom runtime-type lookup and other diagnostics remain.
