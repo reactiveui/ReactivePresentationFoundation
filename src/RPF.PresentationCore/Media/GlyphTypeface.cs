@@ -23,7 +23,7 @@ namespace System.Windows.Media;
 /// Error behavior for malformed collections is partially verified.
 /// Bounded name-keyed and CID-keyed CFF1 faces support Type 2 paths and metrics. The tested matrix
 /// profiles include omitted and exact reciprocal matrices, selected uniform Top DICT multiples, and
-/// selected per-Font DICT multiples at up to 4096 units per em. Paint and stroke values are ignored.
+/// selected per-Font DICT multiples at up to 6553 units per em. Paint and stroke values are ignored.
 /// Tested high-design-unit fallback faces use table metrics and empty outlines. Unsupported profiles
 /// or charstring operators are rejected, and other CFF matrix and CID behaviors remain incomplete.
 /// CFF2, other CFF collection profiles, style simulations, additional font sources and other WPF members remain incomplete.

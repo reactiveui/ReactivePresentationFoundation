@@ -82,7 +82,7 @@ internal sealed partial class OpenTypeCffFont
         ushort unitsPerEm,
         double? topDesignScale)
     {
-        const int maximumFontMatrixUnitsPerEm = 4_096;
+        const int maximumFontMatrixUnitsPerEm = 6_553;
         Span<double> operands = stackalloc double[MaximumOperands];
         var reader = new DictReader(data);
         (int Offset, int Length) range = default;
@@ -106,7 +106,7 @@ internal sealed partial class OpenTypeCffFont
             {
                 if (topDesignScale.HasValue || unitsPerEm > maximumFontMatrixUnitsPerEm)
                 {
-                    throw new NotSupportedException("CFF Font DICT matrices require an omitted Top DICT matrix and at most 4096 units per em.");
+                    throw new NotSupportedException("CFF Font DICT matrices require an omitted Top DICT matrix and at most 6553 units per em.");
                 }
 
                 designScale = ReadFontMatrixScale(operands[..count], unitsPerEm);

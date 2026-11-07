@@ -148,7 +148,8 @@ public sealed class GlyphTypefaceCffCidValidationTests
     /// <param name="explicitTop">Whether to emit an explicit identity Top DICT matrix.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    [Arguments(4097, 1D, 1D, 0D, 0D, false)]
+    [Arguments(6554, 1D, 1D, 0D, 0D, false)]
+    [Arguments(6554, .25, .25, 0D, 0D, false)]
     [Arguments(1000, .5, .5, 0D, 0D, true)]
     [Arguments(1000, 1D, .5, 0D, 0D, false)]
     [Arguments(1000, 1D, 1D, .001, 0D, false)]
@@ -185,7 +186,7 @@ public sealed class GlyphTypefaceCffCidValidationTests
     [Test]
     public async Task MatrixFreeFontDictionariesRetainTheExistingDesignScaleRange()
     {
-        const int unitsPerEm = 4097;
+        const int unitsPerEm = 6554;
         const double secondDefaultWidth = 700;
         var face = CreateFace(CreateCffCid(useRanges: false, options: new(DesignUnits: unitsPerEm)));
 

@@ -98,6 +98,12 @@ public sealed class GlyphTypefaceCffCidContractTests
     [Arguments(1000, 1, 4, true, false, false)]
     [Arguments(2048, 2, .5, true, true, true)]
     [Arguments(4096, .25, 1.5, false, false, true)]
+    [Arguments(4097, .25, null, false, false, false)]
+    [Arguments(5000, null, .5, true, true, false)]
+    [Arguments(6000, .75, 1, false, true, true)]
+    [Arguments(6553, .25, null, true, true, false)]
+    [Arguments(6553, null, 2, false, false, true)]
+    [Arguments(6553, 4, 1.5, true, false, false)]
     public async Task FontDictionaryMatricesMatchPretransformedGlyphs(
         int unitsPerEm,
         double? firstFactor,
