@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 using System.Collections;
 using System.Reflection;
+using System.Windows.Data;
 using RPF;
 
 namespace RPF.CollectionViewTypeRegistryAot.Tests;
@@ -12,6 +13,24 @@ public sealed class CollectionViewTypeRegistryAotTests
 {
     /// <summary>The explicit struct constructor's marker.</summary>
     private const int StructMarker = 42;
+
+    /// <summary>Directly constructed sources and their possible item constructors are generated.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task GeneratedSourceAndItemRegistrationsWork()
+    {
+        _ = new ListCollectionView(new List<GeneratedItem>());
+        _ = new ListCollectionView(new List<GeneratedNoDefault>());
+        _ = new ListCollectionView(new ArrayList { new GeneratedRepresentative() });
+        _ = new ListCollectionView(new ArrayList { new int?(StructMarker) });
+        _ = new ListCollectionView(new LongList { new int?(StructMarker) });
+        await Assert.That(CollectionViewTypeRegistry.ResolveGenericItemType(typeof(List<GeneratedItem>))).IsEqualTo(typeof(GeneratedItem));
+        await Assert.That(CollectionViewTypeRegistry.ResolveItemConstructor(typeof(GeneratedItem))!.Invoke(null)).IsTypeOf<GeneratedItem>();
+        await Assert.That(CollectionViewTypeRegistry.ResolveItemConstructor(typeof(GeneratedNoDefault))).IsNull();
+        await Assert.That(CollectionViewTypeRegistry.ResolveItemConstructor(typeof(GeneratedRepresentative))).IsNotNull();
+        await Assert.That(CollectionViewTypeRegistry.ResolveItemConstructor(typeof(int))).IsNull();
+        await Assert.That(CollectionViewTypeRegistry.ResolveItemConstructor(typeof(long))).IsNull();
+    }
 
     /// <summary>Registered interfaces and constructors retain the exact inference results.</summary>
     /// <returns>The assertion task.</returns>
@@ -72,6 +91,36 @@ public sealed class CollectionViewTypeRegistryAotTests
     /// <summary>A value type with only the implicit default initialization.</summary>
     /// <param name="Value">A marker for the positional constructor.</param>
     public readonly record struct ImplicitStruct(int Value);
+
+    /// <summary>An item whose metadata is generated from a direct typed source.</summary>
+    public sealed class GeneratedItem
+    {
+        /// <summary>Gets a marker property.</summary>
+        public string Name => string.Empty;
+    }
+
+    /// <summary>An item with no default constructor.</summary>
+    public sealed class GeneratedNoDefault
+    {
+        /// <summary>Initializes a new instance of the <see cref="GeneratedNoDefault"/> class.</summary>
+        /// <param name="value">The required argument.</param>
+        public GeneratedNoDefault(int value) => _ = value;
+    }
+
+    /// <summary>An item inferred from an untyped source initializer.</summary>
+    public sealed class GeneratedRepresentative
+    {
+        /// <summary>Gets a marker property.</summary>
+        public string Name => string.Empty;
+    }
+
+    /// <summary>Stores numeric initializer values after implicit conversion to long.</summary>
+    public sealed class LongList : ArrayList
+    {
+        /// <summary>Adds a converted value.</summary>
+        /// <param name="value">The stored value.</param>
+        public void Add(long? value) => _ = base.Add(value);
+    }
 
     /// <summary>A constructible item.</summary>
     public sealed class Item
