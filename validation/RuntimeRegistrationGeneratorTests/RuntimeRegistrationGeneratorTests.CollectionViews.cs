@@ -8,11 +8,34 @@ namespace RPF.Validation;
 /// <summary>Checks automatic collection-view source and item registrations.</summary>
 public sealed partial class RuntimeRegistrationGeneratorTests
 {
+    /// <summary>The emitted source registration call prefix.</summary>
+    private const string CollectionRegistrationPrefix = "CollectionViewTypeRegistry.RegisterCollectionType(typeof(";
+
     /// <summary>The minimal collection-view and registry contracts.</summary>
     private const string CollectionViewContracts = """
         namespace System.Windows.Data
         {
             public class ListCollectionView { public ListCollectionView(System.Collections.IList list) { } }
+            public class CollectionViewSource
+            {
+                public object Source { get; set; } = null!;
+                public static object GetDefaultView(object source) => source;
+            }
+            public class Binding { public object Source { get; set; } = null!; }
+        }
+        namespace System.Windows
+        {
+            public class FrameworkElement { public object DataContext { get; set; } = null!; }
+            public class FrameworkContentElement { public object DataContext { get; set; } = null!; }
+        }
+        namespace System.Windows.Controls
+        {
+            public class ItemsControl { public System.Collections.IEnumerable ItemsSource { get; set; } = null!; }
+        }
+        namespace System.ComponentModel
+        {
+            public interface ICollectionView { }
+            public interface ICollectionViewFactory { }
         }
         namespace RPF
         {
@@ -183,7 +206,154 @@ public sealed partial class RuntimeRegistrationGeneratorTests
             """,
             contractSource: CollectionViewContracts);
         await Assert.That(result.Errors).IsEqualTo(string.Empty);
-        await Assert.That(result.Source.Contains("CollectionViewTypeRegistry.RegisterCollectionType(typeof(", StringComparison.Ordinal)).IsFalse();
+        await Assert.That(result.Source.Contains(CollectionRegistrationPrefix, StringComparison.Ordinal)).IsFalse();
         await Assert.That(Array.Exists(result.Diagnostics, static diagnostic => diagnostic.Id == ExplicitRegistrationDiagnostic)).IsTrue();
+    }
+
+    /// <summary>Framework default-view APIs register exact direct list inputs, including inherited property uses.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task CollectionViewRegistersDirectDefaultViewSources()
+    {
+        var result = Generate(
+            """
+            using System.Collections.Generic;
+            using System.Windows.Data;
+            using System.Windows.Controls;
+            public class First { }
+            public class Second { }
+            public class Third { }
+            public class Fourth { }
+            public class Derived : ItemsControl { }
+            public class Consumer
+            {
+                public void Build()
+                {
+                    _ = CollectionViewSource.GetDefaultView(new List<First>());
+                    _ = new CollectionViewSource { Source = new List<Second>() };
+                    new Derived().ItemsSource = new List<Third>();
+                    _ = CollectionViewSource.GetDefaultView(new Fourth[0]);
+                }
+            }
+            """,
+            contractSource: CollectionViewContracts);
+        await Assert.That(result.Errors).IsEqualTo(string.Empty);
+        foreach (var name in new[] { "First", "Second", "Third", "Fourth" })
+        {
+            await Assert.That(result.Source.Contains($"RegisterItemType(typeof(global::{name}))", StringComparison.Ordinal)).IsTrue();
+        }
+    }
+
+    /// <summary>Lookalikes and sources that substitute their backing view or list do not generate registrations.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task CollectionViewSkipsDefaultViewSubstitutionsAndLookalikes()
+    {
+        var result = Generate(
+            """
+            using System.Collections;
+            using System.Collections.Generic;
+            using System.ComponentModel;
+            using System.Windows.Data;
+            using System.Windows.Controls;
+            public class HiddenItem { }
+            public class OtherItem { }
+            public class Indirect : ArrayList, IListSource
+            {
+                public bool ContainsListCollection => false;
+                public IList GetList() => new ArrayList();
+            }
+            public class Hidden : ItemsControl { public new IEnumerable ItemsSource { get; set; } = null!; }
+            public class Factory : ArrayList, ICollectionViewFactory { }
+            public class ExistingView : ArrayList, ICollectionView { }
+            public class Other { public static object GetDefaultView(object value) => value; }
+            public class Consumer
+            {
+                public void Build()
+                {
+                    _ = CollectionViewSource.GetDefaultView(new Indirect());
+                    _ = new CollectionViewSource { Source = new Indirect() };
+                    _ = CollectionViewSource.GetDefaultView(new Factory());
+                    _ = CollectionViewSource.GetDefaultView(new ExistingView());
+                    new Hidden().ItemsSource = new List<HiddenItem>();
+                    _ = Other.GetDefaultView(new List<OtherItem>());
+                    _ = CollectionViewSource.GetDefaultView(new HashSet<OtherItem>());
+                }
+            }
+            """,
+            contractSource: CollectionViewContracts);
+        await Assert.That(result.Errors).IsEqualTo(string.Empty);
+        await Assert.That(result.Source.Contains(CollectionRegistrationPrefix, StringComparison.Ordinal)).IsFalse();
+        await Assert.That(result.Source.Contains("CollectionViewTypeRegistry.RegisterItemType(typeof(", StringComparison.Ordinal)).IsFalse();
+    }
+
+    /// <summary>Binding sources and both framework data-context properties register direct list inputs.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task CollectionViewRegistersDirectBindingSources()
+    {
+        var result = Generate(
+            """
+            using System.Collections.Generic;
+            using System.Windows;
+            using System.Windows.Data;
+            public class First { }
+            public class Second { }
+            public class Third { }
+            public class Derived : FrameworkElement { }
+            public class Content : FrameworkContentElement { }
+            public class Consumer
+            {
+                public void Build()
+                {
+                    _ = new Binding { Source = new List<First>() };
+                    new Derived().DataContext = new List<Second>();
+                    _ = new Content { DataContext = new List<Third>() };
+                }
+            }
+            """,
+            contractSource: CollectionViewContracts);
+        await Assert.That(result.Errors).IsEqualTo(string.Empty);
+        foreach (var name in new[] { "First", "Second", "Third" })
+        {
+            await Assert.That(result.Source.Contains($"RegisterItemType(typeof(global::{name}))", StringComparison.Ordinal)).IsTrue();
+            await Assert.That(result.Source.Contains($"RegisterCollectionType(typeof(global::System.Collections.Generic.List<global::{name}>))", StringComparison.Ordinal)).IsTrue();
+        }
+    }
+
+    /// <summary>Hidden lookalikes and substituted binding collections are not treated as exact default lists.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task CollectionViewSkipsBindingLookalikesAndSubstitutions()
+    {
+        var result = Generate(
+            """
+            using System.Collections;
+            using System.Collections.Generic;
+            using System.ComponentModel;
+            using System.Windows;
+            using System.Windows.Data;
+            public class Item { }
+            public class Hidden : FrameworkElement { public new object DataContext { get; set; } = null!; }
+            public class Other { public object Source { get; set; } = null!; }
+            public class Indirect : ArrayList, IListSource
+            {
+                public bool ContainsListCollection => false;
+                public IList GetList() => new ArrayList();
+            }
+            public class Consumer
+            {
+                public void Build()
+                {
+                    _ = new Binding { Source = new Indirect() };
+                    _ = new FrameworkContentElement { DataContext = new Indirect() };
+                    _ = new Hidden { DataContext = new List<Item>() };
+                    _ = new Other { Source = new List<Item>() };
+                }
+            }
+            """,
+            contractSource: CollectionViewContracts);
+        await Assert.That(result.Errors).IsEqualTo(string.Empty);
+        await Assert.That(result.Source.Contains(CollectionRegistrationPrefix, StringComparison.Ordinal)).IsFalse();
     }
 }
