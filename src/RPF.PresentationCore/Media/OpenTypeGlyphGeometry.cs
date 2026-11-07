@@ -160,13 +160,18 @@ internal static partial class OpenTypeGlyphGeometry
     {
         var horizontal = (endpoint.X * CubicThird) + (control.X * CubicComplement);
         var vertical = (endpoint.Y * CubicThird) + (control.Y * CubicComplement);
-        return new(horizontal, vertical);
+        return Widen(new(horizontal, vertical));
     }
 
-    /// <summary>Widens stored float values without additional arithmetic.</summary>
+    /// <summary>Widens stored float values, normalizing zero coordinates as observed in native glyph output.</summary>
     /// <param name="point">The finite float point.</param>
     /// <returns>The geometry coordinate.</returns>
-    private static Point Widen(FloatPoint point) => new(point.X, point.Y);
+    private static Point Widen(FloatPoint point) => new(WidenCoordinate(point.X), WidenCoordinate(point.Y));
+
+    /// <summary>Normalizes either signed zero while preserving every nonzero float value.</summary>
+    /// <param name="value">The coordinate to widen.</param>
+    /// <returns>The widened coordinate.</returns>
+    private static double WidenCoordinate(float value) => (BitConverter.SingleToInt32Bits(value) & 0x7fffffff) == 0 ? 0D : value;
 
     /// <summary>Preserves native precision through coordinate and cubic conversion.</summary>
     /// <param name="X">The horizontal float coordinate.</param>

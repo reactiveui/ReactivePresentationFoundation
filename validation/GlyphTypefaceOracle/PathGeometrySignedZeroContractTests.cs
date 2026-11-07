@@ -7,7 +7,7 @@ using System.Windows.Media;
 
 namespace RPF.FontOracle;
 
-/// <summary>Checks the bit patterns of path bounds observed on WPF 10.0.13.</summary>
+/// <summary>Checks the bit patterns of path coordinates and bounds observed on WPF 10.0.13.</summary>
 public sealed class PathGeometrySignedZeroContractTests
 {
     /// <summary>The bit pattern of positive zero.</summary>
@@ -72,6 +72,28 @@ public sealed class PathGeometrySignedZeroContractTests
     {
         var path = new PathGeometry([new PathFigure { StartPoint = new(ToDouble(horizontalBits), ToDouble(verticalBits)) }]);
         await AssertBounds(path.Bounds, horizontalBits, verticalBits, PositiveZero, PositiveZero);
+    }
+
+    /// <summary>Path geometry retains manually supplied negative zeros in figures and segments.</summary>
+    /// <param name="copy">Whether to copy the path before reading it.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task PathCoordinatesPreserveNegativeZero(bool copy)
+    {
+        var zero = new Point(ToDouble(NegativeZero), ToDouble(NegativeZero));
+        var path = new PathGeometry([new PathFigure(zero, [new LineSegment(zero, true), new BezierSegment(zero, zero, zero, true)], true)]);
+        var result = copy ? PathGeometry.CreateFromGeometry(path) : path;
+        var figure = result.Figures[0];
+        var line = await Assert.That(figure.Segments[0]).IsTypeOf<LineSegment>();
+        var curve = await Assert.That(figure.Segments[1]).IsTypeOf<BezierSegment>();
+
+        foreach (var point in new[] { figure.StartPoint, line!.Point, curve!.Point1, curve.Point2, curve.Point3 })
+        {
+            await Assert.That(BitConverter.DoubleToInt64Bits(point.X)).IsEqualTo(NegativeZero);
+            await Assert.That(BitConverter.DoubleToInt64Bits(point.Y)).IsEqualTo(NegativeZero);
+        }
     }
 
     /// <summary>Converts a bit pattern to its double-precision value.</summary>

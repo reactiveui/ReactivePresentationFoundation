@@ -18,6 +18,18 @@ public sealed class GlyphTypefaceOutlineContractTests
     /// <summary>The fixture glyph containing one quadratic curve.</summary>
     private const ushort CurveGlyph = 2;
 
+    /// <summary>The fixture glyph used for custom composite outlines.</summary>
+    private const ushort CompositeGlyph = 3;
+
+    /// <summary>The units per em used to measure the smallest normal float scale.</summary>
+    private const int FloorUnitsPerEm = 16;
+
+    /// <summary>The binary exponent of the smallest normal float.</summary>
+    private const int MinimumScaleExponent = -126;
+
+    /// <summary>The number of segments in a contour with a curve followed by a straight edge.</summary>
+    private const int CurveAndLineSegmentCount = 2;
+
     /// <summary>The default fixture's glyph with an absent location interval.</summary>
     private const ushort EmptyGlyph = 5;
 
@@ -169,9 +181,9 @@ public sealed class GlyphTypefaceOutlineContractTests
             1 => [new(-0x2B, 0x4D), new(-0x6B, 0x4D), new(-0x2B, -0x133)],
             _ => [new(-0x03, 0x2D), new(0x3D, 0x4D), new(0x5D, -0x93)],
         };
-        await Assert.That(figure.StartPoint).IsEqualTo(expected[0]);
-        await Assert.That(lines.Points[0]).IsEqualTo(expected[1]);
-        await Assert.That(lines.Points[1]).IsEqualTo(expected[2]);
+        await AssertPointBits(figure.StartPoint, expected[0]);
+        await AssertPointBits(lines.Points[0], expected[1]);
+        await AssertPointBits(lines.Points[1], expected[2]);
     }
 
     /// <summary>Native WPF stores the quadratic as one cubic segment with float-rounded control points.</summary>
@@ -182,14 +194,90 @@ public sealed class GlyphTypefaceOutlineContractTests
         var face = new GlyphTypeface(new GlyphTypefaceContractTests.FontFixture().Uri);
         var path = await GetPathGeometry(face, CurveGlyph, ControlledTrueTypeFont.UnitsPerEm, 0);
         var figure = await GetSingleFigure(path);
-        await Assert.That(figure.StartPoint).IsEqualTo(new(CurveOrigin, 0));
+        await AssertPointBits(figure.StartPoint, new(CurveOrigin, 0));
         var curve = await GetSegment<BezierSegment>(figure);
         await Assert.That(curve.IsFrozen).IsFalse();
         await Assert.That(curve.IsStroked).IsTrue();
         await Assert.That(curve.IsSmoothJoin).IsFalse();
         await Assert.That(curve.Point1).IsEqualTo(new(FirstControlX, ControlY));
         await Assert.That(curve.Point2).IsEqualTo(new(SecondControlX, ControlY));
-        await Assert.That(curve.Point3).IsEqualTo(new(CurveEnd, 0));
+        await AssertPointBits(curve.Point3, new(CurveEnd, 0));
+    }
+
+    /// <summary>Native outlines emit positive zero at the baseline and at translated zero coordinates.</summary>
+    /// <param name="translated">Whether to translate the cubic's endpoint and straight edge to the vertical axis.</param>
+    /// <param name="scaleExponent">The binary exponent of the coordinate scale.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(false, 0)]
+    [Arguments(true, 0)]
+    [Arguments(false, MinimumScaleExponent)]
+    public async Task GetGlyphOutlineEmitsPositiveZeroCoordinates(bool translated, int scaleExponent)
+    {
+        const ushort wordOffsets = 3;
+        const short quadraticControl = 3;
+        const short curveEnd = 6;
+        const short lineHeight = 2;
+        var offset = translated ? -curveEnd : 0;
+        ControlledTrueTypeFont.FontPoint[] points = [new(0, 0, true), new(quadraticControl, 0, false), new(curveEnd, 0, true), new(curveEnd, lineHeight, true)];
+        var glyphs = new Dictionary<int, ControlledTrueTypeFont.CompositeGlyph>
+        {
+            [CompositeGlyph] = new(new((short)offset, 0, (short)(curveEnd + offset), lineHeight), [new(wordOffsets, PolygonGlyph, offset, 0, [])]),
+        };
+        var bearings = new Dictionary<int, short> { [CompositeGlyph] = (short)offset };
+        var bytes = ControlledTrueTypeFont.CreateComposite(new(glyphs, Units: FloorUnitsPerEm, LeafBearing: 0, Identity: Guid.NewGuid().ToString("N"), LeafPoints: points, Bearings: bearings));
+        var face = new GlyphTypeface(new GlyphTypefaceContractTests.FontFixture(bytes).Uri);
+        var scale = Math.ScaleB(1, scaleExponent);
+        var path = await GetPathGeometry(face, translated ? CompositeGlyph : PolygonGlyph, FloorUnitsPerEm * scale, 0);
+        await Assert.That(path.Figures.Count).IsEqualTo(1);
+        var figure = path.Figures[0];
+        await Assert.That(figure.Segments.Count).IsEqualTo(CurveAndLineSegmentCount);
+        var curve = await Assert.That(figure.Segments[0]).IsTypeOf<BezierSegment>();
+        var line = await Assert.That(figure.Segments[1]).IsTypeOf<LineSegment>();
+
+        const double roundedControl = 1.9999998807907104;
+        const int integralControl = 4;
+        await AssertPointBits(figure.StartPoint, new(offset * scale, 0));
+        await AssertPointBits(curve!.Point1, new((translated ? -integralControl : roundedControl) * scale, 0));
+        await AssertPointBits(curve.Point2, new((translated ? -roundedControl : integralControl) * scale, 0));
+        await AssertPointBits(curve.Point3, new((curveEnd + offset) * scale, 0));
+        await AssertPointBits(line!.Point, new((curveEnd + offset) * scale, -lineHeight * scale));
+    }
+
+    /// <summary>Cubic controls preserve the smallest signed nonzero floats at the minimum normal scale.</summary>
+    /// <param name="direction">The sign of the two cubic control coordinates.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(-1)]
+    [Arguments(1)]
+    public async Task GetGlyphOutlinePreservesSubnormalCubicControls(int direction)
+    {
+        const short extent = 2;
+        const ushort wordOffsets = 3;
+        var end = direction * extent;
+        ControlledTrueTypeFont.FontPoint[] points = [new(end, -end, true), new(-direction, direction, false), new(end, -end, true), new(-end, end, true)];
+        var glyphs = new Dictionary<int, ControlledTrueTypeFont.CompositeGlyph>
+        {
+            [CompositeGlyph] = new(new(-extent, -extent, extent, extent), [new(wordOffsets, PolygonGlyph, 0, 0, [])]),
+        };
+        var bearings = new Dictionary<int, short> { [CompositeGlyph] = -extent };
+        var bytes = ControlledTrueTypeFont.CreateComposite(new(glyphs, Units: FloorUnitsPerEm, LeafBearing: -extent, Identity: Guid.NewGuid().ToString("N"), LeafPoints: points, Bearings: bearings));
+        var face = new GlyphTypeface(new GlyphTypefaceContractTests.FontFixture(bytes).Uri);
+        var scale = Math.ScaleB(1, MinimumScaleExponent);
+        var path = await GetPathGeometry(face, CompositeGlyph, FloorUnitsPerEm * scale, 0);
+        await Assert.That(path.Figures.Count).IsEqualTo(1);
+        var figure = path.Figures[0];
+        await Assert.That(figure.Segments.Count).IsEqualTo(CurveAndLineSegmentCount);
+        var curve = await Assert.That(figure.Segments[0]).IsTypeOf<BezierSegment>();
+        var line = await Assert.That(figure.Segments[1]).IsTypeOf<LineSegment>();
+
+        var endpoint = end * scale;
+        var control = direction * (double)float.Epsilon;
+        await AssertPointBits(figure.StartPoint, new(endpoint, endpoint));
+        await AssertPointBits(curve!.Point1, new(control, control));
+        await AssertPointBits(curve.Point2, new(control, control));
+        await AssertPointBits(curve.Point3, new(endpoint, endpoint));
+        await AssertPointBits(line!.Point, new(-endpoint, -endpoint));
     }
 
     /// <summary>Empty and out-of-range glyphs in the default fixture produce fresh mutable empty paths.</summary>
@@ -237,6 +325,16 @@ public sealed class GlyphTypefaceOutlineContractTests
         await Assert.That(lines.Points.Count).IsEqualTo(LinePointCount);
         await Assert.That(lines.Points[0]).IsEqualTo(new(PolygonRight - PolygonOrigin, 0));
         await Assert.That(lines.Points[1]).IsEqualTo(new(0, PolygonTop));
+    }
+
+    /// <summary>Checks the exact stored coordinates, including the signs of zeros.</summary>
+    /// <param name="actual">The point stored in the outline.</param>
+    /// <param name="expected">The native point.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    private static async Task AssertPointBits(Point actual, Point expected)
+    {
+        await Assert.That(BitConverter.DoubleToInt64Bits(actual.X)).IsEqualTo(BitConverter.DoubleToInt64Bits(expected.X));
+        await Assert.That(BitConverter.DoubleToInt64Bits(actual.Y)).IsEqualTo(BitConverter.DoubleToInt64Bits(expected.Y));
     }
 
     /// <summary>Checks the concrete geometry and metadata exposed by the public method.</summary>

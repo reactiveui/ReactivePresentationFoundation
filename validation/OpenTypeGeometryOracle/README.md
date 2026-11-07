@@ -9,7 +9,8 @@ values outside this verified range fail with `NotSupportedException` before outp
 For composites this restriction applies to every cached intermediate glyph,
 every matrix product, transformed point, attachment translation and final origin-corrected root, so an overflowing
 child cannot escape validation by returning in range in a parent.
-It produces frozen, closed, filled figures with nonzero winding; singleton contours
+It produces frozen, closed, filled figures with nonzero winding and emits positive
+zero for zero-valued glyph coordinates; singleton contours
 are omitted, matching the native observation. Two-point contours are retained. Explicit raw
 glyph budgets also bound intermediate storage and output. The five-argument reader
 accepts independent raw decoding and expansion limits. Expansion budgets charge
