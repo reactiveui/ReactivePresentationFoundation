@@ -207,6 +207,10 @@ executable. Of these, 274 are `IL3050` diagnostics attributed to generated regis
 `Enum.GetValues(Type)`; schema and collection-view reflection paths also remain. Managed build caches were retained, but
 the smoke target forced native analysis to rerun. This count is not directly comparable to the opt-in snapshots above.
 
+In a Windows WPF 10.0.13 probe, selecting two alphabetically displayed folders in reverse returned them in displayed
+order, and clearing a single selection retained its name. The GTK X11 and headless Wayland native tests cover those corresponding cases;
+other sorting and selection transitions remain unverified.
+
 GTK recent-item activation remains incomplete for paths whose URIs contain escapes: the GTK bookmark placeholder can
 produce a corrupted argument when GIO parses the expanded command. A native Linux probe also shows that embedding the
 literal URI produces a second argument when a launcher supplies the file, so that alternative is not a general fix.
