@@ -400,8 +400,11 @@ and before accessory delivery; captured callback failures are checked at each bo
 Native AOT tests exercise these transitions, and the macOS platform target cross-compiles. A thread-local scope also
 checks sheet completion, owner closure, shutdown and callback failures before each native event, including drains
 entered indirectly through application window polling. Nested dialog scopes temporarily replace and then restore the
-outer condition. Portable tests cover stopping within a simulated event batch and scope restoration; native AppKit
-event ordering and an event already being dispatched remain unverified.
+outer condition. The guard applies at the event and dispatcher-frame depth where it was installed, allowing an
+independent nested loop to process events before the outer drain resumes. The RPF-specific
+`PresentationRuntime.DispatcherFrameDepth` exposes that nesting to native hosts. Portable tests cover stopping within
+a simulated event batch, nested loops and scope restoration; native AppKit event ordering and an event already being
+dispatched remain unverified.
 
 Cocoa processes at most 64 queued AppKit events per pump call so continuous native input cannot by itself prevent a return to managed dialog checks. Individual event handlers can still take arbitrarily long, and event ordering, input floods, popup modality and modifier-state reconciliation require native macOS verification.
 

@@ -36,6 +36,123 @@ public sealed class BoundedNativeEventPumpTests
         await Assert.That(processed).IsEqualTo(TwoEvents);
     }
 
+    /// <summary>A nested event loop remains usable when its enclosing dialog completes during a callback.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task NestedDrainCanRunAfterOuterDialogStops()
+    {
+        const int Limit = 64;
+        var stopped = false;
+        var outerCalls = 0;
+        var innerCalls = 0;
+        bool Inner()
+        {
+            innerCalls++;
+            return true;
+        }
+
+        bool Outer()
+        {
+            outerCalls++;
+            stopped = true;
+            BoundedNativeEventPump.Drain(Inner, 1);
+            return true;
+        }
+
+        using (BoundedNativeEventPump.EnterStopScope(() => stopped))
+        {
+            BoundedNativeEventPump.Drain(Outer, Limit);
+        }
+
+        await Assert.That(outerCalls).IsEqualTo(1);
+        await Assert.That(innerCalls).IsEqualTo(1);
+    }
+
+    /// <summary>A dialog opened inside an event still controls its own nested drain.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task NestedDialogScopeControlsNestedDrain()
+    {
+        var innerCalls = 0;
+        bool Inner()
+        {
+            innerCalls++;
+            return true;
+        }
+
+        static bool Outer(Func<bool> processInner)
+        {
+            using var inner = BoundedNativeEventPump.EnterStopScope(static () => true);
+            BoundedNativeEventPump.Drain(processInner, 1);
+            return false;
+        }
+
+        using (BoundedNativeEventPump.EnterStopScope(static () => false))
+        {
+            BoundedNativeEventPump.Drain(() => Outer(Inner), 1);
+        }
+
+        await Assert.That(innerCalls).IsEqualTo(0);
+    }
+
+    /// <summary>A nested dispatcher frame may process input until control returns to the stopped outer frame.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task NestedDispatcherFrameDoesNotInheritStoppedGuard()
+    {
+        var frameDepth = 0;
+        var processed = 0;
+        bool Process()
+        {
+            processed++;
+            return true;
+        }
+
+        using (BoundedNativeEventPump.EnterStopScope(static () => true, () => frameDepth))
+        {
+            frameDepth++;
+            BoundedNativeEventPump.Drain(Process, 1);
+            frameDepth--;
+            BoundedNativeEventPump.Drain(Process, 1);
+        }
+
+        await Assert.That(processed).IsEqualTo(1);
+    }
+
+    /// <summary>An escaping event exception does not disable the outer stop condition.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task EventFailureRestoresDispatchDepth()
+    {
+        var expected = new InvalidOperationException("event failure");
+        var stopped = false;
+        var processed = 0;
+        Exception? observed = null;
+        bool Process()
+        {
+            processed++;
+            return true;
+        }
+
+        using (BoundedNativeEventPump.EnterStopScope(() => stopped))
+        {
+            try
+            {
+                BoundedNativeEventPump.Drain(() => throw expected, 1);
+            }
+            catch (InvalidOperationException exception)
+            {
+                observed = exception;
+            }
+
+            stopped = true;
+            BoundedNativeEventPump.Drain(Process, 1);
+        }
+
+        await Assert.That(observed).IsSameReferenceAs(expected);
+        await Assert.That(processed).IsEqualTo(0);
+    }
+
     /// <summary>A nested dialog temporarily replaces the outer stop condition and restores it afterward.</summary>
     /// <returns>The assertion task.</returns>
     [Test]

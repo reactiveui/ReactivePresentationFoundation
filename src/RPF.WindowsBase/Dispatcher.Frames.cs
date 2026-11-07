@@ -15,6 +15,16 @@ public sealed partial class Dispatcher
     /// <summary>Stores the monitor used only when a frame must wait for work.</summary>
     private object? _frameWakeGate;
 
+    /// <summary>Gets the current owner-thread dispatcher frame nesting depth.</summary>
+    internal int FrameDepth
+    {
+        get
+        {
+            VerifyAccess();
+            return _frameDepth;
+        }
+    }
+
     /// <summary>Gets whether cooperative frames should stop.</summary>
     internal bool ShouldExitFrame => Volatile.Read(ref _exitAllFrames) || HasShutdownStarted;
 

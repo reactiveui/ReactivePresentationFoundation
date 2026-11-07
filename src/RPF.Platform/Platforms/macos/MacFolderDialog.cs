@@ -214,7 +214,9 @@ internal static class MacFolderDialog
     /// <param name="ownerClosed">Signals committed owner closure.</param>
     private static void PumpStartup(CancellationToken ownerClosed)
     {
-        using var scope = BoundedNativeEventPump.EnterStopScope(() => ownerClosed.IsCancellationRequested || Dispatcher.CurrentDispatcher.HasShutdownStarted);
+        using var scope = BoundedNativeEventPump.EnterStopScope(
+            () => ownerClosed.IsCancellationRequested || Dispatcher.CurrentDispatcher.HasShutdownStarted,
+            static () => PresentationRuntime.DispatcherFrameDepth);
         PresentationRuntime.PumpApplicationWindows();
         if (ownerClosed.IsCancellationRequested || Dispatcher.CurrentDispatcher.HasShutdownStarted)
         {
@@ -338,7 +340,7 @@ internal static class MacFolderDialog
             static () => MacWindow.PumpEvents());
         void PumpSheetWork()
         {
-            using var scope = BoundedNativeEventPump.EnterStopScope(ShouldStop);
+            using var scope = BoundedNativeEventPump.EnterStopScope(ShouldStop, static () => PresentationRuntime.DispatcherFrameDepth);
             work.Run();
         }
 
