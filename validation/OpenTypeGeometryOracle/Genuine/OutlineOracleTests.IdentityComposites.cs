@@ -42,20 +42,35 @@ public sealed partial class OutlineOracleTests
         }
     }
 
-    /// <summary>Pins native handling of absent and zero-header empty components in every position.</summary>
+    /// <summary>Checks that a present zero-contour component clears both outlines in every position.</summary>
     /// <param name="position">The empty component position.</param>
-    /// <param name="header">Whether the empty component has a zero-contour header.</param>
+    /// <param name="renderingEmSize">The em size, including a finite size that would overflow a sibling's coordinates.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    [Arguments(0, false)]
-    [Arguments(1, false)]
-    [Arguments(2, false)]
-    [Arguments(0, true)]
-    [Arguments(1, true)]
-    [Arguments(2, true)]
-    public async Task EmptyComponentClearsNativeComposite(int position, bool header)
+    [Arguments(0, (double)UnitsPerEm)]
+    [Arguments(1, (double)UnitsPerEm)]
+    [Arguments(2, (double)UnitsPerEm)]
+    [Arguments(2, (double)float.MaxValue)]
+    public async Task PresentZeroContourComponentClearsComposite(int position, double renderingEmSize)
     {
-        var fixture = EmptyIdentityCase(position) with { Identity = Guid.NewGuid().ToString("N"), EmptyGlyphHasHeader = header };
+        var fixture = EmptyIdentityCase(position) with { Identity = Guid.NewGuid().ToString("N"), EmptyGlyphHasHeader = true };
+        var font = new FixtureFont(CreateComposite(fixture));
+        var native = PathGeometry.CreateFromGeometry(font.Face.GetGlyphOutline(0x03, renderingEmSize, 0));
+        var managed = PathGeometry.CreateFromGeometry(OpenTypeGlyphGeometry.Read(font.Bytes, 0x03, renderingEmSize, new(0x10, 0x1000, 0x1000, 0, 0x10)));
+        await Assert.That(native.Figures.Count).IsEqualTo(0);
+        await Assert.That(managed.Figures.Count).IsEqualTo(native.Figures.Count);
+    }
+
+    /// <summary>Pins native clearing and the managed rejection for components with absent glyph data.</summary>
+    /// <param name="position">The absent component position.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(0)]
+    [Arguments(1)]
+    [Arguments(2)]
+    public async Task AbsentComponentClearsNativeCompositeAndIsRejectedByManagedAdapter(int position)
+    {
+        var fixture = EmptyIdentityCase(position) with { Identity = Guid.NewGuid().ToString("N") };
         var font = new FixtureFont(CreateComposite(fixture));
         var path = PathGeometry.CreateFromGeometry(font.Face.GetGlyphOutline(0x03, UnitsPerEm, 0));
         await Assert.That(path.Figures.Count).IsEqualTo(0);
@@ -183,7 +198,7 @@ public sealed partial class OutlineOracleTests
         }
     }
 
-    /// <summary>Checks an empty first component does not shift contour or ordinary point numbering.</summary>
+    /// <summary>Places an empty component among two visible contours.</summary>
     /// <param name="position">The empty component position.</param>
     /// <returns>The independently bounded empty-component fixture.</returns>
     private static CompositeFixture EmptyIdentityCase(int position)

@@ -9,6 +9,9 @@ internal static partial class OpenTypeGlyphGeometry
     /// <summary>The component metric-inheritance flag.</summary>
     private const ushort UseMyMetricsMask = 0x0200;
 
+    /// <summary>The flag that selects XY offsets instead of point attachments.</summary>
+    private const ushort XyArgumentsMask = 0x0002;
+
     /// <summary>The mutually exclusive component-offset flags.</summary>
     private const ushort BothOffsetFlags = 0x1800;
 
@@ -23,21 +26,32 @@ internal static partial class OpenTypeGlyphGeometry
 
     /// <summary>Rejects unsupported components before assembling flattened points.</summary>
     /// <param name="graph">The independently bounded reachable glyph graph.</param>
-    private static void ValidateGraph(OpenTypeGlyphGraph graph)
+    /// <returns>Whether a present zero-contour leaf clears the requested composite outline.</returns>
+    private static bool ValidateGraph(OpenTypeGlyphGraph graph)
     {
         var compound = graph.Glyphs[graph.RootGlyphId].ContourCount < 0;
+        var clearsOutline = false;
+        var hasPointAttachment = false;
         foreach (var glyph in graph.Glyphs.Values)
         {
             if (compound && glyph.Components.Count == 0)
             {
-                ValidateComponentLeaf(glyph);
+                clearsOutline |= ValidateComponentLeaf(glyph);
             }
 
             foreach (var component in glyph.Components)
             {
                 ValidateComponent(component);
+                hasPointAttachment |= (component.Flags & XyArgumentsMask) == 0;
             }
         }
+
+        if (clearsOutline && hasPointAttachment)
+        {
+            throw new NotSupportedException("Composites with a zero-contour component and point attachments are outside the verified subset.");
+        }
+
+        return clearsOutline;
     }
 
     /// <summary>Restricts transforms to exact integer products with verified unscaled placement.</summary>
@@ -63,13 +77,19 @@ internal static partial class OpenTypeGlyphGeometry
         throw new NotSupportedException("Scaled offsets with nonidentity transforms require separately verified native magnitude and rounding policies.");
     }
 
-    /// <summary>Excludes native empty-component clearing and unverified singleton-component behavior.</summary>
+    /// <summary>Recognizes present zero-contour leaves and rejects absent or singleton leaves.</summary>
     /// <param name="glyph">The raw simple component leaf.</param>
-    private static void ValidateComponentLeaf(OpenTypeGlyphGraph.Glyph glyph)
+    /// <returns>Whether the leaf is a present zero-contour glyph.</returns>
+    private static bool ValidateComponentLeaf(OpenTypeGlyphGraph.Glyph glyph)
     {
+        if (glyph.ContourCount == 0 && glyph.Bounds is not null)
+        {
+            return true;
+        }
+
         if (glyph.Points.Count == 0)
         {
-            throw new NotSupportedException("Empty components can clear the native composite and are outside the verified subset.");
+            throw new NotSupportedException("Components without a glyph record are outside the verified composite subset.");
         }
 
         var first = 0;
@@ -82,6 +102,8 @@ internal static partial class OpenTypeGlyphGeometry
 
             first = end + 1;
         }
+
+        return false;
     }
 
     /// <summary>Checks the root origin correction for every raw/control/implied point before geometry allocation.</summary>

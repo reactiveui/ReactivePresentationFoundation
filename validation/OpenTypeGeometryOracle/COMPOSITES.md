@@ -104,8 +104,11 @@ The probes establish distinctions that the mathematical affine assembler does no
 - Numeric parent indices after the final real-point range expose component-buffer
   phantom state in these probes. They are not explained by a verified general root
   phantom model. Current-component point indices also differ from prior-parent indices.
-- An absent or zero-contour component clears the entire native composite in first,
-  middle or last position. Six dedicated tests pin this; production rejects the domain.
+- A present zero-contour component clears the entire native composite in the tested
+  positions and nested combinations. The bounded adapter supports this when every
+  component uses XY placement, while still validating the whole graph and its limits.
+  An absent glyph record behaves differently in point numbering and can depend on
+  the font's maxp limits; the adapter continues to reject that composite domain.
 
 These are empirical observations, not an exhaustive native scaler specification.
 Remaining work includes fractional-transform arithmetic at every stage, generalized

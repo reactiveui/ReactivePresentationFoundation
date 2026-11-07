@@ -30,8 +30,10 @@ Composites support exact integer coefficients (-2, -1, 0, 1) in every SFNT trans
 layout, signed byte/word integer XY offsets and byte/word ordinary real-point attachments to
 previously appended parent points. Default, scaled and unscaled offsets are
 equivalent for identity matrices; integer rounding flags do not change placement.
-Fractional matrices, nonidentity matrices with the scaled-offset flag, empty and
-singleton-contour components, metric inheritance, conflicting flags and nonordinary
+Present zero-contour components clear the result when all component placements use
+XY offsets; the graph and expansion limits are still validated. Absent glyph records,
+singleton-contour components, fractional matrices, nonidentity matrices with the
+scaled-offset flag, metric inheritance, conflicting flags and nonordinary
 attachments fail explicitly. The nonidentity scaled flag remains rejected even on
 point attachments, where the specification ignores it, as an explicit unverified combination.
 See [composite oracle evidence](COMPOSITES.md) for supported and unresolved policies.
@@ -44,7 +46,7 @@ contour assembler. Instructions, variation instances, phantom points, simulation
 font discovery and public `GlyphTypeface` behavior remain outside this adapter.
 
 Nonpositive/nonfinite rendering sizes, sizes that overflow a float, and sizes
-whose float em scale is zero are rejected. A scaled coordinate that overflows a
+whose float em scale is zero are rejected. A drawn scaled coordinate that overflows a
 float is rejected. These are explicit bounded-adapter restrictions: genuine WPF
 returns empty geometry for some nonfinite/oversized sizes. They are not public
 WPF argument-parity claims.

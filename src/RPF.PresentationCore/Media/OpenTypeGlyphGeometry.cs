@@ -12,7 +12,10 @@ namespace System.Windows.Media;
 /// Quadratic conversion uses empirically verified native float weights after exact
 /// design-space implied-point construction. Composite support is restricted to integer
 /// matrices, unscaled/default integer offsets and ordinary real-point attachments.
-/// Empty/singleton component contours, inherited metrics, phantom points, fractional
+/// A present zero-contour component anywhere in a composite clears the entire outline
+/// after validation when all components use XY offsets. Composites combining a present
+/// zero-contour component and point attachments are rejected. Components with no glyph
+/// record, singleton component contours, inherited metrics, phantom points, fractional
 /// transforms and scaled offsets with nonidentity matrices are rejected. Every product,
 /// transformed point and translated point must remain in the selected signed-word domain.
 /// Instructions, variations and style simulations are not applied. This is not the
@@ -26,7 +29,7 @@ internal static partial class OpenTypeGlyphGeometry
     /// <summary>The complementary float control weight, which differs from rounded two divided by three.</summary>
     private const float CubicComplement = 1F - CubicThird;
 
-    /// <summary>Creates geometry from one validated simple glyph in a standalone font.</summary>
+    /// <summary>Creates geometry from one validated glyph in a standalone font.</summary>
     /// <param name="data">The complete standalone TrueType SFNT, including horizontal metrics and Unicode cmap.</param>
     /// <param name="glyphId">The glyph index.</param>
     /// <param name="renderingEmSize">The positive finite rendering size representable as a nonzero finite float scale.</param>
@@ -66,12 +69,13 @@ internal static partial class OpenTypeGlyphGeometry
         var graph = OpenTypeGlyphGraph.Read(data, glyphId, limits);
         var glyph = graph.Glyphs[graph.RootGlyphId];
         var origin = (glyph.Bounds?.XMin ?? 0) - metrics.GetLeftSideBearing(glyphId);
-        ValidateGraph(graph);
+        var clearsOutline = ValidateGraph(graph);
         var outline = OpenTypeGlyphOutline.CreateWithSignedWordRange(graph, expansionLimits);
         ValidateRootRange(outline, origin);
         var geometry = new StreamGeometry { FillRule = FillRule.Nonzero };
-        using (var context = geometry.Open())
+        if (!clearsOutline)
         {
+            using var context = geometry.Open();
             WriteContours(context, outline, origin, scale);
         }
 

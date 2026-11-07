@@ -615,7 +615,7 @@ Missing types: 53. Missing members (including on missing types): 983.
 - `System.Windows.Media.Fonts` (class) - 8 members
 - `System.Windows.Media.GlyphRun` (class) - 26 members
 - `System.Windows.Media.GlyphRunDrawing` (class) - 9 members
-- `System.Windows.Media.GlyphTypeface` (class) - 47 members (partial: initialization, font streams, face traits, symbol classification, embedding rights, localized family, face, version and informational names, version numbers, line, letter-height and decoration metrics, character maps, glyph counts, horizontal and vertical metrics, and bounded glyph outlines support a subset of standalone fonts; outline size extremes and composite transforms, names for user-dependent locales, variable-font named instances, symbol-only loading, CFF glyph-derived metrics, simulations, collections, other font sources and remaining members are incomplete)
+- `System.Windows.Media.GlyphTypeface` (class) - 47 members (partial: initialization, font streams, face traits, symbol classification, embedding rights, localized family, face, version and informational names, version numbers, line, letter-height and decoration metrics, character maps, glyph counts, horizontal and vertical metrics, and bounded glyph outlines support a subset of standalone fonts, including XY-positioned composites cleared by present zero-contour components; outline size extremes and composite transforms, names for user-dependent locales, variable-font named instances, symbol-only loading, CFF glyph-derived metrics, simulations, collections, other font sources and remaining members are incomplete)
 
 ### System.Windows.Media.Imaging
 - `System.Windows.Media.Imaging.BitmapCodecInfo` (class) - 13 members

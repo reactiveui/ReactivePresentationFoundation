@@ -17,7 +17,17 @@ internal static partial class ControlledTrueTypeFont
         var font = Create(unitsPerEm: fixture.Units, bearing: fixture.LeafBearing, curve: new(fixture.Identity, null, null, fixture.LeafPoints));
         var tables = CopyFixtureTables(font);
         var glyphs = CopyFixtureGlyphs(tables);
-        if (fixture.EmptyGlyphHasHeader)
+        if (fixture.EmptyGlyphInstructions is { } instructions)
+        {
+            const int instructionLengthOffset = 10;
+            const int instructionDataOffset = instructionLengthOffset + WordSize;
+            var emptyGlyph = new byte[instructionDataOffset + instructions.Length];
+            U16(emptyGlyph, instructionLengthOffset, instructions.Length);
+            instructions.CopyTo(emptyGlyph.AsSpan(instructionDataOffset));
+            glyphs[0x05] = emptyGlyph;
+            U16(tables[0x6D617870], 0x1A, instructions.Length);
+        }
+        else if (fixture.EmptyGlyphHasHeader)
         {
             glyphs[0x05] = Convert.FromHexString("00000000000000000000");
         }
@@ -334,6 +344,9 @@ internal static partial class ControlledTrueTypeFont
     {
         /// <summary>Gets whether the empty component uses a zero-contour header instead of an absent loca interval.</summary>
         internal bool EmptyGlyphHasHeader { get; init; }
+
+        /// <summary>Gets optional instructions for a present zero-contour glyph.</summary>
+        internal byte[]? EmptyGlyphInstructions { get; init; }
     }
 
     /// <summary>Stores independently declared raw composite bounds and components.</summary>
