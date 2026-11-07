@@ -238,7 +238,7 @@ internal static class MacFolderDialog
         var window = alert.Window;
         var pump = new FolderDialogModalPump(
             () => application.ModalWindow?.Handle == window.Handle,
-            static () => PresentationRuntime.PumpNativeModalDispatcher(ModalOperationBurst),
+            () => PresentationRuntime.PumpNativeModalDispatcher(ModalOperationBurst, ownerClosed),
             application.AbortModal,
             ownerClosed,
             static () => Dispatcher.CurrentDispatcher.HasShutdownStarted);
@@ -360,7 +360,7 @@ internal static class MacFolderDialog
         var application = NSApplication.SharedApplication;
         var work = new FolderDialogModalPanelWork(
             accessory.ThrowIfFailed,
-            static () => PresentationRuntime.PumpNativeModalDispatcher(ModalOperationBurst),
+            () => PresentationRuntime.PumpNativeModalDispatcher(ModalOperationBurst, ownerClosed),
             accessory.PumpRootProbe,
             ownerClosed,
             static () => Dispatcher.CurrentDispatcher.HasShutdownStarted);

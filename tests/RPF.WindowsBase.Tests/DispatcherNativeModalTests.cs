@@ -15,6 +15,52 @@ public sealed class DispatcherNativeModalTests
     /// <summary>Bounds isolated dispatcher ownership setup.</summary>
     private static readonly TimeSpan OwnerTimeout = TimeSpan.FromSeconds(5);
 
+    /// <summary>Owner closure ends the current slice before another queued operation starts.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task CancellationStopsNativeModalSliceBetweenOperations()
+    {
+        var dispatcher = new Dispatcher();
+        using var cancellation = new CancellationTokenSource();
+        var calls = 0;
+        _ = dispatcher.BeginInvoke(() =>
+        {
+            calls++;
+            _ = cancellation.CancelAsync();
+        });
+        var pending = dispatcher.BeginInvoke(() => calls++);
+
+        dispatcher.PumpNativeModalSlice(TwoOperationBudget, cancellation.Token);
+        var afterCancelledSlice = calls;
+        var statusAfterSlice = pending.Status;
+        dispatcher.PumpNativeModalSlice(SingleOperationBudget);
+        dispatcher.InvokeShutdown();
+
+        await Assert.That(afterCancelledSlice).IsEqualTo(1);
+        await Assert.That(statusAfterSlice).IsEqualTo(DispatcherOperationStatus.Pending);
+        await Assert.That(calls).IsEqualTo(TwoOperationBudget);
+    }
+
+    /// <summary>An already closed owner does not consume queued dispatcher work.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task CancellationBeforeNativeModalSliceLeavesWorkPending()
+    {
+        var dispatcher = new Dispatcher();
+        using var cancellation = new CancellationTokenSource();
+        _ = cancellation.CancelAsync();
+        var calls = 0;
+        var pending = dispatcher.BeginInvoke(() => calls++);
+
+        dispatcher.PumpNativeModalSlice(SingleOperationBudget, cancellation.Token);
+        var statusAfterSlice = pending.Status;
+        dispatcher.PumpNativeModalSlice(SingleOperationBudget);
+        dispatcher.InvokeShutdown();
+
+        await Assert.That(statusAfterSlice).IsEqualTo(DispatcherOperationStatus.Pending);
+        await Assert.That(calls).IsEqualTo(1);
+    }
+
     /// <summary>Returns after the requested budget even when callbacks keep the queue nonempty.</summary>
     /// <returns>A task representing the asynchronous test.</returns>
     [Test]

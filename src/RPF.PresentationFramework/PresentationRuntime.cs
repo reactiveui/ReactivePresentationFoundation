@@ -49,6 +49,13 @@ public static class PresentationRuntime
     public static void PumpNativeModalDispatcher(int maxOperations) =>
         System.Windows.Threading.Dispatcher.CurrentDispatcher.PumpNativeModalSlice(maxOperations);
 
+    /// <summary>Processes dispatcher work until the native modal owner closes or the operation limit is reached.</summary>
+    /// <param name="maxOperations">The maximum number of dispatcher operations to execute.</param>
+    /// <param name="stopToken">Signals that no further operations should be started in this slice.</param>
+    /// <remarks>Call on the dialog's dispatcher thread. An operation already executing is allowed to finish.</remarks>
+    public static void PumpNativeModalDispatcher(int maxOperations, CancellationToken stopToken) =>
+        System.Windows.Threading.Dispatcher.CurrentDispatcher.PumpNativeModalSlice(maxOperations, stopToken);
+
     /// <summary>Publishes a completed application on its owner thread before resources and pages are initialized.</summary>
     /// <param name="application">The application whose constructor has completed.</param>
     public static void ActivateApplication(Application application)
