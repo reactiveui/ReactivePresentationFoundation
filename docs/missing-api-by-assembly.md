@@ -467,7 +467,7 @@ invalid-selection recovery path, not the link-disappearance race itself.
 
 WPF 10.0.13 resolves the default directory, initial directory and custom places in `PrepareDialog` before calling
 the native dialog's `Show`; see the [pinned WPF source](https://github.com/dotnet/wpf/blob/v10.0.13/src/Microsoft.DotNet.Wpf/src/PresentationFramework/Microsoft/Win32/CommonItemDialog.cs).
-GTK starts custom-place preparation only after successful initial hints and stops when a collection callback closes the dialog; the root probe can still run concurrently and custom places are snapshotted before per-item resolution; GTK and Cocoa now resolve default and initial hints in that order, while retaining initial, remembered and default
+GTK starts custom-place preparation only after successful initial hints and stops when a collection callback closes the dialog; the root probe now completes between initial hints and custom places while a cancellable chooser pumps the dispatcher, and custom places are snapshotted before per-item resolution; GTK and Cocoa now resolve default and initial hints in that order, while retaining initial, remembered and default
 selection precedence. Portable Windows and Linux tests and a focused Linux Native AOT fixture cover preparation,
 failure ordering and cancellation; native GTK X11 and headless Wayland tests confirm that a valid initial folder wins
 over a valid default. Shell-specific path error mapping remains different. GTK presents a

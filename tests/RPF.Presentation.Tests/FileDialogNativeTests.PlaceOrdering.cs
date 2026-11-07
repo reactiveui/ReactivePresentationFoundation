@@ -21,9 +21,13 @@ public sealed partial class FileDialogNativeTests
         var failure = ExerciseHintFailureBeforePlaces(root);
         var closed = ExerciseCloseDuringPlaceCount(root);
         await Assert.That(ordered.EarlyCalls).IsEqualTo(0);
+        await Assert.That(ordered.EarlyRootCalls).IsEqualTo(0);
+        await Assert.That(ordered.RootCalls).IsEqualTo(1);
         await Assert.That(ordered.PlaceCalls).IsEqualTo(1);
         await Assert.That(ordered.WorkerFinished).IsTrue();
         await Assert.That(cancelled.EarlyCalls).IsEqualTo(0);
+        await Assert.That(cancelled.EarlyRootCalls).IsEqualTo(0);
+        await Assert.That(cancelled.RootCalls).IsEqualTo(0);
         await Assert.That(cancelled.PlaceCalls).IsEqualTo(0);
         await Assert.That(cancelled.WorkerFinished).IsTrue();
         await Assert.That(failure.Observed).IsSameReferenceAs(failure.Expected);
@@ -32,19 +36,86 @@ public sealed partial class FileDialogNativeTests
         await Assert.That(closed.CountReads).IsEqualTo(1);
         await Assert.That(closed.Enumerations).IsEqualTo(0);
         await Assert.That(closed.PlaceCalls).IsEqualTo(0);
+        await VerifyRootOrdering(root);
+    }
+
+    /// <summary>Checks failure precedence for the three startup stages.</summary>
+    /// <param name="root">A valid root and initial folder.</param>
+    /// <returns>The assertion task.</returns>
+    private static async Task VerifyRootOrdering(string root)
+    {
+        var hint = ExerciseStartupFailure(root, failHint: true);
+        var rootFailure = ExerciseStartupFailure(root, failHint: false);
+        await Assert.That(hint.Observed).IsSameReferenceAs(hint.Expected);
+        await Assert.That(hint.RootCalls).IsEqualTo(0);
+        await Assert.That(hint.PlaceReads).IsEqualTo(0);
+        await Assert.That(rootFailure.Observed).IsSameReferenceAs(rootFailure.Expected);
+        await Assert.That(rootFailure.RootCalls).IsEqualTo(1);
+        await Assert.That(rootFailure.PlaceReads).IsEqualTo(0);
+    }
+
+    /// <summary>Fails a startup stage before the following one can run.</summary>
+    /// <param name="root">The existing root and initial folder.</param>
+    /// <param name="failHint">Whether the initial hint should fail before the root.</param>
+    /// <returns>The observed failure and later-stage activity.</returns>
+    private static (Exception? Observed, Exception Expected, int RootCalls, int PlaceReads) ExerciseStartupFailure(string root, bool failHint)
+    {
+        var expected = new InvalidOperationException("startup stage failed");
+        var calls = 0;
+        var places = new ThrowingStartupPlaces();
+        var model = new OpenFolderDialog { InitialDirectory = root, RootDirectory = root, AddToRecent = false, CustomPlaces = places };
+        Func<string, string?> hint = path => failHint ? throw expected : path;
+        bool RootExists(string path)
+        {
+            _ = path;
+            _ = Interlocked.Increment(ref calls);
+            throw expected;
+        }
+
+        Func<string, bool> rootExists = RootExists;
+        Exception? observed = null;
+        using var backend = (IDisposable)Activator.CreateInstance(Backend, BindingFlags.Instance | BindingFlags.NonPublic, null, [model, rootExists, hint, null], null)!;
+        try
+        {
+            _ = InvokeBackend(backend, "Show");
+        }
+        catch (TargetInvocationException exception)
+        {
+            observed = exception.InnerException;
+        }
+        catch (Exception exception)
+        {
+            observed = exception;
+        }
+
+        return (observed, expected, Volatile.Read(ref calls), places.CountReads);
     }
 
     /// <summary>Holds the initial hint and observes whether shortcut work starts before it completes.</summary>
     /// <param name="root">The initial folder and shortcut.</param>
     /// <param name="cancelWhileBlocked">Whether to cancel before releasing the hint.</param>
     /// <returns>The worker ordering and completion observations.</returns>
-    private static (int EarlyCalls, int PlaceCalls, bool WorkerFinished) ExerciseHintBeforePlaces(string root, bool cancelWhileBlocked)
+    private static (int EarlyCalls, int PlaceCalls, int EarlyRootCalls, int RootCalls, bool WorkerFinished) ExerciseHintBeforePlaces(string root, bool cancelWhileBlocked)
     {
         var gate = new InitialHintGate(Environment.CurrentManagedThreadId);
-        var model = new OpenFolderDialog { InitialDirectory = root, FolderName = InitialHintName, AddToRecent = false };
+        var model = new OpenFolderDialog { InitialDirectory = root, RootDirectory = root, FolderName = InitialHintName, AddToRecent = false };
         model.CustomPlaces.Add(new(root));
         var earlyCalls = 0;
         var placeCalls = 0;
+        var earlyRootCalls = 0;
+        var rootCalls = 0;
+        bool RootExists(string path)
+        {
+            _ = path;
+            _ = Interlocked.Increment(ref rootCalls);
+            if (gate.Finished)
+            {
+                return true;
+            }
+
+            _ = Interlocked.Increment(ref earlyRootCalls);
+            return true;
+        }
         string? ResolvePlace(Guid knownFolder, string? path)
         {
             _ = knownFolder;
@@ -58,8 +129,9 @@ public sealed partial class FileDialogNativeTests
         }
 
         Func<string, string?> hintResolver = gate.Resolve;
+        Func<string, bool> rootExists = RootExists;
         Func<Guid, string?, string?> placeResolver = ResolvePlace;
-        using var backend = (IDisposable)Activator.CreateInstance(Backend, BindingFlags.Instance | BindingFlags.NonPublic, null, [model, null, hintResolver, null, placeResolver, null], null)!;
+        using var backend = (IDisposable)Activator.CreateInstance(Backend, BindingFlags.Instance | BindingFlags.NonPublic, null, [model, rootExists, hintResolver, null, placeResolver, null], null)!;
         var state = new InitialHintObservation(root, gate, backend, cancelWhileBlocked, disposeWhileBlocked: false);
         var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(TickMilliseconds) };
         timer.Tick += state.Tick;
@@ -69,7 +141,7 @@ public sealed partial class FileDialogNativeTests
             _ = Drive(() => (bool)InvokeBackend(backend, "Show")!, state.Step);
             gate.Release();
             var finished = gate.WaitForFinish();
-            return (Volatile.Read(ref earlyCalls), Volatile.Read(ref placeCalls), finished);
+            return (Volatile.Read(ref earlyCalls), Volatile.Read(ref placeCalls), Volatile.Read(ref earlyRootCalls), Volatile.Read(ref rootCalls), finished);
         }
         finally
         {
