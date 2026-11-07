@@ -19,12 +19,12 @@ namespace System.Windows.Media;
 /// accompany symbol maps and Unicode platform 0 BMP records in encodings 0 through 3.
 /// Full-repertoire formats 12 and 13 take precedence; ties use the first record.
 /// Format 13 includes direct mappings for surrogate code points. Other mixed directories remain incomplete.
-/// TrueType collection validation covers the header and table ranges for the selected face.
+/// Font collection validation covers the header and table ranges for the selected face.
 /// Error behavior for malformed collections is partially verified.
-/// Standalone name-keyed CFF1 faces with a 1000-unit em, default font matrix, zero paint type
+/// Name-keyed CFF1 faces with a 1000-unit em, default font matrix, zero paint type
 /// and zero stroke width support bounded unhinted Type 2 paths and charstring-derived metrics.
 /// CFF1 metric and geometry requests reject unsupported profiles or charstring operators.
-/// CFF2, CFF collection faces, style simulations, additional font sources and other WPF members remain incomplete.
+/// CFF2, other CFF collection profiles, style simulations, additional font sources and other WPF members remain incomplete.
 /// </remarks>
 [SuppressMessage("Design", "RCS1225:Make class sealed", Justification = "WPF exposes GlyphTypeface as a nonsealed class.")]
 public class GlyphTypeface : ISupportInitialize

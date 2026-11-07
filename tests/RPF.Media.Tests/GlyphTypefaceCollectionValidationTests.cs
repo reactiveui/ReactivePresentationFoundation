@@ -8,7 +8,7 @@ using RPF.FontOracle;
 
 namespace RPF.Media.Tests;
 
-/// <summary>Checks malformed TrueType collections are rejected before font-table readers use their offsets.</summary>
+/// <summary>Checks malformed and unsupported collection faces and table directories.</summary>
 public sealed class GlyphTypefaceCollectionValidationTests
 {
     /// <summary>Rejects malformed collection header fields and selected face offsets.</summary>
@@ -74,18 +74,71 @@ public sealed class GlyphTypefaceCollectionValidationTests
         await Assert.That(error.ActualValue).IsEqualTo((object)1U);
     }
 
-    /// <summary>Rejects a CFF face selected from an otherwise recognizable collection.</summary>
+    /// <summary>Rejects an unsupported signature or an OTTO face without CFF1 data.</summary>
+    /// <param name="signature">The replacement SFNT signature.</param>
     /// <returns>The asynchronous assertion.</returns>
     [Test]
-    public async Task CollectionRejectsCffFace()
+    [Arguments(0x4F54544FU)] // OTTO without CFF1 data.
+    [Arguments(0x12345678U)] // Unknown SFNT signature.
+    public async Task CollectionRejectsUnsupportedFaceDirectory(uint signature)
     {
-        const int secondFaceOffsetField = 16;
-        const uint cffSignature = 0x4F54544F;
         var bytes = ControlledTrueTypeFont.CreateCollection(version2: false, Guid.NewGuid().ToString("N"));
-        var directory = (int)BinaryPrimitives.ReadUInt32BigEndian(bytes.AsSpan(secondFaceOffsetField));
-        BinaryPrimitives.WriteUInt32BigEndian(bytes.AsSpan(directory), cffSignature);
-        var source = WriteSource(bytes, ".otc");
+        BinaryPrimitives.WriteUInt32BigEndian(bytes.AsSpan(GetSecondFaceDirectoryOffset(bytes)), signature);
+        var source = WriteSource(bytes);
         await Assert.That(() => new GlyphTypeface(source)).ThrowsExactly<NotSupportedException>();
+    }
+
+    /// <summary>Rejects a collection face with only a CFF2 outline table.</summary>
+    /// <returns>The asynchronous assertion.</returns>
+    [Test]
+    public async Task CollectionRejectsCff2OnlyFace()
+    {
+        const uint cffTag = 0x43464620;
+        const uint cff2Tag = 0x43464632;
+        const int tableCountOffset = 4;
+        const int directoryStart = 12;
+        const int recordLength = 16;
+        var bytes = ControlledTrueTypeFont.CreateCffCollection(version2: true, Guid.NewGuid().ToString("N"));
+        var directory = GetSecondFaceDirectoryOffset(bytes);
+        var count = BinaryPrimitives.ReadUInt16BigEndian(bytes.AsSpan(directory + tableCountOffset));
+        var cffRecord = -1;
+        for (var index = 0; index < count; index++)
+        {
+            var record = directory + directoryStart + (index * recordLength);
+            if (BinaryPrimitives.ReadUInt32BigEndian(bytes.AsSpan(record)) == cffTag)
+            {
+                cffRecord = record;
+                break;
+            }
+        }
+
+        await Assert.That(cffRecord).IsGreaterThanOrEqualTo(0);
+        BinaryPrimitives.WriteUInt32BigEndian(bytes.AsSpan(cffRecord), cff2Tag);
+
+        var source = WriteSource(bytes);
+        await Assert.That(() => new GlyphTypeface(source)).ThrowsExactly<NotSupportedException>();
+    }
+
+    /// <summary>Leaves SFNT metadata usable when a selected CFF face's profile is unsupported.</summary>
+    /// <param name="hex">The unsupported CFF DICT operator and operands.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments("8D0C05")] // PaintType 2.
+    [Arguments("8B8B8B0C1E")] // CID-keyed ROS.
+    [Arguments("8C8B8B8C8B8B0C07")] // Nondefault FontMatrix.
+    public async Task CollectionRejectsUnsupportedProfileAtFirstCffUse(string hex)
+    {
+        const ushort glyphIndex = 2;
+        const double em = ControlledTrueTypeFont.UnitsPerEm;
+        var bytes = ControlledTrueTypeFont.CreateCffCollection(
+            version2: false,
+            Guid.NewGuid().ToString("N"),
+            secondFaceTopDictionary: Convert.FromHexString(hex));
+        var face = new GlyphTypeface(WriteSource(bytes));
+
+        await Assert.That(face.CharacterToGlyphMap['A']).IsEqualTo(glyphIndex);
+        await Assert.That(() => face.AdvanceWidths[glyphIndex]).ThrowsExactly<NotSupportedException>();
+        await Assert.That(() => face.GetGlyphOutline(glyphIndex, em, em)).ThrowsExactly<NotSupportedException>();
     }
 
     /// <summary>Accepts a version-two signature descriptor that points to a bounded payload.</summary>
@@ -117,6 +170,15 @@ public sealed class GlyphTypefaceCollectionValidationTests
         BinaryPrimitives.WriteUInt32BigEndian(bytes.AsSpan(fieldOffset), value);
         var source = WriteSource(bytes);
         await Assert.That(() => new GlyphTypeface(source)).ThrowsExactly<FileFormatException>();
+    }
+
+    /// <summary>Locates the second face's directory in a controlled collection.</summary>
+    /// <param name="bytes">The complete collection bytes.</param>
+    /// <returns>The absolute offset of the directory.</returns>
+    private static int GetSecondFaceDirectoryOffset(byte[] bytes)
+    {
+        const int secondFaceOffsetField = 16;
+        return checked((int)BinaryPrimitives.ReadUInt32BigEndian(bytes.AsSpan(secondFaceOffsetField)));
     }
 
     /// <summary>Appends a bounded version-one digital-signature table header.</summary>

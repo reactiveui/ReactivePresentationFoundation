@@ -14,7 +14,15 @@ internal static partial class ControlledTrueTypeFont
     /// <param name="version2">Whether to include the TTC version-two DSIG fields.</param>
     /// <param name="identity">The common native font-cache identity suffix.</param>
     /// <returns>The complete font collection.</returns>
-    internal static byte[] CreateCollection(bool version2, string identity)
+    internal static byte[] CreateCollection(bool version2, string identity) =>
+        CreateCollection(version2, identity, CreateCollectionFace);
+
+    /// <summary>Builds a collection using a fixture for each selected face.</summary>
+    /// <param name="version2">Whether to include the TTC version-two DSIG fields.</param>
+    /// <param name="identity">The common native font-cache identity suffix.</param>
+    /// <param name="createFace">Builds a standalone fixture for a face index and identity.</param>
+    /// <returns>The complete font collection.</returns>
+    private static byte[] CreateCollection(bool version2, string identity, Func<int, string, byte[]> createFace)
     {
         const uint collectionTag = 0x74746366;
         const int faceCount = 2;
@@ -30,7 +38,7 @@ internal static partial class ControlledTrueTypeFont
         for (var faceIndex = 0; faceIndex < faceCount; faceIndex++)
         {
             U32(header, DirectoryHeaderSize + (faceIndex * DoubleWordSize), checked((uint)collection.Position));
-            AppendCollectionFace(collection, CreateCollectionFace(faceIndex, identity), sharedTables);
+            AppendCollectionFace(collection, createFace(faceIndex, identity), sharedTables);
         }
 
         collection.Position = 0;
@@ -49,7 +57,6 @@ internal static partial class ControlledTrueTypeFont
         const uint hmtxTag = 0x686D7478;
         const uint vmtxTag = 0x766D7478;
         const int glyphOneMetrics = DoubleWordSize;
-        const int letterADeltaOffset = 58;
         const int secondFaceLetterAGlyph = 2;
         const int secondFaceHeightShift = 200;
         const int secondFaceAdvanceWidth = 700;
@@ -61,7 +68,7 @@ internal static partial class ControlledTrueTypeFont
         AddVerticalTables(tables);
         if (faceIndex == 1)
         {
-            U16(tables[cmapTag], letterADeltaOffset, secondFaceLetterAGlyph - 'A');
+            SetLetterAGlyph(tables[cmapTag], secondFaceLetterAGlyph);
             U16(tables[hmtxTag], glyphOneMetrics, secondFaceAdvanceWidth);
             U16(tables[vmtxTag], glyphOneMetrics, secondFaceAdvanceHeight);
             U16(tables[vmtxTag], glyphOneMetrics + WordSize, secondFaceTopBearing);
@@ -69,6 +76,15 @@ internal static partial class ControlledTrueTypeFont
 
         U32(tables[headTag], 0x08, 0);
         return Wrap(tables);
+    }
+
+    /// <summary>Changes the glyph index in the fixture's format-four segment for A.</summary>
+    /// <param name="cmap">The controlled fixture's cmap.</param>
+    /// <param name="glyphIndex">The replacement glyph index.</param>
+    private static void SetLetterAGlyph(byte[] cmap, int glyphIndex)
+    {
+        const int letterADeltaOffset = 58;
+        U16(cmap, letterADeltaOffset, glyphIndex - 'A');
     }
 
     /// <summary>Appends a face and points its directory to absolute collection table offsets.</summary>

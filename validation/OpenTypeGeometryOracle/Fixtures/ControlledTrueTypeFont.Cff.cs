@@ -10,6 +10,9 @@ namespace RPF.FontOracle;
 /// <summary>Builds independent CFF1 fixtures for native Type 2 observations.</summary>
 internal static partial class ControlledTrueTypeFont
 {
+    /// <summary>The CFF version-one table tag.</summary>
+    private const uint CffFixtureTableTag = 0x43464620;
+
     /// <summary>Builds a CFF1 SFNT with an independently controlled glyph one and horizontal metrics.</summary>
     /// <param name="program">The Type 2 program for glyph one.</param>
     /// <param name="privateDictionary">Optional Private DICT operators before Subrs.</param>
@@ -26,16 +29,9 @@ internal static partial class ControlledTrueTypeFont
         bool verticalMetrics = false,
         byte[]? topDictionary = null)
     {
-        const uint cffTag = 0x43464620;
-        const uint maximumProfileTag = 0x6D617870;
-        const uint trueTypeGlyphTag = 0x676C7966;
-        const uint trueTypeLocationsTag = 0x6C6F6361;
         const int endChar = 14;
         var identity = Guid.NewGuid().ToString("N");
-        var tables = CopyFixtureTables(Create(curve: new(identity, null, null)));
-        _ = tables.Remove(trueTypeGlyphTag);
-        _ = tables.Remove(trueTypeLocationsTag);
-        tables[maximumProfileTag] = [0, 0, 0x50, 0, 0, GlyphCount];
+        var tables = CreateCffFaceTables(identity);
         if (verticalMetrics)
         {
             AddVerticalTables(tables);
@@ -43,7 +39,53 @@ internal static partial class ControlledTrueTypeFont
 
         byte[] empty = [endChar];
         byte[] control = [189, 139, 21, 239, 139, 139, 239, 5, endChar];
-        var charStrings = CffIndex([empty, program, control, empty, empty, empty, empty]);
+        tables[CffFixtureTableTag] = CreateCffTable(identity, [empty, program, control, empty, empty, empty, empty], privateDictionary, localSubroutines, globalSubroutines, topDictionary);
+        return WrapCff(tables);
+    }
+
+    /// <summary>Encodes an exact Type 2 signed 16.16 number.</summary>
+    /// <param name="value">The fixture design value.</param>
+    /// <returns>The encoded operand.</returns>
+    internal static byte[] CffFixed(double value)
+    {
+        const int fractionScale = 65_536;
+        byte[] result = [255, 0, 0, 0, 0];
+        BinaryPrimitives.WriteInt32BigEndian(result.AsSpan(1), checked((int)(value * fractionScale)));
+        return result;
+    }
+
+    /// <summary>Builds the shared SFNT tables for a CFF fixture.</summary>
+    /// <param name="identity">The face's unique identity.</param>
+    /// <returns>The tables with the CFF maximum profile and without TrueType outline tables.</returns>
+    private static Dictionary<uint, byte[]> CreateCffFaceTables(string identity)
+    {
+        const uint maximumProfileTag = 0x6D617870;
+        const uint trueTypeGlyphTag = 0x676C7966;
+        const uint trueTypeLocationsTag = 0x6C6F6361;
+        var tables = CopyFixtureTables(Create(curve: new(identity, null, null)));
+        _ = tables.Remove(trueTypeGlyphTag);
+        _ = tables.Remove(trueTypeLocationsTag);
+        tables[maximumProfileTag] = [0, 0, 0x50, 0, 0, GlyphCount];
+        return tables;
+    }
+
+    /// <summary>Assembles the CFF table and resolves its internal offsets.</summary>
+    /// <param name="identity">The face's unique identity.</param>
+    /// <param name="programs">The face's Type 2 glyph programs.</param>
+    /// <param name="privateDictionary">Optional Private DICT operators before Subrs.</param>
+    /// <param name="localSubroutines">Optional local subroutines.</param>
+    /// <param name="globalSubroutines">Optional global subroutines.</param>
+    /// <param name="topDictionary">Optional Top DICT metadata before CharStrings and Private.</param>
+    /// <returns>The complete CFF version-one table.</returns>
+    private static byte[] CreateCffTable(
+        string identity,
+        byte[][] programs,
+        byte[]? privateDictionary = null,
+        byte[][]? localSubroutines = null,
+        byte[][]? globalSubroutines = null,
+        byte[]? topDictionary = null)
+    {
+        var charStrings = CffIndex(programs);
         var globals = CffIndex(globalSubroutines ?? []);
         var privateData = privateDictionary ?? [];
         if (localSubroutines is not null)
@@ -65,20 +107,7 @@ internal static partial class ControlledTrueTypeFont
         var privateOffset = charStringsOffset + charStrings.Length;
         var top = CffIndex([[.. topMetadata, .. CffDictInteger(charStringsOffset), charStringsOperator,
             .. CffDictInteger(privateData.Length), .. CffDictInteger(privateOffset), privateOperator]]);
-        tables[cffTag] = [.. header, .. names, .. top, .. strings, .. globals, .. charStrings, .. privateData, .. CffIndex(localSubroutines ?? [])];
-
-        return WrapCff(tables);
-    }
-
-    /// <summary>Encodes an exact Type 2 signed 16.16 number.</summary>
-    /// <param name="value">The fixture design value.</param>
-    /// <returns>The encoded operand.</returns>
-    internal static byte[] CffFixed(double value)
-    {
-        const int fractionScale = 65_536;
-        byte[] result = [255, 0, 0, 0, 0];
-        BinaryPrimitives.WriteInt32BigEndian(result.AsSpan(1), checked((int)(value * fractionScale)));
-        return result;
+        return [.. header, .. names, .. top, .. strings, .. globals, .. charStrings, .. privateData, .. CffIndex(localSubroutines ?? [])];
     }
 
     /// <summary>Wraps the tables in a checksum-adjusted OTTO container.</summary>

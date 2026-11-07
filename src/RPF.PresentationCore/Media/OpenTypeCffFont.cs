@@ -9,7 +9,7 @@ namespace System.Windows.Media;
 /// <summary>Reads the bounded, name-keyed CFF1 data needed by the Type 2 interpreter.</summary>
 internal sealed partial class OpenTypeCffFont
 {
-    /// <summary>The standalone OpenType font signature for PostScript outlines.</summary>
+    /// <summary>The OpenType font signature for PostScript outlines.</summary>
     private const uint OttoSignature = 0x4F54544F;
 
     /// <summary>The CFF version 1 table tag, including the trailing space.</summary>
@@ -178,12 +178,12 @@ internal sealed partial class OpenTypeCffFont
     /// <returns>The validated CFF1 table, or null for an SFNT without CFF1 outlines.</returns>
     internal static OpenTypeCffFont? TryCreate(ReadOnlyMemory<byte> data, OpenTypeFontMetrics metrics, int directoryOffset)
     {
-        if (directoryOffset != 0 || BinaryPrimitives.ReadUInt32BigEndian(data.Span) != OttoSignature)
+        if (BinaryPrimitives.ReadUInt32BigEndian(data.Span[directoryOffset..]) != OttoSignature)
         {
             return null;
         }
 
-        var tables = OpenTypeFontMetrics.ReadDirectory(data.Span);
+        var tables = OpenTypeFontMetrics.ReadDirectory(data.Span, directoryOffset);
         if (!tables.TryGetValue(CffTag, out var range))
         {
             return null;
@@ -191,7 +191,7 @@ internal sealed partial class OpenTypeCffFont
 
         if (metrics.UnitsPerEm != SupportedUnitsPerEm || tables.ContainsKey(Cff2Tag))
         {
-            throw new NotSupportedException("Only standalone CFF1 fonts with a 1000-unit em and no CFF2 table are supported.");
+            throw new NotSupportedException("Only CFF1 fonts with a 1000-unit em and no CFF2 table are supported.");
         }
 
         return Parse(data.Slice(range.Offset, range.Length), metrics.GlyphCount);

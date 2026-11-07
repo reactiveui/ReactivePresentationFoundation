@@ -4,7 +4,7 @@
 
 namespace System.Windows.Media;
 
-/// <summary>Locates a selected TrueType face within the complete collection.</summary>
+/// <summary>Locates a selected OpenType face within the complete collection.</summary>
 internal sealed partial class OpenTypeFontMetrics
 {
     /// <summary>The TrueType Collection signature.</summary>
@@ -28,6 +28,9 @@ internal sealed partial class OpenTypeFontMetrics
     /// <summary>The OpenType SFNT signature for CFF outlines.</summary>
     private const uint OpenTypeCffSignature = 0x4F54544F;
 
+    /// <summary>The CFF version 1 table tag, including its trailing space.</summary>
+    private const uint CffTableTag = 0x43464620;
+
     /// <summary>Locates a standalone face or a selected collection face.</summary>
     /// <param name="data">The complete font bytes.</param>
     /// <param name="faceIndex">The requested zero-based face index.</param>
@@ -50,9 +53,11 @@ internal sealed partial class OpenTypeFontMetrics
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(faceIndex, faceCount);
         var offset = U32(data, CollectionPrefixSize + (DWordSize * (int)faceIndex));
         Require(offset >= headerEnd && (offset & AlignmentMask) == 0 && offset <= data.Length - SfntHeaderSize);
-        if (U32(data, (int)offset) != TrueTypeSignature)
+        var faceSignature = U32(data, (int)offset);
+        if (faceSignature != TrueTypeSignature &&
+            (faceSignature != OpenTypeCffSignature || FindTableRange(data, (int)offset, CffTableTag) is null))
         {
-            throw new NotSupportedException("Only TrueType faces in font collections are supported.");
+            throw new NotSupportedException("Only TrueType and CFF faces in font collections are supported.");
         }
 
         return (int)offset;
