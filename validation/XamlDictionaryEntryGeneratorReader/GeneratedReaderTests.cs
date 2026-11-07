@@ -35,4 +35,21 @@ public sealed class GeneratedReaderTests
         await Assert.That(key).IsTrue();
         await Assert.That(value).IsTrue();
     }
+
+    /// <summary>A real reader recognizes an entry registered from a stable dictionary local.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task StableLocalDictionaryRootUsesGeneratedRegistration()
+    {
+        var map = new Dictionary<int, string> { [1] = "local-value" };
+        await Assert.That(map.Count).IsEqualTo(1);
+        using var reader = new XamlObjectReader(map);
+        var found = false;
+        while (reader.Read())
+        {
+            found |= reader.NodeType == XamlNodeType.Value && Equals(reader.Value, "local-value");
+        }
+
+        await Assert.That(found).IsTrue();
+    }
 }

@@ -38,6 +38,37 @@ public sealed class ShouldSerializeIntegrationTests
         await Assert.That(member.Invoker.ShouldSerializeValue(owner)).IsEqualTo(ShouldSerializeResult.True);
     }
 
+    /// <summary>A real object reader uses the generated registration for its direct root.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task DirectReaderRootUsesGeneratedRegistration()
+    {
+        using var reader = new XamlObjectReader(new AutomaticOwner());
+        var foundValue = false;
+        while (reader.Read())
+        {
+            foundValue |= reader.NodeType == XamlNodeType.StartMember && reader.Member?.Name == nameof(AutomaticOwner.Value);
+        }
+
+        await Assert.That(foundValue).IsFalse();
+    }
+
+    /// <summary>A real object reader uses generated registration for a stable local root.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task StableReaderRootUsesGeneratedRegistration()
+    {
+        var owner = new StableAutomaticOwner();
+        using var reader = new XamlObjectReader(owner);
+        var foundValue = false;
+        while (reader.Read())
+        {
+            foundValue |= reader.NodeType == XamlNodeType.StartMember && reader.Member?.Name == nameof(StableAutomaticOwner.Value);
+        }
+
+        await Assert.That(foundValue).IsFalse();
+    }
+
     /// <summary>A plain CLR member with a serialization hook.</summary>
     public sealed class OrdinaryOwner
     {
@@ -45,6 +76,34 @@ public sealed class ShouldSerializeIntegrationTests
         public bool Value { get; set; }
 
         /// <summary>Returns the current serialization decision.</summary>
+        /// <returns>The decision.</returns>
+        public bool ShouldSerializeValue() => Value;
+    }
+
+    /// <summary>A reader root whose generated registration preserves its serialization hook.</summary>
+    public sealed class AutomaticOwner
+    {
+        /// <summary>The sample member value.</summary>
+        private const int SampleValue = 7;
+
+        /// <summary>The serialization threshold.</summary>
+        private const int Threshold = 10;
+
+        /// <summary>Gets a value that the serialization hook suppresses.</summary>
+        public int Value => SampleValue;
+
+        /// <summary>Checks whether the value should be serialized.</summary>
+        /// <returns>The decision.</returns>
+        public bool ShouldSerializeValue() => Value > Threshold;
+    }
+
+    /// <summary>A separate root referenced through a stable local.</summary>
+    public sealed class StableAutomaticOwner
+    {
+        /// <summary>Gets whether the value is serialized.</summary>
+        public bool Value => false;
+
+        /// <summary>Returns the serialization decision.</summary>
         /// <returns>The decision.</returns>
         public bool ShouldSerializeValue() => Value;
     }

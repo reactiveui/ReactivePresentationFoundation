@@ -18,7 +18,7 @@ public sealed class ShouldSerializeTests
         const BindingFlags instance = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static | BindingFlags.Instance;
         const BindingFlags attached = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static;
         var target = new Owner();
-        var normal = XamlShouldSerializeRegistry.GetMethod(typeof(Owner), "ShouldSerializeValue", instance, Type.EmptyTypes);
+        var normal = XamlShouldSerializeRegistry.GetMethod(typeof(Owner), nameof(Owner.ShouldSerializeValue), instance, Type.EmptyTypes);
         var staticMethod = XamlShouldSerializeRegistry.GetMethod(typeof(Owner), "ShouldSerializeAttached", attached, [typeof(Owner)]);
         await Assert.That((bool)normal!.Invoke(target, null)!).IsTrue();
         await Assert.That((bool)staticMethod!.Invoke(null, [target])!).IsFalse();
@@ -31,10 +31,34 @@ public sealed class ShouldSerializeTests
     public async Task MissingRegistrationFailsClearly()
     {
         await Assert.That(static () =>
-            XamlShouldSerializeRegistry.GetMethod(typeof(Unregistered), "ShouldSerializeValue", BindingFlags.Public | BindingFlags.Instance, Type.EmptyTypes))
+            XamlShouldSerializeRegistry.GetMethod(typeof(Unregistered), nameof(Owner.ShouldSerializeValue), BindingFlags.Public | BindingFlags.Instance, Type.EmptyTypes))
             .Throws<InvalidOperationException>();
         await Assert.That(static () => XamlShouldSerializeRegistry.GetMethod(null!, "Value", BindingFlags.Public, Type.EmptyTypes))
             .Throws<NullReferenceException>();
+    }
+
+    /// <summary>A directly constructed reader root receives generated registration.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task DirectReaderRootIsRegistered()
+    {
+        var reader = new System.Xaml.XamlObjectReader(new GeneratedOwner());
+        var method = XamlShouldSerializeRegistry.GetMethod(reader.Instance.GetType(), nameof(Owner.ShouldSerializeValue), BindingFlags.Public | BindingFlags.Instance, Type.EmptyTypes);
+        await Assert.That((bool)method!.Invoke(reader.Instance, null)!).IsTrue();
+    }
+
+    /// <summary>A stable local alias also receives generated registration.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task StableReaderRootIsRegistered()
+    {
+        var owner = new StableOwner();
+        var alias = owner;
+        await Assert.That(owner.Value).IsTrue();
+        await Assert.That(alias.Value).IsTrue();
+        var reader = new System.Xaml.XamlObjectReader(alias);
+        var method = XamlShouldSerializeRegistry.GetMethod(reader.Instance.GetType(), nameof(Owner.ShouldSerializeValue), BindingFlags.Public | BindingFlags.Instance, Type.EmptyTypes);
+        await Assert.That((bool)method!.Invoke(reader.Instance, null)!).IsTrue();
     }
 
     /// <summary>Provides both instance and attached serialization methods.</summary>
@@ -58,5 +82,27 @@ public sealed class ShouldSerializeTests
     {
         /// <summary>Gets a value on the unregistered type.</summary>
         public bool Value => true;
+    }
+
+    /// <summary>A directly constructed reader root.</summary>
+    public sealed class GeneratedOwner
+    {
+        /// <summary>Gets the current value.</summary>
+        public bool Value => true;
+
+        /// <summary>Returns the serialization decision.</summary>
+        /// <returns>The decision.</returns>
+        public bool ShouldSerializeValue() => Value;
+    }
+
+    /// <summary>A reader root referenced through stable locals.</summary>
+    public sealed class StableOwner
+    {
+        /// <summary>Gets the current value.</summary>
+        public bool Value => true;
+
+        /// <summary>Returns the serialization decision.</summary>
+        /// <returns>The decision.</returns>
+        public bool ShouldSerializeValue() => Value;
     }
 }
