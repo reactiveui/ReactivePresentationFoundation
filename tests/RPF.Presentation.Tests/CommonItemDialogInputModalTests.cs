@@ -176,6 +176,219 @@ public sealed class CommonItemDialogInputModalTests
         await Assert.That(ReferenceEquals(result.observed, result.failure)).IsEqualTo(throwFromDialog);
     }
 
+    /// <summary>An application current-value write must not be replaced by fallback cleanup.</summary>
+    /// <param name="nested">Whether the write occurs inside a nested dialog.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task FallbackPreservesApplicationCurrentValue(bool nested)
+    {
+        var result = WithOwner(new InputHost { Available = false }, owner =>
+        {
+            _ = Run(owner, () => RunCurrentValueScenario(owner, nested));
+            return owner.IsEnabled;
+        });
+
+        await Assert.That(result).IsFalse();
+    }
+
+    /// <summary>A current-value write reentered from fallback disable keeps its ownership.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task FallbackPreservesReentrantApplicationCurrentValue()
+    {
+        var result = WithOwner(new InputHost { Available = false }, owner =>
+        {
+            owner.IsEnabledChanged += (_, args) => WriteCurrentOnNotification(owner, args);
+            _ = Run(owner, static () => true);
+            return owner.IsEnabled;
+        });
+
+        await Assert.That(result).IsFalse();
+    }
+
+    /// <summary>A bound owner's application current value is not reset by the cleanup refresh.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task FallbackPreservesBoundApplicationCurrentValue()
+    {
+        var result = WithOwner(new InputHost { Available = false }, owner =>
+        {
+            var source = new Button();
+            var binding = BindingOperations.SetBinding(owner, UIElement.IsEnabledProperty, new Binding(nameof(UIElement.IsEnabled)) { Source = source });
+            _ = Run(owner, () => SetDisabledCurrentValue(owner));
+            return (owner.IsEnabled, binding, Current: BindingOperations.GetBindingExpressionBase(owner, UIElement.IsEnabledProperty));
+        });
+
+        await Assert.That(result.IsEnabled).IsFalse();
+        await Assert.That(result.Current).IsSameReferenceAs(result.binding);
+    }
+
+    /// <summary>A current write from restoration notification survives the binding refresh.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task FallbackPreservesCurrentWriteDuringBoundRestoration()
+    {
+        var result = WithOwner(new InputHost { Available = false }, owner =>
+        {
+            var source = new Button();
+            var binding = BindingOperations.SetBinding(owner, UIElement.IsEnabledProperty, new Binding(nameof(UIElement.IsEnabled)) { Source = source });
+            owner.IsEnabledChanged += (_, args) => WriteCurrentOnEnabled(owner, args);
+            _ = Run(owner, static () => true);
+            return (owner.IsEnabled, binding, Current: BindingOperations.GetBindingExpressionBase(owner, UIElement.IsEnabledProperty));
+        });
+
+        await Assert.That(result.IsEnabled).IsFalse();
+        await Assert.That(result.Current).IsSameReferenceAs(result.binding);
+    }
+
+    /// <summary>Reentry from restoration starts an independent modal scope.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task FallbackRestorationAllowsReentrantDialog()
+    {
+        var result = WithOwner(new InputHost { Available = false }, owner =>
+        {
+            var reentered = false;
+            var enabledInNested = true;
+            owner.IsEnabledChanged += (_, args) =>
+                ReenterOnEnabled(owner, args, ref reentered, ref enabledInNested);
+            _ = Run(owner, static () => true);
+            return (reentered, enabledInNested, owner.IsEnabled);
+        });
+
+        await Assert.That(result.reentered).IsTrue();
+        await Assert.That(result.enabledInNested).IsFalse();
+        await Assert.That(result.IsEnabled).IsTrue();
+    }
+
+    /// <summary>Writes to another property do not cancel the fallback restoration.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task UnrelatedCurrentValueDoesNotReplaceFallback()
+    {
+        const double expectedWidth = 123;
+        var result = WithOwner(new InputHost { Available = false }, owner =>
+        {
+            _ = Run(owner, () =>
+            {
+                owner.SetCurrentValue(FrameworkElement.WidthProperty, expectedWidth);
+                return true;
+            });
+            return (owner.IsEnabled, owner.Width);
+        });
+
+        await Assert.That(result.IsEnabled).IsTrue();
+        await Assert.That(result.Width).IsEqualTo(expectedWidth);
+    }
+
+    /// <summary>Recomputing the same enabled value retains the fallback's ownership.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task FallbackRestoresAfterCoercion()
+    {
+        var result = WithOwner(new InputHost { Available = false }, owner =>
+        {
+            _ = Run(owner, () =>
+            {
+                owner.CoerceValue(UIElement.IsEnabledProperty);
+                return true;
+            });
+            return owner.IsEnabled;
+        });
+
+        await Assert.That(result).IsTrue();
+    }
+
+    /// <summary>A nested dialog disables an owner re-enabled by application code.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task NestedFallbackDisablesReenabledOwner()
+    {
+        var result = WithOwner(new InputHost { Available = false }, owner =>
+        {
+            var duringNested = true;
+            var afterNested = false;
+            _ = Run(owner, () =>
+            {
+                owner.SetCurrentValue(UIElement.IsEnabledProperty, true);
+                _ = Run(owner, () =>
+                {
+                    duringNested = owner.IsEnabled;
+                    return true;
+                });
+                afterNested = owner.IsEnabled;
+                return true;
+            });
+            return (duringNested, afterNested, owner.IsEnabled);
+        });
+
+        await Assert.That(result.duringNested).IsFalse();
+        await Assert.That(result.afterNested).IsTrue();
+        await Assert.That(result.IsEnabled).IsTrue();
+    }
+
+    /// <summary>An extension hook may call the base setter more than once.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task FallbackRestoresWhenOverrideCallsBaseTwice()
+    {
+        var result = WithOwner(
+            new InputHost { Available = false },
+            static owner =>
+            {
+                _ = Run(owner, static () => true);
+                return owner.IsEnabled;
+            },
+            static () => new DoubleCurrentValueWindow());
+
+        await Assert.That(result).IsTrue();
+    }
+
+    /// <summary>An override can write an unrelated property before forwarding the tracked write.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task FallbackRestoresWhenOverrideWritesAnotherProperty()
+    {
+        var result = WithOwner(
+            new InputHost { Available = false },
+            static owner =>
+            {
+                _ = Run(owner, static () => true);
+                return owner.IsEnabled;
+            },
+            static () => new OtherPropertyCurrentValueWindow());
+
+        await Assert.That(result).IsTrue();
+    }
+
+    /// <summary>A throwing disable notification still restores the accepted fallback value.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task ThrowingDisableNotificationRestoresFallback()
+    {
+        var result = WithOwner(new InputHost { Available = false }, owner =>
+        {
+            var failure = new InvalidOperationException("disable notification");
+            Exception? observed = null;
+            owner.IsEnabledChanged += (_, args) => ThrowOnDisabled(args, failure);
+            try
+            {
+                _ = Run(owner, static () => true);
+            }
+            catch (InvalidOperationException exception)
+            {
+                observed = exception;
+            }
+
+            return (owner.IsEnabled, observed, failure);
+        });
+
+        await Assert.That(result.IsEnabled).IsTrue();
+        await Assert.That(result.observed).IsSameReferenceAs(result.failure);
+    }
+
     /// <summary>A nested fallback leaves an application write in force after both scopes unwind.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
@@ -319,6 +532,83 @@ public sealed class CommonItemDialogInputModalTests
         owner.IsEnabled = false;
     }
 
+    /// <summary>Writes a current value from the fallback's disable notification.</summary>
+    /// <param name="owner">The managed owner.</param>
+    /// <param name="args">The enabled-state change.</param>
+    private static void WriteCurrentOnNotification(Window owner, DependencyPropertyChangedEventArgs args)
+    {
+        if (args.NewValue is not false)
+        {
+            return;
+        }
+
+        owner.SetCurrentValue(UIElement.IsEnabledProperty, false);
+    }
+
+    /// <summary>Changes the current value when fallback restoration enables the owner.</summary>
+    /// <param name="owner">The managed owner.</param>
+    /// <param name="args">The enabled-state change.</param>
+    private static void WriteCurrentOnEnabled(Window owner, DependencyPropertyChangedEventArgs args)
+    {
+        if (args.NewValue is not true)
+        {
+            return;
+        }
+
+        owner.SetCurrentValue(UIElement.IsEnabledProperty, false);
+    }
+
+    /// <summary>Enters a second dialog when the outer restore publishes enabled state.</summary>
+    /// <param name="owner">The dialog owner.</param>
+    /// <param name="args">The enabled-state change.</param>
+    /// <param name="reentered">Whether reentry already happened.</param>
+    /// <param name="enabledInNested">The nested operation's observed state.</param>
+    private static void ReenterOnEnabled(Window owner, DependencyPropertyChangedEventArgs args, ref bool reentered, ref bool enabledInNested)
+    {
+        if (reentered || args.NewValue is not true)
+        {
+            return;
+        }
+
+        reentered = true;
+        var nestedEnabled = true;
+        _ = Run(owner, () =>
+        {
+            nestedEnabled = owner.IsEnabled;
+            return true;
+        });
+        enabledInNested = nestedEnabled;
+    }
+
+    /// <summary>Throws from an enabled-state disable notification.</summary>
+    /// <param name="args">The enabled-state change.</param>
+    /// <param name="failure">The expected exception.</param>
+    private static void ThrowOnDisabled(DependencyPropertyChangedEventArgs args, Exception failure)
+    {
+        if (args.NewValue is not false)
+        {
+            return;
+        }
+
+        throw failure;
+    }
+
+    /// <summary>Writes an application current value without changing the value source.</summary>
+    /// <param name="owner">The dialog owner.</param>
+    /// <returns>True to accept the fake dialog.</returns>
+    private static bool SetDisabledCurrentValue(Window owner)
+    {
+        owner.SetCurrentValue(UIElement.IsEnabledProperty, false);
+        return true;
+    }
+
+    /// <summary>Writes the current value directly or through a nested modal scope.</summary>
+    /// <param name="owner">The dialog owner.</param>
+    /// <param name="nested">Whether to enter a nested scope.</param>
+    /// <returns>True to accept the fake dialog.</returns>
+    private static bool RunCurrentValueScenario(Window owner, bool nested) =>
+        nested ? Run(owner, () => SetDisabledCurrentValue(owner)) : SetDisabledCurrentValue(owner);
+
     /// <summary>Executes the item-dialog owner scope with a fake operation.</summary>
     /// <param name="owner">The owner.</param>
     /// <param name="operation">The fake dialog operation.</param>
@@ -341,12 +631,13 @@ public sealed class CommonItemDialogInputModalTests
     /// <typeparam name="T">The captured result type.</typeparam>
     /// <param name="host">The fake host.</param>
     /// <param name="operation">The owner operation.</param>
+    /// <param name="createOwner">An optional owner factory.</param>
     /// <returns>The captured result.</returns>
-    private static T WithOwner<T>(IWindowHost host, Func<Window, T> operation)
+    private static T WithOwner<T>(IWindowHost host, Func<Window, T> operation, Func<Window>? createOwner = null)
     {
         var previous = PresentationRuntime.HostFactory;
         PresentationRuntime.HostFactory = new HostFactory(host);
-        var owner = new Window();
+        var owner = createOwner?.Invoke() ?? new Window();
         try
         {
             owner.Show();
@@ -356,6 +647,38 @@ public sealed class CommonItemDialogInputModalTests
         {
             owner.Close();
             PresentationRuntime.HostFactory = previous;
+        }
+    }
+
+    /// <summary>Exercises repeated base calls from the RPF virtual extension hook.</summary>
+    private sealed class DoubleCurrentValueWindow : Window
+    {
+        /// <inheritdoc/>
+        protected override void SetCurrentValueCore(DependencyProperty dp, object value)
+        {
+            base.SetCurrentValueCore(dp, value);
+            if (!ReferenceEquals(dp, UIElement.IsEnabledProperty))
+            {
+                return;
+            }
+
+            base.SetCurrentValueCore(dp, value);
+        }
+    }
+
+    /// <summary>Exercises an unrelated base call before forwarding the current write.</summary>
+    private sealed class OtherPropertyCurrentValueWindow : Window
+    {
+        /// <inheritdoc/>
+        protected override void SetCurrentValueCore(DependencyProperty dp, object value)
+        {
+            const double otherWidth = 123;
+            if (ReferenceEquals(dp, UIElement.IsEnabledProperty))
+            {
+                base.SetCurrentValueCore(FrameworkElement.WidthProperty, otherWidth);
+            }
+
+            base.SetCurrentValueCore(dp, value);
         }
     }
 

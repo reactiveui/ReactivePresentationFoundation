@@ -51,7 +51,7 @@ public partial class DependencyObject
             return false;
         }
 
-        SetAdmittedValue(property, null, current: true, recoerce: true, admittedPhase: phase);
+        SetAdmittedValue(property, null, current: true, recoerce: true, admission: (phase, null));
         return admission.Accepted && CanContinuePublication(property, phase);
     }
 
