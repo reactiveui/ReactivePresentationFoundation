@@ -332,6 +332,42 @@ internal sealed class GtkFolderNameEntry
     private static bool IsEmptySelection(List<string> selected, string? folder) =>
         selected.Count == 0 || (selected.Count == 1 && string.Equals(selected[0], folder, StringComparison.Ordinal));
 
+    /// <summary>Checks whether two selections contain the same path occurrences in any order.</summary>
+    /// <param name="previous">The formerly observed selection, if any.</param>
+    /// <param name="selected">The current selection notification.</param>
+    /// <returns>Whether the selections contain the same paths with the same multiplicity.</returns>
+    private static bool MatchesPreviousSelection(List<string>? previous, List<string> selected)
+    {
+        if (previous is null || previous.Count != selected.Count)
+        {
+            return false;
+        }
+
+        if (previous.SequenceEqual(selected, StringComparer.Ordinal))
+        {
+            return true;
+        }
+
+        var counts = new Dictionary<string, int>(StringComparer.Ordinal);
+        foreach (var path in previous)
+        {
+            _ = counts.TryGetValue(path, out var count);
+            counts[path] = count + 1;
+        }
+
+        foreach (var path in selected)
+        {
+            if (!counts.TryGetValue(path, out var count) || count == 0)
+            {
+                return false;
+            }
+
+            counts[path] = count - 1;
+        }
+
+        return true;
+    }
+
     /// <summary>Resolves the native selection while retaining a deselected name hint.</summary>
     /// <param name="folder">The chooser's current folder.</param>
     /// <param name="selected">The native selected paths.</param>
@@ -609,7 +645,7 @@ internal sealed class GtkFolderNameEntry
     /// <returns>Whether the selection is stale in the known browse view.</returns>
     private bool IsPreviousFolderSelection(List<string> selected, string? folder) =>
         _useEntry && folder is not null && string.Equals(folder, _currentFolder, StringComparison.Ordinal) &&
-        _previousFolderSelection?.SequenceEqual(selected, StringComparer.Ordinal) == true &&
+        MatchesPreviousSelection(_previousFolderSelection, selected) &&
         !IsChildSelection(folder, selected) && IsBrowsing();
 
     /// <summary>Checks for GTK's ordinary folder list and path bar.</summary>

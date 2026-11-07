@@ -116,7 +116,7 @@ public sealed partial class FileDialogNativeTests
     {
         if (Environment.GetEnvironmentVariable("RPF_FOLDER_STALE_SELECTION_FOCUSED_TESTS") == "1")
         {
-            return Task.WhenAll(VerifyStaleFolderSelection(), VerifyStaleFolderSelectionControls());
+            return Task.WhenAll(VerifyStaleFolderSelection(), VerifyStaleFolderSelectionControls(), VerifyStaleMultiselection());
         }
 
         if (Environment.GetEnvironmentVariable("RPF_ROOT_NETWORK_FOCUSED_TESTS") == "1")
@@ -248,6 +248,7 @@ public sealed partial class FileDialogNativeTests
                 VerifyFolderDialogs(),
                 VerifyStaleFolderSelection(),
                 VerifyStaleFolderSelectionControls(),
+                VerifyStaleMultiselection(),
                 VerifyFolderRowActivation(),
                 VerifyFocusedFolderFailure(),
                 VerifyFocusedPendingAcceptance(),
