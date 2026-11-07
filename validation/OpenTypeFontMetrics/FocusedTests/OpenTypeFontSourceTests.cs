@@ -209,7 +209,14 @@ public sealed class OpenTypeFontSourceTests
         {
             var uri = rootOnly ? PackUriHelper.Create(packageUri) : PackUriHelper.Create(packageUri, new("/missing.ttf", UriKind.Relative));
             var source = new OpenTypeFontSource(uri, FixtureLimit);
-            await Assert.That(() => source.Load()).Throws<FileNotFoundException>();
+            if (rootOnly)
+            {
+                await Assert.That(() => source.Load()).ThrowsExactly<FileNotFoundException>();
+            }
+            else
+            {
+                await Assert.That(() => source.Load()).ThrowsExactly<InvalidOperationException>();
+            }
         }
         finally
         {

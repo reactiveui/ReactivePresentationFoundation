@@ -20,11 +20,11 @@ internal sealed class OpenTypeFontSource
     /// <summary>The stack buffer size used by bounded reads.</summary>
     private const int ReadBufferSize = 4096;
 
-    /// <summary>The number of leading bytes obfuscated by XPS.</summary>
-    private const int ObfuscatedLength = 32;
-
     /// <summary>The exact XPS MIME type that requests font deobfuscation.</summary>
     private const string ObfuscatedContentType = "application/vnd.ms-package.obfuscated-opentype";
+
+    /// <summary>The error reported when font bytes exceed the caller's budget.</summary>
+    private const string ByteLimitMessage = "The font source exceeds the configured byte limit.";
 
     /// <summary>The maximum source bytes accepted by this request.</summary>
     private readonly int _maximumBytes;
@@ -62,31 +62,16 @@ internal sealed class OpenTypeFontSource
         ArgumentNullException.ThrowIfNull(stream);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maximumBytes);
         using var result = new MemoryStream();
-        Span<byte> buffer = stackalloc byte[ReadBufferSize];
-        while (true)
-        {
-            // One extra byte detects overflow even for nonseekable streams without trusting Length.
-            var requested = (int)Math.Min(ReadBufferSize, (long)maximumBytes - result.Length + 1);
-            var read = stream.Read(buffer[..requested]);
-            if (read == 0)
-            {
-                return result.ToArray();
-            }
-
-            if (read > maximumBytes - result.Length)
-            {
-                throw new InvalidDataException("The font source exceeds the configured byte limit.");
-            }
-
-            result.Write(buffer[..read]);
-        }
+        CopyBoundedBytes(stream, result, maximumBytes);
+        return result.ToArray();
     }
 
     /// <summary>Loads, optionally deobfuscates, and validates an owned font snapshot.</summary>
     /// <param name="faceIndex">The zero-based face index in the source.</param>
     /// <returns>The decoded font bytes and the selected face's validated metrics.</returns>
     /// <exception cref="FileFormatException">The source escapes the captured XPS package.</exception>
-    /// <exception cref="FileNotFoundException">The package or part is not registered.</exception>
+    /// <exception cref="FileNotFoundException">The package is not registered or the URI does not name a part.</exception>
+    /// <exception cref="InvalidOperationException">The named package part does not exist.</exception>
     /// <exception cref="InvalidDataException">The input exceeds the budget or contains malformed SFNT data.</exception>
     /// <exception cref="NotSupportedException">The scheme, container or cmap is unsupported.</exception>
     internal OpenTypeFontData Load(uint faceIndex = 0)
@@ -107,11 +92,12 @@ internal sealed class OpenTypeFontSource
         return LoadPackagePart(faceIndex);
     }
 
-    /// <summary>Opens the current font source without reusing a previously loaded snapshot.</summary>
-    /// <returns>A caller-owned read-only stream over the current source bytes.</returns>
+    /// <summary>Opens the cached package font bytes or the current font source.</summary>
+    /// <returns>A caller-owned stream for the cached or current font bytes.</returns>
     /// <exception cref="FileFormatException">The source escapes the captured XPS package.</exception>
-    /// <exception cref="FileNotFoundException">The package or part is not registered.</exception>
-    /// <exception cref="InvalidDataException">An obfuscated part exceeds the input budget.</exception>
+    /// <exception cref="FileNotFoundException">The package is not registered or the URI does not name a part.</exception>
+    /// <exception cref="InvalidOperationException">The named package part does not exist.</exception>
+    /// <exception cref="InvalidDataException">Cached, buffered or obfuscated bytes exceed the input budget.</exception>
     /// <exception cref="NotSupportedException">The source URI scheme is not supported.</exception>
     internal Stream OpenRead()
     {
@@ -126,19 +112,112 @@ internal sealed class OpenTypeFontSource
             throw new NotSupportedException("Font sources support only filesystem URIs and PackageStore-backed pack part URIs.");
         }
 
-        var part = GetPackagePart();
-        var obfuscated = string.Equals(part.ContentType, ObfuscatedContentType, StringComparison.Ordinal);
-        var stream = part.GetStream(FileMode.Open, FileAccess.Read);
-        if (!obfuscated)
+        var cached = GetCachedPackageBytes();
+        if (cached is not null)
         {
-            return stream;
+            return new MemoryStream(cached);
         }
 
-        using (stream)
+        var package = GetPackage();
+        lock (package)
         {
-            var bytes = ReadBoundedBytes(stream, _maximumBytes);
-            Deobfuscate(bytes);
-            return new MemoryStream(bytes, writable: false);
+            cached = GetCachedPackageBytes();
+            return cached is null ? OpenPackageRead(package) : new MemoryStream(cached);
+        }
+    }
+
+    /// <summary>Copies the remaining bytes without relying on the source length.</summary>
+    /// <param name="stream">The stream to read.</param>
+    /// <param name="result">The empty destination buffer.</param>
+    /// <param name="maximumBytes">The positive maximum number of bytes to copy.</param>
+    private static void CopyBoundedBytes(Stream stream, MemoryStream result, int maximumBytes)
+    {
+        Span<byte> buffer = stackalloc byte[ReadBufferSize];
+        while (true)
+        {
+            // One extra byte detects overflow even for nonseekable streams without trusting Length.
+            var requested = (int)Math.Min(ReadBufferSize, (long)maximumBytes - result.Length + 1);
+            var read = stream.Read(buffer[..requested]);
+            if (read == 0)
+            {
+                return;
+            }
+
+            if (read > maximumBytes - result.Length)
+            {
+                throw new InvalidDataException(ByteLimitMessage);
+            }
+
+            result.Write(buffer[..read]);
+        }
+    }
+
+    /// <summary>Opens a seekable part stream that shares its package's synchronization.</summary>
+    /// <param name="package">The registered package that contains the source part.</param>
+    /// <returns>The caller-owned font stream.</returns>
+    private OpenTypeFontPackageStream OpenPackageRead(Package package)
+    {
+        var part = GetPackagePart(package);
+        var obfuscated = string.Equals(part.ContentType, ObfuscatedContentType, StringComparison.Ordinal);
+        var stream = OpenSeekablePartStream(part);
+        try
+        {
+            var length = stream.Length;
+            if (obfuscated && length > _maximumBytes)
+            {
+                throw new InvalidDataException(ByteLimitMessage);
+            }
+
+            return new(package, stream, obfuscated ? GetObfuscationKey() : null);
+        }
+        catch
+        {
+            stream.Dispose();
+            throw;
+        }
+    }
+
+    /// <summary>Opens the package part and buffers it only when seeking requires a copy.</summary>
+    /// <param name="part">The package part to open.</param>
+    /// <returns>The owned seekable stream.</returns>
+    private Stream OpenSeekablePartStream(PackagePart part)
+    {
+        var stream = part.GetStream(FileMode.Open, FileAccess.Read);
+        bool canSeek;
+        try
+        {
+            canSeek = stream.CanSeek;
+        }
+        catch
+        {
+            stream.Dispose();
+            throw;
+        }
+
+        return canSeek ? stream : BufferPackageStream(stream);
+    }
+
+    /// <summary>Replaces a nonseekable stream with an independent, expandable buffer.</summary>
+    /// <param name="stream">The owned original stream, disposed before returning.</param>
+    /// <returns>The buffer positioned at the start of the part.</returns>
+    private MemoryStream BufferPackageStream(Stream stream)
+    {
+        MemoryStream? buffer = null;
+        try
+        {
+            using (stream)
+            {
+                buffer = new();
+                CopyBoundedBytes(stream, buffer, _maximumBytes);
+            }
+
+            buffer.Position = 0;
+            return buffer;
+        }
+        catch
+        {
+            buffer?.Dispose();
+            throw;
         }
     }
 
@@ -153,41 +232,80 @@ internal sealed class OpenTypeFontSource
         throw new FileFormatException("The font URI references a resource outside the originating XPS package.");
     }
 
-    /// <summary>Loads an existing part while preserving ownership of its package.</summary>
+    /// <summary>Loads a private font snapshot and warms the package cache on a miss.</summary>
     /// <param name="faceIndex">The zero-based face index in the source.</param>
     /// <returns>The decoded and validated font snapshot.</returns>
     private OpenTypeFontData LoadPackagePart(uint faceIndex)
     {
-        var part = GetPackagePart();
-        using var stream = part.GetStream(FileMode.Open, FileAccess.Read);
-        var bytes = ReadBoundedBytes(stream, _maximumBytes);
-        if (string.Equals(part.ContentType, ObfuscatedContentType, StringComparison.Ordinal))
+        var cached = GetCachedPackageBytes();
+        if (cached is null)
         {
-            Deobfuscate(bytes);
+            var package = GetPackage();
+            lock (package)
+            {
+                // A concurrent constructor may have published the bytes while this one waited.
+                cached = GetCachedPackageBytes();
+                if (cached is null)
+                {
+                    var bytes = ReadPackagePartBytes(package);
+                    OpenTypeFontPackageCache.Add(SourceUri, (byte[])bytes.Clone());
+                    return CreateSnapshot(bytes, faceIndex);
+                }
+            }
         }
 
-        return CreateSnapshot(bytes, faceIndex);
+        // Validate a private copy because streams returned to callers can edit the cache bytes.
+        return CreateSnapshot((byte[])cached.Clone(), faceIndex);
     }
 
-    /// <summary>Resolves the stored font part without taking ownership of its package.</summary>
-    /// <returns>The existing font part.</returns>
-    private PackagePart GetPackagePart()
+    /// <summary>Gets the shared decoded package bytes within this source's budget.</summary>
+    /// <returns>The shared bytes, or <see langword="null"/> when the cache has no entry.</returns>
+    private byte[]? GetCachedPackageBytes()
     {
-        var package = PackageStore.GetPackage(PackUriHelper.GetPackageUri(SourceUri))
-            ?? throw new FileNotFoundException("The font package is not registered in PackageStore.", SourceUri.AbsoluteUri);
-        var partUri = PackUriHelper.GetPartUri(SourceUri)
-            ?? throw new FileNotFoundException("The font pack URI does not name a package part.", SourceUri.AbsoluteUri);
-        if (!package.PartExists(partUri))
+        var bytes = OpenTypeFontPackageCache.Get(SourceUri);
+        if (bytes is not null && bytes.Length > _maximumBytes)
         {
-            throw new FileNotFoundException("The font package part does not exist.", SourceUri.AbsoluteUri);
+            throw new InvalidDataException(ByteLimitMessage);
         }
 
+        return bytes;
+    }
+
+    /// <summary>Reads and decodes an existing part while preserving ownership of its package.</summary>
+    /// <param name="package">The registered package that contains the source part.</param>
+    /// <returns>The privately owned decoded bytes.</returns>
+    private byte[] ReadPackagePartBytes(Package package)
+    {
+        var part = GetPackagePart(package);
+        var obfuscated = string.Equals(part.ContentType, ObfuscatedContentType, StringComparison.Ordinal);
+        using var stream = part.GetStream(FileMode.Open, FileAccess.Read);
+        var bytes = ReadBoundedBytes(stream, _maximumBytes);
+        if (obfuscated)
+        {
+            OpenTypeFontPackageStream.Deobfuscate(bytes, GetObfuscationKey(), position: 0);
+        }
+
+        return bytes;
+    }
+
+    /// <summary>Looks up the caller-owned package in the package store.</summary>
+    /// <returns>The registered package.</returns>
+    private Package GetPackage() => PackageStore.GetPackage(PackUriHelper.GetPackageUri(SourceUri))
+        ?? throw new FileNotFoundException("The font package is not registered in PackageStore.", SourceUri.AbsoluteUri);
+
+    /// <summary>Resolves the stored font part without taking ownership of its package.</summary>
+    /// <param name="package">The registered package that contains the source part.</param>
+    /// <returns>The existing font part.</returns>
+    private PackagePart GetPackagePart(Package package)
+    {
+        var partUri = PackUriHelper.GetPartUri(SourceUri)
+            ?? throw new FileNotFoundException("The font pack URI does not name a package part.", SourceUri.AbsoluteUri);
         return package.GetPart(partUri);
     }
 
-    /// <summary>Applies the XPS canonical GUID key to the leading font bytes.</summary>
-    /// <param name="bytes">The privately owned obfuscated bytes to decode in place.</param>
-    private void Deobfuscate(Span<byte> bytes)
+    /// <summary>Gets the XPS canonical GUID key from the font part name.</summary>
+    /// <returns>The key bytes in canonical hexadecimal order.</returns>
+    private byte[] GetObfuscationKey()
     {
         var name = Path.GetFileNameWithoutExtension(SourceUri.GetComponents(UriComponents.Path | UriComponents.KeepDelimiter, UriFormat.UriEscaped));
         if (!name.Contains('-', StringComparison.Ordinal))
@@ -196,12 +314,7 @@ internal sealed class OpenTypeFontSource
         }
 
         // Guid.ToByteArray has mixed endianness; XPS uses the canonical hexadecimal byte order.
-        var key = Convert.FromHexString(Guid.Parse(name).ToString("N"));
-        var count = Math.Min(bytes.Length, ObfuscatedLength);
-        for (var i = 0; i < count; i++)
-        {
-            bytes[i] ^= key[key.Length - 1 - (i % key.Length)];
-        }
+        return Convert.FromHexString(Guid.Parse(name).ToString("N"));
     }
 
     /// <summary>Combines source bytes with their validated, independent metric data.</summary>

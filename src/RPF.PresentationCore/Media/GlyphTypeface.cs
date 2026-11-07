@@ -288,8 +288,9 @@ public class GlyphTypeface : ISupportInitialize
         }
     }
 
-    /// <summary>Opens a read-only stream over the font data.</summary>
+    /// <summary>Opens a stream over the font data.</summary>
     /// <returns>An independent font stream positioned at its beginning.</returns>
+    /// <remarks>Cached package font streams are writable and share their contents with other streams for that source.</remarks>
     public Stream GetFontStream()
     {
         CheckInitialized();
