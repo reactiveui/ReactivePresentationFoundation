@@ -38,10 +38,10 @@ public class FontFamily
 
     /// <inheritdoc/>
     /// <param name = "obj">The obj value.</param>
-    public override bool Equals(object? obj) => obj is FontFamily family && StringComparer.OrdinalIgnoreCase.Equals(Source, family.Source);
+    public override bool Equals(object? obj) => obj is FontFamily family && FontFamilyIdentity.Equals(Source, BaseUri, family.Source, family.BaseUri);
 
     /// <inheritdoc/>
-    public override int GetHashCode() => StringComparer.OrdinalIgnoreCase.GetHashCode(Source);
+    public override int GetHashCode() => FontFamilyIdentity.GetHashCode(Source, BaseUri);
 
     /// <inheritdoc/>
     public override string ToString() => Source;

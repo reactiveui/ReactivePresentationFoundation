@@ -1,0 +1,130 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+
+using System.IO.Packaging;
+using System.Text;
+
+namespace RPF.Media.Tests;
+
+/// <summary>Checks canonical font family identity for names and file locations.</summary>
+public sealed class FontFamilyIdentityTests
+{
+    /// <summary>The maximum number of references used by WPF.</summary>
+    private const int MaximumFamilies = 32;
+
+    /// <summary>The WPF hash for an identifier with no family references.</summary>
+    private const int EmptyIdentityHash = 314_159_269;
+
+    /// <summary>A relative family reference used by the URI tests.</summary>
+    private const string RelativeFamily = "./#Example";
+
+    /// <summary>Simple names, escaped commas and whitespace canonicalize as WPF references.</summary>
+    /// <param name="left">The first source.</param>
+    /// <param name="right">The equivalent source.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments("Arial", "#ARIAL")]
+    [Arguments(" Arial , Times New Roman ", "#arial,#TIMES NEW ROMAN")]
+    [Arguments("Example,, Family", "#EXAMPLE,, FAMILY")]
+    [Arguments("#Family%23Name", "#family%23name")]
+    public async Task EquivalentNamesHaveEqualHashes(string left, string right)
+    {
+        var first = new FontFamily(left);
+        var second = new FontFamily(right);
+        await Assert.That(first.Equals(second)).IsTrue();
+        await Assert.That(second.Equals(first)).IsTrue();
+        await Assert.That(first.GetHashCode()).IsEqualTo(second.GetHashCode());
+    }
+
+    /// <summary>Relative locations resolve against the base URI when comparing families.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task RelativeLocationsUseBaseUri()
+    {
+        var first = new FontFamily(new Uri("file:///first/document.xaml"), RelativeFamily);
+        var equivalent = new FontFamily("file:///first/#example");
+        var different = new FontFamily(new Uri("file:///second/document.xaml"), RelativeFamily);
+        await Assert.That(first.Equals(equivalent)).IsTrue();
+        await Assert.That(first.GetHashCode()).IsEqualTo(equivalent.GetHashCode());
+        await Assert.That(first.Equals(different)).IsFalse();
+    }
+
+    /// <summary>Filename-only references use the default font location, independently of base URI.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task DefaultFontFileNamesIgnoreBaseUri()
+    {
+        var first = new FontFamily(new Uri("file:///first/"), "example.ttf#Example");
+        var second = new FontFamily(new Uri("file:///second/"), "example.ttf#EXAMPLE");
+        await Assert.That(first.Equals(second)).IsTrue();
+        await Assert.That(first.GetHashCode()).IsEqualTo(second.GetHashCode());
+    }
+
+    /// <summary>Escaped path separators make a location relative to its base URI.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task EscapedPathSeparatorUsesBaseUri()
+    {
+        var first = new FontFamily(new Uri("file:///first/"), "font%2Fsub.ttf#Example");
+        var second = new FontFamily(new Uri("file:///second/"), "font%2Fsub.ttf#Example");
+        await Assert.That(first.Equals(second)).IsFalse();
+    }
+
+    /// <summary>Unresolvable references share WPF's unresolved identity.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task UnresolvableReferencesHaveEqualHashes()
+    {
+        var first = new FontFamily("relative/path/#Example");
+        var second = new FontFamily("https://example.test/fonts/#Other");
+        await Assert.That(first.Equals(second)).IsTrue();
+        await Assert.That(first.GetHashCode()).IsEqualTo(second.GetHashCode());
+    }
+
+    /// <summary>Application package references resolve relative to the package part directory.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ApplicationPackageLocationsUseBaseUri()
+    {
+        var package = new Uri("application://");
+        var firstBase = PackUriHelper.Create(package, new("/first/document.xaml", UriKind.Relative));
+        var secondBase = PackUriHelper.Create(package, new("/second/document.xaml", UriKind.Relative));
+        var first = new FontFamily(firstBase, RelativeFamily);
+        var equivalent = new FontFamily(firstBase, "./#EXAMPLE");
+        var different = new FontFamily(secondBase, RelativeFamily);
+        await Assert.That(first.Equals(equivalent)).IsTrue();
+        await Assert.That(first.GetHashCode()).IsEqualTo(equivalent.GetHashCode());
+        await Assert.That(first.Equals(different)).IsFalse();
+    }
+
+    /// <summary>References after WPF's limit do not participate in family identity.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ReferencesAfterLimitAreIgnored()
+    {
+        var builder = new StringBuilder();
+        for (var index = 0; index < MaximumFamilies; index++)
+        {
+            _ = builder.Append("Family").Append(index).Append(',');
+        }
+
+        var names = builder.ToString();
+        var first = new FontFamily($"{names}FirstExtra");
+        var second = new FontFamily($"{names}SecondExtra");
+        await Assert.That(first.Equals(second)).IsTrue();
+        await Assert.That(first.GetHashCode()).IsEqualTo(second.GetHashCode());
+    }
+
+    /// <summary>Empty family lists compare equal and retain WPF's identifier hash.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task EmptyFamilyListsHaveWpfIdentity()
+    {
+        var empty = new FontFamily(string.Empty);
+        var separators = new FontFamily(" , , ");
+        await Assert.That(empty.Equals(separators)).IsTrue();
+        await Assert.That(empty.GetHashCode()).IsEqualTo(EmptyIdentityHash);
+        await Assert.That(separators.GetHashCode()).IsEqualTo(EmptyIdentityHash);
+    }
+}
