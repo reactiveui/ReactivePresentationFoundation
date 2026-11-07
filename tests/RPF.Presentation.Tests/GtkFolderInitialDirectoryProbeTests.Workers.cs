@@ -76,6 +76,9 @@ public sealed partial class GtkFolderInitialDirectoryProbeTests
     [Arguments(true)]
     public async Task DisposeStopsLaterPrecedenceSteps(bool blockRemembered)
     {
+        // The sentinel must run on the same worker after the cancelled read returns.
+        using var occupied = new StartupWorkerBlocker();
+        await occupied.Started.WaitAsync(Timeout);
         using var started = new ManualResetEventSlim();
         using var release = new ManualResetEventSlim();
         using var finished = new ManualResetEventSlim();
@@ -232,5 +235,61 @@ public sealed partial class GtkFolderInitialDirectoryProbeTests
         await Assert.That(first.TryTake(out _)).IsFalse();
         await Assert.That(second.TryTake(out _)).IsFalse();
         await Assert.That(queued.TryTake(out _)).IsFalse();
+    }
+
+    /// <summary>Keeps one executor worker occupied while the other drains its FIFO.</summary>
+    private sealed class StartupWorkerBlocker : IDisposable
+    {
+        /// <summary>Releases the occupied worker even after setup fails.</summary>
+        private readonly ManualResetEventSlim _release = new();
+
+        /// <summary>Signals that the resolver has exited.</summary>
+        private readonly TaskCompletionSource _finished = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        /// <summary>Signals that the worker has entered its resolver.</summary>
+        private readonly TaskCompletionSource _started = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        /// <summary>The cancellable worker operation.</summary>
+        private readonly GtkFolderInitialDirectoryProbe _probe;
+
+        /// <summary>Initializes a new instance of the <see cref="StartupWorkerBlocker"/> class.</summary>
+        internal StartupWorkerBlocker()
+        {
+            var path = Path.GetTempPath();
+            _probe = new(path, string.Empty, null, path, Block);
+        }
+
+        /// <summary>Gets the signal that the worker is occupied.</summary>
+        internal Task Started => _started.Task;
+
+        /// <inheritdoc />
+        public void Dispose()
+        {
+            _probe.Dispose();
+            _release.Set();
+            if (!_started.Task.IsCompleted || !_finished.Task.Wait(Timeout))
+            {
+                return;
+            }
+
+            _release.Dispose();
+        }
+
+        /// <summary>Holds the executor worker until the test ends.</summary>
+        /// <param name="path">The original path.</param>
+        /// <returns>The path passed to the resolver.</returns>
+        private string Block(string path)
+        {
+            _ = _started.TrySetResult();
+            try
+            {
+                _release.Wait();
+                return path;
+            }
+            finally
+            {
+                _ = _finished.TrySetResult();
+            }
+        }
     }
 }
