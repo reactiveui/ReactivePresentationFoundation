@@ -78,6 +78,36 @@ public sealed partial class RuntimeRegistrationGeneratorTests
         await Assert.That(result.Source.Contains("internal static class RpfGeneratedValueSerializerRegistrations_", StringComparison.Ordinal)).IsTrue();
     }
 
+    /// <summary>Simple assembly-qualified names preserve exact source serializers without resolving complex names.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task StringSerializerAttributesRegisterResolvableTypes()
+    {
+        const int once = 2;
+        var result = Generate(
+            """
+            using System.Windows.Markup;
+            public class Outer { public sealed class NestedSerializer : ValueSerializer { } }
+            public sealed class PropertySerializer : ValueSerializer { }
+            public sealed class MissingSerializer : ValueSerializer { }
+            public sealed class ComplexSerializer : ValueSerializer { }
+            public sealed class CaseSerializer : ValueSerializer { }
+            public static class Names { public const string Nested = "Outer+NestedSerializer, GeneratorConsumer"; }
+            [ValueSerializer(Names.Nested)] public class Value { }
+            [ValueSerializer("MissingSerializer, Missing")] public class Missing { }
+            [ValueSerializer("ComplexSerializer, GeneratorConsumer, Version=1.0.0.0")] public class Complex { }
+            [ValueSerializer("caseserializer, GeneratorConsumer")] public class Case { }
+            public class Owner { [ValueSerializer("PropertySerializer, generatorconsumer")] public object Value { get; set; } = null!; }
+            """,
+            contractSource: SerializerContracts);
+        await Assert.That(result.Errors).IsEqualTo(string.Empty);
+        await Assert.That(result.Source.Split("RegisterSerializerType(typeof(global::Outer.NestedSerializer))").Length).IsEqualTo(once);
+        await Assert.That(result.Source.Split("RegisterSerializerType(typeof(global::PropertySerializer))").Length).IsEqualTo(once);
+        await Assert.That(result.Source.Contains("RegisterSerializerType(typeof(global::MissingSerializer))", StringComparison.Ordinal)).IsFalse();
+        await Assert.That(result.Source.Contains("RegisterSerializerType(typeof(global::ComplexSerializer))", StringComparison.Ordinal)).IsFalse();
+        await Assert.That(result.Source.Contains("RegisterSerializerType(typeof(global::CaseSerializer))", StringComparison.Ordinal)).IsFalse();
+    }
+
     /// <summary>Private and open attributed types are diagnosed instead of breaking generated compilation.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
@@ -229,7 +259,7 @@ public sealed partial class RuntimeRegistrationGeneratorTests
                 namespace External
                 {
                     public class ExternalSerializer : ValueSerializer { }
-                    [ValueSerializer(typeof(ExternalSerializer))] public class Base { }
+                    [ValueSerializer("External.ExternalSerializer, ExternalSerializers")] public class Base { }
                     public class Derived : Base { }
                 }
                 """)],

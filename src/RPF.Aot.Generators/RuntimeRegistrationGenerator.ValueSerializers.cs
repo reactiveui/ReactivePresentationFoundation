@@ -212,31 +212,43 @@ public sealed partial class RuntimeRegistrationGenerator
         var candidates = ImmutableArray.CreateBuilder<StaticMemberOwner?>();
         for (var current = named; current is not null; current = current.BaseType)
         {
-            AppendDeclaredSerializerTypes(candidates, current, attribute, location);
+            AppendDeclaredSerializerTypes(candidates, current, attribute, compilation, location);
         }
 
         foreach (var interfaceType in named.AllInterfaces)
         {
             if (interfaceType.DeclaredAccessibility == Accessibility.Public)
             {
-                AppendDeclaredSerializerTypes(candidates, interfaceType, attribute, location);
+                AppendDeclaredSerializerTypes(candidates, interfaceType, attribute, compilation, location);
             }
         }
 
         return candidates.ToImmutable();
     }
 
-    /// <summary>Adds direct type-valued serializer attributes without resolving string names.</summary>
+    /// <summary>Adds statically identifiable serializer types from declared attributes.</summary>
     /// <param name="candidates">The destination candidates.</param>
     /// <param name="type">The type whose declared metadata is inspected.</param>
     /// <param name="attribute">The genuine attribute type.</param>
+    /// <param name="compilation">The consumer compilation.</param>
     /// <param name="location">The discovery call used for any diagnostic.</param>
-    private static void AppendDeclaredSerializerTypes(ImmutableArray<StaticMemberOwner?>.Builder candidates, ITypeSymbol type, INamedTypeSymbol attribute, Location location)
+    private static void AppendDeclaredSerializerTypes(ImmutableArray<StaticMemberOwner?>.Builder candidates, ITypeSymbol type, INamedTypeSymbol attribute, Compilation compilation, Location location)
     {
         foreach (var declaration in type.GetAttributes())
         {
-            if (SymbolEqualityComparer.Default.Equals(declaration.AttributeClass, attribute) && declaration.ConstructorArguments.Length == 1 &&
-                declaration.ConstructorArguments[0] is { Kind: TypedConstantKind.Type, Value: ITypeSymbol serializer })
+            if (!SymbolEqualityComparer.Default.Equals(declaration.AttributeClass, attribute) || declaration.ConstructorArguments.Length != 1)
+            {
+                continue;
+            }
+
+            var argument = declaration.ConstructorArguments[0];
+            ITypeSymbol? serializer = argument.Kind == TypedConstantKind.Type ? argument.Value as ITypeSymbol : null;
+            if (serializer is null && argument.Value is string name)
+            {
+                serializer = FindNamedSerializer(compilation, name);
+            }
+
+            if (serializer is not null)
             {
                 candidates.Add(new(serializer, location));
             }
@@ -299,7 +311,7 @@ public sealed partial class RuntimeRegistrationGenerator
         return false;
     }
 
-    /// <summary>Finds a serializer directly named by a typeof attribute argument.</summary>
+    /// <summary>Finds a serializer directly named by an attribute argument.</summary>
     /// <param name="attribute">The source attribute.</param>
     /// <param name="constructor">The selected constructor.</param>
     /// <param name="model">The consumer semantic model.</param>
@@ -307,8 +319,17 @@ public sealed partial class RuntimeRegistrationGenerator
     /// <returns>The named serializer, if known.</returns>
     private static StaticMemberOwner? FindSerializerType(AttributeSyntax attribute, IMethodSymbol constructor, SemanticModel model, System.Threading.CancellationToken cancellationToken)
     {
-        if (constructor.Parameters.Length != 1 || constructor.Parameters[0].Type.ToDisplayString() != SystemTypeName ||
-            attribute.ArgumentList?.Arguments.FirstOrDefault() is not { } argument ||
+        if (constructor.Parameters.Length != 1 || attribute.ArgumentList?.Arguments.FirstOrDefault() is not { } argument)
+        {
+            return null;
+        }
+
+        if (constructor.Parameters[0].Type.SpecialType == SpecialType.System_String)
+        {
+            return FindStringSerializer(argument, model, cancellationToken);
+        }
+
+        if (constructor.Parameters[0].Type.ToDisplayString() != SystemTypeName ||
             UnwrapParentheses(argument.Expression) is not TypeOfExpressionSyntax typeOf)
         {
             return null;
@@ -316,6 +337,19 @@ public sealed partial class RuntimeRegistrationGenerator
 
         var serializerType = model.GetTypeInfo(typeOf.Type, cancellationToken).Type;
         return serializerType is null || serializerType.TypeKind == TypeKind.Error ? null : new(serializerType, typeOf.GetLocation());
+    }
+
+    /// <summary>Resolves a constant string-valued attribute argument.</summary>
+    /// <param name="argument">The attribute argument.</param>
+    /// <param name="model">The consumer semantic model.</param>
+    /// <param name="cancellationToken">The generator cancellation token.</param>
+    /// <returns>The named serializer, when statically resolvable.</returns>
+    private static StaticMemberOwner? FindStringSerializer(AttributeArgumentSyntax argument, SemanticModel model, System.Threading.CancellationToken cancellationToken)
+    {
+        var value = model.GetConstantValue(argument.Expression, cancellationToken);
+        return value.HasValue && value.Value is string name && FindNamedSerializer(model.Compilation, name) is { } named
+            ? new(named, argument.GetLocation())
+            : null;
     }
 
     /// <summary>Checks the registry method's callable public shape.</summary>

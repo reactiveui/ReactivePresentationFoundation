@@ -179,6 +179,12 @@ also exercises registered lookup under strict Linux Native AOT; runtime-loaded f
 tested only on managed runtimes. On the same Fedora integrated source snapshot, setting both schema switches to false
 at publish time removed seven schema analysis-error lines from the strict folder-dialog smoke build (359 to 352); the
 publish still failed, and complete namespace manifests and runtime behavior for that application are not established.
+On a subsequent comparison on that integrated snapshot with later schema generator changes overlaid, additionally
+disabling the XamlValueConverter reflection fallback removed its constructor `IL2072` line (352 to 351), while instead
+disabling value serializer reflection removed two discovery `IL2026` lines but raised the count to 447, including 73
+`IL2111` lines attributed to a generated serializer initializer. All publishes failed; registration completeness and
+runtime behavior remain unverified. The [smoke fixture notes](../validation/FileDialogs/AotSmoke/README.md) describe
+the configurations.
 Broader schema and application AOT behavior remain incomplete.
 
 `XamlValueConverter<T>` supports opt-in registered constructor metadata through `XamlValueConverterRegistry`. The separate
@@ -233,11 +239,11 @@ AOT for selected type, string, property and changing-provider cases. Unregistere
 the existing default discovery path, runtime XAML, full dialog AOT and standalone package guard remain unchanged.
 
 With the analyzer installed, the generator registers directly attributed value types and serializers named by `typeof`
-on genuine source serializer attributes when the serializer-specific switch is disabled at module initialization.
+or resolvable simple assembly-qualified strings on genuine source serializer attributes when the serializer-specific switch is disabled at module initialization.
 Direct type-based `GetSerializerFor(typeof(T))` calls also register the exact type and, for named types, statically visible
-type-valued serializer attributes on its base and public-interface hierarchy. Direct calls also register statically declared
+type-valued and supported string-valued serializer attributes on its base and public-interface hierarchy. Direct calls also register statically declared
 converter-bearing value types, using WindowsBase lifecycle registration when available or a standalone System.Xaml typed
-callback otherwise. Provider changes, retry and reentry have focused coverage. String-named serializers, dynamic providers,
+callback otherwise. Provider changes, retry and reentry have focused coverage. Other string-named serializers, dynamic providers,
 indirect calls and runtime XAML can need separate registration. Enum serializer registrations are generated only when
 dynamic code is supported; strict Native AOT enum discovery remains unsupported and reports `RPFAOT003`. The guarded
 standalone System.Xaml package does not ship the analyzer. The external enum fixture verifies that a custom converter

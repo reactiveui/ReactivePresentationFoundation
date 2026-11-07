@@ -72,12 +72,15 @@ descriptor are not queried by this path. Missing registrations throw `InvalidOpe
 providers must be registered by the application.
 
 When the RPF generator is installed, it discovers genuine source `ValueSerializerAttribute` declarations. It registers
-the exact attributed type and any serializer named directly with `typeof(T)` on a type, property or method. Direct C# calls
+the exact attributed type and serializers named directly with `typeof(T)` or a resolvable simple assembly-qualified string
+on a type, property or method. The supported string form is `Namespace.Type, AssemblyName`, including nested types with
+`+`; the assembly must be the consumer or a uniquely referenced assembly. Generic, escaped, forwarded, version-qualified,
+unresolved and ambiguous names require manual registration. Direct C# calls
 to the actual `ValueSerializer.GetSerializerFor` type overloads with `typeof(T)` also register the exact value type and,
-for named types, type-valued serializer attributes found on their static class and public-interface hierarchy, including referenced assemblies.
+for named types, type-valued and supported string-valued serializer attributes found on their static class and public-interface hierarchy, including referenced assemblies.
 These are preservation hints; the current provider still selects the serializer. Duplicate types are registered once per
 assembly. Inaccessible, open, alias-only, obsolete or experimental types receive an explicit-registration diagnostic.
-String-named serializers, serializers introduced by providers, and values supplied through indirect calls or runtime XAML
+Other string-named serializers, serializers introduced by providers, and values supplied through indirect calls or runtime XAML
 may need manual registration. For a direct type call whose class or interface hierarchy declares a nonempty
 `TypeConverterAttribute` on a class or public interface, the generator also registers the exact converter target under the separate converter reflection
 switch. It uses `RuntimeTypeRegistration<T>.RegisterConverter()` when WindowsBase is present and otherwise uses the

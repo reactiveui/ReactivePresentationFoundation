@@ -2,6 +2,17 @@
 
 This opt-in TUnit executable exercises `OpenFolderDialog.ShowDialog` with a real GTK 3 chooser on a Linux display. It requires Native AOT, selects an existing folder through GTK, vetoes the first `FolderOk`, and checks the accepted result and both callback observations. Use fresh separate XDG directories for each run, before GTK or GLib has initialized:
 
+On the Fedora integrated source snapshot based on `98e62a882`, with the later schema generator changes overlaid and both
+`RPF.XamlSchemaDynamicCodeFallbackEnabled` and `RPF.XamlSchemaReflectionFallbackEnabled` set to false at publish time,
+three strict publishes failed: the baseline emitted 352 analysis-error lines; additionally disabling
+`RPF.XamlValueConverterReflectionFallbackEnabled` emitted 351 and removed the converter constructor `IL2072` line;
+instead disabling `RPF.ValueSerializerReflectionFallbackEnabled` emitted 447 and removed the two serializer discovery
+`IL2026` lines. The serializer configuration emitted 73 `IL2111` lines attributed to a generated serializer registration
+initializer, among other diagnostics. Disabling both converter and serializer fallbacks emitted 446 lines. These are
+emitted-line counts for this snapshot and configuration, not distinct diagnostic counts. All four publishes failed,
+so none verifies complete registrations or dialog behavior. The temporary switches used `Trim="true"`; the checked-in
+smoke project and WPF-compatible defaults were not changed.
+
 A strict Fedora publish on a snapshot based on `98e62a882`, with dictionary-entry task files overlaid and managed caches retained, disabled `RPF.XamlDictionaryEntryReflectionFallbackEnabled` and still failed with 358 emitted analysis-error lines. The two earlier `ReadDictionaryEntry` `IL2075` diagnostics were absent; other reflection and dynamic-code diagnostics remain. No new executable was verified. The [dictionary-entry fixture](../../XamlDictionaryEntryAot/README.md) covers only registered metadata lookup, not this full application.
 
 A synchronized Fedora WSL source snapshot of `cc7c54e1c`, retaining managed build caches but forcing the fixture's native analysis to rerun, failed the strict publish with 361 emitted analysis-error lines, including 279 `IL3050` and 30 `IL2111` lines. The errors include collection-view reflection fallback, generated registrations, XAML reflection and array dynamic-code paths. No new executable or chooser run was verified. The WPF-compatible collection-view reflection fallback remains enabled by default; applications opting into registered-only behavior must provide the required registrations.

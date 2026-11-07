@@ -3,6 +3,8 @@
 This source-project TUnit fixture opts into registered-only serializer discovery and tests selected type, string,
 property and changing-provider attribute cases, including direct type calls and inherited serializers from a referenced
 project that does not run the generator, and converter provider changes. It also checks the dynamic-code-only enum path.
+String-valued source and external inherited attributes use generated serializer registration, including nested types;
+the fixture checks property metadata, live provider replacement, and unresolved-name failure.
 Publish and run it on a Native AOT-capable host, for example:
 
 ```sh
