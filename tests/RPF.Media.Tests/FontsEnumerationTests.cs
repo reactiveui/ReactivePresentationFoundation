@@ -243,18 +243,24 @@ public sealed class FontsEnumerationTests
         await Assert.That(() => Fonts.GetFontFamilies(fixture.Uri.AbsoluteUri)).ThrowsExactly<NotSupportedException>();
     }
 
-    /// <summary>A version-one or version-two collection declaring one face can be enumerated by file or directory.</summary>
+    /// <summary>A one-face collection can be enumerated by file or directory.</summary>
     /// <param name="version2">Whether to build a version-two collection.</param>
+    /// <param name="cff">Whether the collection uses CFF outlines.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    [Arguments(false)]
-    [Arguments(true)]
-    public async Task EnumeratesSingleFaceCollection(bool version2)
+    [Arguments(false, false)]
+    [Arguments(true, false)]
+    [Arguments(false, true)]
+    [Arguments(true, true)]
+    public async Task EnumeratesSingleFaceCollection(bool version2, bool cff)
     {
         const int faceCountOffset = 11;
         const int dsigOffset = 16;
         const int dsigLength = 12;
-        var bytes = ControlledTrueTypeFont.CreateCollection(version2, Guid.NewGuid().ToString("N"));
+        var identity = Guid.NewGuid().ToString("N");
+        var bytes = cff
+            ? ControlledTrueTypeFont.CreateCffCollection(version2, identity)
+            : ControlledTrueTypeFont.CreateCollection(version2, identity);
         bytes[faceCountOffset] = 1;
         if (version2)
         {
