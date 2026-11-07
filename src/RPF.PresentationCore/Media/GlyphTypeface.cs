@@ -365,6 +365,11 @@ public class GlyphTypeface : ISupportInitialize
         return FontUri.GetHashCode() ^ (int)StyleSimulations;
     }
 
+    /// <summary>Reads bounded raw naming records from the initialized font snapshot.</summary>
+    /// <param name="maximumDecodedCharacters">The decoded-text budget.</param>
+    /// <returns>The raw naming records.</returns>
+    internal OpenTypeFontNames ReadRawNames(int maximumDecodedCharacters) => Font.ReadNames(maximumDecodedCharacters);
+
     /// <inheritdoc />
     void ISupportInitialize.BeginInit()
     {
