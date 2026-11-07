@@ -10,6 +10,12 @@ public sealed partial class RuntimeRegistrationGeneratorTests
     /// <summary>The registration call expected in generated source.</summary>
     private const string DictionaryRegisterCall = "XamlDictionaryEntryRegistry.Register";
 
+    /// <summary>The string-key entry registration type.</summary>
+    private const string StringEntry = "KeyValuePair<string, int>";
+
+    /// <summary>The long-key entry registration type.</summary>
+    private const string LongEntry = "KeyValuePair<long, int>";
+
     /// <summary>The reader and registry contracts required by the generator.</summary>
     private const string DictionaryEntryContracts = """
         namespace System.Xaml
@@ -130,8 +136,8 @@ public sealed partial class RuntimeRegistrationGeneratorTests
             }
             """, contractSource: DictionaryEntryContracts);
         await Assert.That(result.Errors).IsEqualTo(string.Empty);
-        await Assert.That(result.Source.Contains("KeyValuePair<string, int>", StringComparison.Ordinal)).IsTrue();
-        await Assert.That(result.Source.Contains("KeyValuePair<long, int>", StringComparison.Ordinal)).IsFalse();
+        await Assert.That(result.Source.Contains(StringEntry, StringComparison.Ordinal)).IsTrue();
+        await Assert.That(result.Source.Contains(LongEntry, StringComparison.Ordinal)).IsFalse();
         await Assert.That(result.Source.Contains("KeyValuePair<byte, int>", StringComparison.Ordinal)).IsFalse();
         await Assert.That(result.Source.Contains("KeyValuePair<char, int>", StringComparison.Ordinal)).IsFalse();
     }
@@ -158,9 +164,42 @@ public sealed partial class RuntimeRegistrationGeneratorTests
             }
             """, contractSource: DictionaryEntryContracts);
         await Assert.That(result.Errors).IsEqualTo(string.Empty);
-        await Assert.That(result.Source.Contains("KeyValuePair<string, int>", StringComparison.Ordinal)).IsTrue();
-        await Assert.That(result.Source.Contains("KeyValuePair<long, int>", StringComparison.Ordinal)).IsFalse();
+        await Assert.That(result.Source.Contains(StringEntry, StringComparison.Ordinal)).IsTrue();
+        await Assert.That(result.Source.Contains(LongEntry, StringComparison.Ordinal)).IsFalse();
         await Assert.That(result.Source.Contains("KeyValuePair<byte, int>", StringComparison.Ordinal)).IsFalse();
+    }
+
+    /// <summary>Nested entries in stable local roots are discovered without following mutable roots.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task NestedDictionaryInStableReaderLocalIsRegistered()
+    {
+        var result = Generate(
+            """
+            using System.Collections.Generic;
+            using System.Xaml;
+            public class Root { public object Map { get; set; } = null!; }
+            public class Consumer
+            {
+                static void Touch(ref Root value) { }
+                public void Build()
+                {
+                    var stable = new Root { Map = new Dictionary<string, int>() };
+                    var alias = stable;
+                    _ = new XamlObjectReader(alias);
+                    var mutable = new Root { Map = new Dictionary<long, int>() };
+                    _ = new XamlObjectReader(mutable);
+                    mutable = new Root();
+                    var escaped = new Root { Map = new Dictionary<char, int>() };
+                    _ = new XamlObjectReader(escaped);
+                    Touch(ref escaped);
+                }
+            }
+            """, contractSource: DictionaryEntryContracts);
+        await Assert.That(result.Errors).IsEqualTo(string.Empty);
+        await Assert.That(result.Source.Contains(StringEntry, StringComparison.Ordinal)).IsTrue();
+        await Assert.That(result.Source.Contains(LongEntry, StringComparison.Ordinal)).IsFalse();
+        await Assert.That(result.Source.Contains("KeyValuePair<char, int>", StringComparison.Ordinal)).IsFalse();
     }
 
     /// <summary>Inaccessible generic arguments request explicit registration instead of emitting invalid source.</summary>

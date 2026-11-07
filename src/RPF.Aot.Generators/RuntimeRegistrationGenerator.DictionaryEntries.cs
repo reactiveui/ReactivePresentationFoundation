@@ -50,17 +50,19 @@ public sealed partial class RuntimeRegistrationGenerator
             return null;
         }
 
-        return IsDirectReaderInitializer(dictionary, contract.Value.Reader, contract.Value.Settings)
+        return IsReaderInitializer(dictionary, contract.Value.Reader, contract.Value.Settings, syntax.SemanticModel, cancellationToken)
             ? new(contract.Value.Entry.Construct(type.TypeArguments.ToArray()), dictionary.Syntax.GetLocation())
             : null;
     }
 
-    /// <summary>Checks whether an object belongs to a direct reader-root property-initializer chain.</summary>
+    /// <summary>Checks whether an object belongs to a supported reader-root property-initializer chain.</summary>
     /// <param name="value">The nested constructed value.</param>
     /// <param name="readerType">The framework reader type.</param>
     /// <param name="settings">The framework settings type.</param>
+    /// <param name="model">The semantic model.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>Whether the initializer is rooted in a supported reader construction.</returns>
-    private static bool IsDirectReaderInitializer(IOperation value, INamedTypeSymbol readerType, INamedTypeSymbol settings)
+    private static bool IsReaderInitializer(IOperation value, INamedTypeSymbol readerType, INamedTypeSymbol settings, SemanticModel model, System.Threading.CancellationToken cancellationToken)
     {
         var nested = false;
         while (FindInitializerOwner(value) is { } owner)
@@ -69,8 +71,74 @@ public sealed partial class RuntimeRegistrationGenerator
             value = owner;
         }
 
-        return nested && SkipIdentityConversions(value).Parent is IArgumentOperation { Parameter.Ordinal: 0 } argument &&
-            argument.Parent is IObjectCreationOperation reader && IsDefaultSchemaReaderConstructor(reader.Constructor, readerType, settings);
+        if (!nested)
+        {
+            return false;
+        }
+
+        return (SkipIdentityConversions(value).Parent is IArgumentOperation { Parameter.Ordinal: 0 } argument &&
+            argument.Parent is IObjectCreationOperation reader && IsDefaultSchemaReaderConstructor(reader.Constructor, readerType, settings)) ||
+            HasStableReaderUse(value, readerType, settings, model, cancellationToken);
+    }
+
+    /// <summary>Finds a reader using the same construction through a proven stable local.</summary>
+    /// <param name="root">The enclosing root construction.</param>
+    /// <param name="readerType">The reader contract.</param>
+    /// <param name="settings">The settings contract.</param>
+    /// <param name="model">The semantic model.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>Whether a supported reader consumes the stable root.</returns>
+    private static bool HasStableReaderUse(IOperation root, INamedTypeSymbol readerType, INamedTypeSymbol settings, SemanticModel model, System.Threading.CancellationToken cancellationToken)
+    {
+        if (root.Syntax.FirstAncestorOrSelf<VariableDeclaratorSyntax>() is not
+            { Parent: VariableDeclarationSyntax { Parent: LocalDeclarationStatementSyntax { Parent: BlockSyntax block } } } declarator)
+        {
+            return false;
+        }
+
+        foreach (var node in block.DescendantNodes())
+        {
+            if (node.SpanStart > declarator.Span.End && node is ObjectCreationExpressionSyntax or ImplicitObjectCreationExpressionSyntax &&
+                ReaderConsumesRoot(node, root, readerType, settings, model, cancellationToken))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>Checks whether a candidate reader consumes the expected stable construction.</summary>
+    /// <param name="node">The candidate construction.</param>
+    /// <param name="root">The expected root construction.</param>
+    /// <param name="readerType">The reader contract.</param>
+    /// <param name="settings">The settings contract.</param>
+    /// <param name="model">The semantic model.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>Whether the reader uses the root through a stable local.</returns>
+    private static bool ReaderConsumesRoot(
+        SyntaxNode node,
+        IOperation root,
+        INamedTypeSymbol readerType,
+        INamedTypeSymbol settings,
+        SemanticModel model,
+        System.Threading.CancellationToken cancellationToken)
+    {
+        if (model.GetOperation(node, cancellationToken) is not IObjectCreationOperation reader || !IsDefaultSchemaReaderConstructor(reader.Constructor, readerType, settings))
+        {
+            return false;
+        }
+
+        foreach (var argument in reader.Arguments)
+        {
+            if (argument.Parameter?.Ordinal == 0 && UnwrapDictionaryArgument(argument.Value) is { } input &&
+                FindReaderRootConstruction(model, input, cancellationToken) is { } candidate && candidate.Location.SourceSpan == root.Syntax.Span)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>Finds the object constructed by an enclosing direct property initializer.</summary>

@@ -40,7 +40,7 @@ public sealed partial class RuntimeRegistrationGenerator
     {
         var contract = FindShouldSerializeContract(syntax.SemanticModel.Compilation);
         return contract is not null && syntax.SemanticModel.GetOperation(syntax.Node, cancellationToken) is IObjectCreationOperation creation &&
-            creation.Type is INamedTypeSymbol type && IsDirectReaderInitializer(creation, contract.Value.Reader, contract.Value.Settings)
+            creation.Type is INamedTypeSymbol type && IsReaderInitializer(creation, contract.Value.Reader, contract.Value.Settings, syntax.SemanticModel, cancellationToken)
             ? new(type, creation.Syntax.GetLocation())
             : null;
     }

@@ -87,6 +87,23 @@ public sealed class ShouldSerializeIntegrationTests
         await Assert.That(foundValue).IsTrue();
     }
 
+    /// <summary>Both registration paths follow a stable local root with nested initializers.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task StableNestedDictionaryUsesGeneratedRegistrations()
+    {
+        var root = new StableOuter { Child = new StableInner { Map = new Dictionary<byte, string> { [1] = "stable-nested" } } };
+        await Assert.That(root.Child).IsNotNull();
+        using var reader = new XamlObjectReader(root);
+        var foundValue = false;
+        while (reader.Read())
+        {
+            foundValue |= reader.NodeType == XamlNodeType.Value && Equals(reader.Value, "stable-nested");
+        }
+
+        await Assert.That(foundValue).IsTrue();
+    }
+
     /// <summary>A plain CLR member with a serialization hook.</summary>
     public sealed class OrdinaryOwner
     {
@@ -135,6 +152,20 @@ public sealed class ShouldSerializeIntegrationTests
 
     /// <summary>A child with an initialized dictionary.</summary>
     public sealed class InnerOwner
+    {
+        /// <summary>Gets or sets the nested dictionary.</summary>
+        public object Map { get; set; } = new();
+    }
+
+    /// <summary>A stable reader root containing a child.</summary>
+    public sealed class StableOuter
+    {
+        /// <summary>Gets or sets the child.</summary>
+        public object Child { get; set; } = new();
+    }
+
+    /// <summary>A stable reader root's child containing a dictionary.</summary>
+    public sealed class StableInner
     {
         /// <summary>Gets or sets the nested dictionary.</summary>
         public object Map { get; set; } = new();

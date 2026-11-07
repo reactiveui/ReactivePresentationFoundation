@@ -76,6 +76,20 @@ public sealed class ShouldSerializeTests
         await Assert.That(XamlShouldSerializeRegistry.GetMethod(typeof(KeyValuePair<short, string>), "ShouldSerializeKey", flags, Type.EmptyTypes)).IsNull();
     }
 
+    /// <summary>Nested owners of a stable local root receive generated metadata.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task NestedStableOwnersAndEntriesAreRegistered()
+    {
+        var root = new StableOuter { Child = new StableInner { Map = new Dictionary<byte, string>() } };
+        await Assert.That(root.Child).IsNotNull();
+        _ = new System.Xaml.XamlObjectReader(root);
+        const BindingFlags flags = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static;
+        var method = XamlShouldSerializeRegistry.GetMethod(typeof(StableInner), nameof(StableInner.ShouldSerializeMap), flags, Type.EmptyTypes);
+        await Assert.That((bool)method!.Invoke(new StableInner(), null)!).IsTrue();
+        await Assert.That(XamlShouldSerializeRegistry.GetMethod(typeof(KeyValuePair<byte, string>), "ShouldSerializeKey", flags, Type.EmptyTypes)).IsNull();
+    }
+
     /// <summary>Provides both instance and attached serialization methods.</summary>
     public sealed class Owner
     {
@@ -132,6 +146,24 @@ public sealed class ShouldSerializeTests
     public sealed class InnerOwner
     {
         /// <summary>Gets or sets the nested dictionary.</summary>
+        public object Map { get; set; } = new();
+
+        /// <summary>Checks whether the map is available.</summary>
+        /// <returns>The serialization decision.</returns>
+        public bool ShouldSerializeMap() => Map is not null;
+    }
+
+    /// <summary>A stable reader root containing a child.</summary>
+    public sealed class StableOuter
+    {
+        /// <summary>Gets or sets the child.</summary>
+        public object Child { get; set; } = new();
+    }
+
+    /// <summary>A stable reader root's child containing a dictionary.</summary>
+    public sealed class StableInner
+    {
+        /// <summary>Gets or sets the map.</summary>
         public object Map { get; set; } = new();
 
         /// <summary>Checks whether the map is available.</summary>
