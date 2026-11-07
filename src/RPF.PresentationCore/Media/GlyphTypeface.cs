@@ -22,6 +22,18 @@ public class GlyphTypeface : ISupportInitialize
     /// <summary>The state after successful initialization.</summary>
     private const int Initialized = 2;
 
+    /// <summary>The legacy family name identifier.</summary>
+    private const ushort Win32FamilyNameId = 1;
+
+    /// <summary>The legacy face name identifier.</summary>
+    private const ushort Win32FaceNameId = 2;
+
+    /// <summary>The preferred family name identifier.</summary>
+    private const ushort PreferredFamilyNameId = 16;
+
+    /// <summary>The preferred face name identifier.</summary>
+    private const ushort PreferredFaceNameId = 17;
+
     /// <summary>The initialization state.</summary>
     private int _state;
 
@@ -117,6 +129,22 @@ public class GlyphTypeface : ISupportInitialize
     /// <summary>Gets the localized version strings in the font.</summary>
     /// <exception cref="NotSupportedException">A version string's locale depends on host settings.</exception>
     public IDictionary<CultureInfo, string> VersionStrings => Font.ReadVersionStrings();
+
+    /// <summary>Gets preferred localized family names, or legacy family names when preferred names are absent.</summary>
+    /// <exception cref="NotSupportedException">A family name's locale depends on host settings.</exception>
+    public IDictionary<CultureInfo, string>? FamilyNames => Font.ReadPreferredNames(PreferredFamilyNameId, Win32FamilyNameId);
+
+    /// <summary>Gets preferred localized face names, or legacy face names when preferred names are absent.</summary>
+    /// <exception cref="NotSupportedException">A face name's locale depends on host settings.</exception>
+    public IDictionary<CultureInfo, string>? FaceNames => Font.ReadPreferredNames(PreferredFaceNameId, Win32FaceNameId);
+
+    /// <summary>Gets localized Win32 family names.</summary>
+    /// <exception cref="NotSupportedException">A family name's locale depends on host settings.</exception>
+    public IDictionary<CultureInfo, string> Win32FamilyNames => Font.ReadLocalizedNames(Win32FamilyNameId);
+
+    /// <summary>Gets localized Win32 face names.</summary>
+    /// <exception cref="NotSupportedException">A face name's locale depends on host settings.</exception>
+    public IDictionary<CultureInfo, string> Win32FaceNames => Font.ReadLocalizedNames(Win32FaceNameId);
 
     /// <summary>Gets the character cell height in em units.</summary>
     public double Height => (double)(Font.LineMetrics.Ascent + Font.LineMetrics.Descent) / Font.Metrics.UnitsPerEm;

@@ -8,6 +8,9 @@ namespace System.Windows.Media;
 /// <summary>Owns a decoded font snapshot shared by metrics and future rendering consumers.</summary>
 internal sealed class OpenTypeFontData
 {
+    /// <summary>The OpenType version string name identifier.</summary>
+    private const ushort VersionNameId = 5;
+
     /// <summary>The decoded font bytes, never exposed for mutation.</summary>
     private readonly byte[] _bytes;
 
@@ -139,7 +142,27 @@ internal sealed class OpenTypeFontData
 
     /// <summary>Reads a new localized version-name dictionary from the retained font.</summary>
     /// <returns>A fresh WPF-style dictionary view.</returns>
-    internal GlyphTypefaceLocalizedStrings ReadVersionStrings() => new(OpenTypeFontVersionStrings.Parse(_bytes));
+    internal GlyphTypefaceLocalizedStrings ReadVersionStrings() => ReadLocalizedNames(VersionNameId);
+
+    /// <summary>Reads a new localized name dictionary for the requested OpenType name identifier.</summary>
+    /// <param name="nameId">The OpenType name identifier.</param>
+    /// <returns>A fresh WPF-style dictionary view.</returns>
+    internal GlyphTypefaceLocalizedStrings ReadLocalizedNames(ushort nameId) => new(OpenTypeFontVersionStrings.Parse(_bytes, nameId));
+
+    /// <summary>Reads preferred localized names, falling back to legacy names only when none are available.</summary>
+    /// <param name="preferredId">The preferred OpenType name identifier.</param>
+    /// <param name="legacyId">The legacy OpenType name identifier.</param>
+    /// <returns>A fresh dictionary, or null when neither name is available.</returns>
+    internal GlyphTypefaceLocalizedStrings? ReadPreferredNames(ushort preferredId, ushort legacyId)
+    {
+        var names = OpenTypeFontVersionStrings.Parse(_bytes, preferredId);
+        if (names.Length == 0)
+        {
+            names = OpenTypeFontVersionStrings.Parse(_bytes, legacyId);
+        }
+
+        return names.Length == 0 ? null : new(names);
+    }
 
     /// <summary>Inspects existing default-instance vertical metrics without synthesizing missing data.</summary>
     /// <returns>The immutable raw vertical metrics, or null when both vertical tables are absent.</returns>

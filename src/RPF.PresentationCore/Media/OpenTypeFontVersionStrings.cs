@@ -7,7 +7,7 @@ using System.Text;
 
 namespace System.Windows.Media;
 
-/// <summary>Reads the localized version strings in DirectWrite locale order.</summary>
+/// <summary>Reads localized OpenType names in DirectWrite locale order.</summary>
 internal static class OpenTypeFontVersionStrings
 {
     /// <summary>The SFNT name table tag.</summary>
@@ -40,9 +40,6 @@ internal static class OpenTypeFontVersionStrings
     /// <summary>The storage-relative string offset field within a name record.</summary>
     private const int StringOffsetOffset = 10;
 
-    /// <summary>The version string name identifier.</summary>
-    private const int VersionNameId = 5;
-
     /// <summary>The Macintosh platform identifier.</summary>
     private const int MacintoshPlatform = 1;
 
@@ -64,23 +61,25 @@ internal static class OpenTypeFontVersionStrings
     /// <summary>The Macintosh Roman code page.</summary>
     private const int MacintoshRomanCodePage = 10_000;
 
-    /// <summary>Reads the font's localized version text in ordinal locale order.</summary>
+    /// <summary>Reads the font's localized text for a single name identifier in ordinal locale order.</summary>
     /// <param name="data">The complete standalone SFNT font.</param>
-    /// <returns>The version strings with their locale names, or an empty array when none are present.</returns>
+    /// <param name="nameId">The OpenType name identifier to read.</param>
+    /// <returns>The matching strings with their locale names, or an empty array when none are present.</returns>
     /// <exception cref="InvalidDataException">The SFNT directory or name record array is malformed.</exception>
     /// <exception cref="NotSupportedException">The font container is unsupported or a locale depends on host settings.</exception>
-    internal static (string LocaleName, string Text)[] Parse(ReadOnlySpan<byte> data)
+    internal static (string LocaleName, string Text)[] Parse(ReadOnlySpan<byte> data, ushort nameId)
     {
         var tables = OpenTypeFontMetrics.ReadDirectory(data);
         return tables.ContainsKey(NameTag)
-            ? ReadNames(OpenTypeFontMetrics.GetTable(data, tables, NameTag, HeaderLength))
+            ? ReadNames(OpenTypeFontMetrics.GetTable(data, tables, NameTag, HeaderLength), nameId)
             : [];
     }
 
-    /// <summary>Reads version name records in physical order and emits them in locale order.</summary>
+    /// <summary>Reads matching name records in physical order and emits them in locale order.</summary>
     /// <param name="table">The complete name table.</param>
-    /// <returns>The localized version strings.</returns>
-    private static (string LocaleName, string Text)[] ReadNames(ReadOnlySpan<byte> table)
+    /// <param name="nameId">The OpenType name identifier to read.</param>
+    /// <returns>The matching localized strings.</returns>
+    private static (string LocaleName, string Text)[] ReadNames(ReadOnlySpan<byte> table, ushort nameId)
     {
         var recordsEnd = HeaderLength + (RecordLength * ReadWord(table, CountOffset));
         if (recordsEnd > table.Length)
@@ -94,12 +93,12 @@ internal static class OpenTypeFontVersionStrings
         for (var offset = HeaderLength; offset < recordsEnd; offset += RecordLength)
         {
             var record = table.Slice(offset, RecordLength);
-            if (ReadWord(record, NameIdOffset) != VersionNameId || !TryReadName(table, record, storage, out var bytes))
+            if (ReadWord(record, NameIdOffset) != nameId || !TryReadName(table, record, storage, out var bytes))
             {
                 continue;
             }
 
-            macintoshName = CollectVersionName(names, record, bytes, macintoshName);
+            macintoshName = CollectName(names, record, bytes, macintoshName);
         }
 
         // The first Macintosh English record is a fallback for Windows English (United States).
@@ -119,13 +118,13 @@ internal static class OpenTypeFontVersionStrings
         return result;
     }
 
-    /// <summary>Collects a supported version name and preserves the first Macintosh English fallback.</summary>
+    /// <summary>Collects a supported name and preserves the first Macintosh English fallback.</summary>
     /// <param name="names">The names already collected in physical record order.</param>
     /// <param name="record">The complete name record.</param>
     /// <param name="bytes">The encoded name.</param>
     /// <param name="macintoshName">The previously collected Macintosh English name.</param>
     /// <returns>The first Macintosh English name, if found.</returns>
-    private static string? CollectVersionName(
+    private static string? CollectName(
         SortedDictionary<string, string> names,
         ReadOnlySpan<byte> record,
         ReadOnlySpan<byte> bytes,
@@ -153,7 +152,7 @@ internal static class OpenTypeFontVersionStrings
     {
         if (!OpenTypeWindowsLocaleNames.TryGetName(language, out var locale))
         {
-            throw new NotSupportedException("The OpenType font contains a version string whose locale depends on host settings.");
+            throw new NotSupportedException("The OpenType font contains a name whose locale depends on host settings.");
         }
 
         var alias = OpenTypeWindowsLocaleAliases.GetAlias(language);
