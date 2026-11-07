@@ -214,6 +214,7 @@ internal static class MacFolderDialog
     /// <param name="ownerClosed">Signals committed owner closure.</param>
     private static void PumpStartup(CancellationToken ownerClosed)
     {
+        using var scope = BoundedNativeEventPump.EnterStopScope(() => ownerClosed.IsCancellationRequested || Dispatcher.CurrentDispatcher.HasShutdownStarted);
         PresentationRuntime.PumpApplicationWindows();
         if (ownerClosed.IsCancellationRequested || Dispatcher.CurrentDispatcher.HasShutdownStarted)
         {
@@ -273,17 +274,9 @@ internal static class MacFolderDialog
         var completion = new FolderDialogCompletion(() => frame.Continue = false);
         using var registration = ownerClosed.Register(static state => ((DispatcherFrame)state!).Continue = false, frame);
         void Complete(nint result) => completion.Complete(result == (nint)NSModalResponse.OK);
-
-        var work = new FolderDialogModalPanelWork(
-            accessory.ThrowIfFailed,
-            static () => PresentationRuntime.PumpApplicationWindows(),
-            accessory.PumpRootProbe,
-            ownerClosed,
-            () => completion.Completed || Dispatcher.CurrentDispatcher.HasShutdownStarted,
-            static () => MacWindow.PumpEvents());
         var pump = new FolderDialogModalPump(
             static () => true,
-            work.Run,
+            CreateSheetWork(accessory, completion, ownerClosed),
             () => frame.Continue = false,
             ownerClosed);
         var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(PumpInterval) };
@@ -321,6 +314,35 @@ internal static class MacFolderDialog
                 }
             }
         }
+    }
+
+    /// <summary>Creates the scoped work slice used by an owned sheet.</summary>
+    /// <param name="accessory">The accessory whose callbacks can report failures.</param>
+    /// <param name="completion">The sheet completion state.</param>
+    /// <param name="ownerClosed">The owner closure signal.</param>
+    /// <returns>The guarded work callback.</returns>
+    private static Action CreateSheetWork(MacFolderDialogAccessory accessory, FolderDialogCompletion completion, CancellationToken ownerClosed)
+    {
+        bool ShouldStop()
+        {
+            accessory.ThrowIfFailed();
+            return completion.Completed || ownerClosed.IsCancellationRequested || Dispatcher.CurrentDispatcher.HasShutdownStarted;
+        }
+
+        var work = new FolderDialogModalPanelWork(
+            accessory.ThrowIfFailed,
+            static () => PresentationRuntime.PumpApplicationWindows(),
+            accessory.PumpRootProbe,
+            ownerClosed,
+            ShouldStop,
+            static () => MacWindow.PumpEvents());
+        void PumpSheetWork()
+        {
+            using var scope = BoundedNativeEventPump.EnterStopScope(ShouldStop);
+            work.Run();
+        }
+
+        return PumpSheetWork;
     }
 
     /// <summary>Runs an ownerless panel in AppKit's application-modal event loop.</summary>
