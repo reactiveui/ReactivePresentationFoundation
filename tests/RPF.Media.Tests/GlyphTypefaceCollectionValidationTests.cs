@@ -123,7 +123,6 @@ public sealed class GlyphTypefaceCollectionValidationTests
     /// <param name="hex">The unsupported CFF DICT operator and operands.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    [Arguments("8D0C05")] // PaintType 2.
     [Arguments("8B8B8B0C1E")] // CID-keyed ROS.
     [Arguments("8C8B8B8C8B8B0C07")] // Nondefault FontMatrix.
     public async Task CollectionRejectsUnsupportedProfileAtFirstCffUse(string hex)

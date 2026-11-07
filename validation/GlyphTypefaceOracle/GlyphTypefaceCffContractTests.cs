@@ -354,7 +354,7 @@ public sealed class GlyphTypefaceCffContractTests
 
     /// <summary>Encodes a fractional width, a relative move, one cubic and two explicit lines.</summary>
     /// <returns>The complete Type 2 program.</returns>
-    private static byte[] MixedOutline() => Convert.FromHexString("FF01C1C000FF00324000FF000A8000158BFF00644000FF006540008B8BFFFF9BC00008FFFFCDC000FFFFEB4000FFFFCD0000FF0014C000050E");
+    internal static byte[] MixedOutline() => Convert.FromHexString("FF01C1C000FF00324000FF000A8000158BFF00644000FF006540008B8BFFFF9BC00008FFFFCDC000FFFFEB4000FFFFCD0000FF0014C000050E");
 
     /// <summary>Encodes defaultWidthX 500 and nominalWidthX 400.</summary>
     /// <returns>The complete Private DICT payload.</returns>

@@ -113,11 +113,12 @@ public sealed class GlyphTypefaceCffCollectionContractTests
     /// <param name="version2">Whether the collection header is version two.</param>
     /// <param name="mixed">Whether the first face uses TrueType outlines.</param>
     /// <param name="sharedCff">Whether both CFF faces share their table bytes.</param>
+    /// <param name="secondFaceTopDictionary">Additional metadata for the second face.</param>
     /// <returns>The collection source, bytes, and name identity.</returns>
-    private static (Uri Uri, byte[] Bytes, string Identity) CreateSource(bool version2, bool mixed = false, bool sharedCff = false)
+    internal static (Uri Uri, byte[] Bytes, string Identity) CreateSource(bool version2, bool mixed = false, bool sharedCff = false, byte[]? secondFaceTopDictionary = null)
     {
         var identity = Guid.NewGuid().ToString("N");
-        var bytes = ControlledTrueTypeFont.CreateCffCollection(version2, identity, mixed, sharedCff);
+        var bytes = ControlledTrueTypeFont.CreateCffCollection(version2, identity, mixed, sharedCff, secondFaceTopDictionary);
         var directory = Path.Combine(Path.GetTempPath(), $"rpf-glyph-cff-collection-{identity}");
         _ = Directory.CreateDirectory(directory);
         var path = Path.Combine(directory, "fixture.ttc");

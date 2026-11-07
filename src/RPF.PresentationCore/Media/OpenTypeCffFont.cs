@@ -314,24 +314,12 @@ internal sealed partial class OpenTypeCffFont
 
         if (operation is DictOperator.PaintType or DictOperator.StrokeWidth)
         {
-            ValidateFillProfile(values);
+            // WPF renders filled outlines regardless of either value.
+            Require(values.Length == 1, "Invalid CFF PaintType or StrokeWidth entry.");
             return;
         }
 
         ValidateTopMetadata(operation, values.Length);
-    }
-
-    /// <summary>Restricts outlines to the default filled CFF profile.</summary>
-    /// <param name="values">The PaintType or StrokeWidth operand.</param>
-    private static void ValidateFillProfile(ReadOnlySpan<double> values)
-    {
-        Require(values.Length == 1, "Invalid CFF PaintType or StrokeWidth entry.");
-        if (values[0] is 0D)
-        {
-            return;
-        }
-
-        throw new NotSupportedException("Stroked CFF glyph outlines are unsupported.");
     }
 
     /// <summary>Checks the two Top DICT entries that control outline interpretation.</summary>
@@ -755,10 +743,17 @@ internal sealed partial class OpenTypeCffFont
                 bit = maximumOneByteOperator + 1 + escaped;
             }
 
+            var dictOperator = (DictOperator)operation;
+            if (dictOperator is DictOperator.PaintType or DictOperator.StrokeWidth)
+            {
+                // WPF ignores these values even when a Top DICT repeats the operator.
+                return dictOperator;
+            }
+
             var mask = 1UL << bit;
             Require((_seen & mask) == 0, "Duplicate CFF DICT operator.");
             _seen |= mask;
-            return (DictOperator)operation;
+            return dictOperator;
         }
     }
 }

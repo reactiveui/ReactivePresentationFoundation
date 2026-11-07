@@ -169,8 +169,6 @@ public sealed class GlyphTypefaceCffValidationTests
     /// <param name="hex">The unsupported CFF DICT operator and operands.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    [Arguments("8D0C05")] // PaintType 2.
-    [Arguments("8C0C08")] // StrokeWidth 1.
     [Arguments("8B8B8B0C1E")] // CID-keyed ROS.
     [Arguments("8C8B8B8C8B8B0C07")] // Nondefault FontMatrix.
     public async Task UnsupportedTopDictionaryFailsAtFirstCffUse(string hex)
@@ -182,6 +180,24 @@ public sealed class GlyphTypefaceCffValidationTests
         await Assert.That(face.CharacterToGlyphMap['A']).IsEqualTo(FaultyGlyph);
         await Assert.That(() => face.LeftSideBearings[ControlGlyph]).ThrowsExactly<NotSupportedException>();
         await Assert.That(() => face.GetGlyphOutline(ControlGlyph, UnitsPerEm, 0)).ThrowsExactly<NotSupportedException>();
+    }
+
+    /// <summary>RPF rejects a CFF1 paint metadata operator without exactly one operand.</summary>
+    /// <param name="hex">The malformed CFF DICT entry.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments("0C05")] // Missing PaintType operand.
+    [Arguments("8B8D0C05")] // Excess PaintType operand.
+    [Arguments("0C08")] // Missing StrokeWidth operand.
+    [Arguments("8BBD0C08")] // Excess StrokeWidth operand.
+    public async Task InvalidPaintMetadataArityFailsAtFirstCffUse(string hex)
+    {
+        const int endChar = 14;
+        var face = GlyphTypefaceCffContractTests.CreateFace(CreateCff([endChar], topDictionary: Convert.FromHexString(hex)));
+
+        await Assert.That(face.GlyphCount).IsEqualTo(GlyphCount);
+        await Assert.That(() => face.AdvanceWidths[ControlGlyph]).ThrowsExactly<InvalidDataException>();
+        await Assert.That(() => face.GetGlyphOutline(ControlGlyph, UnitsPerEm, 0)).ThrowsExactly<InvalidDataException>();
     }
 
     /// <summary>CFF2 preserves horizontal-table metrics and rejects operations that require an outline.</summary>
