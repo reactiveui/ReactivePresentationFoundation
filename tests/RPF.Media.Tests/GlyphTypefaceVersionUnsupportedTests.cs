@@ -16,27 +16,31 @@ public sealed class GlyphTypefaceVersionUnsupportedTests
     /// <summary>The number represented by the shared version text.</summary>
     private const double ExpectedVersion = 2.5;
 
-    /// <summary>Distinct localized strings are not silently selected using a platform-dependent locale order.</summary>
+    /// <summary>Distinct strings using a user-default language do not silently depend on the host locale.</summary>
+    /// <param name="language">The user-dependent language identifier.</param>
     /// <returns>The asynchronous assertion.</returns>
     [Test]
-    public async Task DistinctLocalizedVersionsReportUnsupportedSelection()
+    [Arguments(0x0000)]
+    [Arguments(0x1000)]
+    [Arguments(0x1400)]
+    public async Task DistinctLocalizedVersionsReportUnsupportedSelection(int language)
     {
         var bytes = ControlledTrueTypeFont.CreateVersion(
             0x00010000,
-            [new(VersionText), new("Version 3.5", Language: 0x0407)]);
+            [new(VersionText), new("Version 3.5", Language: language)]);
         var face = new GlyphTypeface(new GlyphTypefaceContractTests.FontFixture(bytes).Uri);
 
         await Assert.That(() => face.Version).ThrowsExactly<NotSupportedException>();
     }
 
-    /// <summary>Identical localized strings have the same value regardless of locale order.</summary>
+    /// <summary>Identical user-default and fixed-locale strings have the same value regardless of locale order.</summary>
     /// <returns>The asynchronous assertion.</returns>
     [Test]
     public async Task IdenticalLocalizedVersionsDoNotRequireLocaleSelection()
     {
         var bytes = ControlledTrueTypeFont.CreateVersion(
             0x00010000,
-            [new(VersionText), new(VersionText, Language: 0x0407)]);
+            [new(VersionText), new(VersionText, Language: 0x0000)]);
         var face = new GlyphTypeface(new GlyphTypefaceContractTests.FontFixture(bytes).Uri);
 
         await Assert.That(face.Version).IsEqualTo(ExpectedVersion);

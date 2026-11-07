@@ -111,7 +111,7 @@ public class GlyphTypeface : ISupportInitialize
     public FontStretch Stretch => FontStretch.FromOpenTypeStretch(Font.FaceTraits.Stretch);
 
     /// <summary>Gets the version parsed from supported font naming records.</summary>
-    /// <exception cref="NotSupportedException">Distinct localized version strings require unsupported locale selection.</exception>
+    /// <exception cref="NotSupportedException">A user-dependent locale prevents selection among distinct version strings.</exception>
     public double Version => Font.Version;
 
     /// <summary>Gets the character cell height in em units.</summary>

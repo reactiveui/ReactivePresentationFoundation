@@ -8,7 +8,7 @@ using System.Text;
 
 namespace System.Windows.Media;
 
-/// <summary>Reads the version name for fonts whose version text does not depend on locale selection.</summary>
+/// <summary>Reads the first localized version name of an OpenType font.</summary>
 internal static class OpenTypeFontVersion
 {
     /// <summary>The SFNT name table tag.</summary>
@@ -59,17 +59,11 @@ internal static class OpenTypeFontVersion
     /// <summary>The Windows language identifier ignored by DirectWrite.</summary>
     private const int InvariantWindowsLanguage = 0x007F;
 
-    /// <summary>The Windows language identifier corresponding to Macintosh English.</summary>
-    private const int EnglishUnitedStates = 0x0409;
-
-    /// <summary>The Macintosh Roman code page.</summary>
-    private const int MacintoshRomanCodePage = 10_000;
-
     /// <summary>Reads the invariant floating-point suffix of the selected version name.</summary>
     /// <param name="data">The complete standalone SFNT font.</param>
     /// <returns>The parsed version, or zero when the name is absent or cannot be parsed.</returns>
     /// <exception cref="InvalidDataException">The SFNT directory or name record array is malformed.</exception>
-    /// <exception cref="NotSupportedException">The font container is unsupported or the version text depends on locale selection.</exception>
+    /// <exception cref="NotSupportedException">The font container is unsupported or a host-dependent locale can change the version text.</exception>
     internal static double Parse(ReadOnlySpan<byte> data)
     {
         var tables = OpenTypeFontMetrics.ReadDirectory(data);
@@ -79,7 +73,7 @@ internal static class OpenTypeFontVersion
         }
 
         var table = OpenTypeFontMetrics.GetTable(data, tables, NameTag, HeaderLength);
-        return ParseVersion(DecodeName(SelectNames(table)));
+        return ParseVersion(SelectName(table));
     }
 
     /// <summary>Finds the end of the fixed-length name record array.</summary>
@@ -98,17 +92,14 @@ internal static class OpenTypeFontVersion
         return recordsEnd;
     }
 
-    /// <summary>Selects the first supported version name per locale.</summary>
+    /// <summary>Selects the first supported version name in ordinal locale order.</summary>
     /// <param name="table">The complete name table.</param>
-    /// <returns>The supported name records and their locale information.</returns>
-    private static SelectedNames SelectNames(ReadOnlySpan<byte> table)
+    /// <returns>The selected version text, or an empty string when no name is present.</returns>
+    private static string SelectName(ReadOnlySpan<byte> table)
     {
         var recordsEnd = GetRecordsEnd(table);
         var storage = ReadWord(table, StorageOffset);
-        var windowsLanguages = new HashSet<ushort>();
-        ReadOnlySpan<byte> windowsName = default;
-        ReadOnlySpan<byte> macintoshName = default;
-        var hasMacintoshName = false;
+        VersionNames names = default;
         for (var offset = HeaderLength; offset < recordsEnd; offset += RecordLength)
         {
             var record = table.Slice(offset, RecordLength);
@@ -120,18 +111,17 @@ internal static class OpenTypeFontVersion
             var platform = ReadWord(record, 0);
             var encoding = ReadWord(record, EncodingOffset);
             var language = ReadWord(record, LanguageOffset);
-            if (IsWindowsName(platform, encoding, language) && windowsLanguages.Add(language))
+            if (IsWindowsName(platform, encoding, language))
             {
-                windowsName = SelectWindowsName(windowsName, bytes, windowsLanguages.Count);
+                names.ConsiderWindowsName(language, bytes);
             }
-            else if (platform == MacintoshPlatform && encoding == 0 && language == 0 && !hasMacintoshName)
+            else if (platform == MacintoshPlatform && encoding == 0 && language == 0)
             {
-                macintoshName = bytes;
-                hasMacintoshName = true;
+                names.ConsiderMacintoshName(bytes);
             }
         }
 
-        return new(windowsName, macintoshName, windowsLanguages, hasMacintoshName);
+        return names.GetText();
     }
 
     /// <summary>Checks whether the record identifies a supported Windows name.</summary>
@@ -144,59 +134,13 @@ internal static class OpenTypeFontVersion
         encoding is <= WindowsLastLegacyEncoding or WindowsFullEncoding &&
         language != InvariantWindowsLanguage;
 
-    /// <summary>Retains the first Windows name and rejects differing names for other locales.</summary>
-    /// <param name="selected">The first Windows name's visible bytes.</param>
-    /// <param name="candidate">The current Windows name's bytes.</param>
-    /// <param name="languageCount">The number of distinct Windows locales seen so far.</param>
-    /// <returns>The selected version text in big-endian UTF-16.</returns>
-    /// <exception cref="NotSupportedException">The candidate differs from the first Windows name.</exception>
-    private static ReadOnlySpan<byte> SelectWindowsName(ReadOnlySpan<byte> selected, ReadOnlySpan<byte> candidate, int languageCount)
-    {
-        var visible = TruncateWindowsName(candidate);
-        if (languageCount == 1)
-        {
-            return visible;
-        }
-
-        if (!selected.SequenceEqual(visible))
-        {
-            throw ConflictingVersionNames();
-        }
-
-        return selected;
-    }
-
-    /// <summary>Decodes the selected Windows or Macintosh Roman version name.</summary>
-    /// <param name="names">The supported name records and their locale information.</param>
-    /// <returns>The decoded text for the selected name.</returns>
-    /// <exception cref="NotSupportedException">The selected names differ across locales.</exception>
-    private static string DecodeName(SelectedNames names)
-    {
-        var windowsText = Encoding.BigEndianUnicode.GetString(names.WindowsName);
-        if (!names.HasMacintoshName || names.WindowsLanguages.Contains(EnglishUnitedStates))
-        {
-            return windowsText;
-        }
-
-        var macintoshName = names.MacintoshName;
-        var terminator = macintoshName.IndexOf((byte)0);
-        var macintoshText = CodePagesEncodingProvider.Instance.GetEncoding(MacintoshRomanCodePage)!
-            .GetString(terminator < 0 ? macintoshName : macintoshName[..terminator]);
-        if (names.WindowsLanguages.Count > 0 && !windowsText.AsSpan().SequenceEqual(macintoshText.AsSpan()))
-        {
-            throw ConflictingVersionNames();
-        }
-
-        return macintoshText;
-    }
-
     /// <summary>Reads a string whose declared byte range stays within the name table.</summary>
     /// <param name="table">The complete name table.</param>
     /// <param name="record">The complete name record.</param>
     /// <param name="storage">The start of string storage.</param>
     /// <param name="bytes">The string bytes when its range is valid.</param>
     /// <returns>Whether the string range is valid.</returns>
-    private static bool TryReadName(ReadOnlySpan<byte> table, ReadOnlySpan<byte> record, int storage, out ReadOnlySpan<byte> bytes)
+    private static bool TryReadName(ReadOnlySpan<byte> table, scoped ReadOnlySpan<byte> record, int storage, out ReadOnlySpan<byte> bytes)
     {
         var start = storage + ReadWord(record, StringOffsetOffset);
         var length = ReadWord(record, StringLengthOffset);
@@ -208,16 +152,6 @@ internal static class OpenTypeFontVersion
 
         bytes = table.Slice(start, length);
         return true;
-    }
-
-    /// <summary>Keeps complete UTF-16 code units before the first NUL.</summary>
-    /// <param name="bytes">The encoded Windows string bytes.</param>
-    /// <returns>The visible portion of the string.</returns>
-    private static ReadOnlySpan<byte> TruncateWindowsName(ReadOnlySpan<byte> bytes)
-    {
-        var codeUnits = MemoryMarshal.Cast<byte, ushort>(bytes);
-        var terminator = codeUnits.IndexOf((ushort)0);
-        return bytes[..((terminator < 0 ? codeUnits.Length : terminator) * sizeof(ushort))];
     }
 
     /// <summary>Parses the final ASCII-space-delimited token of a version name.</summary>
@@ -240,28 +174,128 @@ internal static class OpenTypeFontVersion
     /// <returns>The decoded word.</returns>
     private static ushort ReadWord(ReadOnlySpan<byte> data, int offset) => BinaryPrimitives.ReadUInt16BigEndian(data[offset..]);
 
-    /// <summary>Creates the error for differing version text across unresolved locales.</summary>
-    /// <returns>The unsupported locale-selection error.</returns>
-    private static NotSupportedException ConflictingVersionNames() =>
-        new("The OpenType font has different version names for multiple locales. Locale-dependent font version selection is not supported.");
-
-    /// <summary>Holds the selected version name bytes and their locale information.</summary>
-    /// <param name="windowsName">The first Windows name's visible bytes.</param>
-    /// <param name="macintoshName">The first Macintosh Roman name's bytes.</param>
-    /// <param name="windowsLanguages">The distinct Windows locales seen.</param>
-    /// <param name="hasMacintoshName">Whether a Macintosh name is present, including an empty name.</param>
-    private readonly ref struct SelectedNames(ReadOnlySpan<byte> windowsName, ReadOnlySpan<byte> macintoshName, HashSet<ushort> windowsLanguages, bool hasMacintoshName)
+    /// <summary>Tracks the first fixed locale and whether unresolved locales can change its text.</summary>
+    private ref struct VersionNames
     {
-        /// <summary>Gets the first Windows name's visible bytes.</summary>
-        public ReadOnlySpan<byte> WindowsName { get; } = windowsName;
+        /// <summary>The locale DirectWrite assigns to Macintosh English.</summary>
+        private const string MacintoshEnglishLocale = "en-us";
 
-        /// <summary>Gets the first Macintosh Roman name's bytes.</summary>
-        public ReadOnlySpan<byte> MacintoshName { get; } = macintoshName;
+        /// <summary>The Macintosh Roman code page.</summary>
+        private const int MacintoshRomanCodePage = 10_000;
 
-        /// <summary>Gets the distinct Windows locales seen.</summary>
-        public HashSet<ushort> WindowsLanguages { get; } = windowsLanguages;
+        /// <summary>The first known locale in ordinal order.</summary>
+        private string? _fixedLocale;
 
-        /// <summary>Gets a value indicating whether a Macintosh name is present.</summary>
-        public bool HasMacintoshName { get; } = hasMacintoshName;
+        /// <summary>The encoded name of the first known locale.</summary>
+        private ReadOnlySpan<byte> _fixedName;
+
+        /// <summary>Whether the selected name uses Macintosh Roman encoding.</summary>
+        private bool _isMacintosh;
+
+        /// <summary>The raw host-dependent language identifiers already considered.</summary>
+        private HashSet<ushort>? _unresolvedLanguages;
+
+        /// <summary>The common text of the unresolved language records seen so far.</summary>
+        private string? _unresolvedText;
+
+        /// <summary>Considers a supported Windows record in physical order.</summary>
+        /// <param name="language">The Windows language identifier.</param>
+        /// <param name="bytes">The encoded name.</param>
+        public void ConsiderWindowsName(ushort language, ReadOnlySpan<byte> bytes)
+        {
+            if (!OpenTypeWindowsLocaleNames.TryGetName(language, out var locale))
+            {
+                ConsiderUnresolvedName(language, bytes);
+                return;
+            }
+
+            var comparison = string.CompareOrdinal(locale, _fixedLocale);
+            if (_fixedLocale is not null && (comparison > 0 || (comparison == 0 && !_isMacintosh)))
+            {
+                return;
+            }
+
+            _fixedLocale = locale;
+            _fixedName = bytes;
+            _isMacintosh = false;
+        }
+
+        /// <summary>Considers a Macintosh English record in physical order.</summary>
+        /// <param name="bytes">The encoded name.</param>
+        public void ConsiderMacintoshName(ReadOnlySpan<byte> bytes)
+        {
+            if (_fixedLocale is not null && string.CompareOrdinal(MacintoshEnglishLocale, _fixedLocale) >= 0)
+            {
+                return;
+            }
+
+            _fixedLocale = MacintoshEnglishLocale;
+            _fixedName = bytes;
+            _isMacintosh = true;
+        }
+
+        /// <summary>Decodes the selected name and checks whether an unresolved locale can change the text.</summary>
+        /// <returns>The selected text, or an empty string if no name is present.</returns>
+        public readonly string GetText()
+        {
+            if (_fixedLocale is null)
+            {
+                return _unresolvedText ?? string.Empty;
+            }
+
+            var text = _isMacintosh ? DecodeMacintoshName(_fixedName) : Encoding.BigEndianUnicode.GetString(TruncateWindowsName(_fixedName));
+            if (_unresolvedText is not null && !string.Equals(text, _unresolvedText, StringComparison.Ordinal))
+            {
+                throw ConflictingVersionNames();
+            }
+
+            return text;
+        }
+
+        /// <summary>Creates the error for differing version text across unresolved locales.</summary>
+        /// <returns>The unsupported locale-selection error.</returns>
+        private static NotSupportedException ConflictingVersionNames() =>
+            new("The OpenType font has different version names for multiple locales. Locale-dependent font version selection is not supported.");
+
+        /// <summary>Decodes a Macintosh Roman name up to its first NUL.</summary>
+        /// <param name="bytes">The encoded name.</param>
+        /// <returns>The visible text of the name.</returns>
+        private static string DecodeMacintoshName(ReadOnlySpan<byte> bytes)
+        {
+            var terminator = bytes.IndexOf((byte)0);
+            return CodePagesEncodingProvider.Instance.GetEncoding(MacintoshRomanCodePage)!
+                .GetString(terminator < 0 ? bytes : bytes[..terminator]);
+        }
+
+        /// <summary>Keeps complete UTF-16 code units before the first NUL.</summary>
+        /// <param name="bytes">The encoded Windows string bytes.</param>
+        /// <returns>The visible portion of the string.</returns>
+        private static ReadOnlySpan<byte> TruncateWindowsName(ReadOnlySpan<byte> bytes)
+        {
+            var codeUnits = MemoryMarshal.Cast<byte, ushort>(bytes);
+            var terminator = codeUnits.IndexOf((ushort)0);
+            return bytes[..((terminator < 0 ? codeUnits.Length : terminator) * sizeof(ushort))];
+        }
+
+        /// <summary>Checks that each unresolved language has the same visible text.</summary>
+        /// <param name="language">The raw host-dependent language identifier.</param>
+        /// <param name="bytes">The encoded name.</param>
+        private void ConsiderUnresolvedName(ushort language, scoped ReadOnlySpan<byte> bytes)
+        {
+            _unresolvedLanguages ??= [];
+            if (!_unresolvedLanguages.Add(language))
+            {
+                return;
+            }
+
+            var text = Encoding.BigEndianUnicode.GetString(TruncateWindowsName(bytes));
+            _unresolvedText ??= text;
+            if (string.Equals(_unresolvedText, text, StringComparison.Ordinal))
+            {
+                return;
+            }
+
+            throw ConflictingVersionNames();
+        }
     }
 }
