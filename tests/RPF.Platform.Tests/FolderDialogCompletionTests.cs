@@ -7,6 +7,80 @@ namespace RPF.Platform.Tests;
 /// <summary>Checks completion and panel hiding around a nested folder-dialog frame.</summary>
 public sealed class FolderDialogCompletionTests
 {
+    /// <summary>Cleanup hides a synchronously completed sheet even if startup subsequently fails.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task CompletedDuringFailedStartIsHiddenWithoutCancellation()
+    {
+        var completion = new FolderDialogCompletion(static () => { });
+        var cancels = 0;
+        var hides = 0;
+        completion.Complete(true);
+
+        completion.Cleanup(true, () => cancels++, () => hides++);
+        completion.Cleanup(true, () => cancels++, () => hides++);
+
+        await Assert.That(cancels).IsEqualTo(0);
+        await Assert.That(hides).IsEqualTo(1);
+    }
+
+    /// <summary>Incomplete started sheets are cancelled and hidden even when cancellation throws.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task FailedCancellationStillHidesSheet()
+    {
+        var completion = new FolderDialogCompletion(static () => { });
+        var expected = new InvalidOperationException("cancel failed");
+        var hides = 0;
+
+        var observed = await Assert.That(() => completion.Cleanup(true, () => throw expected, () => hides++))
+            .Throws<InvalidOperationException>();
+
+        await Assert.That(observed).IsSameReferenceAs(expected);
+        await Assert.That(hides).IsEqualTo(1);
+    }
+
+    /// <summary>A cancellation callback may synchronously complete the sheet before it is hidden.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task CancellationMayCompleteSynchronously()
+    {
+        var completion = new FolderDialogCompletion(static () => { });
+        var cancels = 0;
+        var hides = 0;
+        void Cancel()
+        {
+            cancels++;
+            completion.Complete(false);
+        }
+
+        completion.Cleanup(true, Cancel, () => hides++);
+        var result = completion.Finish(() => hides++);
+
+        await Assert.That(completion.Completed).IsTrue();
+        await Assert.That(result).IsFalse();
+        await Assert.That(cancels).IsEqualTo(1);
+        await Assert.That(hides).IsEqualTo(1);
+    }
+
+    /// <summary>A finished or never-started sheet is not hidden or cancelled again.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task CleanupDoesNotRepeatOrStartNativeOperations()
+    {
+        var completion = new FolderDialogCompletion(static () => { });
+        var hides = 0;
+        var cancels = 0;
+        completion.Cleanup(false, () => cancels++, () => hides++);
+        completion.Complete(true);
+        var result = completion.Finish(() => hides++);
+        completion.Cleanup(true, () => cancels++, () => hides++);
+
+        await Assert.That(result).IsTrue();
+        await Assert.That(hides).IsEqualTo(1);
+        await Assert.That(cancels).IsEqualTo(0);
+    }
+
     /// <summary>The first result stops the frame, then finishing hides the panel and returns that result.</summary>
     /// <param name="accepted">The native completion result.</param>
     /// <returns>The assertion task.</returns>

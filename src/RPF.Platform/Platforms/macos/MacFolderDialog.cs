@@ -215,10 +215,10 @@ internal static class MacFolderDialog
     private static void PumpStartup(CancellationToken ownerClosed)
     {
         using var scope = BoundedNativeEventPump.EnterStopScope(
-            () => ownerClosed.IsCancellationRequested || Dispatcher.CurrentDispatcher.HasShutdownStarted,
+            () => ownerClosed.IsCancellationRequested || PresentationRuntime.IsDispatcherStopping,
             static () => PresentationRuntime.DispatcherFrameDepth);
         PresentationRuntime.PumpApplicationWindows();
-        if (ownerClosed.IsCancellationRequested || Dispatcher.CurrentDispatcher.HasShutdownStarted)
+        if (ownerClosed.IsCancellationRequested || PresentationRuntime.IsDispatcherStopping)
         {
             return;
         }
@@ -230,7 +230,7 @@ internal static class MacFolderDialog
     /// <param name="ownerClosed">The token signalled when the managed owner commits to closing.</param>
     private static void ShowValidationAlert(CancellationToken ownerClosed)
     {
-        if (ownerClosed.IsCancellationRequested || Dispatcher.CurrentDispatcher.HasShutdownStarted)
+        if (ownerClosed.IsCancellationRequested || PresentationRuntime.IsDispatcherStopping)
         {
             return;
         }
@@ -243,7 +243,7 @@ internal static class MacFolderDialog
             () => PresentationRuntime.PumpNativeModalDispatcher(ModalOperationBurst, ownerClosed),
             application.AbortModal,
             ownerClosed,
-            static () => Dispatcher.CurrentDispatcher.HasShutdownStarted);
+            static () => PresentationRuntime.IsDispatcherStopping);
         using var timer = NSTimer.CreateRepeatingTimer(TimeSpan.FromMilliseconds(PumpInterval), _ => pump.Tick());
         NSRunLoop.Main.AddTimer(timer, NSRunLoopMode.ModalPanel);
         try
@@ -283,38 +283,31 @@ internal static class MacFolderDialog
             ownerClosed);
         var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(PumpInterval) };
         var started = false;
+        void Begin()
+        {
+            started = true;
+            panel.BeginSheet(owner, Complete);
+        }
+
         timer.Tick += (_, _) => pump.Tick();
         try
         {
-            if (ownerClosed.IsCancellationRequested)
+            if (!sheetFrame.TryBegin(Begin, ownerClosed))
             {
                 return false;
             }
-
-            started = true;
-            panel.BeginSheet(owner, Complete);
 
             sheetFrame.Run(timer);
 
             // AppKit may still show a completed sheet until it is explicitly ordered out.
             var accepted = completion.Finish(() => panel.OrderOut(null));
             pump.ThrowIfFailed();
-            return accepted && !ownerClosed.IsCancellationRequested;
+            return accepted && !ownerClosed.IsCancellationRequested && !PresentationRuntime.IsDispatcherStopping;
         }
         finally
         {
             timer.Stop();
-            if (started && !completion.Completed)
-            {
-                try
-                {
-                    panel.Cancel(panel);
-                }
-                finally
-                {
-                    panel.OrderOut(null);
-                }
-            }
+            completion.Cleanup(started, () => panel.Cancel(panel), () => panel.OrderOut(null));
         }
     }
 
@@ -328,7 +321,7 @@ internal static class MacFolderDialog
         bool ShouldStop()
         {
             accessory.ThrowIfFailed();
-            return completion.Completed || ownerClosed.IsCancellationRequested || Dispatcher.CurrentDispatcher.HasShutdownStarted;
+            return completion.Completed || ownerClosed.IsCancellationRequested || PresentationRuntime.IsDispatcherStopping;
         }
 
         var work = new FolderDialogModalPanelWork(
@@ -354,7 +347,7 @@ internal static class MacFolderDialog
     /// <returns>Whether the panel was accepted.</returns>
     private static bool RunApplicationModal(NSOpenPanel panel, MacFolderDialogAccessory accessory, CancellationToken ownerClosed)
     {
-        if (ownerClosed.IsCancellationRequested || Dispatcher.CurrentDispatcher.HasShutdownStarted)
+        if (ownerClosed.IsCancellationRequested || PresentationRuntime.IsDispatcherStopping)
         {
             return false;
         }
@@ -365,13 +358,13 @@ internal static class MacFolderDialog
             () => PresentationRuntime.PumpNativeModalDispatcher(ModalOperationBurst, ownerClosed),
             accessory.PumpRootProbe,
             ownerClosed,
-            static () => Dispatcher.CurrentDispatcher.HasShutdownStarted);
+            static () => PresentationRuntime.IsDispatcherStopping);
         var pump = new FolderDialogModalPump(
             () => application.ModalWindow?.Handle == panel.Handle,
             work.Run,
             application.AbortModal,
             ownerClosed,
-            static () => Dispatcher.CurrentDispatcher.HasShutdownStarted);
+            static () => PresentationRuntime.IsDispatcherStopping);
         using var timer = NSTimer.CreateRepeatingTimer(TimeSpan.FromMilliseconds(PumpInterval), _ => pump.Tick());
         NSRunLoop.Main.AddTimer(timer, NSRunLoopMode.ModalPanel);
         nint response;
@@ -386,7 +379,7 @@ internal static class MacFolderDialog
         }
 
         pump.ThrowIfFailed();
-        return response == (nint)NSModalResponse.OK && !ownerClosed.IsCancellationRequested && !Dispatcher.CurrentDispatcher.HasShutdownStarted;
+        return response == (nint)NSModalResponse.OK && !ownerClosed.IsCancellationRequested && !PresentationRuntime.IsDispatcherStopping;
     }
 
     /// <summary>Options captured before startup can pump dispatcher work.</summary>

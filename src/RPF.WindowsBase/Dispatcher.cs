@@ -121,6 +121,18 @@ public sealed partial class Dispatcher
     /// <summary>Gets the owning thread.</summary>
     public Thread Thread => _owner;
 
+    /// <summary>Gets whether shutdown has been admitted, including while its starting handlers run.</summary>
+    internal bool IsShutdownStarting
+    {
+        get
+        {
+            lock (_gate)
+            {
+                return _startingShutdown;
+            }
+        }
+    }
+
     /// <summary>Gets the monotonic time in TimeSpan ticks.</summary>
     internal long Timestamp => (long)((Int128)TimeProvider.GetTimestamp() * TimeSpan.TicksPerSecond / TimeProvider.TimestampFrequency);
 
