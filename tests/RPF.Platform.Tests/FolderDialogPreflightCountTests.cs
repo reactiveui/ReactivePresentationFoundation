@@ -3,7 +3,6 @@
 // See the LICENSE file in the project root for full license information.
 using System.Collections;
 using Microsoft.Win32;
-using TUnit.Assertions.Enums;
 
 namespace RPF.Platform.Tests;
 
@@ -22,7 +21,7 @@ public sealed class FolderDialogPreflightCountTests
         var snapshot = FolderDialogPreflightSnapshot.Capture(null, string.Empty, string.Empty, places);
 
         await Assert.That(snapshot.Places).IsEmpty();
-        await Assert.That(places.Calls).IsEquivalentTo([nameof(ICollection<>.Count)]);
+        await Assert.That(places.Calls.SequenceEqual([nameof(ICollection<>.Count)])).IsTrue();
     }
 
     /// <summary>Nonempty collections are counted before their descriptors are enumerated.</summary>
@@ -35,7 +34,35 @@ public sealed class FolderDialogPreflightCountTests
 
         await Assert.That(snapshot.Places.Count).IsEqualTo(1);
         await Assert.That(snapshot.Places[0].Path).IsEqualTo("first");
-        await Assert.That(places.Calls).IsEquivalentTo([nameof(ICollection<>.Count), nameof(IEnumerable<>.GetEnumerator)], CollectionOrdering.Matching);
+        await Assert.That(places.Calls.SequenceEqual([nameof(ICollection<>.Count), nameof(IEnumerable<>.GetEnumerator)])).IsTrue();
+    }
+
+    /// <summary>Owner closure from Count stops deferred shortcut enumeration.</summary>
+    /// <returns>The assertions.</returns>
+    [Test]
+    public async Task DeferredCountClosureStopsEnumeration()
+    {
+        using var cancellation = new CancellationTokenSource();
+        var places = new CountObservedPlaces(1, onCount: cancellation.Cancel);
+        var hints = FolderDialogPreflightSnapshot.CaptureForDeferredPlaces(null, string.Empty, string.Empty);
+        var snapshot = hints.WithPlaces(places, cancellation.Token);
+
+        await Assert.That(snapshot.Places).IsEmpty();
+        await Assert.That(places.Calls.SequenceEqual([nameof(ICollection<>.Count)])).IsTrue();
+    }
+
+    /// <summary>Owner closure from GetEnumerator stops before its first MoveNext.</summary>
+    /// <returns>The assertions.</returns>
+    [Test]
+    public async Task DeferredEnumeratorClosureStopsIteration()
+    {
+        using var cancellation = new CancellationTokenSource();
+        var places = new CountObservedPlaces(1, onEnumerate: cancellation.Cancel);
+        var hints = FolderDialogPreflightSnapshot.CaptureForDeferredPlaces(null, string.Empty, string.Empty);
+        var snapshot = hints.WithPlaces(places, cancellation.Token);
+
+        await Assert.That(snapshot.Places).IsEmpty();
+        await Assert.That(places.Calls.SequenceEqual([nameof(ICollection<>.Count), nameof(IEnumerable<>.GetEnumerator)])).IsTrue();
     }
 
     /// <summary>A count failure is captured for delivery by the preflight worker.</summary>
@@ -49,7 +76,7 @@ public sealed class FolderDialogPreflightCountTests
 
         await Assert.That(snapshot.Places.Count).IsEqualTo(1);
         await Assert.That(snapshot.Places[0].Error?.SourceException).IsSameReferenceAs(expected);
-        await Assert.That(places.Calls).IsEquivalentTo([nameof(ICollection<>.Count)]);
+        await Assert.That(places.Calls.SequenceEqual([nameof(ICollection<>.Count)])).IsTrue();
         using var job = new FolderDialogPreflight(snapshot, new());
         var observed = await Assert.That(() => WaitForResult(job)).Throws<InvalidOperationException>();
         await Assert.That(observed).IsSameReferenceAs(expected);
@@ -70,7 +97,9 @@ public sealed class FolderDialogPreflightCountTests
     /// <summary>Observes count and enumeration calls on a caller-owned list.</summary>
     /// <param name="count">The reported count.</param>
     /// <param name="countFailure">The optional count failure.</param>
-    private sealed class CountObservedPlaces(int count, Exception? countFailure = null) : IList<FileDialogCustomPlace>
+    /// <param name="onCount">An optional action invoked by Count.</param>
+    /// <param name="onEnumerate">An optional action invoked when obtaining the enumerator.</param>
+    private sealed class CountObservedPlaces(int count, Exception? countFailure = null, Action? onCount = null, Action? onEnumerate = null) : IList<FileDialogCustomPlace>
     {
         /// <summary>Gets the sequence of collection operations.</summary>
         public List<string> Calls { get; } = [];
@@ -80,6 +109,7 @@ public sealed class FolderDialogPreflightCountTests
             get
             {
                 Calls.Add(nameof(ICollection<>.Count));
+                onCount?.Invoke();
                 if (countFailure is not null)
                 {
                     throw countFailure;
@@ -92,12 +122,15 @@ public sealed class FolderDialogPreflightCountTests
         IEnumerator<FileDialogCustomPlace> IEnumerable<FileDialogCustomPlace>.GetEnumerator()
         {
             Calls.Add(nameof(IEnumerable<>.GetEnumerator));
+            onEnumerate?.Invoke();
             if (count == 0)
             {
                 throw new InvalidOperationException("Empty collection must not be enumerated.");
             }
 
-            return ((IEnumerable<FileDialogCustomPlace>)(FileDialogCustomPlace[])[new("first")]).GetEnumerator();
+            return onEnumerate is not null
+                ? new ThrowingEnumerator()
+                : ((IEnumerable<FileDialogCustomPlace>)(FileDialogCustomPlace[])[new("first")]).GetEnumerator();
         }
 
         IEnumerator IEnumerable.GetEnumerator() => ((IEnumerable<FileDialogCustomPlace>)this).GetEnumerator();
@@ -121,5 +154,25 @@ public sealed class FolderDialogPreflightCountTests
         bool ICollection<FileDialogCustomPlace>.Remove(FileDialogCustomPlace item) => throw new NotSupportedException();
 
         void IList<FileDialogCustomPlace>.RemoveAt(int index) => throw new NotSupportedException();
+    }
+
+    /// <summary>Fails if enumeration continues after the owner has closed.</summary>
+    private sealed class ThrowingEnumerator : IEnumerator<FileDialogCustomPlace>
+    {
+        /// <inheritdoc />
+        public FileDialogCustomPlace Current => throw new InvalidOperationException("Iteration continued after closure.");
+
+        object IEnumerator.Current => Current;
+
+        /// <inheritdoc />
+        public bool MoveNext() => throw new InvalidOperationException("Iteration continued after closure.");
+
+        /// <inheritdoc />
+        public void Reset() => throw new NotSupportedException();
+
+        /// <inheritdoc />
+        public void Dispose()
+        {
+        }
     }
 }

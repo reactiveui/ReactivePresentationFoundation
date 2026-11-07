@@ -43,18 +43,21 @@ internal static class MacFolderDialog
 
         MacWindow.EnsureApplication();
         var options = new StartupOptions(model.DereferenceLinks, model.Multiselect, model.ShowHiddenItems, model.Title, model.FolderName, model.RootDirectory, model.ClientGuid);
-        var snapshot = FolderDialogPreflightSnapshot.Capture(options.Client, model.InitialDirectory, model.DefaultDirectory, model.CustomPlaces, root: options.RootDirectory);
-        using var preflight = new FolderDialogPreflight(snapshot, History, ownerClosed: ownerClosed);
-        FolderDialogPreflightResult? prepared = null;
-        if (!FolderDialogStartupWait.Run(
-            () => preflight.TryTake(out prepared),
-            () => PumpStartup(ownerClosed),
-            ownerClosed) || prepared is null || ownerClosed.IsCancellationRequested)
+        var snapshot = FolderDialogPreflightSnapshot.CaptureForDeferredPlaces(options.Client, model.InitialDirectory, model.DefaultDirectory);
+        var request = new FolderDialogStartupRequest(
+            snapshot,
+            options.RootDirectory,
+            options.FolderName,
+            () => model.CustomPlaces,
+            History,
+            ready => FolderDialogStartupWait.Run(ready, () => PumpStartup(ownerClosed), ownerClosed),
+            ownerClosed);
+        if (!FolderDialogStartupPreparation.Run(request, out var prepared, out var root) || prepared is null || ownerClosed.IsCancellationRequested)
         {
             return false;
         }
 
-        return ShowPrepared(model, options, prepared, snapshot, owner, tryAccept, ownerClosed);
+        return ShowPrepared(model, options, prepared, root, owner, tryAccept, ownerClosed);
     }
 
     /// <summary>Reads the complete set of selected local paths from the panel.</summary>
@@ -76,7 +79,7 @@ internal static class MacFolderDialog
     /// <param name="model">The dialog whose accepted selection is finalized.</param>
     /// <param name="options">The captured managed options.</param>
     /// <param name="prepared">The resolved initial folder and shortcuts.</param>
-    /// <param name="snapshot">The startup values including the captured process directory.</param>
+    /// <param name="root">The prepared navigation root, if available.</param>
     /// <param name="owner">The optional Cocoa owner.</param>
     /// <param name="tryAccept">The managed acceptance callback.</param>
     /// <param name="ownerClosed">The committed owner-closure token.</param>
@@ -85,7 +88,7 @@ internal static class MacFolderDialog
         OpenFolderDialog model,
         StartupOptions options,
         FolderDialogPreflightResult prepared,
-        FolderDialogPreflightSnapshot snapshot,
+        string? root,
         NSWindow? owner,
         Func<string[], bool> tryAccept,
         CancellationToken ownerClosed)
@@ -104,7 +107,7 @@ internal static class MacFolderDialog
             panel.DirectoryUrl = NSUrl.FromFilename(directory);
         }
 
-        using var accessory = new MacFolderDialogAccessory(panel, options.FolderName, directory, prepared.Places, options.Multiselect, (options.RootDirectory, snapshot));
+        using var accessory = new MacFolderDialogAccessory(panel, options.FolderName, directory, prepared.Places, options.Multiselect, root);
 
         while (!ownerClosed.IsCancellationRequested)
         {

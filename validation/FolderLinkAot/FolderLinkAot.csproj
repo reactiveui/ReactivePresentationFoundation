@@ -77,7 +77,10 @@
     <Compile Include="../../src/RPF.Platform/FolderDialogPreflightResult.cs" Link="Production/FolderDialogPreflightResult.cs" />
     <Compile Include="../../src/RPF.Platform/FolderDialogPreflightExecutor.cs" Link="Production/FolderDialogPreflightExecutor.cs" />
     <Compile Include="../../src/RPF.Platform/FolderDialogPreflight.cs" Link="Production/FolderDialogPreflight.cs" />
+    <Compile Include="../../src/RPF.Platform/FolderDialogStartupPreparation.cs" Link="Production/FolderDialogStartupPreparation.cs" />
+    <Compile Include="../../src/RPF.Platform/FolderDialogStartupRequest.cs" Link="Production/FolderDialogStartupRequest.cs" />
     <Compile Include="../../tests/RPF.Platform.Tests/FolderDialogPreflightTests.cs" Link="FolderDialogPreflightTests.cs" />
+    <Compile Include="../../tests/RPF.Platform.Tests/FolderDialogPreflightCountTests.cs" Link="FolderDialogPreflightCountTests.cs" />
     <Compile Include="../../src/RPF.Platform/FolderDialogRootProbe.cs" Link="Production/FolderDialogRootProbe.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFolderSnapshotScheduler.cs" Link="Production/GtkFolderSnapshotScheduler.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFolderSnapshotExecutor.cs" Link="Production/GtkFolderSnapshotExecutor.cs" />
