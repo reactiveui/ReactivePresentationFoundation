@@ -1001,8 +1001,8 @@ internal sealed partial class GtkFileDialog : IDisposable
 
         foreach (var place in places)
         {
-            var path = GtkKnownFolders.Resolve(place);
-            if (DirectoryExists(path))
+            var path = UnixFileSystemPath.ResolveDirectoryHint(GtkKnownFolders.Resolve(place));
+            if (path is not null)
             {
                 _ = NativeMethods.AddShortcut(_dialog, path, 0);
             }

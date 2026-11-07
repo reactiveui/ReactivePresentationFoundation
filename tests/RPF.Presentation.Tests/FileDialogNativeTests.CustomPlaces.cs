@@ -53,6 +53,7 @@ public sealed partial class FileDialogNativeTests
             await Assert.That(cancelled.HasAcceptedFolders).IsFalse();
             await Assert.That(cancelled.WorkerFinishedAfterRelease).IsTrue();
             await Assert.That(cancelled.Places).IsEmpty();
+            await VerifyFileDialogPlaceTraversal(root.FullName, firstInput, first);
         }
         finally
         {
