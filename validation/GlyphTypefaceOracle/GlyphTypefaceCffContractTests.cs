@@ -360,7 +360,57 @@ public sealed class GlyphTypefaceCffContractTests
         await AssertOutlineStart(face, new(x, y));
     }
 
-    /// <summary>Arithmetic results can cross subroutine boundaries and select a subroutine.</summary>
+    /// <summary>Type 2 logic tests nonzero raw operands and produces a fixed-point zero or one.</summary>
+    /// <param name="hex">The Type 2 operands and escaped logical operator before rmoveto.</param>
+    /// <param name="x">The resulting x coordinate.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments("8B8B0C03B3", 0)] // and(0, 0).
+    [Arguments("FF00000001FFFFFFFFFF0C03B3", 1)] // and(+1 tick, -1 tick).
+    [Arguments("8BFF000000010C03B3", 0)] // and(0, +1 tick).
+    [Arguments("FFFFFFFFFF8B0C03B3", 0)] // and(-1 tick, 0).
+    [Arguments("8B8B0C04B3", 0)] // or(0, 0).
+    [Arguments("8BFFFFFFFFFF0C04B3", 1)] // or(0, -1 tick).
+    [Arguments("FF000000018B0C04B3", 1)] // or(+1 tick, 0).
+    [Arguments("FF00000001FFFFFFFFFF0C04B3", 1)] // or(+1 tick, -1 tick).
+    [Arguments("8B0C05B3", 1)] // not(0).
+    [Arguments("FF000000010C05B3", 0)] // not(+1 tick).
+    [Arguments("FFFFFFFFFF0C05B3", 0)] // not(-1 tick).
+    [Arguments("FFFFFFFFFFFFFFFFFFFF0C0FB3", 1)] // eq(-1 tick, -1 tick).
+    [Arguments("FF00000001FFFFFFFFFF0C0FB3", 0)] // eq(+1 tick, -1 tick).
+    [Arguments("8BFF000000010C0FB3", 0)] // eq(0, +1 tick).
+    [Arguments("8CFF000100000C0FB3", 1)] // eq(1, fixed-point 1).
+    public async Task EscapedLogicSuppliesBooleanMoveOperand(string hex, int x)
+    {
+        const int expectedY = -40;
+        var face = CreateFace(CreateCff(OutlineAfterMoveOperands(Convert.FromHexString(hex))));
+
+        await AssertOutlineStart(face, new(x, expectedY));
+    }
+
+    /// <summary>Type 2 ifelse selects one raw operand using signed fixed-point comparison.</summary>
+    /// <param name="hex">The two values to compare.</param>
+    /// <param name="x">The resulting x coordinate.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments("FFFFFFFFFF8B", -30.5)] // -1 tick < 0.
+    [Arguments("8BFFFFFFFFFF", 50.25)] // 0 > -1 tick.
+    [Arguments("FF00000001FF00000001", -30.5)] // +1 tick == +1 tick.
+    [Arguments("FF7FFFFFFFFF80000000", 50.25)] // The maximum is greater than the minimum.
+    public async Task EscapedIfElseSuppliesSelectedFixedPointMoveOperand(string hex, double x)
+    {
+        const double firstChoice = -30.5;
+        const double secondChoice = 50.25;
+        const int expectedY = -40;
+        const int escape = 12;
+        const int ifElse = 22;
+        var face = CreateFace(CreateCff(OutlineAfterMoveOperands(
+            [.. CffFixed(firstChoice), .. CffFixed(secondChoice), .. Convert.FromHexString(hex), escape, ifElse, Zero - expectedY])));
+
+        await AssertOutlineStart(face, new(x, expectedY));
+    }
+
+    /// <summary>Escaped operators can use operands across subroutine boundaries and select a subroutine.</summary>
     /// <param name="callOperator">The Type 2 local or global subroutine operator.</param>
     /// <param name="moveOperands">The Type 2 program before rmoveto.</param>
     /// <param name="subroutine">The body of the first subroutine in the selected index.</param>
@@ -369,6 +419,8 @@ public sealed class GlyphTypefaceCffContractTests
     [Arguments(10, "95200AB3", "9F0C0A0B")] // Add 20 to the caller's 10 inside a local subroutine.
     [Arguments(29, "95201DB3", "9F0C0A0B")] // Add 20 to the caller's 10 inside a global subroutine.
     [Arguments(10, "27920C0B0AB3", "A90B")] // Use -100 - 7 as the biased local index.
+    [Arguments(10, "A9D1B38C200A", "8B0C160B")] // If 1 > 0, preserve the caller's x and choose the second y.
+    [Arguments(29, "A9B3BD8B201D", "0C05FF000000010C038C0C160B")] // Compute the comparison in a global subroutine.
     public async Task EscapedOperatorsShareOperandsWithSubroutines(int callOperator, string moveOperands, string subroutine)
     {
         const int callLocal = 10;

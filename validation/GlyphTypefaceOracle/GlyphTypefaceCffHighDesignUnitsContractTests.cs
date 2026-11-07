@@ -139,6 +139,8 @@ public sealed class GlyphTypefaceCffHighDesignUnitsContractTests
     [Arguments("200A0E")] // Call to an absent local subroutine.
     [Arguments("8B0C0A0E")] // Escaped add with only one operand.
     [Arguments("EFFF000F80000C0AA9B315EF8B8BEF050E")] // Width computed by escaped add and a visible contour.
+    [Arguments("0C030E")] // Escaped and without operands.
+    [Arguments("EFB38B8B0C16A9B315EF8B8BEF050E")] // Width selected by ifelse and a visible contour.
     public async Task HighDesignUnitsFallbackDoesNotInterpretCharStrings(string hex)
     {
         const int unitsPerEm = 13_108;

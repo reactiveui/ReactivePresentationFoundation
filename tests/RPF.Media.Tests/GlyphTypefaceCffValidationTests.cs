@@ -96,6 +96,11 @@ public sealed class GlyphTypefaceCffValidationTests
     [Arguments("0C120E")] // drop without an operand.
     [Arguments("0C1B0E")] // dup without an operand.
     [Arguments("8B0C1C0E")] // exch with only one operand.
+    [Arguments("8B0C030E")] // and with only one operand.
+    [Arguments("8B0C040E")] // or with only one operand.
+    [Arguments("0C050E")] // not without an operand.
+    [Arguments("8B0C0F0E")] // eq with only one operand.
+    [Arguments("8B8B8B0C160E")] // ifelse with only three operands.
     public async Task MalformedCharStringFailsOnlyWhenItsGlyphIsRequested(string hex)
     {
         var face = GlyphTypefaceCffContractTests.CreateFace(CreateCff(Convert.FromHexString(hex)));
@@ -169,6 +174,30 @@ public sealed class GlyphTypefaceCffValidationTests
         await Assert.That(atLimit.AdvanceWidths[FaultyGlyph]).IsEqualTo(0D);
         await Assert.That(() => aboveLimit.AdvanceWidths[FaultyGlyph]).ThrowsExactly<InvalidDataException>();
         await Assert.That(() => aboveLimit.GetGlyphOutline(FaultyGlyph, UnitsPerEm, 0)).ThrowsExactly<InvalidDataException>();
+        await Assert.That(aboveLimit.LeftSideBearings[ControlGlyph]).IsEqualTo(ControlBearing);
+    }
+
+    /// <summary>Reducing four operands to one frees three entries at the operand limit.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task IfElseAtOperandLimitReleasesThreeEntries()
+    {
+        const int operandLimit = 48;
+        const int selectionOperands = 4;
+        const byte zero = 139;
+        const byte one = 140;
+        const byte escape = 12;
+        const byte ifElse = 22;
+        const byte drop = 18;
+        const byte endChar = 14;
+        var prefix = Enumerable.Repeat(zero, operandLimit - selectionOperands);
+        var drops = RepeatBytes([escape, drop], operandLimit - 1);
+        byte[] filledStack = [.. prefix, zero, one, zero, zero, escape, ifElse, zero, zero, zero];
+        var atLimit = GlyphTypefaceCffContractTests.CreateFace(CreateCff([.. filledStack, .. drops, endChar]));
+        var aboveLimit = GlyphTypefaceCffContractTests.CreateFace(CreateCff([.. filledStack, zero, .. drops, escape, drop, endChar]));
+
+        await Assert.That(atLimit.AdvanceWidths[FaultyGlyph]).IsEqualTo(0D);
+        await Assert.That(() => aboveLimit.AdvanceWidths[FaultyGlyph]).ThrowsExactly<InvalidDataException>();
         await Assert.That(aboveLimit.LeftSideBearings[ControlGlyph]).IsEqualTo(ControlBearing);
     }
 
@@ -252,9 +281,12 @@ public sealed class GlyphTypefaceCffValidationTests
     }
 
     /// <summary>Each escaped operator consumes one token from the glyph-wide budget.</summary>
+    /// <param name="pair">A pair of escaped operators that preserves the operand and stack depth.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task EscapedOperatorsConsumeGlyphInstructionBudget()
+    [Arguments("0C1B0C12")] // dup, drop.
+    [Arguments("0C050C05")] // not, not.
+    public async Task EscapedOperatorsConsumeGlyphInstructionBudget(string pair)
     {
         const int tokenBudget = 65_536;
         const int fixedTokens = 2;
@@ -262,10 +294,8 @@ public sealed class GlyphTypefaceCffValidationTests
         const byte zero = 139;
         const byte escape = 12;
         const byte abs = 9;
-        const byte duplicate = 27;
-        const byte drop = 18;
         const byte endChar = 14;
-        var pairs = RepeatBytes([escape, duplicate, escape, drop], (tokenBudget - fixedTokens) / tokensPerPair);
+        var pairs = RepeatBytes(Convert.FromHexString(pair), (tokenBudget - fixedTokens) / tokensPerPair);
         byte[] program = [zero, .. pairs, endChar];
         var atLimit = GlyphTypefaceCffContractTests.CreateFace(CreateCff(program));
         var aboveLimit = GlyphTypefaceCffContractTests.CreateFace(CreateCff([.. program.AsSpan(0, program.Length - 1), escape, abs, endChar]));

@@ -94,6 +94,15 @@ internal sealed partial class OpenTypeCffFont
     /// <summary>The supported escaped Type 2 opcodes.</summary>
     private enum EscapedOperator
     {
+        /// <summary>The and opcode.</summary>
+        And = 3,
+
+        /// <summary>The or opcode.</summary>
+        Or = 4,
+
+        /// <summary>The not opcode.</summary>
+        Not = 5,
+
         /// <summary>The abs opcode.</summary>
         Absolute = 9,
 
@@ -106,8 +115,14 @@ internal sealed partial class OpenTypeCffFont
         /// <summary>The neg opcode.</summary>
         Negate = 14,
 
+        /// <summary>The eq opcode.</summary>
+        Equal = 15,
+
         /// <summary>The drop opcode.</summary>
         Drop = 18,
+
+        /// <summary>The ifelse opcode.</summary>
+        IfElse = 22,
 
         /// <summary>The dup opcode.</summary>
         Duplicate = 27,
@@ -360,6 +375,12 @@ internal sealed partial class OpenTypeCffFont
             throw new InvalidDataException("CFF charstring or subroutine has no terminator.");
         }
 
+        /// <summary>Identifies the supported Boolean and conditional operators.</summary>
+        /// <param name="operation">The escaped opcode.</param>
+        /// <returns>Whether the operation is conditional.</returns>
+        private static bool IsConditionalOperator(EscapedOperator operation) =>
+            operation is EscapedOperator.And or EscapedOperator.Or or EscapedOperator.Not or EscapedOperator.Equal or EscapedOperator.IfElse;
+
         /// <summary>Offsets a design-space point within the supported coordinate range.</summary>
         /// <param name="point">The current design-space point.</param>
         /// <param name="dx">The relative horizontal displacement.</param>
@@ -454,7 +475,7 @@ internal sealed partial class OpenTypeCffFont
             Draw(operation);
         }
 
-        /// <summary>Executes an escaped stack, arithmetic, or flex operator.</summary>
+        /// <summary>Executes an escaped stack, arithmetic, conditional, or flex operator.</summary>
         /// <param name="operation">The escaped opcode.</param>
         private void ExecuteEscapedOperator(EscapedOperator operation)
         {
@@ -462,6 +483,12 @@ internal sealed partial class OpenTypeCffFont
             if (operation is EscapedOperator.Absolute or EscapedOperator.Negate or EscapedOperator.Add or EscapedOperator.Subtract)
             {
                 ExecuteArithmeticOperator(operation);
+                return;
+            }
+
+            if (IsConditionalOperator(operation))
+            {
+                ExecuteConditionalOperator(operation);
                 return;
             }
 
@@ -510,6 +537,42 @@ internal sealed partial class OpenTypeCffFont
             var left = (int)(_stack[top - 1] * FractionScale);
             var result = unchecked(operation == EscapedOperator.Add ? left + right : left - right);
             _stack[top - 1] = result / (double)FractionScale;
+            _count--;
+        }
+
+        /// <summary>Evaluates a Type 2 Boolean operation or selects one of two stack operands.</summary>
+        /// <param name="operation">The escaped conditional opcode.</param>
+        private void ExecuteConditionalOperator(EscapedOperator operation)
+        {
+            var top = _count - 1;
+            if (operation == EscapedOperator.IfElse)
+            {
+                const int selectionOperands = 4;
+                var first = _count - selectionOperands;
+                Require(first >= 0, StackUnderflowMessage);
+                _stack[first] = _stack[top - 1] <= _stack[top] ? _stack[first] : _stack[first + 1];
+                _count = first + 1;
+                return;
+            }
+
+            if (operation == EscapedOperator.Not)
+            {
+                Require(top >= 0, StackUnderflowMessage);
+                _stack[top] = _stack[top] == 0 ? 1 : 0;
+                return;
+            }
+
+            Require(top > 0, StackUnderflowMessage);
+            var left = (int)(_stack[top - 1] * FractionScale);
+            var right = (int)(_stack[top] * FractionScale);
+            var result = operation switch
+            {
+                EscapedOperator.And => left != 0 && right != 0,
+                EscapedOperator.Or => left != 0 || right != 0,
+                EscapedOperator.Equal => left == right,
+                _ => throw new ArgumentOutOfRangeException(nameof(operation)),
+            };
+            _stack[top - 1] = result ? 1 : 0;
             _count--;
         }
 
