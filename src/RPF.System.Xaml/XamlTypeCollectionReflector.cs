@@ -62,7 +62,9 @@ internal static class XamlTypeCollectionReflector
         var dictionary = kind == XamlCollectionKind.Dictionary;
         var count = dictionary ? DictionaryArity : 1;
         var interfaces = GenericInterfaces(type, dictionary ? typeof(IDictionary<,>) : typeof(ICollection<>));
-        return interfaces.Count == 1 ? interfaces[0].GetMethod("Add", interfaces[0].GetGenericArguments()) : FindConcreteAdd(type, count, interfaces.Count);
+        return interfaces.Count == 1
+            ? RPF.XamlCollectionSchemaRegistry.GetPublicMethod(interfaces[0], "Add", interfaces[0].GetGenericArguments())
+            : FindConcreteAdd(type, count, interfaces.Count);
     }
 
     /// <summary>Resolves the find add method.</summary>
@@ -71,7 +73,7 @@ internal static class XamlTypeCollectionReflector
     /// <returns>The resolved metadata value.</returns>
     internal static MethodInfo FindAddMethod(Type collectionType, Type itemType)
     {
-        var method = collectionType.GetMethod("Add", Flags(collectionType), null, [itemType], null);
+        var method = RPF.XamlCollectionSchemaRegistry.GetMethod(collectionType, "Add", Flags(collectionType), [itemType]);
         return method is not null && Accessible(method) ? method : null;
     }
 
@@ -90,7 +92,7 @@ internal static class XamlTypeCollectionReflector
             return typeof(IEnumerable).GetMethod(nameof(IEnumerable.GetEnumerator));
         }
 
-        var method = type.GetMethod("GetEnumerator", Flags(type), null, Type.EmptyTypes, null);
+        var method = RPF.XamlCollectionSchemaRegistry.GetMethod(type, "GetEnumerator", Flags(type), Type.EmptyTypes);
         return method is not null && Accessible(method) && typeof(IEnumerator).IsAssignableFrom(method.ReturnType) ? method : null;
     }
 
@@ -123,7 +125,7 @@ internal static class XamlTypeCollectionReflector
         {
             typeof(object)
         };
-        var fallback = type.GetMethod("Add", Flags(type), null, args, null);
+        var fallback = RPF.XamlCollectionSchemaRegistry.GetMethod(type, "Add", Flags(type), args);
         if (fallback is not null && Accessible(fallback))
         {
             return fallback;
@@ -149,7 +151,7 @@ internal static class XamlTypeCollectionReflector
         }
 
         var result = new List<Type>();
-        foreach (var item in type.GetInterfaces())
+        foreach (var item in RPF.XamlCollectionSchemaRegistry.GetInterfaces(type))
         {
             if (item.IsGenericType && item.GetGenericTypeDefinition() == definition)
             {
@@ -167,7 +169,7 @@ internal static class XamlTypeCollectionReflector
     private static List<MethodInfo> AddCandidates(Type type, int count)
     {
         var result = new List<MethodInfo>();
-        foreach (var method in type.GetMethods(Flags(type)))
+        foreach (var method in RPF.XamlCollectionSchemaRegistry.GetMethods(type, Flags(type)))
         {
             if (method.Name == "Add" && method.GetParameters().Length == count && Accessible(method))
             {

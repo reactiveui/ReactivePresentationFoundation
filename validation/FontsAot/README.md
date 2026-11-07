@@ -1,6 +1,6 @@
 # Bounded font paths in Native AOT
 
-This TUnit fixture publishes a Linux Native AOT executable and exercises controlled standalone TrueType fonts with English and French names through `Fonts.GetFontFamilies` and `Fonts.GetTypefaces` for a file and its directory, basic `GlyphRun` initialization, `FontEmbeddingManager.RecordUsage`, and font-family identity. It does not establish parity or AOT support for the rest of the media APIs, system font discovery, or XAML.
+This TUnit fixture publishes a Linux Native AOT executable and exercises controlled standalone TrueType fonts with English and French names, a CFF OpenType font, and a TrueType font with a `.tte` extension through `Fonts.GetFontFamilies` and `Fonts.GetTypefaces`. It also exercises a single-font directory, basic `GlyphRun` initialization, `FontEmbeddingManager.RecordUsage`, and font-family identity. It does not establish parity or AOT support for the rest of the media APIs, system font discovery, or XAML.
 
 The optional RPF runtime-registration generator is disabled for this focused fixture. A generator-enabled full-project publish in the Linux environment reported existing IL3050 and trim-analysis errors in generated registrations and reflection fallback paths. The focused fixture does not validate that configuration.
 

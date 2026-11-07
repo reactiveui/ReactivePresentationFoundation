@@ -31,7 +31,26 @@ public sealed class CollectionReaderTests
     /// <returns>The assertion task.</returns>
     [Test]
     public async Task UnregisteredCollectionFailsAtReader() =>
-        await Assert.That(static () => new XamlObjectReader(new UnregisteredOwner { Items = { "item" } })).Throws<InvalidOperationException>();
+        await Assert.That(static () => new XamlObjectReader(CreateUnregisteredOwner())).Throws<InvalidOperationException>();
+
+    /// <summary>A direct reader root uses its generated collection-method registration.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task GeneratedCollectionIsObserved()
+    {
+        using var reader = new XamlObjectReader(new GeneratedOwner { Items = { "generated-item" } });
+        var found = false;
+        while (reader.Read())
+        {
+            found |= reader.NodeType == XamlNodeType.Value && Equals(reader.Value, "generated-item");
+        }
+
+        await Assert.That(found).IsTrue();
+    }
+
+    /// <summary>Returns an owner through a runtime-selected path.</summary>
+    /// <returns>The unregistered owner.</returns>
+    private static UnregisteredOwner CreateUnregisteredOwner() => new() { Items = { "item" } };
 
     /// <summary>A root exposing read-only collection content.</summary>
     public sealed class Owner
@@ -74,6 +93,31 @@ public sealed class CollectionReaderTests
 
         /// <summary>Adds an item.</summary>
         /// <param name="value">The value to add.</param>
+        public void Add(string value) => _items.Add(value);
+
+        /// <inheritdoc/>
+        public IEnumerator<string> GetEnumerator() => _items.GetEnumerator();
+
+        /// <inheritdoc/>
+        IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
+    }
+
+    /// <summary>A root with a generated collection-method registration.</summary>
+    public sealed class GeneratedOwner
+    {
+        /// <summary>Gets the collection to serialize.</summary>
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
+        public GeneratedCollection Items { get; } = new();
+    }
+
+    /// <summary>A generated-registration collection that does not implement non-generic IList.</summary>
+    public sealed class GeneratedCollection : IEnumerable<string>
+    {
+        /// <summary>The stored items.</summary>
+        private readonly List<string> _items = [];
+
+        /// <summary>Adds an item.</summary>
+        /// <param name="value">The item.</param>
         public void Add(string value) => _items.Add(value);
 
         /// <inheritdoc/>

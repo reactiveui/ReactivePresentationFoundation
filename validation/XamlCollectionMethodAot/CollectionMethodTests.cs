@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Collections;
 using RPF;
 
 namespace RPF.XamlCollectionMethodAot.Tests;
@@ -29,6 +30,15 @@ public sealed class CollectionMethodTests
     [Test]
     public async Task MissingRegistrationFailsClearly() =>
         await Assert.That(static () => XamlCollectionMethodRegistry.HasAddMethod(typeof(Unregistered), 1)).Throws<InvalidOperationException>();
+
+    /// <summary>A direct reader root receives generated collection-method registration.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task ReaderRootRegistersDeclaredCollection()
+    {
+        _ = new System.Xaml.XamlObjectReader(new GeneratedOwner());
+        await Assert.That(XamlCollectionMethodRegistry.HasAddMethod(typeof(GeneratedCollection), 1)).IsTrue();
+    }
 
     /// <summary>A base collection with a single-argument Add method.</summary>
     public class Base
@@ -78,5 +88,29 @@ public sealed class CollectionMethodTests
     {
         /// <summary>Gets a placeholder value.</summary>
         public bool Value => true;
+    }
+
+    /// <summary>A reader root with a read-only custom collection.</summary>
+    public sealed class GeneratedOwner
+    {
+        /// <summary>Gets the collection.</summary>
+        public GeneratedCollection Items { get; } = new();
+    }
+
+    /// <summary>A custom collection that does not implement non-generic IList.</summary>
+    public sealed class GeneratedCollection : IEnumerable<string>
+    {
+        /// <summary>The contained items.</summary>
+        private readonly List<string> _items = [];
+
+        /// <summary>Adds an item.</summary>
+        /// <param name="value">The item.</param>
+        public void Add(string value) => _items.Add(value);
+
+        /// <inheritdoc/>
+        public IEnumerator<string> GetEnumerator() => _items.GetEnumerator();
+
+        /// <inheritdoc/>
+        IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
     }
 }
