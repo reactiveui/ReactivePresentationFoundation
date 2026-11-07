@@ -37,6 +37,7 @@ public sealed partial class FileDialogNativeTests
         await Assert.That(closed.Enumerations).IsEqualTo(0);
         await Assert.That(closed.PlaceCalls).IsEqualTo(0);
         await VerifyRootOrdering(root);
+        await VerifyPlaceIteration(root);
     }
 
     /// <summary>Checks failure precedence for the three startup stages.</summary>

@@ -138,10 +138,9 @@ public class FontFamily
         }
     }
 
-    /// <summary>Gets the typeface definitions of an anonymous family.</summary>
+    /// <summary>Gets the family typeface definitions.</summary>
     [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Content)]
-    public FamilyTypefaceCollection FamilyTypefaces => _familyTypefaces
-        ?? throw new NotSupportedException("Named-family typeface definitions are not yet supported.");
+    public FamilyTypefaceCollection FamilyTypefaces => _familyTypefaces ?? new FamilyTypefaceCollection(GetTypefaces());
 
     /// <summary>Gets the family source name.</summary>
     public string Source => _source;

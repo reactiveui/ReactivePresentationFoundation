@@ -161,23 +161,11 @@ internal sealed partial class GtkFileDialog : IDisposable
     /// <summary>The working directory captured before startup dispatcher reentry.</summary>
     private string? _folderCustomPlaceDirectory;
 
-    /// <summary>The prepared shortcuts shared by nested startup waits.</summary>
-    private string[] _folderCustomPlaces = [];
-
-    /// <summary>The preflight or installation failure shared by nested startup waits.</summary>
-    private ExceptionDispatchInfo? _folderCustomPlacesError;
-
-    /// <summary>Whether custom shortcut preflight has published its one-shot result.</summary>
-    private bool _folderCustomPlacesReady;
-
     /// <summary>Whether native shortcut installation is active on the owner thread.</summary>
     private bool _folderCustomPlacesApplying;
 
     /// <summary>Whether every prepared shortcut has been installed.</summary>
     private bool _folderCustomPlacesApplied;
-
-    /// <summary>The next native shortcut, advanced before any reentrant GTK call.</summary>
-    private int _folderCustomPlaceIndex;
 
     /// <summary>The last validated folder selection.</summary>
     private string[]? _acceptedFolders;
@@ -1112,13 +1100,17 @@ internal sealed partial class GtkFileDialog : IDisposable
     /// <returns>Whether presentation is unavailable or reentrant.</returns>
     private bool FolderCustomPlacesUnavailable() => IsCancelled || _dialog == 0 || _folderCustomPlacesApplying;
 
+    /// <summary>Checks whether the chooser has closed during a shortcut callback.</summary>
+    /// <returns>Whether shortcut work must stop.</returns>
+    private bool FolderPlacesClosed() => IsCancelled || _dialog == 0;
+
     /// <summary>Waits for custom shortcut preflight before owner-thread GTK installation.</summary>
     /// <returns>Whether every shortcut is installed and the chooser remains available.</returns>
     private bool ApplyFolderCustomPlaces()
     {
         if (_model is not OpenFolderDialog || _folderCustomPlacesApplied)
         {
-            return !IsCancelled && _dialog != 0;
+            return !FolderCustomPlacesUnavailable();
         }
 
         // A GTK callback cannot wait for its own pending AddShortcut call to return.
@@ -1133,48 +1125,10 @@ internal sealed partial class GtkFileDialog : IDisposable
             throw new InvalidOperationException("GTK folder shortcuts must be installed on their owner thread.");
         }
 
-        if (!StartFolderCustomPlaces())
-        {
-            return false;
-        }
-
-        WaitForFolderCustomPlaces();
-        if (FolderCustomPlacesUnavailable())
-        {
-            return false;
-        }
-
-        _folderCustomPlacesError?.Throw();
-        return _folderCustomPlacesApplied || InstallFolderCustomPlaces();
-    }
-
-    /// <summary>Starts custom-place capture only after the initial hint has finished.</summary>
-    /// <returns>Whether the chooser remains available.</returns>
-    private bool StartFolderCustomPlaces()
-    {
-        if (_folderCustomPlacesReady || _folderCustomPlacesProbe is not null)
-        {
-            return !FolderCustomPlacesUnavailable();
-        }
-
         _folderCustomPlacesApplying = true;
         try
         {
-            var probe = new GtkFolderCustomPlacesProbe(
-                _model.CustomPlaces,
-                _resolveFolderCustomPlace,
-                _folderCustomPlaceExists,
-                useCapturedDirectory: true,
-                capturedDirectory: _folderCustomPlaceDirectory,
-                canContinue: () => !IsCancelled && _dialog != 0);
-            if (IsCancelled || _dialog == 0)
-            {
-                probe.Dispose();
-                return false;
-            }
-
-            _folderCustomPlacesProbe = probe;
-            return true;
+            return PrepareFolderPlaces();
         }
         finally
         {
@@ -1182,91 +1136,90 @@ internal sealed partial class GtkFileDialog : IDisposable
         }
     }
 
-    /// <summary>Waits for the shared preflight while pumping the owner dispatcher.</summary>
-    private void WaitForFolderCustomPlaces()
+    /// <summary>Enumerates places on the owner thread and resolves each before advancing.</summary>
+    /// <returns>Whether all places were prepared before closure.</returns>
+    private bool PrepareFolderPlaces()
     {
-        if (_folderCustomPlacesReady || _folderCustomPlacesProbe is not { } probe)
+        var places = _model.CustomPlaces;
+        if (places is null || places.Count == 0)
         {
-            return;
+            _folderCustomPlacesApplied = true;
+            return !FolderPlacesClosed();
         }
 
+        if (FolderPlacesClosed())
+        {
+            return false;
+        }
+
+        using var enumerator = places.GetEnumerator();
+        while (!FolderPlacesClosed() && enumerator.MoveNext())
+        {
+            if (FolderPlacesClosed() || !PrepareFolderPlace(enumerator.Current))
+            {
+                return false;
+            }
+        }
+
+        _folderCustomPlacesApplied = true;
+        return !FolderPlacesClosed();
+    }
+
+    /// <summary>Resolves and installs one shortcut before the enumerator advances.</summary>
+    /// <param name="place">The caller-provided descriptor.</param>
+    /// <returns>Whether the chooser remains available.</returns>
+    private bool PrepareFolderPlace(FileDialogCustomPlace place)
+    {
+        if (IsCancelled || _dialog == 0)
+        {
+            return false;
+        }
+
+        using var probe = new GtkFolderCustomPlacesProbe(
+            [place],
+            _resolveFolderCustomPlace,
+            _folderCustomPlaceExists,
+            useCapturedDirectory: true,
+            capturedDirectory: _folderCustomPlaceDirectory,
+            canContinue: () => !IsCancelled && _dialog != 0);
+        _folderCustomPlacesProbe = probe;
         try
         {
-            if (!TryCompleteFolderCustomPlaces(probe))
+            string[] paths = [];
+            if (!probe.TryTake(out paths))
             {
                 EnsureFolderPreparationVisible();
-                if (!GtkDialogLoop.WaitUntil(() => TryCompleteFolderCustomPlaces(probe), _ownerLifetime))
+                if (!GtkDialogLoop.WaitUntil(() => probe.TryTake(out paths), _ownerLifetime))
                 {
                     _ownerLifetime.Cancel();
+                    return false;
                 }
             }
+
+            return InstallFolderPlace(paths);
         }
         finally
         {
-            probe.Dispose();
             _folderCustomPlacesProbe = null;
         }
     }
 
-    /// <summary>Installs prepared shortcuts on the GTK owner thread.</summary>
-    /// <returns>Whether installation completed without cancellation.</returns>
-    private bool InstallFolderCustomPlaces()
+    /// <summary>Installs a resolved shortcut on its GTK owner thread.</summary>
+    /// <param name="paths">The zero or one resolved shortcut.</param>
+    /// <returns>Whether the chooser remains available.</returns>
+    private bool InstallFolderPlace(string[] paths)
     {
-        _folderCustomPlacesApplying = true;
-        try
+        foreach (var path in paths)
         {
-            while (_folderCustomPlaceIndex < _folderCustomPlaces.Length)
-            {
-                if (IsCancelled || _dialog == 0)
-                {
-                    return false;
-                }
-
-                var path = _folderCustomPlaces[_folderCustomPlaceIndex];
-                _folderCustomPlaceIndex++;
-                _ = NativeMethods.AddShortcut(_dialog, path, 0);
-            }
-
-            _folderCustomPlacesApplied = true;
-            return !IsCancelled && _dialog != 0;
-        }
-        catch (Exception exception)
-        {
-            _folderCustomPlacesError = ExceptionDispatchInfo.Capture(exception);
-            throw;
-        }
-        finally
-        {
-            _folderCustomPlacesApplying = false;
-        }
-    }
-
-    /// <summary>Publishes the one-shot shortcut result for every nested dispatcher wait.</summary>
-    /// <param name="probe">The shared background preflight.</param>
-    /// <returns>Whether a result or failure has been published.</returns>
-    private bool TryCompleteFolderCustomPlaces(GtkFolderCustomPlacesProbe probe)
-    {
-        if (_folderCustomPlacesReady)
-        {
-            return true;
-        }
-
-        try
-        {
-            if (!probe.TryTake(out var paths))
+            if (IsCancelled || _dialog == 0)
             {
                 return false;
             }
 
-            _folderCustomPlaces = paths;
-        }
-        catch (Exception exception)
-        {
-            _folderCustomPlacesError = ExceptionDispatchInfo.Capture(exception);
+            _ = NativeMethods.AddShortcut(_dialog, path, 0);
         }
 
-        _folderCustomPlacesReady = true;
-        return true;
+        return !IsCancelled && _dialog != 0;
     }
 
     /// <summary>Creates native filter choices with case-insensitive WPF-style glob matching.</summary>

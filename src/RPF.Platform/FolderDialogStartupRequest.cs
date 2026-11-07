@@ -30,4 +30,7 @@ internal sealed record FolderDialogStartupRequest(
 
     /// <summary>Gets an optional shortcut resolver for tests.</summary>
     internal Func<FolderDialogPlaceSnapshot, string, string?>? ResolvePlace { get; init; }
+
+    /// <summary>Gets an optional owner-thread dispatcher shutdown check.</summary>
+    internal Func<bool>? StopRequested { get; init; }
 }

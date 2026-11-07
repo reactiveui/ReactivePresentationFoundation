@@ -87,6 +87,8 @@ public sealed class FontFamilyIdentityTests
         await Assert.That(enumerator.Current.Style).IsEqualTo(FontStyles.Italic);
         await Assert.That(enumerator.Current.Weight).IsEqualTo(FontWeights.Bold);
         await Assert.That(enumerator.Current.FontFamily.Source).IsNull();
+        await Assert.That(enumerator.Current.TryGetGlyphTypeface(out var compositeFace)).IsFalse();
+        await Assert.That(compositeFace).IsNull();
         await Assert.That(() => typefaces.Clear()).ThrowsExactly<NotSupportedException>();
     }
 

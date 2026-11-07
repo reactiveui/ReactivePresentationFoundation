@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 // Value semantics adapted from dotnet/wpf v10.0.13 under the .NET Foundation MIT license.
 using System.Diagnostics.CodeAnalysis;
+using System.Windows.Markup;
 
 namespace System.Windows.Media;
 
@@ -25,6 +26,9 @@ public class Typeface
 
     /// <summary>The optional fallback family participating in value equality.</summary>
     private readonly FontFamily _fallbackFontFamily;
+
+    /// <summary>The lazily resolved physical face, when supported.</summary>
+    private GlyphTypeface _physicalFace;
 
     /// <summary>Initializes a new instance of the <see cref = "Typeface"/> class.</summary>
     /// <param name = "typefaceName">The typefaceName value.</param>
@@ -71,6 +75,67 @@ public class Typeface
     /// <summary>Gets the stretch.</summary>
     public FontStretch Stretch { get; }
 
+    /// <summary>Gets whether bold is algorithmically simulated.</summary>
+    public bool IsBoldSimulated => FontFamily.Source is not null && (GetPhysicalFace().StyleSimulations & StyleSimulations.BoldSimulation) != 0;
+
+    /// <summary>Gets whether oblique is algorithmically simulated.</summary>
+    public bool IsObliqueSimulated => FontFamily.Source is not null && (GetPhysicalFace().StyleSimulations & StyleSimulations.ItalicSimulation) != 0;
+
+    /// <summary>Gets the capital-letter height relative to em size.</summary>
+    public double CapsHeight => GetPhysicalFace().CapsHeight;
+
+    /// <summary>Gets the x-height relative to em size.</summary>
+    public double XHeight => GetPhysicalFace().XHeight;
+
+    /// <summary>Gets the underline position relative to the baseline.</summary>
+    public double UnderlinePosition => GetPhysicalFace().UnderlinePosition;
+
+    /// <summary>Gets the underline thickness relative to em size.</summary>
+    public double UnderlineThickness => GetPhysicalFace().UnderlineThickness;
+
+    /// <summary>Gets the strikethrough position relative to the baseline.</summary>
+    public double StrikethroughPosition => GetPhysicalFace().StrikethroughPosition;
+
+    /// <summary>Gets the strikethrough thickness relative to em size.</summary>
+    public double StrikethroughThickness => GetPhysicalFace().StrikethroughThickness;
+
+    /// <summary>Gets the localized face names.</summary>
+    [SuppressMessage("Style", "SST2227", Justification = "The explicit check keeps unsupported missing face names separate from conversion.")]
+    public LanguageSpecificStringDictionary FaceNames
+    {
+        get
+        {
+            var names = GetPhysicalFace().FaceNames;
+            if (names is null)
+            {
+                throw new NotSupportedException("Face names are unavailable for this font.");
+            }
+
+            var localized = new Dictionary<XmlLanguage, string>();
+            foreach (var entry in names)
+            {
+                localized[XmlLanguage.GetLanguage(entry.Key.IetfLanguageTag)] = entry.Value;
+            }
+
+            return new(localized);
+        }
+    }
+
+    /// <summary>Attempts to obtain the physical glyph typeface.</summary>
+    /// <param name="glyphTypeface">The resolved glyph typeface, or null for a composite family.</param>
+    /// <returns>Whether a physical glyph typeface was resolved.</returns>
+    public bool TryGetGlyphTypeface(out GlyphTypeface glyphTypeface)
+    {
+        if (FontFamily.Source is null)
+        {
+            glyphTypeface = null;
+            return false;
+        }
+
+        glyphTypeface = GetPhysicalFace();
+        return true;
+    }
+
     /// <inheritdoc/>
     /// <param name="o">The object to compare with this typeface.</param>
     [SuppressMessage("Naming", "CA1725", Justification = "WPF names this public parameter o.")]
@@ -98,5 +163,29 @@ public class Typeface
             hash = (hash * HashMultiplier) + Stretch.GetHashCode();
             return (int)((uint)(HashScrambler * hash) % HashPrime);
         }
+    }
+
+    /// <summary>Resolves an exactly matching face from a supported single-face family.</summary>
+    /// <returns>The physical face.</returns>
+    private GlyphTypeface GetPhysicalFace()
+    {
+        if (_physicalFace is not null)
+        {
+            return _physicalFace;
+        }
+
+        if (FontFamily.Source is null)
+        {
+            throw new NotSupportedException("Composite typeface metrics are not yet supported.");
+        }
+
+        var face = Fonts.ResolvePhysicalFamilyFace(FontFamily.Source, FontFamily.BaseUri);
+        if (face.Style != Style || face.Weight != Weight || face.Stretch != Stretch)
+        {
+            throw new NotSupportedException("Typeface matching and simulations are not yet supported.");
+        }
+
+        _physicalFace = face;
+        return face;
     }
 }

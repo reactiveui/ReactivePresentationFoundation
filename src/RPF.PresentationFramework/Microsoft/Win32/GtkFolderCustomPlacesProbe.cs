@@ -143,18 +143,34 @@ internal sealed class GtkFolderCustomPlacesProbe : IDisposable
         var snapshot = new List<Place?>();
         if (places is not null && places.Count != 0 && (canContinue?.Invoke() ?? true))
         {
-            foreach (var place in places)
-            {
-                if (canContinue?.Invoke() == false)
-                {
-                    break;
-                }
-
-                snapshot.Add(place is null ? null : new(place.KnownFolder, place.Path));
-            }
+            CaptureEnumerator(places, snapshot, canContinue);
         }
 
         return [.. snapshot];
+    }
+
+    /// <summary>Stops collection callbacks when the owning chooser closes.</summary>
+    /// <param name="places">The caller-owned collection.</param>
+    /// <param name="snapshot">The captured descriptors.</param>
+    /// <param name="canContinue">Checks whether the chooser remains available.</param>
+    private static void CaptureEnumerator(IList<FileDialogCustomPlace> places, List<Place?> snapshot, Func<bool>? canContinue)
+    {
+        using var enumerator = places.GetEnumerator();
+        while ((canContinue?.Invoke() ?? true) && enumerator.MoveNext())
+        {
+            if (canContinue?.Invoke() == false)
+            {
+                break;
+            }
+
+            var place = enumerator.Current;
+            if (canContinue?.Invoke() == false)
+            {
+                break;
+            }
+
+            snapshot.Add(place is null ? null : new(place.KnownFolder, place.Path));
+        }
     }
 
     /// <summary>Resolves, validates and checks each shortcut in order on the dedicated worker.</summary>

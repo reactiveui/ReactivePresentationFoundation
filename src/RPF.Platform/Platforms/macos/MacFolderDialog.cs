@@ -51,7 +51,7 @@ internal static class MacFolderDialog
             () => model.CustomPlaces,
             History,
             ready => FolderDialogStartupWait.Run(ready, () => PumpStartup(ownerClosed), ownerClosed),
-            ownerClosed);
+            ownerClosed) { StopRequested = static () => PresentationRuntime.IsDispatcherStopping };
         if (!FolderDialogStartupPreparation.Run(request, out var prepared, out var root) || prepared is null || ownerClosed.IsCancellationRequested)
         {
             return false;

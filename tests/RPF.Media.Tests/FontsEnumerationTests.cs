@@ -7,6 +7,7 @@ using RPF.FontOracle;
 namespace RPF.Media.Tests;
 
 /// <summary>Checks bounded standalone font family enumeration.</summary>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "SST1486", Justification = "Locale strings remain explicit in the font contract tests.")]
 public sealed class FontsEnumerationTests
 {
     /// <summary>The controlled family name, including characters escaped by WPF.</summary>
@@ -99,6 +100,15 @@ public sealed class FontsEnumerationTests
         var equivalent = new FontFamily(family.BaseUri, family.Source);
         await Assert.That(equivalent.FamilyNames[language]).IsEqualTo(FamilyName);
         await Assert.That(equivalent.GetTypefaces().Count).IsEqualTo(1);
+        var definitions = equivalent.FamilyTypefaces;
+        await Assert.That(definitions.IsReadOnly).IsTrue();
+        await Assert.That(definitions.Count).IsEqualTo(1);
+        await Assert.That(() => definitions.Clear()).ThrowsExactly<NotSupportedException>();
+        await Assert.That(() => definitions.Remove(new())).ThrowsExactly<NotSupportedException>();
+        var definition = definitions[0];
+        await Assert.That(definition.Style).IsEqualTo(new GlyphTypeface(fixture.Uri).Style);
+        await Assert.That(() => definition.Style = FontStyles.Italic).ThrowsExactly<NotSupportedException>();
+        await Assert.That(() => definition.CapsHeight = double.NaN).ThrowsExactly<ArgumentException>();
         await Assert.That(() => families.Add(family)).ThrowsExactly<NotSupportedException>();
     }
 
@@ -149,6 +159,17 @@ public sealed class FontsEnumerationTests
         await Assert.That(typeface.Style).IsEqualTo(physicalFace.Style);
         await Assert.That(typeface.Weight).IsEqualTo(physicalFace.Weight);
         await Assert.That(typeface.Stretch).IsEqualTo(physicalFace.Stretch);
+        await Assert.That(typeface.TryGetGlyphTypeface(out var resolved)).IsTrue();
+        await Assert.That(resolved.FontUri).IsEqualTo(physicalFace.FontUri);
+        await Assert.That(typeface.IsBoldSimulated).IsFalse();
+        await Assert.That(typeface.IsObliqueSimulated).IsFalse();
+        await Assert.That(typeface.CapsHeight).IsEqualTo(physicalFace.CapsHeight);
+        await Assert.That(typeface.XHeight).IsEqualTo(physicalFace.XHeight);
+        await Assert.That(typeface.UnderlinePosition).IsEqualTo(physicalFace.UnderlinePosition);
+        await Assert.That(typeface.UnderlineThickness).IsEqualTo(physicalFace.UnderlineThickness);
+        await Assert.That(typeface.StrikethroughPosition).IsEqualTo(physicalFace.StrikethroughPosition);
+        await Assert.That(typeface.StrikethroughThickness).IsEqualTo(physicalFace.StrikethroughThickness);
+        await Assert.That(typeface.FaceNames[XmlLanguage.GetLanguage("en-US")]).IsEqualTo(RegularFaceName);
         await Assert.That(typefaces.Contains(typeface)).IsTrue();
         await Assert.That(typefaces.Contains(null!)).IsFalse();
         Typeface[] destination = [null!];

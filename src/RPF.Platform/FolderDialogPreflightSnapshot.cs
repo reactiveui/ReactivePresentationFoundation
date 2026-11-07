@@ -114,6 +114,12 @@ internal sealed class FolderDialogPreflightSnapshot
         return new(null, string.Empty, string.Empty, CurrentDirectory, CurrentDirectoryError, copied);
     }
 
+    /// <summary>Captures one descriptor without advancing the caller's enumerator.</summary>
+    /// <param name="place">The current caller-provided descriptor.</param>
+    /// <returns>A detached request containing that shortcut only.</returns>
+    internal FolderDialogPreflightSnapshot WithPlace(FileDialogCustomPlace place) =>
+        new(null, string.Empty, string.Empty, CurrentDirectory, CurrentDirectoryError, [new(place.KnownFolder, place.Path, null)]);
+
     /// <summary>Anchors a navigation root to the process directory captured before dispatcher reentry.</summary>
     /// <param name="root">The captured root option.</param>
     /// <returns>The anchored root, or null when no root was specified.</returns>

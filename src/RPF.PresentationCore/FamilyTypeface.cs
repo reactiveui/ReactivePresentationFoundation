@@ -14,6 +14,10 @@ namespace System.Windows.Media;
 
 /// <summary>Specifies the details of one typeface supported by a font family.</summary>
 [SuppressMessage("Design", "RCS1225", Justification = "The canonical WPF class supports public derivation.")]
+[SuppressMessage("Style", "SST2200", Justification = "WPF copies physical metrics directly before making the object read-only.")]
+[SuppressMessage("Ordering", "SST1215", Justification = "The read-only flag remains beside the instance state it controls.")]
+[SuppressMessage("Ordering", "SST1204", Justification = "The mutation guard and metric validators remain together.")]
+[SuppressMessage("Naming", "SST1305", Justification = "The x-height field follows the WPF metric name.")]
 public class FamilyTypeface : IDeviceFont, ITypefaceMetrics
 {
     /// <summary>The largest absolute multiplier accepted by the composite-font parser.</summary>
@@ -34,90 +38,150 @@ public class FamilyTypeface : IDeviceFont, ITypefaceMetrics
     /// <summary>Stores the lazily allocated, instance-owned character metrics.</summary>
     private CharacterMetricsDictionary _characterMetrics;
 
+    /// <summary>Whether this definition wraps a physical typeface.</summary>
+    private readonly bool _readOnly;
+
+    /// <summary>The underlying physical or assigned underline position.</summary>
+    private double _underlinePosition;
+
+    /// <summary>The underlying physical or assigned underline thickness.</summary>
+    private double _underlineThickness;
+
+    /// <summary>The underlying physical or assigned strikethrough position.</summary>
+    private double _strikethroughPosition;
+
+    /// <summary>The underlying physical or assigned strikethrough thickness.</summary>
+    private double _strikethroughThickness;
+
+    /// <summary>The underlying physical or assigned capital height.</summary>
+    private double _capsHeight;
+
+    /// <summary>The underlying physical or assigned x-height.</summary>
+    private double _xHeight;
+
+    /// <summary>Initializes a new instance of the <see cref="FamilyTypeface"/> class.</summary>
+    public FamilyTypeface()
+    {
+    }
+
+    /// <summary>Initializes a new instance of the <see cref="FamilyTypeface"/> class from a physical typeface.</summary>
+    /// <param name="face">The physical typeface.</param>
+    internal FamilyTypeface(Typeface face)
+    {
+        _style = face.Style;
+        _weight = face.Weight;
+        _stretch = face.Stretch;
+        _underlinePosition = face.UnderlinePosition;
+        _underlineThickness = face.UnderlineThickness;
+        _strikethroughPosition = face.StrikethroughPosition;
+        _strikethroughThickness = face.StrikethroughThickness;
+        _capsHeight = face.CapsHeight;
+        _xHeight = face.XHeight;
+        _readOnly = true;
+    }
+
     /// <summary>Gets or sets the typeface slant.</summary>
     public FontStyle Style
     {
         get => _style;
-        set => _style = value;
+        set
+        {
+            VerifyChangeable();
+            _style = value;
+        }
     }
 
     /// <summary>Gets or sets the typeface weight.</summary>
     public FontWeight Weight
     {
         get => _weight;
-        set => _weight = value;
+        set
+        {
+            VerifyChangeable();
+            _weight = value;
+        }
     }
 
     /// <summary>Gets or sets the typeface width.</summary>
     public FontStretch Stretch
     {
         get => _stretch;
-        set => _stretch = value;
+        set
+        {
+            VerifyChangeable();
+            _stretch = value;
+        }
     }
 
     /// <summary>Gets or sets the underline position, in em units relative to the baseline.</summary>
     public double UnderlinePosition
     {
-        get => field;
+        get => _underlinePosition;
         set
         {
             VerifyMultiplierOfEm(nameof(UnderlinePosition), ref value);
-            field = value;
+            VerifyChangeable();
+            _underlinePosition = value;
         }
     }
 
     /// <summary>Gets or sets the underline thickness in em units.</summary>
     public double UnderlineThickness
     {
-        get => field;
+        get => _underlineThickness;
         set
         {
             VerifyPositiveMultiplierOfEm(nameof(UnderlineThickness), ref value);
-            field = value;
+            VerifyChangeable();
+            _underlineThickness = value;
         }
     }
 
     /// <summary>Gets or sets the strikethrough position, in em units relative to the baseline.</summary>
     public double StrikethroughPosition
     {
-        get => field;
+        get => _strikethroughPosition;
         set
         {
             VerifyMultiplierOfEm(nameof(StrikethroughPosition), ref value);
-            field = value;
+            VerifyChangeable();
+            _strikethroughPosition = value;
         }
     }
 
     /// <summary>Gets or sets the strikethrough thickness in em units.</summary>
     public double StrikethroughThickness
     {
-        get => field;
+        get => _strikethroughThickness;
         set
         {
             VerifyPositiveMultiplierOfEm(nameof(StrikethroughThickness), ref value);
-            field = value;
+            VerifyChangeable();
+            _strikethroughThickness = value;
         }
     }
 
     /// <summary>Gets or sets the capital-letter height in em units.</summary>
     public double CapsHeight
     {
-        get => field;
+        get => _capsHeight;
         set
         {
             VerifyPositiveMultiplierOfEm(nameof(CapsHeight), ref value);
-            field = value;
+            VerifyChangeable();
+            _capsHeight = value;
         }
     }
 
     /// <summary>Gets or sets the lowercase x-height in em units.</summary>
     public double XHeight
     {
-        get => field;
+        get => _xHeight;
         set
         {
             VerifyPositiveMultiplierOfEm(nameof(XHeight), ref value);
-            field = value;
+            VerifyChangeable();
+            _xHeight = value;
         }
     }
 
@@ -129,7 +193,11 @@ public class FamilyTypeface : IDeviceFont, ITypefaceMetrics
     public string DeviceFontName
     {
         get => _deviceFontName;
-        set => _deviceFontName = value;
+        set
+        {
+            VerifyChangeable();
+            _deviceFontName = value;
+        }
     }
 
     /// <summary>Gets the character metrics owned by this device font.</summary>
@@ -197,6 +265,16 @@ public class FamilyTypeface : IDeviceFont, ITypefaceMetrics
             {
                 pAdvances[i] = 0;
             }
+        }
+    }
+
+    /// <summary>Checks whether this typeface can be modified.</summary>
+    [SuppressMessage("Style", "RCS1208", Justification = "The explicit guard matches WPF's read-only check.")]
+    private void VerifyChangeable()
+    {
+        if (_readOnly)
+        {
+            throw new NotSupportedException("The object is marked 'Read Only'.");
         }
     }
 
