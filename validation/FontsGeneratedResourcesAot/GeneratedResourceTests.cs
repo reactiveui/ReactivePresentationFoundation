@@ -126,6 +126,23 @@ public sealed class GeneratedResourceTests
         await Assert.That(() => Fonts.GetFontFamilies(baseUri, "escaped%23folder/")).ThrowsExactly<NotSupportedException>();
     }
 
+    /// <summary>Valid UTF-8 escapes in application resource paths resolve to the generated resource.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task EnumeratesEscapedUnicodeResource()
+    {
+        var packageUri = new Uri(ApplicationPackageUri);
+        var baseUri = PackUriHelper.Create(packageUri, new(DocumentPart, UriKind.Relative));
+        await Assert.That(Fonts.GetFontFamilies(baseUri, "caf%C3%A9/font%C3%A9.ttf").Count).IsEqualTo(1);
+
+        var families = Fonts.GetFontFamilies(baseUri, "caf%C3%A9/");
+        await Assert.That(families.Count).IsEqualTo(1);
+        using var enumerator = families.GetEnumerator();
+        await Assert.That(enumerator.MoveNext()).IsTrue();
+        await Assert.That(enumerator.Current.Source).IsEqualTo("caf%C3%A9/#RPF Controlled Outline");
+        await Assert.That(Fonts.GetTypefaces(baseUri, "caf%C3%A9/").Count).IsEqualTo(1);
+    }
+
     /// <summary>A registered package remains authoritative over a generated resource at the same URI.</summary>
     /// <returns>The asynchronous assertion.</returns>
     [Test]
