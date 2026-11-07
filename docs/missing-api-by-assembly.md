@@ -237,7 +237,10 @@ converter-bearing value types, using WindowsBase lifecycle registration when ava
 callback otherwise. Provider changes, retry and reentry have focused coverage. String-named serializers, dynamic providers,
 indirect calls and runtime XAML can need separate registration. Enum serializer registrations are generated only when
 dynamic code is supported; strict Native AOT enum discovery remains unsupported and reports `RPFAOT003`. The guarded
-standalone System.Xaml package does not ship the analyzer.
+standalone System.Xaml package does not ship the analyzer. The external enum fixture verifies that a custom converter
+actually round-trips a distinctive value on the dynamic-code path; the strict Native AOT path still reports the missing
+registration. Broad TypeDescriptor metadata retention also roots inherited enum methods that require dynamic code, so
+replacing a direct call to `Enum.GetValues` alone does not resolve the folder-dialog publish errors.
 
 The runtime registration generator discovers direct C# `typeof(T)` assignments to the real
 `StaticExtension.MemberType` property and registers exact owner metadata when reflection fallback is disabled at module

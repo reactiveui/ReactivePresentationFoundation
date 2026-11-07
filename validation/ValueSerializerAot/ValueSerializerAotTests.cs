@@ -77,7 +77,10 @@ public sealed partial class ValueSerializerAotTests
     {
         if (RuntimeFeature.IsDynamicCodeSupported)
         {
-            await Assert.That(ValueSerializer.GetSerializerFor(typeof(ExternalChoice))).IsNotNull();
+            var serializer = ValueSerializer.GetSerializerFor(typeof(ExternalChoice));
+            await Assert.That(serializer).IsNotNull();
+            await Assert.That(serializer!.ConvertFromString("choice:first", null!)).IsEqualTo(ExternalChoice.First);
+            await Assert.That(serializer.ConvertToString(ExternalChoice.First, null!)).IsEqualTo("choice:first");
         }
         else
         {
