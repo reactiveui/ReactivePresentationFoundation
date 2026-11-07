@@ -22,7 +22,7 @@ internal sealed partial class OpenTypeCffFont
     private const int MaximumOperands = 48;
 
     /// <summary>The largest em size in the verified CFF1 outline profile.</summary>
-    private const int MaximumSupportedUnitsPerEm = 13_107;
+    private const int MaximumOutlineUnitsPerEm = 13_107;
 
     /// <summary>The number of bits in one encoded byte.</summary>
     private const int BitsPerByte = 8;
@@ -176,6 +176,9 @@ internal sealed partial class OpenTypeCffFont
         FontName = 0x0C26,
     }
 
+    /// <summary>Gets whether the native scaler falls back to table metrics and empty glyph outlines.</summary>
+    private bool UsesGlyphFallback => _unitsPerEm > MaximumOutlineUnitsPerEm;
+
     /// <summary>Opens the supported CFF1 profile on demand.</summary>
     /// <param name="data">The immutable SFNT bytes.</param>
     /// <param name="metrics">The retained SFNT metrics.</param>
@@ -194,9 +197,9 @@ internal sealed partial class OpenTypeCffFont
             return null;
         }
 
-        if (metrics.UnitsPerEm > MaximumSupportedUnitsPerEm || tables.ContainsKey(Cff2Tag))
+        if (tables.ContainsKey(Cff2Tag))
         {
-            throw new NotSupportedException("Only CFF1 fonts with up to 13107 units per em and no CFF2 table are supported.");
+            throw new NotSupportedException("CFF1 fonts that also contain a CFF2 table are unsupported.");
         }
 
         return Parse(data.Slice(range.Offset, range.Length), metrics);

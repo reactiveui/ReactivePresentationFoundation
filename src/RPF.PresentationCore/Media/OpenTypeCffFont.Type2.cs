@@ -107,10 +107,21 @@ internal sealed partial class OpenTypeCffFont
         AxisWithEndpoint = 37,
     }
 
-    /// <summary>Reads the WPF design-unit advance and rounded control bounds.</summary>
+    /// <summary>Reads the WPF design-unit advance and rounded control bounds or fallback bearings.</summary>
     /// <param name="glyphId">The validated glyph index.</param>
-    /// <returns>The decoded design metrics.</returns>
-    internal GlyphMetrics ReadGlyphMetrics(int glyphId) => Decode(glyphId, null, 0);
+    /// <param name="metrics">The retained SFNT metrics used when the native scaler falls back.</param>
+    /// <returns>The effective design metrics.</returns>
+    internal GlyphMetrics ReadGlyphMetrics(int glyphId, OpenTypeFontMetrics metrics)
+    {
+        if (UsesGlyphFallback)
+        {
+            // The native fallback uses hmtx with a zero-width, zero-height glyph box.
+            var leftBearing = metrics.GetLeftSideBearing(glyphId);
+            return new(metrics.GetAdvanceWidth(glyphId), leftBearing, 0, leftBearing, 0);
+        }
+
+        return Decode(glyphId, null, 0);
+    }
 
     /// <summary>Creates a frozen, unhinted outline at the font's design scale.</summary>
     /// <param name="glyphId">The validated glyph index.</param>
@@ -123,11 +134,12 @@ internal sealed partial class OpenTypeCffFont
             throw new NotSupportedException("The rendering size is outside the supported CFF glyph scale range.");
         }
 
-        // The native outline scales single-precision 16.16 coordinates.
-        var fixedScale = renderingEmSize / FractionScale / _unitsPerEm;
         var geometry = new StreamGeometry { FillRule = FillRule.Nonzero };
-        using (var context = geometry.Open())
+        if (!UsesGlyphFallback)
         {
+            // The native outline scales single-precision 16.16 coordinates.
+            var fixedScale = renderingEmSize / FractionScale / _unitsPerEm;
+            using var context = geometry.Open();
             _ = Decode(glyphId, context, fixedScale);
         }
 
@@ -162,8 +174,8 @@ internal sealed partial class OpenTypeCffFont
         return decoder.GetMetrics();
     }
 
-    /// <summary>The design metrics computed from the interpreted Type 2 program.</summary>
-    /// <param name="Advance">The rounded charstring advance width.</param>
+    /// <summary>The effective CFF1 design metrics.</summary>
+    /// <param name="Advance">The glyph advance width.</param>
     /// <param name="XMin">The outward-rounded left control bound.</param>
     /// <param name="YMin">The outward-rounded bottom control bound.</param>
     /// <param name="XMax">The outward-rounded right control bound.</param>

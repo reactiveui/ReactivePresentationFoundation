@@ -198,10 +198,10 @@ internal sealed class OpenTypeFontData
         ? (cff.YMin, cff.YMax)
         : (_glyphBounds.Value.GetYMin(glyphIndex), _glyphBounds.Value.GetYMax(glyphIndex));
 
-    /// <summary>Reads a Type 2 glyph's design metrics when this face has CFF1 outlines.</summary>
+    /// <summary>Reads a CFF1 glyph's interpreted or fallback design metrics.</summary>
     /// <param name="glyphIndex">The glyph index.</param>
     /// <returns>The CFF1 metrics, or null for another outline format.</returns>
-    internal OpenTypeCffFont.GlyphMetrics? ReadCffGlyphMetrics(ushort glyphIndex) => _cffFont.Value?.ReadGlyphMetrics(glyphIndex);
+    internal OpenTypeCffFont.GlyphMetrics? ReadCffGlyphMetrics(ushort glyphIndex) => _cffFont.Value?.ReadGlyphMetrics(glyphIndex, Metrics);
 
     /// <summary>Inspects naming records without selecting platform cultures or fallback names.</summary>
     /// <param name="maximumDecodedCharacters">The positive budget in total decoded UTF-16 code units.</param>

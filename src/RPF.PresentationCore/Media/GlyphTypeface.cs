@@ -23,6 +23,7 @@ namespace System.Windows.Media;
 /// Error behavior for malformed collections is partially verified.
 /// Name-keyed CFF1 faces with 16 through 13107 units per em and an omitted or exact reciprocal
 /// diagonal font matrix support bounded Type 2 paths and metrics. Paint and stroke values are ignored.
+/// For the same matrix profile at 13108 through 16384 units per em, glyphs use table metrics and empty outlines.
 /// CFF1 metric and geometry requests reject unsupported profiles or charstring operators.
 /// CFF2, other CFF collection profiles, style simulations, additional font sources and other WPF members remain incomplete.
 /// </remarks>

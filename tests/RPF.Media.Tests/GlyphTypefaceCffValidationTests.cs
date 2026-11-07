@@ -21,26 +21,37 @@ public sealed class GlyphTypefaceCffValidationTests
     /// <summary>The independently known control glyph left side bearing.</summary>
     private const double ControlBearing = 0.05;
 
-    /// <summary>Rejects CFF1 design scales above the supported outline range.</summary>
-    /// <param name="unitsPerEm">The design units recorded in the head table.</param>
-    /// <param name="explicitMatrix">Whether to include the reciprocal FontMatrix.</param>
+    /// <summary>Retains CFF1 Top DICT validation when high design units suppress the outline.</summary>
+    /// <param name="hex">The unsupported CFF DICT operator and operands.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    [Arguments(13_108, false)]
-    [Arguments(13_108, true)]
-    [Arguments(16_384, true)]
-    public async Task DesignUnitsAboveOutlineRangeFailAtFirstCffUse(int unitsPerEm, bool explicitMatrix)
+    [Arguments("8C0C06")] // CharstringType 1.
+    [Arguments("8C8B8B8C8B8B0C07")] // Nonreciprocal FontMatrix.
+    public async Task UnsupportedTopDictionaryStillFailsInHighDesignUnitsFallback(string hex)
     {
-        var reciprocal = 1D / unitsPerEm;
-        var topDictionary = explicitMatrix ? CffFontMatrix(reciprocal, reciprocal) : [];
+        const int unitsPerEm = 13_108;
         var face = GlyphTypefaceCffContractTests.CreateFace(CreateCff(
             GlyphTypefaceCffContractTests.MixedOutline(),
-            topDictionary: topDictionary,
+            topDictionary: Convert.FromHexString(hex),
             unitsPerEm: unitsPerEm));
 
         await Assert.That(face.GlyphCount).IsEqualTo(GlyphCount);
         await Assert.That(() => face.AdvanceWidths[FaultyGlyph]).ThrowsExactly<NotSupportedException>();
         await Assert.That(() => face.GetGlyphOutline(FaultyGlyph, unitsPerEm, 0)).ThrowsExactly<NotSupportedException>();
+    }
+
+    /// <summary>Retains RPF's rendering size limits when the CFF1 outline is empty.</summary>
+    /// <param name="size">The rendering size outside the supported single-precision scale range.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(double.PositiveInfinity)]
+    [Arguments((double)float.Epsilon)]
+    public async Task OutlineRenderingScaleLimitsStillApplyInHighDesignUnitsFallback(double size)
+    {
+        const int unitsPerEm = 13_108;
+        var face = GlyphTypefaceCffContractTests.CreateFace(CreateCff(GlyphTypefaceCffContractTests.MixedOutline(), unitsPerEm: unitsPerEm));
+
+        await Assert.That(() => face.GetGlyphOutline(FaultyGlyph, size, 0)).ThrowsExactly<NotSupportedException>();
     }
 
     /// <summary>Rejects matrices with a diagonal operand that differs from the reciprocal of the design scale.</summary>
