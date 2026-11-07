@@ -280,6 +280,35 @@ public sealed class GlyphTypefaceOutlineContractTests
         await AssertPointBits(line!.Point, new(-endpoint, -endpoint));
     }
 
+    /// <summary>Adjacent tiny sizes cross a native fixed-point em-scale step before storing the path.</summary>
+    /// <param name="sizeBits">The rendering size in IEEE 754 binary32.</param>
+    /// <param name="endpointBits">The observed float endpoint on both axes.</param>
+    /// <param name="controlBits">The observed float control on both axes.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(0x057AFA40, 0x01000000, 1)]
+    [Arguments(0x057AFA41, 0x01010000, 0)]
+    public async Task GetGlyphOutlinePreservesAdjacentTinyEmScaleBits(int sizeBits, int endpointBits, int controlBits)
+    {
+        var bytes = ControlledTrueTypeFont.CreateEmScaling(ControlledTrueTypeFont.UnitsPerEm, 1);
+        var face = new GlyphTypeface(new GlyphTypefaceContractTests.FontFixture(bytes).Uri);
+        var size = BitConverter.Int32BitsToSingle(sizeBits);
+        var path = await GetPathGeometry(face, PolygonGlyph, size, double.NaN);
+        await Assert.That(path.Figures.Count).IsEqualTo(1);
+        var figure = path.Figures[0];
+        await Assert.That(figure.Segments.Count).IsEqualTo(CurveAndLineSegmentCount);
+        var curve = await Assert.That(figure.Segments[0]).IsTypeOf<BezierSegment>();
+        var line = await Assert.That(figure.Segments[1]).IsTypeOf<LineSegment>();
+
+        var endpoint = BitConverter.Int32BitsToSingle(endpointBits);
+        var control = BitConverter.Int32BitsToSingle(controlBits);
+        await AssertPointBits(figure.StartPoint, new(endpoint, endpoint));
+        await AssertPointBits(curve!.Point1, new(control, control));
+        await AssertPointBits(curve.Point2, new(control, control));
+        await AssertPointBits(curve.Point3, new(endpoint, endpoint));
+        await AssertPointBits(line!.Point, new(-endpoint, -endpoint));
+    }
+
     /// <summary>Empty and out-of-range glyphs in the default fixture produce fresh mutable empty paths.</summary>
     /// <param name="glyph">The requested glyph index.</param>
     /// <returns>The asynchronous assertions.</returns>

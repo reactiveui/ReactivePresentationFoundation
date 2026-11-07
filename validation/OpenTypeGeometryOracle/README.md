@@ -21,8 +21,9 @@ entry is completed by this work.
 
 The adapter reads metrics and glyphs from the same complete font bytes. It uses
 the declared glyph `xMin` minus its horizontal left side bearing as the x-origin
-correction. It casts the rendering em size to `float`, divides by units per em in
-single precision, multiplies the corrected design coordinates in single precision,
+correction. It casts the rendering em size to `float`, divides by 65536 and then
+units per em, and multiplies by 65536 in single precision before scaling coordinates.
+It multiplies the corrected design coordinates in single precision,
 inverts y about the baseline, then widens the coordinates to `double`. Exact
 design-space implied points are computed before scaling. Range validation uses widened
 arithmetic before output, so extreme accumulated raw coordinates cannot bypass

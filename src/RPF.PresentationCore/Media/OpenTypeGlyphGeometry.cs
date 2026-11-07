@@ -5,7 +5,7 @@ namespace System.Windows.Media;
 
 /// <summary>Converts bounded simple and composite TrueType contours into frozen geometry.</summary>
 /// <remarks>
-/// This internal subset uses native-WPF-observed single-precision scaling, baseline
+/// This internal subset uses native-WPF-observed separately rounded single-precision scaling, baseline
 /// y inversion and the declared xMin/left-side-bearing origin. Empty glyphs are supported.
 /// Raw x/y and horizontally corrected x must remain in the inclusive signed-word range.
 /// Out-of-range coordinates fail explicitly before output; native wrapping is not emulated.
@@ -39,6 +39,9 @@ internal static partial class OpenTypeGlyphGeometry
 {
     /// <summary>The verified maximum component-edge depth for graphs with fractional transforms.</summary>
     private const int MaximumFractionalTransformDepth = 20;
+
+    /// <summary>The fixed-point factor used by native WPF when computing the em scale.</summary>
+    private const float NativeEmScaleFactor = 65_536F;
 
     /// <summary>The empirically observed separately rounded float endpoint weight.</summary>
     private const float CubicThird = 1F / 0x03;
@@ -77,7 +80,9 @@ internal static partial class OpenTypeGlyphGeometry
         }
 
         var metrics = OpenTypeFontMetrics.Parse(data);
-        var scale = size / metrics.UnitsPerEm;
+        var fixedPointSize = size / NativeEmScaleFactor;
+        var fixedPointScale = fixedPointSize / metrics.UnitsPerEm;
+        var scale = fixedPointScale * NativeEmScaleFactor;
         if (scale == 0)
         {
             throw new ArgumentOutOfRangeException(nameof(renderingEmSize));

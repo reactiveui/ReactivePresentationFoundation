@@ -45,4 +45,15 @@ public sealed class GlyphTypefaceOutlineUnsupportedTests
         var face = new GlyphTypeface(new GlyphTypefaceContractTests.FontFixture(ControlledTrueTypeFont.Create()).Uri);
         await Assert.That(() => face.GetGlyphOutline(1, size, 0)).ThrowsExactly<NotSupportedException>();
     }
+
+    /// <summary>The public input guard rejects the size just below its verified scale floor.</summary>
+    /// <returns>The asynchronous assertion.</returns>
+    [Test]
+    public async Task RenderingSizeImmediatelyBelowNormalScaleReportsItsBoundary()
+    {
+        const int minimumScaleExponent = -126;
+        var size = float.BitDecrement(MathF.ScaleB(ControlledTrueTypeFont.UnitsPerEm, minimumScaleExponent));
+        var face = new GlyphTypeface(new GlyphTypefaceContractTests.FontFixture(ControlledTrueTypeFont.Create()).Uri);
+        await Assert.That(() => face.GetGlyphOutline(1, size, 0)).ThrowsExactly<NotSupportedException>();
+    }
 }
