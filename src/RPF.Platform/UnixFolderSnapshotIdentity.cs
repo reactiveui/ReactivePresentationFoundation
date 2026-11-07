@@ -61,6 +61,29 @@ internal static partial class UnixFolderSnapshotIdentity
     /// <returns>The borrowed descriptor, or minus one.</returns>
     internal static int GetDescriptor(nint directory) => NativeMethods.DirectoryDescriptor(directory);
 
+    /// <summary>Retries interrupted identity reads without losing cancellation or the final native error.</summary>
+    /// <param name="query">The native identity query.</param>
+    /// <param name="isCancelled">Whether the owning snapshot has been abandoned.</param>
+    /// <param name="error">The captured native error, or zero on success.</param>
+    /// <returns>The final native result.</returns>
+    internal static int RetryInterrupted(Func<int> query, Func<bool>? isCancelled, out int error)
+    {
+        const int Interrupted = 4;
+        int result;
+        do
+        {
+            result = query();
+            error = result == 0 ? 0 : Marshal.GetLastPInvokeError();
+            if (result != 0 && error == Interrupted)
+            {
+                ThrowIfCancelled(isCancelled);
+            }
+        }
+        while (result != 0 && error == Interrupted);
+
+        return result;
+    }
+
     /// <summary>Compares Linux device and inode values using the fixed statx ABI.</summary>
     /// <param name="descriptor">The directory file descriptor.</param>
     /// <param name="path">The directory path.</param>
@@ -71,9 +94,10 @@ internal static partial class UnixFolderSnapshotIdentity
         const int CurrentDirectory = -100;
         const int EmptyPath = 0x1000;
         const uint Fields = 0x0101;
-        if (NativeMethods.Statx(descriptor, string.Empty, EmptyPath, Fields, out var stream) != 0)
+        LinuxStatx stream = default;
+        if (RetryInterrupted(() => NativeMethods.Statx(descriptor, string.Empty, EmptyPath, Fields, out stream), isCancelled, out var error) != 0)
         {
-            return LinuxFailure();
+            return LinuxFailure(error);
         }
 
         ThrowIfCancelled(isCancelled);
@@ -82,7 +106,8 @@ internal static partial class UnixFolderSnapshotIdentity
             return Match.Unsupported;
         }
 
-        if (NativeMethods.Statx(CurrentDirectory, path, 0, Fields, out var current) != 0 || (current.Mask & Fields) != Fields)
+        LinuxStatx current = default;
+        if (RetryInterrupted(() => NativeMethods.Statx(CurrentDirectory, path, 0, Fields, out current), isCancelled, out _) != 0 || (current.Mask & Fields) != Fields)
         {
             return Match.Unavailable;
         }
@@ -100,13 +125,13 @@ internal static partial class UnixFolderSnapshotIdentity
         first.Inode == second.Inode && first.DeviceMajor == second.DeviceMajor && first.DeviceMinor == second.DeviceMinor;
 
     /// <summary>Classifies a failed Linux identity query.</summary>
+    /// <param name="error">The error captured immediately after the native call.</param>
     /// <returns>Whether identity is unsupported or temporarily unavailable.</returns>
-    private static Match LinuxFailure()
+    private static Match LinuxFailure(int error)
     {
         const int OperationNotPermitted = 1;
         const int FunctionNotImplemented = 38;
         const int OperationNotSupported = 95;
-        var error = Marshal.GetLastPInvokeError();
         return error is OperationNotPermitted or FunctionNotImplemented or OperationNotSupported ? Match.Unsupported : Match.Unavailable;
     }
 
@@ -118,14 +143,22 @@ internal static partial class UnixFolderSnapshotIdentity
     private static Match CompareDarwin(int descriptor, string path, Func<bool>? isCancelled)
     {
         var intel = RuntimeInformation.ProcessArchitecture == Architecture.X64;
-        var streamResult = intel ? NativeMethods.FStatDarwin64(descriptor, out var stream) : NativeMethods.FStatDarwin(descriptor, out stream);
+        DarwinStat stream = default;
+        var streamResult = RetryInterrupted(
+            () => intel ? NativeMethods.FStatDarwin64(descriptor, out stream) : NativeMethods.FStatDarwin(descriptor, out stream),
+            isCancelled,
+            out _);
         if (streamResult != 0)
         {
             return Match.Unavailable;
         }
 
         ThrowIfCancelled(isCancelled);
-        var pathResult = intel ? NativeMethods.StatDarwin64(path, out var current) : NativeMethods.StatDarwin(path, out current);
+        DarwinStat current = default;
+        var pathResult = RetryInterrupted(
+            () => intel ? NativeMethods.StatDarwin64(path, out current) : NativeMethods.StatDarwin(path, out current),
+            isCancelled,
+            out _);
         if (pathResult != 0)
         {
             return Match.Unavailable;

@@ -23,6 +23,7 @@
     <Compile Include="../../src/RPF.Platform/GtkHiddenFile.cs" Link="Production/GtkHiddenFile.cs" />
     <Compile Include="../../src/RPF.Platform/UnixFolderSnapshotIdentity.cs" Link="Production/UnixFolderSnapshotIdentity.cs" />
     <Compile Include="../../src/RPF.Platform/UnixFolderSnapshotIdentity.Entries.cs" Link="Production/UnixFolderSnapshotIdentity.Entries.cs" />
+    <Compile Include="../../tests/RPF.Platform.Tests/UnixFolderSnapshotRetryTests.cs" Link="UnixFolderSnapshotRetryTests.cs" />
     <Compile Include="../../tests/RPF.Platform.Tests/DarwinFinderVisibilityTests.cs" Link="DarwinFinderVisibilityTests.cs" />
     <Compile Include="../../tests/RPF.Platform.Tests/GtkHiddenFileTests.cs" Link="GtkHiddenFileTests.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFolderRootMonitor.cs" Link="Production/GtkFolderRootMonitor.cs" />
