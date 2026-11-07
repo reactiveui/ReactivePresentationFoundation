@@ -105,8 +105,9 @@ public sealed class GlyphTypefaceCffMalformedContractTests
 
     /// <summary>Checks that fallback discards all partial glyph data while preserving the rest of the face.</summary>
     /// <param name="face">The font face containing the malformed glyph and the control glyph.</param>
+    /// <param name="scenario">The malformed program scenario.</param>
     /// <returns>The asynchronous assertions.</returns>
-    private static async Task AssertGlyphFallback(GlyphTypeface face)
+    internal static async Task AssertGlyphFallback(GlyphTypeface face, string scenario = "the glyph program is malformed")
     {
         const ushort faultyGlyph = 1;
         const ushort controlGlyph = 2;
@@ -131,7 +132,7 @@ public sealed class GlyphTypefaceCffMalformedContractTests
         await Assert.That(face.DistancesFromHorizontalBaselineToBlackBoxBottom[faultyGlyph]).IsEqualTo(0D);
 
         var outline = face.GetGlyphOutline(faultyGlyph, UnitsPerEm, 0);
-        await Assert.That(outline.IsEmpty()).IsTrue();
+        await Assert.That(outline.IsEmpty()).IsTrue().Because(scenario);
         await Assert.That(outline.Bounds.IsEmpty).IsTrue();
 
         await Assert.That(face.LeftSideBearings[controlGlyph]).IsEqualTo(controlBearing);

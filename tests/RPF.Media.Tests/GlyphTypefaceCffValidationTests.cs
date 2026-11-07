@@ -121,6 +121,39 @@ public sealed class GlyphTypefaceCffValidationTests
         await Assert.That(face.AdvanceWidths[ControlGlyph]).IsEqualTo(0D);
     }
 
+    /// <summary>Explicit and implicit stems share the cumulative limit even after masks and drawing.</summary>
+    /// <param name="implicitStems">Whether the final pairs are supplied directly to the mask.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task MasksAndDrawingPreserveCumulativeStemLimit(bool implicitStems)
+    {
+        const byte horizontalStem = 1;
+        const byte hintMask = 19;
+        const byte endChar = 14;
+        const int pairsPerBatch = 24;
+        const int fullBatches = 3;
+        const int maskBytesAtLimit = 12;
+        const int left = 30;
+        const int top = -140;
+        const int size = 100;
+        byte[] pair = [139, 149];
+        byte[] draw = [169, 179, 21, 239, 139, 139, 239, 5];
+        byte[] fullBatch = [.. RepeatBytes(pair, pairsPerBatch), horizontalStem];
+        byte[] stemOperator = implicitStems ? [] : [horizontalStem];
+        byte[] atLimit = [.. RepeatBytes(pair, pairsPerBatch - 1), .. stemOperator, hintMask, .. Enumerable.Repeat(endChar, maskBytesAtLimit), endChar];
+        byte[] aboveLimit = [.. pair, .. atLimit, endChar];
+        byte[] prefix = [.. draw, .. pair, horizontalStem, hintMask, endChar, .. RepeatBytes(fullBatch, fullBatches)];
+        var accepted = GlyphTypefaceCffContractTests.CreateFace(CreateCff([.. prefix, .. atLimit]));
+        var rejected = GlyphTypefaceCffContractTests.CreateFace(CreateCff([.. prefix, .. aboveLimit]));
+
+        await Assert.That(accepted.GetGlyphOutline(FaultyGlyph, UnitsPerEm, 0).Bounds).IsEqualTo(new(left, top, size, size));
+        await Assert.That(() => rejected.AdvanceWidths[FaultyGlyph]).ThrowsExactly<InvalidDataException>();
+        await Assert.That(() => rejected.GetGlyphOutline(FaultyGlyph, UnitsPerEm, 0)).ThrowsExactly<InvalidDataException>();
+        await Assert.That(rejected.LeftSideBearings[ControlGlyph]).IsEqualTo(ControlBearing);
+    }
+
     /// <summary>Duplicating the top entry must fit within the shared operand stack.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]

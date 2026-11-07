@@ -364,9 +364,6 @@ internal sealed partial class OpenTypeCffFont
         /// <summary>Whether the current contour has emitted its first segment.</summary>
         private bool _startedContour;
 
-        /// <summary>Whether a hint mask has already fixed the number of stems.</summary>
-        private bool _hasMask;
-
         /// <summary>The current design-space point.</summary>
         private Point _current;
 
@@ -557,13 +554,13 @@ internal sealed partial class OpenTypeCffFont
 
             if (operation is Type2Operator.HorizontalStem or Type2Operator.VerticalStem or Type2Operator.HorizontalStemMask or Type2Operator.VerticalStemMask)
             {
-                ReadStems(isMask: false);
+                ReadStems();
                 return false;
             }
 
             if (operation is Type2Operator.HintMask or Type2Operator.CounterMask)
             {
-                ReadMask(ref program, operation == Type2Operator.CounterMask);
+                ReadMask(ref program);
                 return false;
             }
 
@@ -840,13 +837,11 @@ internal sealed partial class OpenTypeCffFont
         }
 
         /// <summary>Consumes stem pairs and tracks the total mask size.</summary>
-        /// <param name="isMask">Whether the stem pairs are implicit operands of a mask.</param>
-        private void ReadStems(bool isMask)
+        private void ReadStems()
         {
-            Require(!_hasMove && !_hasMask, "CFF stem hints must precede masks and paths.");
             var first = ReadWidth((_count & 1) != 0);
             var count = _count - first;
-            Require((count & 1) == 0 && (isMask || count != 0), "Invalid CFF stem operands.");
+            RequireGlyphData(count > 0 && (count & 1) == 0, "Invalid CFF stem operands.");
             _stems += count / LineOperands;
             Require(_stems <= MaximumStems, "CFF stem hint limit exceeded.");
             _count = 0;
@@ -854,22 +849,16 @@ internal sealed partial class OpenTypeCffFont
 
         /// <summary>Consumes a hint or counter mask without applying hinting.</summary>
         /// <param name="program">The current subroutine or glyph program.</param>
-        /// <param name="isCounterMask">Whether the mask applies to counter hints.</param>
-        private void ReadMask(ref ReadOnlySpan<byte> program, bool isCounterMask)
+        private void ReadMask(ref ReadOnlySpan<byte> program)
         {
-            Require(!isCounterMask || !_hasMove, "A CFF counter mask must precede paths.");
             if (_count != 0)
             {
-                ReadStems(isMask: true);
+                ReadStems();
             }
 
-            Require(_stems != 0, "A CFF mask requires stem hints.");
             var length = (_stems + (BitsPerByte - 1)) / BitsPerByte;
             RequireGlyphData(program.Length >= length, "Truncated CFF hint mask.");
-            var unusedBits = (length * BitsPerByte) - _stems;
-            Require((program[length - 1] & ((1 << unusedBits) - 1)) == 0, "Invalid CFF hint mask padding.");
             program = program[length..];
-            _hasMask = true;
         }
 
         /// <summary>Moves to the start of a new contour, closing the previous one implicitly.</summary>
