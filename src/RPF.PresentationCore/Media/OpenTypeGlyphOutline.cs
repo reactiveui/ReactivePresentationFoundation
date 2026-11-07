@@ -26,10 +26,18 @@ internal sealed partial class OpenTypeGlyphOutline
     /// <exception cref="InvalidDataException">An attachment, finite-arithmetic check or resource limit fails.</exception>
     /// <exception cref="NotSupportedException">A component references a phantom point.</exception>
     internal static OpenTypeGlyphOutline Create(OpenTypeGlyphGraph graph, ExpansionLimits limits)
+        => Create(graph, limits, CoordinatePolicy.Mathematical);
+
+    /// <summary>Assembles bounded contours using the selected coordinate policy.</summary>
+    /// <param name="graph">The validated raw glyph graph.</param>
+    /// <param name="limits">The independent intermediate-storage and output-command budgets.</param>
+    /// <param name="policy">The coordinate domain for component placement and cached points.</param>
+    /// <returns>The immutable unhinted contour outline.</returns>
+    private static OpenTypeGlyphOutline Create(OpenTypeGlyphGraph graph, ExpansionLimits limits, CoordinatePolicy policy)
     {
         ArgumentNullException.ThrowIfNull(graph);
         ValidateLimits(limits);
-        var state = new AssemblyState(graph, limits);
+        var state = new AssemblyState(graph, limits, policy);
         var shape = Assemble(state);
         return new(ConvertContours(shape, state.Budget));
     }

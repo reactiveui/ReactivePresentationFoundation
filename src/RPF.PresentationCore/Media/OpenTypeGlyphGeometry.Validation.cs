@@ -15,8 +15,8 @@ internal static partial class OpenTypeGlyphGeometry
     /// <summary>The verified maximum component-edge depth when using metric flags.</summary>
     private const int MaximumMetricDepth = 3;
 
-    /// <summary>The highest flattened root point count verified when using metric flags.</summary>
-    private const int MaximumMetricPointCount = 32_758;
+    /// <summary>The highest flattened root point count verified for metric flags or fractional transforms.</summary>
+    private const int MaximumMetricOrFractionalPointCount = 32_758;
 
     /// <summary>The mutually exclusive component-offset flags.</summary>
     private const ushort BothOffsetFlags = 0x1800;
@@ -38,11 +38,12 @@ internal static partial class OpenTypeGlyphGeometry
 
     /// <summary>Rejects unsupported components before assembling flattened points.</summary>
     /// <param name="graph">The independently bounded reachable glyph graph.</param>
-    /// <returns>Whether a zero-contour leaf clears the outline, whether any component has a metric flag, and the metric source.</returns>
-    private static (bool ClearsOutline, bool HasMetricFlags, ushort MetricGlyphId) ValidateGraph(OpenTypeGlyphGraph graph)
+    /// <returns>The clearing flag, presence of metric flags and fractional coefficients, and metric source.</returns>
+    private static (bool ClearsOutline, bool HasMetricFlags, bool HasFractionalTransforms, ushort MetricGlyphId) ValidateGraph(OpenTypeGlyphGraph graph)
     {
         var clearsOutline = false;
         var hasMetricFlags = false;
+        var hasFractionalTransforms = false;
         foreach (var glyph in graph.Glyphs.Values)
         {
             if (graph.RootComponentDepth != 0 && glyph.Components.Count == 0)
@@ -59,16 +60,22 @@ internal static partial class OpenTypeGlyphGeometry
             {
                 ValidateComponent(component);
                 hasMetricFlags |= (component.Flags & UseMyMetricsMask) != 0;
+                hasFractionalTransforms |= HasFractionalCoefficient(component.Transform);
             }
+        }
+
+        if (hasFractionalTransforms && graph.RootComponentDepth > MaximumFractionalTransformDepth)
+        {
+            throw new NotSupportedException("Fractional transforms require a composite of depth at most twenty.");
         }
 
         if (!hasMetricFlags)
         {
-            return (clearsOutline, false, graph.RootGlyphId);
+            return (clearsOutline, false, hasFractionalTransforms, graph.RootGlyphId);
         }
 
         ValidateMetricComponents(graph);
-        return (clearsOutline, true, FindMetricGlyphId(graph, graph.RootGlyphId));
+        return (clearsOutline, true, hasFractionalTransforms, FindMetricGlyphId(graph, graph.RootGlyphId));
     }
 
     /// <summary>Follows the last flagged direct component at each level of the bounded graph.</summary>
@@ -116,7 +123,7 @@ internal static partial class OpenTypeGlyphGeometry
         }
     }
 
-    /// <summary>Restricts transforms to exact integer products with verified unscaled placement.</summary>
+    /// <summary>Restricts offset flags to the verified placement rules.</summary>
     /// <param name="component">The validated raw component record.</param>
     private static void ValidateComponent(OpenTypeGlyphGraph.Component component)
     {
@@ -125,13 +132,7 @@ internal static partial class OpenTypeGlyphGeometry
             throw new NotSupportedException("Conflicting offset flags are outside the verified composite subset.");
         }
 
-        var matrix = component.Transform;
-        if (matrix.XScale % IntegerCoefficientStep != 0 || matrix.Scale01 % IntegerCoefficientStep != 0 || matrix.Scale10 % IntegerCoefficientStep != 0 || matrix.YScale % IntegerCoefficientStep != 0)
-        {
-            throw new NotSupportedException("Fractional component matrices require separately verified native quantization policies.");
-        }
-
-        if (matrix == IdentityTransform || (component.Flags & ScaledOffsetMask) == 0)
+        if (component.Transform == IdentityTransform || (component.Flags & ScaledOffsetMask) == 0)
         {
             return;
         }
@@ -139,11 +140,12 @@ internal static partial class OpenTypeGlyphGeometry
         throw new NotSupportedException("Scaled offsets with nonidentity transforms require separately verified native magnitude and rounding policies.");
     }
 
-    /// <summary>Checks the verified profile for composites with singleton contours, inherited metrics, or both.</summary>
+    /// <summary>Checks the verified profile for composites with singleton contours, inherited metrics or fractional transforms.</summary>
     /// <param name="graph">The bounded reachable graph, including its declared profile.</param>
     /// <param name="outline">The flattened contours, including the singleton points.</param>
     /// <param name="hasMetricFlags">Whether any reachable component carries a metric flag.</param>
-    private static void ValidateCompositeProfile(OpenTypeGlyphGraph graph, OpenTypeGlyphOutline outline, bool hasMetricFlags)
+    /// <param name="hasFractionalTransforms">Whether any reachable component matrix has a fractional coefficient.</param>
+    private static void ValidateCompositeProfile(OpenTypeGlyphGraph graph, OpenTypeGlyphOutline outline, bool hasMetricFlags, bool hasFractionalTransforms)
     {
         if (graph.RootComponentDepth == 0)
         {
@@ -158,17 +160,24 @@ internal static partial class OpenTypeGlyphGeometry
             hasSingletonContour |= contour.RawPointCount == 1;
         }
 
-        if (!hasSingletonContour && !hasMetricFlags)
+        if (!hasSingletonContour && !hasMetricFlags && !hasFractionalTransforms)
         {
             return;
         }
 
         var profile = graph.Profile;
         ValidateCompositeDeclarationBounds(profile);
-        var maximumPointCount = hasMetricFlags ? MaximumMetricPointCount : short.MaxValue;
+        var maximumPointCount = hasMetricFlags || hasFractionalTransforms ? MaximumMetricOrFractionalPointCount : short.MaxValue;
         ValidateCompositeProfileCounts(graph, outline.Contours.Count, pointCount, maximumPointCount);
         ValidateCompositeLeaves(graph, profile);
     }
+
+    /// <summary>Identifies matrices subject to fractional composite profile checks.</summary>
+    /// <param name="matrix">The raw signed F2DOT14 coefficients.</param>
+    /// <returns>Whether at least one coefficient is fractional.</returns>
+    private static bool HasFractionalCoefficient(OpenTypeGlyphGraph.ComponentTransform matrix)
+        => matrix.XScale % IntegerCoefficientStep != 0 || matrix.Scale01 % IntegerCoefficientStep != 0 ||
+           matrix.Scale10 % IntegerCoefficientStep != 0 || matrix.YScale % IntegerCoefficientStep != 0;
 
     /// <summary>Checks the flattened point count and the declarations required to hold the outline.</summary>
     /// <param name="graph">The bounded reachable graph, including its declared profile.</param>

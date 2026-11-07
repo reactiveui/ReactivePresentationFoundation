@@ -124,35 +124,16 @@ public sealed partial class GlyphGeometryTests
         await Assert.That(() => OpenTypeGlyphGeometry.Read(bytes, 0x03, UnitsPerEm, Limits, Expansion)).Throws<NotSupportedException>();
     }
 
-    /// <summary>Checks every fractional coefficient and all nonidentity scaled-flag combinations remain explicit exclusions.</summary>
-    /// <param name="coefficient">The fractional matrix slot, or negative for scaled-flag exclusions.</param>
+    /// <summary>Checks the scaled flag remains excluded for nonidentity matrices.</summary>
     /// <param name="pointAttachment">Whether the scaled flag is paired with ordinary point arguments.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    [Arguments(0, false)]
-    [Arguments(1, false)]
-    [Arguments(2, false)]
-    [Arguments(3, false)]
-    [Arguments(-1, false)]
-    [Arguments(-1, true)]
-    public async Task RejectsFractionalAndNonidentityScaledFlags(int coefficient, bool pointAttachment)
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task RejectsNonidentityScaledFlags(bool pointAttachment)
     {
-        short[] matrix = [0x4000, 0, 0, 0x4000];
-        if (coefficient >= 0)
-        {
-            matrix[coefficient] = 0x2000;
-        }
-        else
-        {
-            matrix[0] = -0x4000;
-        }
-
-        var flags = (ushort)0x03;
-        if (coefficient < 0)
-        {
-            flags = pointAttachment ? (ushort)0x0801 : (ushort)0x0803;
-        }
-
+        short[] matrix = [-0x4000, 0, 0, 0x4000];
+        var flags = pointAttachment ? (ushort)0x0801 : (ushort)0x0803;
         CompositeGlyph root = new(new(0, 0, 0x1C2, 0x258), [new(0x03, 1, 0, 0, []), new(flags, 1, 0, 0, matrix)]);
         var bytes = CreateComposite(new(new Dictionary<int, CompositeGlyph> { [0x03] = root }));
         await Assert.That(() => OpenTypeGlyphGeometry.Read(bytes, 0x03, UnitsPerEm, Limits, Expansion)).Throws<NotSupportedException>();

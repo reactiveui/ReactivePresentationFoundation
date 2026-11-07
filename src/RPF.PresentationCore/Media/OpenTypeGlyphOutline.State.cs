@@ -27,6 +27,19 @@ internal sealed partial class OpenTypeGlyphOutline
     /// <summary>The divisor for implied-point averages.</summary>
     private const double MidpointDivisor = 2;
 
+    /// <summary>Selects the coordinate checks for an assembly.</summary>
+    private enum CoordinatePolicy
+    {
+        /// <summary>Allows all finite mathematical coordinates.</summary>
+        Mathematical,
+
+        /// <summary>Bounds intermediates to signed-word range while allowing fractional values.</summary>
+        SignedWordRange,
+
+        /// <summary>Bounds intermediates to signed-word range and requires each affine product to be integral.</summary>
+        SignedWordRangeWithIntegralProducts,
+    }
+
     /// <summary>Rejects invalid attachment targets, nonfinite arithmetic and exhausted budgets.</summary>
     /// <param name="condition">Whether the invariant holds.</param>
     private static void Require(bool condition)
@@ -107,13 +120,13 @@ internal sealed partial class OpenTypeGlyphOutline
         /// <summary>Initializes a new instance of the <see cref="AssemblyState"/> class.</summary>
         /// <param name="graph">The validated raw graph.</param>
         /// <param name="limits">The validated expansion limits.</param>
-        /// <param name="signedWordRange">Whether every intermediate point and attachment translation must remain within signed-word bounds.</param>
-        internal AssemblyState(OpenTypeGlyphGraph graph, ExpansionLimits limits, bool signedWordRange = false)
+        /// <param name="policy">The coordinate domain for this assembly.</param>
+        internal AssemblyState(OpenTypeGlyphGraph graph, ExpansionLimits limits, CoordinatePolicy policy)
         {
             Graph = graph;
             Budget = new(limits);
             MaximumDepth = limits.MaximumDepth;
-            SignedWordRange = signedWordRange;
+            Policy = policy;
         }
 
         /// <summary>Gets the raw input graph.</summary>
@@ -125,8 +138,11 @@ internal sealed partial class OpenTypeGlyphOutline
         /// <summary>Gets the maximum component-edge depth.</summary>
         internal int MaximumDepth { get; }
 
+        /// <summary>Gets the coordinate domain for this assembly.</summary>
+        internal CoordinatePolicy Policy { get; }
+
         /// <summary>Gets whether the caller selected signed-word intermediate coordinate limits.</summary>
-        internal bool SignedWordRange { get; }
+        internal bool SignedWordRange => Policy != CoordinatePolicy.Mathematical;
 
         /// <summary>Gets the uniquely cached assembled shapes.</summary>
         internal Dictionary<ushort, Shape> Shapes { get; } = [];

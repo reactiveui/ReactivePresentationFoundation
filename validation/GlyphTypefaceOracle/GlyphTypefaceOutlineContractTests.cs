@@ -4,6 +4,7 @@
 
 using System.ComponentModel;
 using System.Reflection;
+using System.Windows;
 using System.Windows.Media;
 
 namespace RPF.FontOracle;
@@ -126,6 +127,51 @@ public sealed class GlyphTypefaceOutlineContractTests
         var freshLines = await GetSegment<PolyLineSegment>(fresh.Figures[0]);
         await Assert.That(ReferenceEquals(path, fresh)).IsFalse();
         await Assert.That(freshLines.Points.Count).IsEqualTo(LinePointCount);
+    }
+
+    /// <summary>Fractional component coefficients preserve independently integral coordinate products.</summary>
+    /// <param name="form">The uniform, separate-axis, or full matrix encoding.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(0)]
+    [Arguments(1)]
+    [Arguments(2)]
+    public async Task GetGlyphOutlineAppliesExactFractionalComponentProducts(int form)
+    {
+        const ushort compositeGlyph = 3;
+        const ushort unscaledWordOffsetsWithRounding = 0x1007;
+        ControlledTrueTypeFont.FontPoint[] points = [new(0x40, -0x40, true), new(0xC0, -0x40, true), new(0x40, 0xC0, true)];
+        short[] matrix = form switch
+        {
+            0 => [0x2000],
+            1 => [-0x2000, 0x6000],
+            _ => [0x2000, -0x1000, 0x1800, 0x3000],
+        };
+        ControlledTrueTypeFont.CompositeBounds bounds = form switch
+        {
+            0 => new(0x15, -0x0D, 0x55, 0x73),
+            1 => new(-0x6B, -0x4D, -0x2B, 0x133),
+            _ => new(-0x03, -0x4D, 0x5D, 0x93),
+        };
+        var glyphs = new Dictionary<int, ControlledTrueTypeFont.CompositeGlyph>
+        {
+            [compositeGlyph] = new(bounds, [new(unscaledWordOffsetsWithRounding, PolygonGlyph, -0x0B, 0x13, matrix)]),
+        };
+        var bearings = new Dictionary<int, short> { [compositeGlyph] = bounds.MinimumX };
+        var bytes = ControlledTrueTypeFont.CreateComposite(new(glyphs, Identity: Guid.NewGuid().ToString("N"), LeafPoints: points, Bearings: bearings));
+        var face = new GlyphTypeface(new GlyphTypefaceContractTests.FontFixture(bytes).Uri);
+        var figure = await GetSingleFigure(await GetPathGeometry(face, compositeGlyph, ControlledTrueTypeFont.UnitsPerEm, 0));
+        var lines = await GetSegment<PolyLineSegment>(figure);
+        await Assert.That(lines.Points.Count).IsEqualTo(LinePointCount);
+        Point[] expected = form switch
+        {
+            0 => [new(0x15, 0x0D), new(0x55, 0x0D), new(0x15, -0x73)],
+            1 => [new(-0x2B, 0x4D), new(-0x6B, 0x4D), new(-0x2B, -0x133)],
+            _ => [new(-0x03, 0x2D), new(0x3D, 0x4D), new(0x5D, -0x93)],
+        };
+        await Assert.That(figure.StartPoint).IsEqualTo(expected[0]);
+        await Assert.That(lines.Points[0]).IsEqualTo(expected[1]);
+        await Assert.That(lines.Points[1]).IsEqualTo(expected[2]);
     }
 
     /// <summary>Native WPF stores the quadratic as one cubic segment with float-rounded control points.</summary>

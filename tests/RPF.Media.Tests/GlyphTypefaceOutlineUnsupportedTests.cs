@@ -10,16 +10,27 @@ namespace RPF.Media.Tests;
 /// <summary>Checks the documented boundary of bounded glyph outline support.</summary>
 public sealed class GlyphTypefaceOutlineUnsupportedTests
 {
-    /// <summary>Unsupported composite transforms fail explicitly.</summary>
+    /// <summary>Scaled offsets with nonidentity composite transforms fail explicitly.</summary>
     /// <param name="glyphIndex">The composite glyph index.</param>
     /// <returns>The asynchronous assertion.</returns>
     [Test]
     [Arguments(3)]
     [Arguments(4)]
-    public async Task UnsupportedCompositesReportTheirBoundary(ushort glyphIndex)
+    public async Task ScaledOffsetsOnNonidentityCompositesReportTheirBoundary(ushort glyphIndex)
     {
         var face = new GlyphTypeface(new GlyphTypefaceContractTests.FontFixture(ControlledTrueTypeFont.Create()).Uri);
         await Assert.That(() => face.GetGlyphOutline(glyphIndex, 1, 0)).ThrowsExactly<NotSupportedException>();
+    }
+
+    /// <summary>Rejects fractional affine products even when the coordinate sum is mathematically integral.</summary>
+    /// <returns>The asynchronous assertion.</returns>
+    [Test]
+    public async Task NonintegralCompositeProductsReportTheirBoundary()
+    {
+        const ushort compositeGlyph = 3;
+        var bytes = ControlledTrueTypeFont.CreateComposite(ControlledTrueTypeFont.FractionalSumFixture(cancel: false));
+        var face = new GlyphTypeface(new GlyphTypefaceContractTests.FontFixture(bytes).Uri);
+        await Assert.That(() => face.GetGlyphOutline(compositeGlyph, ControlledTrueTypeFont.UnitsPerEm, 0)).ThrowsExactly<NotSupportedException>();
     }
 
     /// <summary>Positive sizes outside the verified finite normal-scale range fail explicitly.</summary>

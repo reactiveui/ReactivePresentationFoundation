@@ -30,13 +30,13 @@ internal sealed partial class OpenTypeGlyphOutline
         foreach (var component in node.Components)
         {
             var child = state.Shapes[component.GlyphId];
-            var offset = ComponentOffset(component, child, target.Points, pointOffset, state.SignedWordRange);
+            var offset = ComponentOffset(component, child, target.Points, pointOffset, state.Policy);
             if (state.SignedWordRange)
             {
                 ValidateSignedWordPoint(offset);
             }
 
-            CopyComponent(component.Transform, child, offset, target, pointOffset, contourOffset, state.SignedWordRange);
+            CopyComponent(component.Transform, child, offset, target, pointOffset, contourOffset, state.Policy);
             pointOffset += child.Points.Length;
             contourOffset += child.Ends.Length;
         }
@@ -49,22 +49,22 @@ internal sealed partial class OpenTypeGlyphOutline
     /// <param name="child">The child's locally assembled real points.</param>
     /// <param name="parentPoints">The parent's partially assembled real points.</param>
     /// <param name="parentPointCount">The number of previously appended points.</param>
-    /// <param name="ordinaryOnly">Whether the selected coordinate policy also excludes all nonordinary attachment indices.</param>
+    /// <param name="policy">The coordinate domain for transform products and attachment indices.</param>
     /// <returns>The finite translation in parent design space.</returns>
-    private static OutlinePoint ComponentOffset(OpenTypeGlyphGraph.Component component, Shape child, RealPoint[] parentPoints, int parentPointCount, bool ordinaryOnly)
+    private static OutlinePoint ComponentOffset(OpenTypeGlyphGraph.Component component, Shape child, RealPoint[] parentPoints, int parentPointCount, CoordinatePolicy policy)
     {
         if ((component.Flags & XyArgumentsMask) != 0)
         {
             var offset = new OutlinePoint(component.Argument1, component.Argument2);
             var scaled = (component.Flags & ScaledOffsetMask) != 0;
             var unscaled = (component.Flags & UnscaledOffsetMask) != 0;
-            return scaled && !unscaled ? TransformPoint(offset, component.Transform, ordinaryOnly) : offset;
+            return scaled && !unscaled ? TransformPoint(offset, component.Transform, policy) : offset;
         }
 
         var parentIndex = component.Argument1;
         var childIndex = component.Argument2;
         Require(parentIndex >= 0 && childIndex >= 0);
-        if (ordinaryOnly)
+        if (policy != CoordinatePolicy.Mathematical)
         {
             ValidateOrdinaryAttachment(parentIndex, parentPointCount, childIndex, child.Points.Length);
         }
@@ -76,7 +76,7 @@ internal sealed partial class OpenTypeGlyphOutline
         }
 
         var parentPoint = parentPoints[parentIndex].Position;
-        var childPoint = TransformPoint(child.Points[childIndex].Position, component.Transform, ordinaryOnly);
+        var childPoint = TransformPoint(child.Points[childIndex].Position, component.Transform, policy);
         return FinitePoint(parentPoint.X - childPoint.X, parentPoint.Y - childPoint.Y);
     }
 
@@ -87,13 +87,13 @@ internal sealed partial class OpenTypeGlyphOutline
     /// <param name="target">The exact-sized parent buffers.</param>
     /// <param name="pointOffset">The destination point start.</param>
     /// <param name="contourOffset">The destination contour start.</param>
-    /// <param name="signedWordRange">Whether products and transformed points must remain in the selected domain before translation.</param>
-    private static void CopyComponent(OpenTypeGlyphGraph.ComponentTransform transform, Shape child, OutlinePoint offset, Shape target, int pointOffset, int contourOffset, bool signedWordRange)
+    /// <param name="policy">The coordinate domain for products and transformed points before translation.</param>
+    private static void CopyComponent(OpenTypeGlyphGraph.ComponentTransform transform, Shape child, OutlinePoint offset, Shape target, int pointOffset, int contourOffset, CoordinatePolicy policy)
     {
         for (var i = 0; i < child.Points.Length; i++)
         {
             var source = child.Points[i];
-            var transformed = TransformPoint(source.Position, transform, signedWordRange);
+            var transformed = TransformPoint(source.Position, transform, policy);
             var point = FinitePoint(transformed.X + offset.X, transformed.Y + offset.Y);
             target.Points[pointOffset + i] = new(point, source.OnCurve);
         }
@@ -107,9 +107,9 @@ internal sealed partial class OpenTypeGlyphOutline
     /// <summary>Applies the OpenType coefficient order without premature matrix transposition.</summary>
     /// <param name="point">The finite child-space point.</param>
     /// <param name="transform">The raw signed F2DOT14 coefficients.</param>
-    /// <param name="signedWordRange">Whether to validate products and transformed points before any translation.</param>
+    /// <param name="policy">The coordinate domain for products and transformed points before translation.</param>
     /// <returns>The finite transformed point.</returns>
-    private static OutlinePoint TransformPoint(OutlinePoint point, OpenTypeGlyphGraph.ComponentTransform transform, bool signedWordRange)
+    private static OutlinePoint TransformPoint(OutlinePoint point, OpenTypeGlyphGraph.ComponentTransform transform, CoordinatePolicy policy)
     {
         var xscale = transform.XScale / FixedPointScale;
         var scale01 = transform.Scale01 / FixedPointScale;
@@ -117,10 +117,20 @@ internal sealed partial class OpenTypeGlyphOutline
         var yscale = transform.YScale / FixedPointScale;
         var first = new OutlinePoint(xscale * point.X, scale01 * point.X);
         var second = new OutlinePoint(scale10 * point.Y, yscale * point.Y);
+        var signedWordRange = policy != CoordinatePolicy.Mathematical;
         if (signedWordRange)
         {
             ValidateSignedWordPoint(first);
             ValidateSignedWordPoint(second);
+        }
+
+        // Raw points and offsets are integers, and integral products, sums and differences
+        // keep all cached real points integral. These bounded F2DOT14 products are exact in double.
+        if (policy == CoordinatePolicy.SignedWordRangeWithIntegralProducts &&
+            (!double.IsInteger(first.X) || !double.IsInteger(first.Y) ||
+             !double.IsInteger(second.X) || !double.IsInteger(second.Y)))
+        {
+            throw new NotSupportedException("A component transform product requires fractional rounding.");
         }
 
         var transformed = FinitePoint(first.X + second.X, first.Y + second.Y);

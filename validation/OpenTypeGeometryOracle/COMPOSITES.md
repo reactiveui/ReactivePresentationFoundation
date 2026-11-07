@@ -28,7 +28,10 @@ the existing cached-node, translation and corrected-root checks. Regressions pin
 product overflow hidden by cancellation and transformed overflow hidden by a later
 translation, while the unrestricted mathematical assembler keeps succeeding.
 
-Fractional matrices remain rejected. `SCALED_COMPONENT_OFFSET` remains rejected
+Fractional matrices are supported when each individual coefficient product with an
+assembled real point is integral; products that need native fractional rounding remain
+unsupported even when their sum is integral. Fractional-transform graphs are limited
+to 20 component edges per path. `SCALED_COMPONENT_OFFSET` remains rejected
 with any nonidentity matrix, including ordinary point attachments where the OpenType
 specification ignores that flag. This conservative flag combination has not been
 enabled by the corpus. Identity matrices retain their previously verified flags.
@@ -49,7 +52,7 @@ are independently computed from their declared control-point placements.
 
 Production support is deliberately restricted:
 
-- Every matrix coefficient must be an exact F2DOT14 integer; fractional values remain excluded.
+- Each individual F2DOT14 coefficient product on assembled real points must be integral.
 - XY offsets are integers; ordinary attachment translations must also stay in the
   signed-word domain.
 - Attachments may reference only previously appended ordinary parent points and
@@ -68,11 +71,11 @@ Production support is deliberately restricted:
 - Present zero-contour component leaves clear the outline; absent glyph records
   remain unsupported in composites. Singleton contours retain their real points
   for attachments and emit no figures. Composite graphs containing singleton
-  contours or inherited metrics must declare sufficient simple and composite point and contour limits
+  contours, inherited metrics or fractional transforms must declare sufficient simple and composite point and contour limits
   and component depth. Declarations above 65526 simple or composite points,
   or 65531 component elements, are outside the verified subset. Actual flattened
-  outlines above 32758 points with metric flags or 32767 points with singleton
-  contours remain conservatively unsupported.
+  outlines above 32758 points with metric flags or fractional transforms, or 32767
+  points with singleton contours alone, remain conservatively unsupported.
 - Raw and every cached/placed intermediate point must remain in -32768..32767 on
   both axes. The final horizontally corrected root points must remain in that range.
 

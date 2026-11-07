@@ -2,7 +2,8 @@
 
 `OpenTypeGlyphGeometry` is an internal integration of the validated SFNT metrics
 and raw glyph readers with real `StreamGeometry`. It supports absent glyph data,
-zero-contour glyphs, simple line/quadratic contours, and a verified integer-transform composite subset.
+zero-contour glyphs, simple line/quadratic contours, and a verified composite subset
+whose individual transform products are integral.
 Raw x/y and horizontally corrected x must all remain in **-32768..32767**, inclusive;
 values outside this verified range fail with `NotSupportedException` before output.
 For composites this restriction applies to every cached intermediate glyph,
@@ -26,8 +27,8 @@ design-space implied points are computed before scaling. Range validation uses w
 arithmetic before output, so extreme accumulated raw coordinates cannot bypass
 the signed-word restriction by integer wrapping.
 
-Composites support exact integer coefficients (-2, -1, 0, 1) in every SFNT transform
-layout, signed byte/word integer XY offsets and byte/word ordinary real-point attachments to
+Composites support F2DOT14 coefficients whose individual products with assembled
+real-point coordinates are exact integers, signed byte/word integer XY offsets and byte/word ordinary real-point attachments to
 previously appended parent points. Default, scaled and unscaled offsets are
 equivalent for identity matrices; integer rounding flags do not change placement.
 Present zero-contour components clear the result with XY offsets and ordinary real-point
@@ -39,11 +40,12 @@ glyph, support XY and ordinary real-point placement, and require identity transf
 on flagged components. Singleton contours retain their attachment points in these
 graphs; present zero-contour leaves clear the outline after validation.
 These composites and those containing singleton
-contours require sufficient declared point, contour and depth limits; declarations above
+contours or fractional transforms require sufficient declared point, contour and depth limits; declarations above
 65526 simple or composite points or 65531 component elements are unsupported.
-Actual flattened outlines above 32758 points with metric flags or 32767 points with
-singleton contours remain conservatively unsupported.
-Absent glyph records, fractional matrices, nonidentity matrices with the
+Actual flattened outlines above 32758 points with metric flags or fractional transforms,
+or 32767 points with singleton contours alone, remain conservatively unsupported.
+Fractional-transform graphs are limited to 20 component edges per path.
+Absent glyph records, nonintegral transform products, nonidentity matrices with the
 scaled-offset flag, other metric-inheritance combinations, conflicting flags and nonordinary
 attachments fail explicitly. The nonidentity scaled flag remains rejected even on
 point attachments, where the specification ignores it, as an explicit unverified combination.

@@ -14,13 +14,16 @@ internal sealed partial class OpenTypeGlyphOutline
     /// <exception cref="NotSupportedException">A phantom attachment or intermediate coordinate is outside the selected domain.</exception>
     /// <remarks>This entry point does not emulate native affine rounding; callers must separately restrict unsupported transforms.</remarks>
     internal static OpenTypeGlyphOutline CreateWithSignedWordRange(OpenTypeGlyphGraph graph, ExpansionLimits limits)
-    {
-        ArgumentNullException.ThrowIfNull(graph);
-        ValidateLimits(limits);
-        var state = new AssemblyState(graph, limits, true);
-        var shape = Assemble(state);
-        return new(ConvertContours(shape, state.Budget));
-    }
+        => Create(graph, limits, CoordinatePolicy.SignedWordRange);
+
+    /// <summary>Assembles signed-word contours with integral products for every coefficient applied to an assembled point.</summary>
+    /// <param name="graph">The validated raw graph.</param>
+    /// <param name="limits">The independent expansion budgets.</param>
+    /// <returns>The exact mathematical outline with integral assembled real points.</returns>
+    /// <exception cref="InvalidDataException">An attachment, finite-arithmetic check or resource budget fails.</exception>
+    /// <exception cref="NotSupportedException">A product needs fractional rounding, or an attachment or intermediate coordinate is outside the selected domain.</exception>
+    internal static OpenTypeGlyphOutline CreateWithSignedWordRangeAndIntegralProducts(OpenTypeGlyphGraph graph, ExpansionLimits limits)
+        => Create(graph, limits, CoordinatePolicy.SignedWordRangeWithIntegralProducts);
 
     /// <summary>Rejects coordinate-domain overflow before caching a node or applying an attachment translation.</summary>
     /// <param name="point">The finite exact mathematical coordinate.</param>

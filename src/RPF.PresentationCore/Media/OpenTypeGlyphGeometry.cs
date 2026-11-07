@@ -3,30 +3,32 @@
 // See the LICENSE file in the project root for full license information.
 namespace System.Windows.Media;
 
-/// <summary>Converts bounded simple and integer-transform TrueType contours into frozen geometry.</summary>
+/// <summary>Converts bounded simple and composite TrueType contours into frozen geometry.</summary>
 /// <remarks>
 /// This internal subset uses native-WPF-observed single-precision scaling, baseline
 /// y inversion and the declared xMin/left-side-bearing origin. Empty glyphs are supported.
 /// Raw x/y and horizontally corrected x must remain in the inclusive signed-word range.
 /// Out-of-range coordinates fail explicitly before output; native wrapping is not emulated.
 /// Quadratic conversion uses empirically verified native float weights after exact
-/// design-space implied-point construction. Composite support is restricted to integer
-/// matrices, unscaled/default integer offsets and ordinary real-point attachments.
+/// design-space implied-point construction. Composite support requires each individual
+/// coefficient product on assembled real points to be exactly integral. Components may
+/// use default or unscaled integer offsets, scaled offsets with identity matrices, or
+/// ordinary real-point attachments.
 /// A present zero-contour component anywhere in a composite clears the entire outline
 /// after graph validation, bounded assembly and root-range validation, including when
-/// other components use ordinary real-point attachments or inherited metrics. Singleton contours retain
-/// their attachment points and emit no figures, including with inherited metrics. Composites with singleton contours
-/// or inherited metrics must declare sufficient point, contour and depth limits. Declared simple point,
-/// composite point limits up to 65526 and direct component limits up to 65531 are
-/// empirically verified. The flattened root point limit is 32767 for composites
-/// with singleton contours and 32758 for graphs with metric flags. When metric
-/// flags are present, the graph may have up to three component edges per path
-/// and up to two direct components per glyph. Components may use XY placement
-/// or ordinary real-point attachment. Every flagged component must have an
-/// identity transform. The unplaced horizontal origin
-/// comes from the last flagged direct component at each level, stopping at the
-/// current glyph when none is flagged. Components with no glyph record, phantom
-/// points, fractional transforms and scaled offsets with nonidentity matrices are
+/// other components use ordinary real-point attachments or inherited metrics. Singleton
+/// contours retain their attachment points and emit no figures. Composites with singleton
+/// contours, inherited metrics or fractional transforms must declare sufficient point,
+/// contour and depth limits. Simple and composite point declarations up to 65526 and
+/// direct component declarations up to 65531 are empirically verified. The flattened
+/// root point limit is 32758 for graphs with metric flags or fractional transforms, and
+/// 32767 for other composites with singleton contours. When metric flags are present,
+/// the graph may have up to three component edges per path and up to two direct components
+/// per glyph. Graphs with fractional transforms may have up to 20 component edges per path.
+/// Every flagged component must have an identity transform. The unplaced
+/// horizontal origin comes from the last flagged direct component at each level, stopping
+/// at the current glyph when none is flagged. Components with no glyph record, phantom
+/// points, conflicting offset flags and scaled offsets with nonidentity matrices are
 /// rejected. Every product, transformed point and translated point must remain in
 /// the selected signed-word domain.
 /// Instructions, variations and style simulations are not applied. This is not the
@@ -34,6 +36,9 @@ namespace System.Windows.Media;
 /// </remarks>
 internal static partial class OpenTypeGlyphGeometry
 {
+    /// <summary>The verified maximum component-edge depth for graphs with fractional transforms.</summary>
+    private const int MaximumFractionalTransformDepth = 20;
+
     /// <summary>The empirically observed separately rounded float endpoint weight.</summary>
     private const float CubicThird = 1F / 0x03;
 
@@ -78,11 +83,11 @@ internal static partial class OpenTypeGlyphGeometry
         }
 
         var graph = OpenTypeGlyphGraph.Read(data, glyphId, limits);
-        var (clearsOutline, hasMetricFlags, metricGlyphId) = ValidateGraph(graph);
+        var (clearsOutline, hasMetricFlags, hasFractionalTransforms, metricGlyphId) = ValidateGraph(graph);
         var metricGlyph = graph.Glyphs[metricGlyphId];
         var origin = (metricGlyph.Bounds?.XMin ?? 0) - metrics.GetLeftSideBearing(metricGlyph.GlyphId);
-        var outline = OpenTypeGlyphOutline.CreateWithSignedWordRange(graph, expansionLimits);
-        ValidateCompositeProfile(graph, outline, hasMetricFlags);
+        var outline = OpenTypeGlyphOutline.CreateWithSignedWordRangeAndIntegralProducts(graph, expansionLimits);
+        ValidateCompositeProfile(graph, outline, hasMetricFlags, hasFractionalTransforms);
         ValidateRootRange(outline, origin);
         var geometry = new StreamGeometry { FillRule = FillRule.Nonzero };
         if (!clearsOutline)
