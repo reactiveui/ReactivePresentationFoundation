@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.ComponentModel;
+using System.IO.Packaging;
 using System.Windows.Media;
 using RPF.FontOracle;
 
@@ -84,6 +85,34 @@ public sealed class FontsAotTests
         finally
         {
             Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    /// <summary>Enumerates a registered application package font in a native executable.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task EnumeratesApplicationPackageFont()
+    {
+        var packageUri = new Uri("application://");
+        await using var storage = new MemoryStream();
+        using var package = Package.Open(storage, FileMode.Create, FileAccess.ReadWrite);
+        PackageStore.AddPackage(packageUri, package);
+        try
+        {
+            var partUri = new Uri("/fonts/fixture.ttf", UriKind.Relative);
+            await using (var stream = package.CreatePart(partUri, "application/vnd.ms-opentype").GetStream(FileMode.Create, FileAccess.Write))
+            {
+                var bytes = ControlledTrueTypeFont.CreateFamilyNames(new(1, "Package Family"), new(LegacyFaceNameId, RegularFaceName));
+                await stream.WriteAsync(bytes);
+            }
+
+            var baseUri = PackUriHelper.Create(packageUri, new("/document.xaml", UriKind.Relative));
+            await Assert.That(Fonts.GetFontFamilies(baseUri, "fonts/fixture.ttf").Count).IsEqualTo(1);
+            await Assert.That(Fonts.GetTypefaces(baseUri, "fonts/fixture.ttf").Count).IsEqualTo(1);
+        }
+        finally
+        {
+            PackageStore.RemovePackage(packageUri);
         }
     }
 

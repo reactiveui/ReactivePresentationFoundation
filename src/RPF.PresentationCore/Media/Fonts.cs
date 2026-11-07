@@ -5,6 +5,7 @@
 using System.Buffers.Binary;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
+using System.IO.Packaging;
 
 namespace System.Windows.Media;
 
@@ -148,31 +149,15 @@ public static class Fonts
     /// <returns>The family and face.</returns>
     private static (FontFamily Family, GlyphTypeface Face) ReadStandaloneFamily(Uri fontLocation, Uri baseUri, string location)
     {
-        if (!fontLocation.IsFile || fontLocation.Fragment.Length != 0 || fontLocation.Query.Length != 0)
+        if (fontLocation.Fragment.Length != 0 || fontLocation.Query.Length != 0)
         {
-            throw new NotSupportedException("Only filesystem font locations are currently supported.");
+            throw new NotSupportedException("Font locations with a query or fragment are not currently supported.");
         }
 
-        var path = fontLocation.LocalPath;
-        var faceLocation = fontLocation;
-        if (Path.EndsInDirectorySeparator(path))
-        {
-            path = FindSingleFontFile(path);
-            if (path is null)
-            {
-                return (null, null);
-            }
-
-            faceLocation = new(path, UriKind.Absolute);
-        }
-        else if (!IsWpfFontExtension(Path.GetExtension(path)))
+        var faceLocation = ResolveFontFaceLocation(fontLocation);
+        if (faceLocation is null)
         {
             return (null, null);
-        }
-
-        if (!IsSupportedStandaloneExtension(Path.GetExtension(path)) || !File.Exists(path))
-        {
-            throw new NotSupportedException("Only existing single-face TrueType and OpenType font files are currently supported.");
         }
 
         var face = new GlyphTypeface(faceLocation);
@@ -188,6 +173,48 @@ public static class Fonts
         var escapedName = familyName.Replace("%", "%25", StringComparison.Ordinal).Replace("#", "%23", StringComparison.Ordinal);
         var source = $"{location}#{escapedName}".Replace(",", ",,", StringComparison.Ordinal);
         return (new(baseUri, source), face);
+    }
+
+    /// <summary>Resolves a supported file or application package font part.</summary>
+    /// <param name="fontLocation">The resolved font location.</param>
+    /// <returns>The font face URI, or null when there is no font source.</returns>
+    private static Uri ResolveFontFaceLocation(Uri fontLocation)
+    {
+        var faceLocation = fontLocation;
+        if (!fontLocation.IsFile)
+        {
+            if (!FontFamilyIdentity.IsEnumerableBase(fontLocation)
+                || PackUriHelper.GetPartUri(fontLocation) is not { } partUri
+                || !IsSupportedStandaloneExtension(Path.GetExtension(partUri.OriginalString)))
+            {
+                throw new NotSupportedException("Only supported single-face application package font parts are currently supported.");
+            }
+        }
+        else
+        {
+            var path = fontLocation.LocalPath;
+            if (Path.EndsInDirectorySeparator(path))
+            {
+                path = FindSingleFontFile(path);
+                if (path is null)
+                {
+                    return null;
+                }
+
+                faceLocation = new(path, UriKind.Absolute);
+            }
+            else if (!IsWpfFontExtension(Path.GetExtension(path)))
+            {
+                return null;
+            }
+
+            if (!IsSupportedStandaloneExtension(Path.GetExtension(path)) || !File.Exists(path))
+            {
+                throw new NotSupportedException("Only existing single-face TrueType and OpenType font files are currently supported.");
+            }
+        }
+
+        return faceLocation;
     }
 
     /// <summary>Finds the only supported font file in a directory, if one exists.</summary>
