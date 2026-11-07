@@ -127,19 +127,41 @@ public sealed class GlyphTypefaceCffValidationTests
         await Assert.That(face.LeftSideBearings[ControlGlyph]).IsEqualTo(ControlBearing * factor);
     }
 
-    /// <summary>An unsupported glyph program has a distinct failure from malformed data.</summary>
-    /// <param name="hex">The unsupported Type 2 program.</param>
+    /// <summary>Both endchar components draw from the same subroutine token budget.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    [Arguments("8B8B8B8B0E")] // Legacy seac endchar.
-    public async Task UnsupportedCharStringFailsOnlyWhenItsGlyphIsRequested(string hex)
+    public async Task EndCharComponentsShareSubroutineTokenBudget()
     {
-        var face = GlyphTypefaceCffContractTests.CreateFace(CreateCff(Convert.FromHexString(hex)));
+        const byte endChar = 14;
+        const byte returnOperator = 11;
+        const int sharedLimit = 4_096;
+        const int componentCount = 2;
+        const ushort accentGlyph = 3;
+        const ushort independentGlyph = 4;
+        const double defaultAdvance = 0.5;
+        var dotSection = Convert.FromHexString("0C00");
+        var composite = Convert.FromHexString("A9B3CCF7560E"); // Offset (30, 40), codes A and acute.
+        var component = Convert.FromHexString("201DA9B315EF8B8BEF050E"); // Call global subroutine zero, then draw.
+        var independent = Convert.FromHexString("BD8B15EF8B8BEF050E");
+        var charset = Convert.FromHexString("0000AB0022007D0024007F0003");
+        var atLimit = CreateFace((sharedLimit / componentCount) - 1);
+        var aboveLimit = CreateFace(sharedLimit / componentCount);
 
-        await Assert.That(face.GlyphCount).IsEqualTo(GlyphCount);
-        await Assert.That(() => face.AdvanceWidths[FaultyGlyph]).ThrowsExactly<NotSupportedException>();
-        await Assert.That(() => face.GetGlyphOutline(FaultyGlyph, UnitsPerEm, 0)).ThrowsExactly<NotSupportedException>();
-        await Assert.That(face.LeftSideBearings[ControlGlyph]).IsEqualTo(ControlBearing);
+        await Assert.That(atLimit.AdvanceWidths[FaultyGlyph]).IsEqualTo(defaultAdvance);
+        await Assert.That(atLimit.GetGlyphOutline(FaultyGlyph, UnitsPerEm, 0).IsEmpty()).IsFalse();
+        await Assert.That(aboveLimit.AdvanceWidths[ControlGlyph]).IsEqualTo(defaultAdvance);
+        await Assert.That(aboveLimit.AdvanceWidths[accentGlyph]).IsEqualTo(defaultAdvance);
+        await Assert.That(() => aboveLimit.AdvanceWidths[FaultyGlyph]).ThrowsExactly<InvalidDataException>();
+        await Assert.That(() => aboveLimit.GetGlyphOutline(FaultyGlyph, UnitsPerEm, 0)).ThrowsExactly<InvalidDataException>();
+        await Assert.That(aboveLimit.LeftSideBearings[independentGlyph]).IsEqualTo(ControlBearing);
+
+        GlyphTypeface CreateFace(int dotSectionCount) => GlyphTypefaceCffContractTests.CreateFace(CreateCffWithCharset(
+            [[endChar], composite, component, component, independent, [endChar], [endChar]],
+            (charset, 0),
+            encoding: [],
+            predefinedEncoding: 0,
+            localSubroutines: null,
+            globalSubroutines: [[.. RepeatBytes(dotSection, dotSectionCount), returnOperator]]));
     }
 
     /// <summary>A recursive subroutine fails at the nesting budget and an oversized stack fails at the operand budget.</summary>

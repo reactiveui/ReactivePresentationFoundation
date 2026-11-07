@@ -13,6 +13,7 @@
     <Compile Include="../../validation/GlyphTypefaceOracle/GlyphTypefaceCffMaskContractTests.cs" Link="GlyphTypefaceCffMaskContractTests.cs" />
     <Compile Include="../../validation/GlyphTypefaceOracle/GlyphTypefaceCffSubroutineContractTests.cs" Link="GlyphTypefaceCffSubroutineContractTests.cs" />
     <Compile Include="../../validation/GlyphTypefaceOracle/GlyphTypefaceCffTerminationContractTests.cs" Link="GlyphTypefaceCffTerminationContractTests.cs" />
+    <Compile Include="../../validation/GlyphTypefaceOracle/GlyphTypefaceCffSeacContractTests.cs" Link="GlyphTypefaceCffSeacContractTests.cs" />
     <Compile Include="../../validation/GlyphTypefaceOracle/GlyphTypefaceCffMoveContractTests.cs" Link="GlyphTypefaceCffMoveContractTests.cs" />
     <Compile Include="../../validation/GlyphTypefaceOracle/GlyphTypefaceCffRelativeCurveContractTests.cs" Link="GlyphTypefaceCffRelativeCurveContractTests.cs" />
     <Compile Include="../../validation/GlyphTypefaceOracle/GlyphTypefaceCffAlternatingCurveContractTests.cs" Link="GlyphTypefaceCffAlternatingCurveContractTests.cs" />

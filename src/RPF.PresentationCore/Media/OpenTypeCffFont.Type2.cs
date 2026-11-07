@@ -252,6 +252,7 @@ internal sealed partial class OpenTypeCffFont
         try
         {
             _ = decoder.Execute(_charStrings.Get(_data.Span, glyphId), 0);
+            decoder.ExecuteComposite(glyphId);
         }
         catch (InvalidDataException) when (decoder.RequiresFallback)
         {
@@ -268,6 +269,12 @@ internal sealed partial class OpenTypeCffFont
     /// <param name="XMax">The outward-rounded right control bound.</param>
     /// <param name="YMax">The outward-rounded top control bound.</param>
     internal readonly record struct GlyphMetrics(int Advance, int XMin, int YMin, int XMax, int YMax);
+
+    /// <summary>The two StandardEncoding codes and the accent origin from a composite endchar.</summary>
+    /// <param name="BaseCode">The StandardEncoding code of the base.</param>
+    /// <param name="AccentCode">The StandardEncoding code of the accent.</param>
+    /// <param name="AccentOrigin">The accent offset in charstring coordinates.</param>
+    private readonly record struct CompositeEndChar(double BaseCode, double AccentCode, Point AccentOrigin);
 
     /// <summary>Executes a Type 2 charstring without hinting and accumulates its control bounds.</summary>
     /// <param name="font">The immutable CFF table and its validated indexes.</param>
@@ -355,8 +362,11 @@ internal sealed partial class OpenTypeCffFont
         /// <summary>The glyph's unrounded advance width.</summary>
         private double _advance = font._defaultWidth;
 
-        /// <summary>The random sequence state shared by the glyph and its subroutines.</summary>
+        /// <summary>The random sequence state shared by the glyph, its subroutines and its components.</summary>
         private uint _randomState = font._initialRandomSeed;
+
+        /// <summary>The root endchar request, retained while both components execute.</summary>
+        private CompositeEndChar? _composite;
 
         /// <summary>Whether the current contour has emitted its first segment.</summary>
         private bool _startedContour;
@@ -433,6 +443,29 @@ internal sealed partial class OpenTypeCffFont
             throw MalformedGlyph("CFF charstring or subroutine has no terminator.");
         }
 
+        /// <summary>Executes the two component charstrings after the root program and its subroutines have ended.</summary>
+        /// <param name="glyphId">The glyph containing the composite endchar.</param>
+        internal void ExecuteComposite(int glyphId)
+        {
+            if (_composite is not { } composite)
+            {
+                return;
+            }
+
+            var accentComponent = font.GetCompositeGlyph(composite.AccentCode);
+            var baseComponent = font.GetCompositeGlyph(composite.BaseCode);
+            if (accentComponent is not int accentGlyph || baseComponent is not int baseGlyph || accentGlyph == glyphId || baseGlyph == glyphId)
+            {
+                throw MalformedGlyph("Invalid CFF endchar composite component.");
+            }
+
+            // The native scaler emits the accent first and uses its width even when it draws no contour.
+            ExecuteComponent(accentGlyph, composite.AccentOrigin);
+            var advance = _advance;
+            ExecuteComponent(baseGlyph, default);
+            _advance = advance;
+        }
+
         /// <summary>Determines whether the escaped opcode performs arithmetic.</summary>
         /// <param name="operation">The escaped opcode.</param>
         /// <returns>Whether the operation performs arithmetic.</returns>
@@ -464,15 +497,25 @@ internal sealed partial class OpenTypeCffFont
         private static bool IsConditionalOperator(EscapedOperator operation) =>
             operation is EscapedOperator.And or EscapedOperator.Or or EscapedOperator.Not or EscapedOperator.Equal or EscapedOperator.IfElse;
 
-        /// <summary>Offsets a design-space point within the supported coordinate range.</summary>
+        /// <summary>Wraps a sum of exact 16.16 values to the native signed coordinate range.</summary>
+        /// <param name="value">The unwrapped sum in charstring coordinates.</param>
+        /// <returns>The wrapped coordinate.</returns>
+        private static double WrapCoordinate(double value) => unchecked((int)(long)(value * FractionScale)) / (double)FractionScale;
+
+        /// <summary>Offsets a design-space point, wrapping signed 16.16 coordinates for components.</summary>
         /// <param name="point">The current design-space point.</param>
         /// <param name="dx">The relative horizontal displacement.</param>
         /// <param name="dy">The relative vertical displacement.</param>
         /// <returns>The new design-space point.</returns>
-        private static Point Offset(Point point, double dx, double dy)
+        private Point Offset(Point point, double dx, double dy)
         {
             var x = point.X + dx;
             var y = point.Y + dy;
+            if (_composite.HasValue)
+            {
+                return new(WrapCoordinate(x), WrapCoordinate(y));
+            }
+
             if (x is < short.MinValue or > short.MaxValue || y is < short.MinValue or > short.MaxValue)
             {
                 throw new NotSupportedException("A CFF glyph coordinate is outside the supported design-unit range.");
@@ -918,18 +961,37 @@ internal sealed partial class OpenTypeCffFont
             return Execute(subroutines.Get(font._data.Span, (int)target), depth + 1);
         }
 
-        /// <summary>Checks the final operands and rejects deprecated composite outlines.</summary>
+        /// <summary>Checks the final operands and captures an optional composite outline request.</summary>
         private void Finish()
         {
             const int compositeOperands = 4;
             const int explicitCompositeOperands = compositeOperands + 1;
-            var first = ReadWidth(_count is 1 or explicitCompositeOperands);
-            if (_count - first == compositeOperands)
+            if (_count is compositeOperands or explicitCompositeOperands)
             {
-                throw new NotSupportedException("CFF endchar composites are unsupported.");
+                // A move may precede the composite, but a drawn segment or nested endchar invalidates the glyph.
+                RequireGlyphData(_segments == 0 && !_composite.HasValue, "Invalid CFF endchar composite outline.");
+                var args = _stack.Slice(_count - compositeOperands, compositeOperands);
+                _composite = new(args[Control2X], args[Control2Y], new(args[0], args[1]));
+                return;
             }
 
+            var first = ReadWidth(_count == 1);
             RequireGlyphData(_count == first, "Invalid CFF endchar operands.");
+        }
+
+        /// <summary>Runs one component with fresh interpreter state and the root's remaining work budget.</summary>
+        /// <param name="glyphId">The component glyph.</param>
+        /// <param name="origin">Its initial pen position.</param>
+        private void ExecuteComponent(int glyphId, Point origin)
+        {
+            _count = 0;
+            _transientValues.Clear();
+            _stems = 0;
+            _readWidth = false;
+            _advance = font._defaultWidth;
+            _startedContour = false;
+            _current = origin;
+            _ = Execute(font._charStrings.Get(font._data.Span, glyphId), 0);
         }
 
         /// <summary>Draws the lines or curves encoded by the current drawing operator.</summary>

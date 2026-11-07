@@ -65,6 +65,40 @@ internal static partial class ControlledTrueTypeFont
         return WrapCff(tables);
     }
 
+    /// <summary>Builds a CFF1 SFNT with independently assigned glyph names and Type 2 programs.</summary>
+    /// <param name="programs">The glyph programs in glyph index order.</param>
+    /// <param name="charset">The custom charset payload, or an empty payload with its predefined selector.</param>
+    /// <param name="encoding">The custom encoding payload or an empty array for a predefined encoding.</param>
+    /// <param name="predefinedEncoding">The Top DICT encoding selector when there is no custom payload.</param>
+    /// <param name="localSubroutines">Optional local subroutines.</param>
+    /// <param name="globalSubroutines">Optional global subroutines.</param>
+    /// <param name="fontMatrix">Optional uniform matrix metadata.</param>
+    /// <returns>The checksum-adjusted SFNT bytes.</returns>
+    internal static byte[] CreateCffWithCharset(
+        byte[][] programs,
+        (byte[] Bytes, int PredefinedSelector) charset,
+        byte[] encoding,
+        int predefinedEncoding,
+        byte[][]? localSubroutines,
+        byte[][]? globalSubroutines,
+        byte[]? fontMatrix = null)
+    {
+        var identity = Guid.NewGuid().ToString("N");
+        var tables = CreateCffFaceTables(identity);
+
+        // FontBBox and CharstringType, followed by a Private DICT with default width 500 and nominal width 400.
+        byte[] topDictionary = [.. Convert.FromHexString("8B8BF888F8EC058D0C06"), .. (fontMatrix ?? [])];
+        var privateDictionary = Convert.FromHexString("F88814F82415");
+        tables[CffFixtureTableTag] = CreateNamedCffTable(
+            identity,
+            programs,
+            privateDictionary,
+            localSubroutines,
+            globalSubroutines,
+            (topDictionary, (charset.Bytes, charset.PredefinedSelector, encoding, predefinedEncoding)));
+        return WrapCff(tables);
+    }
+
     /// <summary>Builds a TTC v2 whose faces have different design scales.</summary>
     /// <param name="program">The Type 2 program shared by both glyphs.</param>
     /// <param name="unitsPerEm">The second face's design units per em.</param>
@@ -147,6 +181,25 @@ internal static partial class ControlledTrueTypeFont
         byte[][]? localSubroutines = null,
         byte[][]? globalSubroutines = null,
         byte[]? topDictionary = null,
+        bool includePrivateDictionary = true) =>
+        CreateNamedCffTable(identity, programs, privateDictionary, localSubroutines, globalSubroutines, (topDictionary, null), includePrivateDictionary);
+
+    /// <summary>Assembles the CFF table and resolves its internal offsets.</summary>
+    /// <param name="identity">The face's unique identity.</param>
+    /// <param name="programs">The face's Type 2 glyph programs.</param>
+    /// <param name="privateDictionary">Optional Private DICT operators before Subrs.</param>
+    /// <param name="localSubroutines">Optional local subroutines.</param>
+    /// <param name="globalSubroutines">Optional global subroutines.</param>
+    /// <param name="metadata">Optional Top DICT metadata and glyph naming data.</param>
+    /// <param name="includePrivateDictionary">Whether to include the Top DICT Private entry.</param>
+    /// <returns>The complete CFF version-one table.</returns>
+    private static byte[] CreateNamedCffTable(
+        string identity,
+        byte[][] programs,
+        byte[]? privateDictionary,
+        byte[][]? localSubroutines,
+        byte[][]? globalSubroutines,
+        (byte[]? TopDictionary, (byte[] Charset, int CharsetSelector, byte[] Encoding, int EncodingSelector)? GlyphNames) metadata,
         bool includePrivateDictionary = true)
     {
         var charStrings = CffIndex(programs);
@@ -165,14 +218,37 @@ internal static partial class ControlledTrueTypeFont
         var strings = CffIndex([]);
         const int charStringsOperator = 17;
         const int privateOperator = 18;
-        var topMetadata = topDictionary ?? [];
+        var topMetadata = metadata.TopDictionary ?? [];
+        var (charsetBytes, _, encodingBytes, _) = metadata.GlyphNames ?? ([], 0, [], 0);
         byte[] privatePlaceholder = includePrivateDictionary ? [.. CffDictInteger(0), .. CffDictInteger(0), privateOperator] : [];
-        var placeholder = CffIndex([[.. topMetadata, .. CffDictInteger(0), charStringsOperator, .. privatePlaceholder]]);
-        var charStringsOffset = header.Length + names.Length + placeholder.Length + strings.Length + globals.Length;
+        var placeholder = MakeTop(0, 0, privatePlaceholder);
+        var charsetOffset = header.Length + names.Length + placeholder.Length + strings.Length + globals.Length;
+        var charStringsOffset = charsetOffset + charsetBytes.Length + encodingBytes.Length;
         var privateOffset = charStringsOffset + charStrings.Length;
         byte[] privateEntry = includePrivateDictionary ? [.. CffDictInteger(privateData.Length), .. CffDictInteger(privateOffset), privateOperator] : [];
-        var top = CffIndex([[.. topMetadata, .. CffDictInteger(charStringsOffset), charStringsOperator, .. privateEntry]]);
-        return [.. header, .. names, .. top, .. strings, .. globals, .. charStrings, .. privateData, .. CffIndex(localSubroutines ?? [])];
+        var top = MakeTop(charsetOffset, charStringsOffset, privateEntry);
+        return [.. header, .. names, .. top, .. strings, .. globals, .. charsetBytes, .. encodingBytes, .. charStrings, .. privateData, .. CffIndex(localSubroutines ?? [])];
+
+        byte[] MakeTop(int charsetStart, int charStringsStart, byte[] privateDictionaryEntry) =>
+            CffIndex([[.. topMetadata, .. CffGlyphNameEntries(metadata.GlyphNames, charsetStart), .. CffDictInteger(charStringsStart), charStringsOperator, .. privateDictionaryEntry]]);
+    }
+
+    /// <summary>Writes the Top DICT entries that select a custom or predefined glyph naming scheme.</summary>
+    /// <param name="glyphNames">The optional naming scheme.</param>
+    /// <param name="charsetOffset">The start of the naming payloads.</param>
+    /// <returns>The encoded Top DICT entries.</returns>
+    private static byte[] CffGlyphNameEntries((byte[] Charset, int CharsetSelector, byte[] Encoding, int EncodingSelector)? glyphNames, int charsetOffset)
+    {
+        const byte charsetOperator = 15;
+        const byte encodingOperator = 16;
+        if (glyphNames is not { } names)
+        {
+            return [];
+        }
+
+        var charset = names.Charset.Length == 0 ? names.CharsetSelector : charsetOffset;
+        var encoding = names.Encoding.Length == 0 ? names.EncodingSelector : charsetOffset + names.Charset.Length;
+        return [.. CffDictInteger(charset), charsetOperator, .. CffDictInteger(encoding), encodingOperator];
     }
 
     /// <summary>Wraps the tables in a checksum-adjusted OTTO container.</summary>
