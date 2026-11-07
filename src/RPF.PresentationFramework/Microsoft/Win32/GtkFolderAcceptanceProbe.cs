@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.ComponentModel;
 using System.IO;
 using System.Runtime.ExceptionServices;
 
@@ -9,6 +10,12 @@ namespace Microsoft.Win32;
 /// <summary>Validates an immutable selection on a separately bounded filesystem worker.</summary>
 internal sealed class GtkFolderAcceptanceProbe : IDisposable
 {
+    /// <summary>Unix error code for a missing path component.</summary>
+    private const int NoSuchFileOrDirectory = 2;
+
+    /// <summary>Unix error code for a non-directory path component.</summary>
+    private const int NotADirectory = 20;
+
     /// <summary>Protects result publication.</summary>
     private readonly Lock _gate = new();
 
@@ -139,7 +146,16 @@ internal sealed class GtkFolderAcceptanceProbe : IDisposable
                     }
                 }
 
-                selection[index] = resolve(selection[index]);
+                try
+                {
+                    selection[index] = resolve(selection[index]);
+                }
+                catch (IOException exception) when (exception.InnerException is Win32Exception { NativeErrorCode: NoSuchFileOrDirectory or NotADirectory })
+                {
+                    // The selected directory or a parent disappeared after the existence check.
+                    selection = [];
+                    break;
+                }
             }
         }
         catch (Exception exception) when (!resolvingLinks && exception is ArgumentException or NotSupportedException or PathTooLongException)
