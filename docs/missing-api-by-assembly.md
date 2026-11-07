@@ -219,6 +219,8 @@ other sorting and selection transitions remain unverified.
 GTK recent-item activation remains incomplete for paths whose URIs contain escapes: the GTK bookmark placeholder can
 produce a corrupted argument when GIO parses the expanded command. A native Linux probe also shows that embedding the
 literal URI produces a second argument when a launcher supplies the file, so that alternative is not a general fix.
+Deferring the URI placeholder to GIO avoids that corruption when the launcher supplies a file, but produces no argument
+when it does not. The native test harness distinguishes an absent argument from an explicitly empty one.
 
 `ArrayExtension` has an opt-in registered element-type factory for Native AOT. It retains the normal WPF conversion
 path by default; with the separate dynamic-code fallback switch disabled, each exact element type must be registered.

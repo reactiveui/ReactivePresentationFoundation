@@ -82,6 +82,53 @@ public sealed partial class GtkRecentLaunchTests
         await Assert.That(result.Arguments[1]).IsEqualTo("/tmp/rpf space%u");
     }
 
+    /// <summary>Distinguishes an absent file argument from one intentionally empty argument.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task DeferredRecentCommandRequiresSuppliedFile()
+    {
+        if (!OperatingSystem.IsLinux() || Environment.GetEnvironmentVariable(NativeTestVariable) != "1")
+        {
+            Skip.Test(NativeTestSkip);
+            return;
+        }
+
+        if (NativeMethods.Init(0, 0) == 0)
+        {
+            throw new InvalidOperationException("GTK could not initialize the isolated display.");
+        }
+
+        const string uri = "file:///tmp/rpf%20space%25u";
+        const int pairLength = 2;
+        const int mixedLength = 3;
+        using var harness = new RecentLaunchHarness();
+        var directNone = harness.CaptureDirectly();
+        var directEmpty = harness.CaptureDirectly(string.Empty);
+        var directPair = harness.CaptureDirectly(string.Empty, string.Empty);
+        var directMixed = harness.CaptureDirectly("x", string.Empty, "y");
+        var deferred = GtkRecentLaunchCommand.Create([harness.ScriptPath], "%u", GtkRecentLaunchSuffixMode.DeferredPlaceholder);
+        var empty = GtkRecentLaunchCommand.Create([harness.ScriptPath], string.Empty, GtkRecentLaunchSuffixMode.Literal);
+        var noFile = harness.Launch(deferred, uri);
+        var withFile = harness.Launch(deferred, uri, passFile: true);
+        var emptyArgument = harness.Launch(empty, uri);
+
+        await Assert.That(directNone.Length).IsEqualTo(0);
+        await Assert.That(directEmpty.Length).IsEqualTo(1);
+        await Assert.That(directEmpty[0]).IsEqualTo(string.Empty);
+        await Assert.That(directPair.Length).IsEqualTo(pairLength);
+        await Assert.That(directPair[0]).IsEqualTo(string.Empty);
+        await Assert.That(directPair[1]).IsEqualTo(string.Empty);
+        await Assert.That(directMixed.Length).IsEqualTo(mixedLength);
+        await Assert.That(directMixed[0]).IsEqualTo("x");
+        await Assert.That(directMixed[1]).IsEqualTo(string.Empty);
+        await Assert.That(directMixed[2]).IsEqualTo("y");
+        await Assert.That(noFile.Arguments.Length).IsEqualTo(0);
+        await Assert.That(withFile.Arguments.Length).IsEqualTo(1);
+        await Assert.That(withFile.Arguments[0]).IsEqualTo("/tmp/rpf space%u");
+        await Assert.That(emptyArgument.Arguments.Length).IsEqualTo(1);
+        await Assert.That(emptyArgument.Arguments[0]).IsEqualTo(string.Empty);
+    }
+
     /// <summary>Runs command-builder round trips while the GTK owner thread is active.</summary>
     /// <param name="harness">The isolated GTK launch harness.</param>
     /// <returns>The captured launch arguments for each command form.</returns>
