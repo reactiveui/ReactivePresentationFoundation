@@ -144,15 +144,32 @@ public sealed partial class RuntimeRegistrationGenerator
     /// <summary>Finds the object constructed by an enclosing property or collection initializer.</summary>
     /// <param name="value">The initialized value.</param>
     /// <returns>The containing construction, or null.</returns>
-    private static IObjectCreationOperation? FindInitializerOwner(IOperation value) => SkipIdentityConversions(value).Parent switch
-    {
-        ISimpleAssignmentOperation { Target: IPropertyReferenceOperation, Parent: IObjectOrCollectionInitializerOperation { Parent: IObjectCreationOperation owner } } => owner,
-        IArgumentOperation
+    private static IObjectCreationOperation? FindInitializerOwner(IOperation value) =>
+        FindInitializerConstruction(GetEnclosingInitializer(value));
+
+    /// <summary>Finds the initializer containing the constructed value.</summary>
+    /// <param name="value">The constructed value.</param>
+    /// <returns>The containing initializer, or null.</returns>
+    private static IObjectOrCollectionInitializerOperation? GetEnclosingInitializer(IOperation value) =>
+        SkipIdentityConversions(value).Parent switch
         {
-            Parent: IInvocationOperation { IsImplicit: true, TargetMethod.Name: "Add", Parent: IObjectOrCollectionInitializerOperation { Parent: IObjectCreationOperation owner } },
-        } => owner,
-        _ => null,
-    };
+            ISimpleAssignmentOperation { Target: IPropertyReferenceOperation, Parent: IObjectOrCollectionInitializerOperation assignment } => assignment,
+            IArgumentOperation { Parent: IInvocationOperation { IsImplicit: true, TargetMethod.Name: "Add", Parent: IObjectOrCollectionInitializerOperation collection } } => collection,
+            _ => null,
+        };
+
+    /// <summary>Walks member initializers to the containing object construction.</summary>
+    /// <param name="initializer">The nested initializer, if present.</param>
+    /// <returns>The object construction, if any.</returns>
+    private static IObjectCreationOperation? FindInitializerConstruction(IObjectOrCollectionInitializerOperation? initializer)
+    {
+        while (initializer?.Parent is IMemberInitializerOperation { Parent: IObjectOrCollectionInitializerOperation outer })
+        {
+            initializer = outer;
+        }
+
+        return initializer?.Parent as IObjectCreationOperation;
+    }
 
     /// <summary>Skips implicit identity and reference conversions around a constructed value.</summary>
     /// <param name="operation">The constructed value.</param>
@@ -160,13 +177,22 @@ public sealed partial class RuntimeRegistrationGenerator
     private static IOperation SkipIdentityConversions(IOperation operation)
     {
         while (operation.Parent is IConversionOperation { IsImplicit: true } conversion &&
-            (conversion.Conversion.IsIdentity || conversion.Conversion.IsReference))
+            IsSupportedInitializerConversion(operation, conversion))
         {
             operation = conversion;
         }
 
         return operation;
     }
+
+    /// <summary>Accepts identity-preserving conversions, including target-typed object creation.</summary>
+    /// <param name="operand">The constructed value.</param>
+    /// <param name="conversion">The implicit conversion around it.</param>
+    /// <returns>Whether the conversion preserves the constructed runtime type.</returns>
+    private static bool IsSupportedInitializerConversion(IOperation operand, IConversionOperation conversion) =>
+        conversion.Conversion.IsIdentity || conversion.Conversion.IsReference ||
+        (operand is IObjectCreationOperation { Syntax: ImplicitObjectCreationExpressionSyntax } && !conversion.Conversion.IsUserDefined &&
+            SymbolEqualityComparer.Default.Equals(operand.Type, conversion.Type));
 
     /// <summary>Finds an exact BCL dictionary passed to a default-schema reader constructor.</summary>
     /// <param name="syntax">The candidate reader construction.</param>

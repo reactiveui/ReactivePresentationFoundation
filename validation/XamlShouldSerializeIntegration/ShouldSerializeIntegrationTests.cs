@@ -119,6 +119,24 @@ public sealed class ShouldSerializeIntegrationTests
         await Assert.That(foundValue).IsTrue();
     }
 
+    /// <summary>Both registrations follow an existing collection member initializer.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task ExistingCollectionMemberUsesGeneratedRegistrations()
+    {
+        using var reader = new XamlObjectReader(new ExistingCollectionOwner
+        {
+            Items = { new() { [1] = "existing-collection" } },
+        });
+        var foundValue = false;
+        while (reader.Read())
+        {
+            foundValue |= reader.NodeType == XamlNodeType.Value && Equals(reader.Value, "existing-collection");
+        }
+
+        await Assert.That(foundValue).IsTrue();
+    }
+
     /// <summary>A plain CLR member with a serialization hook.</summary>
     public sealed class OrdinaryOwner
     {
@@ -184,6 +202,13 @@ public sealed class ShouldSerializeIntegrationTests
     {
         /// <summary>Gets or sets the nested dictionary.</summary>
         public object Map { get; set; } = new();
+    }
+
+    /// <summary>A root with an existing collection property.</summary>
+    public sealed class ExistingCollectionOwner
+    {
+        /// <summary>Gets the collection initialized by the caller.</summary>
+        public List<Dictionary<uint, string>> Items { get; } = [];
     }
 
     /// <summary>A dependency-property member with a WPF serialization hook.</summary>

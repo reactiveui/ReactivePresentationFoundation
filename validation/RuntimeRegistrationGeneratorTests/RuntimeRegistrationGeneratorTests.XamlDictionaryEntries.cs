@@ -228,6 +228,33 @@ public sealed partial class RuntimeRegistrationGeneratorTests
         await Assert.That(result.Source.Contains(LongEntry, StringComparison.Ordinal)).IsFalse();
     }
 
+    /// <summary>Recognizes dictionaries added to an existing collection member.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task DictionaryInExistingCollectionMemberIsRegistered()
+    {
+        var result = Generate(
+            """
+            using System.Collections.Generic;
+            using System.Xaml;
+            public class Root { public List<object> Items { get; } = new(); }
+            public class Consumer
+            {
+                public void Build(XamlSchemaContext schema)
+                {
+                    _ = new XamlObjectReader(new Root { Items = { new Dictionary<string, int>() } });
+                    var root = new Root { Items = { new Dictionary<short, int>() } };
+                    _ = new XamlObjectReader(root);
+                    _ = new XamlObjectReader(new Root { Items = { new Dictionary<long, int>() } }, schema);
+                }
+            }
+            """, contractSource: DictionaryEntryContracts);
+        await Assert.That(result.Errors).IsEqualTo(string.Empty);
+        await Assert.That(result.Source.Contains(StringEntry, StringComparison.Ordinal)).IsTrue();
+        await Assert.That(result.Source.Contains("KeyValuePair<short, int>", StringComparison.Ordinal)).IsTrue();
+        await Assert.That(result.Source.Contains(LongEntry, StringComparison.Ordinal)).IsFalse();
+    }
+
     /// <summary>Inaccessible generic arguments request explicit registration instead of emitting invalid source.</summary>
     /// <returns>The assertion task.</returns>
     [Test]

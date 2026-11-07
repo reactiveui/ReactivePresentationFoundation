@@ -459,7 +459,7 @@ These tests use simulated chooser callbacks and do not verify native GTK event o
 
 XAML serialization-method lookup has an opt-in registered-only path for public and nonpublic methods; see
 [the focused fixture](../validation/XamlShouldSerializeAot/README.md). Direct and stable-local default-schema reader
-roots and their property and collection initializer chains receive limited generated registrations; other cases need manual registration. This does not establish complete XAML or
+roots and their property and collection initializer chains, including existing collection members, receive limited generated registrations; other cases need manual registration. This does not establish complete XAML or
 folder-dialog Native AOT support.
 Dictionary-entry metadata generation also recognizes stable local default-schema reader roots and dictionaries in
 their property and collection initializer chains; other runtime-selected and nested dictionaries still need explicit registration.

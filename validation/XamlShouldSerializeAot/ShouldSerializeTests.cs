@@ -103,6 +103,16 @@ public sealed class ShouldSerializeTests
         await Assert.That(XamlShouldSerializeRegistry.GetMethod(typeof(KeyValuePair<long, string>), SerializeKey, flags, Type.EmptyTypes)).IsNull();
     }
 
+    /// <summary>Existing collection member initializers register nested entry metadata.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task ExistingCollectionMemberEntriesAreRegistered()
+    {
+        _ = new System.Xaml.XamlObjectReader(new ExistingCollectionOwner { Items = { new() } });
+        const BindingFlags flags = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static;
+        await Assert.That(XamlShouldSerializeRegistry.GetMethod(typeof(KeyValuePair<uint, string>), SerializeKey, flags, Type.EmptyTypes)).IsNull();
+    }
+
     /// <summary>Provides both instance and attached serialization methods.</summary>
     public sealed class Owner
     {
@@ -182,5 +192,12 @@ public sealed class ShouldSerializeTests
         /// <summary>Checks whether the map is available.</summary>
         /// <returns>The serialization decision.</returns>
         public bool ShouldSerializeMap() => Map is not null;
+    }
+
+    /// <summary>A root with an existing collection property.</summary>
+    public sealed class ExistingCollectionOwner
+    {
+        /// <summary>Gets the collection initialized by the caller.</summary>
+        public List<Dictionary<uint, string>> Items { get; } = [];
     }
 }
