@@ -1,0 +1,296 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+
+using System.ComponentModel;
+using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
+
+namespace System.Windows.Media;
+
+/// <summary>Represents a physical font face and its glyph metrics.</summary>
+/// <remarks>
+/// The current implementation supports standalone SFNT fonts with Unicode cmap format 4 or 12.
+/// Font collections, style simulations, additional font sources and other WPF members remain incomplete.
+/// </remarks>
+[SuppressMessage("Design", "RCS1225:Make class sealed", Justification = "WPF exposes GlyphTypeface as a nonsealed class.")]
+public class GlyphTypeface : ISupportInitialize
+{
+    /// <summary>The state while initialization properties may be set.</summary>
+    private const int Initializing = 1;
+
+    /// <summary>The state after successful initialization.</summary>
+    private const int Initialized = 2;
+
+    /// <summary>The initialization state.</summary>
+    private int _state;
+
+    /// <summary>The original font URI, including any face fragment.</summary>
+    private Uri? _fontUri;
+
+    /// <summary>The requested style simulation.</summary>
+    private StyleSimulations _styleSimulations;
+
+    /// <summary>The validated font snapshot.</summary>
+    private OpenTypeFontData? _font;
+
+    /// <summary>The original font source used to reopen the stream.</summary>
+    private OpenTypeFontSource? _source;
+
+    /// <summary>The cached nominal character map.</summary>
+    private IDictionary<int, ushort>? _characterMap;
+
+    /// <summary>Initializes a new instance of the <see cref="GlyphTypeface"/> class.</summary>
+    public GlyphTypeface()
+    {
+    }
+
+    /// <summary>Initializes a new instance of the <see cref="GlyphTypeface"/> class from a font URI.</summary>
+    /// <param name="typefaceSource">The absolute font URI.</param>
+    public GlyphTypeface(Uri typefaceSource)
+        : this(typefaceSource, StyleSimulations.None)
+    {
+    }
+
+    /// <summary>Initializes a new instance of the <see cref="GlyphTypeface"/> class from a font URI and simulation flags.</summary>
+    /// <param name="typefaceSource">The absolute font URI.</param>
+    /// <param name="styleSimulations">The requested simulation flags.</param>
+    public GlyphTypeface(Uri typefaceSource, StyleSimulations styleSimulations) => Initialize(typefaceSource, styleSimulations);
+
+    /// <summary>Gets or sets the original font URI.</summary>
+    public Uri FontUri
+    {
+        get
+        {
+            CheckInitialized();
+            return _fontUri!;
+        }
+
+        set
+        {
+            CheckInitializing();
+            ArgumentNullException.ThrowIfNull(value);
+            if (!value.IsAbsoluteUri)
+            {
+                throw new ArgumentException("URI must be absolute.", nameof(value));
+            }
+
+            _fontUri = value;
+        }
+    }
+
+    /// <summary>Gets or sets the font style simulations.</summary>
+    public StyleSimulations StyleSimulations
+    {
+        get
+        {
+            CheckInitialized();
+            return _styleSimulations;
+        }
+
+        set
+        {
+            CheckInitializing();
+            _styleSimulations = value;
+        }
+    }
+
+    /// <summary>Gets the number of glyphs in the face.</summary>
+    public int GlyphCount => Font.Metrics.GlyphCount;
+
+    /// <summary>Gets the nominal Unicode-to-glyph mapping.</summary>
+    public IDictionary<int, ushort> CharacterToGlyphMap
+    {
+        get
+        {
+            CheckInitialized();
+            return _characterMap!;
+        }
+    }
+
+    /// <summary>Gets the normalized horizontal advance of each glyph.</summary>
+    public IDictionary<ushort, double> AdvanceWidths => new GlyphMetricDictionary((ushort)GlyphCount, GetAdvanceWidth);
+
+    /// <summary>Gets the normalized left side bearing of each glyph.</summary>
+    public IDictionary<ushort, double> LeftSideBearings => new GlyphMetricDictionary((ushort)GlyphCount, GetLeftSideBearing);
+
+    /// <summary>Gets the initialized font snapshot.</summary>
+    private OpenTypeFontData Font
+    {
+        get
+        {
+            CheckInitialized();
+            return _font!;
+        }
+    }
+
+    /// <summary>Opens a read-only stream over the font data.</summary>
+    /// <returns>An independent font stream positioned at its beginning.</returns>
+    public Stream GetFontStream()
+    {
+        CheckInitialized();
+        return _source!.OpenRead();
+    }
+
+    /// <inheritdoc />
+    [SuppressMessage("Naming", "CA1725:Parameter names should match base declaration", Justification = "WPF exposes this override parameter as o for named-argument compatibility.")]
+    [SuppressMessage("Naming", "SST1318", Justification = "WPF exposes this override parameter as o for named-argument compatibility.")]
+    public override bool Equals(object? o)
+    {
+        CheckInitialized();
+        return o is GlyphTypeface other && StyleSimulations == other.StyleSimulations && _fontUri == other._fontUri;
+    }
+
+    /// <inheritdoc />
+    [SuppressMessage("Usage", "SST1482", Justification = "WPF hashes the URI and simulation after initialization, when both properties are immutable.")]
+    public override int GetHashCode()
+    {
+        return FontUri.GetHashCode() ^ (int)StyleSimulations;
+    }
+
+    /// <inheritdoc />
+    void ISupportInitialize.BeginInit()
+    {
+        if (_state == Initialized)
+        {
+            throw new InvalidOperationException("The object is already initialized and cannot be initialized again.");
+        }
+
+        if (_state == Initializing)
+        {
+            throw new InvalidOperationException("The object is already being initialized.");
+        }
+
+        _state = Initializing;
+    }
+
+    /// <inheritdoc />
+    void ISupportInitialize.EndInit()
+    {
+        CheckInitializing();
+        Initialize(_fontUri!, _styleSimulations);
+    }
+
+    /// <summary>Removes an optional zero face index from the source URI.</summary>
+    /// <param name="fontUri">The original font URI.</param>
+    /// <returns>The fragment-free font URI.</returns>
+    private static Uri GetFontSourceUri(Uri fontUri)
+    {
+        var fragment = fontUri.Fragment;
+        if (fragment.Length == 0)
+        {
+            return fontUri;
+        }
+
+        var indexText = fragment.AsSpan(1);
+        var faceIndex = 0;
+        if (!indexText.IsEmpty && !int.TryParse(indexText, NumberStyles.None, CultureInfo.InvariantCulture, out faceIndex))
+        {
+            throw new ArgumentException("Font face index must be greater than or equal to zero.", nameof(fontUri));
+        }
+
+        if (faceIndex != 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(faceIndex));
+        }
+
+        return new(fontUri.GetComponents(UriComponents.AbsoluteUri & ~UriComponents.Fragment, UriFormat.UriEscaped), UriKind.Absolute);
+    }
+
+    /// <summary>Checks a glyph index using WPF's parameter name and error message.</summary>
+    /// <param name="glyphIndex">The requested glyph index.</param>
+    /// <param name="count">The face glyph count.</param>
+    [SuppressMessage("Usage", "PSH1409", Justification = "WPF requires the glyph-specific error message and parameter name.")]
+    private static void CheckGlyphIndex(ushort glyphIndex, int count)
+    {
+        if (glyphIndex < count)
+        {
+            return;
+        }
+
+        throw new ArgumentOutOfRangeException(nameof(glyphIndex), $"'{glyphIndex}' glyph index is not valid for the specified font.");
+    }
+
+    /// <summary>Initializes the supported standalone face.</summary>
+    /// <param name="typefaceSource">The absolute original URI.</param>
+    /// <param name="styleSimulations">The requested simulation flags.</param>
+    private void Initialize(Uri typefaceSource, StyleSimulations styleSimulations)
+    {
+        ArgumentNullException.ThrowIfNull(typefaceSource);
+        if (!typefaceSource.IsAbsoluteUri)
+        {
+            throw new ArgumentException("URI must be absolute.", nameof(typefaceSource));
+        }
+
+        var source = GetFontSourceUri(typefaceSource);
+        if (styleSimulations is < StyleSimulations.None or > StyleSimulations.BoldItalicSimulation)
+        {
+            throw new InvalidEnumArgumentException(nameof(styleSimulations), (int)styleSimulations, typeof(StyleSimulations));
+        }
+
+        if (styleSimulations != StyleSimulations.None)
+        {
+            throw new NotSupportedException("Font style simulations are not yet supported.");
+        }
+
+        var fontSource = new OpenTypeFontSource(source, Array.MaxLength);
+        OpenTypeFontData font;
+        try
+        {
+            font = fontSource.Load();
+        }
+        catch (InvalidDataException)
+        {
+            throw new FileFormatException(typefaceSource);
+        }
+
+        _fontUri = typefaceSource;
+        _styleSimulations = styleSimulations;
+        _font = font;
+        _source = fontSource;
+        _characterMap = new OpenTypeFontCharacterMap(font.Metrics);
+        _state = Initialized;
+    }
+
+    /// <summary>Gets a normalized advance width for a glyph.</summary>
+    /// <param name="glyphIndex">The glyph index.</param>
+    /// <returns>The advance in em units.</returns>
+    private double GetAdvanceWidth(ushort glyphIndex)
+    {
+        var metrics = Font.Metrics;
+        CheckGlyphIndex(glyphIndex, metrics.GlyphCount);
+        return (double)metrics.GetAdvanceWidth(glyphIndex) / metrics.UnitsPerEm;
+    }
+
+    /// <summary>Gets a normalized left side bearing for a glyph.</summary>
+    /// <param name="glyphIndex">The glyph index.</param>
+    /// <returns>The bearing in em units.</returns>
+    private double GetLeftSideBearing(ushort glyphIndex)
+    {
+        var metrics = Font.Metrics;
+        CheckGlyphIndex(glyphIndex, metrics.GlyphCount);
+        return (double)metrics.GetLeftSideBearing(glyphIndex) / metrics.UnitsPerEm;
+    }
+
+    /// <summary>Requires a completed initialization.</summary>
+    private void CheckInitialized()
+    {
+        if (_state == Initialized)
+        {
+            return;
+        }
+
+        throw new InvalidOperationException("The operation fails because the object is not fully initialized.");
+    }
+
+    /// <summary>Requires an active initialization.</summary>
+    private void CheckInitializing()
+    {
+        if (_state == Initializing)
+        {
+            return;
+        }
+
+        throw new InvalidOperationException("The object is not being initialized.");
+    }
+}

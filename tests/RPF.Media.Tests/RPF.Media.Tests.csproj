@@ -3,6 +3,10 @@
   <PropertyGroup><OutputType>Exe</OutputType><IsPackable>false</IsPackable></PropertyGroup>
   <ItemGroup>
     <None Include="../../validation/IccMatrixProfile/Genuine/*.icc" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <Compile Include="../../validation/GlyphTypefaceOracle/GlyphTypefaceContractTests.cs" Link="GlyphTypefaceContractTests.cs" />
+    <Compile Include="../../validation/GlyphTypefaceOracle/GlyphTypefaceFragmentContractTests.cs" Link="GlyphTypefaceFragmentContractTests.cs" />
+    <Compile Include="../../validation/OpenTypeGeometryOracle/Fixtures/ControlledTrueTypeFont*.cs" Link="%(Filename)%(Extension)" />
+    <Compile Include="../../validation/OpenTypeGeometryOracle/Genuine/FixtureFileLifetime.cs" Link="FixtureFileLifetime.cs" />
     <ProjectReference Include="../../src/RPF.PresentationFramework/RPF.PresentationFramework.csproj" />
     <PackageReference Include="TUnit" />
     <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />

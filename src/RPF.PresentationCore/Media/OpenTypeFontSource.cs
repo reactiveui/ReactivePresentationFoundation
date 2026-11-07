@@ -90,10 +90,7 @@ internal sealed class OpenTypeFontSource
     /// <exception cref="NotSupportedException">The scheme, container or Unicode cmap is unsupported.</exception>
     internal OpenTypeFontData Load()
     {
-        if (!XpsLoadingContext.IsUriAllowedAgainstPackage(_xpsPackageOrigin, SourceUri))
-        {
-            throw new FileFormatException("The font URI references a resource outside the originating XPS package.");
-        }
+        ValidateOrigin();
 
         if (SourceUri.IsFile)
         {
@@ -109,9 +106,70 @@ internal sealed class OpenTypeFontSource
         return LoadPackagePart();
     }
 
+    /// <summary>Opens the current font source without reusing a previously loaded snapshot.</summary>
+    /// <returns>A caller-owned read-only stream over the current source bytes.</returns>
+    /// <exception cref="FileFormatException">The source escapes the captured XPS package.</exception>
+    /// <exception cref="FileNotFoundException">The package or part is not registered.</exception>
+    /// <exception cref="InvalidDataException">An obfuscated part exceeds the input budget.</exception>
+    /// <exception cref="NotSupportedException">The source URI scheme is not supported.</exception>
+    internal Stream OpenRead()
+    {
+        ValidateOrigin();
+        if (SourceUri.IsFile)
+        {
+            return File.OpenRead(SourceUri.LocalPath);
+        }
+
+        if (!string.Equals(SourceUri.Scheme, PackUriHelper.UriSchemePack, StringComparison.OrdinalIgnoreCase))
+        {
+            throw new NotSupportedException("Font sources support only filesystem URIs and PackageStore-backed pack part URIs.");
+        }
+
+        var part = GetPackagePart();
+        var obfuscated = string.Equals(part.ContentType, ObfuscatedContentType, StringComparison.Ordinal);
+        var stream = part.GetStream(FileMode.Open, FileAccess.Read);
+        if (!obfuscated)
+        {
+            return stream;
+        }
+
+        using (stream)
+        {
+            var bytes = ReadBoundedBytes(stream, _maximumBytes);
+            Deobfuscate(bytes);
+            return new MemoryStream(bytes, writable: false);
+        }
+    }
+
+    /// <summary>Checks the captured XPS package boundary before opening a source.</summary>
+    private void ValidateOrigin()
+    {
+        if (XpsLoadingContext.IsUriAllowedAgainstPackage(_xpsPackageOrigin, SourceUri))
+        {
+            return;
+        }
+
+        throw new FileFormatException("The font URI references a resource outside the originating XPS package.");
+    }
+
     /// <summary>Loads an existing part while preserving ownership of its package.</summary>
     /// <returns>The decoded and validated font snapshot.</returns>
     private OpenTypeFontData LoadPackagePart()
+    {
+        var part = GetPackagePart();
+        using var stream = part.GetStream(FileMode.Open, FileAccess.Read);
+        var bytes = ReadBoundedBytes(stream, _maximumBytes);
+        if (string.Equals(part.ContentType, ObfuscatedContentType, StringComparison.Ordinal))
+        {
+            Deobfuscate(bytes);
+        }
+
+        return CreateSnapshot(bytes);
+    }
+
+    /// <summary>Resolves the stored font part without taking ownership of its package.</summary>
+    /// <returns>The existing font part.</returns>
+    private PackagePart GetPackagePart()
     {
         var package = PackageStore.GetPackage(PackUriHelper.GetPackageUri(SourceUri))
             ?? throw new FileNotFoundException("The font package is not registered in PackageStore.", SourceUri.AbsoluteUri);
@@ -122,15 +180,7 @@ internal sealed class OpenTypeFontSource
             throw new FileNotFoundException("The font package part does not exist.", SourceUri.AbsoluteUri);
         }
 
-        var part = package.GetPart(partUri);
-        using var stream = part.GetStream(FileMode.Open, FileAccess.Read);
-        var bytes = ReadBoundedBytes(stream, _maximumBytes);
-        if (string.Equals(part.ContentType, ObfuscatedContentType, StringComparison.Ordinal))
-        {
-            Deobfuscate(bytes);
-        }
-
-        return CreateSnapshot(bytes);
+        return package.GetPart(partUri);
     }
 
     /// <summary>Applies the XPS canonical GUID key to the leading font bytes.</summary>

@@ -1,0 +1,95 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+
+using System.ComponentModel;
+using RPF.FontOracle;
+
+namespace RPF.Media.Tests;
+
+/// <summary>Checks the explicitly incomplete boundaries of glyph typeface support.</summary>
+public sealed class GlyphTypefacePartialTests
+{
+    /// <summary>Unimplemented style simulations fail clearly instead of returning unmodified metrics.</summary>
+    /// <param name="style">A valid WPF simulation that is not yet implemented.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(StyleSimulations.BoldSimulation)]
+    [Arguments(StyleSimulations.ItalicSimulation)]
+    [Arguments(StyleSimulations.BoldItalicSimulation)]
+    public async Task StyleSimulationsAreExplicitlyUnsupported(StyleSimulations style)
+    {
+        var fixture = new GlyphTypefaceContractTests.FontFixture();
+        await Assert.That(() => new GlyphTypeface(fixture.Uri, style)).ThrowsExactly<NotSupportedException>();
+
+        var face = new GlyphTypeface();
+        var initialization = (ISupportInitialize)face;
+        initialization.BeginInit();
+        face.FontUri = fixture.Uri;
+        face.StyleSimulations = style;
+        await Assert.That(initialization.EndInit).ThrowsExactly<NotSupportedException>();
+        face.StyleSimulations = StyleSimulations.None;
+        initialization.EndInit();
+        await Assert.That(face.GlyphCount).IsEqualTo(ControlledTrueTypeFont.GlyphCount);
+    }
+
+    /// <summary>A zero face fragment preserves the original URI while opening the standalone face.</summary>
+    /// <param name="fragment">A native-supported zero face index.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments("#")]
+    [Arguments("#0")]
+    [Arguments("#000")]
+    public async Task ZeroFaceFragmentUsesTheStandaloneFont(string fragment)
+    {
+        var fixture = new GlyphTypefaceContractTests.FontFixture();
+        var fontUri = new Uri($"{fixture.Uri.AbsoluteUri}{fragment}");
+        var face = new GlyphTypeface(fontUri);
+        await Assert.That(face.FontUri).IsEqualTo(fontUri);
+        await Assert.That(face.GlyphCount).IsEqualTo(ControlledTrueTypeFont.GlyphCount);
+        await Assert.That(face.Equals(new GlyphTypeface(fixture.Uri))).IsTrue();
+    }
+
+    /// <summary>Concurrent first access returns the same initialized character map to every caller.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ConcurrentFirstAccessReturnsOneCharacterMap()
+    {
+        const int readerCount = 32;
+        const int timeoutSeconds = 30;
+        var fixture = new GlyphTypefaceContractTests.FontFixture();
+        var face = new GlyphTypeface(fixture.Uri);
+        var ready = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var start = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var readers = new Task<IDictionary<int, ushort>>[readerCount];
+        var started = 0;
+        for (var index = 0; index < readers.Length; index++)
+        {
+            readers[index] = Task.Run(async () =>
+            {
+                if (Interlocked.Increment(ref started) == readerCount)
+                {
+                    ready.SetResult();
+                }
+
+                await start.Task;
+                return face.CharacterToGlyphMap;
+            });
+        }
+
+        try
+        {
+            await ready.Task.WaitAsync(TimeSpan.FromSeconds(timeoutSeconds));
+        }
+        finally
+        {
+            _ = start.TrySetResult();
+        }
+
+        var maps = await Task.WhenAll(readers);
+        foreach (var map in maps)
+        {
+            await Assert.That(ReferenceEquals(map, maps[0])).IsTrue();
+        }
+    }
+}
