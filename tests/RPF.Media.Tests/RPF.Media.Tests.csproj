@@ -11,6 +11,7 @@
     <Compile Include="../../validation/GlyphTypefaceOracle/GlyphTypefaceCffFontMatrixContractTests.cs" Link="GlyphTypefaceCffFontMatrixContractTests.cs" />
     <Compile Include="../../validation/GlyphTypefaceOracle/GlyphTypefaceCffHighDesignUnitsContractTests.cs" Link="GlyphTypefaceCffHighDesignUnitsContractTests.cs" />
     <Compile Include="../../validation/GlyphTypefaceOracle/GlyphTypefaceCffCollectionContractTests.cs" Link="GlyphTypefaceCffCollectionContractTests.cs" />
+    <Compile Include="../../validation/GlyphTypefaceOracle/GlyphTypefaceCffCidContractTests.cs" Link="GlyphTypefaceCffCidContractTests.cs" />
     <Compile Include="../../validation/GlyphTypefaceOracle/GlyphTypefaceCffMalformedContractTests.cs" Link="GlyphTypefaceCffMalformedContractTests.cs" />
     <Compile Include="../../validation/GlyphTypefaceOracle/GlyphTypefaceCffMaskContractTests.cs" Link="GlyphTypefaceCffMaskContractTests.cs" />
     <Compile Include="../../validation/GlyphTypefaceOracle/GlyphTypefaceCffSubroutineContractTests.cs" Link="GlyphTypefaceCffSubroutineContractTests.cs" />

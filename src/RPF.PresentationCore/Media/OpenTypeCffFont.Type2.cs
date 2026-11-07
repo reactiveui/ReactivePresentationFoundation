@@ -231,7 +231,7 @@ internal sealed partial class OpenTypeCffFont
         Span<double> operands = stackalloc double[MaximumOperands];
         Span<double> transientValues = stackalloc double[TransientSlotCount];
         transientValues.Clear();
-        var decoder = new Decoder(this, operands, transientValues, context, fixedScale);
+        var decoder = new Decoder(this, GetGlyphDictionary(glyphId), operands, transientValues, context, fixedScale);
         try
         {
             _ = decoder.Execute(_charStrings.Get(_data.Span, glyphId), 0);
@@ -261,11 +261,12 @@ internal sealed partial class OpenTypeCffFont
 
     /// <summary>Executes a Type 2 charstring without hinting and accumulates its control bounds.</summary>
     /// <param name="font">The immutable CFF table and its validated indexes.</param>
+    /// <param name="dictionary">The private settings and local subroutines selected for this glyph.</param>
     /// <param name="stack">The Type 2 operand stack.</param>
     /// <param name="transientValues">The transient storage shared by the glyph and its subroutines.</param>
     /// <param name="context">The optional geometry writer.</param>
     /// <param name="fixedScale">The single-precision rendering scale for 16.16 coordinates.</param>
-    private ref struct Decoder(OpenTypeCffFont font, Span<double> stack, Span<double> transientValues, StreamGeometryContext? context, float fixedScale)
+    private ref struct Decoder(OpenTypeCffFont font, GlyphDictionary dictionary, Span<double> stack, Span<double> transientValues, StreamGeometryContext? context, float fixedScale)
     {
         /// <summary>The Type 2 limit on nested subroutine calls.</summary>
         private const int MaximumSubroutineDepth = 10;
@@ -343,10 +344,10 @@ internal sealed partial class OpenTypeCffFont
         private bool _readWidth;
 
         /// <summary>The glyph's unrounded advance width.</summary>
-        private double _advance = font._defaultWidth;
+        private double _advance = dictionary.Private.DefaultWidth;
 
         /// <summary>The random sequence state shared by the glyph, its subroutines and its components.</summary>
-        private uint _randomState = font._initialRandomSeed;
+        private uint _randomState = dictionary.Private.InitialRandomSeed;
 
         /// <summary>The root endchar request, retained while both components execute.</summary>
         private CompositeEndChar? _composite;
@@ -553,7 +554,7 @@ internal sealed partial class OpenTypeCffFont
         {
             if (operation is Type2Operator.CallLocal or Type2Operator.CallGlobal)
             {
-                var subroutines = operation == Type2Operator.CallGlobal ? font._globalSubroutines : font._localSubroutines;
+                var subroutines = operation == Type2Operator.CallGlobal ? font._globalSubroutines : dictionary.LocalSubroutines;
                 return CallSubroutine(subroutines, depth);
             }
 
@@ -837,7 +838,7 @@ internal sealed partial class OpenTypeCffFont
                 return 0;
             }
 
-            _advance = WrapFixedSum(font._nominalWidth + _stack[0]);
+            _advance = WrapFixedSum(dictionary.Private.NominalWidth + _stack[0]);
             return 1;
         }
 
@@ -915,7 +916,7 @@ internal sealed partial class OpenTypeCffFont
             if (_count is compositeOperands or explicitCompositeOperands)
             {
                 // A move may precede the composite, but a drawn segment or nested endchar invalidates the glyph.
-                RequireGlyphData(_segments == 0 && !_composite.HasValue, "Invalid CFF endchar composite outline.");
+                RequireGlyphData(font._cidDictionaries is null && _segments == 0 && !_composite.HasValue, "Invalid CFF endchar composite outline.");
                 var args = _stack.Slice(_count - compositeOperands, compositeOperands);
                 _composite = new(args[Control2X], args[Control2Y], new(args[0], args[1]));
                 return;
@@ -934,7 +935,7 @@ internal sealed partial class OpenTypeCffFont
             _transientValues.Clear();
             _stems = 0;
             _readWidth = false;
-            _advance = font._defaultWidth;
+            _advance = dictionary.Private.DefaultWidth;
             _startedContour = false;
             _current = origin;
             _ = Execute(font._charStrings.Get(font._data.Span, glyphId), 0);
