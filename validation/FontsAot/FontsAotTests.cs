@@ -68,6 +68,11 @@ public sealed class FontsAotTests
             await Assert.That(Fonts.GetFontFamilies(uri).Count).IsEqualTo(1);
             await Assert.That(Fonts.GetTypefaces(uri).Count).IsEqualTo(1);
             var face = new GlyphTypeface(uri);
+            var mapped = new FontFamily();
+            mapped.FamilyMaps.Add(new() { Target = familyEnumerator.Current.Source });
+            var mappedTypeface = new Typeface(mapped, face.Style, face.Weight, face.Stretch);
+            await Assert.That(mappedTypeface.TryGetGlyphTypeface(out var mappedFace)).IsTrue();
+            await Assert.That(mappedFace.FontUri).IsEqualTo(uri);
             var run = new GlyphRun(1);
             var initialization = (ISupportInitialize)run;
             initialization.BeginInit();

@@ -30,6 +30,9 @@ public class Typeface
     /// <summary>The lazily resolved physical face, when supported.</summary>
     private GlyphTypeface _physicalFace;
 
+    /// <summary>Whether resolution selected composite metrics rather than a physical face.</summary>
+    private bool _resolvedComposite;
+
     /// <summary>Initializes a new instance of the <see cref = "Typeface"/> class.</summary>
     /// <param name = "typefaceName">The typefaceName value.</param>
     public Typeface(string typefaceName)
@@ -76,10 +79,10 @@ public class Typeface
     public FontStretch Stretch { get; }
 
     /// <summary>Gets whether bold is algorithmically simulated.</summary>
-    public bool IsBoldSimulated => FontFamily.Source is not null && (GetPhysicalFace().StyleSimulations & StyleSimulations.BoldSimulation) != 0;
+    public bool IsBoldSimulated => TryGetGlyphTypeface(out var face) && (face.StyleSimulations & StyleSimulations.BoldSimulation) != 0;
 
     /// <summary>Gets whether oblique is algorithmically simulated.</summary>
-    public bool IsObliqueSimulated => FontFamily.Source is not null && (GetPhysicalFace().StyleSimulations & StyleSimulations.ItalicSimulation) != 0;
+    public bool IsObliqueSimulated => TryGetGlyphTypeface(out var face) && (face.StyleSimulations & StyleSimulations.ItalicSimulation) != 0;
 
     /// <summary>Gets the capital-letter height relative to em size.</summary>
     public double CapsHeight => GetPhysicalFace().CapsHeight;
@@ -122,17 +125,38 @@ public class Typeface
     }
 
     /// <summary>Attempts to obtain the physical glyph typeface.</summary>
-    /// <param name="glyphTypeface">The resolved glyph typeface, or null for a composite family.</param>
+    /// <param name="glyphTypeface">The resolved glyph typeface, or null for composite metrics.</param>
     /// <returns>Whether a physical glyph typeface was resolved.</returns>
     public bool TryGetGlyphTypeface(out GlyphTypeface glyphTypeface)
     {
-        if (FontFamily.Source is null)
+        if (_physicalFace is not null)
+        {
+            glyphTypeface = _physicalFace;
+            return true;
+        }
+
+        if (_resolvedComposite)
         {
             glyphTypeface = null;
             return false;
         }
 
-        glyphTypeface = GetPhysicalFace();
+        var sourceFamily = FontFamily;
+        if (sourceFamily.Source is null && !sourceFamily.TryGetSimpleMappedFamily(out sourceFamily))
+        {
+            _resolvedComposite = true;
+            glyphTypeface = null;
+            return false;
+        }
+
+        var face = Fonts.ResolvePhysicalFamilyFace(sourceFamily.Source, sourceFamily.BaseUri);
+        if (face.Style != Style || face.Weight != Weight || face.Stretch != Stretch)
+        {
+            throw new NotSupportedException("Typeface matching and simulations are not yet supported.");
+        }
+
+        _physicalFace = face;
+        glyphTypeface = face;
         return true;
     }
 
@@ -169,23 +193,8 @@ public class Typeface
     /// <returns>The physical face.</returns>
     private GlyphTypeface GetPhysicalFace()
     {
-        if (_physicalFace is not null)
-        {
-            return _physicalFace;
-        }
-
-        if (FontFamily.Source is null)
-        {
-            throw new NotSupportedException("Composite typeface metrics are not yet supported.");
-        }
-
-        var face = Fonts.ResolvePhysicalFamilyFace(FontFamily.Source, FontFamily.BaseUri);
-        if (face.Style != Style || face.Weight != Weight || face.Stretch != Stretch)
-        {
-            throw new NotSupportedException("Typeface matching and simulations are not yet supported.");
-        }
-
-        _physicalFace = face;
-        return face;
+        return TryGetGlyphTypeface(out var face)
+            ? face
+            : throw new NotSupportedException("Composite typeface metrics are not yet supported.");
     }
 }

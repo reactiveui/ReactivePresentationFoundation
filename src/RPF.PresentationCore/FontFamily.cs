@@ -32,7 +32,7 @@ public class FontFamily
     private readonly LanguageSpecificStringDictionary _familyNames;
 
     /// <summary>The mutable typefaces of an anonymous family.</summary>
-    private readonly FamilyTypefaceCollection _familyTypefaces;
+    private FamilyTypefaceCollection _familyTypefaces;
 
     /// <summary>The resolved names of a supported physical family.</summary>
     private Dictionary<XmlLanguage, string> _physicalNames;
@@ -51,7 +51,6 @@ public class FontFamily
     {
         _familyMaps = new(new object());
         _familyNames = new(new Dictionary<XmlLanguage, string>());
-        _familyTypefaces = new();
     }
 
     /// <summary>Initializes a new instance of the <see cref = "FontFamily"/> class.</summary>
@@ -145,7 +144,10 @@ public class FontFamily
 
     /// <summary>Gets the family typeface definitions.</summary>
     [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Content)]
-    public FamilyTypefaceCollection FamilyTypefaces => _familyTypefaces ?? new FamilyTypefaceCollection(GetTypefaces());
+    [SuppressMessage("Style", "SST2015", Justification = "WPF lazily materializes anonymous family typeface definitions.")]
+    public FamilyTypefaceCollection FamilyTypefaces => Source is null
+        ? (_familyTypefaces ??= new())
+        : new FamilyTypefaceCollection(GetTypefaces());
 
     /// <summary>Gets the family source name.</summary>
     public string Source => _source;
@@ -155,7 +157,7 @@ public class FontFamily
 #pragma warning disable CS3021 // Preserve WPF's CLSCompliant(false) metadata.
     [CLSCompliant(false)]
     public ICollection<Typeface> GetTypefaces() => Source is null
-        ? new CompositeTypefaceCollection(new FontFamily(), _familyTypefaces)
+        ? new CompositeTypefaceCollection(new FontFamily(), FamilyTypefaces)
         : Fonts.ResolvePhysicalTypefaces(this);
 #pragma warning restore CS3021
 
@@ -173,6 +175,21 @@ public class FontFamily
 
     /// <inheritdoc/>
     public override string ToString() => Source ?? string.Empty;
+
+    /// <summary>Gets the first mapped family when WPF's simple-composite fast path applies.</summary>
+    /// <param name="family">The mapped family when the fast path applies.</param>
+    /// <returns>Whether the composite is a simple, unmaterialized map.</returns>
+    internal bool TryGetSimpleMappedFamily(out FontFamily family)
+    {
+        if (Source is null && _familyTypefaces is null && _familyMaps.Count == 1 && _familyMaps[0].IsSimpleFamilyMap)
+        {
+            family = GetFirstCompositeFamily();
+            return true;
+        }
+
+        family = null;
+        return false;
+    }
 
     /// <summary>Resolves the first explicit composite-family map used by metric fallback.</summary>
     /// <returns>The cached first mapped family.</returns>

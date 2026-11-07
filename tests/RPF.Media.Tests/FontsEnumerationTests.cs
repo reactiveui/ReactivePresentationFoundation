@@ -43,6 +43,37 @@ public sealed class FontsEnumerationTests
     /// <summary>The Unicode platform's BMP encoding identifier.</summary>
     private const int UnicodeBmpEncodingId = 3;
 
+    /// <summary>One simple composite map resolves to a physical typeface until definitions are materialized.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ResolvesSimpleCompositeTypeface()
+    {
+        var fixture = CreateFixture();
+        var physical = new GlyphTypeface(fixture.Uri);
+        using var enumerator = Fonts.GetFontFamilies(fixture.Uri.AbsoluteUri).GetEnumerator();
+        await Assert.That(enumerator.MoveNext()).IsTrue();
+        var composite = new FontFamily();
+        composite.FamilyMaps.Add(new() { Target = enumerator.Current.Source });
+        var typeface = new Typeface(composite, physical.Style, physical.Weight, physical.Stretch);
+        await Assert.That(typeface.TryGetGlyphTypeface(out var resolved)).IsTrue();
+        await Assert.That(resolved.FontUri).IsEqualTo(physical.FontUri);
+        _ = composite.FamilyTypefaces;
+        await Assert.That(typeface.TryGetGlyphTypeface(out _)).IsTrue();
+
+        var materialized = new FontFamily();
+        materialized.FamilyMaps.Add(new() { Target = enumerator.Current.Source });
+        _ = materialized.FamilyTypefaces;
+        var compositeTypeface = new Typeface(materialized, physical.Style, physical.Weight, physical.Stretch);
+        await Assert.That(compositeTypeface.TryGetGlyphTypeface(out var compositeFace)).IsFalse();
+        await Assert.That(compositeFace).IsNull();
+
+        const double scaled = 1.5;
+        var scaledFamily = new FontFamily();
+        scaledFamily.FamilyMaps.Add(new() { Target = enumerator.Current.Source, Scale = scaled });
+        var scaledTypeface = new Typeface(scaledFamily, physical.Style, physical.Weight, physical.Stretch);
+        await Assert.That(scaledTypeface.TryGetGlyphTypeface(out _)).IsFalse();
+    }
+
     /// <summary>Single-face typographic fonts expose physical family metrics with signed gaps.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
