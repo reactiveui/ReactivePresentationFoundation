@@ -26,7 +26,7 @@ internal sealed class FolderDialogCallbackGuard
         }
         catch (Exception exception)
         {
-            _failure = ExceptionDispatchInfo.Capture(exception);
+            _failure ??= ExceptionDispatchInfo.Capture(exception);
         }
     }
 

@@ -12,6 +12,36 @@ public sealed class FolderDialogModalPumpTests
     /// <summary>Bounds the dispatcher-thread shutdown test.</summary>
     private static readonly TimeSpan ThreadTimeout = TimeSpan.FromSeconds(5);
 
+    /// <summary>A nested callback failure remains the first failure when its caller also throws.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task NestedCallbackPreservesFirstFailure()
+    {
+        var guard = new FolderDialogCallbackGuard();
+        var first = new InvalidOperationException("nested callback failed");
+        var second = new InvalidOperationException("outer callback failed");
+        var laterCalls = 0;
+        guard.Run(() =>
+        {
+            guard.Run(() => throw first);
+            throw second;
+        });
+        guard.Run(() => laterCalls++);
+
+        Exception? observed = null;
+        try
+        {
+            guard.ThrowIfFailed();
+        }
+        catch (InvalidOperationException exception)
+        {
+            observed = exception;
+        }
+
+        await Assert.That(observed).IsSameReferenceAs(first);
+        await Assert.That(laterCalls).IsEqualTo(0);
+    }
+
     /// <summary>A captured native callback failure interrupts the current dispatcher slice and aborts once.</summary>
     /// <returns>The assertion task.</returns>
     [Test]

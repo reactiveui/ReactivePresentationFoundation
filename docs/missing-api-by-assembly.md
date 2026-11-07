@@ -399,6 +399,9 @@ An additional RPF-specific checkpoint overload checks captured native callback f
 operation in the ownerless Cocoa panel. Windows and Linux managed tests cover interruption, modal abort and later
 execution of queued work; macOS platform targets cross-compile, but AppKit behavior and full dialog Native AOT
 remain unverified.
+The Cocoa places callback guard also preserves the first captured exception if a nested callback fails and its
+outer callback subsequently throws. Windows and Linux managed tests cover this reentrant guard behavior; native
+AppKit callback reentrancy remains unverified.
 
 Cocoa sheet admission and startup waits now also reject a dispatcher whose shutdown notification is in progress,
 using the RPF-specific `PresentationRuntime.IsDispatcherStopping` state. A started sheet is hidden once even when
