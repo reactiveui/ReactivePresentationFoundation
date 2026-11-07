@@ -10,6 +10,9 @@ namespace System.Windows.Media;
 /// <summary>Converts transformed elliptical arcs using the WPF native arc construction.</summary>
 internal static class ArcBezierConversion
 {
+    /// <summary>Maximum number of control and end points in the converted arc.</summary>
+    internal const int MaxPointCount = MaxPieces * PointsPerPiece;
+
     /// <summary>The native relative zero threshold.</summary>
     private const double Fuzz = 1e-6;
 
@@ -50,8 +53,8 @@ internal static class ArcBezierConversion
             return;
         }
 
-        Span<FloatPoint> points = stackalloc FloatPoint[MaxPieces * PointsPerPiece];
-        var count = ConvertArc(arc, current, points);
+        Span<FloatPoint> points = stackalloc FloatPoint[MaxPointCount];
+        var count = ConvertArc(arc, current, arc.Size, points);
         if (count < 0)
         {
             return;
@@ -78,17 +81,36 @@ internal static class ArcBezierConversion
         }
     }
 
+    /// <summary>Writes the untransformed cubic points used for path bounds.</summary>
+    /// <param name="arc">The source arc.</param>
+    /// <param name="current">The untransformed start point.</param>
+    /// <param name="points">The destination with capacity for <see cref="MaxPointCount"/> points.</param>
+    /// <returns>The number of points written, or zero when the arc is a line.</returns>
+    internal static int GetBoundsPoints(ArcSegment arc, Point current, Span<Point> points)
+    {
+        Span<FloatPoint> nativePoints = stackalloc FloatPoint[MaxPointCount];
+        var size = arc.Size;
+        var count = ConvertArc(arc, current, size.IsEmpty ? default : size, nativePoints) * PointsPerPiece;
+        for (var index = 0; index < count; index++)
+        {
+            points[index] = new(nativePoints[index].X, nativePoints[index].Y);
+        }
+
+        return Math.Max(count, 0);
+    }
+
     /// <summary>Builds the native float arc points and returns its piece count.</summary>
     /// <param name="arc">The source arc.</param>
     /// <param name="current">The untransformed start point.</param>
+    /// <param name="size">The radii of the ellipse.</param>
     /// <param name="points">Storage for at most twelve output points.</param>
     /// <returns>Minus one for a point, zero for a line, or the cubic count.</returns>
-    private static int ConvertArc(ArcSegment arc, Point current, Span<FloatPoint> points)
+    private static int ConvertArc(ArcSegment arc, Point current, Size size, Span<FloatPoint> points)
     {
         var start = new FloatPoint((float)current.X, (float)current.Y);
         var end = new FloatPoint((float)arc.Point.X, (float)arc.Point.Y);
-        var radiusX = (float)arc.Size.Width;
-        var radiusY = (float)arc.Size.Height;
+        var radiusX = (float)size.Width;
+        var radiusY = (float)size.Height;
         var half = new FloatPoint(Half * (end.X - start.X), Half * (end.Y - start.Y));
         var halfChordSquared = Dot(half, half);
         const float fuzzSquared = (float)(Fuzz * Fuzz);

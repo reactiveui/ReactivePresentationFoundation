@@ -11,6 +11,49 @@ internal sealed class OpenTypeFontData
     /// <summary>The OpenType version string name identifier.</summary>
     private const ushort VersionNameId = 5;
 
+    /// <summary>The maximum number of distinct glyphs decoded for one outline.</summary>
+    private const int MaximumOutlineGlyphs = ushort.MaxValue;
+
+    /// <summary>The maximum number of original points decoded for one outline.</summary>
+    private const int MaximumOutlineDecodedPoints = 262_144;
+
+    /// <summary>The maximum number of component records decoded for one outline.</summary>
+    private const int MaximumOutlineDecodedComponents = 65_535;
+
+    /// <summary>The maximum instruction bytes decoded for one outline.</summary>
+    private const int MaximumOutlineInstructionBytes = 1_048_576;
+
+    /// <summary>The maximum composite nesting depth during decoding and expansion.</summary>
+    private const int MaximumOutlineDepth = 64;
+
+    /// <summary>The maximum number of points held across expanded glyphs.</summary>
+    private const int MaximumOutlineStoredPoints = 1_048_576;
+
+    /// <summary>The maximum number of contours held across expanded glyphs.</summary>
+    private const int MaximumOutlineStoredContours = 262_144;
+
+    /// <summary>The maximum number of segments emitted for one outline.</summary>
+    private const int MaximumOutlineSegments = 1_048_576;
+
+    /// <summary>The maximum number of component operations for one outline.</summary>
+    private const int MaximumOutlineComponentOperations = 262_144;
+
+    /// <summary>The decoding budgets for a public glyph outline request.</summary>
+    private static readonly OpenTypeGlyphGraph.ReadLimits GlyphGeometryReadLimits = new(
+        MaximumOutlineGlyphs,
+        MaximumOutlineDecodedPoints,
+        MaximumOutlineDecodedComponents,
+        MaximumOutlineInstructionBytes,
+        MaximumOutlineDepth);
+
+    /// <summary>The expansion budgets for a public glyph outline request.</summary>
+    private static readonly OpenTypeGlyphOutline.ExpansionLimits GlyphGeometryExpansionLimits = new(
+        MaximumOutlineStoredPoints,
+        MaximumOutlineStoredContours,
+        MaximumOutlineSegments,
+        MaximumOutlineComponentOperations,
+        MaximumOutlineDepth);
+
     /// <summary>The decoded font bytes, never exposed for mutation.</summary>
     private readonly byte[] _bytes;
 
@@ -181,6 +224,13 @@ internal sealed class OpenTypeFontData
     /// <returns>The immutable closed design-space contour commands.</returns>
     internal OpenTypeGlyphOutline ReadGlyphOutline(int glyphId, OpenTypeGlyphGraph.ReadLimits readLimits, OpenTypeGlyphOutline.ExpansionLimits expansionLimits) =>
         OpenTypeGlyphOutline.Create(ReadGlyphGraph(glyphId, readLimits), expansionLimits);
+
+    /// <summary>Creates bounded rendering geometry from the retained font snapshot.</summary>
+    /// <param name="glyphId">The requested glyph index.</param>
+    /// <param name="renderingEmSize">The positive, finite rendering size in device-independent units.</param>
+    /// <returns>The frozen glyph geometry.</returns>
+    internal StreamGeometry ReadGlyphGeometry(int glyphId, float renderingEmSize) =>
+        OpenTypeGlyphGeometry.Read(_bytes, glyphId, renderingEmSize, GlyphGeometryReadLimits, GlyphGeometryExpansionLimits);
 
     /// <summary>Creates the glyph bounds reader only when a caller requests glyph widths.</summary>
     /// <returns>The reader over the retained font snapshot.</returns>

@@ -287,6 +287,45 @@ public class GlyphTypeface : ISupportInitialize
         return _source!.OpenRead();
     }
 
+    /// <summary>Gets the unhinted outline of a glyph at the specified rendering size.</summary>
+    /// <param name="glyphIndex">The glyph index. An index outside the face maps to glyph zero.</param>
+    /// <param name="renderingEmSize">The rendering size of one em in device-independent units.</param>
+    /// <param name="hintingEmSize">The hinting size of one em. This value is ignored.</param>
+    /// <returns>A fresh, mutable path geometry, which may be empty.</returns>
+    /// <exception cref="InvalidOperationException">The glyph typeface is uninitialized.</exception>
+    /// <exception cref="ArgumentException">The rendering size is zero, negative, NaN or rounds to zero in single precision.</exception>
+    /// <exception cref="NotSupportedException">
+    /// The outline is outside the supported subset, or the positive rendering size produces an infinite size or a subnormal or zero scale in single precision.
+    /// </exception>
+    /// <exception cref="InvalidDataException">The outline data is malformed, exceeds a resource limit or produces a nonfinite coordinate.</exception>
+    /// <remarks>
+    /// RPF supports standalone TrueType outlines with signed-word coordinates and a subset of
+    /// integer-transform composite glyphs. Fractional composite transforms, CFF outlines and
+    /// style simulations are unavailable. Decoding and expansion use bounded glyph, point,
+    /// contour, instruction, segment and component budgets.
+    /// </remarks>
+#pragma warning disable CS3021 // Preserve WPF's CLSCompliant(false) metadata on this public method.
+    [CLSCompliant(false)]
+    public Geometry GetGlyphOutline(ushort glyphIndex, double renderingEmSize, double hintingEmSize)
+    {
+        const float minimumNormalScale = 1.17549435E-38F;
+        var font = Font;
+        var size = (float)renderingEmSize;
+        if (!(size > 0))
+        {
+            throw new ArgumentException("Value does not fall within the expected range.");
+        }
+
+        if (!float.IsFinite(size) || size / font.Metrics.UnitsPerEm < minimumNormalScale)
+        {
+            throw new NotSupportedException("The rendering size is outside the supported single-precision glyph scale range.");
+        }
+
+        var glyphId = glyphIndex < font.Metrics.GlyphCount ? glyphIndex : 0;
+        return PathGeometry.CreateFromGeometry(font.ReadGlyphGeometry(glyphId, size));
+    }
+#pragma warning restore CS3021
+
     /// <inheritdoc />
     [SuppressMessage("Naming", "CA1725:Parameter names should match base declaration", Justification = "WPF exposes this override parameter as o for named-argument compatibility.")]
     [SuppressMessage("Naming", "SST1318", Justification = "WPF exposes this override parameter as o for named-argument compatibility.")]

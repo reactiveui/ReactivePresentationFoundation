@@ -18,6 +18,10 @@
     <Compile Include="../../validation/GlyphTypefaceOracle/GlyphTypefaceVersionStringsContractTests.cs" Link="GlyphTypefaceVersionStringsContractTests.cs" />
     <Compile Include="../../validation/GlyphTypefaceOracle/GlyphTypefaceFamilyNamesContractTests.cs" Link="GlyphTypefaceFamilyNamesContractTests.cs" />
     <Compile Include="../../validation/GlyphTypefaceOracle/GlyphTypefaceInformationNamesContractTests.cs" Link="GlyphTypefaceInformationNamesContractTests.cs" />
+    <Compile Include="../../validation/GlyphTypefaceOracle/GlyphTypefaceOutlineContractTests.cs" Link="GlyphTypefaceOutlineContractTests.cs" />
+    <Compile Include="../../validation/GlyphTypefaceOracle/PathGeometryBoundsContractTests.cs" Link="PathGeometryBoundsContractTests.cs" />
+    <Compile Include="../../validation/GlyphTypefaceOracle/PathGeometryArcBoundsContractTests.cs" Link="PathGeometryArcBoundsContractTests.cs" />
+    <Compile Include="../../validation/GlyphTypefaceOracle/PathGeometrySignedZeroContractTests.cs" Link="PathGeometrySignedZeroContractTests.cs" />
     <Compile Include="../../validation/TextRunCacheOracle/TextRunCacheContractTests.cs" Link="TextRunCacheContractTests.cs" />
     <Compile Include="../../validation/OpenTypeGeometryOracle/Fixtures/ControlledTrueTypeFont*.cs" Link="%(Filename)%(Extension)" />
     <Compile Include="../../validation/OpenTypeGeometryOracle/Genuine/FixtureFileLifetime.cs" Link="FixtureFileLifetime.cs" />

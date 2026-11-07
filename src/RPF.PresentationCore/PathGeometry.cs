@@ -67,7 +67,7 @@ public sealed class PathGeometry : Geometry
         get
         {
             ReadPreamble();
-            return GeometryAlgorithms.Bounds(GeometryAlgorithms.Flatten(this, StandardFlatteningTolerance, ToleranceType.Absolute));
+            return PathGeometryBounds.Calculate(Figures, Transform?.Value ?? Matrix.Identity);
         }
     }
 
