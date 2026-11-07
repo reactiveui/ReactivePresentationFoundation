@@ -13,8 +13,65 @@ namespace RPF.Presentation.Tests;
 [NotInParallel]
 public sealed class XamlWriterLocalMarkupValueTests
 {
+    /// <summary>The independent writer field-discovery switch.</summary>
+    private const string FieldReflectionSwitch = "RPF.XamlDependencyPropertyFieldReflectionFallbackEnabled";
+
     /// <summary>The feature switch shared by registered-only conversion paths.</summary>
     private const string ReflectionSwitch = "RPF.ReflectionFallbackEnabled";
+
+    /// <summary>The writer exposes the real dependency property with registered-only field lookup.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task RegisteredFieldProvidesDependencyPropertyToMarkupExtension()
+    {
+        var previous = !AppContext.TryGetSwitch(FieldReflectionSwitch, out var enabled) || enabled;
+        RPF.XamlDependencyPropertyFieldRegistry.Register(typeof(DependencyTarget));
+        AppContext.SetSwitch(FieldReflectionSwitch, false);
+        try
+        {
+            var target = new DependencyTarget();
+            object? captured = null;
+            var value = new object();
+            WriteValue(target, nameof(DependencyTarget.Value), service =>
+            {
+                captured = ((IProvideValueTarget)service.GetService(typeof(IProvideValueTarget))!).TargetProperty;
+                return value;
+            });
+            await Assert.That(captured).IsSameReferenceAs(DependencyTarget.ValueProperty);
+            await Assert.That(target.Value).IsSameReferenceAs(value);
+        }
+        finally
+        {
+            AppContext.SetSwitch(FieldReflectionSwitch, previous);
+        }
+    }
+
+    /// <summary>Registered lookup preserves an ordinary CLR property when no dependency-property field exists.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task RegisteredFieldLookupPreservesOrdinaryProperty()
+    {
+        var previous = !AppContext.TryGetSwitch(FieldReflectionSwitch, out var enabled) || enabled;
+        RPF.XamlDependencyPropertyFieldRegistry.Register(typeof(ClrTarget));
+        AppContext.SetSwitch(FieldReflectionSwitch, false);
+        try
+        {
+            var target = new ClrTarget();
+            object? captured = null;
+            var value = new object();
+            WriteValue(target, nameof(ClrTarget.Value), service =>
+            {
+                captured = ((IProvideValueTarget)service.GetService(typeof(IProvideValueTarget))!).TargetProperty;
+                return value;
+            });
+            await Assert.That(captured).IsEqualTo(typeof(ClrTarget).GetProperty(nameof(ClrTarget.Value)));
+            await Assert.That(target.Value).IsSameReferenceAs(value);
+        }
+        finally
+        {
+            AppContext.SetSwitch(FieldReflectionSwitch, previous);
+        }
+    }
 
     /// <summary>Returned raw values are assigned in either reflection mode.</summary>
     /// <param name="enabled">Whether reflection fallback is enabled.</param>
