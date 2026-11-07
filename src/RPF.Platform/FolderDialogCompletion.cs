@@ -13,6 +13,9 @@ internal sealed class FolderDialogCompletion
     /// <summary>Whether the first native result was an acceptance.</summary>
     private bool _accepted;
 
+    /// <summary>Whether native hiding has already been attempted.</summary>
+    private bool _hidden;
+
     /// <summary>Initializes a new instance of the <see cref="FolderDialogCompletion"/> class.</summary>
     /// <param name="stopFrame">The action that ends the nested dispatcher frame.</param>
     internal FolderDialogCompletion(Action stopFrame) => _stopFrame = stopFrame;
@@ -44,7 +47,44 @@ internal sealed class FolderDialogCompletion
             return false;
         }
 
-        hide();
+        HideOnce(hide);
         return _accepted;
+    }
+
+    /// <summary>Cleans up a started sheet even when startup or pumping fails.</summary>
+    /// <param name="started">Whether native sheet startup was attempted.</param>
+    /// <param name="cancel">Cancels an incomplete sheet.</param>
+    /// <param name="hide">Orders the sheet out.</param>
+    internal void Cleanup(bool started, Action cancel, Action hide)
+    {
+        if (!started || _hidden)
+        {
+            return;
+        }
+
+        try
+        {
+            if (!Completed)
+            {
+                cancel();
+            }
+        }
+        finally
+        {
+            HideOnce(hide);
+        }
+    }
+
+    /// <summary>Attempts to hide the panel at most once.</summary>
+    /// <param name="hide">The native hide operation.</param>
+    private void HideOnce(Action hide)
+    {
+        if (_hidden)
+        {
+            return;
+        }
+
+        _hidden = true;
+        hide();
     }
 }

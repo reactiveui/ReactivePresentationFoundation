@@ -1,6 +1,6 @@
 # Generated-resource font directory
 
-This TUnit fixture embeds generated font streams and checks that application font-directory enumeration works without a registered package, ignores nested resources, and rejects a multi-font directory. It also checks missing resources, content-file precedence and registered-package precedence. Separate builds cover a neutral language stored in the main assembly, unlocalizable resources, and rejection of satellite fallback. Satellite resources and multi-font directories remain incomplete.
+This TUnit fixture embeds generated font streams and checks that application font-directory enumeration works without a registered package, ignores nested resources, and rejects a multi-font directory. It also checks missing resources, loading of content files, content-file precedence and registered-package precedence. Separate builds cover a neutral language stored in the main assembly, unlocalizable resources, and rejection of satellite fallback. Satellite resources and multi-font directories remain incomplete.
 
 On Linux x64, the Native AOT executable passed with SDK `11.0.100-rc.3.26522.148` and the RPF runtime-registration generator disabled. Windows and macOS were not tested.
 

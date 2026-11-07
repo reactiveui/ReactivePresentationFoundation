@@ -2,6 +2,7 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Windows.Threading;
+using RPF.Presentation;
 
 namespace RPF.Platform;
 
@@ -17,7 +18,7 @@ internal sealed class FolderDialogSheetFrame : IDisposable
         Frame = new(exitWhenRequested: false);
         _dispatcher = Frame.Dispatcher;
         _dispatcher.ShutdownStarted += OnShutdown;
-        if (!_dispatcher.HasShutdownStarted)
+        if (!PresentationRuntime.IsDispatcherStopping)
         {
             return;
         }
@@ -30,6 +31,23 @@ internal sealed class FolderDialogSheetFrame : IDisposable
 
     /// <inheritdoc />
     public void Dispose() => _dispatcher.ShutdownStarted -= OnShutdown;
+
+    /// <summary>Begins a native sheet only while its owner and dispatcher are still available.</summary>
+    /// <param name="begin">Starts the native sheet.</param>
+    /// <param name="ownerClosed">Signals committed owner closure.</param>
+    /// <returns>Whether the begin callback was invoked.</returns>
+    internal bool TryBegin(Action begin, CancellationToken ownerClosed)
+    {
+        ArgumentNullException.ThrowIfNull(begin);
+        _dispatcher.VerifyAccess();
+        if (ownerClosed.IsCancellationRequested || !Frame.Continue || PresentationRuntime.IsDispatcherStopping)
+        {
+            return false;
+        }
+
+        begin();
+        return true;
+    }
 
     /// <summary>Starts the modal pump and enters the frame if the sheet is still active.</summary>
     /// <param name="timer">The timer that services native and managed panel work.</param>

@@ -2,6 +2,7 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.IO.Packaging;
 using System.Reflection;
@@ -14,7 +15,7 @@ namespace System.Windows.Media;
 /// <summary>Opens a bounded subset of entry-assembly application font resources.</summary>
 internal static class OpenTypeApplicationFontResource
 {
-    /// <summary>Opens a simple generated resource from the entry assembly.</summary>
+    /// <summary>Opens a simple content file or generated resource from the entry assembly.</summary>
     /// <param name="sourceUri">The application package part URI.</param>
     /// <returns>The caller-owned resource stream.</returns>
     internal static Stream Open(Uri sourceUri)
@@ -22,7 +23,12 @@ internal static class OpenTypeApplicationFontResource
         var resourceName = GetResourceName(sourceUri);
         var assembly = ReflectionAssembly.GetEntryAssembly()
             ?? throw new FileNotFoundException("The application resource assembly is unavailable.", sourceUri.AbsoluteUri);
-        EnsureNotContentFile(assembly, resourceName);
+        var contentPath = FindContentFile(assembly, resourceName);
+        if (contentPath is not null)
+        {
+            return File.OpenRead(Path.Combine(GetApplicationDirectory(assembly), contentPath));
+        }
+
         var assemblyName = assembly.GetName().Name
             ?? throw new FileNotFoundException("The application resource assembly has no name.", sourceUri.AbsoluteUri);
         return TryOpen(assembly, $"{assemblyName}.g", resourceName, CultureInfo.CurrentUICulture)
@@ -51,18 +57,34 @@ internal static class OpenTypeApplicationFontResource
         return path[1..].ToLowerInvariant();
     }
 
-    /// <summary>Rejects content files, which take precedence over generated resources in WPF.</summary>
+    /// <summary>Finds a content file, which takes precedence over generated resources in WPF.</summary>
     /// <param name="assembly">The entry assembly.</param>
     /// <param name="resourceName">The normalized resource path.</param>
-    private static void EnsureNotContentFile(ReflectionAssembly assembly, string resourceName)
+    /// <returns>The matching content path, or null when the resource is not a content file.</returns>
+    private static string? FindContentFile(ReflectionAssembly assembly, string resourceName)
     {
         foreach (var attribute in assembly.GetCustomAttributes<AssemblyAssociatedContentFileAttribute>())
         {
             if (string.Equals(attribute.RelativeContentFilePath, resourceName, StringComparison.OrdinalIgnoreCase))
             {
-                throw new NotSupportedException("Application content-file fonts are not yet supported without a registered package.");
+                return attribute.RelativeContentFilePath;
             }
         }
+
+        return null;
+    }
+
+    /// <summary>Finds the directory containing the entry assembly or single-file executable.</summary>
+    /// <param name="assembly">The entry assembly.</param>
+    /// <returns>The application directory.</returns>
+    [UnconditionalSuppressMessage(
+        "SingleFile",
+        "IL3000",
+        Justification = "WPF resolves content beside the entry assembly; single-file builds use the application base directory when Location is empty.")]
+    private static string GetApplicationDirectory(ReflectionAssembly assembly)
+    {
+        var location = assembly.Location;
+        return string.IsNullOrEmpty(location) ? AppContext.BaseDirectory : Path.GetDirectoryName(location) ?? AppContext.BaseDirectory;
     }
 
     /// <summary>Attempts to open a named stream from one generated resource set.</summary>

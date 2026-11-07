@@ -9,9 +9,16 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../../../src/RPF.WindowsBase/RPF.WindowsBase.csproj" />
+    <ProjectReference Include="../../../src/RPF.PresentationFramework/RPF.PresentationFramework.csproj" />
     <PackageReference Include="TUnit" />
     <Compile Include="../../../tests/RPF.WindowsBase.Tests/DispatcherFrameTests.cs" Link="DispatcherFrameTests.cs" />
     <Compile Include="../../../tests/RPF.WindowsBase.Tests/DispatcherNativeModalTests.cs" Link="DispatcherNativeModalTests.cs" />
+    <Compile Include="../../../src/RPF.Platform/BoundedNativeEventPump.cs" Link="BoundedNativeEventPump.cs" />
+    <Compile Include="../../../src/RPF.Platform/FolderDialogCompletion.cs" Link="FolderDialogCompletion.cs" />
+    <Compile Include="../../../src/RPF.Platform/FolderDialogSheetFrame.cs" Link="FolderDialogSheetFrame.cs" />
+    <Compile Include="../../../src/RPF.Platform/FolderDialogStartupWait.cs" Link="FolderDialogStartupWait.cs" />
+    <Compile Include="../../../tests/RPF.Platform.Tests/FolderDialogSheetFrameTests.cs" Link="FolderDialogSheetFrameTests.cs" />
+    <Compile Include="NestedEventGuardTests.cs" />
     <Using Include="TUnit.Core" />
     <Using Include="TUnit.Assertions" />
     <Using Include="TUnit.Assertions.Extensions" />

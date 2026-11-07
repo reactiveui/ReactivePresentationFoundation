@@ -18,6 +18,14 @@ public static class PresentationRuntime
     /// <summary>Gets or sets the native folder-dialog service installed by the current platform host.</summary>
     public static IFolderDialogService? FolderDialogService { get; set; }
 
+    /// <summary>Gets the current thread's dispatcher-frame nesting depth for native modal integration.</summary>
+    /// <remarks>This RPF-specific value changes while a nested dispatcher frame is active.</remarks>
+    public static int DispatcherFrameDepth => System.Windows.Threading.Dispatcher.CurrentDispatcher.FrameDepth;
+
+    /// <summary>Gets whether the current dispatcher has admitted shutdown, including during its starting callbacks.</summary>
+    /// <remarks>This RPF-specific value is intended for native modal-service admission.</remarks>
+    public static bool IsDispatcherStopping => System.Windows.Threading.Dispatcher.CurrentDispatcher.IsShutdownStarting;
+
     /// <summary>Completes an accepted folder selection after the platform persists its history.</summary>
     /// <param name="dialog">The dialog whose acceptance callback has succeeded.</param>
     /// <param name="commit">The history operation, which may pump the dispatcher before returning.</param>

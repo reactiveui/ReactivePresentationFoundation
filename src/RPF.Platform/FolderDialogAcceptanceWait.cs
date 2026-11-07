@@ -2,7 +2,7 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Runtime.ExceptionServices;
-using System.Windows.Threading;
+using RPF.Presentation;
 
 namespace RPF.Platform;
 
@@ -38,7 +38,7 @@ internal static class FolderDialogAcceptanceWait
         }
 
         var current = !state.Stale && isCurrent();
-        if (ownerClosed.IsCancellationRequested || Dispatcher.CurrentDispatcher.HasShutdownStarted)
+        if (ownerClosed.IsCancellationRequested || PresentationRuntime.IsDispatcherStopping)
         {
             return false;
         }

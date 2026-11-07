@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 using System.Runtime.ExceptionServices;
 using System.Windows.Threading;
+using RPF.Presentation;
 
 namespace RPF.Platform;
 
@@ -21,21 +22,20 @@ internal static class FolderDialogStartupWait
     {
         ArgumentNullException.ThrowIfNull(tryReady);
         ArgumentNullException.ThrowIfNull(pump);
-        var dispatcher = Dispatcher.CurrentDispatcher;
-        if (ownerClosed.IsCancellationRequested || dispatcher.HasShutdownStarted)
+        if (ownerClosed.IsCancellationRequested || PresentationRuntime.IsDispatcherStopping)
         {
             return false;
         }
 
         if (tryReady())
         {
-            return !ownerClosed.IsCancellationRequested && !dispatcher.HasShutdownStarted;
+            return !ownerClosed.IsCancellationRequested && !PresentationRuntime.IsDispatcherStopping;
         }
 
         using var frame = new FolderDialogSheetFrame();
         using var registration = ownerClosed.Register(static state => ((DispatcherFrame)state!).Continue = false, frame.Frame);
         var timer = new DispatcherTimer { Interval = PollInterval };
-        var state = new WaitState(frame.Frame, dispatcher, tryReady, pump, ownerClosed);
+        var state = new WaitState(frame.Frame, tryReady, pump, ownerClosed);
         timer.Tick += state.Tick;
         try
         {
@@ -48,16 +48,15 @@ internal static class FolderDialogStartupWait
         }
 
         state.ThrowIfFailed();
-        return state.Completed && !ownerClosed.IsCancellationRequested && !dispatcher.HasShutdownStarted;
+        return state.Completed && !ownerClosed.IsCancellationRequested && !PresentationRuntime.IsDispatcherStopping;
     }
 
     /// <summary>Owns a wait's reentrancy guard and deferred callback failure.</summary>
     /// <param name="frame">The dispatcher frame to stop.</param>
-    /// <param name="dispatcher">The owning dispatcher.</param>
     /// <param name="tryReady">Consumes a completed startup result.</param>
     /// <param name="pump">Services platform windows and native events.</param>
     /// <param name="ownerClosed">Signals committed owner closure.</param>
-    private sealed class WaitState(DispatcherFrame frame, Dispatcher dispatcher, Func<bool> tryReady, Action pump, CancellationToken ownerClosed)
+    private sealed class WaitState(DispatcherFrame frame, Func<bool> tryReady, Action pump, CancellationToken ownerClosed)
     {
         /// <summary>The first owner-thread callback error.</summary>
         private ExceptionDispatchInfo? _failure;
@@ -84,7 +83,7 @@ internal static class FolderDialogStartupWait
             try
             {
                 pump();
-                if (!ownerClosed.IsCancellationRequested && !dispatcher.HasShutdownStarted && tryReady())
+                if (!ownerClosed.IsCancellationRequested && !PresentationRuntime.IsDispatcherStopping && tryReady())
                 {
                     Completed = true;
                     frame.Continue = false;

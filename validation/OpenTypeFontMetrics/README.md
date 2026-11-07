@@ -27,11 +27,10 @@ and requires an explicit positive byte budget. Relative URI resolution and
 collection face selection belong to the eventual caller.
 
 Supported locations are filesystem URIs, parts in a package already
-registered in `PackageStore`, and simple entry-assembly generated application
-font resources when no package is registered. Filesystem handling follows WPF's
+registered in `PackageStore`, and simple entry-assembly application content files
+or generated font resources when no package is registered. Filesystem handling follows WPF's
 `Uri.IsFile` behavior, including Windows UNC paths; these paths can access network
-file shares. Unregistered application content files, component-assembly resources,
-and HTTP/FTP requests remain unsupported.
+file shares. Component-assembly resources and HTTP/FTP requests remain unsupported.
 
 The source captures `XpsLoadingContext.ActivePackageUri` at construction and
 checks it before opening a filesystem resource, package part or application resource. This

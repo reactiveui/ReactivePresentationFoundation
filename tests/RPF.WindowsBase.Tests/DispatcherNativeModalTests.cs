@@ -15,6 +15,43 @@ public sealed class DispatcherNativeModalTests
     /// <summary>Bounds isolated dispatcher ownership setup.</summary>
     private static readonly TimeSpan OwnerTimeout = TimeSpan.FromSeconds(5);
 
+    /// <summary>Frame depth reflects nested dispatcher entry and returns to its previous value afterward.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task FrameDepthTracksNestedFrames()
+    {
+        var completion = new TaskCompletionSource<(int Before, int Inside, int After)>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var thread = new Thread(() =>
+        {
+            try
+            {
+                var dispatcher = Dispatcher.CurrentDispatcher;
+                var before = dispatcher.FrameDepth;
+                var inside = -1;
+                var frame = new DispatcherFrame();
+                _ = dispatcher.BeginInvoke(() =>
+                {
+                    inside = dispatcher.FrameDepth;
+                    frame.Continue = false;
+                });
+                Dispatcher.PushFrame(frame);
+                var after = dispatcher.FrameDepth;
+                dispatcher.InvokeShutdown();
+                completion.SetResult((before, inside, after));
+            }
+            catch (Exception exception)
+            {
+                completion.SetException(exception);
+            }
+        }) { IsBackground = true };
+        thread.Start();
+
+        var result = await completion.Task.WaitAsync(OwnerTimeout);
+        await Assert.That(result.Before).IsEqualTo(0);
+        await Assert.That(result.Inside).IsEqualTo(1);
+        await Assert.That(result.After).IsEqualTo(0);
+    }
+
     /// <summary>Owner closure ends the current slice before another queued operation starts.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
