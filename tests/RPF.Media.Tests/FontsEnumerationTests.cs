@@ -368,6 +368,31 @@ public sealed class FontsEnumerationTests
         await Assert.That(Fonts.GetTypefaces(fixture.Uri.AbsoluteUri).Count).IsEqualTo(1);
     }
 
+    /// <summary>Matching accented Macintosh Roman records can accompany Unicode family names.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task AcceptsMatchingMacintoshAccentedFamilyNameRecord()
+    {
+        const int accentCount = 32;
+        const int firstAccent = 0x80;
+        const string accents = "ÄÅÇÉÑÖÜáàâäãåçéèêëíìîïñóòôöõúùûü";
+        const string placeholder = "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX";
+        var bytes = ControlledTrueTypeFont.CreateFamilyNames(
+            new(1, accents),
+            new(1, placeholder, Language: 0, Platform: MacintoshPlatformId, Encoding: 0),
+            new(LegacyFaceNameId, RegularFaceName));
+        var offset = bytes.AsSpan().IndexOf("XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX"u8);
+        await Assert.That(offset).IsGreaterThanOrEqualTo(0);
+        for (var i = 0; i < accentCount; i++)
+        {
+            bytes[offset + i] = (byte)(firstAccent + i);
+        }
+
+        var fixture = new GlyphTypefaceContractTests.FontFixture(bytes);
+        await Assert.That(Fonts.GetFontFamilies(fixture.Uri.AbsoluteUri).Count).IsEqualTo(1);
+        await Assert.That(Fonts.GetTypefaces(fixture.Uri.AbsoluteUri).Count).IsEqualTo(1);
+    }
+
     /// <summary>Creates a font with one unambiguous English family name.</summary>
     /// <returns>The controlled font fixture.</returns>
     private static GlyphTypefaceContractTests.FontFixture CreateFixture() =>

@@ -11,6 +11,9 @@ namespace RPF.FontsAot;
 /// <summary>Checks bounded font enumeration and usage in a Native AOT executable.</summary>
 public sealed class FontsAotTests
 {
+    /// <summary>The controlled regular face name.</summary>
+    private const string RegularFaceName = "Regular";
+
     /// <summary>The OpenType legacy face name identifier.</summary>
     private const int LegacyFaceNameId = 2;
 
@@ -30,7 +33,7 @@ public sealed class FontsAotTests
         try
         {
             var path = Path.Combine(directory, "fixture.ttf");
-            var bytes = ControlledTrueTypeFont.CreateFamilyNames(new(1, "Aot Family"), new(LegacyFaceNameId, "Regular"));
+            var bytes = ControlledTrueTypeFont.CreateFamilyNames(new(1, "Aot Family"), new(LegacyFaceNameId, RegularFaceName));
             await File.WriteAllBytesAsync(path, bytes);
             var uri = new Uri(path);
             var families = Fonts.GetFontFamilies(uri.AbsoluteUri);
@@ -93,8 +96,20 @@ public sealed class FontsAotTests
         var bytes = ControlledTrueTypeFont.CreateFamilyNames(
             new(1, familyName),
             new(1, familyName, Language: 0, Platform: 1, Encoding: 0),
-            new(LegacyFaceNameId, "Regular"));
+            new(LegacyFaceNameId, RegularFaceName));
         await File.WriteAllBytesAsync(path, bytes);
         await Assert.That(Fonts.GetFontFamilies(new Uri(path).AbsoluteUri).Count).IsEqualTo(1);
+
+        var accentedBytes = ControlledTrueTypeFont.CreateFamilyNames(
+            new(1, "Café"),
+            new(1, "CafX", Language: 0, Platform: 1, Encoding: 0),
+            new(LegacyFaceNameId, RegularFaceName));
+        var offset = accentedBytes.AsSpan().IndexOf("CafX"u8);
+        await Assert.That(offset).IsGreaterThanOrEqualTo(0);
+        const int accentOffset = 3;
+        accentedBytes[offset + accentOffset] = 0x8e;
+        var accentedPath = Path.Combine(directory, "accented.ttf");
+        await File.WriteAllBytesAsync(accentedPath, accentedBytes);
+        await Assert.That(Fonts.GetFontFamilies(new Uri(accentedPath).AbsoluteUri).Count).IsEqualTo(1);
     }
 }
