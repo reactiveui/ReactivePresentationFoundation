@@ -242,6 +242,15 @@ actually round-trips a distinctive value on the dynamic-code path; the strict Na
 registration. Broad TypeDescriptor metadata retention also roots inherited enum methods that require dynamic code, so
 replacing a direct call to `Enum.GetValues` alone does not resolve the folder-dialog publish errors.
 
+Unix folder-tree stream identity checks retry interrupted Linux and Darwin metadata reads and check cancellation between
+attempts. Portable retry tests and Linux directory-identity tests cover the managed policy; injected Linux `statx`
+interruptions exercise both stream and path retries in managed and strict Native AOT fixtures.
+Native Darwin interruption and timing remain unverified.
+Entry classification and directory iteration also retry interrupted native reads, including Darwin Finder metadata,
+with cancellation between attempts. Windows and Linux portable tests cover the retry policy; Linux strict Native AOT
+fault injection covers directory and link metadata, link-target and identity rechecks, and directory iteration.
+Native Darwin calls and timing remain unverified.
+
 The runtime registration generator discovers direct C# `typeof(T)` assignments to the real
 `StaticExtension.MemberType` property and registers exact owner metadata when reflection fallback is disabled at module
 initialization. It leaves indirect values and runtime XAML to explicit registration and diagnoses unnameable references.

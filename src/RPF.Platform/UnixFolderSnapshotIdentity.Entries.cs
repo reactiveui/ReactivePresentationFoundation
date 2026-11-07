@@ -18,6 +18,9 @@ internal static partial class UnixFolderSnapshotIdentity
     /// <summary>The symbolic-link file type.</summary>
     private const ushort LinkType = 0xa000;
 
+    /// <summary>The Unix interrupted-system-call error.</summary>
+    private const int Interrupted = 4;
+
     /// <summary>Reads no-follow native identity.</summary>
     /// <param name="metadata">The entry metadata.</param>
     /// <param name="error">The native errno.</param>
@@ -29,6 +32,28 @@ internal static partial class UnixFolderSnapshotIdentity
     /// <param name="error">The native errno.</param>
     /// <returns>Whether the read succeeded.</returns>
     internal delegate bool FinderReader(out ushort flags, out int error);
+
+    /// <summary>Retries interrupted Finder information reads without hiding other native errors.</summary>
+    /// <param name="read">The Finder information query.</param>
+    /// <param name="isCancelled">Whether the owning snapshot has been abandoned.</param>
+    /// <param name="flags">The returned Finder flags.</param>
+    /// <param name="error">The captured native error.</param>
+    /// <returns>Whether the flags were obtained or unsupported.</returns>
+    internal static bool RetryFinderRead(FinderReader read, Func<bool>? isCancelled, out ushort flags, out int error)
+    {
+        bool success;
+        do
+        {
+            success = read(out flags, out error);
+            if (!success && error == Interrupted)
+            {
+                ThrowIfCancelled(isCancelled);
+            }
+        }
+        while (!success && error == Interrupted);
+
+        return success;
+    }
 
     /// <summary>Classifies one name relative to the open directory descriptor.</summary>
     /// <param name="descriptor">The borrowed parent descriptor.</param>
@@ -103,16 +128,17 @@ internal static partial class UnixFolderSnapshotIdentity
 
     /// <summary>Reads entry visibility for the path-based Darwin fallback without following the final link.</summary>
     /// <param name="path">The absolute path.</param>
+    /// <param name="isCancelled">Whether the owning snapshot has been abandoned.</param>
     /// <param name="visible">Whether the entry is visible.</param>
     /// <returns>Whether visibility could be determined.</returns>
-    internal static bool TryGetPathVisibility(string path, out bool visible)
+    internal static bool TryGetPathVisibility(string path, Func<bool>? isCancelled, out bool visible)
     {
         // Darwin AT_FDCWD; absolute paths ignore the descriptor.
         const int CurrentDirectory = -2;
         visible = false;
         try
         {
-            var success = DarwinFinderVisibility.TryRead(CurrentDirectory, path, out var finderFlags, out var error);
+            var success = TryGetFinderMetadata(CurrentDirectory, path, isCancelled, out var finderFlags, out var error);
             visible = success && (finderFlags & 0x4000) == 0;
             return success || IsGone(error, followingLink: false);
         }
@@ -240,12 +266,12 @@ internal static partial class UnixFolderSnapshotIdentity
     private static bool TryGetMetadata(int descriptor, string name, bool follow, out EntryMetadata metadata, out int error, bool readFinder, Func<bool>? isCancelled)
     {
         ThrowIfCancelled(isCancelled);
-        var success = TryGetBasicMetadata(descriptor, name, follow, out metadata, out error);
+        var success = TryGetBasicMetadata(descriptor, name, follow, isCancelled, out metadata, out error);
         ThrowIfCancelled(isCancelled);
         return !success || follow || !readFinder || !OperatingSystem.IsMacOS() ? success : TryReadFinderMetadataCancellable(
             ref metadata,
-            (out EntryMetadata current, out int nativeError) => TryGetBasicMetadata(descriptor, name, follow: false, out current, out nativeError),
-            (out ushort flags, out int nativeError) => DarwinFinderVisibility.TryRead(descriptor, name, out flags, out nativeError),
+            (out EntryMetadata current, out int nativeError) => TryGetBasicMetadata(descriptor, name, follow: false, isCancelled, out current, out nativeError),
+            (out ushort flags, out int nativeError) => TryGetFinderMetadata(descriptor, name, isCancelled, out flags, out nativeError),
             isCancelled,
             out error);
     }
@@ -254,21 +280,26 @@ internal static partial class UnixFolderSnapshotIdentity
     /// <param name="descriptor">The parent descriptor.</param>
     /// <param name="name">The child name or absolute path.</param>
     /// <param name="follow">Whether the final link is followed.</param>
+    /// <param name="isCancelled">Whether the owning snapshot has been abandoned.</param>
     /// <param name="metadata">The native metadata.</param>
     /// <param name="error">The native error or zero for incomplete data.</param>
     /// <returns>Whether metadata was read.</returns>
-    private static bool TryGetBasicMetadata(int descriptor, string name, bool follow, out EntryMetadata metadata, out int error)
+    private static bool TryGetBasicMetadata(int descriptor, string name, bool follow, Func<bool>? isCancelled, out EntryMetadata metadata, out int error)
     {
         const int DarwinNoFollow = 0x0020;
         if (OperatingSystem.IsLinux())
         {
-            return TryGetLinuxMetadata(descriptor, name, follow, out metadata, out error);
+            return TryGetLinuxMetadata(descriptor, name, follow, isCancelled, out metadata, out error);
         }
 
         var flags = follow ? 0 : DarwinNoFollow;
-        var status = RuntimeInformation.ProcessArchitecture == Architecture.X64
-            ? NativeMethods.FStatAtDarwin64(descriptor, name, out var result, flags)
-            : NativeMethods.FStatAtDarwin(descriptor, name, out result, flags);
+        DarwinStat result = default;
+        var status = RetryInterrupted(
+            () => RuntimeInformation.ProcessArchitecture == Architecture.X64
+                ? NativeMethods.FStatAtDarwin64(descriptor, name, out result, flags)
+                : NativeMethods.FStatAtDarwin(descriptor, name, out result, flags),
+            isCancelled,
+            out error);
         if (status == 0)
         {
             metadata = new(result.Mode, unchecked((uint)result.Device), 0, result.Inode, result.Flags);
@@ -276,19 +307,29 @@ internal static partial class UnixFolderSnapshotIdentity
             return true;
         }
 
-        error = Marshal.GetLastPInvokeError();
         metadata = default;
         return false;
     }
+
+    /// <summary>Reads Finder information with interruption handling.</summary>
+    /// <param name="descriptor">The borrowed parent descriptor.</param>
+    /// <param name="name">The child name or absolute path.</param>
+    /// <param name="isCancelled">Whether the owning snapshot has been abandoned.</param>
+    /// <param name="flags">The returned Finder flags.</param>
+    /// <param name="error">The captured native error.</param>
+    /// <returns>Whether the flags were obtained or unsupported.</returns>
+    private static bool TryGetFinderMetadata(int descriptor, string name, Func<bool>? isCancelled, out ushort flags, out int error) =>
+        RetryFinderRead((out ushort value, out int nativeError) => DarwinFinderVisibility.TryRead(descriptor, name, out value, out nativeError), isCancelled, out flags, out error);
 
     /// <summary>Queries a Linux entry type and, for links, identity.</summary>
     /// <param name="descriptor">The parent descriptor.</param>
     /// <param name="name">The child name.</param>
     /// <param name="follow">Whether to follow links.</param>
+    /// <param name="isCancelled">Whether the owning snapshot has been abandoned.</param>
     /// <param name="metadata">The returned metadata.</param>
     /// <param name="error">The native error or zero for incomplete data.</param>
     /// <returns>Whether the required metadata was returned.</returns>
-    private static bool TryGetLinuxMetadata(int descriptor, string name, bool follow, out EntryMetadata metadata, out int error)
+    private static bool TryGetLinuxMetadata(int descriptor, string name, bool follow, Func<bool>? isCancelled, out EntryMetadata metadata, out int error)
     {
         const int NoFollow = 0x0100;
         const int NoAutomount = 0x0800;
@@ -296,10 +337,10 @@ internal static partial class UnixFolderSnapshotIdentity
         const uint Inode = 0x0100;
         var flags = NoAutomount | (follow ? 0 : NoFollow);
         var fields = follow ? Type : Type | Inode;
-        if (NativeMethods.Statx(descriptor, name, flags, fields, out var result) != 0)
+        LinuxStatx result = default;
+        if (RetryInterrupted(() => NativeMethods.Statx(descriptor, name, flags, fields, out result), isCancelled, out error) != 0)
         {
             metadata = default;
-            error = Marshal.GetLastPInvokeError();
             return false;
         }
 

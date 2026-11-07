@@ -264,7 +264,7 @@ internal static partial class UnixFolderDialogRootEntries
         while (true)
         {
             ThrowIfCancelled(options.IsCancelled);
-            var entry = ReadEntryWithError(directory, out var error);
+            var entry = ReadEntryWithError(directory, options.IsCancelled, out var error);
             ThrowIfCancelled(options.IsCancelled);
             if (entry == 0)
             {
@@ -365,12 +365,23 @@ internal static partial class UnixFolderDialogRootEntries
 
     /// <summary>Reads an entry while preserving its error before invoking managed callbacks.</summary>
     /// <param name="directory">The open directory stream.</param>
+    /// <param name="isCancelled">Whether the owning snapshot has been abandoned.</param>
     /// <param name="error">The native error when no entry is returned.</param>
     /// <returns>The borrowed directory entry, or zero.</returns>
-    private static nint ReadEntryWithError(nint directory, out int error)
+    private static nint ReadEntryWithError(nint directory, Func<bool>? isCancelled, out int error)
     {
-        var entry = ReadEntry(directory);
-        error = entry == 0 ? Marshal.GetLastPInvokeError() : 0;
+        nint entry;
+        do
+        {
+            entry = ReadEntry(directory);
+            error = entry == 0 ? Marshal.GetLastPInvokeError() : 0;
+            if (entry == 0 && error == Interrupted)
+            {
+                ThrowIfCancelled(isCancelled);
+            }
+        }
+        while (entry == 0 && error == Interrupted);
+
         return entry;
     }
 
@@ -447,7 +458,7 @@ internal static partial class UnixFolderDialogRootEntries
             return true;
         }
 
-        if (!UnixFolderSnapshotIdentity.TryGetPathVisibility(path, out var visible))
+        if (!UnixFolderSnapshotIdentity.TryGetPathVisibility(path, isCancelled, out var visible))
         {
             return false;
         }
