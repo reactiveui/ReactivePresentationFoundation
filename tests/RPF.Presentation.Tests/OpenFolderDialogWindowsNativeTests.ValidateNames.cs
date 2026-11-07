@@ -17,6 +17,48 @@ public sealed partial class OpenFolderDialogWindowsNativeTests
     /// <summary>Windows error code for a conflicting share mode.</summary>
     private const int SharingViolation = 32;
 
+    /// <summary>Missing and malformed names are rejected before FolderOk for either setting.</summary>
+    /// <param name="validate">The ValidateNames value.</param>
+    /// <param name="malformed">Whether to submit an invalid Windows folder name.</param>
+    /// <returns>The asynchronous test.</returns>
+    /// <remarks>Submit the prefilled name, verify the native warning, dismiss it, then cancel the chooser.</remarks>
+    [Test]
+    [Arguments(false, false)]
+    [Arguments(true, false)]
+    [Arguments(false, true)]
+    [Arguments(true, true)]
+    public async Task NativeInvalidFolderIsRejectedRegardlessOfValidateNames(bool validate, bool malformed)
+    {
+        if (!Enabled())
+        {
+            Skip.Test(SkipReason);
+            return;
+        }
+
+        var root = CreateFolders();
+        try
+        {
+            var name = malformed ? "invalid|folder" : Path.Combine(root.FullName, "missing-folder");
+            var observation = await OnOwnerThread(() =>
+            {
+                var dialog = CreateDialog(root.FullName, $"invalid folder {validate} {malformed}");
+                dialog.ValidateNames = validate;
+                dialog.FolderName = name;
+                var calls = 0;
+                dialog.FolderOk += (_, _) => calls++;
+                return (Result: dialog.ShowDialog(), Calls: calls, Name: dialog.FolderName);
+            });
+
+            await Assert.That(observation.Result).IsFalse();
+            await Assert.That(observation.Calls).IsEqualTo(0);
+            await Assert.That(observation.Name).IsEqualTo(name);
+        }
+        finally
+        {
+            root.Delete(recursive: true);
+        }
+    }
+
     /// <summary>A locked folder is rejected before FolderOk with either validation setting.</summary>
     /// <param name="validate">The ValidateNames value.</param>
     /// <returns>The asynchronous test.</returns>
