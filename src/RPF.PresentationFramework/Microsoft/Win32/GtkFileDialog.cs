@@ -77,6 +77,9 @@ internal sealed partial class GtkFileDialog : IDisposable
     /// <summary>Whether this chooser forces hidden entries to be shown.</summary>
     private readonly bool _forceHiddenItems;
 
+    /// <summary>Keeps the hidden-visibility observer alive until the chooser is destroyed.</summary>
+    private readonly HiddenVisibilityHandler _hiddenVisibilityHandler;
+
     /// <summary>The optional managed filesystem operation used to discover a folder root.</summary>
     private readonly Func<string, bool>? _rootExists;
 
@@ -100,6 +103,12 @@ internal sealed partial class GtkFileDialog : IDisposable
 
     /// <summary>Tracks owner close across initialization and nested dialogs.</summary>
     private readonly GtkDialogOwnerLifetime _ownerLifetime;
+
+    /// <summary>Whether hidden visibility changed while the chooser was mapped.</summary>
+    private bool _hiddenVisibilityChanged;
+
+    /// <summary>The last observed chooser visibility.</summary>
+    private bool _observedHiddenVisibility;
 
     /// <summary>The independent folder-name entry used by folder dialogs.</summary>
     private GtkFolderNameEntry? _folderNameEntry;
@@ -226,6 +235,7 @@ internal sealed partial class GtkFileDialog : IDisposable
         _addToRecent = model.AddToRecent;
         _dereferenceLinks = model.DereferenceLinks;
         _forceHiddenItems = model.ShowHiddenItems;
+        _hiddenVisibilityHandler = OnHiddenVisibilityChanged;
         _rootExists = rootExists;
         _deleteHandler = OnDelete;
         _ownerLifetime = new(model.DialogOwner);
@@ -259,6 +269,7 @@ internal sealed partial class GtkFileDialog : IDisposable
             }
 
             Configure(saving, initialDirectoryResolver, readRememberedDirectory, resolveCustomPlace, customPlaceExists);
+            ConnectHiddenVisibilityObserver();
             _navigationRoot?.ThrowIfFailed();
             (_x11Parent, _parent) = CreateParent(model.DialogOwner, _dialog, _ownerLifetime);
         }
@@ -283,6 +294,13 @@ internal sealed partial class GtkFileDialog : IDisposable
     /// <returns>Nonzero to defer destruction until disposal.</returns>
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
     private delegate int DeleteHandler(nint dialog, nint nativeEvent, nint data);
+
+    /// <summary>The hidden-visibility property notification signature.</summary>
+    /// <param name="dialog">The chooser.</param>
+    /// <param name="property">The changed property.</param>
+    /// <param name="data">The callback data.</param>
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+    private delegate void HiddenVisibilityHandler(nint dialog, nint property, nint data);
 
     /// <summary>Gets whether the owner or the chooser has requested closure.</summary>
     internal bool IsCancelled => _ownerLifetime.IsCancelled;
@@ -332,6 +350,7 @@ internal sealed partial class GtkFileDialog : IDisposable
             _dialog = 0;
             GC.KeepAlive(_handlers);
             GC.KeepAlive(_deleteHandler);
+            GC.KeepAlive(_hiddenVisibilityHandler);
         }
         finally
         {
@@ -516,12 +535,35 @@ internal sealed partial class GtkFileDialog : IDisposable
     /// <summary>Prevents a forced chooser view from becoming GTK's saved preference.</summary>
     private void RestoreHiddenPreference()
     {
-        if (!_forceHiddenItems || NativeMethods.IsMapped(_dialog) == 0 || !GtkHiddenPreference.TryRead(out var showHidden))
+        if (!_forceHiddenItems || _hiddenVisibilityChanged || NativeMethods.IsMapped(_dialog) == 0 || !GtkHiddenPreference.TryRead(out var showHidden))
         {
             return;
         }
 
         NativeMethods.ShowHidden(_dialog, showHidden ? 1 : 0);
+    }
+
+    /// <summary>Tracks chooser visibility changes after it becomes interactive.</summary>
+    /// <param name="dialog">The chooser.</param>
+    /// <param name="property">The changed property.</param>
+    /// <param name="data">The callback data.</param>
+    private void OnHiddenVisibilityChanged(nint dialog, nint property, nint data)
+    {
+        var visible = NativeMethods.GetShowHidden(dialog) != 0;
+        _hiddenVisibilityChanged |= NativeMethods.IsMapped(dialog) != 0 && visible != _observedHiddenVisibility;
+        _observedHiddenVisibility = visible;
+    }
+
+    /// <summary>Observes visibility changes until the chooser destroys its own signal handlers.</summary>
+    private void ConnectHiddenVisibilityObserver()
+    {
+        if (!_forceHiddenItems)
+        {
+            return;
+        }
+
+        _observedHiddenVisibility = NativeMethods.GetShowHidden(_dialog) != 0;
+        _ = NativeMethods.Connect(_dialog, "notify::show-hidden", Marshal.GetFunctionPointerForDelegate(_hiddenVisibilityHandler), 0, 0, 0);
     }
 
     /// <summary>Applies the prepared initial folder before the chooser is presented.</summary>
