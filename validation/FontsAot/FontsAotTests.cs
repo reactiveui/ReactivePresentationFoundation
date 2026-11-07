@@ -7,6 +7,8 @@ using System.IO.Packaging;
 using System.Windows.Media;
 using RPF.FontOracle;
 
+[assembly: System.Windows.Resources.AssemblyAssociatedContentFile("fonts/fixture.ttf")]
+
 namespace RPF.FontsAot;
 
 /// <summary>Checks bounded font enumeration and usage in a Native AOT executable.</summary>
@@ -112,6 +114,8 @@ public sealed class FontsAotTests
             await Assert.That(Fonts.GetTypefaces(baseUri, "fonts/fixture.ttf").Count).IsEqualTo(1);
             await Assert.That(Fonts.GetFontFamilies(baseUri, "fonts/ignored.txt").Count).IsEqualTo(0);
             await Assert.That(Fonts.GetTypefaces(baseUri, "fonts/ignored.txt").Count).IsEqualTo(0);
+            await Assert.That(Fonts.GetFontFamilies(baseUri, "fonts/").Count).IsEqualTo(1);
+            await Assert.That(Fonts.GetTypefaces(baseUri, "fonts/").Count).IsEqualTo(1);
 
             const byte endChar = 14;
             var cffUri = new Uri("/fonts/fixture.otf", UriKind.Relative);

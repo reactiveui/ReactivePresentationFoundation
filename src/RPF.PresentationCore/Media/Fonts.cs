@@ -6,6 +6,8 @@ using System.Buffers.Binary;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.IO.Packaging;
+using System.Reflection;
+using System.Windows.Resources;
 
 namespace System.Windows.Media;
 
@@ -215,13 +217,19 @@ public static class Fonts
     /// <returns>The part URI, or null for a non-font file.</returns>
     private static Uri ResolveApplicationFontFaceLocation(Uri fontLocation)
     {
-        if (!FontFamilyIdentity.IsEnumerableBase(fontLocation)
-            || PackUriHelper.GetPartUri(fontLocation) is not { } partUri
-            || partUri.OriginalString.EndsWith('/'))
+        if (!FontFamilyIdentity.IsEnumerableBase(fontLocation))
         {
-            throw new NotSupportedException("Only individual application package font parts are currently supported.");
+            throw new NotSupportedException("Only application package font locations are currently supported.");
         }
 
+        var path = fontLocation.GetComponents(UriComponents.Path, UriFormat.SafeUnescaped);
+        if (path.Length == 0 || path.EndsWith('/'))
+        {
+            return ResolveApplicationFontDirectory(fontLocation);
+        }
+
+        var partUri = PackUriHelper.GetPartUri(fontLocation)
+            ?? throw new NotSupportedException("The application font part URI is not supported.");
         var extension = Path.GetExtension(partUri.OriginalString);
         if (!IsWpfFontExtension(extension))
         {
@@ -235,6 +243,91 @@ public static class Fonts
 
         return fontLocation;
     }
+
+    /// <summary>Resolves a directory containing at most one entry-assembly content font.</summary>
+    /// <param name="directory">The application package directory URI.</param>
+    /// <returns>The font URI, or null if no font content is listed.</returns>
+    private static Uri ResolveApplicationFontDirectory(Uri directory)
+    {
+        const string probeName = "rpf-font-probe";
+        var probe = new Uri(directory, probeName);
+        var part = PackUriHelper.GetPartUri(probe)
+            ?? throw new NotSupportedException("The application font directory is not supported.");
+        var partPath = part.OriginalString;
+        if (!partPath.EndsWith(probeName, StringComparison.Ordinal) || partPath.Contains('%') || partPath.Contains(';'))
+        {
+            throw new NotSupportedException("Only simple entry-assembly content directories are currently supported.");
+        }
+
+        var folder = partPath[1..^probeName.Length];
+        var assembly = Assembly.GetEntryAssembly();
+        if (assembly is null)
+        {
+            return null;
+        }
+
+        foreach (var name in assembly.GetManifestResourceNames())
+        {
+            if (name.EndsWith(".g.resources", StringComparison.OrdinalIgnoreCase))
+            {
+                throw new NotSupportedException("Generated application resources are not yet supported for font directory enumeration.");
+            }
+        }
+
+        return FindSingleApplicationContentFont(directory, folder, assembly);
+    }
+
+    /// <summary>Finds the only supported font content item directly in a directory.</summary>
+    /// <param name="directory">The application package directory URI.</param>
+    /// <param name="folder">The unescaped relative directory path.</param>
+    /// <param name="assembly">The entry assembly.</param>
+    /// <returns>The font URI, or null if the directory has no font content.</returns>
+    private static Uri FindSingleApplicationContentFont(Uri directory, string folder, Assembly assembly)
+    {
+        string selected = null;
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var attribute in assembly.GetCustomAttributes<AssemblyAssociatedContentFileAttribute>())
+        {
+            if (!TryGetContentFontName(attribute.RelativeContentFilePath, folder, seen, out var name))
+            {
+                continue;
+            }
+
+            if (selected is not null || !IsSupportedApplicationContentName(name))
+            {
+                throw new NotSupportedException("Only directories with at most one single-face font content item are currently supported.");
+            }
+
+            selected = name;
+        }
+
+        return selected is null ? null : new Uri(directory, selected);
+    }
+
+    /// <summary>Finds a direct font content name, ignoring duplicates and unrelated paths.</summary>
+    /// <param name="path">The content path.</param>
+    /// <param name="folder">The target folder.</param>
+    /// <param name="seen">The case-insensitive set of previously observed paths.</param>
+    /// <param name="name">The direct filename, if present.</param>
+    /// <returns>Whether the path identifies a direct font content item.</returns>
+    private static bool TryGetContentFontName(string path, string folder, HashSet<string> seen, out string name)
+    {
+        name = null;
+        if (path is null || !seen.Add(path) || !path.StartsWith(folder, StringComparison.OrdinalIgnoreCase))
+        {
+            return false;
+        }
+
+        name = path[folder.Length..];
+        return !name.Contains('/') && !name.Contains('\\') && IsWpfFontExtension(Path.GetExtension(name));
+    }
+
+    /// <summary>Checks a simple font content filename supported by the current reader.</summary>
+    /// <param name="name">The direct filename.</param>
+    /// <returns>Whether the filename can be resolved safely.</returns>
+    private static bool IsSupportedApplicationContentName(string name) =>
+        !name.Contains('%') && !name.Contains('#') && !name.Contains('?')
+        && IsSupportedStandaloneExtension(Path.GetExtension(name));
 
     /// <summary>Finds the only supported font file in a directory, if one exists.</summary>
     /// <param name="path">The directory path.</param>
