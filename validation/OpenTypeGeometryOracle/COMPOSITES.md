@@ -21,20 +21,25 @@ degenerate figure commands.
 
 Every accepted coefficient is an exact integer in F2DOT14. Inputs, intermediate
 assembled points and translations stay integral, so each native 1/64 product
-quantization is exact. The adapter does not approximate fractional native rounding.
+quantization is exact.
 Every individual matrix product and their transformed sum are checked against the
 signed-word range **before** translation or attachment alignment, in addition to
 the existing cached-node, translation and corrected-root checks. Regressions pin
 product overflow hidden by cancellation and transformed overflow hidden by a later
 translation, while the unrestricted mathematical assembler keeps succeeding.
 
-Fractional matrices are supported when each individual coefficient product with an
-assembled real point is integral; products that need native fractional rounding remain
-unsupported even when their sum is integral. Fractional-transform graphs are limited
+Fractional matrices round each coefficient product separately to 1/64 design unit,
+with ties away from zero, before summation at each component edge. The rounded
+products and their sum must remain in the signed-word domain. Fractional-transform graphs are limited
 to 20 component edges per path. `SCALED_COMPONENT_OFFSET` remains rejected
 with any nonidentity matrix, including ordinary point attachments where the OpenType
 specification ignores that flag. This conservative flag combination has not been
 enabled by the corpus. Identity matrices retain their previously verified flags.
+
+An independent native matrix compared 651459 geometry coordinates bit for bit,
+including positive and negative ties, nested and attached components, implied
+points, absent and zero-contour components, and the smallest accepted scales.
+The checked-in oracle also compares both accepted signed-word rounding boundaries.
 
 ## Previously verified identity subset
 
@@ -52,7 +57,8 @@ are independently computed from their declared control-point placements.
 
 Production support is deliberately restricted:
 
-- Each individual F2DOT14 coefficient product on assembled real points must be integral.
+- Each F2DOT14 coefficient product on assembled real points is rounded separately
+  to 1/64 design unit before summation and signed-word range validation.
 - XY offsets are integers; ordinary attachment translations must also stay in the
   signed-word domain.
 - Attachments may reference only previously appended ordinary parent points and
@@ -128,10 +134,10 @@ The probes establish distinctions that the mathematical affine assembler does no
   positions, nested combinations and ordinary real-point attachments. The bounded
   adapter supports these cases while still validating the whole graph and its limits.
   An absent glyph record behaves differently in point numbering and can depend on
-  the font's maxp limits; the adapter continues to reject that composite domain.
+  the font's maxp limits; the bounded adapter supports it under the limits above.
 
 These are empirical observations, not an exhaustive native scaler specification.
-Remaining work includes fractional-transform arithmetic at every stage, generalized
+Remaining work includes generalized
 effective metric/phantom propagation, nested phantom attachments, remaining
 singleton-component cases, variable instances and non-TrueType formats.
 

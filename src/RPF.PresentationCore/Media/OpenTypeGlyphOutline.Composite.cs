@@ -117,6 +117,14 @@ internal sealed partial class OpenTypeGlyphOutline
         var yscale = transform.YScale / FixedPointScale;
         var first = new OutlinePoint(xscale * point.X, scale01 * point.X);
         var second = new OutlinePoint(scale10 * point.Y, yscale * point.Y);
+        if (policy == CoordinatePolicy.Geometry)
+        {
+            // Bounded 1/64 coordinates multiplied by F2DOT14 coefficients are exact in double.
+            // Round each product before range checks and summation, including at nested edges.
+            first = new(RoundComponentProduct(first.X), RoundComponentProduct(first.Y));
+            second = new(RoundComponentProduct(second.X), RoundComponentProduct(second.Y));
+        }
+
         var signedWordRange = policy != CoordinatePolicy.Mathematical;
         if (signedWordRange)
         {
@@ -141,6 +149,11 @@ internal sealed partial class OpenTypeGlyphOutline
 
         return transformed;
     }
+
+    /// <summary>Rounds a component product to the nearest 1/64 design unit with ties away from zero.</summary>
+    /// <param name="product">The exact F2DOT14 component product.</param>
+    /// <returns>The rounded product.</returns>
+    private static double RoundComponentProduct(double product) => Math.Round(product * ComponentProductScale, MidpointRounding.AwayFromZero) / ComponentProductScale;
 
     /// <summary>Rejects nonfinite coordinates before storing a point or emitting a contour command.</summary>
     /// <param name="x">The resulting x coordinate.</param>

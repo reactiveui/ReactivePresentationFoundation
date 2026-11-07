@@ -2,8 +2,7 @@
 
 `OpenTypeGlyphGeometry` is an internal integration of the validated SFNT metrics
 and raw glyph readers with real `StreamGeometry`. It supports absent glyph data,
-zero-contour glyphs, simple line/quadratic contours, and a verified composite subset
-whose individual transform products are integral.
+zero-contour glyphs, simple line/quadratic contours, and a verified composite subset.
 Raw x/y and horizontally corrected x must all remain in **-32768..32767**, inclusive;
 values outside this verified range fail with `NotSupportedException` before output.
 For composites this restriction applies to every cached intermediate glyph,
@@ -29,10 +28,11 @@ design-space implied points are computed before scaling. Range validation uses w
 arithmetic before output, so extreme accumulated raw coordinates cannot bypass
 the signed-word restriction by integer wrapping.
 
-Composites support F2DOT14 coefficients whose individual products with assembled
-real-point coordinates are exact integers, signed byte/word integer XY offsets and byte/word ordinary real-point attachments to
+Composites support F2DOT14 coefficients, signed byte/word integer XY offsets and byte/word ordinary real-point attachments to
 previously appended parent points. Default, scaled and unscaled offsets are
 equivalent for identity matrices; integer rounding flags do not change placement.
+Each coefficient product is rounded separately to 1/64 design unit, with ties away
+from zero, before summation and range checks at every component edge.
 Present zero-contour components clear the result with XY offsets and ordinary real-point
 attachments; the graph and expansion limits are still validated. Singleton component
 contours retain their attachment points and emit no figures. In a bounded composite,
@@ -50,8 +50,7 @@ contours, absent components or fractional transforms require sufficient declared
 Actual flattened outlines above 32758 points with absent components, metric flags or fractional transforms,
 or 32767 points with singleton contours alone, remain conservatively unsupported.
 Fractional-transform graphs are limited to 20 component edges per path.
-Nonintegral transform products, nonidentity matrices with the
-scaled-offset flag, other metric-inheritance combinations, conflicting flags and nonordinary
+Nonidentity matrices with the scaled-offset flag, other metric-inheritance combinations, conflicting flags and nonordinary
 attachments fail explicitly. The nonidentity scaled flag remains rejected even on
 point attachments, where the specification ignores it, as an explicit unverified combination.
 See [composite oracle evidence](COMPOSITES.md) for supported and unresolved policies.

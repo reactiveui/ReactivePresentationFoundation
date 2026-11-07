@@ -10,8 +10,8 @@ namespace System.Windows.Media;
 /// Raw x/y and horizontally corrected x must remain in the inclusive signed-word range.
 /// Out-of-range coordinates fail explicitly before output; native wrapping is not emulated.
 /// Quadratic conversion uses empirically verified native float weights after exact
-/// design-space implied-point construction. Composite support requires each individual
-/// coefficient product on assembled real points to be exactly integral. Components may
+/// design-space implied-point construction. Each component transform rounds its individual
+/// coefficient products to the nearest 1/64 design unit with ties away from zero. Components may
 /// use default or unscaled integer offsets, scaled offsets with identity matrices, or
 /// ordinary real-point attachments.
 /// A present zero-contour component anywhere in a composite clears the entire outline

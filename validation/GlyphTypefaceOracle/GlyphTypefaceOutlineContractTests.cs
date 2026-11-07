@@ -186,6 +186,22 @@ public sealed class GlyphTypefaceOutlineContractTests
         await AssertPointBits(lines.Points[1], expected[2]);
     }
 
+    /// <summary>Rounds each fractional component product even when the exact sum is integral.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task GetGlyphOutlineRoundsFractionalComponentProductsBeforeSumming()
+    {
+        const double step = 1D / 0x40;
+        var fixture = ControlledTrueTypeFont.FractionalSumFixture(cancel: false) with { Identity = Guid.NewGuid().ToString("N") };
+        var face = new GlyphTypeface(new GlyphTypefaceContractTests.FontFixture(ControlledTrueTypeFont.CreateComposite(fixture)).Uri);
+        var figure = await GetSingleFigure(await GetPathGeometry(face, CompositeGlyph, ControlledTrueTypeFont.UnitsPerEm, 0));
+        var lines = await GetSegment<PolyLineSegment>(figure);
+        await Assert.That(lines.Points.Count).IsEqualTo(LinePointCount);
+        await AssertPointBits(figure.StartPoint, new(1 + step, -0x7F));
+        await AssertPointBits(lines.Points[0], new(0x02 + step, -0xFD));
+        await AssertPointBits(lines.Points[1], new(0x03 + step, -0x17B));
+    }
+
     /// <summary>Native WPF stores the quadratic as one cubic segment with float-rounded control points.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]

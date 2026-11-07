@@ -2,6 +2,7 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Windows;
 using System.Windows.Media;
 using static RPF.FontOracle.ControlledTrueTypeFont;
 
@@ -32,7 +33,7 @@ public sealed partial class GlyphGeometryTests
         await Assert.That(endpoints[0x03]).IsEqualTo(new(-0x07, -0x0D));
     }
 
-    /// <summary>Rejects a nonintegral product in each matrix slot, even for an omitted singleton contour.</summary>
+    /// <summary>Accepts a nonintegral product in each matrix slot for an omitted singleton contour.</summary>
     /// <param name="slot">The matrix slot receiving a fractional coefficient.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
@@ -40,7 +41,7 @@ public sealed partial class GlyphGeometryTests
     [Arguments(1)]
     [Arguments(2)]
     [Arguments(3)]
-    public async Task ChecksNonintegralProductsOfOmittedSingleton(int slot)
+    public async Task OmitsSingletonWithFractionalProducts(int slot)
     {
         FontPoint[] points = [new(0, 0, true), new(0x04, 0, true), new(0, 0x04, true), new(1, 1, false)];
         short[] matrix = [0x4000, 0, 0, 0x4000];
@@ -54,34 +55,66 @@ public sealed partial class GlyphGeometryTests
         var coordinate = slot is 0 or 0x02 ? mathematical.X : mathematical.Y;
         await Assert.That(coordinate).IsEqualTo(slot is 0 or 0x03 ? fractionalUnit : 1 + fractionalUnit);
         await Assert.That(bounded).IsEqualTo(mathematical);
-        await Assert.That(() => OpenTypeGlyphGeometry.Read(bytes, 0x03, UnitsPerEm, Limits, Expansion)).ThrowsExactly<NotSupportedException>();
+        var path = PathGeometry.CreateFromGeometry(OpenTypeGlyphGeometry.Read(bytes, 0x03, UnitsPerEm, Limits, Expansion));
+        await Assert.That(path.Figures.Count).IsEqualTo(1);
     }
 
-    /// <summary>Preserves both mathematical outline modes when individual products are fractional.</summary>
+    /// <summary>Rounds the products independently for geometry while preserving both mathematical modes.</summary>
     /// <param name="cancel">Whether the fractional products sum to zero.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     [Arguments(false)]
     [Arguments(true)]
-    public async Task RejectsNonintegralProductsWithIntegralSum(bool cancel)
+    public async Task RoundsProductsBeforeSumming(bool cancel)
     {
         var bytes = CreateComposite(FractionalSumFixture(cancel));
         var graph = OpenTypeGlyphGraph.Read(bytes, 0x03, Limits);
         var expected = cancel ? 0 : 1;
         await Assert.That(OpenTypeGlyphOutline.Create(graph, Expansion).Contours[0].Start.X).IsEqualTo(expected);
         await Assert.That(OpenTypeGlyphOutline.CreateWithSignedWordRange(graph, Expansion).Contours[0].Start.X).IsEqualTo(expected);
-        await Assert.That(() => OpenTypeGlyphGeometry.Read(bytes, 0x03, UnitsPerEm, Limits, Expansion)).ThrowsExactly<NotSupportedException>();
+        var path = PathGeometry.CreateFromGeometry(OpenTypeGlyphGeometry.Read(bytes, 0x03, UnitsPerEm, Limits, Expansion));
+        await Assert.That(path.Figures.Count).IsEqualTo(1);
+        await Assert.That(path.Figures[0].StartPoint).IsEqualTo(cancel ? new(0, -1) : new(1 + (1D / 0x40), -0x7F));
     }
 
-    /// <summary>Validates visible points before a present zero-contour component clears the outline.</summary>
+    /// <summary>Rounds signed half steps independently at each edge, then publishes the quantized bounds.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task ZeroContourDoesNotHideNonintegralProducts()
+    public async Task RoundsSignedHalfStepsAtEachComponentEdge()
+    {
+        const double step = 1D / 0x40;
+        const double doubleStep = step + step;
+        Rect bounds = new(-step, -step, step + doubleStep, step + doubleStep);
+        var bytes = CreateComposite(FractionalNestedTieFixture());
+        var geometry = OpenTypeGlyphGeometry.Read(bytes, 0x03, UnitsPerEm, Limits, Expansion);
+        await Assert.That(geometry.IsFrozen).IsTrue();
+        await Assert.That(geometry.Bounds).IsEqualTo(bounds);
+        var path = PathGeometry.CreateFromGeometry(geometry);
+        await Assert.That(path.Figures.Count).IsEqualTo(1);
+        await Assert.That(path.Figures[0].StartPoint).IsEqualTo(new(-step, -step));
+        var endpoints = LinePoints(path.Figures[0]);
+        await Assert.That(endpoints.Count).IsEqualTo(0x02);
+        await Assert.That(endpoints[0]).IsEqualTo(new(doubleStep, -step));
+        await Assert.That(endpoints[1]).IsEqualTo(new(-step, doubleStep));
+
+        var graph = OpenTypeGlyphGraph.Read(bytes, 0x03, Limits);
+        var mathematical = OpenTypeGlyphOutline.Create(graph, Expansion).Contours[0].Start;
+        var bounded = OpenTypeGlyphOutline.CreateWithSignedWordRange(graph, Expansion).Contours[0].Start;
+        await Assert.That(mathematical).IsEqualTo(new(-1D / 0x100, 1D / 0x100));
+        await Assert.That(bounded).IsEqualTo(mathematical);
+    }
+
+    /// <summary>Clears the outline when a present zero-contour component accompanies fractional products.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ZeroContourClearsFractionalOutline()
     {
         FontPoint[] points = [new(1, 0, true), new(0x04, 0, true), new(0, 0x04, true)];
         CompositeGlyph root = new(new(0, 0, 0x02, 0x02), [new(0x03, 0x05, 0, 0, [0x2000]), new(0x03, 1, 0, 0, [0x2000])]);
         var bytes = CreateComposite(new(new Dictionary<int, CompositeGlyph> { [0x03] = root }, LeafPoints: points) { EmptyGlyphHasHeader = true });
-        await Assert.That(() => OpenTypeGlyphGeometry.Read(bytes, 0x03, UnitsPerEm, Limits, Expansion)).ThrowsExactly<NotSupportedException>();
+        var geometry = OpenTypeGlyphGeometry.Read(bytes, 0x03, UnitsPerEm, Limits, Expansion);
+        await Assert.That(geometry.IsFrozen).IsTrue();
+        await Assert.That(geometry.Bounds.IsEmpty).IsTrue();
     }
 
     /// <summary>Checks exact fractional products and sums before unscaled offsets restore the final range.</summary>
@@ -104,6 +137,52 @@ public sealed partial class GlyphGeometryTests
         var graph = OpenTypeGlyphGraph.Read(bytes, 0x03, Limits);
         await Assert.That(OpenTypeGlyphOutline.Create(graph, Expansion).Contours[0].Start.X).IsEqualTo(short.MaxValue);
         await Assert.That(() => OpenTypeGlyphOutline.CreateWithSignedWordRange(graph, Expansion)).ThrowsExactly<NotSupportedException>();
+        await Assert.That(() => OpenTypeGlyphGeometry.Read(bytes, 0x03, UnitsPerEm, Limits, Expansion)).ThrowsExactly<NotSupportedException>();
+    }
+
+    /// <summary>Checks the product range after quantization and before component translation.</summary>
+    /// <param name="coordinate">The leaf x coordinate producing the boundary product.</param>
+    /// <param name="coefficient">The raw F2DOT14 x scale.</param>
+    /// <param name="roundsInRange">Whether the raw product outside the range rounds to the endpoint.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(31_714, 0x4220, true)]
+    [Arguments(32_513, 0x4080, false)]
+    [Arguments(-32_408, 0x40B6, true)]
+    [Arguments(-31_760, 0x4208, false)]
+    public async Task ChecksQuantizedProductAtSignedWordBoundary(int coordinate, int coefficient, bool roundsInRange)
+    {
+        var offset = coordinate < 0 ? 1 : -1;
+        var endpoint = coordinate < 0 ? short.MinValue : short.MaxValue;
+        var bytes = CreateComposite(FractionalBoundaryFixture(coordinate, (short)coefficient));
+        var graph = OpenTypeGlyphGraph.Read(bytes, 0x03, Limits);
+        await Assert.That(() => OpenTypeGlyphOutline.CreateWithSignedWordRange(graph, Expansion)).ThrowsExactly<NotSupportedException>();
+
+        if (!roundsInRange)
+        {
+            await Assert.That(() => OpenTypeGlyphGeometry.Read(bytes, 0x03, UnitsPerEm, Limits, Expansion)).ThrowsExactly<NotSupportedException>();
+            return;
+        }
+
+        var path = PathGeometry.CreateFromGeometry(OpenTypeGlyphGeometry.Read(bytes, 0x03, UnitsPerEm, Limits, Expansion));
+        await Assert.That(path.Figures.Count).IsEqualTo(1);
+        await Assert.That(path.Figures[0].StartPoint).IsEqualTo(new(endpoint + offset, 0));
+    }
+
+    /// <summary>Checks the sum of in-range products before applying an offset that would restore the range.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task RejectsQuantizedSumOutsideSignedWordRangeBeforeTranslation()
+    {
+        const int denominator = 0x4000;
+        const int boundPadding = 3;
+        const short top = 2;
+        FontPoint[] points = [new(denominator, 1, true), new(denominator - 1, 1, true), new(denominator, top, true)];
+        CompositeBounds bounds = new(short.MaxValue - boundPadding, 1, short.MaxValue, top);
+        CompositeGlyph root = new(bounds, [new(0x1003, 1, -1, 0, [short.MaxValue, 0, 0x80, 0x4000])]);
+        var bytes = CreateComposite(new(new Dictionary<int, CompositeGlyph> { [0x03] = root }, LeafPoints: points));
+        var graph = OpenTypeGlyphGraph.Read(bytes, 0x03, Limits);
+        await Assert.That(OpenTypeGlyphOutline.Create(graph, Expansion).Contours[0].Start.X).IsEqualTo(short.MaxValue - 1 + (1D / 0x80));
         await Assert.That(() => OpenTypeGlyphGeometry.Read(bytes, 0x03, UnitsPerEm, Limits, Expansion)).ThrowsExactly<NotSupportedException>();
     }
 

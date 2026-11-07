@@ -25,12 +25,12 @@ internal sealed partial class OpenTypeGlyphOutline
     internal static OpenTypeGlyphOutline CreateWithSignedWordRangeAndIntegralProducts(OpenTypeGlyphGraph graph, ExpansionLimits limits)
         => Create(graph, limits, CoordinatePolicy.SignedWordRangeWithIntegralProducts);
 
-    /// <summary>Assembles geometry input with signed-word coordinates, integral products and native singleton points for absent components.</summary>
+    /// <summary>Assembles geometry input with signed-word coordinates, rounded component products and native singleton points for absent components.</summary>
     /// <param name="graph">The validated raw graph.</param>
     /// <param name="limits">The independent expansion budgets.</param>
-    /// <returns>The exact mathematical outline used by the geometry renderer.</returns>
+    /// <returns>The bounded design-space outline used by the geometry renderer.</returns>
     internal static OpenTypeGlyphOutline CreateForGeometry(OpenTypeGlyphGraph graph, ExpansionLimits limits)
-        => Create(graph, limits, CoordinatePolicy.SignedWordRangeWithIntegralProducts, synthesizeAbsentComponents: true);
+        => Create(graph, limits, CoordinatePolicy.Geometry, synthesizeAbsentComponents: true);
 
     /// <summary>Rejects coordinate-domain overflow before caching a node or applying an attachment translation.</summary>
     /// <param name="point">The finite exact mathematical coordinate.</param>

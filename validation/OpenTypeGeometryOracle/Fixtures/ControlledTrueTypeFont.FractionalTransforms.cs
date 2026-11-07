@@ -21,6 +21,34 @@ internal static partial class ControlledTrueTypeFont
         return new(glyphs, LeafPoints: points, Bearings: new Dictionary<int, short> { [0x03] = bounds.MinimumX });
     }
 
+    /// <summary>Builds a triangle whose signed coordinates land on half steps at both component edges.</summary>
+    /// <returns>The two-edge composite fixture.</returns>
+    internal static CompositeFixture FractionalNestedTieFixture()
+    {
+        FontPoint[] points = [new(-1, 1, true), new(0x05, 1, true), new(-1, -0x05, true)];
+        CompositeBounds bounds = new(-1, -1, 1, 1);
+        var glyphs = new Dictionary<int, CompositeGlyph>
+        {
+            [0x03] = new(bounds, [new(0x03, 0x04, 0, 0, [0x2000])]),
+            [0x04] = new(bounds, [new(0x03, 1, 0, 0, [0x80])]),
+        };
+        return new(glyphs, LeafPoints: points, Bearings: new Dictionary<int, short> { [0x03] = bounds.MinimumX });
+    }
+
+    /// <summary>Builds a signed-word boundary product followed by an inward translation.</summary>
+    /// <param name="coordinate">The leaf x coordinate producing the boundary product.</param>
+    /// <param name="coefficient">The raw F2DOT14 x scale.</param>
+    /// <returns>The complete font fixture controls.</returns>
+    internal static CompositeFixture FractionalBoundaryFixture(int coordinate, short coefficient)
+    {
+        const int boundPadding = 3;
+        var offset = coordinate < 0 ? 1 : -1;
+        FontPoint[] points = [new(coordinate, 0, true), new(coordinate + offset, 0, true), new(coordinate, 1, true)];
+        CompositeBounds bounds = coordinate < 0 ? new(short.MinValue, 0, short.MinValue + boundPadding, 1) : new(short.MaxValue - boundPadding, 0, short.MaxValue, 1);
+        CompositeGlyph root = new(bounds, [new(0x1003, 1, offset, 0, [coefficient, 0x4000])]);
+        return new(new Dictionary<int, CompositeGlyph> { [0x03] = root }, LeafPoints: points, Bearings: new Dictionary<int, short> { [0x03] = bounds.MinimumX });
+    }
+
     /// <summary>Builds a fractional composite at or one point beyond the native expanded point limit.</summary>
     /// <param name="overLimit">Whether to replace one point per repeated leaf with a three-point curve.</param>
     /// <returns>The complete font fixture controls.</returns>

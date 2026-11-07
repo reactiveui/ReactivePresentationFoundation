@@ -306,8 +306,8 @@ public class GlyphTypeface : ISupportInitialize
     /// <exception cref="InvalidDataException">The outline data is malformed, exceeds a resource limit or produces a nonfinite coordinate.</exception>
     /// <remarks>
     /// RPF supports standalone TrueType outlines with signed-word coordinates and a subset of
-    /// composite glyphs. Each individual product of a transform coefficient and an assembled
-    /// real-point coordinate must be exactly integral. Decoding and expansion use bounded glyph,
+    /// composite glyphs. Individual transform products are rounded to 1/64 design unit at
+    /// each component edge. Decoding and expansion use bounded glyph,
     /// point, contour, instruction, segment and component budgets. CFF outlines and style
     /// simulations are unavailable.
     /// </remarks>

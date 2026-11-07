@@ -7,7 +7,7 @@ using static RPF.FontOracle.ControlledTrueTypeFont;
 
 namespace RPF.FontOracle;
 
-/// <summary>Compares exact fractional component products with native glyph outline commands.</summary>
+/// <summary>Compares fractional component products with native glyph outline commands.</summary>
 public sealed partial class OutlineOracleTests
 {
     /// <summary>Compares visible curves after nested transforms, real-point attachment, and metric selection.</summary>
@@ -52,6 +52,31 @@ public sealed partial class OutlineOracleTests
         var path = PathGeometry.CreateFromGeometry(font.Face.GetGlyphOutline(0x03, UnitsPerEm, double.NaN));
         await Assert.That(path.Figures.Count).IsEqualTo(1);
         await Assert.That(path.Figures[0].StartPoint).IsEqualTo(new(nativeStartX, -0x7F));
+        var managed = PathGeometry.CreateFromGeometry(OpenTypeGlyphGeometry.Read(font.Bytes, 0x03, UnitsPerEm, new(0x10, 0x100, 0x10, 0, 0x10)));
+        await Assert.That(managed.Figures.Count).IsEqualTo(1);
+        await Assert.That(managed.Figures[0].StartPoint).IsEqualTo(path.Figures[0].StartPoint);
+    }
+
+    /// <summary>Compares native geometry when a raw product rounds inward to either signed-word endpoint.</summary>
+    /// <param name="coordinate">The leaf x coordinate producing the boundary product.</param>
+    /// <param name="coefficient">The raw F2DOT14 x scale.</param>
+    /// <param name="translatedEndpoint">The expected start x after the inward translation.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(31_714, 0x4220, 32_766)]
+    [Arguments(-32_408, 0x40B6, -32_767)]
+    public async Task NativeRoundsRawProductsToSignedWordEndpoints(int coordinate, int coefficient, int translatedEndpoint)
+    {
+        var fixture = FractionalBoundaryFixture(coordinate, (short)coefficient) with { Identity = Guid.NewGuid().ToString("N") };
+        var font = new FixtureFont(CreateComposite(fixture));
+        var native = PathGeometry.CreateFromGeometry(font.Face.GetGlyphOutline(0x03, UnitsPerEm, double.NaN));
+        var managed = PathGeometry.CreateFromGeometry(OpenTypeGlyphGeometry.Read(font.Bytes, 0x03, UnitsPerEm, new(0x10, 0x100, 0x10, 0, 0x10)));
+        await Assert.That(native.Figures.Count).IsEqualTo(1);
+        await Assert.That(managed.Figures.Count).IsEqualTo(1);
+        await Assert.That(native.Figures[0].StartPoint).IsEqualTo(new(translatedEndpoint, 0));
+        var expected = new List<CurveCommand> { new(false, default, default, native.Figures[0].StartPoint) };
+        expected.AddRange(NativeCommands(native.Figures[0]));
+        await AssertIntegerFigure(managed.Figures[0], expected, FormattableString.Invariant($"Raw product of {coordinate} and {coefficient}."));
     }
 
     /// <summary>Pins the native expanded point limit for a fractional composite without metric or singleton flags.</summary>
@@ -99,6 +124,7 @@ public sealed partial class OutlineOracleTests
         CompositeGlyph zeroContour = new(nested.Bounds, [new(0x03, 0x05, 0, 0, [0x2000]), half]);
         return
         [
+            ("signed half steps at nested edges", FractionalNestedTieFixture(), 1),
             ("reused nested child and attachment", new(new Dictionary<int, CompositeGlyph> { [0x03] = reused, [0x04] = nested }, LeafPoints: points), 0x02),
             ("metric source with fractional descendant", new(new Dictionary<int, CompositeGlyph> { [0x03] = metric, [0x04] = nested }, LeafPoints: points), 1),
             ("singleton used for attachment", new(new Dictionary<int, CompositeGlyph> { [0x03] = attachment }, LeafPoints: singleton) { LeafEnds = [0x04, 0x05] }, 0x02),

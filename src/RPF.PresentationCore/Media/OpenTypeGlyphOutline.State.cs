@@ -24,6 +24,9 @@ internal sealed partial class OpenTypeGlyphOutline
     /// <summary>The exact divisor for signed F2DOT14 coefficients.</summary>
     private const double FixedPointScale = 16_384;
 
+    /// <summary>The number of native component product steps per design unit.</summary>
+    private const double ComponentProductScale = 64;
+
     /// <summary>The divisor for implied-point averages.</summary>
     private const double MidpointDivisor = 2;
 
@@ -38,6 +41,9 @@ internal sealed partial class OpenTypeGlyphOutline
 
         /// <summary>Bounds intermediates to signed-word range and requires each affine product to be integral.</summary>
         SignedWordRangeWithIntegralProducts,
+
+        /// <summary>Rounds each affine product to native geometry precision and bounds intermediates to signed-word range.</summary>
+        Geometry,
     }
 
     /// <summary>Rejects invalid attachment targets, nonfinite arithmetic and exhausted budgets.</summary>
