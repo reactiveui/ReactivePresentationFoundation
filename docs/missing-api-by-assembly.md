@@ -179,6 +179,12 @@ also exercises registered lookup under strict Linux Native AOT; runtime-loaded f
 tested only on managed runtimes. On the same Fedora integrated source snapshot, setting both schema switches to false
 at publish time removed seven schema analysis-error lines from the strict folder-dialog smoke build (359 to 352); the
 publish still failed, and complete namespace manifests and runtime behavior for that application are not established.
+On a subsequent comparison on that integrated snapshot with later schema generator changes overlaid, additionally
+disabling the XamlValueConverter reflection fallback removed its constructor `IL2072` line (352 to 351), while instead
+disabling value serializer reflection removed two discovery `IL2026` lines but raised the count to 447, including 73
+`IL2111` lines attributed to a generated serializer initializer. All publishes failed; registration completeness and
+runtime behavior remain unverified. The [smoke fixture notes](../validation/FileDialogs/AotSmoke/README.md) describe
+the configurations.
 Broader schema and application AOT behavior remain incomplete.
 
 `XamlValueConverter<T>` supports opt-in registered constructor metadata through `XamlValueConverterRegistry`. The separate
