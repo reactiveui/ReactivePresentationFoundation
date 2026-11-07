@@ -456,8 +456,11 @@ GTK folder acceptance captures chooser state on its owner thread and performs se
 
 GTK acceptance treats missing-path and non-directory errors from selected-link resolution as an invalid selection
 when the path changes after the existence check; other I/O failures still propagate. Focused Windows managed and
-Linux Native AOT tests cover the worker, including a removed Unix link target. Native chooser recovery and the
-equivalent Windows Shell race remain unverified.
+Linux Native AOT tests cover the worker, including a removed Unix link target. Native chooser recovery after that
+specific race and the equivalent Windows Shell race remain unverified.
+An isolated Linux X11 chooser test also dismisses a missing-path error and successfully submits a valid folder,
+observing no `FolderOk` before the alert and exactly one on retry. It exercises the shared invalid-selection
+recovery path, not the link-disappearance race itself; Wayland retry behavior remains unverified.
 
 GTK's typed-name resolver now checks for disposal between names and between its two Unix parent-path lookups; link resolution also checks between inspection and target lookup. A lookup already blocked in the filesystem cannot be interrupted, and disposal can race the next check.
 
