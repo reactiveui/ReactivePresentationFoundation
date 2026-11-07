@@ -143,21 +143,26 @@ public sealed class GlyphTypefaceLetterHeightContractTests
         _ = await Assert.That(() => face.XHeight).ThrowsExactly<InvalidOperationException>();
     }
 
-    /// <summary>The face retains its original heights after moving and replacing the source.</summary>
+    /// <summary>Cached cap and x heights retain their original values after source replacement.</summary>
     /// <returns>The assertions.</returns>
     [Test]
     public async Task LetterHeightsRetainInitializedSnapshot()
     {
+        const double expectedCapsHeight = (double)0x2CF / 0x3E8;
+        const double expectedXHeight = (double)0x19D / 0x3E8;
         var path = WriteFont(ControlledTrueTypeFont.CreateLetterHeights());
         var face = new GlyphTypeface(new Uri(path));
+        await Assert.That(face.CapsHeight).IsEqualTo(expectedCapsHeight);
+        await Assert.That(face.XHeight).IsEqualTo(expectedXHeight);
+
         var movedDirectory = Path.Combine(Path.GetTempPath(), $"rpf-letter-height-snapshot-{Guid.NewGuid():N}");
         _ = Directory.CreateDirectory(movedDirectory);
         var moved = Path.Combine(movedDirectory, "original.ttf");
         File.Move(path, moved);
         FixtureFileLifetime.CreatedPaths.Add(moved);
         await File.WriteAllBytesAsync(path, ControlledTrueTypeFont.CreateLetterHeights(x: 0x14D, cap: 0x309));
-        await Assert.That(face.CapsHeight).IsEqualTo((double)0x2CF / 0x3E8);
-        await Assert.That(face.XHeight).IsEqualTo((double)0x19D / 0x3E8);
+        await Assert.That(face.CapsHeight).IsEqualTo(expectedCapsHeight);
+        await Assert.That(face.XHeight).IsEqualTo(expectedXHeight);
     }
 
     /// <summary>Asserts the two independently recorded design-unit results.</summary>

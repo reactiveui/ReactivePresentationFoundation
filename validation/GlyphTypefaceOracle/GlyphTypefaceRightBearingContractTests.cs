@@ -114,25 +114,18 @@ public sealed class GlyphTypefaceRightBearingContractTests
         await Assert.That(map.Clear).ThrowsExactly<NotSupportedException>();
     }
 
-    /// <summary>Metrics retain the initialized font after replacing its path, including concurrent views.</summary>
+    /// <summary>Concurrent dictionary lookups return the same trailing bearing for an available source.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task RightBearingsRetainInitializedFontAcrossReplacementAndConcurrentReads()
+    public async Task RightBearingDictionaryReturnsExpectedValuesAcrossConcurrentReads()
     {
         const double expectedBearing = 0.08;
-        var fixture = new GlyphTypefaceContractTests.FontFixture(ControlledTrueTypeFont.CreateRightBearing(0));
-        var face = new GlyphTypeface(fixture.Uri);
-        var original = face.RightSideBearings;
-        var directory = Path.Combine(Path.GetTempPath(), $"rpf-right-bearing-relocated-{Guid.NewGuid():N}");
-        _ = Directory.CreateDirectory(directory);
-        var relocated = Path.Combine(directory, "relocated.ttf");
-        File.Move(fixture.Uri.LocalPath, relocated);
-        FixtureFileLifetime.CreatedPaths.Add(relocated);
-        await File.WriteAllBytesAsync(fixture.Uri.LocalPath, ControlledTrueTypeFont.CreateRightBearing(0x2));
-        var reads = new Task<double>[0x20];
+        var face = CreateFace(ControlledTrueTypeFont.CreateRightBearing(0));
+        var map = face.RightSideBearings;
+        var reads = new Task<double>[32];
         for (var index = 0; index < reads.Length; index++)
         {
-            reads[index] = Task.Run(() => face.RightSideBearings[1]);
+            reads[index] = Task.Run(() => map[1]);
         }
 
         foreach (var value in await Task.WhenAll(reads))
@@ -140,7 +133,7 @@ public sealed class GlyphTypefaceRightBearingContractTests
             await Assert.That(value).IsEqualTo(expectedBearing);
         }
 
-        await Assert.That(original[1]).IsEqualTo(expectedBearing);
+        await Assert.That(face.RightSideBearings[1]).IsEqualTo(expectedBearing);
     }
 
     /// <summary>Writes an independent font retained for the native font-cache lifetime.</summary>

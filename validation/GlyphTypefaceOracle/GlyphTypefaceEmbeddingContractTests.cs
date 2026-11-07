@@ -142,13 +142,17 @@ public sealed class GlyphTypefaceEmbeddingContractTests
         await Assert.That(face.EmbeddingRights).IsEqualTo(FontEmbeddingRight.EditableButNoSubsettingAndWithBitmapsOnly);
     }
 
-    /// <summary>Embedding rights remain attached to the initialized face when its source path is replaced.</summary>
+    /// <summary>Previously read embedding rights remain attached to the face after its source path is replaced.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task EmbeddingRightsRetainInitializedFontAfterReplacement()
+    public async Task CachedEmbeddingRightsSurviveSourceReplacement()
     {
         var fixture = new GlyphTypefaceContractTests.FontFixture(ControlledTrueTypeFont.CreateEmbedding(0x0008));
         var face = new GlyphTypeface(fixture.Uri);
+
+        // WPF can reopen the original file on the first rights read, so read it before moving the file.
+        await Assert.That(face.EmbeddingRights).IsEqualTo(FontEmbeddingRight.Editable);
+
         var directory = Path.Combine(Path.GetTempPath(), $"rpf-embedding-relocated-{Guid.NewGuid():N}");
         _ = Directory.CreateDirectory(directory);
         var relocated = Path.Combine(directory, "relocated.ttf");

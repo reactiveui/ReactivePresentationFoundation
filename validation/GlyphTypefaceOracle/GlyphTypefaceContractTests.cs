@@ -264,24 +264,30 @@ public sealed class GlyphTypefaceContractTests
         await Assert.That(third.Length).IsEqualTo(second.Length);
     }
 
-    /// <summary>Font streams reopen the current URI while face metrics retain the initialized font.</summary>
+    /// <summary>Font streams reopen the current URI after the original source is moved.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     public async Task FontStreamReopensSourceAfterAtomicReplacement()
     {
         var fixture = new FontFixture();
         var face = new GlyphTypeface(fixture.Uri);
+
+        // Native WPF can reopen the original file lazily to read glyph metrics.
+        await Assert.That(face.GlyphCount).IsEqualTo(ControlledTrueTypeFont.GlyphCount);
+        await Assert.That(face.AdvanceWidths[1]).IsEqualTo(NormalizedAdvance);
+
+        var replacement = new FontFixture(new byte[8]);
         var directory = Path.Combine(Path.GetTempPath(), $"rpf-glyph-relocated-{Guid.NewGuid():N}");
         _ = Directory.CreateDirectory(directory);
         var relocated = Path.Combine(directory, FontFileName);
         File.Move(fixture.Uri.LocalPath, relocated);
         FixtureFileLifetime.CreatedPaths.Add(relocated);
-        var replacement = new byte[8];
-        await File.WriteAllBytesAsync(fixture.Uri.LocalPath, replacement);
+        File.Move(replacement.Uri.LocalPath, fixture.Uri.LocalPath);
         await using var stream = face.GetFontStream();
-        await Assert.That(stream.Length).IsEqualTo((long)replacement.Length);
-        await Assert.That(face.GlyphCount).IsEqualTo(ControlledTrueTypeFont.GlyphCount);
-        await Assert.That(face.AdvanceWidths[1]).IsEqualTo(NormalizedAdvance);
+        await Assert.That(stream.Length).IsEqualTo((long)replacement.Bytes.Length);
+        var bytes = new byte[replacement.Bytes.Length];
+        await stream.ReadExactlyAsync(bytes);
+        await Assert.That(bytes.SequenceEqual(replacement.Bytes)).IsTrue();
     }
 
     /// <summary>Read-only metric collections preserve their unusual copy bounds checks.</summary>

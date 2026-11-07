@@ -248,13 +248,20 @@ public sealed class GlyphTypefaceDecorationContractTests
         }
     }
 
-    /// <summary>Decoration metrics remain attached to the initialized source after path replacement.</summary>
+    /// <summary>Cached decoration metrics retain their original values after source replacement.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     public async Task MetricsRetainInitializedSourceAfterReplacement()
     {
         var fixture = new GlyphTypefaceContractTests.FontFixture(ControlledTrueTypeFont.CreateDecoration());
         var face = new GlyphTypeface(fixture.Uri);
+        await Check(
+            face,
+            NativeUnderlinePosition,
+            NativeUnderlineThickness,
+            NativeStrikePosition,
+            NativeStrikeThickness);
+
         var directory = Path.Combine(Path.GetTempPath(), $"rpf-decoration-relocated-{Guid.NewGuid():N}");
         _ = Directory.CreateDirectory(directory);
         var relocated = Path.Combine(directory, "relocated.ttf");

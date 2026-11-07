@@ -127,7 +127,7 @@ public sealed class GlyphTypefaceSymbolContractTests
         await Assert.That(error!.Message).IsEqualTo("The operation fails because the object is not fully initialized.");
     }
 
-    /// <summary>The initialized classification survives relocation and replacement of the source font.</summary>
+    /// <summary>The cached classification survives relocation and replacement of the source font.</summary>
     /// <param name="symbol">The initialized classification.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
@@ -137,6 +137,8 @@ public sealed class GlyphTypefaceSymbolContractTests
     {
         var fixture = new GlyphTypefaceContractTests.FontFixture(CreateCase(symbol ? 1 : 0));
         var face = new GlyphTypeface(fixture.Uri);
+        await Assert.That(face.Symbol).IsEqualTo(symbol);
+
         var directory = Path.Combine(Path.GetTempPath(), $"rpf-symbol-relocated-{Guid.NewGuid():N}");
         _ = Directory.CreateDirectory(directory);
         var relocated = Path.Combine(directory, "relocated.ttf");

@@ -145,23 +145,11 @@ public sealed class GlyphTypefaceFaceTraitsContractTests
         _ = await Assert.That(() => face.Stretch).ThrowsExactly<InvalidOperationException>();
     }
 
-    /// <summary>Initialized traits survive moving and replacing the backing font.</summary>
+    /// <summary>One face can independently report semibold weight, condensed stretch, and oblique style.</summary>
     /// <returns>The assertions.</returns>
     [Test]
-    public async Task TraitsRetainInitializedSnapshot()
-    {
-        var path = WriteFont(ControlledTrueTypeFont.CreateFaceTraits(weight: 0x258, width: 0x03, selection: 0x200));
-        var face = new GlyphTypeface(new Uri(path));
-        var movedDirectory = Path.Combine(Path.GetTempPath(), $"rpf-face-traits-snapshot-{Guid.NewGuid():N}");
-        _ = Directory.CreateDirectory(movedDirectory);
-        var moved = Path.Combine(movedDirectory, "original.ttf");
-        File.Move(path, moved);
-        FixtureFileLifetime.CreatedPaths.Add(moved);
-        await File.WriteAllBytesAsync(path, ControlledTrueTypeFont.CreateFaceTraits());
-        await Assert.That(face.Weight.ToOpenTypeWeight()).IsEqualTo(0x258);
-        await Assert.That(face.Stretch.ToOpenTypeStretch()).IsEqualTo(0x03);
-        await Assert.That(face.Style).IsEqualTo(FontStyles.Oblique);
-    }
+    public Task CombinedTraitsMatchNative() =>
+        Check(ControlledTrueTypeFont.CreateFaceTraits(weight: 0x258, width: 0x03, selection: 0x200), 0x258, 0x03, FontStyles.Oblique);
 
     /// <summary>Checks the three independent native classification observations.</summary>
     /// <param name="font">The fixture bytes.</param>

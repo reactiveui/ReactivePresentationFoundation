@@ -132,21 +132,24 @@ public sealed class GlyphTypefaceLineMetricContractTests
         await Assert.That(heightError!.Message).IsEqualTo("The operation fails because the object is not fully initialized.");
     }
 
-    /// <summary>Initialized metrics retain the original source after its path is replaced.</summary>
+    /// <summary>Cached baseline and height retain their original values after source replacement.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     public async Task LineMetricsRetainInitializedSource()
     {
+        const double expectedBaseline = 0.911;
+        const double expectedHeight = 1.222;
         var fixture = new GlyphTypefaceContractTests.FontFixture(ControlledTrueTypeFont.CreateLineMetrics());
         var face = new GlyphTypeface(fixture.Uri);
+        await Assert.That(face.Baseline).IsEqualTo(expectedBaseline);
+        await Assert.That(face.Height).IsEqualTo(expectedHeight);
+
         var directory = Path.Combine(Path.GetTempPath(), $"rpf-line-metrics-relocated-{Guid.NewGuid():N}");
         _ = Directory.CreateDirectory(directory);
         var relocated = Path.Combine(directory, "relocated.ttf");
         File.Move(fixture.Uri.LocalPath, relocated);
         FixtureFileLifetime.CreatedPaths.Add(relocated);
         await File.WriteAllBytesAsync(fixture.Uri.LocalPath, ControlledTrueTypeFont.CreateLineMetrics([0x3E8, 0x2BD, -0xD3, 0x5B, 0x259, -0x83, 0x35, 0x38F, 0x137, 0x80, -1, 0x04]));
-        const double expectedBaseline = 0.911;
-        const double expectedHeight = 1.222;
         await Assert.That(face.Baseline).IsEqualTo(expectedBaseline);
         await Assert.That(face.Height).IsEqualTo(expectedHeight);
     }
