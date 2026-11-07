@@ -12,8 +12,9 @@ namespace RPF;
 /// Set the RPF.CollectionViewReflectionFallbackEnabled switch to false to require exact source type
 /// registrations for interface discovery and exact item type registrations for parameterless AddNew.
 /// Trimmed and Native AOT applications must disable the fallback at publish time.
-/// The source generator registers directly constructed sources passed to ListCollectionView and
-/// statically identifiable candidate item constructors. Other sources and runtime item types require
+/// The source generator registers directly constructed sources passed to ListCollectionView and ordinary
+/// list sources passed to GetDefaultView or assigned to CollectionViewSource.Source or ItemsControl.ItemsSource,
+/// along with statically identifiable candidate item constructors. Other sources and runtime item types require
 /// explicit registration. Item property discovery uses its own metadata registrations.
 /// </remarks>
 public static class CollectionViewTypeRegistry

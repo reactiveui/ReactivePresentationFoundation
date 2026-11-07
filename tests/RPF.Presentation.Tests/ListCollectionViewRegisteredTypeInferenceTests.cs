@@ -4,6 +4,7 @@
 using System.Collections;
 using System.ComponentModel;
 using System.Reflection;
+using System.Windows.Controls;
 using System.Windows.Data;
 using RPF;
 
@@ -29,6 +30,36 @@ public sealed class ListCollectionViewRegisteredTypeInferenceTests
             await Assert.That(view.CanAddNew).IsTrue();
             await Assert.That(view.AddNew()).IsTypeOf<GeneratedItem>();
             view.CommitNew();
+        }
+        finally
+        {
+            AppContext.SetSwitch(ReflectionSwitch, previous);
+        }
+    }
+
+    /// <summary>Default views and source properties use generated metadata for directly constructed lists.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task GeneratedDefaultViewsCanAddNew()
+    {
+        var previous = CollectionViewTypeRegistry.ReflectionFallbackEnabled;
+        AppContext.SetSwitch(ReflectionSwitch, false);
+        try
+        {
+            var direct = (ListCollectionView)CollectionViewSource.GetDefaultView(new List<GeneratedDefaultItem>());
+            var source = new CollectionViewSource { Source = new List<GeneratedSourceItem>() };
+            var control = new ItemsControl { ItemsSource = new List<GeneratedControlItem>() };
+            await Assert.That(direct.CanAddNew).IsTrue();
+            await Assert.That(direct.AddNew()).IsTypeOf<GeneratedDefaultItem>();
+            direct.CommitNew();
+            var configured = (ListCollectionView)source.View;
+            await Assert.That(configured.CanAddNew).IsTrue();
+            await Assert.That(configured.AddNew()).IsTypeOf<GeneratedSourceItem>();
+            configured.CommitNew();
+            var items = (IEditableCollectionView)control.Items;
+            await Assert.That(items.CanAddNew).IsTrue();
+            await Assert.That(items.AddNew()).IsTypeOf<GeneratedControlItem>();
+            items.CommitNew();
         }
         finally
         {
@@ -310,6 +341,27 @@ public sealed class ListCollectionViewRegisteredTypeInferenceTests
 
     /// <summary>An item registered by the generated collection-view source.</summary>
     public sealed class GeneratedItem
+    {
+        /// <summary>Gets a marker property.</summary>
+        public string Name => string.Empty;
+    }
+
+    /// <summary>An item discovered through the default-view call.</summary>
+    public sealed class GeneratedDefaultItem
+    {
+        /// <summary>Gets a marker property.</summary>
+        public string Name => string.Empty;
+    }
+
+    /// <summary>An item discovered through the view source property.</summary>
+    public sealed class GeneratedSourceItem
+    {
+        /// <summary>Gets a marker property.</summary>
+        public string Name => string.Empty;
+    }
+
+    /// <summary>An item discovered through an items control.</summary>
+    public sealed class GeneratedControlItem
     {
         /// <summary>Gets a marker property.</summary>
         public string Name => string.Empty;

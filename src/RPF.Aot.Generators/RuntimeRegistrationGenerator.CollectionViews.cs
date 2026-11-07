@@ -14,12 +14,24 @@ namespace RPF.Aot.Generators;
 /// <summary>Discovers exact collection types directly supplied to collection views.</summary>
 public sealed partial class RuntimeRegistrationGenerator
 {
+    /// <summary>The framework default-view method name.</summary>
+    private const string DefaultViewMethodName = "GetDefaultView";
+
+    /// <summary>The collection-view metadata registry name.</summary>
+    private const string CollectionViewRegistryName = "RPF.CollectionViewTypeRegistry";
+
+    /// <summary>The collection-view source property name.</summary>
+    private const string CollectionSourceName = "Source";
+
+    /// <summary>The items-control source property name.</summary>
+    private const string ItemsSourceName = "ItemsSource";
+
     /// <summary>Registers discovery of directly constructed collection-view inputs.</summary>
     /// <param name="context">The initialization context.</param>
     private static void InitializeCollectionViewRegistrations(in IncrementalGeneratorInitializationContext context)
     {
         var inputs = context.SyntaxProvider.CreateSyntaxProvider(
-            static (node, _) => node is ObjectCreationExpressionSyntax or ImplicitObjectCreationExpressionSyntax,
+            static (node, _) => node is ObjectCreationExpressionSyntax or ImplicitObjectCreationExpressionSyntax || IsDefaultViewCandidate(node) || IsCollectionSourceCandidate(node),
             FindCollectionViewInput).Where(static input => input is not null).Collect();
         context.RegisterSourceOutput(context.CompilationProvider.Combine(inputs), static (output, input) =>
             GenerateCollectionViewRegistrations(output, input.Left, input.Right));
@@ -31,6 +43,16 @@ public sealed partial class RuntimeRegistrationGenerator
     /// <returns>The source and directly constructed initializer item types.</returns>
     private static CollectionViewInput? FindCollectionViewInput(GeneratorSyntaxContext syntax, System.Threading.CancellationToken cancellationToken)
     {
+        if (syntax.Node is InvocationExpressionSyntax invocation)
+        {
+            return FindDefaultViewInput(syntax.SemanticModel, invocation, cancellationToken);
+        }
+
+        if (syntax.Node is AssignmentExpressionSyntax assignment)
+        {
+            return FindCollectionSourceInput(syntax.SemanticModel, assignment, cancellationToken);
+        }
+
         if (!TryGetCollectionViewConstructor(syntax, cancellationToken, out var constructor))
         {
             return null;
@@ -42,21 +64,127 @@ public sealed partial class RuntimeRegistrationGenerator
             ImplicitObjectCreationExpressionSyntax creation => creation.ArgumentList.Arguments,
             _ => null,
         };
-        if (arguments is not { Count: 1 })
-        {
-            return null;
-        }
+        return arguments is { Count: 1 }
+            ? FindDirectCollectionViewInput(syntax.SemanticModel, arguments.Value[0].Expression, constructor!.Parameters[0].Type, false, cancellationToken)
+            : null;
+    }
 
-        var expression = UnwrapParentheses(arguments.Value[0].Expression);
+    /// <summary>Finds an exact direct collection and its candidate item types.</summary>
+    /// <param name="model">The source semantic model.</param>
+    /// <param name="input">The view input expression.</param>
+    /// <param name="parameterType">The bound parameter type.</param>
+    /// <param name="requireDefaultList">Whether the default-view path must directly use this list.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The input registration candidates.</returns>
+    private static CollectionViewInput? FindDirectCollectionViewInput(
+        SemanticModel model,
+        ExpressionSyntax input,
+        ITypeSymbol parameterType,
+        bool requireDefaultList,
+        System.Threading.CancellationToken cancellationToken)
+    {
+        var expression = UnwrapParentheses(input);
         if (!IsDirectCollectionConstruction(expression) ||
-            syntax.SemanticModel.GetTypeInfo(expression, cancellationToken).Type is not { } source ||
-            syntax.SemanticModel.ClassifyConversion(expression, constructor!.Parameters[0].Type).IsUserDefined)
+            model.GetTypeInfo(expression, cancellationToken).Type is not { } source ||
+            model.ClassifyConversion(expression, parameterType).IsUserDefined ||
+            (requireDefaultList && !IsDirectDefaultList(model.Compilation, source)))
         {
             return null;
         }
 
-        var items = CollectCollectionViewItems(syntax.SemanticModel, source, expression, cancellationToken);
+        var items = CollectCollectionViewItems(model, source, expression, cancellationToken);
         return new(new(source, expression.GetLocation()), items);
+    }
+
+    /// <summary>Recognizes calls that could request the framework default view.</summary>
+    /// <param name="node">The syntax node.</param>
+    /// <returns>Whether semantic inspection is warranted.</returns>
+    private static bool IsDefaultViewCandidate(SyntaxNode node) => node is InvocationExpressionSyntax
+    {
+        Expression: MemberAccessExpressionSyntax { Name.Identifier.ValueText: DefaultViewMethodName } or IdentifierNameSyntax { Identifier.ValueText: DefaultViewMethodName },
+    };
+
+    /// <summary>Finds a directly constructed source of the actual framework default-view method.</summary>
+    /// <param name="model">The source semantic model.</param>
+    /// <param name="invocation">The invocation.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The input registration candidates.</returns>
+    private static CollectionViewInput? FindDefaultViewInput(SemanticModel model, InvocationExpressionSyntax invocation, System.Threading.CancellationToken cancellationToken)
+    {
+        var viewSource = model.Compilation.GetTypeByMetadataName("System.Windows.Data.CollectionViewSource");
+        var registry = model.Compilation.GetTypeByMetadataName(CollectionViewRegistryName);
+        return viewSource is not null && registry is not null && invocation.ArgumentList.Arguments.Count == 1 &&
+            SymbolEqualityComparer.Default.Equals(viewSource.ContainingAssembly, registry.ContainingAssembly) &&
+            model.GetSymbolInfo(invocation, cancellationToken).Symbol is IMethodSymbol { IsStatic: true, Name: DefaultViewMethodName, Parameters.Length: 1 } method &&
+            SymbolEqualityComparer.Default.Equals(method.ContainingType, viewSource)
+            ? FindDirectCollectionViewInput(model, invocation.ArgumentList.Arguments[0].Expression, method.Parameters[0].Type, true, cancellationToken)
+            : null;
+    }
+
+    /// <summary>Recognizes source assignments for semantic inspection.</summary>
+    /// <param name="node">The syntax node.</param>
+    /// <returns>Whether the assignment names a collection source.</returns>
+    private static bool IsCollectionSourceCandidate(SyntaxNode node) => node is AssignmentExpressionSyntax
+    {
+        Left: MemberAccessExpressionSyntax { Name.Identifier.ValueText: CollectionSourceName or ItemsSourceName } or
+            IdentifierNameSyntax { Identifier.ValueText: CollectionSourceName or ItemsSourceName },
+    };
+
+    /// <summary>Finds a direct assignment to a framework collection-source property.</summary>
+    /// <param name="model">The source semantic model.</param>
+    /// <param name="assignment">The source assignment.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The input registration candidates.</returns>
+    private static CollectionViewInput? FindCollectionSourceInput(SemanticModel model, AssignmentExpressionSyntax assignment, System.Threading.CancellationToken cancellationToken)
+    {
+        var registry = model.Compilation.GetTypeByMetadataName(CollectionViewRegistryName);
+        return registry is not null && model.GetSymbolInfo(assignment.Left, cancellationToken).Symbol is IPropertySymbol property &&
+            SymbolEqualityComparer.Default.Equals(property.ContainingAssembly, registry.ContainingAssembly) && IsFrameworkCollectionSource(model.Compilation, property)
+            ? FindDirectCollectionViewInput(model, assignment.Right, property.Type, true, cancellationToken)
+            : null;
+    }
+
+    /// <summary>Matches the actual framework source properties, including inherited uses.</summary>
+    /// <param name="compilation">The consumer compilation.</param>
+    /// <param name="property">The assigned property.</param>
+    /// <returns>Whether this is a supported framework property.</returns>
+    private static bool IsFrameworkCollectionSource(Compilation compilation, IPropertySymbol property) =>
+        (property.Name == CollectionSourceName && SymbolEqualityComparer.Default.Equals(property.ContainingType, compilation.GetTypeByMetadataName("System.Windows.Data.CollectionViewSource"))) ||
+        (property.Name == ItemsSourceName && SymbolEqualityComparer.Default.Equals(property.ContainingType, compilation.GetTypeByMetadataName("System.Windows.Controls.ItemsControl")));
+
+    /// <summary>Checks whether default-view creation uses this exact list rather than a custom view or list source.</summary>
+    /// <param name="compilation">The consumer compilation.</param>
+    /// <param name="source">The constructed source type.</param>
+    /// <returns>Whether it is an ordinary list source.</returns>
+    private static bool IsDirectDefaultList(Compilation compilation, ITypeSymbol source)
+    {
+        if (source is IArrayTypeSymbol)
+        {
+            return true;
+        }
+
+        if (source is not INamedTypeSymbol named)
+        {
+            return false;
+        }
+
+        var list = compilation.GetTypeByMetadataName("System.Collections.IList");
+        var listSource = compilation.GetTypeByMetadataName("System.ComponentModel.IListSource");
+        var view = compilation.GetTypeByMetadataName("System.ComponentModel.ICollectionView");
+        var factory = compilation.GetTypeByMetadataName("System.ComponentModel.ICollectionViewFactory");
+        var isList = false;
+        foreach (var contract in named.AllInterfaces)
+        {
+            if (SymbolEqualityComparer.Default.Equals(contract, listSource) || SymbolEqualityComparer.Default.Equals(contract, view) ||
+                SymbolEqualityComparer.Default.Equals(contract, factory))
+            {
+                return false;
+            }
+
+            isList |= SymbolEqualityComparer.Default.Equals(contract, list);
+        }
+
+        return isList;
     }
 
     /// <summary>Matches the actual framework collection-view constructor.</summary>
@@ -68,7 +196,7 @@ public sealed partial class RuntimeRegistrationGenerator
     {
         var compilation = syntax.SemanticModel.Compilation;
         var view = compilation.GetTypeByMetadataName("System.Windows.Data.ListCollectionView");
-        var registry = compilation.GetTypeByMetadataName("RPF.CollectionViewTypeRegistry");
+        var registry = compilation.GetTypeByMetadataName(CollectionViewRegistryName);
         constructor = syntax.SemanticModel.GetSymbolInfo(syntax.Node, cancellationToken).Symbol as IMethodSymbol;
         return view is not null && registry is not null && constructor is { Parameters.Length: 1 } &&
             SymbolEqualityComparer.Default.Equals(view.ContainingAssembly, registry.ContainingAssembly) &&
@@ -239,7 +367,7 @@ public sealed partial class RuntimeRegistrationGenerator
     /// <returns>The matching registry, if available.</returns>
     private static INamedTypeSymbol? FindCollectionViewRegistry(Compilation compilation)
     {
-        var registry = compilation.GetTypeByMetadataName("RPF.CollectionViewTypeRegistry");
+        var registry = compilation.GetTypeByMetadataName(CollectionViewRegistryName);
         return registry is { IsStatic: true, DeclaredAccessibility: Accessibility.Public } &&
             HasCollectionRegistration(registry, "RegisterCollectionType") && HasCollectionRegistration(registry, "RegisterItemType") ? registry : null;
     }

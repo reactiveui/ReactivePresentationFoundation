@@ -35,6 +35,8 @@ the complete dialog or text-editing pipelines.
 With generated collection-view registrations also overlaid, the same strict snapshot again emitted 356
 analysis-error lines and failed; no generated collection-view initializer was named in those diagnostics.
 This comparison does not establish Native AOT support for the full collection view or dialog.
+Extending that generator to direct default-view and collection-source inputs kept the same 356 analysis-error
+lines in this snapshot. The publish still failed without producing a dialog executable.
 
 On the Fedora integrated source snapshot based on `98e62a882`, with the later schema generator changes overlaid and both
 `RPF.XamlSchemaDynamicCodeFallbackEnabled` and `RPF.XamlSchemaReflectionFallbackEnabled` set to false at publish time,

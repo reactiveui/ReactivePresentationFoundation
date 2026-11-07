@@ -100,11 +100,12 @@ additive `RuntimeTypeRegistry.RegisterCustomTypeProperties` API. That reader mus
 metadata, order and failures and retain the metadata required by trimming; it is called by the additive
 `GetCustomTypeProperties` API. The reader is ignored when reflection fallback is enabled. Unregistered
 custom types cannot be discovered in registered-only mode. The collection-view generator registers
-directly constructed sources passed to `ListCollectionView`, all potentially matching generic item
-constructor types, and directly constructed initializer items when their types can be determined. It
+directly constructed sources passed to `ListCollectionView` and ordinary direct list inputs to
+`CollectionViewSource.GetDefaultView`, `CollectionViewSource.Source` and `ItemsControl.ItemsSource`. It also registers
+all potentially matching generic item constructor types and directly constructed initializer items when their types can be determined. It
 preserves runtime interface ordering and handles boxed nullable and numeric initializer conversions.
-Variables, factories, later insertions, unnameable types and custom type providers may require explicit
-registration; item-property metadata uses separate registrations. Windows and Linux managed tests and a
+Variables, factories, `IListSource` substitutions, existing views, later insertions, unnameable types and custom type
+providers may require explicit registration; item-property metadata uses separate registrations. Windows and Linux managed tests and a
 source-linked strict Linux Native AOT fixture cover selected cases; the fixture uses a view stub and does
 not prove end-to-end Native AOT collection views. Full collection-view Native AOT support remains incomplete.
 On the same clean `cbbfcbb3c` Fedora source snapshot, a strict folder-dialog Native AOT publish
