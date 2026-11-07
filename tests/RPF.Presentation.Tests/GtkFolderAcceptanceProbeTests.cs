@@ -157,7 +157,7 @@ public sealed class GtkFolderAcceptanceProbeTests
         var result = await TakeAsync(probe);
         await Assert.That(result.SequenceEqual(dereference ? new[] { "first-target", "second-target" } : ["first", "second"])).IsTrue();
         await Assert.That(calls.SequenceEqual(
-            dereference ? new[] { "exists:first", "exists:second", "resolve:first", "resolve:second" } : ["exists:first", "exists:second"])).IsTrue();
+            dereference ? new[] { "exists:first", "exists:second", "resolve:first", "resolve:second", "exists:first-target", "exists:second-target" } : ["exists:first", "exists:second"])).IsTrue();
         await Assert.That(probe.TryTake(out _)).IsFalse();
     }
 
@@ -226,6 +226,42 @@ public sealed class GtkFolderAcceptanceProbeTests
                 Directory.Delete(target);
                 return UnixFileSystemPath.ResolveDirectoryLink(path);
             });
+
+            await Assert.That(await TakeAsync(probe)).IsEmpty();
+        }
+        finally
+        {
+            root.Delete(recursive: true);
+        }
+    }
+
+    /// <summary>A selected link removed after the existence check is not accepted.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task RemovedLinkBeforeResolutionRejectsSelection()
+    {
+        if (OperatingSystem.IsWindows())
+        {
+            Skip.Test("This scenario requires Unix symbolic links.");
+            return;
+        }
+
+        var root = Directory.CreateTempSubdirectory("rpf-accept-link-gone-");
+        try
+        {
+            var target = Directory.CreateDirectory(Path.Combine(root.FullName, "destination")).FullName;
+            var link = Path.Combine(root.FullName, "link");
+            _ = Directory.CreateSymbolicLink(link, target);
+            using var probe = new GtkFolderAcceptanceProbe(
+                [link],
+                true,
+                path =>
+                {
+                    var exists = Directory.Exists(path);
+                    File.Delete(link);
+                    return exists;
+                },
+                UnixFileSystemPath.ResolveDirectoryLink);
 
             await Assert.That(await TakeAsync(probe)).IsEmpty();
         }

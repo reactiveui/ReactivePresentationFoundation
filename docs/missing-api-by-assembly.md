@@ -458,6 +458,9 @@ GTK acceptance treats missing-path and non-directory errors from selected-link r
 when the path changes after the existence check; other I/O failures still propagate. Focused Windows managed and
 Linux Native AOT tests cover the worker, including a removed Unix link target. Native chooser recovery after that
 specific race and the equivalent Windows Shell race remain unverified.
+When dereferencing is enabled, the GTK acceptance worker also rechecks resolved directories: a link removed after
+the first existence check can otherwise be returned unchanged by the resolver. A Linux Native AOT test removes
+the link at that boundary. The later check narrows the race but cannot make filesystem validation atomic.
 Isolated Linux X11 and headless Weston Wayland chooser tests also dismiss a missing-path error and successfully
 submit a valid folder, observing no `FolderOk` before the alert and exactly one on retry. They exercise the shared
 invalid-selection recovery path, not the link-disappearance race itself.
