@@ -43,6 +43,9 @@ public class FontFamily
     /// <summary>The anonymous family's explicitly specified line spacing.</summary>
     private double _lineSpacing;
 
+    /// <summary>The first resolved family used for composite metric fallback.</summary>
+    private FontFamily _firstCompositeFamily;
+
     /// <summary>Initializes a new instance of the <see cref="FontFamily"/> class as an anonymous font family.</summary>
     public FontFamily()
     {
@@ -79,11 +82,12 @@ public class FontFamily
     /// <summary>Gets or sets the baseline distance relative to the em size.</summary>
     [SuppressMessage("Style", "SST2200", Justification = "WPF stores the composite baseline for fallback-aware resolution.")]
     [SuppressMessage("Style", "SST1147", Justification = "The expression keeps physical and anonymous fallback cases explicit.")]
+    [SuppressMessage("Style", "SST2015", Justification = "WPF caches the first resolved composite baseline on access.")]
     public double Baseline
     {
         get => Source is not null
             ? Fonts.ResolvePhysicalFamilyFace(Source, BaseUri).ReadTypographicFamilyMetrics().Baseline
-            : _baseline != 0 ? _baseline : throw new NotSupportedException("Font-family baseline fallback is not yet supported.");
+            : _baseline != 0 ? _baseline : (_baseline = GetFirstCompositeFamily().Baseline);
         set
         {
             VerifyAnonymousFamily();
@@ -94,11 +98,12 @@ public class FontFamily
     /// <summary>Gets or sets the recommended line spacing relative to the em size.</summary>
     [SuppressMessage("Style", "SST2200", Justification = "WPF stores composite line spacing for fallback-aware resolution.")]
     [SuppressMessage("Style", "SST1147", Justification = "The expression keeps physical and anonymous fallback cases explicit.")]
+    [SuppressMessage("Style", "SST2015", Justification = "WPF caches the first resolved composite line spacing on access.")]
     public double LineSpacing
     {
         get => Source is not null
             ? Fonts.ResolvePhysicalFamilyFace(Source, BaseUri).ReadTypographicFamilyMetrics().LineSpacing
-            : _lineSpacing != 0 ? _lineSpacing : throw new NotSupportedException("Font-family line-spacing fallback is not yet supported.");
+            : _lineSpacing != 0 ? _lineSpacing : (_lineSpacing = GetFirstCompositeFamily().LineSpacing);
         set
         {
             VerifyAnonymousFamily();
@@ -168,6 +173,24 @@ public class FontFamily
 
     /// <inheritdoc/>
     public override string ToString() => Source ?? string.Empty;
+
+    /// <summary>Resolves the first explicit composite-family map used by metric fallback.</summary>
+    /// <returns>The cached first mapped family.</returns>
+    private FontFamily GetFirstCompositeFamily()
+    {
+        if (_firstCompositeFamily is not null)
+        {
+            return _firstCompositeFamily;
+        }
+
+        if (_familyMaps.Count == 0)
+        {
+            throw new NotSupportedException("Default system-font metric fallback is not yet supported.");
+        }
+
+        _firstCompositeFamily = new(_familyMaps[0].Target);
+        return _firstCompositeFamily;
+    }
 
     /// <summary>Checks that a family can be edited.</summary>
     [SuppressMessage("Style", "RCS1208", Justification = "The check matches WPF's named-family mutation guard.")]

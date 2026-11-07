@@ -66,6 +66,13 @@ public sealed class FontsEnumerationTests
         const double positiveGapLineSpacing = 0.785;
         await Assert.That(otherEnumerator.Current.Baseline).IsEqualTo(positiveGapBaseline);
         await Assert.That(otherEnumerator.Current.LineSpacing).IsEqualTo(positiveGapLineSpacing);
+        var composite = new FontFamily();
+        composite.FamilyMaps.Add(new() { Target = enumerator.Current.Source });
+        await Assert.That(composite.Baseline).IsEqualTo(expectedBaseline);
+        composite.FamilyMaps[0].Target = otherEnumerator.Current.Source;
+        await Assert.That(composite.LineSpacing).IsEqualTo(expectedLineSpacing);
+        composite.Baseline = 0;
+        await Assert.That(composite.Baseline).IsEqualTo(expectedBaseline);
         var negativeGap = ControlledTrueTypeFont.CreateLineMetrics([0x3E8, 0x2BD, -0xD3, 0, 0x259, -0x83, -1, 0x38F, 0x137, 0x80, -1, 0x04]);
         var negativeFixture = new GlyphTypefaceContractTests.FontFixture(negativeGap);
         using var negativeEnumerator = Fonts.GetFontFamilies(negativeFixture.Uri.AbsoluteUri).GetEnumerator();

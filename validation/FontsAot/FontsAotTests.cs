@@ -140,6 +140,10 @@ public sealed class FontsAotTests
         await Assert.That(enumerator.MoveNext()).IsTrue();
         await Assert.That(enumerator.Current.Baseline).IsEqualTo(expectedBaseline);
         await Assert.That(enumerator.Current.LineSpacing).IsEqualTo(expectedLineSpacing);
+        var composite = new FontFamily();
+        composite.FamilyMaps.Add(new() { Target = enumerator.Current.Source });
+        await Assert.That(composite.Baseline).IsEqualTo(expectedBaseline);
+        await Assert.That(composite.LineSpacing).IsEqualTo(expectedLineSpacing);
         const double positiveGapBaseline = 0.6275;
         const double positiveGapLineSpacing = 0.785;
         var positivePath = Path.Combine(directory, "metrics-gap.ttf");
