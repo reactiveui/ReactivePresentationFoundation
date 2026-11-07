@@ -1,0 +1,15 @@
+# Bounded font paths in Native AOT
+
+This TUnit fixture publishes a Linux Native AOT executable and exercises a controlled, standalone TrueType font through `Fonts.GetFontFamilies` and `Fonts.GetTypefaces` for a file and its directory, basic `GlyphRun` initialization, `FontEmbeddingManager.RecordUsage`, and font-family identity. It does not establish parity or AOT support for the rest of the media APIs, system font discovery, or XAML.
+
+The optional RPF runtime-registration generator is disabled for this focused fixture. A generator-enabled full-project publish in the Linux environment reported existing IL3050 and trim-analysis errors in generated registrations and reflection fallback paths. The focused fixture does not validate that configuration.
+
+On Linux x64, a clean publish using SDK `11.0.100-rc.3.26522.148` produced a native ELF executable, and its single TUnit test passed. Windows and macOS were not tested.
+
+From the repository root, using a working .NET 10 Native AOT toolchain:
+
+```sh
+artifact_dir=$(mktemp -d "${TMPDIR:-/tmp}/rpf-fonts-aot.XXXXXX")
+dotnet publish validation/FontsAot/FontsAot.csproj --artifacts-path "$artifact_dir" -c Release -r linux-x64 -p:RPFEnableRuntimeRegistrationGenerator=false
+"$artifact_dir/publish/FontsAot/release_linux-x64/FontsAot" --progress off --minimum-expected-tests 1
+```
