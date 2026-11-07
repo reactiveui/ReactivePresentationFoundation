@@ -21,6 +21,12 @@ public sealed class DependencyPropertyDescriptor : PropertyDescriptor
     /// <summary>Retains attached descriptors for each property and target type.</summary>
     private static readonly Dictionary<(DependencyProperty Property, Type Target), DependencyPropertyDescriptor> AttachedCache = [];
 
+    /// <summary>Caches the provider's Boolean reflection type until metadata refresh.</summary>
+    private static Type _booleanReflectionType;
+
+    /// <summary>Caches the provider's dependency-object reflection type until metadata refresh.</summary>
+    private static Type _dependencyObjectReflectionType;
+
     /// <summary>Stores the composed CLR descriptor for attributes and provider overrides.</summary>
     private readonly PropertyDescriptor _property;
 
@@ -295,7 +301,11 @@ public sealed class DependencyPropertyDescriptor : PropertyDescriptor
         if (!_queriedShouldSerializeMethod)
         {
             var method = GetSpecialMethod("ShouldSerialize");
-            _shouldSerializeMethod = method?.ReturnType == typeof(bool) ? method : null;
+            if (method is not null && method.ReturnType == GetBooleanReflectionType())
+            {
+                _shouldSerializeMethod = method;
+            }
+
             _queriedShouldSerializeMethod = true;
         }
 
@@ -416,6 +426,14 @@ public sealed class DependencyPropertyDescriptor : PropertyDescriptor
         return [with(comparer: ReferenceEqualityComparer.Instance)];
     }
 
+    /// <summary>Gets the Boolean reflection type using WPF's shared lazy cache.</summary>
+    /// <returns>The current cached reflection type.</returns>
+    private static Type GetBooleanReflectionType() => _booleanReflectionType ??= TypeDescriptor.GetReflectionType(typeof(bool));
+
+    /// <summary>Gets the dependency-object reflection type using WPF's shared lazy cache.</summary>
+    /// <returns>The current cached reflection type.</returns>
+    private static Type GetDependencyObjectReflectionType() => _dependencyObjectReflectionType ??= TypeDescriptor.GetReflectionType(typeof(DependencyObject));
+
     /// <summary>Separates actual type metadata refreshes from ordinary DP metadata changes.</summary>
     /// <param name="args">The component metadata refresh.</param>
     private static void OnTypeDescriptorRefreshed(RefreshEventArgs args)
@@ -426,6 +444,8 @@ public sealed class DependencyPropertyDescriptor : PropertyDescriptor
             return;
         }
 
+        _booleanReflectionType = null;
+        _dependencyObjectReflectionType = null;
         MS.Internal.ComponentModel.DependencyObjectProvider.ClearKinds();
     }
 
@@ -503,7 +523,7 @@ public sealed class DependencyPropertyDescriptor : PropertyDescriptor
     {
         const int SetterParameterCount = 2;
         var type = TypeDescriptor.GetReflectionType(property.OwnerType);
-        var targetType = TypeDescriptor.GetReflectionType(typeof(DependencyObject));
+        var targetType = GetDependencyObjectReflectionType();
         var valueType = setter ? TypeDescriptor.GetReflectionType(property.PropertyType) : null;
         foreach (var method in type.GetMethods(BindingFlags.Public | BindingFlags.Static | BindingFlags.DeclaredOnly))
         {
@@ -522,12 +542,13 @@ public sealed class DependencyPropertyDescriptor : PropertyDescriptor
     /// <param name="type">The reflection owner.</param>
     /// <param name="flags">The lookup flags.</param>
     /// <param name="name">The method name.</param>
+    /// <param name="targetType">The projected dependency-object type.</param>
     /// <returns>The matching method, or null.</returns>
-    private static MethodInfo FindAttachedSpecialMethod(Type type, BindingFlags flags, string name)
+    private static MethodInfo FindAttachedSpecialMethod(Type type, BindingFlags flags, string name, Type targetType)
     {
         foreach (var method in type.GetMethods(flags))
         {
-            if (method.Name == name && method.GetParameters() is [var parameter] && typeof(DependencyObject).IsAssignableFrom(parameter.ParameterType))
+            if (method.Name == name && method.GetParameters() is [var parameter] && targetType.IsAssignableFrom(parameter.ParameterType))
             {
                 return method;
             }
@@ -541,10 +562,11 @@ public sealed class DependencyPropertyDescriptor : PropertyDescriptor
     /// <returns>The requested descriptor information.</returns>
     private MethodInfo GetSpecialMethod(string prefix)
     {
+        var targetType = IsAttached ? GetDependencyObjectReflectionType() : null;
         var type = TypeDescriptor.GetReflectionType(IsAttached ? DependencyProperty.OwnerType : _property?.ComponentType ?? ComponentType);
         var flags = BindingFlags.Public | BindingFlags.NonPublic | (IsAttached ? BindingFlags.Static : BindingFlags.Instance);
         var method = IsAttached
-            ? FindAttachedSpecialMethod(type, flags, $"{prefix}{DependencyProperty.Name}")
+            ? FindAttachedSpecialMethod(type, flags, $"{prefix}{DependencyProperty.Name}", targetType)
             : type.GetMethod($"{prefix}{DependencyProperty.Name}", flags, null, Type.EmptyTypes, null);
 
         if (method?.IsPublic == false)

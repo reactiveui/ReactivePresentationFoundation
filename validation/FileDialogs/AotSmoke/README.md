@@ -5,6 +5,9 @@ This opt-in TUnit executable exercises `OpenFolderDialog.ShowDialog` with a real
 A clean Fedora source archive of `36852b7cd`, published with SDK 11.0.100-rc.3 and .NET 10.0.14 Native AOT,
 failed with 359 emitted trim and AOT analysis-error lines, including 279 `IL3050` and 30 `IL2111` lines. No executable
 was produced. This is a baseline for that exact revision and configuration, not evidence of full dialog AOT support.
+The same archive with the later descriptor convention-cache and projected-reflection-type changes overlaid also failed
+with 359 emitted analysis-error lines; the new reflection-type cache helpers were not named in the emitted diagnostics.
+The existing descriptor method-discovery diagnostics remain, and this comparison does not prove trim safety.
 
 On the Fedora integrated source snapshot based on `98e62a882`, with the later schema generator changes overlaid and both
 `RPF.XamlSchemaDynamicCodeFallbackEnabled` and `RPF.XamlSchemaReflectionFallbackEnabled` set to false at publish time,
