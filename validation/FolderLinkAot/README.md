@@ -37,6 +37,10 @@ The fixture also covers conservative Linux launch-prefix parsing and nonblocking
 
 The GTK acceptance-probe subset passed all 12 tests in a strict Linux Native AOT publish after adding checks for cancellation between typed paths, parent lookups and link lookups. A filesystem call already in progress remains non-interruptible.
 
+The fixture now also links the GTK hint-probe and Cocoa preflight tests. A strict Fedora Linux Native AOT run passed
+258 tests with eight platform or opt-in skips, covering default-before-initial preparation, selection precedence,
+failure ordering and cancellation. It does not exercise native AppKit or prove full dialog Native AOT support.
+
 The same strict Linux Native AOT fixture passed all 12 GTK root-probe tests and the Cocoa preflight known-folder cancellation test after adding cancellation checks to startup path resolution. Native Cocoa execution remains unverified.
 
 ```sh

@@ -9,6 +9,105 @@ namespace RPF.Platform.Tests;
 /// <summary>Checks client-specific folder-dialog history and initial folder selection.</summary>
 public sealed class FolderDialogHistoryTests
 {
+    /// <summary>The initial hint used by ordering tests.</summary>
+    private const string InitialHint = "initial";
+
+    /// <summary>The default hint used by ordering tests.</summary>
+    private const string DefaultHint = "fallback";
+
+    /// <summary>The remembered hint used by ordering tests.</summary>
+    private const string RememberedHint = "remembered";
+
+    /// <summary>The default is resolved first, while initial and history retain selection priority.</summary>
+    /// <param name="initialExists">Whether the explicit initial hint resolves.</param>
+    /// <param name="rememberedExists">Whether the remembered hint resolves.</param>
+    /// <returns>The assertions.</returns>
+    [Test]
+    [Arguments(true, true)]
+    [Arguments(false, true)]
+    [Arguments(false, false)]
+    public async Task DefaultIsResolvedBeforeInitialWithoutChangingSelectionPriority(bool initialExists, bool rememberedExists)
+    {
+        const string Initial = InitialHint;
+        const string Remembered = RememberedHint;
+        const string Fallback = DefaultHint;
+        var history = new FolderDialogHistory();
+        var client = Guid.NewGuid();
+        history.Remember(client, Remembered);
+        var calls = new List<string?>();
+        var result = history.ChooseInitial(client, Initial, Fallback, path =>
+        {
+            calls.Add(path);
+            return path switch
+            {
+                Initial when initialExists => Initial,
+                Remembered when rememberedExists => Remembered,
+                Fallback => Fallback,
+                _ => null,
+            };
+        });
+
+        var withoutInitial = rememberedExists ? Remembered : Fallback;
+        await Assert.That(result).IsEqualTo(initialExists ? Initial : withoutInitial);
+        string?[] expected = initialExists ? [Fallback, Initial] : [Fallback, Initial, Remembered];
+        await Assert.That(calls.SequenceEqual(expected)).IsTrue();
+    }
+
+    /// <summary>A default resolution failure is observed before initial or history work.</summary>
+    /// <returns>The assertions.</returns>
+    [Test]
+    public async Task DefaultFailurePrecedesInitialResolution()
+    {
+        var expected = new IOException("default failed");
+        var calls = new List<string?>();
+        var observed = await Assert.That(() => new FolderDialogHistory().ChooseInitial(Guid.NewGuid(), InitialHint, DefaultHint, path =>
+        {
+            calls.Add(path);
+            throw expected;
+        })).Throws<IOException>();
+        await Assert.That(observed).IsSameReferenceAs(expected);
+        await Assert.That(calls.SequenceEqual([DefaultHint])).IsTrue();
+    }
+
+    /// <summary>Cancellation during default resolution stops initial and history work.</summary>
+    /// <returns>The assertions.</returns>
+    [Test]
+    public async Task CancellationAfterDefaultSkipsInitialAndHistory()
+    {
+        var cancelled = false;
+        var calls = new List<string?>();
+        var result = new FolderDialogHistory().ChooseInitial(
+            Guid.NewGuid(),
+            InitialHint,
+            DefaultHint,
+            path =>
+            {
+                calls.Add(path);
+                cancelled = true;
+                return path;
+            },
+            () => cancelled);
+        await Assert.That(result).IsNull();
+        await Assert.That(calls.SequenceEqual([DefaultHint])).IsTrue();
+    }
+
+    /// <summary>Only null denotes an unresolved candidate; an empty resolved result remains selectable.</summary>
+    /// <param name="emptyInitial">Whether the initial resolver returns an empty result.</param>
+    /// <returns>The assertions.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task EmptyResolvedCandidateIsNotDiscarded(bool emptyInitial)
+    {
+        var result = new FolderDialogHistory().ChooseInitial(null, InitialHint, DefaultHint, path => path switch
+        {
+            InitialHint when emptyInitial => string.Empty,
+            DefaultHint => string.Empty,
+            _ => null,
+        });
+        await Assert.That(result).IsEqualTo(string.Empty);
+    }
+
     /// <summary>Explicit startup hints use the Shell-visible prefix before validating the path.</summary>
     /// <param name="initial">Whether the hint is initial instead of default.</param>
     /// <returns>The assertion task.</returns>
@@ -39,7 +138,7 @@ public sealed class FolderDialogHistoryTests
         var client = Guid.NewGuid();
         history.Remember(client, [folders.Remembered]);
 
-        var initial = Path.Combine(folders.Root, ".", "initial");
+        var initial = Path.Combine(folders.Root, ".", InitialHint);
         var result = history.ChooseInitial(client, initial, folders.Fallback);
 
         await Assert.That(result).IsEqualTo(folders.Initial);
@@ -85,7 +184,7 @@ public sealed class FolderDialogHistoryTests
         using var folders = new TestFolders();
         var history = new FolderDialogHistory();
         var client = Guid.NewGuid();
-        history.Remember(client, [Path.Combine(folders.Root, ".", "remembered"), folders.Initial]);
+        history.Remember(client, [Path.Combine(folders.Root, ".", RememberedHint), folders.Initial]);
         history.Remember(client, []);
 
         await Assert.That(history.ChooseInitial(client, string.Empty, folders.Fallback)).IsEqualTo(folders.Remembered);
@@ -201,7 +300,7 @@ public sealed class FolderDialogHistoryTests
         await File.WriteAllTextAsync(file, string.Empty);
         history.Remember(client, [missing]);
 
-        await Assert.That(history.ChooseInitial(client, "\0", Path.Combine(folders.Root, ".", "fallback"))).IsEqualTo(folders.Fallback);
+        await Assert.That(history.ChooseInitial(client, "\0", Path.Combine(folders.Root, ".", DefaultHint))).IsEqualTo(folders.Fallback);
         await Assert.That(history.ChooseInitial(client, file, missing)).IsNull();
         await Assert.That(history.ChooseInitial(client, missing, missing)).IsNull();
     }
@@ -256,9 +355,9 @@ public sealed class FolderDialogHistoryTests
         public TestFolders()
         {
             Root = Directory.CreateTempSubdirectory("rpf-folder-history-").FullName;
-            Initial = Directory.CreateDirectory(Path.Combine(Root, "initial")).FullName;
-            Remembered = Directory.CreateDirectory(Path.Combine(Root, "remembered")).FullName;
-            Fallback = Directory.CreateDirectory(Path.Combine(Root, "fallback")).FullName;
+            Initial = Directory.CreateDirectory(Path.Combine(Root, InitialHint)).FullName;
+            Remembered = Directory.CreateDirectory(Path.Combine(Root, RememberedHint)).FullName;
+            Fallback = Directory.CreateDirectory(Path.Combine(Root, DefaultHint)).FullName;
         }
 
         /// <summary>Gets the owned temporary root.</summary>

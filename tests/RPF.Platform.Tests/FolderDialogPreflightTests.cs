@@ -4,7 +4,6 @@
 using System.Collections;
 using System.IO;
 using Microsoft.Win32;
-using TUnit.Assertions.Enums;
 
 namespace RPF.Platform.Tests;
 
@@ -35,6 +34,9 @@ public sealed class FolderDialogPreflightTests
 
     /// <summary>The number of places captured before enumeration stops.</summary>
     private const int CapturedPlaceCount = 2;
+
+    /// <summary>The default and initial hint reads before shortcut processing.</summary>
+    private const int ExpectedHintReads = 2;
 
     /// <summary>The interval used to observe queued cancellation.</summary>
     private const int CancellationObservationMilliseconds = 100;
@@ -142,9 +144,9 @@ public sealed class FolderDialogPreflightTests
             });
         var result = WaitForResult(job);
         await Assert.That(result?.InitialDirectory).IsEqualTo(Remembered);
-        await Assert.That(result?.Places).IsEquivalentTo([First, Second], CollectionOrdering.Matching);
-        string?[] expectedEvents = [Initial, Remembered, First, Second];
-        await Assert.That(events).IsEquivalentTo(expectedEvents, CollectionOrdering.Matching);
+        await Assert.That(result?.Places.SequenceEqual([First, Second]) == true).IsTrue();
+        string?[] expectedEvents = [Fallback, Initial, Remembered, First, Second];
+        await Assert.That(events.SequenceEqual(expectedEvents)).IsTrue();
         await Assert.That(job.TryTake(out _)).IsFalse();
     }
 
@@ -176,7 +178,7 @@ public sealed class FolderDialogPreflightTests
                 return "resolved";
             });
         await Assert.That(() => WaitForResult(job)).Throws<NullReferenceException>();
-        await Assert.That(calls).IsEqualTo(1);
+        await Assert.That(calls).IsEqualTo(ExpectedHintReads);
     }
 
     /// <summary>An already closed owner never queues filesystem or place work.</summary>
@@ -403,7 +405,7 @@ public sealed class FolderDialogPreflightTests
             using var job = new FolderDialogPreflight(snapshot, new());
             var result = WaitForResult(job);
             await Assert.That(result?.InitialDirectory).IsEqualTo(destination);
-            await Assert.That(result?.Places).IsEquivalentTo([destination, root.FullName, destination], CollectionOrdering.Matching);
+            await Assert.That(result?.Places.SequenceEqual([destination, root.FullName, destination]) == true).IsTrue();
         }
         finally
         {
@@ -483,7 +485,7 @@ public sealed class FolderDialogPreflightTests
             using var job = new FolderDialogPreflight(snapshot, new());
             var result = WaitForResult(job);
             await Assert.That(result?.InitialDirectory).IsNull();
-            await Assert.That(result?.Places).IsEquivalentTo([root.FullName]);
+            await Assert.That(result?.Places.SequenceEqual([root.FullName]) == true).IsTrue();
         }
         finally
         {

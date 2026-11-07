@@ -458,9 +458,21 @@ GTK acceptance treats missing-path and non-directory errors from selected-link r
 when the path changes after the existence check; other I/O failures still propagate. Focused Windows managed and
 Linux Native AOT tests cover the worker, including a removed Unix link target. Native chooser recovery after that
 specific race and the equivalent Windows Shell race remain unverified.
+When dereferencing is enabled, the GTK acceptance worker also rechecks resolved directories: a link removed after
+the first existence check can otherwise be returned unchanged by the resolver. A Linux Native AOT test removes
+the link at that boundary. The later check narrows the race but cannot make filesystem validation atomic.
 Isolated Linux X11 and headless Weston Wayland chooser tests also dismiss a missing-path error and successfully
 submit a valid folder, observing no `FolderOk` before the alert and exactly one on retry. They exercise the shared
 invalid-selection recovery path, not the link-disappearance race itself.
+
+WPF 10.0.13 resolves the default directory, initial directory and custom places in `PrepareDialog` before calling
+the native dialog's `Show`; see the [pinned WPF source](https://github.com/dotnet/wpf/blob/v10.0.13/src/Microsoft.DotNet.Wpf/src/PresentationFramework/Microsoft/Win32/CommonItemDialog.cs).
+GTK and Cocoa now resolve default and initial hints in that order, while retaining initial, remembered and default
+selection precedence. Portable Windows and Linux tests and a focused Linux Native AOT fixture cover preparation,
+failure ordering and cancellation; native GTK X11 and headless Wayland tests confirm that a valid initial folder wins
+over a valid default. Shell-specific path error mapping remains different. GTK presents a
+cancellation-only chooser while its worker waits. Allowing selection before a blocked probe completes would change
+the WPF preparation ordering and needs a compatibility design covering stale navigation and late failures.
 
 GTK's typed-name resolver now checks for disposal between names and between its two Unix parent-path lookups; link resolution also checks between inspection and target lookup. A lookup already blocked in the filesystem cannot be interrupted, and disposal can race the next check.
 
@@ -790,7 +802,8 @@ Content files can use the supported escapes in their literal relative paths; bro
 
 Main-assembly neutral generated-resource directory enumeration is checked by the [FontsGeneratedResourcesAot fixture](../validation/FontsGeneratedResourcesAot/README.md).
 
-- `System.Windows.Media.FontFamily` (class) - 6 members (partial: the anonymous constructor exposes WPF's null source and identity semantics but its composite-family behavior remains incomplete; WPF 10.0.13 public names show missing `GetTypefaces` and the `Baseline`, `FamilyMaps`, `FamilyNames`, `FamilyTypefaces` and `LineSpacing` properties; matching signatures and behavior of existing members still require verification)
+- `System.Windows.Media.FontFamily` (class) - 5 members (partial: the anonymous constructor exposes WPF's null source and identity semantics and mutable family maps, but its composite-family behavior remains incomplete; WPF 10.0.13 public names show missing `GetTypefaces` and the `Baseline`, `FamilyNames`, `FamilyTypefaces` and `LineSpacing` properties; named composite fonts and matching signatures and behavior of existing members still require verification)
+- `System.Windows.Media.FontFamilyMapCollection` (class) - 0 members (partial: anonymous and named-family collection behavior is implemented, but composite font map invalidation and some edge cases remain incomplete or unverified)
 - `System.Windows.Media.Fonts` (class) - 8 members (partial: family and typeface enumeration support standalone `.ttf`, `.otf`, `.tte` and `.ttc` TrueType or CFF files and one-face collections with bounded matching family-name records, directories containing at most one such font and non-font file locations; unsupported or excessive naming data is rejected; a [focused Native AOT fixture](../validation/FontsAot/README.md) exercises part of that subset with runtime registration generation disabled; system-font, multi-font directory, multi-face collection, composite and broader naming cases remain incomplete; its `FontFamily` prerequisite supports canonical name, file-location and tested application-package identity, while other package URI cases and family resolution remain unverified or incomplete)
 - `System.Windows.Media.GlyphRun` (class) - 26 members (partial: basic initialization exposes the typeface, glyph indices, rendering size, display scale and advance widths; WPF-style fixed-size advance storage is supported; default-constructor display scale is fixed at 1 rather than derived from system DPI, and remaining initialization properties, constructors, geometry, hit testing and rendering are incomplete)
 - `System.Windows.Media.GlyphRunDrawing` (class) - 9 members

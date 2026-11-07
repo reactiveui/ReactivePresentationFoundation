@@ -68,14 +68,17 @@ public sealed partial class GtkFolderInitialDirectoryProbeTests
         }
     }
 
-    /// <summary>Disposal during either blocking stage suppresses every later precedence operation.</summary>
-    /// <param name="blockRemembered">Whether to block state access instead of initial resolution.</param>
+    /// <summary>Disposal during any blocking stage suppresses every later operation.</summary>
+    /// <param name="stage">The default, initial or remembered stage to block.</param>
     /// <returns>The assertion task.</returns>
     [Test]
-    [Arguments(false)]
-    [Arguments(true)]
-    public async Task DisposeStopsLaterPrecedenceSteps(bool blockRemembered)
+    [Arguments(0)]
+    [Arguments(1)]
+    [Arguments(2)]
+    public async Task DisposeStopsLaterPrecedenceSteps(int stage)
     {
+        const int RememberedStage = 2;
+
         // The sentinel must run on the same worker after the cancelled read returns.
         using var occupied = new StartupWorkerBlocker();
         await occupied.Started.WaitAsync(Timeout);
@@ -84,34 +87,20 @@ public sealed partial class GtkFolderInitialDirectoryProbeTests
         using var finished = new ManualResetEventSlim();
         var filesystemReads = 0;
         var rememberedReads = 0;
-        string? Block()
-        {
-            started.Set();
-            try
-            {
-                _ = release.Wait(Timeout);
-                return null;
-            }
-            finally
-            {
-                finished.Set();
-            }
-        }
-
         using var probe = new GtkFolderInitialDirectoryProbe(
-            blockRemembered ? string.Empty : "initial",
+            "initial",
             "fallback",
             Guid.NewGuid(),
             Path.GetTempPath(),
             candidate =>
             {
-                _ = Interlocked.Increment(ref filesystemReads);
-                return Block();
+                var reads = Interlocked.Increment(ref filesystemReads);
+                return reads == stage + 1 ? BlockStartupRead(started, release, finished) : null;
             },
             key =>
             {
                 _ = Interlocked.Increment(ref rememberedReads);
-                return blockRemembered ? Block() : "remembered";
+                return BlockStartupRead(started, release, finished);
             });
         try
         {
@@ -123,8 +112,8 @@ public sealed partial class GtkFolderInitialDirectoryProbeTests
             var path = Path.GetTempPath();
             using var sentinel = new GtkFolderInitialDirectoryProbe(path, string.Empty, null, path, static candidate => candidate);
             _ = await TakeAsync(sentinel);
-            await Assert.That(filesystemReads).IsEqualTo(blockRemembered ? 0 : 1);
-            await Assert.That(rememberedReads).IsEqualTo(blockRemembered ? 1 : 0);
+            await Assert.That(filesystemReads).IsEqualTo(stage == 0 ? 1 : RememberedStage);
+            await Assert.That(rememberedReads).IsEqualTo(stage == RememberedStage ? 1 : 0);
             await Assert.That(probe.TryTake(out _)).IsFalse();
         }
         finally
@@ -235,6 +224,25 @@ public sealed partial class GtkFolderInitialDirectoryProbeTests
         await Assert.That(first.TryTake(out _)).IsFalse();
         await Assert.That(second.TryTake(out _)).IsFalse();
         await Assert.That(queued.TryTake(out _)).IsFalse();
+    }
+
+    /// <summary>Blocks one startup read until the test releases it.</summary>
+    /// <param name="started">Signals that the read started.</param>
+    /// <param name="release">Allows the read to finish.</param>
+    /// <param name="finished">Signals that the read finished.</param>
+    /// <returns>No resolved hint.</returns>
+    private static string? BlockStartupRead(ManualResetEventSlim started, ManualResetEventSlim release, ManualResetEventSlim finished)
+    {
+        started.Set();
+        try
+        {
+            _ = release.Wait(Timeout);
+            return null;
+        }
+        finally
+        {
+            finished.Set();
+        }
     }
 
     /// <summary>Keeps one executor worker occupied while the other drains its FIFO.</summary>

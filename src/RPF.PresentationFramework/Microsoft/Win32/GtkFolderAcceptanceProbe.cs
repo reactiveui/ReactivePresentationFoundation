@@ -157,6 +157,8 @@ internal sealed class GtkFolderAcceptanceProbe : IDisposable
                     break;
                 }
             }
+
+            selection = ValidateResolvedSelection(selection, dereference, exists);
         }
         catch (Exception exception) when (!resolvingLinks && exception is ArgumentException or NotSupportedException or PathTooLongException)
         {
@@ -177,6 +179,14 @@ internal sealed class GtkFolderAcceptanceProbe : IDisposable
             }
         }
     }
+
+    /// <summary>Rechecks a resolved selection because a link may disappear during metadata lookup.</summary>
+    /// <param name="selection">The resolved selection.</param>
+    /// <param name="dereference">Whether link resolution was performed.</param>
+    /// <param name="exists">The filesystem existence check.</param>
+    /// <returns>The selection, or empty if a directory is missing.</returns>
+    private string[] ValidateResolvedSelection(string[] selection, bool dereference, Func<string, bool> exists) =>
+        dereference ? ValidateSelection(selection, exists) : selection;
 
     /// <summary>Validates captured paths while skipping work after disposal.</summary>
     /// <param name="selection">The captured paths.</param>

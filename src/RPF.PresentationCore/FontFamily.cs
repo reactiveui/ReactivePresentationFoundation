@@ -12,15 +12,22 @@ namespace System.Windows.Media;
 [System.Windows.Markup.ValueSerializer(typeof(FontFamilyValueSerializer))]
 public class FontFamily
 {
+    /// <summary>The shared empty map collection for named physical families.</summary>
+    private static readonly FontFamilyMapCollection EmptyFamilyMaps = new();
+
     /// <summary>The source family name.</summary>
     private readonly string _source;
 
     /// <summary>The optional base URI.</summary>
     private readonly Uri _baseUri;
 
+    /// <summary>The composite font family maps, or the empty read-only named-family collection.</summary>
+    private readonly FontFamilyMapCollection _familyMaps;
+
     /// <summary>Initializes a new instance of the <see cref="FontFamily"/> class as an anonymous font family.</summary>
     public FontFamily()
     {
+        _familyMaps = new(new object());
     }
 
     /// <summary>Initializes a new instance of the <see cref = "FontFamily"/> class.</summary>
@@ -47,6 +54,10 @@ public class FontFamily
 
     /// <summary>Gets the base URI used to resolve relative font references.</summary>
     public Uri BaseUri => _baseUri;
+
+    /// <summary>Gets the font family maps.</summary>
+    [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Content)]
+    public FontFamilyMapCollection FamilyMaps => _familyMaps ?? EmptyFamilyMaps;
 
     /// <summary>Gets the family source name.</summary>
     public string Source => _source;

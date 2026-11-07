@@ -55,7 +55,7 @@ public sealed partial class GtkFolderInitialDirectoryProbeTests
         var absolute = Path.GetTempPath();
         using var valid = new GtkFolderInitialDirectoryProbe(
             absolute,
-            "relative",
+            string.Empty,
             null,
             string.Empty,
             static path => path,
@@ -110,20 +110,20 @@ public sealed partial class GtkFolderInitialDirectoryProbeTests
         await Assert.That(probe.TryTake(out _)).IsFalse();
     }
 
-    /// <summary>Filesystem failures retain their identity and never trigger lower priority hints.</summary>
+    /// <summary>A default preparation failure retains its identity and stops later operations.</summary>
     /// <param name="ioFailure">Whether the unexpected failure is an I/O exception.</param>
     /// <returns>The assertion task.</returns>
     [Test]
     [Arguments(false)]
     [Arguments(true)]
-    public async Task ResolverFailureIsDeliveredOnceWithoutFallback(bool ioFailure)
+    public async Task DefaultResolverFailureStopsInitialAndRemembered(bool ioFailure)
     {
         Exception failure = ioFailure ? new IOException("strict path failure") : new InvalidOperationException("unexpected");
         var rememberedReads = 0;
         var filesystemReads = 0;
         using var probe = new GtkFolderInitialDirectoryProbe(
-            "initial",
-            "fallback",
+            InitialDirectoryName,
+            FallbackDirectoryName,
             Guid.NewGuid(),
             Path.GetTempPath(),
             candidate =>
@@ -134,7 +134,7 @@ public sealed partial class GtkFolderInitialDirectoryProbeTests
             key =>
             {
                 _ = Interlocked.Increment(ref rememberedReads);
-                return "remembered";
+                return RememberedDirectoryName;
             });
 
         await Assert.That(await TakeFailureAsync(probe)).IsSameReferenceAs(failure);
@@ -143,22 +143,71 @@ public sealed partial class GtkFolderInitialDirectoryProbeTests
         await Assert.That(probe.TryTake(out _)).IsFalse();
     }
 
-    /// <summary>Remembered-state failures are delivered before considering a malformed default.</summary>
+    /// <summary>A malformed default fails before reading initial or remembered hints.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
-    public async Task RememberedStateFailureIsDeliveredWithoutVisitingDefault()
+    public async Task MalformedDefaultFailsBeforeRememberedState()
     {
         var failure = new InvalidOperationException("remembered state failure");
         using var probe = new GtkFolderInitialDirectoryProbe(
-            string.Empty,
+            InitialDirectoryName,
             "\ud800",
             Guid.NewGuid(),
             Path.GetTempPath(),
             static _ => throw new InvalidOperationException("No visited filesystem hint is available."),
             _ => throw failure);
 
-        await Assert.That(await TakeFailureAsync(probe)).IsSameReferenceAs(failure);
+        await Assert.That(await TakeFailureAsync(probe)).IsTypeOf<IOException>();
         await Assert.That(probe.TryTake(out _)).IsFalse();
+    }
+
+    /// <summary>An initial failure follows default preparation and precedes the remembered read.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task InitialFailureFollowsDefaultPreparation()
+    {
+        var fallback = Path.Combine(Path.GetTempPath(), FallbackDirectoryName);
+        var calls = new List<string>();
+        using var probe = new GtkFolderInitialDirectoryProbe(
+            "\ud800",
+            fallback,
+            Guid.NewGuid(),
+            Path.GetTempPath(),
+            path =>
+            {
+                calls.Add(path);
+                return path;
+            },
+            static _ => throw new InvalidOperationException("Remembered state must remain lazy."));
+
+        await Assert.That(await TakeFailureAsync(probe)).IsTypeOf<IOException>();
+        await Assert.That(calls.SequenceEqual([fallback])).IsTrue();
+    }
+
+    /// <summary>A remembered-state failure is delivered after both hints are prepared.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task RememberedStateFailureFollowsBothHints()
+    {
+        var directory = Path.GetTempPath();
+        var fallback = Path.Combine(directory, FallbackDirectoryName);
+        var initial = Path.Combine(directory, InitialDirectoryName);
+        var failure = new InvalidOperationException("remembered state failure");
+        var calls = new List<string>();
+        using var probe = new GtkFolderInitialDirectoryProbe(
+            initial,
+            fallback,
+            Guid.NewGuid(),
+            directory,
+            path =>
+            {
+                calls.Add(path);
+                return path == fallback ? path : null;
+            },
+            _ => throw failure);
+
+        await Assert.That(await TakeFailureAsync(probe)).IsSameReferenceAs(failure);
+        await Assert.That(calls.SequenceEqual([fallback, initial])).IsTrue();
     }
 
     /// <summary>Ordinary unusable-path exceptions permit a lower-priority usable hint.</summary>
@@ -171,8 +220,8 @@ public sealed partial class GtkFolderInitialDirectoryProbeTests
     public async Task InvalidPathFailuresPermitFallback(int kind)
     {
         var directory = Path.GetTempPath();
-        var initial = Path.Combine(directory, "initial");
-        var fallback = Path.Combine(directory, "fallback");
+        var initial = Path.Combine(directory, InitialDirectoryName);
+        var fallback = Path.Combine(directory, FallbackDirectoryName);
         Exception failure = kind switch
         {
             0 => new ArgumentException("invalid path"),
