@@ -52,14 +52,16 @@ internal static partial class ControlledTrueTypeFont
     /// <summary>Builds a CFF1 SFNT with independent programs for glyphs one and two.</summary>
     /// <param name="program">The Type 2 program for glyph one.</param>
     /// <param name="controlProgram">The Type 2 program for glyph two.</param>
+    /// <param name="privateDictionary">Optional shared Private DICT operators.</param>
+    /// <param name="includePrivateDictionary">Whether to include the Top DICT Private entry.</param>
     /// <returns>The checksum-adjusted SFNT bytes.</returns>
-    internal static byte[] CreateCffWithControlProgram(byte[] program, byte[] controlProgram)
+    internal static byte[] CreateCffWithControlProgram(byte[] program, byte[] controlProgram, byte[]? privateDictionary = null, bool includePrivateDictionary = true)
     {
         const int endChar = 14;
         byte[] empty = [endChar];
         var identity = Guid.NewGuid().ToString("N");
         var tables = CreateCffFaceTables(identity);
-        tables[CffFixtureTableTag] = CreateCffTable(identity, [empty, program, controlProgram, empty, empty, empty, empty]);
+        tables[CffFixtureTableTag] = CreateCffTable(identity, [empty, program, controlProgram, empty, empty, empty, empty], privateDictionary, includePrivateDictionary: includePrivateDictionary);
         return WrapCff(tables);
     }
 
@@ -132,6 +134,7 @@ internal static partial class ControlledTrueTypeFont
     /// <param name="localSubroutines">Optional local subroutines.</param>
     /// <param name="globalSubroutines">Optional global subroutines.</param>
     /// <param name="topDictionary">Optional Top DICT metadata before CharStrings and Private.</param>
+    /// <param name="includePrivateDictionary">Whether to include the Top DICT Private entry.</param>
     /// <returns>The complete CFF version-one table.</returns>
     private static byte[] CreateCffTable(
         string identity,
@@ -139,7 +142,8 @@ internal static partial class ControlledTrueTypeFont
         byte[]? privateDictionary = null,
         byte[][]? localSubroutines = null,
         byte[][]? globalSubroutines = null,
-        byte[]? topDictionary = null)
+        byte[]? topDictionary = null,
+        bool includePrivateDictionary = true)
     {
         var charStrings = CffIndex(programs);
         var globals = CffIndex(globalSubroutines ?? []);
@@ -158,11 +162,12 @@ internal static partial class ControlledTrueTypeFont
         const int charStringsOperator = 17;
         const int privateOperator = 18;
         var topMetadata = topDictionary ?? [];
-        var placeholder = CffIndex([[.. topMetadata, .. CffDictInteger(0), charStringsOperator, .. CffDictInteger(0), .. CffDictInteger(0), privateOperator]]);
+        byte[] privatePlaceholder = includePrivateDictionary ? [.. CffDictInteger(0), .. CffDictInteger(0), privateOperator] : [];
+        var placeholder = CffIndex([[.. topMetadata, .. CffDictInteger(0), charStringsOperator, .. privatePlaceholder]]);
         var charStringsOffset = header.Length + names.Length + placeholder.Length + strings.Length + globals.Length;
         var privateOffset = charStringsOffset + charStrings.Length;
-        var top = CffIndex([[.. topMetadata, .. CffDictInteger(charStringsOffset), charStringsOperator,
-            .. CffDictInteger(privateData.Length), .. CffDictInteger(privateOffset), privateOperator]]);
+        byte[] privateEntry = includePrivateDictionary ? [.. CffDictInteger(privateData.Length), .. CffDictInteger(privateOffset), privateOperator] : [];
+        var top = CffIndex([[.. topMetadata, .. CffDictInteger(charStringsOffset), charStringsOperator, .. privateEntry]]);
         return [.. header, .. names, .. top, .. strings, .. globals, .. charStrings, .. privateData, .. CffIndex(localSubroutines ?? [])];
     }
 

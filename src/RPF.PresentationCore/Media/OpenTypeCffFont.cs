@@ -57,23 +57,26 @@ internal sealed partial class OpenTypeCffFont
     /// <summary>The base added to an explicit glyph width.</summary>
     private readonly double _nominalWidth;
 
+    /// <summary>The starting 16.16 state for each glyph's random sequence.</summary>
+    private readonly uint _initialRandomSeed;
+
     /// <summary>Initializes a new instance of the <see cref="OpenTypeCffFont"/> class.</summary>
     /// <param name="data">The immutable CFF1 table.</param>
     /// <param name="charStrings">The indexed glyph charstrings.</param>
     /// <param name="globalSubroutines">The indexed global subroutines.</param>
     /// <param name="localSubroutines">The indexed local subroutines.</param>
     /// <param name="unitsPerEm">The units per em from the OpenType head table.</param>
-    /// <param name="defaultWidth">The default glyph width.</param>
-    /// <param name="nominalWidth">The base for explicit widths.</param>
-    private OpenTypeCffFont(ReadOnlyMemory<byte> data, Index charStrings, Index globalSubroutines, Index localSubroutines, ushort unitsPerEm, double defaultWidth, double nominalWidth)
+    /// <param name="privateDict">The parsed Private DICT settings.</param>
+    private OpenTypeCffFont(ReadOnlyMemory<byte> data, Index charStrings, Index globalSubroutines, Index localSubroutines, ushort unitsPerEm, in PrivateDictionary privateDict)
     {
         _data = data;
         _charStrings = charStrings;
         _globalSubroutines = globalSubroutines;
         _localSubroutines = localSubroutines;
         _unitsPerEm = unitsPerEm;
-        _defaultWidth = defaultWidth;
-        _nominalWidth = nominalWidth;
+        _defaultWidth = privateDict.DefaultWidth;
+        _nominalWidth = privateDict.NominalWidth;
+        _initialRandomSeed = privateDict.InitialRandomSeed;
     }
 
     /// <summary>The CFF DICT operators relevant to the supported profile.</summary>
@@ -160,6 +163,9 @@ internal sealed partial class OpenTypeCffFont
         /// <summary>The language hinting group.</summary>
         LanguageGroup = 0x0C11,
 
+        /// <summary>The hinting expansion factor.</summary>
+        ExpansionFactor = 0x0C12,
+
         /// <summary>The initial charstring random seed.</summary>
         InitialRandomSeed = 0x0C13,
 
@@ -225,7 +231,7 @@ internal sealed partial class OpenTypeCffFont
         Require(charStrings.Count == metrics.GlyphCount, "CFF CharStrings count differs from maxp.");
         if (top.PrivateOffset == 0)
         {
-            return new(data, charStrings, globalSubroutines, default, metrics.UnitsPerEm, 0, 0);
+            return new(data, charStrings, globalSubroutines, default, metrics.UnitsPerEm, default);
         }
 
         Require(!Overlaps(top.PrivateOffset, top.PrivateLength, top.CharStringsOffset, charStringsOffset), "CFF Private DICT overlaps CharStrings.");
@@ -240,7 +246,7 @@ internal sealed partial class OpenTypeCffFont
             Require(!Overlaps(localOffset, localEnd - localOffset, top.CharStringsOffset, charStringsOffset), "CFF local subroutines overlap CharStrings.");
         }
 
-        return new(data, charStrings, globalSubroutines, localSubroutines, metrics.UnitsPerEm, privateDict.DefaultWidth, privateDict.NominalWidth);
+        return new(data, charStrings, globalSubroutines, localSubroutines, metrics.UnitsPerEm, privateDict);
     }
 
     /// <summary>Checks the CFF version and returns the start of the Name INDEX.</summary>
@@ -415,18 +421,26 @@ internal sealed partial class OpenTypeCffFont
         Require(count == 1, "Invalid CFF Top DICT metadata.");
     }
 
-    /// <summary>Reads width defaults and the local subroutine offset.</summary>
+    /// <summary>Reads width defaults, the local subroutine offset, and the initial random state.</summary>
     /// <param name="data">The Private DICT bytes.</param>
-    /// <returns>Width defaults and the optional relative offset.</returns>
-    private static (double DefaultWidth, double NominalWidth, int? SubroutineOffset) ReadPrivateDict(ReadOnlySpan<byte> data)
+    /// <returns>Width defaults, the optional relative offset, and the initial random state.</returns>
+    private static PrivateDictionary ReadPrivateDict(ReadOnlySpan<byte> data)
     {
         Span<double> operands = stackalloc double[MaximumOperands];
         var reader = new DictReader(data);
         var defaultWidth = 0D;
         var nominalWidth = 0D;
         int? subroutineOffset = null;
+        var initialRandomSeed = 0U;
         while (reader.TryRead(operands, out var operation, out var count))
         {
+            if (operation == DictOperator.InitialRandomSeed)
+            {
+                Require(count == 1, "Invalid CFF Private DICT initial random seed entry.");
+                initialRandomSeed = ReadInitialRandomSeed(operands[0], reader.LastOperandIsReal);
+                continue;
+            }
+
             if (operation is < DictOperator.Subroutines or > DictOperator.NominalWidth)
             {
                 ValidatePrivateHints(operation, count);
@@ -448,7 +462,23 @@ internal sealed partial class OpenTypeCffFont
             }
         }
 
-        return (defaultWidth, nominalWidth, subroutineOffset);
+        return new(defaultWidth, nominalWidth, subroutineOffset, initialRandomSeed);
+    }
+
+    /// <summary>Converts the encoded seed to the native scaler's 16.16 random state.</summary>
+    /// <param name="value">The decoded DICT seed.</param>
+    /// <param name="isReal">Whether the DICT encoded the seed as a real.</param>
+    /// <returns>The starting state as unsigned bits.</returns>
+    private static uint ReadInitialRandomSeed(double value, bool isReal)
+    {
+        if (!isReal)
+        {
+            return unchecked((uint)(int)value) << FractionBits;
+        }
+
+        // The native scaler rounds a single-precision real to 16.16 and uses the signed minimum on overflow.
+        var fixedValue = Math.Round((float)value * (double)FractionScale, MidpointRounding.AwayFromZero);
+        return unchecked((uint)(fixedValue is >= int.MinValue and <= int.MaxValue ? (int)fixedValue : int.MinValue));
     }
 
     /// <summary>Checks the operand shape of unhinted Private DICT metadata.</summary>
@@ -483,7 +513,7 @@ internal sealed partial class OpenTypeCffFont
         if (operation is not (DictOperator.StandardHorizontalWidth or DictOperator.StandardVerticalWidth
             or >= DictOperator.BlueScale and <= DictOperator.BlueFuzz
             or DictOperator.ForceBold
-            or >= DictOperator.LanguageGroup and <= DictOperator.InitialRandomSeed))
+            or >= DictOperator.LanguageGroup and <= DictOperator.ExpansionFactor))
         {
             throw new NotSupportedException("Unsupported CFF Private DICT operator.");
         }
@@ -690,6 +720,13 @@ internal sealed partial class OpenTypeCffFont
         }
     }
 
+    /// <summary>The Private DICT settings used to decode glyphs.</summary>
+    /// <param name="DefaultWidth">The default glyph width.</param>
+    /// <param name="NominalWidth">The base for explicit widths.</param>
+    /// <param name="SubroutineOffset">The optional relative offset to the local subroutines.</param>
+    /// <param name="InitialRandomSeed">The starting 16.16 random state.</param>
+    private readonly record struct PrivateDictionary(double DefaultWidth, double NominalWidth, int? SubroutineOffset, uint InitialRandomSeed);
+
     /// <summary>Reads operand groups from a bounded DICT byte span.</summary>
     /// <param name="data">The complete DICT.</param>
     private ref struct DictReader(ReadOnlySpan<byte> data)
@@ -699,6 +736,9 @@ internal sealed partial class OpenTypeCffFont
 
         /// <summary>The remaining DICT bytes.</summary>
         private ReadOnlySpan<byte> _remaining = data;
+
+        /// <summary>Gets whether the last operand in the current group was encoded as a real.</summary>
+        internal bool LastOperandIsReal { get; private set; }
 
         /// <summary>Reads the next operator and its operands.</summary>
         /// <param name="operands">The caller's fixed-size operand buffer.</param>
@@ -710,6 +750,7 @@ internal sealed partial class OpenTypeCffFont
             const int integerToken = 29;
             const int realToken = 30;
             count = 0;
+            LastOperandIsReal = false;
             while (!_remaining.IsEmpty)
             {
                 var token = ReadByte(ref _remaining);
@@ -722,6 +763,7 @@ internal sealed partial class OpenTypeCffFont
                         realToken => ReadReal(ref _remaining),
                         _ => ReadNumber(token, ref _remaining),
                     };
+                    LastOperandIsReal = token == realToken;
                     count++;
                     continue;
                 }
@@ -755,9 +797,9 @@ internal sealed partial class OpenTypeCffFont
             }
 
             var dictOperator = (DictOperator)operation;
-            if (dictOperator is DictOperator.PaintType or DictOperator.StrokeWidth)
+            if (dictOperator is DictOperator.PaintType or DictOperator.StrokeWidth or DictOperator.InitialRandomSeed)
             {
-                // WPF ignores these values even when a Top DICT repeats the operator.
+                // WPF ignores repeated paint settings and uses the last initial random seed.
                 return dictOperator;
             }
 

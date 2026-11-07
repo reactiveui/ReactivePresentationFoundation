@@ -83,7 +83,6 @@ public sealed class GlyphTypefaceCffValidationTests
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     [Arguments("8B8B8B8B0E")] // Legacy seac endchar.
-    [Arguments("0C170E")] // Random operator.
     public async Task UnsupportedCharStringFailsOnlyWhenItsGlyphIsRequested(string hex)
     {
         var face = GlyphTypefaceCffContractTests.CreateFace(CreateCff(Convert.FromHexString(hex)));
@@ -137,6 +136,28 @@ public sealed class GlyphTypefaceCffValidationTests
         byte[] program = [.. Enumerable.Repeat(zero, operandLimit - 1), escape, duplicate, .. drops, endChar];
         var atLimit = GlyphTypefaceCffContractTests.CreateFace(CreateCff(program));
         var aboveLimit = GlyphTypefaceCffContractTests.CreateFace(CreateCff([zero, .. program.AsSpan(0, program.Length - 1), escape, drop, endChar]));
+
+        await Assert.That(atLimit.AdvanceWidths[FaultyGlyph]).IsEqualTo(0D);
+        await Assert.That(() => aboveLimit.AdvanceWidths[FaultyGlyph]).ThrowsExactly<InvalidDataException>();
+        await Assert.That(() => aboveLimit.GetGlyphOutline(FaultyGlyph, UnitsPerEm, 0)).ThrowsExactly<InvalidDataException>();
+        await Assert.That(aboveLimit.LeftSideBearings[ControlGlyph]).IsEqualTo(ControlBearing);
+    }
+
+    /// <summary>Random pushes exactly one operand and must fit within the 48-entry stack.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task RandomAtOperandLimitRejectsOverflow()
+    {
+        const int operandLimit = 48;
+        const byte zero = 139;
+        const byte escape = 12;
+        const byte random = 23;
+        const byte drop = 18;
+        const byte endChar = 14;
+        var prefix = Enumerable.Repeat(zero, operandLimit - 1);
+        var drops = RepeatBytes([escape, drop], operandLimit);
+        var atLimit = GlyphTypefaceCffContractTests.CreateFace(CreateCff([.. prefix, escape, random, .. drops, endChar]));
+        var aboveLimit = GlyphTypefaceCffContractTests.CreateFace(CreateCff([zero, .. prefix, escape, random, .. drops, escape, drop, endChar]));
 
         await Assert.That(atLimit.AdvanceWidths[FaultyGlyph]).IsEqualTo(0D);
         await Assert.That(() => aboveLimit.AdvanceWidths[FaultyGlyph]).ThrowsExactly<InvalidDataException>();

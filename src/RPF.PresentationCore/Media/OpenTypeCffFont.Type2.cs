@@ -6,8 +6,11 @@ namespace System.Windows.Media;
 /// <summary>Decodes Type 2 outlines and their design-unit metrics.</summary>
 internal sealed partial class OpenTypeCffFont
 {
+    /// <summary>The number of fractional bits in Type 2 fixed-point operands.</summary>
+    private const int FractionBits = 16;
+
     /// <summary>The fixed-point denominator for Type 2 fractional operands.</summary>
-    private const int FractionScale = 65_536;
+    private const int FractionScale = 1 << FractionBits;
 
     /// <summary>The largest positive advance before signed 16.16 arithmetic saturates.</summary>
     private const double MaximumFixedWidth = int.MaxValue / (double)FractionScale;
@@ -138,6 +141,9 @@ internal sealed partial class OpenTypeCffFont
 
         /// <summary>The ifelse opcode.</summary>
         IfElse = 22,
+
+        /// <summary>The random opcode.</summary>
+        Random = 23,
 
         /// <summary>The mul opcode.</summary>
         Multiply = 24,
@@ -345,6 +351,9 @@ internal sealed partial class OpenTypeCffFont
 
         /// <summary>The glyph's unrounded advance width.</summary>
         private double _advance = font._defaultWidth;
+
+        /// <summary>The random sequence state shared by the glyph and its subroutines.</summary>
+        private uint _randomState = font._initialRandomSeed;
 
         /// <summary>Whether the current point starts or continues a contour.</summary>
         private bool _hasMove;
@@ -584,7 +593,7 @@ internal sealed partial class OpenTypeCffFont
             Draw(operation);
         }
 
-        /// <summary>Executes an escaped stack, arithmetic, conditional, transient storage, or flex operator.</summary>
+        /// <summary>Executes an escaped Type 2 operator.</summary>
         /// <param name="operation">The escaped opcode.</param>
         private void ExecuteEscapedOperator(EscapedOperator operation)
         {
@@ -604,6 +613,12 @@ internal sealed partial class OpenTypeCffFont
             if (operation is EscapedOperator.Put or EscapedOperator.Get)
             {
                 ExecuteTransientStorageOperator(operation);
+                return;
+            }
+
+            if (operation == EscapedOperator.Random)
+            {
+                PushRandom();
                 return;
             }
 
@@ -636,6 +651,17 @@ internal sealed partial class OpenTypeCffFont
             }
 
             DrawFlex(operation);
+        }
+
+        /// <summary>Pushes the next native scaler random value in the interval (0, 1].</summary>
+        private void PushRandom()
+        {
+            const uint multiplier = 1_103_515_245;
+            const uint increment = 12_345;
+            Require(_count < _stack.Length, StackOverflowMessage);
+            _randomState = unchecked((_randomState * multiplier) + increment);
+            _stack[_count] = ((_randomState >> FractionBits) + 1) / (double)FractionScale;
+            _count++;
         }
 
         /// <summary>Stores or reads one value in the glyph's transient array.</summary>

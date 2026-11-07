@@ -52,6 +52,9 @@ public sealed class GlyphTypefaceCffContractTests
     /// <summary>The escaped Type 2 transient array read opcode.</summary>
     private const byte Get = 21;
 
+    /// <summary>The escaped Type 2 random opcode.</summary>
+    private const byte Random = 23;
+
     /// <summary>The escaped Type 2 division opcode.</summary>
     private const byte Divide = 12;
 
@@ -666,6 +669,112 @@ public sealed class GlyphTypefaceCffContractTests
         await AssertSameDrawnOutline(CreateFace(CreateCff(program)), CreateFace(CreateCff(expanded)));
     }
 
+    /// <summary>Checks the first three native random results in raw 16.16 ticks.</summary>
+    /// <param name="privateDictionary">The hex encoding of the Private DICT or null to omit it.</param>
+    /// <param name="first">The first generated value.</param>
+    /// <param name="second">The second generated value.</param>
+    /// <param name="third">The third generated value.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(null, 1, 54_237, 42_757)] // Missing Private DICT.
+    [Arguments("", 1, 54_237, 42_757)] // Empty Private DICT.
+    [Arguments("8B0C13", 1, 54_237, 42_757)] // 0
+    [Arguments("8C0C13", 20_078, 28_230, 25_530)] // 1
+    [Arguments("1CFFFF0C13", 45_460, 14_708, 59_984)] // -1
+    [Arguments("1C149B0C13", FixedOne, 34_160, 3_228)] // 5275 first generates the inclusive upper endpoint.
+    [Arguments("1D000100010C13", 20_078, 28_230, 25_530)] // 65537 wraps to 1.
+    [Arguments("1D800000000C13", 1, 54_237, 42_757)] // int.MinValue wraps to 0.
+    [Arguments("1E1A5F0C13", 30_116, 47_994, 16_916)] // 1.5
+    [Arguments("1EE0A5FF0C13", 55_498, 34_472, 51_370)] // -0.5
+    [Arguments("1E0A00000762FF0C13", 1, 54_237, 42_757)] // Just below half a tick.
+    [Arguments("1E0A00000762939453125F0C13", 16_839, 38_527, 10_114)] // Exactly half a tick.
+    [Arguments("1E0A00000763FF0C13", 16_839, 38_527, 10_114)] // Just above half a tick.
+    [Arguments("1EE0A00000762F0C13", 1, 54_237, 42_757)] // Just above negative half a tick.
+    [Arguments("1EE0A00000762939453125FF0C13", 48_698, 4_410, 9_863)] // Exactly negative half a tick.
+    [Arguments("1EE0A00000763F0C13", 48_698, 4_410, 9_863)] // Just below negative half a tick.
+    [Arguments("8C0C138D0C13", 40_155, 2_223, 8_303)] // 1 then 2.
+    [Arguments("8C0C138B0C13", 1, 54_237, 42_757)] // 1 then 0.
+    [Arguments("1E100000A0FF0C13", 32_769, 21_469, 9_989)] // 100000.0 saturates.
+    [Arguments("1EE32768A1FF0C13", 32_769, 21_469, 9_989)] // -32768.1 saturates.
+    public async Task Type2RandomUsesPrivateDictionarySeed(string? privateDictionary, int first, int second, int third)
+    {
+        const byte one = Zero + 1;
+        var program = LinesAfterMove([.. MatchRandom(first), .. MatchRandom(second), .. MatchRandom(third)]);
+        var dictionary = privateDictionary is null ? null : Convert.FromHexString(privateDictionary);
+        var face = CreateFace(CreateCffWithControlProgram(program, [EndChar], dictionary, includePrivateDictionary: dictionary is not null));
+        var expected = CreateFace(CreateCff(LinesAfterMove([one, one, one, one, one, one])));
+
+        await AssertSameDrawnOutline(face, expected);
+    }
+
+    /// <summary>Local and global subroutines advance the caller's sequence in call order.</summary>
+    /// <param name="localFirst">Whether the caller enters the local or global subroutine first.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(true)]
+    [Arguments(false)]
+    public async Task Type2RandomSharesStateWithNestedSubroutines(bool localFirst)
+    {
+        const byte callLocal = 10;
+        const byte callGlobal = 29;
+        const byte returnOperator = 11;
+        const byte firstSubroutine = 32;
+        const byte one = Zero + 1;
+        const int first = 1;
+        const int second = 54_237;
+        const int third = 42_757;
+        const int fourth = 54_886;
+        var firstCall = localFirst ? callLocal : callGlobal;
+        var secondCall = localFirst ? callGlobal : callLocal;
+        byte[][] outer = [[.. MatchRandom(second), firstSubroutine, secondCall, returnOperator]];
+        byte[][] inner = [[.. MatchRandom(third), returnOperator]];
+        var program = LinesAfterMove(
+            [.. MatchRandom(first), firstSubroutine, firstCall, .. MatchRandom(fourth)]);
+        var actual = CreateFace(CreateCff(program, localSubroutines: localFirst ? outer : inner, globalSubroutines: localFirst ? inner : outer));
+        var expected = CreateFace(CreateCff(LinesAfterMove([one, one, one, one, one, one, one, one])));
+
+        await AssertSameDrawnOutline(actual, expected);
+    }
+
+    /// <summary>Each glyph starts from the face seed after other glyphs advance their own sequences.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task Type2RandomRestartsForEveryGlyph()
+    {
+        const byte one = Zero + 1;
+        const ushort secondGlyph = 2;
+        const int firstValue = 20_078;
+        const int secondValue = 28_230;
+        var first = MatchRandom(firstValue);
+        var longProgram = LinesAfterMove([.. first, .. MatchRandom(secondValue)]);
+        var shortProgram = LinesAfterMove(first);
+        var actual = CreateFace(CreateCffWithControlProgram(longProgram, shortProgram, Convert.FromHexString("8C0C13")));
+        var expected = CreateFace(CreateCffWithControlProgram(LinesAfterMove([one, one, one, one]), LinesAfterMove([one, one])));
+
+        await AssertSameDrawnOutline(actual, expected);
+        await AssertSameDrawnOutline(actual, expected, secondGlyph);
+        await AssertSameDrawnOutline(actual, expected);
+        await AssertSameDrawnOutline(actual, expected, secondGlyph);
+    }
+
+    /// <summary>A random operand can supply a fractional glyph width with the normal Type 2 rounding.</summary>
+    /// <param name="privateDictionary">The hex encoding of the seed and nominal width.</param>
+    /// <param name="advance">The rounded glyph advance in design units.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments("8C0C13F82415", 400)] // Seed 1 generates less than half a design unit.
+    [Arguments("8A0C13F82415", 401)] // Seed -1 generates more than half a design unit.
+    public async Task Type2RandomSuppliesFractionalWidth(string privateDictionary, int advance)
+    {
+        const int startX = 30;
+        const int startY = 40;
+        var program = OutlineAfterMoveOperands([Type2Escape, Random, Zero + startX, Zero + startY]);
+        var face = CreateFace(CreateCff(program, Convert.FromHexString(privateDictionary)));
+
+        await Assert.That(face.AdvanceWidths[TestGlyph]).IsEqualTo((double)advance / UnitsPerEm);
+        await AssertOutlineStart(face, new(startX, -startY));
+    }
+
     /// <summary>Roll with a zero count consumes both arguments even when there are no other operands.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
@@ -1004,6 +1113,15 @@ public sealed class GlyphTypefaceCffContractTests
     /// <param name="ticks">The signed number of ticks.</param>
     /// <returns>The encoded Type 2 operand.</returns>
     private static byte[] EncodeFixedTicks(int ticks) => ticks == 0 ? [Zero] : CffFixed((double)ticks / FixedOne);
+
+    /// <summary>Uses Type 2 eq to draw one diagonal step for an exact random result.</summary>
+    /// <param name="expected">The native result in raw 16.16 ticks.</param>
+    /// <returns>The program that leaves one and the comparison result on the stack.</returns>
+    private static byte[] MatchRandom(int expected)
+    {
+        const byte equal = 15;
+        return [Zero + 1, Type2Escape, Random, .. EncodeFixedTicks(expected), Type2Escape, equal];
+    }
 
     /// <summary>Uses Type 2 eq to expose an exact arithmetic result as a one-unit outline change.</summary>
     /// <param name="arithmetic">The program that leaves the arithmetic result on the stack.</param>
