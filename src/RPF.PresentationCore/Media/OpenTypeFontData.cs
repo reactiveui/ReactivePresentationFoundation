@@ -20,6 +20,9 @@ internal sealed class OpenTypeFontData
     /// <summary>The lazily interpreted horizontal line metrics.</summary>
     private readonly Lazy<OpenTypeFontLineMetrics> _lineMetrics;
 
+    /// <summary>The lazily interpreted symbol-font classification.</summary>
+    private readonly Lazy<bool> _symbol;
+
     /// <summary>Initializes a new instance of the <see cref="OpenTypeFontData"/> class.</summary>
     /// <param name="sourceUri">The resolved resource identity.</param>
     /// <param name="bytes">The exclusively owned decoded SFNT bytes.</param>
@@ -32,6 +35,7 @@ internal sealed class OpenTypeFontData
         _glyphBounds = new(CreateGlyphBounds);
         _decorationMetrics = new(CreateDecorationMetrics);
         _lineMetrics = new(CreateLineMetrics);
+        _symbol = new(ReadSymbol);
     }
 
     /// <summary>Gets the resolved resource identity.</summary>
@@ -45,6 +49,9 @@ internal sealed class OpenTypeFontData
 
     /// <summary>Gets the line metrics derived from the retained font snapshot.</summary>
     internal OpenTypeFontLineMetrics LineMetrics => _lineMetrics.Value;
+
+    /// <summary>Gets whether the retained face is classified as a symbol font.</summary>
+    internal bool Symbol => _symbol.Value;
 
     /// <summary>Creates an independent read-only stream without exposing the owned buffer.</summary>
     /// <returns>A new stream positioned at the beginning of the decoded SFNT bytes.</returns>
@@ -107,4 +114,8 @@ internal sealed class OpenTypeFontData
     /// <summary>Interprets horizontal line metrics only when a caller requests them.</summary>
     /// <returns>The effective line metrics in design units.</returns>
     private OpenTypeFontLineMetrics CreateLineMetrics() => OpenTypeFontLineMetrics.Parse(_bytes);
+
+    /// <summary>Interprets the retained face's symbol-font classification.</summary>
+    /// <returns>Whether the face is a symbol font.</returns>
+    private bool ReadSymbol() => OpenTypeFontSymbolClassification.IsSymbol(_bytes);
 }

@@ -98,6 +98,9 @@ public class GlyphTypeface : ISupportInitialize
     /// <summary>Gets the number of glyphs in the face.</summary>
     public int GlyphCount => Font.Metrics.GlyphCount;
 
+    /// <summary>Gets whether the font face is classified as a symbol font.</summary>
+    public bool Symbol => Font.Symbol;
+
     /// <summary>Gets the character cell height in em units.</summary>
     public double Height => (double)(Font.LineMetrics.Ascent + Font.LineMetrics.Descent) / Font.Metrics.UnitsPerEm;
 
