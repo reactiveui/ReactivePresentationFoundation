@@ -101,6 +101,15 @@ public class GlyphTypeface : ISupportInitialize
     /// <summary>Gets whether the font face is classified as a symbol font.</summary>
     public bool Symbol => Font.Symbol;
 
+    /// <summary>Gets the face's font style.</summary>
+    public FontStyle Style => new(Font.FaceTraits.Style);
+
+    /// <summary>Gets the face's font weight.</summary>
+    public FontWeight Weight => FontWeight.FromOpenTypeWeight(Font.FaceTraits.Weight);
+
+    /// <summary>Gets the face's font stretch.</summary>
+    public FontStretch Stretch => FontStretch.FromOpenTypeStretch(Font.FaceTraits.Stretch);
+
     /// <summary>Gets the character cell height in em units.</summary>
     public double Height => (double)(Font.LineMetrics.Ascent + Font.LineMetrics.Descent) / Font.Metrics.UnitsPerEm;
 

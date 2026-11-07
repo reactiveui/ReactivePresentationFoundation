@@ -11,6 +11,7 @@
     <Compile Include="../../validation/GlyphTypefaceOracle/GlyphTypefaceLineMetricContractTests.cs" Link="GlyphTypefaceLineMetricContractTests.cs" />
     <Compile Include="../../validation/GlyphTypefaceOracle/GlyphTypefaceSymbolContractTests.cs" Link="GlyphTypefaceSymbolContractTests.cs" />
     <Compile Include="../../validation/GlyphTypefaceOracle/GlyphTypefaceLetterHeightContractTests.cs" Link="GlyphTypefaceLetterHeightContractTests.cs" />
+    <Compile Include="../../validation/GlyphTypefaceOracle/GlyphTypefaceFaceTraitsContractTests.cs" Link="GlyphTypefaceFaceTraitsContractTests.cs" />
     <Compile Include="../../validation/TextRunCacheOracle/TextRunCacheContractTests.cs" Link="TextRunCacheContractTests.cs" />
     <Compile Include="../../validation/OpenTypeGeometryOracle/Fixtures/ControlledTrueTypeFont*.cs" Link="%(Filename)%(Extension)" />
     <Compile Include="../../validation/OpenTypeGeometryOracle/Genuine/FixtureFileLifetime.cs" Link="FixtureFileLifetime.cs" />

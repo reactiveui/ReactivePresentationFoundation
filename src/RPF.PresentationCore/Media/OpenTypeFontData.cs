@@ -29,6 +29,9 @@ internal sealed class OpenTypeFontData
     /// <summary>The lazily interpreted x-height.</summary>
     private readonly Lazy<int> _lowercaseHeight;
 
+    /// <summary>The lazily interpreted face style, weight, and stretch.</summary>
+    private readonly Lazy<OpenTypeFontFaceTraits> _faceTraits;
+
     /// <summary>Initializes a new instance of the <see cref="OpenTypeFontData"/> class.</summary>
     /// <param name="sourceUri">The resolved resource identity.</param>
     /// <param name="bytes">The exclusively owned decoded SFNT bytes.</param>
@@ -44,6 +47,7 @@ internal sealed class OpenTypeFontData
         _symbol = new(ReadSymbol);
         _capsHeight = new(ReadCapsHeight);
         _lowercaseHeight = new(ReadXHeight);
+        _faceTraits = new(ReadFaceTraits);
     }
 
     /// <summary>Gets the resolved resource identity.</summary>
@@ -66,6 +70,9 @@ internal sealed class OpenTypeFontData
 
     /// <summary>Gets the x-height from the retained font snapshot.</summary>
     internal int XHeight => _lowercaseHeight.Value;
+
+    /// <summary>Gets the face traits derived from the retained font snapshot.</summary>
+    internal OpenTypeFontFaceTraits FaceTraits => _faceTraits.Value;
 
     /// <summary>Creates an independent read-only stream without exposing the owned buffer.</summary>
     /// <returns>A new stream positioned at the beginning of the decoded SFNT bytes.</returns>
@@ -145,4 +152,8 @@ internal sealed class OpenTypeFontData
     /// <param name="glyphIndex">The glyph index.</param>
     /// <returns>The vertical maximum in design units, or zero when unavailable.</returns>
     private int ReadGlyphYMax(ushort glyphIndex) => _glyphBounds.Value.GetYMax(glyphIndex);
+
+    /// <summary>Interprets face traits only when a caller requests them.</summary>
+    /// <returns>The effective style, weight, and stretch.</returns>
+    private OpenTypeFontFaceTraits ReadFaceTraits() => OpenTypeFontFaceTraits.Parse(_bytes);
 }
