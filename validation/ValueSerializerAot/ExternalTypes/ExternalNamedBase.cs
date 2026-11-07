@@ -6,7 +6,7 @@ using System.Windows.Markup;
 namespace RPF.ValueSerializerAot.ExternalTypes;
 
 /// <summary>Provides string-valued serializer metadata from an assembly without the generator.</summary>
-[ValueSerializer("RPF.ValueSerializerAot.ExternalTypes.ExternalNamedSerializer, ExternalTypes")]
+[ValueSerializer("RPF.ValueSerializerAot.ExternalTypes.ExternalNamedSerializer, ExternalTypes, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null")]
 public class ExternalNamedBase
 {
     /// <summary>Gets or sets a representative value.</summary>
