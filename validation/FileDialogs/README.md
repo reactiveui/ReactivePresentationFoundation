@@ -6,6 +6,11 @@ This fixture covers the canonical WPF `CommonDialog`, `CommonItemDialog`, `FileD
 
 The separate [Native AOT smoke fixture](AotSmoke/README.md) drives a real GTK folder chooser and verifies a veto followed by acceptance. It is scoped to the exercised path and host.
 
+The `RPF_FOLDER_RECENT_RACE_TESTS=1` focused native scenario holds process-identity discovery until after the first
+folder is accepted. It characterizes the current fallback command and checks that identity completion does not repair
+the persisted entry. Run it in a fresh test process with the isolated XDG directories and X11 setup below; the test
+changes a private reader for that process and must not be combined with the other native scenarios.
+
 `GtkFolderSnapshotSchedulerTests` includes a cross-dialog saturation test: two blocked reads retain the shared worker slots after their dialogs close, queued reads from closed dialogs are removed, and live work resumes when a slot becomes available. The rooted-tree native scenario also exercises GTK responsiveness while a snapshot is blocked. If both reads in a lane remain blocked indefinitely, later reads in that lane wait; the other lane can continue for different paths.
 
 The scheduler tests also cover a delivery callback throwing with work still queued, invalidation before a queued read starts, and a forgotten path recreated after its old work was dequeued. A fresh read may incorporate earlier invalidations, but work belonging to a forgotten subtree must remain stale.
