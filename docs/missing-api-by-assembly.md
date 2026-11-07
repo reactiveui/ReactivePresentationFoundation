@@ -123,6 +123,9 @@ is observed before the store reconciles the disk sample. An already-running read
 and cancellation after the reconciliation check does not roll back an earlier change. Three shared
 history cancellation cases pass in the isolated strict Linux Native AOT folder-link fixture. GTK startup
 and accepted-history scenarios pass on X11 and headless Weston; native Cocoa remains unverified.
+GTK startup probes with no initial folder, default folder, or client identity complete without
+entering the bounded worker queue, so occupied workers cannot delay that no-work result. Filesystem
+and client-history probes still use the queue and can wait behind blocked operations.
 
 Common-dialog thread-affinity and noninteractive diagnostics use the WPF 10.0.13 neutral and
 13 satellite resource translations. A Windows WPF probe confirmed wrong-thread messages in

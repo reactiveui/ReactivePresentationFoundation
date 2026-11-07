@@ -117,7 +117,8 @@ public sealed partial class GtkFolderInitialDirectoryProbeTests
             await Assert.That(probe.TryTake(out _)).IsFalse();
             release.Set();
             await Assert.That(finished.Wait(Timeout)).IsTrue();
-            using var sentinel = new GtkFolderInitialDirectoryProbe(string.Empty, string.Empty, null, Path.GetTempPath());
+            var path = Path.GetTempPath();
+            using var sentinel = new GtkFolderInitialDirectoryProbe(path, string.Empty, null, path, static candidate => candidate);
             _ = await TakeAsync(sentinel);
             await Assert.That(filesystemReads).IsEqualTo(blockRemembered ? 0 : 1);
             await Assert.That(rememberedReads).IsEqualTo(blockRemembered ? 1 : 0);
