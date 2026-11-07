@@ -13,7 +13,7 @@ namespace MS.Internal.ComponentModel;
 internal sealed partial class DependencyObjectProvider
 {
     /// <summary>Retains stable attached descriptor identities per registration and runtime target.</summary>
-    private static readonly Dictionary<(DependencyProperty Property, Type Target), DependencyObjectPropertyDescriptor> AttachedCache = [];
+    private static readonly Dictionary<(DependencyProperty Property, Type Target), DependencyObjectPropertyDescriptor> AttachedCache = [with(comparer: PropertyKeyComparer.Instance)];
 
     /// <summary>Caches immutable attachment policies until component metadata refresh.</summary>
     private static readonly Dictionary<DependencyProperty, AttachmentPolicy> AttachmentPolicies = [];
