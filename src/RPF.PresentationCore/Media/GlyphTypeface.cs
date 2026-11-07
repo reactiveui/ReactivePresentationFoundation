@@ -110,6 +110,10 @@ public class GlyphTypeface : ISupportInitialize
     /// <summary>Gets the face's font stretch.</summary>
     public FontStretch Stretch => FontStretch.FromOpenTypeStretch(Font.FaceTraits.Stretch);
 
+    /// <summary>Gets the version parsed from supported font naming records.</summary>
+    /// <exception cref="NotSupportedException">Distinct localized version strings require unsupported locale selection.</exception>
+    public double Version => Font.Version;
+
     /// <summary>Gets the character cell height in em units.</summary>
     public double Height => (double)(Font.LineMetrics.Ascent + Font.LineMetrics.Descent) / Font.Metrics.UnitsPerEm;
 

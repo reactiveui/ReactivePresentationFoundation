@@ -38,6 +38,9 @@ internal sealed class OpenTypeFontData
     /// <summary>The synthesized vertical metrics for fonts without usable vertical tables.</summary>
     private readonly Lazy<OpenTypeFontVerticalFallback> _verticalFallback;
 
+    /// <summary>The lazily interpreted version naming record.</summary>
+    private readonly Lazy<double> _version;
+
     /// <summary>Initializes a new instance of the <see cref="OpenTypeFontData"/> class.</summary>
     /// <param name="sourceUri">The resolved resource identity.</param>
     /// <param name="bytes">The exclusively owned decoded SFNT bytes.</param>
@@ -56,6 +59,7 @@ internal sealed class OpenTypeFontData
         _faceTraits = new(ReadFaceTraits);
         _verticalMetrics = new(CreateVerticalMetrics);
         _verticalFallback = new(CreateVerticalFallback);
+        _version = new(ReadVersion);
     }
 
     /// <summary>Gets the resolved resource identity.</summary>
@@ -87,6 +91,9 @@ internal sealed class OpenTypeFontData
 
     /// <summary>Gets the synthesized vertical ascent and descent.</summary>
     internal OpenTypeFontVerticalFallback VerticalFallback => _verticalFallback.Value;
+
+    /// <summary>Gets the version interpreted from supported font naming records.</summary>
+    internal double Version => _version.Value;
 
     /// <summary>Creates an independent read-only stream without exposing the owned buffer.</summary>
     /// <returns>A new stream positioned at the beginning of the decoded SFNT bytes.</returns>
@@ -159,6 +166,10 @@ internal sealed class OpenTypeFontData
     /// <summary>Reads the WPF-style synthesized vertical metrics.</summary>
     /// <returns>The ascent and descent in design units.</returns>
     private OpenTypeFontVerticalFallback CreateVerticalFallback() => OpenTypeFontVerticalFallback.Parse(_bytes);
+
+    /// <summary>Interprets the retained font's version naming record.</summary>
+    /// <returns>The parsed version number.</returns>
+    private double ReadVersion() => OpenTypeFontVersion.Parse(_bytes);
 
     /// <summary>Interprets decoration metrics only when a caller requests them.</summary>
     /// <returns>The effective font-table values in design units.</returns>
