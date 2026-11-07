@@ -13,7 +13,7 @@ public sealed partial class FileDialogNativeTests
     /// <returns>The assertion task.</returns>
     private static async Task VerifyNullFolderName()
     {
-        const string original = "before\0after";
+        const string original = "before\0\uD800";
         var dialog = new OpenFolderDialog { FolderName = original, AddToRecent = false };
         string? displayed = null;
         var result = Drive(() => dialog.ShowDialog(), (window, message, tick) =>
@@ -33,9 +33,44 @@ public sealed partial class FileDialogNativeTests
             NativeMethods.Respond(window, Cancel);
         });
 
+        var (invalidPrefix, _) = ShowFolderWithPath(0, "\uD800\0ignored");
+        var accepted = AcceptNullNamePrefix();
+
         await Assert.That(displayed).IsEqualTo("before");
         await Assert.That(result).IsFalse();
         await Assert.That(dialog.FolderName).IsEqualTo(original);
+        await Assert.That(invalidPrefix).IsTypeOf<IOException>();
+        await Assert.That(accepted.Result).IsTrue();
+        await Assert.That(accepted.Name).IsEqualTo(accepted.Expected);
+        await Assert.That(accepted.Calls).IsEqualTo(1);
+    }
+
+    /// <summary>Selects an existing initial prefix through the native chooser.</summary>
+    /// <returns>The accepted name and callback count.</returns>
+    private static (bool? Result, string Name, string Expected, int Calls) AcceptNullNamePrefix()
+    {
+        var root = Directory.CreateTempSubdirectory("rpf-null-folder-");
+        try
+        {
+            var expected = Directory.CreateDirectory(Path.Combine(root.FullName, "before")).FullName;
+            var dialog = new OpenFolderDialog { InitialDirectory = root.FullName, FolderName = "before\0\uD800", AddToRecent = false };
+            var calls = 0;
+            dialog.FolderOk += (_, _) => calls++;
+            var result = Drive(() => dialog.ShowDialog(), static (window, message, tick) =>
+            {
+                if (message || tick < SelectionTick || FindFolderNameEntry(window) == 0)
+                {
+                    return;
+                }
+
+                ClickFolderSelect(window);
+            });
+            return (result, dialog.FolderName, expected, calls);
+        }
+        finally
+        {
+            root.Delete(recursive: true);
+        }
     }
 
     /// <summary>Runs native path scenarios before awaiting their assertions.</summary>

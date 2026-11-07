@@ -19,6 +19,7 @@ public sealed class FolderDialogPathValidationTests
         {
             var path = Path.Combine(folders.Root, invalid);
             await Assert.That(() => new FolderDialogNameState(invalid, folders.Root)).Throws<IOException>();
+            await Assert.That(() => new FolderDialogNameState($"{invalid}\0ignored", folders.Root)).Throws<IOException>();
             var entry = new FolderDialogNameState(string.Empty, folders.Root);
             entry.EntryChanged(invalid);
             await Assert.That(() => entry.TryResolve(folders.Root, [], out _)).Throws<IOException>();

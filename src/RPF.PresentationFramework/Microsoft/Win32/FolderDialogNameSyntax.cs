@@ -9,6 +9,15 @@ namespace Microsoft.Win32;
 /// <summary>Formats and parses the folder dialog's multiple-selection name syntax.</summary>
 internal static class FolderDialogNameSyntax
 {
+    /// <summary>Gets the initial name visible through the Shell's NUL-terminated string.</summary>
+    /// <param name="name">The managed initial name.</param>
+    /// <returns>The prefix presented by the native chooser.</returns>
+    internal static string InitialName(string name)
+    {
+        var terminator = name.IndexOf('\0');
+        return terminator < 0 ? name : name[..terminator];
+    }
+
     /// <summary>Formats selected paths as names for the folder-name entry.</summary>
     /// <param name="paths">The selected folder paths.</param>
     /// <returns>The displayed names.</returns>
