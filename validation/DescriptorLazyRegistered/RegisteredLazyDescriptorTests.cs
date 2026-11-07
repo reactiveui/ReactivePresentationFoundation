@@ -140,15 +140,23 @@ public sealed class RegisteredLazyDescriptorTests
         _ = ForeignOwner.ValueProperty;
         _ = HiddenForeignOwner.ValueProperty;
 
+        var missingMethods = Capture(static () => DependencyPropertyDescriptor.FromProperty(ForeignOwner.ValueProperty, typeof(ForeignTarget)));
+        RuntimeTypeRegistry.RegisterPublicMethodLookup(typeof(ForeignOwner));
+        RuntimeTypeRegistry.RegisterPublicMethodLookup(typeof(HiddenForeignOwner));
         var missing = Capture(static () => DependencyPropertyDescriptor.FromProperty(ForeignOwner.ValueProperty, typeof(ForeignTarget)));
         RuntimeTypeRegistry.RegisterPropertyLookup(typeof(ForeignOwner));
         RuntimeTypeRegistry.RegisterPropertyLookup(typeof(HiddenForeignOwner));
         var exposed = DependencyPropertyDescriptor.FromProperty(ForeignOwner.ValueProperty, typeof(ForeignTarget));
         var hidden = DependencyPropertyDescriptor.FromProperty(HiddenForeignOwner.ValueProperty, typeof(ForeignTarget));
+        var provider = typeof(DependencyPropertyDescriptor).Assembly.GetType("MS.Internal.ComponentModel.DependencyObjectProvider")!;
+        var lookup = provider.GetMethod("GetAttachedDescriptor", BindingFlags.Static | BindingFlags.NonPublic)!;
+        var component = (PropertyDescriptor)lookup.Invoke(null, [ForeignOwner.ValueProperty, typeof(ForeignTarget)])!;
 
+        await Assert.That(missingMethods).IsTypeOf<RuntimeTypeRegistrationException>();
         await Assert.That(missing).IsTypeOf<RuntimeTypeRegistrationException>();
         await Assert.That(exposed).IsNotNull();
         await Assert.That(exposed!.IsAttached).IsTrue();
+        await Assert.That(DependencyPropertyDescriptor.FromProperty(component)).IsSameReferenceAs(exposed);
         await Assert.That(hidden).IsNull();
     }
 
@@ -170,6 +178,41 @@ public sealed class RegisteredLazyDescriptorTests
         await Assert.That(hidden).IsNull();
         await Assert.That(ordinary).IsNotNull();
         await Assert.That(projected.Calls).IsEqualTo(1);
+    }
+
+    /// <summary>Attached accessor discovery honors the exact projected type and retries provider failures.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task AttachedMethodLookupUsesProjectedTypeAndRetries()
+    {
+        const int ExpectedCalls = 2;
+        RuntimeTypeRegistry.RegisterInitializer(typeof(ForeignTarget));
+        RuntimeTypeRegistry.RegisterInitializer(typeof(DependencyObject));
+        RuntimeTypeRegistry.RegisterInitializer(typeof(System.Windows.Threading.DispatcherObject));
+        RuntimeTypeRegistration<ProjectedAccessorOwner>.RegisterConverter();
+        _ = ProjectedAccessorOwner.ValueProperty;
+        var projected = new ProjectedMethodType(typeof(ProjectedAccessorOwner));
+        var provider = new ReflectionProjectionProvider(TypeDescriptor.GetProvider(typeof(ProjectedAccessorOwner)), projected);
+        TypeDescriptor.AddProvider(provider, typeof(ProjectedAccessorOwner));
+        try
+        {
+            var missing = Capture(static () => DependencyPropertyDescriptor.FromProperty(ProjectedAccessorOwner.ValueProperty, typeof(ForeignTarget)));
+            RuntimeTypeRegistry.RegisterPublicMethodLookup(projected);
+            projected.Throw = true;
+            var failure = Capture(static () => DependencyPropertyDescriptor.FromProperty(ProjectedAccessorOwner.ValueProperty, typeof(ForeignTarget)));
+            projected.Throw = false;
+            var descriptor = DependencyPropertyDescriptor.FromProperty(ProjectedAccessorOwner.ValueProperty, typeof(ForeignTarget));
+
+            await Assert.That(missing).IsTypeOf<RuntimeTypeRegistrationException>();
+            await Assert.That(failure).IsTypeOf<InvalidOperationException>();
+            await Assert.That(descriptor).IsNotNull();
+            await Assert.That(descriptor!.IsAttached).IsTrue();
+            await Assert.That(projected.Calls).IsEqualTo(ExpectedCalls);
+        }
+        finally
+        {
+            TypeDescriptor.RemoveProvider(provider, typeof(ProjectedAccessorOwner));
+        }
     }
 
     /// <summary>Captures a failing registered lookup.</summary>
@@ -255,6 +298,18 @@ public sealed class RegisteredLazyDescriptorTests
         public int Value => 0;
     }
 
+    /// <summary>Provides an attached getter discovered through a projected reflection type.</summary>
+    public sealed class ProjectedAccessorOwner : DependencyObject
+    {
+        /// <summary>The attached dependency property.</summary>
+        public static readonly DependencyProperty ValueProperty = DependencyProperty.RegisterAttached("Value", typeof(int), typeof(ProjectedAccessorOwner));
+
+        /// <summary>Reads the attached value.</summary>
+        /// <param name="target">The target object.</param>
+        /// <returns>The value stored on the target.</returns>
+        public static int GetValue(DependencyObject target) => (int)target.GetValue(ValueProperty);
+    }
+
     /// <summary>An independently registered owner whose property is hidden by its provider.</summary>
     public sealed class HiddenOwner : DependencyObject
     {
@@ -282,6 +337,33 @@ public sealed class RegisteredLazyDescriptorTests
                 SetValue(ValueProperty, value);
             }
         }
+    }
+
+    /// <summary>A reflection type whose method lookup can fail transiently.</summary>
+    /// <param name="underlying">The wrapped runtime type.</param>
+    private sealed class ProjectedMethodType(Type underlying) : TypeDelegator(underlying)
+    {
+        /// <summary>Gets the number of method lookup attempts.</summary>
+        internal int Calls { get; private set; }
+
+        /// <summary>Gets or sets whether method lookup fails.</summary>
+        internal bool Throw { get; set; }
+
+        /// <inheritdoc/>
+        public override MethodInfo[] GetMethods(BindingFlags bindingAttr)
+        {
+            Calls++;
+            return Throw ? throw new InvalidOperationException("Transient projected lookup failure.") : base.GetMethods(bindingAttr);
+        }
+    }
+
+    /// <summary>Returns an exact provider-projected reflection type for one owner.</summary>
+    /// <param name="parent">The previous provider.</param>
+    /// <param name="reflectionType">The projected type.</param>
+    private sealed class ReflectionProjectionProvider(TypeDescriptionProvider parent, Type reflectionType) : TypeDescriptionProvider(parent)
+    {
+        /// <inheritdoc/>
+        public override Type GetReflectionType(Type objectType, object? instance) => reflectionType;
     }
 
     /// <summary>A custom type that hides a property despite comparing equal to its runtime type.</summary>

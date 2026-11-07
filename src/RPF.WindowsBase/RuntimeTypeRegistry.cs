@@ -29,6 +29,9 @@ public static partial class RuntimeTypeRegistry
     /// <summary>Retains exact type-object registrations for provider-sensitive wrapper lookup.</summary>
     private static readonly ConditionalWeakTable<Type, PropertyLookupType> ExactPropertyLookupTypes = new();
 
+    /// <summary>Retains exact type-object registrations for public accessor method lookup.</summary>
+    private static readonly ConditionalWeakTable<Type, PublicMethodLookupType> PublicMethodLookupTypes = new();
+
     /// <summary>Retains optional custom-type readers by object identity without extending their lifetime.</summary>
     private static readonly ConditionalWeakTable<Type, CustomTypeProperties> CustomTypeReaders = new();
 
@@ -240,6 +243,15 @@ public static partial class RuntimeTypeRegistry
         RegisterTypeName(type);
     }
 
+    /// <summary>Preserves public methods for registered-only discovery on an exact reflection type.</summary>
+    /// <param name="type">The exact runtime or custom type whose public methods will be inspected.</param>
+    /// <remarks>When a type provider projects a different reflection type, register that projected type as well.</remarks>
+    public static void RegisterPublicMethodLookup([DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicMethods)] Type type)
+    {
+        ArgumentNullException.ThrowIfNull(type);
+        _ = PublicMethodLookupTypes.TryAdd(type, new(type));
+    }
+
     /// <summary>Registers an uncached property reader for an exact custom type object.</summary>
     /// <param name="type">The exact custom type returned by an item provider.</param>
     /// <param name="getProperties">Reads the properties that the custom type would return at that moment.</param>
@@ -320,6 +332,14 @@ public static partial class RuntimeTypeRegistry
             ? GetPublicPropertyWithReflection(type, name, propertyType)
             : GetExactPropertyLookupType(type).Type.GetProperty(name, propertyType);
 
+    /// <summary>Gets declared public static methods in the order supplied by the exact reflection type.</summary>
+    /// <param name="type">The exact reflection type.</param>
+    /// <returns>The methods supplied by the type.</returns>
+    internal static MethodInfo[] GetDeclaredPublicStaticMethods(Type type) =>
+        ReflectionFallbackEnabled
+            ? GetDeclaredPublicStaticMethodsWithReflection(type)
+            : GetPublicMethodLookupType(type).Type.GetMethods(BindingFlags.Public | BindingFlags.Static | BindingFlags.DeclaredOnly);
+
     /// <summary>Looks up a public static field, including fields inherited from base types.</summary>
     /// <param name="type">The exact runtime type.</param>
     /// <param name="name">The case-sensitive field name.</param>
@@ -379,6 +399,13 @@ public static partial class RuntimeTypeRegistry
     /// <returns>The matching property, or null if absent.</returns>
     [RequiresUnreferencedCode("CLR property lookup requires preserved public properties.")]
     private static PropertyInfo? GetPublicPropertyWithReflection(Type type, string name, Type propertyType) => type.GetProperty(name, propertyType);
+
+    /// <summary>Uses reflection to enumerate declared public static methods.</summary>
+    /// <param name="type">The exact reflection type.</param>
+    /// <returns>The matching methods.</returns>
+    [RequiresUnreferencedCode("Method lookup requires preserved public methods.")]
+    private static MethodInfo[] GetDeclaredPublicStaticMethodsWithReflection(Type type) =>
+        type.GetMethods(BindingFlags.Public | BindingFlags.Static | BindingFlags.DeclaredOnly);
 
     /// <summary>Performs legacy CLR field discovery when reflection fallback is enabled.</summary>
     /// <param name="type">The runtime type.</param>
@@ -444,6 +471,15 @@ public static partial class RuntimeTypeRegistry
             ? registration
             : throw new RuntimeTypeRegistrationException($"Type '{type}' needs RPF.RuntimeTypeRegistry.RegisterPropertyLookup(type) for this exact type before Native AOT CLR property lookup.");
 
+    /// <summary>Gets public method metadata for the exact type object supplied by a provider.</summary>
+    /// <param name="type">The exact reflection type.</param>
+    /// <returns>The registered metadata.</returns>
+    private static PublicMethodLookupType GetPublicMethodLookupType(Type type) =>
+        PublicMethodLookupTypes.TryGetValue(type, out var registration)
+            ? registration
+            : throw new RuntimeTypeRegistrationException(
+                $"Type '{type}' needs RPF.RuntimeTypeRegistry.RegisterPublicMethodLookup(type) for this exact reflection type before Native AOT method lookup.");
+
     /// <summary>Creates an actionable error for a missing conversion registration.</summary>
     /// <param name="type">The missing type.</param>
     /// <returns>The registration exception.</returns>
@@ -473,6 +509,15 @@ public static partial class RuntimeTypeRegistry
     {
         /// <summary>Gets the preserved type.</summary>
         [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties | DynamicallyAccessedMemberTypes.PublicFields)]
+        internal Type Type { get; } = type;
+    }
+
+    /// <summary>Retains the exact type and its public method preservation contract.</summary>
+    /// <param name="type">The preserved reflection type.</param>
+    private sealed class PublicMethodLookupType([DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicMethods)] Type type)
+    {
+        /// <summary>Gets the preserved type.</summary>
+        [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicMethods)]
         internal Type Type { get; } = type;
     }
 

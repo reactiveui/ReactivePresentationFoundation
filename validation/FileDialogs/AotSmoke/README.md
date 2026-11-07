@@ -20,6 +20,10 @@ establish Native AOT support for registered extended descriptors.
 With the registered CLR-wrapper lookup overlaid on that snapshot, the strict publish failed with 357 analysis-error
 lines; the earlier `IsDirectProperty` and `HasPublicOwnerProperty` reflection diagnostics were absent. Attached
 accessor discovery and other descriptor, XAML and dynamic-code diagnostics remain, and no executable was produced.
+With the subsequent attached-wrapper and registered accessor method changes overlaid, the same snapshot failed with
+356 analysis-error lines. The previous `GetAttachedAccessor` method-enumeration `IL2075` was absent, but its provider
+reflection-type `IL2072` errors remain. These overlays also include the wrapper identity change, so this count is not
+an isolated measurement of the method registration change and does not establish end-to-end Native AOT support.
 
 On the Fedora integrated source snapshot based on `98e62a882`, with the later schema generator changes overlaid and both
 `RPF.XamlSchemaDynamicCodeFallbackEnabled` and `RPF.XamlSchemaReflectionFallbackEnabled` set to false at publish time,

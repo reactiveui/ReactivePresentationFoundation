@@ -319,13 +319,17 @@ the exact target or owner `Type`. Missing metadata throws and can be registered 
 `RuntimeTypeRegistry.RegisterPropertyLookup(type)` before retrying, while a registered missing wrapper is treated as
 absent. The normal reflection-enabled path retains WPF's property lookup overload. Focused Windows and Linux managed
 tests cover direct and foreign classification, retries and custom `Type` identity; a Linux Native AOT fixture tests
-the lookup helper alone. Attached getter and browsability discovery and the complete descriptor pipeline remain incomplete.
+the lookup helper alone. Registered-only attached accessor discovery now enumerates the exact owner reflection type
+returned by its provider, after explicit `RegisterPublicMethodLookup` registration; converter registration also retains
+the original type. Projected types and other owners reached during global scans require their own registrations.
+Descriptor attributes, browsability and the complete descriptor pipeline remain incomplete under Native AOT.
 Descriptor classification and attached-property caches use WPF's `Type` operator equality, including its direction
 for custom projected types. Windows WPF 10.0.13 probes cover runtime types, equivalent type delegators and asymmetric
 type equality; managed regression tests cover those cache identities.
-An independent WPF 10.0.13 probe also found that attached lookups by dependency property and by their component
-descriptor share the same public descriptor instance in either order; RPF's separate lookup caches still need to
-be reconciled and verified for refreshes and custom providers.
+Attached lookups by dependency property and by their native component descriptor now share the same public wrapper,
+matching Windows WPF 10.0.13 probes in either lookup order. Type and instance refreshes replace the current wrapper;
+previously retained component descriptors can be wrapped again independently and old wrappers remain usable. Tests
+also cover pass-through provider changes; arbitrary custom providers and concurrent first lookup remain unverified.
 
 Dependency-property registration accepts nonempty whitespace names and validates the name, owner type and property type in WPF's order. WPF 10.0.13 and RPF tests cover all four registration families, including null and empty names and simultaneous null type arguments.
 

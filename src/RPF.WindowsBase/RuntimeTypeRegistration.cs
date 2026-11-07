@@ -19,5 +19,6 @@ public static class RuntimeTypeRegistration<
         System.Xaml.XamlRegisteredConverter.RegisterFrameworkConverter<T>();
         RuntimeTypeRegistry.RegisterParsingType(typeof(T), static provider => provider.RegisterType<T>());
         RuntimeTypeRegistry.RegisterPropertyLookup(typeof(T));
+        RuntimeTypeRegistry.RegisterPublicMethodLookup(typeof(T));
     }
 }
