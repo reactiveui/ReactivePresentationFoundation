@@ -1,0 +1,49 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+
+using System.IO.Packaging;
+using RPF.FontOracle;
+
+namespace RPF.Media.Tests;
+
+/// <summary>Checks bounded font enumeration from an application package.</summary>
+[NotInParallel]
+public sealed class FontsPackageEnumerationTests
+{
+    /// <summary>The OpenType legacy face-name identifier.</summary>
+    private const int LegacyFaceNameId = 2;
+
+    /// <summary>A relative file reference uses the supplied application package and base URI.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task EnumeratesApplicationPackageFontPart()
+    {
+        var packageUri = new Uri("application://");
+        await using var storage = new MemoryStream();
+        using var package = Package.Open(storage, FileMode.Create, FileAccess.ReadWrite);
+        PackageStore.AddPackage(packageUri, package);
+        try
+        {
+            var partUri = new Uri("/fonts/fixture.ttf", UriKind.Relative);
+            await using (var stream = package.CreatePart(partUri, "application/vnd.ms-opentype").GetStream(FileMode.Create, FileAccess.Write))
+            {
+                var bytes = ControlledTrueTypeFont.CreateFamilyNames(new(1, "Package Family"), new(LegacyFaceNameId, "Regular"));
+                stream.Write(bytes);
+            }
+
+            var baseUri = PackUriHelper.Create(packageUri, new("/document.xaml", UriKind.Relative));
+            var families = Fonts.GetFontFamilies(baseUri, "fonts/fixture.ttf");
+            await Assert.That(families.Count).IsEqualTo(1);
+            using var enumerator = families.GetEnumerator();
+            await Assert.That(enumerator.MoveNext()).IsTrue();
+            await Assert.That(enumerator.Current.BaseUri).IsSameReferenceAs(baseUri);
+            await Assert.That(enumerator.Current.Source).IsEqualTo("fonts/fixture.ttf#Package Family");
+            await Assert.That(Fonts.GetTypefaces(baseUri, "fonts/fixture.ttf").Count).IsEqualTo(1);
+        }
+        finally
+        {
+            PackageStore.RemovePackage(packageUri);
+        }
+    }
+}

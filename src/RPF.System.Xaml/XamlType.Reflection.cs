@@ -753,7 +753,7 @@ public partial class XamlType
             yield break;
         }
 
-        foreach (var constructor in UnderlyingType.GetConstructors(BindingFlags.Instance | BindingFlags.Public | (IsPublic ? 0 : BindingFlags.NonPublic)))
+        foreach (var constructor in RPF.XamlSchemaMemberRegistry.GetConstructors(UnderlyingType, BindingFlags.Instance | BindingFlags.Public | (IsPublic ? 0 : BindingFlags.NonPublic)))
         {
             if (constructor.IsPublic || constructor.IsAssembly || constructor.IsFamilyOrAssembly)
             {
@@ -766,7 +766,7 @@ public partial class XamlType
     /// <returns>The resolved metadata value.</returns>
     private IEnumerable<PropertyInfo> Properties()
     {
-        foreach (var property in UnderlyingType.GetProperties(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic))
+        foreach (var property in RPF.XamlSchemaMemberRegistry.GetProperties(UnderlyingType, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic))
         {
             if (property.GetIndexParameters().Length == 0 && (Accessible(property.GetMethod) || Accessible(property.SetMethod)))
             {
@@ -779,7 +779,7 @@ public partial class XamlType
     /// <returns>The resolved metadata value.</returns>
     private IEnumerable<EventInfo> Events()
     {
-        foreach (var eventInfo in UnderlyingType.GetEvents(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic))
+        foreach (var eventInfo in RPF.XamlSchemaMemberRegistry.GetEvents(UnderlyingType, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic))
         {
             if (Accessible(eventInfo.AddMethod))
             {
@@ -792,7 +792,7 @@ public partial class XamlType
     /// <returns>The resolved metadata value.</returns>
     private IEnumerable<MethodInfo> AttachableMethods()
     {
-        foreach (var method in UnderlyingType.GetMethods(BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.FlattenHierarchy))
+        foreach (var method in RPF.XamlSchemaMemberRegistry.GetMethods(UnderlyingType, BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.FlattenHierarchy))
         {
             if (Accessible(method))
             {
