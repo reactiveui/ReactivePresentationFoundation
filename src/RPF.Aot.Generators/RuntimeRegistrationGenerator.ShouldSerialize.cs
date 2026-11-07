@@ -14,6 +14,14 @@ namespace RPF.Aot.Generators;
 /// <summary>Discovers declaring types for directly constructed XAML object-reader roots.</summary>
 public sealed partial class RuntimeRegistrationGenerator
 {
+    /// <summary>Registers the reader serialization metadata pipelines.</summary>
+    /// <param name="context">The generator initialization context.</param>
+    private static void InitializeReaderSerializationRegistrations(in IncrementalGeneratorInitializationContext context)
+    {
+        InitializeShouldSerializeRegistrations(context);
+        InitializeCollectionMethodRegistrations(context);
+    }
+
     /// <summary>Registers the reader-root discovery pipeline.</summary>
     /// <param name="context">The initialization context.</param>
     private static void InitializeShouldSerializeRegistrations(in IncrementalGeneratorInitializationContext context)
@@ -36,9 +44,17 @@ public sealed partial class RuntimeRegistrationGenerator
     /// <param name="syntax">The candidate construction.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The constructed owner type and location, if supported.</returns>
-    private static StaticMemberOwner? FindNestedShouldSerializeOwner(GeneratorSyntaxContext syntax, System.Threading.CancellationToken cancellationToken)
+    private static StaticMemberOwner? FindNestedShouldSerializeOwner(GeneratorSyntaxContext syntax, System.Threading.CancellationToken cancellationToken) =>
+        FindNestedRegisteredReaderOwner(syntax, "RPF.XamlShouldSerializeRegistry", cancellationToken);
+
+    /// <summary>Finds a nested initializer owner for a paired reader registry.</summary>
+    /// <param name="syntax">The candidate construction.</param>
+    /// <param name="registryName">The required registry metadata name.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The constructed type and location, if supported.</returns>
+    private static StaticMemberOwner? FindNestedRegisteredReaderOwner(GeneratorSyntaxContext syntax, string registryName, System.Threading.CancellationToken cancellationToken)
     {
-        var contract = FindShouldSerializeContract(syntax.SemanticModel.Compilation);
+        var contract = FindRegisteredReaderContract(syntax.SemanticModel.Compilation, registryName);
         return contract is not null && syntax.SemanticModel.GetOperation(syntax.Node, cancellationToken) is IObjectCreationOperation creation &&
             creation.Type is INamedTypeSymbol type && IsReaderInitializer(creation, contract.Value.Reader, contract.Value.Settings, syntax.SemanticModel, cancellationToken)
             ? new(type, creation.Syntax.GetLocation())
@@ -49,9 +65,17 @@ public sealed partial class RuntimeRegistrationGenerator
     /// <param name="syntax">The candidate construction.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The root type and source location, when known.</returns>
-    private static StaticMemberOwner? FindShouldSerializeRoot(GeneratorSyntaxContext syntax, System.Threading.CancellationToken cancellationToken)
+    private static StaticMemberOwner? FindShouldSerializeRoot(GeneratorSyntaxContext syntax, System.Threading.CancellationToken cancellationToken) =>
+        FindRegisteredReaderRoot(syntax, "RPF.XamlShouldSerializeRegistry", cancellationToken);
+
+    /// <summary>Finds a supported reader root for a paired registry.</summary>
+    /// <param name="syntax">The candidate construction.</param>
+    /// <param name="registryName">The required registry metadata name.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The root type and location, if supported.</returns>
+    private static StaticMemberOwner? FindRegisteredReaderRoot(GeneratorSyntaxContext syntax, string registryName, System.Threading.CancellationToken cancellationToken)
     {
-        var contract = FindShouldSerializeContract(syntax.SemanticModel.Compilation);
+        var contract = FindRegisteredReaderContract(syntax.SemanticModel.Compilation, registryName);
         if (contract is null ||
             syntax.SemanticModel.GetOperation(syntax.Node, cancellationToken) is not IObjectCreationOperation creation ||
             !IsDefaultSchemaReaderConstructor(creation.Constructor, contract.Value.Reader, contract.Value.Settings))
@@ -94,14 +118,15 @@ public sealed partial class RuntimeRegistrationGenerator
             : null;
     }
 
-    /// <summary>Finds the paired reader and registry contracts.</summary>
+    /// <summary>Finds paired reader and registry contracts.</summary>
     /// <param name="compilation">The consumer compilation.</param>
+    /// <param name="registryName">The required registry metadata name.</param>
     /// <returns>The reader and settings types, when all contracts match.</returns>
-    private static (INamedTypeSymbol Reader, INamedTypeSymbol Settings)? FindShouldSerializeContract(Compilation compilation)
+    private static (INamedTypeSymbol Reader, INamedTypeSymbol Settings)? FindRegisteredReaderContract(Compilation compilation, string registryName)
     {
         var reader = compilation.GetTypeByMetadataName("System.Xaml.XamlObjectReader");
         var settings = compilation.GetTypeByMetadataName("System.Xaml.XamlObjectReaderSettings");
-        var registry = compilation.GetTypeByMetadataName("RPF.XamlShouldSerializeRegistry");
+        var registry = compilation.GetTypeByMetadataName(registryName);
         return reader is not null && settings is not null && registry is not null &&
             SymbolEqualityComparer.Default.Equals(reader.ContainingAssembly, settings.ContainingAssembly) &&
             IsReaderRegistry(compilation, reader, registry) ? (reader, settings) : null;
