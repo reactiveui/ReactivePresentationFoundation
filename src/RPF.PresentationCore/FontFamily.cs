@@ -2,6 +2,7 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Diagnostics.CodeAnalysis;
+using System.Windows.Markup;
 
 namespace System.Windows.Media;
 
@@ -24,10 +25,21 @@ public class FontFamily
     /// <summary>The composite font family maps, or the empty read-only named-family collection.</summary>
     private readonly FontFamilyMapCollection _familyMaps;
 
+    /// <summary>The mutable names of an anonymous family.</summary>
+    private readonly LanguageSpecificStringDictionary _familyNames;
+
+    /// <summary>The mutable typefaces of an anonymous family.</summary>
+    private readonly FamilyTypefaceCollection _familyTypefaces;
+
+    /// <summary>The resolved names of a supported physical family.</summary>
+    private Dictionary<XmlLanguage, string> _physicalNames;
+
     /// <summary>Initializes a new instance of the <see cref="FontFamily"/> class as an anonymous font family.</summary>
     public FontFamily()
     {
         _familyMaps = new(new object());
+        _familyNames = new(new Dictionary<XmlLanguage, string>());
+        _familyTypefaces = new();
     }
 
     /// <summary>Initializes a new instance of the <see cref = "FontFamily"/> class.</summary>
@@ -59,8 +71,50 @@ public class FontFamily
     [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Content)]
     public FontFamilyMapCollection FamilyMaps => _familyMaps ?? EmptyFamilyMaps;
 
+    /// <summary>Gets the family names indexed by language.</summary>
+    [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Content)]
+    [SuppressMessage("Style", "SST1443", Justification = "The accessor keeps WPF's anonymous and physical-family paths together.")]
+    public LanguageSpecificStringDictionary FamilyNames
+    {
+        get
+        {
+            if (_familyNames is not null)
+            {
+                return _familyNames;
+            }
+
+            if (_physicalNames is null)
+            {
+                var names = Fonts.ResolvePhysicalFamilyNames(Source, BaseUri);
+                var localized = new Dictionary<XmlLanguage, string>();
+                foreach (var entry in names)
+                {
+                    _ = localized.TryAdd(XmlLanguage.GetLanguage(entry.Key.Name), entry.Value);
+                }
+
+                _physicalNames = localized;
+            }
+
+            return new(_physicalNames);
+        }
+    }
+
+    /// <summary>Gets the typeface definitions of an anonymous family.</summary>
+    [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Content)]
+    public FamilyTypefaceCollection FamilyTypefaces => _familyTypefaces
+        ?? throw new NotSupportedException("Named-family typeface definitions are not yet supported.");
+
     /// <summary>Gets the family source name.</summary>
     public string Source => _source;
+
+    /// <summary>Gets the typefaces in the font family.</summary>
+    /// <returns>The family typefaces.</returns>
+#pragma warning disable CS3021 // Preserve WPF's CLSCompliant(false) metadata.
+    [CLSCompliant(false)]
+    public ICollection<Typeface> GetTypefaces() => Source is null
+        ? new CompositeTypefaceCollection(new FontFamily(), _familyTypefaces)
+        : Fonts.ResolvePhysicalTypefaces(this);
+#pragma warning restore CS3021
 
     /// <inheritdoc/>
     /// <param name="o">The object to compare.</param>

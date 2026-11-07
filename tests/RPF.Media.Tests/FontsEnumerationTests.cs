@@ -57,6 +57,15 @@ public sealed class FontsEnumerationTests
         var location = fixture.Uri.GetComponents(UriComponents.AbsoluteUri, UriFormat.SafeUnescaped);
         await Assert.That(family.Source).IsEqualTo($"{location}#Example,,%23%25");
         await Assert.That(family.BaseUri).IsNull();
+        var language = XmlLanguage.GetLanguage("en-US");
+        await Assert.That(family.FamilyNames[language]).IsEqualTo(FamilyName);
+        await Assert.That(family.FamilyNames.IsReadOnly).IsFalse();
+        var extraLanguage = XmlLanguage.GetLanguage("de-DE");
+        family.FamilyNames.Add(extraLanguage, DifferentFamilyName);
+        await Assert.That(family.FamilyNames[extraLanguage]).IsEqualTo(DifferentFamilyName);
+        var equivalent = new FontFamily(family.BaseUri, family.Source);
+        await Assert.That(equivalent.FamilyNames[language]).IsEqualTo(FamilyName);
+        await Assert.That(equivalent.GetTypefaces().Count).IsEqualTo(1);
         await Assert.That(() => families.Add(family)).ThrowsExactly<NotSupportedException>();
     }
 
@@ -313,6 +322,9 @@ public sealed class FontsEnumerationTests
         await Assert.That(enumerator.MoveNext()).IsTrue();
         var location = fixture.Uri.GetComponents(UriComponents.AbsoluteUri, UriFormat.SafeUnescaped);
         await Assert.That(enumerator.Current.Source).IsEqualTo($"{location}#Example,,%23%25");
+        var names = enumerator.Current.FamilyNames;
+        await Assert.That(names[XmlLanguage.GetLanguage("fr-FR")]).IsEqualTo(FrenchFamilyName);
+        await Assert.That(names[XmlLanguage.GetLanguage("en-US")]).IsEqualTo(FamilyName);
         await Assert.That(Fonts.GetTypefaces(fixture.Uri.AbsoluteUri).Count).IsEqualTo(1);
     }
 

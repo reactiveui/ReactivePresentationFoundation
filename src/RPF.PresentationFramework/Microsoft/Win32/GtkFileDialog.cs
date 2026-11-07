@@ -83,6 +83,12 @@ internal sealed partial class GtkFileDialog : IDisposable
     /// <summary>The optional managed filesystem operation used to discover a folder root.</summary>
     private readonly Func<string, bool>? _rootExists;
 
+    /// <summary>The optional shortcut resolver captured for deferred preparation.</summary>
+    private readonly Func<Guid, string?, string?>? _resolveFolderCustomPlace;
+
+    /// <summary>The optional shortcut existence check captured for deferred preparation.</summary>
+    private readonly Func<string, bool>? _folderCustomPlaceExists;
+
     /// <summary>The filters retained by the native chooser.</summary>
     private readonly List<nint> _filters = [];
 
@@ -139,6 +145,9 @@ internal sealed partial class GtkFileDialog : IDisposable
 
     /// <summary>The independently bounded custom shortcut preflight.</summary>
     private GtkFolderCustomPlacesProbe? _folderCustomPlacesProbe;
+
+    /// <summary>The working directory captured before startup dispatcher reentry.</summary>
+    private string? _folderCustomPlaceDirectory;
 
     /// <summary>The prepared shortcuts shared by nested startup waits.</summary>
     private string[] _folderCustomPlaces = [];
@@ -230,6 +239,8 @@ internal sealed partial class GtkFileDialog : IDisposable
         Action<Guid, string>? writeRememberedDirectory)
     {
         _model = model;
+        _resolveFolderCustomPlace = resolveCustomPlace;
+        _folderCustomPlaceExists = customPlaceExists;
         _clientGuid = model.ClientGuid;
         _writeRememberedDirectory = writeRememberedDirectory ?? (static (client, directory) => ClientDirectories.Write(client, directory));
         _addToRecent = model.AddToRecent;
@@ -268,7 +279,7 @@ internal sealed partial class GtkFileDialog : IDisposable
                 _navigationRoot = new(_dialog, model.RootDirectory);
             }
 
-            Configure(saving, initialDirectoryResolver, readRememberedDirectory, resolveCustomPlace, customPlaceExists);
+            Configure(saving, initialDirectoryResolver, readRememberedDirectory);
             ConnectHiddenVisibilityObserver();
             _navigationRoot?.ThrowIfFailed();
             (_x11Parent, _parent) = CreateParent(model.DialogOwner, _dialog, _ownerLifetime);
@@ -760,14 +771,10 @@ internal sealed partial class GtkFileDialog : IDisposable
     /// <param name="saving">Whether the chooser accepts a new file name.</param>
     /// <param name="initialDirectoryResolver">An optional folder startup resolver.</param>
     /// <param name="readRememberedDirectory">An optional persistent-state reader.</param>
-    /// <param name="resolveCustomPlace">An optional known-folder resolver.</param>
-    /// <param name="customPlaceExists">An optional custom shortcut filesystem check.</param>
     private void Configure(
         bool saving,
         Func<string, string?>? initialDirectoryResolver,
-        Func<Guid, string?>? readRememberedDirectory,
-        Func<Guid, string?, string?>? resolveCustomPlace,
-        Func<string, bool>? customPlaceExists)
+        Func<Guid, string?>? readRememberedDirectory)
     {
         _ = NativeMethods.AddButton(_dialog, "_Cancel", Cancel);
         var acceptLabel = _model switch
@@ -800,12 +807,10 @@ internal sealed partial class GtkFileDialog : IDisposable
         ConfigureSelection(saving);
         if (_model is OpenFolderDialog)
         {
-            _folderCustomPlacesProbe = new(_model.CustomPlaces, resolveCustomPlace, customPlaceExists);
+            return;
         }
-        else
-        {
-            ConfigurePlaces();
-        }
+
+        ConfigurePlaces();
     }
 
     /// <summary>Builds the folder-name entry and optional navigation tree.</summary>
@@ -817,6 +822,7 @@ internal sealed partial class GtkFileDialog : IDisposable
         var name = FolderDialogNameSyntax.InitialName(dialog.FolderName);
         GtkFileSystemPath.Validate(name);
         var (currentDirectory, currentDirectoryError) = CaptureCurrentDirectory();
+        _folderCustomPlaceDirectory = currentDirectoryError is null ? currentDirectory : null;
         Func<Guid, Func<bool>, string?> readHistory = readRememberedDirectory is null
             ? static (client, cancelled) => ClientDirectories.Read(client, cancelled)
             : (client, _) => readRememberedDirectory(client);
@@ -1024,6 +1030,11 @@ internal sealed partial class GtkFileDialog : IDisposable
             throw new InvalidOperationException("GTK folder shortcuts must be installed on their owner thread.");
         }
 
+        if (!StartFolderCustomPlaces())
+        {
+            return false;
+        }
+
         WaitForFolderCustomPlaces();
         if (FolderCustomPlacesUnavailable())
         {
@@ -1032,6 +1043,40 @@ internal sealed partial class GtkFileDialog : IDisposable
 
         _folderCustomPlacesError?.Throw();
         return _folderCustomPlacesApplied || InstallFolderCustomPlaces();
+    }
+
+    /// <summary>Starts custom-place capture only after the initial hint has finished.</summary>
+    /// <returns>Whether the chooser remains available.</returns>
+    private bool StartFolderCustomPlaces()
+    {
+        if (_folderCustomPlacesReady || _folderCustomPlacesProbe is not null)
+        {
+            return !FolderCustomPlacesUnavailable();
+        }
+
+        _folderCustomPlacesApplying = true;
+        try
+        {
+            var probe = new GtkFolderCustomPlacesProbe(
+                _model.CustomPlaces,
+                _resolveFolderCustomPlace,
+                _folderCustomPlaceExists,
+                useCapturedDirectory: true,
+                capturedDirectory: _folderCustomPlaceDirectory,
+                canContinue: () => !IsCancelled && _dialog != 0);
+            if (IsCancelled || _dialog == 0)
+            {
+                probe.Dispose();
+                return false;
+            }
+
+            _folderCustomPlacesProbe = probe;
+            return true;
+        }
+        finally
+        {
+            _folderCustomPlacesApplying = false;
+        }
     }
 
     /// <summary>Waits for the shared preflight while pumping the owner dispatcher.</summary>

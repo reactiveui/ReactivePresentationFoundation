@@ -44,24 +44,29 @@ internal sealed class GtkFolderCustomPlacesProbe : IDisposable
     /// <param name="places">The owner-thread shortcut collection to snapshot, if any.</param>
     /// <param name="resolvePlace">An optional known-folder resolver for tests.</param>
     /// <param name="directoryExists">An optional filesystem check for tests.</param>
+    /// <param name="useCapturedDirectory">Whether to use the supplied startup directory instead of capturing it now.</param>
+    /// <param name="capturedDirectory">The earlier startup directory, or null if it was unavailable.</param>
+    /// <param name="canContinue">An optional owner-thread check after collection callbacks.</param>
     internal GtkFolderCustomPlacesProbe(
         IList<FileDialogCustomPlace>? places,
         Func<Guid, string?, string?>? resolvePlace = null,
-        Func<string, bool>? directoryExists = null)
+        Func<string, bool>? directoryExists = null,
+        bool useCapturedDirectory = false,
+        string? capturedDirectory = null,
+        Func<bool>? canContinue = null)
     {
-        var snapshot = new List<Place?>();
-        if (places is not null && places.Count != 0)
+        _places = SnapshotPlaces(places, canContinue);
+        _resolvePlace = resolvePlace ?? GtkKnownFolders.Resolve;
+        _directoryExists = directoryExists;
+        if (canContinue?.Invoke() == false)
         {
-            foreach (var place in places)
-            {
-                snapshot.Add(place is null ? null : new(place.KnownFolder, place.Path));
-            }
+            _closed = true;
+            return;
         }
 
-        _places = [.. snapshot];
-        _resolvePlace = resolvePlace ?? GtkKnownFolders.Resolve;
-        _currentDirectory = directoryExists is null && _places.Length != 0 ? CaptureCurrentDirectory() : null;
-        _directoryExists = directoryExists;
+        _currentDirectory = directoryExists is null && _places.Length != 0
+            ? GetStartingDirectory(useCapturedDirectory, capturedDirectory)
+            : null;
         if (_places.Length == 0)
         {
             _ready = true;
@@ -120,6 +125,36 @@ internal sealed class GtkFolderCustomPlacesProbe : IDisposable
         {
             return null;
         }
+    }
+
+    /// <summary>Uses the earlier chooser directory when supplied.</summary>
+    /// <param name="useCapturedDirectory">Whether an earlier capture is authoritative.</param>
+    /// <param name="capturedDirectory">The captured directory, if available.</param>
+    /// <returns>The startup directory, or null when it is unavailable.</returns>
+    private static string? GetStartingDirectory(bool useCapturedDirectory, string? capturedDirectory) =>
+        useCapturedDirectory ? capturedDirectory : CaptureCurrentDirectory();
+
+    /// <summary>Snapshots descriptors while respecting closure during collection callbacks.</summary>
+    /// <param name="places">The collection to snapshot.</param>
+    /// <param name="canContinue">Checks whether the dialog remains open.</param>
+    /// <returns>The descriptors captured before closure.</returns>
+    private static Place?[] SnapshotPlaces(IList<FileDialogCustomPlace>? places, Func<bool>? canContinue)
+    {
+        var snapshot = new List<Place?>();
+        if (places is not null && places.Count != 0 && (canContinue?.Invoke() ?? true))
+        {
+            foreach (var place in places)
+            {
+                if (canContinue?.Invoke() == false)
+                {
+                    break;
+                }
+
+                snapshot.Add(place is null ? null : new(place.KnownFolder, place.Path));
+            }
+        }
+
+        return [.. snapshot];
     }
 
     /// <summary>Resolves, validates and checks each shortcut in order on the dedicated worker.</summary>
