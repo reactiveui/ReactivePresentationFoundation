@@ -26,6 +26,9 @@ public sealed partial class RuntimeRegistrationGenerator
     /// <summary>The items-control source property name.</summary>
     private const string ItemsSourceName = "ItemsSource";
 
+    /// <summary>The framework binding context property name.</summary>
+    private const string DataContextName = "DataContext";
+
     /// <summary>Registers discovery of directly constructed collection-view inputs.</summary>
     /// <param name="context">The initialization context.</param>
     private static void InitializeCollectionViewRegistrations(in IncrementalGeneratorInitializationContext context)
@@ -126,8 +129,8 @@ public sealed partial class RuntimeRegistrationGenerator
     /// <returns>Whether the assignment names a collection source.</returns>
     private static bool IsCollectionSourceCandidate(SyntaxNode node) => node is AssignmentExpressionSyntax
     {
-        Left: MemberAccessExpressionSyntax { Name.Identifier.ValueText: CollectionSourceName or ItemsSourceName } or
-            IdentifierNameSyntax { Identifier.ValueText: CollectionSourceName or ItemsSourceName },
+        Left: MemberAccessExpressionSyntax { Name.Identifier.ValueText: CollectionSourceName or ItemsSourceName or DataContextName } or
+            IdentifierNameSyntax { Identifier.ValueText: CollectionSourceName or ItemsSourceName or DataContextName },
     };
 
     /// <summary>Finds a direct assignment to a framework collection-source property.</summary>
@@ -150,7 +153,10 @@ public sealed partial class RuntimeRegistrationGenerator
     /// <returns>Whether this is a supported framework property.</returns>
     private static bool IsFrameworkCollectionSource(Compilation compilation, IPropertySymbol property) =>
         (property.Name == CollectionSourceName && SymbolEqualityComparer.Default.Equals(property.ContainingType, compilation.GetTypeByMetadataName("System.Windows.Data.CollectionViewSource"))) ||
-        (property.Name == ItemsSourceName && SymbolEqualityComparer.Default.Equals(property.ContainingType, compilation.GetTypeByMetadataName("System.Windows.Controls.ItemsControl")));
+        (property.Name == ItemsSourceName && SymbolEqualityComparer.Default.Equals(property.ContainingType, compilation.GetTypeByMetadataName("System.Windows.Controls.ItemsControl"))) ||
+        IsKnownProperty(compilation, property, CollectionSourceName, "System.Windows.Data.Binding") ||
+        IsKnownProperty(compilation, property, DataContextName, "System.Windows.FrameworkElement") ||
+        IsKnownProperty(compilation, property, DataContextName, "System.Windows.FrameworkContentElement");
 
     /// <summary>Checks whether default-view creation uses this exact list rather than a custom view or list source.</summary>
     /// <param name="compilation">The consumer compilation.</param>

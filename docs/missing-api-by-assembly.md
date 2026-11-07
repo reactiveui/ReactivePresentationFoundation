@@ -101,7 +101,8 @@ metadata, order and failures and retain the metadata required by trimming; it is
 `GetCustomTypeProperties` API. The reader is ignored when reflection fallback is enabled. Unregistered
 custom types cannot be discovered in registered-only mode. The collection-view generator registers
 directly constructed sources passed to `ListCollectionView` and ordinary direct list inputs to
-`CollectionViewSource.GetDefaultView`, `CollectionViewSource.Source` and `ItemsControl.ItemsSource`. It also registers
+`CollectionViewSource.GetDefaultView`, `CollectionViewSource.Source`, `ItemsControl.ItemsSource`, `Binding.Source` and framework
+`DataContext` properties. It also registers
 all potentially matching generic item constructor types and directly constructed initializer items when their types can be determined. It
 preserves runtime interface ordering and handles boxed nullable and numeric initializer conversions.
 Variables, factories, `IListSource` substitutions, existing views, later insertions, unnameable types and custom type

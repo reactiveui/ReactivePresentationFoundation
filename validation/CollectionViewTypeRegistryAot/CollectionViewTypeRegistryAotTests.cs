@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 using System.Collections;
 using System.Reflection;
+using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
 using RPF;
@@ -47,6 +48,22 @@ public sealed class CollectionViewTypeRegistryAotTests
         await Assert.That(CollectionViewTypeRegistry.ResolveItemConstructor(typeof(GeneratedSourceItem))).IsNotNull();
         await Assert.That(CollectionViewTypeRegistry.ResolveGenericItemType(typeof(List<GeneratedControlItem>))).IsEqualTo(typeof(GeneratedControlItem));
         await Assert.That(CollectionViewTypeRegistry.ResolveItemConstructor(typeof(GeneratedControlItem))).IsNotNull();
+    }
+
+    /// <summary>Direct binding source and data-context lists have generated AOT registrations.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task GeneratedBindingSourceRegistrationsWork()
+    {
+        _ = new Binding { Source = new List<GeneratedBindingItem>() };
+        _ = new FrameworkElement { DataContext = new List<GeneratedContextItem>() };
+        _ = new FrameworkContentElement { DataContext = new List<GeneratedContentContextItem>() };
+        await Assert.That(CollectionViewTypeRegistry.ResolveGenericItemType(typeof(List<GeneratedBindingItem>))).IsEqualTo(typeof(GeneratedBindingItem));
+        await Assert.That(CollectionViewTypeRegistry.ResolveItemConstructor(typeof(GeneratedBindingItem))).IsNotNull();
+        await Assert.That(CollectionViewTypeRegistry.ResolveGenericItemType(typeof(List<GeneratedContextItem>))).IsEqualTo(typeof(GeneratedContextItem));
+        await Assert.That(CollectionViewTypeRegistry.ResolveItemConstructor(typeof(GeneratedContextItem))).IsNotNull();
+        await Assert.That(CollectionViewTypeRegistry.ResolveGenericItemType(typeof(List<GeneratedContentContextItem>))).IsEqualTo(typeof(GeneratedContentContextItem));
+        await Assert.That(CollectionViewTypeRegistry.ResolveItemConstructor(typeof(GeneratedContentContextItem))).IsNotNull();
     }
 
     /// <summary>Registered interfaces and constructors retain the exact inference results.</summary>
@@ -147,6 +164,27 @@ public sealed class CollectionViewTypeRegistryAotTests
 
     /// <summary>An item discovered from an items control assignment.</summary>
     public sealed class GeneratedControlItem
+    {
+        /// <summary>Gets a marker property.</summary>
+        public string Name => string.Empty;
+    }
+
+    /// <summary>An item discovered from a binding source assignment.</summary>
+    public sealed class GeneratedBindingItem
+    {
+        /// <summary>Gets a marker property.</summary>
+        public string Name => string.Empty;
+    }
+
+    /// <summary>An item discovered from an element data context.</summary>
+    public sealed class GeneratedContextItem
+    {
+        /// <summary>Gets a marker property.</summary>
+        public string Name => string.Empty;
+    }
+
+    /// <summary>An item discovered from a content-element data context.</summary>
+    public sealed class GeneratedContentContextItem
     {
         /// <summary>Gets a marker property.</summary>
         public string Name => string.Empty;
