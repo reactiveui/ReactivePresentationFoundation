@@ -78,7 +78,8 @@ internal static class OpenTypeFontLetterHeights
             }
         }
 
-        var glyph = metrics.MapCharacter(character);
+        // WPF derives letter heights from a Unicode cmap when OS/2 does not supply them.
+        var glyph = metrics.UsesSymbolMap ? (ushort)0 : metrics.MapCharacter(character);
         if (glyph != 0)
         {
             var value = readYMax(glyph);

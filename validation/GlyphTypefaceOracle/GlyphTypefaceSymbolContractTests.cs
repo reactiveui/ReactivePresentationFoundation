@@ -10,6 +10,160 @@ namespace RPF.FontOracle;
 /// <summary>Checks observed native WPF Symbol classification on independent supported cmap fixtures.</summary>
 public sealed class GlyphTypefaceSymbolContractTests
 {
+    /// <summary>The second glyph in the controlled face.</summary>
+    private const ushort GlyphTwo = 2;
+
+    /// <summary>The third glyph in the controlled face.</summary>
+    private const ushort GlyphThree = 3;
+
+    /// <summary>The fourth glyph in the controlled face.</summary>
+    private const ushort GlyphFour = 4;
+
+    /// <summary>The empty glyph in the controlled face.</summary>
+    private const ushort GlyphFive = 5;
+
+    /// <summary>The final glyph in the controlled face.</summary>
+    private const ushort GlyphSix = 6;
+
+    /// <summary>The normalized advance of a normal glyph in the controlled face.</summary>
+    private const double NormalAdvance = 0.6;
+
+    /// <summary>The normalized advance of the empty glyph in the controlled face.</summary>
+    private const double EmptyAdvance = 0.3;
+
+    /// <summary>The default caps height in the absence of valid height data.</summary>
+    private const double DefaultCapsHeight = 0.7;
+
+    /// <summary>The default x height in the absence of valid height data.</summary>
+    private const double DefaultXHeight = 0.5;
+
+    /// <summary>Both formats resolve aliases within the two windows and preserve valid direct mappings.</summary>
+    /// <param name="format">The Windows symbol cmap format.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(4)]
+    [Arguments(12)]
+    public async Task SymbolMapAliasesBothWindowsAndKeepsValidDirectGlyphs(int format)
+    {
+        var face = CreateFace(ControlledTrueTypeFont.CreateSymbolCharacterMap(
+            (format, [(0, 1), (0x41, GlyphTwo), (0x42, 0), (0x43, ControlledTrueTypeFont.GlyphCount), (0x44, GlyphFour), (0x45, GlyphFive), (0x46, 0), (0xFF, GlyphTwo),
+                (0x100, GlyphThree), (0xEFFF, GlyphFour), (0xF000, 0), (0xF041, 1), (0xF042, GlyphThree), (0xF043, GlyphTwo), (0xF044, ControlledTrueTypeFont.GlyphCount),
+                (0xF045, 0), (0xF046, ControlledTrueTypeFont.GlyphCount), (0xF0FF, 0), (0xF100, GlyphSix)])));
+        KeyValuePair<int, ushort>[] expected =
+        [
+            new(0, 1), new(0x41, GlyphTwo), new(0x42, GlyphThree), new(0x43, GlyphTwo), new(0x44, GlyphFour), new(0x45, GlyphFive), new(0xFF, GlyphTwo),
+            new(0x100, GlyphThree), new(0xEFFF, GlyphFour), new(0xF000, 1), new(0xF041, 1), new(0xF042, GlyphThree), new(0xF043, GlyphTwo),
+            new(0xF044, GlyphFour), new(0xF045, GlyphFive), new(0xF0FF, GlyphTwo), new(0xF100, GlyphSix),
+        ];
+        var map = face.CharacterToGlyphMap;
+
+        await Assert.That(face.Symbol).IsTrue();
+        await Assert.That(face.GlyphCount).IsEqualTo(ControlledTrueTypeFont.GlyphCount);
+        await Assert.That(face.AdvanceWidths[1]).IsEqualTo(NormalAdvance);
+        await Assert.That(face.AdvanceWidths[GlyphFive]).IsEqualTo(EmptyAdvance);
+        await Assert.That(map.Count).IsEqualTo(expected.Length);
+        await Assert.That(map.SequenceEqual(expected)).IsTrue();
+        var keys = new int[expected.Length];
+        var values = new ushort[expected.Length];
+        for (var index = 0; index < expected.Length; index++)
+        {
+            var (code, glyph) = expected[index];
+            keys[index] = code;
+            values[index] = glyph;
+            await Assert.That(map.TryGetValue(code, out var found)).IsTrue();
+            await Assert.That(found).IsEqualTo(glyph);
+            await Assert.That(map.ContainsKey(code)).IsTrue();
+            await Assert.That(map[code]).IsEqualTo(glyph);
+        }
+
+        await Assert.That(map.Keys.SequenceEqual(keys)).IsTrue();
+        await Assert.That(map.Values.SequenceEqual(values)).IsTrue();
+        await Assert.That(map.TryGetValue(0x46, out var missing)).IsFalse();
+        await Assert.That(missing).IsEqualTo((ushort)0);
+        await Assert.That(map.ContainsKey(0xF046)).IsFalse();
+        await Assert.That(() => map[0xF046]).ThrowsExactly<KeyNotFoundException>();
+    }
+
+    /// <summary>The first Windows symbol record controls lookup even when another format follows.</summary>
+    /// <param name="firstFormat">The format of the first record.</param>
+    /// <param name="secondFormat">The format of the next record.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(4, 4)]
+    [Arguments(4, 12)]
+    [Arguments(12, 4)]
+    [Arguments(12, 12)]
+    public async Task FirstSymbolRecordControlsLookup(int firstFormat, int secondFormat)
+    {
+        var font = ControlledTrueTypeFont.CreateSymbolCharacterMap((firstFormat, [(0xF041, 1)]), (secondFormat, [(0x41, GlyphTwo), (0x42, GlyphThree)]));
+        var face = CreateFace(font);
+        KeyValuePair<int, ushort>[] expected = [new(0x41, 1), new(0xF041, 1)];
+        await Assert.That(face.Symbol).IsTrue();
+        await Assert.That(face.CharacterToGlyphMap.SequenceEqual(expected)).IsTrue();
+    }
+
+    /// <summary>An empty first record still initializes the face and controls the map.</summary>
+    /// <param name="format">The format of the empty record.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(4)]
+    [Arguments(12)]
+    public async Task EmptyFirstSymbolRecordDoesNotUseLaterMappings(int format)
+    {
+        var face = CreateFace(ControlledTrueTypeFont.CreateSymbolCharacterMap((format, []), (0x0C, [(0x41, GlyphTwo), (0x10000, GlyphThree)])));
+        await Assert.That(face.Symbol).IsTrue();
+        await Assert.That(face.GlyphCount).IsEqualTo(ControlledTrueTypeFont.GlyphCount);
+        await Assert.That(face.CharacterToGlyphMap.Count).IsEqualTo(0);
+        await Assert.That(face.CharacterToGlyphMap.TryGetValue(0x41, out _)).IsFalse();
+    }
+
+    /// <summary>Format twelve retains supplementary mappings beyond the alias windows.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task SymbolFormatTwelveKeepsSupplementaryMappings()
+    {
+        var face = CreateFace(ControlledTrueTypeFont.CreateSymbolCharacterMap((0x0C, [(0xF041, 1), (0x10000, GlyphThree)]), (0x04, [(0x41, GlyphTwo)])));
+        KeyValuePair<int, ushort>[] expected = [new(0x41, 1), new(0xF041, 1), new(0x10000, GlyphThree)];
+        await Assert.That(face.CharacterToGlyphMap.SequenceEqual(expected)).IsTrue();
+        await Assert.That(face.CharacterToGlyphMap[0x10000]).IsEqualTo(GlyphThree);
+    }
+
+    /// <summary>Windows symbol maps expose directly stored surrogate code units in both formats.</summary>
+    /// <param name="format">The Windows symbol cmap format.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(4)]
+    [Arguments(12)]
+    public async Task SymbolMapKeepsExplicitSurrogateCodeUnits(int format)
+    {
+        var face = CreateFace(ControlledTrueTypeFont.CreateSymbolCharacterMap((format, [(0xD800, 1), (0xDFFF, GlyphTwo), (0xE000, GlyphThree)])));
+        KeyValuePair<int, ushort>[] expected = [new(0xD800, 1), new(0xDFFF, GlyphTwo), new(0xE000, GlyphThree)];
+        var map = face.CharacterToGlyphMap;
+        await Assert.That(map.Count).IsEqualTo(expected.Length);
+        await Assert.That(map.SequenceEqual(expected)).IsTrue();
+        await Assert.That(map[0xD800]).IsEqualTo((ushort)1);
+        await Assert.That(map[0xDFFF]).IsEqualTo(GlyphTwo);
+        await Assert.That(map.TryGetValue(0xD801, out _)).IsFalse();
+    }
+
+    /// <summary>Symbol mappings are excluded from the letter-height glyph fallback.</summary>
+    /// <param name="format">The Windows symbol cmap format.</param>
+    /// <param name="first">The stored character for glyph one.</param>
+    /// <param name="second">The stored character for glyph two.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(4, 0x48, 0x78)]
+    [Arguments(4, 0xF048, 0xF078)]
+    [Arguments(12, 0xF048, 0xF078)]
+    public async Task SymbolMappingsDoNotSupplyLetterHeights(int format, int first, int second)
+    {
+        var face = CreateFace(ControlledTrueTypeFont.CreateSymbolLetterHeights(format, (first, 1), (second, GlyphTwo)));
+        await Assert.That(face.CharacterToGlyphMap[0x48]).IsEqualTo((ushort)1);
+        await Assert.That(face.CharacterToGlyphMap[0x78]).IsEqualTo(GlyphTwo);
+        await Assert.That(face.CapsHeight).IsEqualTo(DefaultCapsHeight);
+        await Assert.That(face.XHeight).IsEqualTo(DefaultXHeight);
+    }
+
     /// <summary>Observed native symbol classification depends on cmap platform/encoding records.</summary>
     /// <param name="scenario">The independent cmap directory case.</param>
     /// <param name="expected">The measured native classification.</param>

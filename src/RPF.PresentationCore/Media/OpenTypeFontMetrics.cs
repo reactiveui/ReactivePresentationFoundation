@@ -7,9 +7,9 @@ namespace System.Windows.Media;
 
 /// <summary>Reads default-instance horizontal metrics from standalone SFNT fonts.</summary>
 /// <remarks>
-/// Supports Unicode cmap formats 4 and 12. Collections, compressed fonts, shaping,
+/// Supports Unicode and symbol-only TrueType cmap formats 4 and 12. Collections, compressed fonts, shaping,
 /// outlines and variable-instance adjustments are outside this reader's contract.
-/// The input is not retained. All offsets and mapped glyph IDs are checked before publication.
+/// The input is not retained. All offsets are checked, and lookups return only valid glyph IDs.
 /// </remarks>
 internal sealed partial class OpenTypeFontMetrics
 {
@@ -31,13 +31,15 @@ internal sealed partial class OpenTypeFontMetrics
     /// <param name="bearings">The validated glyph bearings.</param>
     /// <param name="bmp">The optional expanded format-4 map.</param>
     /// <param name="groups">The format-12 groups.</param>
-    private OpenTypeFontMetrics(ushort unitsPerEm, ushort[] advances, short[] bearings, ushort[]? bmp, CharacterGroup[] groups)
+    /// <param name="symbolMap">Whether the map uses Windows symbol aliases.</param>
+    private OpenTypeFontMetrics(ushort unitsPerEm, ushort[] advances, short[] bearings, ushort[]? bmp, CharacterGroup[] groups, bool symbolMap)
     {
         UnitsPerEm = unitsPerEm;
         _advances = advances;
         _bearings = bearings;
         _bmp = bmp;
         _groups = groups;
+        UsesSymbolMap = symbolMap;
     }
 
     /// <summary>Gets the number of design units per em.</summary>
@@ -46,11 +48,14 @@ internal sealed partial class OpenTypeFontMetrics
     /// <summary>Gets the number of glyphs, including the missing glyph.</summary>
     internal int GlyphCount => _advances.Length;
 
+    /// <summary>Gets a value indicating whether the selected map uses Windows symbol aliases.</summary>
+    internal bool UsesSymbolMap { get; }
+
     /// <summary>Parses the supported SFNT tables without retaining caller-owned memory.</summary>
     /// <param name="data">The complete standalone font.</param>
     /// <returns>The immutable validated character and metric data.</returns>
     /// <exception cref="InvalidDataException">Required data is absent or malformed.</exception>
-    /// <exception cref="NotSupportedException">The container or Unicode cmap format is unsupported.</exception>
+    /// <exception cref="NotSupportedException">The container or cmap format is unsupported.</exception>
     internal static OpenTypeFontMetrics Parse(ReadOnlySpan<byte> data)
     {
         var tables = ReadDirectory(data);
@@ -77,10 +82,10 @@ internal sealed partial class OpenTypeFontMetrics
             bearings[i] = BinaryPrimitives.ReadInt16BigEndian(hmtx[bearingOffset..]);
         }
 
-        var cmap = SelectCharacterMap(GetTable(data, tables, 0x636D6170, DWordSize));
+        var cmap = SelectCharacterMap(GetTable(data, tables, 0x636D6170, DWordSize), U32(data, 0) == TrueTypeSignature, out var symbolMap);
         return U16(cmap, 0) == BmpMapFormat
-            ? new(unitsPerEm, advances, bearings, ReadBmp(cmap, glyphCount), [])
-            : new(unitsPerEm, advances, bearings, null, ReadGroups(cmap, glyphCount));
+            ? new(unitsPerEm, advances, bearings, ReadBmp(cmap, glyphCount, symbolMap), [], symbolMap)
+            : new(unitsPerEm, advances, bearings, null, ReadGroups(cmap, glyphCount, symbolMap), symbolMap);
     }
 
     /// <summary>Reads and bounds-checks the SFNT table directory.</summary>
@@ -90,7 +95,7 @@ internal sealed partial class OpenTypeFontMetrics
     {
         Require(data.Length >= SfntHeaderSize);
         var signature = U32(data, 0);
-        if (signature is not (0x00010000 or 0x4F54544F))
+        if (signature is not (TrueTypeSignature or 0x4F54544F))
         {
             throw new NotSupportedException("Only standalone TrueType and OpenType SFNT fonts are supported.");
         }
@@ -131,42 +136,23 @@ internal sealed partial class OpenTypeFontMetrics
         return data.Slice(table.Offset, table.Length);
     }
 
-    /// <summary>Maps a Unicode scalar to its glyph ID, or zero when absent.</summary>
-    /// <param name="scalar">The Unicode scalar value.</param>
-    /// <returns>The glyph ID; invalid Unicode scalars also return zero.</returns>
+    /// <summary>Maps a character code to its glyph ID, applying symbol aliases where applicable.</summary>
+    /// <param name="scalar">The Unicode code point, including surrogate code points for symbol maps.</param>
+    /// <returns>The glyph ID, or zero when the code point is invalid or missing.</returns>
     internal ushort MapCharacter(int scalar)
     {
-        if ((uint)scalar > 0x10FFFF || scalar is >= 0xD800 and <= 0xDFFF)
+        if ((uint)scalar > 0x10FFFF || (!UsesSymbolMap && scalar is >= 0xD800 and <= 0xDFFF))
         {
             return 0;
         }
 
-        if (_bmp is not null)
+        var glyph = MapDirectCharacter(scalar);
+        return glyph != 0 || !UsesSymbolMap ? glyph : scalar switch
         {
-            return scalar < _bmp.Length ? _bmp[scalar] : (ushort)0;
-        }
-
-        var low = 0;
-        var high = _groups.Length - 1;
-        while (low <= high)
-        {
-            var middle = low + ((high - low) / WordSize);
-            var group = _groups[middle];
-            if ((uint)scalar < group.Start)
-            {
-                high = middle - 1;
-            }
-            else if ((uint)scalar > group.End)
-            {
-                low = middle + 1;
-            }
-            else
-            {
-                return (ushort)(group.FirstGlyph + (uint)scalar - group.Start);
-            }
-        }
-
-        return 0;
+            <= byte.MaxValue => MapDirectCharacter(scalar + SymbolAliasStart),
+            >= SymbolAliasStart and <= SymbolAliasStart + byte.MaxValue => MapDirectCharacter(scalar - SymbolAliasStart),
+            _ => (ushort)0
+        };
     }
 
     /// <summary>Gets an unscaled horizontal advance in design units.</summary>
@@ -189,10 +175,12 @@ internal sealed partial class OpenTypeFontMetrics
         return _bearings[glyphId];
     }
 
-    /// <summary>Selects a supported Unicode map, preferring the full repertoire.</summary>
+    /// <summary>Selects the first map of a symbol-only TrueType font or the highest-ranked Unicode map.</summary>
     /// <param name="cmap">The complete cmap table.</param>
+    /// <param name="isTrueType">Whether the standalone font has a TrueType signature.</param>
+    /// <param name="symbolMap">Whether the selected map uses Windows symbol aliases.</param>
     /// <returns>The selected subtable, limited to its declared size.</returns>
-    private static ReadOnlySpan<byte> SelectCharacterMap(ReadOnlySpan<byte> cmap)
+    private static ReadOnlySpan<byte> SelectCharacterMap(ReadOnlySpan<byte> cmap, bool isTrueType, out bool symbolMap)
     {
         Require(U16(cmap, 0) == 0);
         var count = U16(cmap, WordSize);
@@ -200,6 +188,7 @@ internal sealed partial class OpenTypeFontMetrics
         Require(recordsEnd <= cmap.Length);
         var selectedOffset = 0;
         var selectedRank = 0;
+        symbolMap = isTrueType && count != 0;
         for (var i = 0; i < count; i++)
         {
             var record = CmapHeaderSize + (EncodingRecordSize * i);
@@ -207,6 +196,7 @@ internal sealed partial class OpenTypeFontMetrics
             var encoding = U16(cmap, record + WordSize);
             var offset = U32(cmap, record + DWordSize);
             Require(offset >= recordsEnd && offset <= cmap.Length - WordSize);
+            symbolMap &= platform == WindowsPlatform && encoding == WindowsSymbolEncoding;
             var format = U16(cmap, (int)offset);
             var rank = GetMapRank(platform, encoding, format);
             if (rank > selectedRank)
@@ -216,14 +206,31 @@ internal sealed partial class OpenTypeFontMetrics
             }
         }
 
-        if (selectedRank == 0)
+        if (symbolMap)
+        {
+            selectedOffset = (int)U32(cmap, CmapHeaderSize + DWordSize);
+        }
+        else if (selectedRank == 0)
         {
             throw new NotSupportedException("A Unicode cmap in format 4 or 12 is required.");
         }
 
-        var selected = cmap[selectedOffset..];
-        Require(selected.Length >= (selectedRank == 1 ? DWordSize : TwoDWordSize));
-        var length = selectedRank == 1 ? U16(selected, WordSize) : U32(selected, DWordSize);
+        return ValidateSelectedCharacterMap(cmap[selectedOffset..]);
+    }
+
+    /// <summary>Validates a selected character map and limits it to its declared length.</summary>
+    /// <param name="selected">The selected subtable and any trailing table data.</param>
+    /// <returns>The selected subtable, limited to its declared size.</returns>
+    private static ReadOnlySpan<byte> ValidateSelectedCharacterMap(ReadOnlySpan<byte> selected)
+    {
+        var selectedFormat = U16(selected, 0);
+        if (selectedFormat is not (BmpMapFormat or FullMapFormat))
+        {
+            throw new NotSupportedException("A Windows symbol cmap in format 4 or 12 is required.");
+        }
+
+        Require(selected.Length >= (selectedFormat == BmpMapFormat ? DWordSize : TwoDWordSize));
+        var length = selectedFormat == BmpMapFormat ? U16(selected, WordSize) : U32(selected, DWordSize);
         Require(length >= GroupArrayOffset && length <= selected.Length);
         return selected[..(int)length];
     }
@@ -231,8 +238,9 @@ internal sealed partial class OpenTypeFontMetrics
     /// <summary>Expands disjoint format-4 segments into a bounded BMP map.</summary>
     /// <param name="cmap">The selected subtable.</param>
     /// <param name="glyphCount">The exclusive glyph ID limit.</param>
+    /// <param name="symbolMap">Whether an out-of-range mapping is treated as missing.</param>
     /// <returns>The validated BMP map.</returns>
-    private static ushort[] ReadBmp(ReadOnlySpan<byte> cmap, ushort glyphCount)
+    private static ushort[] ReadBmp(ReadOnlySpan<byte> cmap, ushort glyphCount, bool symbolMap)
     {
         Require(cmap.Length >= GroupArrayOffset);
         var twiceCount = U16(cmap, SegmentCountOffset);
@@ -250,18 +258,13 @@ internal sealed partial class OpenTypeFontMetrics
             var rangeOffset = U16(cmap, rangePosition);
             Require(start <= end && start > previousEnd && (rangeOffset & 1) == 0);
             Require(i != count - 1 || start == ushort.MaxValue);
-            if (rangeOffset != 0)
-            {
-                var first = rangePosition + rangeOffset;
-                var last = first + (WordSize * (end - start));
-                Require(first >= SegmentHeaderSize + (SegmentArrayBytes * count) && last <= cmap.Length - WordSize);
-            }
+            ValidateBmpRange(cmap, count, start, end, rangePosition, rangeOffset);
 
             for (var scalar = (int)start; scalar <= end; scalar++)
             {
                 var glyph = ReadBmpGlyph(cmap, scalar, start, delta, rangePosition, rangeOffset);
-                Require(glyph < glyphCount);
-                map[scalar] = glyph;
+                Require(symbolMap || glyph < glyphCount);
+                map[scalar] = glyph < glyphCount ? glyph : (ushort)0;
             }
 
             previousEnd = end;
@@ -271,11 +274,31 @@ internal sealed partial class OpenTypeFontMetrics
         return map;
     }
 
-    /// <summary>Reads sorted format-12 groups with checked Unicode and glyph ranges.</summary>
+    /// <summary>Validates the glyph array range for a format-4 segment.</summary>
+    /// <param name="cmap">The selected subtable.</param>
+    /// <param name="count">The number of segments.</param>
+    /// <param name="start">The first code point in the segment.</param>
+    /// <param name="end">The last code point in the segment.</param>
+    /// <param name="rangePosition">The byte position of the range offset.</param>
+    /// <param name="rangeOffset">The offset to the segment's glyph array, or zero.</param>
+    private static void ValidateBmpRange(ReadOnlySpan<byte> cmap, int count, int start, int end, int rangePosition, int rangeOffset)
+    {
+        if (rangeOffset == 0)
+        {
+            return;
+        }
+
+        var first = rangePosition + rangeOffset;
+        var last = first + (WordSize * (end - start));
+        Require(first >= SegmentHeaderSize + (SegmentArrayBytes * count) && last <= cmap.Length - WordSize);
+    }
+
+    /// <summary>Reads sorted format-12 groups with checked Unicode ranges.</summary>
     /// <param name="cmap">The selected subtable.</param>
     /// <param name="glyphCount">The exclusive glyph ID limit.</param>
+    /// <param name="symbolMap">Whether out-of-range mappings are filtered by individual lookups.</param>
     /// <returns>The validated mapping groups.</returns>
-    private static CharacterGroup[] ReadGroups(ReadOnlySpan<byte> cmap, ushort glyphCount)
+    private static CharacterGroup[] ReadGroups(ReadOnlySpan<byte> cmap, ushort glyphCount, bool symbolMap)
     {
         Require(cmap.Length >= GroupArrayOffset && U16(cmap, WordSize) == 0);
         var count = U32(cmap, GroupCountOffset);
@@ -288,7 +311,7 @@ internal sealed partial class OpenTypeFontMetrics
             var end = U32(cmap, record + DWordSize);
             var glyph = U32(cmap, record + TwoDWordSize);
             Require(start <= end && end <= 0x10FFFF && (i == 0 || start > groups[i - 1].End));
-            Require((ulong)glyph + end - start < glyphCount);
+            Require(symbolMap || (ulong)glyph + end - start < glyphCount);
             groups[i] = new(start, end, glyph);
         }
 
@@ -317,6 +340,40 @@ internal sealed partial class OpenTypeFontMetrics
         }
 
         throw new InvalidDataException("The SFNT font contains missing, truncated or inconsistent table data.");
+    }
+
+    /// <summary>Looks up an explicit glyph ID for a validated character code.</summary>
+    /// <param name="scalar">The Unicode code point.</param>
+    /// <returns>The glyph ID, or zero when the mapping is missing or outside the font's glyph range.</returns>
+    private ushort MapDirectCharacter(int scalar)
+    {
+        if (_bmp is not null)
+        {
+            return scalar < _bmp.Length ? _bmp[scalar] : (ushort)0;
+        }
+
+        var low = 0;
+        var high = _groups.Length - 1;
+        while (low <= high)
+        {
+            var middle = low + ((high - low) / WordSize);
+            var group = _groups[middle];
+            if ((uint)scalar < group.Start)
+            {
+                high = middle - 1;
+            }
+            else if ((uint)scalar > group.End)
+            {
+                low = middle + 1;
+            }
+            else
+            {
+                var glyph = (ulong)group.FirstGlyph + ((uint)scalar - group.Start);
+                return glyph < (uint)GlyphCount ? (ushort)glyph : (ushort)0;
+            }
+        }
+
+        return 0;
     }
 
     /// <summary>Stores a validated table byte range.</summary>

@@ -28,9 +28,6 @@ public sealed class OpenTypeFontCharacterMapTests
     /// <summary>The number of entries in the full-repertoire fixture.</summary>
     private const int FullMappingCount = 3;
 
-    /// <summary>The fixture glyphs in Unicode order.</summary>
-    private static readonly ushort[] FullGlyphs = [FullRepertoireAGlyph, 1, SecondGlyph];
-
     /// <summary>Direct mapping excludes absent and zero-valued glyphs.</summary>
     /// <param name="scalar">The requested code point.</param>
     /// <param name="expected">The expected glyph, or zero for absence.</param>
@@ -93,9 +90,18 @@ public sealed class OpenTypeFontCharacterMapTests
         await Assert.That(pairs[0]).IsEqualTo(new('A', FullRepertoireAGlyph));
         await Assert.That(pairs[1]).IsEqualTo(new(GrinningFace, 1));
         await Assert.That(pairs[2]).IsEqualTo(new(GrinningFaceNext, SecondGlyph));
-        await Assert.That(nongeneric).IsEquivalentTo(pairs);
-        await Assert.That(map.Keys).IsEquivalentTo(new[] { (int)'A', GrinningFace, GrinningFaceNext });
-        await Assert.That(map.Values).IsEquivalentTo(FullGlyphs);
+        int[] keys = [.. map.Keys];
+        ushort[] values = [.. map.Values];
+        await Assert.That(nongeneric.Count).IsEqualTo(FullMappingCount);
+        await Assert.That(keys.Length).IsEqualTo(FullMappingCount);
+        await Assert.That(values.Length).IsEqualTo(FullMappingCount);
+        for (var index = 0; index < FullMappingCount; index++)
+        {
+            var pair = pairs[index];
+            await Assert.That(nongeneric[index]).IsEqualTo(pair);
+            await Assert.That(keys[index]).IsEqualTo(pair.Key);
+            await Assert.That(values[index]).IsEqualTo(pair.Value);
+        }
     }
 
     /// <summary>WPF's pair containment deliberately checks the key and ignores the paired value.</summary>
@@ -153,6 +159,29 @@ public sealed class OpenTypeFontCharacterMapTests
         var map = new OpenTypeFontCharacterMap(metrics);
         await Assert.That(map.Count).IsEqualTo(0);
         await Assert.That(() => map.CopyTo([], 0)).ThrowsExactly<ArgumentOutOfRangeException>();
+    }
+
+    /// <summary>Format-four glyph arrays resolve nonzero aliases without giving glyph zero the segment delta.</summary>
+    /// <param name="code">The original or alternate character code.</param>
+    /// <param name="expected">The expected glyph, or zero for absence.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(0x41, 2)]
+    [Arguments(0xF041, 2)]
+    [Arguments(0x42, 0)]
+    [Arguments(0xF042, 0)]
+    [Arguments(0x100, 0)]
+    public async Task SymbolFormatFourAliasesIndexedGlyphs(int code, int expected)
+    {
+        const int encodingLowByteOffset = 7;
+        var tables = OpenTypeFontMetricsTests.CreateTables("array");
+        tables[0x636D6170][encodingLowByteOffset] = 0;
+        var metrics = OpenTypeFontMetrics.Parse(OpenTypeFontMetricsTests.CreateFont(tables));
+        var map = new OpenTypeFontCharacterMap(metrics);
+
+        await Assert.That(metrics.MapCharacter(code)).IsEqualTo((ushort)expected);
+        await Assert.That(map.TryGetValue(code, out var glyph)).IsEqualTo(expected != 0);
+        await Assert.That(glyph).IsEqualTo((ushort)expected);
     }
 
     /// <summary>Builds an independent font fixture and its character-map view.</summary>

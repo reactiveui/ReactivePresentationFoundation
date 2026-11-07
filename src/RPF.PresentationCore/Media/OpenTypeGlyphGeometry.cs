@@ -47,7 +47,7 @@ internal static partial class OpenTypeGlyphGeometry
     private const float CubicComplement = 1F - CubicThird;
 
     /// <summary>Creates geometry from one validated glyph in a standalone font.</summary>
-    /// <param name="data">The complete standalone TrueType SFNT, including horizontal metrics and Unicode cmap.</param>
+    /// <param name="data">The complete standalone TrueType SFNT, including horizontal metrics and a supported cmap.</param>
     /// <param name="glyphId">The glyph index.</param>
     /// <param name="renderingEmSize">The positive finite rendering size representable as a nonzero finite float scale.</param>
     /// <param name="limits">The raw graph budgets, also used as default aggregate expansion/storage limits.</param>

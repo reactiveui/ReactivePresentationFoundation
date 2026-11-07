@@ -21,6 +21,9 @@ internal sealed partial class OpenTypeFontMetrics
     /// <summary>The standalone SFNT header length.</summary>
     private const int SfntHeaderSize = 12;
 
+    /// <summary>The standalone SFNT signature for TrueType outlines.</summary>
+    private const uint TrueTypeSignature = 0x00010000;
+
     /// <summary>The table directory entry length.</summary>
     private const int DirectoryEntrySize = 16;
 
@@ -80,6 +83,12 @@ internal sealed partial class OpenTypeFontMetrics
 
     /// <summary>The Windows encoding platform identifier.</summary>
     private const int WindowsPlatform = 3;
+
+    /// <summary>The Windows symbol encoding identifier.</summary>
+    private const int WindowsSymbolEncoding = 0;
+
+    /// <summary>The start of the private-use range paired with byte values in a symbol map.</summary>
+    private const int SymbolAliasStart = 0xF000;
 
     /// <summary>The Windows full-repertoire encoding identifier.</summary>
     private const int WindowsFullEncoding = 10;

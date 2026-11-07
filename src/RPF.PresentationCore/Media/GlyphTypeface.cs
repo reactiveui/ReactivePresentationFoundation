@@ -10,7 +10,8 @@ namespace System.Windows.Media;
 
 /// <summary>Represents a physical font face and its glyph metrics.</summary>
 /// <remarks>
-/// The current implementation supports standalone SFNT fonts with Unicode cmap format 4 or 12.
+/// The current implementation supports standalone SFNT fonts with a Unicode cmap in format 4 or 12.
+/// Symbol-only standalone TrueType fonts support the same formats.
 /// Font collections, style simulations, additional font sources and other WPF members remain incomplete.
 /// </remarks>
 [SuppressMessage("Design", "RCS1225:Make class sealed", Justification = "WPF exposes GlyphTypeface as a nonsealed class.")]

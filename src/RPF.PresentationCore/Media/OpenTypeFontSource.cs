@@ -87,7 +87,7 @@ internal sealed class OpenTypeFontSource
     /// <exception cref="FileFormatException">The source escapes the captured XPS package.</exception>
     /// <exception cref="FileNotFoundException">The package or part is not registered.</exception>
     /// <exception cref="InvalidDataException">The input exceeds the budget or contains malformed SFNT data.</exception>
-    /// <exception cref="NotSupportedException">The scheme, container or Unicode cmap is unsupported.</exception>
+    /// <exception cref="NotSupportedException">The scheme, container or cmap is unsupported.</exception>
     internal OpenTypeFontData Load()
     {
         ValidateOrigin();
