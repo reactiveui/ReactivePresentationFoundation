@@ -757,6 +757,9 @@ public partial class DependencyObject
         /// <summary>Gets or sets the separately admitted generic mutation.</summary>
         internal EffectiveValueCandidate? Candidate { get; set; }
 
+        /// <summary>Gets or sets the lexical framework current-write tracker.</summary>
+        internal TrackedCurrentWrite? TrackedCurrentWrite { get; set; }
+
         /// <summary>Gets or sets the explicit framework capability, never inferred by public mutation or initialization.</summary>
         internal FrameworkCoercionAdmission? FrameworkCoercion { get; set; }
 
@@ -847,6 +850,7 @@ public partial class DependencyObject
             Property = null;
             Previous = null;
             PublishedReference = null;
+            TrackedCurrentWrite = null;
             FrameworkCoercion = null;
             AnimationIdentity = null;
             AnimationOutput = null;

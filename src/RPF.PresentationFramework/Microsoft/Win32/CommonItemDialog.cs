@@ -9,7 +9,7 @@ public abstract class CommonItemDialog : CommonDialog
 {
     /// <summary>Tracks nested Unix item dialogs using each managed owner.</summary>
     [ThreadStatic]
-    private static Dictionary<Window, int> _ownerScopes;
+    private static Dictionary<Window, OwnerModalScope> _ownerScopes;
 
     /// <summary>Initializes a new instance of the <see cref="CommonItemDialog"/> class.</summary>
     private protected CommonItemDialog() => Initialize();
@@ -92,30 +92,58 @@ public abstract class CommonItemDialog : CommonDialog
         }
 
         _ownerScopes ??= [];
-        _ = _ownerScopes.TryGetValue(owner, out var count);
-        _ownerScopes[owner] = count + 1;
+        _ = _ownerScopes.TryGetValue(owner, out var parent);
         var enabled = owner.IsEnabled;
+        var write = new DependencyObject.TrackedCurrentWrite(owner, UIElement.IsEnabledProperty);
+        var parentOwned = parent is not null && owner.OwnsTrackedCurrentValue(UIElement.IsEnabledProperty, parent.Write);
+        var scope = new OwnerModalScope(parent, write, parentOwned);
+        _ownerScopes[owner] = scope;
         try
         {
-            owner.SetCurrentValue(UIElement.IsEnabledProperty, false);
+            owner.SetTrackedCurrentValue(UIElement.IsEnabledProperty, false, write);
             return runDialog();
         }
         finally
         {
-            try
+            if (parent is null)
             {
-                owner.SetCurrentValue(UIElement.IsEnabledProperty, enabled);
+                _ = _ownerScopes.Remove(owner);
             }
-            finally
+            else
             {
-                var remaining = _ownerScopes[owner] - 1;
-                if (remaining != 0)
+                _ownerScopes[owner] = parent;
+            }
+
+            RestoreOwnerCurrentValue(owner, enabled, scope);
+        }
+    }
+
+    /// <summary>Restores only the fallback's still-owned value and refreshes only its own restoration.</summary>
+    /// <param name="owner">The managed owner.</param>
+    /// <param name="enabled">The original enabled value.</param>
+    /// <param name="scope">The temporary current write and enclosing scope.</param>
+    private static void RestoreOwnerCurrentValue(Window owner, bool enabled, OwnerModalScope scope)
+    {
+        if (!owner.OwnsTrackedCurrentValue(UIElement.IsEnabledProperty, scope.Write))
+        {
+            return;
+        }
+
+        var restoration = new DependencyObject.TrackedCurrentWrite(owner, UIElement.IsEnabledProperty);
+        try
+        {
+            owner.SetTrackedCurrentValue(UIElement.IsEnabledProperty, enabled, restoration);
+        }
+        finally
+        {
+            if (owner.OwnsTrackedCurrentValue(UIElement.IsEnabledProperty, restoration))
+            {
+                if (scope.Parent is not null && scope.ParentOwned)
                 {
-                    _ownerScopes[owner] = remaining;
+                    scope.Parent.Write = restoration;
                 }
-                else
+                else if (scope.Parent is null && !_ownerScopes.ContainsKey(owner))
                 {
-                    _ = _ownerScopes.Remove(owner);
                     System.Windows.Data.BindingOperations.GetBindingExpressionBase(owner, UIElement.IsEnabledProperty)?.UpdateTarget();
                 }
             }
@@ -136,6 +164,22 @@ public abstract class CommonItemDialog : CommonDialog
         Title = null;
         ValidateNames = true;
         CustomPlaces = [];
+    }
+
+    /// <summary>Tracks nested fallback ownership for one managed owner.</summary>
+    /// <param name="parent">The enclosing scope, if any.</param>
+    /// <param name="write">The temporary current write.</param>
+    /// <param name="parentOwned">Whether the parent owned the value before this scope.</param>
+    private sealed class OwnerModalScope(OwnerModalScope parent, DependencyObject.TrackedCurrentWrite write, bool parentOwned)
+    {
+        /// <summary>Gets the enclosing scope.</summary>
+        internal OwnerModalScope Parent { get; } = parent;
+
+        /// <summary>Gets or sets the currently owned write.</summary>
+        internal DependencyObject.TrackedCurrentWrite Write { get; set; } = write;
+
+        /// <summary>Gets whether the parent owned the previous value.</summary>
+        internal bool ParentOwned { get; } = parentOwned;
     }
 }
 #nullable restore annotations

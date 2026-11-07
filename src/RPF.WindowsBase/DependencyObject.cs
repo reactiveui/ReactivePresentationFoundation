@@ -176,7 +176,17 @@ public partial class DependencyObject : DispatcherObject
     public void SetCurrentValue(DependencyProperty dp, object value)
 #nullable restore annotations
     {
-        SetCurrentValueCore(dp, value);
+        var previous = _activeTrackedCurrentWrite;
+        _activeTrackedCurrentWrite = _pendingTrackedCurrentWrite;
+        _pendingTrackedCurrentWrite = null;
+        try
+        {
+            SetCurrentValueCore(dp, value);
+        }
+        finally
+        {
+            _activeTrackedCurrentWrite = previous;
+        }
     }
 
     /// <summary>Performs the clear value operation.</summary>
@@ -724,6 +734,7 @@ public partial class DependencyObject : DispatcherObject
     protected virtual void SetCurrentValueCore(DependencyProperty dp, object value)
 #nullable restore annotations
     {
+        var tracked = ClaimTrackedCurrentWrite(dp);
         if (ReferenceEquals(value, DependencyProperty.UnsetValue))
         {
             VerifyAccess();
@@ -744,7 +755,7 @@ public partial class DependencyObject : DispatcherObject
             throw new ArgumentException(InvalidValueMessage);
         }
 
-        SetAdmittedValue(dp, value, true, validate: true);
+        SetAdmittedValue(dp, value, true, validate: true, admission: (null, tracked));
     }
 
     /// <summary>Clears an ordinary local value through the optional RPF extension hook.</summary>

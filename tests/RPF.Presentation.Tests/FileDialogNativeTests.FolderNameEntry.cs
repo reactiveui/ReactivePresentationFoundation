@@ -30,6 +30,7 @@ public sealed partial class FileDialogNativeTests
             var trailingLink = VerifyTrailingFolderLink(root.FullName);
             var ancestorLink = VerifyAncestorFolderLink(root.FullName);
             var parentLink = VerifyParentAfterFolderLink(root.FullName);
+            var ownerWrite = VerifyOwnerWriteDuringFolderAcceptance(root.FullName);
             await names;
             await multipleNames;
             await delayed;
@@ -38,11 +39,55 @@ public sealed partial class FileDialogNativeTests
             await trailingLink;
             await ancestorLink;
             await parentLink;
+            await ownerWrite;
         }
         finally
         {
             root.Delete(recursive: true);
         }
+    }
+
+    /// <summary>An explicit owner write in FolderOk survives the fallback owner scope.</summary>
+    /// <param name="directory">The existing folder to accept.</param>
+    /// <returns>The assertion task.</returns>
+    private static async Task VerifyOwnerWriteDuringFolderAcceptance(string directory)
+    {
+        bool? result = null;
+        var callback = false;
+        var beforeWrite = true;
+        var finalEnabled = true;
+        FileDialogOwnerTests.WithApplicationOwner(owner =>
+        {
+            var dialog = new OpenFolderDialog { InitialDirectory = directory, FolderName = directory, AddToRecent = false };
+            dialog.FolderOk += (_, _) =>
+            {
+                callback = true;
+                beforeWrite = owner.IsEnabled;
+                owner.IsEnabled = false;
+            };
+            result = Drive(() => dialog.ShowDialog(owner), (window, message, tick) => SelectOwnedFolderWhenReady(window, message, tick, directory));
+            finalEnabled = owner.IsEnabled;
+        });
+
+        await Assert.That(result).IsTrue();
+        await Assert.That(callback).IsTrue();
+        await Assert.That(beforeWrite).IsFalse();
+        await Assert.That(finalEnabled).IsFalse();
+    }
+
+    /// <summary>Accepts an owned folder chooser only when its target is loaded.</summary>
+    /// <param name="window">The native chooser.</param>
+    /// <param name="message">Whether this is a validation message.</param>
+    /// <param name="tick">The automation timer tick.</param>
+    /// <param name="directory">The expected target folder.</param>
+    private static void SelectOwnedFolderWhenReady(nint window, bool message, int tick, string directory)
+    {
+        if (message || tick < SelectionTick || CurrentFolder(window) != directory)
+        {
+            return;
+        }
+
+        ClickFolderSelect(window);
     }
 
     /// <summary>Checks parent traversal through a link in the real GTK folder-name entry.</summary>

@@ -2,6 +2,10 @@
 
 This opt-in TUnit executable exercises `OpenFolderDialog.ShowDialog` with a real GTK 3 chooser on a Linux display. It requires Native AOT, selects an existing folder through GTK, vetoes the first `FolderOk`, and checks the accepted result and both callback observations. Use fresh separate XDG directories for each run, before GTK or GLib has initialized:
 
+A clean Fedora source archive of `36852b7cd`, published with SDK 11.0.100-rc.3 and .NET 10.0.14 Native AOT,
+failed with 359 emitted trim and AOT analysis-error lines, including 279 `IL3050` and 30 `IL2111` lines. No executable
+was produced. This is a baseline for that exact revision and configuration, not evidence of full dialog AOT support.
+
 On the Fedora integrated source snapshot based on `98e62a882`, with the later schema generator changes overlaid and both
 `RPF.XamlSchemaDynamicCodeFallbackEnabled` and `RPF.XamlSchemaReflectionFallbackEnabled` set to false at publish time,
 three strict publishes failed: the baseline emitted 352 analysis-error lines; additionally disabling

@@ -22,6 +22,9 @@ The GTK recent-launch test is opt-in: run the published fixture under an isolate
 
 The native launch characterization also checks the literal-URI alternative with a file supplied to GIO: both the stored URI and the supplied file reach the application as separate arguments. It therefore does not establish a general replacement for the bookmark placeholder.
 
+The launch capture distinguishes zero arguments from an explicitly empty argument. A deferred URI placeholder yields no
+argument when the launcher supplies no file; when it supplies the file, the tested GIO path passes its decoded local path.
+
 The fixture also covers conservative Linux launch-prefix parsing and nonblocking preparation, including retries, a blocked reader, relative managed-entry operands and reading the running Native AOT process identity. It checks bookmark-safe argument and application-name validation, plus a quoted fallback through GTK/GIO. With the GTK launch test enabled under Xvfb, the strict Linux Native AOT executable passed 103 tests with four skips.
 
 The GTK acceptance-probe subset passed all 12 tests in a strict Linux Native AOT publish after adding checks for cancellation between typed paths, parent lookups and link lookups. A filesystem call already in progress remains non-interruptible.

@@ -112,7 +112,10 @@ public sealed partial class GtkRecentLaunchTests
             _output = Path.Combine(_root, "arguments");
             var output = ShellQuote(_output);
             var temporaryOutput = ShellQuote($"{_output}.tmp");
-            File.WriteAllText(ScriptPath, $"#!/bin/sh\nprintf '%s\\0' \"$@\" > {temporaryOutput}\nmv {temporaryOutput} {output}\n", new UTF8Encoding(false));
+            var script = $"#!/bin/sh\n: > {temporaryOutput}\n" +
+                $"for argument do printf '%s\\0' \"$argument\" >> {temporaryOutput}; done\n" +
+                $"mv {temporaryOutput} {output}\n";
+            File.WriteAllText(ScriptPath, script, new UTF8Encoding(false));
             File.SetUnixFileMode(ScriptPath, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
         }
 
@@ -121,6 +124,28 @@ public sealed partial class GtkRecentLaunchTests
 
         /// <inheritdoc/>
         public void Dispose() => Directory.Delete(_root, recursive: true);
+
+        /// <summary>Captures an argument vector directly, without GTK or GIO expansion.</summary>
+        /// <param name="arguments">The arguments to pass to the capture script.</param>
+        /// <returns>The arguments observed by the script.</returns>
+        internal string[] CaptureDirectly(params string[] arguments)
+        {
+            File.Delete(_output);
+            var start = new ProcessStartInfo(ScriptPath) { UseShellExecute = false };
+            foreach (var argument in arguments)
+            {
+                start.ArgumentList.Add(argument);
+            }
+
+            using var process = Process.Start(start) ?? throw new InvalidOperationException("Could not start the capture script.");
+            process.WaitForExit();
+            if (process.ExitCode != 0)
+            {
+                throw new InvalidOperationException("The capture script failed.");
+            }
+
+            return ReadArguments();
+        }
 
         /// <summary>Registers and launches the supplied command through GTK and GIO.</summary>
         /// <param name="command">The exact application command to store in the bookmark.</param>

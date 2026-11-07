@@ -6,6 +6,22 @@ namespace System.Windows;
 /// <summary>Separates admitted mutation preparation from accepted effective ownership.</summary>
 public partial class DependencyObject
 {
+    /// <summary>Determines whether a recomputation retains the current write.</summary>
+    /// <param name="recoerce">Whether the value is recoerced.</param>
+    /// <param name="invalidate">Whether the input is invalidated.</param>
+    /// <returns>Whether the tracked identity should be retained.</returns>
+    private static bool PreservesTrackedWrite(bool recoerce, bool invalidate) => recoerce && !invalidate;
+
+    /// <summary>Retains a tracked identity only for a passive recomputation.</summary>
+    /// <param name="property">The property being accepted.</param>
+    /// <param name="storage">The accepted value storage.</param>
+    /// <param name="candidate">The candidate value.</param>
+    /// <param name="phase">The publication phase.</param>
+    /// <returns>The identity to retain, if any.</returns>
+    private static object? GetTrackedWriteIdentity(DependencyProperty property, CurrentValueStorage storage, EffectiveValueCandidate candidate, ValuePublicationPhase phase) =>
+        phase.TrackedCurrentWrite?.Identity ??
+        (candidate.PreservesTrackedCurrent ? storage.AcceptedEntries.GetValueOrDefault(property)?.CurrentWriteIdentity : null);
+
     /// <summary>Creates immutable accepted composition before replacing its predecessor.</summary>
     /// <param name="candidate">The admitted prepared candidate.</param>
     /// <param name="value">The prepared effective value.</param>
@@ -174,7 +190,7 @@ public partial class DependencyObject
     /// <param name="recoerce">Whether an accepted physical reference supplies the base.</param>
     /// <param name="validate">Whether this admitted current proposal still needs validation.</param>
     /// <param name="invalidate">Whether refresh consumes the previously selected current input.</param>
-    /// <param name="admittedPhase">The optional explicitly admitted framework operation.</param>
+    /// <param name="admission">The optional framework phase and lexical current-write tracker.</param>
     private void SetAdmittedValue(
         DependencyProperty property,
         object? value,
@@ -182,12 +198,14 @@ public partial class DependencyObject
         bool recoerce = false,
         bool validate = false,
         bool invalidate = false,
-        ValuePublicationPhase? admittedPhase = null)
+        (ValuePublicationPhase? Phase, TrackedCurrentWrite? Tracker) admission = default)
     {
+        var (admittedPhase, trackedCurrentWrite) = admission;
         CaptureDetachedInheritedChildBoundary(property);
         var prepared = PrepareExpressionInvalidation(property, invalidate, out var invalidatedExpression);
         using var ownedPhase = BeginOwnedValuePublication(property, admittedPhase);
         var phase = admittedPhase ?? ownedPhase!;
+        phase.TrackedCurrentWrite = trackedCurrentWrite;
         if (!CanUseAdmittedPublication(property, admittedPhase))
         {
             return;
@@ -253,6 +271,7 @@ public partial class DependencyObject
             InvalidatesCurrent = invalidate,
             Source = CaptureCurrentValueSource(),
             HasCurrentInput = validate,
+            PreservesTrackedCurrent = PreservesTrackedWrite(recoerce, invalidate),
             PreparedExpression = prepared.HasValue ? expression : null,
         };
         phase.Candidate = candidate;
@@ -426,7 +445,10 @@ public partial class DependencyObject
             candidate.RawBase,
             candidate.HasCurrent ? candidate.CurrentInput : null,
             candidate.HasCurrent,
-            value);
+            value)
+        {
+            CurrentWriteIdentity = GetTrackedWriteIdentity(property, storage, candidate, phase),
+        };
         var replacement = ComposeEffectiveEntry(candidate, value, entry);
         AcceptCandidateRawSource(property, storage, candidate);
         AcceptCandidatePreparedExpression(property, candidate);
@@ -1099,6 +1121,9 @@ public partial class DependencyObject
         /// <summary>Gets or sets whether an actual current assignment participates above animation.</summary>
         internal bool HasCurrentInput { get; set; }
 
+        /// <summary>Gets or sets whether passive recoercion retains current-write ownership.</summary>
+        internal bool PreservesTrackedCurrent { get; set; }
+
         /// <summary>Gets or sets whether an accepted animation slot supplies the unmodified input.</summary>
         internal bool UsesAnimationOutput { get; set; }
 
@@ -1168,5 +1193,9 @@ public partial class DependencyObject
         object? Current,
         bool HasCurrent,
         object? Effective,
-        bool IsPendingDefault = false);
+        bool IsPendingDefault = false)
+    {
+        /// <summary>Gets the framework write owning the retained current input, if any.</summary>
+        internal object? CurrentWriteIdentity { get; init; }
+    }
 }
