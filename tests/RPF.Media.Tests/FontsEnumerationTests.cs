@@ -339,6 +339,9 @@ public sealed class FontsEnumerationTests
     [Test]
     [Arguments(0)]
     [Arguments(2)]
+    [Arguments(3)]
+    [Arguments(4)]
+    [Arguments(5)]
     public async Task EnumeratesLocalizedWindowsLegacyEncodings(int encoding)
     {
         var bytes = ControlledTrueTypeFont.CreateFamilyNames(

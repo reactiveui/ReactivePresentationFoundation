@@ -1,5 +1,8 @@
 # Folder-link Native AOT validation
 
+The linked separator tests cover equivalent folder notifications, child and multiselection recognition, name formatting,
+filesystem roots and Unix symbolic-link selection with repeated trailing separators. They do not exercise native AppKit.
+
 The linked folder-history tests cover cached external observations, storage outages, failed writes, cancelled reads,
 and both completion orders for overlapping reads and local writes. Overlapping reads leave the existing fallback
 unchanged because their storage sample order is unknown. Native macOS dialog persistence remains unverified.

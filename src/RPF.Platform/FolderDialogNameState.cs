@@ -250,8 +250,8 @@ internal sealed class FolderDialogNameState
     /// <param name="second">The second path.</param>
     /// <returns>Whether the paths are equal.</returns>
     private static bool SamePath(string? first, string? second) => string.Equals(
-        first is null ? null : Path.TrimEndingDirectorySeparator(first),
-        second is null ? null : Path.TrimEndingDirectorySeparator(second),
+        first is null ? null : FolderDialogNameSyntax.TrimTrailingSeparators(first),
+        second is null ? null : FolderDialogNameSyntax.TrimTrailingSeparators(second),
         OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal);
 
     /// <summary>Checks that a nonempty selection consists of direct children of the current folder.</summary>
@@ -268,7 +268,7 @@ internal sealed class FolderDialogNameState
         foreach (var path in selected)
         {
             UnixFileSystemPath.Validate(path);
-            if (string.IsNullOrEmpty(path) || !SamePath(Path.GetDirectoryName(Path.TrimEndingDirectorySeparator(path)), folder))
+            if (string.IsNullOrEmpty(path) || !SamePath(Path.GetDirectoryName(FolderDialogNameSyntax.TrimTrailingSeparators(path)), folder))
             {
                 return false;
             }
@@ -287,7 +287,7 @@ internal sealed class FolderDialogNameState
             return string.Empty;
         }
 
-        var trimmed = Path.TrimEndingDirectorySeparator(path);
+        var trimmed = FolderDialogNameSyntax.TrimTrailingSeparators(path);
         var name = Path.GetFileName(trimmed);
         return name.Length == 0 ? path : name;
     }
@@ -375,7 +375,7 @@ internal sealed class FolderDialogNameState
             {
                 hasFolder = true;
             }
-            else if (!string.IsNullOrEmpty(path) && SamePath(Path.GetDirectoryName(Path.TrimEndingDirectorySeparator(path)), folder))
+            else if (!string.IsNullOrEmpty(path) && SamePath(Path.GetDirectoryName(FolderDialogNameSyntax.TrimTrailingSeparators(path)), folder))
             {
                 hasChild = true;
             }
