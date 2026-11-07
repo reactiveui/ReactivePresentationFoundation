@@ -384,6 +384,56 @@ public sealed class GlyphTypefaceCffValidationTests
         await Assert.That(aboveLimit.LeftSideBearings[ControlGlyph]).IsEqualTo(ControlBearing);
     }
 
+    /// <summary>Even discarded operands count toward the instruction limit for alternating curves.</summary>
+    /// <param name="operation">The alternating curve opcode in hexadecimal.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments("1E")]
+    [Arguments("1F")]
+    public async Task AlternatingCurveDiscardedOperandsConsumeGlyphInstructionBudget(string operation)
+    {
+        const int tokenBudget = 65_536;
+        const int fixedTokens = 12; // Width, move, six operands, curve and endchar.
+        const double advance = 0.46;
+        var move = Convert.FromHexString("C7A9B315");
+        var padding = RepeatBytes(Convert.FromHexString("0C00"), tokenBudget - fixedTokens);
+        var curve = Convert.FromHexString($"959697989C78{operation}0E");
+        var curveWithThirdDiscardedOperand = Convert.FromHexString($"959697989C78A0{operation}0E");
+        var atLimit = GlyphTypefaceCffContractTests.CreateFace(CreateCff([.. move, .. padding, .. curve], GlyphTypefaceCffContractTests.Widths()));
+        var aboveLimit = GlyphTypefaceCffContractTests.CreateFace(CreateCff([.. move, .. padding, .. curveWithThirdDiscardedOperand], GlyphTypefaceCffContractTests.Widths()));
+
+        await Assert.That(atLimit.AdvanceWidths[FaultyGlyph]).IsEqualTo(advance);
+        await Assert.That(atLimit.GetGlyphOutline(FaultyGlyph, UnitsPerEm, 0).IsEmpty()).IsFalse();
+        await Assert.That(() => aboveLimit.AdvanceWidths[FaultyGlyph]).ThrowsExactly<InvalidDataException>();
+        await Assert.That(() => aboveLimit.GetGlyphOutline(FaultyGlyph, UnitsPerEm, 0)).ThrowsExactly<InvalidDataException>();
+        await Assert.That(aboveLimit.LeftSideBearings[ControlGlyph]).IsEqualTo(ControlBearing);
+    }
+
+    /// <summary>Each complete alternating cubic counts as one segment while the remainder adds none.</summary>
+    /// <param name="operation">The alternating curve opcode in hexadecimal.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments("1E")]
+    [Arguments("1F")]
+    public async Task AlternatingCurveCountsEachCubicTowardGlyphSegmentBudget(string operation)
+    {
+        const int segmentBudget = 16_384;
+        const int curvesAtLimit = 2;
+        const double advance = 0.5;
+        var move = Convert.FromHexString("A9B315");
+        var lines = RepeatBytes(Convert.FromHexString("8B8B05"), segmentBudget - curvesAtLimit);
+        var twoCurves = Convert.FromHexString($"95969798959697989C78{operation}0E");
+        var threeCurves = Convert.FromHexString($"959697989596979895969798{operation}0E");
+        var atLimit = GlyphTypefaceCffContractTests.CreateFace(CreateCff([.. move, .. lines, .. twoCurves], GlyphTypefaceCffContractTests.Widths()));
+        var aboveLimit = GlyphTypefaceCffContractTests.CreateFace(CreateCff([.. move, .. lines, .. threeCurves], GlyphTypefaceCffContractTests.Widths()));
+
+        await Assert.That(atLimit.AdvanceWidths[FaultyGlyph]).IsEqualTo(advance);
+        await Assert.That(atLimit.GetGlyphOutline(FaultyGlyph, UnitsPerEm, 0).IsEmpty()).IsFalse();
+        await Assert.That(() => aboveLimit.AdvanceWidths[FaultyGlyph]).ThrowsExactly<InvalidDataException>();
+        await Assert.That(() => aboveLimit.GetGlyphOutline(FaultyGlyph, UnitsPerEm, 0)).ThrowsExactly<InvalidDataException>();
+        await Assert.That(aboveLimit.LeftSideBearings[ControlGlyph]).IsEqualTo(ControlBearing);
+    }
+
     /// <summary>Unsupported Top DICT features fail when first requesting CFF metrics or outlines.</summary>
     /// <param name="hex">The unsupported CFF DICT operator and operands.</param>
     /// <returns>The asynchronous assertions.</returns>

@@ -1044,8 +1044,13 @@ internal sealed partial class OpenTypeCffFont
         /// <param name="horizontal">Whether the first curve begins on the x axis.</param>
         private void DrawAlternatingCurves(scoped ReadOnlySpan<double> args, bool horizontal)
         {
+            RequireGlyphData(args.Length >= CompactCubicOperands, "Invalid CFF alternating curve operands.");
+
+            // Width selection by a stem lets these opcodes start a contour at the origin.
+            _hasContourStart |= _readWidth;
+
+            // WPF consumes one final cross-axis delta or ignores a larger remainder.
             var extra = args.Length % CompactCubicOperands;
-            Require(args.Length >= CompactCubicOperands && extra <= 1, "Invalid CFF alternating curve operands.");
             var end = args.Length - extra;
             for (var i = 0; i < end; i += CompactCubicOperands)
             {
