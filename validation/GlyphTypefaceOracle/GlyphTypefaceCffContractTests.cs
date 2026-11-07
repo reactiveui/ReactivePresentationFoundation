@@ -40,6 +40,21 @@ public sealed class GlyphTypefaceCffContractTests
     /// <summary>The width delta that exercises half-up rounding.</summary>
     private const double HalfWidthDelta = 42.5;
 
+    /// <summary>The number of ticks in one signed Type 2 16.16 design unit.</summary>
+    private const int FixedOne = 65_536;
+
+    /// <summary>The Type 2 escape prefix.</summary>
+    private const byte Type2Escape = 12;
+
+    /// <summary>The escaped Type 2 division opcode.</summary>
+    private const byte Divide = 12;
+
+    /// <summary>The escaped Type 2 multiplication opcode.</summary>
+    private const byte Multiply = 24;
+
+    /// <summary>The escaped Type 2 square-root opcode.</summary>
+    private const byte SquareRoot = 26;
+
     /// <summary>The first distinct fractional value in the Type 2 stack fixtures.</summary>
     private const double StackFirst = 11.25;
 
@@ -558,6 +573,137 @@ public sealed class GlyphTypefaceCffContractTests
         await AssertSameDrawnOutline(actual, expected);
     }
 
+    /// <summary>Checks the exact signed 16.16 result before the outline renderer rounds coordinates.</summary>
+    /// <param name="operation">The escaped Type 2 binary arithmetic operator.</param>
+    /// <param name="left">The left operand in raw 16.16 ticks.</param>
+    /// <param name="right">The right operand in raw 16.16 ticks.</param>
+    /// <param name="expected">The native result in raw 16.16 ticks.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(Multiply, 1, 32_767, 0)]
+    [Arguments(Multiply, 1, 32_768, 1)]
+    [Arguments(Multiply, -1, 32_768, -1)]
+    [Arguments(Multiply, -1, -32_768, 1)]
+    [Arguments(Multiply, int.MinValue, 1, -32_768)]
+    [Arguments(Multiply, int.MinValue, 0, 0)]
+    [Arguments(Multiply, int.MinValue, FixedOne, int.MinValue)]
+    [Arguments(Multiply, int.MinValue, -FixedOne, int.MaxValue)]
+    [Arguments(Multiply, int.MaxValue, -FixedOne, -int.MaxValue)]
+    [Arguments(Multiply, int.MinValue, int.MinValue, int.MaxValue)]
+    [Arguments(Multiply, int.MaxValue, -2 * FixedOne, int.MinValue)]
+    [Arguments(Divide, 1, (2 * FixedOne) + 1, 0)]
+    [Arguments(Divide, 1, 2 * FixedOne, 1)]
+    [Arguments(Divide, -1, 2 * FixedOne, -1)]
+    [Arguments(Divide, 1, -2 * FixedOne, -1)]
+    [Arguments(Divide, -1, -2 * FixedOne, 1)]
+    [Arguments(Divide, FixedOne, 3 * FixedOne, 21_845)]
+    [Arguments(Divide, 2 * FixedOne, 3 * FixedOne, 43_691)]
+    [Arguments(Divide, 1, int.MinValue, 0)]
+    [Arguments(Divide, int.MinValue, int.MinValue, FixedOne)]
+    [Arguments(Divide, int.MinValue, FixedOne, int.MinValue)]
+    [Arguments(Divide, int.MinValue, -FixedOne, int.MaxValue)]
+    [Arguments(Divide, int.MaxValue, -FixedOne, -int.MaxValue)]
+    [Arguments(Divide, int.MinValue, 1, int.MinValue)]
+    [Arguments(Divide, int.MaxValue, 1, int.MaxValue)]
+    [Arguments(Divide, -FixedOne, 0, int.MinValue)]
+    [Arguments(Divide, FixedOne, 0, int.MaxValue)]
+    [Arguments(Divide, 0, 0, int.MaxValue)]
+    public Task Type2BinaryArithmeticRoundsAndSaturates(int operation, int left, int right, int expected) =>
+        AssertFixedArithmetic([.. EncodeFixedTicks(left), .. EncodeFixedTicks(right), Type2Escape, (byte)operation], expected);
+
+    /// <summary>Checks WPF square-root rounding and the zero result for nonpositive inputs.</summary>
+    /// <param name="operand">The operand in raw 16.16 ticks.</param>
+    /// <param name="expected">The native result in raw 16.16 ticks.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(int.MinValue, 0)]
+    [Arguments(-1, 0)]
+    [Arguments(0, 0)]
+    [Arguments(1, 256)]
+    [Arguments(448, 5_419)] // The native result rounds up although the fraction is below 0.5.
+    [Arguments(2 * FixedOne, 92_682)]
+    [Arguments(1_246_946_033, 9_039_904)] // The square root rounds to the native threshold in double precision.
+    [Arguments(int.MaxValue, 11_863_283)]
+    public Task Type2SquareRootUsesNativeRounding(int operand, int expected) =>
+        AssertFixedArithmetic([.. EncodeFixedTicks(operand), Type2Escape, SquareRoot], expected);
+
+    /// <summary>Computes an explicit fractional width across nested local and global subroutines.</summary>
+    /// <param name="operation">The escaped Type 2 arithmetic operator.</param>
+    /// <param name="collection">Whether to select the CFF face from a TTC.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(Multiply, false)]
+    [Arguments(Multiply, true)]
+    [Arguments(Divide, false)]
+    [Arguments(Divide, true)]
+    [Arguments(SquareRoot, false)]
+    [Arguments(SquareRoot, true)]
+    public async Task Type2ArithmeticSuppliesWidthThroughNestedSubroutines(int operation, bool collection)
+    {
+        const byte callLocal = 10;
+        const byte callGlobal = 29;
+        const byte returnOperator = 11;
+        const byte firstSubroutine = 32;
+        const int binaryFactor = 2;
+        const double width = 156.5;
+        const int roundedWidth = 157;
+        const int startX = 30;
+        const int startY = 40;
+        const int side = 100;
+        var first = operation switch
+        {
+            Multiply => width / binaryFactor,
+            Divide => width * binaryFactor,
+            _ => width * width,
+        };
+        byte[] second = operation == SquareRoot ? [] : [Zero + binaryFactor];
+        byte[] program =
+        [
+            .. CffFixed(first), firstSubroutine, callLocal,
+            Zero + startX, Zero + startY, RelativeMove,
+            EncodedHundred, Zero, Zero, EncodedHundred, RelativeLine, EndChar,
+        ];
+        var font = CreateCff(
+            program,
+            localSubroutines: [[firstSubroutine, callGlobal, returnOperator]],
+            globalSubroutines: [[.. second, Type2Escape, (byte)operation, returnOperator]]);
+        var face = collection ? CreateFace(WrapCffInCollection(font), "1") : CreateFace(font);
+
+        await AssertOutlineStart(face, new(startX, -startY));
+        await Assert.That(face.GetGlyphOutline(TestGlyph, UnitsPerEm, 0).Bounds).IsEqualTo(new(startX, -startY - side, side, side));
+        await Assert.That(face.AdvanceWidths[TestGlyph]).IsEqualTo((double)roundedWidth / UnitsPerEm);
+        await Assert.That(face.LeftSideBearings[TestGlyph]).IsEqualTo((double)startX / UnitsPerEm);
+        await Assert.That(face.RightSideBearings[TestGlyph]).IsEqualTo((double)(roundedWidth - startX - side) / UnitsPerEm);
+    }
+
+    /// <summary>Checks that arithmetic replaces its operands at the 48-entry stack limit.</summary>
+    /// <param name="operation">The escaped Type 2 arithmetic operator.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(Multiply)]
+    [Arguments(Divide)]
+    [Arguments(SquareRoot)]
+    public async Task Type2ArithmeticAcceptsFullOperandStack(int operation)
+    {
+        const int operandLimit = 48;
+        const int result = 30;
+        const int binaryArity = 2;
+        const int binaryFactor = 2;
+        byte[] operands = operation switch
+        {
+            Multiply => [Zero + (result / binaryFactor), Zero + binaryFactor],
+            Divide => [Zero + (result * binaryFactor), Zero + binaryFactor],
+            _ => CffFixed(result * result),
+        };
+        var arity = operation == SquareRoot ? 1 : binaryArity;
+        var prefix = Enumerable.Repeat((byte)Zero, operandLimit - arity);
+        byte[] suffix = operation == SquareRoot ? [] : [Zero];
+        var actual = CreateFace(CreateCff(LinesAfterMove([.. prefix, .. operands, Type2Escape, (byte)operation, .. suffix])));
+        var expected = CreateFace(CreateCff(LinesAfterMove([.. prefix, Zero + result, .. suffix])));
+
+        await AssertSameDrawnOutline(actual, expected);
+    }
+
     /// <summary>Escaped operators can use operands across subroutine boundaries and select a subroutine.</summary>
     /// <param name="callOperator">The Type 2 local or global subroutine operator.</param>
     /// <param name="moveOperands">The Type 2 program before rmoveto.</param>
@@ -744,6 +890,26 @@ public sealed class GlyphTypefaceCffContractTests
         const int startX = 30;
         const int startY = 40;
         return [Zero + startX, Zero + startY, RelativeMove, .. lineOperands, RelativeLine, EndChar];
+    }
+
+    /// <summary>Encodes an operand in raw 16.16 ticks.</summary>
+    /// <param name="ticks">The signed number of ticks.</param>
+    /// <returns>The encoded Type 2 operand.</returns>
+    private static byte[] EncodeFixedTicks(int ticks) => ticks == 0 ? [Zero] : CffFixed((double)ticks / FixedOne);
+
+    /// <summary>Uses Type 2 eq to expose an exact arithmetic result as a one-unit outline change.</summary>
+    /// <param name="arithmetic">The program that leaves the arithmetic result on the stack.</param>
+    /// <param name="expected">The expected result in raw 16.16 ticks.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    private static async Task AssertFixedArithmetic(byte[] arithmetic, int expected)
+    {
+        const byte equal = 15;
+        const byte one = Zero + 1;
+        byte[] secondLine = [Zero, EncodedHundred];
+        var actual = CreateFace(CreateCff(LinesAfterMove([one, .. arithmetic, .. EncodeFixedTicks(expected), Type2Escape, equal, .. secondLine])));
+        var explicitResult = CreateFace(CreateCff(LinesAfterMove([one, one, .. secondLine])));
+
+        await AssertSameDrawnOutline(actual, explicitResult);
     }
 
     /// <summary>Compares a visible outline to the same drawing with explicitly supplied operands.</summary>

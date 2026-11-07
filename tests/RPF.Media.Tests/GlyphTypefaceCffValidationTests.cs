@@ -93,6 +93,11 @@ public sealed class GlyphTypefaceCffValidationTests
     [Arguments("8B0C0A0E")] // add with only one operand.
     [Arguments("8B0C0B0E")] // sub with only one operand.
     [Arguments("0C0E0E")] // neg without an operand.
+    [Arguments("0C0C0E")] // div without operands.
+    [Arguments("8C0C0C0E")] // div with only one operand.
+    [Arguments("0C180E")] // mul without operands.
+    [Arguments("8C0C180E")] // mul with only one operand.
+    [Arguments("0C1A0E")] // sqrt without an operand.
     [Arguments("0C120E")] // drop without an operand.
     [Arguments("0C1B0E")] // dup without an operand.
     [Arguments("8B0C1C0E")] // exch with only one operand.

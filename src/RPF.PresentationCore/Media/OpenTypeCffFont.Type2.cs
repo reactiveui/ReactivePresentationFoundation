@@ -112,6 +112,9 @@ internal sealed partial class OpenTypeCffFont
         /// <summary>The sub opcode.</summary>
         Subtract = 11,
 
+        /// <summary>The div opcode.</summary>
+        Divide = 12,
+
         /// <summary>The neg opcode.</summary>
         Negate = 14,
 
@@ -123,6 +126,12 @@ internal sealed partial class OpenTypeCffFont
 
         /// <summary>The ifelse opcode.</summary>
         IfElse = 22,
+
+        /// <summary>The mul opcode.</summary>
+        Multiply = 24,
+
+        /// <summary>The sqrt opcode.</summary>
+        SquareRoot = 26,
 
         /// <summary>The dup opcode.</summary>
         Duplicate = 27,
@@ -381,6 +390,31 @@ internal sealed partial class OpenTypeCffFont
             throw new InvalidDataException("CFF charstring or subroutine has no terminator.");
         }
 
+        /// <summary>Determines whether the escaped opcode performs arithmetic.</summary>
+        /// <param name="operation">The escaped opcode.</param>
+        /// <returns>Whether the operation performs arithmetic.</returns>
+        private static bool IsArithmeticOperator(EscapedOperator operation) =>
+            operation is EscapedOperator.Absolute or EscapedOperator.Negate or EscapedOperator.SquareRoot
+                or EscapedOperator.Add or EscapedOperator.Subtract or EscapedOperator.Multiply or EscapedOperator.Divide;
+
+        /// <summary>Rounds a raw 16.16 result to the nearest integer, with ties away from zero, and clamps it to the signed range.</summary>
+        /// <param name="numerator">The product of two signed operands, or the dividend scaled by the fixed-point denominator.</param>
+        /// <param name="denominator">The fixed-point denominator for multiplication, or the raw divisor for division.</param>
+        /// <returns>The rounded and saturated raw 16.16 result.</returns>
+        private static int RoundAndSaturateFixedRatio(long numerator, int denominator)
+        {
+            if (denominator == 0)
+            {
+                return numerator < 0 ? int.MinValue : int.MaxValue;
+            }
+
+            const int midpointDivisor = 2;
+            var divisorMagnitude = Math.Abs((long)denominator);
+            var magnitude = (Math.Abs(numerator) + (divisorMagnitude / midpointDivisor)) / divisorMagnitude;
+            var negative = (numerator < 0) != (denominator < 0);
+            return (int)Math.Clamp(negative ? -magnitude : magnitude, int.MinValue, int.MaxValue);
+        }
+
         /// <summary>Identifies the supported Boolean and conditional operators.</summary>
         /// <param name="operation">The escaped opcode.</param>
         /// <returns>Whether the operation is conditional.</returns>
@@ -486,7 +520,7 @@ internal sealed partial class OpenTypeCffFont
         private void ExecuteEscapedOperator(EscapedOperator operation)
         {
             var top = _count - 1;
-            if (operation is EscapedOperator.Absolute or EscapedOperator.Negate or EscapedOperator.Add or EscapedOperator.Subtract)
+            if (IsArithmeticOperator(operation))
             {
                 ExecuteArithmeticOperator(operation);
                 return;
@@ -585,7 +619,7 @@ internal sealed partial class OpenTypeCffFont
             operands[rotation..].Reverse();
         }
 
-        /// <summary>Executes wrapping arithmetic on the raw signed 16.16 operands.</summary>
+        /// <summary>Executes arithmetic on the raw signed 16.16 operands.</summary>
         /// <param name="operation">The escaped arithmetic opcode.</param>
         private void ExecuteArithmeticOperator(EscapedOperator operation)
         {
@@ -600,9 +634,25 @@ internal sealed partial class OpenTypeCffFont
                 return;
             }
 
+            if (operation == EscapedOperator.SquareRoot)
+            {
+                // The native scaler biases the double-precision root by half a raw unit plus 1/256.
+                const double roundingBias = HalfUnit + (1D / 256);
+                var value = right > 0 ? (int)(Math.Sqrt((long)right * FractionScale) + roundingBias) : 0;
+                _stack[top] = value / (double)FractionScale;
+                return;
+            }
+
             Require(top > 0, StackUnderflowMessage);
             var left = (int)(_stack[top - 1] * FractionScale);
-            var result = unchecked(operation == EscapedOperator.Add ? left + right : left - right);
+            var result = operation switch
+            {
+                EscapedOperator.Add => unchecked(left + right),
+                EscapedOperator.Subtract => unchecked(left - right),
+                EscapedOperator.Multiply => RoundAndSaturateFixedRatio((long)left * right, FractionScale),
+                EscapedOperator.Divide => RoundAndSaturateFixedRatio((long)left * FractionScale, right),
+                _ => throw new ArgumentOutOfRangeException(nameof(operation)),
+            };
             _stack[top - 1] = result / (double)FractionScale;
             _count--;
         }
