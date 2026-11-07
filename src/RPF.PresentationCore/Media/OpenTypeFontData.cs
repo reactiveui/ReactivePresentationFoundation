@@ -128,6 +128,9 @@ internal sealed class OpenTypeFontData
     /// <summary>Gets the validated default-instance font metrics.</summary>
     internal OpenTypeFontMetrics Metrics { get; }
 
+    /// <summary>Gets whether the selected face has a validated CFF1 outline source.</summary>
+    internal bool HasCff1OutlineSource => _cffFont.Value is not null;
+
     /// <summary>Gets whether the validated CFF1 face returns empty glyph outlines without scaling coordinates.</summary>
     internal bool UsesCffGlyphFallback => Metrics.UnitsPerEm > OpenTypeCffFont.MaximumOutlineUnitsPerEm
         && _cffFont.Value is { UsesGlyphFallback: true };

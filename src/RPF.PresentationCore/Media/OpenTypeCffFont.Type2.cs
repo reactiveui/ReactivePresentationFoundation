@@ -201,12 +201,7 @@ internal sealed partial class OpenTypeCffFont
         StreamGeometry? geometry = null;
         if (!UsesGlyphFallback)
         {
-            if (renderingEmSize / _unitsPerEm == 0)
-            {
-                throw new NotSupportedException("The rendering size is outside the supported CFF glyph scale range.");
-            }
-
-            // The native outline scales single-precision 16.16 coordinates.
+            // The native outline retains its contours when the single-precision 16.16 scale underflows.
             var fixedScale = renderingEmSize / FractionScale / _unitsPerEm;
             var candidate = new StreamGeometry { FillRule = FillRule.Nonzero };
             using var context = candidate.Open();

@@ -62,18 +62,39 @@ public sealed class GlyphTypefaceCffValidationTests
         await Assert.That(() => face.GetGlyphOutline(FaultyGlyph, unitsPerEm, 0)).ThrowsExactly<NotSupportedException>();
     }
 
-    /// <summary>Retains RPF's rendering size limits for CFF1 just below the empty-outline design-unit range.</summary>
-    /// <param name="size">The rendering size outside the supported single-precision scale range.</param>
+    /// <summary>Rejects sizes that are infinite after conversion to single precision.</summary>
+    /// <param name="size">The rendering size supplied to the outline API.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     [Arguments(double.PositiveInfinity)]
-    [Arguments((double)float.Epsilon)]
-    public async Task OutlineRenderingScaleLimitsStillApplyBelowHighDesignUnitsFallback(double size)
+    [Arguments(double.MaxValue)]
+    public async Task NonfallbackCff1OutlineRejectsNonfiniteRenderingSizes(double size)
     {
         const int unitsPerEm = 13_107;
         var face = GlyphTypefaceCffContractTests.CreateFace(CreateCff(GlyphTypefaceCffContractTests.MixedOutline(), unitsPerEm: unitsPerEm));
 
         await Assert.That(() => face.GetGlyphOutline(FaultyGlyph, size, 0)).ThrowsExactly<NotSupportedException>();
+    }
+
+    /// <summary>Rejects an outline whose projected coordinates overflow at a finite rendering size.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task NonfallbackCff1OutlineRejectsCoordinateOverflow()
+    {
+        // Move to (3000, -3000) and draw a line to the origin.
+        var face = GlyphTypefaceCffContractTests.CreateFace(CreateCff(Convert.FromHexString("1C0BB81CF448151CF4481C0BB8050E")));
+
+        await Assert.That(() => face.GetGlyphOutline(FaultyGlyph, float.MaxValue, 0)).ThrowsExactly<InvalidDataException>();
+    }
+
+    /// <summary>TrueType retains its existing minimum outline scale.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task TrueTypeOutlineRejectsTinyRenderingSize()
+    {
+        var face = new GlyphTypeface(new GlyphTypefaceContractTests.FontFixture(Create()).Uri);
+
+        await Assert.That(() => face.GetGlyphOutline(FaultyGlyph, float.Epsilon, 0)).ThrowsExactly<NotSupportedException>();
     }
 
     /// <summary>Rejects matrices with a diagonal operand that differs from a supported uniform scale.</summary>
@@ -571,6 +592,7 @@ public sealed class GlyphTypefaceCffValidationTests
         await Assert.That(face.LeftSideBearings[FaultyGlyph]).IsEqualTo(left / unitsPerEm);
         await Assert.That(() => face.RightSideBearings[FaultyGlyph]).ThrowsExactly<NotSupportedException>();
         await Assert.That(() => face.GetGlyphOutline(ControlGlyph, unitsPerEm, 0)).ThrowsExactly<NotSupportedException>();
+        await Assert.That(() => face.GetGlyphOutline(ControlGlyph, float.Epsilon, 0)).ThrowsExactly<NotSupportedException>();
         await Assert.That(() => face.GetGlyphOutline(ControlGlyph, double.PositiveInfinity, 0)).ThrowsExactly<NotSupportedException>();
     }
 
@@ -580,6 +602,7 @@ public sealed class GlyphTypefaceCffValidationTests
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     [Arguments(UnitsPerEm, (double)UnitsPerEm)]
+    [Arguments(UnitsPerEm, (double)float.Epsilon)]
     [Arguments(13_108, double.PositiveInfinity)]
     public async Task InvalidIndexFailsAtFirstCffUse(int unitsPerEm, double size)
     {
