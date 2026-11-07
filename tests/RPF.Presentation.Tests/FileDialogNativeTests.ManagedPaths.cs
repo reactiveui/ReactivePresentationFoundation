@@ -35,6 +35,7 @@ public sealed partial class FileDialogNativeTests
 
         var (invalidPrefix, _) = ShowFolderWithPath(0, "\uD800\0ignored");
         var accepted = AcceptNullNamePrefix();
+        var hints = ObserveNullDirectoryHints();
 
         await Assert.That(displayed).IsEqualTo("before");
         await Assert.That(result).IsFalse();
@@ -43,6 +44,45 @@ public sealed partial class FileDialogNativeTests
         await Assert.That(accepted.Result).IsTrue();
         await Assert.That(accepted.Name).IsEqualTo(accepted.Expected);
         await Assert.That(accepted.Calls).IsEqualTo(1);
+        await Assert.That(hints).IsTrue();
+    }
+
+    /// <summary>Checks both startup directory options using the real GTK chooser.</summary>
+    /// <returns>Whether both dialogs displayed the expected folder and retained their options.</returns>
+    private static bool ObserveNullDirectoryHints()
+    {
+        var root = Directory.CreateTempSubdirectory("rpf-null-hint-");
+        try
+        {
+            var hint = $"{root.FullName}\0\uD800";
+            foreach (var initial in new[] { true, false })
+            {
+                var dialog = new OpenFolderDialog { AddToRecent = false };
+                dialog.InitialDirectory = initial ? hint : string.Empty;
+                dialog.DefaultDirectory = initial ? string.Empty : hint;
+                var displayed = false;
+                var result = Drive(() => dialog.ShowDialog(), (window, message, tick) =>
+                {
+                    if (message || tick < SelectionTick || CurrentFolder(window) != root.FullName)
+                    {
+                        return;
+                    }
+
+                    displayed = true;
+                    NativeMethods.Respond(window, Cancel);
+                });
+                if (result != false || !displayed || (initial ? dialog.InitialDirectory : dialog.DefaultDirectory) != hint)
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+        finally
+        {
+            root.Delete(recursive: true);
+        }
     }
 
     /// <summary>Selects an existing initial prefix through the native chooser.</summary>
