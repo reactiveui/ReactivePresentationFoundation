@@ -506,7 +506,7 @@ internal sealed partial class OpenTypeCffFont
             if (operation == DictOperator.InitialRandomSeed)
             {
                 Require(count == 1, "Invalid CFF Private DICT initial random seed entry.");
-                initialRandomSeed = ReadInitialRandomSeed(operands[0], reader.LastOperandIsReal);
+                initialRandomSeed = unchecked((uint)ReadFixedDictOperand(operands[0], reader.LastOperandIsReal));
                 continue;
             }
 
@@ -523,31 +523,32 @@ internal sealed partial class OpenTypeCffFont
             }
             else if (operation == DictOperator.DefaultWidth)
             {
-                defaultWidth = ReadWidthValue(operands[0]);
+                defaultWidth = ReadFixedDictOperand(operands[0], reader.LastOperandIsReal) / (double)FractionScale;
             }
             else
             {
-                nominalWidth = ReadWidthValue(operands[0]);
+                nominalWidth = ReadFixedDictOperand(operands[0], reader.LastOperandIsReal) / (double)FractionScale;
             }
         }
 
         return new(defaultWidth, nominalWidth, subroutineOffset, initialRandomSeed);
     }
 
-    /// <summary>Converts the encoded seed to the native scaler's 16.16 random state.</summary>
-    /// <param name="value">The decoded DICT seed.</param>
-    /// <param name="isReal">Whether the DICT encoded the seed as a real.</param>
-    /// <returns>The starting state as unsigned bits.</returns>
-    private static uint ReadInitialRandomSeed(double value, bool isReal)
+    /// <summary>Converts a DICT operand to the native scaler's signed 16.16 format.</summary>
+    /// <param name="value">The decoded DICT operand.</param>
+    /// <param name="isReal">Whether the DICT encoded the operand as a real.</param>
+    /// <returns>The raw fixed-point value.</returns>
+    private static int ReadFixedDictOperand(double value, bool isReal)
     {
         if (!isReal)
         {
-            return unchecked((uint)(int)value) << FractionBits;
+            // Shifting retains the low 16 bits of the encoded integer.
+            return (int)value << FractionBits;
         }
 
         // The native scaler rounds a single-precision real to 16.16 and uses the signed minimum on overflow.
         var fixedValue = Math.Round((float)value * (double)FractionScale, MidpointRounding.AwayFromZero);
-        return unchecked((uint)(fixedValue is >= int.MinValue and <= int.MaxValue ? (int)fixedValue : int.MinValue));
+        return fixedValue is >= int.MinValue and <= int.MaxValue ? (int)fixedValue : int.MinValue;
     }
 
     /// <summary>Checks the operand shape of unhinted Private DICT metadata.</summary>

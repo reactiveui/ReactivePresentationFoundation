@@ -221,20 +221,6 @@ internal sealed partial class OpenTypeCffFont
         return geometry;
     }
 
-    /// <summary>Converts a Private DICT width through the native single-precision and signed 16.16 formats.</summary>
-    /// <param name="value">The finite Private DICT width operand.</param>
-    /// <returns>The unscaled fixed-point width.</returns>
-    private static double ReadWidthValue(double value)
-    {
-        var fixedValue = Math.Round((double)(float)value * FractionScale, MidpointRounding.AwayFromZero);
-        if (fixedValue is >= int.MinValue and <= int.MaxValue)
-        {
-            return fixedValue / FractionScale;
-        }
-
-        throw new NotSupportedException("A CFF Private DICT width exceeds the supported fixed-point range.");
-    }
-
     /// <summary>Executes the indexed glyph program with its own operand stack and transient storage.</summary>
     /// <param name="glyphId">The validated glyph index.</param>
     /// <param name="context">The geometry writer, when rendering.</param>
