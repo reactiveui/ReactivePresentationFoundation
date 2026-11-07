@@ -11,11 +11,14 @@ namespace System.Windows.Media;
 #nullable disable annotations
 
 /// <summary>Provides font family enumeration.</summary>
-/// <remarks>Enumeration currently supports a bounded subset of standalone TrueType files.</remarks>
+/// <remarks>Enumeration currently supports a bounded subset of standalone TrueType and OpenType files.</remarks>
 public static class Fonts
 {
     /// <summary>The SFNT signature for a standalone TrueType font.</summary>
     private const uint TrueTypeSignature = 0x00010000;
+
+    /// <summary>The SFNT signature for a standalone OpenType font with CFF outlines.</summary>
+    private const uint CffSignature = 0x4f54544f;
 
     /// <summary>The maximum decoded characters inspected in a font's naming records.</summary>
     private const int NameCharacterBudget = 1_000_000;
@@ -164,18 +167,18 @@ public static class Fonts
             return (null, null);
         }
 
-        if (!string.Equals(Path.GetExtension(path), ".ttf", StringComparison.OrdinalIgnoreCase) || !File.Exists(path))
+        if (!IsSupportedStandaloneExtension(Path.GetExtension(path)) || !File.Exists(path))
         {
-            throw new NotSupportedException("Only existing standalone TrueType font files are currently supported.");
+            throw new NotSupportedException("Only existing standalone TrueType and OpenType font files are currently supported.");
         }
 
         var face = new GlyphTypeface(faceLocation);
         using var stream = face.GetFontStream();
         Span<byte> signature = stackalloc byte[sizeof(uint)];
         stream.ReadExactly(signature);
-        if (BinaryPrimitives.ReadUInt32BigEndian(signature) != TrueTypeSignature)
+        if (!IsSupportedStandaloneSignature(BinaryPrimitives.ReadUInt32BigEndian(signature)))
         {
-            throw new NotSupportedException("Only standalone TrueType font files are currently supported.");
+            throw new NotSupportedException("Only standalone TrueType and OpenType font files are currently supported.");
         }
 
         var familyName = GetUnambiguousFamilyName(face);
@@ -198,9 +201,9 @@ public static class Fonts
                 continue;
             }
 
-            if (selected is not null || !string.Equals(extension, ".ttf", StringComparison.OrdinalIgnoreCase))
+            if (selected is not null || !IsSupportedStandaloneExtension(extension))
             {
-                throw new NotSupportedException("Only directories with at most one standalone TrueType font are currently supported.");
+                throw new NotSupportedException("Only directories with at most one standalone TrueType or OpenType font are currently supported.");
             }
 
             selected = file;
@@ -218,6 +221,18 @@ public static class Fonts
         || string.Equals(extension, ".ttc", StringComparison.OrdinalIgnoreCase)
         || string.Equals(extension, ".otf", StringComparison.OrdinalIgnoreCase)
         || string.Equals(extension, ".compositefont", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>Checks the extensions supported for standalone font enumeration.</summary>
+    /// <param name="extension">The file extension.</param>
+    /// <returns>Whether the extension is supported.</returns>
+    private static bool IsSupportedStandaloneExtension(string extension) =>
+        string.Equals(extension, ".ttf", StringComparison.OrdinalIgnoreCase)
+        || string.Equals(extension, ".otf", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>Checks the signatures supported for standalone font enumeration.</summary>
+    /// <param name="signature">The SFNT signature.</param>
+    /// <returns>Whether the signature is supported.</returns>
+    private static bool IsSupportedStandaloneSignature(uint signature) => signature is TrueTypeSignature or CffSignature;
 
     /// <summary>Reads a supported unambiguous family name.</summary>
     /// <param name="face">The initialized font face.</param>

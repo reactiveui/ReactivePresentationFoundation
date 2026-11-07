@@ -63,6 +63,12 @@ public sealed class FontsAotTests
                 new(LegacyFaceNameId, "Normal", FrenchLanguageId));
             await File.WriteAllBytesAsync(frenchPath, frenchBytes);
             await Assert.That(Fonts.GetFontFamilies(new Uri(frenchPath).AbsoluteUri).Count).IsEqualTo(1);
+
+            const byte endChar = 14;
+            var cffPath = Path.Combine(directory, "fixture.otf");
+            await File.WriteAllBytesAsync(cffPath, ControlledTrueTypeFont.CreateCff([endChar]));
+            await Assert.That(Fonts.GetFontFamilies(new Uri(cffPath).AbsoluteUri).Count).IsEqualTo(1);
+            await Assert.That(Fonts.GetTypefaces(new Uri(cffPath).AbsoluteUri).Count).IsEqualTo(1);
         }
         finally
         {

@@ -139,6 +139,40 @@ public sealed class FontsEnumerationTests
         await Assert.That(Fonts.GetTypefaces(fixture.Uri).Count).IsEqualTo(1);
     }
 
+    /// <summary>Standalone TrueType and CFF outlines are accepted under either supported extension.</summary>
+    /// <param name="cff">Whether the file contains CFF outlines.</param>
+    /// <param name="extension">The font file extension.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(false, ".otf")]
+    [Arguments(true, ".otf")]
+    [Arguments(true, ".ttf")]
+    [Arguments(true, ".OTF")]
+    public async Task EnumeratesStandaloneOpenTypeSources(bool cff, string extension)
+    {
+        const byte endChar = 14;
+        var directory = Path.Combine(Path.GetTempPath(), $"rpf-opentype-fonts-{Guid.NewGuid():N}");
+        _ = Directory.CreateDirectory(directory);
+        try
+        {
+            var path = Path.Combine(directory, $"fixture{extension}");
+            var bytes = cff
+                ? ControlledTrueTypeFont.CreateCff([endChar])
+                : ControlledTrueTypeFont.CreateFamilyNames(new(1, FamilyName), new(LegacyFaceNameId, RegularFaceName));
+            await File.WriteAllBytesAsync(path, bytes);
+            var fileUri = new Uri(path, UriKind.Absolute);
+            var directoryUri = new Uri(directory + Path.DirectorySeparatorChar, UriKind.Absolute);
+            await Assert.That(Fonts.GetFontFamilies(fileUri.AbsoluteUri).Count).IsEqualTo(1);
+            await Assert.That(Fonts.GetTypefaces(fileUri.AbsoluteUri).Count).IsEqualTo(1);
+            await Assert.That(Fonts.GetFontFamilies(directoryUri).Count).IsEqualTo(1);
+            await Assert.That(Fonts.GetTypefaces(directoryUri).Count).IsEqualTo(1);
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
     /// <summary>A directory without font sources produces empty read-only collections.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
