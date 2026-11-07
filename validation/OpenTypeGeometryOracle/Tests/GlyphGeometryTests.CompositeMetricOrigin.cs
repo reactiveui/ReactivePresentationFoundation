@@ -12,6 +12,62 @@ namespace RPF.FontOracle;
 /// <summary>Checks the supported boundaries for the metric-inheriting composite outline.</summary>
 public sealed partial class GlyphGeometryTests
 {
+    /// <summary>Checks that nested real points align before the selected metric origin is applied.</summary>
+    /// <param name="rootFlags">The root declarations selecting metrics.</param>
+    /// <param name="innerSelectsMetrics">Whether the middle glyph selects its attached child.</param>
+    /// <param name="deepSelectsAttached">Whether the deepest glyph selects its attached curve.</param>
+    /// <param name="rotateSibling">Whether the final unflagged curve is rotated before attachment.</param>
+    /// <param name="wordIndices">Whether the real point indices use words.</param>
+    /// <param name="origin">The expected unplaced origin in design units.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(0, true, true, false, false, -289)]
+    [Arguments(1, false, true, false, true, -198)]
+    [Arguments(1, true, false, true, false, -76)]
+    [Arguments(1, true, true, true, true, 8)]
+    [Arguments(2, true, false, false, false, 8)]
+    [Arguments(3, true, false, false, true, 8)]
+    public async Task AlignsNestedMetricAttachments(int rootFlags, bool innerSelectsMetrics, bool deepSelectsAttached, bool rotateSibling, bool wordIndices, int origin)
+    {
+        var (attached, control) = MetricAttachmentFixtures(rootFlags, innerSelectsMetrics, deepSelectsAttached, rotateSibling, wordIndices, origin);
+        var geometry = OpenTypeGlyphGeometry.Read(CreateComposite(attached), 0x03, UnitsPerEm, Limits, Expansion);
+        var expected = OpenTypeGlyphGeometry.Read(CreateComposite(control), 0x03, UnitsPerEm, Limits, Expansion);
+        await Assert.That(geometry.IsFrozen).IsTrue();
+        await Assert.That(PathGeometry.CreateFromGeometry(geometry).Figures.Count).IsEqualTo(MetricAttachmentFigureCount);
+        await Assert.That(geometry.ToString(CultureInfo.InvariantCulture)).IsEqualTo(expected.ToString(CultureInfo.InvariantCulture));
+    }
+
+    /// <summary>Uses both real-point arguments as unsigned indices at the ends of their byte and word ranges.</summary>
+    /// <param name="pointCount">The real points in each instance of the polygon.</param>
+    /// <param name="flags">The encoded argument layout with the metric flag.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(256, (ushort)0x0200)]
+    [Arguments(257, (ushort)0x0201)]
+    public async Task InheritedMetricOriginUsesUnsignedAttachmentIndices(int pointCount, ushort flags)
+    {
+        const int bearing = 120;
+        const int minimum = 50;
+        const int maximum = 450;
+        const int componentCount = 2;
+        const int previousPoint = 2;
+        var points = new FontPoint[pointCount];
+        Array.Fill(points, new(minimum, 0, true));
+        points[^1] = new(maximum, 0, true);
+        var fixture = MetricComposite([new(0x0203, 1, 0, 0, []), new(flags, 1, pointCount - 1, pointCount - previousPoint, [])]) with
+        {
+            LeafPoints = points,
+            LeafBearing = bearing,
+        };
+        var bytes = CreateComposite(fixture);
+        var geometry = OpenTypeGlyphGeometry.Read(bytes, 0x03, UnitsPerEm, Limits with { MaximumPoints = pointCount }, Expansion);
+        var path = PathGeometry.CreateFromGeometry(geometry);
+
+        await Assert.That(path.Figures.Count).IsEqualTo(componentCount);
+        await Assert.That(path.Figures[0].StartPoint).IsEqualTo(new(bearing, 0));
+        await Assert.That(path.Figures[1].StartPoint).IsEqualTo(new(bearing + maximum - minimum, 0));
+    }
+
     /// <summary>Checks corrected coordinates at the signed-word endpoints and one unit beyond each.</summary>
     /// <param name="bearing">The source glyph's independent left bearing.</param>
     /// <param name="offset">The source glyph's horizontal placement.</param>
@@ -83,10 +139,7 @@ public sealed partial class GlyphGeometryTests
     [Arguments("transformed source")]
     [Arguments("transformed first source")]
     [Arguments("transformed last source")]
-    [Arguments("attached source")]
-    [Arguments("attached last source")]
-    [Arguments("attached sibling")]
-    [Arguments("attached unselected nested sibling")]
+    [Arguments("transformed attached source")]
     [Arguments("transformed unselected nested flag")]
     [Arguments("three inner components")]
     [Arguments("three direct components")]
@@ -103,16 +156,13 @@ public sealed partial class GlyphGeometryTests
             "transformed source" => [source with { Matrix = rotation }, sibling],
             "transformed first source" => [source with { Matrix = rotation }, secondSource],
             "transformed last source" => [source, secondSource with { Matrix = rotation }],
-            "attached source" => [sibling, source with { Flags = 0x0201, FirstArgument = 0, SecondArgument = 0 }],
-            "attached last source" => [source, secondSource with { Flags = 0x0201, FirstArgument = 0, SecondArgument = 0 }],
-            "attached sibling" => [source, sibling with { Flags = 1, FirstArgument = 0, SecondArgument = 0 }],
-            "attached unselected nested sibling" or "transformed unselected nested flag" or "three inner components" => [source, nested],
+            "transformed attached source" => [source, secondSource with { Flags = 0x0201, FirstArgument = 0, SecondArgument = 0, Matrix = rotation }],
+            "transformed unselected nested flag" or "three inner components" => [source, nested],
             "three metric sources" => [source, secondSource, source],
             _ => [source, sibling, sibling],
         };
         CompositeComponent[] inner = kind switch
         {
-            "attached unselected nested sibling" => [sibling, source with { Flags = 1, FirstArgument = 0, SecondArgument = 0 }],
             "transformed unselected nested flag" => [source with { Matrix = rotation }],
             "three inner components" => [sibling, sibling, sibling],
             _ => [],
@@ -120,6 +170,35 @@ public sealed partial class GlyphGeometryTests
         var bytes = CreateComposite(MetricComposite(components, inner));
 
         await Assert.That(() => OpenTypeGlyphGeometry.Read(bytes, 0x03, UnitsPerEm, Limits, Expansion)).Throws<NotSupportedException>();
+    }
+
+    /// <summary>Rejects every attachment outside the previously placed parent and real child points.</summary>
+    /// <param name="parent">The parent point index.</param>
+    /// <param name="child">The child point index.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(3, 0)]
+    [Arguments(6, 0)]
+    [Arguments(0, 3)]
+    [Arguments(65_535, 0)]
+    [Arguments(0, 65_535)]
+    public async Task InheritedMetricOriginRejectsNonordinaryAttachments(int parent, int child)
+    {
+        CompositeComponent source = new(0x0203, 1, -0x64, 0x14, []);
+        CompositeComponent attached = new(0x0201, 0x02, parent, child, []);
+        var bytes = CreateComposite(MetricComposite([source, attached]));
+
+        await Assert.That(() => OpenTypeGlyphGeometry.Read(bytes, 0x03, UnitsPerEm, Limits, Expansion)).Throws<NotSupportedException>();
+    }
+
+    /// <summary>Rejects a first component that asks for a point before any components have been placed.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task InheritedMetricOriginRejectsFirstComponentAttachment()
+    {
+        var bytes = CreateComposite(MetricComposite([new(0x0201, 1, 0, 0, []), new(0x03, 0x02, 0, 0, [])]));
+
+        await Assert.That(() => OpenTypeGlyphGeometry.Read(bytes, 0x03, UnitsPerEm, Limits, Expansion)).Throws<InvalidDataException>();
     }
 
     /// <summary>Rejects a fourth composite level even when no direct root edge selects metrics.</summary>
@@ -183,7 +262,7 @@ public sealed partial class GlyphGeometryTests
     public async Task NestedMetricFlagEnforcesDeclaredProfile(int word, int accepted, int rejected)
     {
         CompositeComponent nested = new(0x03, 0x04, 0, 0, []);
-        var fixture = MetricComposite([nested, nested], [new(0x0203, 1, 0, 0, []), new(0x03, 0x02, 0, 0, [])]);
+        var fixture = MetricComposite([nested, nested], [new(0x0203, 1, 0, 0, []), new(1, 0x02, 1, 0x02, [])]);
         var acceptedBytes = CreateComposite(fixture with { MaxpOverride = (word, accepted) });
         var rejectedBytes = CreateComposite(fixture with { MaxpOverride = (word, rejected) });
 
@@ -216,7 +295,9 @@ public sealed partial class GlyphGeometryTests
     public async Task NestedMetricSourcePreservesSharedGraphBudgets()
     {
         CompositeComponent nested = new(0x03, 0x04, 0, 0, []);
-        var fixture = MetricComposite([nested with { Flags = 0x0203 }, nested], [new(0x0203, 1, 0, 0, []), new(0x03, 0x02, 0, 0, [])]);
+        var fixture = MetricComposite(
+            [nested with { Flags = 0x0203 }, nested with { Flags = 1, FirstArgument = 0x04, SecondArgument = 0x02 }],
+            [new(0x0203, 1, 0, 0, []), new(0x0201, 0x02, 1, 0x02, [])]);
         var bytes = CreateComposite(fixture);
         var raw = new OpenTypeGlyphGraph.ReadLimits(0x04, 0x06, 0x04, 0, 0x02);
 
@@ -233,15 +314,18 @@ public sealed partial class GlyphGeometryTests
         await Assert.That(() => OpenTypeGlyphGeometry.Read(bytes, 0x03, UnitsPerEm, raw, expanded with { MaximumSegments = 0x05 })).Throws<InvalidDataException>();
     }
 
-    /// <summary>Applies the point limit to expanded placements, including an unselected curve.</summary>
+    /// <summary>Applies the point limit to expanded placements, including an attached metric source and an unselected curve.</summary>
+    /// <param name="attach">Whether the second polygon is attached by an unsigned word index.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task NestedMetricSourceEnforcesExpandedPointLimit()
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task NestedMetricSourceEnforcesExpandedPointLimit(bool attach)
     {
         var raw = Limits with { MaximumPoints = 0x8000 };
         var expanded = Expansion with { MaximumStoredPoints = 0x20000, MaximumSegments = 0x8000 };
-        var accepted = CreateComposite(MetricPointLimitFixture(overLimit: false));
-        var rejected = CreateComposite(MetricPointLimitFixture(overLimit: true));
+        var accepted = CreateComposite(MetricPointLimitFixture(overLimit: false, attach));
+        var rejected = CreateComposite(MetricPointLimitFixture(overLimit: true, attach));
 
         var geometry = OpenTypeGlyphGeometry.Read(accepted, 0x03, UnitsPerEm, raw, expanded);
         await Assert.That(PathGeometry.CreateFromGeometry(geometry).Figures.Count).IsEqualTo(0x02);

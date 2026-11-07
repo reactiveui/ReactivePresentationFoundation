@@ -21,9 +21,9 @@ namespace System.Windows.Media;
 /// empirically verified. The flattened root point limit is 32767 for composites
 /// with singleton contours and 32758 for graphs with metric flags. When metric
 /// flags are present, the graph may have up to three component edges per path
-/// and up to two direct components per glyph. All components must use XY
-/// placement, every flagged component must have an identity transform, and
-/// leaves must contain only nonsingleton contours. The unplaced horizontal origin
+/// and up to two direct components per glyph. Components may use XY placement
+/// or ordinary real-point attachment. Every flagged component must have an
+/// identity transform, and leaves must contain only nonsingleton contours. The unplaced horizontal origin
 /// comes from the last flagged direct component at each level, stopping at the
 /// current glyph when none is flagged. Components with no glyph record, phantom
 /// points, fractional transforms and scaled offsets with nonidentity matrices are

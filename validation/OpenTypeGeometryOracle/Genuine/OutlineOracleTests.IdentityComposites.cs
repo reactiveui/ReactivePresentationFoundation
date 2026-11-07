@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Globalization;
 using System.Windows.Media;
 using static RPF.FontOracle.ControlledTrueTypeFont;
 
@@ -82,16 +83,54 @@ public sealed partial class OutlineOracleTests
         await Assert.That(() => OpenTypeGlyphGeometry.Read(font.Bytes, 0x03, UnitsPerEm, new(0x10, 0x1000, 0x1000, 0, 0x10))).Throws<NotSupportedException>();
     }
 
+    /// <summary>Compares both implementations with an equivalent native outline authored with XY offsets.</summary>
+    /// <param name="rootFlags">The root declarations selecting metrics.</param>
+    /// <param name="innerSelectsMetrics">Whether the middle glyph selects its attached child.</param>
+    /// <param name="deepSelectsAttached">Whether the deepest glyph selects its attached curve.</param>
+    /// <param name="rotateSibling">Whether the final unflagged curve is rotated before attachment.</param>
+    /// <param name="wordIndices">Whether the real point indices use words.</param>
+    /// <param name="origin">The expected unplaced origin in design units.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(0, true, true, false, false, -289)]
+    [Arguments(1, false, true, false, true, -198)]
+    [Arguments(1, true, false, true, false, -76)]
+    [Arguments(1, true, true, true, true, 8)]
+    [Arguments(2, true, false, false, false, 8)]
+    [Arguments(3, true, false, false, true, 8)]
+    public async Task NestedMetricAttachmentsMatchNativeXyPlacement(int rootFlags, bool innerSelectsMetrics, bool deepSelectsAttached, bool rotateSibling, bool wordIndices, int origin)
+    {
+        var (attached, control) = MetricAttachmentFixtures(rootFlags, innerSelectsMetrics, deepSelectsAttached, rotateSibling, wordIndices, origin);
+        var font = new FixtureFont(CreateComposite(attached with { Identity = Guid.NewGuid().ToString("N") }));
+        var equivalent = new FixtureFont(CreateComposite(control with { Identity = Guid.NewGuid().ToString("N") }));
+        var raw = new OpenTypeGlyphGraph.ReadLimits(0x10, 0x100, 0x10, 0, 0x10);
+        var expanded = new OpenTypeGlyphOutline.ExpansionLimits(0x100, 0x100, 0x100, 0x10, 0x10);
+
+        foreach (var size in RenderingSizes(UnitsPerEm))
+        {
+            var native = PathGeometry.CreateFromGeometry(font.Face.GetGlyphOutline(0x03, size, double.NaN));
+            var expected = PathGeometry.CreateFromGeometry(equivalent.Face.GetGlyphOutline(0x03, size, double.NaN));
+            var managed = PathGeometry.CreateFromGeometry(OpenTypeGlyphGeometry.Read(font.Bytes, 0x03, size, raw, expanded));
+            var expectedPath = expected.ToString(CultureInfo.InvariantCulture);
+            await Assert.That(native.Figures.Count).IsEqualTo(MetricAttachmentFigureCount);
+            await Assert.That(native.ToString(CultureInfo.InvariantCulture)).IsEqualTo(expectedPath);
+            await Assert.That(managed.ToString(CultureInfo.InvariantCulture)).IsEqualTo(expectedPath);
+        }
+    }
+
     /// <summary>Pins native rendering at the expanded metric point limit and clearing one point beyond it.</summary>
     /// <param name="overLimit">Whether to exceed the point limit by one.</param>
+    /// <param name="attach">Whether to attach the second polygon to the first and select its metrics.</param>
     /// <param name="figureCount">The expected number of figures.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    [Arguments(false, 2)]
-    [Arguments(true, 0)]
-    public async Task NestedMetricSourceNativeExpandedPointLimit(bool overLimit, int figureCount)
+    [Arguments(false, false, 2)]
+    [Arguments(true, false, 0)]
+    [Arguments(false, true, 2)]
+    [Arguments(true, true, 0)]
+    public async Task NestedMetricSourceNativeExpandedPointLimit(bool overLimit, bool attach, int figureCount)
     {
-        var fixture = MetricPointLimitFixture(overLimit) with { Identity = Guid.NewGuid().ToString("N") };
+        var fixture = MetricPointLimitFixture(overLimit, attach) with { Identity = Guid.NewGuid().ToString("N") };
         var font = new FixtureFont(CreateComposite(fixture));
         var path = PathGeometry.CreateFromGeometry(font.Face.GetGlyphOutline(0x03, UnitsPerEm, 0));
 

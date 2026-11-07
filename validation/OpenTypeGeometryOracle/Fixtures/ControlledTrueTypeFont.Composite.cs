@@ -49,10 +49,13 @@ internal static partial class ControlledTrueTypeFont
 
     /// <summary>Creates a depth-three metric graph with exactly 32,758 or 32,759 expanded points.</summary>
     /// <param name="overLimit">Whether to add a curve and shorten the repeated polygon by one point.</param>
+    /// <param name="attach">Whether to attach the second polygon by real points and use its metrics.</param>
     /// <returns>The independent font controls.</returns>
-    internal static CompositeFixture MetricPointLimitFixture(bool overLimit)
+    internal static CompositeFixture MetricPointLimitFixture(bool overLimit, bool attach = false)
     {
         const int lastSupportedPointCount = 32_758;
+        const int parentPoint = (lastSupportedPointCount / 0x02) - 0x03;
+        const int childPoint = parentPoint + 1;
         var leafCount = (lastSupportedPointCount / 0x02) - (overLimit ? 1 : 0);
         var points = new FontPoint[leafCount];
         FontPoint[] triangle = [new(0x32, 0, true), new(0x1C2, 0, true), new(0x32, 0x258, true)];
@@ -63,10 +66,11 @@ internal static partial class ControlledTrueTypeFont
 
         CompositeComponent child = new(0x0203, 0x04, 0x14, 0, []);
         CompositeComponent curve = new(0x03, 0x02, -0x1E, 0, []);
+        CompositeComponent secondPolygon = attach ? new(0x0201, 1, parentPoint, childPoint, []) : new(0x03, 1, -0x1E, 0, []);
         var glyphs = new Dictionary<int, CompositeGlyph>
         {
             [0x03] = new(new(overLimit ? (short)0x14 : (short)0x28, 0, 0x1FE, 0x258), overLimit ? [child, curve] : [child]),
-            [0x04] = new(new(0x14, 0, 0x1EA, 0x258), [child with { Glyph = 0x06 }, new(0x03, 1, -0x1E, 0, [])]),
+            [0x04] = new(new(0x14, 0, 0x1EA, 0x258), [child with { Glyph = 0x06 }, secondPolygon]),
             [0x06] = new(new(0x46, 0, 0x1D6, 0x258), [child with { Glyph = 1 }]),
         };
         return new(glyphs, LeafBearing: 0x75, LeafPoints: points);

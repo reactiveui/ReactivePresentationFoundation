@@ -14,6 +14,47 @@ public sealed class GlyphTypefaceCompositeMetricOriginContractTests
     /// <summary>The composite requested through the public API.</summary>
     private const ushort RootGlyph = 3;
 
+    /// <summary>Aligns real points through nested placements and uses the unplaced origin of the last selected source.</summary>
+    /// <param name="rootFlags">The root declarations selecting metrics.</param>
+    /// <param name="innerSelectsMetrics">Whether the middle glyph selects its attached child.</param>
+    /// <param name="deepSelectsAttached">Whether the deepest glyph selects its attached curve.</param>
+    /// <param name="rotateSibling">Whether the final unflagged curve is rotated before attachment.</param>
+    /// <param name="wordIndices">Whether the real point indices use words.</param>
+    /// <param name="origin">The expected unplaced origin in design units.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(0, true, true, false, false, -289)]
+    [Arguments(1, false, true, false, true, -198)]
+    [Arguments(1, true, false, true, false, -76)]
+    [Arguments(1, true, true, true, true, 8)]
+    [Arguments(2, true, false, false, false, 8)]
+    [Arguments(3, true, false, false, true, 8)]
+    public async Task GetGlyphOutlineAlignsNestedMetricAttachments(int rootFlags, bool innerSelectsMetrics, bool deepSelectsAttached, bool rotateSibling, bool wordIndices, int origin)
+    {
+        const int advance = 777;
+        const int declaredWidth = 2_298;
+        const int firstStartX = 119;
+        const int firstStartY = 79;
+        const double fractionalSize = 17.25D;
+        var (attached, control) = MetricAttachmentFixtures(rootFlags, innerSelectsMetrics, deepSelectsAttached, rotateSibling, wordIndices, origin);
+        var face = Open(attached);
+        var equivalent = Open(control);
+
+        foreach (var size in new[] { 1D, fractionalSize, UnitsPerEm })
+        {
+            var path = await Assert.That(face.GetGlyphOutline(RootGlyph, size, double.NaN)).IsTypeOf<PathGeometry>();
+            var expected = equivalent.GetGlyphOutline(RootGlyph, size, 0);
+            var scale = (float)size / UnitsPerEm;
+            await Assert.That(path!.Figures.Count).IsEqualTo(MetricAttachmentFigureCount);
+            await Assert.That(path.Figures[0].StartPoint).IsEqualTo(new((firstStartX - origin) * scale, -firstStartY * scale));
+            await Assert.That(path.ToString(CultureInfo.InvariantCulture)).IsEqualTo(expected.ToString(CultureInfo.InvariantCulture));
+        }
+
+        await Assert.That(face.AdvanceWidths[RootGlyph]).IsEqualTo((double)advance / UnitsPerEm);
+        await Assert.That(face.LeftSideBearings[RootGlyph]).IsEqualTo((double)MetricAttachmentRootBearing / UnitsPerEm);
+        await Assert.That(face.RightSideBearings[RootGlyph]).IsEqualTo((double)(advance - MetricAttachmentRootBearing - declaredWidth) / UnitsPerEm);
+    }
+
     /// <summary>Changes the origin of the entire outline according to the selected component's unplaced metrics.</summary>
     /// <param name="units">The font design scale.</param>
     /// <param name="size">The requested rendering size.</param>

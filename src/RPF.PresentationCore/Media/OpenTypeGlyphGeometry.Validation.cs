@@ -9,9 +9,6 @@ internal static partial class OpenTypeGlyphGeometry
     /// <summary>The component metric-inheritance flag.</summary>
     private const ushort UseMyMetricsMask = 0x0200;
 
-    /// <summary>The component XY placement flag.</summary>
-    private const ushort XyArgumentsMask = 0x0002;
-
     /// <summary>The verified maximum number of direct components per glyph when using metric flags.</summary>
     private const int MaximumMetricComponents = 2;
 
@@ -93,7 +90,7 @@ internal static partial class OpenTypeGlyphGeometry
         return glyphId;
     }
 
-    /// <summary>Restricts metric flags to a small composite graph with XY placement.</summary>
+    /// <summary>Restricts metric flags to a small composite graph with identity metric sources.</summary>
     /// <param name="graph">The validated reachable glyph graph.</param>
     /// <param name="clearsOutline">Whether the graph contains a zero-contour component.</param>
     private static void ValidateMetricComponents(OpenTypeGlyphGraph graph, bool clearsOutline)
@@ -112,11 +109,6 @@ internal static partial class OpenTypeGlyphGeometry
 
             foreach (var component in glyph.Components)
             {
-                if ((component.Flags & XyArgumentsMask) == 0)
-                {
-                    throw new NotSupportedException("Metric inheritance requires XY placement for every component.");
-                }
-
                 if ((component.Flags & UseMyMetricsMask) != 0 && component.Transform != IdentityTransform)
                 {
                     throw new NotSupportedException("Metric inheritance requires an identity transform for each source.");
