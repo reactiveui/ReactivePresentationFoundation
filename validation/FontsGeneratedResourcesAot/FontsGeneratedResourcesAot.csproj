@@ -20,7 +20,8 @@
     <ProjectReference Include="../../src/RPF.PresentationCore/RPF.PresentationCore.csproj" AdditionalProperties="RPFEnableRuntimeRegistrationGenerator=false" />
     <Compile Include="../OpenTypeGeometryOracle/Fixtures/ControlledTrueTypeFont*.cs" Link="Fixtures/%(Filename)%(Extension)" />
     <PackageReference Include="TUnit" />
-    <EmbeddedResource Update="Generated.resx" LogicalName="FontsGeneratedResourcesAot.g.resources" />
+    <EmbeddedResource Include="Generated.g.resources" LogicalName="FontsGeneratedResourcesAot.g.resources" Condition="'$(RPFTestUnlocalizableResources)' != 'true'" />
+    <EmbeddedResource Include="Generated.g.resources" LogicalName="FontsGeneratedResourcesAot.unlocalizable.g.resources" Condition="'$(RPFTestUnlocalizableResources)' == 'true'" />
     <Using Include="TUnit.Core" />
     <Using Include="TUnit.Assertions" />
     <Using Include="TUnit.Assertions.Extensions" />

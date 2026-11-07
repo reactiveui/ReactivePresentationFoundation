@@ -4,15 +4,16 @@
 // XPS font deobfuscation follows dotnet/wpf v10.0.13 DeobfuscatingStream.cs,
 // licensed to the .NET Foundation under the MIT license.
 using System.IO.Packaging;
+using System.Threading;
 using MS.Internal;
 
 namespace System.Windows.Media;
 
-/// <summary>Loads bounded font snapshots from filesystem URIs and stored package parts.</summary>
+/// <summary>Loads bounded font snapshots from filesystem URIs, stored package parts and supported application resources.</summary>
 /// <remarks>
 /// The caller resolves relative locations and removes font-face index fragments first.
 /// File URIs follow the operating system's filesystem semantics, including Windows UNC access.
-/// HTTP/FTP requests and application-resource discovery are outside this loader's contract.
+/// HTTP/FTP requests and application content-file discovery are outside this loader's contract.
 /// A captured XPS origin is checked again at load time, including for deferred loading.
 /// </remarks>
 internal sealed class OpenTypeFontSource
@@ -25,6 +26,9 @@ internal sealed class OpenTypeFontSource
 
     /// <summary>The error reported when font bytes exceed the caller's budget.</summary>
     private const string ByteLimitMessage = "The font source exceeds the configured byte limit.";
+
+    /// <summary>Serializes entry-assembly resource cache misses.</summary>
+    private static readonly Lock ApplicationResourceGate = new();
 
     /// <summary>The maximum source bytes accepted by this request.</summary>
     private readonly int _maximumBytes;
@@ -136,7 +140,12 @@ internal sealed class OpenTypeFontSource
             return new MemoryStream(cached);
         }
 
-        var package = GetPackage();
+        var package = GetRegisteredPackage();
+        if (package is null)
+        {
+            return OpenTypeApplicationFontResource.Open(SourceUri);
+        }
+
         lock (package)
         {
             cached = GetCachedPackageBytes();
@@ -257,7 +266,12 @@ internal sealed class OpenTypeFontSource
         var cached = GetCachedPackageBytes();
         if (cached is null)
         {
-            var package = GetPackage();
+            var package = GetRegisteredPackage();
+            if (package is null)
+            {
+                return ReadApplicationResourceSnapshot();
+            }
+
             lock (package)
             {
                 // A concurrent constructor may have published the bytes while this one waited.
@@ -273,6 +287,25 @@ internal sealed class OpenTypeFontSource
 
         // Streams returned to callers can edit the cache bytes.
         return (byte[])cached.Clone();
+    }
+
+    /// <summary>Reads and caches an entry-assembly application font resource.</summary>
+    /// <returns>The privately owned font bytes.</returns>
+    private byte[] ReadApplicationResourceSnapshot()
+    {
+        lock (ApplicationResourceGate)
+        {
+            var cached = GetCachedPackageBytes();
+            if (cached is not null)
+            {
+                return (byte[])cached.Clone();
+            }
+
+            using var stream = OpenTypeApplicationFontResource.Open(SourceUri);
+            var bytes = ReadBoundedBytes(stream, _maximumBytes);
+            OpenTypeFontPackageCache.Add(SourceUri, (byte[])bytes.Clone());
+            return bytes;
+        }
     }
 
     /// <summary>Gets the shared decoded package bytes within this source's budget.</summary>
@@ -306,9 +339,8 @@ internal sealed class OpenTypeFontSource
     }
 
     /// <summary>Looks up the caller-owned package in the package store.</summary>
-    /// <returns>The registered package.</returns>
-    private Package GetPackage() => PackageStore.GetPackage(PackUriHelper.GetPackageUri(SourceUri))
-        ?? throw new FileNotFoundException("The font package is not registered in PackageStore.", SourceUri.AbsoluteUri);
+    /// <returns>The registered package, or null if none is registered.</returns>
+    private Package? GetRegisteredPackage() => PackageStore.GetPackage(PackUriHelper.GetPackageUri(SourceUri));
 
     /// <summary>Resolves the stored font part without taking ownership of its package.</summary>
     /// <param name="package">The registered package that contains the source part.</param>
