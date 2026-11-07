@@ -54,6 +54,7 @@ public sealed partial class FileDialogNativeTests
             await Assert.That(disposed.VisibleWhileBlocked).IsTrue();
             await Assert.That(disposed.ReturnedWhileBlocked).IsTrue();
             await Assert.That(disposed.WorkerFinishedAfterRelease).IsTrue();
+            await VerifyPlaceOrdering(root.FullName);
             await Assert.That(ExerciseNestedInitialHint(root.FullName)).IsTrue();
             if (Environment.GetEnvironmentVariable("GDK_BACKEND") == "x11")
             {
