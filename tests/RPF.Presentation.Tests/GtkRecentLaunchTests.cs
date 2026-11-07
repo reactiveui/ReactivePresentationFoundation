@@ -138,8 +138,13 @@ public sealed partial class GtkRecentLaunchTests
             }
 
             using var process = Process.Start(start) ?? throw new InvalidOperationException("Could not start the capture script.");
+#if NET11_0_OR_GREATER
+            var status = process.WaitForExitStatus();
+            if (status.Canceled || status.Signal is not null || status.ExitCode != 0)
+#else
             process.WaitForExit();
             if (process.ExitCode != 0)
+#endif
             {
                 throw new InvalidOperationException("The capture script failed.");
             }
