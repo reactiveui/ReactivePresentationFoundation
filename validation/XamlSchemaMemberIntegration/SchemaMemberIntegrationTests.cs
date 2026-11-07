@@ -2,19 +2,17 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Xaml;
-using RPF;
 
 namespace RPF.XamlSchemaMemberIntegration.Tests;
 
 /// <summary>Exercises registered member discovery through the real XAML schema.</summary>
 public sealed class SchemaMemberIntegrationTests
 {
-    /// <summary>Properties, events, attached members and constructor parameters remain visible.</summary>
+    /// <summary>Generated registration exposes properties, events, attached members and constructor parameters.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
     public async Task SchemaDiscoversRegisteredMembers()
     {
-        XamlSchemaMemberRegistry.Register(typeof(Owner));
         var schema = new XamlSchemaContext();
         var type = schema.GetXamlType(typeof(Owner));
         var members = type.GetAllMembers();
@@ -31,8 +29,45 @@ public sealed class SchemaMemberIntegrationTests
     [Test]
     public async Task SchemaRequiresExactRegistration()
     {
-        var type = new XamlSchemaContext().GetXamlType(typeof(Unregistered));
+        var value = new Unregistered();
+        var type = new XamlSchemaContext().GetXamlType(value.GetType());
         await Assert.That(() => type.GetAllMembers()).Throws<InvalidOperationException>();
+    }
+
+    /// <summary>A directly constructed reader root receives member metadata.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task ReaderDiscoversGeneratedRootMembers()
+    {
+        using var reader = new XamlObjectReader(new ReaderOwner { Text = "value" });
+        var found = false;
+        while (reader.Read())
+        {
+            if (reader.NodeType == XamlNodeType.StartMember && reader.Member?.Name == nameof(ReaderOwner.Text))
+            {
+                found = true;
+            }
+        }
+
+        await Assert.That(found).IsTrue();
+    }
+
+    /// <summary>A directly constructed writer root receives member metadata.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task WriterDiscoversGeneratedRootMembers()
+    {
+        var settings = new XamlObjectWriterSettings { RootObjectInstance = new WriterOwner() };
+        var root = (WriterOwner)settings.RootObjectInstance;
+        var schema = new XamlSchemaContext();
+        var type = schema.GetXamlType(root.GetType());
+        using var writer = new XamlObjectWriter(schema, settings);
+        writer.WriteStartObject(type);
+        writer.WriteStartMember(type.GetMember(nameof(WriterOwner.Text)));
+        writer.WriteValue("written");
+        writer.WriteEndMember();
+        writer.WriteEndObject();
+        await Assert.That(root.Text).IsEqualTo("written");
     }
 
     /// <summary>Checks a schema member name.</summary>
@@ -57,6 +92,20 @@ public sealed class SchemaMemberIntegrationTests
     {
         /// <summary>Gets or sets a value.</summary>
         public int Value { get; set; }
+    }
+
+    /// <summary>A reader root discovered without a direct schema lookup.</summary>
+    public sealed class ReaderOwner
+    {
+        /// <summary>Gets or sets a value.</summary>
+        public string Text { get; set; } = string.Empty;
+    }
+
+    /// <summary>A writer root discovered without a direct schema lookup.</summary>
+    public sealed class WriterOwner
+    {
+        /// <summary>Gets or sets a value.</summary>
+        public string Text { get; set; } = string.Empty;
     }
 
     /// <summary>A schema type with ordinary and attached members.</summary>

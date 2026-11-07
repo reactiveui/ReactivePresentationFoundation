@@ -46,12 +46,20 @@ public sealed partial class RuntimeRegistrationGenerator
     /// <param name="syntax">The candidate assignment and semantic model.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The constructed root type and location, when known.</returns>
-    private static StaticMemberOwner? FindDependencyPropertyWriterRoot(GeneratorSyntaxContext syntax, System.Threading.CancellationToken cancellationToken)
+    private static StaticMemberOwner? FindDependencyPropertyWriterRoot(GeneratorSyntaxContext syntax, System.Threading.CancellationToken cancellationToken) =>
+        FindRegisteredWriterRoot(syntax, DependencyPropertyFieldRegistryName, cancellationToken);
+
+    /// <summary>Finds a constructed writer root for the specified paired registry.</summary>
+    /// <param name="syntax">The candidate assignment and semantic model.</param>
+    /// <param name="registryName">The required registry metadata name.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The constructed root type and location, when known.</returns>
+    private static StaticMemberOwner? FindRegisteredWriterRoot(GeneratorSyntaxContext syntax, string registryName, System.Threading.CancellationToken cancellationToken)
     {
         var model = syntax.SemanticModel;
         var compilation = model.Compilation;
         var settings = compilation.GetTypeByMetadataName("System.Xaml.XamlObjectWriterSettings");
-        var registry = compilation.GetTypeByMetadataName(DependencyPropertyFieldRegistryName);
+        var registry = compilation.GetTypeByMetadataName(registryName);
         return settings is not null && registry is not null && IsReaderRegistry(compilation, settings, registry) &&
             model.GetOperation(syntax.Node, cancellationToken) is ISimpleAssignmentOperation
             {
@@ -65,13 +73,21 @@ public sealed partial class RuntimeRegistrationGenerator
     /// <param name="syntax">The invocation and semantic model.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The named type and source location, when supported.</returns>
-    private static StaticMemberOwner? FindDependencyPropertyFieldOwner(GeneratorSyntaxContext syntax, System.Threading.CancellationToken cancellationToken)
+    private static StaticMemberOwner? FindDependencyPropertyFieldOwner(GeneratorSyntaxContext syntax, System.Threading.CancellationToken cancellationToken) =>
+        FindRegisteredSchemaType(syntax, DependencyPropertyFieldRegistryName, cancellationToken);
+
+    /// <summary>Finds a direct schema type for the specified paired registry.</summary>
+    /// <param name="syntax">The invocation and semantic model.</param>
+    /// <param name="registryName">The required registry metadata name.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The named type and source location, when supported.</returns>
+    private static StaticMemberOwner? FindRegisteredSchemaType(GeneratorSyntaxContext syntax, string registryName, System.Threading.CancellationToken cancellationToken)
     {
         var invocation = (InvocationExpressionSyntax)syntax.Node;
         var model = syntax.SemanticModel;
         var compilation = model.Compilation;
         var schema = compilation.GetTypeByMetadataName("System.Xaml.XamlSchemaContext");
-        var registry = compilation.GetTypeByMetadataName(DependencyPropertyFieldRegistryName);
+        var registry = compilation.GetTypeByMetadataName(registryName);
         if (schema is null || registry is null || !IsReaderRegistry(compilation, schema, registry) ||
             FindSchemaTypeOf(model, invocation.ArgumentList.Arguments[0].Expression, cancellationToken) is not { } typeOf ||
             model.GetOperation(invocation, cancellationToken) is not IInvocationOperation operation ||

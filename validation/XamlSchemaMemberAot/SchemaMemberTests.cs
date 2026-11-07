@@ -2,6 +2,7 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Reflection;
+using System.Xaml;
 using RPF;
 
 namespace RPF.XamlSchemaMemberAot.Tests;
@@ -29,6 +30,41 @@ public sealed class SchemaMemberTests
     [Test]
     public async Task MissingRegistrationFails() =>
         await Assert.That(static () => XamlSchemaMemberRegistry.GetProperties(typeof(Unregistered), BindingFlags.Instance | BindingFlags.Public)).Throws<InvalidOperationException>();
+
+    /// <summary>Direct schema, reader and writer roots receive generated registrations.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task GeneratedRootsPreserveMetadata()
+    {
+        _ = new XamlSchemaContext().GetXamlType(typeof(SchemaOwner));
+        _ = new XamlObjectReader(new ReaderOwner());
+        var settings = new XamlObjectWriterSettings { RootObjectInstance = new WriterOwner() };
+        const BindingFlags flags = BindingFlags.Instance | BindingFlags.Public;
+        await Assert.That(XamlSchemaMemberRegistry.GetProperties(typeof(SchemaOwner), flags).Length).IsEqualTo(1);
+        await Assert.That(XamlSchemaMemberRegistry.GetProperties(typeof(ReaderOwner), flags).Length).IsEqualTo(1);
+        await Assert.That(XamlSchemaMemberRegistry.GetProperties(settings.RootObjectInstance!.GetType(), flags).Length).IsEqualTo(1);
+    }
+
+    /// <summary>A directly requested schema type.</summary>
+    public sealed class SchemaOwner
+    {
+        /// <summary>Gets an instance value.</summary>
+        public bool Value => true;
+    }
+
+    /// <summary>A directly constructed reader root.</summary>
+    public sealed class ReaderOwner
+    {
+        /// <summary>Gets an instance value.</summary>
+        public bool Value => true;
+    }
+
+    /// <summary>A directly constructed writer root.</summary>
+    public sealed class WriterOwner
+    {
+        /// <summary>Gets an instance value.</summary>
+        public bool Value => true;
+    }
 
     /// <summary>A schema owner with several kinds of members.</summary>
     public sealed class Owner
