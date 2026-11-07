@@ -7,6 +7,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.IO.Packaging;
 using System.Reflection;
+using System.Resources;
 using System.Windows.Resources;
 
 namespace System.Windows.Media;
@@ -244,7 +245,7 @@ public static class Fonts
         return fontLocation;
     }
 
-    /// <summary>Resolves a directory containing at most one entry-assembly content font.</summary>
+    /// <summary>Resolves a directory containing at most one entry-assembly font.</summary>
     /// <param name="directory">The application package directory URI.</param>
     /// <returns>The font URI, or null if no font content is listed.</returns>
     private static Uri ResolveApplicationFontDirectory(Uri directory)
@@ -261,23 +262,10 @@ public static class Fonts
 
         var folder = partPath[1..^probeName.Length];
         var assembly = Assembly.GetEntryAssembly();
-        if (assembly is null)
-        {
-            return null;
-        }
-
-        foreach (var name in assembly.GetManifestResourceNames())
-        {
-            if (name.EndsWith(".g.resources", StringComparison.OrdinalIgnoreCase))
-            {
-                throw new NotSupportedException("Generated application resources are not yet supported for font directory enumeration.");
-            }
-        }
-
-        return FindSingleApplicationContentFont(directory, folder, assembly);
+        return assembly is null ? null : FindSingleApplicationContentFont(directory, folder, assembly);
     }
 
-    /// <summary>Finds the only supported font content item directly in a directory.</summary>
+    /// <summary>Finds the only supported font content or generated resource directly in a directory.</summary>
     /// <param name="directory">The application package directory URI.</param>
     /// <param name="folder">The unescaped relative directory path.</param>
     /// <param name="assembly">The entry assembly.</param>
@@ -288,20 +276,71 @@ public static class Fonts
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var attribute in assembly.GetCustomAttributes<AssemblyAssociatedContentFileAttribute>())
         {
-            if (!TryGetContentFontName(attribute.RelativeContentFilePath, folder, seen, out var name))
-            {
-                continue;
-            }
+            selected = SelectApplicationFontName(attribute.RelativeContentFilePath, folder, seen, selected);
+        }
 
-            if (selected is not null || !IsSupportedApplicationContentName(name))
+        foreach (var resourceName in assembly.GetManifestResourceNames())
+        {
+            if (resourceName.EndsWith(".g.resources", StringComparison.OrdinalIgnoreCase))
             {
-                throw new NotSupportedException("Only directories with at most one single-face font content item are currently supported.");
+                selected = ReadGeneratedFontNames(assembly, resourceName, folder, seen, selected);
             }
-
-            selected = name;
         }
 
         return selected is null ? null : new Uri(directory, selected);
+    }
+
+    /// <summary>Reads names from a supported invariant generated resource set.</summary>
+    /// <param name="assembly">The entry assembly.</param>
+    /// <param name="resourceName">The manifest resource name.</param>
+    /// <param name="folder">The target folder.</param>
+    /// <param name="seen">The case-insensitive set of previously observed paths.</param>
+    /// <param name="selected">The previously selected font filename.</param>
+    /// <returns>The selected filename, if any.</returns>
+    private static string ReadGeneratedFontNames(Assembly assembly, string resourceName, string folder, HashSet<string> seen, string selected)
+    {
+        var assemblyName = assembly.GetName().Name;
+        if (assemblyName is null || assembly.GetCustomAttribute<NeutralResourcesLanguageAttribute>() is not null
+            || (!string.Equals(resourceName, $"{assemblyName}.g.resources", StringComparison.Ordinal)
+                && !string.Equals(resourceName, $"{assemblyName}.unlocalizable.g.resources", StringComparison.Ordinal)))
+        {
+            throw new NotSupportedException("Only invariant entry-assembly generated font resources are currently supported.");
+        }
+
+        using var stream = assembly.GetManifestResourceStream(resourceName)
+            ?? throw new NotSupportedException("The generated font resource set could not be opened.");
+        using var reader = new ResourceReader(stream);
+        var enumerator = reader.GetEnumerator();
+        while (enumerator.MoveNext())
+        {
+            if (enumerator.Key is string path)
+            {
+                selected = SelectApplicationFontName(path, folder, seen, selected);
+            }
+        }
+
+        return selected;
+    }
+
+    /// <summary>Selects a supported direct font path without silently omitting another font.</summary>
+    /// <param name="path">The content or resource path.</param>
+    /// <param name="folder">The target folder.</param>
+    /// <param name="seen">The case-insensitive set of previously observed paths.</param>
+    /// <param name="selected">The previously selected font filename.</param>
+    /// <returns>The selected filename, if any.</returns>
+    private static string SelectApplicationFontName(string path, string folder, HashSet<string> seen, string selected)
+    {
+        if (!TryGetContentFontName(path, folder, seen, out var name))
+        {
+            return selected;
+        }
+
+        if (selected is not null || !IsSupportedApplicationContentName(name))
+        {
+            throw new NotSupportedException("Only directories with at most one single-face application font are currently supported.");
+        }
+
+        return name;
     }
 
     /// <summary>Finds a direct font content name, ignoring duplicates and unrelated paths.</summary>
