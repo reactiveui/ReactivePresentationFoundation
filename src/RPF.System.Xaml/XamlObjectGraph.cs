@@ -992,8 +992,8 @@ internal sealed class XamlObjectGraph
         }
 
         var entryType = _schema.GetXamlType(entry.GetType());
-        key = GetMemberValue(entry, entryType.GetMember("Key") ?? _schema.GetProperty(entryType.UnderlyingType.GetProperty("Key")));
-        value = GetMemberValue(entry, entryType.GetMember("Value") ?? _schema.GetProperty(entryType.UnderlyingType.GetProperty("Value")));
+        key = GetMemberValue(entry, entryType.GetMember("Key") ?? _schema.GetProperty(RPF.XamlDictionaryEntryRegistry.GetProperty(entryType.UnderlyingType, "Key")));
+        value = GetMemberValue(entry, entryType.GetMember("Value") ?? _schema.GetProperty(RPF.XamlDictionaryEntryRegistry.GetProperty(entryType.UnderlyingType, "Value")));
     }
 
     /// <summary>Chooses the scalar or object form of a dictionary key.</summary>
