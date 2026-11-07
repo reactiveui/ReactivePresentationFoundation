@@ -80,6 +80,15 @@ internal sealed partial class DependencyObjectProvider : TypeDescriptionProvider
         return instance is null or Type ? descriptor : new APCustomTypeDescriptor(descriptor, instance);
     }
 
+    /// <inheritdoc/>
+    public override ICustomTypeDescriptor GetExtendedTypeDescriptorFromRegisteredType(object instance)
+    {
+        var descriptor = base.GetExtendedTypeDescriptorFromRegisteredType(instance);
+        return instance is null or Type || !RPF.RuntimeTypeRegistry.ReflectionFallbackEnabled
+            ? descriptor
+            : new RegisteredAttachedTypeDescriptor(descriptor, instance);
+    }
+
     /// <summary>Invalidates framework wrapper identities after component metadata refresh.</summary>
     internal static void ClearCache()
     {

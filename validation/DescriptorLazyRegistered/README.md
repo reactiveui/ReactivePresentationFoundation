@@ -25,6 +25,7 @@ The managed fixture can also enable .NET's separate strict component-model switc
 ```sh
 dotnet test validation/DescriptorLazyRegistered/DescriptorLazyRegistered.csproj -c Release -p:RPFStrictTypeDescriptor=true
 dotnet test validation/DescriptorLazyRegistered/DescriptorLazyRegistered.csproj -c Release -p:RPFStrictTypeDescriptor=true -p:RPFStrictProviderProbe=true -- --treenode-filter '/*/*/StrictRegistrationTests/BootstrapUsesExistingProvider'
+dotnet test validation/DescriptorLazyRegistered/DescriptorLazyRegistered.csproj -c Release -p:RPFStrictTypeDescriptor=true -p:RPFDescriptorReflection=true -- --treenode-filter '/*/*/StrictAttachedTests/RegisteredInstanceIncludesAttachedProperties'
 ```
 
 The second command runs in a fresh process because the attributed provider is initialized only once. In strict mode,
@@ -32,3 +33,5 @@ RPF registers `DependencyObject` through the existing parent provider before .NE
 Set the switch before `TypeDescriptor` is first used; .NET caches its value. A custom parent provider must forward
 registration for the bootstrap to succeed. These tests do not establish end-to-end Native AOT support. The managed
 tests passed on Windows and Fedora Linux; native macOS remains unverified.
+The last command specifically enables reflection fallback and checks attached descriptors in strict component-model
+queries. Registered-only attached-property discovery remains incomplete.

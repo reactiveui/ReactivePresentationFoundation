@@ -11,8 +11,12 @@
   <PropertyGroup Condition="'$(RPFStrictProviderProbe)' == 'true'">
     <DefineConstants>$(DefineConstants);RPF_STRICT_PROVIDER_PROBE</DefineConstants>
   </PropertyGroup>
+  <PropertyGroup Condition="'$(RPFDescriptorReflection)' == 'true'">
+    <DefineConstants>$(DefineConstants);RPF_DESCRIPTOR_REFLECTION</DefineConstants>
+  </PropertyGroup>
   <ItemGroup>
-    <RuntimeHostConfigurationOption Include="RPF.ReflectionFallbackEnabled" Value="false" Trim="true" />
+    <RuntimeHostConfigurationOption Include="RPF.ReflectionFallbackEnabled" Value="false" Trim="true" Condition="'$(RPFDescriptorReflection)' != 'true'" />
+    <RuntimeHostConfigurationOption Include="RPF.ReflectionFallbackEnabled" Value="true" Condition="'$(RPFDescriptorReflection)' == 'true'" />
     <ProjectReference Include="../../src/RPF.WindowsBase/RPF.WindowsBase.csproj" />
     <PackageReference Include="TUnit" />
     <Using Include="TUnit.Core" />

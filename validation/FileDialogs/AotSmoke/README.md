@@ -14,6 +14,9 @@ diagnostics. The isolated factory fixture and registered-only managed fixture co
 With the strict component-model provider bootstrap also overlaid, a repeat publish emitted 359 analysis-error lines
 and failed. This smoke configuration does not enable `TypeDescriptor.RequireRegisteredTypes`; the result does not
 establish Native AOT support for that strict component-model path.
+With the reflection-guarded registered extended descriptor also overlaid, the same publish still failed with 359
+analysis-error lines. Reflection-disabled attached-property discovery remains incomplete; this comparison does not
+establish Native AOT support for registered extended descriptors.
 
 On the Fedora integrated source snapshot based on `98e62a882`, with the later schema generator changes overlaid and both
 `RPF.XamlSchemaDynamicCodeFallbackEnabled` and `RPF.XamlSchemaReflectionFallbackEnabled` set to false at publish time,
