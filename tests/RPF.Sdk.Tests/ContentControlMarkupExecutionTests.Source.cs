@@ -10,6 +10,9 @@ public sealed partial class ContentControlMarkupExecutionTests
     private const string ApplicationTypes = """
         public sealed class PlainView : global::System.Windows.Controls.UserControl { }
         public sealed class PlainContent : global::System.Windows.Controls.ContentControl { }
+        [global::System.Windows.Markup.TrimSurroundingWhitespace]
+        public class TrimItem : global::System.Windows.Controls.Border { }
+        public sealed class DerivedTrimItem : TrimItem { }
         public sealed class TrackingView : global::System.Windows.Controls.UserControl
         {
             public global::System.Collections.Generic.List<object?> ChildValues { get; } = new();

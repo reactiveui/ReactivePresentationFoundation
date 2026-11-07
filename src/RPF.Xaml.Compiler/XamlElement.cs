@@ -25,6 +25,9 @@ internal sealed class XamlElement(XamlName name) : XamlNode
     /// <summary>Gets the qualified element name.</summary>
     internal XamlName Name { get; } = name;
 
+    /// <summary>Gets whether XML whitespace preservation is active for this element.</summary>
+    internal bool PreserveSpace { get; init; }
+
     /// <summary>Gets whether any child element exists.</summary>
     internal bool HasElements => _elements.Length != 0;
 
@@ -124,7 +127,7 @@ internal sealed class XamlElement(XamlName name) : XamlNode
     /// <returns>The detached copy.</returns>
     internal XamlElement Clone(XamlName? skippedAttribute = null)
     {
-        var copy = new XamlElement(Name) { LineNumber = LineNumber, LinePosition = LinePosition };
+        var copy = new XamlElement(Name) { LineNumber = LineNumber, LinePosition = LinePosition, PreserveSpace = PreserveSpace };
         var attributes = new List<XamlAttribute>(_attributes.Length);
         foreach (var attribute in _attributes)
         {

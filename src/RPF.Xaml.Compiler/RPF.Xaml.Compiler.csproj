@@ -6,6 +6,7 @@
     <Description>First-party XML XAML to C# compiler for RPF.</Description>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="../RPF.System.Xaml/XamlText.cs" Link="Shared/XamlText.cs" />
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
     <InternalsVisibleTo Include="RPF.Sdk.Tests" />
     <InternalsVisibleTo Include="RPF.Designer.Host" />

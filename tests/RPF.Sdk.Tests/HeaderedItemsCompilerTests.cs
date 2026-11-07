@@ -42,8 +42,8 @@ public sealed class HeaderedItemsCompilerTests
           <HeaderedItemsControl.HeaderTemplateSelector><DataTemplateSelector /></HeaderedItemsControl.HeaderTemplateSelector>
           <HeaderedItemsControl.HeaderStringFormat><x:String>Header: {0}</x:String></HeaderedItemsControl.HeaderStringFormat>
           <HeaderedItemsControl.Items><TextBlock Text="Explicit item" /></HeaderedItemsControl.Items>
-          <TextBlock Text="Implicit item" />
         </HeaderedItemsControl>
+        <HeaderedItemsControl><TextBlock Text="Implicit item" /></HeaderedItemsControl>
         <HeaderedItemsControl Header="{DynamicResource Header}" HeaderTemplate="{StaticResource HeaderTemplate}"
                              HeaderTemplateSelector="{DynamicResource Selector}" HeaderStringFormat="{StaticResource Format}"
                              ItemsSource="{StaticResource Items}" DisplayMemberPath="{StaticResource DisplayPath}"
@@ -52,12 +52,12 @@ public sealed class HeaderedItemsCompilerTests
         <TextBlock Text="{Binding HasHeader, ElementName=BoundHeader}" />
         """;
 
-    /// <summary>Header property elements remain separate from explicit and implicit item collections.</summary>
+    /// <summary>Header property elements remain separate from an explicit item collection.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
     public async Task HeaderPropertyElementsUseIndependentHeaderAndItemSlots()
     {
-        const int CollectionSegments = 3;
+        const int CollectionSegments = 2;
         var element = XamlDocument.Parse($$"""
             <HeaderedItemsControl xmlns="{{PresentationNamespace}}" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
               <HeaderedItemsControl.Header><TextBlock Text="Header visual" /></HeaderedItemsControl.Header>
@@ -65,7 +65,6 @@ public sealed class HeaderedItemsCompilerTests
               <HeaderedItemsControl.HeaderTemplateSelector><DataTemplateSelector /></HeaderedItemsControl.HeaderTemplateSelector>
               <HeaderedItemsControl.HeaderStringFormat><x:String>Header: {0}</x:String></HeaderedItemsControl.HeaderStringFormat>
               <HeaderedItemsControl.Items><TextBlock Text="Explicit item" /></HeaderedItemsControl.Items>
-              <TextBlock Text="Implicit item" />
             </HeaderedItemsControl>
             """);
         var emitter = new XamlEmitter(new("HeaderSlots.xaml"));
