@@ -112,22 +112,23 @@ internal sealed partial class OpenTypeCffFont
     /// <returns>The decoded design metrics.</returns>
     internal GlyphMetrics ReadGlyphMetrics(int glyphId) => Decode(glyphId, null, 0);
 
-    /// <summary>Creates a frozen, unhinted outline using the default CFF1 font matrix.</summary>
+    /// <summary>Creates a frozen, unhinted outline at the font's design scale.</summary>
     /// <param name="glyphId">The validated glyph index.</param>
     /// <param name="renderingEmSize">The positive finite rendering size.</param>
     /// <returns>The complete geometry in rendering coordinates.</returns>
     internal StreamGeometry ReadGlyphGeometry(int glyphId, float renderingEmSize)
     {
-        var scale = renderingEmSize / SupportedUnitsPerEm;
-        if (scale == 0)
+        if (renderingEmSize / _unitsPerEm == 0)
         {
             throw new NotSupportedException("The rendering size is outside the supported CFF glyph scale range.");
         }
 
+        // The native outline scales single-precision 16.16 coordinates.
+        var fixedScale = renderingEmSize / FractionScale / _unitsPerEm;
         var geometry = new StreamGeometry { FillRule = FillRule.Nonzero };
         using (var context = geometry.Open())
         {
-            _ = Decode(glyphId, context, scale);
+            _ = Decode(glyphId, context, fixedScale);
         }
 
         geometry.Freeze();
@@ -151,12 +152,12 @@ internal sealed partial class OpenTypeCffFont
     /// <summary>Executes the indexed glyph program with one shared operand stack.</summary>
     /// <param name="glyphId">The validated glyph index.</param>
     /// <param name="context">The geometry writer, when rendering.</param>
-    /// <param name="scale">The rendering coordinate scale.</param>
+    /// <param name="fixedScale">The rendering scale for 16.16 coordinates.</param>
     /// <returns>The decoded design metrics.</returns>
-    private GlyphMetrics Decode(int glyphId, StreamGeometryContext? context, float scale)
+    private GlyphMetrics Decode(int glyphId, StreamGeometryContext? context, float fixedScale)
     {
         Span<double> operands = stackalloc double[MaximumOperands];
-        var decoder = new Decoder(this, operands, context, scale);
+        var decoder = new Decoder(this, operands, context, fixedScale);
         _ = decoder.Execute(_charStrings.Get(_data.Span, glyphId), 0);
         return decoder.GetMetrics();
     }
@@ -173,8 +174,8 @@ internal sealed partial class OpenTypeCffFont
     /// <param name="font">The immutable CFF table and its validated indexes.</param>
     /// <param name="stack">The Type 2 operand stack.</param>
     /// <param name="context">The optional geometry writer.</param>
-    /// <param name="scale">The single-precision rendering scale.</param>
-    private ref struct Decoder(OpenTypeCffFont font, Span<double> stack, StreamGeometryContext? context, float scale)
+    /// <param name="fixedScale">The single-precision rendering scale for 16.16 coordinates.</param>
+    private ref struct Decoder(OpenTypeCffFont font, Span<double> stack, StreamGeometryContext? context, float fixedScale)
     {
         /// <summary>The Type 2 limit on nested subroutine calls.</summary>
         private const int MaximumSubroutineDepth = 10;
@@ -765,8 +766,8 @@ internal sealed partial class OpenTypeCffFont
         /// <returns>The rendering-space point.</returns>
         private Point Scale(Point point)
         {
-            var x = (float)point.X * scale;
-            var y = (float)-point.Y * scale;
+            var x = (float)(point.X * FractionScale) * fixedScale;
+            var y = (float)(-point.Y * FractionScale) * fixedScale;
             Require(float.IsFinite(x) && float.IsFinite(y), "A scaled CFF coordinate exceeds the supported finite range.");
             return new(x == 0 ? 0 : x, y == 0 ? 0 : y);
         }

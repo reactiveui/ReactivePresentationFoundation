@@ -28,6 +28,9 @@ public sealed class GlyphTypefaceCffContractTests
     /// <summary>The Type 2 rlineto operator.</summary>
     private const int RelativeLine = 5;
 
+    /// <summary>The Type 2 rrcurveto operator.</summary>
+    private const int RelativeCurve = 8;
+
     /// <summary>The Type 2 operand encoding of 50.</summary>
     private const int EncodedFifty = 189;
 
@@ -36,6 +39,67 @@ public sealed class GlyphTypefaceCffContractTests
 
     /// <summary>The width delta that exercises half-up rounding.</summary>
     private const double HalfWidthDelta = 42.5;
+
+    /// <summary>Normalizes Type 2 outlines and metrics using the selected face's design units.</summary>
+    /// <param name="unitsPerEm">The design units in the selected face's head table.</param>
+    /// <param name="explicitMatrix">Whether to encode the exact reciprocal as a FontMatrix.</param>
+    /// <param name="collection">Whether to select the second face of a TTC v2.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(16, false, false)]
+    [Arguments(16, true, false)]
+    [Arguments(17, false, false)]
+    [Arguments(17, true, false)]
+    [Arguments(777, false, false)]
+    [Arguments(777, true, false)]
+    [Arguments(1000, false, false)]
+    [Arguments(1000, true, false)]
+    [Arguments(2000, false, false)]
+    [Arguments(2000, true, false)]
+    [Arguments(2048, false, false)]
+    [Arguments(2048, true, false)]
+    [Arguments(12_000, false, false)]
+    [Arguments(12_000, true, false)]
+    [Arguments(13_107, false, false)]
+    [Arguments(13_107, true, false)]
+    [Arguments(777, false, true)]
+    [Arguments(777, true, true)]
+    [Arguments(13_107, false, true)]
+    [Arguments(13_107, true, true)]
+    public async Task DesignUnitsScaleFractionalOutlineAndMetrics(int unitsPerEm, bool explicitMatrix, bool collection)
+    {
+        const double size = 37.253;
+        const float startX = 50.25F;
+        const float startY = -10.5F;
+        const float controlX = 151.5F;
+        const float controlY = -110.75F;
+        const double advance = 450;
+        const double left = 50;
+        const double right = 298;
+        const double top = 689;
+        const double bottom = 189;
+        const double baselineToBottom = 11;
+        var reciprocal = 1D / unitsPerEm;
+        var topDictionary = explicitMatrix ? CffFontMatrix(reciprocal, reciprocal) : [];
+        var program = MixedOutline();
+        var face = collection
+            ? CreateFace(CreateCffDesignScaleCollection(program, unitsPerEm, topDictionary), "#1")
+            : CreateFace(CreateCff(program, topDictionary: topDictionary, unitsPerEm: unitsPerEm));
+        var path = (await Assert.That(face.GetGlyphOutline(TestGlyph, size, 0)).IsTypeOf<PathGeometry>())!;
+        var scale = (float)size / unitsPerEm;
+
+        await Assert.That(path.Figures.Count).IsEqualTo(1);
+        var figure = path.Figures[0];
+        await Assert.That(figure.StartPoint).IsEqualTo(new(startX * scale, startY * scale));
+        var curve = (await Assert.That(figure.Segments[0]).IsTypeOf<BezierSegment>())!;
+        await Assert.That(curve.Point2).IsEqualTo(new(controlX * scale, controlY * scale));
+        await Assert.That(face.AdvanceWidths[TestGlyph]).IsEqualTo(advance / unitsPerEm);
+        await Assert.That(face.LeftSideBearings[TestGlyph]).IsEqualTo(left / unitsPerEm);
+        await Assert.That(face.RightSideBearings[TestGlyph]).IsEqualTo(right / unitsPerEm);
+        await Assert.That(face.TopSideBearings[TestGlyph]).IsEqualTo(top / unitsPerEm);
+        await Assert.That(face.BottomSideBearings[TestGlyph]).IsEqualTo(bottom / unitsPerEm);
+        await Assert.That(face.DistancesFromHorizontalBaselineToBlackBoxBottom[TestGlyph]).IsEqualTo(baselineToBottom / unitsPerEm);
+    }
 
     /// <summary>Widths and bearings come from the charstring and its complete control envelope.</summary>
     /// <param name="hasVerticalMetrics">Whether vertical metrics are independently supplied.</param>
@@ -291,6 +355,51 @@ public sealed class GlyphTypefaceCffContractTests
         await Assert.That(line.Point.X).IsEqualTo((double)(lineLength * scale));
     }
 
+    /// <summary>Tiny rendering sizes round the native scale for 16.16 coordinates before multiplication.</summary>
+    /// <param name="unitsPerEm">The design units in the selected face.</param>
+    /// <param name="incrementSize">Whether to use the next representable rendering size.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(777, false)]
+    [Arguments(777, true)]
+    [Arguments(1000, false)]
+    [Arguments(1000, true)]
+    public async Task OutlineAtTinyScaleRoundsFixedPointCurveCoordinates(int unitsPerEm, bool incrementSize)
+    {
+        const int minimumNormalExponent = -126;
+        const double fractionalUnit = 1D / 65_536;
+        const double firstControlX = 0.5;
+        const double secondControlX = 1.25;
+        const double secondControlY = -0.25;
+        var size = MathF.ScaleB(unitsPerEm, minimumNormalExponent);
+        if (incrementSize)
+        {
+            size = MathF.BitIncrement(size);
+        }
+
+        var face = CreateFace(CreateCff(
+            [
+                Zero, Zero, RelativeMove,
+                .. CffFixed(firstControlX), .. CffFixed(fractionalUnit),
+                .. CffFixed(secondControlX - firstControlX), .. CffFixed(secondControlY - fractionalUnit),
+                .. CffFixed(-secondControlX), .. CffFixed(-secondControlY),
+                RelativeCurve, EndChar,
+            ],
+            unitsPerEm: unitsPerEm));
+        var path = (await Assert.That(face.GetGlyphOutline(TestGlyph, size, 0)).IsTypeOf<PathGeometry>())!;
+        var figure = path.Figures[0];
+        var curve = (await Assert.That(figure.Segments[0]).IsTypeOf<BezierSegment>())!;
+
+        await Assert.That(BitConverter.DoubleToUInt64Bits(figure.StartPoint.X)).IsEqualTo(0UL);
+        await Assert.That(BitConverter.DoubleToUInt64Bits(figure.StartPoint.Y)).IsEqualTo(0UL);
+        await Assert.That(BitConverter.DoubleToUInt64Bits(curve.Point1.X)).IsEqualTo(0x3800_0000_0000_0000UL);
+        await Assert.That(BitConverter.DoubleToUInt64Bits(curve.Point1.Y)).IsEqualTo(0xB710_0000_0000_0000UL);
+        await Assert.That(BitConverter.DoubleToUInt64Bits(curve.Point2.X)).IsEqualTo(0x3814_0000_0000_0000UL);
+        await Assert.That(BitConverter.DoubleToUInt64Bits(curve.Point2.Y)).IsEqualTo(0x37F0_0000_0000_0000UL);
+        await Assert.That(BitConverter.DoubleToUInt64Bits(curve.Point3.X)).IsEqualTo(0UL);
+        await Assert.That(BitConverter.DoubleToUInt64Bits(curve.Point3.Y)).IsEqualTo(0UL);
+    }
+
     /// <summary>The Private DICT real is rounded to native fixed precision before the glyph width is rounded.</summary>
     /// <param name="dictHex">The Private DICT width and operator.</param>
     /// <param name="glyphHex">The complete charstring.</param>
@@ -342,14 +451,15 @@ public sealed class GlyphTypefaceCffContractTests
 
     /// <summary>Creates an isolated font file that remains available to the native font cache.</summary>
     /// <param name="font">The complete SFNT bytes.</param>
+    /// <param name="fragment">The collection face fragment, when the source is a TTC.</param>
     /// <returns>The initialized glyph face.</returns>
-    internal static GlyphTypeface CreateFace(byte[] font)
+    internal static GlyphTypeface CreateFace(byte[] font, string fragment = "")
     {
         var directory = Directory.CreateTempSubdirectory("rpf-cff-contract-");
-        var path = Path.Combine(directory.FullName, "Controlled.otf");
+        var path = Path.Combine(directory.FullName, fragment.Length == 0 ? "Controlled.otf" : "Controlled.ttc");
         File.WriteAllBytes(path, font);
         FixtureFileLifetime.CreatedPaths.Add(path);
-        return new(new Uri(path));
+        return new(new UriBuilder(new Uri(path)) { Fragment = fragment }.Uri);
     }
 
     /// <summary>Encodes a fractional width, a relative move, one cubic and two explicit lines.</summary>

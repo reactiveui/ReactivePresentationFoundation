@@ -21,8 +21,8 @@ namespace System.Windows.Media;
 /// Format 13 includes direct mappings for surrogate code points. Other mixed directories remain incomplete.
 /// Font collection validation covers the header and table ranges for the selected face.
 /// Error behavior for malformed collections is partially verified.
-/// Name-keyed CFF1 faces with a 1000-unit em and default font matrix support bounded
-/// unhinted Type 2 paths and charstring-derived metrics. Paint and stroke values are ignored.
+/// Name-keyed CFF1 faces with 16 through 13107 units per em and an omitted or exact reciprocal
+/// diagonal font matrix support bounded Type 2 paths and metrics. Paint and stroke values are ignored.
 /// CFF1 metric and geometry requests reject unsupported profiles or charstring operators.
 /// CFF2, other CFF collection profiles, style simulations, additional font sources and other WPF members remain incomplete.
 /// </remarks>

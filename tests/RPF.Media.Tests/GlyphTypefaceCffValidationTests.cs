@@ -21,6 +21,52 @@ public sealed class GlyphTypefaceCffValidationTests
     /// <summary>The independently known control glyph left side bearing.</summary>
     private const double ControlBearing = 0.05;
 
+    /// <summary>Rejects CFF1 design scales above the supported outline range.</summary>
+    /// <param name="unitsPerEm">The design units recorded in the head table.</param>
+    /// <param name="explicitMatrix">Whether to include the reciprocal FontMatrix.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(13_108, false)]
+    [Arguments(13_108, true)]
+    [Arguments(16_384, true)]
+    public async Task DesignUnitsAboveOutlineRangeFailAtFirstCffUse(int unitsPerEm, bool explicitMatrix)
+    {
+        var reciprocal = 1D / unitsPerEm;
+        var topDictionary = explicitMatrix ? CffFontMatrix(reciprocal, reciprocal) : [];
+        var face = GlyphTypefaceCffContractTests.CreateFace(CreateCff(
+            GlyphTypefaceCffContractTests.MixedOutline(),
+            topDictionary: topDictionary,
+            unitsPerEm: unitsPerEm));
+
+        await Assert.That(face.GlyphCount).IsEqualTo(GlyphCount);
+        await Assert.That(() => face.AdvanceWidths[FaultyGlyph]).ThrowsExactly<NotSupportedException>();
+        await Assert.That(() => face.GetGlyphOutline(FaultyGlyph, unitsPerEm, 0)).ThrowsExactly<NotSupportedException>();
+    }
+
+    /// <summary>Rejects matrices with a diagonal operand that differs from the reciprocal of the design scale.</summary>
+    /// <param name="differentX">Whether the horizontal scale differs from the reciprocal.</param>
+    /// <param name="differentY">Whether the vertical scale differs from the reciprocal.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(false, true)]
+    [Arguments(true, false)]
+    [Arguments(true, true)]
+    public async Task NearReciprocalFontMatrixFailsAtFirstCffUse(bool differentX, bool differentY)
+    {
+        const int unitsPerEm = 777;
+        const double reciprocal = 1D / unitsPerEm;
+        var nearby = Math.BitIncrement(reciprocal);
+        var topDictionary = CffFontMatrix(differentX ? nearby : reciprocal, differentY ? nearby : reciprocal);
+        var face = GlyphTypefaceCffContractTests.CreateFace(CreateCff(
+            GlyphTypefaceCffContractTests.MixedOutline(),
+            topDictionary: topDictionary,
+            unitsPerEm: unitsPerEm));
+
+        await Assert.That(face.GlyphCount).IsEqualTo(GlyphCount);
+        await Assert.That(() => face.AdvanceWidths[FaultyGlyph]).ThrowsExactly<NotSupportedException>();
+        await Assert.That(() => face.GetGlyphOutline(FaultyGlyph, unitsPerEm, 0)).ThrowsExactly<NotSupportedException>();
+    }
+
     /// <summary>A malformed glyph leaves the face, its cmap and an independent glyph usable.</summary>
     /// <param name="hex">The malformed Type 2 program.</param>
     /// <returns>The asynchronous assertions.</returns>

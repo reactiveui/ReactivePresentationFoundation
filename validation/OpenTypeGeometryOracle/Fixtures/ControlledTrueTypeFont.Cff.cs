@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Buffers.Binary;
+using System.Globalization;
 using System.Text;
 
 namespace RPF.FontOracle;
@@ -20,6 +21,7 @@ internal static partial class ControlledTrueTypeFont
     /// <param name="globalSubroutines">Optional global subroutines.</param>
     /// <param name="verticalMetrics">Whether to include independent vhea and vmtx tables.</param>
     /// <param name="topDictionary">Optional Top DICT metadata before CharStrings and Private.</param>
+    /// <param name="unitsPerEm">The design units written to the head table.</param>
     /// <returns>The checksum-adjusted SFNT bytes.</returns>
     internal static byte[] CreateCff(
         byte[] program,
@@ -27,11 +29,15 @@ internal static partial class ControlledTrueTypeFont
         byte[][]? localSubroutines = null,
         byte[][]? globalSubroutines = null,
         bool verticalMetrics = false,
-        byte[]? topDictionary = null)
+        byte[]? topDictionary = null,
+        int unitsPerEm = UnitsPerEm)
     {
         const int endChar = 14;
+        const uint headTag = 0x68656164;
+        const int unitsPerEmOffset = 18;
         var identity = Guid.NewGuid().ToString("N");
         var tables = CreateCffFaceTables(identity);
+        U16(tables[headTag], unitsPerEmOffset, unitsPerEm);
         if (verticalMetrics)
         {
             AddVerticalTables(tables);
@@ -43,6 +49,31 @@ internal static partial class ControlledTrueTypeFont
         return WrapCff(tables);
     }
 
+    /// <summary>Builds a TTC v2 whose faces have different design scales.</summary>
+    /// <param name="program">The Type 2 program shared by both glyphs.</param>
+    /// <param name="unitsPerEm">The second face's design units per em.</param>
+    /// <param name="topDictionary">The second face's Top DICT metadata.</param>
+    /// <returns>The complete font collection.</returns>
+    internal static byte[] CreateCffDesignScaleCollection(byte[] program, int unitsPerEm, byte[] topDictionary)
+    {
+        const int firstFaceUnitsPerEm = 2048;
+        return CreateCollection(true, Guid.NewGuid().ToString("N"), (faceIndex, _) => faceIndex == 0
+            ? CreateCff(program, unitsPerEm: firstFaceUnitsPerEm)
+            : CreateCff(program, topDictionary: topDictionary, unitsPerEm: unitsPerEm));
+    }
+
+    /// <summary>Encodes a diagonal CFF FontMatrix with two positive real operands.</summary>
+    /// <param name="horizontalScale">The horizontal scale.</param>
+    /// <param name="verticalScale">The vertical scale.</param>
+    /// <returns>The encoded Top DICT entry.</returns>
+    internal static byte[] CffFontMatrix(double horizontalScale, double verticalScale)
+    {
+        const byte zero = 139;
+        const byte escapedOperator = 12;
+        const byte fontMatrixOperator = 7;
+        return [.. CffPositiveReal(horizontalScale), zero, zero, .. CffPositiveReal(verticalScale), zero, zero, escapedOperator, fontMatrixOperator];
+    }
+
     /// <summary>Encodes an exact Type 2 signed 16.16 number.</summary>
     /// <param name="value">The fixture design value.</param>
     /// <returns>The encoded operand.</returns>
@@ -52,6 +83,17 @@ internal static partial class ControlledTrueTypeFont
         byte[] result = [255, 0, 0, 0, 0];
         BinaryPrimitives.WriteInt32BigEndian(result.AsSpan(1), checked((int)(value * fractionScale)));
         return result;
+    }
+
+    /// <summary>Encodes a positive DICT real with its shortest round-trip decimal.</summary>
+    /// <param name="value">The positive real scale.</param>
+    /// <returns>The encoded DICT operand.</returns>
+    private static byte[] CffPositiveReal(double value)
+    {
+        const int nibblesPerByte = 2;
+        var digits = value.ToString("R", CultureInfo.InvariantCulture).Replace("E-", "C", StringComparison.Ordinal).Replace('.', 'A');
+        var terminator = digits.Length % nibblesPerByte == 0 ? "FF" : "F";
+        return Convert.FromHexString($"1E{digits}{terminator}");
     }
 
     /// <summary>Builds the shared SFNT tables for a CFF fixture.</summary>
