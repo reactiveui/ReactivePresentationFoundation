@@ -7,11 +7,14 @@
     <PackageReference Include="TUnit" />
     <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />
     <PackageReference Include="System.IO.Packaging" />
+    <ProjectReference Include="../../../src/RPF.PresentationCore/RPF.PresentationCore.csproj" />
+    <Compile Include="../../../src/RPF.PresentationCore/Media/GlyphTypefaceLocalizedStrings.cs" Link="GlyphTypefaceLocalizedStrings.cs" />
     <Compile Include="../../../src/RPF.PresentationCore/Media/OpenTypeFont*.cs" Link="%(Filename)%(Extension)" />
     <Compile Include="../../../src/RPF.PresentationCore/Media/OpenTypeVerticalMetrics*.cs" Link="%(Filename)%(Extension)" />
+    <Compile Include="../../../src/RPF.PresentationCore/Media/OpenTypeGlyphGeometry*.cs" Link="%(Filename)%(Extension)" />
     <Compile Include="../../../src/RPF.PresentationCore/Media/OpenTypeGlyphGraph*.cs" Link="%(Filename)%(Extension)" />
     <Compile Include="../../../src/RPF.PresentationCore/Media/OpenTypeGlyphOutline*.cs" Link="%(Filename)%(Extension)" />
-    <Compile Include="../../../src/RPF.PresentationCore/Packaging/PackageStore.cs" Link="PackageStore.cs" />
+    <Compile Include="../../../src/RPF.PresentationCore/Media/OpenTypeWindowsLocale*.cs" Link="%(Filename)%(Extension)" />
     <Compile Include="../../../src/RPF.PresentationCore/XpsLoadingContext.cs" Link="XpsLoadingContext.cs" />
     <Using Include="TUnit.Core" />
     <Using Include="TUnit.Assertions" />
