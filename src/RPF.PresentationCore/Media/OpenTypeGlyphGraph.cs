@@ -17,10 +17,14 @@ internal sealed partial class OpenTypeGlyphGraph
     /// <summary>Initializes a new instance of the <see cref="OpenTypeGlyphGraph"/> class.</summary>
     /// <param name="rootGlyphId">The requested root.</param>
     /// <param name="glyphs">The exclusively owned, complete reachable graph.</param>
-    private OpenTypeGlyphGraph(ushort rootGlyphId, Dictionary<ushort, Glyph> glyphs)
+    /// <param name="profile">The font's declared maximum-profile limits.</param>
+    /// <param name="rootComponentDepth">The greatest component-edge depth from the root.</param>
+    private OpenTypeGlyphGraph(ushort rootGlyphId, Dictionary<ushort, Glyph> glyphs, MaximumProfile profile, int rootComponentDepth)
     {
         RootGlyphId = rootGlyphId;
         Glyphs = new ReadOnlyDictionary<ushort, Glyph>(glyphs);
+        Profile = profile;
+        RootComponentDepth = rootComponentDepth;
     }
 
     /// <summary>Gets the requested root identifier.</summary>
@@ -28,6 +32,12 @@ internal sealed partial class OpenTypeGlyphGraph
 
     /// <summary>Gets all unique reachable glyphs, indexed by identifier.</summary>
     internal IReadOnlyDictionary<ushort, Glyph> Glyphs { get; }
+
+    /// <summary>Gets the font's declared maximum-profile limits.</summary>
+    internal MaximumProfile Profile { get; }
+
+    /// <summary>Gets the greatest component-edge depth from the root.</summary>
+    internal int RootComponentDepth { get; }
 
     /// <summary>Reads a reachable simple/composite graph with explicit work and allocation bounds.</summary>
     /// <param name="data">The complete standalone TrueType SFNT.</param>
@@ -56,8 +66,15 @@ internal sealed partial class OpenTypeGlyphGraph
         var glyf = OpenTypeFontMetrics.GetTable(data, tables, GlyfTag, 0);
         var offsets = ReadLocations(data, tables, head, glyphCount, glyf.Length);
         var budget = new Budget(limits);
-        var nodes = Traverse(glyf, offsets, (ushort)glyphId, budget, limits.MaximumDepth);
-        return new((ushort)glyphId, nodes);
+        var nodes = Traverse(glyf, offsets, (ushort)glyphId, budget, limits.MaximumDepth, out var rootComponentDepth);
+        var profile = new MaximumProfile(
+            U16(maxp, MaxPointsOffset),
+            U16(maxp, MaxContoursOffset),
+            U16(maxp, MaxCompositePointsOffset),
+            U16(maxp, MaxCompositeContoursOffset),
+            U16(maxp, MaxComponentElementsOffset),
+            U16(maxp, MaxComponentDepthOffset));
+        return new((ushort)glyphId, nodes, profile, rootComponentDepth);
     }
 
     /// <summary>Validates limits before reading or allocating any font data.</summary>
@@ -110,8 +127,9 @@ internal sealed partial class OpenTypeGlyphGraph
     /// <param name="root">The root glyph.</param>
     /// <param name="budget">The remaining unique-data budgets.</param>
     /// <param name="maximumDepth">The maximum component-edge path length.</param>
+    /// <param name="rootComponentDepth">The longest component-edge path from the root.</param>
     /// <returns>The unique reachable glyph nodes.</returns>
-    private static Dictionary<ushort, Glyph> Traverse(ReadOnlySpan<byte> glyf, int[] offsets, ushort root, Budget budget, int maximumDepth)
+    private static Dictionary<ushort, Glyph> Traverse(ReadOnlySpan<byte> glyf, int[] offsets, ushort root, Budget budget, int maximumDepth, out int rootComponentDepth)
     {
         var traversal = new TraversalState(offsets.Length - 1);
         var nodes = traversal.Nodes;
@@ -144,6 +162,7 @@ internal sealed partial class OpenTypeGlyphGraph
             AddNode(glyf, offsets, child, depth, budget, traversal);
         }
 
+        rootComponentDepth = heights[root];
         return nodes;
     }
 

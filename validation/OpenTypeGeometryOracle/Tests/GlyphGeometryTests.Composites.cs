@@ -108,7 +108,6 @@ public sealed partial class GlyphGeometryTests
     [Arguments(2)]
     [Arguments(3)]
     [Arguments(4)]
-    [Arguments(5)]
     [Arguments(6)]
     [Arguments(7)]
     public async Task RejectsUnresolvedCompositePolicies(int kind)
@@ -119,8 +118,7 @@ public sealed partial class GlyphGeometryTests
         var parent = kind switch { 0x03 => 0x03, 0x06 => 0x07, _ => 0 };
         var child = kind == 0x07 ? 0x07 : 0;
         CompositeGlyph root = new(new(0x32, 0, 0x1C2, 0x258), [new(0x03, 1, 0, 0, []), new(flags, leaf, parent, child, matrix)]);
-        FontPoint[]? points = kind == 0x05 ? [new(0x32, 0, true)] : null;
-        var bytes = CreateComposite(new(new Dictionary<int, CompositeGlyph> { [0x03] = root }, LeafPoints: points));
+        var bytes = CreateComposite(new(new Dictionary<int, CompositeGlyph> { [0x03] = root }));
         await Assert.That(() => OpenTypeGlyphGeometry.Read(bytes, 0x03, UnitsPerEm, Limits, Expansion)).Throws<NotSupportedException>();
     }
 }

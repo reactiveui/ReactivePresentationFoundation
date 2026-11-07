@@ -14,6 +14,15 @@ internal sealed partial class OpenTypeGlyphGraph
     /// <param name="MaximumDepth">The nonnegative maximum number of component edges on a root-to-leaf path.</param>
     internal readonly record struct ReadLimits(int MaximumGlyphs, int MaximumPoints, int MaximumComponents, int MaximumInstructionBytes, int MaximumDepth);
 
+    /// <summary>Stores the font's declared maximum-profile values used for outline rendering.</summary>
+    /// <param name="MaxPoints">The declared point limit for a simple glyph.</param>
+    /// <param name="MaxContours">The declared contour limit for a simple glyph.</param>
+    /// <param name="MaxCompositePoints">The declared flattened point limit for a composite glyph.</param>
+    /// <param name="MaxCompositeContours">The declared flattened contour limit for a composite glyph.</param>
+    /// <param name="MaxComponentElements">The declared direct component limit for a composite glyph.</param>
+    /// <param name="MaxComponentDepth">The declared maximum component-edge depth.</param>
+    internal readonly record struct MaximumProfile(ushort MaxPoints, ushort MaxContours, ushort MaxCompositePoints, ushort MaxCompositeContours, ushort MaxComponentElements, ushort MaxComponentDepth);
+
     /// <summary>Stores declared glyph-header bounds rather than recomputed curve bounds.</summary>
     /// <param name="XMin">The signed minimum x coordinate.</param>
     /// <param name="YMin">The signed minimum y coordinate.</param>

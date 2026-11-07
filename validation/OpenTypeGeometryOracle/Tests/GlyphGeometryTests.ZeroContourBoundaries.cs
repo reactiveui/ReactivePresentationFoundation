@@ -10,21 +10,17 @@ namespace RPF.FontOracle;
 /// <summary>Checks validation boundaries when a composite contains a present zero-contour glyph.</summary>
 public sealed partial class GlyphGeometryTests
 {
-    /// <summary>Checks that clearing does not hide an absent or singleton sibling.</summary>
-    /// <param name="singleton">Whether the unsupported sibling is a singleton instead of an absent glyph.</param>
-    /// <param name="emptyFirst">Whether the present zero-contour glyph precedes the unsupported sibling.</param>
+    /// <summary>Checks that clearing does not hide a sibling without a glyph record.</summary>
+    /// <param name="emptyFirst">Whether the present zero-contour glyph precedes the absent sibling.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    [Arguments(false, false)]
-    [Arguments(false, true)]
-    [Arguments(true, false)]
-    [Arguments(true, true)]
-    public async Task ZeroContourComponentDoesNotHideUnsupportedLeaves(bool singleton, bool emptyFirst)
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task ZeroContourComponentDoesNotHideAbsentLeaves(bool emptyFirst)
     {
         CompositeComponent empty = new(0x03, 0x05, 0, 0, []);
-        CompositeComponent unsupported = new(0x03, singleton ? (ushort)1 : (ushort)0, 0, 0, []);
-        FontPoint[]? points = singleton ? [new(0x32, 0, true)] : null;
-        var bytes = ZeroContourFont(emptyFirst ? [empty, unsupported] : [unsupported, empty], points);
+        CompositeComponent absent = new(0x03, 0, 0, 0, []);
+        var bytes = ZeroContourFont(emptyFirst ? [empty, absent] : [absent, empty]);
 
         await Assert.That(() => OpenTypeGlyphGeometry.Read(bytes, 0x03, UnitsPerEm, Limits, Expansion)).Throws<NotSupportedException>();
     }

@@ -38,6 +38,24 @@ internal sealed partial class OpenTypeGlyphGraph
     /// <summary>The maximum-profile glyph-count offset.</summary>
     private const int GlyphCountOffset = 4;
 
+    /// <summary>The maximum-profile simple point limit offset.</summary>
+    private const int MaxPointsOffset = 6;
+
+    /// <summary>The maximum-profile simple contour limit offset.</summary>
+    private const int MaxContoursOffset = 8;
+
+    /// <summary>The maximum-profile composite point limit offset.</summary>
+    private const int MaxCompositePointsOffset = 10;
+
+    /// <summary>The maximum-profile composite contour limit offset.</summary>
+    private const int MaxCompositeContoursOffset = 12;
+
+    /// <summary>The maximum-profile direct component limit offset.</summary>
+    private const int MaxComponentElementsOffset = 28;
+
+    /// <summary>The maximum-profile component depth limit offset.</summary>
+    private const int MaxComponentDepthOffset = 30;
+
     /// <summary>The head location-format offset.</summary>
     private const int LocaFormatOffset = 50;
 

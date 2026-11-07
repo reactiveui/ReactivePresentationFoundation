@@ -55,8 +55,13 @@ Production support is deliberately restricted:
 - Attachments may reference only previously appended ordinary parent points and
   ordinary child points. Future/current-component and phantom references are rejected.
 - `USE_MY_METRICS`, conflicting offset flags and nonidentity matrices combined with the scaled-offset flag are rejected.
-- Reachable empty or singleton-contour component leaves are rejected. Standalone
-  simple empty/singleton glyph behavior is preserved.
+- Present zero-contour component leaves clear the outline; absent glyph records
+  remain unsupported in composites. Singleton contours retain their real points
+  for attachments and emit no figures. Composite graphs containing singleton
+  contours must declare sufficient simple and composite point and contour limits
+  and component depth. Declared simple points, composite points and component
+  elements above 32767 are conservatively rejected; this is an adapter limit,
+  not the observed native cutoff.
 - Raw and every cached/placed intermediate point must remain in -32768..32767 on
   both axes. The final horizontally corrected root points must remain in that range.
 
@@ -112,8 +117,8 @@ The probes establish distinctions that the mathematical affine assembler does no
 
 These are empirical observations, not an exhaustive native scaler specification.
 Remaining work includes fractional-transform arithmetic at every stage, generalized
-effective metric/phantom propagation, nested phantom attachments, singleton-component
-semantics, variable instances and non-TrueType formats.
+effective metric/phantom propagation, nested phantom attachments, remaining
+singleton-component cases, variable instances and non-TrueType formats.
 
 Primary contracts: [OpenType composite glyph format](https://learn.microsoft.com/en-us/typography/opentype/spec/glyf),
 [horizontal metrics and phantom origins](https://learn.microsoft.com/en-us/typography/opentype/spec/hmtx),

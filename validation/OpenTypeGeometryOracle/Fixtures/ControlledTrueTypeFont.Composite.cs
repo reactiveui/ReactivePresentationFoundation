@@ -17,20 +17,8 @@ internal static partial class ControlledTrueTypeFont
         var font = Create(unitsPerEm: fixture.Units, bearing: fixture.LeafBearing, curve: new(fixture.Identity, null, null, fixture.LeafPoints));
         var tables = CopyFixtureTables(font);
         var glyphs = CopyFixtureGlyphs(tables);
-        if (fixture.EmptyGlyphInstructions is { } instructions)
-        {
-            const int instructionLengthOffset = 10;
-            const int instructionDataOffset = instructionLengthOffset + WordSize;
-            var emptyGlyph = new byte[instructionDataOffset + instructions.Length];
-            U16(emptyGlyph, instructionLengthOffset, instructions.Length);
-            instructions.CopyTo(emptyGlyph.AsSpan(instructionDataOffset));
-            glyphs[0x05] = emptyGlyph;
-            U16(tables[0x6D617870], 0x1A, instructions.Length);
-        }
-        else if (fixture.EmptyGlyphHasHeader)
-        {
-            glyphs[0x05] = Convert.FromHexString("00000000000000000000");
-        }
+        var maxp = tables[0x6D617870];
+        UpdateCompositeLeaves(glyphs, maxp, fixture);
 
         var composites = DefaultComposites(fixture.LeafPoints);
         foreach (var pair in fixture.Glyphs)
@@ -46,7 +34,7 @@ internal static partial class ControlledTrueTypeFont
         var (glyf, loca) = GlyphTables(glyphs);
         tables[0x676C7966] = glyf;
         tables[0x6C6F6361] = loca;
-        UpdateCompositeProfile(tables[0x6D617870], composites, fixture.LeafPoints?.Length ?? 0x03);
+        UpdateCompositeProfile(maxp, composites, fixture);
         UpdateCompositeBounds(tables[0x68656164], composites, fixture.LeafPoints);
         if (fixture.Bearings is not null)
         {
@@ -63,6 +51,33 @@ internal static partial class ControlledTrueTypeFont
 
         U32(tables[0x68656164], 0x08, 0);
         return Wrap(tables);
+    }
+
+    /// <summary>Replaces simple glyph bodies with independently controlled contour endpoints or instructions.</summary>
+    /// <param name="glyphs">The mutable glyph payloads.</param>
+    /// <param name="maxp">The mutable maximum profile.</param>
+    /// <param name="fixture">The independent controls for the simple glyphs.</param>
+    private static void UpdateCompositeLeaves(byte[][] glyphs, byte[] maxp, CompositeFixture fixture)
+    {
+        if (fixture.LeafEnds is { } ends && fixture.LeafPoints is { } points)
+        {
+            glyphs[1] = Simple(points, ends);
+        }
+
+        if (fixture.EmptyGlyphInstructions is { } instructions)
+        {
+            const int instructionLengthOffset = 10;
+            const int instructionDataOffset = instructionLengthOffset + WordSize;
+            var emptyGlyph = new byte[instructionDataOffset + instructions.Length];
+            U16(emptyGlyph, instructionLengthOffset, instructions.Length);
+            instructions.CopyTo(emptyGlyph.AsSpan(instructionDataOffset));
+            glyphs[0x05] = emptyGlyph;
+            U16(maxp, 0x1A, instructions.Length);
+        }
+        else if (fixture.EmptyGlyphHasHeader)
+        {
+            glyphs[0x05] = Convert.FromHexString("00000000000000000000");
+        }
     }
 
     /// <summary>Copies tables from the fixture writer without using the production parser.</summary>
@@ -208,39 +223,47 @@ internal static partial class ControlledTrueTypeFont
     /// <summary>Computes profile maxima over all declared fixture roots.</summary>
     /// <param name="maxp">The mutable version-one profile.</param>
     /// <param name="glyphs">Every composite definition.</param>
-    /// <param name="leafPoints">The independently declared glyph-one point count.</param>
-    private static void UpdateCompositeProfile(byte[] maxp, Dictionary<int, CompositeGlyph> glyphs, int leafPoints)
+    /// <param name="fixture">The independent simple leaf and optional profile override.</param>
+    private static void UpdateCompositeProfile(byte[] maxp, Dictionary<int, CompositeGlyph> glyphs, CompositeFixture fixture)
     {
+        var leaf = new CompositeSize(fixture.LeafPoints?.Length ?? 0x03, fixture.LeafEnds?.Length ?? 1, 0);
         var maximum = new CompositeSize(0, 0, 0);
         var components = 0;
         foreach (var pair in glyphs)
         {
-            var size = MeasureComposite(pair.Key, glyphs, leafPoints, []);
+            var size = MeasureComposite(pair.Key, glyphs, leaf, []);
             maximum = new(Math.Max(maximum.Points, size.Points), Math.Max(maximum.Contours, size.Contours), Math.Max(maximum.Depth, size.Depth));
             components = Math.Max(components, pair.Value.Components.Length);
         }
 
-        U16(maxp, 0x06, Math.Max(leafPoints, 0x03));
+        U16(maxp, 0x06, Math.Max(leaf.Points, 0x03));
+        U16(maxp, 0x08, Math.Max(leaf.Contours, 1));
         U16(maxp, 0x0A, maximum.Points);
         U16(maxp, 0x0C, maximum.Contours);
         U16(maxp, 0x1C, components);
         U16(maxp, 0x1E, maximum.Depth);
+        if (fixture.MaxpOverride is not { } profile)
+        {
+            return;
+        }
+
+        U16(maxp, profile.Offset, profile.Value);
     }
 
     /// <summary>Measures a tiny trusted fixture graph while rejecting accidental cycles.</summary>
     /// <param name="glyph">The fixture glyph identifier.</param>
     /// <param name="glyphs">The independent component graph.</param>
-    /// <param name="leafPoints">The glyph-one point count.</param>
+    /// <param name="leaf">The glyph-one size.</param>
     /// <param name="active">The current fixture path.</param>
     /// <returns>The exact expanded size.</returns>
-    private static CompositeSize MeasureComposite(int glyph, Dictionary<int, CompositeGlyph> glyphs, int leafPoints, HashSet<int> active)
+    private static CompositeSize MeasureComposite(int glyph, Dictionary<int, CompositeGlyph> glyphs, CompositeSize leaf, HashSet<int> active)
     {
         if (!glyphs.TryGetValue(glyph, out var composite))
         {
             return glyph switch
             {
                 0 or 0x05 => new(0, 0, 0),
-                1 => new(leafPoints, 1, 0),
+                1 => leaf,
                 _ => new(0x03, 1, 0),
             };
         }
@@ -253,7 +276,7 @@ internal static partial class ControlledTrueTypeFont
         var size = new CompositeSize(0, 0, 0);
         foreach (var component in composite.Components)
         {
-            var child = MeasureComposite(component.Glyph, glyphs, leafPoints, active);
+            var child = MeasureComposite(component.Glyph, glyphs, leaf, active);
             size = new(checked(size.Points + child.Points), checked(size.Contours + child.Contours), Math.Max(size.Depth, child.Depth + 1));
         }
 
@@ -342,6 +365,12 @@ internal static partial class ControlledTrueTypeFont
         IReadOnlyDictionary<int, short>? Bearings = null,
         bool VerticalMetrics = false)
     {
+        /// <summary>Gets optional contour endpoints for the replacement points in glyph one.</summary>
+        internal ushort[]? LeafEnds { get; init; }
+
+        /// <summary>Gets an optional raw maxp word override for testing a declared profile.</summary>
+        internal (int Offset, int Value)? MaxpOverride { get; init; }
+
         /// <summary>Gets whether the empty component uses a zero-contour header instead of an absent loca interval.</summary>
         internal bool EmptyGlyphHasHeader { get; init; }
 

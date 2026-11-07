@@ -18,6 +18,9 @@ internal static partial class OpenTypeGlyphGeometry
     /// <summary>The exact raw F2DOT14 integer-coefficient step.</summary>
     private const int IntegerCoefficientStep = 0x4000;
 
+    /// <summary>The conservative upper bound for declared point and direct component counts in the verified singleton subset.</summary>
+    private const int MaximumSupportedSingletonProfileCount = short.MaxValue;
+
     /// <summary>The exact raw F2DOT14 identity matrix.</summary>
     private static readonly OpenTypeGlyphGraph.ComponentTransform IdentityTransform = new(0x4000, 0, 0, 0x4000);
 
@@ -26,13 +29,17 @@ internal static partial class OpenTypeGlyphGeometry
     /// <returns>Whether a present zero-contour leaf clears the requested composite outline.</returns>
     private static bool ValidateGraph(OpenTypeGlyphGraph graph)
     {
-        var compound = graph.Glyphs[graph.RootGlyphId].ContourCount < 0;
         var clearsOutline = false;
         foreach (var glyph in graph.Glyphs.Values)
         {
-            if (compound && glyph.Components.Count == 0)
+            if (graph.RootComponentDepth != 0 && glyph.Components.Count == 0)
             {
-                clearsOutline |= ValidateComponentLeaf(glyph);
+                if (glyph.Bounds is null)
+                {
+                    throw new NotSupportedException("Components without a glyph record are outside the verified composite subset.");
+                }
+
+                clearsOutline |= glyph.ContourCount == 0;
             }
 
             foreach (var component in glyph.Components)
@@ -67,33 +74,59 @@ internal static partial class OpenTypeGlyphGeometry
         throw new NotSupportedException("Scaled offsets with nonidentity transforms require separately verified native magnitude and rounding policies.");
     }
 
-    /// <summary>Recognizes present zero-contour leaves and rejects absent or singleton leaves.</summary>
-    /// <param name="glyph">The raw simple component leaf.</param>
-    /// <returns>Whether the leaf is a present zero-contour glyph.</returns>
-    private static bool ValidateComponentLeaf(OpenTypeGlyphGraph.Glyph glyph)
+    /// <summary>Checks the declared TrueType limits required by composites that contain singleton contours.</summary>
+    /// <param name="graph">The bounded reachable graph, including its declared profile.</param>
+    /// <param name="outline">The flattened contours, including the singleton points.</param>
+    private static void ValidateSingletonCompositeProfile(OpenTypeGlyphGraph graph, OpenTypeGlyphOutline outline)
     {
-        if (glyph.ContourCount == 0 && glyph.Bounds is not null)
+        if (graph.RootComponentDepth == 0)
         {
-            return true;
+            return;
         }
 
-        if (glyph.Points.Count == 0)
+        var pointCount = 0;
+        var hasSingletonContour = false;
+        foreach (var contour in outline.Contours)
         {
-            throw new NotSupportedException("Components without a glyph record are outside the verified composite subset.");
+            pointCount += contour.RawPointCount;
+            hasSingletonContour |= contour.RawPointCount == 1;
         }
 
-        var first = 0;
-        foreach (var end in glyph.ContourEnds)
+        if (!hasSingletonContour)
         {
-            if (end == first)
+            return;
+        }
+
+        var profile = graph.Profile;
+        if (profile.MaxPoints > MaximumSupportedSingletonProfileCount ||
+            profile.MaxCompositePoints > MaximumSupportedSingletonProfileCount ||
+            profile.MaxComponentElements > MaximumSupportedSingletonProfileCount)
+        {
+            throw new NotSupportedException("The TrueType maximum profile exceeds the supported point or direct component declaration for a singleton composite outline.");
+        }
+
+        if (graph.RootComponentDepth > profile.MaxComponentDepth ||
+            outline.Contours.Count > profile.MaxCompositeContours ||
+            pointCount > profile.MaxCompositePoints)
+        {
+            throw new NotSupportedException("The TrueType maximum profile underdeclares the composite outline containing a singleton contour.");
+        }
+
+        ValidateSingletonCompositeLeaves(graph, profile);
+    }
+
+    /// <summary>Checks the declared simple-glyph limits for each leaf in a singleton composite.</summary>
+    /// <param name="graph">The bounded reachable graph.</param>
+    /// <param name="profile">The declared TrueType maximum profile.</param>
+    private static void ValidateSingletonCompositeLeaves(OpenTypeGlyphGraph graph, OpenTypeGlyphGraph.MaximumProfile profile)
+    {
+        foreach (var glyph in graph.Glyphs.Values)
+        {
+            if (glyph.Components.Count == 0 && (glyph.Points.Count > profile.MaxPoints || glyph.ContourEnds.Count > profile.MaxContours))
             {
-                throw new NotSupportedException("Singleton component contours are outside the verified composite subset.");
+                throw new NotSupportedException("The TrueType maximum profile underdeclares a simple glyph in a composite outline containing a singleton contour.");
             }
-
-            first = end + 1;
         }
-
-        return false;
     }
 
     /// <summary>Checks the root origin correction for every raw/control/implied point before geometry allocation.</summary>

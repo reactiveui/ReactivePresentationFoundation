@@ -31,8 +31,11 @@ layout, signed byte/word integer XY offsets and byte/word ordinary real-point at
 previously appended parent points. Default, scaled and unscaled offsets are
 equivalent for identity matrices; integer rounding flags do not change placement.
 Present zero-contour components clear the result with XY offsets and ordinary real-point
-attachments; the graph and expansion limits are still validated. Absent glyph records,
-singleton-contour components, fractional matrices, nonidentity matrices with the
+attachments; the graph and expansion limits are still validated. Singleton component
+contours retain their attachment points and emit no figures. Composites containing them
+require sufficient declared point, contour and depth limits; declared simple points,
+composite points and component elements above 32767 are conservatively unsupported.
+Absent glyph records, fractional matrices, nonidentity matrices with the
 scaled-offset flag, metric inheritance, conflicting flags and nonordinary
 attachments fail explicitly. The nonidentity scaled flag remains rejected even on
 point attachments, where the specification ignores it, as an explicit unverified combination.

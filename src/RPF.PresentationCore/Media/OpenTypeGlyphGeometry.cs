@@ -14,10 +14,14 @@ namespace System.Windows.Media;
 /// matrices, unscaled/default integer offsets and ordinary real-point attachments.
 /// A present zero-contour component anywhere in a composite clears the entire outline
 /// after graph validation, bounded assembly and root-range validation, including when
-/// other components use ordinary real-point attachments. Components with no glyph
-/// record, singleton component contours, inherited metrics, phantom points, fractional
-/// transforms and scaled offsets with nonidentity matrices are rejected. Every product,
-/// transformed point and translated point must remain in the selected signed-word domain.
+/// other components use ordinary real-point attachments. Singleton contours retain
+/// their attachment points and emit no figures. Composites containing these contours
+/// must declare sufficient point, contour and depth limits. Declared simple point,
+/// composite point and direct component limits must fit within the nonnegative
+/// signed-word range. Components with no glyph record, inherited metrics, phantom
+/// points, fractional transforms and scaled offsets with nonidentity matrices are
+/// rejected. Every product, transformed point and translated point must remain in
+/// the selected signed-word domain.
 /// Instructions, variations and style simulations are not applied. This is not the
 /// public GlyphTypeface.GetGlyphOutline contract.
 /// </remarks>
@@ -71,6 +75,7 @@ internal static partial class OpenTypeGlyphGeometry
         var origin = (glyph.Bounds?.XMin ?? 0) - metrics.GetLeftSideBearing(glyphId);
         var clearsOutline = ValidateGraph(graph);
         var outline = OpenTypeGlyphOutline.CreateWithSignedWordRange(graph, expansionLimits);
+        ValidateSingletonCompositeProfile(graph, outline);
         ValidateRootRange(outline, origin);
         var geometry = new StreamGeometry { FillRule = FillRule.Nonzero };
         if (!clearsOutline)
