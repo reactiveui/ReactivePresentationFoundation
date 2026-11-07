@@ -7,7 +7,7 @@ using static RPF.FontOracle.ControlledTrueTypeFont;
 
 namespace RPF.FontOracle;
 
-/// <summary>Checks public outlines for XY-positioned composites containing a present zero-contour glyph.</summary>
+/// <summary>Checks public outlines for composites containing a present zero-contour glyph.</summary>
 public sealed class GlyphTypefaceZeroContourContractTests
 {
     /// <summary>The composite requested through the public API.</summary>
@@ -16,11 +16,20 @@ public sealed class GlyphTypefaceZeroContourContractTests
     /// <summary>The optional inner composite.</summary>
     private const ushort InnerGlyph = 4;
 
+    /// <summary>The fixture glyph containing the visible quadratic contour.</summary>
+    private const ushort CurveGlyph = 2;
+
     /// <summary>The fixture's zero-contour glyph.</summary>
     private const ushort ZeroContourGlyph = 5;
 
     /// <summary>The component uses signed word-sized XY offsets.</summary>
     private const ushort WordOffsets = 3;
+
+    /// <summary>The component has a full two-by-two transform matrix.</summary>
+    private const ushort FullTransform = 0x80;
+
+    /// <summary>The third real point of the attached contour.</summary>
+    private const int ChildPoint = 2;
 
     /// <summary>The horizontal translation of the quadratic contour in the root.</summary>
     private const int CurveOffset = 2000;
@@ -29,7 +38,7 @@ public sealed class GlyphTypefaceZeroContourContractTests
     private static readonly CompositeComponent ZeroContourComponent = new(2, ZeroContourGlyph, -20, 30, []);
 
     /// <summary>The fixture component containing the visible quadratic contour.</summary>
-    private static readonly CompositeComponent CurveComponent = new(WordOffsets, 2, 0, 0, []);
+    private static readonly CompositeComponent CurveComponent = new(WordOffsets, CurveGlyph, 0, 0, []);
 
     /// <summary>The control bounds of the unshifted quadratic contour.</summary>
     private static readonly CompositeBounds CurveBounds = new(50, 0, 451, 501);
@@ -64,6 +73,45 @@ public sealed class GlyphTypefaceZeroContourContractTests
         var glyphs = new Dictionary<int, CompositeGlyph>
         {
             [RootGlyph] = new(VisibleBounds, [new(WordOffsets, 1, 0, 0, []), new(WordOffsets, InnerGlyph, CurveOffset, 0, [])]),
+            [InnerGlyph] = new(CurveBounds, [CurveComponent, ZeroContourComponent]),
+        };
+        await AssertEmptyOutline(glyphs, UnitsPerEm);
+    }
+
+    /// <summary>Clears a composite with an ordinary point attachment and a present zero-contour sibling.</summary>
+    /// <param name="position">The position of the zero-contour component.</param>
+    /// <param name="wordIndices">Whether the point indices use words instead of bytes.</param>
+    /// <param name="rotate">Whether the attached component is rotated by 90 degrees.</param>
+    /// <param name="hasInstructions">Whether the zero-contour glyph carries a benign SVTCA instruction.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(0, false, false, false)]
+    [Arguments(1, true, false, false)]
+    [Arguments(2, false, true, false)]
+    [Arguments(1, true, true, true)]
+    public async Task GetGlyphOutlineClearsCompositeWithOrdinaryPointAttachment(int position, bool wordIndices, bool rotate, bool hasInstructions)
+    {
+        var flags = (ushort)((wordIndices ? 1 : 0) | (rotate ? FullTransform : 0));
+        CompositeComponent attached = new(flags, CurveGlyph, 1, ChildPoint, rotate ? [0, 0x4000, -0x4000, 0] : []);
+        List<CompositeComponent> components = [new(WordOffsets, 1, 0, 0, []), attached];
+        components.Insert(position, ZeroContourComponent);
+        var glyphs = new Dictionary<int, CompositeGlyph> { [RootGlyph] = new(VisibleBounds, [.. components]) };
+        await AssertEmptyOutline(glyphs, UnitsPerEm, hasInstructions ? [0x00] : null);
+    }
+
+    /// <summary>Clears the root when either attachment point comes from a nested composite containing a zero-contour glyph.</summary>
+    /// <param name="attachInnerGlyph">Whether the inner composite provides the child point instead of the parent point.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task GetGlyphOutlineClearsOrdinaryPointAttachmentThroughNestedZeroContourComposite(bool attachInnerGlyph)
+    {
+        CompositeComponent first = new(WordOffsets, attachInnerGlyph ? (ushort)1 : InnerGlyph, 0, 0, []);
+        CompositeComponent attached = new(1, attachInnerGlyph ? InnerGlyph : CurveGlyph, 1, ChildPoint, []);
+        var glyphs = new Dictionary<int, CompositeGlyph>
+        {
+            [RootGlyph] = new(VisibleBounds, [first, attached]),
             [InnerGlyph] = new(CurveBounds, [CurveComponent, ZeroContourComponent]),
         };
         await AssertEmptyOutline(glyphs, UnitsPerEm);

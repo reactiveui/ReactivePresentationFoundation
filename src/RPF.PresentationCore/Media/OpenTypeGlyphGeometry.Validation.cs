@@ -9,9 +9,6 @@ internal static partial class OpenTypeGlyphGeometry
     /// <summary>The component metric-inheritance flag.</summary>
     private const ushort UseMyMetricsMask = 0x0200;
 
-    /// <summary>The flag that selects XY offsets instead of point attachments.</summary>
-    private const ushort XyArgumentsMask = 0x0002;
-
     /// <summary>The mutually exclusive component-offset flags.</summary>
     private const ushort BothOffsetFlags = 0x1800;
 
@@ -31,7 +28,6 @@ internal static partial class OpenTypeGlyphGeometry
     {
         var compound = graph.Glyphs[graph.RootGlyphId].ContourCount < 0;
         var clearsOutline = false;
-        var hasPointAttachment = false;
         foreach (var glyph in graph.Glyphs.Values)
         {
             if (compound && glyph.Components.Count == 0)
@@ -42,13 +38,7 @@ internal static partial class OpenTypeGlyphGeometry
             foreach (var component in glyph.Components)
             {
                 ValidateComponent(component);
-                hasPointAttachment |= (component.Flags & XyArgumentsMask) == 0;
             }
-        }
-
-        if (clearsOutline && hasPointAttachment)
-        {
-            throw new NotSupportedException("Composites with a zero-contour component and point attachments are outside the verified subset.");
         }
 
         return clearsOutline;

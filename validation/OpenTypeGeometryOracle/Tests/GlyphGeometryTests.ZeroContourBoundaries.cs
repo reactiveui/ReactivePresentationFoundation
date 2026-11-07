@@ -29,18 +29,32 @@ public sealed partial class GlyphGeometryTests
         await Assert.That(() => OpenTypeGlyphGeometry.Read(bytes, 0x03, UnitsPerEm, Limits, Expansion)).Throws<NotSupportedException>();
     }
 
-    /// <summary>Checks point attachments remain unsupported even when their indices are otherwise ordinary.</summary>
-    /// <param name="emptyFirst">Whether the zero-contour component precedes the attached component.</param>
+    /// <summary>Checks that only previously appended real parent and real child points may be attached.</summary>
+    /// <param name="position">The position of the attached component among the zero-contour glyph and the ordinary anchor.</param>
+    /// <param name="parentPoint">The requested parent point index.</param>
+    /// <param name="childPoint">The requested child point index.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    [Arguments(false)]
-    [Arguments(true)]
-    public async Task ZeroContourComponentDoesNotAllowPointAttachments(bool emptyFirst)
+    [Arguments(1, 0, 0)]
+    [Arguments(2, 3, 0)]
+    [Arguments(2, 0, 3)]
+    [Arguments(2, 256, 0)]
+    [Arguments(2, 0, 256)]
+    public async Task ZeroContourComponentDoesNotAllowNonordinaryPointAttachments(int position, int parentPoint, int childPoint)
     {
-        CompositeComponent anchor = new(0x03, 1, 0, 0, []);
-        CompositeComponent empty = new(0x03, 0x05, 0, 0, []);
-        CompositeComponent attached = new(1, 0x02, 0, 0, []);
-        var bytes = ZeroContourFont(emptyFirst ? [anchor, empty, attached] : [anchor, attached, empty]);
+        List<CompositeComponent> components = [new(0x03, 0x05, 0, 0, []), new(0x03, 1, 0, 0, [])];
+        components.Insert(position, new(1, 0x02, parentPoint, childPoint, []));
+        var bytes = ZeroContourFont([.. components]);
+
+        await Assert.That(() => OpenTypeGlyphGeometry.Read(bytes, 0x03, UnitsPerEm, Limits, Expansion)).Throws<NotSupportedException>();
+    }
+
+    /// <summary>Checks that a zero-contour glyph cannot supply a child point for attachment.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ZeroContourComponentDoesNotSupplyAttachmentPoints()
+    {
+        var bytes = ZeroContourFont([new(0x03, 1, 0, 0, []), new(1, 0x05, 0, 0, [])]);
 
         await Assert.That(() => OpenTypeGlyphGeometry.Read(bytes, 0x03, UnitsPerEm, Limits, Expansion)).Throws<NotSupportedException>();
     }
@@ -68,16 +82,51 @@ public sealed partial class GlyphGeometryTests
     }
 
     /// <summary>Checks empty output still consumes raw decoding and composite expansion budgets.</summary>
+    /// <param name="attachByPoint">Whether a third component attaches to an ordinary point of the preceding visible component.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task ZeroContourComponentDoesNotBypassResourceLimits()
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task ZeroContourComponentDoesNotBypassResourceLimits(bool attachByPoint)
     {
-        var bytes = ZeroContourFont([new(0x03, 0x05, 0, 0, []), new(0x03, 1, 0, 0, [])]);
+        List<CompositeComponent> components = [new(0x03, 0x05, 0, 0, []), new(0x03, 1, 0, 0, [])];
+        if (attachByPoint)
+        {
+            components.Add(new(1, 0x02, 1, 0x02, []));
+        }
+
+        var bytes = ZeroContourFont([.. components]);
+        var maximumComponents = components.Count - 1;
         var geometry = OpenTypeGlyphGeometry.Read(bytes, 0x03, UnitsPerEm, Limits, Expansion);
         await Assert.That(geometry.IsFrozen).IsTrue();
         await Assert.That(PathGeometry.CreateFromGeometry(geometry).Figures.Count).IsEqualTo(0);
-        await Assert.That(() => OpenTypeGlyphGeometry.Read(bytes, 0x03, UnitsPerEm, Limits with { MaximumComponents = 1 }, Expansion)).Throws<InvalidDataException>();
-        await Assert.That(() => OpenTypeGlyphGeometry.Read(bytes, 0x03, UnitsPerEm, Limits, Expansion with { MaximumComponentOperations = 1 })).Throws<InvalidDataException>();
+        await Assert.That(() => OpenTypeGlyphGeometry.Read(bytes, 0x03, UnitsPerEm, Limits with { MaximumComponents = maximumComponents }, Expansion)).Throws<InvalidDataException>();
+        await Assert.That(() => OpenTypeGlyphGeometry.Read(bytes, 0x03, UnitsPerEm, Limits, Expansion with { MaximumComponentOperations = maximumComponents })).Throws<InvalidDataException>();
+    }
+
+    /// <summary>Checks signed-word attachment translation even when the translated points are in range and the outline clears.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ZeroContourComponentDoesNotHideAttachmentTranslationOverflow()
+    {
+        FontPoint[] points = [new(-0x7D00, 0, true), new(-0x7CFF, 0, true), new(-0x7D00, 0x64, true)];
+        var bytes = ZeroContourFont([new(0x03, 0x05, 0, 0, []), new(0x03, 0x02, 0x7CCE, 0, []), new(1, 1, 0, 0, [])], points);
+
+        await Assert.That(() => OpenTypeGlyphGeometry.Read(bytes, 0x03, UnitsPerEm, Limits, Expansion)).Throws<NotSupportedException>();
+    }
+
+    /// <summary>Checks that in-range attached points still need to fit after applying the root origin correction.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ZeroContourComponentDoesNotHideRootOriginOverflow()
+    {
+        CompositeGlyph root = new(new(-0x0400, 0, short.MaxValue, 0x258), [new(0x03, 1, 0x7D00, 0, []), new(1, 0x02, 0, 0, []), new(0x03, 0x05, 0, 0, [])]);
+        var bytes = CreateComposite(new(new Dictionary<int, CompositeGlyph> { [0x03] = root }) { EmptyGlyphHasHeader = true });
+        var graph = OpenTypeGlyphGraph.Read(bytes, 0x03, Limits);
+        var outline = OpenTypeGlyphOutline.CreateWithSignedWordRange(graph, Expansion);
+
+        await Assert.That(outline.Contours.Count).IsEqualTo(0x02);
+        await Assert.That(() => OpenTypeGlyphGeometry.Read(bytes, 0x03, UnitsPerEm, Limits, Expansion)).Throws<NotSupportedException>();
     }
 
     /// <summary>Builds an independent composite with a present zero-contour glyph in slot five.</summary>

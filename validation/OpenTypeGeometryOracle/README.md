@@ -30,8 +30,8 @@ Composites support exact integer coefficients (-2, -1, 0, 1) in every SFNT trans
 layout, signed byte/word integer XY offsets and byte/word ordinary real-point attachments to
 previously appended parent points. Default, scaled and unscaled offsets are
 equivalent for identity matrices; integer rounding flags do not change placement.
-Present zero-contour components clear the result when all component placements use
-XY offsets; the graph and expansion limits are still validated. Absent glyph records,
+Present zero-contour components clear the result with XY offsets and ordinary real-point
+attachments; the graph and expansion limits are still validated. Absent glyph records,
 singleton-contour components, fractional matrices, nonidentity matrices with the
 scaled-offset flag, metric inheritance, conflicting flags and nonordinary
 attachments fail explicitly. The nonidentity scaled flag remains rejected even on

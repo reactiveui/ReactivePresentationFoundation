@@ -13,8 +13,8 @@ namespace System.Windows.Media;
 /// design-space implied-point construction. Composite support is restricted to integer
 /// matrices, unscaled/default integer offsets and ordinary real-point attachments.
 /// A present zero-contour component anywhere in a composite clears the entire outline
-/// after validation when all components use XY offsets. Composites combining a present
-/// zero-contour component and point attachments are rejected. Components with no glyph
+/// after graph validation, bounded assembly and root-range validation, including when
+/// other components use ordinary real-point attachments. Components with no glyph
 /// record, singleton component contours, inherited metrics, phantom points, fractional
 /// transforms and scaled offsets with nonidentity matrices are rejected. Every product,
 /// transformed point and translated point must remain in the selected signed-word domain.

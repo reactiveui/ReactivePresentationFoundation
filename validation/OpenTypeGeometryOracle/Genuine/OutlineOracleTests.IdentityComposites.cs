@@ -45,20 +45,25 @@ public sealed partial class OutlineOracleTests
     /// <summary>Checks that a present zero-contour component clears both outlines in every position.</summary>
     /// <param name="position">The empty component position.</param>
     /// <param name="renderingEmSize">The em size, including a finite size that would overflow a sibling's coordinates.</param>
+    /// <param name="attachmentFlags">The byte or word point-attachment flags, or null for XY placement.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    [Arguments(0, (double)UnitsPerEm)]
-    [Arguments(1, (double)UnitsPerEm)]
-    [Arguments(2, (double)UnitsPerEm)]
-    [Arguments(2, (double)float.MaxValue)]
-    public async Task PresentZeroContourComponentClearsComposite(int position, double renderingEmSize)
+    [Arguments(0, (double)UnitsPerEm, null)]
+    [Arguments(1, (double)UnitsPerEm, null)]
+    [Arguments(2, (double)UnitsPerEm, null)]
+    [Arguments(2, (double)float.MaxValue, null)]
+    [Arguments(0, (double)UnitsPerEm, (ushort)0)]
+    [Arguments(1, (double)UnitsPerEm, (ushort)1)]
+    [Arguments(2, (double)UnitsPerEm, (ushort)0)]
+    public async Task PresentZeroContourComponentClearsComposite(int position, double renderingEmSize, ushort? attachmentFlags)
     {
-        var fixture = EmptyIdentityCase(position) with { Identity = Guid.NewGuid().ToString("N"), EmptyGlyphHasHeader = true };
+        var fixture = EmptyIdentityCase(position, attachmentFlags) with { Identity = Guid.NewGuid().ToString("N"), EmptyGlyphHasHeader = true };
         var font = new FixtureFont(CreateComposite(fixture));
         var native = PathGeometry.CreateFromGeometry(font.Face.GetGlyphOutline(0x03, renderingEmSize, 0));
         var managed = PathGeometry.CreateFromGeometry(OpenTypeGlyphGeometry.Read(font.Bytes, 0x03, renderingEmSize, new(0x10, 0x1000, 0x1000, 0, 0x10)));
         await Assert.That(native.Figures.Count).IsEqualTo(0);
         await Assert.That(managed.Figures.Count).IsEqualTo(native.Figures.Count);
+        await Assert.That(managed.Bounds.IsEmpty).IsEqualTo(native.Bounds.IsEmpty);
     }
 
     /// <summary>Pins native clearing and the managed rejection for components with absent glyph data.</summary>
@@ -200,15 +205,21 @@ public sealed partial class OutlineOracleTests
 
     /// <summary>Places an empty component among two visible contours.</summary>
     /// <param name="position">The empty component position.</param>
+    /// <param name="attachmentFlags">The byte or word point-attachment flags, or null for XY placement.</param>
     /// <returns>The independently bounded empty-component fixture.</returns>
-    private static CompositeFixture EmptyIdentityCase(int position)
+    private static CompositeFixture EmptyIdentityCase(int position, ushort? attachmentFlags = null)
     {
         var anchor = Translate(LeafPoints(1), -0x1000, 0);
-        var target = Translate(LeafPoints(0x02), 0x32, 0x64);
+        var child = LeafPoints(0x02);
+        const int parentPoint = 1;
+        const int childPoint = 0x02;
+        var target = attachmentFlags.HasValue
+            ? Translate(child, anchor[parentPoint].X - child[childPoint].X, anchor[parentPoint].Y - child[childPoint].Y)
+            : Translate(child, 0x32, 0x64);
         FontPoint[] combined = [.. anchor, .. target];
         CompositeComponent empty = new(0x03, 0x05, 0x100, 0x200, []);
         CompositeComponent first = new(0x03, 1, -0x1000, 0, []);
-        CompositeComponent second = new(0x03, 0x02, 0x32, 0x64, []);
+        CompositeComponent second = attachmentFlags is { } flags ? new(flags, 0x02, parentPoint, childPoint, []) : new(0x03, 0x02, 0x32, 0x64, []);
         CompositeComponent[] components = position switch
         {
             0 => [empty, first, second],

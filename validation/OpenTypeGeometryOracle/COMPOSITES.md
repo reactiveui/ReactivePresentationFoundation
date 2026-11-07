@@ -105,8 +105,8 @@ The probes establish distinctions that the mathematical affine assembler does no
   phantom state in these probes. They are not explained by a verified general root
   phantom model. Current-component point indices also differ from prior-parent indices.
 - A present zero-contour component clears the entire native composite in the tested
-  positions and nested combinations. The bounded adapter supports this when every
-  component uses XY placement, while still validating the whole graph and its limits.
+  positions, nested combinations and ordinary real-point attachments. The bounded
+  adapter supports these cases while still validating the whole graph and its limits.
   An absent glyph record behaves differently in point numbering and can depend on
   the font's maxp limits; the adapter continues to reject that composite domain.
 
