@@ -333,6 +333,27 @@ public sealed class FontsEnumerationTests
         await Assert.That(enumerator.Current.Source).IsEqualTo($"{location}#Beispiel");
     }
 
+    /// <summary>Supported legacy Windows encodings use the localized family-name path.</summary>
+    /// <param name="encoding">The Windows name encoding identifier.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(0)]
+    [Arguments(2)]
+    public async Task EnumeratesLocalizedWindowsLegacyEncodings(int encoding)
+    {
+        var bytes = ControlledTrueTypeFont.CreateFamilyNames(
+            new(1, FamilyName, Encoding: encoding),
+            new(1, FrenchFamilyName, FrenchLanguageId),
+            new(LegacyFaceNameId, RegularFaceName));
+        var fixture = new GlyphTypefaceContractTests.FontFixture(bytes);
+        var families = Fonts.GetFontFamilies(fixture.Uri.AbsoluteUri);
+        using var enumerator = families.GetEnumerator();
+        await Assert.That(enumerator.MoveNext()).IsTrue();
+        var location = fixture.Uri.GetComponents(UriComponents.AbsoluteUri, UriFormat.SafeUnescaped);
+        await Assert.That(enumerator.Current.Source).IsEqualTo($"{location}#Example,,%23%25");
+        await Assert.That(Fonts.GetTypefaces(fixture.Uri.AbsoluteUri).Count).IsEqualTo(1);
+    }
+
     /// <summary>Complete localized weight-width-slope names can agree with the other family names.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]

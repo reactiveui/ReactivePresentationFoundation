@@ -97,10 +97,11 @@ from present empty tables by a nullable `Format` property.
 
 Unicode-platform encodings 0 through 4 and Windows-platform encodings 0, 1, 2, 6
 and 10 are decoded as strict UTF-16BE. Malformed surrogate sequences and odd Unicode
-byte lengths fail explicitly. Other encodings retain their record identifiers,
+byte lengths fail explicitly. Source-backed `ReadNames` also decodes Macintosh Roman
+records using the .NET code page, while direct `OpenTypeFontNames.Parse` calls leave
+that decoding disabled by default. Other encodings retain their record identifiers,
 source order, byte lengths and storage-relative offsets, with `Text == null`.
-This explicitly limited subset does not attempt Macintosh code pages or other
-Windows legacy encodings 3, 4 and 5. Unsupported
+Windows legacy encodings 3, 4 and 5 remain unsupported. Unsupported
 records do not discard adjacent supported records; the complete font source
 remains available from the owning snapshot for future decoder extensions.
 
