@@ -132,11 +132,13 @@ public sealed class GlyphTypefaceCffHighDesignUnitsContractTests
     }
 
     /// <summary>The fallback can read table metrics and empty outlines without interpreting glyph commands.</summary>
-    /// <param name="hex">The malformed Type 2 program with a valid INDEX entry.</param>
+    /// <param name="hex">The Type 2 program with a valid INDEX entry.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     [Arguments("0200FF")] // Invalid operator.
     [Arguments("200A0E")] // Call to an absent local subroutine.
+    [Arguments("8B0C0A0E")] // Escaped add with only one operand.
+    [Arguments("EFFF000F80000C0AA9B315EF8B8BEF050E")] // Width computed by escaped add and a visible contour.
     public async Task HighDesignUnitsFallbackDoesNotInterpretCharStrings(string hex)
     {
         const int unitsPerEm = 13_108;

@@ -91,20 +91,41 @@ internal sealed partial class OpenTypeCffFont
         HorizontalVerticalCurve = 31,
     }
 
-    /// <summary>The supported escaped Type 2 flex opcodes.</summary>
-    private enum FlexOperator
+    /// <summary>The supported escaped Type 2 opcodes.</summary>
+    private enum EscapedOperator
     {
+        /// <summary>The abs opcode.</summary>
+        Absolute = 9,
+
+        /// <summary>The add opcode.</summary>
+        Add = 10,
+
+        /// <summary>The sub opcode.</summary>
+        Subtract = 11,
+
+        /// <summary>The neg opcode.</summary>
+        Negate = 14,
+
+        /// <summary>The drop opcode.</summary>
+        Drop = 18,
+
+        /// <summary>The dup opcode.</summary>
+        Duplicate = 27,
+
+        /// <summary>The exch opcode.</summary>
+        Exchange = 28,
+
         /// <summary>The hflex opcode.</summary>
-        Horizontal = 34,
+        HorizontalFlex = 34,
 
         /// <summary>The flex opcode.</summary>
-        Relative = 35,
+        RelativeFlex = 35,
 
         /// <summary>The hflex1 opcode.</summary>
-        HorizontalWithEndpoint = 36,
+        HorizontalFlexWithEndpoint = 36,
 
         /// <summary>The flex1 opcode.</summary>
-        AxisWithEndpoint = 37,
+        AxisFlexWithEndpoint = 37,
     }
 
     /// <summary>Reads the WPF design-unit advance and rounded control bounds or fallback bearings.</summary>
@@ -206,6 +227,12 @@ internal sealed partial class OpenTypeCffFont
 
         /// <summary>The token for a signed 16.16 Type 2 number.</summary>
         private const int FixedNumberToken = 255;
+
+        /// <summary>The diagnostic for an attempted push onto a full operand stack.</summary>
+        private const string StackOverflowMessage = "CFF charstring operand stack overflow.";
+
+        /// <summary>The diagnostic for an operation with too few operands on the stack.</summary>
+        private const string StackUnderflowMessage = "CFF charstring operand stack underflow.";
 
         /// <summary>The x and y deltas in a relative line.</summary>
         private const int LineOperands = 2;
@@ -373,12 +400,12 @@ internal sealed partial class OpenTypeCffFont
         /// <param name="program">The remaining program bytes.</param>
         private void PushNumber(byte token, ref ReadOnlySpan<byte> program)
         {
-            Require(_count < _stack.Length, "CFF charstring operand stack overflow.");
+            Require(_count < _stack.Length, StackOverflowMessage);
             _stack[_count] = token == FixedNumberToken ? ReadInt32(ref program) / (double)FractionScale : ReadNumber(token, ref program);
             _count++;
         }
 
-        /// <summary>Executes a call, hint, move or drawing operator.</summary>
+        /// <summary>Executes a nonterminating Type 2 operator.</summary>
         /// <param name="operation">The Type 2 opcode.</param>
         /// <param name="program">The remaining program bytes.</param>
         /// <param name="depth">The current subroutine nesting depth.</param>
@@ -407,24 +434,83 @@ internal sealed partial class OpenTypeCffFont
             return false;
         }
 
-        /// <summary>Executes a move, ordinary path operator, or escaped flex.</summary>
+        /// <summary>Executes an escaped, move, or ordinary path operator.</summary>
         /// <param name="operation">The Type 2 opcode.</param>
         /// <param name="program">The remaining program bytes.</param>
         private void ExecutePathOperator(Type2Operator operation, ref ReadOnlySpan<byte> program)
         {
+            if (operation == Type2Operator.Escape)
+            {
+                ExecuteEscapedOperator((EscapedOperator)ReadByte(ref program));
+                return;
+            }
+
             if (operation is Type2Operator.HorizontalMove or Type2Operator.VerticalMove or Type2Operator.RelativeMove)
             {
                 Move(operation);
                 return;
             }
 
-            if (operation == Type2Operator.Escape)
+            Draw(operation);
+        }
+
+        /// <summary>Executes an escaped stack, arithmetic, or flex operator.</summary>
+        /// <param name="operation">The escaped opcode.</param>
+        private void ExecuteEscapedOperator(EscapedOperator operation)
+        {
+            var top = _count - 1;
+            if (operation is EscapedOperator.Absolute or EscapedOperator.Negate or EscapedOperator.Add or EscapedOperator.Subtract)
             {
-                DrawFlex((FlexOperator)ReadByte(ref program));
+                ExecuteArithmeticOperator(operation);
                 return;
             }
 
-            Draw(operation);
+            if (operation == EscapedOperator.Drop)
+            {
+                Require(top >= 0, StackUnderflowMessage);
+                _count--;
+                return;
+            }
+
+            if (operation == EscapedOperator.Duplicate)
+            {
+                Require(top >= 0, StackUnderflowMessage);
+                Require(_count < _stack.Length, StackOverflowMessage);
+                _stack[_count] = _stack[top];
+                _count++;
+                return;
+            }
+
+            if (operation == EscapedOperator.Exchange)
+            {
+                Require(top > 0, StackUnderflowMessage);
+                (_stack[top - 1], _stack[top]) = (_stack[top], _stack[top - 1]);
+                return;
+            }
+
+            DrawFlex(operation);
+        }
+
+        /// <summary>Executes wrapping arithmetic on the raw signed 16.16 operands.</summary>
+        /// <param name="operation">The escaped arithmetic opcode.</param>
+        private void ExecuteArithmeticOperator(EscapedOperator operation)
+        {
+            var top = _count - 1;
+            Require(top >= 0, StackUnderflowMessage);
+            var right = (int)(_stack[top] * FractionScale);
+            if (operation is EscapedOperator.Absolute or EscapedOperator.Negate)
+            {
+                // The native scaler wraps even when negating the minimum signed value.
+                var value = operation == EscapedOperator.Negate || right < 0 ? unchecked(-right) : right;
+                _stack[top] = value / (double)FractionScale;
+                return;
+            }
+
+            Require(top > 0, StackUnderflowMessage);
+            var left = (int)(_stack[top - 1] * FractionScale);
+            var result = unchecked(operation == EscapedOperator.Add ? left + right : left - right);
+            _stack[top - 1] = result / (double)FractionScale;
+            _count--;
         }
 
         /// <summary>Consumes the optional first width operand.</summary>
@@ -678,29 +764,29 @@ internal sealed partial class OpenTypeCffFont
 
         /// <summary>Draws an unhinted pair of cubics from an escaped flex operator.</summary>
         /// <param name="operation">The escaped opcode.</param>
-        private void DrawFlex(FlexOperator operation)
+        private void DrawFlex(EscapedOperator operation)
         {
             const int horizontalOperands = 7;
             const int horizontalWithEndpointOperands = 9;
             var a = _stack[.._count];
-            if (operation == FlexOperator.Horizontal)
+            if (operation == EscapedOperator.HorizontalFlex)
             {
                 Require(a.Length == horizontalOperands, "Invalid CFF hflex operands.");
                 Curve(a[0], 0, a[1], a[2], a[3], 0);
                 Curve(a[4], 0, a[5], -a[2], a[6], 0);
             }
-            else if (operation == FlexOperator.Relative)
+            else if (operation == EscapedOperator.RelativeFlex)
             {
                 Require(a.Length == FlexOperands + 1, "Invalid CFF flex operands.");
                 DrawCurves(a[..FlexOperands]);
             }
-            else if (operation == FlexOperator.HorizontalWithEndpoint)
+            else if (operation == EscapedOperator.HorizontalFlexWithEndpoint)
             {
                 Require(a.Length == horizontalWithEndpointOperands, "Invalid CFF hflex1 operands.");
                 Curve(a[0], a[1], a[2], a[3], a[4], 0);
                 Curve(a[5], 0, a[6], a[7], a[8], -(a[1] + a[3] + a[7]));
             }
-            else if (operation == FlexOperator.AxisWithEndpoint)
+            else if (operation == EscapedOperator.AxisFlexWithEndpoint)
             {
                 Require(a.Length == FlexOperands - 1, "Invalid CFF flex1 operands.");
                 var dx = a[0] + a[2] + a[4] + a[6] + a[8];

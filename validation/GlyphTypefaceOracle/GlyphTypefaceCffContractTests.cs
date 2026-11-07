@@ -336,6 +336,70 @@ public sealed class GlyphTypefaceCffContractTests
         await Assert.That(compact.TopSideBearings[TestGlyph]).IsEqualTo(expanded.TopSideBearings[TestGlyph]);
     }
 
+    /// <summary>Escaped arithmetic and stack operators leave the expected relative move operands.</summary>
+    /// <param name="hex">The Type 2 operands and escaped operator before rmoveto.</param>
+    /// <param name="x">The resulting x coordinate.</param>
+    /// <param name="y">The resulting y coordinate in outline space.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments("6D0C09B3", 30, -40)] // abs(-30), 40.
+    [Arguments("959F0C0AB3", 30, -40)] // add(10, 20), 40.
+    [Arguments("BD9F0C0BB3", 30, -40)] // sub(50, 20), 40.
+    [Arguments("6D0C0EB3", 30, -40)] // neg(-30), 40.
+    [Arguments("A9B3D10C12", 30, -40)] // Drop 70 above 30 and 40.
+    [Arguments("A90C1B", 30, -30)] // Duplicate 30.
+    [Arguments("B3A90C1C", 30, -40)] // Exchange 40 and 30.
+    [Arguments("FF7FFF00008E0C0AB3", -32_766, -40)] // 32767 + 3 wraps.
+    [Arguments("FF800000008E0C0BB3", 32_765, -40)] // -32768 - 3 wraps.
+    [Arguments("FF800000000C0EB3", -32_768, -40)] // Negating the fixed minimum wraps.
+    [Arguments("FF800000000C09B3", -32_768, -40)] // The fixed minimum remains negative after abs.
+    public async Task EscapedOperatorsSupplyRelativeMoveOperands(string hex, int x, int y)
+    {
+        var face = CreateFace(CreateCff(OutlineAfterMoveOperands(Convert.FromHexString(hex))));
+
+        await AssertOutlineStart(face, new(x, y));
+    }
+
+    /// <summary>Arithmetic results can cross subroutine boundaries and select a subroutine.</summary>
+    /// <param name="callOperator">The Type 2 local or global subroutine operator.</param>
+    /// <param name="moveOperands">The Type 2 program before rmoveto.</param>
+    /// <param name="subroutine">The body of the first subroutine in the selected index.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(10, "95200AB3", "9F0C0A0B")] // Add 20 to the caller's 10 inside a local subroutine.
+    [Arguments(29, "95201DB3", "9F0C0A0B")] // Add 20 to the caller's 10 inside a global subroutine.
+    [Arguments(10, "27920C0B0AB3", "A90B")] // Use -100 - 7 as the biased local index.
+    public async Task EscapedOperatorsShareOperandsWithSubroutines(int callOperator, string moveOperands, string subroutine)
+    {
+        const int callLocal = 10;
+        const int expectedX = 30;
+        const int expectedY = -40;
+        byte[][] subroutines = [Convert.FromHexString(subroutine)];
+        var face = CreateFace(CreateCff(
+            OutlineAfterMoveOperands(Convert.FromHexString(moveOperands)),
+            localSubroutines: callOperator == callLocal ? subroutines : null,
+            globalSubroutines: callOperator == callLocal ? null : subroutines));
+
+        await AssertOutlineStart(face, new(expectedX, expectedY));
+    }
+
+    /// <summary>A computed fractional width follows the usual Type 2 width rounding.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task EscapedAdditionSuppliesFractionalWidth()
+    {
+        const double widthFraction = 15.5;
+        const double expectedAdvance = 116;
+        const int escape = 12;
+        const int add = 10;
+        const int expectedX = 30;
+        const int expectedY = -40;
+        var face = CreateFace(CreateCff(OutlineAfterMoveOperands([EncodedHundred, .. CffFixed(widthFraction), escape, add, Zero + expectedX, Zero - expectedY])));
+
+        await Assert.That(face.AdvanceWidths[TestGlyph]).IsEqualTo(expectedAdvance / UnitsPerEm);
+        await AssertOutlineStart(face, new(expectedX, expectedY));
+    }
+
     /// <summary>An accepted tiny scale retains a visible line and canonical positive zero on both axes.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
@@ -465,6 +529,24 @@ public sealed class GlyphTypefaceCffContractTests
     /// <summary>Encodes a fractional width, a relative move, one cubic and two explicit lines.</summary>
     /// <returns>The complete Type 2 program.</returns>
     internal static byte[] MixedOutline() => Convert.FromHexString("FF01C1C000FF00324000FF000A8000158BFF00644000FF006540008B8BFFFF9BC00008FFFFCDC000FFFFEB4000FFFFCD0000FF0014C000050E");
+
+    /// <summary>Draws a visible contour without exceeding the signed coordinate range at any tested start.</summary>
+    /// <param name="moveOperands">The Type 2 program before the relative move.</param>
+    /// <returns>The complete Type 2 program.</returns>
+    private static byte[] OutlineAfterMoveOperands(byte[] moveOperands) =>
+        [.. moveOperands, RelativeMove, Zero, EncodedHundred, Zero + 1, Zero, RelativeLine, EndChar];
+
+    /// <summary>Asserts the starting point of the fixture's single contour.</summary>
+    /// <param name="face">The initialized glyph face.</param>
+    /// <param name="expected">The expected point in outline space.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    private static async Task AssertOutlineStart(GlyphTypeface face, Point expected)
+    {
+        var path = (await Assert.That(face.GetGlyphOutline(TestGlyph, UnitsPerEm, 0)).IsTypeOf<PathGeometry>())!;
+
+        await Assert.That(path.Figures.Count).IsEqualTo(1);
+        await Assert.That(path.Figures[0].StartPoint).IsEqualTo(expected);
+    }
 
     /// <summary>Encodes defaultWidthX 500 and nominalWidthX 400.</summary>
     /// <returns>The complete Private DICT payload.</returns>

@@ -89,6 +89,13 @@ public sealed class GlyphTypefaceCffValidationTests
     [Arguments("8B9512")] // Missing endchar after a stem.
     [Arguments("8B951213")] // Truncated hintmask.
     [Arguments("0B")] // Return outside a subroutine.
+    [Arguments("0C090E")] // abs without an operand.
+    [Arguments("8B0C0A0E")] // add with only one operand.
+    [Arguments("8B0C0B0E")] // sub with only one operand.
+    [Arguments("0C0E0E")] // neg without an operand.
+    [Arguments("0C120E")] // drop without an operand.
+    [Arguments("0C1B0E")] // dup without an operand.
+    [Arguments("8B0C1C0E")] // exch with only one operand.
     public async Task MalformedCharStringFailsOnlyWhenItsGlyphIsRequested(string hex)
     {
         var face = GlyphTypefaceCffContractTests.CreateFace(CreateCff(Convert.FromHexString(hex)));
@@ -141,6 +148,28 @@ public sealed class GlyphTypefaceCffValidationTests
 
         await Assert.That(() => face.GetGlyphOutline(FaultyGlyph, UnitsPerEm, 0)).ThrowsExactly<InvalidDataException>();
         await Assert.That(face.AdvanceWidths[ControlGlyph]).IsEqualTo(0D);
+    }
+
+    /// <summary>Duplicating the top entry must fit within the shared operand stack.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task DuplicateAtOperandLimitRejectsOverflow()
+    {
+        const int operandLimit = 48;
+        const byte zero = 139;
+        const byte escape = 12;
+        const byte duplicate = 27;
+        const byte drop = 18;
+        const byte endChar = 14;
+        var drops = RepeatBytes([escape, drop], operandLimit - 1);
+        byte[] program = [.. Enumerable.Repeat(zero, operandLimit - 1), escape, duplicate, .. drops, endChar];
+        var atLimit = GlyphTypefaceCffContractTests.CreateFace(CreateCff(program));
+        var aboveLimit = GlyphTypefaceCffContractTests.CreateFace(CreateCff([zero, .. program.AsSpan(0, program.Length - 1), escape, drop, endChar]));
+
+        await Assert.That(atLimit.AdvanceWidths[FaultyGlyph]).IsEqualTo(0D);
+        await Assert.That(() => aboveLimit.AdvanceWidths[FaultyGlyph]).ThrowsExactly<InvalidDataException>();
+        await Assert.That(() => aboveLimit.GetGlyphOutline(FaultyGlyph, UnitsPerEm, 0)).ThrowsExactly<InvalidDataException>();
+        await Assert.That(aboveLimit.LeftSideBearings[ControlGlyph]).IsEqualTo(ControlBearing);
     }
 
     /// <summary>Repeated calls to shared subroutines use a separate per-glyph budget.</summary>
@@ -220,6 +249,31 @@ public sealed class GlyphTypefaceCffValidationTests
         await Assert.That(() => face.AdvanceWidths[FaultyGlyph]).ThrowsExactly<InvalidDataException>();
         await Assert.That(() => face.GetGlyphOutline(FaultyGlyph, UnitsPerEm, 0)).ThrowsExactly<InvalidDataException>();
         await Assert.That(face.LeftSideBearings[ControlGlyph]).IsEqualTo(ControlBearing);
+    }
+
+    /// <summary>Each escaped operator consumes one token from the glyph-wide budget.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task EscapedOperatorsConsumeGlyphInstructionBudget()
+    {
+        const int tokenBudget = 65_536;
+        const int fixedTokens = 2;
+        const int tokensPerPair = 2;
+        const byte zero = 139;
+        const byte escape = 12;
+        const byte abs = 9;
+        const byte duplicate = 27;
+        const byte drop = 18;
+        const byte endChar = 14;
+        var pairs = RepeatBytes([escape, duplicate, escape, drop], (tokenBudget - fixedTokens) / tokensPerPair);
+        byte[] program = [zero, .. pairs, endChar];
+        var atLimit = GlyphTypefaceCffContractTests.CreateFace(CreateCff(program));
+        var aboveLimit = GlyphTypefaceCffContractTests.CreateFace(CreateCff([.. program.AsSpan(0, program.Length - 1), escape, abs, endChar]));
+
+        await Assert.That(atLimit.AdvanceWidths[FaultyGlyph]).IsEqualTo(0D);
+        await Assert.That(() => aboveLimit.AdvanceWidths[FaultyGlyph]).ThrowsExactly<InvalidDataException>();
+        await Assert.That(() => aboveLimit.GetGlyphOutline(FaultyGlyph, UnitsPerEm, 0)).ThrowsExactly<InvalidDataException>();
+        await Assert.That(aboveLimit.LeftSideBearings[ControlGlyph]).IsEqualTo(ControlBearing);
     }
 
     /// <summary>Unsupported Top DICT features fail when first requesting CFF metrics or outlines.</summary>
@@ -318,5 +372,20 @@ public sealed class GlyphTypefaceCffValidationTests
         }
 
         throw new InvalidOperationException("The controlled fixture has no CFF table.");
+    }
+
+    /// <summary>Repeats a sequence of charstring bytes.</summary>
+    /// <param name="sequence">The byte sequence to repeat.</param>
+    /// <param name="count">The number of repetitions.</param>
+    /// <returns>The concatenated sequences.</returns>
+    private static byte[] RepeatBytes(ReadOnlySpan<byte> sequence, int count)
+    {
+        var bytes = new byte[sequence.Length * count];
+        for (var offset = 0; offset < bytes.Length; offset += sequence.Length)
+        {
+            sequence.CopyTo(bytes.AsSpan(offset));
+        }
+
+        return bytes;
     }
 }
