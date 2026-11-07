@@ -19,6 +19,25 @@ public sealed class FontFamilyIdentityTests
     /// <summary>A relative family reference used by the URI tests.</summary>
     private const string RelativeFamily = "./#Example";
 
+    /// <summary>Anonymous families have no source and compare by object identity.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task AnonymousFamiliesUseObjectIdentity()
+    {
+        var first = new FontFamily();
+        var second = new FontFamily();
+        var named = new FontFamily(string.Empty);
+        await Assert.That(first.Source).IsNull();
+        await Assert.That(first.BaseUri).IsNull();
+        await Assert.That(first.ToString()).IsEqualTo(string.Empty);
+        await Assert.That(first.Equals(first)).IsTrue();
+        await Assert.That(first.Equals(second)).IsFalse();
+        await Assert.That(first.Equals(named)).IsFalse();
+        await Assert.That(named.Equals(first)).IsTrue();
+        await Assert.That(new FontFamily("Arial").Equals(first)).IsFalse();
+        await Assert.That(first.GetHashCode()).IsEqualTo(first.GetHashCode());
+    }
+
     /// <summary>Simple names, escaped commas and whitespace canonicalize as WPF references.</summary>
     /// <param name="left">The first source.</param>
     /// <param name="right">The equivalent source.</param>

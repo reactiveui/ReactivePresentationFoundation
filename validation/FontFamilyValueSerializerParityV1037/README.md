@@ -2,7 +2,7 @@
 
 The [consumer guide](../../docs/font-family-value-serializer.md) defines the bounded contract; the [evidence dossier](../../docs/validation/font-family-value-serializer-2026-10-17/README.md) retains actual verification.
 
-`FocusedTests` checks discovery, null/empty/whitespace handling, unchanged Unicode and font-source strings, derived families, unsupported values and ignored contexts across invariant, en-US, fr-FR, tr-TR and ja-JP cultures. A separate test creates an explicitly uninitialized foundation object only to cover defensive null-Source handling. It does not imply public anonymous-font support. Optional `FONT_FAMILY_SERIALIZER_GENUINE` supplies Windows observation JSON; no genuine Windows oracle execution is retained.
+`FocusedTests` checks discovery, null/empty/whitespace handling, unchanged Unicode and font-source strings, derived families, unsupported values and ignored contexts across invariant, en-US, fr-FR, tr-TR and ja-JP cultures. A separate test creates an explicitly uninitialized foundation object only to cover defensive null-Source handling. That test does not validate anonymous-family construction. Optional `FONT_FAMILY_SERIALIZER_GENUINE` supplies Windows observation JSON; no genuine Windows oracle execution is retained.
 
 Reproduce with an actual .NET 10 runtime/SDK, a built product actor and official Microsoft.WindowsDesktop.App.Ref 10.0.13 references. From this directory, replacing absolute paths:
 

@@ -61,9 +61,8 @@ public sealed class Tests
     [Test]
     public void DefensiveNullSourceBranchWithExplicitlyUninitializedFoundationObject()
     {
-        // Foundation has no public anonymous-family constructor. This bypasses its
-        // invariant solely to cover the serializer's defensive null-Source branch;
-        // it is not a genuine-WPF observation or an anonymous-font implementation.
+        // This bypasses construction solely to cover the serializer's defensive
+        // null-Source branch; it is not a genuine-WPF observation.
         var family = (FontFamily)RuntimeHelpers.GetUninitializedObject(typeof(FontFamily));
         var serializer = new FontFamilyValueSerializer();
         if (serializer.CanConvertToString(family, null!)) throw new InvalidOperationException("Null Source is serializable");
