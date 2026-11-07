@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Diagnostics;
 using System.IO;
 
 namespace Microsoft.Win32;
@@ -21,8 +22,17 @@ internal sealed class GtkFolderAcceptanceSession(nint dialog, GtkFolderNameEntry
     /// <summary>Bounds retries when callbacks change the selection during its initial read.</summary>
     private const int SelectionReadAttempts = 3;
 
+    /// <summary>Bounds a response waiting for a native navigation that may never report failure.</summary>
+    private static readonly TimeSpan TreeNavigationTimeout = TimeSpan.FromSeconds(10);
+
     /// <summary>The current cancellable acceptance operation.</summary>
     private GtkFolderAcceptanceProbe? _pending;
+
+    /// <summary>The tree navigation that owns a deferred affirmative response.</summary>
+    private TreeNavigationWait? _treeWait;
+
+    /// <summary>The tree request whose accepted response is being replayed.</summary>
+    private (long Generation, long Edit, long Selection)? _treeReplay;
 
     /// <summary>Identifies the latest native response or disposal.</summary>
     private long _responseGeneration;
@@ -67,17 +77,57 @@ internal sealed class GtkFolderAcceptanceSession(nint dialog, GtkFolderNameEntry
             return false;
         }
 
+        return StartAffirmativeResponse(generation);
+    }
+
+    /// <summary>Consumes validation only while the captured native state still matches.</summary>
+    /// <returns>The affirmative response after validation, or null while still waiting.</returns>
+    internal int? CompleteResponse() => _treeWait is { } treeWait ? CompleteTreeNavigation(treeWait) : CompletePendingResponse();
+
+    /// <summary>Checks whether the final selection still matches the resolver's input.</summary>
+    /// <param name="names">The final native selection.</param>
+    /// <param name="selectedNames">The resolver's native selection.</param>
+    /// <param name="folder">The captured folder.</param>
+    /// <param name="reconciled">Whether navigation cleared an older selection.</param>
+    /// <returns>Whether the observations are compatible.</returns>
+    private static bool SelectionMatches(string[] names, string[] selectedNames, string? folder, bool reconciled) =>
+        names.SequenceEqual(selectedNames, StringComparer.Ordinal) ||
+        (reconciled && (names.Length == 0 || (names.Length == 1 && string.Equals(names[0], folder, StringComparison.Ordinal))));
+
+    /// <summary>Checks whether GTK reports no child selection for the given folder.</summary>
+    /// <param name="names">The observed selection.</param>
+    /// <param name="folder">The current folder.</param>
+    /// <returns>Whether the observation represents the folder itself.</returns>
+    private static bool IsFolderPlaceholder(IReadOnlyList<string> names, string? folder) =>
+        names.Count == 0 || (names.Count == 1 && string.Equals(names[0], folder, StringComparison.Ordinal));
+
+    /// <summary>Starts or defers validation for an affirmative response.</summary>
+    /// <param name="generation">The current response generation.</param>
+    /// <returns>Whether the modal frame may finish immediately.</returns>
+    private bool StartAffirmativeResponse(long generation)
+    {
         entry.ThrowIfFailed();
         CancelPending();
+        if (DeferTreeNavigation())
+        {
+            return false;
+        }
+
         Func<Func<bool>, List<string>>? selection;
         (string? Folder, string? Text) selectionState;
         string[] selectedNames;
         bool reconciled;
         var captureRevision = entry.Revision;
+        var treeGeneration = entry.TreeNavigationGeneration;
         try
         {
             var selected = ReadStableSelection(generation, out captureRevision);
             if (selected is null)
+            {
+                return false;
+            }
+
+            if (DeferTreeNavigation())
             {
                 return false;
             }
@@ -102,13 +152,32 @@ internal sealed class GtkFolderAcceptanceSession(nint dialog, GtkFolderNameEntry
             return false;
         }
 
+        if (entry.TreeNavigationGeneration != treeGeneration)
+        {
+            _ = DeferTreeNavigation();
+            return false;
+        }
+
         CapturePending(selection, generation, selectionState, selectedNames, reconciled);
         return false;
     }
 
-    /// <summary>Consumes validation only while the captured native state still matches.</summary>
-    /// <returns>The affirmative response after validation, or null while still waiting.</returns>
-    internal int? CompleteResponse()
+    /// <summary>Starts a wait if a tree request appeared during response capture.</summary>
+    /// <returns>Whether a pending tree request was captured.</returns>
+    private bool DeferTreeNavigation()
+    {
+        if (entry.PendingTreeNavigation() is not { } navigation)
+        {
+            return false;
+        }
+
+        _treeWait = new(navigation);
+        return true;
+    }
+
+    /// <summary>Consumes the ordinary acceptance worker when its observations still match.</summary>
+    /// <returns>The completed response, or null.</returns>
+    private int? CompletePendingResponse()
     {
         var pending = _pending;
         if (pending is null)
@@ -119,8 +188,8 @@ internal sealed class GtkFolderAcceptanceSession(nint dialog, GtkFolderNameEntry
         var revision = _revision;
         var state = _capturedState;
         var names = _capturedNames;
-        var matches = revision == entry.Revision && state == entry.CaptureState() &&
-            names.SequenceEqual(getSelectedNames(), StringComparer.Ordinal) && state == entry.CaptureState() && revision == entry.Revision;
+        var matches = RevisionMatches(revision) && state == entry.CaptureState() &&
+            ReplaySelectionMatches(names, getSelectedNames(), state.Folder) && state == entry.CaptureState() && RevisionMatches(revision);
         if (!ReferenceEquals(pending, _pending))
         {
             return null;
@@ -130,6 +199,7 @@ internal sealed class GtkFolderAcceptanceSession(nint dialog, GtkFolderNameEntry
         {
             pending.Dispose();
             _pending = null;
+            _treeReplay = null;
             return null;
         }
 
@@ -140,19 +210,10 @@ internal sealed class GtkFolderAcceptanceSession(nint dialog, GtkFolderNameEntry
 
         pending.Dispose();
         _pending = null;
+        _treeReplay = null;
         AcceptedSelection = acceptedNames.Length == 0 ? null : acceptedNames;
         return FolderAccept;
     }
-
-    /// <summary>Checks whether the final selection still matches the resolver's input.</summary>
-    /// <param name="names">The final native selection.</param>
-    /// <param name="selectedNames">The resolver's native selection.</param>
-    /// <param name="folder">The captured folder.</param>
-    /// <param name="reconciled">Whether navigation cleared an older selection.</param>
-    /// <returns>Whether the observations are compatible.</returns>
-    private static bool SelectionMatches(string[] names, string[] selectedNames, string? folder, bool reconciled) =>
-        names.SequenceEqual(selectedNames, StringComparer.Ordinal) ||
-        (reconciled && (names.Length == 0 || (names.Length == 1 && string.Equals(names[0], folder, StringComparison.Ordinal))));
 
     /// <summary>Publishes a worker only if the response remains current across chooser reads.</summary>
     /// <param name="selection">The captured selection resolver.</param>
@@ -192,6 +253,21 @@ internal sealed class GtkFolderAcceptanceSession(nint dialog, GtkFolderNameEntry
     /// <returns>Whether the session remains active for that response.</returns>
     private bool IsCurrent(long generation) => !_disposed && _responseGeneration == generation;
 
+    /// <summary>Allows harmless native notifications during a validated tree replay.</summary>
+    /// <param name="revision">The captured general entry revision.</param>
+    /// <returns>Whether the original response still owns the observed state.</returns>
+    private bool RevisionMatches(long revision) => revision == entry.Revision ||
+        (_treeReplay is { } replay && entry.TreeNavigationIsCurrent(replay.Generation, replay.Edit, replay.Selection) && entry.TreeNavigationCommitted());
+
+    /// <summary>Accepts equivalent empty and current-folder GTK selection notifications during a tree replay.</summary>
+    /// <param name="captured">The captured native selection.</param>
+    /// <param name="current">The current native selection.</param>
+    /// <param name="folder">The captured current folder.</param>
+    /// <returns>Whether both selections are compatible.</returns>
+    private bool ReplaySelectionMatches(string[] captured, List<string> current, string? folder) =>
+        captured.SequenceEqual(current, StringComparer.Ordinal) ||
+        (_treeReplay is not null && IsFolderPlaceholder(captured, folder) && IsFolderPlaceholder(current, folder));
+
     /// <summary>Reads a selection without using a result invalidated by a synchronous entry callback.</summary>
     /// <param name="generation">The response generation being captured.</param>
     /// <param name="observedRevision">The revision observed immediately before the latest read.</param>
@@ -218,5 +294,128 @@ internal sealed class GtkFolderAcceptanceSession(nint dialog, GtkFolderNameEntry
         var pending = _pending;
         _pending = null;
         pending?.Dispose();
+        _treeReplay = null;
+        var treeWait = _treeWait;
+        _treeWait = null;
+        treeWait?.Dispose();
+    }
+
+    /// <summary>Waits for a confirmed tree navigation without accepting the previous folder.</summary>
+    /// <param name="wait">The pending tree request.</param>
+    /// <returns>A completed invalid response or null while waiting.</returns>
+    private int? CompleteTreeNavigation(TreeNavigationWait wait)
+    {
+        if (!entry.TreeNavigationIsCurrent(wait.Generation, wait.Edit, wait.Selection))
+        {
+            CancelPending();
+            return null;
+        }
+
+        if (Stopwatch.GetElapsedTime(wait.Started) >= TreeNavigationTimeout)
+        {
+            _ = RetireTreeWait(wait);
+            return null;
+        }
+
+        if (!wait.Validated)
+        {
+            return CompleteTreeValidation(wait);
+        }
+
+        if (!entry.TreeNavigationCommitted())
+        {
+            return null;
+        }
+
+        var replay = (wait.Generation, wait.Edit, wait.Selection);
+        CancelPending();
+        if (FilterResponse(FolderAccept))
+        {
+            return FolderAccept;
+        }
+
+        if (_pending is null || !entry.TreeNavigationIsCurrent(replay.Generation, replay.Edit, replay.Selection))
+        {
+            return null;
+        }
+
+        _treeReplay = replay;
+        return null;
+    }
+
+    /// <summary>Consumes the filesystem validation of the selected tree target.</summary>
+    /// <param name="wait">The pending tree request.</param>
+    /// <returns>A completed invalid response or null.</returns>
+    private int? CompleteTreeValidation(TreeNavigationWait wait)
+    {
+        if (!wait.Probe.TryTake(out var paths))
+        {
+            return null;
+        }
+
+        if (paths.Length == 0)
+        {
+            if (!RetireTreeWait(wait))
+            {
+                return null;
+            }
+
+            AcceptedSelection = null;
+            return FolderAccept;
+        }
+
+        wait.Validated = true;
+        return CompleteTreeNavigation(wait);
+    }
+
+    /// <summary>Retires a wait only if resynchronization did not start a newer response.</summary>
+    /// <param name="wait">The request being retired.</param>
+    /// <returns>Whether the original response still owns completion.</returns>
+    private bool RetireTreeWait(TreeNavigationWait wait)
+    {
+        var generation = _responseGeneration;
+        entry.CancelTreeNavigation(wait.Generation);
+        if (!ReferenceEquals(_treeWait, wait) || !IsCurrent(generation))
+        {
+            return false;
+        }
+
+        CancelPending();
+        return true;
+    }
+
+    /// <summary>Tracks validation and identity of a deferred tree request.</summary>
+    private sealed class TreeNavigationWait : IDisposable
+    {
+        /// <summary>Initializes a new instance of the <see cref="TreeNavigationWait"/> class.</summary>
+        /// <param name="navigation">The captured tree request.</param>
+        internal TreeNavigationWait((string Target, long Generation, long Edit, long Selection) navigation)
+        {
+            Generation = navigation.Generation;
+            Edit = navigation.Edit;
+            Selection = navigation.Selection;
+            Probe = new([navigation.Target], false);
+        }
+
+        /// <summary>Gets the navigation generation.</summary>
+        internal long Generation { get; }
+
+        /// <summary>Gets the captured edit revision.</summary>
+        internal long Edit { get; }
+
+        /// <summary>Gets the captured selection revision.</summary>
+        internal long Selection { get; }
+
+        /// <summary>Gets the monotonic request start.</summary>
+        internal long Started { get; } = Stopwatch.GetTimestamp();
+
+        /// <summary>Gets the target validator.</summary>
+        internal GtkFolderAcceptanceProbe Probe { get; }
+
+        /// <summary>Gets or sets whether the target exists.</summary>
+        internal bool Validated { get; set; }
+
+        /// <inheritdoc />
+        public void Dispose() => Probe.Dispose();
     }
 }

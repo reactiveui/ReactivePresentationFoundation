@@ -74,6 +74,21 @@ internal sealed class GtkFolderNameEntry
     /// <summary>Counts entry edits that are not programmatic updates.</summary>
     private long _entryEditRevision;
 
+    /// <summary>The folder most recently requested through the supplemental tree.</summary>
+    private string? _treeNavigationTarget;
+
+    /// <summary>The manual-edit revision when that tree request started.</summary>
+    private long _treeNavigationEditRevision;
+
+    /// <summary>Identifies each tree request or committed superseding folder.</summary>
+    private long _treeNavigationGeneration;
+
+    /// <summary>Whether GTK has committed the current tree request.</summary>
+    private bool _treeNavigationCommitted;
+
+    /// <summary>Counts stable, nonempty native selections.</summary>
+    private long _meaningfulSelectionRevision;
+
     /// <summary>Initializes a new instance of the <see cref="GtkFolderNameEntry"/> class.</summary>
     /// <param name="chooser">The native chooser.</param>
     /// <param name="name">The initial folder-name hint.</param>
@@ -117,6 +132,58 @@ internal sealed class GtkFolderNameEntry
 
     /// <summary>Gets the generation changed by edits, native selection and navigation.</summary>
     internal long Revision { get; private set; }
+
+    /// <summary>Gets the generation of the latest tree navigation request.</summary>
+    internal long TreeNavigationGeneration => _treeNavigationGeneration;
+
+    /// <summary>Gets or sets the callback that restores the tree after a failed request.</summary>
+    internal Action? TreeNavigationRetired { get; set; }
+
+    /// <summary>Records a tree navigation before GTK begins its asynchronous request.</summary>
+    /// <param name="folder">The folder selected in the tree.</param>
+    internal void BeginTreeNavigation(string folder)
+    {
+        Revision++;
+        _treeNavigationGeneration++;
+        _treeNavigationTarget = folder;
+        _treeNavigationEditRevision = _entryEditRevision;
+        _treeNavigationCommitted = string.Equals(CurrentFolder(_chooser), folder, StringComparison.Ordinal);
+    }
+
+    /// <summary>Captures a still-pending tree request and its user-input revisions.</summary>
+    /// <returns>The request, or null after it has committed.</returns>
+    internal (string Target, long Generation, long Edit, long Selection)? PendingTreeNavigation() =>
+        _treeNavigationTarget is { } target && !_treeNavigationCommitted
+            ? (target, _treeNavigationGeneration, _entryEditRevision, _meaningfulSelectionRevision)
+            : null;
+
+    /// <summary>Checks whether a captured tree request still belongs to the same user input.</summary>
+    /// <param name="generation">The captured request generation.</param>
+    /// <param name="edit">The captured manual-edit revision.</param>
+    /// <param name="selection">The captured native-selection revision.</param>
+    /// <returns>Whether the request remains current.</returns>
+    internal bool TreeNavigationIsCurrent(long generation, long edit, long selection) =>
+        _treeNavigationTarget is not null && _treeNavigationGeneration == generation &&
+        _entryEditRevision == edit && _meaningfulSelectionRevision == selection;
+
+    /// <summary>Checks whether the current tree request has committed in GTK.</summary>
+    /// <returns>Whether its folder-change notification was observed.</returns>
+    internal bool TreeNavigationCommitted() => _treeNavigationCommitted;
+
+    /// <summary>Retires a failed or expired tree request if it is still current.</summary>
+    /// <param name="generation">The request generation.</param>
+    internal void CancelTreeNavigation(long generation)
+    {
+        if (_treeNavigationGeneration != generation)
+        {
+            return;
+        }
+
+        _treeNavigationTarget = null;
+        _treeNavigationGeneration++;
+        _treeNavigationCommitted = false;
+        TreeNavigationRetired?.Invoke();
+    }
 
     /// <summary>Finds the file chooser widget that owns the extra widget.</summary>
     /// <returns>The borrowed chooser widget, or zero if it is unavailable.</returns>
@@ -636,6 +703,13 @@ internal sealed class GtkFolderNameEntry
             _currentFolder = folder;
         }
 
+        if (_treeNavigationTarget is not null)
+        {
+            _treeNavigationTarget = null;
+            _treeNavigationGeneration++;
+        }
+
+        _meaningfulSelectionRevision++;
         UpdateSelection(selected);
     }
 
@@ -697,7 +771,21 @@ internal sealed class GtkFolderNameEntry
         Revision++;
         try
         {
-            UpdateFolder(CurrentFolder(chooser));
+            var folder = CurrentFolder(chooser);
+            if (_treeNavigationTarget is { } target && folder is not null)
+            {
+                if (string.Equals(folder, target, StringComparison.Ordinal))
+                {
+                    _treeNavigationCommitted = true;
+                }
+                else
+                {
+                    _treeNavigationTarget = null;
+                    _treeNavigationGeneration++;
+                }
+            }
+
+            UpdateFolder(folder);
         }
         catch (Exception exception)
         {
@@ -714,6 +802,8 @@ internal sealed class GtkFolderNameEntry
             return;
         }
 
+        var preserveEdit = _useEntry && _entryEditRevision != _treeNavigationEditRevision &&
+            string.Equals(folder, _treeNavigationTarget, StringComparison.Ordinal);
         var previous = _currentFolder;
         RememberFolderChange(folder);
         if (previous is null)
@@ -723,6 +813,11 @@ internal sealed class GtkFolderNameEntry
 
         var name = Path.GetFileName(Path.TrimEndingDirectorySeparator(folder));
         _lastSelected = null;
+        if (preserveEdit)
+        {
+            return;
+        }
+
         _useEntry = false;
         SetEntryText(name.Length == 0 ? folder : name);
     }

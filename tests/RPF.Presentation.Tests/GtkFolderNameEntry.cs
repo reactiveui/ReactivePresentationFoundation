@@ -10,6 +10,9 @@ internal sealed class GtkFolderNameEntry
     /// <summary>Gets or sets the simulated callback revision.</summary>
     internal long Revision { get; set; }
 
+    /// <summary>Gets the simulated tree navigation generation.</summary>
+    internal long TreeNavigationGeneration => TreeNavigation?.Generation ?? 0;
+
     /// <summary>Gets or sets a simulated callback failure.</summary>
     internal Exception? Failure { get; set; }
 
@@ -18,6 +21,9 @@ internal sealed class GtkFolderNameEntry
 
     /// <summary>Gets or sets a callback invoked during chooser-state capture.</summary>
     internal Action? OnState { get; set; }
+
+    /// <summary>Gets or sets a callback invoked when a tree request is retired.</summary>
+    internal Action? OnTreeCancel { get; set; }
 
     /// <summary>Gets or sets an optional simulated entry value.</summary>
     internal string? Text { get; set; }
@@ -28,8 +34,44 @@ internal sealed class GtkFolderNameEntry
     /// <summary>Gets or sets whether capture reconciles navigation.</summary>
     internal bool Reconciled { get; set; }
 
+    /// <summary>Gets or sets a simulated pending tree navigation.</summary>
+    internal (string Target, long Generation, long Edit, long Selection)? TreeNavigation { get; set; }
+
+    /// <summary>Gets or sets whether the simulated tree navigation committed.</summary>
+    internal bool TreeCommitted { get; set; }
+
     /// <summary>Gets or sets a simulated reconciled result.</summary>
     internal string? ResolvedName { get; set; }
+
+    /// <summary>Gets a pending simulated tree request.</summary>
+    /// <returns>The request before simulated commit.</returns>
+    internal (string Target, long Generation, long Edit, long Selection)? PendingTreeNavigation() => TreeCommitted ? null : TreeNavigation;
+
+    /// <summary>Checks captured simulated request identity.</summary>
+    /// <param name="generation">The request generation.</param>
+    /// <param name="edit">The captured edit revision.</param>
+    /// <param name="selection">The captured selection revision.</param>
+    /// <returns>Whether the simulated request remains current.</returns>
+    internal bool TreeNavigationIsCurrent(long generation, long edit, long selection) =>
+        TreeNavigation is { } current && current.Generation == generation && current.Edit == edit && current.Selection == selection;
+
+    /// <summary>Checks whether GTK committed the simulated request.</summary>
+    /// <returns>The simulated commit state.</returns>
+    internal bool TreeNavigationCommitted() => TreeCommitted;
+
+    /// <summary>Retires a matching simulated tree request.</summary>
+    /// <param name="generation">The request generation.</param>
+    internal void CancelTreeNavigation(long generation)
+    {
+        if (TreeNavigation is not { } current || current.Generation != generation)
+        {
+            return;
+        }
+
+        TreeNavigation = null;
+        TreeCommitted = false;
+        OnTreeCancel?.Invoke();
+    }
 
     /// <summary>Captures stable fake chooser state.</summary>
     /// <returns>The simulated folder and entry.</returns>

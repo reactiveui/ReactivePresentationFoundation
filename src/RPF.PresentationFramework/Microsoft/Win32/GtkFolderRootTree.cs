@@ -225,11 +225,17 @@ internal sealed partial class GtkFolderRootTree : IDisposable
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
     private delegate void FolderChangedHandler(nint chooser, nint data);
 
+    /// <summary>Gets or sets the callback invoked before tree navigation starts.</summary>
+    internal Action<string>? NavigationRequested { get; set; }
+
     /// <summary>Gets the owned scrolled window to add to the dialog's layout.</summary>
     internal nint Widget => _widget;
 
     /// <inheritdoc />
     public void Dispose() => Disconnect();
+
+    /// <summary>Restores tree selection to the chooser's actual folder after a failed request.</summary>
+    internal void RestoreCurrentFolderSelection() => SynchronizeCurrentFolder();
 
     /// <summary>Disconnects callbacks and destroys the widget on its creating GTK thread.</summary>
     internal void Disconnect()
@@ -453,6 +459,7 @@ internal sealed partial class GtkFolderRootTree : IDisposable
                 var folder = GetFolder(ref iter);
                 if (folder.Length != 0)
                 {
+                    NavigationRequested?.Invoke(folder);
                     _ = NativeMethods.CurrentFolder(_chooser, folder);
                 }
             }

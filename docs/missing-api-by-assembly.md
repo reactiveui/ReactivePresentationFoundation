@@ -126,6 +126,14 @@ and accepted-history scenarios pass on X11 and headless Weston; native Cocoa rem
 GTK startup probes with no initial folder, default folder, or client identity complete without
 entering the bounded worker queue, so occupied workers cannot delay that no-work result. Filesystem
 and client-history probes still use the queue and can wait behind blocked operations.
+GTK root-tree acceptance waits for the requested folder's native navigation and validates the
+target on a worker. A newer edit, tree request, or observed selection cancels the deferred response;
+an invalid target or an unreported navigation does not automatically accept the previous folder.
+A wait without a native completion is discarded after ten seconds and the visible tree is
+resynchronized. Immediate acceptance, failed-target recovery, and edits made during navigation
+were tested with GTK on X11; the new behavior has not been verified on Wayland. Full navigation
+and native platform parity remain incomplete. Immediate tree acceptance with an already selected
+child in the preceding folder has not been verified through the native chooser.
 
 Common-dialog thread-affinity and noninteractive diagnostics use the WPF 10.0.13 neutral and
 13 satellite resource translations. A Windows WPF probe confirmed wrong-thread messages in
