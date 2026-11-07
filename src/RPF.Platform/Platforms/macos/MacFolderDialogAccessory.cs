@@ -71,9 +71,6 @@ internal sealed partial class MacFolderDialogAccessory : IDisposable
     /// <summary>The generation of native or user changes to the selection state.</summary>
     private long _revision;
 
-    /// <summary>The one-shot background root check.</summary>
-    private FolderDialogRootProbe? _rootProbe;
-
     /// <summary>The optional rooted navigation tree.</summary>
     private MacFolderDialogRootTree? _rootTree;
 
@@ -92,14 +89,14 @@ internal sealed partial class MacFolderDialogAccessory : IDisposable
     /// <param name="directory">The initial displayed directory, if specified.</param>
     /// <param name="places">The resolved custom places.</param>
     /// <param name="multiselect">Whether multiple folders can be selected.</param>
-    /// <param name="root">The optional navigation root and captured startup values.</param>
+    /// <param name="root">The prepared navigation root, if available.</param>
     internal MacFolderDialogAccessory(
         NSOpenPanel panel,
         string hint,
         string? directory,
         string[] places,
         bool multiselect,
-        (string? Root, FolderDialogPreflightSnapshot Snapshot) root)
+        string? root)
     {
         _panel = panel;
         var resolvesAliases = panel.ResolvesAliases;
@@ -110,7 +107,7 @@ internal sealed partial class MacFolderDialogAccessory : IDisposable
             trackStaleSelection: !resolvesAliases,
             allowResolvedInitialSelection: resolvesAliases);
         _baseHeight = places.Length == 0 ? RowHeight : FullHeight;
-        _root = root.Snapshot.AnchorRoot(root.Root);
+        _root = root;
         _view = new(new CGRect(0, 0, Width, _baseHeight));
 
         _label = NSTextField.CreateLabel("Folder name:");
@@ -137,7 +134,6 @@ internal sealed partial class MacFolderDialogAccessory : IDisposable
         _panel.DidChangeToDirectory -= DirectoryChanged;
         _entry.Changed -= EntryChanged;
         _panel.AccessoryView = null;
-        _rootProbe?.Dispose();
         _rootTree?.Dispose();
         _places?.Dispose();
         _entry.Dispose();
@@ -150,11 +146,7 @@ internal sealed partial class MacFolderDialogAccessory : IDisposable
     {
         _panel.AccessoryView = _view;
         NativeMethods.SetAccessoryViewDisclosed(_panel.Handle, ObjCRuntime.Selector.GetHandle("setAccessoryViewDisclosed:"), 1);
-        if (!_probeStarted && _root is not null)
-        {
-            _probeStarted = true;
-            _rootProbe = new(_root);
-        }
+        PumpRootProbe();
 
         GC.KeepAlive(_panel);
     }
@@ -162,18 +154,12 @@ internal sealed partial class MacFolderDialogAccessory : IDisposable
     /// <summary>Delivers a completed root check on the AppKit thread.</summary>
     internal void PumpRootProbe()
     {
-        if (_rootProbe is null || !_rootProbe.TryTake(out var root))
+        if (_probeStarted || _root is not { } root)
         {
             return;
         }
 
-        _rootProbe.Dispose();
-        _rootProbe = null;
-        if (root is null)
-        {
-            return;
-        }
-
+        _probeStarted = true;
         _rootTree = MacFolderDialogRootTree.Create(_panel, root);
         _rootTree.View.Frame = new(0, _baseHeight, Width, TreeHeight);
         _view.AddSubview(_rootTree.View);

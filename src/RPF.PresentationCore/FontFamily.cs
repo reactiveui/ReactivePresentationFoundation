@@ -82,7 +82,7 @@ public class FontFamily
     public double Baseline
     {
         get => Source is not null
-            ? Fonts.ResolvePhysicalFamilyFace(Source, BaseUri).ReadZeroGapFamilyMetrics().Baseline
+            ? Fonts.ResolvePhysicalFamilyFace(Source, BaseUri).ReadTypographicFamilyMetrics().Baseline
             : _baseline != 0 ? _baseline : throw new NotSupportedException("Font-family baseline fallback is not yet supported.");
         set
         {
@@ -97,7 +97,7 @@ public class FontFamily
     public double LineSpacing
     {
         get => Source is not null
-            ? Fonts.ResolvePhysicalFamilyFace(Source, BaseUri).ReadZeroGapFamilyMetrics().LineSpacing
+            ? Fonts.ResolvePhysicalFamilyFace(Source, BaseUri).ReadTypographicFamilyMetrics().LineSpacing
             : _lineSpacing != 0 ? _lineSpacing : throw new NotSupportedException("Font-family line-spacing fallback is not yet supported.");
         set
         {

@@ -94,7 +94,7 @@ public sealed class FontsAotTests
             await Assert.That(() => anonymous.LineSpacing = 0).ThrowsExactly<ArgumentException>();
 
             await CheckLocalizedNamesAsync(directory);
-            await CheckZeroGapFamilyMetricsAsync(directory);
+            await CheckTypographicFamilyMetricsAsync(directory);
 
             const byte endChar = 14;
             var cffPath = Path.Combine(directory, "fixture.otf");
@@ -116,10 +116,10 @@ public sealed class FontsAotTests
         }
     }
 
-    /// <summary>Checks zero-gap typographic family metrics in a native executable.</summary>
+    /// <summary>Checks signed-gap typographic family metrics in a native executable.</summary>
     /// <param name="directory">The fixture directory.</param>
     /// <returns>The asynchronous assertions.</returns>
-    private static async Task CheckZeroGapFamilyMetricsAsync(string directory)
+    private static async Task CheckTypographicFamilyMetricsAsync(string directory)
     {
         const double expectedBaseline = 0.601;
         const double expectedLineSpacing = 0.732;
@@ -130,6 +130,24 @@ public sealed class FontsAotTests
         await Assert.That(enumerator.MoveNext()).IsTrue();
         await Assert.That(enumerator.Current.Baseline).IsEqualTo(expectedBaseline);
         await Assert.That(enumerator.Current.LineSpacing).IsEqualTo(expectedLineSpacing);
+        const double positiveGapBaseline = 0.6275;
+        const double positiveGapLineSpacing = 0.785;
+        var positivePath = Path.Combine(directory, "metrics-gap.ttf");
+        var positiveBytes = ControlledTrueTypeFont.CreateLineMetrics([0x3E8, 0x2BD, -0xD3, 0, 0x259, -0x83, 0x35, 0x38F, 0x137, 0x80, -1, 0x04]);
+        await File.WriteAllBytesAsync(positivePath, positiveBytes);
+        using var positiveEnumerator = Fonts.GetFontFamilies(new Uri(positivePath).AbsoluteUri).GetEnumerator();
+        await Assert.That(positiveEnumerator.MoveNext()).IsTrue();
+        await Assert.That(positiveEnumerator.Current.Baseline).IsEqualTo(positiveGapBaseline);
+        await Assert.That(positiveEnumerator.Current.LineSpacing).IsEqualTo(positiveGapLineSpacing);
+        const double negativeGapBaseline = 0.6005;
+        const double negativeGapLineSpacing = 0.731;
+        var negativePath = Path.Combine(directory, "metrics-negative-gap.ttf");
+        var negativeBytes = ControlledTrueTypeFont.CreateLineMetrics([0x3E8, 0x2BD, -0xD3, 0, 0x259, -0x83, -1, 0x38F, 0x137, 0x80, -1, 0x04]);
+        await File.WriteAllBytesAsync(negativePath, negativeBytes);
+        using var negativeEnumerator = Fonts.GetFontFamilies(new Uri(negativePath).AbsoluteUri).GetEnumerator();
+        await Assert.That(negativeEnumerator.MoveNext()).IsTrue();
+        await Assert.That(negativeEnumerator.Current.Baseline).IsEqualTo(negativeGapBaseline);
+        await Assert.That(negativeEnumerator.Current.LineSpacing).IsEqualTo(negativeGapLineSpacing);
     }
 
     /// <summary>Enumerates a registered application package font in a native executable.</summary>

@@ -86,6 +86,34 @@ internal sealed class FolderDialogPreflightSnapshot
         return new(client, initial, fallback, currentDirectory ?? string.Empty, currentDirectoryError, copied);
     }
 
+    /// <summary>Captures hints and a directory before deferred shortcut enumeration.</summary>
+    /// <param name="client">The client identifier.</param>
+    /// <param name="initial">The initial hint.</param>
+    /// <param name="fallback">The default hint.</param>
+    /// <returns>The detached hint request with its process-directory result.</returns>
+    internal static FolderDialogPreflightSnapshot CaptureForDeferredPlaces(Guid? client, string initial, string fallback)
+    {
+        try
+        {
+            return new(client, initial, fallback, Environment.CurrentDirectory, null, []);
+        }
+        catch (Exception exception)
+        {
+            return new(client, initial, fallback, string.Empty, ExceptionDispatchInfo.Capture(exception), []);
+        }
+    }
+
+    /// <summary>Copies shortcuts after earlier startup stages while retaining the original directory capture.</summary>
+    /// <param name="places">The caller-owned shortcuts.</param>
+    /// <param name="ownerClosed">Signals that collection callbacks should stop.</param>
+    /// <returns>A detached request containing only shortcut work.</returns>
+    internal FolderDialogPreflightSnapshot WithPlaces(IList<FileDialogCustomPlace>? places, CancellationToken ownerClosed)
+    {
+        var copied = new List<FolderDialogPlaceSnapshot>();
+        CapturePlaces(places, copied, ownerClosed);
+        return new(null, string.Empty, string.Empty, CurrentDirectory, CurrentDirectoryError, copied);
+    }
+
     /// <summary>Anchors a navigation root to the process directory captured before dispatcher reentry.</summary>
     /// <param name="root">The captured root option.</param>
     /// <returns>The anchored root, or null when no root was specified.</returns>
@@ -112,21 +140,43 @@ internal sealed class FolderDialogPreflightSnapshot
     /// <summary>Copies caller-provided places or records the first enumeration failure.</summary>
     /// <param name="places">The caller-owned shortcuts.</param>
     /// <param name="copied">The destination for captured descriptors.</param>
-    private static void CapturePlaces(IList<FileDialogCustomPlace>? places, List<FolderDialogPlaceSnapshot> copied)
+    /// <param name="ownerClosed">Signals that collection callbacks should stop.</param>
+    private static void CapturePlaces(IList<FileDialogCustomPlace>? places, List<FolderDialogPlaceSnapshot> copied, CancellationToken ownerClosed = default)
     {
         try
         {
-            if (places is not null && places.Count != 0)
+            if (!ownerClosed.IsCancellationRequested && places is not null && places.Count != 0 && !ownerClosed.IsCancellationRequested)
             {
-                foreach (var place in places)
-                {
-                    copied.Add(new(place.KnownFolder, place.Path, null));
-                }
+                CaptureEnumerator(places, copied, ownerClosed);
             }
         }
         catch (Exception exception)
         {
             copied.Add(new(default, null, ExceptionDispatchInfo.Capture(exception)));
+        }
+    }
+
+    /// <summary>Copies descriptors while observing closure between collection callbacks.</summary>
+    /// <param name="places">The caller-owned collection.</param>
+    /// <param name="copied">The captured descriptors.</param>
+    /// <param name="ownerClosed">Signals that enumeration should stop.</param>
+    private static void CaptureEnumerator(IList<FileDialogCustomPlace> places, List<FolderDialogPlaceSnapshot> copied, CancellationToken ownerClosed)
+    {
+        using var enumerator = places.GetEnumerator();
+        while (!ownerClosed.IsCancellationRequested && enumerator.MoveNext())
+        {
+            if (ownerClosed.IsCancellationRequested)
+            {
+                break;
+            }
+
+            var place = enumerator.Current;
+            if (ownerClosed.IsCancellationRequested)
+            {
+                break;
+            }
+
+            copied.Add(new(place.KnownFolder, place.Path, null));
         }
     }
 

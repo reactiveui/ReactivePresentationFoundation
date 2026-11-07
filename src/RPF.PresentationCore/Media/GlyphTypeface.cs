@@ -235,14 +235,14 @@ public class GlyphTypeface : ISupportInitialize
     /// <summary>Gets supported physical-family baseline and line spacing values.</summary>
     /// <returns>The family metrics in em units.</returns>
     [SuppressMessage("Ordering", "SST1202", Justification = "The family metric helper stays alongside the corresponding glyph metrics.")]
-    internal (double Baseline, double LineSpacing) ReadZeroGapFamilyMetrics()
+    internal (double Baseline, double LineSpacing) ReadTypographicFamilyMetrics()
     {
         if (!Style.Equals(FontStyles.Normal) || !Weight.Equals(FontWeights.Normal) || !Stretch.Equals(FontStretches.Normal))
         {
             throw new NotSupportedException("Only normal-style, normal-weight, normal-stretch family metrics are currently supported.");
         }
 
-        return Font.ReadZeroGapFamilyMetrics();
+        return Font.ReadTypographicFamilyMetrics();
     }
 
     /// <summary>Gets the capital height in em units.</summary>

@@ -42,10 +42,10 @@ public sealed class FontsEnumerationTests
     /// <summary>The Unicode platform's BMP encoding identifier.</summary>
     private const int UnicodeBmpEncodingId = 3;
 
-    /// <summary>Single-face typographic fonts with zero line gap expose physical family metrics.</summary>
+    /// <summary>Single-face typographic fonts expose physical family metrics with signed gaps.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task ReadsZeroGapPhysicalFamilyMetrics()
+    public async Task ReadsTypographicPhysicalFamilyMetrics()
     {
         const double expectedBaseline = 0.601;
         const double expectedLineSpacing = 0.732;
@@ -61,7 +61,18 @@ public sealed class FontsEnumerationTests
         var other = new GlyphTypefaceContractTests.FontFixture(nonzeroGap);
         using var otherEnumerator = Fonts.GetFontFamilies(other.Uri.AbsoluteUri).GetEnumerator();
         await Assert.That(otherEnumerator.MoveNext()).IsTrue();
-        await Assert.That(() => otherEnumerator.Current.Baseline).ThrowsExactly<NotSupportedException>();
+        const double positiveGapBaseline = 0.6275;
+        const double positiveGapLineSpacing = 0.785;
+        await Assert.That(otherEnumerator.Current.Baseline).IsEqualTo(positiveGapBaseline);
+        await Assert.That(otherEnumerator.Current.LineSpacing).IsEqualTo(positiveGapLineSpacing);
+        var negativeGap = ControlledTrueTypeFont.CreateLineMetrics([0x3E8, 0x2BD, -0xD3, 0, 0x259, -0x83, -1, 0x38F, 0x137, 0x80, -1, 0x04]);
+        var negativeFixture = new GlyphTypefaceContractTests.FontFixture(negativeGap);
+        using var negativeEnumerator = Fonts.GetFontFamilies(negativeFixture.Uri.AbsoluteUri).GetEnumerator();
+        await Assert.That(negativeEnumerator.MoveNext()).IsTrue();
+        const double negativeGapBaseline = 0.6005;
+        const double negativeGapLineSpacing = 0.731;
+        await Assert.That(negativeEnumerator.Current.Baseline).IsEqualTo(negativeGapBaseline);
+        await Assert.That(negativeEnumerator.Current.LineSpacing).IsEqualTo(negativeGapLineSpacing);
     }
 
     /// <summary>Absolute file locations produce a read-only collection with an escaped family source.</summary>

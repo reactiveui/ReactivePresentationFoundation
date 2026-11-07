@@ -138,20 +138,21 @@ internal sealed class OpenTypeFontData
     /// <summary>Gets the line metrics derived from the retained font snapshot.</summary>
     internal OpenTypeFontLineMetrics LineMetrics => _lineMetrics.Value;
 
-    /// <summary>Reads bounded physical-family metrics when typographic line gap is zero.</summary>
+    /// <summary>Reads bounded physical-family metrics using a typographic line gap.</summary>
     /// <returns>The baseline and line spacing in em units.</returns>
-    internal (double Baseline, double LineSpacing) ReadZeroGapFamilyMetrics()
+    [SuppressMessage("Style", "SST1471", Justification = "WPF's baseline formula explicitly uses one half of the line gap.")]
+    internal (double Baseline, double LineSpacing) ReadTypographicFamilyMetrics()
     {
         const ushort useTypographicMetrics = 0x0080;
         var metadata = OpenTypeFontMetadata.Parse(_bytes, _directoryOffset);
         var os2 = metadata.Os2;
         if (os2 is null || (os2.SelectionFlags & useTypographicMetrics) == 0
-            || os2.Typographic is not { } typo || typo.LineGap != 0 || typo.Ascent < 0 || typo.Descent > 0)
+            || os2.Typographic is not { } typo || typo.Ascent < 0 || typo.Descent > 0)
         {
-            throw new NotSupportedException("Only zero-gap typographic family metrics are currently supported.");
+            throw new NotSupportedException("Only supported typographic family metrics are currently available.");
         }
 
-        return ((double)typo.Ascent / metadata.UnitsPerEm, (double)(typo.Ascent - typo.Descent) / metadata.UnitsPerEm);
+        return ((typo.Ascent + (typo.LineGap * 0.5)) / metadata.UnitsPerEm, (double)(typo.Ascent - typo.Descent + typo.LineGap) / metadata.UnitsPerEm);
     }
 
     /// <summary>Gets whether the retained face is classified as a symbol font.</summary>
