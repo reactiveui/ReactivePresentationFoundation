@@ -47,7 +47,7 @@ public sealed partial class RuntimeRegistrationGenerator
                 continue;
             }
 
-            if (FindShouldSerializeConstruction(syntax.SemanticModel, input, cancellationToken) is { } result)
+            if (FindReaderRootConstruction(syntax.SemanticModel, input, cancellationToken) is { } result)
             {
                 return result;
             }
@@ -61,7 +61,7 @@ public sealed partial class RuntimeRegistrationGenerator
     /// <param name="input">The reader's object argument.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The constructed type and location, when proven.</returns>
-    private static StaticMemberOwner? FindShouldSerializeConstruction(SemanticModel model, IOperation input, System.Threading.CancellationToken cancellationToken)
+    private static StaticMemberOwner? FindReaderRootConstruction(SemanticModel model, IOperation input, System.Threading.CancellationToken cancellationToken)
     {
         if (input is IObjectCreationOperation direct && direct.Type is INamedTypeSymbol directType)
         {

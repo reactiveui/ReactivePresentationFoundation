@@ -13,7 +13,7 @@ using Microsoft.CodeAnalysis.Text;
 
 namespace RPF.Aot.Generators;
 
-/// <summary>Finds dictionary entries for directly constructed object-reader roots.</summary>
+/// <summary>Finds dictionary entries for proven object-reader roots.</summary>
 public sealed partial class RuntimeRegistrationGenerator
 {
     /// <summary>The parameter count of the reader settings overload.</summary>
@@ -32,7 +32,7 @@ public sealed partial class RuntimeRegistrationGenerator
             GenerateDictionaryEntryRegistrations(output, input.Left, input.Right));
     }
 
-    /// <summary>Finds an exact BCL dictionary directly passed to a default-schema reader constructor.</summary>
+    /// <summary>Finds an exact BCL dictionary passed to a default-schema reader constructor.</summary>
     /// <param name="syntax">The candidate reader construction.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The exact entry type and source location when statically known.</returns>
@@ -48,14 +48,14 @@ public sealed partial class RuntimeRegistrationGenerator
 
         foreach (var argument in creation.Arguments)
         {
-            if (argument.Parameter?.Ordinal != 0 || UnwrapDictionaryArgument(argument.Value) is not IObjectCreationOperation root ||
-                root.Type is not INamedTypeSymbol constructed ||
+            if (argument.Parameter?.Ordinal != 0 || UnwrapDictionaryArgument(argument.Value) is not { } input ||
+                FindReaderRootConstruction(syntax.SemanticModel, input, cancellationToken) is not { Type: INamedTypeSymbol constructed } root ||
                 !SymbolEqualityComparer.Default.Equals(constructed.OriginalDefinition, contract.Value.Dictionary))
             {
                 continue;
             }
 
-            return new(contract.Value.Entry.Construct(constructed.TypeArguments.ToArray()), root.Syntax.GetLocation());
+            return new(contract.Value.Entry.Construct(constructed.TypeArguments.ToArray()), root.Location);
         }
 
         return null;

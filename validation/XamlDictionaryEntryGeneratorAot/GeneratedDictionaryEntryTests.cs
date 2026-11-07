@@ -30,6 +30,20 @@ public sealed class GeneratedDictionaryEntryTests
         await Assert.That(static () => XamlDictionaryEntryRegistry.GetProperty(typeof(KeyValuePair<long, int>), "Key")).Throws<InvalidOperationException>();
     }
 
+    /// <summary>A stable local alias preserves the exact dictionary-entry metadata.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task StableLocalRootRegistersEntry()
+    {
+        var map = new Dictionary<int, string>();
+        var alias = map;
+        await Assert.That(map.Count).IsEqualTo(0);
+        await Assert.That(alias.Count).IsEqualTo(0);
+        _ = new XamlObjectReader(alias);
+        var entry = new KeyValuePair<int, string>(1, "value");
+        await Assert.That(XamlDictionaryEntryRegistry.GetProperty(entry.GetType(), "Value")!.GetValue(entry)).IsEqualTo("value");
+    }
+
     /// <summary>Supplies a dictionary through a method to keep its entry type undiscovered.</summary>
     /// <returns>The indirect dictionary.</returns>
     private static Dictionary<long, int> CreateMap() => [];

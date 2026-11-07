@@ -53,6 +53,7 @@ public sealed partial class RuntimeRegistrationGeneratorTests
                     _ = new XamlObjectReader(settings: settings, instance: new Dictionary<string, int>());
                     _ = new XamlObjectReader(new Dictionary<int, string>(), schema);
                     var indirect = new Dictionary<long, string>();
+                    indirect = new Dictionary<long, string>();
                     _ = new XamlObjectReader(indirect);
                     _ = new Dictionary<byte, string>();
                 }
@@ -68,7 +69,7 @@ public sealed partial class RuntimeRegistrationGeneratorTests
         await Assert.That(result.Source.Contains("!global::RPF.XamlDictionaryEntryRegistry.ReflectionFallbackEnabled", StringComparison.Ordinal)).IsTrue();
     }
 
-    /// <summary>Indirect roots, explicit conversions, subclasses and lookalike readers are not inferred.</summary>
+    /// <summary>Mutable roots, explicit conversions, subclasses and lookalike readers are not inferred.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
     public async Task NonExactReaderRootsAreNotRegistered()
@@ -83,6 +84,7 @@ public sealed partial class RuntimeRegistrationGeneratorTests
                 public void Build(XamlSchemaContext schema)
                 {
                     var local = new Dictionary<long, string>();
+                    local = new Dictionary<long, string>();
                     _ = new XamlObjectReader(local);
                     _ = new XamlObjectReader((object)new Dictionary<byte, string>());
                     _ = new XamlObjectReader(new DerivedMap());
@@ -95,6 +97,43 @@ public sealed partial class RuntimeRegistrationGeneratorTests
             contractSource: DictionaryEntryContracts);
         await Assert.That(result.Errors).IsEqualTo(string.Empty);
         await Assert.That(result.Source.Contains(DictionaryRegisterCall, StringComparison.Ordinal)).IsFalse();
+    }
+
+    /// <summary>Stable dictionary aliases are registered while replaceable or escaping roots are not.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task StableDictionaryReaderLocalsRegisterExactEntries()
+    {
+        var result = Generate(
+            """
+            using System;
+            using System.Collections.Generic;
+            using System.Xaml;
+            public class Consumer
+            {
+                static void Touch(ref Dictionary<char, int> value) { }
+                public void Build()
+                {
+                    var stable = new Dictionary<string, int>();
+                    var alias = stable;
+                    _ = new XamlObjectReader(alias);
+                    var mutable = new Dictionary<long, int>();
+                    _ = new XamlObjectReader(mutable);
+                    mutable = new Dictionary<long, int>();
+                    var captured = new Dictionary<byte, int>();
+                    _ = new XamlObjectReader(captured);
+                    Action callback = () => Console.WriteLine(captured);
+                    var escaped = new Dictionary<char, int>();
+                    _ = new XamlObjectReader(escaped);
+                    Touch(ref escaped);
+                }
+            }
+            """, contractSource: DictionaryEntryContracts);
+        await Assert.That(result.Errors).IsEqualTo(string.Empty);
+        await Assert.That(result.Source.Contains("KeyValuePair<string, int>", StringComparison.Ordinal)).IsTrue();
+        await Assert.That(result.Source.Contains("KeyValuePair<long, int>", StringComparison.Ordinal)).IsFalse();
+        await Assert.That(result.Source.Contains("KeyValuePair<byte, int>", StringComparison.Ordinal)).IsFalse();
+        await Assert.That(result.Source.Contains("KeyValuePair<char, int>", StringComparison.Ordinal)).IsFalse();
     }
 
     /// <summary>Inaccessible generic arguments request explicit registration instead of emitting invalid source.</summary>
