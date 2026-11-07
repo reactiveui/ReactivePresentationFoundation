@@ -151,6 +151,74 @@ public sealed class GlyphTypefaceCompositeMetricOriginContractTests
         await Assert.That(inherited.RightSideBearings[RootGlyph]).IsEqualTo((double)(rootAdvance - rootBearing - (rootMaximum - rootMinimum)) / UnitsPerEm);
     }
 
+    /// <summary>Follows the last direct metric source at each selected composite and applies its raw origin to every figure.</summary>
+    /// <param name="rootFlags">The root components with the metric flag.</param>
+    /// <param name="firstChildFlags">The first child's components with the metric flag.</param>
+    /// <param name="secondChildFlags">The second child's components with the metric flag.</param>
+    /// <param name="matrixWords">The encoding of the identity transform on the nested edge.</param>
+    /// <param name="longMetrics">The number of full horizontal metrics before the bearing-only tail.</param>
+    /// <param name="origin">The expected unplaced origin in design units.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(0, 3, 1, 0, 7, -289)]
+    [Arguments(1, 0, 3, 1, 7, -198)]
+    [Arguments(3, 3, 0, 2, 1, -199)]
+    [Arguments(3, 3, 1, 4, 2, 8)]
+    [Arguments(3, 3, 3, 1, 1, -76)]
+    [Arguments(1, 3, 3, 2, 2, 8)]
+    public async Task GetGlyphOutlineResolvesNestedMetricSources(int rootFlags, int firstChildFlags, int secondChildFlags, int matrixWords, int longMetrics, int origin)
+    {
+        const int rootMinimum = -250;
+        const int rootMaximum = 700;
+        const int rootBearing = 39;
+        var root = new CompositeGlyph(new(rootMinimum, -0xC8, rootMaximum, 0x2D0), [new(0x03, 0x04, 0x1E, 0x13, []), new(0x03, 0x06, -0x59, 0x22, [])]);
+        var firstChild = new CompositeGlyph(new(-0xAF, -0x64, 0x258, 0x2A8), [new(0x03, 1, -0x65, 0x14, []), new(0x03, 0x02, 0x49, -0x07, [])]);
+        var secondChild = new CompositeGlyph(new(-0xE6, -0x96, 0x28A, 0x2C6), [new(0x02, 0x04, -0x30, 0x21, EncodeIdentity(matrixWords)), new(0x03, 1, 0x24, -0x0B, [])]);
+        var advances = new Dictionary<int, ushort> { [0] = 0x309, [1] = 0x22B, [RootGlyph] = 0x267 };
+        var bearings = new Dictionary<int, short> { [1] = 0x75, [0x02] = -0x14, [RootGlyph] = rootBearing, [0x04] = 0x17, [0x06] = -0x1F };
+        var fixture = new CompositeFixture(new Dictionary<int, CompositeGlyph> { [RootGlyph] = root, [0x04] = firstChild, [0x06] = secondChild })
+        {
+            Advances = advances,
+            Bearings = new Dictionary<int, short>(bearings) { [RootGlyph] = (short)(rootMinimum - origin) },
+            LeafHeaderMinimumX = 0x29,
+            CurveHeaderMinimumX = -0x0C,
+            LongHorizontalMetricCount = longMetrics,
+        };
+        var equivalent = Open(fixture);
+        var inherited = Open(fixture with
+        {
+            Glyphs = new Dictionary<int, CompositeGlyph>
+            {
+                [RootGlyph] = SetMetricFlags(root, rootFlags),
+                [0x04] = SetMetricFlags(firstChild, firstChildFlags),
+                [0x06] = SetMetricFlags(secondChild, secondChildFlags),
+            },
+            Bearings = bearings,
+        });
+
+        (int X, int Y)[] starts = [(-0x15, 0x27), (0x99, 0x0C), (-0xBC, 0x57), (-0x0E, 0x3C), (-0x03, 0x17)];
+        const double fractionalSize = 17.25D;
+        foreach (var size in new[] { 1D, fractionalSize, UnitsPerEm })
+        {
+            var path = await Assert.That(inherited.GetGlyphOutline(RootGlyph, size, double.NaN)).IsTypeOf<PathGeometry>();
+            var control = equivalent.GetGlyphOutline(RootGlyph, size, 0D);
+            var scale = (float)size / UnitsPerEm;
+            await Assert.That(path!.Figures.Count).IsEqualTo(starts.Length);
+            for (var index = 0; index < starts.Length; index++)
+            {
+                var start = starts[index];
+                await Assert.That(path.Figures[index].StartPoint).IsEqualTo(new((start.X - origin) * scale, -start.Y * scale));
+            }
+
+            await Assert.That(path.ToString(CultureInfo.InvariantCulture)).IsEqualTo(control.ToString(CultureInfo.InvariantCulture));
+        }
+
+        var rootAdvance = advances[Math.Min(RootGlyph, longMetrics - 1)];
+        await Assert.That(inherited.AdvanceWidths[RootGlyph]).IsEqualTo((double)rootAdvance / UnitsPerEm);
+        await Assert.That(inherited.LeftSideBearings[RootGlyph]).IsEqualTo((double)rootBearing / UnitsPerEm);
+        await Assert.That(inherited.RightSideBearings[RootGlyph]).IsEqualTo((double)(rootAdvance - rootBearing - (rootMaximum - rootMinimum)) / UnitsPerEm);
+    }
+
     /// <summary>Uses the declared metric source minimum even when it differs from the raw points.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
@@ -180,6 +248,25 @@ public sealed class GlyphTypefaceCompositeMetricOriginContractTests
         await Assert.That(path!.Figures.Count).IsEqualTo(1);
         var figure = path.Figures[0];
         await Assert.That(figure.StartPoint).IsEqualTo(new(short.MinValue + offset, 0));
+    }
+
+    /// <summary>Sets metric flags on the specified declarations without changing geometry.</summary>
+    /// <param name="glyph">The two-component glyph.</param>
+    /// <param name="mask">The bits corresponding to the component declarations.</param>
+    /// <returns>The glyph with the selected flags.</returns>
+    private static CompositeGlyph SetMetricFlags(CompositeGlyph glyph, int mask)
+    {
+        const ushort useMyMetrics = 0x0200;
+        var components = (CompositeComponent[])glyph.Components.Clone();
+        for (var index = 0; index < components.Length; index++)
+        {
+            if ((mask & (1 << index)) != 0)
+            {
+                components[index] = components[index] with { Flags = (ushort)(components[index].Flags | useMyMetrics) };
+            }
+        }
+
+        return glyph with { Components = components };
     }
 
     /// <summary>Creates the two-component control with independent advances.</summary>

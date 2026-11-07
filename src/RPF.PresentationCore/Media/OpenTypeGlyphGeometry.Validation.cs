@@ -12,8 +12,14 @@ internal static partial class OpenTypeGlyphGeometry
     /// <summary>The component XY placement flag.</summary>
     private const ushort XyArgumentsMask = 0x0002;
 
-    /// <summary>The verified maximum number of direct components when inheriting metrics.</summary>
+    /// <summary>The verified maximum number of direct components per glyph when using metric flags.</summary>
     private const int MaximumMetricComponents = 2;
+
+    /// <summary>The verified maximum component-edge depth when using metric flags.</summary>
+    private const int MaximumMetricDepth = 3;
+
+    /// <summary>The highest flattened root point count verified when using metric flags.</summary>
+    private const int MaximumMetricPointCount = 32_758;
 
     /// <summary>The mutually exclusive component-offset flags.</summary>
     private const ushort BothOffsetFlags = 0x1800;
@@ -35,11 +41,11 @@ internal static partial class OpenTypeGlyphGeometry
 
     /// <summary>Rejects unsupported components before assembling flattened points.</summary>
     /// <param name="graph">The independently bounded reachable glyph graph.</param>
-    /// <returns>Whether a present zero-contour leaf clears the outline and the inherited metric source, if any.</returns>
-    private static (bool ClearsOutline, ushort? MetricGlyphId) ValidateGraph(OpenTypeGlyphGraph graph)
+    /// <returns>Whether a zero-contour leaf clears the outline, whether any component has a metric flag, and the metric source.</returns>
+    private static (bool ClearsOutline, bool HasMetricFlags, ushort MetricGlyphId) ValidateGraph(OpenTypeGlyphGraph graph)
     {
         var clearsOutline = false;
-        var inheritsMetrics = false;
+        var hasMetricFlags = false;
         foreach (var glyph in graph.Glyphs.Values)
         {
             if (graph.RootComponentDepth != 0 && glyph.Components.Count == 0)
@@ -55,60 +61,66 @@ internal static partial class OpenTypeGlyphGeometry
             foreach (var component in glyph.Components)
             {
                 ValidateComponent(component);
-                if ((component.Flags & UseMyMetricsMask) != 0)
-                {
-                    inheritsMetrics = true;
-                }
+                hasMetricFlags |= (component.Flags & UseMyMetricsMask) != 0;
             }
         }
 
-        if (!inheritsMetrics)
+        if (!hasMetricFlags)
         {
-            return (clearsOutline, null);
+            return (clearsOutline, false, graph.RootGlyphId);
         }
 
         ValidateMetricComponents(graph, clearsOutline);
-        return (clearsOutline, FindMetricGlyphId(graph));
+        return (clearsOutline, true, FindMetricGlyphId(graph, graph.RootGlyphId));
     }
 
-    /// <summary>Finds the last direct component selected as a metric source.</summary>
-    /// <param name="graph">The validated reachable glyph graph.</param>
-    /// <returns>The selected metric glyph, if a direct component supplies one.</returns>
-    private static ushort? FindMetricGlyphId(OpenTypeGlyphGraph graph)
+    /// <summary>Follows the last flagged direct component at each level of the bounded graph.</summary>
+    /// <param name="graph">The validated reachable glyph graph of depth at most three.</param>
+    /// <param name="glyphId">The current glyph whose direct components can supply metrics.</param>
+    /// <returns>The glyph at the end of the selected chain.</returns>
+    private static ushort FindMetricGlyphId(OpenTypeGlyphGraph graph, ushort glyphId)
     {
-        ushort? metricGlyphId = null;
-        foreach (var component in graph.Glyphs[graph.RootGlyphId].Components)
+        var components = graph.Glyphs[glyphId].Components;
+        for (var index = components.Count - 1; index >= 0; index--)
         {
+            var component = components[index];
             if ((component.Flags & UseMyMetricsMask) != 0)
             {
-                metricGlyphId = component.GlyphId;
+                return FindMetricGlyphId(graph, component.GlyphId);
             }
         }
 
-        return metricGlyphId;
+        return glyphId;
     }
 
-    /// <summary>Restricts metric inheritance to a small direct composite with XY placement.</summary>
+    /// <summary>Restricts metric flags to a small composite graph with XY placement.</summary>
     /// <param name="graph">The validated reachable glyph graph.</param>
     /// <param name="clearsOutline">Whether the graph contains a zero-contour component.</param>
     private static void ValidateMetricComponents(OpenTypeGlyphGraph graph, bool clearsOutline)
     {
-        var components = graph.Glyphs[graph.RootGlyphId].Components;
-        if (clearsOutline || graph.RootComponentDepth != 1 || components.Count > MaximumMetricComponents)
+        if (clearsOutline || graph.RootComponentDepth > MaximumMetricDepth)
         {
-            throw new NotSupportedException("Metric inheritance requires one or two direct simple components with contours.");
+            throw new NotSupportedException("Metric inheritance requires a composite of depth at most three with contours in every leaf.");
         }
 
-        foreach (var component in components)
+        foreach (var glyph in graph.Glyphs.Values)
         {
-            if ((component.Flags & XyArgumentsMask) == 0)
+            if (glyph.Components.Count > MaximumMetricComponents)
             {
-                throw new NotSupportedException("Metric inheritance requires XY placement for every component.");
+                throw new NotSupportedException("Metric inheritance supports at most two direct components per composite glyph.");
             }
 
-            if ((component.Flags & UseMyMetricsMask) != 0 && component.Transform != IdentityTransform)
+            foreach (var component in glyph.Components)
             {
-                throw new NotSupportedException("Metric inheritance requires an identity transform for each source.");
+                if ((component.Flags & XyArgumentsMask) == 0)
+                {
+                    throw new NotSupportedException("Metric inheritance requires XY placement for every component.");
+                }
+
+                if ((component.Flags & UseMyMetricsMask) != 0 && component.Transform != IdentityTransform)
+                {
+                    throw new NotSupportedException("Metric inheritance requires an identity transform for each source.");
+                }
             }
         }
     }
@@ -139,8 +151,8 @@ internal static partial class OpenTypeGlyphGeometry
     /// <summary>Checks the verified profile for composites with singleton contours or inherited metrics.</summary>
     /// <param name="graph">The bounded reachable graph, including its declared profile.</param>
     /// <param name="outline">The flattened contours, including the singleton points.</param>
-    /// <param name="inheritsMetrics">Whether a component supplies the outline's horizontal origin.</param>
-    private static void ValidateCompositeProfile(OpenTypeGlyphGraph graph, OpenTypeGlyphOutline outline, bool inheritsMetrics)
+    /// <param name="hasMetricFlags">Whether any reachable component carries a metric flag.</param>
+    private static void ValidateCompositeProfile(OpenTypeGlyphGraph graph, OpenTypeGlyphOutline outline, bool hasMetricFlags)
     {
         if (graph.RootComponentDepth == 0)
         {
@@ -155,19 +167,20 @@ internal static partial class OpenTypeGlyphGeometry
             hasSingletonContour |= contour.RawPointCount == 1;
         }
 
-        if (inheritsMetrics && hasSingletonContour)
+        if (hasMetricFlags && hasSingletonContour)
         {
             throw new NotSupportedException("Metric inheritance with singleton contours is outside the verified composite subset.");
         }
 
-        if (!hasSingletonContour && !inheritsMetrics)
+        if (!hasSingletonContour && !hasMetricFlags)
         {
             return;
         }
 
         var profile = graph.Profile;
         ValidateCompositeDeclarationBounds(profile);
-        ValidateCompositeProfileCounts(graph, outline.Contours.Count, pointCount);
+        var maximumPointCount = hasMetricFlags ? MaximumMetricPointCount : short.MaxValue;
+        ValidateCompositeProfileCounts(graph, outline.Contours.Count, pointCount, maximumPointCount);
         ValidateCompositeLeaves(graph, profile);
     }
 
@@ -175,9 +188,10 @@ internal static partial class OpenTypeGlyphGeometry
     /// <param name="graph">The bounded reachable graph, including its declared profile.</param>
     /// <param name="contourCount">The number of flattened contours.</param>
     /// <param name="pointCount">The number of flattened real points.</param>
-    private static void ValidateCompositeProfileCounts(OpenTypeGlyphGraph graph, int contourCount, long pointCount)
+    /// <param name="maximumPointCount">The verified flattened point limit for this composite.</param>
+    private static void ValidateCompositeProfileCounts(OpenTypeGlyphGraph graph, int contourCount, long pointCount, int maximumPointCount)
     {
-        if (pointCount > short.MaxValue)
+        if (pointCount > maximumPointCount)
         {
             throw new NotSupportedException("The composite outline exceeds the supported root point count.");
         }

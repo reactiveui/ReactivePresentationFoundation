@@ -32,12 +32,15 @@ previously appended parent points. Default, scaled and unscaled offsets are
 equivalent for identity matrices; integer rounding flags do not change placement.
 Present zero-contour components clear the result with XY offsets and ordinary real-point
 attachments; the graph and expansion limits are still validated. Singleton component
-contours retain their attachment points and emit no figures. The last flagged identity-transformed,
-XY-positioned component can supply the horizontal origin for a composite of one or two
-direct XY-positioned simple components with nonsingleton contours. These composites and
-those containing singleton contours require sufficient declared point, contour and depth limits; declarations above
+contours retain their attachment points and emit no figures. In a verified metric-bearing
+graph, the last flagged component is followed at each level to choose the horizontal
+origin. These graphs allow at most three component edges per path and two children per
+glyph, require XY placement and identity transforms on flagged components, and exclude
+singleton and zero-contour leaves. These composites and those containing singleton
+contours require sufficient declared point, contour and depth limits; declarations above
 65526 simple or composite points or 65531 component elements are unsupported.
-Actual flattened outlines above 32767 points remain conservatively unsupported.
+Actual flattened outlines above 32758 points with metric flags or 32767 points with
+singleton contours remain conservatively unsupported.
 Absent glyph records, fractional matrices, nonidentity matrices with the
 scaled-offset flag, other metric-inheritance combinations, conflicting flags and nonordinary
 attachments fail explicitly. The nonidentity scaled flag remains rejected even on

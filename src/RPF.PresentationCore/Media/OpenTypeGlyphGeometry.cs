@@ -18,11 +18,14 @@ namespace System.Windows.Media;
 /// their attachment points and emit no figures. Composites with singleton contours
 /// or inherited metrics must declare sufficient point, contour and depth limits. Declared simple point,
 /// composite point limits up to 65526 and direct component limits up to 65531 are
-/// empirically verified; the actual flattened root point count remains limited to
-/// 32767. The last flagged identity-transformed component supplies the unplaced
-/// horizontal origin of a composite with one or two direct, XY-positioned simple
-/// components containing only nonsingleton contours; every flagged component must
-/// have an identity transform. Components with no glyph record, phantom
+/// empirically verified. The flattened root point limit is 32767 for composites
+/// with singleton contours and 32758 for graphs with metric flags. When metric
+/// flags are present, the graph may have up to three component edges per path
+/// and up to two direct components per glyph. All components must use XY
+/// placement, every flagged component must have an identity transform, and
+/// leaves must contain only nonsingleton contours. The unplaced horizontal origin
+/// comes from the last flagged direct component at each level, stopping at the
+/// current glyph when none is flagged. Components with no glyph record, phantom
 /// points, fractional transforms and scaled offsets with nonidentity matrices are
 /// rejected. Every product, transformed point and translated point must remain in
 /// the selected signed-word domain.
@@ -75,11 +78,11 @@ internal static partial class OpenTypeGlyphGeometry
         }
 
         var graph = OpenTypeGlyphGraph.Read(data, glyphId, limits);
-        var (clearsOutline, metricGlyphId) = ValidateGraph(graph);
-        var metricGlyph = graph.Glyphs[metricGlyphId ?? graph.RootGlyphId];
+        var (clearsOutline, hasMetricFlags, metricGlyphId) = ValidateGraph(graph);
+        var metricGlyph = graph.Glyphs[metricGlyphId];
         var origin = (metricGlyph.Bounds?.XMin ?? 0) - metrics.GetLeftSideBearing(metricGlyph.GlyphId);
         var outline = OpenTypeGlyphOutline.CreateWithSignedWordRange(graph, expansionLimits);
-        ValidateCompositeProfile(graph, outline, metricGlyphId.HasValue);
+        ValidateCompositeProfile(graph, outline, hasMetricFlags);
         ValidateRootRange(outline, origin);
         var geometry = new StreamGeometry { FillRule = FillRule.Nonzero };
         if (!clearsOutline)

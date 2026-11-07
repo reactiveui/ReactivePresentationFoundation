@@ -54,12 +54,13 @@ Production support is deliberately restricted:
   signed-word domain.
 - Attachments may reference only previously appended ordinary parent points and
   ordinary child points. Future/current-component and phantom references are rejected.
-- The last flagged identity-transformed, XY-positioned `USE_MY_METRICS` component can supply
-  the horizontal origin for a composite of one or two direct XY-positioned simple
-  components with nonsingleton contours and a supported profile. The selected
-  component's declared x minimum minus its raw left side bearing supplies the
-  origin; its placement offset does not. Every flagged component must have an identity
-  transform. Other metric-inheritance combinations,
+- In a verified `USE_MY_METRICS` graph, the last flagged component at each level
+  selects the next metric source; selection stops at the current glyph when none
+  is flagged. Its declared x minimum minus its raw left side bearing supplies the
+  origin; placement offsets do not. These graphs allow at most three component
+  edges per path and two children per glyph, require XY placement and identity
+  transforms on flagged components, and exclude singleton and zero-contour leaves.
+  Other metric-inheritance combinations,
   conflicting offset flags and nonidentity matrices with the scaled-offset flag
   remain unsupported.
 - Present zero-contour component leaves clear the outline; absent glyph records
@@ -68,7 +69,8 @@ Production support is deliberately restricted:
   contours or inherited metrics must declare sufficient simple and composite point and contour limits
   and component depth. Declarations above 65526 simple or composite points,
   or 65531 component elements, are outside the verified subset. Actual flattened
-  outlines above 32767 points remain conservatively unsupported.
+  outlines above 32758 points with metric flags or 32767 points with singleton
+  contours remain conservatively unsupported.
 - Raw and every cached/placed intermediate point must remain in -32768..32767 on
   both axes. The final horizontally corrected root points must remain in that range.
 

@@ -82,6 +82,22 @@ public sealed partial class OutlineOracleTests
         await Assert.That(() => OpenTypeGlyphGeometry.Read(font.Bytes, 0x03, UnitsPerEm, new(0x10, 0x1000, 0x1000, 0, 0x10))).Throws<NotSupportedException>();
     }
 
+    /// <summary>Pins native rendering at the expanded metric point limit and clearing one point beyond it.</summary>
+    /// <param name="overLimit">Whether to exceed the point limit by one.</param>
+    /// <param name="figureCount">The expected number of figures.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(false, 2)]
+    [Arguments(true, 0)]
+    public async Task NestedMetricSourceNativeExpandedPointLimit(bool overLimit, int figureCount)
+    {
+        var fixture = MetricPointLimitFixture(overLimit) with { Identity = Guid.NewGuid().ToString("N") };
+        var font = new FixtureFont(CreateComposite(fixture));
+        var path = PathGeometry.CreateFromGeometry(font.Face.GetGlyphOutline(0x03, UnitsPerEm, 0));
+
+        await Assert.That(path.Figures.Count).IsEqualTo(figureCount);
+    }
+
     /// <summary>Converts already assembled exact design-space commands using the separately verified cubic formula.</summary>
     /// <param name="contour">The bounded mathematical contour.</param>
     /// <param name="origin">The declared root minimum minus its independent bearing.</param>

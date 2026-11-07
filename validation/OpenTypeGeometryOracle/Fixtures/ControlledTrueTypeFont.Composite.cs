@@ -47,6 +47,31 @@ internal static partial class ControlledTrueTypeFont
         return Wrap(tables);
     }
 
+    /// <summary>Creates a depth-three metric graph with exactly 32,758 or 32,759 expanded points.</summary>
+    /// <param name="overLimit">Whether to add a curve and shorten the repeated polygon by one point.</param>
+    /// <returns>The independent font controls.</returns>
+    internal static CompositeFixture MetricPointLimitFixture(bool overLimit)
+    {
+        const int lastSupportedPointCount = 32_758;
+        var leafCount = (lastSupportedPointCount / 0x02) - (overLimit ? 1 : 0);
+        var points = new FontPoint[leafCount];
+        FontPoint[] triangle = [new(0x32, 0, true), new(0x1C2, 0, true), new(0x32, 0x258, true)];
+        for (var index = 0; index < points.Length; index++)
+        {
+            points[index] = triangle[index % triangle.Length];
+        }
+
+        CompositeComponent child = new(0x0203, 0x04, 0x14, 0, []);
+        CompositeComponent curve = new(0x03, 0x02, -0x1E, 0, []);
+        var glyphs = new Dictionary<int, CompositeGlyph>
+        {
+            [0x03] = new(new(overLimit ? (short)0x14 : (short)0x28, 0, 0x1FE, 0x258), overLimit ? [child, curve] : [child]),
+            [0x04] = new(new(0x14, 0, 0x1EA, 0x258), [child with { Glyph = 0x06 }, new(0x03, 1, -0x1E, 0, [])]),
+            [0x06] = new(new(0x46, 0, 0x1D6, 0x258), [child with { Glyph = 1 }]),
+        };
+        return new(glyphs, LeafBearing: 0x75, LeafPoints: points);
+    }
+
     /// <summary>Replaces simple glyph bodies with independently controlled contour endpoints or instructions.</summary>
     /// <param name="glyphs">The mutable glyph payloads.</param>
     /// <param name="maxp">The mutable maximum profile.</param>
