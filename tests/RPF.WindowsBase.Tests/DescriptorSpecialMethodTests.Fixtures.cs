@@ -18,6 +18,12 @@ public sealed partial class DescriptorSpecialMethodTests
         /// <summary>The attached property identity.</summary>
         public static readonly DependencyProperty FooProperty = DependencyProperty.RegisterAttached("Foo", typeof(int), typeof(CacheOwner));
 
+        /// <summary>The second attached property identity.</summary>
+        public static readonly DependencyProperty BarProperty = DependencyProperty.RegisterAttached("Bar", typeof(int), typeof(CacheOwner));
+
+        /// <summary>The third attached property identity.</summary>
+        public static readonly DependencyProperty BazProperty = DependencyProperty.RegisterAttached("Baz", typeof(int), typeof(CacheOwner));
+
         /// <summary>Gets the attached value.</summary>
         /// <param name="target">The target object.</param>
         /// <returns>The attached value.</returns>
@@ -36,6 +42,26 @@ public sealed partial class DescriptorSpecialMethodTests
         /// <summary>Performs the initial reset.</summary>
         /// <param name="target">The target object.</param>
         public static void ResetFoo(DependencyObject target) => target.ClearValue(FooProperty);
+
+        /// <summary>Gets the second attached value.</summary>
+        /// <param name="target">The target object.</param>
+        /// <returns>The attached value.</returns>
+        public static int GetBar(DependencyObject target) => (int)target.GetValue(BarProperty);
+
+        /// <summary>Gets the third attached value.</summary>
+        /// <param name="target">The target object.</param>
+        /// <returns>The attached value.</returns>
+        public static int GetBaz(DependencyObject target) => (int)target.GetValue(BazProperty);
+
+        /// <summary>Declines serialization of the second value.</summary>
+        /// <param name="target">The target object.</param>
+        /// <returns>False.</returns>
+        public static bool ShouldSerializeBar(DependencyObject target) => false;
+
+        /// <summary>Declines serialization of the third value.</summary>
+        /// <param name="target">The target object.</param>
+        /// <returns>False.</returns>
+        public static bool ShouldSerializeBaz(DependencyObject target) => false;
     }
 
     /// <summary>Provides alternate methods for a mutable reflection provider.</summary>
@@ -108,6 +134,79 @@ public sealed partial class DescriptorSpecialMethodTests
             OnReset?.Invoke();
             target.ClearValue(CacheOwner.FooProperty);
         }
+    }
+
+    /// <summary>An attached property whose special methods accept a broader target type.</summary>
+    public static class BroadOwner
+    {
+        /// <summary>The attached property identity.</summary>
+        public static readonly DependencyProperty FooProperty = DependencyProperty.RegisterAttached("Foo", typeof(int), typeof(BroadOwner));
+
+        /// <summary>The second attached property identity.</summary>
+        public static readonly DependencyProperty BarProperty = DependencyProperty.RegisterAttached("Bar", typeof(int), typeof(BroadOwner));
+
+        /// <summary>The third attached property identity.</summary>
+        public static readonly DependencyProperty BazProperty = DependencyProperty.RegisterAttached("Baz", typeof(int), typeof(BroadOwner));
+
+        /// <summary>Gets the attached value.</summary>
+        /// <param name="target">The target object.</param>
+        /// <returns>The attached value.</returns>
+        public static int GetFoo(DependencyObject target) => (int)target.GetValue(FooProperty);
+
+        /// <summary>Sets the attached value.</summary>
+        /// <param name="target">The target object.</param>
+        /// <param name="value">The value to store.</param>
+        public static void SetFoo(DependencyObject target, int value) => target.SetValue(FooProperty, value);
+
+        /// <summary>Declines serialization when the broad parameter is eligible.</summary>
+        /// <param name="target">The target object.</param>
+        /// <returns>False.</returns>
+        public static bool ShouldSerializeFoo(object target) => false;
+
+        /// <summary>Sets a marker when the broad parameter is eligible.</summary>
+        /// <param name="target">The target object.</param>
+        public static void ResetFoo(object target) => ((DependencyObject)target).SetValue(FooProperty, AlternateReset);
+
+        /// <summary>Gets the second attached value.</summary>
+        /// <param name="target">The target object.</param>
+        /// <returns>The attached value.</returns>
+        public static int GetBar(DependencyObject target) => (int)target.GetValue(BarProperty);
+
+        /// <summary>Gets the third attached value.</summary>
+        /// <param name="target">The target object.</param>
+        /// <returns>The attached value.</returns>
+        public static int GetBaz(DependencyObject target) => (int)target.GetValue(BazProperty);
+
+        /// <summary>Declines serialization for a broad target.</summary>
+        /// <param name="target">The target object.</param>
+        /// <returns>False.</returns>
+        public static bool ShouldSerializeBar(object target) => false;
+
+        /// <summary>Declines serialization for a broad target.</summary>
+        /// <param name="target">The target object.</param>
+        /// <returns>False.</returns>
+        public static bool ShouldSerializeBaz(object target) => false;
+    }
+
+    /// <summary>An attached owner whose methods require a narrower target.</summary>
+    public static class NarrowOwner
+    {
+        /// <summary>The attached property identity.</summary>
+        public static readonly DependencyProperty FooProperty = DependencyProperty.RegisterAttached("Foo", typeof(int), typeof(NarrowOwner));
+
+        /// <summary>Gets the attached value for the narrow target.</summary>
+        /// <param name="target">The target object.</param>
+        /// <returns>The attached value.</returns>
+        public static int GetFoo(DerivedTarget target) => (int)target.GetValue(FooProperty);
+
+        /// <summary>Declines serialization for the narrow target.</summary>
+        /// <param name="target">The target object.</param>
+        /// <returns>False.</returns>
+        public static bool ShouldSerializeFoo(DerivedTarget target) => false;
+
+        /// <summary>Clears the value for the narrow target.</summary>
+        /// <param name="target">The target object.</param>
+        public static void ResetFoo(DerivedTarget target) => target.ClearValue(FooProperty);
     }
 
     /// <summary>The real overloaded attached property owner.</summary>
@@ -236,5 +335,39 @@ public sealed partial class DescriptorSpecialMethodTests
             Calls++;
             return ReflectionOwner;
         }
+    }
+
+    /// <summary>Projects Boolean to a mutable reflection type.</summary>
+    /// <param name="parent">The original provider.</param>
+    private sealed class BooleanReflectionProvider(TypeDescriptionProvider parent) : TypeDescriptionProvider(parent)
+    {
+        /// <summary>Gets or sets the projected type.</summary>
+        internal Type ReflectionType { get; set; } = typeof(bool);
+
+        /// <summary>Gets or sets a callback invoked during projection.</summary>
+        internal Action? OnLookup { get; set; }
+
+        /// <summary>Gets the number of projection calls.</summary>
+        internal int Calls { get; private set; }
+
+        /// <inheritdoc/>
+        public override Type GetReflectionType(Type objectType, object? instance)
+        {
+            Calls++;
+            var result = ReflectionType;
+            OnLookup?.Invoke();
+            return result;
+        }
+    }
+
+    /// <summary>Projects the dependency-object reflection type.</summary>
+    /// <param name="parent">The original provider.</param>
+    private sealed class DependencyObjectReflectionProvider(TypeDescriptionProvider parent) : TypeDescriptionProvider(parent)
+    {
+        /// <summary>Gets or sets the projected type.</summary>
+        internal Type ReflectionType { get; set; } = typeof(DependencyObject);
+
+        /// <inheritdoc/>
+        public override Type GetReflectionType(Type objectType, object? instance) => ReflectionType;
     }
 }

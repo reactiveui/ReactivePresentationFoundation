@@ -167,6 +167,257 @@ public sealed partial class DescriptorSpecialMethodTests
         }
     }
 
+    /// <summary>A projected Boolean reflection type controls the convention method's return-type check.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task SerializationUsesProjectedBooleanType()
+    {
+        var provider = new BooleanReflectionProvider(TypeDescriptor.GetProvider(typeof(bool))) { ReflectionType = typeof(int) };
+        TypeDescriptor.AddProvider(provider, typeof(bool));
+        try
+        {
+            TypeDescriptor.Refresh(typeof(DependencyObject));
+            var target = new DependencyObject();
+            var descriptor = DependencyPropertyDescriptor.FromProperty(CacheOwner.FooProperty, typeof(DependencyObject));
+            target.SetValue(CacheOwner.FooProperty, Input);
+            var result = descriptor.ShouldSerializeValue(target);
+
+            await Assert.That(result).IsTrue();
+            await Assert.That(provider.Calls).IsGreaterThan(0);
+        }
+        finally
+        {
+            TypeDescriptor.RemoveProvider(provider, typeof(bool));
+            TypeDescriptor.Refresh(typeof(DependencyObject));
+        }
+    }
+
+    /// <summary>An outer lookup must retain a convention method published by a nested lookup.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ReentrantBooleanProjectionRetainsNestedMethod()
+    {
+        var provider = new BooleanReflectionProvider(TypeDescriptor.GetProvider(typeof(bool))) { ReflectionType = typeof(int) };
+        TypeDescriptor.AddProvider(provider, typeof(bool));
+        try
+        {
+            TypeDescriptor.Refresh(typeof(DependencyObject));
+            var target = new DependencyObject();
+            var descriptor = DependencyPropertyDescriptor.FromProperty(CacheOwner.FooProperty, typeof(DependencyObject));
+            target.SetValue(CacheOwner.FooProperty, Input);
+            var nested = true;
+            provider.OnLookup = () =>
+            {
+                provider.OnLookup = null;
+                provider.ReflectionType = typeof(bool);
+                nested = descriptor.ShouldSerializeValue(target);
+            };
+            var outer = descriptor.ShouldSerializeValue(target);
+            var afterLookup = provider.Calls;
+            var repeat = descriptor.ShouldSerializeValue(target);
+
+            await Assert.That(nested).IsFalse();
+            await Assert.That(outer).IsFalse();
+            await Assert.That(repeat).IsFalse();
+            await Assert.That(provider.Calls).IsEqualTo(afterLookup);
+        }
+        finally
+        {
+            TypeDescriptor.RemoveProvider(provider, typeof(bool));
+            TypeDescriptor.Refresh(typeof(DependencyObject));
+        }
+    }
+
+    /// <summary>A projected return type can select a method whose result cannot be cast to Boolean.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ProjectedBooleanCanSelectNonBooleanResult()
+    {
+        var ownerProvider = new MutableReflectionProvider(TypeDescriptor.GetProvider(typeof(CacheOwner)));
+        var booleanProvider = new BooleanReflectionProvider(TypeDescriptor.GetProvider(typeof(bool))) { ReflectionType = typeof(int) };
+        TypeDescriptor.AddProvider(ownerProvider, typeof(CacheOwner));
+        TypeDescriptor.AddProvider(booleanProvider, typeof(bool));
+        try
+        {
+            TypeDescriptor.Refresh(typeof(DependencyObject));
+            var target = new DependencyObject();
+            var descriptor = DependencyPropertyDescriptor.FromProperty(CacheOwner.FooProperty, typeof(DependencyObject));
+            target.SetValue(CacheOwner.FooProperty, Input);
+            ownerProvider.ReflectionOwner = typeof(CacheWrongReturn);
+            var first = Capture(() => descriptor.ShouldSerializeValue(target));
+            var afterFirst = booleanProvider.Calls;
+            var second = Capture(() => descriptor.ShouldSerializeValue(target));
+
+            await Assert.That(first).IsTypeOf<InvalidCastException>();
+            await Assert.That(second).IsTypeOf<InvalidCastException>();
+            await Assert.That(booleanProvider.Calls).IsEqualTo(afterFirst);
+        }
+        finally
+        {
+            TypeDescriptor.RemoveProvider(ownerProvider, typeof(CacheOwner));
+            TypeDescriptor.RemoveProvider(booleanProvider, typeof(bool));
+            TypeDescriptor.Refresh(typeof(DependencyObject));
+        }
+    }
+
+    /// <summary>A failed Boolean projection leaves convention discovery available for retry.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task FailedBooleanProjectionCanRetry()
+    {
+        var provider = new BooleanReflectionProvider(TypeDescriptor.GetProvider(typeof(bool)));
+        TypeDescriptor.AddProvider(provider, typeof(bool));
+        try
+        {
+            TypeDescriptor.Refresh(typeof(DependencyObject));
+            var target = new DependencyObject();
+            var descriptor = DependencyPropertyDescriptor.FromProperty(CacheOwner.FooProperty, typeof(DependencyObject));
+            target.SetValue(CacheOwner.FooProperty, Input);
+            provider.OnLookup = static () => throw new InvalidOperationException("projection failed");
+            var failure = Capture(() => descriptor.ShouldSerializeValue(target));
+            provider.OnLookup = null;
+            var result = descriptor.ShouldSerializeValue(target);
+
+            await Assert.That(failure).IsTypeOf<InvalidOperationException>();
+            await Assert.That(result).IsFalse();
+        }
+        finally
+        {
+            TypeDescriptor.RemoveProvider(provider, typeof(bool));
+            TypeDescriptor.Refresh(typeof(DependencyObject));
+        }
+    }
+
+    /// <summary>Unrelated refreshes preserve the shared Boolean type until a dependency-object type refreshes.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task BooleanProjectionCacheFollowsDependencyObjectRefresh()
+    {
+        _ = CacheOwner.FooProperty;
+        _ = CacheOwner.BarProperty;
+        _ = CacheOwner.BazProperty;
+        var provider = new BooleanReflectionProvider(TypeDescriptor.GetProvider(typeof(bool))) { ReflectionType = typeof(int) };
+        TypeDescriptor.AddProvider(provider, typeof(bool));
+        try
+        {
+            TypeDescriptor.Refresh(typeof(DependencyObject));
+            var target = new DependencyObject();
+            target.SetValue(CacheOwner.FooProperty, Input);
+            target.SetValue(CacheOwner.BarProperty, Input);
+            target.SetValue(CacheOwner.BazProperty, Input);
+            var firstDescriptor = DependencyPropertyDescriptor.FromProperty(CacheOwner.FooProperty, typeof(DependencyObject));
+            var first = firstDescriptor.ShouldSerializeValue(target);
+            var initialCalls = provider.Calls;
+            provider.ReflectionType = typeof(bool);
+            TypeDescriptor.Refresh(typeof(bool));
+            var second = DependencyPropertyDescriptor.FromProperty(CacheOwner.BarProperty, typeof(DependencyObject)).ShouldSerializeValue(target);
+            var callsAfterUnrelatedRefresh = provider.Calls;
+            TypeDescriptor.Refresh(typeof(DependencyObject));
+            var third = DependencyPropertyDescriptor.FromProperty(CacheOwner.BazProperty, typeof(DependencyObject)).ShouldSerializeValue(target);
+            var retained = firstDescriptor.ShouldSerializeValue(target);
+
+            await Assert.That(first).IsTrue();
+            await Assert.That(second).IsTrue();
+            await Assert.That(callsAfterUnrelatedRefresh).IsEqualTo(initialCalls);
+            await Assert.That(third).IsFalse();
+            await Assert.That(provider.Calls).IsGreaterThan(callsAfterUnrelatedRefresh);
+            await Assert.That(retained).IsTrue();
+        }
+        finally
+        {
+            TypeDescriptor.RemoveProvider(provider, typeof(bool));
+            TypeDescriptor.Refresh(typeof(DependencyObject));
+        }
+    }
+
+    /// <summary>Attached methods use the projected dependency-object reflection type.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task AttachedSpecialMethodsUseProjectedDependencyObjectType()
+    {
+        var provider = new DependencyObjectReflectionProvider(TypeDescriptor.GetProvider(typeof(DependencyObject))) { ReflectionType = typeof(object) };
+        TypeDescriptor.AddProvider(provider, typeof(DependencyObject));
+        try
+        {
+            var target = new DependencyObject();
+            var descriptor = DependencyPropertyDescriptor.FromProperty(BroadOwner.FooProperty, typeof(DependencyObject));
+            target.SetValue(BroadOwner.FooProperty, Input);
+            var serialize = descriptor.ShouldSerializeValue(target);
+            descriptor.ResetValue(target);
+
+            await Assert.That(serialize).IsFalse();
+            await Assert.That((int)target.GetValue(BroadOwner.FooProperty)).IsEqualTo(AlternateReset);
+        }
+        finally
+        {
+            TypeDescriptor.RemoveProvider(provider, typeof(DependencyObject));
+        }
+    }
+
+    /// <summary>A selected narrower convention method rejects an incompatible actual target.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ProjectedNarrowSpecialMethodsRejectIncompatibleTarget()
+    {
+        var provider = new DependencyObjectReflectionProvider(TypeDescriptor.GetProvider(typeof(DependencyObject))) { ReflectionType = typeof(DerivedTarget) };
+        TypeDescriptor.AddProvider(provider, typeof(DependencyObject));
+        try
+        {
+            TypeDescriptor.Refresh(typeof(DependencyObject));
+            var target = new DependencyObject();
+            var descriptor = DependencyPropertyDescriptor.FromProperty(NarrowOwner.FooProperty, typeof(DependencyObject));
+            target.SetValue(NarrowOwner.FooProperty, Input);
+            var serializeFailure = Capture(() => descriptor.ShouldSerializeValue(target));
+            var resetFailure = Capture(() => descriptor.ResetValue(target));
+
+            await Assert.That(serializeFailure).IsTypeOf<ArgumentException>();
+            await Assert.That(resetFailure).IsTypeOf<ArgumentException>();
+        }
+        finally
+        {
+            TypeDescriptor.RemoveProvider(provider, typeof(DependencyObject));
+            TypeDescriptor.Refresh(typeof(DependencyObject));
+        }
+    }
+
+    /// <summary>The projected dependency-object type follows the same targeted refresh boundary.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task DependencyObjectProjectionCacheFollowsDependencyObjectRefresh()
+    {
+        _ = BroadOwner.FooProperty;
+        _ = BroadOwner.BarProperty;
+        _ = BroadOwner.BazProperty;
+        var provider = new DependencyObjectReflectionProvider(TypeDescriptor.GetProvider(typeof(DependencyObject))) { ReflectionType = typeof(object) };
+        TypeDescriptor.AddProvider(provider, typeof(DependencyObject));
+        try
+        {
+            TypeDescriptor.Refresh(typeof(DependencyObject));
+            var target = new DependencyObject();
+            target.SetValue(BroadOwner.FooProperty, Input);
+            target.SetValue(BroadOwner.BarProperty, Input);
+            target.SetValue(BroadOwner.BazProperty, Input);
+            var firstDescriptor = DependencyPropertyDescriptor.FromProperty(BroadOwner.FooProperty, typeof(DependencyObject));
+            var first = firstDescriptor.ShouldSerializeValue(target);
+            provider.ReflectionType = typeof(DependencyObject);
+            TypeDescriptor.Refresh(typeof(bool));
+            var second = DependencyPropertyDescriptor.FromProperty(BroadOwner.BarProperty, typeof(DependencyObject)).ShouldSerializeValue(target);
+            TypeDescriptor.Refresh(typeof(DependencyObject));
+            var third = DependencyPropertyDescriptor.FromProperty(BroadOwner.BazProperty, typeof(DependencyObject)).ShouldSerializeValue(target);
+            var retained = firstDescriptor.ShouldSerializeValue(target);
+
+            await Assert.That(first).IsFalse();
+            await Assert.That(second).IsFalse();
+            await Assert.That(third).IsTrue();
+            await Assert.That(retained).IsFalse();
+        }
+        finally
+        {
+            TypeDescriptor.RemoveProvider(provider, typeof(DependencyObject));
+            TypeDescriptor.Refresh(typeof(DependencyObject));
+        }
+    }
+
     /// <summary>A failed nonpublic lookup is retried after the provider changes.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]

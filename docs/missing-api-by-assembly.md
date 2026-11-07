@@ -298,8 +298,11 @@ Dependency-property registration no longer constructs an unused value-type defau
 
 Dependency-property descriptors cache reset and serialization convention-method lookups independently, including missing
 methods, and publish successful lookups before invocation. A failed nonpublic-method lookup is retried. Windows WPF
-10.0.13 probes and managed tests cover attached-owner provider changes and missing methods; other projected reflection
-types and Native AOT method metadata remain incomplete.
+10.0.13 probes and managed tests cover attached-owner provider changes and missing methods. Convention selection uses
+the provider-projected Boolean and DependencyObject reflection types; their shared caches survive unrelated refreshes
+and reset on a dependency-object type refresh, while an existing descriptor retains its selected methods. Probes and
+managed tests cover projected types, reentrant Boolean lookup and refresh. Direct descriptor lookup still eagerly
+queries providers, unlike WPF's lazy lookup, and Native AOT method metadata remains incomplete.
 
 Dependency-property registration accepts nonempty whitespace names and validates the name, owner type and property type in WPF's order. WPF 10.0.13 and RPF tests cover all four registration families, including null and empty names and simultaneous null type arguments.
 
