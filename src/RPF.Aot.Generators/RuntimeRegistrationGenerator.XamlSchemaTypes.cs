@@ -20,6 +20,7 @@ public sealed partial class RuntimeRegistrationGenerator
     /// <param name="context">The generator initialization context.</param>
     private static void InitializeSchemaTypeRegistrations(in IncrementalGeneratorInitializationContext context)
     {
+        InitializeDependencyPropertyFieldRegistrations(context);
         var candidates = context.SyntaxProvider.CreateSyntaxProvider(
             static (node, _) => node is InvocationExpressionSyntax
             {
