@@ -39,6 +39,8 @@ On a real Wayland desktop, use `GDK_BACKEND=wayland` and preserve `WAYLAND_DISPL
 
 Set `RPF_FILE_HINT_TRAVERSAL_TESTS=1` to run the isolated open/save startup-hint cases for symbolic links, parent components, fallback directories and a new save filename.
 
+Set `RPF_FILE_ROOT_PARITY_TESTS=1` to run the isolated GTK open/save root-tree, outside-navigation and outside-selection cases. The Windows WPF comparison is described in `validation/FileDialogRootOracle`.
+
 `GenuineCaller` compiles only against official Microsoft.WindowsDesktop.App.Ref 10.0.13 assemblies in `artifacts/verification-packages`. Its resolved-reference receipt is written under `obj/Release/net10.0`. It calls the canonical APIs and executes unchanged against RPF; it has no source-framework project reference.
 
 `SdkSwitch.csproj.before` records the Microsoft.NET.Sdk project. `SdkSwitch.csproj` changes the SDK and adds the RPF backend setting; application C# and XAML remain identical. `PackageTests` references this SDK consumer and the genuine caller, without a source-framework reference. Its native cases exercise both consumer open and save operations, including cancellation.

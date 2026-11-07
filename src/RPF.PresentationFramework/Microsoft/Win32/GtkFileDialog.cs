@@ -98,9 +98,6 @@ internal sealed partial class GtkFileDialog : IDisposable
     /// <summary>Keeps the close-request handler alive for the whole chooser lifetime.</summary>
     private readonly DeleteHandler _deleteHandler;
 
-    /// <summary>The optional GTK navigation boundary.</summary>
-    private readonly GtkNavigationRoot? _navigationRoot;
-
     /// <summary>The exported Wayland owner retained while the chooser is alive.</summary>
     private readonly GtkDialogParent? _parent;
 
@@ -274,14 +271,8 @@ internal sealed partial class GtkFileDialog : IDisposable
 
             _dialog = NativeMethods.CreateFileDialog(model.Title, 0, action, 0);
             _ = NativeMethods.Connect(_dialog, "delete-event", Marshal.GetFunctionPointerForDelegate(_deleteHandler), 0, 0, 0);
-            if (model is not OpenFolderDialog && UnixFileSystemPath.ResolveDirectoryHint(model.RootDirectory) is { } root)
-            {
-                _navigationRoot = new(_dialog, root);
-            }
-
             Configure(saving, initialDirectoryResolver, readRememberedDirectory);
             ConnectHiddenVisibilityObserver();
-            _navigationRoot?.ThrowIfFailed();
             (_x11Parent, _parent) = CreateParent(model.DialogOwner, _dialog, _ownerLifetime);
         }
         catch
@@ -353,7 +344,6 @@ internal sealed partial class GtkFileDialog : IDisposable
 
         try
         {
-            _navigationRoot?.Disconnect(_dialog);
             _folderNameEntry?.Disconnect(_dialog);
             _folderRootTree?.Dispose();
             RestoreHiddenPreference();
@@ -405,12 +395,7 @@ internal sealed partial class GtkFileDialog : IDisposable
                 return true;
             }
 
-            if (_navigationRoot is null || SelectionWithinRoot(GetSelectedNames()))
-            {
-                return true;
-            }
-
-            Message("The selected location is outside the navigation root.");
+            return true;
         }
 
         return false;
@@ -680,14 +665,26 @@ internal sealed partial class GtkFileDialog : IDisposable
         var tree = new GtkFolderRootTree(_dialog, root, NativeMethods.GetShowHidden(_dialog) != 0);
         try
         {
-            tree.NavigationRequested = _folderNameEntry!.BeginTreeNavigation;
-            _folderNameEntry.TreeNavigationRetired = tree.RestoreCurrentFolderSelection;
-            _folderNameEntry!.AttachRootTree(tree.Widget);
+            if (_folderNameEntry is { } entry)
+            {
+                tree.NavigationRequested = entry.BeginTreeNavigation;
+                entry.TreeNavigationRetired = tree.RestoreCurrentFolderSelection;
+                entry.AttachRootTree(tree.Widget);
+            }
+            else
+            {
+                NativeMethods.SetExtraWidget(_dialog, tree.Widget);
+            }
+
             _folderRootTree = tree;
         }
         catch
         {
-            _folderNameEntry!.TreeNavigationRetired = null;
+            if (_folderNameEntry is { } entry)
+            {
+                entry.TreeNavigationRetired = null;
+            }
+
             tree.Dispose();
             throw;
         }
@@ -696,7 +693,6 @@ internal sealed partial class GtkFileDialog : IDisposable
     /// <summary>Rethrows failures captured by GTK callbacks on the managed event pump.</summary>
     private void CheckCallbacks()
     {
-        _navigationRoot?.ThrowIfFailed();
         _folderNameEntry?.ThrowIfFailed();
         _folderRootTree?.ThrowIfFailed();
     }
@@ -725,27 +721,6 @@ internal sealed partial class GtkFileDialog : IDisposable
         }
 
         return result;
-    }
-
-    /// <summary>Checks all native selections against an active navigation root.</summary>
-    /// <param name="names">The selected local paths.</param>
-    /// <returns>Whether all paths remain in the permitted namespace.</returns>
-    private bool SelectionWithinRoot(IReadOnlyList<string> names)
-    {
-        if (_navigationRoot is null)
-        {
-            return true;
-        }
-
-        foreach (var name in names)
-        {
-            if (!_navigationRoot.Contains(name))
-            {
-                return false;
-            }
-        }
-
-        return true;
     }
 
     /// <summary>Resolves selected directory links before publishing folder results.</summary>
@@ -862,11 +837,7 @@ internal sealed partial class GtkFileDialog : IDisposable
         }
 
         directory ??= UnixFileSystemPath.ResolveDirectoryHint(_model.DefaultDirectory);
-        directory ??= UnixFileSystemPath.ResolveDirectoryHint(_model.RootDirectory);
-
-        return _navigationRoot is not null && !string.IsNullOrEmpty(directory) && !_navigationRoot.Contains(directory)
-            ? _navigationRoot.Root
-            : directory ?? string.Empty;
+        return directory ?? string.Empty;
     }
 
     /// <summary>Selects an existing initial, remembered or default folder hint.</summary>
@@ -968,7 +939,7 @@ internal sealed partial class GtkFileDialog : IDisposable
 
         GtkFileSystemPath.Validate(name);
         var path = UnixFileSystemPath.ResolveEntry(name, DirectoryExists(directory) ? directory : Environment.CurrentDirectory);
-        if (path is null || _navigationRoot?.Contains(path) == false)
+        if (path is null)
         {
             return;
         }
@@ -1042,7 +1013,7 @@ internal sealed partial class GtkFileDialog : IDisposable
     /// <returns>Whether the chooser can continue startup.</returns>
     private bool ApplyFolderRoot()
     {
-        if (_model is not OpenFolderDialog || _folderRootReady)
+        if (_folderRootReady)
         {
             return !FolderRootUnavailable();
         }
@@ -1055,7 +1026,7 @@ internal sealed partial class GtkFileDialog : IDisposable
         _folderRootApplying = true;
         try
         {
-            _folderRootProbe = new(_model.RootDirectory, _rootExists, useCapturedDirectory: true, capturedDirectory: _folderCustomPlaceDirectory);
+            _folderRootProbe = new(_model.RootDirectory, _rootExists, useCapturedDirectory: _model is OpenFolderDialog, capturedDirectory: _folderCustomPlaceDirectory);
             WaitForFolderRoot();
             return _folderRootReady && !IsCancelled && _dialog != 0;
         }

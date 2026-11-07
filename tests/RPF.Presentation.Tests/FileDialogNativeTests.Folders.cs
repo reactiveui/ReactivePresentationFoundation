@@ -40,7 +40,6 @@ public sealed partial class FileDialogNativeTests
             var clientMutation = ExerciseClientMutation(root.FullName, first);
             var navigation = ExerciseFolderRootScenarios(root.FullName);
             var replacement = ExerciseFolderRootTreeReplacement(root.FullName);
-            var fileRoots = CheckFileRootSelections(root.FullName);
             var recent = ObserveRecentSettings(root.FullName);
             var history = ExerciseSharedHistory(root.FullName, first, second);
             await VerifyAllFolderPaths(root.FullName, first, second);
@@ -65,7 +64,7 @@ public sealed partial class FileDialogNativeTests
             await Assert.That(veto.Restored).IsEqualTo(first);
             await Assert.That(rememberedAfterVeto).IsEqualTo(first);
             await VerifyClientMutation(clientMutation, first);
-            await VerifyRootResults(navigation.Root, fileRoots, root.FullName, navigation.Tree, navigation.Sync, navigation.Refresh);
+            await VerifyRootResults(navigation.Root, root.FullName, navigation.Tree, navigation.Sync, navigation.Refresh);
             await VerifyFolderRootTreeReplacement(replacement);
             await VerifyRecentObservations(recent);
             await VerifySharedHistory(history, first, second);
@@ -221,9 +220,8 @@ public sealed partial class FileDialogNativeTests
         await Assert.That(result.Observed).IsEqualTo(folder);
     }
 
-    /// <summary>Checks parent navigation and the unchanged file-dialog boundaries.</summary>
+    /// <summary>Checks parent navigation and the folder root tree.</summary>
     /// <param name="navigation">The folder-dialog observations.</param>
-    /// <param name="fileRoots">The file-dialog boundary results.</param>
     /// <param name="parent">The selected parent path.</param>
     /// <param name="tree">The rooted tree navigation observations.</param>
     /// <param name="sync">The chooser-to-tree synchronization observations.</param>
@@ -231,7 +229,6 @@ public sealed partial class FileDialogNativeTests
     /// <returns>The assertion task.</returns>
     private static async Task VerifyRootResults(
         (bool? Result, bool StartedAtRoot, bool ParentRequestAccepted, bool VisitedParent, string Name, string? Observed, string InitialHint) navigation,
-        (bool Open, bool Save) fileRoots,
         string parent,
         (bool? Result, bool Initial, bool Child, bool Grandchild, string Actual, string Expected) tree,
         (bool? Result, bool InitialDeep, bool Root, bool Deep, bool Outside, bool Hidden, bool TreeNavigation) sync,
@@ -244,8 +241,6 @@ public sealed partial class FileDialogNativeTests
         await Assert.That(navigation.Name).IsEqualTo(parent);
         await Assert.That(navigation.Observed).IsEqualTo(parent);
         await Assert.That(navigation.InitialHint).IsEqualTo(parent);
-        await Assert.That(fileRoots.Open).IsTrue();
-        await Assert.That(fileRoots.Save).IsTrue();
         await VerifyFolderRootTree(tree);
         await VerifyFolderRootTreeSync(sync);
         await VerifyFolderRootTreeRefresh(refresh);
@@ -463,25 +458,6 @@ public sealed partial class FileDialogNativeTests
         });
         return (result, started, attempted, visited, dialog.FolderName, observed, initialHint);
     }
-
-    /// <summary>Retains the existing root-boundary behavior of file-open and save dialogs.</summary>
-    /// <param name="parent">The temporary parent directory.</param>
-    /// <returns>Whether each file dialog accepts inside paths and rejects outside paths.</returns>
-    private static (bool Open, bool Save) CheckFileRootSelections(string parent)
-    {
-        var root = Path.Combine(parent, "limited");
-        var inside = Path.Combine(root, "file.txt");
-        var outside = Path.Combine(parent, "outside.txt");
-        using var open = CreateBackend(new OpenFileDialog { RootDirectory = root, AddToRecent = false });
-        using var save = CreateBackend(new SaveFileDialog { RootDirectory = root, AddToRecent = false });
-        return (Allowed(open, [inside]) && !Allowed(open, [outside]), Allowed(save, [inside]) && !Allowed(save, [outside]));
-    }
-
-    /// <summary>Checks the file dialog's existing selection boundary.</summary>
-    /// <param name="backend">The GTK backend.</param>
-    /// <param name="paths">The proposed paths.</param>
-    /// <returns>Whether the paths are within the boundary.</returns>
-    private static bool Allowed(IDisposable backend, string[] paths) => (bool)InvokeBackend(backend, "SelectionWithinRoot", (object)paths)!;
 
     /// <summary>Reads the chooser's current folder and frees its native filename.</summary>
     /// <param name="window">The GTK chooser.</param>
