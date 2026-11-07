@@ -2,6 +2,7 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.ComponentModel;
+using System.Reflection;
 using System.Windows;
 
 namespace RPF.WindowsBase.Tests;
@@ -26,6 +27,44 @@ public sealed class AttachedDiscoveryTests
         owner.ClearValue(DiscoveryOwner.OpenProperty);
         owner.ClearValue(DiscoveryOwner.NullProperty);
         await Assert.That(Names(owner, null)).IsEqualTo("DiscoveryOwner.Allowed");
+    }
+
+    /// <summary>Registered instance discovery retains attached values and browsable registrations.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task RegisteredDiscoveryIncludesAttachedProperties()
+    {
+        _ = DiscoveryOwner.OpenProperty;
+        var owner = new DiscoveryTarget();
+        owner.SetValue(DiscoveryOwner.OpenProperty, 0);
+        var openName = $"{nameof(DiscoveryOwner)}.{DiscoveryOwner.OpenProperty.Name}";
+
+        var ordinary = TypeDescriptor.GetProperties(owner);
+        var provider = CreateProvider(new ExtendedParent());
+        var registered = provider.GetExtendedTypeDescriptorFromRegisteredType(owner).GetPropertiesFromRegisteredType();
+        await Assert.That(ordinary[openName]).IsNotNull();
+        await Assert.That(registered[openName]).IsNotNull();
+        await Assert.That(registered[$"{nameof(DiscoveryOwner)}.{DiscoveryOwner.AllowedProperty.Name}"]).IsNotNull();
+        await Assert.That(registered["DiscoveryOwner.Hidden"]).IsNull();
+        await Assert.That(registered[openName]).IsSameReferenceAs(ordinary[openName]);
+    }
+
+    /// <summary>The registered extended view calls and retains its parent metadata provider.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task RegisteredExtendedViewPreservesParentMetadata()
+    {
+        var parent = new ExtendedParent();
+        var provider = CreateProvider(parent);
+        var target = new DiscoveryTarget();
+
+        var descriptor = provider.GetExtendedTypeDescriptorFromRegisteredType(target)!;
+        await Assert.That(parent.Calls).IsEqualTo(1);
+        await Assert.That(parent.Instance).IsSameReferenceAs(target);
+        await Assert.That(descriptor.GetClassName()).IsEqualTo(ExtendedParent.Name);
+        await Assert.That(descriptor.RequireRegisteredTypes).IsTrue();
+        await Assert.That(descriptor.GetConverterFromRegisteredType()).IsSameReferenceAs(parent.Converter);
+        await Assert.That(descriptor.GetEventsFromRegisteredType()).IsSameReferenceAs(parent.Events);
     }
 
     /// <summary>Extended filters use category unions without CLR serialization callbacks.</summary>
@@ -86,6 +125,19 @@ public sealed class AttachedDiscoveryTests
         var descriptor = extended.GetProperties()["PolicyOwner.Later"]!;
         await Assert.That(descriptor).IsNotNull();
         await Assert.That(descriptor.GetValue(owner)).IsEqualTo(1);
+    }
+
+    /// <summary>Constructs the framework provider around an explicit parent.</summary>
+    /// <param name="parent">The parent provider.</param>
+    /// <returns>The composed provider.</returns>
+    private static TypeDescriptionProvider CreateProvider(TypeDescriptionProvider parent)
+    {
+        var constructor = typeof(MS.Internal.ComponentModel.DependencyObjectProvider).GetConstructor(
+            BindingFlags.Instance | BindingFlags.NonPublic,
+            null,
+            [typeof(TypeDescriptionProvider)],
+            null)!;
+        return (TypeDescriptionProvider)constructor.Invoke([parent]);
     }
 
     /// <summary>Reads just this fixture's extended properties, independently of other registrations.</summary>
@@ -182,6 +234,50 @@ public sealed class AttachedDiscoveryTests
         {
             get => (int)GetValue(ValueProperty);
             set => SetValue(ValueProperty, value);
+        }
+    }
+
+    /// <summary>Observes registered extended-provider forwarding.</summary>
+    private sealed class ExtendedParent : TypeDescriptionProvider
+    {
+        /// <summary>The parent descriptor's class name.</summary>
+        internal const string Name = "registered parent";
+
+        /// <summary>Gets the number of registered extended requests.</summary>
+        internal int Calls { get; private set; }
+
+        /// <summary>Gets the instance passed by the provider.</summary>
+        internal object? Instance { get; private set; }
+
+        /// <summary>Gets the parent converter identity.</summary>
+        internal TypeConverter Converter { get; } = new();
+
+        /// <summary>Gets the parent event collection identity.</summary>
+        internal EventDescriptorCollection Events { get; } = new([], true);
+
+        /// <inheritdoc/>
+        public override ICustomTypeDescriptor GetExtendedTypeDescriptorFromRegisteredType(object instance)
+        {
+            Calls++;
+            Instance = instance;
+            return new ExtendedDescription(this);
+        }
+
+        /// <summary>Exposes parent metadata through the composed descriptor.</summary>
+        /// <param name="owner">The observing provider.</param>
+        private sealed class ExtendedDescription(ExtendedParent owner) : CustomTypeDescriptor
+        {
+            /// <inheritdoc/>
+            public override bool? RequireRegisteredTypes => true;
+
+            /// <inheritdoc/>
+            public override string GetClassName() => Name;
+
+            /// <inheritdoc/>
+            public override TypeConverter GetConverterFromRegisteredType() => owner.Converter;
+
+            /// <inheritdoc/>
+            public override EventDescriptorCollection GetEventsFromRegisteredType() => owner.Events;
         }
     }
 }
