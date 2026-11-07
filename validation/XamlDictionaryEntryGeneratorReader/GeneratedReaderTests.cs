@@ -52,4 +52,26 @@ public sealed class GeneratedReaderTests
 
         await Assert.That(found).IsTrue();
     }
+
+    /// <summary>A real reader uses generated entry metadata for a nested initialized dictionary.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task NestedDictionaryUsesGeneratedRegistration()
+    {
+        using var reader = new XamlObjectReader(new Holder { Map = new Dictionary<short, string> { [1] = "nested-value" } });
+        var found = false;
+        while (reader.Read())
+        {
+            found |= reader.NodeType == XamlNodeType.Value && Equals(reader.Value, "nested-value");
+        }
+
+        await Assert.That(found).IsTrue();
+    }
+
+    /// <summary>A reader root containing a dictionary.</summary>
+    public sealed class Holder
+    {
+        /// <summary>Gets or sets the nested dictionary.</summary>
+        public object Map { get; set; } = new();
+    }
 }

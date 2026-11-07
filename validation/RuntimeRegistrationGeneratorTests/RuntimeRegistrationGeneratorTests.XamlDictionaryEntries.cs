@@ -136,6 +136,33 @@ public sealed partial class RuntimeRegistrationGeneratorTests
         await Assert.That(result.Source.Contains("KeyValuePair<char, int>", StringComparison.Ordinal)).IsFalse();
     }
 
+    /// <summary>Discovers property-initialized dictionaries inside a directly constructed reader root.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task NestedDictionaryInitializersRegisterEntries()
+    {
+        var result = Generate(
+            """
+            using System.Collections.Generic;
+            using System.Xaml;
+            public class Outer { public Inner Child { get; set; } = null!; }
+            public class Inner { public object Map { get; set; } = null!; }
+            public class Consumer
+            {
+                public void Build(XamlSchemaContext schema)
+                {
+                    _ = new XamlObjectReader(new Outer { Child = new Inner { Map = ((new Dictionary<string, int>())) } });
+                    _ = new XamlObjectReader(new Outer { Child = new Inner { Map = new Dictionary<long, int>() } }, schema);
+                    _ = new Outer { Child = new Inner { Map = new Dictionary<byte, int>() } };
+                }
+            }
+            """, contractSource: DictionaryEntryContracts);
+        await Assert.That(result.Errors).IsEqualTo(string.Empty);
+        await Assert.That(result.Source.Contains("KeyValuePair<string, int>", StringComparison.Ordinal)).IsTrue();
+        await Assert.That(result.Source.Contains("KeyValuePair<long, int>", StringComparison.Ordinal)).IsFalse();
+        await Assert.That(result.Source.Contains("KeyValuePair<byte, int>", StringComparison.Ordinal)).IsFalse();
+    }
+
     /// <summary>Inaccessible generic arguments request explicit registration instead of emitting invalid source.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
