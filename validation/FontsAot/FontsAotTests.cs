@@ -79,6 +79,7 @@ public sealed class FontsAotTests
             await Assert.That(Fonts.GetTypefaces(new Uri(ttePath).AbsoluteUri).Count).IsEqualTo(1);
 
             await CheckMacNameAsync(directory);
+            await CheckCollectionAsync(directory);
         }
         finally
         {
@@ -111,5 +112,19 @@ public sealed class FontsAotTests
         var accentedPath = Path.Combine(directory, "accented.ttf");
         await File.WriteAllBytesAsync(accentedPath, accentedBytes);
         await Assert.That(Fonts.GetFontFamilies(new Uri(accentedPath).AbsoluteUri).Count).IsEqualTo(1);
+    }
+
+    /// <summary>Checks a one-face collection in a native executable.</summary>
+    /// <param name="directory">The fixture directory.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    private static async Task CheckCollectionAsync(string directory)
+    {
+        const int faceCountOffset = 11;
+        var bytes = ControlledTrueTypeFont.CreateCollection(false, Guid.NewGuid().ToString("N"));
+        bytes[faceCountOffset] = 1;
+        var path = Path.Combine(directory, "collection.ttc");
+        await File.WriteAllBytesAsync(path, bytes);
+        await Assert.That(Fonts.GetFontFamilies(new Uri(path).AbsoluteUri).Count).IsEqualTo(1);
+        await Assert.That(Fonts.GetTypefaces(new Uri(path).AbsoluteUri).Count).IsEqualTo(1);
     }
 }

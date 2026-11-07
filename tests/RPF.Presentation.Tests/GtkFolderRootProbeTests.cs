@@ -248,6 +248,29 @@ public sealed class GtkFolderRootProbeTests
         await Assert.That(failedResult).IsNull();
     }
 
+    /// <summary>A root created after the missing result is delivered does not start another lookup.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task RootCreatedAfterMissingResultIsNotReprobed()
+    {
+        var parent = Directory.CreateTempSubdirectory("rpf-root-appearance-");
+        var root = Path.Combine(parent.FullName, ChildName);
+        try
+        {
+            using var probe = new GtkFolderRootProbe(root);
+            string? result = InitialResult;
+            await Assert.That(SpinWait.SpinUntil(() => probe.TryTake(out result), Timeout)).IsTrue();
+            await Assert.That(result).IsNull();
+            _ = Directory.CreateDirectory(root);
+            await Assert.That(probe.TryTake(out var later)).IsFalse();
+            await Assert.That(later).IsNull();
+        }
+        finally
+        {
+            parent.Delete(recursive: true);
+        }
+    }
+
     /// <summary>Malformed and empty hints never reach the filesystem operation.</summary>
     /// <returns>The assertion task.</returns>
     [Test]

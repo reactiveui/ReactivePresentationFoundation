@@ -38,6 +38,26 @@ public sealed class DependencyPropertyFieldTests
         await Assert.That(field?.GetValue(null)).IsSameReferenceAs(GeneratedOwner.ValueProperty);
     }
 
+    /// <summary>A constructed writer root generates its owner registration.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task WriterRootGeneratesRegistration()
+    {
+        var settings = new XamlObjectWriterSettings { RootObjectInstance = new RootOwner() };
+        var field = XamlDependencyPropertyFieldRegistry.GetField(settings.RootObjectInstance!.GetType(), nameof(RootOwner.ValueProperty));
+        await Assert.That(field?.GetValue(null)).IsSameReferenceAs(RootOwner.ValueProperty);
+    }
+
+    /// <summary>A root discovered through writer settings.</summary>
+    public sealed class RootOwner
+    {
+        /// <summary>Identifies the root's field.</summary>
+        public static readonly object ValueProperty = new();
+
+        /// <summary>Gets an instance value.</summary>
+        public bool Value => true;
+    }
+
     /// <summary>An owner discovered through a direct schema type lookup.</summary>
     public sealed class GeneratedOwner
     {

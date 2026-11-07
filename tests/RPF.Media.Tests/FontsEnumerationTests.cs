@@ -243,6 +243,43 @@ public sealed class FontsEnumerationTests
         await Assert.That(() => Fonts.GetFontFamilies(fixture.Uri.AbsoluteUri)).ThrowsExactly<NotSupportedException>();
     }
 
+    /// <summary>A version-one or version-two collection declaring one face can be enumerated by file or directory.</summary>
+    /// <param name="version2">Whether to build a version-two collection.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task EnumeratesSingleFaceCollection(bool version2)
+    {
+        const int faceCountOffset = 11;
+        const int dsigOffset = 16;
+        const int dsigLength = 12;
+        var bytes = ControlledTrueTypeFont.CreateCollection(version2, Guid.NewGuid().ToString("N"));
+        bytes[faceCountOffset] = 1;
+        if (version2)
+        {
+            Array.Clear(bytes, dsigOffset, dsigLength);
+        }
+
+        var directory = Path.Combine(Path.GetTempPath(), $"rpf-single-collection-{Guid.NewGuid():N}");
+        _ = Directory.CreateDirectory(directory);
+        try
+        {
+            var path = Path.Combine(directory, "fixture.ttc");
+            await File.WriteAllBytesAsync(path, bytes);
+            var fileUri = new Uri(path, UriKind.Absolute);
+            var directoryUri = new Uri(directory + Path.DirectorySeparatorChar, UriKind.Absolute);
+            await Assert.That(Fonts.GetFontFamilies(fileUri.AbsoluteUri).Count).IsEqualTo(1);
+            await Assert.That(Fonts.GetTypefaces(fileUri.AbsoluteUri).Count).IsEqualTo(1);
+            await Assert.That(Fonts.GetFontFamilies(directoryUri).Count).IsEqualTo(1);
+            await Assert.That(Fonts.GetTypefaces(directoryUri).Count).IsEqualTo(1);
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
     /// <summary>Fonts with multiple localized names remain outside the supported subset.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
@@ -373,15 +410,15 @@ public sealed class FontsEnumerationTests
     [Test]
     public async Task AcceptsMatchingMacintoshAccentedFamilyNameRecord()
     {
-        const int accentCount = 32;
+        const int accentCount = 33;
         const int firstAccent = 0x80;
-        const string accents = "ÄÅÇÉÑÖÜáàâäãåçéèêëíìîïñóòôöõúùûü";
-        const string placeholder = "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX";
+        const string accents = "ÄÅÇÉÑÖÜáàâäãåçéèêëíìîïñóòôöõúùûü†";
+        const string placeholder = "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX";
         var bytes = ControlledTrueTypeFont.CreateFamilyNames(
             new(1, accents),
             new(1, placeholder, Language: 0, Platform: MacintoshPlatformId, Encoding: 0),
             new(LegacyFaceNameId, RegularFaceName));
-        var offset = bytes.AsSpan().IndexOf("XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX"u8);
+        var offset = bytes.AsSpan().IndexOf("XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX"u8);
         await Assert.That(offset).IsGreaterThanOrEqualTo(0);
         for (var i = 0; i < accentCount; i++)
         {

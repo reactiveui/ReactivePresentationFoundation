@@ -28,6 +28,40 @@ public sealed class GeneratedFieldTests
         await Assert.That(target.Value).IsSameReferenceAs(Owner.ValueProperty);
     }
 
+    /// <summary>A constructed writer root receives registration without a static schema type lookup.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task WriterExposesConstructedRootProperty()
+    {
+        var settings = new XamlObjectWriterSettings { RootObjectInstance = new RootOwner() };
+        var target = (RootOwner)settings.RootObjectInstance;
+        var schema = new XamlSchemaContext();
+        var ownerType = schema.GetXamlType(target.GetType());
+        var extensionType = schema.GetXamlType(typeof(CaptureExtension));
+        using var writer = new XamlObjectWriter(schema, settings);
+        writer.WriteStartObject(ownerType);
+        writer.WriteStartMember(ownerType.GetMember(nameof(RootOwner.Value)));
+        writer.WriteStartObject(extensionType);
+        writer.WriteEndObject();
+        writer.WriteEndMember();
+        writer.WriteEndObject();
+        await Assert.That(target.Value).IsSameReferenceAs(RootOwner.ValueProperty);
+    }
+
+    /// <summary>A root whose exact type is inferred from its construction.</summary>
+    public sealed class RootOwner : DependencyObject
+    {
+        /// <summary>Identifies the target property.</summary>
+        public static readonly DependencyProperty ValueProperty = DependencyProperty.Register(nameof(Value), typeof(object), typeof(RootOwner));
+
+        /// <summary>Gets or sets the target value.</summary>
+        public object Value
+        {
+            get => GetValue(ValueProperty);
+            set => SetValue(ValueProperty, value);
+        }
+    }
+
     /// <summary>A dependency object used as a writer target.</summary>
     public sealed class Owner : DependencyObject
     {
