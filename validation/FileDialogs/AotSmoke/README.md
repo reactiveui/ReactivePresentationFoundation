@@ -32,6 +32,9 @@ produced, and the comparison does not establish Native AOT text editing or folde
 With the subsequent generated text split registrations overlaid, the same strict snapshot still emitted 356
 analysis-error lines and failed. The focused source-linked fixture verifies generated constructor registration, not
 the complete dialog or text-editing pipelines.
+With generated collection-view registrations also overlaid, the same strict snapshot again emitted 356
+analysis-error lines and failed; no generated collection-view initializer was named in those diagnostics.
+This comparison does not establish Native AOT support for the full collection view or dialog.
 
 On the Fedora integrated source snapshot based on `98e62a882`, with the later schema generator changes overlaid and both
 `RPF.XamlSchemaDynamicCodeFallbackEnabled` and `RPF.XamlSchemaReflectionFallbackEnabled` set to false at publish time,

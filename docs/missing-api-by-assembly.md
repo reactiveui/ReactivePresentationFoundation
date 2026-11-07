@@ -87,8 +87,8 @@ the Native AOT publish still failed.
 For untyped collection views, representative-item property metadata now uses registered instance
 descriptors when reflection fallback is disabled; representative runtime types need registration or
 registered-type descriptors. Managed Windows and Linux tests cover late type
-and instance providers and their removal in both discovery modes. The generic item-type and custom
-runtime-type inference paths still require reflection, and full collection-view Native AOT support remains incomplete.
+and instance providers and their removal in both discovery modes. Registered-only generic item-type
+inference uses preserved interface metadata; full collection-view Native AOT support remains incomplete.
 Typed collection views now use registered type descriptors in registered-only mode, preserving current
 type providers without consulting an instance provider. The additive `RuntimeTypeRegistry.GetPropertiesForType`
 also accepts direct .NET type registrations. Windows and Linux managed tests cover empty and populated
@@ -99,8 +99,14 @@ applications can instead register an uncached reader for the exact custom `Type`
 additive `RuntimeTypeRegistry.RegisterCustomTypeProperties` API. That reader must preserve its type's
 metadata, order and failures and retain the metadata required by trimming; it is called by the additive
 `GetCustomTypeProperties` API. The reader is ignored when reflection fallback is enabled. Unregistered
-custom types cannot be discovered in registered-only mode;
-generic type inference and full collection-view Native AOT support remain incomplete.
+custom types cannot be discovered in registered-only mode. The collection-view generator registers
+directly constructed sources passed to `ListCollectionView`, all potentially matching generic item
+constructor types, and directly constructed initializer items when their types can be determined. It
+preserves runtime interface ordering and handles boxed nullable and numeric initializer conversions.
+Variables, factories, later insertions, unnameable types and custom type providers may require explicit
+registration; item-property metadata uses separate registrations. Windows and Linux managed tests and a
+source-linked strict Linux Native AOT fixture cover selected cases; the fixture uses a view stub and does
+not prove end-to-end Native AOT collection views. Full collection-view Native AOT support remains incomplete.
 On the same clean `cbbfcbb3c` Fedora source snapshot, a strict folder-dialog Native AOT publish
 reported 365 analysis-error lines before this change and 364 after it; the instance-property
 lookup's `IL2026` was absent afterward. Both publishes failed and produced no verified executable.

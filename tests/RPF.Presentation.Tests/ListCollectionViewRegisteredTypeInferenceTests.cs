@@ -16,6 +16,47 @@ public sealed class ListCollectionViewRegisteredTypeInferenceTests
     /// <summary>The opt-in reflection fallback switch.</summary>
     private const string ReflectionSwitch = "RPF.CollectionViewReflectionFallbackEnabled";
 
+    /// <summary>A directly constructed typed source uses generated metadata after a late switch change.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task GeneratedEmptyTypedSourceCanAddNew()
+    {
+        var previous = CollectionViewTypeRegistry.ReflectionFallbackEnabled;
+        AppContext.SetSwitch(ReflectionSwitch, false);
+        try
+        {
+            var view = new ListCollectionView(new List<GeneratedItem>());
+            await Assert.That(view.CanAddNew).IsTrue();
+            await Assert.That(view.AddNew()).IsTypeOf<GeneratedItem>();
+            view.CommitNew();
+        }
+        finally
+        {
+            AppContext.SetSwitch(ReflectionSwitch, previous);
+        }
+    }
+
+    /// <summary>Generated metadata follows boxing and numeric conversions for representative items.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task GeneratedUntypedSourcesHandleConvertedRepresentatives()
+    {
+        const int Marker = 5;
+        var previous = CollectionViewTypeRegistry.ReflectionFallbackEnabled;
+        AppContext.SetSwitch(ReflectionSwitch, false);
+        try
+        {
+            var boxed = new ListCollectionView(new ArrayList { new int?(Marker) });
+            var converted = new ListCollectionView(new GeneratedLongList { new int?(Marker) });
+            await Assert.That(boxed.CanAddNew).IsFalse();
+            await Assert.That(converted.CanAddNew).IsFalse();
+        }
+        finally
+        {
+            AppContext.SetSwitch(ReflectionSwitch, previous);
+        }
+    }
+
     /// <summary>An empty typed source can infer and construct a registered item.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
@@ -169,7 +210,8 @@ public sealed class ListCollectionViewRegisteredTypeInferenceTests
         AppContext.SetSwitch(ReflectionSwitch, false);
         try
         {
-            var view = new ListCollectionView(new List<LateItem>());
+            var source = new List<LateItem>();
+            var view = new ListCollectionView(source);
             await Assert.That(() => view.CanAddNew).Throws<InvalidOperationException>();
             CollectionViewTypeRegistry.RegisterCollectionType(typeof(List<LateItem>));
             await Assert.That(() => view.CanAddNew).Throws<InvalidOperationException>();
@@ -264,6 +306,21 @@ public sealed class ListCollectionViewRegisteredTypeInferenceTests
         {
             AppContext.SetSwitch(ReflectionSwitch, previous);
         }
+    }
+
+    /// <summary>An item registered by the generated collection-view source.</summary>
+    public sealed class GeneratedItem
+    {
+        /// <summary>Gets a marker property.</summary>
+        public string Name => string.Empty;
+    }
+
+    /// <summary>Stores numeric initializer values after conversion to long.</summary>
+    public sealed class GeneratedLongList : ArrayList
+    {
+        /// <summary>Adds a converted value.</summary>
+        /// <param name="value">The stored value.</param>
+        public void Add(long? value) => _ = base.Add(value);
     }
 
     /// <summary>A unique fixed-size collection item.</summary>
