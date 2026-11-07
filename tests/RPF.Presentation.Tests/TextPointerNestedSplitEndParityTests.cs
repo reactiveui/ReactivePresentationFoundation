@@ -30,7 +30,7 @@ public sealed class TextPointerNestedSplitEndParityTests
     /// <summary>The nested shell's independently changed local font size.</summary>
     private const double NestedFontSize = 41;
 
-    /// <summary>Registered-only splitting retains the custom runtime subtype and copied formatting.</summary>
+    /// <summary>Generated registration preserves the custom runtime subtype and formatting in registered-only splitting.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     public async Task RegisteredCustomRunPreservesNestedSplitBehavior()
@@ -38,7 +38,6 @@ public sealed class TextPointerNestedSplitEndParityTests
         const string SwitchName = "RPF.ReflectionFallbackEnabled";
         var hadSwitch = AppContext.TryGetSwitch(SwitchName, out var previous);
         var observation = CreateObservation(false);
-        RPF.TextElementSplitTypeRegistry.Register(typeof(ObservedRun));
         AppContext.SetSwitch(SwitchName, false);
         try
         {
