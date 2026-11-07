@@ -166,6 +166,11 @@ public sealed partial class FileDialogNativeTests
     /// <returns>The asynchronous assertions.</returns>
     private static Task ExecuteRootProbeOrFolderScenarios()
     {
+        if (Environment.GetEnvironmentVariable("RPF_GTK_PLACE_SHUTDOWN_TESTS") == "1")
+        {
+            return VerifyPlaceShutdown();
+        }
+
         if (Environment.GetEnvironmentVariable("RPF_FOLDER_RECENT_RACE_TESTS") == "1")
         {
             var dataDirectory = Environment.GetEnvironmentVariable(DataHomeVariable)!;

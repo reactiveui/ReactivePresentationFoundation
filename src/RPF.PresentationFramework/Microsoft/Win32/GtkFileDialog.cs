@@ -8,6 +8,7 @@ using System.Runtime.ExceptionServices;
 using System.Runtime.InteropServices;
 using System.Security;
 using System.Windows;
+using System.Windows.Threading;
 using RPF.Platform;
 using RPF.Presentation;
 
@@ -1098,11 +1099,11 @@ internal sealed partial class GtkFileDialog : IDisposable
 
     /// <summary>Checks whether shortcut preparation cannot continue.</summary>
     /// <returns>Whether presentation is unavailable or reentrant.</returns>
-    private bool FolderCustomPlacesUnavailable() => IsCancelled || _dialog == 0 || _folderCustomPlacesApplying;
+    private bool FolderCustomPlacesUnavailable() => FolderPlacesClosed() || _folderCustomPlacesApplying;
 
-    /// <summary>Checks whether the chooser has closed during a shortcut callback.</summary>
+    /// <summary>Checks whether the chooser has closed or its dispatcher is shutting down.</summary>
     /// <returns>Whether shortcut work must stop.</returns>
-    private bool FolderPlacesClosed() => IsCancelled || _dialog == 0;
+    private bool FolderPlacesClosed() => IsCancelled || _dialog == 0 || Dispatcher.CurrentDispatcher.HasShutdownStarted;
 
     /// <summary>Waits for custom shortcut preflight before owner-thread GTK installation.</summary>
     /// <returns>Whether every shortcut is installed and the chooser remains available.</returns>
@@ -1170,7 +1171,7 @@ internal sealed partial class GtkFileDialog : IDisposable
     /// <returns>Whether the chooser remains available.</returns>
     private bool PrepareFolderPlace(FileDialogCustomPlace place)
     {
-        if (IsCancelled || _dialog == 0)
+        if (FolderPlacesClosed())
         {
             return false;
         }
@@ -1181,7 +1182,7 @@ internal sealed partial class GtkFileDialog : IDisposable
             _folderCustomPlaceExists,
             useCapturedDirectory: true,
             capturedDirectory: _folderCustomPlaceDirectory,
-            canContinue: () => !IsCancelled && _dialog != 0);
+            canContinue: () => !FolderPlacesClosed());
         _folderCustomPlacesProbe = probe;
         try
         {
@@ -1211,7 +1212,7 @@ internal sealed partial class GtkFileDialog : IDisposable
     {
         foreach (var path in paths)
         {
-            if (IsCancelled || _dialog == 0)
+            if (FolderPlacesClosed())
             {
                 return false;
             }
@@ -1219,7 +1220,7 @@ internal sealed partial class GtkFileDialog : IDisposable
             _ = NativeMethods.AddShortcut(_dialog, path, 0);
         }
 
-        return !IsCancelled && _dialog != 0;
+        return !FolderPlacesClosed();
     }
 
     /// <summary>Creates native filter choices with case-insensitive WPF-style glob matching.</summary>
