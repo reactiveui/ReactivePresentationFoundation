@@ -68,7 +68,6 @@ internal static partial class UnixFolderSnapshotIdentity
     /// <returns>The final native result.</returns>
     internal static int RetryInterrupted(Func<int> query, Func<bool>? isCancelled, out int error)
     {
-        const int Interrupted = 4;
         int result;
         do
         {

@@ -246,6 +246,10 @@ Unix folder-tree stream identity checks retry interrupted Linux and Darwin metad
 attempts. Portable retry tests and Linux directory-identity tests cover the managed policy; injected Linux `statx`
 interruptions exercise both stream and path retries in managed and strict Native AOT fixtures.
 Native Darwin interruption and timing remain unverified.
+Entry classification and directory iteration also retry interrupted native reads, including Darwin Finder metadata,
+with cancellation between attempts. Windows and Linux portable tests cover the retry policy; Linux strict Native AOT
+fault injection covers directory and link metadata, link-target and identity rechecks, and directory iteration.
+Native Darwin calls and timing remain unverified.
 
 The runtime registration generator discovers direct C# `typeof(T)` assignments to the real
 `StaticExtension.MemberType` property and registers exact owner metadata when reflection fallback is disabled at module
