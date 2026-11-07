@@ -69,6 +69,24 @@ public sealed class ShouldSerializeIntegrationTests
         await Assert.That(foundValue).IsFalse();
     }
 
+    /// <summary>A nested dictionary works when both serialization fallbacks are disabled.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task NestedDictionaryUsesGeneratedRegistrations()
+    {
+        using var reader = new XamlObjectReader(new OuterOwner
+        {
+            Child = new InnerOwner { Map = new Dictionary<short, string> { [1] = "nested-value" } },
+        });
+        var foundValue = false;
+        while (reader.Read())
+        {
+            foundValue |= reader.NodeType == XamlNodeType.Value && Equals(reader.Value, "nested-value");
+        }
+
+        await Assert.That(foundValue).IsTrue();
+    }
+
     /// <summary>A plain CLR member with a serialization hook.</summary>
     public sealed class OrdinaryOwner
     {
@@ -106,6 +124,20 @@ public sealed class ShouldSerializeIntegrationTests
         /// <summary>Returns the serialization decision.</summary>
         /// <returns>The decision.</returns>
         public bool ShouldSerializeValue() => Value;
+    }
+
+    /// <summary>A root with an initialized child.</summary>
+    public sealed class OuterOwner
+    {
+        /// <summary>Gets or sets the child.</summary>
+        public object Child { get; set; } = new();
+    }
+
+    /// <summary>A child with an initialized dictionary.</summary>
+    public sealed class InnerOwner
+    {
+        /// <summary>Gets or sets the nested dictionary.</summary>
+        public object Map { get; set; } = new();
     }
 
     /// <summary>A dependency-property member with a WPF serialization hook.</summary>

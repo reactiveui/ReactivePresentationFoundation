@@ -50,18 +50,27 @@ public sealed partial class RuntimeRegistrationGenerator
             return null;
         }
 
-        IOperation current = dictionary;
-        var nested = false;
-        while (FindInitializerOwner(current) is { } owner)
-        {
-            nested = true;
-            current = owner;
-        }
-
-        return nested && SkipIdentityConversions(current).Parent is IArgumentOperation { Parameter.Ordinal: 0 } argument &&
-            argument.Parent is IObjectCreationOperation reader && IsDefaultSchemaReaderConstructor(reader.Constructor, contract.Value.Reader, contract.Value.Settings)
+        return IsDirectReaderInitializer(dictionary, contract.Value.Reader, contract.Value.Settings)
             ? new(contract.Value.Entry.Construct(type.TypeArguments.ToArray()), dictionary.Syntax.GetLocation())
             : null;
+    }
+
+    /// <summary>Checks whether an object belongs to a direct reader-root property-initializer chain.</summary>
+    /// <param name="value">The nested constructed value.</param>
+    /// <param name="readerType">The framework reader type.</param>
+    /// <param name="settings">The framework settings type.</param>
+    /// <returns>Whether the initializer is rooted in a supported reader construction.</returns>
+    private static bool IsDirectReaderInitializer(IOperation value, INamedTypeSymbol readerType, INamedTypeSymbol settings)
+    {
+        var nested = false;
+        while (FindInitializerOwner(value) is { } owner)
+        {
+            nested = true;
+            value = owner;
+        }
+
+        return nested && SkipIdentityConversions(value).Parent is IArgumentOperation { Parameter.Ordinal: 0 } argument &&
+            argument.Parent is IObjectCreationOperation reader && IsDefaultSchemaReaderConstructor(reader.Constructor, readerType, settings);
     }
 
     /// <summary>Finds the object constructed by an enclosing direct property initializer.</summary>

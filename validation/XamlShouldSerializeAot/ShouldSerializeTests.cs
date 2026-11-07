@@ -61,6 +61,21 @@ public sealed class ShouldSerializeTests
         await Assert.That((bool)method!.Invoke(reader.Instance, null)!).IsTrue();
     }
 
+    /// <summary>Nested owners and dictionary entries receive generated method metadata.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task NestedOwnersAndEntriesAreRegistered()
+    {
+        _ = new System.Xaml.XamlObjectReader(new OuterOwner
+        {
+            Child = new InnerOwner { Map = new Dictionary<short, string>() },
+        });
+        const BindingFlags flags = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static;
+        var method = XamlShouldSerializeRegistry.GetMethod(typeof(InnerOwner), nameof(InnerOwner.ShouldSerializeMap), flags, Type.EmptyTypes);
+        await Assert.That((bool)method!.Invoke(new InnerOwner(), null)!).IsTrue();
+        await Assert.That(XamlShouldSerializeRegistry.GetMethod(typeof(KeyValuePair<short, string>), "ShouldSerializeKey", flags, Type.EmptyTypes)).IsNull();
+    }
+
     /// <summary>Provides both instance and attached serialization methods.</summary>
     public sealed class Owner
     {
@@ -104,5 +119,23 @@ public sealed class ShouldSerializeTests
         /// <summary>Returns the serialization decision.</summary>
         /// <returns>The decision.</returns>
         public bool ShouldSerializeValue() => Value;
+    }
+
+    /// <summary>A root with an initialized child.</summary>
+    public sealed class OuterOwner
+    {
+        /// <summary>Gets or sets the child.</summary>
+        public object Child { get; set; } = new();
+    }
+
+    /// <summary>A child with an initialized dictionary.</summary>
+    public sealed class InnerOwner
+    {
+        /// <summary>Gets or sets the nested dictionary.</summary>
+        public object Map { get; set; } = new();
+
+        /// <summary>Checks whether the map is available.</summary>
+        /// <returns>The serialization decision.</returns>
+        public bool ShouldSerializeMap() => Map is not null;
     }
 }
