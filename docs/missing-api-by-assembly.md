@@ -784,7 +784,7 @@ Linux tests cover one-face version-one and version-two TrueType and CFF font col
 
 Bounded font enumeration supports individual TrueType and CFF application package font parts through a registered package, filters non-font package filenames, and supports simple entry-assembly content or main-assembly neutral generated-resource directories containing at most one font. Simple entry-assembly content files and generated font streams can also be loaded without a registered package; satellite resource directories and other package directory cases remain incomplete.
 
-Generated application font paths in this subset may contain escaped spaces and valid percent-encoded UTF-8 characters; other URI escapes remain incomplete.
+Generated application font paths in this subset may contain escaped spaces, number signs, percent signs, question marks and valid percent-encoded UTF-8 characters; other URI escapes remain incomplete.
 
 Main-assembly neutral generated-resource directory enumeration is checked by the [FontsGeneratedResourcesAot fixture](../validation/FontsGeneratedResourcesAot/README.md).
 

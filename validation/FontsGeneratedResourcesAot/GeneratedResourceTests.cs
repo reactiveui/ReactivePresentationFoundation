@@ -123,7 +123,7 @@ public sealed class GeneratedResourceTests
         await Assert.That(enumerator.MoveNext()).IsTrue();
         await Assert.That(enumerator.Current.Source).IsEqualTo("escaped%20folder/#RPF Controlled Outline");
         await Assert.That(Fonts.GetTypefaces(baseUri, "escaped%20folder/").Count).IsEqualTo(1);
-        await Assert.That(() => Fonts.GetFontFamilies(baseUri, "escaped%23folder/")).ThrowsExactly<NotSupportedException>();
+        await Assert.That(() => Fonts.GetFontFamilies(baseUri, "escaped%3Bfolder/")).ThrowsExactly<NotSupportedException>();
     }
 
     /// <summary>Valid UTF-8 escapes in application resource paths resolve to the generated resource.</summary>
@@ -141,6 +141,28 @@ public sealed class GeneratedResourceTests
         await Assert.That(enumerator.MoveNext()).IsTrue();
         await Assert.That(enumerator.Current.Source).IsEqualTo("caf%C3%A9/#RPF Controlled Outline");
         await Assert.That(Fonts.GetTypefaces(baseUri, "caf%C3%A9/").Count).IsEqualTo(1);
+    }
+
+    /// <summary>Supported encoded name characters resolve generated resource files and directories.</summary>
+    /// <param name="directory">The escaped directory reference.</param>
+    /// <param name="file">The escaped font-file reference.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments("hash%23folder/", "hash%23folder/font%23name.ttf")]
+    [Arguments("percent%25folder/", "percent%25folder/font%25name.ttf")]
+    [Arguments("query%3Ffolder/", "query%3Ffolder/font%3Fname.ttf")]
+    public async Task EnumeratesEscapedNameCharacters(string directory, string file)
+    {
+        var packageUri = new Uri(ApplicationPackageUri);
+        var baseUri = PackUriHelper.Create(packageUri, new(DocumentPart, UriKind.Relative));
+        await Assert.That(Fonts.GetFontFamilies(baseUri, file).Count).IsEqualTo(1);
+
+        var families = Fonts.GetFontFamilies(baseUri, directory);
+        await Assert.That(families.Count).IsEqualTo(1);
+        using var enumerator = families.GetEnumerator();
+        await Assert.That(enumerator.MoveNext()).IsTrue();
+        await Assert.That(enumerator.Current.Source).IsEqualTo($"{directory}#RPF Controlled Outline");
+        await Assert.That(Fonts.GetTypefaces(baseUri, directory).Count).IsEqualTo(1);
     }
 
     /// <summary>A registered package remains authoritative over a generated resource at the same URI.</summary>

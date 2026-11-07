@@ -9,7 +9,7 @@ namespace RPF.Presentation.Tests;
 /// <summary>Checks bounded application font-resource URI escapes.</summary>
 public sealed class OpenTypeFontResourcePathTests
 {
-    /// <summary>Accepts spaces and valid UTF-8 while rejecting other or malformed escapes.</summary>
+    /// <summary>Accepts supported name characters and valid UTF-8 while rejecting other or malformed escapes.</summary>
     /// <param name="path">The escaped resource path.</param>
     /// <param name="unsupported">Whether the path must be rejected.</param>
     /// <returns>The asynchronous assertion.</returns>
@@ -20,8 +20,10 @@ public sealed class OpenTypeFontResourcePathTests
     [Arguments("%E2%82%AC/font.ttf", false)]
     [Arguments("%F0%9F%98%80/font.ttf", false)]
     [Arguments("%2Ffont.ttf", true)]
-    [Arguments("%23font.ttf", true)]
-    [Arguments("%25font.ttf", true)]
+    [Arguments("%23font.ttf", false)]
+    [Arguments("%25font.ttf", false)]
+    [Arguments("%3Ffont.ttf", false)]
+    [Arguments("%3Bfont.ttf", true)]
     [Arguments("%C0%AF/font.ttf", true)]
     [Arguments("%E2%82/font.ttf", true)]
     [Arguments("%ED%A0%80/font.ttf", true)]

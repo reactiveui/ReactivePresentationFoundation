@@ -30,4 +30,10 @@ writer.AddResource("escaped%20folder/font%20name.ttf", new MemoryStream(bytes), 
 
 writer.AddResource("caf%c3%a9/font%c3%a9.ttf", new MemoryStream(bytes), closeAfterWrite: true);
 
+writer.AddResource("hash%23folder/font%23name.ttf", new MemoryStream(bytes), closeAfterWrite: true);
+
+writer.AddResource("percent%25folder/font%25name.ttf", new MemoryStream(bytes), closeAfterWrite: true);
+
+writer.AddResource("query%3ffolder/font%3fname.ttf", new MemoryStream(bytes), closeAfterWrite: true);
+
 writer.Generate();
