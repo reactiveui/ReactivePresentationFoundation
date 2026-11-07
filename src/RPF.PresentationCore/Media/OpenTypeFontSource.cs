@@ -83,19 +83,20 @@ internal sealed class OpenTypeFontSource
     }
 
     /// <summary>Loads, optionally deobfuscates, and validates an owned font snapshot.</summary>
-    /// <returns>The raw decoded SFNT bytes and their validated metrics.</returns>
+    /// <param name="faceIndex">The zero-based face index in the source.</param>
+    /// <returns>The decoded font bytes and the selected face's validated metrics.</returns>
     /// <exception cref="FileFormatException">The source escapes the captured XPS package.</exception>
     /// <exception cref="FileNotFoundException">The package or part is not registered.</exception>
     /// <exception cref="InvalidDataException">The input exceeds the budget or contains malformed SFNT data.</exception>
     /// <exception cref="NotSupportedException">The scheme, container or cmap is unsupported.</exception>
-    internal OpenTypeFontData Load()
+    internal OpenTypeFontData Load(uint faceIndex = 0)
     {
         ValidateOrigin();
 
         if (SourceUri.IsFile)
         {
             using var file = File.OpenRead(SourceUri.LocalPath);
-            return CreateSnapshot(ReadBoundedBytes(file, _maximumBytes));
+            return CreateSnapshot(ReadBoundedBytes(file, _maximumBytes), faceIndex);
         }
 
         if (!string.Equals(SourceUri.Scheme, PackUriHelper.UriSchemePack, StringComparison.OrdinalIgnoreCase))
@@ -103,7 +104,7 @@ internal sealed class OpenTypeFontSource
             throw new NotSupportedException("Font sources support only filesystem URIs and PackageStore-backed pack part URIs.");
         }
 
-        return LoadPackagePart();
+        return LoadPackagePart(faceIndex);
     }
 
     /// <summary>Opens the current font source without reusing a previously loaded snapshot.</summary>
@@ -153,8 +154,9 @@ internal sealed class OpenTypeFontSource
     }
 
     /// <summary>Loads an existing part while preserving ownership of its package.</summary>
+    /// <param name="faceIndex">The zero-based face index in the source.</param>
     /// <returns>The decoded and validated font snapshot.</returns>
-    private OpenTypeFontData LoadPackagePart()
+    private OpenTypeFontData LoadPackagePart(uint faceIndex)
     {
         var part = GetPackagePart();
         using var stream = part.GetStream(FileMode.Open, FileAccess.Read);
@@ -164,7 +166,7 @@ internal sealed class OpenTypeFontSource
             Deobfuscate(bytes);
         }
 
-        return CreateSnapshot(bytes);
+        return CreateSnapshot(bytes, faceIndex);
     }
 
     /// <summary>Resolves the stored font part without taking ownership of its package.</summary>
@@ -204,6 +206,11 @@ internal sealed class OpenTypeFontSource
 
     /// <summary>Combines source bytes with their validated, independent metric data.</summary>
     /// <param name="bytes">The privately owned font bytes.</param>
+    /// <param name="faceIndex">The zero-based face index in the source.</param>
     /// <returns>The source snapshot.</returns>
-    private OpenTypeFontData CreateSnapshot(byte[] bytes) => new(SourceUri, bytes, OpenTypeFontMetrics.Parse(bytes));
+    private OpenTypeFontData CreateSnapshot(byte[] bytes, uint faceIndex)
+    {
+        var directoryOffset = OpenTypeFontMetrics.GetFaceDirectoryOffset(bytes, faceIndex);
+        return new(SourceUri, bytes, OpenTypeFontMetrics.Parse(bytes, directoryOffset), directoryOffset);
+    }
 }

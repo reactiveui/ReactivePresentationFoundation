@@ -61,12 +61,13 @@ internal static class OpenTypeFontVersion
 
     /// <summary>Reads the invariant floating-point suffix of the selected version name.</summary>
     /// <param name="data">The complete standalone SFNT font.</param>
+    /// <param name="directoryOffset">The selected SFNT directory offset in the font bytes.</param>
     /// <returns>The parsed version, or zero when the name is absent or cannot be parsed.</returns>
     /// <exception cref="InvalidDataException">The SFNT directory or name record array is malformed.</exception>
     /// <exception cref="NotSupportedException">The font container is unsupported or a host-dependent locale can change the version text.</exception>
-    internal static double Parse(ReadOnlySpan<byte> data)
+    internal static double Parse(ReadOnlySpan<byte> data, int directoryOffset = 0)
     {
-        var tables = OpenTypeFontMetrics.ReadDirectory(data);
+        var tables = OpenTypeFontMetrics.ReadDirectory(data, directoryOffset);
         if (!tables.ContainsKey(NameTag))
         {
             return 0;

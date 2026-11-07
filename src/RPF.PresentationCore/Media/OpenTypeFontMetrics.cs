@@ -57,13 +57,14 @@ internal sealed partial class OpenTypeFontMetrics
     internal bool UsesSymbolMap { get; }
 
     /// <summary>Parses the supported SFNT tables without retaining caller-owned memory.</summary>
-    /// <param name="data">The complete standalone font.</param>
+    /// <param name="data">The complete font bytes.</param>
+    /// <param name="directoryOffset">The selected SFNT directory offset in the font bytes.</param>
     /// <returns>The immutable validated character and metric data.</returns>
     /// <exception cref="InvalidDataException">Required data is absent or malformed.</exception>
     /// <exception cref="NotSupportedException">The container or cmap format is unsupported.</exception>
-    internal static OpenTypeFontMetrics Parse(ReadOnlySpan<byte> data)
+    internal static OpenTypeFontMetrics Parse(ReadOnlySpan<byte> data, int directoryOffset = 0)
     {
-        var tables = ReadDirectory(data);
+        var tables = ReadDirectory(data, directoryOffset);
         var head = GetTable(data, tables, 0x68656164, HeadTableSize);
         Require(U32(head, HeadMagicOffset) == 0x5F0F3CF5);
         var unitsPerEm = U16(head, UnitsPerEmOffset);
@@ -87,7 +88,7 @@ internal sealed partial class OpenTypeFontMetrics
             bearings[i] = BinaryPrimitives.ReadInt16BigEndian(hmtx[bearingOffset..]);
         }
 
-        var cmap = SelectCharacterMap(GetTable(data, tables, 0x636D6170, DWordSize), U32(data, 0) == TrueTypeSignature, out var symbolMap);
+        var cmap = SelectCharacterMap(GetTable(data, tables, 0x636D6170, DWordSize), U32(data, directoryOffset) == TrueTypeSignature, out var symbolMap);
         var format = U16(cmap, 0);
         var constantGroups = format == ConstantMapFormat;
         return format == BmpMapFormat
@@ -97,26 +98,31 @@ internal sealed partial class OpenTypeFontMetrics
 
     /// <summary>Reads and bounds-checks the SFNT table directory.</summary>
     /// <param name="data">The complete font.</param>
+    /// <param name="directoryOffset">The selected SFNT directory offset in the font bytes.</param>
     /// <returns>The unique, nonoverlapping table ranges.</returns>
-    internal static Dictionary<uint, TableRange> ReadDirectory(ReadOnlySpan<byte> data)
+    internal static Dictionary<uint, TableRange> ReadDirectory(ReadOnlySpan<byte> data, int directoryOffset = 0)
     {
-        Require(data.Length >= SfntHeaderSize);
-        var signature = U32(data, 0);
-        if (signature is not (TrueTypeSignature or 0x4F54544F))
+        Require(directoryOffset >= 0 && directoryOffset <= data.Length - SfntHeaderSize);
+        var signature = U32(data, directoryOffset);
+        if (signature is not (TrueTypeSignature or OpenTypeCffSignature))
         {
-            throw new NotSupportedException("Only standalone TrueType and OpenType SFNT fonts are supported.");
+            throw new NotSupportedException("Only TrueType and OpenType SFNT faces are supported.");
         }
 
-        var count = U16(data, DWordSize);
-        var directoryEnd = SfntHeaderSize + (DirectoryEntrySize * count);
-        Require(count is > 0 and <= MaximumTableCount && directoryEnd <= data.Length);
+        var count = U16(data, directoryOffset + DWordSize);
+        var entriesStart = directoryOffset + SfntHeaderSize;
+        var entriesLength = DirectoryEntrySize * count;
+        Require(count is > 0 and <= MaximumTableCount && entriesLength <= data.Length - entriesStart);
+        var directoryEnd = entriesStart + entriesLength;
+        var minimumTableOffset = directoryOffset == 0 ? directoryEnd : ReadCollectionHeader(data, out _);
+        Require(directoryOffset == 0 || directoryOffset >= minimumTableOffset);
         var tables = new Dictionary<uint, TableRange>(count);
         for (var i = 0; i < count; i++)
         {
-            var entry = SfntHeaderSize + (DirectoryEntrySize * i);
+            var entry = entriesStart + (DirectoryEntrySize * i);
             var offset = U32(data, entry + TableOffsetPosition);
             var length = U32(data, entry + TableLengthPosition);
-            Require(offset >= directoryEnd && (offset & AlignmentMask) == 0 && offset <= data.Length && length <= data.Length - offset);
+            Require(IsTableRangeValid(offset, length, minimumTableOffset, directoryOffset, directoryEnd, data.Length));
             Require(tables.TryAdd(U32(data, entry), new((int)offset, (int)length)));
         }
 

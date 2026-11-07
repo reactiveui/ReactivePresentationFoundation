@@ -67,11 +67,18 @@ internal static partial class OpenTypeGlyphGeometry
     /// <param name="renderingEmSize">The positive finite rendering size within the supported float domain.</param>
     /// <param name="limits">The independent raw decoding budgets.</param>
     /// <param name="expansionLimits">The cumulative cached-point/contour, emitted-segment, component-operation and path-depth budgets.</param>
+    /// <param name="directoryOffset">The selected SFNT directory offset in the font bytes.</param>
     /// <returns>The complete frozen geometry.</returns>
     /// <exception cref="ArgumentOutOfRangeException">A size, glyph index or limit is unsupported.</exception>
     /// <exception cref="InvalidDataException">Font data, a coordinate conversion or a work/storage budget is invalid.</exception>
     /// <exception cref="NotSupportedException">A component policy or coordinate lies outside the verified subset.</exception>
-    internal static StreamGeometry Read(ReadOnlySpan<byte> data, int glyphId, double renderingEmSize, OpenTypeGlyphGraph.ReadLimits limits, OpenTypeGlyphOutline.ExpansionLimits expansionLimits)
+    internal static StreamGeometry Read(
+        ReadOnlySpan<byte> data,
+        int glyphId,
+        double renderingEmSize,
+        OpenTypeGlyphGraph.ReadLimits limits,
+        OpenTypeGlyphOutline.ExpansionLimits expansionLimits,
+        int directoryOffset = 0)
     {
         var size = (float)renderingEmSize;
         if (!double.IsFinite(renderingEmSize) || !float.IsFinite(size) || size <= 0)
@@ -79,7 +86,7 @@ internal static partial class OpenTypeGlyphGeometry
             throw new ArgumentOutOfRangeException(nameof(renderingEmSize));
         }
 
-        var metrics = OpenTypeFontMetrics.Parse(data);
+        var metrics = OpenTypeFontMetrics.Parse(data, directoryOffset);
         var fixedPointSize = size / NativeEmScaleFactor;
         var fixedPointScale = fixedPointSize / metrics.UnitsPerEm;
         var scale = fixedPointScale * NativeEmScaleFactor;
@@ -88,7 +95,7 @@ internal static partial class OpenTypeGlyphGeometry
             throw new ArgumentOutOfRangeException(nameof(renderingEmSize));
         }
 
-        var graph = OpenTypeGlyphGraph.Read(data, glyphId, limits);
+        var graph = OpenTypeGlyphGraph.Read(data, glyphId, limits, directoryOffset);
         var (clearsOutline, hasRestrictedPointCount, metricGlyphId) = ValidateGraph(graph);
         var metricGlyph = graph.Glyphs[metricGlyphId];
         var origin = (metricGlyph.Bounds?.XMin ?? 0) - metrics.GetLeftSideBearing(metricGlyph.GlyphId);

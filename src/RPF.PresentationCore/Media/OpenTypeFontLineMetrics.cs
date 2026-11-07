@@ -54,12 +54,13 @@ internal readonly record struct OpenTypeFontLineMetrics(int Ascent, int Descent)
 
     /// <summary>Reads the line metrics selected by WPF from a standalone SFNT font.</summary>
     /// <param name="data">The complete font data.</param>
+    /// <param name="directoryOffset">The selected SFNT directory offset in the font bytes.</param>
     /// <returns>The unscaled ascent and descent.</returns>
     /// <exception cref="InvalidDataException">The font directory or required horizontal header is malformed.</exception>
     /// <exception cref="NotSupportedException">The font container is unsupported.</exception>
-    internal static OpenTypeFontLineMetrics Parse(ReadOnlySpan<byte> data)
+    internal static OpenTypeFontLineMetrics Parse(ReadOnlySpan<byte> data, int directoryOffset = 0)
     {
-        var tables = OpenTypeFontMetrics.ReadDirectory(data);
+        var tables = OpenTypeFontMetrics.ReadDirectory(data, directoryOffset);
         if (tables.TryGetValue(Os2Tag, out var os2Range) && os2Range.Length >= Os2Length)
         {
             var os2 = OpenTypeFontMetrics.GetTable(data, tables, Os2Tag, Os2Length);

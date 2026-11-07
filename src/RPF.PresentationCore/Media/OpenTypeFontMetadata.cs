@@ -48,12 +48,13 @@ internal sealed partial class OpenTypeFontMetadata
 
     /// <summary>Reads known metadata tables while preserving raw values and field absence.</summary>
     /// <param name="data">The complete standalone SFNT font.</param>
+    /// <param name="directoryOffset">The selected SFNT directory offset in the font bytes.</param>
     /// <returns>The immutable metadata snapshot.</returns>
     /// <exception cref="InvalidDataException">A required table or consumed field is truncated or malformed.</exception>
     /// <exception cref="NotSupportedException">The container or an optional table version is unsupported.</exception>
-    internal static OpenTypeFontMetadata Parse(ReadOnlySpan<byte> data)
+    internal static OpenTypeFontMetadata Parse(ReadOnlySpan<byte> data, int directoryOffset = 0)
     {
-        var tables = OpenTypeFontMetrics.ReadDirectory(data);
+        var tables = OpenTypeFontMetrics.ReadDirectory(data, directoryOffset);
         var head = OpenTypeFontMetrics.GetTable(data, tables, 0x68656164, HeadLength);
         var hhea = OpenTypeFontMetrics.GetTable(data, tables, 0x68686561, HorizontalHeaderLength);
         Require(U32(head, 0) == 0x00010000 && U32(head, HeadMagicOffset) == 0x5F0F3CF5);

@@ -57,6 +57,9 @@ internal sealed class OpenTypeFontData
     /// <summary>The decoded font bytes, never exposed for mutation.</summary>
     private readonly byte[] _bytes;
 
+    /// <summary>The selected face's SFNT directory offset in the font bytes.</summary>
+    private readonly int _directoryOffset;
+
     /// <summary>The lazily inspected TrueType glyph bounds.</summary>
     private readonly Lazy<OpenTypeFontGlyphBounds> _glyphBounds;
 
@@ -91,10 +94,12 @@ internal sealed class OpenTypeFontData
     /// <param name="sourceUri">The resolved resource identity.</param>
     /// <param name="bytes">The exclusively owned decoded SFNT bytes.</param>
     /// <param name="metrics">The validated metric snapshot.</param>
-    internal OpenTypeFontData(Uri sourceUri, byte[] bytes, OpenTypeFontMetrics metrics)
+    /// <param name="directoryOffset">The selected SFNT directory offset in the font bytes.</param>
+    internal OpenTypeFontData(Uri sourceUri, byte[] bytes, OpenTypeFontMetrics metrics, int directoryOffset = 0)
     {
         SourceUri = sourceUri;
         _bytes = bytes;
+        _directoryOffset = directoryOffset;
         Metrics = metrics;
         _glyphBounds = new(CreateGlyphBounds);
         _decorationMetrics = new(CreateDecorationMetrics);
@@ -147,7 +152,7 @@ internal sealed class OpenTypeFontData
 
     /// <summary>Inspects raw face metadata without applying platform-specific metric fallbacks.</summary>
     /// <returns>The validated metadata present in the retained source snapshot.</returns>
-    internal OpenTypeFontMetadata ReadMetadata() => OpenTypeFontMetadata.Parse(_bytes);
+    internal OpenTypeFontMetadata ReadMetadata() => OpenTypeFontMetadata.Parse(_bytes, _directoryOffset);
 
     /// <summary>Reads the OS/2 embedding flags independently of other metadata fields.</summary>
     /// <returns>The flags, or null when the table does not contain enough data.</returns>
@@ -155,7 +160,7 @@ internal sealed class OpenTypeFontData
     {
         const uint os2Tag = 0x4F532F32;
         const int flagOffset = 8;
-        var tables = OpenTypeFontMetrics.ReadDirectory(_bytes);
+        var tables = OpenTypeFontMetrics.ReadDirectory(_bytes, _directoryOffset);
 
         // WPF reads the physical byte following a nine-byte OS/2 table as the low byte.
         return tables.TryGetValue(os2Tag, out var table) && table.Length > flagOffset && _bytes.Length - table.Offset >= flagOffset + sizeof(ushort)
@@ -181,7 +186,7 @@ internal sealed class OpenTypeFontData
     /// <summary>Inspects naming records without selecting platform cultures or fallback names.</summary>
     /// <param name="maximumDecodedCharacters">The positive budget in total decoded UTF-16 code units.</param>
     /// <returns>The immutable raw name-table snapshot.</returns>
-    internal OpenTypeFontNames ReadNames(int maximumDecodedCharacters) => OpenTypeFontNames.Parse(_bytes, maximumDecodedCharacters);
+    internal OpenTypeFontNames ReadNames(int maximumDecodedCharacters) => OpenTypeFontNames.Parse(_bytes, maximumDecodedCharacters, _directoryOffset);
 
     /// <summary>Reads a new localized version-name dictionary from the retained font.</summary>
     /// <returns>A fresh WPF-style dictionary view.</returns>
@@ -190,7 +195,7 @@ internal sealed class OpenTypeFontData
     /// <summary>Reads a new localized name dictionary for the requested OpenType name identifier.</summary>
     /// <param name="nameId">The OpenType name identifier.</param>
     /// <returns>A fresh WPF-style dictionary view.</returns>
-    internal GlyphTypefaceLocalizedStrings ReadLocalizedNames(ushort nameId) => new(OpenTypeFontVersionStrings.Parse(_bytes, nameId));
+    internal GlyphTypefaceLocalizedStrings ReadLocalizedNames(ushort nameId) => new(OpenTypeFontVersionStrings.Parse(_bytes, nameId, _directoryOffset));
 
     /// <summary>Reads preferred localized names, falling back to legacy names only when none are available.</summary>
     /// <param name="preferredId">The preferred OpenType name identifier.</param>
@@ -198,10 +203,10 @@ internal sealed class OpenTypeFontData
     /// <returns>A fresh dictionary, or null when neither name is available.</returns>
     internal GlyphTypefaceLocalizedStrings? ReadPreferredNames(ushort preferredId, ushort legacyId)
     {
-        var names = OpenTypeFontVersionStrings.Parse(_bytes, preferredId);
+        var names = OpenTypeFontVersionStrings.Parse(_bytes, preferredId, _directoryOffset);
         if (names.Length == 0)
         {
-            names = OpenTypeFontVersionStrings.Parse(_bytes, legacyId);
+            names = OpenTypeFontVersionStrings.Parse(_bytes, legacyId, _directoryOffset);
         }
 
         return names.Length == 0 ? null : new(names);
@@ -209,13 +214,13 @@ internal sealed class OpenTypeFontData
 
     /// <summary>Inspects existing default-instance vertical metrics without synthesizing missing data.</summary>
     /// <returns>The immutable raw vertical metrics, or null when both vertical tables are absent.</returns>
-    internal OpenTypeVerticalMetrics? ReadVerticalMetrics() => OpenTypeVerticalMetrics.Parse(_bytes);
+    internal OpenTypeVerticalMetrics? ReadVerticalMetrics() => OpenTypeVerticalMetrics.Parse(_bytes, _directoryOffset);
 
     /// <summary>Decodes a bounded reachable graph of raw TrueType glyph data without producing rendering geometry.</summary>
     /// <param name="glyphId">The requested root glyph ID.</param>
     /// <param name="limits">The complete caller-specified work and allocation limits.</param>
     /// <returns>The immutable reachable glyph graph.</returns>
-    internal OpenTypeGlyphGraph ReadGlyphGraph(int glyphId, OpenTypeGlyphGraph.ReadLimits limits) => OpenTypeGlyphGraph.Read(_bytes, glyphId, limits);
+    internal OpenTypeGlyphGraph ReadGlyphGraph(int glyphId, OpenTypeGlyphGraph.ReadLimits limits) => OpenTypeGlyphGraph.Read(_bytes, glyphId, limits, _directoryOffset);
 
     /// <summary>Creates bounded unhinted design-space line/quadratic contours without applying WPF rendering policy.</summary>
     /// <param name="glyphId">The requested root glyph ID.</param>
@@ -230,45 +235,45 @@ internal sealed class OpenTypeFontData
     /// <param name="renderingEmSize">The positive, finite rendering size in device-independent units.</param>
     /// <returns>The frozen glyph geometry.</returns>
     internal StreamGeometry ReadGlyphGeometry(int glyphId, float renderingEmSize) =>
-        OpenTypeGlyphGeometry.Read(_bytes, glyphId, renderingEmSize, GlyphGeometryReadLimits, GlyphGeometryExpansionLimits);
+        OpenTypeGlyphGeometry.Read(_bytes, glyphId, renderingEmSize, GlyphGeometryReadLimits, GlyphGeometryExpansionLimits, _directoryOffset);
 
     /// <summary>Creates the glyph bounds reader only when a caller requests glyph widths.</summary>
     /// <returns>The reader over the retained font snapshot.</returns>
-    private OpenTypeFontGlyphBounds CreateGlyphBounds() => OpenTypeFontGlyphBounds.Create(_bytes, Metrics.GlyphCount);
+    private OpenTypeFontGlyphBounds CreateGlyphBounds() => OpenTypeFontGlyphBounds.Create(_bytes, Metrics.GlyphCount, _directoryOffset);
 
     /// <summary>Reads the optional WPF-style vertical metrics.</summary>
     /// <returns>The explicit metrics, or null for synthesized metrics.</returns>
-    private OpenTypeFontVerticalMetrics? CreateVerticalMetrics() => OpenTypeFontVerticalMetrics.Parse(_bytes, Metrics.GlyphCount);
+    private OpenTypeFontVerticalMetrics? CreateVerticalMetrics() => OpenTypeFontVerticalMetrics.Parse(_bytes, Metrics.GlyphCount, _directoryOffset);
 
     /// <summary>Reads the WPF-style synthesized vertical metrics.</summary>
     /// <returns>The ascent and descent in design units.</returns>
-    private OpenTypeFontVerticalFallback CreateVerticalFallback() => OpenTypeFontVerticalFallback.Parse(_bytes);
+    private OpenTypeFontVerticalFallback CreateVerticalFallback() => OpenTypeFontVerticalFallback.Parse(_bytes, _directoryOffset);
 
     /// <summary>Interprets the retained font's version naming record.</summary>
     /// <returns>The parsed version number.</returns>
-    private double ReadVersion() => OpenTypeFontVersion.Parse(_bytes);
+    private double ReadVersion() => OpenTypeFontVersion.Parse(_bytes, _directoryOffset);
 
     /// <summary>Interprets decoration metrics only when a caller requests them.</summary>
     /// <returns>The effective font-table values in design units.</returns>
-    private OpenTypeFontDecorationMetrics CreateDecorationMetrics() => OpenTypeFontDecorationMetrics.Parse(_bytes, Metrics.UnitsPerEm);
+    private OpenTypeFontDecorationMetrics CreateDecorationMetrics() => OpenTypeFontDecorationMetrics.Parse(_bytes, Metrics.UnitsPerEm, _directoryOffset);
 
     /// <summary>Interprets horizontal line metrics only when a caller requests them.</summary>
     /// <returns>The effective line metrics in design units.</returns>
-    private OpenTypeFontLineMetrics CreateLineMetrics() => OpenTypeFontLineMetrics.Parse(_bytes);
+    private OpenTypeFontLineMetrics CreateLineMetrics() => OpenTypeFontLineMetrics.Parse(_bytes, _directoryOffset);
 
     /// <summary>Interprets the retained face's symbol-font classification.</summary>
     /// <returns>Whether the face is a symbol font.</returns>
-    private bool ReadSymbol() => OpenTypeFontSymbolClassification.IsSymbol(_bytes);
+    private bool ReadSymbol() => OpenTypeFontSymbolClassification.IsSymbol(_bytes, _directoryOffset);
 
     /// <summary>Interprets the capital height only when a caller requests it.</summary>
     /// <returns>The effective capital height in design units.</returns>
-    private int ReadCapsHeight() => OpenTypeFontLetterHeights.ReadCapsHeight(_bytes, Metrics, ReadGlyphYMax);
+    private int ReadCapsHeight() => OpenTypeFontLetterHeights.ReadCapsHeight(_bytes, Metrics, ReadGlyphYMax, _directoryOffset);
 
     /// <summary>Interprets the x-height only when a caller requests it.</summary>
     /// <returns>The effective x-height in design units.</returns>
-    private int ReadXHeight() => OpenTypeFontLetterHeights.ReadXHeight(_bytes, Metrics, ReadGlyphYMax);
+    private int ReadXHeight() => OpenTypeFontLetterHeights.ReadXHeight(_bytes, Metrics, ReadGlyphYMax, _directoryOffset);
 
     /// <summary>Interprets face traits only when a caller requests them.</summary>
     /// <returns>The effective style, weight, and stretch.</returns>
-    private OpenTypeFontFaceTraits ReadFaceTraits() => OpenTypeFontFaceTraits.Parse(_bytes);
+    private OpenTypeFontFaceTraits ReadFaceTraits() => OpenTypeFontFaceTraits.Parse(_bytes, _directoryOffset);
 }

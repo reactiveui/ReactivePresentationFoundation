@@ -43,16 +43,17 @@ internal sealed partial class OpenTypeGlyphGraph
     /// <param name="data">The complete standalone TrueType SFNT.</param>
     /// <param name="glyphId">The requested root identifier.</param>
     /// <param name="limits">The caller's complete resource limits.</param>
+    /// <param name="directoryOffset">The selected SFNT directory offset in the font bytes.</param>
     /// <returns>The immutable raw graph.</returns>
     /// <exception cref="InvalidDataException">A table, reachable glyph, graph edge or resource limit is invalid.</exception>
     /// <exception cref="NotSupportedException">The outline container or loca/glyph-data format is unsupported.</exception>
-    internal static OpenTypeGlyphGraph Read(ReadOnlySpan<byte> data, int glyphId, ReadLimits limits)
+    internal static OpenTypeGlyphGraph Read(ReadOnlySpan<byte> data, int glyphId, ReadLimits limits, int directoryOffset = 0)
     {
         ValidateLimits(limits);
-        var tables = OpenTypeFontMetrics.ReadDirectory(data);
-        if (U32(data, 0) != TrueTypeVersion)
+        var tables = OpenTypeFontMetrics.ReadDirectory(data, directoryOffset);
+        if (U32(data, directoryOffset) != TrueTypeVersion)
         {
-            throw new NotSupportedException("Only standalone TrueType glyf/loca outlines are supported.");
+            throw new NotSupportedException("Only TrueType glyf/loca outlines are supported.");
         }
 
         var head = OpenTypeFontMetrics.GetTable(data, tables, HeadTag, HeadLength);

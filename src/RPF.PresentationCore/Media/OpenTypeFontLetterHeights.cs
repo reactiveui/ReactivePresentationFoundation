@@ -39,17 +39,19 @@ internal static class OpenTypeFontLetterHeights
     /// <param name="data">The complete standalone font.</param>
     /// <param name="metrics">The previously parsed font metrics.</param>
     /// <param name="readYMax">Reads a mapped glyph's maximum y coordinate.</param>
+    /// <param name="directoryOffset">The selected SFNT directory offset in the font bytes.</param>
     /// <returns>The capital height in design units.</returns>
-    internal static int ReadCapsHeight(ReadOnlySpan<byte> data, OpenTypeFontMetrics metrics, Func<ushort, int> readYMax) =>
-        ReadHeight(data, metrics, readYMax, CapsHeightOffset, 'H', isCaps: true);
+    internal static int ReadCapsHeight(ReadOnlySpan<byte> data, OpenTypeFontMetrics metrics, Func<ushort, int> readYMax, int directoryOffset = 0) =>
+        ReadHeight(data, metrics, readYMax, CapsHeightOffset, 'H', isCaps: true, directoryOffset);
 
     /// <summary>Reads the lowercase height independently of the capital height.</summary>
     /// <param name="data">The complete standalone font.</param>
     /// <param name="metrics">The previously parsed font metrics.</param>
     /// <param name="readYMax">Reads a mapped glyph's maximum y coordinate.</param>
+    /// <param name="directoryOffset">The selected SFNT directory offset in the font bytes.</param>
     /// <returns>The lowercase height in design units.</returns>
-    internal static int ReadXHeight(ReadOnlySpan<byte> data, OpenTypeFontMetrics metrics, Func<ushort, int> readYMax) =>
-        ReadHeight(data, metrics, readYMax, XHeightOffset, 'x', isCaps: false);
+    internal static int ReadXHeight(ReadOnlySpan<byte> data, OpenTypeFontMetrics metrics, Func<ushort, int> readYMax, int directoryOffset = 0) =>
+        ReadHeight(data, metrics, readYMax, XHeightOffset, 'x', isCaps: false, directoryOffset);
 
     /// <summary>Resolves a metadata value, mapped glyph, or WPF default.</summary>
     /// <param name="data">The complete standalone font.</param>
@@ -58,13 +60,14 @@ internal static class OpenTypeFontLetterHeights
     /// <param name="offset">The OS/2 height field offset.</param>
     /// <param name="character">The fallback character.</param>
     /// <param name="isCaps">Whether to use the capital-height thresholds.</param>
+    /// <param name="directoryOffset">The selected SFNT directory offset in the font bytes.</param>
     /// <returns>The resolved height in design units.</returns>
-    private static int ReadHeight(ReadOnlySpan<byte> data, OpenTypeFontMetrics metrics, Func<ushort, int> readYMax, int offset, char character, bool isCaps)
+    private static int ReadHeight(ReadOnlySpan<byte> data, OpenTypeFontMetrics metrics, Func<ushort, int> readYMax, int offset, char character, bool isCaps, int directoryOffset)
     {
         ArgumentNullException.ThrowIfNull(metrics);
         ArgumentNullException.ThrowIfNull(readYMax);
         var units = metrics.UnitsPerEm;
-        var tables = OpenTypeFontMetrics.ReadDirectory(data);
+        var tables = OpenTypeFontMetrics.ReadDirectory(data, directoryOffset);
         if (tables.TryGetValue(Os2Tag, out var range) && range.Length >= LetterHeightTableSize)
         {
             var table = data.Slice(range.Offset, range.Length);

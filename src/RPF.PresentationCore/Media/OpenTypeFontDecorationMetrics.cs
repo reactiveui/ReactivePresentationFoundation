@@ -54,12 +54,13 @@ internal readonly record struct OpenTypeFontDecorationMetrics(int UnderlinePosit
     /// <summary>Reads decoration metrics and applies WPF-compatible fallbacks.</summary>
     /// <param name="data">The complete standalone SFNT font.</param>
     /// <param name="unitsPerEm">The font design scale.</param>
+    /// <param name="directoryOffset">The selected SFNT directory offset in the font bytes.</param>
     /// <returns>The effective decoration metrics in design units.</returns>
     /// <exception cref="InvalidDataException">The font table directory is malformed.</exception>
     /// <exception cref="NotSupportedException">The font container is unsupported.</exception>
-    internal static OpenTypeFontDecorationMetrics Parse(ReadOnlySpan<byte> data, ushort unitsPerEm)
+    internal static OpenTypeFontDecorationMetrics Parse(ReadOnlySpan<byte> data, ushort unitsPerEm, int directoryOffset = 0)
     {
-        var tables = OpenTypeFontMetrics.ReadDirectory(data);
+        var tables = OpenTypeFontMetrics.ReadDirectory(data, directoryOffset);
         var underlinePosition = -((unitsPerEm + UnderlinePositionRounding) / UnderlinePositionDivisor);
         var underlineThickness = (unitsPerEm + UnderlineThicknessRounding) / UnderlineThicknessDivisor;
         if (tables.TryGetValue(PostTag, out var postRange) && postRange.Length >= PostHeaderLength)

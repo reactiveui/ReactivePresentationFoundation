@@ -20,9 +20,6 @@ internal sealed class OpenTypeFontVerticalMetrics
     /// <summary>The offset of a table's length within a directory entry.</summary>
     private const int TableLengthPosition = 12;
 
-    /// <summary>The mask for four-byte table alignment.</summary>
-    private const int AlignmentMask = 3;
-
     /// <summary>The vertical header table tag.</summary>
     private const uint HeaderTag = 0x76686561;
 
@@ -62,26 +59,30 @@ internal sealed class OpenTypeFontVerticalMetrics
     /// <summary>Reads explicit vertical metrics, or selects synthesized metrics when absent.</summary>
     /// <param name="data">The complete standalone SFNT font.</param>
     /// <param name="glyphCount">The validated font glyph count.</param>
+    /// <param name="directoryOffset">The selected SFNT directory offset in the font bytes.</param>
     /// <returns>The explicit metrics, or null when WPF synthesizes vertical metrics.</returns>
     /// <exception cref="FileFormatException">The directory or explicit vertical metrics are malformed.</exception>
     /// <remarks>Header versions, reserved fields and metric format do not affect WPF's selection.</remarks>
-    internal static OpenTypeFontVerticalMetrics? Parse(ReadOnlySpan<byte> data, int glyphCount)
+    internal static OpenTypeFontVerticalMetrics? Parse(ReadOnlySpan<byte> data, int glyphCount, int directoryOffset = 0)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(glyphCount);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(glyphCount, ushort.MaxValue);
-        Require(data.Length >= HeaderLength);
-        var tableCount = U16(data, MetricLength);
-        var directoryEnd = HeaderLength + (EntryLength * tableCount);
-        Require(directoryEnd <= data.Length);
-        var header = FindTable(data, tableCount, HeaderTag);
-        var metrics = FindTable(data, tableCount, MetricsTag);
+        Require(directoryOffset >= 0 && directoryOffset <= data.Length - HeaderLength);
+        var tableCount = U16(data, directoryOffset + MetricLength);
+        var entriesStart = directoryOffset + HeaderLength;
+        var entriesLength = EntryLength * tableCount;
+        Require(entriesLength <= data.Length - entriesStart);
+        var header = FindTable(data, entriesStart, tableCount, HeaderTag);
+        var metrics = FindTable(data, entriesStart, tableCount, MetricsTag);
         if (header.Length < VerticalHeaderLength || metrics.Length == 0)
         {
             return null;
         }
 
-        ValidateRange(header.Offset, header.Length, directoryEnd, data.Length);
-        ValidateRange(metrics.Offset, metrics.Length, directoryEnd, data.Length);
+        var directoryEnd = entriesStart + entriesLength;
+        var minimumTableOffset = directoryOffset == 0 ? directoryEnd : OpenTypeFontMetrics.ReadCollectionHeader(data, out _);
+        Require(OpenTypeFontMetrics.IsTableRangeValid(header.Offset, header.Length, minimumTableOffset, directoryOffset, directoryEnd, data.Length));
+        Require(OpenTypeFontMetrics.IsTableRangeValid(metrics.Offset, metrics.Length, minimumTableOffset, directoryOffset, directoryEnd, data.Length));
         var vhea = data.Slice((int)header.Offset, (int)header.Length);
         var metricCount = U16(vhea, MetricCountOffset);
         Require(metricCount != 0 && metricCount <= glyphCount);
@@ -124,14 +125,15 @@ internal sealed class OpenTypeFontVerticalMetrics
 
     /// <summary>Finds a requested table without interpreting unrelated tables.</summary>
     /// <param name="data">The complete font with a validated directory length.</param>
+    /// <param name="entriesStart">The offset of the first directory entry.</param>
     /// <param name="tableCount">The directory entry count.</param>
     /// <param name="tag">The requested table tag.</param>
     /// <returns>The table range, or an empty range when absent.</returns>
-    private static (uint Offset, uint Length) FindTable(ReadOnlySpan<byte> data, int tableCount, uint tag)
+    private static (uint Offset, uint Length) FindTable(ReadOnlySpan<byte> data, int entriesStart, int tableCount, uint tag)
     {
         for (var i = 0; i < tableCount; i++)
         {
-            var entry = HeaderLength + (EntryLength * i);
+            var entry = entriesStart + (EntryLength * i);
             if (BinaryPrimitives.ReadUInt32BigEndian(data[entry..]) == tag)
             {
                 return (BinaryPrimitives.ReadUInt32BigEndian(data[(entry + TableOffsetPosition)..]), BinaryPrimitives.ReadUInt32BigEndian(data[(entry + TableLengthPosition)..]));
@@ -140,14 +142,6 @@ internal sealed class OpenTypeFontVerticalMetrics
 
         return default;
     }
-
-    /// <summary>Validates a selected table's physical bounds using the SFNT directory rules.</summary>
-    /// <param name="offset">The table offset.</param>
-    /// <param name="length">The table length.</param>
-    /// <param name="directoryEnd">The first byte after the directory.</param>
-    /// <param name="dataLength">The complete font length.</param>
-    private static void ValidateRange(uint offset, uint length, int directoryEnd, int dataLength) =>
-        Require(offset >= directoryEnd && (offset & AlignmentMask) == 0 && offset <= dataLength && length <= dataLength - offset);
 
     /// <summary>Reads an unsigned big-endian word at a validated offset.</summary>
     /// <param name="data">The table bytes.</param>

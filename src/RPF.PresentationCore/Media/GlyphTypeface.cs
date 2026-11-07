@@ -10,14 +10,16 @@ namespace System.Windows.Media;
 
 /// <summary>Represents a physical font face and its glyph metrics.</summary>
 /// <remarks>
-/// The current implementation supports standalone SFNT fonts with a Unicode cmap in format 4 or 12.
-/// Symbol-only standalone TrueType fonts support the same formats.
+/// The current implementation supports standalone SFNT fonts and TrueType collection faces with a Unicode cmap in format 4 or 12.
+/// Symbol-only TrueType faces support the same formats.
 /// Format 13 at Unicode platform 0 encoding 6 is supported alone or alongside format 4 records at
 /// platform 0 encoding 3 or platform 3 encoding 1, and format 12 records at platform 0 encoding 4
 /// or platform 3 encoding 10. Formats 12 and 13 take precedence over format 4, and the first of
 /// their records wins. Format 13 includes direct mappings for surrogate code points.
 /// With other encoding records present, format 13 is ignored and the supported format 4 or 12 selection applies.
-/// Font collections, style simulations, additional font sources and other WPF members remain incomplete.
+/// TrueType collection validation covers the header and table ranges for the selected face.
+/// Error behavior for malformed collections is partially verified.
+/// CFF collection faces, style simulations, additional font sources and other WPF members remain incomplete.
 /// </remarks>
 [SuppressMessage("Design", "RCS1225:Make class sealed", Justification = "WPF exposes GlyphTypeface as a nonsealed class.")]
 public class GlyphTypeface : ISupportInitialize
@@ -305,7 +307,7 @@ public class GlyphTypeface : ISupportInitialize
     /// </exception>
     /// <exception cref="InvalidDataException">The outline data is malformed, exceeds a resource limit or produces a nonfinite coordinate.</exception>
     /// <remarks>
-    /// RPF supports standalone TrueType outlines with signed-word coordinates and a subset of
+    /// RPF supports TrueType outlines with signed-word coordinates and a subset of
     /// composite glyphs. Individual transform products are rounded to 1/64 design unit at
     /// each component edge. Decoding and expansion use bounded glyph,
     /// point, contour, instruction, segment and component budgets. CFF outlines and style
@@ -418,28 +420,27 @@ public class GlyphTypeface : ISupportInitialize
         return basis + ((flags & noSubsetting) != 0 ? 1 : 0) + ((flags & bitmapsOnly) != 0 ? bitmapOffset : 0);
     }
 
-    /// <summary>Removes an optional zero face index from the source URI.</summary>
+    /// <summary>Removes the optional face index from the source URI.</summary>
     /// <param name="fontUri">The original font URI.</param>
+    /// <param name="faceIndex">The parsed face index, or zero when omitted.</param>
     /// <returns>The fragment-free font URI.</returns>
-    private static Uri GetFontSourceUri(Uri fontUri)
+    private static Uri GetFontSourceUri(Uri fontUri, out uint faceIndex)
     {
         var fragment = fontUri.Fragment;
+        faceIndex = 0;
         if (fragment.Length == 0)
         {
             return fontUri;
         }
 
         var indexText = fragment.AsSpan(1);
-        var faceIndex = 0;
-        if (!indexText.IsEmpty && !int.TryParse(indexText, NumberStyles.None, CultureInfo.InvariantCulture, out faceIndex))
+        var parsedIndex = 0;
+        if (!indexText.IsEmpty && !int.TryParse(indexText, NumberStyles.None, CultureInfo.InvariantCulture, out parsedIndex))
         {
             throw new ArgumentException("Font face index must be greater than or equal to zero.", nameof(fontUri));
         }
 
-        if (faceIndex != 0)
-        {
-            throw new ArgumentOutOfRangeException(nameof(faceIndex));
-        }
+        faceIndex = (uint)parsedIndex;
 
         return new(fontUri.GetComponents(UriComponents.AbsoluteUri & ~UriComponents.Fragment, UriFormat.UriEscaped), UriKind.Absolute);
     }
@@ -458,7 +459,7 @@ public class GlyphTypeface : ISupportInitialize
         throw new ArgumentOutOfRangeException(nameof(glyphIndex), $"'{glyphIndex}' glyph index is not valid for the specified font.");
     }
 
-    /// <summary>Initializes the supported standalone face.</summary>
+    /// <summary>Initializes the selected font face.</summary>
     /// <param name="typefaceSource">The absolute original URI.</param>
     /// <param name="styleSimulations">The requested simulation flags.</param>
     private void Initialize(Uri typefaceSource, StyleSimulations styleSimulations)
@@ -469,7 +470,7 @@ public class GlyphTypeface : ISupportInitialize
             throw new ArgumentException("URI must be absolute.", nameof(typefaceSource));
         }
 
-        var source = GetFontSourceUri(typefaceSource);
+        var source = GetFontSourceUri(typefaceSource, out var faceIndex);
         if (styleSimulations is < StyleSimulations.None or > StyleSimulations.BoldItalicSimulation)
         {
             throw new InvalidEnumArgumentException(nameof(styleSimulations), (int)styleSimulations, typeof(StyleSimulations));
@@ -484,7 +485,7 @@ public class GlyphTypeface : ISupportInitialize
         OpenTypeFontData font;
         try
         {
-            font = fontSource.Load();
+            font = fontSource.Load(faceIndex);
         }
         catch (InvalidDataException)
         {

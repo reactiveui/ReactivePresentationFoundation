@@ -39,12 +39,13 @@ internal sealed partial class OpenTypeVerticalMetrics
 
     /// <summary>Reads existing vertical tables without changing the horizontal metric contract.</summary>
     /// <param name="data">The complete standalone SFNT font.</param>
+    /// <param name="directoryOffset">The selected SFNT directory offset in the font bytes.</param>
     /// <returns>The immutable metrics, or null when both vertical tables are absent.</returns>
     /// <exception cref="InvalidDataException">A table pair, glyph count, layout or metric array is malformed.</exception>
     /// <exception cref="NotSupportedException">The container or vhea version is unsupported.</exception>
-    internal static OpenTypeVerticalMetrics? Parse(ReadOnlySpan<byte> data)
+    internal static OpenTypeVerticalMetrics? Parse(ReadOnlySpan<byte> data, int directoryOffset = 0)
     {
-        var tables = OpenTypeFontMetrics.ReadDirectory(data);
+        var tables = OpenTypeFontMetrics.ReadDirectory(data, directoryOffset);
         var hasHeader = tables.ContainsKey(VheaTag);
         var hasMetrics = tables.ContainsKey(VmtxTag);
         if (!hasHeader && !hasMetrics)

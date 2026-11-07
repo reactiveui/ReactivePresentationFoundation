@@ -88,15 +88,16 @@ internal sealed class OpenTypeFontGlyphBounds
     /// <summary>Creates a reader over an exclusively owned font snapshot.</summary>
     /// <param name="data">The complete standalone SFNT font, which must not be mutated.</param>
     /// <param name="glyphCount">The number of glyphs in the font.</param>
+    /// <param name="directoryOffset">The selected SFNT directory offset in the font bytes.</param>
     /// <returns>A reader with cached table ranges.</returns>
     /// <exception cref="NotSupportedException">The font is not a supported TrueType font.</exception>
     /// <exception cref="InvalidDataException">The directory or required header is malformed.</exception>
-    internal static OpenTypeFontGlyphBounds Create(byte[] data, int glyphCount)
+    internal static OpenTypeFontGlyphBounds Create(byte[] data, int glyphCount, int directoryOffset = 0)
     {
         ArgumentNullException.ThrowIfNull(data);
         ArgumentOutOfRangeException.ThrowIfNegative(glyphCount);
-        var tables = OpenTypeFontMetrics.ReadDirectory(data);
-        if (BinaryPrimitives.ReadUInt32BigEndian(data) == CffSignature)
+        var tables = OpenTypeFontMetrics.ReadDirectory(data, directoryOffset);
+        if (BinaryPrimitives.ReadUInt32BigEndian(data.AsSpan(directoryOffset)) == CffSignature)
         {
             throw new NotSupportedException("CFF glyph bounds are not supported.");
         }

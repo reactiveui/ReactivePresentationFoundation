@@ -47,12 +47,13 @@ internal readonly record struct OpenTypeFontVerticalFallback(int Ascent, int Des
 
     /// <summary>Reads the metrics WPF uses for synthesized vertical data.</summary>
     /// <param name="data">The complete standalone SFNT font.</param>
+    /// <param name="directoryOffset">The selected SFNT directory offset in the font bytes.</param>
     /// <returns>The unscaled synthesized ascent and descent.</returns>
     /// <exception cref="InvalidDataException">The directory or required horizontal header is malformed.</exception>
     /// <exception cref="NotSupportedException">The font container is unsupported.</exception>
-    internal static OpenTypeFontVerticalFallback Parse(ReadOnlySpan<byte> data)
+    internal static OpenTypeFontVerticalFallback Parse(ReadOnlySpan<byte> data, int directoryOffset = 0)
     {
-        var tables = OpenTypeFontMetrics.ReadDirectory(data);
+        var tables = OpenTypeFontMetrics.ReadDirectory(data, directoryOffset);
         if (tables.TryGetValue(Os2Tag, out var range) && range.Length >= Os2Length)
         {
             var os2 = OpenTypeFontMetrics.GetTable(data, tables, Os2Tag, Os2Length);

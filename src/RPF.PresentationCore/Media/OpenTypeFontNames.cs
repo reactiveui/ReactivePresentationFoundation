@@ -41,13 +41,14 @@ internal sealed partial class OpenTypeFontNames
     /// <summary>Reads all naming records within a caller-specified decoded-text budget.</summary>
     /// <param name="data">The complete standalone SFNT font.</param>
     /// <param name="maximumDecodedCharacters">The positive maximum total UTF-16 code units decoded, including language tags and repeated records.</param>
+    /// <param name="directoryOffset">The selected SFNT directory offset in the font bytes.</param>
     /// <returns>The immutable naming snapshot; absence is distinguished from an empty table.</returns>
     /// <exception cref="InvalidDataException">Consumed data is malformed or the decoded-text budget is exceeded.</exception>
     /// <exception cref="NotSupportedException">The container or name format is unsupported.</exception>
-    internal static OpenTypeFontNames Parse(ReadOnlySpan<byte> data, int maximumDecodedCharacters)
+    internal static OpenTypeFontNames Parse(ReadOnlySpan<byte> data, int maximumDecodedCharacters, int directoryOffset = 0)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maximumDecodedCharacters);
-        var tables = OpenTypeFontMetrics.ReadDirectory(data);
+        var tables = OpenTypeFontMetrics.ReadDirectory(data, directoryOffset);
         if (!tables.TryGetValue(NameTag, out var range))
         {
             return new(null, [], []);

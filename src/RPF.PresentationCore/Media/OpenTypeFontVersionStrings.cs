@@ -64,12 +64,13 @@ internal static class OpenTypeFontVersionStrings
     /// <summary>Reads the font's localized text for a single name identifier in ordinal locale order.</summary>
     /// <param name="data">The complete standalone SFNT font.</param>
     /// <param name="nameId">The OpenType name identifier to read.</param>
+    /// <param name="directoryOffset">The selected SFNT directory offset in the font bytes.</param>
     /// <returns>The matching strings with their locale names, or an empty array when none are present.</returns>
     /// <exception cref="InvalidDataException">The SFNT directory or name record array is malformed.</exception>
     /// <exception cref="NotSupportedException">The font container is unsupported or a locale depends on host settings.</exception>
-    internal static (string LocaleName, string Text)[] Parse(ReadOnlySpan<byte> data, ushort nameId)
+    internal static (string LocaleName, string Text)[] Parse(ReadOnlySpan<byte> data, ushort nameId, int directoryOffset = 0)
     {
-        var tables = OpenTypeFontMetrics.ReadDirectory(data);
+        var tables = OpenTypeFontMetrics.ReadDirectory(data, directoryOffset);
         return tables.ContainsKey(NameTag)
             ? ReadNames(OpenTypeFontMetrics.GetTable(data, tables, NameTag, HeaderLength), nameId)
             : [];

@@ -58,12 +58,13 @@ internal static class OpenTypeFontSymbolClassification
 
     /// <summary>Determines whether the validated font is classified as symbolic.</summary>
     /// <param name="data">The complete standalone SFNT font.</param>
+    /// <param name="directoryOffset">The selected SFNT directory offset in the font bytes.</param>
     /// <returns>Whether WPF classifies the font as symbolic.</returns>
     /// <exception cref="InvalidDataException">The table directory or cmap record array is malformed.</exception>
     /// <exception cref="NotSupportedException">The font container is unsupported.</exception>
-    internal static bool IsSymbol(ReadOnlySpan<byte> data)
+    internal static bool IsSymbol(ReadOnlySpan<byte> data, int directoryOffset = 0)
     {
-        var tables = OpenTypeFontMetrics.ReadDirectory(data);
+        var tables = OpenTypeFontMetrics.ReadDirectory(data, directoryOffset);
         if (tables.TryGetValue(Os2Tag, out var os2) && os2.Length >= Os2MinimumLength && data[os2.Offset + PanoseFamilyOffset] == PictorialFamily)
         {
             return true;
