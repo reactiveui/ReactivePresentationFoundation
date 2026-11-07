@@ -301,8 +301,16 @@ methods, and publish successful lookups before invocation. A failed nonpublic-me
 10.0.13 probes and managed tests cover attached-owner provider changes and missing methods. Convention selection uses
 the provider-projected Boolean and DependencyObject reflection types; their shared caches survive unrelated refreshes
 and reset on a dependency-object type refresh, while an existing descriptor retains its selected methods. Probes and
-managed tests cover projected types, reentrant Boolean lookup and refresh. Direct descriptor lookup still eagerly
-queries providers, unlike WPF's lazy lookup, and Native AOT method metadata remains incomplete.
+managed tests cover projected types, reentrant Boolean lookup and refresh. Direct descriptors now defer provider
+enumeration until a delegated member is used, allowing a provider to reenter descriptor lookup; unresolved and resolved
+shells follow the tested WPF refresh behavior, and a hidden property falls back to the CLR descriptor. Registered-only
+property discovery uses registered provider metadata. If the provider hides the property while reflection fallback is
+disabled, applications must call `RuntimeTypeRegistry.RegisterDirectPropertyDescriptor(componentType, propertyName,
+factory)` with a factory for an appropriate CLR descriptor. Factories may run repeatedly or concurrently, and replacing
+one affects later unresolved wrappers. Normal mode uses WPF's reflection-based fallback. Special-method discovery and
+the full descriptor pipeline remain incomplete under Native AOT. With .NET's separate
+`System.ComponentModel.TypeDescriptor.RequireRegisteredTypes` switch enabled, the tested `DependencyObject` provider
+initialization failed while registering the type; this configuration is not supported by the focused fixture.
 
 Dependency-property registration accepts nonempty whitespace names and validates the name, owner type and property type in WPF's order. WPF 10.0.13 and RPF tests cover all four registration families, including null and empty names and simultaneous null type arguments.
 

@@ -8,6 +8,9 @@ was produced. This is a baseline for that exact revision and configuration, not 
 The same archive with the later descriptor convention-cache and projected-reflection-type changes overlaid also failed
 with 359 emitted analysis-error lines; the new reflection-type cache helpers were not named in the emitted diagnostics.
 The existing descriptor method-discovery diagnostics remain, and this comparison does not prove trim safety.
+With the subsequent lazy direct-descriptor and registered fallback changes overlaid, the strict publish still failed
+with 359 emitted analysis-error lines. Neither the lazy resolver nor its configured fallback was named in the emitted
+diagnostics. The isolated factory fixture and registered-only managed fixture cover only their documented paths.
 
 On the Fedora integrated source snapshot based on `98e62a882`, with the later schema generator changes overlaid and both
 `RPF.XamlSchemaDynamicCodeFallbackEnabled` and `RPF.XamlSchemaReflectionFallbackEnabled` set to false at publish time,
