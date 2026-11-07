@@ -27,6 +27,37 @@ public sealed class GlyphTypefacePartialTests
         await Assert.That(() => bearings[1]).ThrowsExactly<NotSupportedException>();
     }
 
+    /// <summary>Valid CFF metadata remains available when the other letter height needs an unsupported outline fallback.</summary>
+    /// <param name="validCaps">Whether the capital height is the valid metadata field.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task CffLetterHeightsAreResolvedIndependently(bool validCaps)
+    {
+        const int validCapitalHeight = 700;
+        const int validXHeight = 500;
+        const double expectedCapitalHeight = 0.7;
+        const double expectedXHeight = 0.5;
+        var bytes = ControlledTrueTypeFont.CreateLetterHeights(
+            x: validCaps ? 0 : validXHeight,
+            cap: validCaps ? validCapitalHeight : 0,
+            variant: 1);
+        BinaryPrimitives.WriteUInt32BigEndian(bytes, 0x4F54544F);
+        var face = new GlyphTypeface(new GlyphTypefaceContractTests.FontFixture(bytes).Uri);
+
+        if (validCaps)
+        {
+            await Assert.That(face.CapsHeight).IsEqualTo(expectedCapitalHeight);
+            await Assert.That(() => face.XHeight).ThrowsExactly<NotSupportedException>();
+        }
+        else
+        {
+            await Assert.That(face.XHeight).IsEqualTo(expectedXHeight);
+            await Assert.That(() => face.CapsHeight).ThrowsExactly<NotSupportedException>();
+        }
+    }
+
     /// <summary>Unimplemented style simulations fail clearly instead of returning unmodified metrics.</summary>
     /// <param name="style">A valid WPF simulation that is not yet implemented.</param>
     /// <returns>The asynchronous assertions.</returns>

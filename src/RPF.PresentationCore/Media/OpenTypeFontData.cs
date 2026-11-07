@@ -23,6 +23,12 @@ internal sealed class OpenTypeFontData
     /// <summary>The lazily interpreted symbol-font classification.</summary>
     private readonly Lazy<bool> _symbol;
 
+    /// <summary>The lazily interpreted capital height.</summary>
+    private readonly Lazy<int> _capsHeight;
+
+    /// <summary>The lazily interpreted x-height.</summary>
+    private readonly Lazy<int> _lowercaseHeight;
+
     /// <summary>Initializes a new instance of the <see cref="OpenTypeFontData"/> class.</summary>
     /// <param name="sourceUri">The resolved resource identity.</param>
     /// <param name="bytes">The exclusively owned decoded SFNT bytes.</param>
@@ -36,6 +42,8 @@ internal sealed class OpenTypeFontData
         _decorationMetrics = new(CreateDecorationMetrics);
         _lineMetrics = new(CreateLineMetrics);
         _symbol = new(ReadSymbol);
+        _capsHeight = new(ReadCapsHeight);
+        _lowercaseHeight = new(ReadXHeight);
     }
 
     /// <summary>Gets the resolved resource identity.</summary>
@@ -52,6 +60,12 @@ internal sealed class OpenTypeFontData
 
     /// <summary>Gets whether the retained face is classified as a symbol font.</summary>
     internal bool Symbol => _symbol.Value;
+
+    /// <summary>Gets the capital height from the retained font snapshot.</summary>
+    internal int CapsHeight => _capsHeight.Value;
+
+    /// <summary>Gets the x-height from the retained font snapshot.</summary>
+    internal int XHeight => _lowercaseHeight.Value;
 
     /// <summary>Creates an independent read-only stream without exposing the owned buffer.</summary>
     /// <returns>A new stream positioned at the beginning of the decoded SFNT bytes.</returns>
@@ -118,4 +132,17 @@ internal sealed class OpenTypeFontData
     /// <summary>Interprets the retained face's symbol-font classification.</summary>
     /// <returns>Whether the face is a symbol font.</returns>
     private bool ReadSymbol() => OpenTypeFontSymbolClassification.IsSymbol(_bytes);
+
+    /// <summary>Interprets the capital height only when a caller requests it.</summary>
+    /// <returns>The effective capital height in design units.</returns>
+    private int ReadCapsHeight() => OpenTypeFontLetterHeights.ReadCapsHeight(_bytes, Metrics, ReadGlyphYMax);
+
+    /// <summary>Interprets the x-height only when a caller requests it.</summary>
+    /// <returns>The effective x-height in design units.</returns>
+    private int ReadXHeight() => OpenTypeFontLetterHeights.ReadXHeight(_bytes, Metrics, ReadGlyphYMax);
+
+    /// <summary>Reads the vertical maximum from a retained TrueType glyph header.</summary>
+    /// <param name="glyphIndex">The glyph index.</param>
+    /// <returns>The vertical maximum in design units, or zero when unavailable.</returns>
+    private int ReadGlyphYMax(ushort glyphIndex) => _glyphBounds.Value.GetYMax(glyphIndex);
 }

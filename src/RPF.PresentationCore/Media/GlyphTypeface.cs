@@ -107,6 +107,12 @@ public class GlyphTypeface : ISupportInitialize
     /// <summary>Gets the distance from the cell top to the baseline in em units.</summary>
     public double Baseline => (double)Font.LineMetrics.Ascent / Font.Metrics.UnitsPerEm;
 
+    /// <summary>Gets the capital height in em units.</summary>
+    public double CapsHeight => (double)Font.CapsHeight / Font.Metrics.UnitsPerEm;
+
+    /// <summary>Gets the x-height in em units.</summary>
+    public double XHeight => (double)Font.XHeight / Font.Metrics.UnitsPerEm;
+
     /// <summary>Gets the underline position relative to the baseline, in em units.</summary>
     public double UnderlinePosition => (double)Font.DecorationMetrics.UnderlinePosition / Font.Metrics.UnitsPerEm;
 

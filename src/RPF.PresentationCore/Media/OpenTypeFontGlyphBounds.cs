@@ -5,7 +5,7 @@ using System.Buffers.Binary;
 
 namespace System.Windows.Media;
 
-/// <summary>Reads horizontal glyph-header bounds from a standalone TrueType font.</summary>
+/// <summary>Reads glyph-header bounds from a standalone TrueType font.</summary>
 /// <remarks>
 /// The supplied array must be an exclusively owned, immutable font snapshot for the lifetime
 /// of this instance. With that ownership guarantee, concurrent reads are safe. Glyph outline
@@ -48,6 +48,9 @@ internal sealed class OpenTypeFontGlyphBounds
 
     /// <summary>The offset of xMax in a glyph header.</summary>
     private const int XMaxOffset = 6;
+
+    /// <summary>The offset of yMax in a glyph header.</summary>
+    private const int YMaxOffset = 8;
 
     /// <summary>Stores the immutable, exclusively owned font snapshot.</summary>
     private readonly byte[] _data;
@@ -107,24 +110,43 @@ internal sealed class OpenTypeFontGlyphBounds
     /// <returns>The width in design units, or zero if the glyph header is unavailable.</returns>
     internal int GetWidth(ushort glyphIndex)
     {
+        var header = GetHeader(glyphIndex);
+        if (header.IsEmpty)
+        {
+            return 0;
+        }
+
+        var minimumX = BinaryPrimitives.ReadInt16BigEndian(header[XMinOffset..]);
+        var maximumX = BinaryPrimitives.ReadInt16BigEndian(header[XMaxOffset..]);
+        return maximumX - minimumX;
+    }
+
+    /// <summary>Gets the glyph header's signed yMax value.</summary>
+    /// <param name="glyphIndex">The glyph index.</param>
+    /// <returns>The maximum y in design units, or zero if the header is unavailable.</returns>
+    internal int GetYMax(ushort glyphIndex)
+    {
+        var header = GetHeader(glyphIndex);
+        return header.IsEmpty ? 0 : BinaryPrimitives.ReadInt16BigEndian(header[YMaxOffset..]);
+    }
+
+    /// <summary>Gets a bounded glyph header without examining its outline.</summary>
+    /// <param name="glyphIndex">The glyph index.</param>
+    /// <returns>The header, or an empty span when unavailable.</returns>
+    private ReadOnlySpan<byte> GetHeader(ushort glyphIndex)
+    {
         var entrySize = _shortLocations ? WordSize : DWordSize;
         var entryOffset = glyphIndex * entrySize;
         if (glyphIndex >= _glyphCount || entryOffset > _locations.Length - (LocationEntryCount * entrySize))
         {
-            return 0;
+            return default;
         }
 
         var entries = _data.AsSpan(_locations.Offset + entryOffset);
         var start = _shortLocations ? (uint)BinaryPrimitives.ReadUInt16BigEndian(entries) * ShortLocationScale : BinaryPrimitives.ReadUInt32BigEndian(entries);
         var end = _shortLocations ? (uint)BinaryPrimitives.ReadUInt16BigEndian(entries[entrySize..]) * ShortLocationScale : BinaryPrimitives.ReadUInt32BigEndian(entries[entrySize..]);
-        if (end < start || end > (uint)_glyphs.Length || end - start < GlyphHeaderSize)
-        {
-            return 0;
-        }
-
-        var header = _data.AsSpan(_glyphs.Offset + (int)start, GlyphHeaderSize);
-        var minimumX = BinaryPrimitives.ReadInt16BigEndian(header[XMinOffset..]);
-        var maximumX = BinaryPrimitives.ReadInt16BigEndian(header[XMaxOffset..]);
-        return maximumX - minimumX;
+        return end < start || end > (uint)_glyphs.Length || end - start < GlyphHeaderSize
+            ? default
+            : _data.AsSpan(_glyphs.Offset + (int)start, GlyphHeaderSize);
     }
 }
