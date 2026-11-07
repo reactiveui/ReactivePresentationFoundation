@@ -27,14 +27,17 @@ public sealed class DependencyPropertyDescriptor : PropertyDescriptor
     /// <summary>Caches the provider's dependency-object reflection type until metadata refresh.</summary>
     private static Type _dependencyObjectReflectionType;
 
-    /// <summary>Stores the composed CLR descriptor for attributes and provider overrides.</summary>
-    private readonly PropertyDescriptor _property;
+    /// <summary>Distinguishes a public direct wrapper awaiting its component descriptor.</summary>
+    private readonly bool _lazyDirect;
 
     /// <summary>Distinguishes the framework's native storage adapter from an externally supplied descriptor.</summary>
     private readonly bool _nativeOperations;
 
     /// <summary>Provides change notification tracking.</summary>
     private readonly Dictionary<DependencyObject, ChangeTracker> _trackers = [];
+
+    /// <summary>Stores the composed CLR descriptor for attributes and provider overrides.</summary>
+    private PropertyDescriptor _property;
 
     /// <summary>Caches the merged CLR and dependency-property attributes.</summary>
     private AttributeCollection _attributes;
@@ -63,6 +66,7 @@ public sealed class DependencyPropertyDescriptor : PropertyDescriptor
     {
         _property = property;
         _nativeOperations = nativeOperations;
+        _lazyDirect = property is null && !isAttached && !nativeOperations;
         ComponentType = componentType;
         DependencyProperty = dependencyProperty;
         IsAttached = isAttached;
@@ -119,7 +123,8 @@ public sealed class DependencyPropertyDescriptor : PropertyDescriptor
         [UnconditionalSuppressMessage("Trimming", "IL2046", Justification = "WPF's public override does not declare RequiresUnreferencedCode; preserve its metadata contract.")]
         get
         {
-            var converter = _property?.Converter ?? base.Converter;
+            var property = ResolveProperty();
+            var converter = property is null ? base.Converter : property.Converter;
             return converter.GetType().IsPublic ? converter : null;
         }
     }
@@ -132,7 +137,7 @@ public sealed class DependencyPropertyDescriptor : PropertyDescriptor
     }
 
     /// <summary>Gets whether the composed descriptor supplies operations and component metadata.</summary>
-    private bool HasCustomDescriptor => _property is not null && !_nativeOperations;
+    private bool HasCustomDescriptor => !_nativeOperations && ResolveProperty() is not null;
 
     /// <summary>Finds the dependency-property descriptor represented by a component descriptor.</summary>
     /// <param name="property">The component descriptor.</param>
@@ -366,11 +371,11 @@ public sealed class DependencyPropertyDescriptor : PropertyDescriptor
     /// <inheritdoc/>
     [UnconditionalSuppressMessage("Trimming", "IL2046", Justification = "WPF's public override does not declare RequiresUnreferencedCode; preserve its metadata contract.")]
     public override PropertyDescriptorCollection GetChildProperties(object instance, Attribute[] filter) =>
-        _property is null ? base.GetChildProperties(instance, filter) : _property.GetChildProperties(instance, filter);
+        ResolveProperty() is { } property ? property.GetChildProperties(instance, filter) : base.GetChildProperties(instance, filter);
 
     /// <inheritdoc/>
     [UnconditionalSuppressMessage("Trimming", "IL2046", Justification = "WPF's public override does not declare RequiresUnreferencedCode; preserve its metadata contract.")]
-    public override object GetEditor(Type editorBaseType) => _property is null ? base.GetEditor(editorBaseType) : _property.GetEditor(editorBaseType);
+    public override object GetEditor(Type editorBaseType) => ResolveProperty() is { } property ? property.GetEditor(editorBaseType) : base.GetEditor(editorBaseType);
 
     /// <summary>Invalidates descriptors after a metadata or type-description change.</summary>
     internal static void ClearCache()
@@ -482,10 +487,8 @@ public sealed class DependencyPropertyDescriptor : PropertyDescriptor
             }
         }
 
-        // Application metadata providers must not run while the shared cache gate is held.
-        var componentProperty = TypeDescriptor.GetProperties(targetType)[property.Name] ??
-            MS.Internal.ComponentModel.DependencyObjectProvider.GetAttachedDescriptor(property, targetType);
-        var descriptor = new DependencyPropertyDescriptor(componentProperty, property.Name, targetType, property, false);
+        // Publish the direct wrapper before asking application metadata providers for its property.
+        var descriptor = new DependencyPropertyDescriptor(null, property.Name, targetType, property, false);
         lock (Cache)
         {
             return ignorePropertyType
@@ -556,6 +559,25 @@ public sealed class DependencyPropertyDescriptor : PropertyDescriptor
 
         return null;
     }
+
+    /// <summary>Resolves a direct wrapper's component descriptor only when a delegated member needs it.</summary>
+    /// <returns>The existing or lazily resolved component descriptor.</returns>
+    private PropertyDescriptor ResolveProperty() => !_lazyDirect || _property is not null
+        ? _property
+        : _property = RPF.RuntimeTypeRegistry.GetPropertiesForType(ComponentType)[Name] ??
+            CreateMissingDirectProperty();
+
+    /// <summary>Creates a hidden-property fallback using the configured discovery path.</summary>
+    /// <returns>The resolved CLR property descriptor.</returns>
+    private PropertyDescriptor CreateMissingDirectProperty() => RPF.RuntimeTypeRegistry.ReflectionFallbackEnabled
+        ? CreateMissingDirectPropertyWithReflection()
+        : RPF.RuntimeTypeRegistry.CreateRegisteredDirectPropertyDescriptor(ComponentType, Name);
+
+    /// <summary>Uses WPF's dynamic CLR descriptor fallback.</summary>
+    /// <returns>The CLR property descriptor.</returns>
+    [RequiresUnreferencedCode("Creating a CLR property descriptor requires the component type's preserved members.")]
+    private PropertyDescriptor CreateMissingDirectPropertyWithReflection() =>
+        TypeDescriptor.CreateProperty(ComponentType, Name, DependencyProperty.PropertyType);
 
     /// <summary>Finds a public reset or serialization convention method.</summary>
     /// <param name="prefix">The prefix value.</param>
