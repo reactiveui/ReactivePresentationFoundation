@@ -17,6 +17,21 @@ public static class Fonts
     /// <summary>The SFNT signature for a standalone TrueType font.</summary>
     private const uint TrueTypeSignature = 0x00010000;
 
+    /// <summary>The maximum decoded characters inspected in a font's naming records.</summary>
+    private const int NameCharacterBudget = 1_000_000;
+
+    /// <summary>The legacy family name identifier.</summary>
+    private const ushort LegacyFamilyNameId = 1;
+
+    /// <summary>The preferred family name identifier.</summary>
+    private const ushort PreferredFamilyNameId = 16;
+
+    /// <summary>The weight-width-slope family name identifier.</summary>
+    private const ushort WwsFamilyNameId = 21;
+
+    /// <summary>The diagnostic for names outside the supported subset.</summary>
+    private const string AmbiguousFamilyName = "Only fonts with matching localized family names are currently supported.";
+
     /// <summary>Enumerates font families at an absolute location.</summary>
     /// <param name="location">An absolute font location.</param>
     /// <returns>The families found at the location.</returns>
@@ -204,22 +219,59 @@ public static class Fonts
         || string.Equals(extension, ".otf", StringComparison.OrdinalIgnoreCase)
         || string.Equals(extension, ".compositefont", StringComparison.OrdinalIgnoreCase);
 
-    /// <summary>Reads the supported unambiguous English family name.</summary>
+    /// <summary>Reads a supported unambiguous family name.</summary>
     /// <param name="face">The initialized font face.</param>
     /// <returns>The family name.</returns>
     private static string GetUnambiguousFamilyName(GlyphTypeface face)
     {
         var legacyNames = face.Win32FamilyNames;
         var familyNames = face.FamilyNames;
-        var english = CultureInfo.GetCultureInfo("en-US");
-        if (legacyNames.Count != 1 || familyNames?.Count != 1
-            || !legacyNames.TryGetValue(english, out var legacyName)
-            || !familyNames.TryGetValue(english, out var familyName)
+        if (familyNames is null || !TryGetUniformName(legacyNames, out var legacyName)
+            || !TryGetUniformName(familyNames, out var familyName)
             || !string.Equals(legacyName, familyName, StringComparison.Ordinal))
         {
-            throw new NotSupportedException("Only fonts with one matching English family name are currently supported.");
+            throw new NotSupportedException(AmbiguousFamilyName);
         }
 
+        ValidateRawFamilyNames(face, familyName);
         return familyName;
+    }
+
+    /// <summary>Rejects raw family records that cannot be proven to match the selected name.</summary>
+    /// <param name="face">The initialized font face.</param>
+    /// <param name="familyName">The selected family name.</param>
+    private static void ValidateRawFamilyNames(GlyphTypeface face, string familyName)
+    {
+        foreach (var record in face.ReadRawNames(NameCharacterBudget).Records)
+        {
+            if (record.NameId is LegacyFamilyNameId or PreferredFamilyNameId or WwsFamilyNameId
+                && (!record.HasValidLanguageReference || record.Text is null
+                    || !string.Equals(familyName, record.Text, StringComparison.Ordinal)))
+            {
+                throw new NotSupportedException(AmbiguousFamilyName);
+            }
+        }
+    }
+
+    /// <summary>Reads a name when all localized entries contain the same text.</summary>
+    /// <param name="names">The localized name dictionary.</param>
+    /// <param name="name">The common name, if found.</param>
+    /// <returns>Whether the dictionary contains a uniform name.</returns>
+    private static bool TryGetUniformName(IDictionary<CultureInfo, string> names, out string name)
+    {
+        name = null;
+        foreach (var candidate in names.Values)
+        {
+            if (name is null)
+            {
+                name = candidate;
+            }
+            else if (!string.Equals(name, candidate, StringComparison.Ordinal))
+            {
+                return false;
+            }
+        }
+
+        return name is not null;
     }
 }

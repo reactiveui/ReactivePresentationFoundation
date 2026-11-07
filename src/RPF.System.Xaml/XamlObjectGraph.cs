@@ -453,15 +453,7 @@ internal sealed class XamlObjectGraph
         }
 
         var arity = type.IsDictionary ? DictionaryAddArity : 1;
-        foreach (var method in clrType.GetMethods(BindingFlags.Instance | BindingFlags.Public))
-        {
-            if (method.Name == "Add" && method.GetParameters().Length == arity)
-            {
-                return true;
-            }
-        }
-
-        return false;
+        return RPF.XamlCollectionMethodRegistry.HasAddMethod(clrType, arity);
     }
 
     /// <summary>Describes an object or emits an identity reference to a previous object.</summary>

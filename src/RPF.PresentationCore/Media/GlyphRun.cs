@@ -8,6 +8,8 @@ using System.Windows.Media.Converters;
 
 namespace System.Windows.Media;
 
+#nullable disable annotations
+
 /// <summary>Represents a sequence of glyphs from a single font face.</summary>
 /// <remarks>Only basic initialization is currently implemented.</remarks>
 [SuppressMessage("Design", "RCS1225:Make class sealed", Justification = "WPF exposes GlyphRun as a nonsealed class.")]
@@ -20,13 +22,13 @@ public class GlyphRun : ISupportInitialize
     private const string GlyphIndicesParameter = "glyphIndices";
 
     /// <summary>The font face being initialized.</summary>
-    private GlyphTypeface? _typeface;
+    private GlyphTypeface _typeface;
 
     /// <summary>The glyph indices being initialized.</summary>
-    private IList<ushort>? _indices;
+    private IList<ushort> _indices;
 
     /// <summary>The glyph advance widths.</summary>
-    private IList<double>? _advances;
+    private IList<double> _advances;
 
     /// <summary>The rendering size.</summary>
     private double _renderingSize;

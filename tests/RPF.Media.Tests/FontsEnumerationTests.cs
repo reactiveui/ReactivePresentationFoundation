@@ -12,11 +12,26 @@ public sealed class FontsEnumerationTests
     /// <summary>The controlled family name, including characters escaped by WPF.</summary>
     private const string FamilyName = "Example,#%";
 
+    /// <summary>The controlled regular face name.</summary>
+    private const string RegularFaceName = "Regular";
+
     /// <summary>The OpenType legacy face name identifier.</summary>
     private const int LegacyFaceNameId = 2;
 
+    /// <summary>The OpenType preferred family name identifier.</summary>
+    private const int PreferredFamilyNameId = 16;
+
+    /// <summary>The OpenType weight-width-slope family name identifier.</summary>
+    private const int WwsFamilyNameId = 21;
+
     /// <summary>The French language identifier in the OpenType name table.</summary>
     private const int FrenchLanguageId = 0x040c;
+
+    /// <summary>The Macintosh platform identifier in the OpenType name table.</summary>
+    private const int MacintoshPlatformId = 1;
+
+    /// <summary>The Unicode platform's BMP encoding identifier.</summary>
+    private const int UnicodeBmpEncodingId = 3;
 
     /// <summary>Absolute file locations produce a read-only collection with an escaped family source.</summary>
     /// <returns>The asynchronous assertions.</returns>
@@ -200,13 +215,111 @@ public sealed class FontsEnumerationTests
         var bytes = ControlledTrueTypeFont.CreateFamilyNames(
             new(1, FamilyName),
             new(1, "Exemple", FrenchLanguageId),
-            new(LegacyFaceNameId, "Regular"));
+            new(LegacyFaceNameId, RegularFaceName));
         var fixture = new GlyphTypefaceContractTests.FontFixture(bytes);
         await Assert.That(() => Fonts.GetFontFamilies(fixture.Uri.AbsoluteUri)).ThrowsExactly<NotSupportedException>();
+    }
+
+    /// <summary>A single matching family name does not need to use an English locale.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task EnumeratesSingleNonEnglishFamilyName()
+    {
+        var bytes = ControlledTrueTypeFont.CreateFamilyNames(
+            new(1, "Famille", FrenchLanguageId),
+            new(LegacyFaceNameId, "Normal", FrenchLanguageId));
+        var fixture = new GlyphTypefaceContractTests.FontFixture(bytes);
+        var families = Fonts.GetFontFamilies(fixture.Uri.AbsoluteUri);
+        using var enumerator = families.GetEnumerator();
+        await Assert.That(enumerator.MoveNext()).IsTrue();
+        var location = fixture.Uri.GetComponents(UriComponents.AbsoluteUri, UriFormat.SafeUnescaped);
+        await Assert.That(enumerator.Current.Source).IsEqualTo($"{location}#Famille");
+        await Assert.That(Fonts.GetTypefaces(fixture.Uri.AbsoluteUri).Count).IsEqualTo(1);
+    }
+
+    /// <summary>Identical localized names produce the same family regardless of locale order.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task EnumeratesMatchingNamesAcrossLocales()
+    {
+        var bytes = ControlledTrueTypeFont.CreateFamilyNames(
+            new(1, FamilyName),
+            new(1, FamilyName, FrenchLanguageId),
+            new(LegacyFaceNameId, RegularFaceName));
+        var fixture = new GlyphTypefaceContractTests.FontFixture(bytes);
+        var families = Fonts.GetFontFamilies(fixture.Uri.AbsoluteUri);
+        await Assert.That(families.Count).IsEqualTo(1);
+        using var enumerator = families.GetEnumerator();
+        await Assert.That(enumerator.MoveNext()).IsTrue();
+        var location = fixture.Uri.GetComponents(UriComponents.AbsoluteUri, UriFormat.SafeUnescaped);
+        await Assert.That(enumerator.Current.Source).IsEqualTo($"{location}#Example,,%23%25");
+    }
+
+    /// <summary>Different preferred and legacy names remain outside the supported subset.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task RejectsDifferentPreferredName()
+    {
+        var bytes = ControlledTrueTypeFont.CreateFamilyNames(
+            new(1, FamilyName),
+            new(PreferredFamilyNameId, "Different"),
+            new(LegacyFaceNameId, RegularFaceName));
+        var fixture = new GlyphTypefaceContractTests.FontFixture(bytes);
+        await Assert.That(() => Fonts.GetFontFamilies(fixture.Uri.AbsoluteUri)).ThrowsExactly<NotSupportedException>();
+    }
+
+    /// <summary>Weight-width-slope family names must agree with the other family names.</summary>
+    /// <param name="wwsName">The weight-width-slope family name.</param>
+    /// <param name="supported">Whether the name is in the supported subset.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(FamilyName, true)]
+    [Arguments("Different", false)]
+    public async Task ChecksWwsFamilyName(string wwsName, bool supported)
+    {
+        var bytes = ControlledTrueTypeFont.CreateFamilyNames(
+            new(1, FamilyName),
+            new(WwsFamilyNameId, wwsName),
+            new(LegacyFaceNameId, RegularFaceName));
+        var fixture = new GlyphTypefaceContractTests.FontFixture(bytes);
+        if (supported)
+        {
+            await Assert.That(Fonts.GetFontFamilies(fixture.Uri.AbsoluteUri).Count).IsEqualTo(1);
+        }
+        else
+        {
+            await Assert.That(() => Fonts.GetFontFamilies(fixture.Uri.AbsoluteUri)).ThrowsExactly<NotSupportedException>();
+        }
+    }
+
+    /// <summary>Undecodable family records are not silently ignored during enumeration.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task RejectsUnsupportedFamilyNameRecord()
+    {
+        var bytes = ControlledTrueTypeFont.CreateFamilyNames(
+            new(1, FamilyName),
+            new(1, "Different", Language: 0, Platform: MacintoshPlatformId, Encoding: 0),
+            new(LegacyFaceNameId, RegularFaceName));
+        var fixture = new GlyphTypefaceContractTests.FontFixture(bytes);
+        await Assert.That(() => Fonts.GetFontFamilies(fixture.Uri.AbsoluteUri)).ThrowsExactly<NotSupportedException>();
+    }
+
+    /// <summary>Matching Unicode-platform records can accompany supported Windows names.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task AcceptsMatchingUnicodeFamilyNameRecord()
+    {
+        var bytes = ControlledTrueTypeFont.CreateFamilyNames(
+            new(1, FamilyName),
+            new(1, FamilyName, Language: 0, Platform: 0, Encoding: UnicodeBmpEncodingId),
+            new(LegacyFaceNameId, RegularFaceName));
+        var fixture = new GlyphTypefaceContractTests.FontFixture(bytes);
+        await Assert.That(Fonts.GetFontFamilies(fixture.Uri.AbsoluteUri).Count).IsEqualTo(1);
     }
 
     /// <summary>Creates a font with one unambiguous English family name.</summary>
     /// <returns>The controlled font fixture.</returns>
     private static GlyphTypefaceContractTests.FontFixture CreateFixture() =>
-        new(ControlledTrueTypeFont.CreateFamilyNames(new(1, FamilyName), new(LegacyFaceNameId, "Regular")));
+        new(ControlledTrueTypeFont.CreateFamilyNames(new(1, FamilyName), new(LegacyFaceNameId, RegularFaceName)));
 }

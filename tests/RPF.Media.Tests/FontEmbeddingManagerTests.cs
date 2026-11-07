@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.ComponentModel;
+using System.Reflection;
 using RPF.FontOracle;
 
 namespace RPF.Media.Tests;
@@ -62,6 +63,24 @@ public sealed class FontEmbeddingManagerTests
         await Assert.That(manager.GetUsedGlyphs(firstUri).Contains(1)).IsTrue();
         await Assert.That(manager.GetUsedGlyphs(firstUri).Contains(2)).IsFalse();
         await Assert.That(manager.GetUsedGlyphs(secondUri).Contains(2)).IsTrue();
+    }
+
+    /// <summary>The declared reference-type nullability remains oblivious as in WPF.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task DeclaredNullabilityMatchesWpfReference()
+    {
+        var context = new NullabilityInfoContext();
+        var type = typeof(FontEmbeddingManager);
+        var property = type.GetProperty(nameof(FontEmbeddingManager.GlyphTypefaceUris))!;
+        var propertyInfo = context.Create(property);
+        var record = type.GetMethod(nameof(FontEmbeddingManager.RecordUsage))!;
+        var lookup = type.GetMethod(nameof(FontEmbeddingManager.GetUsedGlyphs))!;
+        await Assert.That(propertyInfo.ReadState).IsEqualTo(NullabilityState.Unknown);
+        await Assert.That(propertyInfo.GenericTypeArguments[0].ReadState).IsEqualTo(NullabilityState.Unknown);
+        await Assert.That(context.Create(record.GetParameters()[0]).ReadState).IsEqualTo(NullabilityState.Unknown);
+        await Assert.That(context.Create(lookup.GetParameters()[0]).ReadState).IsEqualTo(NullabilityState.Unknown);
+        await Assert.That(context.Create(lookup.ReturnParameter).ReadState).IsEqualTo(NullabilityState.Unknown);
     }
 
     /// <summary>Creates an initialized run with one advance per glyph.</summary>

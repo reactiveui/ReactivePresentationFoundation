@@ -2,6 +2,9 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Reflection;
+using System.Runtime.CompilerServices;
+
 namespace RPF.Media.Tests;
 
 /// <summary>Checks construction of font family references with a base URI.</summary>
@@ -37,5 +40,25 @@ public sealed class FontFamilyBaseUriTests
         var invalidBase = await Assert.That(() => new FontFamily(relative, FamilyName)).ThrowsExactly<ArgumentException>();
         await Assert.That(invalidBase!.ParamName).IsEqualTo("baseUri");
         await Assert.That(new FontFamily(null, FamilyName).BaseUri).IsNull();
+    }
+
+    /// <summary>The implemented reference members retain WPF's declared metadata.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task DeclaredMetadataMatchesWpfReference()
+    {
+        var type = typeof(FontFamily);
+        var context = new NullabilityInfoContext();
+        var baseUri = type.GetProperty(nameof(FontFamily.BaseUri))!;
+        var source = type.GetProperty(nameof(FontFamily.Source))!;
+        var constructor = type.GetConstructor([typeof(Uri), typeof(string)])!;
+        var equals = type.GetMethod(nameof(Equals), [typeof(object)])!;
+        await Assert.That(context.Create(baseUri).ReadState).IsEqualTo(NullabilityState.Unknown);
+        await Assert.That(context.Create(source).ReadState).IsEqualTo(NullabilityState.Unknown);
+        await Assert.That(context.Create(constructor.GetParameters()[0]).ReadState).IsEqualTo(NullabilityState.Unknown);
+        await Assert.That(context.Create(constructor.GetParameters()[1]).ReadState).IsEqualTo(NullabilityState.Unknown);
+        await Assert.That(equals.GetParameters()[0].Name).IsEqualTo("o");
+        await Assert.That(baseUri.GetMethod!.GetCustomAttribute<CompilerGeneratedAttribute>()).IsNull();
+        await Assert.That(source.GetMethod!.GetCustomAttribute<CompilerGeneratedAttribute>()).IsNull();
     }
 }

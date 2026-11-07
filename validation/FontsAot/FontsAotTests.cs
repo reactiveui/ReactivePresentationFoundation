@@ -17,6 +17,9 @@ public sealed class FontsAotTests
     /// <summary>The rendering size used by the run.</summary>
     private const int RenderingSize = 10;
 
+    /// <summary>The French language identifier in the OpenType name table.</summary>
+    private const int FrenchLanguageId = 0x040c;
+
     /// <summary>Enumerates and records a controlled standalone font.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
@@ -53,6 +56,13 @@ public sealed class FontsAotTests
             var second = new FontFamily(baseUri, "./#AOT FAMILY");
             await Assert.That(first.Equals(second)).IsTrue();
             await Assert.That(first.GetHashCode()).IsEqualTo(second.GetHashCode());
+
+            var frenchPath = Path.Combine(directory, "french.ttf");
+            var frenchBytes = ControlledTrueTypeFont.CreateFamilyNames(
+                new(1, "Famille", FrenchLanguageId),
+                new(LegacyFaceNameId, "Normal", FrenchLanguageId));
+            await File.WriteAllBytesAsync(frenchPath, frenchBytes);
+            await Assert.That(Fonts.GetFontFamilies(new Uri(frenchPath).AbsoluteUri).Count).IsEqualTo(1);
         }
         finally
         {
