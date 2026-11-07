@@ -6,6 +6,7 @@
     <Compile Include="../../validation/GlyphTypefaceOracle/GlyphTypefaceContractTests.cs" Link="GlyphTypefaceContractTests.cs" />
     <Compile Include="../../validation/GlyphTypefaceOracle/GlyphTypefaceFragmentContractTests.cs" Link="GlyphTypefaceFragmentContractTests.cs" />
     <Compile Include="../../validation/GlyphTypefaceOracle/GlyphTypefaceCffContractTests.cs" Link="GlyphTypefaceCffContractTests.cs" />
+    <Compile Include="../../validation/GlyphTypefaceOracle/GlyphTypefaceCffFontMatrixContractTests.cs" Link="GlyphTypefaceCffFontMatrixContractTests.cs" />
     <Compile Include="../../validation/GlyphTypefaceOracle/GlyphTypefaceCffHighDesignUnitsContractTests.cs" Link="GlyphTypefaceCffHighDesignUnitsContractTests.cs" />
     <Compile Include="../../validation/GlyphTypefaceOracle/GlyphTypefaceCffCollectionContractTests.cs" Link="GlyphTypefaceCffCollectionContractTests.cs" />
     <Compile Include="../../validation/GlyphTypefaceOracle/GlyphTypefaceCffMalformedContractTests.cs" Link="GlyphTypefaceCffMalformedContractTests.cs" />

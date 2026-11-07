@@ -29,13 +29,30 @@ public sealed class GlyphTypefaceCffValidationTests
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     [Arguments("8C0C06")] // CharstringType 1.
-    [Arguments("8C8B8B8C8B8B0C07")] // Nonreciprocal FontMatrix.
+    [Arguments("8C8B8B8C8B8B0C07")] // Out-of-range FontMatrix scale.
     public async Task UnsupportedTopDictionaryStillFailsInHighDesignUnitsFallback(string hex)
     {
         const int unitsPerEm = 13_108;
         var face = GlyphTypefaceCffContractTests.CreateFace(CreateCff(
             GlyphTypefaceCffContractTests.MixedOutline(),
             topDictionary: Convert.FromHexString(hex),
+            unitsPerEm: unitsPerEm));
+
+        await Assert.That(face.GlyphCount).IsEqualTo(GlyphCount);
+        await Assert.That(() => face.AdvanceWidths[FaultyGlyph]).ThrowsExactly<NotSupportedException>();
+        await Assert.That(() => face.GetGlyphOutline(FaultyGlyph, unitsPerEm, 0)).ThrowsExactly<NotSupportedException>();
+    }
+
+    /// <summary>Rejects a supported nonidentity matrix scale above the design-unit limit.</summary>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public async Task UniformFontMatrixFailsAboveSupportedDesignUnits()
+    {
+        const int unitsPerEm = 13_108;
+        const double diagonal = .5 / unitsPerEm;
+        var face = GlyphTypefaceCffContractTests.CreateFace(CreateCff(
+            GlyphTypefaceCffContractTests.MixedOutline(),
+            topDictionary: CffFontMatrix(diagonal, diagonal),
             unitsPerEm: unitsPerEm));
 
         await Assert.That(face.GlyphCount).IsEqualTo(GlyphCount);
@@ -57,20 +74,23 @@ public sealed class GlyphTypefaceCffValidationTests
         await Assert.That(() => face.GetGlyphOutline(FaultyGlyph, size, 0)).ThrowsExactly<NotSupportedException>();
     }
 
-    /// <summary>Rejects matrices with a diagonal operand that differs from the reciprocal of the design scale.</summary>
-    /// <param name="differentX">Whether the horizontal scale differs from the reciprocal.</param>
-    /// <param name="differentY">Whether the vertical scale differs from the reciprocal.</param>
+    /// <summary>Rejects matrices with a diagonal operand that differs from a supported uniform scale.</summary>
+    /// <param name="factor">The supported factor used to derive the diagonal operands.</param>
+    /// <param name="differentX">Whether the horizontal operand differs from the supported scale.</param>
+    /// <param name="differentY">Whether the vertical operand differs from the supported scale.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    [Arguments(false, true)]
-    [Arguments(true, false)]
-    [Arguments(true, true)]
-    public async Task NearReciprocalFontMatrixFailsAtFirstCffUse(bool differentX, bool differentY)
+    [Arguments(1, false, true)]
+    [Arguments(1, true, false)]
+    [Arguments(1, true, true)]
+    [Arguments(.75, false, true)]
+    [Arguments(.75, true, true)]
+    public async Task NearSupportedFontMatrixFailsAtFirstCffUse(double factor, bool differentX, bool differentY)
     {
         const int unitsPerEm = 777;
-        const double reciprocal = 1D / unitsPerEm;
-        var nearby = Math.BitIncrement(reciprocal);
-        var topDictionary = CffFontMatrix(differentX ? nearby : reciprocal, differentY ? nearby : reciprocal);
+        var diagonal = factor / unitsPerEm;
+        var nearby = Math.BitIncrement(diagonal);
+        var topDictionary = CffFontMatrix(differentX ? nearby : diagonal, differentY ? nearby : diagonal);
         var face = GlyphTypefaceCffContractTests.CreateFace(CreateCff(
             GlyphTypefaceCffContractTests.MixedOutline(),
             topDictionary: topDictionary,
@@ -79,6 +99,32 @@ public sealed class GlyphTypefaceCffValidationTests
         await Assert.That(face.GlyphCount).IsEqualTo(GlyphCount);
         await Assert.That(() => face.AdvanceWidths[FaultyGlyph]).ThrowsExactly<NotSupportedException>();
         await Assert.That(() => face.GetGlyphOutline(FaultyGlyph, unitsPerEm, 0)).ThrowsExactly<NotSupportedException>();
+    }
+
+    /// <summary>Leaves other glyphs usable when a transformed point or selected width exceeds the supported range.</summary>
+    /// <param name="factor">The uniform matrix's multiplier of the reciprocal design units.</param>
+    /// <param name="width">The explicit width operand.</param>
+    /// <param name="nominalWidth">The Private DICT width added to the explicit operand.</param>
+    /// <param name="startX">The starting horizontal coordinate of the glyph outline.</param>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    [Arguments(4, 300, 0, 8192)] // Transformed point reaches 32768.
+    [Arguments(4, 8192, 0, 0)] // Transformed width reaches 32768.
+    [Arguments(.5, 20_000, 20_000, 0)] // Resolved width overflows before the matrix is applied.
+    public async Task UniformFontMatrixRejectsOutOfRangeGlyphDataLocally(double factor, double width, double nominalWidth, double startX)
+    {
+        const byte nominalWidthX = 21;
+        const byte move = 21;
+        var diagonal = factor / UnitsPerEm;
+        var lineAndEnd = Convert.FromHexString("EFBD050E"); // Draw a line by (100, 50).
+        var face = GlyphTypefaceCffContractTests.CreateFace(CreateCff(
+            [.. CffFixed(width), .. CffFixed(startX), .. CffFixed(0), move, .. lineAndEnd],
+            [.. CffReal(nominalWidth), nominalWidthX],
+            topDictionary: CffFontMatrix(diagonal, diagonal)));
+
+        await Assert.That(() => face.AdvanceWidths[FaultyGlyph]).ThrowsExactly<NotSupportedException>();
+        await Assert.That(() => face.GetGlyphOutline(FaultyGlyph, UnitsPerEm, 0)).ThrowsExactly<NotSupportedException>();
+        await Assert.That(face.LeftSideBearings[ControlGlyph]).IsEqualTo(ControlBearing * factor);
     }
 
     /// <summary>An unsupported glyph program has a distinct failure from malformed data.</summary>
@@ -475,7 +521,7 @@ public sealed class GlyphTypefaceCffValidationTests
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     [Arguments("8B8B8B0C1E")] // CID-keyed ROS.
-    [Arguments("8C8B8B8C8B8B0C07")] // Nondefault FontMatrix.
+    [Arguments("8C8B8B8C8B8B0C07")] // Out-of-range FontMatrix scale.
     public async Task UnsupportedTopDictionaryFailsAtFirstCffUse(string hex)
     {
         const int endChar = 14;

@@ -124,7 +124,7 @@ public sealed class GlyphTypefaceCollectionValidationTests
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     [Arguments("8B8B8B0C1E")] // CID-keyed ROS.
-    [Arguments("8C8B8B8C8B8B0C07")] // Nondefault FontMatrix.
+    [Arguments("8C8B8B8C8B8B0C07")] // Out-of-range FontMatrix scale.
     public async Task CollectionRejectsUnsupportedProfileAtFirstCffUse(string hex)
     {
         const ushort glyphIndex = 2;

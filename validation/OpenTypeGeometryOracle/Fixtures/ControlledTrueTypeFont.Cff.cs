@@ -87,7 +87,7 @@ internal static partial class ControlledTrueTypeFont
         const byte zero = 139;
         const byte escapedOperator = 12;
         const byte fontMatrixOperator = 7;
-        return [.. CffPositiveReal(horizontalScale), zero, zero, .. CffPositiveReal(verticalScale), zero, zero, escapedOperator, fontMatrixOperator];
+        return [.. CffReal(horizontalScale), zero, zero, .. CffReal(verticalScale), zero, zero, escapedOperator, fontMatrixOperator];
     }
 
     /// <summary>Encodes an exact Type 2 signed 16.16 number.</summary>
@@ -101,13 +101,17 @@ internal static partial class ControlledTrueTypeFont
         return result;
     }
 
-    /// <summary>Encodes a positive DICT real with its shortest round-trip decimal.</summary>
-    /// <param name="value">The positive real scale.</param>
+    /// <summary>Encodes a DICT real with its shortest round-trip decimal.</summary>
+    /// <param name="value">The real DICT operand.</param>
     /// <returns>The encoded DICT operand.</returns>
-    private static byte[] CffPositiveReal(double value)
+    internal static byte[] CffReal(double value)
     {
         const int nibblesPerByte = 2;
-        var digits = value.ToString("R", CultureInfo.InvariantCulture).Replace("E-", "C", StringComparison.Ordinal).Replace('.', 'A');
+        var digits = value.ToString("R", CultureInfo.InvariantCulture)
+            .Replace("E-", "C", StringComparison.Ordinal)
+            .Replace("E+", "B", StringComparison.Ordinal)
+            .Replace('-', 'E')
+            .Replace('.', 'A');
         var terminator = digits.Length % nibblesPerByte == 0 ? "FF" : "F";
         return Convert.FromHexString($"1E{digits}{terminator}");
     }

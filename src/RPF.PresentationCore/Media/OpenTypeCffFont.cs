@@ -51,6 +51,9 @@ internal sealed partial class OpenTypeCffFont
     /// <summary>The units per em from the OpenType head table.</summary>
     private readonly ushort _unitsPerEm;
 
+    /// <summary>The uniform scale from charstring coordinates to design units.</summary>
+    private readonly double _designScale;
+
     /// <summary>The glyph width used when the charstring omits an explicit width.</summary>
     private readonly double _defaultWidth;
 
@@ -66,14 +69,16 @@ internal sealed partial class OpenTypeCffFont
     /// <param name="globalSubroutines">The indexed global subroutines.</param>
     /// <param name="localSubroutines">The indexed local subroutines.</param>
     /// <param name="unitsPerEm">The units per em from the OpenType head table.</param>
+    /// <param name="designScale">The uniform scale from charstring coordinates to design units.</param>
     /// <param name="privateDict">The parsed Private DICT settings.</param>
-    private OpenTypeCffFont(ReadOnlyMemory<byte> data, Index charStrings, Index globalSubroutines, Index localSubroutines, ushort unitsPerEm, in PrivateDictionary privateDict)
+    private OpenTypeCffFont(ReadOnlyMemory<byte> data, Index charStrings, Index globalSubroutines, Index localSubroutines, ushort unitsPerEm, double designScale, in PrivateDictionary privateDict)
     {
         _data = data;
         _charStrings = charStrings;
         _globalSubroutines = globalSubroutines;
         _localSubroutines = localSubroutines;
         _unitsPerEm = unitsPerEm;
+        _designScale = designScale;
         _defaultWidth = privateDict.DefaultWidth;
         _nominalWidth = privateDict.NominalWidth;
         _initialRandomSeed = privateDict.InitialRandomSeed;
@@ -182,6 +187,21 @@ internal sealed partial class OpenTypeCffFont
         FontName = 0x0C26,
     }
 
+    /// <summary>Gets the verified nonidentity scales from charstring coordinates to design units.</summary>
+    private static ReadOnlySpan<double> SupportedCustomDesignScales
+    {
+        get
+        {
+            const double quarterScale = 0.25;
+            const double halfScale = 0.5;
+            const double threeQuarterScale = 0.75;
+            const double oneAndHalfScale = 1.5;
+            const double doubleScale = 2;
+            const double quadrupleScale = 4;
+            return [quarterScale, halfScale, threeQuarterScale, oneAndHalfScale, doubleScale, quadrupleScale];
+        }
+    }
+
     /// <summary>Gets whether the native scaler falls back to table metrics and empty glyph outlines.</summary>
     private bool UsesGlyphFallback => _unitsPerEm > MaximumOutlineUnitsPerEm;
 
@@ -231,7 +251,7 @@ internal sealed partial class OpenTypeCffFont
         Require(charStrings.Count == metrics.GlyphCount, "CFF CharStrings count differs from maxp.");
         if (top.PrivateOffset == 0)
         {
-            return new(data, charStrings, globalSubroutines, default, metrics.UnitsPerEm, default);
+            return new(data, charStrings, globalSubroutines, default, metrics.UnitsPerEm, top.DesignScale, default);
         }
 
         Require(!Overlaps(top.PrivateOffset, top.PrivateLength, top.CharStringsOffset, charStringsOffset), "CFF Private DICT overlaps CharStrings.");
@@ -246,7 +266,7 @@ internal sealed partial class OpenTypeCffFont
             Require(!Overlaps(localOffset, localEnd - localOffset, top.CharStringsOffset, charStringsOffset), "CFF local subroutines overlap CharStrings.");
         }
 
-        return new(data, charStrings, globalSubroutines, localSubroutines, metrics.UnitsPerEm, privateDict);
+        return new(data, charStrings, globalSubroutines, localSubroutines, metrics.UnitsPerEm, top.DesignScale, privateDict);
     }
 
     /// <summary>Checks the CFF version and returns the start of the Name INDEX.</summary>
@@ -274,8 +294,8 @@ internal sealed partial class OpenTypeCffFont
     /// <param name="dataStart">The first byte following the required initial INDEX structures.</param>
     /// <param name="dataLength">The CFF table length.</param>
     /// <param name="unitsPerEm">The units per em from the OpenType head table.</param>
-    /// <returns>Offsets and lengths from the Top DICT.</returns>
-    private static (int CharStringsOffset, int PrivateOffset, int PrivateLength) ReadTopDict(ReadOnlySpan<byte> data, int dataStart, int dataLength, ushort unitsPerEm)
+    /// <returns>Offsets, lengths and the effective scale from the Top DICT.</returns>
+    private static (int CharStringsOffset, int PrivateOffset, int PrivateLength, double DesignScale) ReadTopDict(ReadOnlySpan<byte> data, int dataStart, int dataLength, ushort unitsPerEm)
     {
         const int privateOperands = 2;
         Span<double> operands = stackalloc double[MaximumOperands];
@@ -283,6 +303,7 @@ internal sealed partial class OpenTypeCffFont
         var charStringsOffset = 0;
         var privateOffset = 0;
         var privateLength = 0;
+        var designScale = 1D;
         while (reader.TryRead(operands, out var operation, out var count))
         {
             var values = operands[..count];
@@ -301,11 +322,17 @@ internal sealed partial class OpenTypeCffFont
                 continue;
             }
 
-            ValidateTopEntry(operation, values, dataStart, dataLength, unitsPerEm);
+            if (operation == DictOperator.FontMatrix)
+            {
+                designScale = ReadFontMatrixScale(values, unitsPerEm);
+                continue;
+            }
+
+            ValidateTopEntry(operation, values, dataStart, dataLength);
         }
 
         Require(charStringsOffset != 0, "Missing CFF CharStrings offset.");
-        return (charStringsOffset, privateOffset, privateLength);
+        return (charStringsOffset, privateOffset, privateLength, designScale);
     }
 
     /// <summary>Validates the remaining geometry profile and metadata entries.</summary>
@@ -313,12 +340,17 @@ internal sealed partial class OpenTypeCffFont
     /// <param name="values">The decoded operands.</param>
     /// <param name="dataStart">The start of data after the required initial indexes.</param>
     /// <param name="dataLength">The CFF table length.</param>
-    /// <param name="unitsPerEm">The units per em from the OpenType head table.</param>
-    private static void ValidateTopEntry(DictOperator operation, ReadOnlySpan<double> values, int dataStart, int dataLength, ushort unitsPerEm)
+    private static void ValidateTopEntry(DictOperator operation, ReadOnlySpan<double> values, int dataStart, int dataLength)
     {
-        if (operation is DictOperator.CharstringType or DictOperator.FontMatrix)
+        if (operation == DictOperator.CharstringType)
         {
-            ValidateGeometryProfile(operation, values, unitsPerEm);
+            const double type2 = 2;
+            Require(values.Length == 1, "Invalid CFF CharstringType entry.");
+            if (!values.SequenceEqual([type2]))
+            {
+                throw new NotSupportedException("Only Type 2 CFF charstrings are supported.");
+            }
+
             return;
         }
 
@@ -338,33 +370,33 @@ internal sealed partial class OpenTypeCffFont
         ValidateTopMetadata(operation, values.Length);
     }
 
-    /// <summary>Checks the two Top DICT entries that control outline interpretation.</summary>
-    /// <param name="operation">The charstring type or font matrix operator.</param>
+    /// <summary>Reads a verified uniform FontMatrix scale.</summary>
     /// <param name="values">The decoded operands.</param>
     /// <param name="unitsPerEm">The units per em from the OpenType head table.</param>
-    private static void ValidateGeometryProfile(DictOperator operation, ReadOnlySpan<double> values, ushort unitsPerEm)
+    /// <returns>The uniform scale from charstring coordinates to design units.</returns>
+    private static double ReadFontMatrixScale(ReadOnlySpan<double> values, ushort unitsPerEm)
     {
-        if (operation == DictOperator.CharstringType)
-        {
-            const double type2 = 2;
-            Require(values.Length == 1, "Invalid CFF CharstringType entry.");
-            if (!values.SequenceEqual([type2]))
-            {
-                throw new NotSupportedException("Only Type 2 CFF charstrings are supported.");
-            }
-
-            return;
-        }
-
         const int matrixOperands = 6;
-        var designScale = 1D / unitsPerEm;
         Require(values.Length == matrixOperands, "Invalid CFF FontMatrix entry.");
-        if (values.SequenceEqual([designScale, 0, 0, designScale, 0, 0]))
+        var reciprocal = 1D / unitsPerEm;
+        if (values.SequenceEqual([reciprocal, 0, 0, reciprocal, 0, 0]))
         {
-            return;
+            return 1;
         }
 
-        throw new NotSupportedException("Custom CFF font matrices are unsupported.");
+        if (unitsPerEm <= MaximumOutlineUnitsPerEm)
+        {
+            foreach (var scale in SupportedCustomDesignScales)
+            {
+                var diagonal = scale / unitsPerEm;
+                if (values.SequenceEqual([diagonal, 0, 0, diagonal, 0, 0]))
+                {
+                    return scale;
+                }
+            }
+        }
+
+        throw new NotSupportedException("The CFF font matrix is outside the supported uniform scale profile.");
     }
 
     /// <summary>Checks optional mapping offsets, which do not affect OpenType glyph IDs.</summary>

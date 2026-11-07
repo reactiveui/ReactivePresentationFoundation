@@ -383,8 +383,9 @@ internal sealed partial class OpenTypeCffFont
         /// <returns>The design metrics, with zero bounds for a glyph without segments.</returns>
         internal GlyphMetrics GetMetrics()
         {
-            var advance = Math.Floor(_advance + HalfUnit);
-            if (advance < 0 || _advance > MaximumFixedWidth)
+            var width = GetDesignWidth();
+            var advance = Math.Floor(width + HalfUnit);
+            if (advance < 0 || width > MaximumFixedWidth)
             {
                 throw new NotSupportedException("The CFF glyph width is outside the supported design-unit range.");
             }
@@ -478,6 +479,24 @@ internal sealed partial class OpenTypeCffFont
             }
 
             return new(x, y);
+        }
+
+        /// <summary>Transforms the resolved width before rounding it to design units.</summary>
+        /// <returns>The signed 16.16 advance in design units.</returns>
+        private double GetDesignWidth()
+        {
+            if (font._designScale is 1)
+            {
+                return _advance;
+            }
+
+            var width = TransformDesignValue(_advance);
+            if (_advance is < short.MinValue or > MaximumFixedWidth || width is < short.MinValue or > MaximumFixedWidth)
+            {
+                throw new NotSupportedException("A CFF glyph width exceeds the supported FontMatrix fixed-point range.");
+            }
+
+            return width;
         }
 
         /// <summary>Checks Type 2 program data before using it.</summary>
@@ -1106,8 +1125,8 @@ internal sealed partial class OpenTypeCffFont
         {
             BeginSegment();
             _current = Offset(_current, dx, dy);
-            Include(_current);
-            context?.LineTo(Scale(_current), true, false);
+            var endpoint = Include(_current);
+            context?.LineTo(Scale(endpoint), true, false);
         }
 
         /// <summary>Emits one cubic and includes its controls and endpoint in the envelope.</summary>
@@ -1123,10 +1142,10 @@ internal sealed partial class OpenTypeCffFont
             var first = Offset(_current, dx1, dy1);
             var second = Offset(first, dx2, dy2);
             _current = Offset(second, dx3, dy3);
-            Include(first);
-            Include(second);
-            Include(_current);
-            context?.BezierTo(Scale(first), Scale(second), Scale(_current), true, false);
+            var firstControl = Include(first);
+            var secondControl = Include(second);
+            var endpoint = Include(_current);
+            context?.BezierTo(Scale(firstControl), Scale(secondControl), Scale(endpoint), true, false);
         }
 
         /// <summary>Counts a segment and opens the figure only when it contains a drawing command.</summary>
@@ -1141,20 +1160,40 @@ internal sealed partial class OpenTypeCffFont
                 return;
             }
 
-            Include(_current);
-            context?.BeginFigure(Scale(_current), true, true);
+            var start = Include(_current);
+            context?.BeginFigure(Scale(start), true, true);
             _startedContour = true;
         }
 
-        /// <summary>Accumulates a point in the unhinted control envelope.</summary>
-        /// <param name="point">The validated design-space point.</param>
-        private void Include(Point point)
+        /// <summary>Transforms an emitted point and includes it in the unhinted control envelope.</summary>
+        /// <param name="point">The absolute charstring point.</param>
+        /// <returns>The transformed point shared by geometry and metrics.</returns>
+        private Point Include(Point point)
         {
+            if (font._designScale is not 1)
+            {
+                var x = TransformDesignValue(point.X);
+                var y = TransformDesignValue(point.Y);
+                if (x is < short.MinValue or > short.MaxValue || y is < short.MinValue or > short.MaxValue)
+                {
+                    throw new NotSupportedException("A CFF glyph coordinate exceeds the supported FontMatrix design-unit range.");
+                }
+
+                point = new(x, y);
+            }
+
             _minimumX = Math.Min(_minimumX, point.X);
             _minimumY = Math.Min(_minimumY, point.Y);
             _maximumX = Math.Max(_maximumX, point.X);
             _maximumY = Math.Max(_maximumY, point.Y);
+            return point;
         }
+
+        /// <summary>Applies the uniform matrix and rounds to signed 16.16 precision.</summary>
+        /// <param name="value">The untransformed coordinate or advance.</param>
+        /// <returns>The transformed design-space value.</returns>
+        private double TransformDesignValue(double value) =>
+            Math.Round(value * FractionScale * font._designScale, MidpointRounding.AwayFromZero) / FractionScale;
 
         /// <summary>Applies the rendering scale and inverts the baseline y axis.</summary>
         /// <param name="point">The design-space point.</param>
