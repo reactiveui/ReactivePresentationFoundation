@@ -41,6 +41,31 @@ public sealed class FrameworkElementFactoryTests
         .GetMethod("CreateInstance", BindingFlags.Instance | BindingFlags.NonPublic)!
         .CreateDelegate<Func<FrameworkElementFactory, INameScope?, Action<DependencyObject>?, DependencyObject?>>();
 
+    /// <summary>Grid definitions and visual children attach to their respective collections on each load.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task GridFactoryAttachesDefinitionsAndChildren()
+    {
+        var root = new FrameworkElementFactory(typeof(Grid));
+        root.AppendChild(new(typeof(ColumnDefinition)));
+        root.AppendChild(new(typeof(RowDefinition)));
+        root.AppendChild(new(typeof(Border)));
+        var template = new ControlTemplate { VisualTree = root };
+        template.Seal();
+
+        var first = (Grid)template.LoadContent();
+        var second = (Grid)template.LoadContent();
+        await Assert.That(first.ColumnDefinitions.Count).IsEqualTo(1);
+        await Assert.That(first.RowDefinitions.Count).IsEqualTo(1);
+        await Assert.That(first.Children.Count).IsEqualTo(1);
+        await Assert.That(first.Children[0]).IsTypeOf<Border>();
+        await Assert.That(second.ColumnDefinitions.Count).IsEqualTo(1);
+        await Assert.That(second.RowDefinitions.Count).IsEqualTo(1);
+        await Assert.That(second.Children.Count).IsEqualTo(1);
+        await Assert.That(ReferenceEquals(first.ColumnDefinitions[0], second.ColumnDefinitions[0])).IsFalse();
+        await Assert.That(ReferenceEquals(first.RowDefinitions[0], second.RowDefinitions[0])).IsFalse();
+    }
+
     /// <summary>Factories retain child order and apply only canonical parent and text admission.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]

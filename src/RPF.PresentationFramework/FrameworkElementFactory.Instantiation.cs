@@ -32,6 +32,11 @@ public partial class FrameworkElementFactory
     /// <param name="isText">Whether the factory represents a text node.</param>
     private static void AddContent(DependencyObject parent, object value, bool isText)
     {
+        if (!isText && parent is Grid grid && TryAddGridDefinition(grid, value))
+        {
+            return;
+        }
+
         if (parent is IAddChild receiver)
         {
             if (isText)
@@ -63,6 +68,27 @@ public partial class FrameworkElementFactory
         {
             member.Invoker.SetValue(parent, value);
         }
+    }
+
+    /// <summary>Attaches legacy direct grid definition children to their collections.</summary>
+    /// <param name="grid">The parent grid.</param>
+    /// <param name="value">The child object.</param>
+    /// <returns>Whether the child was a grid definition.</returns>
+    private static bool TryAddGridDefinition(Grid grid, object value)
+    {
+        if (value is ColumnDefinition column)
+        {
+            grid.ColumnDefinitions.Add(column);
+            return true;
+        }
+
+        if (value is not RowDefinition row)
+        {
+            return false;
+        }
+
+        grid.RowDefinitions.Add(row);
+        return true;
     }
 
     /// <summary>Constructs one element with property values, event handlers, names, and actual children.</summary>
