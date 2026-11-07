@@ -8,7 +8,6 @@ using System.Runtime.ExceptionServices;
 using System.Runtime.InteropServices;
 using System.Security;
 using System.Windows;
-using System.Windows.Threading;
 using RPF.Platform;
 using RPF.Presentation;
 
@@ -1103,7 +1102,7 @@ internal sealed partial class GtkFileDialog : IDisposable
 
     /// <summary>Checks whether the chooser has closed or its dispatcher is shutting down.</summary>
     /// <returns>Whether shortcut work must stop.</returns>
-    private bool FolderPlacesClosed() => IsCancelled || _dialog == 0 || Dispatcher.CurrentDispatcher.HasShutdownStarted;
+    private bool FolderPlacesClosed() => IsCancelled || _dialog == 0 || PresentationRuntime.IsDispatcherStopping;
 
     /// <summary>Waits for custom shortcut preflight before owner-thread GTK installation.</summary>
     /// <returns>Whether every shortcut is installed and the chooser remains available.</returns>

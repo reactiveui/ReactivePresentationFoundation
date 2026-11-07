@@ -26,6 +26,9 @@ public sealed partial class FileDialogNativeTests
     /// <summary>The enumerator disposal marker.</summary>
     private const string ShutdownDispose = "dispose";
 
+    /// <summary>The dispatcher starting-handler scenario.</summary>
+    private const string ShutdownStarting = "starting";
+
     /// <summary>The collection callback that starts dispatcher shutdown.</summary>
     private enum ShutdownStage
     {
@@ -40,6 +43,9 @@ public sealed partial class FileDialogNativeTests
 
         /// <summary>The current-value callback.</summary>
         Current,
+
+        /// <summary>A chooser opened from a dispatcher starting handler.</summary>
+        Starting,
     }
 
     /// <summary>Checks that dispatcher shutdown stops later collection callbacks.</summary>
@@ -51,18 +57,44 @@ public sealed partial class FileDialogNativeTests
             ShutdownEnumerator => ShutdownStage.Enumerator,
             ShutdownMove => ShutdownStage.Move,
             ShutdownCurrent => ShutdownStage.Current,
+            ShutdownStarting => ShutdownStage.Starting,
             _ => ShutdownStage.Count,
         };
         var places = new ShutdownPlaces(stage);
         var model = new OpenFolderDialog { CustomPlaces = places, AddToRecent = false };
         using var backend = (IDisposable)Activator.CreateInstance(Backend, BindingFlags.Instance | BindingFlags.NonPublic, null, [model, null], null)!;
-        var accepted = (bool)InvokeBackend(backend, "Show")!;
+        bool accepted;
+        Exception? observed = null;
+        if (stage == ShutdownStage.Starting)
+        {
+            accepted = false;
+            var dispatcher = Dispatcher.CurrentDispatcher;
+            dispatcher.ShutdownStarted += (_, _) =>
+            {
+                try
+                {
+                    accepted = (bool)InvokeBackend(backend, "Show")!;
+                }
+                catch (Exception exception)
+                {
+                    observed = exception;
+                }
+            };
+            dispatcher.InvokeShutdown();
+        }
+        else
+        {
+            accepted = (bool)InvokeBackend(backend, "Show")!;
+        }
+
         await Assert.That(accepted).IsFalse();
+        await Assert.That(observed).IsNull();
         var expected = stage switch
         {
             ShutdownStage.Enumerator => new[] { ShutdownCount, ShutdownEnumerator, ShutdownDispose },
             ShutdownStage.Move => [ShutdownCount, ShutdownEnumerator, ShutdownMove, ShutdownDispose],
             ShutdownStage.Current => [ShutdownCount, ShutdownEnumerator, ShutdownMove, ShutdownCurrent, ShutdownDispose],
+            ShutdownStage.Starting => [],
             _ => [ShutdownCount],
         };
         await Assert.That(places.Events.SequenceEqual(expected)).IsTrue();
