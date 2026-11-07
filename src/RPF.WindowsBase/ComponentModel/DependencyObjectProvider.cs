@@ -43,7 +43,23 @@ internal sealed partial class DependencyObjectProvider : TypeDescriptionProvider
     /// <summary>Initializes a new instance of the <see cref="DependencyObjectProvider"/> class.</summary>
     /// <param name="parent">The preceding provider.</param>
     private DependencyObjectProvider(TypeDescriptionProvider parent)
-        : base(parent) => _parent = parent;
+        : base(parent)
+    {
+        _parent = parent;
+        if (!StrictRegistrationRequested)
+        {
+            return;
+        }
+
+        // TypeDescriptor installs an attributed provider and refreshes its type before forwarding registration.
+        // Register through the captured parent first so that strict-mode refresh can see the base type.
+        parent.RegisterType<DependencyObject>();
+    }
+
+    /// <summary>Gets whether the component-model registration requirement is enabled at startup.</summary>
+    [FeatureSwitchDefinition("System.ComponentModel.TypeDescriptor.RequireRegisteredTypes")]
+    private static bool StrictRegistrationRequested =>
+        AppContext.TryGetSwitch("System.ComponentModel.TypeDescriptor.RequireRegisteredTypes", out var enabled) && enabled;
 
     /// <inheritdoc/>
     public override void RegisterType<[DynamicallyAccessedMembers(RegisteredMemberTypes)] T>() => _parent.RegisterType<T>();

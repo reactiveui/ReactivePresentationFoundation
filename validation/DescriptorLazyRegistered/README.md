@@ -20,7 +20,15 @@ concurrently, or during application callbacks; replacing the factory affects wra
 Existing resolved wrappers retain their descriptors. The ordinary WPF-compatible path uses
 `TypeDescriptor.CreateProperty` instead.
 
-The fixture uses managed execution with .NET's separate `System.ComponentModel.TypeDescriptor.RequireRegisteredTypes`
-switch left disabled. On the tested .NET 10 host, enabling that switch caused `DependencyObject` provider initialization
-to fail before the fixture could register the type. This fixture does not establish end-to-end Native AOT support.
-Its registered-only tests passed on Windows and Fedora Linux using managed execution; native macOS remains unverified.
+The managed fixture can also enable .NET's separate strict component-model switch at process startup:
+
+```sh
+dotnet test validation/DescriptorLazyRegistered/DescriptorLazyRegistered.csproj -c Release -p:RPFStrictTypeDescriptor=true
+dotnet test validation/DescriptorLazyRegistered/DescriptorLazyRegistered.csproj -c Release -p:RPFStrictTypeDescriptor=true -p:RPFStrictProviderProbe=true -- --treenode-filter '/*/*/StrictRegistrationTests/BootstrapUsesExistingProvider'
+```
+
+The second command runs in a fresh process because the attributed provider is initialized only once. In strict mode,
+RPF registers `DependencyObject` through the existing parent provider before .NET refreshes the attributed provider.
+Set the switch before `TypeDescriptor` is first used; .NET caches its value. A custom parent provider must forward
+registration for the bootstrap to succeed. These tests do not establish end-to-end Native AOT support. The managed
+tests passed on Windows and Fedora Linux; native macOS remains unverified.

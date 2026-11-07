@@ -309,8 +309,10 @@ disabled, applications must call `RuntimeTypeRegistry.RegisterDirectPropertyDesc
 factory)` with a factory for an appropriate CLR descriptor. Factories may run repeatedly or concurrently, and replacing
 one affects later unresolved wrappers. Normal mode uses WPF's reflection-based fallback. Special-method discovery and
 the full descriptor pipeline remain incomplete under Native AOT. With .NET's separate
-`System.ComponentModel.TypeDescriptor.RequireRegisteredTypes` switch enabled, the tested `DependencyObject` provider
-initialization failed while registering the type; this configuration is not supported by the focused fixture.
+`System.ComponentModel.TypeDescriptor.RequireRegisteredTypes` switch enabled at startup, the provider registers
+`DependencyObject` through its existing parent before .NET's provider refresh. Focused managed tests cover the derived
+registration and a forwarding parent provider on Windows and Linux. Custom parents must forward registration; registered
+extended descriptors and full strict-mode Native AOT behavior remain incomplete or unverified.
 
 Dependency-property registration accepts nonempty whitespace names and validates the name, owner type and property type in WPF's order. WPF 10.0.13 and RPF tests cover all four registration families, including null and empty names and simultaneous null type arguments.
 
