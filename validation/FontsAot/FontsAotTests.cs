@@ -97,8 +97,11 @@ public sealed class FontsAotTests
             await Assert.That(new FontFamily(string.Empty).Equals(anonymous)).IsTrue();
             anonymous.FamilyMaps.Add(new FontFamilyMap { Target = "Arial" });
             await Assert.That(anonymous.FamilyMaps.Count).IsEqualTo(1);
-            anonymous.FamilyTypefaces.Add(new());
+            const double compositeHeight = 0.6;
+            anonymous.FamilyTypefaces.Add(new() { CapsHeight = compositeHeight });
             await Assert.That(anonymous.GetTypefaces().Count).IsEqualTo(1);
+            var compositeTypeface = new Typeface(anonymous, FontStyles.Normal, FontWeights.Normal, FontStretches.Normal);
+            await Assert.That(compositeTypeface.CapsHeight).IsEqualTo(compositeHeight);
             await Assert.That(familyEnumerator.Current.GetTypefaces().Count).IsEqualTo(1);
             const double baseline = 0.75;
             const double lineSpacing = 1.5;

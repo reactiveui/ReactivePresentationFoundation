@@ -191,6 +191,14 @@ public class FontFamily
         return false;
     }
 
+    /// <summary>Finds the WPF best match among materialized composite typeface definitions.</summary>
+    /// <param name="style">The requested style.</param>
+    /// <param name="weight">The requested weight.</param>
+    /// <param name="stretch">The requested stretch.</param>
+    /// <returns>The matching definition, or null when none is present.</returns>
+    internal FamilyTypeface FindCompositeTypeface(FontStyle style, FontWeight weight, FontStretch stretch) =>
+        CompositeFontStyleMatcher.Find(_familyTypefaces, style, weight, stretch);
+
     /// <summary>Resolves the first explicit composite-family map used by metric fallback.</summary>
     /// <returns>The cached first mapped family.</returns>
     private FontFamily GetFirstCompositeFamily()
