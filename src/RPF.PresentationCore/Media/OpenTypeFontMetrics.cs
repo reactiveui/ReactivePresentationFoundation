@@ -7,8 +7,8 @@ namespace System.Windows.Media;
 
 /// <summary>Reads default-instance horizontal metrics from standalone SFNT fonts.</summary>
 /// <remarks>
-/// Supports Unicode and symbol-only TrueType cmap formats 4 and 12. Collections, compressed fonts, shaping,
-/// outlines and variable-instance adjustments are outside this reader's contract.
+/// Supports Unicode and symbol-only TrueType cmap formats 4 and 12, and Unicode format 13 with supported encoding records.
+/// Collections, compressed fonts, shaping, outlines and variable-instance adjustments are outside this reader's contract.
 /// The input is not retained. All offsets are checked, and lookups return only valid glyph IDs.
 /// </remarks>
 internal sealed partial class OpenTypeFontMetrics
@@ -25,20 +25,25 @@ internal sealed partial class OpenTypeFontMetrics
     /// <summary>Stores sorted full-repertoire mapping groups.</summary>
     private readonly CharacterGroup[] _groups;
 
+    /// <summary>Indicates whether each group maps every code point to the same glyph.</summary>
+    private readonly bool _constantGroups;
+
     /// <summary>Initializes a new instance of the <see cref="OpenTypeFontMetrics"/> class.</summary>
     /// <param name="unitsPerEm">The font design scale.</param>
     /// <param name="advances">The validated glyph advances.</param>
     /// <param name="bearings">The validated glyph bearings.</param>
     /// <param name="bmp">The optional expanded format-4 map.</param>
-    /// <param name="groups">The format-12 groups.</param>
+    /// <param name="groups">The full-repertoire groups.</param>
     /// <param name="symbolMap">Whether the map uses Windows symbol aliases.</param>
-    private OpenTypeFontMetrics(ushort unitsPerEm, ushort[] advances, short[] bearings, ushort[]? bmp, CharacterGroup[] groups, bool symbolMap)
+    /// <param name="constantGroups">Whether the groups use format-13 constant glyph IDs.</param>
+    private OpenTypeFontMetrics(ushort unitsPerEm, ushort[] advances, short[] bearings, ushort[]? bmp, CharacterGroup[] groups, bool symbolMap, bool constantGroups)
     {
         UnitsPerEm = unitsPerEm;
         _advances = advances;
         _bearings = bearings;
         _bmp = bmp;
         _groups = groups;
+        _constantGroups = constantGroups;
         UsesSymbolMap = symbolMap;
     }
 
@@ -83,9 +88,11 @@ internal sealed partial class OpenTypeFontMetrics
         }
 
         var cmap = SelectCharacterMap(GetTable(data, tables, 0x636D6170, DWordSize), U32(data, 0) == TrueTypeSignature, out var symbolMap);
-        return U16(cmap, 0) == BmpMapFormat
-            ? new(unitsPerEm, advances, bearings, ReadBmp(cmap, glyphCount, symbolMap), [], symbolMap)
-            : new(unitsPerEm, advances, bearings, null, ReadGroups(cmap, glyphCount, symbolMap), symbolMap);
+        var format = U16(cmap, 0);
+        var constantGroups = format == ConstantMapFormat;
+        return format == BmpMapFormat
+            ? new(unitsPerEm, advances, bearings, ReadBmp(cmap, glyphCount, symbolMap), [], symbolMap, false)
+            : new(unitsPerEm, advances, bearings, null, ReadGroups(cmap, glyphCount, symbolMap, constantGroups), symbolMap, constantGroups);
     }
 
     /// <summary>Reads and bounds-checks the SFNT table directory.</summary>
@@ -137,11 +144,11 @@ internal sealed partial class OpenTypeFontMetrics
     }
 
     /// <summary>Maps a character code to its glyph ID, applying symbol aliases where applicable.</summary>
-    /// <param name="scalar">The Unicode code point, including surrogate code points for symbol maps.</param>
+    /// <param name="scalar">The Unicode code point, including surrogates for symbol and format-13 maps.</param>
     /// <returns>The glyph ID, or zero when the code point is invalid or missing.</returns>
     internal ushort MapCharacter(int scalar)
     {
-        if ((uint)scalar > 0x10FFFF || (!UsesSymbolMap && scalar is >= 0xD800 and <= 0xDFFF))
+        if ((uint)scalar > 0x10FFFF || (!UsesSymbolMap && !_constantGroups && scalar is >= 0xD800 and <= 0xDFFF))
         {
             return 0;
         }
@@ -188,6 +195,7 @@ internal sealed partial class OpenTypeFontMetrics
         Require(recordsEnd <= cmap.Length);
         var selectedOffset = 0;
         var selectedRank = 0;
+        var hasConstantMap = false;
         symbolMap = isTrueType && count != 0;
         for (var i = 0; i < count; i++)
         {
@@ -198,6 +206,7 @@ internal sealed partial class OpenTypeFontMetrics
             Require(offset >= recordsEnd && offset <= cmap.Length - WordSize);
             symbolMap &= platform == WindowsPlatform && encoding == WindowsSymbolEncoding;
             var format = U16(cmap, (int)offset);
+            hasConstantMap |= (platform, encoding, format) is (UnicodePlatform, UnicodeConstantEncoding, ConstantMapFormat);
             var rank = GetMapRank(platform, encoding, format);
             if (rank > selectedRank)
             {
@@ -206,25 +215,85 @@ internal sealed partial class OpenTypeFontMetrics
             }
         }
 
+        if (hasConstantMap && FindPreferredConstantMap(cmap, recordsEnd) is int constantOffset)
+        {
+            return ValidateSelectedCharacterMap(GetConstantMapSpan(cmap, recordsEnd, constantOffset), symbolMap);
+        }
+
         if (symbolMap)
         {
             selectedOffset = (int)U32(cmap, CmapHeaderSize + DWordSize);
         }
         else if (selectedRank == 0)
         {
-            throw new NotSupportedException("A Unicode cmap in format 4 or 12 is required.");
+            throw new NotSupportedException("A supported Unicode cmap in format 4, 12 or 13 is required.");
         }
 
-        return ValidateSelectedCharacterMap(cmap[selectedOffset..]);
+        return ValidateSelectedCharacterMap(cmap[selectedOffset..], symbolMap);
+    }
+
+    /// <summary>Finds a format-13 map only when it is the first full-repertoire record in a supported directory.</summary>
+    /// <param name="cmap">The complete cmap table with validated record offsets.</param>
+    /// <param name="recordsEnd">The end of the encoding-record directory.</param>
+    /// <returns>The preferred format-13 offset, or null to keep the existing selection.</returns>
+    private static int? FindPreferredConstantMap(ReadOnlySpan<byte> cmap, int recordsEnd)
+    {
+        int? constantOffset = null;
+        for (var record = CmapHeaderSize; record < recordsEnd; record += EncodingRecordSize)
+        {
+            var platform = U16(cmap, record);
+            var encoding = U16(cmap, record + WordSize);
+            var offset = (int)U32(cmap, record + DWordSize);
+            var format = U16(cmap, offset);
+            if (!HasKnownConstantMapPrecedence(platform, encoding, format))
+            {
+                return null;
+            }
+
+            if (constantOffset.HasValue || format == BmpMapFormat)
+            {
+                continue;
+            }
+
+            if (format == FullMapFormat)
+            {
+                return null;
+            }
+
+            constantOffset = offset;
+        }
+
+        return constantOffset;
+    }
+
+    /// <summary>Bounds a format-13 subtable by the next distinct encoding-record offset.</summary>
+    /// <param name="cmap">The complete cmap table with validated record offsets.</param>
+    /// <param name="recordsEnd">The end of the encoding-record directory.</param>
+    /// <param name="selectedOffset">The start of the selected subtable.</param>
+    /// <returns>The selected subtable and any trailing bytes before the next subtable.</returns>
+    private static ReadOnlySpan<byte> GetConstantMapSpan(ReadOnlySpan<byte> cmap, int recordsEnd, int selectedOffset)
+    {
+        var end = cmap.Length;
+        for (var record = CmapHeaderSize; record < recordsEnd; record += EncodingRecordSize)
+        {
+            var offset = (int)U32(cmap, record + DWordSize);
+            if (offset > selectedOffset && offset < end)
+            {
+                end = offset;
+            }
+        }
+
+        return cmap[selectedOffset..end];
     }
 
     /// <summary>Validates a selected character map and limits it to its declared length.</summary>
     /// <param name="selected">The selected subtable and any trailing table data.</param>
+    /// <param name="symbolMap">Whether the selected subtable is a Windows symbol map.</param>
     /// <returns>The selected subtable, limited to its declared size.</returns>
-    private static ReadOnlySpan<byte> ValidateSelectedCharacterMap(ReadOnlySpan<byte> selected)
+    private static ReadOnlySpan<byte> ValidateSelectedCharacterMap(ReadOnlySpan<byte> selected, bool symbolMap)
     {
         var selectedFormat = U16(selected, 0);
-        if (selectedFormat is not (BmpMapFormat or FullMapFormat))
+        if (selectedFormat is not (BmpMapFormat or FullMapFormat) && (symbolMap || selectedFormat != ConstantMapFormat))
         {
             throw new NotSupportedException("A Windows symbol cmap in format 4 or 12 is required.");
         }
@@ -293,12 +362,13 @@ internal sealed partial class OpenTypeFontMetrics
         Require(first >= SegmentHeaderSize + (SegmentArrayBytes * count) && last <= cmap.Length - WordSize);
     }
 
-    /// <summary>Reads sorted format-12 groups with checked Unicode ranges.</summary>
+    /// <summary>Reads sorted format-12 or format-13 groups with checked Unicode ranges.</summary>
     /// <param name="cmap">The selected subtable.</param>
     /// <param name="glyphCount">The exclusive glyph ID limit.</param>
-    /// <param name="symbolMap">Whether out-of-range mappings are filtered by individual lookups.</param>
+    /// <param name="symbolMap">Whether the map uses Windows symbol aliases.</param>
+    /// <param name="constantGroups">Whether every code point in a group uses the same glyph ID.</param>
     /// <returns>The validated mapping groups.</returns>
-    private static CharacterGroup[] ReadGroups(ReadOnlySpan<byte> cmap, ushort glyphCount, bool symbolMap)
+    private static CharacterGroup[] ReadGroups(ReadOnlySpan<byte> cmap, ushort glyphCount, bool symbolMap, bool constantGroups)
     {
         Require(cmap.Length >= GroupArrayOffset && U16(cmap, WordSize) == 0);
         var count = U32(cmap, GroupCountOffset);
@@ -311,7 +381,7 @@ internal sealed partial class OpenTypeFontMetrics
             var end = U32(cmap, record + DWordSize);
             var glyph = U32(cmap, record + TwoDWordSize);
             Require(start <= end && end <= 0x10FFFF && (i == 0 || start > groups[i - 1].End));
-            Require(symbolMap || (ulong)glyph + end - start < glyphCount);
+            Require(symbolMap || constantGroups || (ulong)glyph + end - start < glyphCount);
             groups[i] = new(start, end, glyph);
         }
 
@@ -368,7 +438,7 @@ internal sealed partial class OpenTypeFontMetrics
             }
             else
             {
-                var glyph = (ulong)group.FirstGlyph + ((uint)scalar - group.Start);
+                var glyph = _constantGroups ? group.FirstGlyph : (ulong)group.FirstGlyph + ((uint)scalar - group.Start);
                 return glyph < (uint)GlyphCount ? (ushort)glyph : (ushort)0;
             }
         }
@@ -381,7 +451,7 @@ internal sealed partial class OpenTypeFontMetrics
     /// <param name="Length">The declared table length.</param>
     internal readonly record struct TableRange(int Offset, int Length);
 
-    /// <summary>Stores a contiguous sequential Unicode mapping.</summary>
+    /// <summary>Stores a contiguous Unicode mapping.</summary>
     /// <param name="Start">The first character.</param>
     /// <param name="End">The last character.</param>
     /// <param name="FirstGlyph">The glyph corresponding to the first character.</param>

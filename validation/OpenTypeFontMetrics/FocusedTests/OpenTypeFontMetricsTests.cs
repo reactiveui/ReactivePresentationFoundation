@@ -51,6 +51,9 @@ public sealed class OpenTypeFontMetricsTests
     /// <summary>The size of a format-12 mapping group.</summary>
     private const int GroupSize = 12;
 
+    /// <summary>The many-to-one cmap fixture key.</summary>
+    private const string ConstantMap = "constant";
+
     /// <summary>Checks direct, indexed, full-repertoire and missing mappings.</summary>
     /// <param name="map">The fixture map kind.</param>
     /// <param name="scalar">The requested Unicode value.</param>
@@ -74,6 +77,13 @@ public sealed class OpenTypeFontMetricsTests
     [Arguments("full", 0xD800, 0)]
     [Arguments("full", 0xDFFF, 0)]
     [Arguments("full", 0x110000, 0)]
+    [Arguments(ConstantMap, 0x40, 0)]
+    [Arguments(ConstantMap, 0x41, 3)]
+    [Arguments(ConstantMap, 0x43, 3)]
+    [Arguments(ConstantMap, 0x44, 0)]
+    [Arguments(ConstantMap, 0x10FFFE, 2)]
+    [Arguments(ConstantMap, 0x10FFFF, 2)]
+    [Arguments(ConstantMap, 0x110000, 0)]
     public async Task MapsUnicodeAndMissingCharacters(string map, int scalar, int expected)
     {
         var font = OpenTypeFontMetrics.Parse(CreateFont(CreateTables(map)));
@@ -186,12 +196,111 @@ public sealed class OpenTypeFontMetricsTests
     [Arguments("full", 0x636D6170U, 48, "FFFFFFFF")]
     [Arguments("full", 0x636D6170U, 40, "00000041")]
     [Arguments("full", 0x636D6170U, 44, "00110000")]
+    [Arguments(ConstantMap, 0x636D6170U, 14, "0001")]
+    [Arguments(ConstantMap, 0x636D6170U, 16, "0000000F")]
+    [Arguments(ConstantMap, 0x636D6170U, 16, "00000027")]
+    [Arguments(ConstantMap, 0x636D6170U, 16, "00000029")]
+    [Arguments(ConstantMap, 0x636D6170U, 16, "FFFFFFFF")]
+    [Arguments(ConstantMap, 0x636D6170U, 24, "00000003")]
+    [Arguments(ConstantMap, 0x636D6170U, 24, "FFFFFFFF")]
+    [Arguments(ConstantMap, 0x636D6170U, 28, "00000044")]
+    [Arguments(ConstantMap, 0x636D6170U, 40, "00000043")]
+    [Arguments(ConstantMap, 0x636D6170U, 44, "00110000")]
     public async Task RejectsMalformedTables(string map, uint tag, int offset, string replacement)
     {
         var tables = CreateTables(map);
         Convert.FromHexString(replacement).CopyTo(tables[tag], offset);
         var bytes = CreateFont(tables);
         await Assert.That(() => OpenTypeFontMetrics.Parse(bytes)).Throws<InvalidDataException>();
+    }
+
+    /// <summary>Glyph IDs outside the font's index range leave their groups unmapped.</summary>
+    /// <param name="glyph">The raw uint glyph ID.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(0U)]
+    [Arguments(4U)]
+    [Arguments(0x10001U)]
+    [Arguments(uint.MaxValue)]
+    public async Task SkipsUnmappedFormat13GroupsWithoutTruncatingGlyphIds(uint glyph)
+    {
+        const int firstGroupGlyphOffset = 36;
+        const ushort lastGlyph = 2;
+        var tables = CreateTables(ConstantMap);
+        BinaryPrimitives.WriteUInt32BigEndian(tables[0x636D6170].AsSpan(firstGroupGlyphOffset), glyph);
+        var font = OpenTypeFontMetrics.Parse(CreateFont(tables));
+
+        await Assert.That(font.MapCharacter('B')).IsEqualTo((ushort)0);
+        await Assert.That(font.MapCharacter(0x10FFFF)).IsEqualTo(lastGlyph);
+    }
+
+    /// <summary>Allows trailing bytes within the selected subtable's declared bounds.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ParsesFormat13GroupsWithDeclaredPadding()
+    {
+        const int paddedLength = 0x2C;
+        const ushort lastGlyph = 2;
+        var tables = CreateTables(ConstantMap);
+        tables[0x636D6170] = [.. tables[0x636D6170], 0, 0, 0, 0];
+        BinaryPrimitives.WriteUInt32BigEndian(tables[0x636D6170].AsSpan(FixtureFullMapLengthOffset), paddedLength);
+        var font = OpenTypeFontMetrics.Parse(CreateFont(tables));
+
+        await Assert.That(font.MapCharacter('C')).IsEqualTo(FullRepertoireAGlyph);
+        await Assert.That(font.MapCharacter(0x10FFFF)).IsEqualTo(lastGlyph);
+    }
+
+    /// <summary>Rejects a length that would consume bytes from a distinct cmap record.</summary>
+    /// <returns>The asynchronous assertion.</returns>
+    [Test]
+    public async Task RejectsFormat13LengthSpanningAnotherSubtable()
+    {
+        const int twoRecordDirectorySize = 20;
+        const int lengthFieldOffset = 4;
+        const int overlappingLength = 0x29;
+        var tables = CreateTables(ConstantMap);
+        var bmp = CreateTables("bmp")[0x636D6170];
+        tables[0x636D6170] =
+        [
+            .. Convert.FromHexString("000000020000000600000014000300010000003C"),
+            .. tables[0x636D6170].AsSpan(HeaderSize).ToArray(),
+            .. bmp.AsSpan(HeaderSize).ToArray(),
+        ];
+        BinaryPrimitives.WriteUInt32BigEndian(tables[0x636D6170].AsSpan(twoRecordDirectorySize + lengthFieldOffset), overlappingLength);
+        var bytes = CreateFont(tables);
+
+        await Assert.That(() => OpenTypeFontMetrics.Parse(bytes)).Throws<InvalidDataException>();
+    }
+
+    /// <summary>Preserves the earlier reader's format 4 selection for unverified mixed directories.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task UsesExistingFormat4SelectionInUnverifiedMixedDirectories()
+    {
+        var tables = CreateTables(ConstantMap);
+        var bmp = CreateTables("bmp")[0x636D6170];
+        tables[0x636D6170] =
+        [
+            .. Convert.FromHexString("000000020000000600000014000000000000003C"),
+            .. tables[0x636D6170].AsSpan(HeaderSize).ToArray(),
+            .. bmp.AsSpan(HeaderSize).ToArray(),
+        ];
+        var font = OpenTypeFontMetrics.Parse(CreateFont(tables));
+
+        await Assert.That(font.MapCharacter('A')).IsEqualTo((ushort)1);
+        await Assert.That(font.MapCharacter(0x10FFFF)).IsEqualTo((ushort)0);
+    }
+
+    /// <summary>A Windows symbol format 13 map remains outside the supported formats.</summary>
+    /// <returns>The asynchronous assertion.</returns>
+    [Test]
+    public async Task RejectsWindowsSymbolFormat13()
+    {
+        var tables = CreateTables(ConstantMap);
+        Convert.FromHexString("00030000").CopyTo(tables[0x636D6170], CountPosition);
+        var bytes = CreateFont(tables);
+
+        await Assert.That(() => OpenTypeFontMetrics.Parse(bytes)).Throws<NotSupportedException>();
     }
 
     /// <summary>Checks unsigned overflow, duplicate tags and overlapping table ranges.</summary>
@@ -231,10 +340,12 @@ public sealed class OpenTypeFontMetricsTests
         // Format 4: A/B -> 1/2 by delta, then FFFF -> 0 sentinel.
         // Array variant: [1,0] + delta 1 -> [2,0].
         // Format 12: A -> 3 and 1F600/1F601 -> 1/2.
+        // Format 13: A through C -> 3 and 10FFFE/10FFFF -> 2.
         var cmap = map switch
         {
             "array" => "00000001000300010000000C00040024000000040004000100000042FFFF00000041FFFFFFC000010004000000010000",
             "full" => "000000010003000A0000000C000C00000000002800000000000000020000004100000041000000030001F6000001F60100000001",
+            ConstantMap => "00000001000000060000000C000D00000000002800000000000000020000004100000043000000030010FFFE0010FFFF00000002",
             _ => "00000001000300010000000C00040020000000040004000100000042FFFF00000041FFFFFFC0000100000000",
         };
         if (map == "array")

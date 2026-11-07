@@ -81,6 +81,21 @@ internal sealed partial class OpenTypeFontMetrics
     /// <summary>The full-repertoire Unicode mapping format.</summary>
     private const int FullMapFormat = 12;
 
+    /// <summary>The full-repertoire Unicode format that maps each group to one glyph.</summary>
+    private const int ConstantMapFormat = 13;
+
+    /// <summary>The Unicode encoding platform identifier.</summary>
+    private const int UnicodePlatform = 0;
+
+    /// <summary>The Unicode platform's BMP encoding identifier.</summary>
+    private const int UnicodeBmpEncoding = 3;
+
+    /// <summary>The Unicode platform's full-repertoire encoding identifier.</summary>
+    private const int UnicodeFullEncoding = 4;
+
+    /// <summary>The Unicode platform's many-to-one full-repertoire encoding identifier.</summary>
+    private const int UnicodeConstantEncoding = 6;
+
     /// <summary>The Windows encoding platform identifier.</summary>
     private const int WindowsPlatform = 3;
 
@@ -108,13 +123,13 @@ internal sealed partial class OpenTypeFontMetrics
     /// <summary>The start of the format-4 endCode array.</summary>
     private const int EndCodesOffset = 14;
 
-    /// <summary>The format-12 group-count field offset.</summary>
+    /// <summary>The format-12 and format-13 group-count field offset.</summary>
     private const int GroupCountOffset = 12;
 
-    /// <summary>The start of the format-12 groups.</summary>
+    /// <summary>The start of the format-12 and format-13 groups.</summary>
     private const int GroupArrayOffset = 16;
 
-    /// <summary>The size of a format-12 group.</summary>
+    /// <summary>The size of a format-12 or format-13 group.</summary>
     private const int GroupRecordSize = 12;
 
     /// <summary>The maximum number of disjoint groups in the Unicode code space.</summary>
@@ -136,6 +151,17 @@ internal sealed partial class OpenTypeFontMetrics
         var unicode = (platform == 0 && encoding <= DWordSize) || (platform == WindowsPlatform && encoding is 1 or WindowsFullEncoding);
         return unicode ? format switch { FullMapFormat => WordSize, BmpMapFormat => 1, _ => 0 } : 0;
     }
+
+    /// <summary>Identifies the Unicode encoding records with verified precedence alongside format 13.</summary>
+    /// <param name="platform">The platform identifier.</param>
+    /// <param name="encoding">The platform-specific encoding.</param>
+    /// <param name="format">The subtable format.</param>
+    /// <returns>Whether the record participates in format-13 selection.</returns>
+    private static bool HasKnownConstantMapPrecedence(ushort platform, ushort encoding, ushort format) =>
+        (platform, encoding, format) is
+            (UnicodePlatform, UnicodeBmpEncoding, BmpMapFormat) or (WindowsPlatform, 1, BmpMapFormat) or
+            (UnicodePlatform, UnicodeFullEncoding, FullMapFormat) or (WindowsPlatform, WindowsFullEncoding, FullMapFormat) or
+            (UnicodePlatform, UnicodeConstantEncoding, ConstantMapFormat);
 
     /// <summary>Reads one format-4 mapping, preserving zero and applying modulo deltas.</summary>
     /// <param name="cmap">The selected subtable.</param>

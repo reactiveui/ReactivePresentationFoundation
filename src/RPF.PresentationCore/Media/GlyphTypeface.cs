@@ -12,6 +12,11 @@ namespace System.Windows.Media;
 /// <remarks>
 /// The current implementation supports standalone SFNT fonts with a Unicode cmap in format 4 or 12.
 /// Symbol-only standalone TrueType fonts support the same formats.
+/// Format 13 at Unicode platform 0 encoding 6 is supported alone or alongside format 4 records at
+/// platform 0 encoding 3 or platform 3 encoding 1, and format 12 records at platform 0 encoding 4
+/// or platform 3 encoding 10. Formats 12 and 13 take precedence over format 4, and the first of
+/// their records wins. Format 13 includes direct mappings for surrogate code points.
+/// With other encoding records present, format 13 is ignored and the supported format 4 or 12 selection applies.
 /// Font collections, style simulations, additional font sources and other WPF members remain incomplete.
 /// </remarks>
 [SuppressMessage("Design", "RCS1225:Make class sealed", Justification = "WPF exposes GlyphTypeface as a nonsealed class.")]
