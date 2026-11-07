@@ -3,7 +3,7 @@
 | Assembly | Missing types | Missing members |
 |---|---:|---:|
 | PresentationFramework | 154 | 2169 |
-| PresentationCore | 53 | 983 |
+| PresentationCore | 52 | 979 |
 | WindowsBase | 2 | 26 |
 | System.Xaml | 0 | 0 |
 
@@ -653,7 +653,7 @@ The ReachFramework `PrintTicket` prerequisite supports XML and its strongly type
 
 ## PresentationCore.dll
 
-Missing types: 53. Missing members (including on missing types): 983.
+Missing types: 52. Missing members (including on missing types): 979.
 
 ### System.IO.Packaging
 
@@ -681,7 +681,6 @@ Missing types: 53. Missing members (including on missing types): 983.
 - `System.Windows.Interop.HwndTarget` (class) - 8 members
 
 ### System.Windows.Media
-- `System.Windows.Media.FontEmbeddingManager` (class) - 4 members
 - `System.Windows.Media.Fonts` (class) - 8 members
 - `System.Windows.Media.GlyphRun` (class) - 26 members (partial: basic initialization exposes the typeface, glyph indices, rendering size, display scale and advance widths; WPF-style fixed-size advance storage is supported; default-constructor display scale is fixed at 1 rather than derived from system DPI, and remaining initialization properties, constructors, geometry, hit testing and rendering are incomplete)
 - `System.Windows.Media.GlyphRunDrawing` (class) - 9 members
