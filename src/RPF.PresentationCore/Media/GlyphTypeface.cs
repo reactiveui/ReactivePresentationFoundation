@@ -34,6 +34,33 @@ public class GlyphTypeface : ISupportInitialize
     /// <summary>The preferred face name identifier.</summary>
     private const ushort PreferredFaceNameId = 17;
 
+    /// <summary>The copyright name identifier.</summary>
+    private const ushort CopyrightNameId = 0;
+
+    /// <summary>The trademark name identifier.</summary>
+    private const ushort TrademarkNameId = 7;
+
+    /// <summary>The manufacturer name identifier.</summary>
+    private const ushort ManufacturerNameId = 8;
+
+    /// <summary>The designer name identifier.</summary>
+    private const ushort DesignerNameId = 9;
+
+    /// <summary>The description name identifier.</summary>
+    private const ushort DescriptionNameId = 10;
+
+    /// <summary>The vendor URL name identifier.</summary>
+    private const ushort VendorUrlNameId = 11;
+
+    /// <summary>The designer URL name identifier.</summary>
+    private const ushort DesignerUrlNameId = 12;
+
+    /// <summary>The license description name identifier.</summary>
+    private const ushort LicenseDescriptionNameId = 13;
+
+    /// <summary>The sample text name identifier.</summary>
+    private const ushort SampleTextNameId = 19;
+
     /// <summary>The initialization state.</summary>
     private int _state;
 
@@ -145,6 +172,42 @@ public class GlyphTypeface : ISupportInitialize
     /// <summary>Gets localized Win32 face names.</summary>
     /// <exception cref="NotSupportedException">A face name's locale depends on host settings.</exception>
     public IDictionary<CultureInfo, string> Win32FaceNames => Font.ReadLocalizedNames(Win32FaceNameId);
+
+    /// <summary>Gets the font's localized copyright notices.</summary>
+    /// <exception cref="NotSupportedException">A notice's locale depends on host settings.</exception>
+    public IDictionary<CultureInfo, string> Copyrights => Font.ReadLocalizedNames(CopyrightNameId);
+
+    /// <summary>Gets the font's localized trademark notices.</summary>
+    /// <exception cref="NotSupportedException">A notice's locale depends on host settings.</exception>
+    public IDictionary<CultureInfo, string> Trademarks => Font.ReadLocalizedNames(TrademarkNameId);
+
+    /// <summary>Gets the font's localized manufacturer names.</summary>
+    /// <exception cref="NotSupportedException">A name's locale depends on host settings.</exception>
+    public IDictionary<CultureInfo, string> ManufacturerNames => Font.ReadLocalizedNames(ManufacturerNameId);
+
+    /// <summary>Gets the typeface's localized designer names.</summary>
+    /// <exception cref="NotSupportedException">A name's locale depends on host settings.</exception>
+    public IDictionary<CultureInfo, string> DesignerNames => Font.ReadLocalizedNames(DesignerNameId);
+
+    /// <summary>Gets the typeface's localized descriptions.</summary>
+    /// <exception cref="NotSupportedException">A description's locale depends on host settings.</exception>
+    public IDictionary<CultureInfo, string> Descriptions => Font.ReadLocalizedNames(DescriptionNameId);
+
+    /// <summary>Gets the font vendor's localized URLs.</summary>
+    /// <exception cref="NotSupportedException">A URL's locale depends on host settings.</exception>
+    public IDictionary<CultureInfo, string> VendorUrls => Font.ReadLocalizedNames(VendorUrlNameId);
+
+    /// <summary>Gets the typeface designer's localized URLs.</summary>
+    /// <exception cref="NotSupportedException">A URL's locale depends on host settings.</exception>
+    public IDictionary<CultureInfo, string> DesignerUrls => Font.ReadLocalizedNames(DesignerUrlNameId);
+
+    /// <summary>Gets the font's localized license descriptions.</summary>
+    /// <exception cref="NotSupportedException">A description's locale depends on host settings.</exception>
+    public IDictionary<CultureInfo, string> LicenseDescriptions => Font.ReadLocalizedNames(LicenseDescriptionNameId);
+
+    /// <summary>Gets localized sample text for the font.</summary>
+    /// <exception cref="NotSupportedException">A sample's locale depends on host settings.</exception>
+    public IDictionary<CultureInfo, string> SampleTexts => Font.ReadLocalizedNames(SampleTextNameId);
 
     /// <summary>Gets the character cell height in em units.</summary>
     public double Height => (double)(Font.LineMetrics.Ascent + Font.LineMetrics.Descent) / Font.Metrics.UnitsPerEm;
