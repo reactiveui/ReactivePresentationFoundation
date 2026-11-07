@@ -243,6 +243,33 @@ public sealed class FontsEnumerationTests
         await Assert.That(() => Fonts.GetFontFamilies(fixture.Uri.AbsoluteUri)).ThrowsExactly<NotSupportedException>();
     }
 
+    /// <summary>A collection declaring one face can be enumerated by file or directory.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task EnumeratesSingleFaceCollection()
+    {
+        const int faceCountOffset = 11;
+        var bytes = ControlledTrueTypeFont.CreateCollection(false, Guid.NewGuid().ToString("N"));
+        bytes[faceCountOffset] = 1;
+        var directory = Path.Combine(Path.GetTempPath(), $"rpf-single-collection-{Guid.NewGuid():N}");
+        _ = Directory.CreateDirectory(directory);
+        try
+        {
+            var path = Path.Combine(directory, "fixture.ttc");
+            await File.WriteAllBytesAsync(path, bytes);
+            var fileUri = new Uri(path, UriKind.Absolute);
+            var directoryUri = new Uri(directory + Path.DirectorySeparatorChar, UriKind.Absolute);
+            await Assert.That(Fonts.GetFontFamilies(fileUri.AbsoluteUri).Count).IsEqualTo(1);
+            await Assert.That(Fonts.GetTypefaces(fileUri.AbsoluteUri).Count).IsEqualTo(1);
+            await Assert.That(Fonts.GetFontFamilies(directoryUri).Count).IsEqualTo(1);
+            await Assert.That(Fonts.GetTypefaces(directoryUri).Count).IsEqualTo(1);
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
     /// <summary>Fonts with multiple localized names remain outside the supported subset.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]

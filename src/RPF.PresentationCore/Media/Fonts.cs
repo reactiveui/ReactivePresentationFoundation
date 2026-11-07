@@ -11,7 +11,7 @@ namespace System.Windows.Media;
 #nullable disable annotations
 
 /// <summary>Provides font family enumeration.</summary>
-/// <remarks>Enumeration currently supports a bounded subset of standalone TrueType and OpenType files.</remarks>
+/// <remarks>Enumeration currently supports a bounded subset of single-face TrueType and OpenType files.</remarks>
 public static class Fonts
 {
     /// <summary>The SFNT signature for a standalone TrueType font.</summary>
@@ -19,6 +19,9 @@ public static class Fonts
 
     /// <summary>The SFNT signature for a standalone OpenType font with CFF outlines.</summary>
     private const uint CffSignature = 0x4f54544f;
+
+    /// <summary>The signature for a TrueType or OpenType font collection.</summary>
+    private const uint CollectionSignature = 0x74746366;
 
     /// <summary>The maximum decoded characters inspected in a font's naming records.</summary>
     private const int NameCharacterBudget = 1_000_000;
@@ -169,16 +172,16 @@ public static class Fonts
 
         if (!IsSupportedStandaloneExtension(Path.GetExtension(path)) || !File.Exists(path))
         {
-            throw new NotSupportedException("Only existing standalone TrueType and OpenType font files are currently supported.");
+            throw new NotSupportedException("Only existing single-face TrueType and OpenType font files are currently supported.");
         }
 
         var face = new GlyphTypeface(faceLocation);
         using var stream = face.GetFontStream();
         Span<byte> signature = stackalloc byte[sizeof(uint)];
         stream.ReadExactly(signature);
-        if (!IsSupportedStandaloneSignature(BinaryPrimitives.ReadUInt32BigEndian(signature)))
+        if (!IsSupportedFontStream(stream, BinaryPrimitives.ReadUInt32BigEndian(signature)))
         {
-            throw new NotSupportedException("Only standalone TrueType and OpenType font files are currently supported.");
+            throw new NotSupportedException("Only single-face TrueType and OpenType font files are currently supported.");
         }
 
         var familyName = GetUnambiguousFamilyName(face);
@@ -203,7 +206,7 @@ public static class Fonts
 
             if (selected is not null || !IsSupportedStandaloneExtension(extension))
             {
-                throw new NotSupportedException("Only directories with at most one standalone TrueType or OpenType font are currently supported.");
+                throw new NotSupportedException("Only directories with at most one single-face TrueType or OpenType font are currently supported.");
             }
 
             selected = file;
@@ -228,12 +231,30 @@ public static class Fonts
     private static bool IsSupportedStandaloneExtension(string extension) =>
         string.Equals(extension, ".ttf", StringComparison.OrdinalIgnoreCase)
         || string.Equals(extension, ".otf", StringComparison.OrdinalIgnoreCase)
-        || string.Equals(extension, ".tte", StringComparison.OrdinalIgnoreCase);
+        || string.Equals(extension, ".tte", StringComparison.OrdinalIgnoreCase)
+        || string.Equals(extension, ".ttc", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>Checks the signatures supported for standalone font enumeration.</summary>
     /// <param name="signature">The SFNT signature.</param>
     /// <returns>Whether the signature is supported.</returns>
     private static bool IsSupportedStandaloneSignature(uint signature) => signature is TrueTypeSignature or CffSignature;
+
+    /// <summary>Checks a standalone font or a collection containing exactly one face.</summary>
+    /// <param name="stream">The font stream, positioned after the signature.</param>
+    /// <param name="signature">The SFNT signature.</param>
+    /// <returns>Whether the container is in the supported subset.</returns>
+    private static bool IsSupportedFontStream(Stream stream, uint signature)
+    {
+        const int headerWordCount = 2;
+        if (signature != CollectionSignature)
+        {
+            return IsSupportedStandaloneSignature(signature);
+        }
+
+        Span<byte> header = stackalloc byte[headerWordCount * sizeof(uint)];
+        stream.ReadExactly(header);
+        return BinaryPrimitives.ReadUInt32BigEndian(header[sizeof(uint)..]) == 1;
+    }
 
     /// <summary>Reads a supported unambiguous family name.</summary>
     /// <param name="face">The initialized font face.</param>
