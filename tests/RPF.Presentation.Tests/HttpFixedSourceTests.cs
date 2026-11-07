@@ -29,6 +29,9 @@ public sealed class HttpFixedSourceTests
     /// <summary>The height of the page served by the fixture.</summary>
     private const double PageHeight = 222D;
 
+    /// <summary>The maximum wait for shutdown test synchronization.</summary>
+    private static readonly TimeSpan ShutdownTimeout = TimeSpan.FromSeconds(10);
+
     /// <summary>HTTP MIME types select XAML, with an extension fallback for ordinary streams.</summary>
     /// <param name="extension">The requested extension.</param>
     /// <param name="contentType">The response MIME type.</param>
@@ -200,6 +203,46 @@ public sealed class HttpFixedSourceTests
         await Assert.That(server.RequestCount).IsEqualTo(0);
     }
 
+    /// <summary>Disposal waits for a response worker before closing its listener.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task DisposalAfterResponseAllowsWorkerToObserveCancellation()
+    {
+        var pause = new ResponsePause();
+        var server = new Server(XamlContentType, (int)HttpStatusCode.OK, pause);
+        Task? disposal = null;
+        try
+        {
+            using var client = new TcpClient();
+            await client.ConnectAsync(IPAddress.Loopback, server.Source("shutdown").Port);
+            await using var stream = client.GetStream();
+            await stream.WriteAsync("GET /page.xaml HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n"u8.ToArray());
+            await pause.ResponseWritten.Task.WaitAsync(ShutdownTimeout);
+
+            disposal = server.DisposeAsync().AsTask();
+            await pause.CancellationCompleted.Task.WaitAsync(ShutdownTimeout);
+            await Assert.That(server.RequestCount).IsEqualTo(1);
+        }
+        finally
+        {
+            _ = pause.Continue.TrySetResult();
+            await (disposal ?? server.DisposeAsync().AsTask());
+        }
+    }
+
+    /// <summary>Coordinates disposal with a worker that has finished writing a response.</summary>
+    private sealed class ResponsePause
+    {
+        /// <summary>Gets the signal that the response has been written.</summary>
+        public TaskCompletionSource ResponseWritten { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        /// <summary>Gets the signal that server cancellation has completed.</summary>
+        public TaskCompletionSource CancellationCompleted { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        /// <summary>Gets the signal allowing the worker to continue.</summary>
+        public TaskCompletionSource Continue { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    }
+
     /// <summary>Serves complete deterministic responses on an operating-system-assigned loopback port.</summary>
     private sealed class Server : IAsyncDisposable
     {
@@ -224,16 +267,21 @@ public sealed class HttpFixedSourceTests
         /// <summary>The response status.</summary>
         private readonly int _status;
 
+        /// <summary>An optional pause after writing a response.</summary>
+        private readonly ResponsePause? _responsePause;
+
         /// <summary>The number of accepted requests.</summary>
         private int _requestCount;
 
         /// <summary>Initializes a new instance of the <see cref="Server"/> class and starts its listener.</summary>
         /// <param name="contentType">The response MIME type.</param>
         /// <param name="status">The response status.</param>
-        public Server(string contentType, int status)
+        /// <param name="responsePause">Optional synchronization for shutdown testing.</param>
+        public Server(string contentType, int status, ResponsePause? responsePause = null)
         {
             _contentType = contentType;
             _status = status;
+            _responsePause = responsePause;
             _listener.Start();
             _worker = Task.Run(Serve);
         }
@@ -250,7 +298,7 @@ public sealed class HttpFixedSourceTests
         public async ValueTask DisposeAsync()
         {
             await _stop.CancelAsync();
-            _listener.Stop();
+            _ = _responsePause?.CancellationCompleted.TrySetResult();
             try
             {
                 await _worker;
@@ -312,6 +360,11 @@ public sealed class HttpFixedSourceTests
                 var headers = Encoding.ASCII.GetBytes($"HTTP/1.1 {status} Test\r\n{location}Content-Type: {_contentType}\r\nContent-Length: {payload.Length}\r\nConnection: close\r\n\r\n");
                 await stream.WriteAsync(headers, _stop.Token);
                 await stream.WriteAsync(payload, _stop.Token);
+                if (_responsePause is not null)
+                {
+                    _ = _responsePause.ResponseWritten.TrySetResult();
+                    await _responsePause.Continue.Task;
+                }
             }
         }
     }
