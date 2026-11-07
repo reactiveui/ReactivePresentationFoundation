@@ -8,6 +8,7 @@ using System.Windows.Media;
 using RPF.FontOracle;
 
 [assembly: System.Windows.Resources.AssemblyAssociatedContentFile("content/prior.ttf")]
+[assembly: System.Windows.Resources.AssemblyAssociatedContentFile("escaped%23content/font%23content.ttf")]
 
 #if RPF_TEST_NEUTRAL_RESOURCES
 [assembly: System.Resources.NeutralResourcesLanguage("fr-FR", System.Resources.UltimateResourceFallbackLocation.Satellite)]
@@ -19,6 +20,7 @@ namespace RPF.FontsGeneratedResourcesAot;
 
 /// <summary>Checks bounded generated application font-resource enumeration.</summary>
 [NotInParallel]
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Maintainability", "SST1486", Justification = "Test inputs are kept explicit at each assertion.")]
 public sealed class GeneratedResourceTests
 {
     /// <summary>The application package identity.</summary>
@@ -124,6 +126,51 @@ public sealed class GeneratedResourceTests
         await Assert.That(enumerator.Current.Source).IsEqualTo("escaped%20folder/#RPF Controlled Outline");
         await Assert.That(Fonts.GetTypefaces(baseUri, "escaped%20folder/").Count).IsEqualTo(1);
         await Assert.That(() => Fonts.GetFontFamilies(baseUri, "escaped%3Bfolder/")).ThrowsExactly<NotSupportedException>();
+    }
+
+    /// <summary>Escaped content paths open the corresponding literal file path.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task OpensEscapedContentPath()
+    {
+        var directory = Path.Combine(AppContext.BaseDirectory, "escaped%23content");
+        var path = Path.Combine(directory, "font%23content.ttf");
+        if (File.Exists(path))
+        {
+            throw new IOException("The escaped content font fixture already exists.");
+        }
+
+        var directoryExisted = Directory.Exists(directory);
+        _ = Directory.CreateDirectory(directory);
+        var created = false;
+        try
+        {
+            const int legacyFaceNameId = 2;
+            await using (var stream = new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.Read))
+            {
+                created = true;
+                await stream.WriteAsync(ControlledTrueTypeFont.CreateFamilyNames(new(1, "Escaped Content"), new(legacyFaceNameId, "Regular")));
+            }
+
+            var packageUri = new Uri(ApplicationPackageUri);
+            var source = PackUriHelper.Create(packageUri, new("/escaped%23content/font%23content.ttf", UriKind.Relative));
+            var face = new GlyphTypeface(source);
+            await Assert.That(face.Win32FamilyNames[CultureInfo.GetCultureInfo("en-US")]).IsEqualTo("Escaped Content");
+            var baseUri = PackUriHelper.Create(packageUri, new(DocumentPart, UriKind.Relative));
+            await Assert.That(Fonts.GetFontFamilies(baseUri, "escaped%23content/").Count).IsEqualTo(1);
+        }
+        finally
+        {
+            if (created)
+            {
+                File.Delete(path);
+            }
+
+            if (!directoryExisted)
+            {
+                Directory.Delete(directory);
+            }
+        }
     }
 
     /// <summary>Valid UTF-8 escapes in application resource paths resolve to the generated resource.</summary>
