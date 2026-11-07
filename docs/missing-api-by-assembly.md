@@ -467,7 +467,8 @@ Read-only XAML collection Add-method lookup has an opt-in registered path; see t
 [focused fixture](../validation/XamlCollectionMethodAot/README.md). Limited reader-root collection types receive
 generated registration; other cases remain manual. This does not establish complete XAML or folder-dialog Native AOT support.
 XAML collection schema classification and method discovery also have an opt-in registered-only path;
-exact types and closed collection interfaces currently require manual registration. See the
+limited reader roots, declared properties and closed collection interfaces receive generated registrations;
+runtime-selected and other unsupported types still require manual registration. See the
 [schema fixture](../validation/XamlCollectionSchemaAot/README.md) for its scope and limitations.
 
 ### Microsoft.Win32

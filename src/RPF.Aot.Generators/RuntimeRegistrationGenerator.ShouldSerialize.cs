@@ -20,6 +20,7 @@ public sealed partial class RuntimeRegistrationGenerator
     {
         InitializeShouldSerializeRegistrations(context);
         InitializeCollectionMethodRegistrations(context);
+        InitializeCollectionSchemaRegistrations(context);
     }
 
     /// <summary>Registers the reader-root discovery pipeline.</summary>

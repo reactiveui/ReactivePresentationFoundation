@@ -71,6 +71,36 @@ public sealed class CollectionSchemaTests
         await Assert.That(static () => XamlTypeCollectionReflector.GetAddMethod(typeof(List<int>), XamlCollectionKind.Collection)).Throws<InvalidOperationException>();
     }
 
+    /// <summary>Reader roots generate registrations for ordinary types and closed collection contracts.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task ReaderRootGeneratesSchemaRegistrations()
+    {
+        _ = new XamlObjectReader(new GeneratedOwner());
+        await Assert.That(XamlTypeCollectionReflector.GetKind(typeof(GeneratedOwner))).IsEqualTo(XamlCollectionKind.None);
+        await Assert.That(XamlTypeCollectionReflector.GetKind(typeof(GeneratedValue))).IsEqualTo(XamlCollectionKind.None);
+        var kind = XamlTypeCollectionReflector.GetKind(typeof(List<GeneratedValue>));
+        await Assert.That(kind).IsEqualTo(XamlCollectionKind.Collection);
+        await Assert.That(XamlTypeCollectionReflector.GetAddMethod(typeof(List<GeneratedValue>), kind)).IsNotNull();
+    }
+
+    /// <summary>A statically constructed reader root.</summary>
+    public sealed class GeneratedOwner
+    {
+        /// <summary>Gets an ordinary schema value.</summary>
+        public GeneratedValue Value { get; } = new();
+
+        /// <summary>Gets a closed generic collection.</summary>
+        public List<GeneratedValue> Items { get; } = [];
+    }
+
+    /// <summary>A non-collection schema value.</summary>
+    public sealed class GeneratedValue
+    {
+        /// <summary>Gets a placeholder.</summary>
+        public bool Value => true;
+    }
+
     /// <summary>A pattern-based collection.</summary>
     public sealed class PatternItems
     {

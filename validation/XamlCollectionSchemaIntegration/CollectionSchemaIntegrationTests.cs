@@ -24,6 +24,36 @@ public sealed class CollectionSchemaIntegrationTests
         await Assert.That(items.Values).Contains("value");
     }
 
+    /// <summary>The generated registrations cover an ordinary value and a generic collection.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task SchemaUsesGeneratedRegistrations()
+    {
+        _ = new XamlObjectReader(new GeneratedOwner());
+        var schema = new XamlSchemaContext();
+        await Assert.That(schema.GetXamlType(typeof(GeneratedValue)).IsCollection).IsFalse();
+        var type = schema.GetXamlType(typeof(List<GeneratedValue>));
+        await Assert.That(type.IsCollection).IsTrue();
+        await Assert.That(type.Invoker.GetAddMethod(schema.GetXamlType(typeof(GeneratedValue)))).IsNotNull();
+    }
+
+    /// <summary>A generated reader root.</summary>
+    public sealed class GeneratedOwner
+    {
+        /// <summary>Gets the generated item.</summary>
+        public GeneratedValue Value { get; } = new();
+
+        /// <summary>Gets generated collection metadata.</summary>
+        public List<GeneratedValue> Items { get; } = [];
+    }
+
+    /// <summary>A plain generated schema type.</summary>
+    public sealed class GeneratedValue
+    {
+        /// <summary>Gets a placeholder.</summary>
+        public bool Value => true;
+    }
+
     /// <summary>A collection using the Add and GetEnumerator pattern.</summary>
     public sealed class PatternItems
     {
