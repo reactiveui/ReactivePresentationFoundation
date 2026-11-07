@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Windows.Markup;
 using System.Xaml;
 
 namespace RPF.XamlSchemaMemberIntegration.Tests;
@@ -47,6 +48,39 @@ public sealed class SchemaMemberIntegrationTests
             {
                 found = true;
             }
+        }
+
+        await Assert.That(found).IsTrue();
+    }
+
+    /// <summary>Constructor argument properties are available for a registered reader root.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task ReaderDiscoversConstructorArguments()
+    {
+        using var reader = new XamlObjectReader(new ConstructorOwner("argument"));
+        var foundArguments = false;
+        var foundValue = false;
+        while (reader.Read())
+        {
+            foundArguments |= reader.NodeType == XamlNodeType.StartMember && reader.Member == XamlLanguage.Arguments;
+            foundValue |= reader.NodeType == XamlNodeType.Value && Equals(reader.Value, "argument");
+        }
+
+        await Assert.That(foundArguments).IsTrue();
+        await Assert.That(foundValue).IsTrue();
+    }
+
+    /// <summary>Protected root properties remain visible when explicitly enabled.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task ReaderDiscoversProtectedRootMembers()
+    {
+        using var reader = new XamlObjectReader(new ProtectedOwner(), new XamlObjectReaderSettings { AllowProtectedMembersOnRoot = true });
+        var found = false;
+        while (reader.Read())
+        {
+            found |= reader.NodeType == XamlNodeType.StartMember && reader.Member?.Name == "Hidden";
         }
 
         await Assert.That(found).IsTrue();
@@ -99,6 +133,25 @@ public sealed class SchemaMemberIntegrationTests
     {
         /// <summary>Gets or sets a value.</summary>
         public string Text { get; set; } = string.Empty;
+    }
+
+    /// <summary>A reader root with a constructor argument property.</summary>
+    public sealed class ConstructorOwner
+    {
+        /// <summary>Initializes a new instance of the <see cref="ConstructorOwner"/> class.</summary>
+        /// <param name="value">The constructor argument.</param>
+        public ConstructorOwner(string value) => Value = value;
+
+        /// <summary>Gets the constructor argument.</summary>
+        [ConstructorArgument("value")]
+        public string Value { get; }
+    }
+
+    /// <summary>A reader root with a protected property.</summary>
+    public class ProtectedOwner
+    {
+        /// <summary>Gets or sets a protected value.</summary>
+        private protected string Hidden { get; set; } = "protected";
     }
 
     /// <summary>A writer root discovered without a direct schema lookup.</summary>

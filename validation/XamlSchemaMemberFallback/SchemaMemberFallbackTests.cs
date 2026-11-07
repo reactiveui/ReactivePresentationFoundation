@@ -16,6 +16,7 @@ public sealed class SchemaMemberFallbackTests
     {
         await Assert.That(XamlSchemaMemberRegistry.ReflectionFallbackEnabled).IsTrue();
         await Assert.That(Array.Exists(XamlSchemaMemberRegistry.GetProperties(typeof(Owner), BindingFlags.Public | BindingFlags.Instance), static item => item.Name == nameof(Owner.Value))).IsTrue();
+        await Assert.That(XamlSchemaMemberRegistry.GetPublicConstructors(typeof(Owner)).Length).IsEqualTo(1);
     }
 
     /// <summary>An unregistered owner.</summary>

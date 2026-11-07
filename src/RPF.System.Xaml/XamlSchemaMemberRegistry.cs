@@ -48,6 +48,13 @@ public static class XamlSchemaMemberRegistry
         ? GetConstructorsWithReflection(type, flags)
         : GetRegisteredType(type).GetConstructors(flags);
 
+    /// <summary>Enumerates public constructors using the parameterless reflection overload.</summary>
+    /// <param name="type">The inspected type.</param>
+    /// <returns>The public constructors.</returns>
+    internal static ConstructorInfo[] GetPublicConstructors(Type type) => ReflectionFallbackEnabled
+        ? GetPublicConstructorsWithReflection(type)
+        : GetRegisteredType(type).GetConstructors();
+
     /// <summary>Enumerates properties with the schema's original flags.</summary>
     /// <param name="type">The inspected type.</param>
     /// <param name="flags">The schema binding flags.</param>
@@ -86,6 +93,12 @@ public static class XamlSchemaMemberRegistry
     /// <returns>The matching constructors.</returns>
     [RequiresUnreferencedCode("Schema member discovery requires preserved constructors.")]
     private static ConstructorInfo[] GetConstructorsWithReflection(Type type, BindingFlags flags) => type.GetConstructors(flags);
+
+    /// <summary>Uses unrestricted public constructor reflection.</summary>
+    /// <param name="type">The inspected type.</param>
+    /// <returns>The public constructors.</returns>
+    [RequiresUnreferencedCode("Schema member discovery requires preserved constructors.")]
+    private static ConstructorInfo[] GetPublicConstructorsWithReflection(Type type) => type.GetConstructors();
 
     /// <summary>Uses unrestricted property reflection.</summary>
     /// <param name="type">The inspected type.</param>

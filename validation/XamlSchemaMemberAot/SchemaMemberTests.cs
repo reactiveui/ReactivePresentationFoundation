@@ -23,6 +23,8 @@ public sealed class SchemaMemberTests
         await Assert.That(Array.Exists(XamlSchemaMemberRegistry.GetEvents(typeof(Owner), instance), static item => item.Name == nameof(Owner.Changed))).IsTrue();
         await Assert.That(Array.Exists(XamlSchemaMemberRegistry.GetMethods(typeof(Owner), methods), static item => item.Name == nameof(Owner.SetAttached))).IsTrue();
         await Assert.That(Array.Exists(XamlSchemaMemberRegistry.GetConstructors(typeof(Owner), instance), static item => item.GetParameters().Length == 1)).IsTrue();
+        await Assert.That(Array.Exists(XamlSchemaMemberRegistry.GetPublicConstructors(typeof(Owner)), static item => item.GetParameters().Length == 0)).IsTrue();
+        await Assert.That(Array.Exists(XamlSchemaMemberRegistry.GetPublicConstructors(typeof(Owner)), static item => item.GetParameters().Length == 1)).IsFalse();
     }
 
     /// <summary>Unregistered types fail explicitly.</summary>
