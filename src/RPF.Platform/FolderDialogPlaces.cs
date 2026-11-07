@@ -160,6 +160,7 @@ internal static class FolderDialogPlaces
             return null;
         }
 
+        path = path is null ? null : FolderDialogNameSyntax.InitialName(path);
         UnixFileSystemPath.Validate(path);
         if (string.IsNullOrEmpty(path))
         {

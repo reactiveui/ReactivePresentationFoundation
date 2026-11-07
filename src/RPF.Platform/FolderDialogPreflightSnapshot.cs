@@ -67,6 +67,7 @@ internal sealed class FolderDialogPreflightSnapshot
         var copied = new List<FolderDialogPlaceSnapshot>();
         CapturePlaces(places, copied);
 
+        root = root is null ? null : FolderDialogNameSyntax.InitialName(root);
         if (HasNoWork(client, initial, fallback, copied.Count) && (string.IsNullOrEmpty(root) || Path.IsPathFullyQualified(root)))
         {
             return new(client, initial, fallback, currentDirectory ?? string.Empty, null, copied);
@@ -90,6 +91,7 @@ internal sealed class FolderDialogPreflightSnapshot
     /// <returns>The anchored root, or null when no root was specified.</returns>
     internal string? AnchorRoot(string? root)
     {
+        root = root is null ? null : FolderDialogNameSyntax.InitialName(root);
         UnixFileSystemPath.Validate(root);
         if (string.IsNullOrEmpty(root))
         {

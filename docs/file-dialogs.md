@@ -10,6 +10,8 @@ The GTK folder monitor reserves a watch before constructing it and publishes the
 
 For typed Unix folder paths, GTK and Cocoa resolve `..` through the actual filesystem before normalizing the remaining path. This prevents a linked parent or a missing intermediate directory from selecting a different lexical sibling. A final symbolic link remains available to `DereferenceLinks`. Linux managed, native GTK and focused Native AOT tests cover this Unix behavior; native Cocoa and filesystem replacement races remain unverified. This is Unix traversal behavior rather than a measured Windows Shell comparison.
 
+For root and custom-place hints containing an embedded NUL, the Unix folder dialogs use the preceding filesystem path, as the Windows Shell does for a nonempty path prefix. A leading NUL is treated as no filesystem hint; the Windows Shell can instead resolve its empty parsing name to a Shell item.
+
 GTK accepts an existing relative `InitialDirectory` or `DefaultDirectory` relative to the process working directory and normalizes it before configuring the chooser and any filename hint. This is a Unix convenience: a Windows Shell probe did not resolve the relative parsing name `src`, so it is not a claim of identical Shell parsing.
 
 GTK and Cocoa also resolve Unix parent components in initial, remembered and default folder hints before checking availability, so an invalid intermediate component cannot redirect the chooser to a lexical sibling. Their existing hint precedence remains unchanged. Linux managed and native GTK tests and the focused Native AOT fixture cover these cases; Cocoa panel behavior on macOS remains unverified.

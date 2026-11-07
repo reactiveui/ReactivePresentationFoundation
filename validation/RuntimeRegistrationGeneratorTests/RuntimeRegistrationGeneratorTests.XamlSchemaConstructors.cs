@@ -54,6 +54,7 @@ public sealed partial class RuntimeRegistrationGeneratorTests
             public class InitializerItem { }
             public class ThreeArgumentInitializerItem { }
             public class SharedItem { }
+            public class CastItem { }
             public class Consumer
             {
                 public void Build(XamlSchemaContext schema, XamlTypeInvoker invoker)
@@ -64,11 +65,12 @@ public sealed partial class RuntimeRegistrationGeneratorTests
                     _ = new Descriptor(invoker: invoker, schemaContext: schema, underlyingType: typeof(List<NamedItem>));
                     _ = new Descriptor(typeof(List<SharedItem>), schema, invoker);
                     _ = schema.GetXamlType(typeof(List<SharedItem>));
+                    _ = new Descriptor(schemaContext: schema, underlyingType: (System.Type)(System.Type)typeof(List<CastItem>));
                 }
             }
             public class Derived : Descriptor
             {
-                public Derived(XamlSchemaContext schema) : base(schemaContext: schema, underlyingType: typeof(List<InitializerItem>)) { }
+                public Derived(XamlSchemaContext schema) : base(schemaContext: schema, underlyingType: (System.Type)typeof(List<InitializerItem>)) { }
             }
             public class ThreeArgumentDerived : Descriptor
             {
@@ -85,6 +87,7 @@ public sealed partial class RuntimeRegistrationGeneratorTests
         await Assert.That(result.Source.Split("XamlSchemaTypeRegistry.Register(typeof(global::System.Collections.Generic.List<global::InitializerItem>))").Length).IsEqualTo(expectedSplitCount);
         await Assert.That(result.Source.Split("XamlSchemaTypeRegistry.Register(typeof(global::ThreeArgumentInitializerItem[]))").Length).IsEqualTo(expectedSplitCount);
         await Assert.That(result.Source.Split("XamlSchemaTypeRegistry.Register(typeof(global::System.Collections.Generic.List<global::SharedItem>))").Length).IsEqualTo(expectedSplitCount);
+        await Assert.That(result.Source.Split("XamlSchemaTypeRegistry.Register(typeof(global::System.Collections.Generic.List<global::CastItem>))").Length).IsEqualTo(expectedSplitCount);
     }
 
     /// <summary>Indirect expressions and unrelated constructors do not imply registration.</summary>
@@ -115,7 +118,7 @@ public sealed partial class RuntimeRegistrationGeneratorTests
                 {
                     Type indirect = typeof(List<IndirectItem>);
                     _ = new XamlType(indirect, schema);
-                    _ = new XamlType((Type)typeof(List<CastItem>), schema);
+                    _ = new XamlType((Type)(object)typeof(List<CastItem>), schema);
                     _ = new XamlType(value: typeof(List<OverloadItem>), schemaContext: schema);
                     _ = new Other.XamlType(typeof(List<LookalikeItem>), schema);
                     _ = new XamlType(typeof(PlainItem), schema);
@@ -142,7 +145,7 @@ public sealed partial class RuntimeRegistrationGeneratorTests
                 private class Hidden { }
                 public void Build(XamlSchemaContext schema)
                 {
-                    _ = new XamlType(typeof(List<Hidden>), schema);
+                    _ = new XamlType((System.Type)typeof(List<Hidden>), schema);
                     _ = new XamlType(typeof(T[]), schema);
                     _ = new XamlType(typeof(List<>), schema);
                 }

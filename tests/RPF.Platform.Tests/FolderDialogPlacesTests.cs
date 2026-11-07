@@ -28,6 +28,19 @@ public sealed class FolderDialogPlacesTests
     /// <summary>Name of a missing directory.</summary>
     private const string Missing = "missing";
 
+    /// <summary>Custom places use only the prefix visible to a native Shell string.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task PlaceUsesPrefixBeforeNull()
+    {
+        var root = Path.GetTempPath();
+        var place = new FolderDialogPlaceSnapshot(Guid.Empty, $"{root}\0\uD800", null);
+        await Assert.That(FolderDialogPlaces.Resolve(place, root)).IsEqualTo(root);
+        await Assert.That(FolderDialogPlaces.ResolveCancellable(place, root, null, static () => false)).IsEqualTo(root);
+        var empty = new FolderDialogPlaceSnapshot(Guid.Empty, "\0\uD800", null);
+        await Assert.That(FolderDialogPlaces.Resolve(empty, root)).IsNull();
+    }
+
     /// <summary>Parent traversal follows symlink targets and retains ordered duplicate shortcuts.</summary>
     /// <param name="absolute">Whether shortcut paths are absolute.</param>
     /// <returns>The assertion task.</returns>

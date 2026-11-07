@@ -22,6 +22,22 @@ public sealed class GtkFolderRootProbeTests
     /// <summary>The deadline for worker synchronization.</summary>
     private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(10);
 
+    /// <summary>Root discovery uses the native-string prefix and ignores a malformed suffix.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task RootUsesPrefixBeforeNull()
+    {
+        var root = Path.GetTempPath();
+        using var probe = new GtkFolderRootProbe($"{root}\0\uD800", static _ => true, static (path, _) => path);
+        string? result = null;
+        await Assert.That(SpinWait.SpinUntil(() => probe.TryTake(out result), Timeout)).IsTrue();
+        await Assert.That(result).IsEqualTo(Path.GetFullPath(root));
+
+        using var empty = new GtkFolderRootProbe("\0\uD800", static _ => throw new InvalidOperationException(), static (_, _) => throw new InvalidOperationException());
+        await Assert.That(empty.TryTake(out var noRoot)).IsTrue();
+        await Assert.That(noRoot).IsNull();
+    }
+
     /// <summary>Closing during path resolution prevents a subsequent root-existence check.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
@@ -247,7 +263,7 @@ public sealed class GtkFolderRootProbeTests
 
         using var invalid = new GtkFolderRootProbe("\ud800", Exists);
         using var empty = new GtkFolderRootProbe(string.Empty, Exists);
-        using var malformed = new GtkFolderRootProbe("bad\0root", Exists);
+        using var malformed = new GtkFolderRootProbe("\ud800\0root", Exists);
         await Assert.That(invalid.TryTake(out var invalidResult)).IsTrue();
         await Assert.That(empty.TryTake(out var emptyResult)).IsTrue();
         await Assert.That(invalidResult).IsNull();
