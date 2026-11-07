@@ -89,7 +89,25 @@ internal sealed class OpenTypeFontSource
             throw new NotSupportedException("Font sources support only filesystem URIs and PackageStore-backed pack part URIs.");
         }
 
-        return LoadPackagePart(faceIndex);
+        return CreateSnapshot(ReadPackageSnapshot(), faceIndex);
+    }
+
+    /// <summary>Reads embedding flags for an initialized package face from the current source bytes.</summary>
+    /// <param name="faceIndex">The initialized face's zero-based index.</param>
+    /// <returns>The flags, or null when the table does not contain enough data.</returns>
+    internal ushort? ReadPackageEmbeddingFlags(uint faceIndex)
+    {
+        ValidateOrigin();
+        var bytes = ReadPackageSnapshot();
+        try
+        {
+            var directoryOffset = OpenTypeFontMetrics.GetFaceDirectoryOffset(bytes, faceIndex);
+            return OpenTypeFontData.ReadPackageEmbeddingFlags(bytes, directoryOffset);
+        }
+        catch (Exception exception) when (exception is InvalidDataException or ArgumentOutOfRangeException or NotSupportedException)
+        {
+            throw new FileFormatException(SourceUri, exception);
+        }
     }
 
     /// <summary>Opens the cached package font bytes or the current font source.</summary>
@@ -232,10 +250,9 @@ internal sealed class OpenTypeFontSource
         throw new FileFormatException("The font URI references a resource outside the originating XPS package.");
     }
 
-    /// <summary>Loads a private font snapshot and warms the package cache on a miss.</summary>
-    /// <param name="faceIndex">The zero-based face index in the source.</param>
-    /// <returns>The decoded and validated font snapshot.</returns>
-    private OpenTypeFontData LoadPackagePart(uint faceIndex)
+    /// <summary>Reads private decoded bytes and warms the package cache on a miss.</summary>
+    /// <returns>The privately owned decoded font bytes.</returns>
+    private byte[] ReadPackageSnapshot()
     {
         var cached = GetCachedPackageBytes();
         if (cached is null)
@@ -249,13 +266,13 @@ internal sealed class OpenTypeFontSource
                 {
                     var bytes = ReadPackagePartBytes(package);
                     OpenTypeFontPackageCache.Add(SourceUri, (byte[])bytes.Clone());
-                    return CreateSnapshot(bytes, faceIndex);
+                    return bytes;
                 }
             }
         }
 
-        // Validate a private copy because streams returned to callers can edit the cache bytes.
-        return CreateSnapshot((byte[])cached.Clone(), faceIndex);
+        // Streams returned to callers can edit the cache bytes.
+        return (byte[])cached.Clone();
     }
 
     /// <summary>Gets the shared decoded package bytes within this source's budget.</summary>

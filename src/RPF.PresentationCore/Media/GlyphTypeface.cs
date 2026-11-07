@@ -5,6 +5,7 @@
 using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
+using System.Threading;
 
 namespace System.Windows.Media;
 
@@ -84,6 +85,9 @@ public class GlyphTypeface : ISupportInitialize
 
     /// <summary>The original font source used to reopen the stream.</summary>
     private OpenTypeFontSource? _source;
+
+    /// <summary>The first successfully published embedding rights for a package face.</summary>
+    private Lazy<FontEmbeddingRight>? _packageEmbeddingRights;
 
     /// <summary>The cached nominal character map.</summary>
     private IDictionary<int, ushort>? _characterMap;
@@ -243,9 +247,14 @@ public class GlyphTypeface : ISupportInitialize
     public double StrikethroughThickness => (double)Font.DecorationMetrics.StrikethroughThickness / Font.Metrics.UnitsPerEm;
 
     /// <summary>Gets the font's embedding permissions.</summary>
-    public FontEmbeddingRight EmbeddingRights => Font.ReadEmbeddingFlags() is { } flags
-        ? GetEmbeddingRights(flags)
-        : FontEmbeddingRight.RestrictedLicense;
+    public FontEmbeddingRight EmbeddingRights
+    {
+        get
+        {
+            var font = Font;
+            return _packageEmbeddingRights?.Value ?? GetEmbeddingRights(font.ReadEmbeddingFlags());
+        }
+    }
 
     /// <summary>Gets the nominal Unicode-to-glyph mapping.</summary>
     public IDictionary<int, ushort> CharacterToGlyphMap
@@ -399,14 +408,19 @@ public class GlyphTypeface : ISupportInitialize
     }
 
     /// <summary>Interprets OS/2 embedding permissions using WPF's precedence rules.</summary>
-    /// <param name="flags">The font's embedding flags.</param>
+    /// <param name="flags">The font's embedding flags, or null when unavailable.</param>
     /// <returns>The corresponding embedding rights.</returns>
-    private static FontEmbeddingRight GetEmbeddingRights(ushort flags)
+    private static FontEmbeddingRight GetEmbeddingRights(ushort? flags)
     {
         const int noSubsetting = 0x0100;
         const int bitmapsOnly = 0x0200;
         const int bitmapOffset = 2;
-        var permission = flags & 0x000E;
+        if (flags is not { } value)
+        {
+            return FontEmbeddingRight.RestrictedLicense;
+        }
+
+        var permission = value & 0x000E;
         var basis = permission switch
         {
             >= 0x0008 => FontEmbeddingRight.Editable,
@@ -419,7 +433,7 @@ public class GlyphTypeface : ISupportInitialize
             return basis;
         }
 
-        return basis + ((flags & noSubsetting) != 0 ? 1 : 0) + ((flags & bitmapsOnly) != 0 ? bitmapOffset : 0);
+        return basis + ((value & noSubsetting) != 0 ? 1 : 0) + ((value & bitmapsOnly) != 0 ? bitmapOffset : 0);
     }
 
     /// <summary>Removes the optional face index from the source URI.</summary>
@@ -498,6 +512,15 @@ public class GlyphTypeface : ISupportInitialize
         _styleSimulations = styleSimulations;
         _font = font;
         _source = fontSource;
+        if (!source.IsFile)
+        {
+            // Concurrent first reads may each parse a snapshot. Only one success is published,
+            // and a package callback can run without the lazy value holding a lock.
+            _packageEmbeddingRights = new(
+                () => GetEmbeddingRights(fontSource.ReadPackageEmbeddingFlags(faceIndex)),
+                LazyThreadSafetyMode.PublicationOnly);
+        }
+
         _characterMap = new OpenTypeFontCharacterMap(font.Metrics);
         _state = Initialized;
     }

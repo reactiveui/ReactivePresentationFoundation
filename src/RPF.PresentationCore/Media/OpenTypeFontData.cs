@@ -8,6 +8,9 @@ namespace System.Windows.Media;
 /// <summary>Owns a decoded font snapshot shared by metrics and future rendering consumers.</summary>
 internal sealed class OpenTypeFontData
 {
+    /// <summary>The OS/2 metrics table tag.</summary>
+    private const uint Os2Tag = 0x4F532F32;
+
     /// <summary>The OpenType version string name identifier.</summary>
     private const ushort VersionNameId = 5;
 
@@ -146,6 +149,13 @@ internal sealed class OpenTypeFontData
     /// <summary>Gets the version interpreted from supported font naming records.</summary>
     internal double Version => _version.Value;
 
+    /// <summary>Reads the package face's OS/2 embedding flags without validating unrelated table ranges.</summary>
+    /// <param name="bytes">The privately owned font bytes.</param>
+    /// <param name="directoryOffset">The selected SFNT directory offset in the font bytes.</param>
+    /// <returns>The flags, or null when the table does not contain enough data.</returns>
+    internal static ushort? ReadPackageEmbeddingFlags(ReadOnlySpan<byte> bytes, int directoryOffset) =>
+        ReadEmbeddingFlags(bytes, OpenTypeFontMetrics.FindTableRange(bytes, directoryOffset, Os2Tag));
+
     /// <summary>Creates an independent read-only stream without exposing the owned buffer.</summary>
     /// <returns>A new stream positioned at the beginning of the decoded SFNT bytes.</returns>
     internal Stream OpenRead() => new MemoryStream(_bytes, writable: false);
@@ -158,14 +168,8 @@ internal sealed class OpenTypeFontData
     /// <returns>The flags, or null when the table does not contain enough data.</returns>
     internal ushort? ReadEmbeddingFlags()
     {
-        const uint os2Tag = 0x4F532F32;
-        const int flagOffset = 8;
         var tables = OpenTypeFontMetrics.ReadDirectory(_bytes, _directoryOffset);
-
-        // WPF reads the physical byte following a nine-byte OS/2 table as the low byte.
-        return tables.TryGetValue(os2Tag, out var table) && table.Length > flagOffset && _bytes.Length - table.Offset >= flagOffset + sizeof(ushort)
-            ? BinaryPrimitives.ReadUInt16BigEndian(_bytes.AsSpan(table.Offset + flagOffset))
-            : null;
+        return tables.TryGetValue(Os2Tag, out var table) ? ReadEmbeddingFlags(_bytes, table) : null;
     }
 
     /// <summary>Reads the declared horizontal width of a TrueType glyph.</summary>
@@ -236,6 +240,20 @@ internal sealed class OpenTypeFontData
     /// <returns>The frozen glyph geometry.</returns>
     internal StreamGeometry ReadGlyphGeometry(int glyphId, float renderingEmSize) =>
         OpenTypeGlyphGeometry.Read(_bytes, glyphId, renderingEmSize, GlyphGeometryReadLimits, GlyphGeometryExpansionLimits, _directoryOffset);
+
+    /// <summary>Reads the embedding flags from the selected OS/2 table.</summary>
+    /// <param name="bytes">The complete font bytes.</param>
+    /// <param name="table">The validated OS/2 range, if present.</param>
+    /// <returns>The flags, or null when the table does not contain enough data.</returns>
+    private static ushort? ReadEmbeddingFlags(ReadOnlySpan<byte> bytes, OpenTypeFontMetrics.TableRange? table)
+    {
+        const int flagOffset = 8;
+
+        // WPF reads the physical byte following a nine-byte OS/2 table as the low byte.
+        return table is { Length: > flagOffset } range && bytes.Length - range.Offset >= flagOffset + sizeof(ushort)
+            ? BinaryPrimitives.ReadUInt16BigEndian(bytes[(range.Offset + flagOffset)..])
+            : null;
+    }
 
     /// <summary>Creates the glyph bounds reader only when a caller requests glyph widths.</summary>
     /// <returns>The reader over the retained font snapshot.</returns>

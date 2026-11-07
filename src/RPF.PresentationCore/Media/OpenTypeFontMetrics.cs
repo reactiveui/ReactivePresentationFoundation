@@ -102,28 +102,12 @@ internal sealed partial class OpenTypeFontMetrics
     /// <returns>The unique, nonoverlapping table ranges.</returns>
     internal static Dictionary<uint, TableRange> ReadDirectory(ReadOnlySpan<byte> data, int directoryOffset = 0)
     {
-        Require(directoryOffset >= 0 && directoryOffset <= data.Length - SfntHeaderSize);
-        var signature = U32(data, directoryOffset);
-        if (signature is not (TrueTypeSignature or OpenTypeCffSignature))
-        {
-            throw new NotSupportedException("Only TrueType and OpenType SFNT faces are supported.");
-        }
-
-        var count = U16(data, directoryOffset + DWordSize);
-        var entriesStart = directoryOffset + SfntHeaderSize;
-        var entriesLength = DirectoryEntrySize * count;
-        Require(count is > 0 and <= MaximumTableCount && entriesLength <= data.Length - entriesStart);
-        var directoryEnd = entriesStart + entriesLength;
-        var minimumTableOffset = directoryOffset == 0 ? directoryEnd : ReadCollectionHeader(data, out _);
-        Require(directoryOffset == 0 || directoryOffset >= minimumTableOffset);
+        var (count, entriesStart, directoryEnd, minimumTableOffset) = ReadDirectoryLayout(data, directoryOffset);
         var tables = new Dictionary<uint, TableRange>(count);
-        for (var i = 0; i < count; i++)
+        for (var entry = entriesStart; entry < directoryEnd; entry += DirectoryEntrySize)
         {
-            var entry = entriesStart + (DirectoryEntrySize * i);
-            var offset = U32(data, entry + TableOffsetPosition);
-            var length = U32(data, entry + TableLengthPosition);
-            Require(IsTableRangeValid(offset, length, minimumTableOffset, directoryOffset, directoryEnd, data.Length));
-            Require(tables.TryAdd(U32(data, entry), new((int)offset, (int)length)));
+            var table = ReadTableRange(data, entry, minimumTableOffset, directoryOffset, directoryEnd);
+            Require(tables.TryAdd(U32(data, entry), table));
         }
 
         var ranges = new TableRange[tables.Count];
@@ -135,6 +119,25 @@ internal sealed partial class OpenTypeFontMetrics
         }
 
         return tables;
+    }
+
+    /// <summary>Looks up the first matching table without validating unrelated table ranges.</summary>
+    /// <param name="data">The complete font.</param>
+    /// <param name="directoryOffset">The selected SFNT directory offset in the font bytes.</param>
+    /// <param name="tag">The requested four-byte table tag.</param>
+    /// <returns>The validated range, or null when the table is absent.</returns>
+    internal static TableRange? FindTableRange(ReadOnlySpan<byte> data, int directoryOffset, uint tag)
+    {
+        var (_, entriesStart, directoryEnd, minimumTableOffset) = ReadDirectoryLayout(data, directoryOffset);
+        for (var entry = entriesStart; entry < directoryEnd; entry += DirectoryEntrySize)
+        {
+            if (U32(data, entry) == tag)
+            {
+                return ReadTableRange(data, entry, minimumTableOffset, directoryOffset, directoryEnd);
+            }
+        }
+
+        return null;
     }
 
     /// <summary>Returns a required table after validating its minimum size.</summary>
@@ -457,6 +460,44 @@ internal sealed partial class OpenTypeFontMetrics
     /// <param name="offset">The byte offset.</param>
     /// <returns>The unsigned double word.</returns>
     private static uint U32(ReadOnlySpan<byte> data, int offset) => BinaryPrimitives.ReadUInt32BigEndian(data[offset..]);
+
+    /// <summary>Validates the selected SFNT directory header and bounds its records.</summary>
+    /// <param name="data">The complete font.</param>
+    /// <param name="directoryOffset">The selected SFNT directory offset in the font bytes.</param>
+    /// <returns>The record count, directory bounds, and minimum table offset.</returns>
+    private static (int Count, int EntriesStart, int DirectoryEnd, int MinimumTableOffset) ReadDirectoryLayout(ReadOnlySpan<byte> data, int directoryOffset)
+    {
+        Require(directoryOffset >= 0 && directoryOffset <= data.Length - SfntHeaderSize);
+        var signature = U32(data, directoryOffset);
+        if (signature is not (TrueTypeSignature or OpenTypeCffSignature))
+        {
+            throw new NotSupportedException("Only TrueType and OpenType SFNT faces are supported.");
+        }
+
+        var count = U16(data, directoryOffset + DWordSize);
+        var entriesStart = directoryOffset + SfntHeaderSize;
+        var entriesLength = DirectoryEntrySize * count;
+        Require(count is > 0 and <= MaximumTableCount && entriesLength <= data.Length - entriesStart);
+        var directoryEnd = entriesStart + entriesLength;
+        var minimumTableOffset = directoryOffset == 0 ? directoryEnd : ReadCollectionHeader(data, out _);
+        Require(directoryOffset == 0 || directoryOffset >= minimumTableOffset);
+        return (count, entriesStart, directoryEnd, minimumTableOffset);
+    }
+
+    /// <summary>Validates the table range described by a directory record.</summary>
+    /// <param name="data">The complete font.</param>
+    /// <param name="entry">The byte offset of the bounded directory record.</param>
+    /// <param name="minimumTableOffset">The first byte after the font or collection header.</param>
+    /// <param name="directoryOffset">The first byte of the selected SFNT directory.</param>
+    /// <param name="directoryEnd">The first byte after the selected SFNT directory.</param>
+    /// <returns>The validated table range.</returns>
+    private static TableRange ReadTableRange(ReadOnlySpan<byte> data, int entry, int minimumTableOffset, int directoryOffset, int directoryEnd)
+    {
+        var offset = U32(data, entry + TableOffsetPosition);
+        var length = U32(data, entry + TableLengthPosition);
+        Require(IsTableRangeValid(offset, length, minimumTableOffset, directoryOffset, directoryEnd, data.Length));
+        return new((int)offset, (int)length);
+    }
 
     /// <summary>Rejects malformed font data before it can be consumed.</summary>
     /// <param name="condition">Whether the invariant holds.</param>
