@@ -25,9 +25,9 @@ public sealed class ProbeSourceScopingTests
             var probe = Path.Combine(root, "Probe.cs");
             await File.WriteAllTextAsync(probe, "// Test probe", cancellationToken);
 
-            var ownerItems = await GetCompileItemsAsync(root, owner, probe, owner, cancellationToken);
-            var dependencyItems = await GetCompileItemsAsync(root, dependency, probe, owner, cancellationToken);
-            var unprobedItems = await GetCompileItemsAsync(root, owner, null, null, cancellationToken);
+            var ownerItems = await GetCompileItemsAsync(owner, probe, owner, cancellationToken);
+            var dependencyItems = await GetCompileItemsAsync(dependency, probe, owner, cancellationToken);
+            var unprobedItems = await GetCompileItemsAsync(owner, null, null, cancellationToken);
 
             await Assert.That(CountProbe(ownerItems, probe)).IsEqualTo(1);
             await Assert.That(CountProbe(dependencyItems, probe)).IsEqualTo(0);
@@ -54,19 +54,18 @@ public sealed class ProbeSourceScopingTests
     }
 
     /// <summary>Asks MSBuild to evaluate compile items without restoring or building projects.</summary>
-    /// <param name="root">The isolated source root.</param>
     /// <param name="project">The project to evaluate.</param>
     /// <param name="probe">The optional global probe source.</param>
     /// <param name="owner">The optional global owner project.</param>
     /// <param name="cancellationToken">Cancellation of evaluation.</param>
     /// <returns>The MSBuild evaluation output.</returns>
-    private static async Task<string> GetCompileItemsAsync(string root, string project, string? probe, string? owner, CancellationToken cancellationToken)
+    private static async Task<string> GetCompileItemsAsync(string project, string? probe, string? owner, CancellationToken cancellationToken)
     {
         using var process = new Process
         {
             StartInfo = new(Environment.GetEnvironmentVariable("DOTNET_HOST_PATH") ?? "dotnet")
             {
-                WorkingDirectory = root,
+                WorkingDirectory = Path.GetTempPath(),
                 RedirectStandardOutput = true,
                 RedirectStandardError = true,
                 UseShellExecute = false,
@@ -76,6 +75,7 @@ public sealed class ProbeSourceScopingTests
         process.StartInfo.ArgumentList.Add("msbuild");
         process.StartInfo.ArgumentList.Add(project);
         process.StartInfo.ArgumentList.Add("-nologo");
+        process.StartInfo.ArgumentList.Add("-nodeReuse:false");
         process.StartInfo.ArgumentList.Add("-getItem:Compile");
         if (probe is not null)
         {
