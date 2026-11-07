@@ -40,6 +40,8 @@ public sealed class FontsPackageEnumerationTests
             await Assert.That(enumerator.Current.BaseUri).IsSameReferenceAs(baseUri);
             await Assert.That(enumerator.Current.Source).IsEqualTo("fonts/fixture.ttf#Package Family");
             await Assert.That(Fonts.GetTypefaces(baseUri, "fonts/fixture.ttf").Count).IsEqualTo(1);
+            await Assert.That(Fonts.GetFontFamilies(baseUri, "fonts/ignored.txt").Count).IsEqualTo(0);
+            await Assert.That(Fonts.GetTypefaces(baseUri, "fonts/ignored.txt").Count).IsEqualTo(0);
         }
         finally
         {
