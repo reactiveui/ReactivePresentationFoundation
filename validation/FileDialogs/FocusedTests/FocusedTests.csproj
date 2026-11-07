@@ -21,6 +21,7 @@
     <Compile Include="../../../tests/RPF.Presentation.Tests/CommonDialogNonInteractiveTests.cs" Link="CommonDialogNonInteractiveTests.cs" />
     <Compile Include="../../../tests/RPF.Presentation.Tests/CommonItemDialogInputModalTests.cs" Link="CommonItemDialogInputModalTests.cs" />
     <Compile Include="../../../tests/RPF.Presentation.Tests/FolderDialogNameSyntaxTests.cs" Link="FolderDialogNameSyntaxTests.cs" />
+    <Compile Include="../../../tests/RPF.Presentation.Tests/GtkFolderEntryResolverTests.cs" Link="GtkFolderEntryResolverTests.cs" />
     <Compile Include="../../../tests/RPF.Presentation.Tests/FileDialogNativeTests*.cs" Link="%(Filename)%(Extension)" />
     <Compile Include="../../../tests/RPF.Presentation.Tests/OpenFolderDialogTests.cs" Link="OpenFolderDialogTests.cs" />
     <Compile Include="../../../tests/RPF.Presentation.Tests/FolderDialogServiceTests.cs" Link="FolderDialogServiceTests.cs" />

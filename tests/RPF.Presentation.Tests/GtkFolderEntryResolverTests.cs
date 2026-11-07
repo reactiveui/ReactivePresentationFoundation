@@ -70,9 +70,43 @@ public sealed class GtkFolderEntryResolverTests
         var other = Path.GetFullPath("other-folder");
         await Assert.That(check(folder, [child])).IsTrue();
         await Assert.That(check(folder, [child + Path.DirectorySeparatorChar])).IsTrue();
+        const int separatorCount = 2;
+        var repeated = new string(Path.DirectorySeparatorChar, separatorCount);
+        await Assert.That(check(folder + repeated, [child + repeated])).IsTrue();
+        await Assert.That(check(folder + repeated, [Path.Combine(other, Child) + repeated])).IsFalse();
         await Assert.That(check(folder, [Path.Combine(other, Child)])).IsFalse();
         await Assert.That(check(folder, [child, Path.Combine(other, Child)])).IsFalse();
         await Assert.That(check(folder, [folder])).IsFalse();
+    }
+
+    /// <summary>Folder placeholders compare by folder identity while selection snapshots remain exact.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task FolderPlaceholdersIgnoreRepeatedSeparators()
+    {
+        var assembly = typeof(OpenFolderDialog).Assembly;
+        var entry = assembly.GetType("Microsoft.Win32.GtkFolderNameEntry", throwOnError: true)!;
+        var empty = entry.GetMethod("IsEmptySelection", BindingFlags.NonPublic | BindingFlags.Static)!
+            .CreateDelegate<Func<List<string>, string?, bool>>();
+        var cleared = entry.GetMethod("MatchesClearedSelection", BindingFlags.NonPublic | BindingFlags.Static)!
+            .CreateDelegate<Func<string, List<string>, List<string>, bool>>();
+        var session = assembly.GetType("Microsoft.Win32.GtkFolderAcceptanceSession", throwOnError: true)!;
+        var matches = session.GetMethod("SelectionMatches", BindingFlags.NonPublic | BindingFlags.Static)!
+            .CreateDelegate<Func<string[], string[], string?, bool, bool>>();
+        var placeholder = session.GetMethod("IsFolderPlaceholder", BindingFlags.NonPublic | BindingFlags.Static)!
+            .CreateDelegate<Func<IReadOnlyList<string>, string?, bool>>();
+        var folder = Path.GetFullPath(ChooserFolder);
+        const int separatorCount = 2;
+        var variant = folder + new string(Path.DirectorySeparatorChar, separatorCount);
+        var child = Path.Combine(folder, Child);
+        await Assert.That(empty([variant], folder)).IsTrue();
+        await Assert.That(empty([child], folder)).IsFalse();
+        await Assert.That(cleared(folder, [child], [variant])).IsTrue();
+        await Assert.That(cleared(folder, [child], [child + Path.DirectorySeparatorChar])).IsFalse();
+        await Assert.That(placeholder([variant], folder)).IsTrue();
+        await Assert.That(placeholder([child], folder)).IsFalse();
+        await Assert.That(matches([variant], [child], folder, true)).IsTrue();
+        await Assert.That(matches([variant], [child], folder, false)).IsFalse();
     }
 
     /// <summary>Parent components follow actual directory links and cannot erase missing components.</summary>
