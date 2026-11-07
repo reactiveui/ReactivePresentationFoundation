@@ -139,7 +139,7 @@ internal static partial class OpenTypeGlyphGeometry
         throw new NotSupportedException("Scaled offsets with nonidentity transforms require separately verified native magnitude and rounding policies.");
     }
 
-    /// <summary>Checks the verified profile for composites with singleton contours or inherited metrics.</summary>
+    /// <summary>Checks the verified profile for composites with singleton contours, inherited metrics, or both.</summary>
     /// <param name="graph">The bounded reachable graph, including its declared profile.</param>
     /// <param name="outline">The flattened contours, including the singleton points.</param>
     /// <param name="hasMetricFlags">Whether any reachable component carries a metric flag.</param>
@@ -156,11 +156,6 @@ internal static partial class OpenTypeGlyphGeometry
         {
             pointCount += contour.RawPointCount;
             hasSingletonContour |= contour.RawPointCount == 1;
-        }
-
-        if (hasMetricFlags && hasSingletonContour)
-        {
-            throw new NotSupportedException("Metric inheritance with singleton contours is outside the verified composite subset.");
         }
 
         if (!hasSingletonContour && !hasMetricFlags)

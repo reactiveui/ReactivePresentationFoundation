@@ -22,6 +22,7 @@
     <Compile Include="../../validation/GlyphTypefaceOracle/GlyphTypefaceCompositeMetricOriginContractTests.cs" Link="GlyphTypefaceCompositeMetricOriginContractTests.cs" />
     <Compile Include="../../validation/GlyphTypefaceOracle/GlyphTypefaceZeroContourContractTests.cs" Link="GlyphTypefaceZeroContourContractTests.cs" />
     <Compile Include="../../validation/GlyphTypefaceOracle/GlyphTypefaceSingletonContourContractTests.cs" Link="GlyphTypefaceSingletonContourContractTests.cs" />
+    <Compile Include="../../validation/GlyphTypefaceOracle/GlyphTypefaceMetricSingletonContractTests.cs" Link="GlyphTypefaceMetricSingletonContractTests.cs" />
     <Compile Include="../../validation/GlyphTypefaceOracle/PathGeometryBoundsContractTests.cs" Link="PathGeometryBoundsContractTests.cs" />
     <Compile Include="../../validation/GlyphTypefaceOracle/PathGeometryArcBoundsContractTests.cs" Link="PathGeometryArcBoundsContractTests.cs" />
     <Compile Include="../../validation/GlyphTypefaceOracle/PathGeometrySignedZeroContractTests.cs" Link="PathGeometrySignedZeroContractTests.cs" />

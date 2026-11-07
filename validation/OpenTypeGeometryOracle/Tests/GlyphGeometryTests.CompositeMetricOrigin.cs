@@ -219,14 +219,15 @@ public sealed partial class GlyphGeometryTests
         await Assert.That(() => OpenTypeGlyphGeometry.Read(bytes, 0x03, UnitsPerEm, Limits, Expansion)).Throws<NotSupportedException>();
     }
 
-    /// <summary>Applies metric policy to unselected absent or singleton leaves when the only flag is nested.</summary>
+    /// <summary>Rejects an absent leaf and omits singleton contours when the only metric flag is nested.</summary>
     /// <param name="kind">The unselected leaf form.</param>
+    /// <param name="visibleFigures">The retained figure count, or null for an absent leaf.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    [Arguments("absent")]
-    [Arguments("singleton")]
-    [Arguments("singleton and visible")]
-    public async Task NestedMetricFlagRejectsUnsupportedUnselectedLeaves(string kind)
+    [Arguments("absent", null)]
+    [Arguments("singleton", 1)]
+    [Arguments("singleton and visible", 2)]
+    public async Task NestedMetricFlagDistinguishesAbsentAndSingletonLeaves(string kind, int? visibleFigures)
     {
         CompositeComponent nested = new(0x03, 0x04, 0, 0, []);
         CompositeComponent source = new(0x0203, 0x02, 0, 0, []);
@@ -245,7 +246,14 @@ public sealed partial class GlyphGeometryTests
         };
         var bytes = CreateComposite(fixture);
 
-        await Assert.That(() => OpenTypeGlyphGeometry.Read(bytes, 0x03, UnitsPerEm, Limits, Expansion)).Throws<NotSupportedException>();
+        if (visibleFigures is not { } expected)
+        {
+            await Assert.That(() => OpenTypeGlyphGeometry.Read(bytes, 0x03, UnitsPerEm, Limits, Expansion)).Throws<NotSupportedException>();
+            return;
+        }
+
+        var geometry = OpenTypeGlyphGeometry.Read(bytes, 0x03, UnitsPerEm, Limits, Expansion);
+        await Assert.That(PathGeometry.CreateFromGeometry(geometry).Figures.Count).IsEqualTo(expected);
     }
 
     /// <summary>Checks that a nested flag gates the declared profile even when the root uses its own metrics.</summary>
@@ -346,7 +354,7 @@ public sealed partial class GlyphGeometryTests
         await Assert.That(() => OpenTypeGlyphGeometry.Read(bytes, 0x03, UnitsPerEm, Limits, Expansion)).Throws<NotSupportedException>();
     }
 
-    /// <summary>Rejects a singleton contour even when its glyph contains another visible contour.</summary>
+    /// <summary>Omits the singleton contour while retaining other contours from its glyph.</summary>
     /// <param name="visible">Whether the glyph containing the singleton also has a visible contour.</param>
     /// <param name="metricSources">The component bits that carry the metric flag.</param>
     /// <returns>The asynchronous assertions.</returns>
@@ -357,7 +365,7 @@ public sealed partial class GlyphGeometryTests
     [Arguments(true, 1)]
     [Arguments(true, 2)]
     [Arguments(true, 3)]
-    public async Task InheritedMetricOriginRejectsSingletonComponents(bool visible, int metricSources)
+    public async Task InheritedMetricOriginOmitsSingletonContours(bool visible, int metricSources)
     {
         CompositeComponent polygon = new((metricSources & 1) != 0 ? (ushort)0x0203 : (ushort)0x03, 1, 0, 0, []);
         CompositeComponent curve = new((metricSources & 0x02) != 0 ? (ushort)0x0203 : (ushort)0x03, 0x02, 0, 0, []);
@@ -368,7 +376,8 @@ public sealed partial class GlyphGeometryTests
             LeafEnds = visible ? [0, 0x03] : [0],
         };
 
-        await Assert.That(() => OpenTypeGlyphGeometry.Read(CreateComposite(fixture), 0x03, UnitsPerEm, Limits, Expansion)).Throws<NotSupportedException>();
+        var geometry = OpenTypeGlyphGeometry.Read(CreateComposite(fixture), 0x03, UnitsPerEm, Limits, Expansion);
+        await Assert.That(PathGeometry.CreateFromGeometry(geometry).Figures.Count).IsEqualTo(visible ? 0x02 : 1);
     }
 
     /// <summary>Checks the profile declarations at their verified bounds and immediately outside them.</summary>

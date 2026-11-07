@@ -35,8 +35,9 @@ attachments; the graph and expansion limits are still validated. Singleton compo
 contours retain their attachment points and emit no figures. In a verified metric-bearing
 graph, the last flagged component is followed at each level to choose the horizontal
 origin. These graphs allow at most three component edges per path and two children per
-glyph, support XY and ordinary real-point placement, require identity transforms on flagged components, and exclude
-singleton leaves. Present zero-contour leaves clear these outlines after validation.
+glyph, support XY and ordinary real-point placement, and require identity transforms
+on flagged components. Singleton contours retain their attachment points in these
+graphs; present zero-contour leaves clear the outline after validation.
 These composites and those containing singleton
 contours require sufficient declared point, contour and depth limits; declarations above
 65526 simple or composite points or 65531 component elements are unsupported.
