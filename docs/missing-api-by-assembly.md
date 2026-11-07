@@ -17,6 +17,8 @@ GTK open and save file-dialog custom places now resolve Unix parent components t
 
 GTK open and save file-dialog directory and filename hints also use filesystem-aware parent traversal, retain hint precedence and allow a new save filename. Native X11 and headless Wayland tests cover initial and default directories and absolute and relative filenames; filesystem work remains synchronous and Windows Shell comparison is incomplete.
 
+GTK file-dialog navigation roots also resolve parent traversal before applying the existing lexical boundary; roots with missing intermediate directories are ignored. X11 and headless Wayland tests cover root selection and boundary checks, while direct Windows Shell comparison remains incomplete.
+
 Collection-view item-type inference follows WPF's interface-name matching and stops at an
 `ICustomTypeProvider` item contract, while continuing past an `object` contract. Native AOT
 collection metadata discovery and representative-item behavior remain incomplete.

@@ -274,9 +274,9 @@ internal sealed partial class GtkFileDialog : IDisposable
 
             _dialog = NativeMethods.CreateFileDialog(model.Title, 0, action, 0);
             _ = NativeMethods.Connect(_dialog, "delete-event", Marshal.GetFunctionPointerForDelegate(_deleteHandler), 0, 0, 0);
-            if (model is not OpenFolderDialog && DirectoryExists(model.RootDirectory))
+            if (model is not OpenFolderDialog && UnixFileSystemPath.ResolveDirectoryHint(model.RootDirectory) is { } root)
             {
-                _navigationRoot = new(_dialog, model.RootDirectory);
+                _navigationRoot = new(_dialog, root);
             }
 
             Configure(saving, initialDirectoryResolver, readRememberedDirectory);
