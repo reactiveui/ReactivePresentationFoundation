@@ -8,6 +8,8 @@ using RPF.FontOracle;
 
 #if RPF_TEST_NEUTRAL_RESOURCES
 [assembly: System.Resources.NeutralResourcesLanguage("fr-FR", System.Resources.UltimateResourceFallbackLocation.Satellite)]
+#elif RPF_TEST_MAIN_NEUTRAL_RESOURCES
+[assembly: System.Resources.NeutralResourcesLanguage("fr-FR", System.Resources.UltimateResourceFallbackLocation.MainAssembly)]
 #endif
 
 namespace RPF.FontsGeneratedResourcesAot;

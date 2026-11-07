@@ -290,7 +290,7 @@ public static class Fonts
         return selected is null ? null : new Uri(directory, selected);
     }
 
-    /// <summary>Reads names from a supported invariant generated resource set.</summary>
+    /// <summary>Reads names from a supported main-assembly neutral resource set.</summary>
     /// <param name="assembly">The entry assembly.</param>
     /// <param name="resourceName">The manifest resource name.</param>
     /// <param name="folder">The target folder.</param>
@@ -300,11 +300,11 @@ public static class Fonts
     private static string ReadGeneratedFontNames(Assembly assembly, string resourceName, string folder, HashSet<string> seen, string selected)
     {
         var assemblyName = assembly.GetName().Name;
-        if (assemblyName is null || assembly.GetCustomAttribute<NeutralResourcesLanguageAttribute>() is not null
+        if (assemblyName is null || assembly.GetCustomAttribute<NeutralResourcesLanguageAttribute>() is { Location: not UltimateResourceFallbackLocation.MainAssembly }
             || (!string.Equals(resourceName, $"{assemblyName}.g.resources", StringComparison.Ordinal)
                 && !string.Equals(resourceName, $"{assemblyName}.unlocalizable.g.resources", StringComparison.Ordinal)))
         {
-            throw new NotSupportedException("Only invariant entry-assembly generated font resources are currently supported.");
+            throw new NotSupportedException("Only main-assembly generated font resources are currently supported.");
         }
 
         using var stream = assembly.GetManifestResourceStream(resourceName)

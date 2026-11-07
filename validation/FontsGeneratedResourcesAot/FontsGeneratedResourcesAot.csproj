@@ -13,6 +13,9 @@
   <PropertyGroup Condition="'$(RPFTestNeutralResources)' == 'true'">
     <DefineConstants>$(DefineConstants);RPF_TEST_NEUTRAL_RESOURCES</DefineConstants>
   </PropertyGroup>
+  <PropertyGroup Condition="'$(RPFTestMainNeutralResources)' == 'true'">
+    <DefineConstants>$(DefineConstants);RPF_TEST_MAIN_NEUTRAL_RESOURCES</DefineConstants>
+  </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/RPF.PresentationCore/RPF.PresentationCore.csproj" AdditionalProperties="RPFEnableRuntimeRegistrationGenerator=false" />
     <Compile Include="../OpenTypeGeometryOracle/Fixtures/ControlledTrueTypeFont*.cs" Link="Fixtures/%(Filename)%(Extension)" />
