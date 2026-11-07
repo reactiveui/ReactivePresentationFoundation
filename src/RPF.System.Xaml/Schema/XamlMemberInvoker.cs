@@ -101,7 +101,7 @@ public class XamlMemberInvoker
                 flags |= BindingFlags.Instance;
             }
 
-            _shouldSerializeMethod = _member.UnderlyingMember.DeclaringType.GetMethod($"ShouldSerialize{_member.Name}", flags, null, arguments, null);
+            _shouldSerializeMethod = RPF.XamlShouldSerializeRegistry.GetMethod(_member.UnderlyingMember.DeclaringType, $"ShouldSerialize{_member.Name}", flags, arguments);
             _shouldSerializeMethodIsSet = true;
         }
 
