@@ -98,6 +98,11 @@ public class GlyphTypeface : ISupportInitialize
     /// <summary>Gets the number of glyphs in the face.</summary>
     public int GlyphCount => Font.Metrics.GlyphCount;
 
+    /// <summary>Gets the font's embedding permissions.</summary>
+    public FontEmbeddingRight EmbeddingRights => Font.ReadEmbeddingFlags() is { } flags
+        ? GetEmbeddingRights(flags)
+        : FontEmbeddingRight.RestrictedLicense;
+
     /// <summary>Gets the nominal Unicode-to-glyph mapping.</summary>
     public IDictionary<int, ushort> CharacterToGlyphMap
     {
@@ -169,6 +174,30 @@ public class GlyphTypeface : ISupportInitialize
     {
         CheckInitializing();
         Initialize(_fontUri!, _styleSimulations);
+    }
+
+    /// <summary>Interprets OS/2 embedding permissions using WPF's precedence rules.</summary>
+    /// <param name="flags">The font's embedding flags.</param>
+    /// <returns>The corresponding embedding rights.</returns>
+    private static FontEmbeddingRight GetEmbeddingRights(ushort flags)
+    {
+        const int noSubsetting = 0x0100;
+        const int bitmapsOnly = 0x0200;
+        const int bitmapOffset = 2;
+        var permission = flags & 0x000E;
+        var basis = permission switch
+        {
+            >= 0x0008 => FontEmbeddingRight.Editable,
+            >= 0x0004 => FontEmbeddingRight.PreviewAndPrint,
+            0x0002 => FontEmbeddingRight.RestrictedLicense,
+            _ => FontEmbeddingRight.Installable,
+        };
+        if (basis == FontEmbeddingRight.RestrictedLicense)
+        {
+            return basis;
+        }
+
+        return basis + ((flags & noSubsetting) != 0 ? 1 : 0) + ((flags & bitmapsOnly) != 0 ? bitmapOffset : 0);
     }
 
     /// <summary>Removes an optional zero face index from the source URI.</summary>

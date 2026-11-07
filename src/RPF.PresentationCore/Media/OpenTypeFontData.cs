@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Buffers.Binary;
+
 namespace System.Windows.Media;
 
 /// <summary>Owns a decoded font snapshot shared by metrics and future rendering consumers.</summary>
@@ -33,6 +35,20 @@ internal sealed class OpenTypeFontData
     /// <summary>Inspects raw face metadata without applying platform-specific metric fallbacks.</summary>
     /// <returns>The validated metadata present in the retained source snapshot.</returns>
     internal OpenTypeFontMetadata ReadMetadata() => OpenTypeFontMetadata.Parse(_bytes);
+
+    /// <summary>Reads the OS/2 embedding flags independently of other metadata fields.</summary>
+    /// <returns>The flags, or null when the table does not contain enough data.</returns>
+    internal ushort? ReadEmbeddingFlags()
+    {
+        const uint os2Tag = 0x4F532F32;
+        const int flagOffset = 8;
+        var tables = OpenTypeFontMetrics.ReadDirectory(_bytes);
+
+        // WPF reads the physical byte following a nine-byte OS/2 table as the low byte.
+        return tables.TryGetValue(os2Tag, out var table) && table.Length > flagOffset && _bytes.Length - table.Offset >= flagOffset + sizeof(ushort)
+            ? BinaryPrimitives.ReadUInt16BigEndian(_bytes.AsSpan(table.Offset + flagOffset))
+            : null;
+    }
 
     /// <summary>Inspects naming records without selecting platform cultures or fallback names.</summary>
     /// <param name="maximumDecodedCharacters">The positive budget in total decoded UTF-16 code units.</param>
