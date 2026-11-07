@@ -103,7 +103,7 @@ internal sealed class FolderDialogHistory
             return null;
         }
 
-        var remembered = ReadRemembered(client);
+        var remembered = ReadRemembered(client, cancelled);
 
         if (IsCancelled(cancelled))
         {
@@ -121,10 +121,16 @@ internal sealed class FolderDialogHistory
 
     /// <summary>Reads the persisted or in-memory folder for a client.</summary>
     /// <param name="client">The explicit client identifier.</param>
+    /// <param name="cancelled">Whether the requesting dialog has abandoned the read.</param>
     /// <returns>The remembered directory, or null.</returns>
-    private string? ReadRemembered(Guid? client)
+    private string? ReadRemembered(Guid? client, Func<bool>? cancelled)
     {
-        var remembered = _persistent?.Read(client);
+        var remembered = _persistent?.Read(client, cancelled);
+        if (IsCancelled(cancelled))
+        {
+            return null;
+        }
+
         if (remembered is null && client is Guid value)
         {
             _ = _directories.TryGetValue(value, out remembered);

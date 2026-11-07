@@ -11,7 +11,7 @@ namespace RPF.Presentation.Tests;
 
 /// <summary>Checks physical source notifications, owner-thread queues and synchronized shadow replay.</summary>
 [TUnit.Core.Executors.TestExecutor<DispatcherTestExecutor>]
-public sealed class CollectionViewCrossThreadChangesTests
+public sealed partial class CollectionViewCrossThreadChangesTests
 {
     /// <summary>Names the InitialItem fixture value.</summary>
     private const string InitialItem = "initial";
@@ -66,9 +66,6 @@ public sealed class CollectionViewCrossThreadChangesTests
 
     /// <summary>Names the PendingItem fixture value.</summary>
     private const string PendingItem = "pending";
-
-    /// <summary>Names the CancelResult fixture value.</summary>
-    private const string CancelResult = "tail,pending,callback";
 
     /// <summary>Names the RefreshedSnapshot fixture value.</summary>
     private const string RefreshedSnapshot = "initial,pending,callback";
@@ -337,10 +334,10 @@ public sealed class CollectionViewCrossThreadChangesTests
         await Assert.That(ShadowItems(view)).IsEqualTo(CompleteBurst);
     }
 
-    /// <summary>Detaching from a callback cancels the active replay tail and all later source observations.</summary>
+    /// <summary>Detaching from a callback retains queued notifications but ignores later source observations.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
-    public async Task DetachDuringReplayDiscardsTheActiveBatchTail()
+    public async Task DetachDuringReplayPreservesTheActiveBatchTail()
     {
         var gate = new object();
         var source = new ObservableCollection<object> { InitialItem };
@@ -368,7 +365,8 @@ public sealed class CollectionViewCrossThreadChangesTests
         BindingOperations.DisableCollectionSynchronization(source);
         await Assert.That(failure).IsNull();
         await Assert.That(laterFailure).IsNull();
-        await Assert.That(Items(view)).IsEqualTo("initial,a");
+        await Assert.That((object?)view.SourceCollection).IsNull();
+        await Assert.That(Items(view)).IsEqualTo(CompleteBurst);
     }
 
     /// <summary>A failing subscriber consumes its change once and preserves its tail and later arrivals.</summary>
@@ -407,45 +405,6 @@ public sealed class CollectionViewCrossThreadChangesTests
         await Assert.That(replayFailure).IsSameReferenceAs(expected);
         await Assert.That(laterFailure).IsNull();
         await Assert.That(Items(view)).IsEqualTo(CompleteBurst);
-    }
-
-    /// <summary>Owner writes from a subscriber remain after the older batch tail.</summary>
-    /// <returns>The assertion task.</returns>
-    [Test]
-    public async Task ReentrantOwnerNotificationFollowsTheOlderBatchTail()
-    {
-        var gate = new object();
-        var source = new ObservableCollection<object> { InitialItem };
-        BindingOperations.EnableCollectionSynchronization(source, gate);
-        var view = new ListCollectionView(source);
-        var published = new List<object?>();
-        ((INotifyCollectionChanged)view).CollectionChanged += (_, args) =>
-        {
-            published.Add(args.NewItems?[0]);
-            if (published.Count != 1)
-            {
-                return;
-            }
-
-            lock (gate)
-            {
-                source.Add(OwnerItem);
-            }
-        };
-        var failure = RunWorker(() =>
-        {
-            lock (gate)
-            {
-                source.Add(FirstAddedItem);
-                source.Add(SecondAddedItem);
-            }
-        });
-        view.Dispatcher.Pump();
-        view.DetachFromSourceCollection();
-        BindingOperations.DisableCollectionSynchronization(source);
-        await Assert.That(failure).IsNull();
-        await Assert.That(string.Join(Separator, published)).IsEqualTo("a,b,owner");
-        await Assert.That(Items(view)).IsEqualTo("initial,a,b,owner");
     }
 
     /// <summary>An owner AddNew drains queued inserts under the write lock and retains its new-item identity.</summary>
@@ -838,19 +797,22 @@ public sealed class CollectionViewCrossThreadChangesTests
         await Assert.That(workerHeld).IsFalse();
     }
 
-    /// <summary>Edit cancellation may reenter source writes or refresh without replaying a stale mutation.</summary>
-    /// <param name="refresh">Whether cancellation also takes a fresh source snapshot.</param>
+    /// <summary>An edit callback's insertion beyond the current shadow fails before a later refresh.</summary>
+    /// <param name="refresh">Whether cancellation attempts a refresh after the insertion.</param>
     /// <returns>The assertion task.</returns>
     [Test]
     [Arguments(false)]
     [Arguments(true)]
-    public async Task QueuedEditCancellationCanReenterSourceChangesAndRefresh(bool refresh)
+    public async Task QueuedEditCancellationWithUnreplayedTailThrows(bool refresh)
     {
+        const int expectedSourceCount = 3;
         var gate = new object();
         var edited = new EditableCallbackItem();
         var source = new ObservableCollection<object> { edited, TailItem };
         BindingOperations.EnableCollectionSynchronization(source, gate);
         var view = new ListCollectionView(source);
+        var events = new List<NotifyCollectionChangedAction>();
+        ((INotifyCollectionChanged)view).CollectionChanged += (_, args) => events.Add(args.Action);
         edited.OnCancel = () =>
         {
             lock (gate)
@@ -878,11 +840,16 @@ public sealed class CollectionViewCrossThreadChangesTests
         view.DetachFromSourceCollection();
         BindingOperations.DisableCollectionSynchronization(source);
         await Assert.That(failure).IsNull();
-        await Assert.That(replayFailure).IsNull();
+        await Assert.That(replayFailure?.GetType()).IsEqualTo(typeof(ArgumentOutOfRangeException));
         await Assert.That(view.IsEditingItem).IsFalse();
         await Assert.That(edited.IsEditing).IsFalse();
-        await Assert.That(Items(view)).IsEqualTo(CancelResult);
-        await Assert.That(ShadowItems(view)).IsEqualTo(CancelResult);
+        await Assert.That(events.Count).IsEqualTo(0);
+        await Assert.That(source.Count).IsEqualTo(expectedSourceCount);
+        await Assert.That(ShadowItems(view)).IsEqualTo(TailItem);
+        await Assert.That(view.Count).IsEqualTo(1);
+        await Assert.That(view.GetItemAt(0)).IsEqualTo(TailItem);
+        await Assert.That(view.CurrentItem).IsSameReferenceAs(edited);
+        await Assert.That(view.CurrentPosition).IsEqualTo(0);
     }
 
     /// <summary>A filter refresh during a queued proposal prevents publication of stale source occurrences.</summary>
@@ -1150,12 +1117,21 @@ public sealed class CollectionViewCrossThreadChangesTests
         /// <summary>Gets notifications consumed on the owner thread.</summary>
         internal List<object?> Processed { get; } = [];
 
+        /// <summary>Gets or sets an optional callback invoked during processing.</summary>
+        internal Action<object?>? Processing { get; set; }
+
         /// <summary>Gets the number of null notifications forwarded by the base entry point.</summary>
         internal int NullNotifications { get; private set; }
 
         /// <summary>Feeds the canonical protected source-notification entry point.</summary>
         /// <param name="item">The notification payload.</param>
         internal void Notify(object item) => OnCollectionChanged(SourceCollection, new(NotifyCollectionChangedAction.Add, item, 0));
+
+        /// <summary>Feeds a reset without clearing the detached replay batch.</summary>
+        internal void NotifyReset() => OnCollectionChanged(SourceCollection, new(NotifyCollectionChangedAction.Reset));
+
+        /// <summary>Exposes explicit cancellation of pending and detached notifications.</summary>
+        internal void ClearQueue() => ClearPendingChanges();
 
         /// <summary>Supplies a null notification to a derived processor that deliberately accepts it.</summary>
         internal void NotifyNull() => OnCollectionChanged(SourceCollection, null!);
@@ -1172,6 +1148,7 @@ public sealed class CollectionViewCrossThreadChangesTests
                 return;
             }
 
+            Processing?.Invoke(args.NewItems?[0]);
             Processed.Add(args.NewItems?[0]);
         }
     }

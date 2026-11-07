@@ -139,7 +139,6 @@ public partial class XamlType : IEquatable<XamlType>
     /// <summary>Gets the underlying CLR type.</summary>
     public Type UnderlyingType
     {
-        [return: System.Diagnostics.CodeAnalysis.DynamicallyAccessedMembers(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All)]
         get => Cached(nameof(UnderlyingType), LookupUnderlyingType);
     }
 

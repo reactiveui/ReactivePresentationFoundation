@@ -39,6 +39,24 @@ public sealed partial class RuntimeRegistrationGenerator : IIncrementalGenerator
         DiagnosticSeverity.Info,
         isEnabledByDefault: true);
 
+    /// <summary>Explains why automatic enum serializer discovery is limited under Native AOT.</summary>
+    private static readonly DiagnosticDescriptor EnumSerializerAotUnsupported = new(
+        "RPFAOT003",
+        "Enum serializer registration requires dynamic code",
+        "Automatic registered-only serializer discovery for enum '{0}' is available only when dynamic code is supported; Native AOT enum registration remains unsupported",
+        "NativeAOT",
+        DiagnosticSeverity.Info,
+        isEnabledByDefault: true);
+
+    /// <summary>Explains why a type cannot be a generic array registration argument.</summary>
+    private static readonly DiagnosticDescriptor ArrayElementRegistrationUnsupported = new(
+        "RPFAOT004",
+        "Array element registration is unsupported",
+        "Type '{0}' cannot be used as a generic array registration argument; the type may not be a supported array element",
+        "NativeAOT",
+        DiagnosticSeverity.Info,
+        isEnabledByDefault: true);
+
     /// <inheritdoc/>
     public void Initialize(IncrementalGeneratorInitializationContext context)
     {
@@ -59,8 +77,6 @@ public sealed partial class RuntimeRegistrationGenerator : IIncrementalGenerator
             FindBindingCandidate)
             .Where(static type => type is not null)
             .Collect();
-        context.RegisterSourceOutput(context.CompilationProvider.Combine(types).Combine(bindingSources), static (output, input) =>
-            Generate(output, input.Left.Left, input.Left.Right, input.Right));
         var staticOwners = context.SyntaxProvider.CreateSyntaxProvider(
             static (node, _) => node is AssignmentExpressionSyntax,
             FindStaticMemberOwner)
@@ -68,6 +84,34 @@ public sealed partial class RuntimeRegistrationGenerator : IIncrementalGenerator
             .Collect();
         context.RegisterSourceOutput(context.CompilationProvider.Combine(staticOwners), static (output, input) =>
             GenerateStaticMemberRegistrations(output, input.Left, input.Right));
+        var arrays = context.SyntaxProvider.CreateSyntaxProvider(
+            static (node, _) => node switch
+            {
+                AssignmentExpressionSyntax assignment => UnwrapParentheses(assignment.Right) is TypeOfExpressionSyntax,
+                ObjectCreationExpressionSyntax { ArgumentList.Arguments.Count: 1 } creation => IsPotentialArrayArgument(creation.ArgumentList.Arguments[0].Expression),
+                ImplicitObjectCreationExpressionSyntax { ArgumentList.Arguments.Count: 1 } creation => IsPotentialArrayArgument(creation.ArgumentList.Arguments[0].Expression),
+                ConstructorInitializerSyntax { ArgumentList.Arguments.Count: 1 } initializer => IsPotentialArrayArgument(initializer.ArgumentList.Arguments[0].Expression),
+                _ => false,
+            },
+            FindArrayElement)
+            .Where(static candidate => candidate is not null)
+            .Collect();
+        context.RegisterSourceOutput(context.CompilationProvider.Combine(arrays), static (output, input) =>
+            GenerateArrayRegistrations(output, input.Left, input.Right));
+        InitializeXamlConverterRegistrations(context);
+        InitializeSchemaTypeRegistrations(context);
+        var serializers = context.SyntaxProvider.CreateSyntaxProvider(
+            static (node, _) => node is AttributeSyntax or InvocationExpressionSyntax
+            {
+                Expression: MemberAccessExpressionSyntax { Name.Identifier.ValueText: "GetSerializerFor" } or IdentifierNameSyntax { Identifier.ValueText: "GetSerializerFor" },
+            },
+            FindValueSerializerCandidate)
+            .Where(static candidate => candidate is not null)
+            .Collect();
+        context.RegisterSourceOutput(context.CompilationProvider.Combine(types).Combine(bindingSources).Combine(serializers), static (output, input) =>
+            Generate(output, input.Left.Left.Left, input.Left.Left.Right, input.Left.Right, input.Right));
+        context.RegisterSourceOutput(context.CompilationProvider.Combine(serializers), static (output, input) =>
+            GenerateValueSerializerRegistrations(output, input.Left, input.Right));
     }
 
     /// <summary>Finds directly constructed binding sources and named binding targets.</summary>
@@ -257,7 +301,13 @@ public sealed partial class RuntimeRegistrationGenerator : IIncrementalGenerator
     /// <param name="compilation">The consumer compilation.</param>
     /// <param name="sourceTypes">The declared source symbols.</param>
     /// <param name="bindingSources">The directly constructed binding source types.</param>
-    private static void Generate(in SourceProductionContext context, Compilation compilation, ImmutableArray<INamedTypeSymbol?> sourceTypes, ImmutableArray<BindingSourceCandidate?> bindingSources)
+    /// <param name="serializerCandidates">Direct serializer calls and declarations.</param>
+    private static void Generate(
+        in SourceProductionContext context,
+        Compilation compilation,
+        ImmutableArray<INamedTypeSymbol?> sourceTypes,
+        ImmutableArray<BindingSourceCandidate?> bindingSources,
+        ImmutableArray<ValueSerializerCandidate?> serializerCandidates)
     {
         if (compilation.GetTypeByMetadataName("RPF.RuntimeTypeRegistry") is null)
         {
@@ -287,11 +337,14 @@ public sealed partial class RuntimeRegistrationGenerator : IIncrementalGenerator
             AddCandidates(converters, typeConverters, location);
         }
 
+        var enumConverters = new Dictionary<INamedTypeSymbol, Location>(SymbolEqualityComparer.Default);
+        CollectSerializerRuntimeConverters(context, compilation, serializerCandidates, converters, enumConverters);
         var source = new StringBuilder("// <auto-generated/>\n#nullable enable\ninternal static class RpfGeneratedRuntimeRegistrations\n{\n"
             + "    [global::System.Runtime.CompilerServices.ModuleInitializer]\n    internal static void Initialize()\n    {\n");
         AppendRegistrations(context, compilation, source, owners, initializer: true);
         _ = source.Append("        if (!global::RPF.RuntimeTypeRegistry.ReflectionFallbackEnabled)\n        {\n");
         AppendRegistrations(context, compilation, source, converters, initializer: false);
+        AppendDynamicEnumRuntimeConverters(context, compilation, source, enumConverters);
         AppendBindingSources(context, compilation, source, bindingSources);
         AppendPresentationTypeNames(compilation, source, sourceTypes);
         _ = source.Append("        }\n    }\n}\n");
@@ -1081,6 +1134,11 @@ public sealed partial class RuntimeRegistrationGenerator : IIncrementalGenerator
     /// <returns>Types resolved in the generated file, including errors for invalid names.</returns>
     private static List<ITypeSymbol?> ResolveRegistrationTypes(Compilation compilation, IReadOnlyList<ITypeSymbol> types)
     {
+        if (types.Count == 0)
+        {
+            return [];
+        }
+
         var probeName = new StringBuilder("RpfRegistrationIdentityProbe");
         while (HasGlobalMember(compilation, probeName.ToString()))
         {

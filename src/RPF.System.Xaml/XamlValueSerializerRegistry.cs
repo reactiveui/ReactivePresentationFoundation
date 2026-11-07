@@ -18,6 +18,22 @@ public static class XamlValueSerializerRegistry
     /// <summary>Retains annotated serializer types without preventing their unloading.</summary>
     private static readonly ConditionalWeakTable<Type, SerializerType> SerializerTypes = new();
 
+    /// <summary>Gets whether unrestricted serializer reflection discovery is enabled.</summary>
+    [FeatureSwitchDefinition("RPF.ValueSerializerReflectionFallbackEnabled")]
+    [FeatureGuard(typeof(RequiresUnreferencedCodeAttribute))]
+    public static bool ReflectionFallbackEnabled =>
+        !AppContext.TryGetSwitch("RPF.ValueSerializerReflectionFallbackEnabled", out var enabled) || enabled;
+
+    /// <summary>Gets whether unrestricted converter reflection discovery is enabled.</summary>
+    [FeatureSwitchDefinition("RPF.ReflectionFallbackEnabled")]
+    [FeatureGuard(typeof(RequiresUnreferencedCodeAttribute))]
+#if RPF_REGISTERED_TYPES_ONLY
+    public static bool ConverterReflectionFallbackEnabled => false;
+#else
+    public static bool ConverterReflectionFallbackEnabled =>
+        AppContext.TryGetSwitch("RPF.ReflectionFallbackEnabled", out var enabled) ? enabled : RuntimeFeature.IsDynamicCodeSupported;
+#endif
+
     /// <summary>Preserves the metadata needed to query the current type descriptor's attributes.</summary>
     /// <param name="type">The exact value type queried for serializer attributes.</param>
     public static void RegisterValueType([DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.All)] Type type)

@@ -13,6 +13,7 @@
     <Compile Remove="Jit/**/*.cs" />
     <Compile Include="../../src/RPF.System.Xaml/IXamlRegisteredConverter.cs" Link="Production/IXamlRegisteredConverter.cs" />
     <Compile Include="../../src/RPF.System.Xaml/XamlRegisteredConverter.cs" Link="Production/XamlRegisteredConverter.cs" />
+    <Compile Include="../../src/RPF.System.Xaml/XamlValueSerializerRegistration.cs" Link="Production/XamlValueSerializerRegistration.cs" />
     <Compile Include="../../src/RPF.System.Xaml/XamlStaticMemberRegistry.cs" Link="Production/XamlStaticMemberRegistry.cs" />
     <Compile Include="../../src/RPF.WindowsBase/RuntimeTypeRegistry.cs" Link="Production/RuntimeTypeRegistry.cs" />
     <Compile Include="../../src/RPF.WindowsBase/RuntimeTypeRegistry.Indexers.cs" Link="Production/RuntimeTypeRegistry.Indexers.cs" />

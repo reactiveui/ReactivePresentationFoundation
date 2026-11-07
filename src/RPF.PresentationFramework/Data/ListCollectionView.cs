@@ -21,9 +21,6 @@ public partial class ListCollectionView : CollectionView, IComparer, IEditableCo
     /// <summary>Identifies the synthetic placeholder occurrence independently of source items.</summary>
     private const long PlaceholderIdentity = long.MinValue;
 
-    /// <summary>Stores the indexed source collection.</summary>
-    private readonly IList _sourceList;
-
     /// <summary>Tracks source occurrences with stable identities.</summary>
     private readonly CollectionViewProjection _projection = new();
 
@@ -69,7 +66,6 @@ public partial class ListCollectionView : CollectionView, IComparer, IEditableCo
         : base(list)
     {
         ArgumentNullException.ThrowIfNull(list);
-        _sourceList = list;
         _grouping = new(OnGroupingChanged);
         ((INotifyCollectionChanged)_sortDescriptions).CollectionChanged += OnSortDescriptionsChanged;
         if (TryReadSourceSnapshot(out var source))
@@ -188,7 +184,7 @@ public partial class ListCollectionView : CollectionView, IComparer, IEditableCo
     public bool CanAddNew => !IsEditingItem && CanAddNewItem && ResolveItemConstructor() is not null;
 
     /// <summary>Gets whether the view can add a caller-supplied item.</summary>
-    public bool CanAddNewItem => !IsEditingItem && !_sourceList.IsFixedSize;
+    public bool CanAddNewItem => !IsEditingItem && !SourceList.IsFixedSize;
 
     /// <summary>Gets whether an add transaction is active.</summary>
     public bool IsAddingNew => _isAddingNew;
@@ -197,7 +193,7 @@ public partial class ListCollectionView : CollectionView, IComparer, IEditableCo
     public object CurrentAddItem => _currentAddItem;
 
     /// <summary>Gets whether source items can be removed.</summary>
-    public bool CanRemove => !IsEditingItem && !IsAddingNew && !_sourceList.IsFixedSize;
+    public bool CanRemove => !IsEditingItem && !IsAddingNew && !SourceList.IsFixedSize;
 
     /// <summary>Gets whether the current edit transaction can be canceled.</summary>
     public bool CanCancelEdit => _currentEditItem is IEditableObject;
@@ -306,6 +302,7 @@ public partial class ListCollectionView : CollectionView, IComparer, IEditableCo
         var identity = _newItemIdentity;
         var oldPosition = CurrentPosition;
         var wasCurrent = IsCurrentOccurrence(identity);
+        var liveFilterPendingIndex = BeginLiveFilterAddCompletion(identity);
         SetAddItem(false, null);
         (item as IEditableObject)?.EndEdit();
         (item as ISupportInitialize)?.EndInit();
@@ -313,6 +310,16 @@ public partial class ListCollectionView : CollectionView, IComparer, IEditableCo
         {
             CommitGroupedNew(item, identity, oldPosition, wasCurrent);
             return;
+        }
+
+        if (TryCommitLiveFilterNew(identity, item, liveFilterPendingIndex))
+        {
+            return;
+        }
+
+        if (UsesUngroupedLiveSort)
+        {
+            SyncLiveObservers();
         }
 
         RebuildProjectionWithDelta();
@@ -345,7 +352,7 @@ public partial class ListCollectionView : CollectionView, IComparer, IEditableCo
         var identity = _newItemIdentity;
         var oldPosition = CurrentPosition;
         var wasCurrent = IsCurrentOccurrence(identity);
-        if (CanCancelSynchronizedNew())
+        if (CanUseSynchronizedNewCancellation())
         {
             CancelSynchronizedNew(item, identity, oldPosition, ReferenceEquals(CurrentItem, item));
             return;
@@ -561,6 +568,12 @@ public partial class ListCollectionView : CollectionView, IComparer, IEditableCo
     protected override void RefreshOverride()
     {
         VerifyNoTransaction(nameof(Refresh));
+        if (UsesLiveRefresh())
+        {
+            RunSynchronousRefresh(RefreshLiveProjection);
+            return;
+        }
+
         if (TryRefreshStreamingGroups())
         {
             return;
@@ -628,31 +641,24 @@ public partial class ListCollectionView : CollectionView, IComparer, IEditableCo
     /// <returns>The generic item type, or null.</returns>
     private static Type ResolveGenericItemType(Type sourceType)
     {
-        if (sourceType.IsGenericType && sourceType.GetGenericTypeDefinition() == typeof(IEnumerable<>))
-        {
-            return NormalizeInferredItemType(sourceType.GetGenericArguments()[0]);
-        }
-
         foreach (var contract in sourceType.GetInterfaces())
         {
-            if (contract.IsGenericType && contract.GetGenericTypeDefinition() == typeof(IEnumerable<>))
+            if (contract.Name == "IEnumerable`1" && contract.GetGenericArguments() is [var itemType])
             {
-                var inferred = NormalizeInferredItemType(contract.GetGenericArguments()[0]);
-                if (inferred is not null)
+                if (typeof(ICustomTypeProvider).IsAssignableFrom(itemType))
                 {
-                    return inferred;
+                    break;
+                }
+
+                if (itemType != typeof(object))
+                {
+                    return itemType;
                 }
             }
         }
 
         return null;
     }
-
-    /// <summary>Rejects generic item types for which WPF requires a representative item.</summary>
-    /// <param name="itemType">The inferred generic item type.</param>
-    /// <returns>The usable type, or null.</returns>
-    private static Type NormalizeInferredItemType(Type itemType) =>
-        itemType == typeof(object) || typeof(ICustomTypeProvider).IsAssignableFrom(itemType) ? null : itemType;
 
     /// <summary>Reads a possibly nested property path for declarative sorting.</summary>
     /// <param name="item">The item to inspect.</param>
@@ -703,6 +709,7 @@ public partial class ListCollectionView : CollectionView, IComparer, IEditableCo
         if (AllowsCrossThreadChanges && args.Action != NotifyCollectionChangedAction.Reset &&
             !CollectionViewProjection.CanApply(args, _projection.SourceEntries.Count))
         {
+            ValidateSynchronizedShadowRange(args);
             return false;
         }
 
@@ -719,14 +726,14 @@ public partial class ListCollectionView : CollectionView, IComparer, IEditableCo
         var version = _projection.Version;
         if (AllowsCrossThreadChanges)
         {
-            ReconcileEditTransactionBeforeSourceChange(args);
+            ReconcileSynchronizedEditBeforeSourceChange(args, version);
             if (!IsSourceVersionCurrent(version))
             {
                 return false;
             }
         }
 
-        return !IsSourceDetached;
+        return IsSourceVersionCurrent(version);
     }
 
     /// <summary>Compares two resolved sort values using the view culture.</summary>
@@ -791,7 +798,7 @@ public partial class ListCollectionView : CollectionView, IComparer, IEditableCo
         var projected = new List<CollectionViewProjection.Entry>();
         foreach (var entry in new List<CollectionViewProjection.Entry>(_projection.SourceEntries))
         {
-            if (IsAddingNew && entry.Identity == _newItemIdentity)
+            if ((IsAddingNew && entry.Identity == _newItemIdentity) || IsExcludedLiveFilterAdd(entry.Identity))
             {
                 continue;
             }
@@ -860,20 +867,7 @@ public partial class ListCollectionView : CollectionView, IComparer, IEditableCo
     /// <param name="projected">The ordinary filtered, sorted and grouped projection.</param>
     private void AddTransactionEntries(List<CollectionViewProjection.Entry> projected)
     {
-        CollectionViewProjection.Entry newEntry = null;
-        if (PendingSourceAppearanceEnabled)
-        {
-            foreach (var entry in _projection.SourceEntries)
-            {
-                if (entry.Identity == _newItemIdentity)
-                {
-                    newEntry = entry;
-                    break;
-                }
-            }
-
-            newEntry ??= _pendingSourceAppearance;
-        }
+        var newEntry = PendingSourceAppearanceEnabled ? FindPendingDecoration() : null;
 
         if (NewItemPlaceholderPosition == NewItemPlaceholderPosition.AtBeginning)
         {
@@ -899,6 +893,22 @@ public partial class ListCollectionView : CollectionView, IComparer, IEditableCo
         projected.Add(new(PlaceholderIdentity, NewItemPlaceholder));
     }
 
+    /// <summary>Finds the pending decoration independently of the item in its selected source slot.</summary>
+    /// <returns>The pending view occurrence, if present.</returns>
+    private CollectionViewProjection.Entry FindPendingDecoration()
+    {
+        var sourceIndex = FindSourceIndex(_newItemIdentity);
+        if (sourceIndex < 0)
+        {
+            return IsLiveResetCancellationPending || RetainsLiveResetDecoration ? new(_newItemIdentity, _currentAddItem) : _pendingSourceAppearance;
+        }
+
+        var entry = _projection.SourceEntries[sourceIndex];
+        return UsesUngroupedLiveSort && !ReferenceEquals(entry.Item, _currentAddItem)
+            ? new(entry.Identity, _currentAddItem)
+            : entry;
+    }
+
     /// <summary>Adds one item to the source and establishes its pending transaction projection.</summary>
     /// <param name="newItem">The new item, which may be null.</param>
     /// <returns>The supplied item.</returns>
@@ -912,7 +922,7 @@ public partial class ListCollectionView : CollectionView, IComparer, IEditableCo
                 addedIdentity = AddSourceItem(newItem);
             },
             true);
-        if (addedIdentity == 0)
+        if (addedIdentity == 0 || ItemsEqual(CurrentItem, newItem))
         {
             _ = MoveCurrentTo(newItem);
         }
@@ -934,16 +944,24 @@ public partial class ListCollectionView : CollectionView, IComparer, IEditableCo
     /// <returns>The public parameterless constructor, or null.</returns>
     private ConstructorInfo ResolveItemConstructor()
     {
-        var itemType = ResolveItemType();
-        _isItemConstructorValid |= itemType is not null;
-        return itemType?.GetConstructor(Type.EmptyTypes);
+        if (!_isItemConstructorValid)
+        {
+            var itemType = ResolveItemType();
+            if (itemType is not null)
+            {
+                _itemConstructor = itemType.GetConstructor(Type.EmptyTypes);
+                _isItemConstructorValid = true;
+            }
+        }
+
+        return _itemConstructor;
     }
 
     /// <summary>Resolves the source item type from a generic list contract or an existing item.</summary>
     /// <returns>The inferred item type, or null.</returns>
     private Type ResolveItemType()
     {
-        var sourceType = _sourceList.GetType();
+        var sourceType = SourceList.GetType();
         var genericType = ResolveGenericItemType(sourceType);
         if (genericType is not null)
         {
@@ -955,13 +973,13 @@ public partial class ListCollectionView : CollectionView, IComparer, IEditableCo
             () =>
             {
                 itemType = null;
-                foreach (var item in _sourceList)
+                foreach (var item in UsesLocalArray || Groups is not null || AllowsCrossThreadChanges ? (IEnumerable)this : SourceList)
                 {
                     if (item is not null && !ReferenceEquals(item, NewItemPlaceholder))
                     {
                         itemType = item is ICustomTypeProvider customTypeProvider
                             ? customTypeProvider.GetCustomType()
-                            : TypeDescriptor.GetReflectionType(item);
+                            : item.GetType();
                         break;
                     }
                 }
@@ -1006,7 +1024,7 @@ public partial class ListCollectionView : CollectionView, IComparer, IEditableCo
     private List<object> CaptureSourceSnapshot()
     {
         var source = new List<object>();
-        foreach (var item in _sourceList)
+        foreach (var item in SourceList)
         {
             source.Add(item);
         }
@@ -1076,10 +1094,10 @@ public partial class ListCollectionView : CollectionView, IComparer, IEditableCo
                     return;
                 }
 
-                var removedItem = _sourceList[sourceIndex];
+                var removedItem = SourceList[sourceIndex];
                 var version = _projection.Version;
-                _sourceList.RemoveAt(sourceIndex);
-                if (_sourceList is INotifyCollectionChanged)
+                SourceList.RemoveAt(sourceIndex);
+                if (SourceList is INotifyCollectionChanged)
                 {
                     return;
                 }
@@ -1134,7 +1152,7 @@ public partial class ListCollectionView : CollectionView, IComparer, IEditableCo
     /// <param name="preservePendingReplacement">Whether native retains the replaced pending transaction.</param>
     private void ReconcileAddTransactionAfterSourceChange(NotifyCollectionChangedEventArgs args, bool preservePendingReplacement = false)
     {
-        if (!IsAddingNew || _awaitingNewItem || preservePendingReplacement)
+        if (!IsAddingNew || IsAddSourceTransitionPending || preservePendingReplacement)
         {
             return;
         }
@@ -1263,7 +1281,7 @@ public partial class ListCollectionView : CollectionView, IComparer, IEditableCo
         bool refreshCurrency = false,
         bool preserveCurrency = false)
     {
-        preserveCurrency |= IsResolvingRefreshCurrency && CurrentPosition < 0 && CurrentItem is not null;
+        preserveCurrency |= (IsResolvingRefreshCurrency || _retiringLiveRefreshObservers) && CurrentPosition < 0 && CurrentItem is not null;
         var version = _projection.Version;
         var preferred = refreshCurrency ? -1 : FindCurrentOccurrence(oldEntries, newEntries);
         if (!IsSourceVersionCurrent(version))

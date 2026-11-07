@@ -1,7 +1,9 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Collections;
 using System.Collections.Specialized;
+using System.ComponentModel;
 
 namespace System.Windows.Data;
 
@@ -11,8 +13,471 @@ public partial class ListCollectionView
     /// <summary>Retains native IsEmpty notification state independently of transient group clearing.</summary>
     private bool _streamPublishedEmpty;
 
+    /// <summary>Whether an ungrouped live reset is refreshing an active add transaction.</summary>
+    private bool _refreshingLivePendingAdd;
+
+    /// <summary>Retains the reset's source coordinates until the source occurrence list catches up.</summary>
+    private LivePendingSourceReset? _livePendingSourceReset;
+
+    /// <summary>Gets whether the live sort list owns the ordinary items outside the pending decoration.</summary>
+    private bool UsesUngroupedLiveSort => UsesLiveSortTree && Groups is null;
+
+    /// <summary>Gets whether the live refresh can run in the current transaction state.</summary>
+    private bool CanRefreshLiveSource => !IsRefreshDeferred && (!IsAddingNew || CanRefreshPendingLiveSource);
+
+    /// <summary>Gets whether the pending transaction has a refreshable live list.</summary>
+    private bool CanRefreshPendingLiveSource => (UsesUngroupedLiveSort || UsesUngroupedLiveFilter) && !_awaitingNewItem;
+
+    /// <summary>Gets whether the selected source removal has yet to end the pending transaction.</summary>
+    private bool IsLiveResetCancellationPending =>
+        _refreshingLivePendingAdd && _synchronizedNewCancellation?.Identity == _newItemIdentity;
+
+    /// <summary>Gets whether the source operation has yet to finish updating the add transaction.</summary>
+    private bool IsAddSourceTransitionPending => _awaitingNewItem || IsLiveResetCancellationPending || RetainsLiveResetDecoration;
+
+    /// <summary>Gets whether nested changes still operate against the former live list.</summary>
+    private bool RetainsLiveResetList => _livePendingSourceReset?.Retaining == true;
+
+    /// <summary>Gets whether the old list owns the pending appearance independently of the source.</summary>
+    private bool RetainsLiveResetDecoration =>
+        _livePendingSourceReset is { Retaining: true } reset && reset.Identity == _newItemIdentity;
+
     /// <summary>Gets the declared hidden-root population independently of actual leaf enumeration.</summary>
     private int StreamingGroupCount => _grouping.StreamingItemCount + LiveDecorationCount;
+
+    /// <summary>Reconstructs the source order before a nested positioned notification.</summary>
+    /// <param name="source">The indexed source order after the change.</param>
+    /// <param name="args">The nested notification.</param>
+    /// <returns>Whether the notification supplied usable coordinates.</returns>
+    private static bool UndoLiveResetSourceChange(ArrayList source, NotifyCollectionChangedEventArgs args)
+    {
+        if (args.NewItems is { } newItems)
+        {
+            if (newItems.Count > source.Count || (uint)args.NewStartingIndex > (uint)(source.Count - newItems.Count))
+            {
+                return false;
+            }
+
+            source.RemoveRange(args.NewStartingIndex, newItems.Count);
+        }
+
+        if (args.OldItems is not { } oldItems)
+        {
+            return true;
+        }
+
+        if ((uint)args.OldStartingIndex > (uint)source.Count)
+        {
+            return false;
+        }
+
+        source.InsertRange(args.OldStartingIndex, oldItems);
+        return true;
+    }
+
+    /// <summary>Completes a nested cancellation while the outer live reset retains currency.</summary>
+    /// <param name="cancellation">The accepted source cancellation.</param>
+    /// <param name="index">The old decorated rank.</param>
+    /// <returns>Whether the reset handled cancellation.</returns>
+    private bool TryCompleteLiveResetNewCancellation(SynchronizedNewCancellation cancellation, int index)
+    {
+        if (!RetainsLiveResetList || index < 0)
+        {
+            return false;
+        }
+
+        var oldCount = _viewEntries.Count;
+        var next = new List<CollectionViewProjection.Entry>(_viewEntries);
+        next.RemoveAt(index);
+        InstallPendingEntries(next);
+        SetAddItem(false, null);
+        (cancellation.Item as IEditableObject)?.CancelEdit();
+        (cancellation.Item as ISupportInitialize)?.EndInit();
+        PublishLiveGroupChange(cancellation.Item, false, new() { Index = index, OldCount = oldCount });
+        return true;
+    }
+
+    /// <summary>Publishes a source removal against the former admitted list.</summary>
+    /// <param name="entry">The occurrence removed from the source.</param>
+    /// <param name="version">The accepted source generation.</param>
+    private void PublishLiveResetSourceRemoval(CollectionViewProjection.Entry entry, long version)
+    {
+        var index = FindViewIdentity(entry.Identity);
+        if (index < 0)
+        {
+            RetireLiveResetRemoval(entry);
+            return;
+        }
+
+        var oldCount = _viewEntries.Count;
+        var next = new List<CollectionViewProjection.Entry>(_viewEntries);
+        next.RemoveAt(index);
+        AcceptLiveSortMembership(next);
+        InstallPendingEntries(next);
+        RetireLiveResetRemoval(entry);
+        if (!IsSourceVersionCurrent(version))
+        {
+            return;
+        }
+
+        PublishLiveGroupChange(entry.Item, false, new() { Index = index, OldCount = oldCount });
+    }
+
+    /// <summary>Captures a positioned occurrence while both source coordinates and retained ranks are available.</summary>
+    /// <param name="args">The nested source change.</param>
+    /// <returns>The old source occurrence, when one is specified.</returns>
+    private CollectionViewProjection.Entry? CaptureLiveResetSourceOccurrence(NotifyCollectionChangedEventArgs args) =>
+        RetainsLiveResetList && args.OldItems?.Count == 1 && (uint)args.OldStartingIndex < (uint)_projection.SourceEntries.Count
+            ? _projection.SourceEntries[args.OldStartingIndex]
+            : null;
+
+    /// <summary>Applies a nested notification without rebuilding the old live list from the new source.</summary>
+    /// <param name="args">The nested source change.</param>
+    /// <param name="version">The source generation after accepting the change.</param>
+    /// <param name="occurrence">The previous source occurrence, if specified.</param>
+    /// <returns>Whether the old live list handled the notification.</returns>
+    private bool TryPublishLiveResetSourceChange(NotifyCollectionChangedEventArgs args, long version, CollectionViewProjection.Entry? occurrence)
+    {
+        if (!RetainsLiveResetList || !IsSourceVersionCurrent(version))
+        {
+            return false;
+        }
+
+        if (args.Action == NotifyCollectionChangedAction.Remove && occurrence is not null)
+        {
+            PublishRetainedLiveResetRemoval(args, version, occurrence);
+            return true;
+        }
+
+        return args.Action switch
+        {
+            NotifyCollectionChangedAction.Add when args.NewItems?.Count == 1 => TryPublishRetainedLiveResetAddition(args, version),
+            NotifyCollectionChangedAction.Replace when occurrence is not null && !IsPendingLiveObservation(occurrence) =>
+                TryPublishSortedSourceReplace(args, version, occurrence),
+            NotifyCollectionChangedAction.Move => occurrence is not null && FindViewIdentity(occurrence.Identity) < 0,
+            _ => false,
+        };
+    }
+
+    /// <summary>Retires either a pending decoration or a retained ordinary occurrence.</summary>
+    /// <param name="args">The nested source removal.</param>
+    /// <param name="version">The generation after the source removal.</param>
+    /// <param name="occurrence">The removed source occurrence.</param>
+    private void PublishRetainedLiveResetRemoval(NotifyCollectionChangedEventArgs args, long version, CollectionViewProjection.Entry occurrence)
+    {
+        if (IsAddingNew && occurrence.Identity == _newItemIdentity)
+        {
+            var cancellation = new SynchronizedNewCancellation(CurrentAddItem, _newItemIdentity, args.OldStartingIndex, version, CurrentPosition, false);
+            _ = TryCompleteLiveResetNewCancellation(cancellation, FindViewIdentity(occurrence.Identity));
+            return;
+        }
+
+        PublishLiveResetSourceRemoval(occurrence, version);
+    }
+
+    /// <summary>Admits a nested ordinary addition or publishes a newly begun add transaction.</summary>
+    /// <param name="args">The nested source addition.</param>
+    /// <param name="version">The generation after the source addition.</param>
+    /// <returns>Whether the retained list handled the addition.</returns>
+    private bool TryPublishRetainedLiveResetAddition(NotifyCollectionChangedEventArgs args, long version)
+    {
+        if (!_sourceCapabilityNotified && !_isItemConstructorValid)
+        {
+            OnPropertyChanged(new(nameof(CanAddNew)));
+            if (!IsSourceVersionCurrent(version))
+            {
+                return true;
+            }
+        }
+
+        var entry = _projection.SourceEntries[args.NewStartingIndex];
+        if (!IsAddingNew || entry.Identity != _newItemIdentity)
+        {
+            return TryPublishPendingRetainedLocalAddition(args, version);
+        }
+
+        var next = _viewEntries.FindAll(entry => !IsLiveResetDecoration(entry));
+        AddTransactionEntries(next);
+        PublishEntries(_viewEntries, next, CollectionViewProjectionChange.Describe(_viewEntries, next));
+        return true;
+    }
+
+    /// <summary>Checks whether refresh replaces a private list that owns live property observations.</summary>
+    /// <returns>Whether refresh must retire live observations against the old list.</returns>
+    private bool UsesLiveRefresh()
+    {
+        var hasLocalList = UsesPendingLocalList || (IsLiveGrouping == true && Groups is not null);
+        return _retiringLiveRefreshObservers || (_liveModes != LiveModes.None && hasLocalList);
+    }
+
+    /// <summary>Refreshes a live source reset after reconciling an active edit.</summary>
+    /// <param name="action">The source notification action.</param>
+    /// <returns>Whether live refresh handled the notification.</returns>
+    private bool TryRefreshLiveSource(NotifyCollectionChangedAction action)
+    {
+        if (action != NotifyCollectionChangedAction.Reset || _pendingCompletion?.Ending == true || !CanRefreshLiveSource || !UsesLiveRefresh())
+        {
+            return false;
+        }
+
+        if (IsEditingItem)
+        {
+            ImplicitlyCancelEdit();
+        }
+
+        if (!CanRefreshLiveSource)
+        {
+            return false;
+        }
+
+        if (IsAddingNew)
+        {
+            RefreshLivePendingAdd();
+        }
+        else
+        {
+            RunSynchronousRefresh(RefreshLiveProjection);
+        }
+
+        return true;
+    }
+
+    /// <summary>Reconciles the pending decoration before clearing the old live local list.</summary>
+    private void RefreshLivePendingAdd()
+    {
+        if (!_sourceCapabilityNotified && !_isItemConstructorValid)
+        {
+            OnPropertyChanged(new(nameof(CanAddNew)));
+        }
+
+        var sourceIndex = IsAddingNew ? SourceList.IndexOf(CurrentAddItem) : -1;
+        var refreshing = _refreshingLivePendingAdd;
+        var previousReset = _livePendingSourceReset;
+        var reset = new LivePendingSourceReset(sourceIndex, _newItemIdentity, _projection.Version, CurrentAddItem, UsesUngroupedLiveFilter);
+        foreach (var entry in _projection.SourceEntries)
+        {
+            if (entry.Item is { } item && !IsPendingLiveObservation(entry))
+            {
+                reset.ObservedOccurrences.Add(entry.Identity, item);
+            }
+        }
+
+        _refreshingLivePendingAdd = true;
+        _livePendingSourceReset = reset;
+        try
+        {
+            var wasEmpty = IsEmpty;
+            if (IsAddingNew && sourceIndex < 0)
+            {
+                CancelPendingAddForReset();
+            }
+
+            var removedLastPendingItem = !wasEmpty && IsEmpty;
+            RunSynchronousRefresh(() => RefreshLiveProjection(reset, removedLastPendingItem));
+        }
+        finally
+        {
+            _livePendingSourceReset = previousReset;
+            _refreshingLivePendingAdd = refreshing;
+        }
+    }
+
+    /// <summary>Refreshes a live local list after retiring its observations against the old view.</summary>
+    private void RefreshLiveProjection() => RefreshLiveProjection(null, false);
+
+    /// <summary>Refreshes the live list and rebinds any surviving pending occurrence to the rebuilt source.</summary>
+    /// <param name="reset">The reset's pending source coordinates, if any.</param>
+    /// <param name="removedLastPendingItem">Whether the pending decoration made the previously published view nonempty.</param>
+    private void RefreshLiveProjection(LivePendingSourceReset? reset, bool removedLastPendingItem)
+    {
+        if (AllowsCrossThreadChanges && !TryReadSourceSnapshot(out _))
+        {
+            return;
+        }
+
+        if (AllowsCrossThreadChanges && reset is not null && reset.Version == _projection.Version)
+        {
+            reset.Align(_projection, _shadowCollection);
+        }
+
+        var currency = new SourceGroupReplacementCurrency(this);
+        var previousIdentity = _newItemIdentity;
+        OnCurrentChanging();
+        RetireLiveResetObservers(reset);
+
+        var pendingSourceIndex = IsAddingNew ? FindLiveResetPendingSourceIndex(_newItemIdentity) : -1;
+        bool? retainedEmpty = null;
+        if (reset is not null)
+        {
+            retainedEmpty = IsEmpty;
+            reset.Retaining = false;
+            _liveSortTree = null;
+            _liveSortHandles.Clear();
+            InstallPendingEntries(_viewEntries.FindAll(IsLiveResetDecoration));
+        }
+
+        // WPF reads the live source only after clearing the former local list.
+        // The synchronized path instead keeps using the shadow built before CurrentChanging.
+        if (AllowsCrossThreadChanges)
+        {
+            _projection.Reset(_shadowCollection);
+        }
+        else
+        {
+            if (SourceCollection is null)
+            {
+                ClearDetachedLiveList(reset is not null);
+            }
+
+            _projection.Reset(CaptureSourceSnapshot());
+        }
+
+        RebindLivePendingSource(pendingSourceIndex, previousIdentity);
+        CompleteLiveRefresh(currency, retainedEmpty, removedLastPendingItem);
+    }
+
+    /// <summary>Retires observations using the reset's retained-filter policy.</summary>
+    /// <param name="reset">The active reset, if any.</param>
+    private void RetireLiveResetObservers(LivePendingSourceReset? reset)
+    {
+        if (reset?.PreservesFilteredObservers == true)
+        {
+            var retiring = _retiringLiveRefreshObservers;
+            _retiringLiveRefreshObservers = true;
+            try
+            {
+                RetireAdmittedLiveResetObservers();
+                PreserveClearedLiveFilterObservers();
+            }
+            finally
+            {
+                _retiringLiveRefreshObservers = retiring;
+            }
+
+            return;
+        }
+
+        RetireLiveRefreshObservers();
+    }
+
+    /// <summary>Resolves the selected source slot without consulting the pre-reset occurrence order.</summary>
+    /// <param name="identity">The pending decoration identity.</param>
+    /// <returns>The selected source slot.</returns>
+    private int FindLiveResetPendingSourceIndex(long identity)
+    {
+        if (_livePendingSourceReset is not { Retaining: true } reset || reset.Identity != identity)
+        {
+            return FindSourceIndex(identity);
+        }
+
+        return reset.Version == _projection.Version ? reset.SourceIndex : FindSourceIndex(reset.SourceIdentity);
+    }
+
+    /// <summary>Aligns the old source coordinates only when a nested change needs them.</summary>
+    /// <param name="args">The positioned notification issued after the source has changed.</param>
+    private void AlignLiveResetSource(NotifyCollectionChangedEventArgs args)
+    {
+        if (args.Action == NotifyCollectionChangedAction.Reset || _livePendingSourceReset is not { Retaining: true } reset ||
+            reset.Version != _projection.Version || SourceCollection is null)
+        {
+            return;
+        }
+
+        // Read indexed positions for this notification. The outer refresh still
+        // enumerates the source only after clearing the former local list.
+        var source = SourceList;
+        var before = new ArrayList(source.Count);
+        for (var index = 0; index < source.Count; index++)
+        {
+            _ = before.Add(source[index]);
+        }
+
+        if (reset.Version != _projection.Version || !UndoLiveResetSourceChange(before, args))
+        {
+            return;
+        }
+
+        reset.Align(_projection, before);
+    }
+
+    /// <summary>Connects the active pending item to its occurrence in the rebuilt source.</summary>
+    /// <param name="sourceIndex">The selected source position.</param>
+    /// <param name="previousIdentity">The transaction identity before retirement callbacks.</param>
+    private void RebindLivePendingSource(int sourceIndex, long previousIdentity)
+    {
+        if (!IsAddingNew)
+        {
+            return;
+        }
+
+        if ((_newItemIdentity != previousIdentity || sourceIndex < 0) && TryFindSourceIdentity(_currentAddItem, out var replacementIdentity))
+        {
+            _newItemIdentity = replacementIdentity;
+        }
+        else if ((uint)sourceIndex < (uint)_projection.SourceEntries.Count)
+        {
+            _newItemIdentity = _projection.SourceEntries[sourceIndex].Identity;
+        }
+    }
+
+    /// <summary>Clears the detached local list while retaining pending and placeholder decorations.</summary>
+    /// <param name="pendingReset">Whether the interrupted refresh owns a pending decoration.</param>
+    private void ClearDetachedLiveList(bool pendingReset)
+    {
+        _projection.Reset(Array.Empty<object>());
+        _liveSortTree = null;
+        _liveSortHandles.Clear();
+        var decorations = pendingReset ? _viewEntries.FindAll(IsLiveResetDecoration) : [];
+        InstallPendingEntries(decorations);
+    }
+
+    /// <summary>Checks whether an entry is outside the cleared live list.</summary>
+    /// <param name="entry">The old view entry.</param>
+    /// <returns>Whether the entry is a placeholder or a surviving pending item.</returns>
+    private bool IsLiveResetDecoration(CollectionViewProjection.Entry entry) =>
+        entry.Identity == PlaceholderIdentity || (IsAddingNew && entry.Identity == _newItemIdentity);
+
+    /// <summary>Installs the rebuilt live list, restores currency, and publishes the reset.</summary>
+    /// <param name="currency">The original refresh currency.</param>
+    /// <param name="retainedEmpty">The empty state before clearing a pending reset's old list, if any.</param>
+    /// <param name="removedLastPendingItem">Whether the earlier pending removal has yet to publish IsEmpty.</param>
+    private void CompleteLiveRefresh(SourceGroupReplacementCurrency currency, bool? retainedEmpty, bool removedLastPendingItem)
+    {
+        var version = _projection.Version;
+        SyncLiveObservers();
+        var next = CreateProjection();
+        if (version != _projection.Version)
+        {
+            return;
+        }
+
+        var oldCount = Count;
+        var oldEmpty = !removedLastPendingItem && (retainedEmpty ?? IsEmpty);
+        InstallPendingEntries(next);
+        PrepareProjectionNotifications();
+        var position = FindRefreshCurrencyOccurrence(currency.Item, currency.Before, currency.After, out var matched);
+        var item = position >= 0 && position < _viewEntries.Count ? _viewEntries[position].Item : null;
+        if (matched)
+        {
+            item = currency.Item;
+        }
+
+        SetCurrent(item, position, _viewEntries.Count);
+        OnCollectionChanged(new(NotifyCollectionChangedAction.Reset));
+        if (retainedEmpty.HasValue || oldCount != Count)
+        {
+            OnPropertyChanged(new(nameof(Count)));
+        }
+
+        if (oldEmpty != IsEmpty)
+        {
+            OnPropertyChanged(new(nameof(IsEmpty)));
+        }
+
+        OnCurrentChanged();
+        var state = new SortedSourceMoveState(this, version);
+        PublishGroupedReplacementCurrencyChanges(state, currency, new(this));
+    }
 
     /// <summary>Reads native declared counts while supporting base construction before grouping exists.</summary>
     /// <param name="count">The accepted base item count.</param>
@@ -141,7 +606,7 @@ public partial class ListCollectionView
     /// <param name="action">The accepted source action.</param>
     private void InvalidateStreamingItemConstructor(NotifyCollectionChangedAction action)
     {
-        if (_isItemConstructorValid || action is not (NotifyCollectionChangedAction.Add or NotifyCollectionChangedAction.Replace or NotifyCollectionChangedAction.Reset))
+        if (_sourceCapabilityNotified || _isItemConstructorValid || action is not (NotifyCollectionChangedAction.Add or NotifyCollectionChangedAction.Replace or NotifyCollectionChangedAction.Reset))
         {
             return;
         }
@@ -304,8 +769,12 @@ public partial class ListCollectionView
             return false;
         }
 
-        OnPropertyChanged(new(nameof(CanAddNew)));
-        CancelPendingCompletionTransactionForReset();
+        if (!_sourceCapabilityNotified)
+        {
+            OnPropertyChanged(new(nameof(CanAddNew)));
+        }
+
+        CancelPendingAddForReset();
         var currency = new PendingCompletionCurrency(this);
         var oldCount = _viewEntries.Count;
         var oldEmpty = oldCount == 0;
@@ -331,7 +800,7 @@ public partial class ListCollectionView
     }
 
     /// <summary>Ends a nested pending transaction before reset exposes its retained ordinary local list.</summary>
-    private void CancelPendingCompletionTransactionForReset()
+    private void CancelPendingAddForReset()
     {
         if (!IsAddingNew)
         {
@@ -389,5 +858,57 @@ public partial class ListCollectionView
         PublishStreamingSizeChanges();
         var state = new SortedSourceMoveState(this, version);
         PublishGroupedReplacementCurrencyChanges(state, currency, new(this));
+    }
+
+    /// <summary>Tracks the pending slot selected before the reset's retirement callbacks.</summary>
+    /// <param name="sourceIndex">The index selected by the source's equality policy.</param>
+    /// <param name="identity">The pending view occurrence identity.</param>
+    /// <param name="version">The source projection generation before alignment.</param>
+    /// <param name="item">The item displayed as the pending decoration.</param>
+    /// <param name="preservesFilteredObservers">Whether the old filtered list retains its observations.</param>
+    private sealed class LivePendingSourceReset(int sourceIndex, long identity, long version, object? item, bool preservesFilteredObservers)
+    {
+        /// <summary>Gets the source position before any nested changes.</summary>
+        internal int SourceIndex { get; } = sourceIndex;
+
+        /// <summary>Gets the identity of the old pending decoration.</summary>
+        internal long Identity { get; } = identity;
+
+        /// <summary>Gets the source generation before alignment.</summary>
+        internal long Version { get; } = version;
+
+        /// <summary>Gets the selected source occurrence, which can differ from the pending decoration.</summary>
+        internal long SourceIdentity { get; private set; }
+
+        /// <summary>Gets or sets whether the former list is still published.</summary>
+        internal bool Retaining { get; set; } = true;
+
+        /// <summary>Gets whether clearing visits only the admitted portion of the old live list.</summary>
+        internal bool PreservesFilteredObservers { get; } = preservesFilteredObservers;
+
+        /// <summary>Gets the ordinary occurrences that own old-list observations.</summary>
+        internal Dictionary<long, object> ObservedOccurrences { get; } = [];
+
+        /// <summary>Checks whether a second retained occurrence owns the same observation.</summary>
+        /// <param name="item">The reference whose occurrence was removed.</param>
+        /// <returns>Whether another old-list occurrence has the same reference.</returns>
+        internal bool Observes(object item)
+        {
+            foreach (var retained in ObservedOccurrences.Values)
+            {
+                if (ReferenceEquals(retained, item))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>Tracks the current source order separately from the former admitted list.</summary>
+        /// <param name="projection">The source occurrence snapshot.</param>
+        /// <param name="source">The indexed source before the nested change.</param>
+        internal void Align(CollectionViewProjection projection, IList source) =>
+            SourceIdentity = projection.AlignResetSource(source, SourceIndex, Identity, item);
     }
 }

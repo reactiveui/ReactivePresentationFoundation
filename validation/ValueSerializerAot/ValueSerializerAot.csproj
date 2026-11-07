@@ -10,9 +10,11 @@
     <IlcTreatWarningsAsErrors>true</IlcTreatWarningsAsErrors>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Remove="ExternalTypes/**/*.cs" />
     <RuntimeHostConfigurationOption Include="RPF.ValueSerializerReflectionFallbackEnabled" Value="false" Trim="true" />
     <RuntimeHostConfigurationOption Include="RPF.ReflectionFallbackEnabled" Value="false" Trim="true" />
     <ProjectReference Include="../../src/RPF.System.Xaml/RPF.System.Xaml.csproj" />
+    <ProjectReference Include="ExternalTypes/ExternalTypes.csproj" />
     <PackageReference Include="TUnit" />
     <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />
     <Using Include="TUnit.Core" />

@@ -151,7 +151,9 @@ internal sealed partial class GtkFolderRootTree : IDisposable
         Func<string, FileSystemWatcher>? watcherFactory)
     {
         _chooser = chooser;
-        _snapshots = new(snapshotReader ?? GtkFolderRootEntries.TryGetChildrenWithLinks, showHidden);
+        _snapshots = snapshotReader is null
+            ? new(GtkFolderRootEntries.TryGetChildrenWithLinksCancellable, showHidden)
+            : new(snapshotReader, showHidden);
         _watches = new(identityReader);
         _watcherFactory = watcherFactory;
         _threadId = Environment.CurrentManagedThreadId;

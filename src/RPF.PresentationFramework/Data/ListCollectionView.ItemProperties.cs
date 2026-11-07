@@ -48,15 +48,15 @@ public partial class ListCollectionView
     /// <returns>The source's descriptor sequence, when its item shape is known.</returns>
     private IEnumerable GetItemPropertyDescriptors()
     {
-        if (_sourceList is ITypedList typedList)
+        if (SourceList is ITypedList typedList)
         {
             return typedList.GetItemProperties(null);
         }
 
-        var itemType = ResolveGenericItemType(_sourceList.GetType());
+        var itemType = ResolveGenericItemType(SourceList.GetType());
         if (itemType is not null)
         {
-            return TypeDescriptor.GetProperties(itemType);
+            return RPF.RuntimeTypeRegistry.GetPropertiesForType(itemType);
         }
 
         if (IsRefreshDeferred)
@@ -65,7 +65,7 @@ public partial class ListCollectionView
         }
 
         IEnumerable properties = null;
-        foreach (var item in UsesLocalArray || Groups is not null ? (IEnumerable)this : _sourceList)
+        foreach (var item in UsesLocalArray || Groups is not null ? (IEnumerable)this : SourceList)
         {
             if (item is null || ReferenceEquals(item, NewItemPlaceholder))
             {
@@ -73,8 +73,8 @@ public partial class ListCollectionView
             }
 
             properties = item is ICustomTypeProvider provider
-                ? provider.GetCustomType().GetProperties()
-                : TypeDescriptor.GetProperties(item);
+                ? RPF.RuntimeTypeRegistry.GetCustomTypeProperties(provider.GetCustomType())
+                : RPF.RuntimeTypeRegistry.GetPropertiesForInstance(item);
             break;
         }
 

@@ -49,11 +49,15 @@
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/DialogClientStateStore.cs" Link="Production/DialogClientStateStore.cs" />
     <Compile Include="../../src/RPF.Platform/FolderDialogHistory.cs" Link="Production/FolderDialogHistory.cs" />
     <Compile Include="../../src/RPF.Platform/FolderDialogCloseGuard.cs" Link="Production/FolderDialogCloseGuard.cs" />
+    <Compile Include="../../src/RPF.Platform/FolderDialogModalPump.cs" Link="Production/FolderDialogModalPump.cs" />
+    <Compile Include="../../src/RPF.Platform/FolderDialogModalPanelWork.cs" Link="Production/FolderDialogModalPanelWork.cs" />
+    <Compile Include="../../tests/RPF.Platform.Tests/FolderDialogModalPanelWorkTests.cs" Link="FolderDialogModalPanelWorkTests.cs" />
     <Compile Include="../../src/RPF.Platform/BoundedNativeEventPump.cs" Link="Production/BoundedNativeEventPump.cs" />
     <Compile Include="../../tests/RPF.Platform.Tests/BoundedNativeEventPumpTests.cs" Link="BoundedNativeEventPumpTests.cs" />
     <Compile Include="../../tests/RPF.Platform.Tests/FolderDialogCloseGuardTests.cs" Link="FolderDialogCloseGuardTests.cs" />
     <Compile Include="../../src/RPF.Platform/FolderDialogHistoryCommit.cs" Link="Production/FolderDialogHistoryCommit.cs" />
     <Compile Include="../../tests/RPF.Platform.Tests/FolderDialogHistoryCommitTests.cs" Link="FolderDialogHistoryCommitTests.cs" />
+    <Compile Include="../../tests/RPF.Platform.Tests/FolderDialogHistoryCancellationTests.cs" Link="FolderDialogHistoryCancellationTests.cs" />
     <Compile Include="../../src/RPF.Platform/FolderDialogNameState.cs" Link="Production/FolderDialogNameState.cs" />
     <Compile Include="../../src/RPF.Platform/FolderDialogAcceptanceSnapshot.cs" Link="Production/FolderDialogAcceptanceSnapshot.cs" />
     <Compile Include="../../src/RPF.Platform/FolderDialogAcceptanceProbe.cs" Link="Production/FolderDialogAcceptanceProbe.cs" />
@@ -80,4 +84,5 @@
     <Using Include="TUnit.Assertions" />
     <Using Include="TUnit.Assertions.Extensions" />
   </ItemGroup>
+  <Import Project="../FileDialogs/AotSmoke/StrictAotAnalysis.targets" />
 </Project>

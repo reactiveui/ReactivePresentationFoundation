@@ -9,11 +9,10 @@ namespace Microsoft.Win32;
 
 /// <summary>Validates selections before the native modal dialog closes.</summary>
 /// <param name="model">The managed options and selection callback.</param>
-/// <param name="openDialog">The borrowed IFileOpenDialog interface, retained by ShowCore throughout subscription.</param>
 /// <param name="callbacks">The failure state shared with the native modal dispatcher pump.</param>
 [GeneratedComClass]
 [SupportedOSPlatform("windows")]
-internal sealed partial class WindowsFolderDialogEvents(OpenFolderDialog model, nint openDialog, WindowsFolderDialogCallbackState callbacks) : IWindowsFolderDialogEvents
+internal sealed partial class WindowsFolderDialogEvents(OpenFolderDialog model, WindowsFolderDialogCallbackState callbacks) : IWindowsFolderDialogEvents
 {
     /// <summary>The HRESULT WPF returns for an unimplemented folder-changing callback.</summary>
     private const int NotImplemented = unchecked((int)0x80004001);
@@ -31,9 +30,9 @@ internal sealed partial class WindowsFolderDialogEvents(OpenFolderDialog model, 
 
         try
         {
-            // The callback supplies IFileDialog, which need not share the
-            // IFileOpenDialog vtable used to retrieve multiple results.
-            return model.TryAccept(WindowsFolderDialog.ReadResults(openDialog)) ? 0 : 1;
+            WindowsFolderDialog.ObserveDialogWindow(dialog);
+
+            return model.TryAcceptFromWindows(dialog) ? 0 : 1;
         }
         catch (Exception)
         {

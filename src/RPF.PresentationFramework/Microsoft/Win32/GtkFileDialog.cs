@@ -14,7 +14,7 @@ using RPF.Presentation;
 namespace Microsoft.Win32;
 
 /// <summary>Owns a GTK 3 file chooser and its native resource lifetime.</summary>
-internal sealed class GtkFileDialog : IDisposable
+internal sealed partial class GtkFileDialog : IDisposable
 {
     /// <summary>The affirmative chooser response.</summary>
     private const int Accept = -3;
@@ -124,6 +124,9 @@ internal sealed class GtkFileDialog : IDisposable
 
     /// <summary>Whether the startup folder has been applied to the native chooser.</summary>
     private bool _folderInitialDirectoryApplied;
+
+    /// <summary>Whether the initial native folder setter is active during reentry.</summary>
+    private bool _folderInitialDirectoryApplying;
 
     /// <summary>The independently bounded custom shortcut preflight.</summary>
     private GtkFolderCustomPlacesProbe? _folderCustomPlacesProbe;
@@ -306,6 +309,7 @@ internal sealed class GtkFileDialog : IDisposable
     public void Dispose()
     {
         _ownerLifetime.Cancel();
+        FinishFolderPreparation(ready: false);
         _folderInitialDirectoryProbe?.Dispose();
         _folderInitialDirectoryProbe = null;
         _folderCustomPlacesProbe?.Dispose();
@@ -347,7 +351,7 @@ internal sealed class GtkFileDialog : IDisposable
     internal bool Show()
     {
         _acceptedFolders = null;
-        if (!PrepareFolderChooser())
+        if (!PrepareFolderChooserForShow())
         {
             return false;
         }
@@ -526,7 +530,7 @@ internal sealed class GtkFileDialog : IDisposable
     {
         if (_model is not OpenFolderDialog || _folderInitialDirectoryApplied)
         {
-            return !IsCancelled && _dialog != 0;
+            return !IsCancelled && _dialog != 0 && !_folderInitialDirectoryApplying;
         }
 
         var directory = ChooseFolderDirectory();
@@ -537,7 +541,7 @@ internal sealed class GtkFileDialog : IDisposable
 
         if (_folderInitialDirectoryApplied)
         {
-            return true;
+            return !_folderInitialDirectoryApplying;
         }
 
         _folderInitialDirectoryApplied = true;
@@ -546,8 +550,16 @@ internal sealed class GtkFileDialog : IDisposable
             return true;
         }
 
-        _ = NativeMethods.CurrentFolder(_dialog, directory);
-        return true;
+        _folderInitialDirectoryApplying = true;
+        try
+        {
+            _ = NativeMethods.CurrentFolder(_dialog, directory);
+            return !IsCancelled && _dialog != 0;
+        }
+        finally
+        {
+            _folderInitialDirectoryApplying = false;
+        }
     }
 
     /// <summary>Records a native close without letting GTK destroy the still-owned chooser.</summary>
@@ -570,10 +582,9 @@ internal sealed class GtkFileDialog : IDisposable
             return Cancel;
         }
 
-        _parent?.Apply(_dialog);
-        if (_x11Parent is not null)
+        if (!PrepareDialogParentForRun())
         {
-            GtkX11Parent.Apply(_dialog, _x11Parent);
+            return Cancel;
         }
 
         using var acceptance = _folderNameEntry is null ? null : new GtkFolderAcceptanceSession(_dialog, _folderNameEntry, GetSelectedNames, _dereferenceLinks);
@@ -760,13 +771,16 @@ internal sealed class GtkFileDialog : IDisposable
     {
         GtkFileSystemPath.Validate(dialog.FolderName);
         var (currentDirectory, currentDirectoryError) = CaptureCurrentDirectory();
-        _folderInitialDirectoryProbe = new(
+        Func<Guid, Func<bool>, string?> readHistory = readRememberedDirectory is null
+            ? static (client, cancelled) => ClientDirectories.Read(client, cancelled)
+            : (client, _) => readRememberedDirectory(client);
+        _folderInitialDirectoryProbe = GtkFolderInitialDirectoryProbe.CreateWithCancellation(
             dialog.InitialDirectory,
             dialog.DefaultDirectory,
             _clientGuid,
             currentDirectory,
             initialDirectoryResolver,
-            readRememberedDirectory ?? (static client => ClientDirectories.Read(client)),
+            readHistory,
             currentDirectoryError);
         _folderRootProbe = new(dialog.RootDirectory, _rootExists);
         _folderNameEntry = new(_dialog, dialog.FolderName, dialog.Multiselect);
@@ -825,9 +839,13 @@ internal sealed class GtkFileDialog : IDisposable
 
         try
         {
-            if (!GtkDialogLoop.WaitUntil(() => TryCompleteFolderInitialDirectory(probe), _ownerLifetime))
+            if (!TryCompleteFolderInitialDirectory(probe))
             {
-                _ownerLifetime.Cancel();
+                EnsureFolderPreparationVisible();
+                if (!GtkDialogLoop.WaitUntil(() => TryCompleteFolderInitialDirectory(probe), _ownerLifetime))
+                {
+                    _ownerLifetime.Cancel();
+                }
             }
 
             _folderInitialDirectoryError?.Throw();
@@ -980,9 +998,13 @@ internal sealed class GtkFileDialog : IDisposable
 
         try
         {
-            if (!GtkDialogLoop.WaitUntil(() => TryCompleteFolderCustomPlaces(probe), _ownerLifetime))
+            if (!TryCompleteFolderCustomPlaces(probe))
             {
-                _ownerLifetime.Cancel();
+                EnsureFolderPreparationVisible();
+                if (!GtkDialogLoop.WaitUntil(() => TryCompleteFolderCustomPlaces(probe), _ownerLifetime))
+                {
+                    _ownerLifetime.Cancel();
+                }
             }
         }
         finally

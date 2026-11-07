@@ -39,13 +39,33 @@ internal static partial class UnixFolderSnapshotIdentity
     /// <param name="isLink">Whether the entry itself is a link.</param>
     /// <param name="options">The hidden-entry policy and optional test action after resolving a link.</param>
     /// <returns>Whether the entry was classified or disappeared.</returns>
-    internal static bool TryClassify(int descriptor, nint directory, string parent, string name, out bool isDirectory, out bool isLink, (bool ShowHidden, Action<string>? AfterLinkFollow) options)
+    internal static bool TryClassify(int descriptor, nint directory, string parent, string name, out bool isDirectory, out bool isLink, (bool ShowHidden, Action<string>? AfterLinkFollow) options) =>
+        TryClassifyCancellable(descriptor, directory, parent, name, out isDirectory, out isLink, (options.ShowHidden, options.AfterLinkFollow, null));
+
+    /// <summary>Classifies one name with cooperative cancellation between native operations.</summary>
+    /// <param name="descriptor">The borrowed parent descriptor.</param>
+    /// <param name="directory">The borrowed directory stream.</param>
+    /// <param name="parent">The lexical parent path.</param>
+    /// <param name="name">The strictly decoded child name.</param>
+    /// <param name="isDirectory">Whether it resolves to a directory.</param>
+    /// <param name="isLink">Whether the entry itself is a link.</param>
+    /// <param name="options">The visibility policy, optional link action, and cancellation predicate.</param>
+    /// <returns>Whether the entry was classified or disappeared.</returns>
+    internal static bool TryClassifyCancellable(
+        int descriptor,
+        nint directory,
+        string parent,
+        string name,
+        out bool isDirectory,
+        out bool isLink,
+        (bool ShowHidden, Action<string>? AfterLinkFollow, Func<bool>? IsCancelled) options)
     {
         isDirectory = false;
         isLink = false;
         try
         {
-            if (!TryGetMetadata(descriptor, name, follow: false, out var entry, out var error, readFinder: !options.ShowHidden))
+            ThrowIfCancelled(options.IsCancelled);
+            if (!TryGetMetadata(descriptor, name, follow: false, out var entry, out var error, !options.ShowHidden, options.IsCancelled))
             {
                 return IsGone(error, followingLink: false);
             }
@@ -57,7 +77,7 @@ internal static partial class UnixFolderSnapshotIdentity
 
             isLink = (entry.Mode & TypeMask) == LinkType;
             var mode = entry.Mode;
-            if (isLink && !TryFollowLink(directory, parent, name, entry, (options.AfterLinkFollow, !options.ShowHidden), out mode, out error))
+            if (isLink && !TryFollowLink(directory, parent, name, entry, (options.AfterLinkFollow, !options.ShowHidden, options.IsCancelled), out mode, out error))
             {
                 return IsGone(error, followingLink: true);
             }
@@ -112,16 +132,43 @@ internal static partial class UnixFolderSnapshotIdentity
     /// <param name="readFinder">The no-follow Finder reader.</param>
     /// <param name="error">The native error, or zero for a detected change.</param>
     /// <returns>Whether the entry remained consistent across the reads.</returns>
-    internal static bool TryReadFinderMetadata(ref EntryMetadata metadata, MetadataReader readMetadata, FinderReader readFinder, out int error)
+    internal static bool TryReadFinderMetadata(ref EntryMetadata metadata, MetadataReader readMetadata, FinderReader readFinder, out int error) =>
+        TryReadFinderMetadataCancellable(ref metadata, readMetadata, readFinder, null, out error);
+
+    /// <summary>Reads Finder metadata while checking for cancellation between reads.</summary>
+    /// <param name="metadata">The entry identity, enriched with stable Finder flags.</param>
+    /// <param name="readMetadata">The no-follow identity reader.</param>
+    /// <param name="readFinder">The no-follow Finder reader.</param>
+    /// <param name="isCancelled">Whether the owning snapshot has been abandoned.</param>
+    /// <param name="error">The native error, or zero for a detected change.</param>
+    /// <returns>Whether the entry remained consistent across the reads.</returns>
+    internal static bool TryReadFinderMetadataCancellable(ref EntryMetadata metadata, MetadataReader readMetadata, FinderReader readFinder, Func<bool>? isCancelled, out int error)
     {
-        if (!readFinder(out var finderFlags, out error))
+        ThrowIfCancelled(isCancelled);
+        var success = readFinder(out var finderFlags, out error);
+        ThrowIfCancelled(isCancelled);
+        if (!success)
         {
             return false;
         }
 
-        if (!readMetadata(out var current, out error) ||
-            !readFinder(out var currentFinderFlags, out error) ||
-            !readMetadata(out var final, out error))
+        success = readMetadata(out var current, out error);
+        ThrowIfCancelled(isCancelled);
+        if (!success)
+        {
+            return false;
+        }
+
+        success = readFinder(out var currentFinderFlags, out error);
+        ThrowIfCancelled(isCancelled);
+        if (!success)
+        {
+            return false;
+        }
+
+        success = readMetadata(out var final, out error);
+        ThrowIfCancelled(isCancelled);
+        if (!success)
         {
             return false;
         }
@@ -145,20 +192,32 @@ internal static partial class UnixFolderSnapshotIdentity
     /// <param name="mode">The target's native mode.</param>
     /// <param name="error">The native error, or zero when the parent changed.</param>
     /// <returns>Whether the target type was read while the parent identity remained current.</returns>
-    private static bool TryFollowLink(nint directory, string parent, string name, in EntryMetadata entry, (Action<string>? AfterLinkFollow, bool ReadFinder) options, out ushort mode, out int error)
+    private static bool TryFollowLink(
+        nint directory,
+        string parent,
+        string name,
+        in EntryMetadata entry,
+        (Action<string>? AfterLinkFollow, bool ReadFinder, Func<bool>? IsCancelled) options,
+        out ushort mode,
+        out int error)
     {
         mode = 0;
         error = 0;
-        if (Compare(directory, parent) != Match.Current)
+        ThrowIfCancelled(options.IsCancelled);
+        if (CompareCancellable(directory, parent, options.IsCancelled) != Match.Current)
         {
             return false;
         }
 
+        ThrowIfCancelled(options.IsCancelled);
         var descriptor = GetDescriptor(directory);
-        var success = TryGetMetadata(descriptor, name, follow: true, out var target, out var followError);
+        ThrowIfCancelled(options.IsCancelled);
+        var success = TryGetMetadata(descriptor, name, follow: true, out var target, out var followError, readFinder: true, isCancelled: options.IsCancelled);
+        ThrowIfCancelled(options.IsCancelled);
         options.AfterLinkFollow?.Invoke(name);
-        if (TryGetMetadata(descriptor, name, follow: false, out var current, out _, options.ReadFinder) &&
-            current == entry && Compare(directory, parent) == Match.Current)
+        ThrowIfCancelled(options.IsCancelled);
+        if (TryGetMetadata(descriptor, name, follow: false, out var current, out _, options.ReadFinder, options.IsCancelled) &&
+            current == entry && CompareCancellable(directory, parent, options.IsCancelled) == Match.Current)
         {
             mode = target.Mode;
             error = followError;
@@ -176,14 +235,18 @@ internal static partial class UnixFolderSnapshotIdentity
     /// <param name="metadata">The returned native type and identity.</param>
     /// <param name="error">The native failure code, or zero if data is incomplete.</param>
     /// <param name="readFinder">Whether Finder visibility is required.</param>
+    /// <param name="isCancelled">Whether the owning snapshot has been abandoned.</param>
     /// <returns>Whether a file type was returned.</returns>
-    private static bool TryGetMetadata(int descriptor, string name, bool follow, out EntryMetadata metadata, out int error, bool readFinder = true)
+    private static bool TryGetMetadata(int descriptor, string name, bool follow, out EntryMetadata metadata, out int error, bool readFinder, Func<bool>? isCancelled)
     {
+        ThrowIfCancelled(isCancelled);
         var success = TryGetBasicMetadata(descriptor, name, follow, out metadata, out error);
-        return !success || follow || !readFinder || !OperatingSystem.IsMacOS() ? success : TryReadFinderMetadata(
+        ThrowIfCancelled(isCancelled);
+        return !success || follow || !readFinder || !OperatingSystem.IsMacOS() ? success : TryReadFinderMetadataCancellable(
             ref metadata,
             (out EntryMetadata current, out int nativeError) => TryGetBasicMetadata(descriptor, name, follow: false, out current, out nativeError),
             (out ushort flags, out int nativeError) => DarwinFinderVisibility.TryRead(descriptor, name, out flags, out nativeError),
+            isCancelled,
             out error);
     }
 

@@ -60,6 +60,24 @@ public sealed class WindowInputSuppressionTests
         await Assert.That(backend.ModalExits).IsEqualTo(1);
     }
 
+    /// <summary>Input suppression does not depend on native close-request protection.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task DialogInputLeaseWorksWithoutNativeCloseLease()
+    {
+        var window = new Window();
+        var backend = new InputOnlyBackend();
+        using var host = new PlatformWpfWindow(window, backend);
+        host.Show();
+        var lease = ((IDialogInputModalHost)host).EnterDialogInputModal();
+        var during = backend.Suppressed;
+        lease?.Dispose();
+        await Assert.That(lease).IsNotNull();
+        await Assert.That(during).IsTrue();
+        await Assert.That(backend.Suppressed).IsFalse();
+        await Assert.That(window.IsEnabled).IsTrue();
+    }
+
     /// <summary>Modal input suppression preserves the managed enabled state until the last lease is released.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
@@ -296,6 +314,32 @@ public sealed class WindowInputSuppressionTests
         await Assert.That(pressed).IsTrue();
         await Assert.That(cancelled).IsTrue();
         await Assert.That(clicks).IsEqualTo(0);
+    }
+
+    /// <summary>Reports an input-capable host without native close protection.</summary>
+    private sealed class InputOnlyBackend : InertWindowBackend, INativeWindowBackend, IInputSuppressionBackend
+    {
+        /// <summary>Gets whether native input is suppressed.</summary>
+        internal bool Suppressed { get; private set; }
+
+        /// <inheritdoc />
+        public new ulong Create(ReadOnlySpan<byte> title, uint width, uint height) => 1;
+
+        /// <inheritdoc />
+        public new int SetTopmost(ulong handle, uint topmost) => 0;
+
+        /// <inheritdoc />
+        public new int Poll(ulong handle, out NativeWindowState state)
+        {
+            state = new() { Open = 1, Width = Extent, Height = Extent };
+            return 0;
+        }
+
+        /// <inheritdoc />
+        public override int Present(ulong handle, nint pixels, ulong count, uint width, uint height) => 0;
+
+        /// <inheritdoc />
+        public void SetInputSuppressed(ulong handle, bool suppressed) => Suppressed = suppressed;
     }
 
     /// <summary>Reports a live host and records native input admission changes.</summary>

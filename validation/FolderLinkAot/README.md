@@ -6,6 +6,8 @@ After adding device/inode checks for the GTK hidden-policy pathname fallback, th
 
 The focused fixture also exercises ordered Cocoa history commits, queued cancellation and worker failure delivery. Portable dispatcher tests cover owner closure during a blocked write. Two blocked history workers can delay later commits, same-client writes retain enqueue order, pending work is not capacity-bounded, and an in-flight write can still persist after closure; native Cocoa execution remains unverified.
 
+The linked shared history cancellation tests passed all three cases in a strict Linux x64 Native AOT publish. They cover a read cancelled before storage and abandoned disk samples before and after a failed-write recovery baseline is established. The GTK probe and native dialog are not exercised by those three cases.
+
 The fixture also checks detached Cocoa name-state snapshots, stale input matching, bounded acceptance-worker cancellation, invalid selection reconciliation and worker error delivery under Linux Native AOT; the latest focused executable passed 80 tests with four platform-specific skips. Managed dispatcher tests cover stale and blocked validation, owner closure and error propagation. Native Cocoa panel behavior remains unverified.
 
 Focused detached-acceptance tests also cover an initial resolved-alias target outside the displayed folder and mixed current-folder selections before their notifications. They pass under Linux Native AOT using synthetic paths; AppKit notification ordering and alias resolution still require native macOS verification.
@@ -14,7 +16,11 @@ The fixture also tests nested, independently scoped Cocoa owner-close guards; th
 
 The portable bounded event-pump tests exercise continuous and empty event sources; the Linux Native AOT executable passed 83 tests with four skips. Actual AppKit event delivery requires native macOS verification.
 
+The fixture links the Cocoa modal pump and panel-work slice and tests shutdown across a nested modal, stopping accessory updates on shutdown, and deferred callback failures under strict Linux Native AOT. The full fixture previously passed 112 tests with six platform or opt-in skips; the four panel-work tests also pass in the updated fixture. These tests use simulated modal state; AppKit execution and full dialog Native AOT support remain unverified.
+
 The GTK recent-launch test is opt-in: run the published fixture under an isolated Xvfb display with `RPF_GTK_RECENT_LAUNCH_TESTS=1` and filter for `GtkRecentLaunchTests`. It uses a private bookmark file and a test-owned executable to check native GTK and GIO argument handling, including the production command builder. The separate live-chooser test checks the persisted registration but is not part of this focused fixture.
+
+The native launch characterization also checks the literal-URI alternative with a file supplied to GIO: both the stored URI and the supplied file reach the application as separate arguments. It therefore does not establish a general replacement for the bookmark placeholder.
 
 The fixture also covers conservative Linux launch-prefix parsing and nonblocking preparation, including retries, a blocked reader, relative managed-entry operands and reading the running Native AOT process identity. It checks bookmark-safe argument and application-name validation, plus a quoted fallback through GTK/GIO. With the GTK launch test enabled under Xvfb, the strict Linux Native AOT executable passed 103 tests with four skips.
 

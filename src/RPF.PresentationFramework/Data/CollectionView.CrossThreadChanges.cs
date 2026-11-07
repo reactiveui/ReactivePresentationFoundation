@@ -23,9 +23,6 @@ public partial class CollectionView
     /// <summary>Stores changes arriving after the active replay batch was taken.</summary>
     private List<NotifyCollectionChangedEventArgs> _pendingChanges = [];
 
-    /// <summary>Stores the active batch so nested drains consume each notification once.</summary>
-    private ChangeBatch _activeChanges;
-
     /// <summary>Invalidates both queued and active work after a snapshot or reset.</summary>
     private long _changeGeneration;
 
@@ -64,8 +61,15 @@ public partial class CollectionView
     /// <summary>Runs live source access using the captured owner's current registration.</summary>
     /// <param name="accessMethod">The source access.</param>
     /// <param name="writeAccess">Whether the source may be modified.</param>
-    internal void AccessSourceCollection(Action accessMethod, bool writeAccess) =>
+    internal void AccessSourceCollection(Action accessMethod, bool writeAccess)
+    {
+        if (AllowsCrossThreadChanges)
+        {
+            ArgumentNullException.ThrowIfNull(_sourceCollection, "c");
+        }
+
         _synchronizationRegistry.AccessCollection(_sourceCollection, accessMethod, writeAccess);
+    }
 
     /// <summary>Begins a snapshot request whose authority spans the entire synchronization callback.</summary>
     /// <returns>The request identity.</returns>
@@ -132,7 +136,6 @@ public partial class CollectionView
         {
             _changeGeneration++;
             _pendingChanges.Clear();
-            _activeChanges = null;
             ticket = _changeTicket;
             _changeTicket = null;
         }
@@ -167,6 +170,28 @@ public partial class CollectionView
         }
     }
 
+    /// <summary>Captures authority for a source notification across application callbacks.</summary>
+    /// <returns>The queue generation, snapshot generation and synchronization policy.</returns>
+    private protected (long Changes, long Snapshots, bool Synchronized) CaptureSourceChangeAuthority()
+    {
+        lock (_changeLogLock)
+        {
+            return (_changeGeneration, _sourceSnapshotGeneration, _allowsCrossThreadChanges);
+        }
+    }
+
+    /// <summary>Checks whether a callback superseded an in-flight source notification.</summary>
+    /// <param name="authority">The authority captured before the callback.</param>
+    /// <returns>Whether the notification may continue.</returns>
+    private protected bool IsSourceChangeAuthorityCurrent((long Changes, long Snapshots, bool Synchronized) authority)
+    {
+        lock (_changeLogLock)
+        {
+            return !_detached && authority.Changes == _changeGeneration && authority.Snapshots == _sourceSnapshotGeneration
+                && authority.Synchronized == _allowsCrossThreadChanges;
+        }
+    }
+
     /// <summary>Identifies an expected owner-thread notification from a scoped source transaction.</summary>
     /// <param name="args">The source notification.</param>
     /// <returns>Whether this exact notification must complete the active source transaction inline.</returns>
@@ -195,12 +220,10 @@ public partial class CollectionView
 
             if (args.Action == NotifyCollectionChangedAction.Reset)
             {
-                _changeGeneration++;
                 _pendingChanges.Clear();
-                _activeChanges = null;
             }
 
-            if (_changeProcessingDepth == 0 && _pendingChanges.Count == 0 && CheckAccess())
+            if (_pendingChanges.Count == 0 && CheckAccess())
             {
                 _changeProcessingDepth++;
                 processDirectly = true;
@@ -234,7 +257,7 @@ public partial class CollectionView
         ChangeTicket ticket;
         lock (_changeLogLock)
         {
-            if (_detached || _changeProcessingDepth != 0 || _pendingChanges.Count == 0 || _changeTicket is not null)
+            if (_changeProcessingDepth != 0 || _pendingChanges.Count == 0 || _changeTicket is not null)
             {
                 return;
             }
@@ -284,7 +307,7 @@ public partial class CollectionView
     {
         lock (_changeLogLock)
         {
-            if (!ReferenceEquals(_changeTicket, ticket) || _detached)
+            if (!ReferenceEquals(_changeTicket, ticket))
             {
                 return;
             }
@@ -307,25 +330,20 @@ public partial class CollectionView
         }
     }
 
-    /// <summary>Reuses an active batch for reentrant drains or swaps pending work into a private batch.</summary>
+    /// <summary>Detaches pending work without exposing an enclosing replay batch to nested drains.</summary>
     /// <returns>The next active batch, or null.</returns>
     private ChangeBatch TakeChangeBatch()
     {
         lock (_changeLogLock)
         {
-            if (_activeChanges is not null)
-            {
-                return _activeChanges;
-            }
-
-            if (_pendingChanges.Count == 0 || _detached)
+            if (_pendingChanges.Count == 0)
             {
                 return null;
             }
 
-            _activeChanges = new(_pendingChanges, _changeGeneration);
+            var batch = new ChangeBatch(_pendingChanges, _changeGeneration);
             _pendingChanges = [];
-            return _activeChanges;
+            return batch;
         }
     }
 
@@ -353,7 +371,7 @@ public partial class CollectionView
     {
         lock (_changeLogLock)
         {
-            if (_detached || !ReferenceEquals(_activeChanges, batch) || batch.Generation != _changeGeneration || batch.Index >= batch.Changes.Count)
+            if (batch.Generation != _changeGeneration || batch.Index >= batch.Changes.Count)
             {
                 args = null;
                 return false;
@@ -371,7 +389,7 @@ public partial class CollectionView
     {
         lock (_changeLogLock)
         {
-            if (batch is null || !ReferenceEquals(_activeChanges, batch))
+            if (batch is null)
             {
                 return;
             }
@@ -380,8 +398,6 @@ public partial class CollectionView
             {
                 _pendingChanges.InsertRange(0, batch.Changes.GetRange(batch.Index, batch.Changes.Count - batch.Index));
             }
-
-            _activeChanges = null;
         }
     }
 
@@ -405,7 +421,7 @@ public partial class CollectionView
         internal DispatcherOperation Operation { get; set; }
     }
 
-    /// <summary>Stores a replay cursor shared with nested owner drains and its snapshot authority.</summary>
+    /// <summary>Stores a replay cursor owned by one drain and its snapshot authority.</summary>
     /// <param name="changes">The detached notification log.</param>
     /// <param name="generation">The authority captured when the batch was created.</param>
     private sealed class ChangeBatch(List<NotifyCollectionChangedEventArgs> changes, long generation)

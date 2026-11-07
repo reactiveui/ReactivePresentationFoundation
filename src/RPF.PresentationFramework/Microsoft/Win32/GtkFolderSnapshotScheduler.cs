@@ -31,7 +31,7 @@ internal sealed class GtkFolderSnapshotScheduler : IDisposable
     private readonly Queue<Completion> _completed = new();
 
     /// <summary>The snapshot implementation.</summary>
-    private readonly GtkFolderSnapshotReader _reader;
+    private readonly GtkFolderCancellableSnapshotReader _reader;
 
     /// <summary>Whether hidden entries are included.</summary>
     private bool _showHidden;
@@ -49,6 +49,16 @@ internal sealed class GtkFolderSnapshotScheduler : IDisposable
     /// <param name="reader">The managed snapshot operation.</param>
     /// <param name="showHidden">Whether hidden entries are included.</param>
     internal GtkFolderSnapshotScheduler(GtkFolderSnapshotReader reader, bool showHidden)
+        : this(
+            (string folder, bool includeHidden, Func<bool> isCancelled, out string[] paths, out bool hasLinks) => reader(folder, includeHidden, out paths, out hasLinks),
+            showHidden)
+    {
+    }
+
+    /// <summary>Initializes a new instance of the <see cref="GtkFolderSnapshotScheduler"/> class.</summary>
+    /// <param name="reader">The cancellation-aware managed snapshot operation.</param>
+    /// <param name="showHidden">Whether hidden entries are included.</param>
+    internal GtkFolderSnapshotScheduler(GtkFolderCancellableSnapshotReader reader, bool showHidden)
     {
         _reader = reader;
         _showHidden = showHidden;
@@ -66,6 +76,7 @@ internal sealed class GtkFolderSnapshotScheduler : IDisposable
             _completed.Clear();
             foreach (var work in _active.Values)
             {
+                work.Cancel();
                 _ = work.Ticket?.Cancel();
             }
 
@@ -84,7 +95,7 @@ internal sealed class GtkFolderSnapshotScheduler : IDisposable
             {
                 if (string.Equals(work.Folder, folder, StringComparison.Ordinal) || work.Folder.StartsWith(prefix, StringComparison.Ordinal))
                 {
-                    work.Stale = true;
+                    work.Invalidate();
                 }
             }
         }
@@ -97,7 +108,7 @@ internal sealed class GtkFolderSnapshotScheduler : IDisposable
         {
             foreach (var work in _active.Values)
             {
-                work.Stale = true;
+                work.Invalidate();
             }
         }
     }
@@ -117,7 +128,7 @@ internal sealed class GtkFolderSnapshotScheduler : IDisposable
             _showHidden = showHidden;
             foreach (var work in _active.Values)
             {
-                work.Stale = true;
+                work.Invalidate();
             }
 
             return true;
@@ -297,6 +308,7 @@ internal sealed class GtkFolderSnapshotScheduler : IDisposable
             }
 
             work.Retired = true;
+            work.Cancel();
             if (work.Ticket?.Cancel() == true)
             {
                 cancelled.Add(work.Folder);
@@ -398,14 +410,19 @@ internal sealed class GtkFolderSnapshotScheduler : IDisposable
                 work.Stale = false;
             }
 
+            work.Started = true;
             showHidden = _showHidden;
         }
 
         Result result;
         try
         {
-            var success = _reader(work.Folder, showHidden, out var paths, out var hasLinks);
+            var success = _reader(work.Folder, showHidden, work.IsCancelled, out var paths, out var hasLinks);
             result = new(work.Folder, success, paths, hasLinks, null, work.Periodic);
+        }
+        catch (OperationCanceledException) when (work.IsCancelled())
+        {
+            result = new(work.Folder, false, [], false, null, work.Periodic);
         }
         catch (Exception exception)
         {
@@ -426,6 +443,9 @@ internal sealed class GtkFolderSnapshotScheduler : IDisposable
     /// <param name="periodic">Whether the periodic lane owns this work.</param>
     private sealed class Work(string folder, bool periodic)
     {
+        /// <summary>Whether retirement or disposal has requested cancellation.</summary>
+        private int _cancelled;
+
         /// <summary>Gets the enumerated directory.</summary>
         internal string Folder { get; } = folder;
 
@@ -435,11 +455,33 @@ internal sealed class GtkFolderSnapshotScheduler : IDisposable
         /// <summary>Gets or sets whether the result was invalidated.</summary>
         internal bool Stale { get; set; }
 
+        /// <summary>Gets or sets whether the worker sampled snapshot settings, under the scheduler gate.</summary>
+        internal bool Started { get; set; }
+
         /// <summary>Gets or sets whether the original subtree has been forgotten.</summary>
         internal bool Retired { get; set; }
 
         /// <summary>Gets or sets the shared executor ticket for work not yet started.</summary>
         internal GtkFolderSnapshotExecutor.Ticket? Ticket { get; set; }
+
+        /// <summary>Signals cancellation to a running snapshot without blocking it.</summary>
+        internal void Cancel() => Volatile.Write(ref _cancelled, 1);
+
+        /// <summary>Invalidates a snapshot under the scheduler gate and stops a started read.</summary>
+        internal void Invalidate()
+        {
+            Stale = true;
+            if (!Started)
+            {
+                return;
+            }
+
+            Cancel();
+        }
+
+        /// <summary>Checks cancellation from the snapshot worker.</summary>
+        /// <returns>Whether cancellation has been requested.</returns>
+        internal bool IsCancelled() => Volatile.Read(ref _cancelled) != 0;
     }
 
     /// <summary>A completed managed snapshot.</summary>
@@ -473,3 +515,12 @@ internal sealed class GtkFolderSnapshotScheduler : IDisposable
 /// <param name="hasLinks">Whether visible links were found.</param>
 /// <returns>Whether the snapshot succeeded.</returns>
 internal delegate bool GtkFolderSnapshotReader(string folder, bool showHidden, out string[] paths, out bool hasLinks);
+
+/// <summary>Reads one directory snapshot with cooperative cancellation.</summary>
+/// <param name="folder">The directory to enumerate.</param>
+/// <param name="showHidden">Whether hidden entries are included.</param>
+/// <param name="isCancelled">Checks whether the snapshot has been cancelled.</param>
+/// <param name="paths">The sorted child paths.</param>
+/// <param name="hasLinks">Whether visible links were found.</param>
+/// <returns>Whether the snapshot succeeded.</returns>
+internal delegate bool GtkFolderCancellableSnapshotReader(string folder, bool showHidden, Func<bool> isCancelled, out string[] paths, out bool hasLinks);

@@ -18,6 +18,72 @@ public sealed class PropertyDescriptorTests
     /// <summary>The value returned by the provider-defined property.</summary>
     private const string Provided = "provided";
 
+    /// <summary>Custom type readers remain separate by reference and run on each request.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task CustomTypePropertyReadersPreserveIdentityAndRefresh()
+    {
+        const int ExpectedCount = 2;
+        if (RuntimeTypeRegistry.ReflectionFallbackEnabled)
+        {
+            Skip.Test("Custom type registration is used only when reflection fallback is disabled.");
+            return;
+        }
+
+        RuntimeTypeRegistry.RegisterPropertyLookup(typeof(ClrModel));
+        var property = typeof(ClrModel).GetProperty(nameof(ClrModel.Name))!;
+        var wrapper = new TypeDelegator(typeof(ClrModel));
+        var other = new TypeDelegator(typeof(ClrModel));
+        var calls = 0;
+        RuntimeTypeRegistry.RegisterCustomTypeProperties(wrapper, () =>
+        {
+            calls++;
+            return [property];
+        });
+
+        await Assert.That(RuntimeTypeRegistry.GetCustomTypeProperties(wrapper)![0]).IsSameReferenceAs(property);
+        await Assert.That(RuntimeTypeRegistry.GetCustomTypeProperties(wrapper)![0]).IsSameReferenceAs(property);
+        await Assert.That(calls).IsEqualTo(ExpectedCount);
+        await Assert.That(() => RuntimeTypeRegistry.GetCustomTypeProperties(other)).Throws<RuntimeTypeRegistrationException>();
+        await Assert.That(RuntimeTypeRegistry.GetCustomTypeProperties(typeof(ClrModel))!.Length).IsEqualTo(ExpectedCount);
+        RuntimeTypeRegistry.RegisterCustomTypeProperties(wrapper, static () => null);
+        await Assert.That(RuntimeTypeRegistry.GetCustomTypeProperties(wrapper)).IsNull();
+        var failure = new InvalidOperationException("Custom metadata failure.");
+        RuntimeTypeRegistry.RegisterCustomTypeProperties(wrapper, () => throw failure);
+        var observed = await Assert.That(() => RuntimeTypeRegistry.GetCustomTypeProperties(wrapper)).Throws<InvalidOperationException>();
+        await Assert.That(observed).IsSameReferenceAs(failure);
+    }
+
+    /// <summary>Types registered directly with TypeDescriptor remain supported.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task DirectlyRegisteredTypePropertiesAreAvailable()
+    {
+        TypeDescriptor.RegisterType<DirectModel>();
+        await Assert.That(RuntimeTypeRegistry.GetPropertiesForType(typeof(DirectModel))[nameof(DirectModel.Name)]).IsNotNull();
+    }
+
+    /// <summary>Type metadata follows provider changes in registered-only publication.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task RegisteredTypePropertiesFollowProviderChanges()
+    {
+        RuntimeTypeRegistration<Model>.RegisterConverter();
+        await Assert.That(RuntimeTypeRegistry.GetPropertiesForType(typeof(Model))[nameof(Model.Name)]).IsNotNull();
+        var provider = new ProbeProvider();
+        TypeDescriptor.AddProvider(provider, typeof(Model));
+        try
+        {
+            await Assert.That(RuntimeTypeRegistry.GetPropertiesForType(typeof(Model))[VirtualProperty]).IsNotNull();
+        }
+        finally
+        {
+            TypeDescriptor.RemoveProvider(provider, typeof(Model));
+        }
+
+        await Assert.That(RuntimeTypeRegistry.GetPropertiesForType(typeof(Model))[nameof(Model.Name)]).IsNotNull();
+    }
+
     /// <summary>Registered CLR lookup retains public and static properties without consulting providers.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
@@ -114,6 +180,13 @@ public sealed class PropertyDescriptorTests
 
     /// <summary>An ordinary registered model.</summary>
     public sealed class Model
+    {
+        /// <summary>Gets or sets its name.</summary>
+        public string Name { get; set; } = string.Empty;
+    }
+
+    /// <summary>A model registered with TypeDescriptor directly.</summary>
+    public sealed class DirectModel
     {
         /// <summary>Gets or sets its name.</summary>
         public string Name { get; set; } = string.Empty;

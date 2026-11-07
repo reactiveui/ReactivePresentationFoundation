@@ -25,14 +25,14 @@ public partial class CollectionView : DispatcherObject, ICollectionView, INotify
     /// <summary>Shared arguments for the non-cancelable current-changing notification.</summary>
     private static readonly CurrentChangingEventArgs NonCancelableCurrentChangingEventArgs = new(false);
 
-    /// <summary>Stores the enumerable projected by this view.</summary>
-    private readonly IEnumerable _sourceCollection;
-
     /// <summary>Controls source processing for adapters that forward another view.</summary>
     private readonly bool _shouldProcessCollectionChanged;
 
     /// <summary>Stores whether the source supports collection change notifications.</summary>
     private readonly bool _isDynamic;
+
+    /// <summary>Stores the enumerable projected by this view.</summary>
+    private IEnumerable _sourceCollection;
 
     /// <summary>Stores the current filtered projection.</summary>
     private List<object> _items = [];
@@ -372,13 +372,14 @@ public partial class CollectionView : DispatcherObject, ICollectionView, INotify
         }
 
         _detached = true;
-        ClearPendingChanges();
         try
         {
             if (_sourceCollection is INotifyCollectionChanged notifications)
             {
                 notifications.CollectionChanged -= OnCollectionChanged;
             }
+
+            _sourceCollection = null;
         }
         finally
         {

@@ -25,7 +25,7 @@ public partial class ListCollectionView
 
         try
         {
-            var sourceIndex = _sourceList.Add(newItem);
+            var sourceIndex = SourceList.Add(newItem);
             if (_awaitingNewItem)
             {
                 CompleteSilentSourceAddition(newItem, sourceIndex);
@@ -53,7 +53,7 @@ public partial class ListCollectionView
         var source = CaptureSourceSnapshot();
         if (sourceIndex < 0 || sourceIndex >= source.Count || !ItemsEqual(source[sourceIndex], item))
         {
-            sourceIndex = _sourceList.IndexOf(item);
+            sourceIndex = SourceList.IndexOf(item);
         }
 
         if (sourceIndex < 0 || sourceIndex >= source.Count || !ItemsEqual(source[sourceIndex], item))
@@ -205,9 +205,9 @@ public partial class ListCollectionView
     /// <param name="cancel">Whether cancellation removes that slot.</param>
     private void EndRetiredPendingItem(object? item, int sourceIndex, bool cancel)
     {
-        if (cancel && sourceIndex >= 0 && sourceIndex < _sourceList.Count)
+        if (cancel && sourceIndex >= 0 && sourceIndex < SourceList.Count)
         {
-            _sourceList.RemoveAt(sourceIndex);
+            SourceList.RemoveAt(sourceIndex);
         }
 
         PreparePendingCompletionCallbacks();
@@ -319,7 +319,11 @@ public partial class ListCollectionView
     private void PublishPendingCompletionAddition(NotifyCollectionChangedEventArgs args, bool special)
     {
         var appearance = special ? _projection.SourceEntries[args.NewStartingIndex] : null;
-        OnPropertyChanged(new(nameof(CanAddNew)));
+        if (!_sourceCapabilityNotified)
+        {
+            OnPropertyChanged(new(nameof(CanAddNew)));
+        }
+
         if (special)
         {
             PublishPendingCompletionSpecial(args, _projection.Version, appearance);
@@ -425,6 +429,7 @@ public partial class ListCollectionView
     /// <param name="oldCount">The count before removal.</param>
     private void PublishPendingCompletionRemoveChange(object? item, int index, int oldCount)
     {
+        var version = _projection.Version;
         var currency = new PendingCompletionCurrency(this);
         var removedCurrent = index == CurrentPosition;
         if (index < CurrentPosition)
@@ -439,9 +444,19 @@ public partial class ListCollectionView
             OnPropertyChanged(new(nameof(IsEmpty)));
         }
 
-        if (removedCurrent)
+        if (!IsSourceVersionCurrent(version))
         {
-            RepairPendingDeletedCurrency(index, _projection.Version);
+            return;
+        }
+
+        if (removedCurrent && ReferenceEquals(currency.Item, CurrentItem))
+        {
+            RepairPendingDeletedCurrency(index, version);
+        }
+
+        if (!IsSourceVersionCurrent(version))
+        {
+            return;
         }
 
         PublishPendingCompletionCurrency(currency);

@@ -26,16 +26,19 @@ public static partial class RuntimeTypeRegistry
     /// <summary>Retains public CLR property and field metadata for registered binding types.</summary>
     private static readonly ConcurrentDictionary<Type, PropertyLookupType> PropertyLookupTypes = new();
 
+    /// <summary>Retains optional custom-type readers by object identity without extending their lifetime.</summary>
+    private static readonly ConditionalWeakTable<Type, CustomTypeProperties> CustomTypeReaders = new();
+
     /// <summary>Indexes explicitly retained type names by their defining assembly.</summary>
     private static readonly ConditionalWeakTable<Assembly, ConcurrentDictionary<string, Type>> TypeNames = new();
 
     /// <summary>Keeps the provider lifecycle callback alive while this assembly is loaded.</summary>
-    private static readonly Action<Type> ProviderRegistrationHook = EnsureRegisteredConverterProvider;
+    private static readonly Func<Type, bool> ProviderRegistrationHook = EnsureRegisteredConverterProvider;
 
     /// <summary>Registers the bounded built-in conversion set only when reflection is unavailable.</summary>
     static RuntimeTypeRegistry()
     {
-        System.Xaml.XamlRegisteredConverter.SetProviderRegistrationHook(ProviderRegistrationHook);
+        System.Xaml.XamlRegisteredConverter.SetOwnedProviderRegistrationHook(ProviderRegistrationHook);
         if (ReflectionFallbackEnabled)
         {
             return;
@@ -181,6 +184,26 @@ public static partial class RuntimeTypeRegistry
         return TypeDescriptor.GetConverterFromRegisteredType(instance);
     }
 
+    /// <summary>Gets current property descriptors for a type using the supported discovery path.</summary>
+    /// <param name="type">The type whose properties are requested.</param>
+    /// <returns>The type's current property descriptors.</returns>
+    /// <remarks>Registered-only applications must register the type or provide registered-type descriptors.</remarks>
+    public static PropertyDescriptorCollection GetPropertiesForType(Type type)
+    {
+        ArgumentNullException.ThrowIfNull(type);
+        if (ReflectionFallbackEnabled)
+        {
+            return TypeDescriptor.GetProperties(type);
+        }
+
+        if (ConversionTypes.TryGetValue(type, out var registration))
+        {
+            registration.EnsureProviderRegistered();
+        }
+
+        return TypeDescriptor.GetPropertiesFromRegisteredType(type);
+    }
+
     /// <summary>Gets current property descriptors for an instance using the supported discovery path.</summary>
     /// <param name="instance">The object, including any instance-specific provider.</param>
     /// <returns>The instance's current property descriptors.</returns>
@@ -210,6 +233,42 @@ public static partial class RuntimeTypeRegistry
         XamlStaticMemberRegistry.Register(type);
         _ = PropertyLookupTypes.TryAdd(type, new(type));
         RegisterTypeName(type);
+    }
+
+    /// <summary>Registers an uncached property reader for an exact custom type object.</summary>
+    /// <param name="type">The exact custom type returned by an item provider.</param>
+    /// <param name="getProperties">Reads the properties that the custom type would return at that moment.</param>
+    /// <remarks>The reader is used only when reflection fallback is disabled and must preserve the custom type's ordering, failures and metadata.</remarks>
+    public static void RegisterCustomTypeProperties(Type type, Func<PropertyInfo[]?> getProperties)
+    {
+        ArgumentNullException.ThrowIfNull(type);
+        ArgumentNullException.ThrowIfNull(getProperties);
+        CustomTypeReaders.GetValue(type, _ => new(getProperties)).Set(getProperties);
+    }
+
+    /// <summary>Reads public properties from the exact type supplied by a custom-type provider.</summary>
+    /// <param name="type">The type returned by the provider.</param>
+    /// <returns>The current reflection properties, or null if the custom type returns null.</returns>
+    public static PropertyInfo[]? GetCustomTypeProperties(Type type)
+    {
+        // Match the dereference performed by WPF when a provider returns null.
+        _ = ((object)type).GetType();
+        if (ReflectionFallbackEnabled)
+        {
+            return type.GetProperties();
+        }
+
+        if (CustomTypeReaders.TryGetValue(type, out var reader))
+        {
+            return reader.Read();
+        }
+
+        if (PropertyLookupTypes.TryGetValue(type, out var registration) && ReferenceEquals(type, registration.Type))
+        {
+            return registration.Type.GetProperties();
+        }
+
+        throw new RuntimeTypeRegistrationException("Register the exact custom type with RPF.RuntimeTypeRegistry.RegisterCustomTypeProperties before Native AOT property discovery.");
     }
 
     /// <summary>Looks up a public CLR property using the supported discovery path.</summary>
@@ -283,10 +342,12 @@ public static partial class RuntimeTypeRegistry
 
     /// <summary>Restores an RPF-registered type's current provider without requiring RPF registration for other types.</summary>
     /// <param name="type">The type whose current provider is about to supply a converter.</param>
-    private static void EnsureRegisteredConverterProvider(Type type)
+    /// <returns>Whether WindowsBase owns this type's registration.</returns>
+    private static bool EnsureRegisteredConverterProvider(Type type)
     {
         _ = ConversionTypes.TryGetValue(type, out var registration);
         registration?.EnsureProviderRegistered();
+        return registration is not null;
     }
 
     /// <summary>Performs legacy CLR property discovery when reflection fallback is enabled.</summary>
@@ -357,6 +418,22 @@ public static partial class RuntimeTypeRegistry
     /// <returns>The registration exception.</returns>
     private static RuntimeTypeRegistrationException MissingConverter(Type type) =>
         new($"Type '{type}' needs RPF.RuntimeTypeRegistration<T>.RegisterConverter() before Native AOT conversion.");
+
+    /// <summary>Stores the latest reader without caching any returned metadata.</summary>
+    /// <param name="read">The initial reader.</param>
+    private sealed class CustomTypeProperties(Func<PropertyInfo[]?> read)
+    {
+        /// <summary>The current reader.</summary>
+        private Func<PropertyInfo[]?> _read = read;
+
+        /// <summary>Updates the reader for subsequent lookups.</summary>
+        /// <param name="read">The new reader.</param>
+        internal void Set(Func<PropertyInfo[]?> read) => Volatile.Write(ref _read, read);
+
+        /// <summary>Runs the current reader.</summary>
+        /// <returns>The current properties.</returns>
+        internal PropertyInfo[]? Read() => Volatile.Read(ref _read)();
+    }
 
     /// <summary>Retains the public property and field metadata required for binding lookup.</summary>
     /// <param name="type">The exact preserved type.</param>

@@ -1063,6 +1063,7 @@ public sealed partial class RuntimeRegistrationGeneratorTests
     /// <param name="additionalTree">An optional source tree reused by an external compilation.</param>
     /// <param name="assemblyName">An optional assembly identity for framework-specific generation.</param>
     /// <param name="contractSource">Optional standalone framework contracts.</param>
+    /// <param name="allowUnsafe">Whether the consumer compilation permits unsafe code.</param>
     /// <returns>The generated source, diagnostics and compilation errors.</returns>
     private static (string Source, Diagnostic[] Diagnostics, string Errors) Generate(
         string source,
@@ -1070,7 +1071,8 @@ public sealed partial class RuntimeRegistrationGeneratorTests
         MetadataReference? secondReference = null,
         SyntaxTree? additionalTree = null,
         string? assemblyName = null,
-        string? contractSource = null)
+        string? contractSource = null,
+        bool allowUnsafe = false)
     {
         var paths = ((string)AppContext.GetData(TrustedAssemblies)!).Split(Path.PathSeparator);
         List<MetadataReference> references = [];
@@ -1089,7 +1091,7 @@ public sealed partial class RuntimeRegistrationGeneratorTests
             assemblyName ?? "GeneratorConsumer",
             treesToCompile,
             references,
-            new(OutputKind.DynamicallyLinkedLibrary));
+            new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary).WithAllowUnsafe(allowUnsafe));
         GeneratorDriver driver = CSharpGeneratorDriver.Create(new RuntimeRegistrationGenerator().AsSourceGenerator());
         driver = driver.RunGeneratorsAndUpdateCompilation(compilation, out var output, out var diagnostics);
         List<string> trees = [];

@@ -68,16 +68,27 @@ public abstract class CommonItemDialog : CommonDialog
     protected override bool RunDialog(IntPtr hwndOwner)
     {
         var owner = DialogOwner;
-        if (OperatingSystem.IsWindows() || owner is null)
-        {
-            return RunNativeDialog(hwndOwner);
-        }
+        return OperatingSystem.IsWindows() || owner is null
+            ? RunNativeDialog(hwndOwner)
+            : RunWithOwnerModal(owner, () => RunNativeDialog(hwndOwner));
+    }
 
+    /// <summary>Runs the concrete item dialog.</summary>
+    /// <param name="hwndOwner">The current Windows owner HWND, or zero.</param>
+    /// <returns>Whether the user accepted the selection.</returns>
+    private protected abstract bool RunNativeDialog(IntPtr hwndOwner);
+
+    /// <summary>Runs an item dialog while its managed owner is protected from input.</summary>
+    /// <param name="owner">The managed owner.</param>
+    /// <param name="runDialog">The dialog operation.</param>
+    /// <returns>Whether the dialog was accepted.</returns>
+    private static bool RunWithOwnerModal(Window owner, Func<bool> runDialog)
+    {
         using var nativeModal = (owner.NativeHost as RPF.Presentation.IDialogModalHost)?.EnterDialogModal();
-        using var inputModal = nativeModal is null ? null : (owner.NativeHost as RPF.Presentation.IDialogInputModalHost)?.EnterDialogInputModal();
+        using var inputModal = (owner.NativeHost as RPF.Presentation.IDialogInputModalHost)?.EnterDialogInputModal();
         if (inputModal is not null)
         {
-            return RunNativeDialog(hwndOwner);
+            return runDialog();
         }
 
         _ownerScopes ??= [];
@@ -87,7 +98,7 @@ public abstract class CommonItemDialog : CommonDialog
         try
         {
             owner.SetCurrentValue(UIElement.IsEnabledProperty, false);
-            return RunNativeDialog(hwndOwner);
+            return runDialog();
         }
         finally
         {
@@ -110,11 +121,6 @@ public abstract class CommonItemDialog : CommonDialog
             }
         }
     }
-
-    /// <summary>Runs the concrete item dialog.</summary>
-    /// <param name="hwndOwner">The current Windows owner HWND, or zero.</param>
-    /// <returns>Whether the user accepted the selection.</returns>
-    private protected abstract bool RunNativeDialog(IntPtr hwndOwner);
 
     /// <summary>Restores the common item options without clearing application data.</summary>
     private void Initialize()

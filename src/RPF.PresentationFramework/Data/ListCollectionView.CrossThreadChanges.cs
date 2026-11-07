@@ -16,6 +16,9 @@ public partial class ListCollectionView
     /// <summary>Stores the owner-thread list updated from queued source notifications.</summary>
     private ArrayList _shadowCollection;
 
+    /// <summary>Gets the current indexed source, which is released on detachment.</summary>
+    private IList SourceList => (IList)SourceCollection;
+
     /// <summary>Updates the shadow list before projection callbacks can observe the corresponding source change.</summary>
     /// <param name="args">The positioned source change.</param>
     internal void AdjustShadowCopy(NotifyCollectionChangedEventArgs args)
@@ -34,6 +37,12 @@ public partial class ListCollectionView
 
         if (args.Action == NotifyCollectionChangedAction.Replace)
         {
+            if (args.OldItems!.Count == 1 && args.NewItems!.Count == 1)
+            {
+                _shadowCollection[args.OldStartingIndex] = args.NewItems[0];
+                return;
+            }
+
             _shadowCollection.RemoveRange(args.OldStartingIndex, args.OldItems!.Count);
             _shadowCollection.InsertRange(args.NewStartingIndex, args.NewItems!);
             return;
@@ -100,9 +109,52 @@ public partial class ListCollectionView
         _projection.Reset(source);
     }
 
-    /// <summary>Rejects an outer proposal after callbacks detached the view or installed newer source occurrences.</summary>
+    /// <summary>Exposes an applied unshaped removal when edit cancellation throws before publication.</summary>
+    /// <param name="args">The applied source notification.</param>
+    /// <param name="version">The source version after applying it.</param>
+    private void ReconcileSynchronizedEditBeforeSourceChange(NotifyCollectionChangedEventArgs args, long version)
+    {
+        var authority = CaptureSourceChangeAuthority();
+        try
+        {
+            ReconcileEditTransactionBeforeSourceChange(args);
+        }
+        catch
+        {
+            if (args.Action == NotifyCollectionChangedAction.Remove && IsSourceVersionCurrent(version) && IsSourceChangeAuthorityCurrent(authority)
+                && Groups is null && Filter is null && Comparer is null && !IsAddingNew
+                && NewItemPlaceholderPosition == NewItemPlaceholderPosition.None)
+            {
+                InstallPendingEntries([.. _projection.SourceEntries]);
+            }
+
+            throw;
+        }
+    }
+
+    /// <summary>Preserves shadow range failures for positioned insertions and replacements.</summary>
+    /// <param name="args">The source notification.</param>
+    private void ValidateSynchronizedShadowRange(NotifyCollectionChangedEventArgs args)
+    {
+        if (_shadowCollection is null)
+        {
+            return;
+        }
+
+        if (args.Action == NotifyCollectionChangedAction.Add && args.NewStartingIndex > _shadowCollection.Count)
+        {
+            AdjustShadowCopy(args);
+        }
+        else if (args.Action == NotifyCollectionChangedAction.Replace && args.OldItems is not null && args.OldStartingIndex >= 0
+            && args.OldStartingIndex > _shadowCollection.Count - args.OldItems.Count)
+        {
+            AdjustShadowCopy(args);
+        }
+    }
+
+    /// <summary>Checks source version while allowing accepted notification or live work to finish after detachment.</summary>
     /// <param name="version">The source version used by the proposal.</param>
     /// <returns>Whether the proposal can still be published.</returns>
-    private bool IsSourceVersionCurrent(long version) => !IsSourceDetached && version == _projection.Version;
+    private bool IsSourceVersionCurrent(long version) => (!IsSourceDetached || _processingSourceNotification || _processingLiveRestoration) && version == _projection.Version;
 }
 #nullable restore annotations

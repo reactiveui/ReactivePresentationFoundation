@@ -2,7 +2,6 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
-using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
 
 namespace RPF;
@@ -17,7 +16,7 @@ public static class RuntimeTypeRegistration<
     /// <summary>Preserves TypeDescriptor conversion and public Parse methods for the specified type.</summary>
     public static void RegisterConverter()
     {
-        TypeDescriptor.RegisterType<T>();
+        System.Xaml.XamlRegisteredConverter.RegisterFrameworkConverter<T>();
         RuntimeTypeRegistry.RegisterParsingType(typeof(T), static provider => provider.RegisterType<T>());
         RuntimeTypeRegistry.RegisterPropertyLookup(typeof(T));
     }

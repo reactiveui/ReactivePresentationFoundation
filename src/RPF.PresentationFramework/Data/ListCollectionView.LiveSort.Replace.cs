@@ -17,6 +17,9 @@ public partial class ListCollectionView
     /// <summary>Records whether a representative source type has established native AddNew capability.</summary>
     private bool _isItemConstructorValid;
 
+    /// <summary>The constructor discovered for the first available item type, including a missing constructor.</summary>
+    private System.Reflection.ConstructorInfo? _itemConstructor;
+
     /// <summary>Restores duplicate notification registration order after native slot replacement.</summary>
     /// <param name="identities">The dirty occurrence identities.</param>
     /// <param name="first">The first occurrence of the current dirty reference.</param>
@@ -56,10 +59,11 @@ public partial class ListCollectionView
     /// <summary>Processes a replacement against the retained local list before generic projection reconciliation.</summary>
     /// <param name="args">The accepted source notification.</param>
     /// <param name="version">Its source generation.</param>
+    /// <param name="retainedOccurrence">The replaced occurrence when an outer reset retains the old list.</param>
     /// <returns>Whether the native sorted replacement path handled this notification.</returns>
-    private bool TryPublishSortedSourceReplace(NotifyCollectionChangedEventArgs args, long version)
+    private bool TryPublishSortedSourceReplace(NotifyCollectionChangedEventArgs args, long version, CollectionViewProjection.Entry? retainedOccurrence = null)
     {
-        if (args.Action != NotifyCollectionChangedAction.Replace || Comparer is null || args.NewItems?.Count != 1 || args.OldItems?.Count != 1)
+        if (!CanPublishSortedSourceReplace(args, retainedOccurrence))
         {
             return false;
         }
@@ -67,13 +71,21 @@ public partial class ListCollectionView
         var state = new SortedSourceMoveState(this, version);
         try
         {
-            PrepareSortedReplacementPublication(state);
+            PrepareSortedReplacementPublication(state, retainedOccurrence is not null && UsesUngroupedLiveFilter);
             if (!state.IsCurrent())
             {
                 return true;
             }
 
-            PublishSortedSourceReplace(args, state);
+            if (retainedOccurrence is null)
+            {
+                PublishSortedSourceReplace(args, state);
+            }
+            else
+            {
+                PublishRetainedSortedSourceReplace(args, state, retainedOccurrence);
+            }
+
             return true;
         }
         catch (OperationCanceledException exception) when (ReferenceEquals(exception, state.Interruption))
@@ -86,11 +98,140 @@ public partial class ListCollectionView
         }
     }
 
+    /// <summary>Determines whether a replacement can use the retained live list.</summary>
+    /// <param name="args">The source notification.</param>
+    /// <param name="retainedOccurrence">The old occurrence, if retained during reset.</param>
+    /// <returns>Whether the replacement can be published by this path.</returns>
+    private bool CanPublishSortedSourceReplace(NotifyCollectionChangedEventArgs args, CollectionViewProjection.Entry? retainedOccurrence) =>
+        args.Action == NotifyCollectionChangedAction.Replace && args.NewItems?.Count == 1 && args.OldItems?.Count == 1 &&
+        (Comparer is not null || (retainedOccurrence is not null && UsesUngroupedLiveFilter));
+
+    /// <summary>Replaces an ordinary occurrence while an outer reset retains its former live list.</summary>
+    /// <param name="args">The accepted replacement notification.</param>
+    /// <param name="state">The original retained list.</param>
+    /// <param name="occurrence">The positioned occurrence removed from the source.</param>
+    private void PublishRetainedSortedSourceReplace(NotifyCollectionChangedEventArgs args, SortedSourceMoveState state, CollectionViewProjection.Entry occurrence)
+    {
+        var entry = _projection.SourceEntries[args.NewStartingIndex];
+        var included = PassesFilter(entry.Item);
+        if (!state.IsCurrent())
+        {
+            return;
+        }
+
+        var boundary = included ? FindPendingRetainedAdditionBoundary(state, entry.Item, args.NewStartingIndex, true) : -1;
+        if (!state.IsCurrent())
+        {
+            return;
+        }
+
+        var oldIndex = FindSortedSourceOccurrence(state, occurrence.Item);
+        if (oldIndex < 0 || !included)
+        {
+            PublishRetainedSortedSourceMembershipChange(args, state, occurrence, entry, boundary);
+            return;
+        }
+
+        var target = boundary > oldIndex ? boundary - 1 : boundary;
+        if (Comparer is null)
+        {
+            target = oldIndex;
+        }
+
+        var same = ItemsEqual(occurrence.Item, entry.Item);
+        if (!state.IsCurrent())
+        {
+            return;
+        }
+
+        MoveRetainedReplacementSlot(state, oldIndex, target);
+        ObserveLiveResetReplacement(state, occurrence, entry);
+        if (!state.IsPublicationCurrent())
+        {
+            return;
+        }
+
+        PublishIncludedSortedSourceReplacement(args, state, oldIndex, target, same, true);
+    }
+
+    /// <summary>Exposes the old item in its destination while the native tree's slot is reconstructed.</summary>
+    /// <param name="state">The original retained list.</param>
+    /// <param name="oldIndex">The original accepted rank.</param>
+    /// <param name="target">The destination accepted rank.</param>
+    private void MoveRetainedReplacementSlot(SortedSourceMoveState state, int oldIndex, int target)
+    {
+        if (oldIndex == target)
+        {
+            return;
+        }
+
+        state.Tree?.Move(oldIndex, target);
+        var offset = LiveSortOffset;
+        var interim = new List<CollectionViewProjection.Entry>(state.Entries);
+        interim.RemoveAt(oldIndex + offset);
+        interim.Insert(target + offset, state.Accepted[oldIndex]);
+        InstallPendingEntries(interim);
+    }
+
+    /// <summary>Publishes a retained replacement with an old or new occurrence outside the admitted list.</summary>
+    /// <param name="args">The accepted replacement notification.</param>
+    /// <param name="state">The original retained list.</param>
+    /// <param name="occurrence">The replaced source occurrence.</param>
+    /// <param name="entry">The new source occurrence.</param>
+    /// <param name="boundary">The admitted boundary, or minus one when the new item fails filtering.</param>
+    private void PublishRetainedSortedSourceMembershipChange(
+        NotifyCollectionChangedEventArgs args,
+        SortedSourceMoveState state,
+        CollectionViewProjection.Entry occurrence,
+        CollectionViewProjection.Entry entry,
+        int boundary)
+    {
+        if (boundary < 0)
+        {
+            ObserveLiveResetAddition(entry);
+            if (state.IsPublicationCurrent())
+            {
+                PublishLiveResetSourceRemoval(occurrence, state.Version);
+            }
+
+            return;
+        }
+
+        ObserveLiveResetReplacement(state, occurrence, entry);
+        if (!state.IsPublicationCurrent())
+        {
+            return;
+        }
+
+        PublishSortedSourceMoveAddition(args, state, boundary);
+    }
+
+    /// <summary>Transfers old-list observation ownership before publishing replacement notifications.</summary>
+    /// <param name="state">The retained source generation.</param>
+    /// <param name="occurrence">The replaced source occurrence.</param>
+    /// <param name="entry">The new source occurrence.</param>
+    private void ObserveLiveResetReplacement(SortedSourceMoveState state, CollectionViewProjection.Entry occurrence, CollectionViewProjection.Entry entry)
+    {
+        if (ReferenceEquals(occurrence.Item, entry.Item))
+        {
+            ObserveLiveResetAddition(entry);
+        }
+
+        RetireLiveResetRemoval(occurrence);
+        if (!state.IsPublicationCurrent())
+        {
+            return;
+        }
+
+        ObserveLiveResetAddition(entry);
+    }
+
     /// <summary>Publishes native source capability invalidation before grouped replacement callbacks.</summary>
     /// <param name="state">The captured grouped publication state.</param>
-    private void PrepareSortedReplacementPublication(SortedSourceMoveState state)
+    /// <param name="retainsFilterList">Whether a pending reset retains the former filtered list.</param>
+    private void PrepareSortedReplacementPublication(SortedSourceMoveState state, bool retainsFilterList)
     {
-        if (!state.IsGrouped || _isItemConstructorValid)
+        if ((!state.IsGrouped && !retainsFilterList) || _sourceCapabilityNotified || _isItemConstructorValid)
         {
             return;
         }
@@ -144,7 +285,8 @@ public partial class ListCollectionView
     /// <param name="oldIndex">The original accepted rank.</param>
     /// <param name="target">The destination accepted rank.</param>
     /// <param name="same">Whether native equality identifies a simple move.</param>
-    private void PublishIncludedSortedSourceReplacement(NotifyCollectionChangedEventArgs args, SortedSourceMoveState state, int oldIndex, int target, bool same)
+    /// <param name="alreadyMoved">Whether the old slot was exposed at the destination during observer callbacks.</param>
+    private void PublishIncludedSortedSourceReplacement(NotifyCollectionChangedEventArgs args, SortedSourceMoveState state, int oldIndex, int target, bool same, bool alreadyMoved = false)
     {
         var entry = _projection.SourceEntries[args.NewStartingIndex];
         if (state.IsGrouped)
@@ -156,7 +298,7 @@ public partial class ListCollectionView
         var next = new List<CollectionViewProjection.Entry>(state.Entries);
         next.RemoveAt(oldIndex + LiveSortOffset);
         next.Insert(target + LiveSortOffset, entry);
-        ReplaceSortedSourceSlot(state, entry, oldIndex, target, same);
+        ReplaceSortedSourceSlot(state, entry, oldIndex, target, same, alreadyMoved);
         RebindRetainedSourceDuplicate(state, oldIndex, next);
         PublishSortedReplacement(state, next, args, oldIndex + LiveSortOffset, target + LiveSortOffset, same);
     }
@@ -220,7 +362,8 @@ public partial class ListCollectionView
     /// <param name="oldIndex">The old accepted rank.</param>
     /// <param name="target">The accepted destination rank.</param>
     /// <param name="same">Whether native equality treats this as a simple move.</param>
-    private void ReplaceSortedSourceSlot(SortedSourceMoveState state, CollectionViewProjection.Entry entry, int oldIndex, int target, bool same)
+    /// <param name="alreadyMoved">Whether the tree already holds the old slot at the destination.</param>
+    private void ReplaceSortedSourceSlot(SortedSourceMoveState state, CollectionViewProjection.Entry entry, int oldIndex, int target, bool same, bool alreadyMoved = false)
     {
         if (state.Tree is not { } tree)
         {
@@ -228,7 +371,7 @@ public partial class ListCollectionView
         }
 
         _ = _liveSortHandles.Remove(state.Accepted[oldIndex].Identity);
-        if (oldIndex != target)
+        if (oldIndex != target && !alreadyMoved)
         {
             tree.Move(oldIndex, target);
         }

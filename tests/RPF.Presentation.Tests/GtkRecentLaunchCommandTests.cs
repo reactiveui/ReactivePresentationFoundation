@@ -55,6 +55,33 @@ public sealed partial class GtkRecentLaunchTests
         await Assert.That(GtkRecentLaunchCommand.SelectApplicationName("bad\nname", "bad\tprogram")).IsNull();
     }
 
+    /// <summary>Characterizes launchers that provide a file as well as the stored command.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task LiteralRecentCommandWithSuppliedFile()
+    {
+        if (!OperatingSystem.IsLinux() || Environment.GetEnvironmentVariable(NativeTestVariable) != "1")
+        {
+            Skip.Test(NativeTestSkip);
+            return;
+        }
+
+        if (NativeMethods.Init(0, 0) == 0)
+        {
+            throw new InvalidOperationException("GTK could not initialize the isolated display.");
+        }
+
+        const string uri = "file:///tmp/rpf%20space%25u";
+        const int expectedArguments = 2;
+        using var harness = new RecentLaunchHarness();
+        var command = GtkRecentLaunchCommand.Create([harness.ScriptPath], uri, GtkRecentLaunchSuffixMode.Literal);
+        var result = harness.Launch(command, uri, passFile: true);
+
+        await Assert.That(result.Arguments.Length).IsEqualTo(expectedArguments);
+        await Assert.That(result.Arguments[0]).IsEqualTo(uri);
+        await Assert.That(result.Arguments[1]).IsEqualTo("/tmp/rpf space%u");
+    }
+
     /// <summary>Runs command-builder round trips while the GTK owner thread is active.</summary>
     /// <param name="harness">The isolated GTK launch harness.</param>
     /// <returns>The captured launch arguments for each command form.</returns>

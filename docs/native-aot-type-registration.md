@@ -11,7 +11,10 @@ These public `RPF` APIs are additive extensions to the WPF surface:
 RPF.RuntimeTypeRegistry.RegisterInitializer(typeof(MyAttachedOwner));
 RPF.RuntimeTypeRegistration<MyValue>.RegisterConverter();
 RPF.XamlStaticMemberRegistry.Register(typeof(MyStaticOwner));
+RPF.XamlArrayRegistration<MyElement>.Register();
 ```
+
+`RPF.XamlArrayRegistry.DynamicCodeFallbackEnabled` exposes the array fallback switch for generated and application code.
 
 The first registration preserves nonpublic constructors and later calls the CLR class-constructor helper at the
 existing dependency-property or routed-event lookup point. The CLR retains its normal concurrency, reentrancy and
@@ -66,17 +69,72 @@ registration preserves all metadata required by `TypeDescriptor.GetAttributes`, 
 registration does not create serializer instances. Discovery reads ordinary current provider attributes on each lookup,
 including changes made after registration. Providers that expose different attributes only through their registered
 descriptor are not queried by this path. Missing registrations throw `InvalidOperationException`; dynamic types and
-providers must be registered by the application. No generator currently supplies these registrations.
+providers must be registered by the application.
 
-The switch defaults to `true` independently of `RPF.ReflectionFallbackEnabled`, preserving the existing serializer
-discovery behavior unless applications explicitly opt in. A standalone source-project fixture verifies selected type,
-string, property and provider cases under strict Linux Native AOT; it does not establish support for arbitrary runtime
-XAML, full applications or the guarded standalone System.Xaml NuGet package.
+When the RPF generator is installed, it discovers genuine source `ValueSerializerAttribute` declarations. It registers
+the exact attributed type and any serializer named directly with `typeof(T)` on a type, property or method. Direct C# calls
+to the actual `ValueSerializer.GetSerializerFor` type overloads with `typeof(T)` also register the exact value type and,
+for named types, type-valued serializer attributes found on their static class and public-interface hierarchy, including referenced assemblies.
+These are preservation hints; the current provider still selects the serializer. Duplicate types are registered once per
+assembly. Inaccessible, open, alias-only, obsolete or experimental types receive an explicit-registration diagnostic.
+String-named serializers, serializers introduced by providers, and values supplied through indirect calls or runtime XAML
+may need manual registration. For a direct type call whose class or interface hierarchy declares a nonempty
+`TypeConverterAttribute` on a class or public interface, the generator also registers the exact converter target under the separate converter reflection
+switch. It uses `RuntimeTypeRegistration<T>.RegisterConverter()` when WindowsBase is present and otherwise uses the
+standalone `XamlValueSerializerRegistration<T>.RegisterConverter()` API. The standalone API retains a typed callback and
+rechecks the current type provider at each registered-only serializer converter lookup; failed callbacks may be retried,
+same-thread reentry is guarded, and provider changes concurrent with lookup are not atomic. If WindowsBase also owns the
+type, its lifecycle hook handles the lookup instead of a second standalone callback. WindowsBase's initial typed
+registration shares the reentry guard, and failed initial registration can be retried. Property descriptor converter
+overrides and schema-supplied converters retain their existing paths. Types whose converter metadata is supplied only at
+runtime need an explicit typed registration. A string-named converter may also need its constructor preserved explicitly.
+
+Enum value and converter registrations generated for serializer discovery run only when dynamic code is supported. The
+generator reports informational `RPFAOT003` for such value types: .NET 10 enum registration and preserved enum metadata
+can produce `IL3050` in a strict Native AOT publish. Registered-only enum serializer discovery remains unsupported under
+Native AOT; no suppression is used. The generated initializer runs only
+when the serializer-specific switch is already false; earlier initializers and later switch changes need explicit
+registration. These registrations can retain additional metadata in a trimmed application.
+
+The `RPF.ValueSerializerReflectionFallbackEnabled` switch defaults to `true` independently of `RPF.ReflectionFallbackEnabled`, preserving the existing serializer
+discovery behavior unless applications explicitly opt in. RPF's source and canonical WindowsBase package build targets
+provide that default as a trim-time switch for trimmed and Native AOT publishing when no value was supplied. Set the
+switch at publish time to opt in; a trim-time switch may be compiled as a constant. Consumers installing the analyzer
+without those targets should explicitly configure the switch with `Trim="true"` to avoid retaining both paths. A
+standalone source-project fixture verifies selected type,
+string, property and provider cases, including selected generated registrations, under strict Linux Native AOT; it does
+not establish support for arbitrary runtime XAML, full applications or the guarded standalone System.Xaml NuGet package.
+
+`ArrayExtension` also offers an opt-in typed-array path. Set `RPF.XamlArrayDynamicCodeFallbackEnabled` to `false` and
+register each exact element type with `RPF.XamlArrayRegistration<MyElement>.Register()` before the extension creates an
+array. For Native AOT, configure the switch at publish time:
+
+```xml
+<RuntimeHostConfigurationOption Include="RPF.XamlArrayDynamicCodeFallbackEnabled" Value="false" Trim="true" />
+```
+
+Registered allocation creates a fresh `MyElement[]` and copies items using `ArrayList.CopyTo`. Missing registrations
+throw `InvalidOperationException`. The registry uses weak identity keys; collectible type unloading has not been
+verified. The switch defaults to `true`, leaving ordinary `ArrayList.ToArray(Type)` behavior unchanged, including its
+custom type callbacks. With that fallback retained, strict Native AOT publishing can still report `IL3050`.
+
+When installed, the generator discovers direct C# `typeof(T)` assignments to the genuine `ArrayExtension.Type`
+property and direct type or newly constructed array arguments to the genuine constructors, including base-constructor
+initializers. It registers the exact element type once per assembly; an array supplied through a variable or cast can
+have a different runtime element type and is not inferred. The generated module initializer registers types only when
+the array fallback switch is already false. Earlier initializers, later switch changes, indirect types, custom `Type`
+wrappers and runtime XAML need explicit registration. A referenced assembly's generated initializer runs only when its
+module is initialized. Inaccessible or ambiguous type names receive `RPFAOT001`; `RPFAOT004` identifies types that
+cannot be generic registration arguments, such as pointers, ref-like types and open generic definitions. Some such types
+are not valid array elements even on the ordinary path. Focused source-project fixtures cover selected manual and generated
+registrations under strict Linux Native AOT; they do not establish full application, arbitrary runtime XAML or packaged
+standalone System.Xaml Native AOT support.
 
 The generator cannot name private nested types, file-local types, or open generic types from assembly-level code.
 Informational diagnostic `RPFAOT001` identifies these types. Register the accessible closed form explicitly from code
-that can name it before lookup. Types from a library compiled without the generator also need explicit registrations;
-register each owner in a base hierarchy that a lookup can visit. `object`, `ValueType`, and `Enum` need no owner registration.
+that can name it before lookup. For owner initialization, types from a library compiled without the generator also need
+explicit registrations; register each owner in a base hierarchy that a lookup can visit. `object`, `ValueType`, and `Enum`
+need no owner registration.
 
 Ref-like types such as `ref struct` values cannot be boxed for TypeDescriptor conversion. The generator skips their
 conversion registration and reports informational diagnostic `RPFAOT002`, including when they expose a public Parse

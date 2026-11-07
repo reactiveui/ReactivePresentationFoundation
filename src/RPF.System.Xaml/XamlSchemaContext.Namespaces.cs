@@ -248,35 +248,103 @@ public partial class XamlSchemaContext
     /// <param name="clrNamespace">The CLR namespace.</param>
     /// <param name="name">The XAML type name.</param>
     /// <param name="arguments">The CLR generic arguments.</param>
+    /// <param name="extensionFallback">Whether to search the Extension-suffixed name.</param>
     /// <returns>The CLR type, or null.</returns>
-    private static Type ResolveType(Assembly assembly, string clrNamespace, string name, Type[] arguments)
+    private static Type ResolveType(Assembly assembly, string clrNamespace, string name, Type[] arguments, bool extensionFallback)
     {
         int arrayStart = name.IndexOf('[', StringComparison.Ordinal);
-        if (arguments.Length == 0 || arrayStart < 0)
+        if (arrayStart < 0)
         {
-            return ResolveNonArrayType(assembly, clrNamespace, name, arguments);
+            return ResolveNonArrayType(assembly, clrNamespace, name, arguments, extensionFallback);
         }
 
-        Type type = ResolveNonArrayType(assembly, clrNamespace, name[..arrayStart], arguments);
+        if (arguments.Length == 0)
+        {
+            return ResolveNonGenericArrayType(assembly, clrNamespace, name, arrayStart, extensionFallback);
+        }
+
+        Type type = ResolveNonArrayType(assembly, clrNamespace, name[..arrayStart], arguments, extensionFallback);
+        return ResolveArraySuffixes(type, name, arrayStart, allowNonVector: false);
+    }
+
+    /// <summary>Resolves a nongeneric array while retaining normal CLR lookup by default.</summary>
+    /// <param name="assembly">The declaring assembly.</param>
+    /// <param name="clrNamespace">The declaring CLR namespace.</param>
+    /// <param name="name">The XAML name including array suffixes.</param>
+    /// <param name="arrayStart">The first array suffix.</param>
+    /// <param name="extensionFallback">Whether to search the extension name.</param>
+    /// <returns>The resolved array type, or null.</returns>
+    private static Type ResolveNonGenericArrayType(Assembly assembly, string clrNamespace, string name, int arrayStart, bool extensionFallback)
+    {
+        Type[] noArguments = [];
+        if (RPF.XamlSchemaTypeRegistry.ReflectionFallbackEnabled && RPF.XamlSchemaTypeRegistry.DynamicCodeFallbackEnabled)
+        {
+            return ResolveNonArrayType(assembly, clrNamespace, name, noArguments, extensionFallback);
+        }
+
+        if (!RPF.XamlSchemaTypeRegistry.ReflectionFallbackEnabled)
+        {
+            var exact = ResolveNonArrayType(assembly, clrNamespace, name, noArguments, extensionFallback);
+            if (exact is not null)
+            {
+                return exact;
+            }
+        }
+
+        var end = arrayStart;
+        while (end < name.Length)
+        {
+            if (ReadArrayRank(name, ref end, allowNonVector: true) == 0)
+            {
+                return null;
+            }
+        }
+
+        Type type = ResolveNonArrayType(assembly, clrNamespace, name[..arrayStart], noArguments, extensionFallback);
+        return ResolveArraySuffixes(type, name, arrayStart, allowNonVector: true);
+    }
+
+    /// <summary>Applies array suffixes in order to a resolved CLR element type.</summary>
+    /// <param name="type">The element type, or null.</param>
+    /// <param name="name">The complete XAML name.</param>
+    /// <param name="arrayStart">The next suffix position.</param>
+    /// <param name="allowNonVector">Whether rank-one non-vector suffixes are accepted.</param>
+    /// <returns>The resolved array type, or null.</returns>
+    private static Type ResolveArraySuffixes(Type type, string name, int arrayStart, bool allowNonVector)
+    {
         while (type is not null && arrayStart < name.Length)
         {
-            int rank = ReadArrayRank(name, ref arrayStart);
+            int rank = ReadArrayRank(name, ref arrayStart, allowNonVector);
             if (rank == 0)
             {
                 return null;
             }
 
-            type = rank == 1 ? type.MakeArrayType() : type.MakeArrayType(rank);
+            type = RPF.XamlSchemaTypeRegistry.DynamicCodeFallbackEnabled
+                ? MakeArrayWithReflection(type, rank)
+                : RPF.XamlSchemaTypeRegistry.MakeArray(type, rank);
         }
 
         return type;
     }
 
-    /// <summary>Reads one array-rank suffix after a generic type name.</summary>
+    /// <summary>Constructs the requested array shape using runtime reflection.</summary>
+    /// <param name="type">The array element type.</param>
+    /// <param name="rank">The rank, where one means a vector and minus one means a rank-one non-vector.</param>
+    /// <returns>The constructed array type.</returns>
+    private static Type MakeArrayWithReflection(Type type, int rank) => rank switch
+    {
+        -1 => type.MakeArrayType(1),
+        1 => type.MakeArrayType(),
+        _ => type.MakeArrayType(rank),
+    };
+
+    /// <summary>Reads one array-rank suffix after a type name.</summary>
     /// <param name="name">The type name with array suffixes.</param>
     /// <param name="position">The current suffix position.</param>
-    /// <returns>The array rank, or zero for invalid syntax.</returns>
-    private static int ReadArrayRank(string name, ref int position)
+    /// <param name="allowNonVector">Whether rank-one non-vector suffixes are accepted.</param>
+    /// <returns>The array rank, minus one for a rank-one non-vector, or zero for invalid syntax.</returns>
+    private static int ReadArrayRank(string name, ref int position, bool allowNonVector)
     {
         char first = name[position];
         position++;
@@ -286,15 +354,12 @@ public partial class XamlSchemaContext
         }
 
         int rank = 1;
+        bool nonVector = false;
         while (position < name.Length && name[position] != ']')
         {
             char value = name[position];
             position++;
-            if (value == ',')
-            {
-                rank++;
-            }
-            else if (!char.IsWhiteSpace(value))
+            if (!AcceptArrayRankCharacter(value, allowNonVector, ref rank, ref nonVector))
             {
                 return 0;
             }
@@ -306,7 +371,30 @@ public partial class XamlSchemaContext
         }
 
         position++;
-        return rank;
+        return nonVector ? -1 : rank;
+    }
+
+    /// <summary>Reads a separator or non-vector marker within an array suffix.</summary>
+    /// <param name="value">The next suffix character.</param>
+    /// <param name="allowNonVector">Whether the non-vector marker is permitted.</param>
+    /// <param name="rank">The rank accumulated so far.</param>
+    /// <param name="nonVector">Whether the non-vector marker was seen.</param>
+    /// <returns>Whether the character is valid in this suffix.</returns>
+    private static bool AcceptArrayRankCharacter(char value, bool allowNonVector, ref int rank, ref bool nonVector)
+    {
+        if (value == ',' && !nonVector)
+        {
+            rank++;
+            return true;
+        }
+
+        if (value == '*' && allowNonVector && rank == 1 && !nonVector)
+        {
+            nonVector = true;
+            return true;
+        }
+
+        return char.IsWhiteSpace(value);
     }
 
     /// <summary>Resolves a CLR type name before generic array suffixes are applied.</summary>
@@ -314,24 +402,50 @@ public partial class XamlSchemaContext
     /// <param name="clrNamespace">The CLR namespace.</param>
     /// <param name="name">The type name without array suffixes.</param>
     /// <param name="arguments">The CLR generic arguments.</param>
+    /// <param name="extensionFallback">Whether to search the Extension-suffixed name.</param>
     /// <returns>The resolved CLR type, or null.</returns>
-    private static Type ResolveNonArrayType(Assembly assembly, string clrNamespace, string name, Type[] arguments)
+    private static Type ResolveNonArrayType(Assembly assembly, string clrNamespace, string name, Type[] arguments, bool extensionFallback)
     {
         string clrName = string.IsNullOrEmpty(clrNamespace) ? name : $"{clrNamespace}.{name}";
         string arity = arguments.Length > 0 ? $"`{arguments.Length.ToString(System.Globalization.CultureInfo.InvariantCulture)}" : string.Empty;
-        Type type = assembly.GetType(clrName + arity) ?? assembly.GetType($"{clrName}Extension{arity}");
-        if (type is null && assembly == typeof(XamlLanguage).Assembly && clrNamespace == "System.Windows.Markup")
+        string lookupName = extensionFallback ? $"{clrName}Extension{arity}" : clrName + arity;
+        Type type = FindClrType(assembly, clrNamespace, lookupName);
+        type ??= extensionFallback && arguments.Length == 0 ? GetLanguageFallback(assembly, clrNamespace, name) : null;
+
+        if (type is null || arguments.Length == 0)
         {
-            type = name switch
+            return type;
+        }
+
+        return RPF.XamlSchemaTypeRegistry.DynamicCodeFallbackEnabled
+            ? type.MakeGenericType(arguments)
+            : RPF.XamlSchemaTypeRegistry.CloseGeneric(type, arguments);
+    }
+
+    /// <summary>Finds a CLR type through reflection or a complete registered namespace manifest.</summary>
+    /// <param name="assembly">The declaring assembly.</param>
+    /// <param name="clrNamespace">The declaring CLR namespace.</param>
+    /// <param name="name">The full CLR type name.</param>
+    /// <returns>The resolved type, or null.</returns>
+    private static Type FindClrType(Assembly assembly, string clrNamespace, string name) =>
+        RPF.XamlSchemaTypeRegistry.ReflectionFallbackEnabled
+            ? assembly.GetType(name)
+            : RPF.XamlSchemaTypeRegistry.FindType(assembly, clrNamespace, name);
+
+    /// <summary>Returns language aliases supported by the framework assembly.</summary>
+    /// <param name="assembly">The declaring assembly.</param>
+    /// <param name="clrNamespace">The CLR namespace.</param>
+    /// <param name="name">The XAML type name.</param>
+    /// <returns>The mapped type, or null.</returns>
+    private static Type GetLanguageFallback(Assembly assembly, string clrNamespace, string name) =>
+        assembly == typeof(XamlLanguage).Assembly && clrNamespace == "System.Windows.Markup"
+            ? name switch
             {
                 "Member" => typeof(MemberDefinition),
                 "Property" => typeof(PropertyDefinition),
                 _ => null,
-            };
-        }
-
-        return type is not null && arguments.Length > 0 ? type.MakeGenericType(arguments) : type;
-    }
+            }
+            : null;
 
     /// <summary>Finds a single compatibility mapping and detects conflicting declarations.</summary>
     /// <param name="xamlNamespace">The requested namespace.</param>

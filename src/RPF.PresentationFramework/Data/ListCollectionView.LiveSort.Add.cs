@@ -22,7 +22,7 @@ public partial class ListCollectionView
         var state = new SortedSourceMoveState(this, version);
         try
         {
-            PrepareSortedReplacementPublication(state);
+            PrepareSortedReplacementPublication(state, false);
             if (state.IsCurrent())
             {
                 PublishSortedSourceAddition(args, state);

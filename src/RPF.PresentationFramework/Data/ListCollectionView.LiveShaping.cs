@@ -1,9 +1,11 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Collections;
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using System.ComponentModel;
+using System.Runtime.CompilerServices;
 using System.Runtime.ExceptionServices;
 using System.Windows.Threading;
 
@@ -14,6 +16,15 @@ public partial class ListCollectionView : ICollectionViewLiveShaping
 {
     /// <summary>Owns observations once per source reference, including excluded items.</summary>
     private readonly Dictionary<object, List<LivePathObserver>> _liveObservers = [with(comparer: ReferenceEqualityComparer.Instance)];
+
+    /// <summary>Retains the former filtered list's subscriptions without keeping removed sources alive.</summary>
+    private readonly ConditionalWeakTable<object, List<LivePathObserver>> _clearedLiveFilterObservers = new();
+
+    /// <summary>Tracks add occurrences excluded from the live filter list during completion or after rejection.</summary>
+    private readonly HashSet<long> _excludedLiveFilterAdds = [];
+
+    /// <summary>Tracks passing add occurrences while their observations are being established.</summary>
+    private readonly HashSet<long> _observingLiveFilterAdds = [];
 
     /// <summary>Combines property changes before the next dispatcher restoration.</summary>
     private readonly Dictionary<object, LiveModes> _liveDirtyItems = [with(comparer: ReferenceEqualityComparer.Instance)];
@@ -50,6 +61,9 @@ public partial class ListCollectionView : ICollectionViewLiveShaping
 
     /// <summary>Requests another reconciliation after an application callback changed the source or configuration.</summary>
     private bool _liveObserversNeedSync;
+
+    /// <summary>Tracks refresh frames that still expose their old local list during observer removal.</summary>
+    private bool _retiringLiveRefreshObservers;
 
     /// <summary>Identifies the live channels affected by one property notification.</summary>
     [Flags]
@@ -107,13 +121,8 @@ public partial class ListCollectionView : ICollectionViewLiveShaping
     /// <summary>Gets the grouping paths, with property-group paths used when this list is empty.</summary>
     public ObservableCollection<string> LiveGroupingProperties => GetLiveProperties(ref _liveGroupingProperties);
 
-    /// <inheritdoc/>
-    internal override void OnSourceDetached()
-    {
-        _liveSortTree = null;
-        _liveSortHandles.Clear();
-        ClearLiveObservers();
-    }
+    /// <summary>Gets whether the ungrouped local list uses only live filtering.</summary>
+    private bool UsesUngroupedLiveFilter => _liveModes == LiveModes.Filtering && Groups is null && UsesPendingLocalList;
 
     /// <summary>Merges the modes requested for each valid explicit path.</summary>
     /// <param name="paths">The merged path dictionary.</param>
@@ -144,11 +153,16 @@ public partial class ListCollectionView : ICollectionViewLiveShaping
 
     /// <summary>Releases all observations while preserving the first cleanup failure.</summary>
     /// <param name="observers">The retired source observations.</param>
-    private static void DisposeLiveObservers(IEnumerable<LivePathObserver> observers)
+    private void DisposeLiveObservers(IEnumerable<LivePathObserver> observers)
     {
         ExceptionDispatchInfo? failure = null;
         foreach (var observer in observers)
         {
+            if (_clearedLiveFilterObservers.TryGetValue(observer.Item, out var retained) && retained.Contains(observer))
+            {
+                continue;
+            }
+
             try
             {
                 observer.Dispose();
@@ -235,10 +249,9 @@ public partial class ListCollectionView : ICollectionViewLiveShaping
     /// <summary>Reconciles one immutable path and source-reference snapshot.</summary>
     private void ReconcileLiveObservers()
     {
-        if (IsSourceDetached)
+        if (_excludedLiveFilterAdds.Count != 0)
         {
-            ClearLiveObservers();
-            return;
+            _ = _excludedLiveFilterAdds.RemoveWhere(IsSourceGroupAdmissionRemoved);
         }
 
         var paths = GetLivePaths();
@@ -270,13 +283,218 @@ public partial class ListCollectionView : ICollectionViewLiveShaping
 
         foreach (var entry in _projection.SourceEntries)
         {
-            if (entry.Item is not null)
+            if (entry.Item is not null && !IsPendingLiveObservation(entry) &&
+                (!IsExcludedLiveFilterAdd(entry.Identity) || _observingLiveFilterAdds.Contains(entry.Identity)))
             {
                 _ = items.Add(entry.Item);
             }
         }
 
         return items;
+    }
+
+    /// <summary>Identifies the pending occurrence excluded from the ungrouped live list.</summary>
+    /// <param name="entry">The source occurrence.</param>
+    /// <returns>Whether the occurrence belongs to the pending decoration.</returns>
+    private bool IsPendingLiveObservation(CollectionViewProjection.Entry entry) =>
+        IsPendingLiveSortEntry(entry) || (UsesUngroupedLiveFilter && entry.Identity == _newItemIdentity &&
+            (IsAddingNew || _pendingCompletion?.DeferredAdd == true));
+
+    /// <summary>Identifies the pending decoration outside the ungrouped live sort list.</summary>
+    /// <param name="entry">The source occurrence.</param>
+    /// <returns>Whether the occurrence belongs to the pending decoration.</returns>
+    private bool IsPendingLiveSortEntry(CollectionViewProjection.Entry entry) =>
+        UsesUngroupedLiveSort && IsAddingNew && entry.Identity == _newItemIdentity;
+
+    /// <summary>Checks whether this occurrence has yet to enter the live filter list.</summary>
+    /// <param name="identity">The source occurrence identity.</param>
+    /// <returns>Whether the occurrence is excluded.</returns>
+    private bool IsExcludedLiveFilterAdd(long identity) => UsesUngroupedLiveFilter && _excludedLiveFilterAdds.Contains(identity);
+
+    /// <summary>Keeps a pending occurrence excluded while transaction completion callbacks run.</summary>
+    /// <param name="identity">The pending occurrence.</param>
+    /// <returns>The pending decoration's old rank, or null if this is a different kind of completion.</returns>
+    private LiveFilterCompletion? BeginLiveFilterAddCompletion(long identity)
+    {
+        if (!UsesUngroupedLiveFilter)
+        {
+            return null;
+        }
+
+        _ = _excludedLiveFilterAdds.Add(identity);
+        var index = FindViewIdentity(identity);
+        if (index >= 0)
+        {
+            var next = new List<CollectionViewProjection.Entry>(_viewEntries);
+            next.RemoveAt(index);
+            InstallPendingEntries(next);
+        }
+
+        return new(index, FindSourceIndex(identity));
+    }
+
+    /// <summary>Completes a pending add without reevaluating unrelated filter membership.</summary>
+    /// <param name="identity">The source occurrence being committed.</param>
+    /// <param name="item">The committed transaction item.</param>
+    /// <param name="pendingIndex">The old pending rank for a completion owned by the live filter list.</param>
+    /// <returns>Whether the live filter list completed the transaction.</returns>
+    private bool TryCommitLiveFilterNew(long identity, object item, LiveFilterCompletion? pendingIndex)
+    {
+        if (pendingIndex is not { } completion)
+        {
+            return false;
+        }
+
+        if (!UsesUngroupedLiveFilter)
+        {
+            _ = _excludedLiveFilterAdds.Remove(identity);
+            return false;
+        }
+
+        ValidateLiveFilterCommitSource(item, completion.SourceIndex);
+        CommitLiveFilterNew(identity, completion.ViewIndex);
+        return true;
+    }
+
+    /// <summary>Validates the source slot captured before transaction-end callbacks.</summary>
+    /// <param name="item">The committed transaction item.</param>
+    /// <param name="index">The original source position.</param>
+    private void ValidateLiveFilterCommitSource(object item, int index)
+    {
+        IList source = AllowsCrossThreadChanges ? _shadowCollection : SourceList;
+        if (index < 0)
+        {
+            if (source.IndexOf(item) < 0)
+            {
+                throw new InvalidOperationException("A collection Add event refers to item that does not belong to collection.");
+            }
+
+            return;
+        }
+
+        if (index > source.Count)
+        {
+            throw new InvalidOperationException($"'{index}' index in collection change event is not valid for collection of size '{source.Count}'.");
+        }
+
+        if (ItemsEqual(item, source[index]))
+        {
+            return;
+        }
+
+        throw new InvalidOperationException($"Added item does not appear at given index '{index}'.");
+    }
+
+    /// <summary>Evaluates and observes the committed occurrence before publishing it.</summary>
+    /// <param name="identity">The source occurrence being committed.</param>
+    /// <param name="oldIndex">The pending rank before transaction-end callbacks.</param>
+    private void CommitLiveFilterNew(long identity, int oldIndex)
+    {
+        var index = FindSourceIndex(identity);
+        if (index < 0 || !IsExcludedLiveFilterAdd(identity))
+        {
+            return;
+        }
+
+        var entry = _projection.SourceEntries[index];
+        var included = PassesFilter(entry.Item);
+        if (included && IsExcludedLiveFilterAdd(identity) && FindSourceIndex(identity) >= 0)
+        {
+            _ = _observingLiveFilterAdds.Add(identity);
+            try
+            {
+                SyncLiveObservers();
+            }
+            finally
+            {
+                _ = _observingLiveFilterAdds.Remove(identity);
+            }
+        }
+
+        PublishLiveFilterNew(entry, included, oldIndex);
+    }
+
+    /// <summary>Publishes the result against the latest view after filter and subscription callbacks.</summary>
+    /// <param name="entry">The committed source occurrence.</param>
+    /// <param name="included">Whether the predicate accepted the occurrence.</param>
+    /// <param name="oldIndex">The pending rank before transaction-end callbacks.</param>
+    private void PublishLiveFilterNew(CollectionViewProjection.Entry entry, bool included, int oldIndex)
+    {
+        for (var pass = 0; pass < MaximumSourceProjectionPasses; pass++)
+        {
+            var version = _projection.Version;
+            if (!IsSourceVersionCurrent(version) || FindSourceIndex(entry.Identity) < 0)
+            {
+                return;
+            }
+
+            if (!UsesUngroupedLiveFilter)
+            {
+                _ = _excludedLiveFilterAdds.Remove(entry.Identity);
+                RebuildProjectionWithDelta();
+                return;
+            }
+
+            if (!included)
+            {
+                if (oldIndex >= 0)
+                {
+                    PublishPendingCompletionRemoveChange(entry.Item, oldIndex, _viewEntries.Count + 1);
+                }
+
+                return;
+            }
+
+            var oldEntries = _viewEntries;
+            var next = new List<CollectionViewProjection.Entry>(oldEntries);
+            var liveVersion = _liveVersion;
+            var configurationVersion = _liveConfigurationVersion;
+            var newIndex = FindLiveInsertionIndex(next, entry);
+            next.Insert(newIndex, entry);
+
+            if (!IsProjectionProposalCurrent(version, liveVersion, configurationVersion) || !ReferenceEquals(oldEntries, _viewEntries))
+            {
+                continue;
+            }
+
+            _ = _excludedLiveFilterAdds.Remove(entry.Identity);
+            PublishAcceptedLiveFilterNew(entry, next, oldIndex, newIndex, version);
+            return;
+        }
+
+        throw new InvalidOperationException("Collection view source callbacks contain an unstable feedback cycle.");
+    }
+
+    /// <summary>Publishes a successful admission as a move from the previous pending rank.</summary>
+    /// <param name="entry">The accepted source occurrence.</param>
+    /// <param name="next">The accepted projection.</param>
+    /// <param name="oldIndex">The pending decoration's old rank.</param>
+    /// <param name="newIndex">The ordinary item's final rank.</param>
+    /// <param name="version">The source generation owning the publication.</param>
+    private void PublishAcceptedLiveFilterNew(CollectionViewProjection.Entry entry, List<CollectionViewProjection.Entry> next, int oldIndex, int newIndex, long version)
+    {
+        if (oldIndex < 0)
+        {
+            PublishEntries(_viewEntries, next, new(NotifyCollectionChangedAction.Add, entry.Item, newIndex));
+            return;
+        }
+
+        InstallPendingEntries(next);
+        if (oldIndex == newIndex)
+        {
+            return;
+        }
+
+        var currency = new PendingCompletionCurrency(this);
+        var position = FindSortedMoveCurrencyPosition(oldIndex, newIndex);
+        SetCurrent(currency.Item, position, next.Count);
+        OnCollectionChanged(new(NotifyCollectionChangedAction.Move, entry.Item, newIndex, oldIndex));
+        if (!IsSourceVersionCurrent(version) || CurrentPosition != position || !ReferenceEquals(CurrentItem, currency.Item))
+        {
+            return;
+        }
+
+        PublishPendingCompletionCurrency(currency);
     }
 
     /// <summary>Retires absent source references before application removal callbacks run.</summary>
@@ -340,9 +558,8 @@ public partial class ListCollectionView : ICollectionViewLiveShaping
     {
         foreach (var item in items)
         {
-            if (IsSourceDetached || _liveObserversNeedSync)
+            if (_liveObserversNeedSync)
             {
-                _liveObserversNeedSync = !IsSourceDetached;
                 return;
             }
 
@@ -396,6 +613,7 @@ public partial class ListCollectionView : ICollectionViewLiveShaping
     /// <param name="paths">The current path configuration.</param>
     private void StartLiveObservers(object item, List<LivePathObserver> observers, Dictionary<string, LiveModes> paths)
     {
+        _ = _clearedLiveFilterObservers.TryGetValue(item, out var cleared);
         foreach (var path in paths)
         {
             if (!IsCurrentLiveItem(item, observers) || _liveObserversNeedSync)
@@ -403,7 +621,8 @@ public partial class ListCollectionView : ICollectionViewLiveShaping
                 break;
             }
 
-            var observer = new LivePathObserver(this, item, path.Key, path.Value);
+            var observer = cleared?.Find(observer => observer.Path == path.Key && observer.Modes == path.Value)
+                ?? new LivePathObserver(this, item, path.Key, path.Value);
             observers.Add(observer);
             observer.Start();
         }
@@ -493,14 +712,14 @@ public partial class ListCollectionView : ICollectionViewLiveShaping
     /// <param name="observers">Its owned observation list.</param>
     /// <returns>Whether the source reference still owns that list.</returns>
     private bool IsCurrentLiveItem(object item, List<LivePathObserver> observers) =>
-        !IsSourceDetached && _liveObservers.TryGetValue(item, out var current) && ReferenceEquals(current, observers);
+        _liveObservers.TryGetValue(item, out var current) && ReferenceEquals(current, observers);
 
     /// <summary>Synchronizes observers after a source mutation and checks its authority.</summary>
     /// <param name="version">The accepted source generation.</param>
     /// <returns>Whether callbacks left the source generation current.</returns>
     private bool SyncLiveObserversAfterSourceChange(long version)
     {
-        if (_liveModes != LiveModes.None)
+        if (_liveModes != LiveModes.None && !_retiringLiveRefreshObservers && !RetainsLiveResetList)
         {
             SyncLiveObservers();
         }
@@ -508,11 +727,153 @@ public partial class ListCollectionView : ICollectionViewLiveShaping
         return IsSourceVersionCurrent(version);
     }
 
+    /// <summary>Observes a newly admitted item without reconciling the retained list against the reset source.</summary>
+    /// <param name="entry">The accepted ordinary occurrence.</param>
+    private void ObserveLiveResetAddition(CollectionViewProjection.Entry entry)
+    {
+        if (_livePendingSourceReset is not { Retaining: true } reset || entry.Item is not { } item)
+        {
+            return;
+        }
+
+        _ = reset.ObservedOccurrences.TryAdd(entry.Identity, item);
+        if (_liveObservedPaths.Count == 0 || _liveObservers.ContainsKey(item))
+        {
+            return;
+        }
+
+        _ = ObserveLiveItem(item, _liveObservedPaths);
+    }
+
+    /// <summary>Searches the retained live tree with the new item's temporary sort observations.</summary>
+    /// <param name="state">The guarded insertion state.</param>
+    /// <param name="item">The prospective ordinary item.</param>
+    /// <returns>The insertion boundary before the item has a retained observation.</returns>
+    private int FindLiveResetAdditionBoundary(SortedSourceMoveState state, object? item)
+    {
+        List<LivePathObserver> probes = [];
+        try
+        {
+            if (item is not null && state.Tree is not null)
+            {
+                foreach (var (path, modes) in _liveObservedPaths)
+                {
+                    if ((modes & LiveModes.Sorting) == 0)
+                    {
+                        continue;
+                    }
+
+                    var probe = new LivePathObserver(this, item, path, LiveModes.Sorting);
+                    probes.Add(probe);
+                    probe.Start();
+                    if (!state.IsCurrent())
+                    {
+                        throw state.Interruption;
+                    }
+                }
+            }
+
+            return FindSortedSourceBoundary(state, item);
+        }
+        finally
+        {
+            DisposeLiveObservers(probes);
+        }
+    }
+
+    /// <summary>Releases the observation when the last retained occurrence of an item leaves the old list.</summary>
+    /// <param name="entry">The removed occurrence.</param>
+    private void RetireLiveResetRemoval(CollectionViewProjection.Entry entry)
+    {
+        if (_livePendingSourceReset is not { Retaining: true } reset ||
+            !reset.ObservedOccurrences.Remove(entry.Identity, out var item) ||
+            reset.Observes(item) ||
+            !_liveObservers.Remove(item, out var observers))
+        {
+            return;
+        }
+
+        _ = _liveDirtyItems.Remove(item);
+        DisposeLiveObservers(observers);
+    }
+
+    /// <summary>Clears observations in local-list order, retaining observations after a failed removal.</summary>
+    private void RetireLiveRefreshObservers()
+    {
+        var retired = new Dictionary<object, List<LivePathObserver>>(ReferenceEqualityComparer.Instance);
+        foreach (var entry in _viewEntries)
+        {
+            if (entry.Item is not null && _liveObservers.TryGetValue(entry.Item, out var observers))
+            {
+                _ = retired.TryAdd(entry.Item, observers);
+            }
+        }
+
+        foreach (var (item, observers) in _liveObservers)
+        {
+            _ = retired.TryAdd(item, observers);
+        }
+
+        var retiring = _retiringLiveRefreshObservers;
+        _retiringLiveRefreshObservers = true;
+        try
+        {
+            foreach (var (item, observers) in retired)
+            {
+                if (IsCurrentLiveItem(item, observers))
+                {
+                    _ = _liveObservers.Remove(item);
+                    _ = _liveDirtyItems.Remove(item);
+                    DisposeLiveObservers(observers);
+                }
+            }
+        }
+        finally
+        {
+            _retiringLiveRefreshObservers = retiring;
+        }
+    }
+
+    /// <summary>Clears only admitted observations in the mutable local list during a pending filter reset.</summary>
+    private void RetireAdmittedLiveResetObservers()
+    {
+        for (var index = 0; index < _viewEntries.Count; index++)
+        {
+            var entry = _viewEntries[index];
+            if (IsLiveResetDecoration(entry) || entry.Item is not { } item || !_liveObservers.Remove(item, out var observers))
+            {
+                continue;
+            }
+
+            _ = _liveDirtyItems.Remove(item);
+            DisposeLiveObservers(observers);
+        }
+    }
+
+    /// <summary>Transfers subscriptions skipped during clearing to weak storage until their source is observed again.</summary>
+    private void PreserveClearedLiveFilterObservers()
+    {
+        foreach (var (item, observers) in _liveObservers)
+        {
+            var retained = _clearedLiveFilterObservers.GetOrCreateValue(item);
+            foreach (var observer in observers)
+            {
+                if (!retained.Contains(observer))
+                {
+                    retained.Add(observer);
+                }
+            }
+        }
+
+        _liveObservers.Clear();
+        _liveDirtyItems.Clear();
+    }
+
     /// <summary>Combines current notifications and posts one weak dispatcher callback.</summary>
     /// <param name="observer">The source observation delivering the notification.</param>
     private void QueueLiveDirty(LivePathObserver observer)
     {
-        if (IsSourceDetached || !_liveObservers.TryGetValue(observer.Item, out var observations) || !observations.Contains(observer))
+        if (!_liveObservers.TryGetValue(observer.Item, out var observations) || !observations.Contains(observer))
         {
             return;
         }
@@ -618,7 +979,7 @@ public partial class ListCollectionView : ICollectionViewLiveShaping
     /// <param name="ticket">The queued restoration identity.</param>
     private void DrainLiveDirty(LiveRestoreTicket ticket)
     {
-        if (!ReferenceEquals(ticket, _liveRestoreTicket) || IsSourceDetached)
+        if (!ReferenceEquals(ticket, _liveRestoreTicket))
         {
             return;
         }
@@ -650,17 +1011,16 @@ public partial class ListCollectionView : ICollectionViewLiveShaping
             return;
         }
 
-        RestoreLiveDirty(dirty);
-    }
-
-    /// <summary>Invalidates queued work before retiring all producer subscriptions.</summary>
-    private void ClearLiveObservers()
-    {
-        _liveRestoreTicket = null;
-        _liveDirtyItems.Clear();
-        _liveGroupDebt.Clear();
-        _liveObservedPaths.Clear();
-        RetireLiveObservers();
+        var previous = _processingLiveRestoration;
+        _processingLiveRestoration = true;
+        try
+        {
+            RestoreLiveDirty(dirty);
+        }
+        finally
+        {
+            _processingLiveRestoration = previous;
+        }
     }
 
     /// <summary>Removes every ownership identity before application event-removal callbacks run.</summary>
@@ -707,6 +1067,11 @@ public partial class ListCollectionView : ICollectionViewLiveShaping
         OnPropertyChanged(new(nameof(CanRemove)));
     }
 
+    /// <summary>Captures the view and source positions before add-completion callbacks.</summary>
+    /// <param name="ViewIndex">The pending decoration rank.</param>
+    /// <param name="SourceIndex">The selected source slot.</param>
+    private readonly record struct LiveFilterCompletion(int ViewIndex, int SourceIndex);
+
     /// <summary>Reuses binding-path observation without rooting the receiving collection view.</summary>
     private sealed class LivePathObserver : IDisposable
     {
@@ -743,6 +1108,9 @@ public partial class ListCollectionView : ICollectionViewLiveShaping
 
         /// <summary>Gets the channels sharing the observed path.</summary>
         internal LiveModes Modes { get; }
+
+        /// <summary>Gets the path used to match a subscription when a removed source returns.</summary>
+        internal string Path => _path;
 
         /// <inheritdoc/>
         public void Dispose()

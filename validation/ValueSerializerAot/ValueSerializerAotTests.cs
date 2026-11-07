@@ -2,14 +2,16 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.ComponentModel;
+using System.Runtime.CompilerServices;
 using System.Windows.Markup;
 using RPF;
+using RPF.ValueSerializerAot.ExternalTypes;
 
 namespace RPF.ValueSerializerAot.Tests;
 
 /// <summary>Exercises explicit serializer metadata registration in a source-project consumer.</summary>
 [NotInParallel]
-public sealed class ValueSerializerAotTests
+public sealed partial class ValueSerializerAotTests
 {
     /// <summary>Type and string attributes select fresh instances with explicitly preserved constructors.</summary>
     /// <returns>The assertion task.</returns>
@@ -25,6 +27,62 @@ public sealed class ValueSerializerAotTests
         await Assert.That(first?.GetType()).IsEqualTo(typeof(TypeSerializer));
         await Assert.That(ReferenceEquals(first, second)).IsFalse();
         await Assert.That(ValueSerializer.GetSerializerFor(typeof(StringModel))?.GetType()).IsEqualTo(typeof(StringSerializer));
+    }
+
+    /// <summary>Direct source attributes generate registrations for discovery and activation.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task SourceAttributeGeneratesRegistrations()
+    {
+        AppContext.SetSwitch("RPF.ReflectionFallbackEnabled", true);
+        try
+        {
+            await Assert.That(InitializationProbe.Count).IsEqualTo(0);
+            await Assert.That(ValueSerializer.GetSerializerFor(typeof(GeneratedModel))?.GetType().Name).IsEqualTo("GeneratedSerializer");
+            await Assert.That(InitializationProbe.Count).IsEqualTo(1);
+        }
+        finally
+        {
+            AppContext.SetSwitch("RPF.ReflectionFallbackEnabled", false);
+        }
+    }
+
+    /// <summary>Direct calls register unannotated types and serializers inherited from a library without the generator.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task DirectTypeCallsGenerateRegistrations()
+    {
+        await Assert.That(ValueSerializer.GetSerializerFor(typeof(DirectPlainModel))).IsNull();
+        await Assert.That(ValueSerializer.GetSerializerFor(type: typeof(ExternalDerived), context: null!)?.GetType().Name).IsEqualTo("ExternalSerializer");
+        await Assert.That(ValueSerializer.GetSerializerFor(typeof(ExternalInterfaceValue))?.GetType().Name).IsEqualTo("InterfaceSerializer");
+    }
+
+    /// <summary>Discovers a serializer from a converter declared by an external library.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task DirectTypeCallFindsExternalConverter()
+    {
+        const string text = "sample";
+        var serializer = ValueSerializer.GetSerializerFor(typeof(ExternalConvertible));
+        await Assert.That(serializer).IsNotNull();
+        var value = serializer!.ConvertFromString(text, null!);
+        await Assert.That((value as ExternalConvertible)?.Text).IsEqualTo(text);
+        await Assert.That(serializer.ConvertToString(value, null!)).IsEqualTo(text);
+    }
+
+    /// <summary>Enum converter registration is generated only where dynamic code is supported.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task ExternalEnumConverterUsesSupportedRuntimePath()
+    {
+        if (RuntimeFeature.IsDynamicCodeSupported)
+        {
+            await Assert.That(ValueSerializer.GetSerializerFor(typeof(ExternalChoice))).IsNotNull();
+        }
+        else
+        {
+            await Assert.That(static () => ValueSerializer.GetSerializerFor(typeof(ExternalChoice))).Throws<InvalidOperationException>();
+        }
     }
 
     /// <summary>Provider metadata added and removed after registration is observed on each lookup.</summary>
@@ -59,6 +117,7 @@ public sealed class ValueSerializerAotTests
         var properties = TypeDescriptor.GetPropertiesFromRegisteredType(typeof(PropertyOwner));
         await Assert.That(ValueSerializer.GetSerializerFor(properties[nameof(PropertyOwner.Direct)]!)?.GetType()).IsEqualTo(typeof(TypeSerializer));
         await Assert.That(ValueSerializer.GetSerializerFor(properties[nameof(PropertyOwner.Inherited)]!)?.GetType()).IsEqualTo(typeof(TypeSerializer));
+        await Assert.That(ValueSerializer.GetSerializerFor(properties[nameof(PropertyOwner.Generated)]!)?.GetType().Name).IsEqualTo("PropertyGeneratedSerializer");
     }
 
     /// <summary>Unregistered value and serializer types fail clearly in the opt-in mode.</summary>
@@ -66,9 +125,17 @@ public sealed class ValueSerializerAotTests
     [Test]
     public async Task UnregisteredTypesFail()
     {
-        await Assert.That(static () => ValueSerializer.GetSerializerFor(typeof(UnregisteredModel))).Throws<InvalidOperationException>();
+        await Assert.That(static () => ValueSerializer.GetSerializerFor(GetUnregisteredModelType())).Throws<InvalidOperationException>();
         XamlValueSerializerRegistry.RegisterValueType(typeof(UnregisteredSerializerModel));
-        await Assert.That(static () => ValueSerializer.GetSerializerFor(typeof(UnregisteredSerializerModel))).Throws<InvalidOperationException>();
+        var provider = TypeDescriptor.AddAttributes(typeof(UnregisteredSerializerModel), new ValueSerializerAttribute(typeof(UnregisteredSerializer)));
+        try
+        {
+            await Assert.That(static () => ValueSerializer.GetSerializerFor(typeof(UnregisteredSerializerModel))).Throws<InvalidOperationException>();
+        }
+        finally
+        {
+            TypeDescriptor.RemoveProvider(provider, typeof(UnregisteredSerializerModel));
+        }
     }
 
     /// <summary>Registration rejects null rather than creating an unusable entry.</summary>
@@ -92,6 +159,10 @@ public sealed class ValueSerializerAotTests
         await Assert.That(static () => ValueSerializer.GetSerializerFor(typeof(NoDefaultModel))).Throws<ArgumentException>();
         await Assert.That(static () => ValueSerializer.GetSerializerFor(typeof(ThrowingModel))).Throws<InvalidOperationException>();
     }
+
+    /// <summary>Returns a value type through an indirect path that the generator cannot discover.</summary>
+    /// <returns>The unregistered value type.</returns>
+    private static Type GetUnregisteredModelType() => typeof(UnregisteredModel);
 
     /// <summary>Type-specified value model.</summary>
     [ValueSerializer(typeof(TypeSerializer))]
@@ -123,9 +194,23 @@ public sealed class ValueSerializerAotTests
         public int Value { get; set; }
     }
 
+    /// <summary>Unattributed value type discovered from a direct serializer call.</summary>
+    public sealed class DirectPlainModel
+    {
+        /// <summary>Gets or sets a sample value.</summary>
+        public int Value { get; set; }
+    }
+
     /// <summary>Value model with an unregistered serializer.</summary>
-    [ValueSerializer(typeof(UnregisteredSerializer))]
     public sealed class UnregisteredSerializerModel
+    {
+        /// <summary>Gets or sets a sample value.</summary>
+        public int Value { get; set; }
+    }
+
+    /// <summary>Model whose registrations are supplied by the source generator.</summary>
+    [ValueSerializer(typeof(GeneratedSerializer))]
+    public sealed class GeneratedModel
     {
         /// <summary>Gets or sets a sample value.</summary>
         public int Value { get; set; }
@@ -140,6 +225,10 @@ public sealed class ValueSerializerAotTests
 
         /// <summary>Gets or sets a property whose value type provides metadata.</summary>
         public TypeModel? Inherited { get; set; }
+
+        /// <summary>Gets or sets a property with a generated serializer registration.</summary>
+        [ValueSerializer(typeof(PropertyGeneratedSerializer))]
+        public UnregisteredModel? Generated { get; set; }
     }
 
     /// <summary>Value model naming a serializer without a public default constructor.</summary>
@@ -167,6 +256,16 @@ public sealed class ValueSerializerAotTests
     /// <summary>Serializer deliberately omitted from registration.</summary>
     public sealed class UnregisteredSerializer : ValueSerializer;
 
+    /// <summary>Serializer discovered exclusively through its attribute.</summary>
+    public sealed class GeneratedSerializer : ValueSerializer
+    {
+        /// <summary>Initializes the serializer type only when activation requires it.</summary>
+        static GeneratedSerializer() => InitializationProbe.Count++;
+    }
+
+    /// <summary>Serializer registered from a property attribute.</summary>
+    public sealed class PropertyGeneratedSerializer : ValueSerializer;
+
     /// <summary>Serializer without a parameterless constructor.</summary>
     /// <param name="value">The required value.</param>
     public sealed class NoDefaultSerializer(int value) : ValueSerializer
@@ -180,5 +279,12 @@ public sealed class ValueSerializerAotTests
     {
         /// <summary>Initializes a new instance of the <see cref="ThrowingSerializer"/> class and fails.</summary>
         public ThrowingSerializer() => throw new InvalidOperationException("serializer constructor");
+    }
+
+    /// <summary>Observes whether the generated registration runs a type initializer.</summary>
+    private static class InitializationProbe
+    {
+        /// <summary>Gets or sets the number of serializer initializations.</summary>
+        internal static int Count { get; set; }
     }
 }

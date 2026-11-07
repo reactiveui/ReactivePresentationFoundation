@@ -74,7 +74,7 @@ internal sealed class MacFolderDialogRootTree : IDisposable
     {
         _panel = panel;
         _root = NewNode(Path.GetFullPath(root));
-        _snapshots = new(FolderDialogRootEntries.Read, panel.ShowsHiddenFiles);
+        _snapshots = new(FolderDialogRootEntries.ReadCancellable, panel.ShowsHiddenFiles);
         _scroll = new(new CGRect(0, 0, Width, Height)) { HasVerticalScroller = true };
         _outline = new(new CGRect(0, 0, Width, Height)) { HeaderView = null };
         _column = new("folder") { Width = Width };
@@ -82,6 +82,7 @@ internal sealed class MacFolderDialogRootTree : IDisposable
         _outline.OutlineTableColumn = _column;
         _scroll.DocumentView = _outline;
         _timer = new() { Interval = TimeSpan.FromMilliseconds(PollMilliseconds) };
+        _nextRefresh = Environment.TickCount64 + RefreshMilliseconds;
     }
 
     /// <summary>Gets the view composed into the native accessory.</summary>
@@ -199,13 +200,7 @@ internal sealed class MacFolderDialogRootTree : IDisposable
         }
 
         _nextRefresh = Environment.TickCount64 + RefreshMilliseconds;
-        foreach (var node in _nodes.Values)
-        {
-            if (node.Loaded)
-            {
-                _snapshots.Request(node.Path);
-            }
-        }
+        FolderTreePeriodicRefresh.Request(_snapshots, LoadedFolders());
     });
 
     /// <summary>Enumerates folder paths whose children have been loaded.</summary>
