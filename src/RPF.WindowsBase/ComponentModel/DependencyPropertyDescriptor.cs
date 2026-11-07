@@ -531,7 +531,7 @@ public sealed class DependencyPropertyDescriptor : PropertyDescriptor
         var type = TypeDescriptor.GetReflectionType(property.OwnerType);
         var targetType = GetDependencyObjectReflectionType();
         var valueType = setter ? TypeDescriptor.GetReflectionType(property.PropertyType) : null;
-        foreach (var method in type.GetMethods(BindingFlags.Public | BindingFlags.Static | BindingFlags.DeclaredOnly))
+        foreach (var method in RPF.RuntimeTypeRegistry.GetDeclaredPublicStaticMethods(type))
         {
             var parameters = method.GetParameters();
             if (method.Name == $"{(setter ? "Set" : "Get")}{property.Name}" && parameters.Length == (setter ? SetterParameterCount : 1) &&

@@ -26,7 +26,12 @@ Existing resolved wrappers retain their descriptors. The ordinary WPF-compatible
 With reflection fallback disabled, CLR-wrapper classification also requires
 `RuntimeTypeRegistry.RegisterPropertyLookup(type)` for the exact target or owner `Type` being inspected. A missing
 registration throws and can be supplied before retrying; a registered type with no matching wrapper is treated as
-having no wrapper. Remaining attached getter and browsability discovery is not covered by this registration alone.
+having no wrapper. Attached getter and setter discovery additionally needs
+`RuntimeTypeRegistry.RegisterPublicMethodLookup(reflectionType)` for each exact reflection type returned by the
+owner's current `TypeDescriptionProvider`. `RuntimeTypeRegistration<T>.RegisterConverter()` also registers `T`;
+provider-projected types must be registered separately. An extended-property scan may inspect unrelated registered
+dependency-property owners, so their projected reflection types need registrations too. Attribute and browsability
+discovery and the full descriptor pipeline remain incomplete for Native AOT.
 
 The managed fixture can also enable .NET's separate strict component-model switch at process startup:
 
