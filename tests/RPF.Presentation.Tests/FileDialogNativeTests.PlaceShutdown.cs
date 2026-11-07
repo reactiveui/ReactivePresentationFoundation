@@ -52,7 +52,20 @@ public sealed partial class FileDialogNativeTests
     /// <returns>The assertion task.</returns>
     private static async Task VerifyPlaceShutdown()
     {
-        var stage = Environment.GetEnvironmentVariable("RPF_GTK_PLACE_SHUTDOWN_STAGE") switch
+        var stageName = Environment.GetEnvironmentVariable("RPF_GTK_PLACE_SHUTDOWN_STAGE");
+        if (stageName == "wait-starting")
+        {
+            await VerifyWaitDuringShutdownStarting();
+            return;
+        }
+
+        if (stageName == "starting-hint")
+        {
+            await VerifyPendingHintShutdown();
+            return;
+        }
+
+        var stage = stageName switch
         {
             ShutdownEnumerator => ShutdownStage.Enumerator,
             ShutdownMove => ShutdownStage.Move,

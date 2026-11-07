@@ -4,6 +4,7 @@
 using System.Runtime.ExceptionServices;
 using System.Runtime.InteropServices;
 using System.Windows.Threading;
+using RPF.Presentation;
 
 namespace Microsoft.Win32;
 
@@ -184,7 +185,7 @@ internal static class GtkDialogLoop
     /// <param name="lifetime">The optional owner lifetime.</param>
     /// <returns>Whether the frame and owner remain active.</returns>
     private static bool CanContinue(DispatcherFrame frame, GtkDialogOwnerLifetime? lifetime) =>
-        frame.Continue && lifetime?.IsCancelled != true;
+        frame.Continue && !PresentationRuntime.IsDispatcherStopping && lifetime?.IsCancelled != true;
 
     /// <summary>Processes a bounded native event burst until the modal frame ends.</summary>
     /// <param name="frame">The nested dispatcher frame.</param>

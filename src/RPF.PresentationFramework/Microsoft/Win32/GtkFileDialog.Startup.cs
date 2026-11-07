@@ -71,7 +71,7 @@ internal sealed partial class GtkFileDialog
     /// <summary>Presents the chooser with only cancellation available during a pending startup operation.</summary>
     private void EnsureFolderPreparationVisible()
     {
-        if (_model is not OpenFolderDialog || _startupPresentationActive || IsCancelled || _dialog == 0)
+        if (_model is not OpenFolderDialog || _startupPresentationActive || FolderPlacesClosed())
         {
             return;
         }
@@ -255,7 +255,7 @@ internal sealed partial class GtkFileDialog
     /// <param name="version">The startup generation.</param>
     /// <returns>Whether initialization may continue.</returns>
     private bool IsCurrentPreparation(nint dialog, long version) =>
-        _startupPresentationActive && _startupPresentationVersion == version && _dialog == dialog && !IsCancelled;
+        _startupPresentationActive && _startupPresentationVersion == version && _dialog == dialog && !FolderPlacesClosed();
 
     /// <summary>Checks that cleanup still owns the live chooser.</summary>
     /// <param name="dialog">The chooser captured before a GTK call.</param>

@@ -1011,7 +1011,15 @@ internal sealed partial class GtkFileDialog : IDisposable
 
     /// <summary>Prepares the folder and shortcuts before presentation.</summary>
     /// <returns>Whether presentation may proceed.</returns>
-    private bool PrepareFolderChooser() => ApplyInitialFolder() && ApplyFolderRoot() && ApplyFolderInitialName() && ApplyFolderCustomPlaces();
+    private bool PrepareFolderChooser() =>
+        FolderStartupAvailable() && ApplyInitialFolder() &&
+        FolderStartupAvailable() && ApplyFolderRoot() &&
+        FolderStartupAvailable() && ApplyFolderInitialName() &&
+        FolderStartupAvailable() && ApplyFolderCustomPlaces();
+
+    /// <summary>Stops folder startup when its dispatcher is shutting down.</summary>
+    /// <returns>Whether folder preparation can continue.</returns>
+    private bool FolderStartupAvailable() => _model is not OpenFolderDialog || !FolderPlacesClosed();
 
     /// <summary>Validates and applies the name after the root and before custom places.</summary>
     /// <returns>Whether startup can proceed.</returns>
