@@ -359,7 +359,7 @@ internal sealed partial class OpenTypeCffFont
         private uint _randomState = font._initialRandomSeed;
 
         /// <summary>Whether the current point starts or continues a contour.</summary>
-        private bool _hasMove;
+        private bool _hasContourStart;
 
         /// <summary>Whether the current contour has emitted its first segment.</summary>
         private bool _startedContour;
@@ -872,7 +872,7 @@ internal sealed partial class OpenTypeCffFont
             var dx = operation == Type2Operator.VerticalMove ? 0 : _stack[first];
             var dy = operation == Type2Operator.HorizontalMove ? 0 : _stack[_count - 1];
             _current = Offset(_current, dx, dy);
-            _hasMove = true;
+            _hasContourStart = true;
             _startedContour = false;
             _count = 0;
         }
@@ -931,10 +931,20 @@ internal sealed partial class OpenTypeCffFont
             {
                 DrawAlternatingLines(args, horizontal: operation == Type2Operator.HorizontalLine);
             }
-            else if (operation == Type2Operator.RelativeCurve)
+            else if (operation is Type2Operator.RelativeCurve or Type2Operator.CurveLine)
             {
-                Require(args.Length >= CubicOperands && args.Length % CubicOperands == 0, "Invalid CFF rrcurveto operands.");
-                DrawCurves(args);
+                RequireGlyphData(args.Length >= CubicOperands, "Invalid CFF relative curve operands.");
+
+                // Width selection by a stem lets these opcodes start a contour at the origin.
+                _hasContourStart |= _readWidth;
+
+                // WPF handles both opcodes alike and draws a trailing line only for a remainder of two.
+                var remainder = args.Length % CubicOperands;
+                DrawCurves(args[..(args.Length - remainder)]);
+                if (remainder == LineOperands)
+                {
+                    DrawLines(args[^LineOperands..]);
+                }
             }
             else
             {
@@ -949,14 +959,6 @@ internal sealed partial class OpenTypeCffFont
         /// <param name="args">The encoded relative coordinate deltas.</param>
         private void DrawSpecializedCurves(Type2Operator operation, scoped ReadOnlySpan<double> args)
         {
-            if (operation == Type2Operator.CurveLine)
-            {
-                Require(args.Length >= CubicOperands + LineOperands && (args.Length - LineOperands) % CubicOperands == 0, "Invalid CFF rcurveline operands.");
-                DrawCurves(args[..^LineOperands]);
-                DrawLines(args[^LineOperands..]);
-                return;
-            }
-
             if (operation == Type2Operator.LineCurve)
             {
                 Require(args.Length >= LineOperands + CubicOperands && (args.Length - CubicOperands) % LineOperands == 0, "Invalid CFF rlinecurve operands.");
@@ -1135,7 +1137,7 @@ internal sealed partial class OpenTypeCffFont
         /// <summary>Counts a segment and opens the figure only when it contains a drawing command.</summary>
         private void BeginSegment()
         {
-            RequireGlyphData(_hasMove, "CFF path data requires an initial move.");
+            RequireGlyphData(_hasContourStart, "CFF path data requires a contour start.");
             _segments++;
             Require(_segments <= MaximumSegments, "CFF charstring segment limit exceeded.");
             if (_startedContour)
