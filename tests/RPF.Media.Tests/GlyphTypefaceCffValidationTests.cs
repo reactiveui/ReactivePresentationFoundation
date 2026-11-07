@@ -21,6 +21,9 @@ public sealed class GlyphTypefaceCffValidationTests
     /// <summary>The independently known control glyph left side bearing.</summary>
     private const double ControlBearing = 0.05;
 
+    /// <summary>The hexadecimal Type 2 instruction for a zero-length relative line.</summary>
+    private const string ZeroLengthRelativeLine = "8B8B05";
+
     /// <summary>Retains CFF1 Top DICT validation when high design units suppress the outline.</summary>
     /// <param name="hex">The unsupported CFF DICT operator and operands.</param>
     /// <returns>The asynchronous assertions.</returns>
@@ -371,7 +374,7 @@ public sealed class GlyphTypefaceCffValidationTests
         const int segmentBudget = 16_384;
         const double advance = 0.5;
         var move = Convert.FromHexString("A9B315");
-        var lines = RepeatBytes(Convert.FromHexString("8B8B05"), segmentBudget - 1);
+        var lines = RepeatBytes(Convert.FromHexString(ZeroLengthRelativeLine), segmentBudget - 1);
         var curve = Convert.FromHexString($"95969798999A{operation}0E");
         var curveAndLine = Convert.FromHexString($"95969798999A9B9C{operation}0E");
         var atLimit = GlyphTypefaceCffContractTests.CreateFace(CreateCff([.. move, .. lines, .. curve], GlyphTypefaceCffContractTests.Widths()));
@@ -421,7 +424,7 @@ public sealed class GlyphTypefaceCffValidationTests
         const int curvesAtLimit = 2;
         const double advance = 0.5;
         var move = Convert.FromHexString("A9B315");
-        var lines = RepeatBytes(Convert.FromHexString("8B8B05"), segmentBudget - curvesAtLimit);
+        var lines = RepeatBytes(Convert.FromHexString(ZeroLengthRelativeLine), segmentBudget - curvesAtLimit);
         var twoCurves = Convert.FromHexString($"95969798959697989C78{operation}0E");
         var threeCurves = Convert.FromHexString($"959697989596979895969798{operation}0E");
         var atLimit = GlyphTypefaceCffContractTests.CreateFace(CreateCff([.. move, .. lines, .. twoCurves], GlyphTypefaceCffContractTests.Widths()));
@@ -432,6 +435,39 @@ public sealed class GlyphTypefaceCffValidationTests
         await Assert.That(() => aboveLimit.AdvanceWidths[FaultyGlyph]).ThrowsExactly<InvalidDataException>();
         await Assert.That(() => aboveLimit.GetGlyphOutline(FaultyGlyph, UnitsPerEm, 0)).ThrowsExactly<InvalidDataException>();
         await Assert.That(aboveLimit.LeftSideBearings[ControlGlyph]).IsEqualTo(ControlBearing);
+    }
+
+    /// <summary>Checks token and segment limits when a drawing operator starts at the implicit origin.</summary>
+    /// <param name="instruction">The drawing operands and opcode in hexadecimal.</param>
+    /// <param name="operands">The number of numeric tokens in the instruction.</param>
+    /// <param name="segments">The number of segments produced by the instruction.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments("959605", 2, 1)] // rlineto
+    [Arguments("95969706", 3, 3)] // hlineto
+    [Arguments("95969707", 3, 3)] // vlineto
+    [Arguments("95969798999A9B9C19", 8, 2)] // rlinecurve
+    [Arguments("95969798999A9B9C9D1A", 9, 2)] // vvcurveto
+    [Arguments("95969798999A9B9C9D1B", 9, 2)] // hhcurveto
+    [Arguments("95969798999A9B0C22", 7, 2)] // hflex
+    [Arguments("95969798999A9B9C9D9E9FA0A10C23", 13, 2)] // flex
+    [Arguments("95969798999A9B9C9D0C24", 9, 2)] // hflex1
+    [Arguments("95969798999A9B9C9D9E9F0C25", 11, 2)] // flex1
+    public async Task ImplicitOriginDrawingCountsGlyphTokensAndSegments(string instruction, int operands, int segments)
+    {
+        const int tokenBudget = 65_536;
+        const int segmentBudget = 16_384;
+        const int fixedTokens = 5; // Two stem operands, hstem, the drawing opcode and endchar.
+        const byte endChar = 14;
+        var stem = Convert.FromHexString("8B9501");
+        var drawing = Convert.FromHexString(instruction);
+        var dotSection = Convert.FromHexString("0C00");
+        var line = Convert.FromHexString(ZeroLengthRelativeLine);
+        var tokenPadding = RepeatBytes(dotSection, tokenBudget - fixedTokens - operands);
+        var segmentPadding = RepeatBytes(line, segmentBudget - segments);
+
+        await AssertDrawingBudget([.. stem, .. tokenPadding, .. drawing, endChar], [.. stem, .. tokenPadding, .. dotSection, .. drawing, endChar]);
+        await AssertDrawingBudget([.. stem, .. drawing, .. segmentPadding, endChar], [.. stem, .. drawing, .. segmentPadding, .. line, endChar]);
     }
 
     /// <summary>Unsupported Top DICT features fail when first requesting CFF metrics or outlines.</summary>
@@ -508,6 +544,23 @@ public sealed class GlyphTypefaceCffValidationTests
         await Assert.That(face.CharacterToGlyphMap['A']).IsEqualTo(FaultyGlyph);
         await Assert.That(() => face.LeftSideBearings[ControlGlyph]).ThrowsExactly<InvalidDataException>();
         await Assert.That(() => face.GetGlyphOutline(ControlGlyph, UnitsPerEm, 0)).ThrowsExactly<InvalidDataException>();
+    }
+
+    /// <summary>Checks the glyph at the budget and the failure when its program exceeds the budget.</summary>
+    /// <param name="atLimitProgram">The charstring that uses exactly the available budget.</param>
+    /// <param name="aboveLimitProgram">The charstring that exceeds the available budget.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    private static async Task AssertDrawingBudget(byte[] atLimitProgram, byte[] aboveLimitProgram)
+    {
+        const double advance = 0.5;
+        var atLimit = GlyphTypefaceCffContractTests.CreateFace(CreateCff(atLimitProgram, GlyphTypefaceCffContractTests.Widths()));
+        var aboveLimit = GlyphTypefaceCffContractTests.CreateFace(CreateCff(aboveLimitProgram, GlyphTypefaceCffContractTests.Widths()));
+
+        await Assert.That(atLimit.AdvanceWidths[FaultyGlyph]).IsEqualTo(advance);
+        await Assert.That(atLimit.GetGlyphOutline(FaultyGlyph, UnitsPerEm, 0).IsEmpty()).IsFalse();
+        await Assert.That(() => aboveLimit.AdvanceWidths[FaultyGlyph]).ThrowsExactly<InvalidDataException>();
+        await Assert.That(() => aboveLimit.GetGlyphOutline(FaultyGlyph, UnitsPerEm, 0)).ThrowsExactly<InvalidDataException>();
+        await Assert.That(aboveLimit.LeftSideBearings[ControlGlyph]).IsEqualTo(ControlBearing);
     }
 
     /// <summary>Locates the CFF table record in the fixture SFNT directory.</summary>

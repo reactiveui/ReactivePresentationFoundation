@@ -358,9 +358,6 @@ internal sealed partial class OpenTypeCffFont
         /// <summary>The random sequence state shared by the glyph and its subroutines.</summary>
         private uint _randomState = font._initialRandomSeed;
 
-        /// <summary>Whether the current point starts or continues a contour.</summary>
-        private bool _hasContourStart;
-
         /// <summary>Whether the current contour has emitted its first segment.</summary>
         private bool _startedContour;
 
@@ -872,7 +869,6 @@ internal sealed partial class OpenTypeCffFont
             var dx = operation == Type2Operator.VerticalMove ? 0 : _stack[first];
             var dy = operation == Type2Operator.HorizontalMove ? 0 : _stack[_count - 1];
             _current = Offset(_current, dx, dy);
-            _hasContourStart = true;
             _startedContour = false;
             _count = 0;
         }
@@ -935,9 +931,6 @@ internal sealed partial class OpenTypeCffFont
             {
                 RequireGlyphData(args.Length >= CubicOperands, "Invalid CFF relative curve operands.");
 
-                // Width selection by a stem lets these opcodes start a contour at the origin.
-                _hasContourStart |= _readWidth;
-
                 // WPF handles both opcodes alike and draws a trailing line only for a remainder of two.
                 var remainder = args.Length % CubicOperands;
                 DrawCurves(args[..(args.Length - remainder)]);
@@ -961,7 +954,7 @@ internal sealed partial class OpenTypeCffFont
         {
             if (operation == Type2Operator.LineCurve)
             {
-                Require(args.Length >= LineOperands + CubicOperands && (args.Length - CubicOperands) % LineOperands == 0, "Invalid CFF rlinecurve operands.");
+                RequireGlyphData(args.Length >= LineOperands + CubicOperands && (args.Length - CubicOperands) % LineOperands == 0, "Invalid CFF rlinecurve operands.");
                 DrawLines(args[..^CubicOperands]);
                 DrawCurves(args[^CubicOperands..]);
                 return;
@@ -988,7 +981,7 @@ internal sealed partial class OpenTypeCffFont
         /// <param name="horizontal">Whether the first line follows the x axis.</param>
         private void DrawAlternatingLines(scoped ReadOnlySpan<double> args, bool horizontal)
         {
-            Require(!args.IsEmpty, "Invalid CFF alternating line operands.");
+            RequireGlyphData(!args.IsEmpty, "Invalid CFF alternating line operands.");
             foreach (var distance in args)
             {
                 Line(horizontal ? distance : 0, horizontal ? 0 : distance);
@@ -1022,7 +1015,7 @@ internal sealed partial class OpenTypeCffFont
         private void DrawParallelCurves(scoped ReadOnlySpan<double> args, bool horizontal)
         {
             var extra = args.Length % CompactCubicOperands;
-            Require(args.Length >= CompactCubicOperands && extra <= 1, "Invalid CFF parallel curve operands.");
+            RequireGlyphData(args.Length >= CompactCubicOperands && extra <= 1, "Invalid CFF parallel curve operands.");
             var firstCross = extra == 1 ? args[0] : 0;
             for (var i = extra; i < args.Length; i += CompactCubicOperands)
             {
@@ -1045,9 +1038,6 @@ internal sealed partial class OpenTypeCffFont
         private void DrawAlternatingCurves(scoped ReadOnlySpan<double> args, bool horizontal)
         {
             RequireGlyphData(args.Length >= CompactCubicOperands, "Invalid CFF alternating curve operands.");
-
-            // Width selection by a stem lets these opcodes start a contour at the origin.
-            _hasContourStart |= _readWidth;
 
             // WPF consumes one final cross-axis delta or ignores a larger remainder.
             var extra = args.Length % CompactCubicOperands;
@@ -1077,24 +1067,24 @@ internal sealed partial class OpenTypeCffFont
             var a = _stack[.._count];
             if (operation == EscapedOperator.HorizontalFlex)
             {
-                Require(a.Length == horizontalOperands, "Invalid CFF hflex operands.");
+                RequireGlyphData(a.Length == horizontalOperands, "Invalid CFF hflex operands.");
                 Curve(a[0], 0, a[1], a[2], a[3], 0);
                 Curve(a[4], 0, a[5], -a[2], a[6], 0);
             }
             else if (operation == EscapedOperator.RelativeFlex)
             {
-                Require(a.Length == FlexOperands + 1, "Invalid CFF flex operands.");
+                RequireGlyphData(a.Length == FlexOperands + 1, "Invalid CFF flex operands.");
                 DrawCurves(a[..FlexOperands]);
             }
             else if (operation == EscapedOperator.HorizontalFlexWithEndpoint)
             {
-                Require(a.Length == horizontalWithEndpointOperands, "Invalid CFF hflex1 operands.");
+                RequireGlyphData(a.Length == horizontalWithEndpointOperands, "Invalid CFF hflex1 operands.");
                 Curve(a[0], a[1], a[2], a[3], a[4], 0);
                 Curve(a[5], 0, a[6], a[7], a[8], -(a[1] + a[3] + a[7]));
             }
             else if (operation == EscapedOperator.AxisFlexWithEndpoint)
             {
-                Require(a.Length == FlexOperands - 1, "Invalid CFF flex1 operands.");
+                RequireGlyphData(a.Length == FlexOperands - 1, "Invalid CFF flex1 operands.");
                 var dx = a[0] + a[2] + a[4] + a[6] + a[8];
                 var dy = a[1] + a[3] + a[5] + a[7] + a[9];
                 var horizontal = Math.Abs(dx) > Math.Abs(dy);
@@ -1142,7 +1132,8 @@ internal sealed partial class OpenTypeCffFont
         /// <summary>Counts a segment and opens the figure only when it contains a drawing command.</summary>
         private void BeginSegment()
         {
-            RequireGlyphData(_hasContourStart, "CFF path data requires a contour start.");
+            // Valid stem or mask operands can resolve the width and allow drawing from the origin.
+            RequireGlyphData(_readWidth, "CFF path data requires a resolved glyph width.");
             _segments++;
             Require(_segments <= MaximumSegments, "CFF charstring segment limit exceeded.");
             if (_startedContour)
