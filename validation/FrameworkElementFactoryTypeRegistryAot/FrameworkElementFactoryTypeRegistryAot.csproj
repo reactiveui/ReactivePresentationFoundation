@@ -12,6 +12,8 @@
   <ItemGroup>
     <RuntimeHostConfigurationOption Include="RPF.ReflectionFallbackEnabled" Value="false" Trim="true" />
     <Compile Include="../../src/RPF.PresentationFramework/FrameworkElementFactoryTypeRegistry.cs" Link="FrameworkElementFactoryTypeRegistry.cs" />
+    <Compile Include="../../src/RPF.PresentationFramework/TextElementSplitTypeRegistry.cs" Link="TextElementSplitTypeRegistry.cs" />
+    <Compile Include="../../src/RPF.WindowsBase/RuntimeTypeRegistrationException.cs" Link="RuntimeTypeRegistrationException.cs" />
     <PackageReference Include="TUnit" />
     <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />
     <Using Include="TUnit.Core" />

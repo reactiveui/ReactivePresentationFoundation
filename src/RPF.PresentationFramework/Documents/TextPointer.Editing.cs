@@ -147,7 +147,7 @@ public partial class TextPointer
     {
         var owner = span.Parent as TextElement ?? throw new InvalidOperationException("The span has no owner.");
         var collection = GetEditingInlines(owner);
-        var second = (Span)Activator.CreateInstance(span.GetType())!;
+        var second = (Span)RPF.TextElementSplitTypeRegistry.Create(span.GetType())!;
         span.CopyLocalEditingValuesTo(second);
         var splitIndex = collection.InsertSplitSpan(span, second, index);
         return new(owner, collection, splitIndex);
@@ -225,7 +225,7 @@ public partial class TextPointer
     private static EditingBoundary SplitEditingRunEdge(Run run, TextElement owner, InlineCollection collection, int index, int offset)
     {
         var trailing = offset != 0 || run.PhysicalText.Length == 0;
-        var empty = (Run)Activator.CreateInstance(run.GetType())!;
+        var empty = (Run)RPF.TextElementSplitTypeRegistry.Create(run.GetType())!;
         run.CopyLocalEditingValuesTo(empty);
         empty.InsertEmptyEditingSibling(collection, index + (trailing ? 1 : 0));
         var emptyIndex = collection.IndexOf(empty);
@@ -303,7 +303,7 @@ public partial class TextPointer
         }
 
         index++;
-        var after = (Run)Activator.CreateInstance(run.GetType())!;
+        var after = (Run)RPF.TextElementSplitTypeRegistry.Create(run.GetType())!;
         run.CopyLocalEditingValuesTo(after);
         var document = run.RootDocument ?? throw new InvalidOperationException("The run has no document.");
         document.PrepareRunSplit(run, after, offset);

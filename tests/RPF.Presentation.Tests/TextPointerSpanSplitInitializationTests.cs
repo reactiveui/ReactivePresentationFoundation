@@ -9,6 +9,30 @@ namespace RPF.Presentation.Tests;
 [NotInParallel]
 public sealed class TextPointerSpanSplitInitializationTests
 {
+    /// <summary>Registered-only paragraph splitting retains the custom span subtype and callback timing.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task RegisteredCustomSpanRetainsInitializationBehavior()
+    {
+        const string SwitchName = "RPF.ReflectionFallbackEnabled";
+        var hadSwitch = AppContext.TryGetSwitch(SwitchName, out var previous);
+        RPF.TextElementSplitTypeRegistry.Register(typeof(ObservedSpan));
+        AppContext.SetSwitch(SwitchName, false);
+        try
+        {
+            var actual = await OnSta(static () => Capture("normal"));
+            await Assert.That(actual.Initials.Count).IsEqualTo(1);
+            await Assert.That(actual.Initials[0].Shell).IsTypeOf<ObservedSpan>();
+            await Assert.That(actual.Initials[0].Parent).IsTrue();
+            await Assert.That(actual.Text).IsEqualTo("ab\r\ncd\r\n");
+            await Assert.That(actual.Outcome).IsEqualTo("success");
+        }
+        finally
+        {
+            AppContext.SetSwitch(SwitchName, hadSwitch ? previous : System.Runtime.CompilerServices.RuntimeFeature.IsDynamicCodeSupported);
+        }
+    }
+
     /// <summary>Observes a connected nested shell before it is lifted into a second paragraph.</summary>
     /// <param name="scenario">The initialization mutation or exception.</param>
     /// <param name="text">The native final document text.</param>

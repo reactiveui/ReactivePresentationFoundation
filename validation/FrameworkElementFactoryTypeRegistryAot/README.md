@@ -18,6 +18,12 @@ inaccessible and open types require explicit registration in an accessible scope
 ordering is unspecified, so code loading templates in another initializer must ensure registration
 has occurred first.
 
+This source-linked fixture also checks `TextElementSplitTypeRegistry` with minimal run and span contracts. Built-in
+types need no explicit call; custom runtime types require `RPF.TextElementSplitTypeRegistry.Register(typeof(MyRun))`
+before registered-only splitting. It verifies retry after a missing registration and Activator's constructor failure
+behavior. Managed custom-run and custom-span tests exercise real editing; this fixture does not establish full Native
+AOT text editing support.
+
 This source-linked fixture exercises the registry and generator with a minimal factory contract
 under strict Native AOT. `validation/FrameworkElementFactoryRegistration` separately exercises real
 templates in a managed registered-only process. Neither fixture establishes Native AOT support for

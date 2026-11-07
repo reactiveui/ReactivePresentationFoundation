@@ -30,7 +30,7 @@ public partial class TextPointer
 
         var owner = original.Parent as TextElement ?? throw new InvalidOperationException("The run has no owner.");
         var collection = GetEditingInlines(owner);
-        var after = (Run)Activator.CreateInstance(original.GetType())!;
+        var after = (Run)RPF.TextElementSplitTypeRegistry.Create(original.GetType())!;
         original.CopyLocalEditingValuesTo(after);
         after.InsertEmptyEditingSibling(collection, collection.IndexOf(original) + 1);
         var index = collection.IndexOf(after);

@@ -148,7 +148,7 @@ public partial class TextRange
 
         if (value is string text && formattingProperty.PropertyType != typeof(string))
         {
-            value = System.ComponentModel.TypeDescriptor.GetConverter(formattingProperty.PropertyType).ConvertFromString(text);
+            value = RPF.RuntimeTypeRegistry.GetConverter(formattingProperty.PropertyType).ConvertFromString(text);
         }
 
         if (!formattingProperty.IsValidValue(value))

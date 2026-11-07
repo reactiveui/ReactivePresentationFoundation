@@ -24,6 +24,11 @@ With the subsequent attached-wrapper and registered accessor method changes over
 356 analysis-error lines. The previous `GetAttachedAccessor` method-enumeration `IL2075` was absent, but its provider
 reflection-type `IL2072` errors remain. These overlays also include the wrapper identity change, so this count is not
 an isolated measurement of the method registration change and does not establish end-to-end Native AOT support.
+After generated owner method registrations were added to that snapshot, strict analysis initially reported 359
+errors: the retained methods exposed one text split constructor diagnostic and two text formatting converter
+diagnostics. With registered text split constructors and registered converter lookup also overlaid, the publish again
+reported 356 errors and those three text diagnostics were absent. The publish still failed; no dialog executable was
+produced, and the comparison does not establish Native AOT text editing or folder-dialog support.
 
 On the Fedora integrated source snapshot based on `98e62a882`, with the later schema generator changes overlaid and both
 `RPF.XamlSchemaDynamicCodeFallbackEnabled` and `RPF.XamlSchemaReflectionFallbackEnabled` set to false at publish time,

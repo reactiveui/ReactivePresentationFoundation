@@ -28,6 +28,21 @@ public sealed class RuntimeRegistrationTests
         await Assert.That(InitializationCounts.Get("Attached")).IsEqualTo(1);
     }
 
+    /// <summary>Generated method metadata is available without eagerly initializing an attached owner.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task GeneratedOwnerMethodsRemainLazy()
+    {
+        const string OwnerCounterName = "Methods";
+        await Assert.That(InitializationCounts.Get(OwnerCounterName)).IsEqualTo(0);
+        var methods = RuntimeTypeRegistry.GetDeclaredPublicStaticMethods(typeof(MethodOwner));
+        var getter = Array.Find(methods, static method => method.Name == nameof(MethodOwner.GetValue));
+        await Assert.That(getter).IsNotNull();
+        await Assert.That(InitializationCounts.Get(OwnerCounterName)).IsEqualTo(0);
+        await Assert.That((bool)getter!.Invoke(null, [new System.Windows.DependencyObject()])!).IsTrue();
+        await Assert.That(InitializationCounts.Get(OwnerCounterName)).IsEqualTo(1);
+    }
+
     /// <summary>Concurrent lookups retain CLR once-only initialization.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]

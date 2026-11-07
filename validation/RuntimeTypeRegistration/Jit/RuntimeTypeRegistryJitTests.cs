@@ -7,10 +7,30 @@ using System.ComponentModel;
 namespace RPF.RuntimeRegistration.Jit.Tests;
 
 /// <summary>Checks that an ordinary untrimmed application keeps dynamic TypeDescriptor and CLR discovery.</summary>
+[NotInParallel]
 public sealed class RuntimeTypeRegistryJitTests
 {
     /// <summary>Records actual constructor execution without observing the owner's static members.</summary>
     private static readonly ConcurrentDictionary<Type, bool> Initialized = new();
+
+    /// <summary>Generated owner method metadata remains available when reflection is disabled after startup.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task GeneratedOwnerMethodsSurviveLateSwitch()
+    {
+        const string SwitchName = "RPF.ReflectionFallbackEnabled";
+        var hadSwitch = AppContext.TryGetSwitch(SwitchName, out var previous);
+        AppContext.SetSwitch(SwitchName, false);
+        try
+        {
+            var methods = RuntimeTypeRegistry.GetDeclaredPublicStaticMethods(typeof(LateSwitchOwner));
+            await Assert.That(Array.Exists(methods, static method => method.Name == nameof(LateSwitchOwner.GetValue))).IsTrue();
+        }
+        finally
+        {
+            AppContext.SetSwitch(SwitchName, hadSwitch ? previous : System.Runtime.CompilerServices.RuntimeFeature.IsDynamicCodeSupported);
+        }
+    }
 
     /// <summary>A provider added after startup remains authoritative for an unregistered application type.</summary>
     /// <returns>The asynchronous assertions.</returns>
