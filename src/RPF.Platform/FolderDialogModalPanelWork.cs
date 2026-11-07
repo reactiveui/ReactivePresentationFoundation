@@ -10,19 +10,45 @@ namespace RPF.Platform;
 /// <param name="updateAccessory">Delivers a pending accessory update.</param>
 /// <param name="ownerClosed">Signals that the dialog should stop.</param>
 /// <param name="isStopping">Signals dispatcher shutdown.</param>
-internal sealed class FolderDialogModalPanelWork(Action checkFailure, Action pumpDispatcher, Action updateAccessory, CancellationToken ownerClosed, Func<bool>? isStopping = null)
+/// <param name="pumpNative">Optionally runs a bounded amount of native event work.</param>
+internal sealed class FolderDialogModalPanelWork(
+    Action checkFailure,
+    Action pumpDispatcher,
+    Action updateAccessory,
+    CancellationToken ownerClosed,
+    Func<bool>? isStopping = null,
+    Action? pumpNative = null)
 {
     /// <summary>Runs a single modal-panel work slice.</summary>
     internal void Run()
     {
         checkFailure();
-        pumpDispatcher();
-        checkFailure();
-        if (ownerClosed.IsCancellationRequested || isStopping?.Invoke() == true)
+        if (ShouldStop())
         {
             return;
         }
 
+        pumpDispatcher();
+        checkFailure();
+        if (ShouldStop())
+        {
+            return;
+        }
+
+        if (pumpNative is not null)
+        {
+            pumpNative();
+            checkFailure();
+            if (ShouldStop())
+            {
+                return;
+            }
+        }
+
         updateAccessory();
     }
+
+    /// <summary>Checks whether the panel must stop before the next work slice.</summary>
+    /// <returns>Whether the owner, sheet, or dispatcher has stopped.</returns>
+    private bool ShouldStop() => ownerClosed.IsCancellationRequested || isStopping?.Invoke() == true;
 }
