@@ -178,6 +178,30 @@ public static class Fonts
         return (new(baseUri, source), face);
     }
 
+    /// <summary>Resolves the localized names of a supported single-face physical family.</summary>
+    /// <param name="source">The family source.</param>
+    /// <param name="baseUri">The optional base URI.</param>
+    /// <returns>The localized family names.</returns>
+    [SuppressMessage("Ordering", "SST1202", Justification = "The helper remains alongside the standalone font resolver it uses.")]
+    [SuppressMessage("Performance", "PSH1100", Justification = "The supported font name set is bounded and already materialized.")]
+    [SuppressMessage("Style", "RCS1146", Justification = "The explicit checks document both missing names and an unmatched family.")]
+    internal static IDictionary<CultureInfo, string> ResolvePhysicalFamilyNames(string source, Uri baseUri)
+    {
+        if (!FontFamilyIdentity.TryGetSingleLocation(source, baseUri, out var location, out var familyName))
+        {
+            throw new NotSupportedException("Only single explicit font locations are currently supported.");
+        }
+
+        var (_, face) = ReadStandaloneFamily(location!, null, location!.AbsoluteUri);
+        var names = face?.FamilyNames;
+        if (names is null || !names.Values.Any(name => string.Equals(name, familyName, StringComparison.OrdinalIgnoreCase)))
+        {
+            throw new NotSupportedException("The requested font family could not be resolved.");
+        }
+
+        return names;
+    }
+
     /// <summary>Resolves a supported file or application package font part.</summary>
     /// <param name="fontLocation">The resolved font location.</param>
     /// <returns>The font face URI, or null when there is no font source.</returns>

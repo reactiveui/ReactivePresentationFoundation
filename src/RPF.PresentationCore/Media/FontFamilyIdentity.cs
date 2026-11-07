@@ -44,6 +44,27 @@ internal static class FontFamilyIdentity
         return leftReferences.AsSpan().SequenceEqual(rightReferences);
     }
 
+    /// <summary>Gets a single explicit font location and canonical family name, when available.</summary>
+    /// <param name="source">The family source.</param>
+    /// <param name="baseUri">The optional base URI.</param>
+    /// <param name="location">The explicit font location.</param>
+    /// <param name="familyName">The canonical family name.</param>
+    /// <returns>Whether one explicit location was found.</returns>
+    internal static bool TryGetSingleLocation(string source, Uri? baseUri, out Uri? location, out string? familyName)
+    {
+        var references = Canonicalize(source, baseUri);
+        if (references.Length == 1 && references[0].Location is { } resolved && references[0].FamilyName.Length != 0)
+        {
+            location = resolved;
+            familyName = references[0].FamilyName;
+            return true;
+        }
+
+        location = null;
+        familyName = null;
+        return false;
+    }
+
     /// <summary>Computes the WPF font-family identifier hash.</summary>
     /// <param name="source">The source string.</param>
     /// <param name="baseUri">The base URI.</param>

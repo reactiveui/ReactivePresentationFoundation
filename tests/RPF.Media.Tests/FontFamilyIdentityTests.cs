@@ -25,6 +25,20 @@ public sealed class FontFamilyIdentityTests
     /// <summary>A second named family used in the map tests.</summary>
     private const string TahomaName = "Tahoma";
 
+    /// <summary>Anonymous families retain an editable language-name dictionary.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task AnonymousFamilyNamesAreMutable()
+    {
+        var family = new FontFamily();
+        var names = family.FamilyNames;
+        var language = XmlLanguage.GetLanguage("en-US");
+        await Assert.That(names.IsReadOnly).IsFalse();
+        await Assert.That(ReferenceEquals(names, family.FamilyNames)).IsTrue();
+        names.Add(language, ArialName);
+        await Assert.That(family.FamilyNames[language]).IsEqualTo(ArialName);
+    }
+
     /// <summary>Anonymous family maps are mutable, while named family maps are read-only.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]

@@ -4,6 +4,7 @@
 
 using System.ComponentModel;
 using System.IO.Packaging;
+using System.Windows.Markup;
 using System.Windows.Media;
 using RPF.FontOracle;
 
@@ -35,6 +36,7 @@ public sealed class FontsAotTests
     /// <summary>Enumerates and records a controlled standalone font.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "SST1523", Justification = "The fixture checks related operations on the same temporary font.")]
     public async Task EnumeratesAndRecordsStandaloneFont()
     {
         var directory = Path.Combine(Path.GetTempPath(), $"rpf-aot-font-{Guid.NewGuid():N}");
@@ -49,6 +51,10 @@ public sealed class FontsAotTests
             var typefaces = Fonts.GetTypefaces(uri.AbsoluteUri);
             await Assert.That(families.Count).IsEqualTo(1);
             await Assert.That(typefaces.Count).IsEqualTo(1);
+            using var familyEnumerator = families.GetEnumerator();
+            await Assert.That(familyEnumerator.MoveNext()).IsTrue();
+            var language = XmlLanguage.GetLanguage("en-US");
+            await Assert.That(familyEnumerator.Current.FamilyNames[language]).IsEqualTo("Aot Family");
             await Assert.That(Fonts.GetFontFamilies(uri).Count).IsEqualTo(1);
             await Assert.That(Fonts.GetTypefaces(uri).Count).IsEqualTo(1);
             var face = new GlyphTypeface(uri);
@@ -70,6 +76,8 @@ public sealed class FontsAotTests
             await Assert.That(first.GetHashCode()).IsEqualTo(second.GetHashCode());
             var anonymous = new FontFamily();
             await Assert.That(anonymous.Source).IsNull();
+            anonymous.FamilyNames.Add(language, "Anonymous");
+            await Assert.That(anonymous.FamilyNames[language]).IsEqualTo("Anonymous");
             await Assert.That(anonymous.Equals(new FontFamily())).IsFalse();
             await Assert.That(new FontFamily(string.Empty).Equals(anonymous)).IsTrue();
             anonymous.FamilyMaps.Add(new FontFamilyMap { Target = "Arial" });
@@ -116,7 +124,11 @@ public sealed class FontsAotTests
             }
 
             var baseUri = PackUriHelper.Create(packageUri, new("/document.xaml", UriKind.Relative));
-            await Assert.That(Fonts.GetFontFamilies(baseUri, "fonts/fixture.ttf").Count).IsEqualTo(1);
+            var families = Fonts.GetFontFamilies(baseUri, "fonts/fixture.ttf");
+            await Assert.That(families.Count).IsEqualTo(1);
+            using var familyEnumerator = families.GetEnumerator();
+            await Assert.That(familyEnumerator.MoveNext()).IsTrue();
+            await Assert.That(familyEnumerator.Current.FamilyNames[XmlLanguage.GetLanguage("en-US")]).IsEqualTo("Package Family");
             await Assert.That(Fonts.GetTypefaces(baseUri, "fonts/fixture.ttf").Count).IsEqualTo(1);
             await Assert.That(Fonts.GetFontFamilies(baseUri, "fonts/ignored.txt").Count).IsEqualTo(0);
             await Assert.That(Fonts.GetTypefaces(baseUri, "fonts/ignored.txt").Count).IsEqualTo(0);
