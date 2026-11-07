@@ -45,4 +45,19 @@ public sealed class GlyphTypefaceVersionUnsupportedTests
 
         await Assert.That(face.Version).IsEqualTo(ExpectedVersion);
     }
+
+    /// <summary>Host-dependent language identifiers do not silently acquire an unrelated locale key.</summary>
+    /// <param name="language">The user-dependent language identifier.</param>
+    /// <returns>The asynchronous assertion.</returns>
+    [Test]
+    [Arguments(0x0000)]
+    [Arguments(0x1000)]
+    [Arguments(0x1400)]
+    public async Task UserDependentVersionStringLocalesReportUnsupportedSelection(int language)
+    {
+        var bytes = ControlledTrueTypeFont.CreateVersion(0x00010000, [new(VersionText, Language: language)]);
+        var face = new GlyphTypeface(new GlyphTypefaceContractTests.FontFixture(bytes).Uri);
+
+        await Assert.That(() => face.VersionStrings).ThrowsExactly<NotSupportedException>();
+    }
 }

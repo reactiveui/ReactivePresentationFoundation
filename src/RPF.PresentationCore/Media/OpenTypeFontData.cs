@@ -137,6 +137,10 @@ internal sealed class OpenTypeFontData
     /// <returns>The immutable raw name-table snapshot.</returns>
     internal OpenTypeFontNames ReadNames(int maximumDecodedCharacters) => OpenTypeFontNames.Parse(_bytes, maximumDecodedCharacters);
 
+    /// <summary>Reads a new localized version-name dictionary from the retained font.</summary>
+    /// <returns>A fresh WPF-style dictionary view.</returns>
+    internal GlyphTypefaceLocalizedStrings ReadVersionStrings() => new(OpenTypeFontVersionStrings.Parse(_bytes));
+
     /// <summary>Inspects existing default-instance vertical metrics without synthesizing missing data.</summary>
     /// <returns>The immutable raw vertical metrics, or null when both vertical tables are absent.</returns>
     internal OpenTypeVerticalMetrics? ReadVerticalMetrics() => OpenTypeVerticalMetrics.Parse(_bytes);

@@ -1,0 +1,239 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+using System.Buffers.Binary;
+using System.Runtime.InteropServices;
+using System.Text;
+
+namespace System.Windows.Media;
+
+/// <summary>Reads the localized version strings in DirectWrite locale order.</summary>
+internal static class OpenTypeFontVersionStrings
+{
+    /// <summary>The SFNT name table tag.</summary>
+    private const uint NameTag = 0x6E616D65;
+
+    /// <summary>The common name table header size.</summary>
+    private const int HeaderLength = 6;
+
+    /// <summary>The name record byte length.</summary>
+    private const int RecordLength = 12;
+
+    /// <summary>The name record count field offset.</summary>
+    private const int CountOffset = 2;
+
+    /// <summary>The string-storage start field offset.</summary>
+    private const int StorageOffset = 4;
+
+    /// <summary>The encoding field offset within a name record.</summary>
+    private const int EncodingOffset = 2;
+
+    /// <summary>The language field offset within a name record.</summary>
+    private const int LanguageOffset = 4;
+
+    /// <summary>The name identifier field offset within a name record.</summary>
+    private const int NameIdOffset = 6;
+
+    /// <summary>The byte-length field offset within a name record.</summary>
+    private const int StringLengthOffset = 8;
+
+    /// <summary>The storage-relative string offset field within a name record.</summary>
+    private const int StringOffsetOffset = 10;
+
+    /// <summary>The version string name identifier.</summary>
+    private const int VersionNameId = 5;
+
+    /// <summary>The Macintosh platform identifier.</summary>
+    private const int MacintoshPlatform = 1;
+
+    /// <summary>The Windows platform identifier.</summary>
+    private const int WindowsPlatform = 3;
+
+    /// <summary>The highest supported legacy Windows encoding identifier.</summary>
+    private const int WindowsLastLegacyEncoding = 5;
+
+    /// <summary>The Windows full-repertoire encoding identifier.</summary>
+    private const int WindowsFullEncoding = 10;
+
+    /// <summary>The Windows language identifier ignored by DirectWrite.</summary>
+    private const int InvariantWindowsLanguage = 0x007F;
+
+    /// <summary>The locale DirectWrite assigns to Macintosh English.</summary>
+    private const string MacintoshEnglishLocale = "en-us";
+
+    /// <summary>The Macintosh Roman code page.</summary>
+    private const int MacintoshRomanCodePage = 10_000;
+
+    /// <summary>Reads the font's localized version text in ordinal locale order.</summary>
+    /// <param name="data">The complete standalone SFNT font.</param>
+    /// <returns>The version strings with their locale names, or an empty array when none are present.</returns>
+    /// <exception cref="InvalidDataException">The SFNT directory or name record array is malformed.</exception>
+    /// <exception cref="NotSupportedException">The font container is unsupported or a locale depends on host settings.</exception>
+    internal static (string LocaleName, string Text)[] Parse(ReadOnlySpan<byte> data)
+    {
+        var tables = OpenTypeFontMetrics.ReadDirectory(data);
+        return tables.ContainsKey(NameTag)
+            ? ReadNames(OpenTypeFontMetrics.GetTable(data, tables, NameTag, HeaderLength))
+            : [];
+    }
+
+    /// <summary>Reads version name records in physical order and emits them in locale order.</summary>
+    /// <param name="table">The complete name table.</param>
+    /// <returns>The localized version strings.</returns>
+    private static (string LocaleName, string Text)[] ReadNames(ReadOnlySpan<byte> table)
+    {
+        var recordsEnd = HeaderLength + (RecordLength * ReadWord(table, CountOffset));
+        if (recordsEnd > table.Length)
+        {
+            throw new InvalidDataException("The OpenType name record array is truncated.");
+        }
+
+        var storage = ReadWord(table, StorageOffset);
+        var names = new SortedDictionary<string, string>(StringComparer.Ordinal);
+        string? macintoshName = null;
+        for (var offset = HeaderLength; offset < recordsEnd; offset += RecordLength)
+        {
+            var record = table.Slice(offset, RecordLength);
+            if (ReadWord(record, NameIdOffset) != VersionNameId || !TryReadName(table, record, storage, out var bytes))
+            {
+                continue;
+            }
+
+            macintoshName = CollectVersionName(names, record, bytes, macintoshName);
+        }
+
+        // The first Macintosh English record is a fallback for Windows English (United States).
+        if (macintoshName is not null)
+        {
+            _ = names.TryAdd(MacintoshEnglishLocale, macintoshName);
+        }
+
+        var result = new (string LocaleName, string Text)[names.Count];
+        var index = 0;
+        foreach (var (locale, name) in names)
+        {
+            result[index] = (locale, name);
+            index++;
+        }
+
+        return result;
+    }
+
+    /// <summary>Collects a supported version name and preserves the first Macintosh English fallback.</summary>
+    /// <param name="names">The names already collected in physical record order.</param>
+    /// <param name="record">The complete name record.</param>
+    /// <param name="bytes">The encoded name.</param>
+    /// <param name="macintoshName">The previously collected Macintosh English name.</param>
+    /// <returns>The first Macintosh English name, if found.</returns>
+    private static string? CollectVersionName(
+        SortedDictionary<string, string> names,
+        ReadOnlySpan<byte> record,
+        ReadOnlySpan<byte> bytes,
+        string? macintoshName)
+    {
+        var platform = ReadWord(record, 0);
+        var encoding = ReadWord(record, EncodingOffset);
+        var language = ReadWord(record, LanguageOffset);
+        if (platform == WindowsPlatform && encoding is <= WindowsLastLegacyEncoding or WindowsFullEncoding && language != InvariantWindowsLanguage)
+        {
+            AddWindowsName(names, language, bytes);
+            return macintoshName;
+        }
+
+        return platform == MacintoshPlatform && encoding == 0 && language == 0
+            ? macintoshName ?? DecodeMacintoshName(bytes)
+            : macintoshName;
+    }
+
+    /// <summary>Adds the first supported Windows record for each of its locale names.</summary>
+    /// <param name="names">The names already collected in physical record order.</param>
+    /// <param name="language">The Windows language identifier.</param>
+    /// <param name="bytes">The encoded name.</param>
+    private static void AddWindowsName(SortedDictionary<string, string> names, ushort language, ReadOnlySpan<byte> bytes)
+    {
+        if (!OpenTypeWindowsLocaleNames.TryGetName(language, out var locale))
+        {
+            throw new NotSupportedException("The OpenType font contains a version string whose locale depends on host settings.");
+        }
+
+        var alias = OpenTypeWindowsLocaleAliases.GetAlias(language);
+        if (alias is not null && names.ContainsKey(alias))
+        {
+            alias = null;
+        }
+
+        var addLocale = !names.ContainsKey(locale);
+        if (!addLocale && alias is null)
+        {
+            return;
+        }
+
+        var text = DecodeWindowsName(bytes);
+        if (addLocale)
+        {
+            names.Add(locale, text);
+        }
+
+        if (alias is null)
+        {
+            return;
+        }
+
+        _ = names.TryAdd(alias, text);
+    }
+
+    /// <summary>Reads a string whose declared byte range stays within the name table.</summary>
+    /// <param name="table">The complete name table.</param>
+    /// <param name="record">The complete name record.</param>
+    /// <param name="storage">The start of string storage.</param>
+    /// <param name="bytes">The string bytes when its range is valid.</param>
+    /// <returns>Whether the string range is valid.</returns>
+    private static bool TryReadName(ReadOnlySpan<byte> table, scoped ReadOnlySpan<byte> record, int storage, out ReadOnlySpan<byte> bytes)
+    {
+        var start = storage + ReadWord(record, StringOffsetOffset);
+        var length = ReadWord(record, StringLengthOffset);
+        if (start > table.Length || length > table.Length - start)
+        {
+            bytes = default;
+            return false;
+        }
+
+        bytes = table.Slice(start, length);
+        return true;
+    }
+
+    /// <summary>Decodes complete UTF-16 code units up to the first NUL.</summary>
+    /// <param name="bytes">The encoded Windows name.</param>
+    /// <returns>The visible text, preserving unpaired surrogates.</returns>
+    private static string DecodeWindowsName(ReadOnlySpan<byte> bytes)
+    {
+        var codeUnits = MemoryMarshal.Cast<byte, ushort>(bytes);
+        var terminator = codeUnits.IndexOf((ushort)0);
+        var length = terminator < 0 ? codeUnits.Length : terminator;
+
+        // DirectWrite preserves the UTF-16 code units, including any unpaired surrogates.
+        return string.Create(length, bytes, static (text, source) =>
+        {
+            for (var index = 0; index < text.Length; index++)
+            {
+                text[index] = (char)ReadWord(source, index * sizeof(ushort));
+            }
+        });
+    }
+
+    /// <summary>Decodes a Macintosh Roman name up to its first NUL.</summary>
+    /// <param name="bytes">The encoded Macintosh name.</param>
+    /// <returns>The visible text.</returns>
+    private static string DecodeMacintoshName(ReadOnlySpan<byte> bytes)
+    {
+        var terminator = bytes.IndexOf((byte)0);
+        return CodePagesEncodingProvider.Instance.GetEncoding(MacintoshRomanCodePage)!
+            .GetString(terminator < 0 ? bytes : bytes[..terminator]);
+    }
+
+    /// <summary>Reads an unsigned word from validated name table metadata.</summary>
+    /// <param name="data">The complete metadata structure.</param>
+    /// <param name="offset">The byte offset of the word.</param>
+    /// <returns>The decoded word.</returns>
+    private static ushort ReadWord(ReadOnlySpan<byte> data, int offset) => BinaryPrimitives.ReadUInt16BigEndian(data[offset..]);
+}

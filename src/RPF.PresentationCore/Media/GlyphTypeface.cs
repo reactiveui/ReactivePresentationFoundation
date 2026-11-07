@@ -114,6 +114,10 @@ public class GlyphTypeface : ISupportInitialize
     /// <exception cref="NotSupportedException">A user-dependent locale prevents selection among distinct version strings.</exception>
     public double Version => Font.Version;
 
+    /// <summary>Gets the localized version strings in the font.</summary>
+    /// <exception cref="NotSupportedException">A version string's locale depends on host settings.</exception>
+    public IDictionary<CultureInfo, string> VersionStrings => Font.ReadVersionStrings();
+
     /// <summary>Gets the character cell height in em units.</summary>
     public double Height => (double)(Font.LineMetrics.Ascent + Font.LineMetrics.Descent) / Font.Metrics.UnitsPerEm;
 
