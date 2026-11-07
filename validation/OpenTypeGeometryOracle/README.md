@@ -33,8 +33,9 @@ equivalent for identity matrices; integer rounding flags do not change placement
 Present zero-contour components clear the result with XY offsets and ordinary real-point
 attachments; the graph and expansion limits are still validated. Singleton component
 contours retain their attachment points and emit no figures. Composites containing them
-require sufficient declared point, contour and depth limits; declared simple points,
-composite points and component elements above 32767 are conservatively unsupported.
+require sufficient declared point, contour and depth limits; declarations above
+65526 simple or composite points or 65531 component elements are unsupported.
+Actual flattened outlines above 32767 points remain conservatively unsupported.
 Absent glyph records, fractional matrices, nonidentity matrices with the
 scaled-offset flag, metric inheritance, conflicting flags and nonordinary
 attachments fail explicitly. The nonidentity scaled flag remains rejected even on

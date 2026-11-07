@@ -17,8 +17,9 @@ namespace System.Windows.Media;
 /// other components use ordinary real-point attachments. Singleton contours retain
 /// their attachment points and emit no figures. Composites containing these contours
 /// must declare sufficient point, contour and depth limits. Declared simple point,
-/// composite point and direct component limits must fit within the nonnegative
-/// signed-word range. Components with no glyph record, inherited metrics, phantom
+/// composite point limits up to 65526 and direct component limits up to 65531 are
+/// empirically verified; the actual flattened root point count remains limited to
+/// 32767. Components with no glyph record, inherited metrics, phantom
 /// points, fractional transforms and scaled offsets with nonidentity matrices are
 /// rejected. Every product, transformed point and translated point must remain in
 /// the selected signed-word domain.

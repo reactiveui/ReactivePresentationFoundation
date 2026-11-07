@@ -33,21 +33,58 @@ public sealed partial class GlyphGeometryTests
         await Assert.That(() => OpenTypeGlyphGeometry.Read(zeroProfile, 0x03, UnitsPerEm, Limits, Expansion)).Throws<NotSupportedException>();
     }
 
-    /// <summary>Rejects profile declarations above the verified range for these word fields.</summary>
+    /// <summary>Accepts the greatest native-supported declaration and rejects the next value.</summary>
     /// <param name="offset">The byte offset of the maximum-profile word.</param>
+    /// <param name="maximum">The greatest declaration that preserves the native figures.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    [Arguments(6)]
-    [Arguments(10)]
-    [Arguments(28)]
-    public async Task SingletonContourEnforcesUpperProfileBoundary(int offset)
+    [Arguments(6, 65_526)]
+    [Arguments(10, 65_526)]
+    [Arguments(28, 65_531)]
+    public async Task SingletonContourEnforcesUpperProfileBoundary(int offset, int maximum)
     {
         var fixture = SingletonProfileFixture();
-        var accepted = CreateComposite(fixture with { MaxpOverride = (offset, short.MaxValue) });
-        var rejected = CreateComposite(fixture with { MaxpOverride = (offset, short.MaxValue + 1) });
+        var accepted = CreateComposite(fixture with { MaxpOverride = (offset, maximum) });
+        var rejected = CreateComposite(fixture with { MaxpOverride = (offset, maximum + 1) });
 
         await AssertSingletonProfileOutline(accepted, 0x03);
         await Assert.That(() => OpenTypeGlyphGeometry.Read(rejected, 0x03, UnitsPerEm, Limits, Expansion)).Throws<NotSupportedException>();
+    }
+
+    /// <summary>Applies the root point limit even when the larger count fits the declared profile and resource budgets.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task SingletonContourEnforcesExpandedRootPointBoundary()
+    {
+        const int componentCount = 8_192;
+        const int expandedPoints = short.MaxValue + 1;
+        const ushort rootGlyph = 3;
+        const ushort replacementGlyph = 2;
+        const int storedLeafPoints = 7;
+        const int singletonGlyphContours = 2;
+        const int storedLeafContours = 3;
+        var fixture = SingletonProfileFixture();
+        var components = new CompositeComponent[componentCount];
+        Array.Fill(components, new(0x03, 1, 0, 0, []));
+        var glyphs = new Dictionary<int, CompositeGlyph> { [rootGlyph] = fixture.Glyphs[rootGlyph] with { Components = components } };
+        fixture = fixture with { Glyphs = glyphs };
+
+        // Glyph one has four points, including a singleton. Glyph two has three points and one visible contour.
+        var rejected = CreateComposite(fixture);
+        components[^1] = new(0x03, replacementGlyph, 0, 0, []);
+        var accepted = CreateComposite(fixture);
+        var raw = Limits with { MaximumComponents = componentCount };
+        var expanded = Expansion with
+        {
+            MaximumStoredPoints = expandedPoints + storedLeafPoints,
+            MaximumStoredContours = (componentCount * singletonGlyphContours) + storedLeafContours,
+            MaximumSegments = expandedPoints,
+            MaximumComponentOperations = componentCount,
+        };
+
+        var geometry = OpenTypeGlyphGeometry.Read(accepted, rootGlyph, UnitsPerEm, raw, expanded);
+        await Assert.That(PathGeometry.CreateFromGeometry(geometry).Figures.Count).IsEqualTo(componentCount);
+        await Assert.That(() => OpenTypeGlyphGeometry.Read(rejected, rootGlyph, UnitsPerEm, raw, expanded)).Throws<NotSupportedException>();
     }
 
     /// <summary>Allows low declarations of the number of immediate components, as observed in the native outline path.</summary>

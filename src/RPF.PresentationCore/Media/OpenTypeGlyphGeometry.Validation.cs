@@ -18,8 +18,11 @@ internal static partial class OpenTypeGlyphGeometry
     /// <summary>The exact raw F2DOT14 integer-coefficient step.</summary>
     private const int IntegerCoefficientStep = 0x4000;
 
-    /// <summary>The conservative upper bound for declared point and direct component counts in the verified singleton subset.</summary>
-    private const int MaximumSupportedSingletonProfileCount = short.MaxValue;
+    /// <summary>The highest point declaration verified against native WPF for singleton composites.</summary>
+    private const int MaximumSupportedSingletonPointDeclaration = 65_526;
+
+    /// <summary>The highest direct component declaration verified against native WPF for singleton composites.</summary>
+    private const int MaximumSupportedSingletonComponentDeclaration = 65_531;
 
     /// <summary>The exact raw F2DOT14 identity matrix.</summary>
     private static readonly OpenTypeGlyphGraph.ComponentTransform IdentityTransform = new(0x4000, 0, 0, 0x4000);
@@ -84,7 +87,7 @@ internal static partial class OpenTypeGlyphGeometry
             return;
         }
 
-        var pointCount = 0;
+        long pointCount = 0;
         var hasSingletonContour = false;
         foreach (var contour in outline.Contours)
         {
@@ -98,11 +101,11 @@ internal static partial class OpenTypeGlyphGeometry
         }
 
         var profile = graph.Profile;
-        if (profile.MaxPoints > MaximumSupportedSingletonProfileCount ||
-            profile.MaxCompositePoints > MaximumSupportedSingletonProfileCount ||
-            profile.MaxComponentElements > MaximumSupportedSingletonProfileCount)
+        ValidateSingletonCompositeDeclarationBounds(profile);
+
+        if (pointCount > short.MaxValue)
         {
-            throw new NotSupportedException("The TrueType maximum profile exceeds the supported point or direct component declaration for a singleton composite outline.");
+            throw new NotSupportedException("The composite outline containing a singleton contour exceeds the supported root point count.");
         }
 
         if (graph.RootComponentDepth > profile.MaxComponentDepth ||
@@ -113,6 +116,21 @@ internal static partial class OpenTypeGlyphGeometry
         }
 
         ValidateSingletonCompositeLeaves(graph, profile);
+    }
+
+    /// <summary>Checks the independently verified maximum declarations for singleton composites.</summary>
+    /// <param name="profile">The declared TrueType maximum profile.</param>
+    private static void ValidateSingletonCompositeDeclarationBounds(OpenTypeGlyphGraph.MaximumProfile profile)
+    {
+        // These independent declaration bounds are empirical: larger values can clear the native outline.
+        if (profile.MaxPoints <= MaximumSupportedSingletonPointDeclaration &&
+            profile.MaxCompositePoints <= MaximumSupportedSingletonPointDeclaration &&
+            profile.MaxComponentElements <= MaximumSupportedSingletonComponentDeclaration)
+        {
+            return;
+        }
+
+        throw new NotSupportedException("The TrueType maximum profile exceeds the supported point or direct component declaration for a singleton composite outline.");
     }
 
     /// <summary>Checks the declared simple-glyph limits for each leaf in a singleton composite.</summary>

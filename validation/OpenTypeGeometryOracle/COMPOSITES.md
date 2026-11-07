@@ -59,9 +59,9 @@ Production support is deliberately restricted:
   remain unsupported in composites. Singleton contours retain their real points
   for attachments and emit no figures. Composite graphs containing singleton
   contours must declare sufficient simple and composite point and contour limits
-  and component depth. Declared simple points, composite points and component
-  elements above 32767 are conservatively rejected; this is an adapter limit,
-  not the observed native cutoff.
+  and component depth. Declarations above 65526 simple or composite points,
+  or 65531 component elements, are outside the verified subset. Actual flattened
+  outlines above 32767 points remain conservatively unsupported.
 - Raw and every cached/placed intermediate point must remain in -32768..32767 on
   both axes. The final horizontally corrected root points must remain in that range.
 
