@@ -7,7 +7,7 @@ namespace System.Windows.Media;
 
 /// <summary>Reads default-instance horizontal metrics from standalone SFNT fonts.</summary>
 /// <remarks>
-/// Supports Unicode and symbol-only TrueType cmap formats 4 and 12, and Unicode format 13 with supported encoding records.
+/// Supports Unicode and TrueType symbol cmap formats 4 and 12, and Unicode format 13 with supported encoding records.
 /// Collections, compressed fonts, shaping, outlines and variable-instance adjustments are outside this reader's contract.
 /// The input is not retained. All offsets are checked, and lookups return only valid glyph IDs.
 /// </remarks>
@@ -188,7 +188,7 @@ internal sealed partial class OpenTypeFontMetrics
         return _bearings[glyphId];
     }
 
-    /// <summary>Selects the first map of a symbol-only TrueType font or the highest-ranked Unicode map.</summary>
+    /// <summary>Selects a supported symbol or Unicode character map.</summary>
     /// <param name="cmap">The complete cmap table.</param>
     /// <param name="isTrueType">Whether the standalone font has a TrueType signature.</param>
     /// <param name="symbolMap">Whether the selected map uses Windows symbol aliases.</param>
@@ -199,18 +199,56 @@ internal sealed partial class OpenTypeFontMetrics
         var count = U16(cmap, WordSize);
         var recordsEnd = CmapHeaderSize + (EncodingRecordSize * count);
         Require(recordsEnd <= cmap.Length);
+        var directory = ScanCharacterMapDirectory(cmap, recordsEnd);
+        symbolMap = isTrueType && directory.SymbolOnly;
+
+        if (isTrueType && directory.HasSymbol && FindPreferredMixedMap(cmap, recordsEnd) is { } mixedMap)
+        {
+            symbolMap = mixedMap.Rank == MixedMapRank.Symbol;
+            var selected = mixedMap.Format == ConstantMapFormat
+                ? GetConstantMapSpan(cmap, recordsEnd, mixedMap.Offset)
+                : cmap[mixedMap.Offset..];
+            return ValidateSelectedCharacterMap(selected, symbolMap);
+        }
+
+        if (directory.HasConstant && FindPreferredConstantMap(cmap, recordsEnd) is int constantOffset)
+        {
+            return ValidateSelectedCharacterMap(GetConstantMapSpan(cmap, recordsEnd, constantOffset), symbolMap);
+        }
+
+        var selectedOffset = directory.UnicodeOffset;
+        if (symbolMap)
+        {
+            selectedOffset = (int)U32(cmap, CmapHeaderSize + DWordSize);
+        }
+        else if (selectedOffset == 0)
+        {
+            throw new NotSupportedException("A supported Unicode cmap in format 4, 12 or 13 is required.");
+        }
+
+        return ValidateSelectedCharacterMap(cmap[selectedOffset..], symbolMap);
+    }
+
+    /// <summary>Validates the directory and records the candidates for character map selection.</summary>
+    /// <param name="cmap">The complete cmap table.</param>
+    /// <param name="recordsEnd">The end of the encoding-record directory.</param>
+    /// <returns>The legacy Unicode selection and the kinds of records present in the directory.</returns>
+    private static (int UnicodeOffset, bool SymbolOnly, bool HasSymbol, bool HasConstant) ScanCharacterMapDirectory(ReadOnlySpan<byte> cmap, int recordsEnd)
+    {
         var selectedOffset = 0;
         var selectedRank = 0;
         var hasConstantMap = false;
-        symbolMap = isTrueType && count != 0;
-        for (var i = 0; i < count; i++)
+        var hasSymbolRecord = false;
+        var symbolOnly = recordsEnd != CmapHeaderSize;
+        for (var record = CmapHeaderSize; record < recordsEnd; record += EncodingRecordSize)
         {
-            var record = CmapHeaderSize + (EncodingRecordSize * i);
             var platform = U16(cmap, record);
             var encoding = U16(cmap, record + WordSize);
             var offset = U32(cmap, record + DWordSize);
             Require(offset >= recordsEnd && offset <= cmap.Length - WordSize);
-            symbolMap &= platform == WindowsPlatform && encoding == WindowsSymbolEncoding;
+            var isSymbolRecord = (platform, encoding) is (WindowsPlatform, WindowsSymbolEncoding);
+            hasSymbolRecord |= isSymbolRecord;
+            symbolOnly &= isSymbolRecord;
             var format = U16(cmap, (int)offset);
             hasConstantMap |= (platform, encoding, format) is (UnicodePlatform, UnicodeConstantEncoding, ConstantMapFormat);
             var rank = GetMapRank(platform, encoding, format);
@@ -221,21 +259,35 @@ internal sealed partial class OpenTypeFontMetrics
             }
         }
 
-        if (hasConstantMap && FindPreferredConstantMap(cmap, recordsEnd) is int constantOffset)
+        return (selectedOffset, symbolOnly, hasSymbolRecord, hasConstantMap);
+    }
+
+    /// <summary>Finds the first record at the highest rank in a verified symbol directory.</summary>
+    /// <param name="cmap">The complete cmap table with validated record offsets.</param>
+    /// <param name="recordsEnd">The end of the encoding-record directory.</param>
+    /// <returns>The preferred record, or null to keep the existing selection.</returns>
+    private static (int Offset, ushort Format, MixedMapRank Rank)? FindPreferredMixedMap(ReadOnlySpan<byte> cmap, int recordsEnd)
+    {
+        (int Offset, ushort Format, MixedMapRank Rank) preferred = default;
+        for (var record = CmapHeaderSize; record < recordsEnd; record += EncodingRecordSize)
         {
-            return ValidateSelectedCharacterMap(GetConstantMapSpan(cmap, recordsEnd, constantOffset), symbolMap);
+            var platform = U16(cmap, record);
+            var encoding = U16(cmap, record + WordSize);
+            var offset = (int)U32(cmap, record + DWordSize);
+            var format = U16(cmap, offset);
+            var rank = GetMixedMapRank(platform, encoding, format);
+            if (rank == MixedMapRank.Unknown)
+            {
+                return null;
+            }
+
+            if (rank > preferred.Rank)
+            {
+                preferred = (offset, format, rank);
+            }
         }
 
-        if (symbolMap)
-        {
-            selectedOffset = (int)U32(cmap, CmapHeaderSize + DWordSize);
-        }
-        else if (selectedRank == 0)
-        {
-            throw new NotSupportedException("A supported Unicode cmap in format 4, 12 or 13 is required.");
-        }
-
-        return ValidateSelectedCharacterMap(cmap[selectedOffset..], symbolMap);
+        return preferred;
     }
 
     /// <summary>Finds a format-13 map only when it is the first full-repertoire record in a supported directory.</summary>

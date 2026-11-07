@@ -11,12 +11,13 @@ namespace System.Windows.Media;
 /// <summary>Represents a physical font face and its glyph metrics.</summary>
 /// <remarks>
 /// The current implementation supports standalone SFNT fonts and TrueType collection faces with a Unicode cmap in format 4 or 12.
-/// Symbol-only TrueType faces support the same formats.
+/// TrueType faces also support symbol maps in formats 4 and 12, including verified mixed Unicode directories.
 /// Format 13 at Unicode platform 0 encoding 6 is supported alone or alongside format 4 records at
 /// platform 0 encoding 3 or platform 3 encoding 1, and format 12 records at platform 0 encoding 4
-/// or platform 3 encoding 10. Formats 12 and 13 take precedence over format 4, and the first of
-/// their records wins. Format 13 includes direct mappings for surrogate code points.
-/// With other encoding records present, format 13 is ignored and the supported format 4 or 12 selection applies.
+/// or platform 3 encoding 10. In verified mixed TrueType directories these records may also
+/// accompany symbol maps and Unicode platform 0 BMP records in encodings 0 through 3.
+/// Full-repertoire formats 12 and 13 take precedence; ties use the first record.
+/// Format 13 includes direct mappings for surrogate code points. Other mixed directories remain incomplete.
 /// TrueType collection validation covers the header and table ranges for the selected face.
 /// Error behavior for malformed collections is partially verified.
 /// CFF collection faces, style simulations, additional font sources and other WPF members remain incomplete.

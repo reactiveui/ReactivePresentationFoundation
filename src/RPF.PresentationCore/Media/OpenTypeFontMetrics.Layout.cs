@@ -102,6 +102,9 @@ internal sealed partial class OpenTypeFontMetrics
     /// <summary>The Windows symbol encoding identifier.</summary>
     private const int WindowsSymbolEncoding = 0;
 
+    /// <summary>The Windows BMP encoding identifier.</summary>
+    private const int WindowsBmpEncoding = 1;
+
     /// <summary>The start of the private-use range paired with byte values in a symbol map.</summary>
     private const int SymbolAliasStart = 0xF000;
 
@@ -135,6 +138,25 @@ internal sealed partial class OpenTypeFontMetrics
     /// <summary>The maximum number of disjoint groups in the Unicode code space.</summary>
     private const int MaximumCharacterGroups = 0x110000;
 
+    /// <summary>Ranks encoding records in a verified TrueType symbol directory.</summary>
+    private enum MixedMapRank
+    {
+        /// <summary>A record outside the verified directory combinations.</summary>
+        Unknown,
+
+        /// <summary>A Unicode platform BMP record.</summary>
+        UnicodeBmp,
+
+        /// <summary>A Windows symbol record.</summary>
+        Symbol,
+
+        /// <summary>A Windows BMP record.</summary>
+        WindowsBmp,
+
+        /// <summary>A full-repertoire Unicode record.</summary>
+        FullRepertoire,
+    }
+
     /// <summary>Validates the two supported maximum-profile versions.</summary>
     /// <param name="maxp">The table bytes.</param>
     /// <param name="version">The table version.</param>
@@ -148,7 +170,7 @@ internal sealed partial class OpenTypeFontMetrics
     /// <returns>Zero for unsupported records; larger values are preferred.</returns>
     private static int GetMapRank(ushort platform, ushort encoding, ushort format)
     {
-        var unicode = (platform == 0 && encoding <= DWordSize) || (platform == WindowsPlatform && encoding is 1 or WindowsFullEncoding);
+        var unicode = (platform == 0 && encoding <= DWordSize) || (platform == WindowsPlatform && encoding is WindowsBmpEncoding or WindowsFullEncoding);
         return unicode ? format switch { FullMapFormat => WordSize, BmpMapFormat => 1, _ => 0 } : 0;
     }
 
@@ -159,9 +181,24 @@ internal sealed partial class OpenTypeFontMetrics
     /// <returns>Whether the record participates in format-13 selection.</returns>
     private static bool HasKnownConstantMapPrecedence(ushort platform, ushort encoding, ushort format) =>
         (platform, encoding, format) is
-            (UnicodePlatform, UnicodeBmpEncoding, BmpMapFormat) or (WindowsPlatform, 1, BmpMapFormat) or
+            (UnicodePlatform, UnicodeBmpEncoding, BmpMapFormat) or (WindowsPlatform, WindowsBmpEncoding, BmpMapFormat) or
             (UnicodePlatform, UnicodeFullEncoding, FullMapFormat) or (WindowsPlatform, WindowsFullEncoding, FullMapFormat) or
             (UnicodePlatform, UnicodeConstantEncoding, ConstantMapFormat);
+
+    /// <summary>Ranks the encoding records with verified precedence alongside Windows symbol maps.</summary>
+    /// <param name="platform">The platform identifier.</param>
+    /// <param name="encoding">The platform-specific encoding.</param>
+    /// <param name="format">The subtable format.</param>
+    /// <returns>The relative rank of the record in a mixed directory.</returns>
+    private static MixedMapRank GetMixedMapRank(ushort platform, ushort encoding, ushort format) => (platform, encoding, format) switch
+    {
+        (UnicodePlatform, UnicodeFullEncoding, FullMapFormat) or (WindowsPlatform, WindowsFullEncoding, FullMapFormat) or
+            (UnicodePlatform, UnicodeConstantEncoding, ConstantMapFormat) => MixedMapRank.FullRepertoire,
+        (WindowsPlatform, WindowsBmpEncoding, BmpMapFormat) => MixedMapRank.WindowsBmp,
+        (WindowsPlatform, WindowsSymbolEncoding, BmpMapFormat or FullMapFormat) => MixedMapRank.Symbol,
+        (UnicodePlatform, <= UnicodeBmpEncoding, BmpMapFormat) => MixedMapRank.UnicodeBmp,
+        _ => MixedMapRank.Unknown,
+    };
 
     /// <summary>Reads one format-4 mapping, preserving zero and applying modulo deltas.</summary>
     /// <param name="cmap">The selected subtable.</param>
