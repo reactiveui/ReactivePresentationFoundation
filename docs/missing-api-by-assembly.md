@@ -167,7 +167,8 @@ array shapes. Nongeneric array names use a directly manifested array identity or
 construction is disabled; the `Register(Type)` overload accepts a supplied rank-one non-vector identity. Creating such a
 type dynamically is a separate Native AOT limitation. Missing manifests or constructed identities throw in registered-only
 mode, which can differ from WPF's generic constraint errors. When dynamic fallback is disabled at module initialization,
-the runtime registration generator discovers closed generic and array identities directly named by `typeof` in calls to
+the runtime registration generator discovers closed generic and array identities directly named by `typeof`, including
+identity casts to `System.Type`, in calls to
 the framework `XamlSchemaContext.GetXamlType(Type)` overload, including overrides and conditional calls, and in the two
 Type-based `XamlType` constructors and direct base initializers. Indirect types, runtime XAML and lookups before
 initialization still require explicit registration; changing the switch later does not backfill generated entries.
@@ -175,7 +176,9 @@ Namespace manifests remain explicit and must be complete. The ArrayExtension all
 registry is separate. Focused managed Windows
 and Linux tests cover ordered mappings and registered type identities, including forwarded types. A source-project fixture
 also exercises registered lookup under strict Linux Native AOT; runtime-loaded forwarding and runtime switch changes are
-tested only on managed runtimes.
+tested only on managed runtimes. On the same Fedora integrated source snapshot, setting both schema switches to false
+at publish time removed seven schema analysis-error lines from the strict folder-dialog smoke build (359 to 352); the
+publish still failed, and complete namespace manifests and runtime behavior for that application are not established.
 Broader schema and application AOT behavior remain incomplete.
 
 `XamlValueConverter<T>` supports opt-in registered constructor metadata through `XamlValueConverterRegistry`. The separate

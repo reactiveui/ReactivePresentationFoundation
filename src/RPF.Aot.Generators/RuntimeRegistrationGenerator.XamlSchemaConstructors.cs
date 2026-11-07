@@ -35,7 +35,7 @@ public sealed partial class RuntimeRegistrationGenerator
 
         foreach (var argument in arguments.Arguments)
         {
-            if (UnwrapParentheses(argument.Expression) is TypeOfExpressionSyntax)
+            if (UnwrapParentheses(argument.Expression) is TypeOfExpressionSyntax or CastExpressionSyntax)
             {
                 return true;
             }
@@ -72,7 +72,7 @@ public sealed partial class RuntimeRegistrationGenerator
             return null;
         }
 
-        var candidate = FindXamlConverterArgument(syntax.SemanticModel, arguments, constructor, cancellationToken);
+        var candidate = FindXamlConverterArgument(syntax.SemanticModel, arguments, constructor, cancellationToken, allowSchemaIdentityCasts: true);
         return candidate is not null && IsSchemaConstructedType(candidate.Type) ? candidate : null;
     }
 

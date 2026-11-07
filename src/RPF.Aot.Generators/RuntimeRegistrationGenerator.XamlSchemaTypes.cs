@@ -47,7 +47,7 @@ public sealed partial class RuntimeRegistrationGenerator
     private static StaticMemberOwner? FindSchemaTypeCandidate(GeneratorSyntaxContext syntax, System.Threading.CancellationToken cancellationToken)
     {
         var invocation = (InvocationExpressionSyntax)syntax.Node;
-        if (UnwrapParentheses(invocation.ArgumentList.Arguments[0].Expression) is not TypeOfExpressionSyntax typeOf)
+        if (FindSchemaTypeOf(syntax.SemanticModel, invocation.ArgumentList.Arguments[0].Expression, cancellationToken) is not { } typeOf)
         {
             return null;
         }
@@ -65,6 +65,28 @@ public sealed partial class RuntimeRegistrationGenerator
         return type is null || type.TypeKind == TypeKind.Error || !IsSchemaConstructedType(type)
             ? null
             : new(type, typeOf.GetLocation());
+    }
+
+    /// <summary>Unwraps only identity casts to the actual runtime Type around a typeof expression.</summary>
+    /// <param name="model">The consumer semantic model.</param>
+    /// <param name="expression">The candidate argument.</param>
+    /// <param name="cancellationToken">The generator cancellation token.</param>
+    /// <returns>The direct typeof expression, or null for other conversions.</returns>
+    private static TypeOfExpressionSyntax? FindSchemaTypeOf(SemanticModel model, ExpressionSyntax expression, System.Threading.CancellationToken cancellationToken)
+    {
+        var runtimeType = model.Compilation.GetSpecialType(SpecialType.System_Object).ContainingAssembly.GetTypeByMetadataName(SystemTypeName);
+        expression = UnwrapParentheses(expression);
+        while (expression is CastExpressionSyntax cast)
+        {
+            if (runtimeType is null || !SymbolEqualityComparer.Default.Equals(model.GetTypeInfo(cast.Type, cancellationToken).Type, runtimeType))
+            {
+                return null;
+            }
+
+            expression = UnwrapParentheses(cast.Expression);
+        }
+
+        return expression as TypeOfExpressionSyntax;
     }
 
     /// <summary>Finds the schema contract paired with a compatible registration API.</summary>

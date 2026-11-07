@@ -31,6 +31,8 @@ lookups.
 
 The generator can register constructed generic and array types directly named in calls to the framework
 `XamlSchemaContext.GetXamlType(Type)` overload and in the Type-based `XamlType` constructors and direct base initializers.
+It also recognizes parentheses and identity casts to the actual `System.Type`; generator tests cover those expressions,
+while this Native AOT fixture exercises the emitted registration through uncast `typeof` calls.
 It runs the generated registrations only when dynamic fallback is disabled at module initialization; changing the switch
 later does not backfill them. Indirect values, types found only in runtime XAML, and use before initialization still
 require explicit registration. The generator does not create namespace manifests.

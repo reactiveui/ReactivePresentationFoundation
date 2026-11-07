@@ -134,18 +134,27 @@ public sealed partial class RuntimeRegistrationGenerator
     /// <param name="arguments">The source argument list.</param>
     /// <param name="constructor">The bound descriptor constructor.</param>
     /// <param name="cancellationToken">The generator cancellation token.</param>
+    /// <param name="allowSchemaIdentityCasts">Whether to unwrap identity casts to the runtime Type.</param>
     /// <returns>The named converter, if known.</returns>
     private static StaticMemberOwner? FindXamlConverterArgument(
         SemanticModel model,
         ArgumentListSyntax arguments,
         IMethodSymbol constructor,
-        System.Threading.CancellationToken cancellationToken)
+        System.Threading.CancellationToken cancellationToken,
+        bool allowSchemaIdentityCasts = false)
     {
         for (var index = 0; index < arguments.Arguments.Count; index++)
         {
             var argument = arguments.Arguments[index];
-            if ((argument.NameColon?.Name.Identifier.ValueText == constructor.Parameters[0].Name || (index == 0 && argument.NameColon is null)) &&
-                UnwrapParentheses(argument.Expression) is TypeOfExpressionSyntax typeOf)
+            if (argument.NameColon?.Name.Identifier.ValueText != constructor.Parameters[0].Name && (index != 0 || argument.NameColon is not null))
+            {
+                continue;
+            }
+
+            var typeOf = allowSchemaIdentityCasts
+                ? FindSchemaTypeOf(model, argument.Expression, cancellationToken)
+                : UnwrapParentheses(argument.Expression) as TypeOfExpressionSyntax;
+            if (typeOf is not null)
             {
                 var type = model.GetTypeInfo(typeOf.Type, cancellationToken).Type;
                 return type is null || type.TypeKind == TypeKind.Error ? null : new(type, typeOf.GetLocation());

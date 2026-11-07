@@ -42,8 +42,10 @@ public sealed partial class RuntimeRegistrationGeneratorTests
             """
             using System.Collections.Generic;
             using Context = System.Xaml.XamlSchemaContext;
+            using RuntimeType = System.Type;
             public sealed class RpfGeneratedSchemaTypeRegistrations { }
             public sealed class Item { }
+            public sealed class CastOnlyItem { }
             public sealed class ConditionalItem { }
             public class Outer<T> { public sealed class Inner { } }
             public sealed class OverrideContext : Context
@@ -56,6 +58,8 @@ public sealed partial class RuntimeRegistrationGeneratorTests
                 {
                     _ = schema.GetXamlType(typeof(List<Item>));
                     _ = schema.GetXamlType((typeof(List<Item>)));
+                    _ = schema.GetXamlType((System.Type)(System.Type)typeof(List<CastOnlyItem>));
+                    _ = schema.GetXamlType(type: (RuntimeType)typeof(List<CastOnlyItem>));
                     _ = schema.GetXamlType(type: typeof(List<Item>));
                     _ = schema.GetXamlType(typeof(Item[]));
                     _ = schema.GetXamlType(typeof(Item[,]));
@@ -72,6 +76,7 @@ public sealed partial class RuntimeRegistrationGeneratorTests
         await Assert.That(result.Source.Contains("internal static class RpfGeneratedSchemaTypeRegistrations_", StringComparison.Ordinal)).IsTrue();
         await Assert.That(result.Source.Contains("!global::RPF.XamlSchemaTypeRegistry.DynamicCodeFallbackEnabled", StringComparison.Ordinal)).IsTrue();
         await Assert.That(result.Source.Split("XamlSchemaTypeRegistry.Register(typeof(global::System.Collections.Generic.List<global::Item>))").Length).IsEqualTo(expectedSplitCount);
+        await Assert.That(result.Source.Split("XamlSchemaTypeRegistry.Register(typeof(global::System.Collections.Generic.List<global::CastOnlyItem>))").Length).IsEqualTo(expectedSplitCount);
         await Assert.That(result.Source.Split("XamlSchemaTypeRegistry.Register(typeof(global::Item[]))").Length).IsEqualTo(expectedSplitCount);
         await Assert.That(result.Source.Contains("XamlSchemaTypeRegistry.Register(typeof(global::Item[,]))", StringComparison.Ordinal)).IsTrue();
         await Assert.That(result.Source.Contains("XamlSchemaTypeRegistry.Register(typeof(global::System.Collections.Generic.List<global::Item[]>))", StringComparison.Ordinal)).IsTrue();
@@ -109,7 +114,7 @@ public sealed partial class RuntimeRegistrationGeneratorTests
                 {
                     Type value = typeof(List<VariableItem>);
                     _ = schema.GetXamlType(value);
-                    _ = schema.GetXamlType((Type)typeof(List<CastItem>));
+                    _ = schema.GetXamlType((Type)(object)typeof(List<CastItem>));
                     _ = dynamicSchema.GetXamlType(typeof(List<DynamicItem>));
                     _ = new Decoy().GetXamlType(typeof(List<DecoyItem>));
                     _ = schema.GetXamlType(typeof(List<DecoyItem>).Name);
@@ -138,7 +143,7 @@ public sealed partial class RuntimeRegistrationGeneratorTests
                 private sealed class Hidden { }
                 public void Build(XamlSchemaContext schema)
                 {
-                    _ = schema.GetXamlType(typeof(List<Hidden>));
+                    _ = schema.GetXamlType((System.Type)typeof(List<Hidden>));
                     _ = schema.GetXamlType(typeof(T[]));
                     _ = schema.GetXamlType(typeof(List<>));
                 }
