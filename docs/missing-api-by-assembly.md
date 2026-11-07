@@ -131,9 +131,12 @@ target on a worker. A newer edit, tree request, or observed selection cancels th
 an invalid target or an unreported navigation does not automatically accept the previous folder.
 A wait without a native completion is discarded after ten seconds and the visible tree is
 resynchronized. Immediate acceptance, failed-target recovery, and edits made during navigation
-were tested with GTK on X11; the new behavior has not been verified on Wayland. Full navigation
-and native platform parity remain incomplete. Immediate tree acceptance with an already selected
-child in the preceding folder has not been verified through the native chooser.
+were tested with GTK on X11; the new behavior has not been verified on Wayland. X11 tests also
+cover immediate tree acceptance with one or multiple preceding-folder children selected, and
+controlled delayed-selection notifications before and after the folder callback. GTK cannot
+distinguish a repeated unchanged selection notification from deliberate reselection of the same
+still-selected row; a clear or a different selection remains a new choice. Full navigation and
+native platform parity remain incomplete.
 
 Common-dialog thread-affinity and noninteractive diagnostics use the WPF 10.0.13 neutral and
 13 satellite resource translations. A Windows WPF probe confirmed wrong-thread messages in

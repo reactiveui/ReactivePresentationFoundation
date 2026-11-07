@@ -113,6 +113,7 @@ internal sealed class GtkFolderAcceptanceSession(nint dialog, GtkFolderNameEntry
             return false;
         }
 
+        _treeReplay = entry.CommittedTreeNavigation();
         Func<Func<bool>, List<string>>? selection;
         (string? Folder, string? Text) selectionState;
         string[] selectedNames;
@@ -230,14 +231,16 @@ internal sealed class GtkFolderAcceptanceSession(nint dialog, GtkFolderNameEntry
     {
         var revision = entry.Revision;
         var state = entry.CaptureState();
-        if (!IsCurrent(generation) || revision != entry.Revision || state != selectionState)
+        if (!IsCurrent(generation) || !RevisionMatches(revision) || state != selectionState)
         {
             return;
         }
 
-        var names = getSelectedNames().ToArray();
-        if (!IsCurrent(generation) || revision != entry.Revision || !SelectionMatches(names, selectedNames, state.Folder, reconciled) ||
-            state != entry.CaptureState() || !IsCurrent(generation) || revision != entry.Revision)
+        var observed = getSelectedNames();
+        var names = observed.ToArray();
+        if (!IsCurrent(generation) || !RevisionMatches(revision) ||
+            !CaptureSelectionMatches(names, selectedNames, observed, state.Folder, reconciled) ||
+            state != entry.CaptureState() || !IsCurrent(generation) || !RevisionMatches(revision))
         {
             return;
         }
@@ -266,7 +269,24 @@ internal sealed class GtkFolderAcceptanceSession(nint dialog, GtkFolderNameEntry
     /// <returns>Whether both selections are compatible.</returns>
     private bool ReplaySelectionMatches(string[] captured, List<string> current, string? folder) =>
         captured.SequenceEqual(current, StringComparer.Ordinal) ||
-        (_treeReplay is not null && IsFolderPlaceholder(captured, folder) && IsFolderPlaceholder(current, folder));
+        (_treeReplay is not null && IsTreeFolderSelection(captured, folder) && IsTreeFolderSelection(current, folder));
+
+    /// <summary>Checks ordinary and tree-replay selection compatibility during capture.</summary>
+    /// <param name="names">The newly observed selection.</param>
+    /// <param name="selectedNames">The selection used to construct the resolver.</param>
+    /// <param name="observed">The newly observed list.</param>
+    /// <param name="folder">The current chooser folder.</param>
+    /// <param name="reconciled">Whether navigation reconciled an older selection.</param>
+    /// <returns>Whether the two observations are compatible.</returns>
+    private bool CaptureSelectionMatches(string[] names, string[] selectedNames, List<string> observed, string? folder, bool reconciled) =>
+        SelectionMatches(names, selectedNames, folder, reconciled) || ReplaySelectionMatches(selectedNames, observed, folder);
+
+    /// <summary>Recognizes empty, current-folder, or known stale selections during a tree replay.</summary>
+    /// <param name="names">The observed selection.</param>
+    /// <param name="folder">The current chooser folder.</param>
+    /// <returns>Whether the selection represents the navigated folder.</returns>
+    private bool IsTreeFolderSelection(IReadOnlyList<string> names, string? folder) =>
+        IsFolderPlaceholder(names, folder) || entry.IsStaleTreeSelection([.. names], folder);
 
     /// <summary>Reads a selection without using a result invalidated by a synchronous entry callback.</summary>
     /// <param name="generation">The response generation being captured.</param>
@@ -279,7 +299,7 @@ internal sealed class GtkFolderAcceptanceSession(nint dialog, GtkFolderNameEntry
         {
             observedRevision = entry.Revision;
             var selected = getSelectedNames();
-            if (IsCurrent(generation) && observedRevision == entry.Revision)
+            if (IsCurrent(generation) && RevisionMatches(observedRevision))
             {
                 return selected;
             }

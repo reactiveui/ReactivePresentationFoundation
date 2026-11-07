@@ -56,6 +56,9 @@ internal sealed class GtkFolderNameEntry
     /// <summary>The last child reflected in the name entry.</summary>
     private List<string>? _lastSelected;
 
+    /// <summary>Whether the latest observed native selection contains child paths.</summary>
+    private bool _nativeSelectionPresent;
+
     /// <summary>The last local selection from the folder just left.</summary>
     private List<string>? _previousFolderSelection;
 
@@ -85,6 +88,9 @@ internal sealed class GtkFolderNameEntry
 
     /// <summary>Whether GTK has committed the current tree request.</summary>
     private bool _treeNavigationCommitted;
+
+    /// <summary>Whether the tree request's preceding native selection has remained unchanged.</summary>
+    private bool _treeSourceSelectionUnchanged;
 
     /// <summary>Counts stable, nonempty native selections.</summary>
     private long _meaningfulSelectionRevision;
@@ -147,7 +153,12 @@ internal sealed class GtkFolderNameEntry
         _treeNavigationGeneration++;
         _treeNavigationTarget = folder;
         _treeNavigationEditRevision = _entryEditRevision;
-        _treeNavigationCommitted = string.Equals(CurrentFolder(_chooser), folder, StringComparison.Ordinal);
+        var current = CurrentFolder(_chooser);
+        _treeNavigationCommitted = string.Equals(current, folder, StringComparison.Ordinal);
+        RememberPendingTreeSelection(current);
+        _treeSourceSelectionUnchanged = _nativeSelectionPresent && !_treeNavigationCommitted && current is not null &&
+            string.Equals(current, _currentFolder, StringComparison.Ordinal) &&
+            _lastSelected is { Count: > 0 } selected && IsChildSelection(current, selected);
     }
 
     /// <summary>Captures a still-pending tree request and its user-input revisions.</summary>
@@ -155,6 +166,13 @@ internal sealed class GtkFolderNameEntry
     internal (string Target, long Generation, long Edit, long Selection)? PendingTreeNavigation() =>
         _treeNavigationTarget is { } target && !_treeNavigationCommitted
             ? (target, _treeNavigationGeneration, _entryEditRevision, _meaningfulSelectionRevision)
+            : null;
+
+    /// <summary>Captures the confirmed tree request and its user-input revisions.</summary>
+    /// <returns>The confirmed request, or null.</returns>
+    internal (long Generation, long Edit, long Selection)? CommittedTreeNavigation() =>
+        _treeNavigationTarget is not null && _treeNavigationCommitted
+            ? (_treeNavigationGeneration, _entryEditRevision, _meaningfulSelectionRevision)
             : null;
 
     /// <summary>Checks whether a captured tree request still belongs to the same user input.</summary>
@@ -170,6 +188,13 @@ internal sealed class GtkFolderNameEntry
     /// <returns>Whether its folder-change notification was observed.</returns>
     internal bool TreeNavigationCommitted() => _treeNavigationCommitted;
 
+    /// <summary>Checks whether a native selection repeats the folder just left by a tree request.</summary>
+    /// <param name="selected">The native selection.</param>
+    /// <param name="folder">The current chooser folder.</param>
+    /// <returns>Whether the selection is a known stale tree-navigation snapshot.</returns>
+    internal bool IsStaleTreeSelection(List<string> selected, string? folder) =>
+        _treeNavigationCommitted && IsPreviousFolderSelection(selected, folder);
+
     /// <summary>Retires a failed or expired tree request if it is still current.</summary>
     /// <param name="generation">The request generation.</param>
     internal void CancelTreeNavigation(long generation)
@@ -182,6 +207,7 @@ internal sealed class GtkFolderNameEntry
         _treeNavigationTarget = null;
         _treeNavigationGeneration++;
         _treeNavigationCommitted = false;
+        _treeSourceSelectionUnchanged = false;
         TreeNavigationRetired?.Invoke();
     }
 
@@ -254,6 +280,7 @@ internal sealed class GtkFolderNameEntry
         out bool reconciled)
     {
         var folder = CurrentFolder(chooser);
+        selected = NormalizeTreeSelection(selected, folder);
         var navigation = folder is null ? GtkFolderNavigationResult.Unchanged : ReconcileNavigation(folder, selected, getSelectedNames, isCurrent);
         reconciled = navigation == GtkFolderNavigationResult.Reconciled;
         if (navigation == GtkFolderNavigationResult.Superseded || !isCurrent())
@@ -434,6 +461,13 @@ internal sealed class GtkFolderNameEntry
 
         return true;
     }
+
+    /// <summary>Removes a known stale selection before constructing an acceptance snapshot.</summary>
+    /// <param name="selected">The selected native paths.</param>
+    /// <param name="folder">The current folder.</param>
+    /// <returns>The original selection or an empty selection for the current folder.</returns>
+    private List<string> NormalizeTreeSelection(List<string> selected, string? folder) =>
+        IsStaleTreeSelection(selected, folder) ? [] : selected;
 
     /// <summary>Resolves the native selection while retaining a deselected name hint.</summary>
     /// <param name="folder">The chooser's current folder.</param>
@@ -678,6 +712,8 @@ internal sealed class GtkFolderNameEntry
         // GTK can report the current folder itself while its initial model loads.
         if (IsEmptySelection(selected, folder))
         {
+            _nativeSelectionPresent = false;
+            _treeSourceSelectionUnchanged = false;
             if (_clearingSelection)
             {
                 _clearReportedEmpty = true;
@@ -692,7 +728,7 @@ internal sealed class GtkFolderNameEntry
         }
 
         var revision = Revision;
-        var stale = IsPreviousFolderSelection(selected, folder);
+        var stale = IsIgnoredSelection(selected, folder);
         if (Revision != revision || stale)
         {
             return;
@@ -707,20 +743,48 @@ internal sealed class GtkFolderNameEntry
         {
             _treeNavigationTarget = null;
             _treeNavigationGeneration++;
+            _treeSourceSelectionUnchanged = false;
         }
 
         _meaningfulSelectionRevision++;
+        _nativeSelectionPresent = true;
         UpdateSelection(selected);
     }
+
+    /// <summary>Checks whether a notification repeats an unchanged or stale tree selection.</summary>
+    /// <param name="selected">The notified selection.</param>
+    /// <param name="folder">The native current folder.</param>
+    /// <returns>Whether this notification should leave the current user intent intact.</returns>
+    private bool IsIgnoredSelection(List<string> selected, string? folder) =>
+        IsUnchangedTreeSourceSelection(selected, folder) || IsPreviousFolderSelection(selected, folder);
+
+    /// <summary>Recognizes a repeated source selection that remained unchanged after a tree click.</summary>
+    /// <param name="selected">The notified selection.</param>
+    /// <param name="folder">The native current folder.</param>
+    /// <returns>Whether this is the same observed selection in the preceding browse folder.</returns>
+    private bool IsUnchangedTreeSourceSelection(List<string> selected, string? folder) =>
+        _treeSourceSelectionUnchanged && !_treeNavigationCommitted && _treeNavigationTarget is not null &&
+        folder is not null && string.Equals(folder, _currentFolder, StringComparison.Ordinal) &&
+        !string.Equals(folder, _treeNavigationTarget, StringComparison.Ordinal) &&
+        MatchesPreviousSelection(_previousFolderSelection, selected) && IsBrowsing();
 
     /// <summary>Checks whether a selection repeats the previous folder's observed selection.</summary>
     /// <param name="selected">The notified selection.</param>
     /// <param name="folder">The current native folder.</param>
     /// <returns>Whether the selection is stale in the known browse view.</returns>
     private bool IsPreviousFolderSelection(List<string> selected, string? folder) =>
-        _useEntry && folder is not null && string.Equals(folder, _currentFolder, StringComparison.Ordinal) &&
-        MatchesPreviousSelection(_previousFolderSelection, selected) &&
+        folder is not null && IsPreviousSelectionContext(folder) && MatchesPreviousSelection(_previousFolderSelection, selected) &&
         !IsChildSelection(folder, selected) && IsBrowsing();
+
+    /// <summary>Checks whether the chooser is reporting the destination before or after its folder notification.</summary>
+    /// <param name="folder">The current native chooser folder.</param>
+    /// <returns>Whether a preceding-folder selection can be stale in this context.</returns>
+    private bool IsPreviousSelectionContext(string folder) =>
+        (string.Equals(folder, _currentFolder, StringComparison.Ordinal) &&
+            (_useEntry || (_treeNavigationCommitted && string.Equals(folder, _treeNavigationTarget, StringComparison.Ordinal)))) ||
+        (!_treeNavigationCommitted && _treeNavigationTarget is not null &&
+            string.Equals(folder, _treeNavigationTarget, StringComparison.Ordinal) &&
+            !string.Equals(folder, _currentFolder, StringComparison.Ordinal));
 
     /// <summary>Checks for GTK's ordinary folder list and path bar.</summary>
     /// <returns>Whether the known chooser widgets show the browse view.</returns>
@@ -806,6 +870,7 @@ internal sealed class GtkFolderNameEntry
             string.Equals(folder, _treeNavigationTarget, StringComparison.Ordinal);
         var previous = _currentFolder;
         RememberFolderChange(folder);
+        _nativeSelectionPresent = false;
         if (previous is null)
         {
             return;
@@ -884,7 +949,9 @@ internal sealed class GtkFolderNameEntry
             }
 
             _entryEditRevision++;
+            _treeSourceSelectionUnchanged = false;
             var folder = CurrentFolder(_chooser);
+            RememberPendingTreeSelection(folder);
             if (folder is not null && !string.Equals(folder, _currentFolder, StringComparison.Ordinal))
             {
                 RememberFolderChange(folder);
@@ -898,5 +965,20 @@ internal sealed class GtkFolderNameEntry
         {
             _failure ??= ExceptionDispatchInfo.Capture(exception);
         }
+    }
+
+    /// <summary>Retains the old child selection when an edit precedes tree navigation completion.</summary>
+    /// <param name="folder">The chooser's current folder.</param>
+    private void RememberPendingTreeSelection(string? folder)
+    {
+        if (_treeNavigationTarget is null || _treeNavigationCommitted || folder is null ||
+            string.Equals(folder, _treeNavigationTarget, StringComparison.Ordinal) ||
+            !string.Equals(folder, _currentFolder, StringComparison.Ordinal) ||
+            _lastSelected is not { Count: > 0 } selected || !IsChildSelection(folder, selected))
+        {
+            return;
+        }
+
+        _previousFolderSelection = new(selected);
     }
 }

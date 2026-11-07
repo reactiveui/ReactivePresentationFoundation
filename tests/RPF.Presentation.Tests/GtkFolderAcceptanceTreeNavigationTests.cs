@@ -174,6 +174,76 @@ public sealed class GtkFolderAcceptanceTreeNavigationTests
         await Assert.That(session.AcceptedSelection).IsEquivalentTo([path]);
     }
 
+    /// <summary>A stale old-folder selection and an empty selection are equivalent during replay.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task StaleSelectionCanClearDuringConfirmedTreeReplay()
+    {
+        var path = Path.GetTempPath();
+        var oldChild = Path.Combine(path, "previous-child");
+        var entry = new GtkFolderNameEntry
+        {
+            Folder = path,
+            Text = string.Empty,
+            ResolvedName = path,
+            TreeNavigation = (path, 1, 0, 0),
+            StaleTreeSelection = { oldChild },
+        };
+        var names = new List<string> { oldChild };
+        using var session = new GtkFolderAcceptanceSession(0, entry, () => new(names), false);
+        await Assert.That(session.FilterResponse(1)).IsFalse();
+        entry.TreeCommitted = true;
+        await Assert.That(await WaitForReplayAsync(session)).IsTrue();
+        names.Clear();
+        entry.Revision++;
+        await Assert.That(await CompleteAsync(session)).IsEqualTo(1);
+        await Assert.That(session.AcceptedSelection).IsEquivalentTo([path]);
+    }
+
+    /// <summary>A stale selection cleared during replay capture does not lose the response.</summary>
+    /// <param name="alreadyCommitted">Whether the tree request committed before the response.</param>
+    /// <param name="reverse">Whether the stale selection appears instead of clearing.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(false, false)]
+    [Arguments(false, true)]
+    [Arguments(true, false)]
+    [Arguments(true, true)]
+    public async Task StaleSelectionCanClearDuringTreeCapture(bool alreadyCommitted, bool reverse)
+    {
+        var path = Path.GetTempPath();
+        var oldChild = Path.Combine(path, "previous-child");
+        var names = reverse ? new List<string>() : [oldChild];
+        var entry = new GtkFolderNameEntry
+        {
+            Folder = path,
+            Text = string.Empty,
+            ResolvedName = path,
+            TreeNavigation = (path, 1, 0, 0),
+            StaleTreeSelection = { oldChild },
+            TreeCommitted = alreadyCommitted,
+        };
+        entry.OnCapture = () =>
+        {
+            entry.OnCapture = null;
+            if (reverse)
+            {
+                names.Add(oldChild);
+            }
+            else
+            {
+                names.Clear();
+            }
+
+            entry.Revision++;
+        };
+        using var session = new GtkFolderAcceptanceSession(0, entry, () => new(names), false);
+        await Assert.That(session.FilterResponse(1)).IsFalse();
+        entry.TreeCommitted = true;
+        await Assert.That(await CompleteAsync(session)).IsEqualTo(1);
+        await Assert.That(session.AcceptedSelection).IsEquivalentTo([path]);
+    }
+
     /// <summary>A navigation that never signals is retired, allowing a fresh submission.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
