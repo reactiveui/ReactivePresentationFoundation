@@ -489,9 +489,10 @@ The folder-dialog [AOT smoke fixture](../validation/FileDialogs/AotSmoke/README.
 registered-only configuration; a clean Fedora publish with those switches still failed analysis.
 
 Cocoa's shared folder-history cache retains an uncontended storage observation for a later read outage. Overlapping
-reads and reads crossing a local write do not replace the fallback; cancelled reads do not update it. An overlapping
-read can still return its sampled value immediately. Managed and focused Native AOT tests cover the cache, while
-native macOS dialog persistence remains unverified.
+reads and reads crossing a local write do not replace the fallback; cancelled reads do not update it. A read that
+overlaps a local accepted write returns the local directory, while other overlapping reads can still return their
+own samples. A later uncontended read can observe an external update. Managed and focused Native AOT tests cover
+these cases, while native macOS dialog persistence remains unverified.
 Cocoa folder-name state and the shared selection formatter now handle repeated trailing separators when comparing
 folders, recognizing children and displaying names. Windows and Linux tests cover selected path spellings; native
 macOS notification and selection behavior remains unverified.
@@ -735,7 +736,9 @@ For supported Windows and Macintosh English Roman name records, localized legacy
 
 Linux tests cover one-face version-one and version-two TrueType and CFF font collections.
 
-Bounded font enumeration supports individual TrueType and CFF application package font parts through a registered package and filters non-font package filenames; package directory enumeration remains incomplete.
+Bounded font enumeration supports individual TrueType and CFF application package font parts through a registered package, filters non-font package filenames, and supports simple entry-assembly content directories containing at most one font when no generated resources are present; other package directory enumeration remains incomplete.
+
+The generated-resource directory boundary is checked by the [FontsGeneratedResourcesAot fixture](../validation/FontsGeneratedResourcesAot/README.md).
 
 - `System.Windows.Media.Fonts` (class) - 8 members (partial: family and typeface enumeration support standalone `.ttf`, `.otf`, `.tte` and `.ttc` TrueType or CFF files and one-face collections with bounded matching family-name records, directories containing at most one such font and non-font file locations; unsupported or excessive naming data is rejected; a [focused Native AOT fixture](../validation/FontsAot/README.md) exercises part of that subset with runtime registration generation disabled; system-font, multi-font directory, multi-face collection, composite and broader naming cases remain incomplete; its `FontFamily` prerequisite supports canonical name, file-location and tested application-package identity, while other package URI cases and family resolution remain unverified or incomplete)
 - `System.Windows.Media.GlyphRun` (class) - 26 members (partial: basic initialization exposes the typeface, glyph indices, rendering size, display scale and advance widths; WPF-style fixed-size advance storage is supported; default-constructor display scale is fixed at 1 rather than derived from system DPI, and remaining initialization properties, constructors, geometry, hit testing and rendering are incomplete)

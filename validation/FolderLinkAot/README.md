@@ -5,7 +5,8 @@ filesystem roots and Unix symbolic-link selection with repeated trailing separat
 
 The linked folder-history tests cover cached external observations, storage outages, failed writes, cancelled reads,
 and both completion orders for overlapping reads and local writes. Overlapping reads leave the existing fallback
-unchanged because their storage sample order is unknown. Native macOS dialog persistence remains unverified.
+unchanged because their storage sample order is unknown. A read crossing an accepted local write returns the local
+directory; an uncontended later read can observe an external update. Native macOS dialog persistence remains unverified.
 
 This focused TUnit fixture links the production Unix path, folder-selection, GTK acceptance worker, GTK hidden-file reader, Finder metadata parser and consistency checks, root-probe, initial-directory resolution, custom-place preparation, Cocoa startup preflight, watcher-monitor, watch-preparation and bounded cleanup-worker code. It checks symbolic-link resolution and typed parent traversal, acceptance validation and cancellation, literal GTK hidden-file policy and metadata fallbacks, Finder metadata parsing and simulated read races, discovers an existing folder root, resolves an initial-directory fallback, prepares GTK custom places in order through a symbolic-link parent while skipping a missing intermediate, resolves a remembered folder and a matching custom place through the Cocoa preflight, verifies that watcher cleanup can run on a worker, and prepares a filesystem watch with identity samples while dynamic code is unavailable.
 

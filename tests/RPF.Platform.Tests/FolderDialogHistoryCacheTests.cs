@@ -24,6 +24,9 @@ public sealed class FolderDialogHistoryCacheTests
     /// <summary>The original test location.</summary>
     private const string OriginalName = "original";
 
+    /// <summary>The external test location.</summary>
+    private const string ExternalName = "external";
+
     /// <summary>The maximum wait for a controlled storage read.</summary>
     private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(10);
 
@@ -34,7 +37,7 @@ public sealed class FolderDialogHistoryCacheTests
     {
         var client = Guid.NewGuid();
         var local = Path.GetFullPath(LocalName);
-        var external = Path.GetFullPath("external");
+        var external = Path.GetFullPath(ExternalName);
         string? disk = external;
         var history = new FolderDialogHistory(new DialogClientStateStore(null, null, _ => disk, static (_, _) => true));
         history.Remember(client, local);
@@ -70,7 +73,7 @@ public sealed class FolderDialogHistoryCacheTests
         using var cancellation = new CancellationTokenSource();
         var client = Guid.NewGuid();
         var local = Path.GetFullPath(LocalName);
-        var external = Path.GetFullPath("external");
+        var external = Path.GetFullPath(ExternalName);
         var block = true;
         var history = new FolderDialogHistory(new DialogClientStateStore(null, null, Read, static (_, _) => true));
         history.Remember(client, local);
@@ -152,10 +155,13 @@ public sealed class FolderDialogHistoryCacheTests
         static string? Resolve(string? path) => string.IsNullOrEmpty(path) ? null : path;
     }
 
-    /// <summary>A completed stale read cannot replace a newer local selection in the fallback cache.</summary>
+    /// <summary>A read begun before a local selection returns that selection after its write completes.</summary>
+    /// <param name="persisted">Whether the local write succeeds.</param>
     /// <returns>The assertions.</returns>
     [Test]
-    public async Task DelayedReadDoesNotReplaceNewerLocalSelection()
+    [Arguments(true)]
+    [Arguments(false)]
+    public async Task DelayedReadDoesNotReplaceNewerLocalSelection(bool persisted)
     {
         using var entered = new ManualResetEventSlim();
         using var release = new ManualResetEventSlim();
@@ -164,7 +170,7 @@ public sealed class FolderDialogHistoryCacheTests
         var stale = Path.GetFullPath(StaleName);
         var latest = Path.GetFullPath(LatestName);
         var block = true;
-        var history = new FolderDialogHistory(new DialogClientStateStore(null, null, Read, static (_, _) => true));
+        var history = new FolderDialogHistory(new DialogClientStateStore(null, null, Read, (_, _) => persisted));
         history.Remember(client, original);
         var pending = Task.Run(() => Choose(history, client));
         try
@@ -172,7 +178,7 @@ public sealed class FolderDialogHistoryCacheTests
             await Assert.That(entered.Wait(Timeout)).IsTrue();
             history.Remember(client, latest);
             release.Set();
-            _ = await pending.WaitAsync(Timeout);
+            await Assert.That(await pending.WaitAsync(Timeout)).IsEqualTo(latest);
             block = false;
             await Assert.That(Choose(history, client)).IsEqualTo(latest);
         }
@@ -196,10 +202,13 @@ public sealed class FolderDialogHistoryCacheTests
         }
     }
 
-    /// <summary>A read while a local write is blocked cannot cache the previous disk value.</summary>
+    /// <summary>A read while a local write is blocked returns the accepted local selection.</summary>
+    /// <param name="persisted">Whether the local write succeeds.</param>
     /// <returns>The assertions.</returns>
     [Test]
-    public async Task ReadDuringWriteDoesNotReplaceLocalSelection()
+    [Arguments(true)]
+    [Arguments(false)]
+    public async Task ReadDuringWriteDoesNotReplaceLocalSelection(bool persisted)
     {
         using var entered = new ManualResetEventSlim();
         using var release = new ManualResetEventSlim();
@@ -211,7 +220,7 @@ public sealed class FolderDialogHistoryCacheTests
         try
         {
             await Assert.That(entered.Wait(Timeout)).IsTrue();
-            _ = Choose(history, client);
+            await Assert.That(Choose(history, client)).IsEqualTo(latest);
             release.Set();
             await pending.WaitAsync(Timeout);
             disk = null;
@@ -229,7 +238,100 @@ public sealed class FolderDialogHistoryCacheTests
             _ = directory;
             entered.Set();
             _ = release.Wait(Timeout);
-            return true;
+            return persisted;
+        }
+    }
+
+    /// <summary>A read started during a write returns the local value even if that write finishes first.</summary>
+    /// <param name="persisted">Whether the local write succeeds.</param>
+    /// <returns>The assertions.</returns>
+    [Test]
+    [Arguments(true)]
+    [Arguments(false)]
+    public async Task ReadStartedDuringWriteKeepsLocalValueAfterWriteCompletes(bool persisted)
+    {
+        using var writeEntered = new ManualResetEventSlim();
+        using var readEntered = new ManualResetEventSlim();
+        using var releaseWrite = new ManualResetEventSlim();
+        using var releaseRead = new ManualResetEventSlim();
+        var client = Guid.NewGuid();
+        var latest = Path.GetFullPath(LatestName);
+        var stale = Path.GetFullPath(StaleName);
+        var history = new FolderDialogHistory(new DialogClientStateStore(null, null, Read, Write));
+        var write = Task.Run(() => history.Remember(client, latest));
+        Task<string?>? read = null;
+        try
+        {
+            await Assert.That(writeEntered.Wait(Timeout)).IsTrue();
+            read = Task.Run(() => Choose(history, client));
+            await Assert.That(readEntered.Wait(Timeout)).IsTrue();
+            releaseWrite.Set();
+            await write.WaitAsync(Timeout);
+            releaseRead.Set();
+            await Assert.That(await read.WaitAsync(Timeout)).IsEqualTo(latest);
+        }
+        finally
+        {
+            releaseWrite.Set();
+            releaseRead.Set();
+            await write.WaitAsync(Timeout);
+            if (read is not null)
+            {
+                _ = await read.WaitAsync(Timeout);
+            }
+        }
+
+        string? Read(Guid key)
+        {
+            _ = key;
+            readEntered.Set();
+            _ = releaseRead.Wait(Timeout);
+            return stale;
+        }
+
+        bool Write(Guid key, string directory)
+        {
+            _ = key;
+            _ = directory;
+            writeEntered.Set();
+            _ = releaseWrite.Wait(Timeout);
+            return persisted;
+        }
+    }
+
+    /// <summary>A write for a different client does not replace a valid storage sample.</summary>
+    /// <returns>The assertions.</returns>
+    [Test]
+    public async Task OtherClientWriteDoesNotOverrideRead()
+    {
+        using var entered = new ManualResetEventSlim();
+        using var release = new ManualResetEventSlim();
+        var first = Guid.NewGuid();
+        var second = Guid.NewGuid();
+        var external = Path.GetFullPath(ExternalName);
+        var latest = Path.GetFullPath(LatestName);
+        var history = new FolderDialogHistory(new DialogClientStateStore(null, null, Read, static (_, _) => true));
+        history.Remember(first, Path.GetFullPath(OriginalName));
+        var pending = Task.Run(() => Choose(history, first));
+        try
+        {
+            await Assert.That(entered.Wait(Timeout)).IsTrue();
+            history.Remember(second, latest);
+            release.Set();
+            await Assert.That(await pending.WaitAsync(Timeout)).IsEqualTo(external);
+        }
+        finally
+        {
+            release.Set();
+            _ = await pending.WaitAsync(Timeout);
+        }
+
+        string? Read(Guid key)
+        {
+            _ = key;
+            entered.Set();
+            _ = release.Wait(Timeout);
+            return external;
         }
     }
 
