@@ -19,6 +19,70 @@ public sealed class FontFamilyIdentityTests
     /// <summary>A relative family reference used by the URI tests.</summary>
     private const string RelativeFamily = "./#Example";
 
+    /// <summary>A named family used in the identity and map tests.</summary>
+    private const string ArialName = "Arial";
+
+    /// <summary>A second named family used in the map tests.</summary>
+    private const string TahomaName = "Tahoma";
+
+    /// <summary>Anonymous family maps are mutable, while named family maps are read-only.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task AnonymousFamilyMapsCanBeEdited()
+    {
+        var family = new FontFamily();
+        var maps = family.FamilyMaps;
+        const int expectedCount = 2;
+        var first = new FontFamilyMap { Target = ArialName };
+        var second = new FontFamilyMap { Target = TahomaName };
+        await Assert.That(maps.IsReadOnly).IsFalse();
+        await Assert.That(ReferenceEquals(maps, family.FamilyMaps)).IsTrue();
+        await Assert.That(() => maps.Add(new())).ThrowsExactly<ArgumentException>();
+        maps.Add(first);
+        maps.Insert(0, second);
+        await Assert.That(maps.Count).IsEqualTo(expectedCount);
+        await Assert.That(ReferenceEquals(maps[0], second)).IsTrue();
+        await Assert.That(maps.Remove(first)).IsTrue();
+        await Assert.That(maps.Remove(first)).IsFalse();
+        maps.Clear();
+        await Assert.That(maps.Count).IsEqualTo(0);
+        var namedMaps = new FontFamily(ArialName).FamilyMaps;
+        await Assert.That(namedMaps.IsReadOnly).IsTrue();
+        await Assert.That(ReferenceEquals(namedMaps, new FontFamily(TahomaName).FamilyMaps)).IsTrue();
+        await Assert.That(() => namedMaps.Remove(first)).ThrowsExactly<NotSupportedException>();
+    }
+
+    /// <summary>Map enumerators retain WPF's captured array and item count.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task FamilyMapEnumerationCapturesCount()
+    {
+        var maps = new FontFamily().FamilyMaps;
+        var first = new FontFamilyMap { Target = ArialName };
+        maps.Add(first);
+        using var enumerator = maps.GetEnumerator();
+        maps.Add(new FontFamilyMap { Target = TahomaName });
+        await Assert.That(enumerator.MoveNext()).IsTrue();
+        await Assert.That(ReferenceEquals(enumerator.Current, first)).IsTrue();
+        await Assert.That(enumerator.MoveNext()).IsFalse();
+        await Assert.That(enumerator.Current).IsNull();
+    }
+
+    /// <summary>Non-generic map copying follows WPF's element type checks.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task FamilyMapNonGenericCopyUsesWpfTypeCheck()
+    {
+        var maps = new FontFamily().FamilyMaps;
+        var map = new FontFamilyMap { Target = "Example" };
+        maps.Add(map);
+        var collection = (System.Collections.ICollection)maps;
+        await Assert.That(() => collection.CopyTo(new FontFamilyMap[1], 0)).ThrowsExactly<ArgumentException>();
+        var destination = new object[1];
+        collection.CopyTo(destination, 0);
+        await Assert.That(ReferenceEquals(destination[0], map)).IsTrue();
+    }
+
     /// <summary>Anonymous families have no source and compare by object identity.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
@@ -34,7 +98,7 @@ public sealed class FontFamilyIdentityTests
         await Assert.That(first.Equals(second)).IsFalse();
         await Assert.That(first.Equals(named)).IsFalse();
         await Assert.That(named.Equals(first)).IsTrue();
-        await Assert.That(new FontFamily("Arial").Equals(first)).IsFalse();
+        await Assert.That(new FontFamily(ArialName).Equals(first)).IsFalse();
         await Assert.That(first.GetHashCode()).IsEqualTo(first.GetHashCode());
     }
 
@@ -43,7 +107,7 @@ public sealed class FontFamilyIdentityTests
     /// <param name="right">The equivalent source.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    [Arguments("Arial", "#ARIAL")]
+    [Arguments(ArialName, "#ARIAL")]
     [Arguments(" Arial , Times New Roman ", "#arial,#TIMES NEW ROMAN")]
     [Arguments("Example,, Family", "#EXAMPLE,, FAMILY")]
     [Arguments("#Family%23Name", "#family%23name")]

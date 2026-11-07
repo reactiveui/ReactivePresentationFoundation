@@ -131,7 +131,7 @@ public sealed class MediaContextAndShaderTests
         await Assert.That(() => maps.Add(new())).Throws<NotSupportedException>();
         await Assert.That(() => maps.Insert(0, new())).Throws<NotSupportedException>();
         await Assert.That(() => maps.Clear()).Throws<NotSupportedException>();
-        await Assert.That(maps.Remove(new())).IsFalse();
+        await Assert.That(() => maps.Remove(new())).Throws<NotSupportedException>();
     }
 
     /// <summary>A shader effect has its defaults, keeps its values when cloned, and refuses changes once it is frozen.</summary>
