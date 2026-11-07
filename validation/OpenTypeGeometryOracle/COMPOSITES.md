@@ -68,13 +68,14 @@ Production support is deliberately restricted:
   Other metric-inheritance combinations,
   conflicting offset flags and nonidentity matrices with the scaled-offset flag
   remain unsupported.
-- Present zero-contour component leaves clear the outline; absent glyph records
-  remain unsupported in composites. Singleton contours retain their real points
+- Present zero-contour component leaves clear the outline; absent component records
+  supply one on-curve origin point for placement and attachment in graphs bounded to
+  three component edges per path and two children per glyph. Singleton contours retain their real points
   for attachments and emit no figures. Composite graphs containing singleton
-  contours, inherited metrics or fractional transforms must declare sufficient simple and composite point and contour limits
+  contours, absent components, inherited metrics or fractional transforms must declare sufficient simple and composite point and contour limits
   and component depth. Declarations above 65526 simple or composite points,
   or 65531 component elements, are outside the verified subset. Actual flattened
-  outlines above 32758 points with metric flags or fractional transforms, or 32767
+  outlines above 32758 points with absent components, metric flags or fractional transforms, or 32767
   points with singleton contours alone, remain conservatively unsupported.
 - Raw and every cached/placed intermediate point must remain in -32768..32767 on
   both axes. The final horizontally corrected root points must remain in that range.

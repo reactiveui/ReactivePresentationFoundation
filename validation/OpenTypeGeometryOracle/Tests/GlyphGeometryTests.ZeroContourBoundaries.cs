@@ -10,19 +10,21 @@ namespace RPF.FontOracle;
 /// <summary>Checks validation boundaries when a composite contains a present zero-contour glyph.</summary>
 public sealed partial class GlyphGeometryTests
 {
-    /// <summary>Checks that clearing does not hide a sibling without a glyph record.</summary>
+    /// <summary>Checks that a present zero-contour glyph clears an outline containing an absent sibling.</summary>
     /// <param name="emptyFirst">Whether the present zero-contour glyph precedes the absent sibling.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     [Arguments(false)]
     [Arguments(true)]
-    public async Task ZeroContourComponentDoesNotHideAbsentLeaves(bool emptyFirst)
+    public async Task ZeroContourComponentClearsOutlineWithAbsentSibling(bool emptyFirst)
     {
         CompositeComponent empty = new(0x03, 0x05, 0, 0, []);
         CompositeComponent absent = new(0x03, 0, 0, 0, []);
         var bytes = ZeroContourFont(emptyFirst ? [empty, absent] : [absent, empty]);
 
-        await Assert.That(() => OpenTypeGlyphGeometry.Read(bytes, 0x03, UnitsPerEm, Limits, Expansion)).Throws<NotSupportedException>();
+        var geometry = OpenTypeGlyphGeometry.Read(bytes, 0x03, UnitsPerEm, Limits, Expansion);
+        await Assert.That(geometry.IsFrozen).IsTrue();
+        await Assert.That(PathGeometry.CreateFromGeometry(geometry).Figures.Count).IsEqualTo(0);
     }
 
     /// <summary>Checks that only previously appended real parent and real child points may be attached.</summary>

@@ -112,6 +112,11 @@ internal static partial class ControlledTrueTypeFont
             glyphs[0x05] = Convert.FromHexString("00000000000000000000");
         }
 
+        if (fixture.MaterializedAbsentGlyph is { } singletonGlyph)
+        {
+            glyphs[singletonGlyph] = Simple([new(0, 0, true)]);
+        }
+
         if (fixture.EmptyGlyphHeaderMinimumX is not { } emptyMinimum)
         {
             return;
@@ -325,7 +330,7 @@ internal static partial class ControlledTrueTypeFont
         var components = 0;
         foreach (var pair in glyphs)
         {
-            var size = MeasureComposite(pair.Key, glyphs, leaf, []);
+            var size = MeasureComposite(pair.Key, glyphs, leaf, fixture, []);
             maximum = new(Math.Max(maximum.Points, size.Points), Math.Max(maximum.Contours, size.Contours), Math.Max(maximum.Depth, size.Depth));
             components = Math.Max(components, pair.Value.Components.Length);
             if (pair.Value.Instructions is { } instructions)
@@ -353,14 +358,18 @@ internal static partial class ControlledTrueTypeFont
     /// <param name="glyph">The fixture glyph identifier.</param>
     /// <param name="glyphs">The independent component graph.</param>
     /// <param name="leaf">The glyph-one size.</param>
+    /// <param name="fixture">The controls for absent and present empty glyphs.</param>
     /// <param name="active">The current fixture path.</param>
     /// <returns>The exact expanded size.</returns>
-    private static CompositeSize MeasureComposite(int glyph, Dictionary<int, CompositeGlyph> glyphs, CompositeSize leaf, HashSet<int> active)
+    private static CompositeSize MeasureComposite(int glyph, Dictionary<int, CompositeGlyph> glyphs, CompositeSize leaf, CompositeFixture fixture, HashSet<int> active)
     {
         if (!glyphs.TryGetValue(glyph, out var composite))
         {
             return glyph switch
             {
+                _ when glyph == fixture.MaterializedAbsentGlyph => new(1, 1, 0),
+                0 when fixture.CountAbsentComponentsInProfile => new(1, 1, 0),
+                0x05 when fixture.CountAbsentComponentsInProfile && !fixture.EmptyGlyphHasHeader && fixture.EmptyGlyphInstructions is null => new(1, 1, 0),
                 0 or 0x05 => new(0, 0, 0),
                 1 => leaf,
                 _ => new(0x03, 1, 0),
@@ -375,7 +384,7 @@ internal static partial class ControlledTrueTypeFont
         var size = new CompositeSize(0, 0, 0);
         foreach (var component in composite.Components)
         {
-            var child = MeasureComposite(component.Glyph, glyphs, leaf, active);
+            var child = MeasureComposite(component.Glyph, glyphs, leaf, fixture, active);
             size = new(checked(size.Points + child.Points), checked(size.Contours + child.Contours), Math.Max(size.Depth, child.Depth + 1));
         }
 
@@ -484,6 +493,12 @@ internal static partial class ControlledTrueTypeFont
 
         /// <summary>Gets whether the empty component uses a zero-contour header instead of an absent loca interval.</summary>
         internal bool EmptyGlyphHasHeader { get; init; }
+
+        /// <summary>Gets whether the profile counts each absent component as a singleton point and contour.</summary>
+        internal bool CountAbsentComponentsInProfile { get; init; }
+
+        /// <summary>Gets the optional absent slot to encode as a real on-curve singleton at the origin.</summary>
+        internal ushort? MaterializedAbsentGlyph { get; init; }
 
         /// <summary>Gets the independent horizontal minimum of the present zero-contour glyph.</summary>
         internal short? EmptyGlyphHeaderMinimumX { get; init; }

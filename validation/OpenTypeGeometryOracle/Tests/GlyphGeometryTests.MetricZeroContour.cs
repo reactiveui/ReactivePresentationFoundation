@@ -76,7 +76,6 @@ public sealed partial class GlyphGeometryTests
     [Arguments("placement overflow")]
     [Arguments("three components")]
     [Arguments("four composite levels")]
-    [Arguments("absent sibling")]
     public async Task MetricZeroContourDoesNotHideUnsupportedComponentGraph(string kind)
     {
         CompositeComponent polygon = new(0x0203, 1, 0, 0, []);
@@ -88,8 +87,7 @@ public sealed partial class GlyphGeometryTests
             "transformed zero source" => [polygon, zero with { Matrix = [0, 0x4000, -0x4000, 0] }],
             "placement overflow" => [zero, polygon with { FirstArgument = short.MaxValue }],
             "three components" => [zero, polygon, polygon],
-            "four composite levels" => [new(0x03, 0x04, 0, 0, [])],
-            _ => [zero, polygon with { Glyph = 0 }],
+            _ => [new(0x03, 0x04, 0, 0, [])],
         };
         var fixture = MetricComposite(components) with { EmptyGlyphHasHeader = true };
         if (kind == "four composite levels")
@@ -108,6 +106,19 @@ public sealed partial class GlyphGeometryTests
 
         var bytes = CreateComposite(fixture);
         await Assert.That(() => OpenTypeGlyphGeometry.Read(bytes, 0x03, UnitsPerEm, Limits, Expansion)).Throws<NotSupportedException>();
+    }
+
+    /// <summary>Clears a two-child composite when the absent sibling supplies the metric origin.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task MetricZeroContourClearsWithAbsentMetricSource()
+    {
+        CompositeComponent zero = new(0x03, 0x05, 0, 0, []);
+        CompositeComponent absent = new(0x0203, 0, 0, 0, []);
+        var fixture = MetricComposite([zero, absent]) with { EmptyGlyphHasHeader = true, CountAbsentComponentsInProfile = true };
+        var geometry = OpenTypeGlyphGeometry.Read(CreateComposite(fixture), 0x03, UnitsPerEm, Limits, Expansion);
+
+        await Assert.That(PathGeometry.CreateFromGeometry(geometry).Figures.Count).IsEqualTo(0);
     }
 
     /// <summary>Requires the supported maximum profile even though the final path is empty.</summary>

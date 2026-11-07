@@ -18,18 +18,19 @@ namespace System.Windows.Media;
 /// after graph validation, bounded assembly and root-range validation, including when
 /// other components use ordinary real-point attachments or inherited metrics. Singleton
 /// contours retain their attachment points and emit no figures. Composites with singleton
-/// contours, inherited metrics or fractional transforms must declare sufficient point,
-/// contour and depth limits. Simple and composite point declarations up to 65526 and
+/// contours, absent components, inherited metrics or fractional transforms must declare
+/// sufficient point, contour and depth limits. Simple and composite point declarations up to 65526 and
 /// direct component declarations up to 65531 are empirically verified. The flattened
-/// root point limit is 32758 for graphs with metric flags or fractional transforms, and
-/// 32767 for other composites with singleton contours. When metric flags are present,
-/// the graph may have up to three component edges per path and up to two direct components
-/// per glyph. Graphs with fractional transforms may have up to 20 component edges per path.
+/// root point limit is 32758 for graphs with absent components, metric flags or fractional
+/// transforms, and 32767 for other composites with singleton contours. Graphs with absent
+/// components or metric flags may have up to three component edges per path and up to two
+/// direct components per glyph. Graphs with fractional transforms may have up to 20 component edges per path.
 /// Every flagged component must have an identity transform. The unplaced
 /// horizontal origin comes from the last flagged direct component at each level, stopping
-/// at the current glyph when none is flagged. Components with no glyph record, phantom
-/// points, conflicting offset flags and scaled offsets with nonidentity matrices are
-/// rejected. Every product, transformed point and translated point must remain in
+/// at the current glyph when none is flagged. An absent component supplies a singleton
+/// contour at (0, 0) before placement and uses zero as xMin when it supplies the metric
+/// origin. Phantom points, conflicting offset flags and scaled offsets with nonidentity
+/// matrices are rejected. Every product, transformed point and translated point must remain in
 /// the selected signed-word domain.
 /// Instructions, variations and style simulations are not applied. This is not the
 /// public GlyphTypeface.GetGlyphOutline contract.
@@ -83,11 +84,11 @@ internal static partial class OpenTypeGlyphGeometry
         }
 
         var graph = OpenTypeGlyphGraph.Read(data, glyphId, limits);
-        var (clearsOutline, hasMetricFlags, hasFractionalTransforms, metricGlyphId) = ValidateGraph(graph);
+        var (clearsOutline, hasRestrictedPointCount, metricGlyphId) = ValidateGraph(graph);
         var metricGlyph = graph.Glyphs[metricGlyphId];
         var origin = (metricGlyph.Bounds?.XMin ?? 0) - metrics.GetLeftSideBearing(metricGlyph.GlyphId);
-        var outline = OpenTypeGlyphOutline.CreateWithSignedWordRangeAndIntegralProducts(graph, expansionLimits);
-        ValidateCompositeProfile(graph, outline, hasMetricFlags, hasFractionalTransforms);
+        var outline = OpenTypeGlyphOutline.CreateForGeometry(graph, expansionLimits);
+        ValidateCompositeProfile(graph, outline, hasRestrictedPointCount);
         ValidateRootRange(outline, origin);
         var geometry = new StreamGeometry { FillRule = FillRule.Nonzero };
         if (!clearsOutline)

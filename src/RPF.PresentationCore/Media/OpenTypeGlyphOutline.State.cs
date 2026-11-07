@@ -121,12 +121,14 @@ internal sealed partial class OpenTypeGlyphOutline
         /// <param name="graph">The validated raw graph.</param>
         /// <param name="limits">The validated expansion limits.</param>
         /// <param name="policy">The coordinate domain for this assembly.</param>
-        internal AssemblyState(OpenTypeGlyphGraph graph, ExpansionLimits limits, CoordinatePolicy policy)
+        /// <param name="synthesizeAbsentComponents">Whether to assemble missing glyph records as singleton component contours.</param>
+        internal AssemblyState(OpenTypeGlyphGraph graph, ExpansionLimits limits, CoordinatePolicy policy, bool synthesizeAbsentComponents)
         {
             Graph = graph;
             Budget = new(limits);
             MaximumDepth = limits.MaximumDepth;
             Policy = policy;
+            SynthesizeAbsentComponents = synthesizeAbsentComponents;
         }
 
         /// <summary>Gets the raw input graph.</summary>
@@ -140,6 +142,9 @@ internal sealed partial class OpenTypeGlyphOutline
 
         /// <summary>Gets the coordinate domain for this assembly.</summary>
         internal CoordinatePolicy Policy { get; }
+
+        /// <summary>Gets whether missing glyph records become singleton contours when used as components.</summary>
+        internal bool SynthesizeAbsentComponents { get; }
 
         /// <summary>Gets whether the caller selected signed-word intermediate coordinate limits.</summary>
         internal bool SignedWordRange => Policy != CoordinatePolicy.Mathematical;

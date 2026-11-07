@@ -142,13 +142,13 @@ public sealed partial class GlyphGeometryTests
         await Assert.That(() => OpenTypeGlyphGeometry.Read(rejected, MetricSingletonRootGlyph, UnitsPerEm, Limits, Expansion)).Throws<NotSupportedException>();
     }
 
-    /// <summary>Rejects phantom points, absent glyphs and unsupported component flags before clearing.</summary>
+    /// <summary>Rejects phantom points, an underdeclared absent singleton and unsupported component flags before clearing.</summary>
     /// <param name="kind">The unsupported replacement for the visible sibling.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     [Arguments("parent phantom")]
     [Arguments("child phantom")]
-    [Arguments("missing glyph")]
+    [Arguments("underdeclared absent singleton")]
     [Arguments("transformed metric source")]
     [Arguments("conflicting offset flags")]
     public async Task MetricSingletonZeroContourRejectsUnsupportedComponents(string kind)
@@ -162,7 +162,7 @@ public sealed partial class GlyphGeometryTests
         {
             "parent phantom" => sibling with { Flags = 1, FirstArgument = 1 },
             "child phantom" => sibling with { Flags = 1, SecondArgument = firstCurvePhantom },
-            "missing glyph" => sibling with { Glyph = 0 },
+            "underdeclared absent singleton" => sibling with { Glyph = 0 },
             "transformed metric source" => sibling with { Flags = 0x0203, Matrix = [0, 0x4000, -0x4000, 0] },
             _ => sibling with { Flags = 0x1803 },
         };

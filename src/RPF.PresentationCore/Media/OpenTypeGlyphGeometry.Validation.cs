@@ -9,14 +9,14 @@ internal static partial class OpenTypeGlyphGeometry
     /// <summary>The component metric-inheritance flag.</summary>
     private const ushort UseMyMetricsMask = 0x0200;
 
-    /// <summary>The verified maximum number of direct components per glyph when using metric flags.</summary>
-    private const int MaximumMetricComponents = 2;
+    /// <summary>The verified maximum number of direct components per glyph with absent components or metric flags.</summary>
+    private const int MaximumRestrictedCompositeComponents = 2;
 
-    /// <summary>The verified maximum component-edge depth when using metric flags.</summary>
-    private const int MaximumMetricDepth = 3;
+    /// <summary>The verified maximum component-edge depth with absent components or metric flags.</summary>
+    private const int MaximumRestrictedCompositeDepth = 3;
 
-    /// <summary>The highest flattened root point count verified for metric flags or fractional transforms.</summary>
-    private const int MaximumMetricOrFractionalPointCount = 32_758;
+    /// <summary>The highest flattened root point count verified for absent components, metric flags or fractional transforms.</summary>
+    private const int MaximumRestrictedCompositePointCount = 32_758;
 
     /// <summary>The mutually exclusive component-offset flags.</summary>
     private const ushort BothOffsetFlags = 0x1800;
@@ -38,22 +38,19 @@ internal static partial class OpenTypeGlyphGeometry
 
     /// <summary>Rejects unsupported components before assembling flattened points.</summary>
     /// <param name="graph">The independently bounded reachable glyph graph.</param>
-    /// <returns>The clearing flag, presence of metric flags and fractional coefficients, and metric source.</returns>
-    private static (bool ClearsOutline, bool HasMetricFlags, bool HasFractionalTransforms, ushort MetricGlyphId) ValidateGraph(OpenTypeGlyphGraph graph)
+    /// <returns>The clearing flag, whether the lower flattened point limit applies, and the metric source.</returns>
+    private static (bool ClearsOutline, bool HasRestrictedPointCount, ushort MetricGlyphId) ValidateGraph(OpenTypeGlyphGraph graph)
     {
         var clearsOutline = false;
         var hasMetricFlags = false;
         var hasFractionalTransforms = false;
+        var hasAbsentComponents = false;
         foreach (var glyph in graph.Glyphs.Values)
         {
-            if (graph.RootComponentDepth != 0 && glyph.Components.Count == 0)
+            if (glyph.GlyphId != graph.RootGlyphId)
             {
-                if (glyph.Bounds is null)
-                {
-                    throw new NotSupportedException("Components without a glyph record are outside the verified composite subset.");
-                }
-
                 clearsOutline |= glyph.ContourCount == 0;
+                hasAbsentComponents |= glyph.ContourCount is null;
             }
 
             foreach (var component in glyph.Components)
@@ -69,13 +66,14 @@ internal static partial class OpenTypeGlyphGeometry
             throw new NotSupportedException("Fractional transforms require a composite of depth at most twenty.");
         }
 
-        if (!hasMetricFlags)
+        var restrictCompositeShape = hasMetricFlags || hasAbsentComponents;
+        if (restrictCompositeShape)
         {
-            return (clearsOutline, false, hasFractionalTransforms, graph.RootGlyphId);
+            ValidateRestrictedComponents(graph);
         }
 
-        ValidateMetricComponents(graph);
-        return (clearsOutline, true, hasFractionalTransforms, FindMetricGlyphId(graph, graph.RootGlyphId));
+        var metricGlyphId = hasMetricFlags ? FindMetricGlyphId(graph, graph.RootGlyphId) : graph.RootGlyphId;
+        return (clearsOutline, restrictCompositeShape || hasFractionalTransforms, metricGlyphId);
     }
 
     /// <summary>Follows the last flagged direct component at each level of the bounded graph.</summary>
@@ -97,20 +95,20 @@ internal static partial class OpenTypeGlyphGeometry
         return glyphId;
     }
 
-    /// <summary>Restricts metric flags to a small composite graph with identity metric sources, including present zero-contour leaves.</summary>
+    /// <summary>Restricts absent components and metric flags to a small graph with identity metric sources.</summary>
     /// <param name="graph">The validated reachable glyph graph.</param>
-    private static void ValidateMetricComponents(OpenTypeGlyphGraph graph)
+    private static void ValidateRestrictedComponents(OpenTypeGlyphGraph graph)
     {
-        if (graph.RootComponentDepth > MaximumMetricDepth)
+        if (graph.RootComponentDepth > MaximumRestrictedCompositeDepth)
         {
-            throw new NotSupportedException("Metric inheritance requires a composite of depth at most three.");
+            throw new NotSupportedException("Absent components and metric inheritance require a composite of depth at most three.");
         }
 
         foreach (var glyph in graph.Glyphs.Values)
         {
-            if (glyph.Components.Count > MaximumMetricComponents)
+            if (glyph.Components.Count > MaximumRestrictedCompositeComponents)
             {
-                throw new NotSupportedException("Metric inheritance supports at most two direct components per composite glyph.");
+                throw new NotSupportedException("Absent components and metric inheritance support at most two direct components per composite glyph.");
             }
 
             foreach (var component in glyph.Components)
@@ -140,12 +138,11 @@ internal static partial class OpenTypeGlyphGeometry
         throw new NotSupportedException("Scaled offsets with nonidentity transforms require separately verified native magnitude and rounding policies.");
     }
 
-    /// <summary>Checks the verified profile for composites with singleton contours, inherited metrics or fractional transforms.</summary>
+    /// <summary>Checks the verified profile for composites with singleton contours, absent components, inherited metrics or fractional transforms.</summary>
     /// <param name="graph">The bounded reachable graph, including its declared profile.</param>
     /// <param name="outline">The flattened contours, including the singleton points.</param>
-    /// <param name="hasMetricFlags">Whether any reachable component carries a metric flag.</param>
-    /// <param name="hasFractionalTransforms">Whether any reachable component matrix has a fractional coefficient.</param>
-    private static void ValidateCompositeProfile(OpenTypeGlyphGraph graph, OpenTypeGlyphOutline outline, bool hasMetricFlags, bool hasFractionalTransforms)
+    /// <param name="hasRestrictedPointCount">Whether absent components, metric flags or fractional transforms require the lower verified point limit.</param>
+    private static void ValidateCompositeProfile(OpenTypeGlyphGraph graph, OpenTypeGlyphOutline outline, bool hasRestrictedPointCount)
     {
         if (graph.RootComponentDepth == 0)
         {
@@ -160,14 +157,14 @@ internal static partial class OpenTypeGlyphGeometry
             hasSingletonContour |= contour.RawPointCount == 1;
         }
 
-        if (!hasSingletonContour && !hasMetricFlags && !hasFractionalTransforms)
+        if (!hasSingletonContour && !hasRestrictedPointCount)
         {
             return;
         }
 
         var profile = graph.Profile;
         ValidateCompositeDeclarationBounds(profile);
-        var maximumPointCount = hasMetricFlags || hasFractionalTransforms ? MaximumMetricOrFractionalPointCount : short.MaxValue;
+        var maximumPointCount = hasRestrictedPointCount ? MaximumRestrictedCompositePointCount : short.MaxValue;
         ValidateCompositeProfileCounts(graph, outline.Contours.Count, pointCount, maximumPointCount);
         ValidateCompositeLeaves(graph, profile);
     }
@@ -224,7 +221,16 @@ internal static partial class OpenTypeGlyphGeometry
     {
         foreach (var glyph in graph.Glyphs.Values)
         {
-            if (glyph.Components.Count == 0 && (glyph.Points.Count > profile.MaxPoints || glyph.ContourEnds.Count > profile.MaxContours))
+            if (glyph.Components.Count != 0)
+            {
+                continue;
+            }
+
+            // The renderer expands an absent component into one real point and one contour.
+            var isAbsentComponent = glyph.GlyphId != graph.RootGlyphId && glyph.ContourCount is null;
+            var pointCount = isAbsentComponent ? 1 : glyph.Points.Count;
+            var contourCount = isAbsentComponent ? 1 : glyph.ContourEnds.Count;
+            if (pointCount > profile.MaxPoints || contourCount > profile.MaxContours)
             {
                 throw new NotSupportedException("The TrueType maximum profile underdeclares a simple glyph in the composite outline.");
             }

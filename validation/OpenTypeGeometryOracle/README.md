@@ -33,19 +33,22 @@ previously appended parent points. Default, scaled and unscaled offsets are
 equivalent for identity matrices; integer rounding flags do not change placement.
 Present zero-contour components clear the result with XY offsets and ordinary real-point
 attachments; the graph and expansion limits are still validated. Singleton component
-contours retain their attachment points and emit no figures. In a verified metric-bearing
+contours retain their attachment points and emit no figures. In a bounded composite,
+an absent glyph record supplies one on-curve point at the origin for placement and
+attachment and emits no figure. Graphs containing absent components allow at most
+three component edges per path and two children per glyph. In a verified metric-bearing
 graph, the last flagged component is followed at each level to choose the horizontal
 origin. These graphs allow at most three component edges per path and two children per
 glyph, support XY and ordinary real-point placement, and require identity transforms
 on flagged components. Singleton contours retain their attachment points in these
 graphs; present zero-contour leaves clear the outline after validation.
 These composites and those containing singleton
-contours or fractional transforms require sufficient declared point, contour and depth limits; declarations above
+contours, absent components or fractional transforms require sufficient declared point, contour and depth limits; declarations above
 65526 simple or composite points or 65531 component elements are unsupported.
-Actual flattened outlines above 32758 points with metric flags or fractional transforms,
+Actual flattened outlines above 32758 points with absent components, metric flags or fractional transforms,
 or 32767 points with singleton contours alone, remain conservatively unsupported.
 Fractional-transform graphs are limited to 20 component edges per path.
-Absent glyph records, nonintegral transform products, nonidentity matrices with the
+Nonintegral transform products, nonidentity matrices with the
 scaled-offset flag, other metric-inheritance combinations, conflicting flags and nonordinary
 attachments fail explicitly. The nonidentity scaled flag remains rejected even on
 point attachments, where the specification ignores it, as an explicit unverified combination.

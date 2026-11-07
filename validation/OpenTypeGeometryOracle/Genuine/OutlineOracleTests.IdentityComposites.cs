@@ -95,14 +95,14 @@ public sealed partial class OutlineOracleTests
         }
     }
 
-    /// <summary>Pins native clearing and the managed rejection for components with absent glyph data.</summary>
+    /// <summary>Pins native clearing and managed rejection when the declared profile omits an absent singleton.</summary>
     /// <param name="position">The absent component position.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     [Arguments(0)]
     [Arguments(1)]
     [Arguments(2)]
-    public async Task AbsentComponentClearsNativeCompositeAndIsRejectedByManagedAdapter(int position)
+    public async Task UnderdeclaredAbsentComponentClearsNativeCompositeAndIsRejectedByManagedAdapter(int position)
     {
         var fixture = EmptyIdentityCase(position) with { Identity = Guid.NewGuid().ToString("N") };
         var font = new FixtureFont(CreateComposite(fixture));

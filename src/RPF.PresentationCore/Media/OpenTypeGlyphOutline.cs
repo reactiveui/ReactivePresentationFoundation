@@ -32,12 +32,13 @@ internal sealed partial class OpenTypeGlyphOutline
     /// <param name="graph">The validated raw glyph graph.</param>
     /// <param name="limits">The independent intermediate-storage and output-command budgets.</param>
     /// <param name="policy">The coordinate domain for component placement and cached points.</param>
+    /// <param name="synthesizeAbsentComponents">Whether to assemble missing glyph records as singleton component contours.</param>
     /// <returns>The immutable unhinted contour outline.</returns>
-    private static OpenTypeGlyphOutline Create(OpenTypeGlyphGraph graph, ExpansionLimits limits, CoordinatePolicy policy)
+    private static OpenTypeGlyphOutline Create(OpenTypeGlyphGraph graph, ExpansionLimits limits, CoordinatePolicy policy, bool synthesizeAbsentComponents = false)
     {
         ArgumentNullException.ThrowIfNull(graph);
         ValidateLimits(limits);
-        var state = new AssemblyState(graph, limits, policy);
+        var state = new AssemblyState(graph, limits, policy, synthesizeAbsentComponents);
         var shape = Assemble(state);
         return new(ConvertContours(shape, state.Budget));
     }
@@ -107,7 +108,7 @@ internal sealed partial class OpenTypeGlyphOutline
     /// <param name="node">The decoded raw node.</param>
     private static void CompleteFrame(AssemblyState state, ushort id, OpenTypeGlyphGraph.Glyph node)
     {
-        var shape = node.Components.Count == 0 ? AssembleSimple(node, state.Budget) : AssembleComposite(node, state);
+        var shape = node.Components.Count == 0 ? AssembleSimple(node, state) : AssembleComposite(node, state);
         if (state.SignedWordRange)
         {
             foreach (var point in shape.Points)
@@ -130,11 +131,17 @@ internal sealed partial class OpenTypeGlyphOutline
 
     /// <summary>Copies a simple glyph after charging all intermediate storage.</summary>
     /// <param name="node">The raw simple or empty node.</param>
-    /// <param name="budget">The remaining budgets.</param>
+    /// <param name="state">The assembly storage and budgets.</param>
     /// <returns>The assembled real-point shape.</returns>
-    private static Shape AssembleSimple(OpenTypeGlyphGraph.Glyph node, ExpansionBudget budget)
+    private static Shape AssembleSimple(OpenTypeGlyphGraph.Glyph node, AssemblyState state)
     {
-        budget.ChargeStorage(node.Points.Count, node.ContourEnds.Count);
+        if (state.SynthesizeAbsentComponents && node.GlyphId != state.Graph.RootGlyphId && node.ContourCount is null)
+        {
+            state.Budget.ChargeStorage(1, 1);
+            return new([new(default, true)], [0]);
+        }
+
+        state.Budget.ChargeStorage(node.Points.Count, node.ContourEnds.Count);
         var points = new RealPoint[node.Points.Count];
         var ends = new int[node.ContourEnds.Count];
         for (var i = 0; i < points.Length; i++)
