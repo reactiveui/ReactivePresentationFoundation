@@ -43,7 +43,7 @@ public static class Fonts
     public static ICollection<FontFamily> GetFontFamilies(Uri baseUri, string location)
     {
         var (family, _) = ReadStandaloneLocation(baseUri, location);
-        return Array.AsReadOnly<FontFamily>([family]);
+        return Array.AsReadOnly<FontFamily>(family is null ? [] : [family]);
     }
 
     /// <summary>Enumerates typefaces at an absolute location.</summary>
@@ -127,14 +127,34 @@ public static class Fonts
     /// <returns>The family and face.</returns>
     private static (FontFamily Family, GlyphTypeface Face) ReadStandaloneFamily(Uri fontLocation, Uri baseUri, string location)
     {
-        if (!fontLocation.IsFile || fontLocation.Fragment.Length != 0 || fontLocation.Query.Length != 0
-            || !string.Equals(Path.GetExtension(fontLocation.LocalPath), ".ttf", StringComparison.OrdinalIgnoreCase)
-            || !File.Exists(fontLocation.LocalPath))
+        if (!fontLocation.IsFile || fontLocation.Fragment.Length != 0 || fontLocation.Query.Length != 0)
+        {
+            throw new NotSupportedException("Only filesystem font locations are currently supported.");
+        }
+
+        var path = fontLocation.LocalPath;
+        var faceLocation = fontLocation;
+        if (Path.EndsInDirectorySeparator(path))
+        {
+            path = FindSingleFontFile(path);
+            if (path is null)
+            {
+                return (null, null);
+            }
+
+            faceLocation = new(path, UriKind.Absolute);
+        }
+        else if (!IsWpfFontExtension(Path.GetExtension(path)))
+        {
+            return (null, null);
+        }
+
+        if (!string.Equals(Path.GetExtension(path), ".ttf", StringComparison.OrdinalIgnoreCase) || !File.Exists(path))
         {
             throw new NotSupportedException("Only existing standalone TrueType font files are currently supported.");
         }
 
-        var face = new GlyphTypeface(fontLocation);
+        var face = new GlyphTypeface(faceLocation);
         using var stream = face.GetFontStream();
         Span<byte> signature = stackalloc byte[sizeof(uint)];
         stream.ReadExactly(signature);
@@ -148,6 +168,41 @@ public static class Fonts
         var source = $"{location}#{escapedName}".Replace(",", ",,", StringComparison.Ordinal);
         return (new(baseUri, source), face);
     }
+
+    /// <summary>Finds the only supported font file in a directory, if one exists.</summary>
+    /// <param name="path">The directory path.</param>
+    /// <returns>The font file path, or null when the directory contains no font sources.</returns>
+    private static string FindSingleFontFile(string path)
+    {
+        string selected = null;
+        foreach (var file in Directory.GetFiles(path))
+        {
+            var extension = Path.GetExtension(file);
+            if (!IsWpfFontExtension(extension))
+            {
+                continue;
+            }
+
+            if (selected is not null || !string.Equals(extension, ".ttf", StringComparison.OrdinalIgnoreCase))
+            {
+                throw new NotSupportedException("Only directories with at most one standalone TrueType font are currently supported.");
+            }
+
+            selected = file;
+        }
+
+        return selected;
+    }
+
+    /// <summary>Checks the extensions WPF includes in a font source directory.</summary>
+    /// <param name="extension">The file extension.</param>
+    /// <returns>Whether WPF treats it as a font source.</returns>
+    private static bool IsWpfFontExtension(string extension) =>
+        string.Equals(extension, ".ttf", StringComparison.OrdinalIgnoreCase)
+        || string.Equals(extension, ".tte", StringComparison.OrdinalIgnoreCase)
+        || string.Equals(extension, ".ttc", StringComparison.OrdinalIgnoreCase)
+        || string.Equals(extension, ".otf", StringComparison.OrdinalIgnoreCase)
+        || string.Equals(extension, ".compositefont", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>Reads the supported unambiguous English family name.</summary>
     /// <param name="face">The initialized font face.</param>

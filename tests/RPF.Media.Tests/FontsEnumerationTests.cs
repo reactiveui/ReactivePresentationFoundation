@@ -109,6 +109,79 @@ public sealed class FontsEnumerationTests
         await Assert.That(family.Source).IsEqualTo("./fixture.ttf#Example,,%23%25");
     }
 
+    /// <summary>A directory with one supported font uses the directory reference for the family.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task EnumeratesSingleFontDirectory()
+    {
+        var fixture = CreateFixture();
+        var families = Fonts.GetFontFamilies(fixture.Uri);
+        await Assert.That(families.Count).IsEqualTo(1);
+        using var enumerator = families.GetEnumerator();
+        await Assert.That(enumerator.MoveNext()).IsTrue();
+        await Assert.That(enumerator.Current.BaseUri).IsSameReferenceAs(fixture.Uri);
+        await Assert.That(enumerator.Current.Source).IsEqualTo("./#Example,,%23%25");
+        await Assert.That(Fonts.GetTypefaces(fixture.Uri).Count).IsEqualTo(1);
+    }
+
+    /// <summary>A directory without font sources produces empty read-only collections.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task EmptyFontDirectoryProducesEmptyCollections()
+    {
+        var directory = Path.Combine(Path.GetTempPath(), $"rpf-empty-fonts-{Guid.NewGuid():N}");
+        _ = Directory.CreateDirectory(directory);
+        try
+        {
+            await File.WriteAllTextAsync(Path.Combine(directory, "ignored.txt"), "not a font");
+            var uri = new Uri(directory + Path.DirectorySeparatorChar, UriKind.Absolute);
+            var families = Fonts.GetFontFamilies(uri.AbsoluteUri);
+            var typefaces = Fonts.GetTypefaces(uri.AbsoluteUri);
+            await Assert.That(families.Count).IsEqualTo(0);
+            await Assert.That(families.IsReadOnly).IsTrue();
+            await Assert.That(typefaces.Count).IsEqualTo(0);
+            await Assert.That(typefaces.IsReadOnly).IsTrue();
+            Typeface[] destination = [null!];
+            typefaces.CopyTo(destination, 0);
+            await Assert.That(destination[0]).IsNull();
+            await Assert.That(() => typefaces.CopyTo([], 0)).ThrowsExactly<ArgumentOutOfRangeException>();
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    /// <summary>A non-font filename is filtered without requiring the file to exist.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task NonFontFileLocationProducesEmptyCollections()
+    {
+        var path = Path.Combine(Path.GetTempPath(), $"rpf-missing-{Guid.NewGuid():N}.txt");
+        var uri = new Uri(path, UriKind.Absolute);
+        await Assert.That(Fonts.GetFontFamilies(uri.AbsoluteUri).Count).IsEqualTo(0);
+        await Assert.That(Fonts.GetTypefaces(uri.AbsoluteUri).Count).IsEqualTo(0);
+    }
+
+    /// <summary>Multiple or unsupported font sources are not silently omitted.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task RejectsDirectoryWithUnsupportedFontSource()
+    {
+        var fixture = CreateFixture();
+        var directory = Path.GetDirectoryName(fixture.Uri.LocalPath)!;
+        var extra = Path.Combine(directory, "other.otf");
+        File.WriteAllBytes(extra, []);
+        try
+        {
+            await Assert.That(() => Fonts.GetFontFamilies(fixture.Uri)).ThrowsExactly<NotSupportedException>();
+        }
+        finally
+        {
+            File.Delete(extra);
+        }
+    }
+
     /// <summary>Collection data is not silently treated as a single standalone face.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
