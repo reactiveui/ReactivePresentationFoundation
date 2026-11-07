@@ -239,7 +239,7 @@ AOT for selected type, string, property and changing-provider cases. Unregistere
 the existing default discovery path, runtime XAML, full dialog AOT and standalone package guard remain unchanged.
 
 With the analyzer installed, the generator registers directly attributed value types and serializers named by `typeof`
-or resolvable simple assembly-qualified strings on genuine source serializer attributes when the serializer-specific switch is disabled at module initialization.
+or resolvable assembly-qualified strings on genuine source serializer attributes when the serializer-specific switch is disabled at module initialization.
 Direct type-based `GetSerializerFor(typeof(T))` calls also register the exact type and, for named types, statically visible
 type-valued and supported string-valued serializer attributes on its base and public-interface hierarchy. Direct calls also register statically declared
 converter-bearing value types, using WindowsBase lifecycle registration when available or a standalone System.Xaml typed

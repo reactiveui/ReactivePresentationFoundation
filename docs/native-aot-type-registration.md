@@ -72,10 +72,11 @@ descriptor are not queried by this path. Missing registrations throw `InvalidOpe
 providers must be registered by the application.
 
 When the RPF generator is installed, it discovers genuine source `ValueSerializerAttribute` declarations. It registers
-the exact attributed type and serializers named directly with `typeof(T)` or a resolvable simple assembly-qualified string
-on a type, property or method. The supported string form is `Namespace.Type, AssemblyName`, including nested types with
-`+`; the assembly must be the consumer or a uniquely referenced assembly. Generic, escaped, forwarded, version-qualified,
-unresolved and ambiguous names require manual registration. Direct C# calls
+the exact attributed type and serializers named directly with `typeof(T)` or a resolvable assembly-qualified string
+on a type, property or method. The supported string form starts with `Namespace.Type, AssemblyName`, including nested types
+with `+`, and can specify version, culture and public-key token. Every supplied identity component must match the consumer
+or a uniquely referenced assembly. Generic, escaped, forwarded, unresolved, ambiguous and otherwise unsupported names
+require manual registration. Direct C# calls
 to the actual `ValueSerializer.GetSerializerFor` type overloads with `typeof(T)` also register the exact value type and,
 for named types, type-valued and supported string-valued serializer attributes found on their static class and public-interface hierarchy, including referenced assemblies.
 These are preservation hints; the current provider still selects the serializer. Duplicate types are registered once per

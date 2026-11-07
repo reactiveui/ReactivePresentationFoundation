@@ -255,7 +255,7 @@ public sealed partial class ValueSerializerAotTests
     }
 
     /// <summary>Model naming a serializer using the runtime assembly-qualified name format.</summary>
-    [ValueSerializer("RPF.ValueSerializerAot.Tests.ValueSerializerAotTests+GeneratedNamedSerializer, ValueSerializerAot")]
+    [ValueSerializer("RPF.ValueSerializerAot.Tests.ValueSerializerAotTests+GeneratedNamedSerializer, ValueSerializerAot, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null")]
     public sealed class GeneratedNamedModel
     {
         /// <summary>Gets or sets a sample value.</summary>

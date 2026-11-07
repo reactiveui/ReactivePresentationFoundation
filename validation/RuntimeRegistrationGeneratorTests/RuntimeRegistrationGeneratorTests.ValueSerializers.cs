@@ -108,6 +108,55 @@ public sealed partial class RuntimeRegistrationGeneratorTests
         await Assert.That(result.Source.Contains("RegisterSerializerType(typeof(global::CaseSerializer))", StringComparison.Ordinal)).IsFalse();
     }
 
+    /// <summary>Full assembly display names are matched component by component.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task StringSerializerAttributesMatchAssemblyIdentity()
+    {
+        var result = Generate(
+            """
+            using System.Windows.Markup;
+            public sealed class Match : ValueSerializer { }
+            public sealed class Partial : ValueSerializer { }
+            public sealed class PropertyMatch : ValueSerializer { }
+            public sealed class VersionMismatch : ValueSerializer { }
+            public sealed class CultureMismatch : ValueSerializer { }
+            public sealed class TokenMismatch : ValueSerializer { }
+            public sealed class Duplicate : ValueSerializer { }
+            public sealed class Unknown : ValueSerializer { }
+            public sealed class Malformed : ValueSerializer { }
+            [ValueSerializer("Match, GeneratorConsumer, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null")] public class A { }
+            [ValueSerializer("Partial, GeneratorConsumer, Culture=neutral")] public class PartialValue { }
+            public class Owner { [ValueSerializer("PropertyMatch, GeneratorConsumer, Version=0.0.0.0")] public object Value { get; set; } = null!; }
+            [ValueSerializer("VersionMismatch, GeneratorConsumer, Version=9.0.0.0")] public class B { }
+            [ValueSerializer("CultureMismatch, GeneratorConsumer, Culture=fr-FR")] public class C { }
+            [ValueSerializer("TokenMismatch, GeneratorConsumer, PublicKeyToken=0011223344556677")] public class D { }
+            [ValueSerializer("Duplicate, GeneratorConsumer, Version=0.0.0.0, Version=0.0.0.0")] public class E { }
+            [ValueSerializer("Unknown, GeneratorConsumer, Retargetable=Yes")] public class F { }
+            [ValueSerializer("Malformed, GeneratorConsumer, Version=bad")] public class G { }
+            """,
+            contractSource: SerializerContracts);
+        await Assert.That(result.Errors).IsEqualTo(string.Empty);
+        await Assert.That(result.Source.Contains("RegisterSerializerType(typeof(global::Match))", StringComparison.Ordinal)).IsTrue();
+        await Assert.That(result.Source.Contains("RegisterSerializerType(typeof(global::Partial))", StringComparison.Ordinal)).IsTrue();
+        await Assert.That(result.Source.Contains("RegisterSerializerType(typeof(global::PropertyMatch))", StringComparison.Ordinal)).IsTrue();
+        foreach (var name in new[] { "VersionMismatch", "CultureMismatch", "TokenMismatch", "Duplicate", "Unknown", "Malformed" })
+        {
+            await Assert.That(result.Source.Contains($"RegisterSerializerType(typeof(global::{name}))", StringComparison.Ordinal)).IsFalse();
+        }
+    }
+
+    /// <summary>A real strong-name token can match a referenced framework assembly.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task StringSerializerAttributesMatchStrongNamedAssembly()
+    {
+        var name = SymbolDisplay.FormatLiteral(typeof(string).AssemblyQualifiedName!, true);
+        var result = Generate($"[System.Windows.Markup.ValueSerializer({name})] public class Value {{ }}", contractSource: SerializerContracts);
+        await Assert.That(result.Errors).IsEqualTo(string.Empty);
+        await Assert.That(result.Source.Contains("RegisterSerializerType(typeof(string))", StringComparison.Ordinal)).IsTrue();
+    }
+
     /// <summary>Private and open attributed types are diagnosed instead of breaking generated compilation.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
@@ -259,7 +308,7 @@ public sealed partial class RuntimeRegistrationGeneratorTests
                 namespace External
                 {
                     public class ExternalSerializer : ValueSerializer { }
-                    [ValueSerializer("External.ExternalSerializer, ExternalSerializers")] public class Base { }
+                    [ValueSerializer("External.ExternalSerializer, ExternalSerializers, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null")] public class Base { }
                     public class Derived : Base { }
                 }
                 """)],
