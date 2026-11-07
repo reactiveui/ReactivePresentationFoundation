@@ -1,0 +1,132 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+
+using System.Buffers.Binary;
+using System.Collections.ObjectModel;
+using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
+
+namespace System.Windows.Media;
+
+#nullable disable annotations
+
+/// <summary>Provides font family enumeration.</summary>
+/// <remarks>Enumeration currently supports a bounded subset of standalone TrueType files.</remarks>
+public static class Fonts
+{
+    /// <summary>The SFNT signature for a standalone TrueType font.</summary>
+    private const uint TrueTypeSignature = 0x00010000;
+
+    /// <summary>Enumerates font families at an absolute location.</summary>
+    /// <param name="location">An absolute font location.</param>
+    /// <returns>The families found at the location.</returns>
+    public static ICollection<FontFamily> GetFontFamilies(string location)
+    {
+        ArgumentNullException.ThrowIfNull(location);
+        return GetFontFamilies(null, location);
+    }
+
+    /// <summary>Enumerates font families relative to a base URI.</summary>
+    /// <param name="baseUri">The base URI.</param>
+    /// <returns>The families found at the location.</returns>
+    public static ICollection<FontFamily> GetFontFamilies(Uri baseUri)
+    {
+        ArgumentNullException.ThrowIfNull(baseUri);
+        return GetFontFamilies(baseUri, null);
+    }
+
+    /// <summary>Enumerates font families relative to an optional base URI.</summary>
+    /// <param name="baseUri">An optional absolute base URI.</param>
+    /// <param name="location">An optional absolute or relative location.</param>
+    /// <returns>The families found at the location.</returns>
+    /// <exception cref="NotSupportedException">The font location or its naming data is not yet supported.</exception>
+    [SuppressMessage("Performance", "PSH1409", Justification = "WPF provides a specific message when both the base URI and an absolute location are absent.")]
+    public static ICollection<FontFamily> GetFontFamilies(Uri baseUri, string location)
+    {
+        if (baseUri?.IsAbsoluteUri == false)
+        {
+            throw new ArgumentException("URI must be absolute.", nameof(baseUri));
+        }
+
+        Uri fontLocation;
+        if (!string.IsNullOrEmpty(location) && Uri.TryCreate(location, UriKind.Absolute, out var absolute))
+        {
+            if (!absolute.IsFile)
+            {
+                throw new ArgumentException("An absolute URI in a font family name must have file:// scheme.", nameof(location));
+            }
+
+            fontLocation = absolute;
+            location = absolute.GetComponents(UriComponents.AbsoluteUri, UriFormat.SafeUnescaped);
+        }
+        else
+        {
+            if (baseUri is null)
+            {
+                throw new ArgumentNullException(nameof(baseUri), "'baseUri' parameter cannot be null unless 'location' is an absolute URI.");
+            }
+
+            if (string.IsNullOrEmpty(location))
+            {
+                location = "./";
+            }
+            else if (FontFamilyIdentity.IsDefaultFontLocation(location))
+            {
+                location = $"./{location}";
+            }
+
+            fontLocation = new(baseUri, location);
+        }
+
+        return ReadStandaloneFamily(fontLocation, baseUri, location);
+    }
+
+    /// <summary>Reads a single unambiguous standalone font family.</summary>
+    /// <param name="fontLocation">The resolved location.</param>
+    /// <param name="baseUri">The font family's base URI.</param>
+    /// <param name="location">The location part of the family reference.</param>
+    /// <returns>A read-only family collection.</returns>
+    private static ReadOnlyCollection<FontFamily> ReadStandaloneFamily(Uri fontLocation, Uri baseUri, string location)
+    {
+        if (!fontLocation.IsFile || fontLocation.Fragment.Length != 0 || fontLocation.Query.Length != 0
+            || !string.Equals(Path.GetExtension(fontLocation.LocalPath), ".ttf", StringComparison.OrdinalIgnoreCase)
+            || !File.Exists(fontLocation.LocalPath))
+        {
+            throw new NotSupportedException("Only existing standalone TrueType font files are currently supported.");
+        }
+
+        var face = new GlyphTypeface(fontLocation);
+        using var stream = face.GetFontStream();
+        Span<byte> signature = stackalloc byte[sizeof(uint)];
+        stream.ReadExactly(signature);
+        if (BinaryPrimitives.ReadUInt32BigEndian(signature) != TrueTypeSignature)
+        {
+            throw new NotSupportedException("Only standalone TrueType font files are currently supported.");
+        }
+
+        var familyName = GetUnambiguousFamilyName(face);
+        var escapedName = familyName.Replace("%", "%25", StringComparison.Ordinal).Replace("#", "%23", StringComparison.Ordinal);
+        var source = $"{location}#{escapedName}".Replace(",", ",,", StringComparison.Ordinal);
+        return Array.AsReadOnly<FontFamily>([new(baseUri, source)]);
+    }
+
+    /// <summary>Reads the supported unambiguous English family name.</summary>
+    /// <param name="face">The initialized font face.</param>
+    /// <returns>The family name.</returns>
+    private static string GetUnambiguousFamilyName(GlyphTypeface face)
+    {
+        var legacyNames = face.Win32FamilyNames;
+        var familyNames = face.FamilyNames;
+        var english = CultureInfo.GetCultureInfo("en-US");
+        if (legacyNames.Count != 1 || familyNames?.Count != 1
+            || !legacyNames.TryGetValue(english, out var legacyName)
+            || !familyNames.TryGetValue(english, out var familyName)
+            || !string.Equals(legacyName, familyName, StringComparison.Ordinal))
+        {
+            throw new NotSupportedException("Only fonts with one matching English family name are currently supported.");
+        }
+
+        return familyName;
+    }
+}
