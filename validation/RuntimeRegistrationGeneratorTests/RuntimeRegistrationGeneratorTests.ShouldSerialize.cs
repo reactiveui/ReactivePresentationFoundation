@@ -1,0 +1,119 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+
+namespace RPF.Validation;
+
+/// <summary>Checks generated XAML serialization-method registrations.</summary>
+public sealed partial class RuntimeRegistrationGeneratorTests
+{
+    /// <summary>The expected registration API name.</summary>
+    private const string ShouldSerializeRegistration = "XamlShouldSerializeRegistry.Register";
+
+    /// <summary>The reader and registration contracts used in these tests.</summary>
+    private const string ShouldSerializeContracts = """
+        namespace System.Xaml
+        {
+            public class XamlObjectReaderSettings { }
+            public class XamlSchemaContext { }
+            public class XamlObjectReader
+            {
+                public XamlObjectReader(object instance) { }
+                public XamlObjectReader(object instance, XamlObjectReaderSettings settings) { }
+                public XamlObjectReader(object instance, XamlSchemaContext schema) { }
+            }
+        }
+        namespace RPF
+        {
+            public static class XamlShouldSerializeRegistry
+            {
+                public static bool ReflectionFallbackEnabled => false;
+                public static void Register(System.Type type) { }
+            }
+        }
+        """;
+
+    /// <summary>Registers root and inherited member declaring types only once.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task DirectReaderRootsRegisterMemberDeclaringTypes()
+    {
+        const int expectedCount = 2;
+        var result = Generate(
+            """
+            using System.Xaml;
+            public class Parent<T> { public T Value { get; set; } = default!; }
+            public sealed class Child : Parent<int> { public int Count { get; set; } }
+            public class Consumer
+            {
+                public void Build(XamlObjectReaderSettings settings)
+                {
+                    _ = new XamlObjectReader(new Child());
+                    _ = new XamlObjectReader(settings: settings, instance: new Child());
+                }
+            }
+            """, contractSource: ShouldSerializeContracts);
+        await Assert.That(result.Errors).IsEqualTo(string.Empty);
+        await Assert.That(result.Source.Split("XamlShouldSerializeRegistry.Register(typeof(global::Child))").Length).IsEqualTo(expectedCount);
+        await Assert.That(result.Source.Split("XamlShouldSerializeRegistry.Register(typeof(global::Parent<int>))").Length).IsEqualTo(expectedCount);
+        await Assert.That(result.Source.Contains("!global::RPF.XamlShouldSerializeRegistry.ReflectionFallbackEnabled", StringComparison.Ordinal)).IsTrue();
+    }
+
+    /// <summary>Does not infer indirect roots, explicit conversions, or custom schemas.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task UnknownReaderRootsRemainExplicit()
+    {
+        var result = Generate(
+            """
+            using System.Xaml;
+            public class Value { public int Number { get; set; } }
+            public class Consumer
+            {
+                public void Build(XamlSchemaContext schema)
+                {
+                    var local = new Value();
+                    _ = new XamlObjectReader(local);
+                    _ = new XamlObjectReader((object)new Value());
+                    _ = new XamlObjectReader(new Value(), schema);
+                }
+            }
+            """, contractSource: ShouldSerializeContracts);
+        await Assert.That(result.Errors).IsEqualTo(string.Empty);
+        await Assert.That(result.Source.Contains(ShouldSerializeRegistration, StringComparison.Ordinal)).IsFalse();
+    }
+
+    /// <summary>Inaccessible roots request explicit registration from an accessible scope.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task InaccessibleReaderRootRequiresExplicitRegistration()
+    {
+        var result = Generate(
+            """
+            public class Consumer
+            {
+                private sealed class Hidden { public int Value { get; set; } }
+                public object Build() => new System.Xaml.XamlObjectReader(new Hidden());
+            }
+            """, contractSource: ShouldSerializeContracts);
+        await Assert.That(result.Errors).IsEqualTo(string.Empty);
+        await Assert.That(Array.Exists(result.Diagnostics, static diagnostic => diagnostic.Id == ExplicitRegistrationDiagnostic)).IsTrue();
+        await Assert.That(result.Source.Contains(ShouldSerializeRegistration, StringComparison.Ordinal)).IsFalse();
+    }
+
+    /// <summary>Incompatible reader and registry contracts do not emit registrations.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task ShouldSerializeDiscoveryRequiresMatchingContracts()
+    {
+        const string source = "public class Value { public int Number { get; set; } } public class Consumer { public object Build() => new System.Xaml.XamlObjectReader(new Value()); }";
+        var wrongReturn = ShouldSerializeContracts.Replace("public static void Register(System.Type type) { }", "public static int Register(System.Type type) => 0;", StringComparison.Ordinal);
+        var noSwitch = ShouldSerializeContracts.Replace("public static bool ReflectionFallbackEnabled => false;", "public static int ReflectionFallbackEnabled => 0;", StringComparison.Ordinal);
+        foreach (var contract in new[] { wrongReturn, noSwitch })
+        {
+            var result = Generate(source, contractSource: contract);
+            await Assert.That(result.Errors).IsEqualTo(string.Empty);
+            await Assert.That(result.Source.Contains(ShouldSerializeRegistration, StringComparison.Ordinal)).IsFalse();
+        }
+    }
+}

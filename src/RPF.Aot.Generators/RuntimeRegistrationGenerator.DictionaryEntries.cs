@@ -77,7 +77,7 @@ public sealed partial class RuntimeRegistrationGenerator
         }
 
         return SymbolEqualityComparer.Default.Equals(reader.ContainingAssembly, settings.ContainingAssembly) &&
-            IsDictionaryEntryRegistry(compilation, reader, registry) && IsMetadataType(dictionary) && IsMetadataType(entry)
+            IsReaderRegistry(compilation, reader, registry) && IsMetadataType(dictionary) && IsMetadataType(entry)
             ? (reader, settings, dictionary, entry)
             : null;
     }
@@ -87,7 +87,7 @@ public sealed partial class RuntimeRegistrationGenerator
     /// <param name="reader">The framework reader.</param>
     /// <param name="registry">The candidate registry.</param>
     /// <returns>Whether the registration contract is usable.</returns>
-    private static bool IsDictionaryEntryRegistry(Compilation compilation, INamedTypeSymbol reader, INamedTypeSymbol registry) =>
+    private static bool IsReaderRegistry(Compilation compilation, INamedTypeSymbol reader, INamedTypeSymbol registry) =>
         SymbolEqualityComparer.Default.Equals(reader.ContainingAssembly, registry.ContainingAssembly) &&
         registry.IsStatic && registry.DeclaredAccessibility == Accessibility.Public &&
         HasBooleanProperty(registry, "ReflectionFallbackEnabled") && HasDictionaryEntryRegistration(compilation, registry);

@@ -38,6 +38,21 @@ public sealed class ShouldSerializeIntegrationTests
         await Assert.That(member.Invoker.ShouldSerializeValue(owner)).IsEqualTo(ShouldSerializeResult.True);
     }
 
+    /// <summary>A real object reader uses the generated registration for its direct root.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task DirectReaderRootUsesGeneratedRegistration()
+    {
+        using var reader = new XamlObjectReader(new AutomaticOwner());
+        var foundValue = false;
+        while (reader.Read())
+        {
+            foundValue |= reader.NodeType == XamlNodeType.StartMember && reader.Member?.Name == nameof(AutomaticOwner.Value);
+        }
+
+        await Assert.That(foundValue).IsFalse();
+    }
+
     /// <summary>A plain CLR member with a serialization hook.</summary>
     public sealed class OrdinaryOwner
     {
@@ -47,6 +62,23 @@ public sealed class ShouldSerializeIntegrationTests
         /// <summary>Returns the current serialization decision.</summary>
         /// <returns>The decision.</returns>
         public bool ShouldSerializeValue() => Value;
+    }
+
+    /// <summary>A reader root whose generated registration preserves its serialization hook.</summary>
+    public sealed class AutomaticOwner
+    {
+        /// <summary>The sample member value.</summary>
+        private const int SampleValue = 7;
+
+        /// <summary>The serialization threshold.</summary>
+        private const int Threshold = 10;
+
+        /// <summary>Gets a value that the serialization hook suppresses.</summary>
+        public int Value => SampleValue;
+
+        /// <summary>Checks whether the value should be serialized.</summary>
+        /// <returns>The decision.</returns>
+        public bool ShouldSerializeValue() => Value > Threshold;
     }
 
     /// <summary>A dependency-property member with a WPF serialization hook.</summary>
