@@ -92,7 +92,7 @@ internal sealed class FolderDialogHistory
             return null;
         }
 
-        var candidate = resolve(initial);
+        var candidate = resolve(FolderDialogNameSyntax.InitialName(initial));
         if (candidate is not null)
         {
             return candidate;
@@ -111,7 +111,7 @@ internal sealed class FolderDialogHistory
         }
 
         candidate = resolve(remembered);
-        return candidate ?? (IsCancelled(cancelled) ? null : resolve(fallback));
+        return candidate ?? (IsCancelled(cancelled) ? null : resolve(FolderDialogNameSyntax.InitialName(fallback)));
     }
 
     /// <summary>Checks whether further startup work was cancelled.</summary>

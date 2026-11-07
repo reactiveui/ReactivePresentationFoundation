@@ -9,6 +9,26 @@ namespace RPF.Platform.Tests;
 /// <summary>Checks client-specific folder-dialog history and initial folder selection.</summary>
 public sealed class FolderDialogHistoryTests
 {
+    /// <summary>Explicit startup hints use the Shell-visible prefix before validating the path.</summary>
+    /// <param name="initial">Whether the hint is initial instead of default.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments(true)]
+    [Arguments(false)]
+    public async Task StartupHintIgnoresTextAfterNull(bool initial)
+    {
+        using var folders = new TestFolders();
+        var history = new FolderDialogHistory();
+        var hint = $"{folders.Initial}\0\uD800";
+        var result = history.ChooseInitial(null, initial ? hint : string.Empty, initial ? string.Empty : hint);
+        await Assert.That(result).IsEqualTo(folders.Initial);
+        const string invalid = "\uD800\0ignored";
+        await Assert.That(() => history.ChooseInitial(null, initial ? invalid : string.Empty, initial ? string.Empty : invalid)).Throws<IOException>();
+        var client = Guid.NewGuid();
+        history.Remember(client, hint);
+        await Assert.That(() => history.ChooseInitial(client, string.Empty, string.Empty)).Throws<IOException>();
+    }
+
     /// <summary>An explicit existing initial directory overrides remembered and fallback folders.</summary>
     /// <returns>The assertion task.</returns>
     [Test]

@@ -162,7 +162,7 @@ internal sealed class GtkFolderInitialDirectoryProbe : IDisposable
         ExceptionDispatchInfo? error = null;
         try
         {
-            directory = Resolve(initial);
+            directory = Resolve(FolderDialogNameSyntax.InitialName(initial));
             if (directory is null && !IsClosed() && client is Guid value)
             {
                 directory = Resolve(_readRemembered(value, IsClosed));
@@ -170,7 +170,7 @@ internal sealed class GtkFolderInitialDirectoryProbe : IDisposable
 
             if (directory is null && !IsClosed())
             {
-                directory = Resolve(fallback);
+                directory = Resolve(FolderDialogNameSyntax.InitialName(fallback));
             }
         }
         catch (Exception exception)

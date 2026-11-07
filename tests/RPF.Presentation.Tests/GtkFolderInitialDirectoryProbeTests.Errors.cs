@@ -10,6 +10,41 @@ namespace RPF.Presentation.Tests;
 /// <summary>Checks lazy validation and owner-thread error delivery for startup hints.</summary>
 public sealed partial class GtkFolderInitialDirectoryProbeTests
 {
+    /// <summary>Initial and fallback hints are resolved using their NUL-terminated prefix.</summary>
+    /// <param name="initial">Whether the hint is initial instead of default.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments(true)]
+    [Arguments(false)]
+    public async Task StartupHintIgnoresTextAfterNull(bool initial)
+    {
+        var expected = Path.GetTempPath();
+        var hint = $"{expected}\0\uD800";
+        using var probe = new GtkFolderInitialDirectoryProbe(
+            initial ? hint : string.Empty,
+            initial ? string.Empty : hint,
+            null,
+            expected,
+            static path => path);
+        await Assert.That(await TakeAsync(probe)).IsEqualTo(expected);
+        const string invalid = "\uD800\0ignored";
+        using var invalidProbe = new GtkFolderInitialDirectoryProbe(
+            initial ? invalid : string.Empty,
+            initial ? string.Empty : invalid,
+            null,
+            expected,
+            static path => path);
+        await Assert.That(await TakeFailureAsync(invalidProbe)).IsTypeOf<IOException>();
+        using var remembered = new GtkFolderInitialDirectoryProbe(
+            string.Empty,
+            string.Empty,
+            Guid.NewGuid(),
+            expected,
+            static path => path,
+            _ => hint);
+        await Assert.That(await TakeFailureAsync(remembered)).IsTypeOf<IOException>();
+    }
+
     /// <summary>A missing working directory is ignored unless a visited hint is relative.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
