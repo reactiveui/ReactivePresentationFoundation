@@ -7,7 +7,8 @@ using System.Runtime.ExceptionServices;
 namespace System.Windows.Controls;
 
 /// <summary>Displays items in a vertical stack using optional data templates.</summary>
-public partial class ItemsControl : Control
+[Markup.ContentProperty(nameof(Items))]
+public partial class ItemsControl : Control, Markup.IAddChild
 {
     /// <summary>Identifies whether the control has items.</summary>
     public static readonly DependencyProperty HasItemsProperty;
@@ -334,6 +335,24 @@ public partial class ItemsControl : Control
     /// <inheritdoc/>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "SST1181", Justification = "Preserves the existing RPF legacy Core slot while forwarding canonical layout dispatch.")]
     protected override void ArrangeCore(Size finalSize) => base.ArrangeCore(finalSize);
+
+#nullable disable annotations
+
+    /// <summary>Adds an object child to the item collection.</summary>
+    /// <param name="value">The object to add.</param>
+    protected virtual void AddChild(object value) => Items.Add(value);
+
+    /// <summary>Adds a text child to the item collection.</summary>
+    /// <param name="text">The text to add.</param>
+    protected virtual void AddText(string text) => Items.Add(text);
+
+    /// <inheritdoc/>
+    void Markup.IAddChild.AddChild(object value) => AddChild(value);
+
+    /// <inheritdoc/>
+    void Markup.IAddChild.AddText(string text) => AddText(text);
+
+#nullable restore annotations
 
     /// <summary>Updates subscriptions when the item source changes.</summary>
     /// <param name="e">The property change.</param>
