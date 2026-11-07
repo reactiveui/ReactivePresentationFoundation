@@ -78,7 +78,7 @@ public partial class FrameworkElementFactory
             return null;
         }
 
-        var instance = (DependencyObject)Activator.CreateInstance(_type);
+        var instance = (DependencyObject)RPF.FrameworkElementFactoryTypeRegistry.Create(_type);
         var initialization = instance as ISupportInitialize;
         initialization?.BeginInit();
         initialize?.Invoke(instance);
