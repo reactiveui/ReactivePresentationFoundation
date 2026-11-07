@@ -187,6 +187,30 @@ public sealed class GlyphTypefaceCffCidContractTests
         await AssertGlyph(face, controlGlyph, Glyphs[controlGlyph]);
     }
 
+    /// <summary>Uses table metrics and an empty outline for a drawn CID glyph at the high-design-scale boundary.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task MatrixFreeCidUsesHighDesignScaleFallback()
+    {
+        const int unitsPerEm = 13_108;
+        const ushort glyph = 2;
+        const double advance = 600;
+        const double left = 50;
+        const double verticalAdvance = UnitsPerEm;
+        const double top = 100;
+        var face = CreateFace(CreateCffCid(useRanges: true, options: new(DesignUnits: unitsPerEm)));
+
+        await Assert.That(face.AdvanceWidths[glyph]).IsEqualTo(advance / unitsPerEm);
+        await Assert.That(face.LeftSideBearings[glyph]).IsEqualTo(left / unitsPerEm);
+        await Assert.That(face.RightSideBearings[glyph]).IsEqualTo((advance - left) / unitsPerEm);
+        await Assert.That(face.AdvanceHeights[glyph]).IsEqualTo(verticalAdvance / unitsPerEm);
+        await Assert.That(face.TopSideBearings[glyph]).IsEqualTo(top / unitsPerEm);
+        await Assert.That(face.BottomSideBearings[glyph]).IsEqualTo((verticalAdvance - top) / unitsPerEm);
+        await Assert.That(face.DistancesFromHorizontalBaselineToBlackBoxBottom[glyph]).IsEqualTo(0D);
+        await Assert.That(face.GetGlyphOutline(glyph, unitsPerEm, 0).IsEmpty()).IsTrue();
+        await Assert.That(face.GetGlyphOutline(glyph, double.PositiveInfinity, 0).IsEmpty()).IsTrue();
+    }
+
     /// <summary>Compares outlines and all public per-glyph metrics against a matrix-free control face.</summary>
     /// <param name="actual">The face with Font DICT matrices.</param>
     /// <param name="expected">The face with pretransformed glyph data.</param>

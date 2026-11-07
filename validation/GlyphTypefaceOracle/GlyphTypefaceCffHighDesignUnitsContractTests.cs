@@ -2,12 +2,14 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Globalization;
+using System.Windows;
 using System.Windows.Media;
 using static RPF.FontOracle.ControlledTrueTypeFont;
 
 namespace RPF.FontOracle;
 
-/// <summary>Exercises the native empty-outline fallback for high-design-scale CFF1 faces.</summary>
+/// <summary>Exercises CFF1 outlines and metrics for faces with high design scales.</summary>
 public sealed class GlyphTypefaceCffHighDesignUnitsContractTests
 {
     /// <summary>The empty .notdef glyph.</summary>
@@ -18,6 +20,49 @@ public sealed class GlyphTypefaceCffHighDesignUnitsContractTests
 
     /// <summary>The glyph with ordinary horizontal metrics.</summary>
     private const ushort XGlyph = 2;
+
+    /// <summary>A glyph with an empty program in the uniform matrix fixture.</summary>
+    private const ushort EmptyProgramGlyph = 3;
+
+    /// <summary>A lower power-of-two design scale that exposes the control outline without changing its fixed coordinates.</summary>
+    private const int ControlUnitsPerEm = 4096;
+
+    /// <summary>Checks that exact uniform shrink matrices render the pretransformed glyphs at high design scales.</summary>
+    /// <param name="unitsPerEm">The selected face's design units per em.</param>
+    /// <param name="factor">The multiplier of the reciprocal design scale.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(13_108, .25)]
+    [Arguments(13_108, .5)]
+    [Arguments(13_108, .75)]
+    [Arguments(14_000, .25)]
+    [Arguments(14_000, .5)]
+    [Arguments(14_000, .75)]
+    [Arguments(16_384, .25)]
+    [Arguments(16_384, .5)]
+    [Arguments(16_384, .75)]
+    public async Task UniformShrinkMatrixMatchesPretransformedCharStrings(int unitsPerEm, double factor)
+    {
+        var font = CreateCffUniformMatrixFace(unitsPerEm, factor, 1);
+        var pretransformed = CreateCffUniformMatrixFace(ControlUnitsPerEm, 1, factor);
+
+        foreach (var collection in new[] { false, true })
+        {
+            var face = GlyphTypefaceCffContractTests.CreateFace(collection ? WrapCffInCollection(font) : font, collection ? "#1" : string.Empty);
+            var control = GlyphTypefaceCffContractTests.CreateFace(collection ? WrapCffInCollection(pretransformed) : pretransformed, collection ? "#1" : string.Empty);
+            await Assert.That(face.GlyphCount).IsEqualTo(GlyphCount);
+
+            foreach (var glyph in new ushort[] { 0, CapGlyph, XGlyph, EmptyProgramGlyph })
+            {
+                await AssertShrinkMetrics(face, control, glyph, unitsPerEm);
+            }
+
+            foreach (var glyph in new ushort[] { 0, CapGlyph, XGlyph, EmptyProgramGlyph, GlyphCount, ushort.MaxValue })
+            {
+                await AssertShrinkOutlines(face, control, glyph, unitsPerEm);
+            }
+        }
+    }
 
     /// <summary>Uses table metrics for both drawn and empty Type 2 programs.</summary>
     /// <param name="unitsPerEm">The selected face's design scale.</param>
@@ -210,5 +255,87 @@ public sealed class GlyphTypefaceCffHighDesignUnitsContractTests
         await Assert.That(face.AdvanceWidths[CapGlyph]).IsEqualTo(advanceWidth / unitsPerEm);
         await Assert.That(face.LeftSideBearings[CapGlyph]).IsEqualTo(leftBearing / unitsPerEm);
         await Assert.That(face.GetGlyphOutline(CapGlyph, unitsPerEm, 0).Bounds.IsEmpty).IsTrue();
+    }
+
+    /// <summary>Compares all seven metric dictionaries after normalizing the control to the selected design scale.</summary>
+    /// <param name="actual">The high-design-scale face with an explicit shrink matrix.</param>
+    /// <param name="control">The lower-design-scale face with pretransformed charstrings.</param>
+    /// <param name="glyph">The in-range glyph index.</param>
+    /// <param name="unitsPerEm">The selected face's design units per em.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    private static async Task AssertShrinkMetrics(GlyphTypeface actual, GlyphTypeface control, ushort glyph, int unitsPerEm)
+    {
+        // Undo normalization to compare design metrics without the rounding error of the em conversion.
+        const int designMetricDecimalPlaces = 8;
+        double DesignMetric(double metric) => Math.Round(metric * unitsPerEm, designMetricDecimalPlaces);
+
+        await Assert.That(DesignMetric(actual.AdvanceWidths[glyph])).IsEqualTo(control.AdvanceWidths[glyph] * ControlUnitsPerEm);
+        await Assert.That(DesignMetric(actual.LeftSideBearings[glyph])).IsEqualTo(control.LeftSideBearings[glyph] * ControlUnitsPerEm);
+        await Assert.That(DesignMetric(actual.RightSideBearings[glyph])).IsEqualTo(control.RightSideBearings[glyph] * ControlUnitsPerEm);
+        await Assert.That(DesignMetric(actual.AdvanceHeights[glyph])).IsEqualTo(control.AdvanceHeights[glyph] * ControlUnitsPerEm);
+        await Assert.That(DesignMetric(actual.TopSideBearings[glyph])).IsEqualTo(control.TopSideBearings[glyph] * ControlUnitsPerEm);
+        await Assert.That(DesignMetric(actual.BottomSideBearings[glyph])).IsEqualTo(control.BottomSideBearings[glyph] * ControlUnitsPerEm);
+        await Assert.That(DesignMetric(actual.DistancesFromHorizontalBaselineToBlackBoxBottom[glyph]))
+            .IsEqualTo(control.DistancesFromHorizontalBaselineToBlackBoxBottom[glyph] * ControlUnitsPerEm);
+    }
+
+    /// <summary>Compares the exact projected path of a drawn, empty or out-of-range glyph.</summary>
+    /// <param name="actual">The high-design-scale face with an explicit shrink matrix.</param>
+    /// <param name="control">The lower-design-scale face with pretransformed charstrings.</param>
+    /// <param name="glyph">The requested glyph index.</param>
+    /// <param name="unitsPerEm">The selected face's design units per em.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    private static async Task AssertShrinkOutlines(GlyphTypeface actual, GlyphTypeface control, ushort glyph, int unitsPerEm)
+    {
+        const double fractionalSize = 37.253;
+        const double subpixelSize = .125;
+        const double tinySize = .0001;
+        var controlGlyph = glyph < GlyphCount ? glyph : (ushort)0;
+        var designOutline = PathGeometry.CreateFromGeometry(control.GetGlyphOutline(controlGlyph, ControlUnitsPerEm, 0));
+        await Assert.That(designOutline.IsEmpty()).IsEqualTo(glyph == EmptyProgramGlyph);
+
+        foreach (var size in new[] { unitsPerEm, fractionalSize, subpixelSize, tinySize, float.Epsilon, float.MaxValue })
+        {
+            var expected = ProjectControlOutline(designOutline, size, unitsPerEm);
+            var outline = actual.GetGlyphOutline(glyph, size, double.NaN);
+            await Assert.That(outline.IsEmpty()).IsEqualTo(glyph == EmptyProgramGlyph);
+            await Assert.That(outline.ToString(CultureInfo.InvariantCulture)).IsEqualTo(expected.ToString(CultureInfo.InvariantCulture));
+        }
+    }
+
+    /// <summary>Projects the pretransformed design outline using the native single-precision fixed-coordinate scale.</summary>
+    /// <param name="control">The pretransformed outline at its design size.</param>
+    /// <param name="renderingSize">The requested rendering size in device-independent pixels.</param>
+    /// <param name="unitsPerEm">The selected face's design units per em.</param>
+    /// <returns>The expected path in rendering coordinates.</returns>
+    private static PathGeometry ProjectControlOutline(PathGeometry control, double renderingSize, int unitsPerEm)
+    {
+        const int ticksPerUnit = 65_536;
+        var scale = (float)renderingSize / ticksPerUnit / unitsPerEm;
+        Point Project(Point point)
+        {
+            var x = (float)(point.X * ticksPerUnit) * scale;
+            var y = (float)(point.Y * ticksPerUnit) * scale;
+            return new(x == 0 ? 0 : x, y == 0 ? 0 : y);
+        }
+
+        var expected = new PathGeometry { FillRule = control.FillRule };
+        foreach (var figure in control.Figures)
+        {
+            var projected = new PathFigure { StartPoint = Project(figure.StartPoint), IsClosed = figure.IsClosed, IsFilled = figure.IsFilled };
+            foreach (var segment in figure.Segments)
+            {
+                projected.Segments.Add(segment switch
+                {
+                    LineSegment line => new LineSegment(Project(line.Point), line.IsStroked),
+                    BezierSegment cubic => new BezierSegment(Project(cubic.Point1), Project(cubic.Point2), Project(cubic.Point3), cubic.IsStroked),
+                    _ => throw new InvalidOperationException($"Unexpected control segment type {segment.GetType()}."),
+                });
+            }
+
+            expected.Figures.Add(projected);
+        }
+
+        return expected;
     }
 }

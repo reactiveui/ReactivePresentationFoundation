@@ -332,7 +332,9 @@ internal sealed partial class OpenTypeCffFont
         /// <param name="charsetOffset">The charset selector.</param>
         /// <param name="privateOffset">The Top DICT Private offset.</param>
         /// <param name="hasEncoding">Whether the Top DICT supplies an Encoding entry.</param>
-        internal readonly void Validate(int charsetOffset, int privateOffset, bool hasEncoding)
+        /// <param name="unitsPerEm">The units per em from the OpenType head table.</param>
+        /// <param name="hasShrinkMatrix">Whether any Top DICT matrix shrinks glyph coordinates.</param>
+        internal readonly void Validate(int charsetOffset, int privateOffset, bool hasEncoding, ushort unitsPerEm, bool hasShrinkMatrix)
         {
             var hasFontDictionaries = ArrayOffset != 0 || SelectOffset != 0;
             if (!hasFontDictionaries && !_hasRos && !_hasMetadata)
@@ -347,12 +349,26 @@ internal sealed partial class OpenTypeCffFont
 
             Require(_hasRos && ArrayOffset != 0 && SelectOffset != 0, "Missing CFF ROS, FDArray, or FDSelect.");
             Require(charsetOffset > LastPredefinedCharset && privateOffset == 0, "Invalid CFF CID charset or Top DICT Private entry.");
-            if (!hasEncoding)
+            ValidateProfile(hasEncoding, unitsPerEm, hasShrinkMatrix);
+        }
+
+        /// <summary>Checks the supported CID Top DICT encoding and matrix profiles.</summary>
+        /// <param name="hasEncoding">Whether the Top DICT supplies an Encoding entry.</param>
+        /// <param name="unitsPerEm">The units per em from the OpenType head table.</param>
+        /// <param name="hasShrinkMatrix">Whether any Top DICT matrix shrinks glyph coordinates.</param>
+        private static void ValidateProfile(bool hasEncoding, ushort unitsPerEm, bool hasShrinkMatrix)
+        {
+            if (hasEncoding)
+            {
+                throw new NotSupportedException("CFF CID fonts with an explicit Encoding are unsupported.");
+            }
+
+            if (!hasShrinkMatrix || unitsPerEm <= MaximumOutlineUnitsPerEm)
             {
                 return;
             }
 
-            throw new NotSupportedException("CFF CID fonts with an explicit Encoding are unsupported.");
+            throw new NotSupportedException("High units per em with a shrinking CFF Top DICT matrix require a name-keyed font.");
         }
     }
 

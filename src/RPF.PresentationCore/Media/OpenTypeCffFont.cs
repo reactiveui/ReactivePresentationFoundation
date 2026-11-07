@@ -9,7 +9,7 @@ namespace System.Windows.Media;
 /// <summary>Reads the bounded CFF1 data needed by the Type 2 interpreter.</summary>
 internal sealed partial class OpenTypeCffFont
 {
-    /// <summary>The largest em size in the verified CFF1 outline profile.</summary>
+    /// <summary>The largest units per em in the CFF1 identity-scale outline profile.</summary>
     internal const int MaximumOutlineUnitsPerEm = 13_107;
 
     /// <summary>The OpenType font signature for PostScript outlines.</summary>
@@ -201,7 +201,8 @@ internal sealed partial class OpenTypeCffFont
     }
 
     /// <summary>Gets whether the native scaler falls back to table metrics and empty glyph outlines.</summary>
-    internal bool UsesGlyphFallback => _unitsPerEm > MaximumOutlineUnitsPerEm;
+    internal bool UsesGlyphFallback => _unitsPerEm > MaximumOutlineUnitsPerEm
+        && (_cidDictionaries is not null || _glyphDictionary.DesignScale is 1);
 
     /// <summary>Gets the verified nonidentity scales from charstring coordinates to design units.</summary>
     private static ReadOnlySpan<double> SupportedCustomDesignScales
@@ -346,6 +347,7 @@ internal sealed partial class OpenTypeCffFont
         var privateOffset = 0;
         var privateLength = 0;
         double? designScale = null;
+        var hasShrinkMatrix = false;
         var charsetOffset = 0;
         int? encodingOffset = null;
         var cid = new CidTopDictionary(maximumSid);
@@ -367,7 +369,9 @@ internal sealed partial class OpenTypeCffFont
 
             if (operation == DictOperator.FontMatrix)
             {
-                designScale = ReadFontMatrixScale(values, unitsPerEm);
+                var scale = ReadFontMatrixScale(values, unitsPerEm);
+                designScale = scale;
+                hasShrinkMatrix |= scale < 1;
                 continue;
             }
 
@@ -393,7 +397,7 @@ internal sealed partial class OpenTypeCffFont
         }
 
         Require(charStringsOffset != 0, "Missing CFF CharStrings offset.");
-        cid.Validate(charsetOffset, privateOffset, encodingOffset.HasValue);
+        cid.Validate(charsetOffset, privateOffset, encodingOffset.HasValue, unitsPerEm, hasShrinkMatrix);
         return (charStringsOffset, privateOffset, privateLength, designScale, charsetOffset, encodingOffset ?? 0, cid);
     }
 
@@ -451,15 +455,13 @@ internal sealed partial class OpenTypeCffFont
             return 1;
         }
 
-        if (unitsPerEm <= MaximumOutlineUnitsPerEm)
+        foreach (var scale in SupportedCustomDesignScales)
         {
-            foreach (var scale in SupportedCustomDesignScales)
+            var diagonal = scale / unitsPerEm;
+            if ((unitsPerEm <= MaximumOutlineUnitsPerEm || scale < 1)
+                && values.SequenceEqual([diagonal, 0, 0, diagonal, 0, 0]))
             {
-                var diagonal = scale / unitsPerEm;
-                if (values.SequenceEqual([diagonal, 0, 0, diagonal, 0, 0]))
-                {
-                    return scale;
-                }
+                return scale;
             }
         }
 

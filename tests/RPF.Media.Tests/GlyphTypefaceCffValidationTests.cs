@@ -45,13 +45,17 @@ public sealed class GlyphTypefaceCffValidationTests
         await Assert.That(() => face.GetGlyphOutline(FaultyGlyph, unitsPerEm, 0)).ThrowsExactly<NotSupportedException>();
     }
 
-    /// <summary>Rejects a supported nonidentity matrix scale above the design-unit limit.</summary>
+    /// <summary>Rejects high-design-scale name-keyed widening matrices.</summary>
+    /// <param name="factor">The widening matrix's multiplier of the reciprocal design scale.</param>
     /// <returns>A task representing the asynchronous test.</returns>
     [Test]
-    public async Task UniformFontMatrixFailsAboveSupportedDesignUnits()
+    [Arguments(1.5)]
+    [Arguments(2D)]
+    [Arguments(4D)]
+    public async Task WideningFontMatrixFailsAboveSupportedDesignUnits(double factor)
     {
         const int unitsPerEm = 13_108;
-        const double diagonal = .5 / unitsPerEm;
+        var diagonal = factor / unitsPerEm;
         var face = GlyphTypefaceCffContractTests.CreateFace(CreateCff(
             GlyphTypefaceCffContractTests.MixedOutline(),
             topDictionary: CffFontMatrix(diagonal, diagonal),
@@ -72,6 +76,21 @@ public sealed class GlyphTypefaceCffValidationTests
     {
         const int unitsPerEm = 13_107;
         var face = GlyphTypefaceCffContractTests.CreateFace(CreateCff(GlyphTypefaceCffContractTests.MixedOutline(), unitsPerEm: unitsPerEm));
+
+        await Assert.That(() => face.GetGlyphOutline(FaultyGlyph, size, 0)).ThrowsExactly<NotSupportedException>();
+    }
+
+    /// <summary>Rejects rendering sizes that become infinite for high-design-scale CFF1 shrink matrices.</summary>
+    /// <param name="size">The rendering size supplied to the outline API.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(double.PositiveInfinity)]
+    [Arguments(double.MaxValue)]
+    public async Task HighDesignScaleShrinkMatrixRejectsNonfiniteRenderingSizes(double size)
+    {
+        const int unitsPerEm = 13_108;
+        const double factor = .5;
+        var face = GlyphTypefaceCffContractTests.CreateFace(CreateCffUniformMatrixFace(unitsPerEm, factor, 1));
 
         await Assert.That(() => face.GetGlyphOutline(FaultyGlyph, size, 0)).ThrowsExactly<NotSupportedException>();
     }
