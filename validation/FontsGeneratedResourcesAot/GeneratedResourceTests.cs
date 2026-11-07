@@ -55,16 +55,54 @@ public sealed class GeneratedResourceTests
         await Assert.That(stream.ReadByte()).IsEqualTo(0);
     }
 
-    /// <summary>Missing resources and content-file precedence are not silently redirected to generated resources.</summary>
+    /// <summary>Content files take precedence over generated resources, including when the file is missing.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task PreservesMissingAndContentFileBoundaries()
+    public async Task PreservesContentFilePrecedence()
     {
         var packageUri = new Uri(ApplicationPackageUri);
         var missing = PackUriHelper.Create(packageUri, new("/fonts/missing.ttf", UriKind.Relative));
         var content = PackUriHelper.Create(packageUri, new("/content/prior.ttf", UriKind.Relative));
         await Assert.That(() => new GlyphTypeface(missing)).ThrowsExactly<FileNotFoundException>();
-        await Assert.That(() => new GlyphTypeface(content)).ThrowsExactly<NotSupportedException>();
+        var directory = Path.Combine(AppContext.BaseDirectory, "content");
+        var path = Path.Combine(directory, "prior.ttf");
+        if (File.Exists(path))
+        {
+            throw new IOException("The content font fixture already exists.");
+        }
+
+        var directoryExisted = Directory.Exists(directory);
+        _ = Directory.CreateDirectory(directory);
+        var created = false;
+        try
+        {
+            await Assert.That(() => new GlyphTypeface(content)).ThrowsExactly<FileNotFoundException>();
+
+            const int legacyFaceNameId = 2;
+            await using (var stream = new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.Read))
+            {
+                created = true;
+                var bytes = ControlledTrueTypeFont.CreateFamilyNames(new(1, "Content Family"), new(legacyFaceNameId, "Regular"));
+                await stream.WriteAsync(bytes);
+            }
+
+            var face = new GlyphTypeface(content);
+            await Assert.That(face.Win32FamilyNames[CultureInfo.GetCultureInfo("en-US")]).IsEqualTo("Content Family");
+            var baseUri = PackUriHelper.Create(packageUri, new("/document.xaml", UriKind.Relative));
+            await Assert.That(Fonts.GetFontFamilies(baseUri, "content/").Count).IsEqualTo(1);
+        }
+        finally
+        {
+            if (created)
+            {
+                File.Delete(path);
+            }
+
+            if (!directoryExisted)
+            {
+                Directory.Delete(directory);
+            }
+        }
     }
 
     /// <summary>A registered package remains authoritative over a generated resource at the same URI.</summary>

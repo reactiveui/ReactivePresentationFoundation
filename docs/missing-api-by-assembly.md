@@ -760,7 +760,7 @@ For supported Windows and Macintosh English Roman name records, localized legacy
 
 Linux tests cover one-face version-one and version-two TrueType and CFF font collections.
 
-Bounded font enumeration supports individual TrueType and CFF application package font parts through a registered package, filters non-font package filenames, and supports simple entry-assembly content or main-assembly neutral generated-resource directories containing at most one font. Simple entry-assembly generated font streams can also be loaded without a registered package; unregistered content-file fonts, satellite resource directories and other package directory cases remain incomplete.
+Bounded font enumeration supports individual TrueType and CFF application package font parts through a registered package, filters non-font package filenames, and supports simple entry-assembly content or main-assembly neutral generated-resource directories containing at most one font. Simple entry-assembly content files and generated font streams can also be loaded without a registered package; satellite resource directories and other package directory cases remain incomplete.
 
 Main-assembly neutral generated-resource directory enumeration is checked by the [FontsGeneratedResourcesAot fixture](../validation/FontsGeneratedResourcesAot/README.md).
 

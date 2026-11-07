@@ -13,7 +13,7 @@ namespace System.Windows.Media;
 /// <remarks>
 /// The caller resolves relative locations and removes font-face index fragments first.
 /// File URIs follow the operating system's filesystem semantics, including Windows UNC access.
-/// HTTP/FTP requests and application content-file discovery are outside this loader's contract.
+/// HTTP/FTP requests and component-assembly resource discovery are outside this loader's contract.
 /// A captured XPS origin is checked again at load time, including for deferred loading.
 /// </remarks>
 internal sealed class OpenTypeFontSource
