@@ -21,6 +21,21 @@ public sealed class FactoryRegistrationTests
         await Assert.That(template.LoadContent()).IsTypeOf<GeneratedElement>();
     }
 
+    /// <summary>Generated registrations also support Grid definition children.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task GeneratedGridDefinitionsAreAttached()
+    {
+        var root = new FrameworkElementFactory(typeof(Grid));
+        root.AppendChild(new(typeof(ColumnDefinition)));
+        root.AppendChild(new(typeof(RowDefinition)));
+        var template = new DataTemplate { VisualTree = root };
+        template.Seal();
+        var grid = (Grid)template.LoadContent();
+        await Assert.That(grid.ColumnDefinitions.Count).IsEqualTo(1);
+        await Assert.That(grid.RowDefinitions.Count).IsEqualTo(1);
+    }
+
     /// <summary>Each node uses its own registered constructor and creates a fresh tree.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]

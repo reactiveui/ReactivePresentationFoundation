@@ -41,6 +41,80 @@ public sealed class FrameworkElementFactoryTests
         .GetMethod("CreateInstance", BindingFlags.Instance | BindingFlags.NonPublic)!
         .CreateDelegate<Func<FrameworkElementFactory, INameScope?, Action<DependencyObject>?, DependencyObject?>>();
 
+    /// <summary>Grid definitions and visual children attach to their respective collections on each load.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task GridFactoryAttachesDefinitionsAndChildren()
+    {
+        var root = new FrameworkElementFactory(typeof(Grid));
+        root.AppendChild(new(typeof(ColumnDefinition)));
+        root.AppendChild(new(typeof(RowDefinition)));
+        root.AppendChild(new(typeof(Border)));
+        var template = new ControlTemplate { VisualTree = root };
+        template.Seal();
+
+        var first = (Grid)template.LoadContent();
+        var second = (Grid)template.LoadContent();
+        await Assert.That(first.ColumnDefinitions.Count).IsEqualTo(1);
+        await Assert.That(first.RowDefinitions.Count).IsEqualTo(1);
+        await Assert.That(first.Children.Count).IsEqualTo(1);
+        await Assert.That(first.Children[0]).IsTypeOf<Border>();
+        await Assert.That(second.ColumnDefinitions.Count).IsEqualTo(1);
+        await Assert.That(second.RowDefinitions.Count).IsEqualTo(1);
+        await Assert.That(second.Children.Count).IsEqualTo(1);
+        await Assert.That(ReferenceEquals(first.ColumnDefinitions[0], second.ColumnDefinitions[0])).IsFalse();
+        await Assert.That(ReferenceEquals(first.RowDefinitions[0], second.RowDefinitions[0])).IsFalse();
+    }
+
+    /// <summary>A content property alone cannot receive factory children without IAddChild.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task SealingRequiresIAddChildForSchemaContent()
+    {
+        var parent = new FrameworkElementFactory(typeof(SchemaOnlyElement), "~ChildID10");
+        parent.AppendChild(new(typeof(Border)));
+        var template = new FactoryTemplate { VisualTree = parent };
+        await Assert.That(() => template.Seal())
+            .ThrowsExactly<InvalidOperationException>()
+            .WithMessage("'SchemaOnlyElement' type must implement IAddChild to be used in FrameworkElementFactory AppendChild.");
+        await Assert.That(parent.IsSealed).IsFalse();
+
+        var leaf = new FrameworkElementFactory(typeof(SchemaOnlyElement));
+        SealFactory(leaf);
+        await Assert.That(leaf.IsSealed).IsTrue();
+    }
+
+    /// <summary>A seal callback can change the parent type after its first receiver check.</summary>
+    /// <param name="text">Whether the child is text rather than an object.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task ConstructionRechecksReceiverAfterSealCallback(bool text)
+    {
+        var parent = new FrameworkElementFactory(typeof(Border));
+        parent.AppendChild(text ? new("text") : new(typeof(Border)));
+        var changed = false;
+        parent.SetValue(CallbackFreezable.ValueProperty, new CallbackFreezable
+        {
+            Callback = () =>
+            {
+                if (changed)
+                {
+                    return;
+                }
+
+                changed = true;
+                parent.Type = typeof(SchemaOnlyElement);
+            },
+        });
+        SealFactory(parent);
+        await Assert.That(parent.IsSealed).IsTrue();
+        await Assert.That(() => CreateFactory(parent, null, null))
+            .ThrowsExactly<InvalidOperationException>()
+            .WithMessage("'SchemaOnlyElement' type must implement IAddChild to be used in FrameworkElementFactory AppendChild.");
+    }
+
     /// <summary>Factories retain child order and apply only canonical parent and text admission.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
@@ -347,6 +421,14 @@ public sealed class FrameworkElementFactoryTests
         await Assert.That(ReferenceEquals(second.GetValue(CallbackFreezable.ValueProperty), brush)).IsTrue();
         await Assert.That(first.Height).IsEqualTo(InitialWidth);
         await Assert.That(second.Height).IsEqualTo(ChangedWidth);
+    }
+
+    /// <summary>A schema content receiver that does not implement the factory child contract.</summary>
+    [ContentProperty(nameof(Child))]
+    public sealed class SchemaOnlyElement : FrameworkElement
+    {
+        /// <summary>Gets or sets the schema content.</summary>
+        public UIElement? Child { get; set; }
     }
 
     /// <summary>Supplies the public template sealing boundary for factory integration assertions.</summary>

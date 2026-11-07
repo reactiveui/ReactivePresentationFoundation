@@ -26,43 +26,51 @@ public partial class FrameworkElementFactory
         return CreateNode(nameScope ?? new NameScope(), initialize, true, null);
     }
 
-    /// <summary>Uses IAddChild where available and the existing XAML content invoker otherwise.</summary>
+    /// <summary>Adds content through the parent's factory child contract.</summary>
     /// <param name="parent">The actual receiver.</param>
     /// <param name="value">The actual child object or text.</param>
     /// <param name="isText">Whether the factory represents a text node.</param>
     private static void AddContent(DependencyObject parent, object value, bool isText)
     {
-        if (parent is IAddChild receiver)
+        if (!isText && parent is Grid grid && TryAddGridDefinition(grid, value))
         {
-            if (isText)
-            {
-                receiver.AddText((string)value);
-            }
-            else
-            {
-                receiver.AddChild(value);
-            }
-
             return;
         }
 
-        if (isText && parent is TextBlock text)
+        if (parent is not IAddChild receiver)
         {
-            text.Inlines.Add((string)value);
-            return;
+            throw new InvalidOperationException(string.Format(CultureInfo.CurrentCulture, ContentMessage, parent.GetType().Name));
         }
 
-        var member = GetContentMember(parent.GetType())
-            ?? throw new InvalidOperationException(string.Format(CultureInfo.CurrentCulture, ContentMessage, parent.GetType().Name));
-
-        if (member.Type.IsCollection)
+        if (isText)
         {
-            member.Type.Invoker.AddToCollection(member.Invoker.GetValue(parent), value);
+            receiver.AddText((string)value);
         }
         else
         {
-            member.Invoker.SetValue(parent, value);
+            receiver.AddChild(value);
         }
+    }
+
+    /// <summary>Attaches legacy direct grid definition children to their collections.</summary>
+    /// <param name="grid">The parent grid.</param>
+    /// <param name="value">The child object.</param>
+    /// <returns>Whether the child was a grid definition.</returns>
+    private static bool TryAddGridDefinition(Grid grid, object value)
+    {
+        if (value is ColumnDefinition column)
+        {
+            grid.ColumnDefinitions.Add(column);
+            return true;
+        }
+
+        if (value is not RowDefinition row)
+        {
+            return false;
+        }
+
+        grid.RowDefinitions.Add(row);
+        return true;
     }
 
     /// <summary>Constructs one element with property values, event handlers, names, and actual children.</summary>
