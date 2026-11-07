@@ -95,14 +95,13 @@ with `HasValidLanguageReference == false` and null text; it does not invalidate
 neighboring records or silently select another language. Missing tables are distinguished
 from present empty tables by a nullable `Format` property.
 
-Unicode-platform encodings 0 through 4 and Windows-platform encodings 0, 1, 2, 6
+Unicode-platform encodings 0 through 4 and Windows-platform encodings 0 through 6
 and 10 are decoded as strict UTF-16BE. Malformed surrogate sequences and odd Unicode
 byte lengths fail explicitly. Source-backed `ReadNames` also decodes Macintosh Roman
 records using the .NET code page, while direct `OpenTypeFontNames.Parse` calls leave
 that decoding disabled by default. Other encodings retain their record identifiers,
 source order, byte lengths and storage-relative offsets, with `Text == null`.
-Windows legacy encodings 3, 4 and 5 remain unsupported. Unsupported
-records do not discard adjacent supported records; the complete font source
+Unsupported records do not discard adjacent supported records; the complete font source
 remains available from the owning snapshot for future decoder extensions.
 
 The caller supplies a positive total decoded UTF-16 code-unit budget. Language

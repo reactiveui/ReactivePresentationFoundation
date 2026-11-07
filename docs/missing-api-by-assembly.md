@@ -726,6 +726,8 @@ Bounded font enumeration accepts matching Macintosh Roman family-name records al
 
 The source-backed raw name reader charges Macintosh Roman decoding to its character budget; direct raw-parser calls retain the opt-in behavior.
 
+Bounded localized font enumeration supports Windows name encoding identifiers 0 through 5 and 10 when the raw records satisfy the localized agreement checks.
+
 For supported Windows and Macintosh English Roman name records, localized legacy and preferred names may differ between locales when they agree within each locale; weight-width-slope names must either be absent or cover the same locales with matching values. The first supported DirectWrite-ordered locale supplies the family source.
 
 Linux tests cover one-face version-one and version-two TrueType and CFF font collections.

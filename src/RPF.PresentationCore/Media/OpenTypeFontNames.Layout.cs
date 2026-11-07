@@ -51,9 +51,6 @@ internal sealed partial class OpenTypeFontNames
     /// <summary>The Windows platform identifier.</summary>
     private const int WindowsPlatform = 3;
 
-    /// <summary>The Windows ShiftJIS identifier, whose name strings use UTF-16BE.</summary>
-    private const int WindowsShiftJisEncoding = 2;
-
     /// <summary>The Windows Johab identifier, whose name strings use UTF-16BE.</summary>
     private const int WindowsJohabEncoding = 6;
 

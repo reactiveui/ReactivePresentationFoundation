@@ -58,6 +58,9 @@ public sealed class OpenTypeFontNamesTests
     [Arguments("000300000409001300040000")]
     [Arguments("000300010409001300040000")]
     [Arguments("000300020409001300040000")]
+    [Arguments("000300030409001300040000")]
+    [Arguments("000300040409001300040000")]
+    [Arguments("000300050409001300040000")]
     [Arguments("000300060409001300040000")]
     [Arguments("0003000A0409001300040000")]
     public async Task DecodesSupportedUnicodeEncodings(string record)
@@ -86,7 +89,7 @@ public sealed class OpenTypeFontNamesTests
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     [Arguments("000100000000000100030000")]
-    [Arguments("000300030804000100030000")]
+    [Arguments("000300070804000100030000")]
     [Arguments("000000050000000100030000")]
     public async Task PreservesUnsupportedEncodingRecords(string record)
     {

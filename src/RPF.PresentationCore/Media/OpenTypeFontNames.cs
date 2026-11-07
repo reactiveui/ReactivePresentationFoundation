@@ -188,7 +188,7 @@ internal sealed partial class OpenTypeFontNames
     /// <returns>Whether text is UTF-16BE in this reader's supported subset.</returns>
     private static bool IsUnicodeEncoding(ushort platform, ushort encoding) =>
         (platform == 0 && encoding <= UnicodeFullEncoding) ||
-        (platform == WindowsPlatform && encoding is 0 or 1 or WindowsShiftJisEncoding or WindowsJohabEncoding or WindowsFullEncoding);
+        (platform == WindowsPlatform && (encoding <= WindowsJohabEncoding || encoding == WindowsFullEncoding));
 
     /// <summary>Bounds-checks one string range against the declared storage area.</summary>
     /// <param name="table">The complete table.</param>

@@ -21,8 +21,8 @@ public sealed class FontsAotTests
     /// <summary>The OpenType weight-width-slope family name identifier.</summary>
     private const int WwsFamilyNameId = 21;
 
-    /// <summary>The Windows Shift-JIS name encoding identifier.</summary>
-    private const int WindowsShiftJisEncoding = 2;
+    /// <summary>The Windows Big5 name encoding identifier.</summary>
+    private const int WindowsBig5Encoding = 4;
 
     /// <summary>The rendering size used by the run.</summary>
     private const int RenderingSize = 10;
@@ -139,7 +139,7 @@ public sealed class FontsAotTests
         var path = Path.Combine(directory, "french.ttf");
         var bytes = ControlledTrueTypeFont.CreateFamilyNames(
             new(1, frenchFamily, FrenchLanguageId),
-            new(1, englishFamily, Encoding: WindowsShiftJisEncoding),
+            new(1, englishFamily, Encoding: WindowsBig5Encoding),
             new(1, englishFamily, Language: 0, Platform: 1, Encoding: 0),
             new(WwsFamilyNameId, frenchFamily, FrenchLanguageId),
             new(WwsFamilyNameId, englishFamily),

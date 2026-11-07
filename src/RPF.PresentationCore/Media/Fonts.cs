@@ -470,11 +470,9 @@ public static class Fonts
     /// <returns>Whether the encoding is supported.</returns>
     private static bool IsSupportedWindowsNameEncoding(ushort encoding)
     {
-        const ushort symbolEncoding = 0;
-        const ushort unicodeBmpEncoding = 1;
-        const ushort shiftJisEncoding = 2;
+        const ushort lastLegacyEncoding = 5;
         const ushort unicodeFullEncoding = 10;
-        return encoding is symbolEncoding or unicodeBmpEncoding or shiftJisEncoding or unicodeFullEncoding;
+        return encoding <= lastLegacyEncoding || encoding == unicodeFullEncoding;
     }
 
     /// <summary>Rejects raw family records that cannot be proven to match the selected name.</summary>
