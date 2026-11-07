@@ -44,6 +44,81 @@ public sealed class GtkFolderAcceptanceTreeNavigationTests
         }
     }
 
+    /// <summary>A response started during tree replay owns the result instead of the earlier response.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ReentrantResponseDuringTreeReplayPublishesOnlyReplacement()
+    {
+        var root = Directory.CreateTempSubdirectory("rpf-tree-reentrant-");
+        try
+        {
+            var first = Directory.CreateDirectory(Path.Combine(root.FullName, "first")).FullName;
+            var replacement = Directory.CreateDirectory(Path.Combine(root.FullName, "replacement")).FullName;
+            var selected = first;
+            var entry = new GtkFolderNameEntry { Folder = first, TreeNavigation = (first, 1, 0, 0) };
+            using var session = new GtkFolderAcceptanceSession(0, entry, () => [selected], false);
+            await Assert.That(session.FilterResponse(1)).IsFalse();
+            var invoked = false;
+            entry.OnCapture = () =>
+            {
+                entry.OnCapture = null;
+                invoked = true;
+                entry.TreeNavigation = null;
+                entry.TreeCommitted = false;
+                entry.Folder = replacement;
+                entry.Revision++;
+                selected = replacement;
+                _ = session.FilterResponse(1);
+            };
+            entry.TreeCommitted = true;
+            await Assert.That(await CompleteAsync(session)).IsEqualTo(1);
+            await Assert.That(invoked).IsTrue();
+            await Assert.That(session.AcceptedSelection).IsEquivalentTo([replacement]);
+        }
+        finally
+        {
+            root.Delete(recursive: true);
+        }
+    }
+
+    /// <summary>Cancellation or disposal during tree replay prevents the old response from completing.</summary>
+    /// <param name="dispose">Whether to dispose instead of cancelling the session.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task ReentrantCancellationDuringTreeReplayDiscardsOldResponse(bool dispose)
+    {
+        var path = Path.GetTempPath();
+        var entry = new GtkFolderNameEntry { Folder = path, TreeNavigation = (path, 1, 0, 0) };
+        using var session = new GtkFolderAcceptanceSession(0, entry, () => [path], false);
+        await Assert.That(session.FilterResponse(1)).IsFalse();
+        var invoked = false;
+        entry.OnCapture = () =>
+        {
+            entry.OnCapture = null;
+            invoked = true;
+            if (dispose)
+            {
+                session.Dispose();
+            }
+            else
+            {
+                _ = session.FilterResponse(Cancel);
+            }
+        };
+        entry.TreeCommitted = true;
+        for (var attempt = 0; attempt < MaximumPolls && !invoked; attempt++)
+        {
+            await Assert.That(session.CompleteResponse()).IsNull();
+            await Task.Delay(PollInterval);
+        }
+
+        await Assert.That(invoked).IsTrue();
+        await Assert.That(session.CompleteResponse()).IsNull();
+        await Assert.That(session.AcceptedSelection).IsNull();
+    }
+
     /// <summary>A missing tree target completes as invalid without accepting the old folder.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
