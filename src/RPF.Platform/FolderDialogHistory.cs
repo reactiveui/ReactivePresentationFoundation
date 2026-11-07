@@ -10,7 +10,7 @@ namespace RPF.Platform;
 internal sealed class FolderDialogHistory
 {
     /// <summary>The most recently accepted folder for each client identifier.</summary>
-    private readonly ConcurrentDictionary<Guid, string> _directories = new();
+    private readonly ConcurrentDictionary<Guid, CacheState> _directories = new();
 
     /// <summary>The optional persistent store for platform dialogs.</summary>
     private readonly DialogClientStateStore? _persistent;
@@ -66,8 +66,27 @@ internal sealed class FolderDialogHistory
     /// <param name="folder">The first accepted folder.</param>
     internal void Remember(Guid client, string folder)
     {
-        _directories[client] = folder;
-        _persistent?.Write(client, folder);
+        var state = Acquire(client);
+        lock (state.Gate)
+        {
+            state.Directory = folder;
+            state.Clock++;
+            state.PendingWrites++;
+        }
+
+        try
+        {
+            _persistent?.Write(client, folder);
+        }
+        finally
+        {
+            lock (state.Gate)
+            {
+                state.PendingWrites--;
+            }
+
+            Release(client, state);
+        }
     }
 
     /// <summary>Chooses an existing initial folder, remembered folder, or default, in that order.</summary>
@@ -114,6 +133,15 @@ internal sealed class FolderDialogHistory
         return candidate ?? (IsCancelled(cancelled) ? null : resolve(FolderDialogNameSyntax.InitialName(fallback)));
     }
 
+    /// <summary>Checks whether a sample was isolated from other history operations.</summary>
+    /// <param name="state">The locked client state.</param>
+    /// <param name="remembered">The stored sample.</param>
+    /// <param name="eligible">Whether no operation was pending when the read began.</param>
+    /// <param name="version">The sequence assigned to the read.</param>
+    /// <returns>Whether the sample can replace the fallback.</returns>
+    private static bool CanCache(CacheState state, string? remembered, bool eligible, long version) =>
+        remembered is not null && eligible && state.PendingWrites == 0 && state.PendingReads == 1 && version == state.Clock;
+
     /// <summary>Checks whether further startup work was cancelled.</summary>
     /// <param name="cancelled">The optional cancellation check.</param>
     /// <returns>Whether the request was cancelled.</returns>
@@ -125,17 +153,108 @@ internal sealed class FolderDialogHistory
     /// <returns>The remembered directory, or null.</returns>
     private string? ReadRemembered(Guid? client, Func<bool>? cancelled)
     {
-        var remembered = _persistent?.Read(client, cancelled);
-        if (IsCancelled(cancelled))
+        if (client is not Guid value)
         {
             return null;
         }
 
-        if (remembered is null && client is Guid value)
+        var state = Acquire(value);
+        try
         {
-            _ = _directories.TryGetValue(value, out remembered);
-        }
+            long version;
+            bool eligible;
+            lock (state.Gate)
+            {
+                version = ++state.Clock;
+                eligible = state.PendingWrites == 0 && state.PendingReads == 0;
+                state.PendingReads++;
+            }
 
-        return remembered;
+            try
+            {
+                var remembered = _persistent?.Read(client, cancelled);
+                lock (state.Gate)
+                {
+                    if (IsCancelled(cancelled))
+                    {
+                        return null;
+                    }
+
+                    if (CanCache(state, remembered, eligible, version))
+                    {
+                        state.Directory = remembered;
+                    }
+
+                    return remembered ?? state.Directory;
+                }
+            }
+            finally
+            {
+                lock (state.Gate)
+                {
+                    state.PendingReads--;
+                }
+            }
+        }
+        finally
+        {
+            Release(value, state);
+        }
+    }
+
+    /// <summary>Retains a client's cache state until its operation has completed.</summary>
+    /// <param name="client">The history client.</param>
+    /// <returns>The retained state.</returns>
+    private CacheState Acquire(Guid client)
+    {
+        while (true)
+        {
+            var state = _directories.GetOrAdd(client, static _ => new());
+            lock (state.Gate)
+            {
+                if (_directories.TryGetValue(client, out var current) && ReferenceEquals(current, state))
+                {
+                    state.Active++;
+                    return state;
+                }
+            }
+        }
+    }
+
+    /// <summary>Discards idle states that have never retained a directory.</summary>
+    /// <param name="client">The history client.</param>
+    /// <param name="state">The state retained by the operation.</param>
+    private void Release(Guid client, CacheState state)
+    {
+        lock (state.Gate)
+        {
+            state.Active--;
+            if (state.Active == 0 && state.Directory is null)
+            {
+                _ = _directories.TryRemove(client, out _);
+            }
+        }
+    }
+
+    /// <summary>Orders cached observations and writes for one client without holding a lock during I/O.</summary>
+    private sealed class CacheState
+    {
+        /// <summary>Gets the lock protecting the cache state.</summary>
+        internal Lock Gate { get; } = new();
+
+        /// <summary>Gets or sets the last accepted or observed directory.</summary>
+        internal string? Directory { get; set; }
+
+        /// <summary>Gets or sets the next observation sequence.</summary>
+        internal long Clock { get; set; }
+
+        /// <summary>Gets or sets the number of writes not yet completed.</summary>
+        internal int PendingWrites { get; set; }
+
+        /// <summary>Gets or sets the number of reads not yet completed.</summary>
+        internal int PendingReads { get; set; }
+
+        /// <summary>Gets or sets the number of operations retaining this state.</summary>
+        internal int Active { get; set; }
     }
 }
