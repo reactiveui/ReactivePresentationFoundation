@@ -457,14 +457,24 @@ public static class Fonts
     private static bool IsSupportedWindowsFamilyRecord(in OpenTypeFontNames.NameRecord record, IDictionary<CultureInfo, string> familyNames)
     {
         const ushort windowsPlatform = 3;
-        const ushort unicodeBmpEncoding = 1;
-        const ushort unicodeFullEncoding = 10;
         return record.PlatformId == windowsPlatform
-            && record.EncodingId is unicodeBmpEncoding or unicodeFullEncoding
+            && IsSupportedWindowsNameEncoding(record.EncodingId)
             && record.HasValidLanguageReference && record.Text is not null
             && OpenTypeWindowsLocaleNames.TryGetName(record.LanguageId, out var locale)
             && familyNames.TryGetValue(CultureInfo.GetCultureInfo(locale), out var expected)
             && string.Equals(record.Text, expected, StringComparison.Ordinal);
+    }
+
+    /// <summary>Checks Windows name encodings supported by both raw and localized readers.</summary>
+    /// <param name="encoding">The Windows name encoding identifier.</param>
+    /// <returns>Whether the encoding is supported.</returns>
+    private static bool IsSupportedWindowsNameEncoding(ushort encoding)
+    {
+        const ushort symbolEncoding = 0;
+        const ushort unicodeBmpEncoding = 1;
+        const ushort shiftJisEncoding = 2;
+        const ushort unicodeFullEncoding = 10;
+        return encoding is symbolEncoding or unicodeBmpEncoding or shiftJisEncoding or unicodeFullEncoding;
     }
 
     /// <summary>Rejects raw family records that cannot be proven to match the selected name.</summary>
