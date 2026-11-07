@@ -6,7 +6,7 @@ using System.ComponentModel;
 namespace RPF.ValueSerializerAot.ExternalTypes;
 
 /// <summary>Exercises a custom enum converter declared outside the consumer.</summary>
-[TypeConverter(typeof(ExternalConverter))]
+[TypeConverter(typeof(ExternalChoiceConverter))]
 public enum ExternalChoice
 {
     /// <summary>The first value.</summary>
