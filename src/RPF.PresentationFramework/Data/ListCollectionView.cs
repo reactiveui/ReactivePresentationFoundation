@@ -250,13 +250,12 @@ public partial class ListCollectionView : CollectionView, IComparer, IEditableCo
         }
 
         CommitNew();
-        var constructor = ResolveItemConstructor();
-        if (!CanAddNew || constructor is null)
+        if (!CanAddNew)
         {
             throw new InvalidOperationException("'AddNew' is not allowed for this view.");
         }
 
-        return AddNewItemCore(constructor.Invoke(null));
+        return AddNewItemCore(_itemConstructor!.Invoke(null));
     }
 
     /// <summary>Begins an add transaction with a caller-supplied item.</summary>
@@ -636,30 +635,6 @@ public partial class ListCollectionView : CollectionView, IComparer, IEditableCo
         }
     }
 
-    /// <summary>Finds an IEnumerable{T} item type on the source type.</summary>
-    /// <param name="sourceType">The concrete source type.</param>
-    /// <returns>The generic item type, or null.</returns>
-    private static Type ResolveGenericItemType(Type sourceType)
-    {
-        foreach (var contract in sourceType.GetInterfaces())
-        {
-            if (contract.Name == "IEnumerable`1" && contract.GetGenericArguments() is [var itemType])
-            {
-                if (typeof(ICustomTypeProvider).IsAssignableFrom(itemType))
-                {
-                    break;
-                }
-
-                if (itemType != typeof(object))
-                {
-                    return itemType;
-                }
-            }
-        }
-
-        return null;
-    }
-
     /// <summary>Reads a possibly nested property path for declarative sorting.</summary>
     /// <param name="item">The item to inspect.</param>
     /// <param name="propertyName">The property path.</param>
@@ -949,7 +924,7 @@ public partial class ListCollectionView : CollectionView, IComparer, IEditableCo
             var itemType = ResolveItemType();
             if (itemType is not null)
             {
-                _itemConstructor = itemType.GetConstructor(Type.EmptyTypes);
+                _itemConstructor = RPF.CollectionViewTypeRegistry.ResolveItemConstructor(itemType);
                 _isItemConstructorValid = true;
             }
         }
@@ -962,7 +937,7 @@ public partial class ListCollectionView : CollectionView, IComparer, IEditableCo
     private Type ResolveItemType()
     {
         var sourceType = SourceList.GetType();
-        var genericType = ResolveGenericItemType(sourceType);
+        var genericType = RPF.CollectionViewTypeRegistry.ResolveGenericItemType(sourceType);
         if (genericType is not null)
         {
             return genericType;
