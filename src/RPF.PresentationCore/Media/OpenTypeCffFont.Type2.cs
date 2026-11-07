@@ -130,6 +130,12 @@ internal sealed partial class OpenTypeCffFont
         /// <summary>The exch opcode.</summary>
         Exchange = 28,
 
+        /// <summary>The index opcode.</summary>
+        Index = 29,
+
+        /// <summary>The roll opcode.</summary>
+        Roll = 30,
+
         /// <summary>The hflex opcode.</summary>
         HorizontalFlex = 34,
 
@@ -515,7 +521,68 @@ internal sealed partial class OpenTypeCffFont
                 return;
             }
 
+            if (TryExecuteIndexedStackOperator(operation))
+            {
+                return;
+            }
+
             DrawFlex(operation);
+        }
+
+        /// <summary>Executes the indexed Type 2 stack operators when selected.</summary>
+        /// <param name="operation">The escaped opcode.</param>
+        /// <returns>Whether the operation was handled.</returns>
+        private bool TryExecuteIndexedStackOperator(EscapedOperator operation)
+        {
+            if (operation == EscapedOperator.Index)
+            {
+                var top = _count - 1;
+                Require(top > 0, StackUnderflowMessage);
+                var depth = Math.Max(0, (int)Math.Floor(_stack[top]));
+                Require(depth < top, "Invalid CFF index operand.");
+                _stack[top] = _stack[top - 1 - depth];
+                return true;
+            }
+
+            if (operation != EscapedOperator.Roll)
+            {
+                return false;
+            }
+
+            RollOperands();
+            return true;
+        }
+
+        /// <summary>Consumes the roll controls and rotates the selected operands in place.</summary>
+        private void RollOperands()
+        {
+            const int controlOperands = 2;
+            var remaining = _count - controlOperands;
+            Require(remaining >= 0, StackUnderflowMessage);
+            var count = (int)Math.Floor(_stack[remaining]);
+            Require(count >= 0 && count <= remaining, "Invalid CFF roll operand count.");
+            var shift = (int)Math.Floor(_stack[remaining + 1]);
+            _count = remaining;
+            if (count <= 1)
+            {
+                return;
+            }
+
+            var rotation = shift % count;
+            if (rotation == 0)
+            {
+                return;
+            }
+
+            if (rotation < 0)
+            {
+                rotation += count;
+            }
+
+            var operands = _stack.Slice(remaining - count, count);
+            operands.Reverse();
+            operands[..rotation].Reverse();
+            operands[rotation..].Reverse();
         }
 
         /// <summary>Executes wrapping arithmetic on the raw signed 16.16 operands.</summary>

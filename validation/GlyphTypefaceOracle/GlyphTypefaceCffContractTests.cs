@@ -40,6 +40,18 @@ public sealed class GlyphTypefaceCffContractTests
     /// <summary>The width delta that exercises half-up rounding.</summary>
     private const double HalfWidthDelta = 42.5;
 
+    /// <summary>The first distinct fractional value in the Type 2 stack fixtures.</summary>
+    private const double StackFirst = 11.25;
+
+    /// <summary>The second distinct fractional value in the Type 2 stack fixtures.</summary>
+    private const double StackSecond = 22.5;
+
+    /// <summary>The third distinct fractional value in the Type 2 stack fixtures.</summary>
+    private const double StackThird = 33.75;
+
+    /// <summary>The fourth distinct fractional value in the Type 2 stack fixtures.</summary>
+    private const double StackFourth = 44.125;
+
     /// <summary>Normalizes Type 2 outlines and metrics using the selected face's design units.</summary>
     /// <param name="unitsPerEm">The design units in the selected face's head table.</param>
     /// <param name="explicitMatrix">Whether to encode the exact reciprocal as a FontMatrix.</param>
@@ -410,6 +422,142 @@ public sealed class GlyphTypefaceCffContractTests
         await AssertOutlineStart(face, new(x, expectedY));
     }
 
+    /// <summary>Index duplicates a raw operand at a floored depth from the top, with negative depths selecting the top.</summary>
+    /// <param name="depth">The signed 16.16 operand depth.</param>
+    /// <param name="expected">The operand to append in the explicit baseline.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(-32_768D, StackThird)]
+    [Arguments(-1D / 65_536, StackThird)]
+    [Arguments(0D, StackThird)]
+    [Arguments(0.75, StackThird)]
+    [Arguments(1.75, StackSecond)]
+    [Arguments(2.75, StackFirst)]
+    public async Task Type2IndexDuplicatesOperandAtFlooredDepth(double depth, double expected)
+    {
+        const byte escape = 12;
+        const byte index = 29;
+        byte[] operands = [.. CffFixed(StackFirst), .. CffFixed(StackSecond), .. CffFixed(StackThird)];
+        var baseline = CreateFace(CreateCff(LinesAfterMove([.. operands, .. CffFixed(expected)])));
+        var indexed = CreateFace(CreateCff(LinesAfterMove([.. operands, .. CffFixed(depth), escape, index])));
+
+        await AssertSameDrawnOutline(indexed, baseline);
+    }
+
+    /// <summary>Roll rotates only the top operands using floored signed arguments and a shift modulo the count.</summary>
+    /// <param name="count">The signed 16.16 operand count.</param>
+    /// <param name="shift">The signed 16.16 rotation distance.</param>
+    /// <param name="first">The expected first operand of the resulting stack.</param>
+    /// <param name="second">The expected second operand of the resulting stack.</param>
+    /// <param name="third">The expected third operand of the resulting stack.</param>
+    /// <param name="fourth">The expected fourth operand of the resulting stack.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(0.75, 32_767D, StackFirst, StackSecond, StackThird, StackFourth)]
+    [Arguments(1D, -32_768D, StackFirst, StackSecond, StackThird, StackFourth)]
+    [Arguments(2.75, 1D, StackFirst, StackSecond, StackFourth, StackThird)]
+    [Arguments(3D, -1D / 65_536, StackFirst, StackThird, StackFourth, StackSecond)]
+    [Arguments(3D, -1.25, StackFirst, StackFourth, StackSecond, StackThird)]
+    [Arguments(3D, 0.75, StackFirst, StackSecond, StackThird, StackFourth)]
+    [Arguments(3D, 4.75, StackFirst, StackFourth, StackSecond, StackThird)]
+    [Arguments(3D, -4D, StackFirst, StackThird, StackFourth, StackSecond)]
+    [Arguments(4D, 1D, StackFourth, StackFirst, StackSecond, StackThird)]
+    public async Task Type2RollRotatesTopOperands(double count, double shift, double first, double second, double third, double fourth)
+    {
+        const byte escape = 12;
+        const byte roll = 30;
+        var baseline = CreateFace(CreateCff(LinesAfterMove([.. CffFixed(first), .. CffFixed(second), .. CffFixed(third), .. CffFixed(fourth)])));
+        var rolled = CreateFace(CreateCff(LinesAfterMove(
+            [.. CffFixed(StackFirst), .. CffFixed(StackSecond), .. CffFixed(StackThird), .. CffFixed(StackFourth), .. CffFixed(count), .. CffFixed(shift), escape, roll])));
+
+        await AssertSameDrawnOutline(rolled, baseline);
+    }
+
+    /// <summary>Index and roll operate on the caller's operands through both local and global subroutines.</summary>
+    /// <param name="useIndex">Whether to exercise index or roll.</param>
+    /// <param name="collection">Whether to load the CFF face from a collection.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(true, false)]
+    [Arguments(true, true)]
+    [Arguments(false, false)]
+    [Arguments(false, true)]
+    public async Task Type2IndexAndRollShareStackAcrossSubroutines(bool useIndex, bool collection)
+    {
+        const byte escape = 12;
+        const byte index = 29;
+        const byte roll = 30;
+        const byte returnOperator = 11;
+        const byte callLocal = 10;
+        const byte callGlobal = 29;
+        const byte firstSubroutine = 32;
+        const byte subtract = 11;
+        const byte negate = 14;
+        const int rollCount = 3;
+        const double depthMinuend = 2.25;
+        const double depthSubtrahend = 0.75;
+        byte[] lower = [.. CffFixed(StackFirst), .. CffFixed(StackSecond), .. CffFixed(StackThird)];
+        var program = useIndex
+            ? LinesAfterMove([.. lower, firstSubroutine, callGlobal])
+            : LinesAfterMove([.. lower, .. CffFixed(StackFourth), Zero + rollCount, firstSubroutine, callLocal]);
+        byte[][] local = useIndex
+            ? [[escape, index, returnOperator]]
+            : [[Zero - 1, escape, negate, firstSubroutine, callGlobal, returnOperator]];
+        byte[][] global = useIndex
+            ? [[.. CffFixed(depthMinuend), .. CffFixed(depthSubtrahend), escape, subtract, firstSubroutine, callLocal, returnOperator]]
+            : [[escape, roll, returnOperator]];
+        var expanded = useIndex
+            ? LinesAfterMove([.. lower, .. CffFixed(StackSecond)])
+            : LinesAfterMove([.. CffFixed(StackFirst), .. CffFixed(StackFourth), .. CffFixed(StackSecond), .. CffFixed(StackThird)]);
+        var actualFont = CreateCff(program, localSubroutines: local, globalSubroutines: global);
+        var expectedFont = CreateCff(expanded);
+        var actual = collection ? CreateFace(WrapCffInCollection(actualFont), "1") : CreateFace(actualFont);
+        var expected = collection ? CreateFace(WrapCffInCollection(expectedFont), "1") : CreateFace(expectedFont);
+
+        await AssertSameDrawnOutline(actual, expected);
+    }
+
+    /// <summary>Both operators work when their arguments fill the 48-entry operand stack.</summary>
+    /// <param name="useIndex">Whether to exercise index or roll.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(true)]
+    [Arguments(false)]
+    public async Task Type2IndexAndRollAcceptFullOperandStack(bool useIndex)
+    {
+        const int operandLimit = 48;
+        const byte twenty = Zero + 20;
+        const byte escape = 12;
+        const byte index = 29;
+        const byte roll = 30;
+        const int indexArgumentsAndMarker = 2;
+        const int rollArguments = 2;
+        const int rollArgumentsAndMarker = rollArguments + 1;
+        var indexPrefix = Enumerable.Repeat((byte)Zero, operandLimit - indexArgumentsAndMarker);
+        var rollPrefix = Enumerable.Repeat((byte)Zero, operandLimit - rollArgumentsAndMarker);
+        var program = useIndex
+            ? LinesAfterMove([.. indexPrefix, twenty, Zero, escape, index])
+            : LinesAfterMove([twenty, .. rollPrefix, Zero + operandLimit - rollArguments, Zero - 1, escape, roll]);
+        var expanded = useIndex ? LinesAfterMove([.. indexPrefix, twenty, twenty]) : LinesAfterMove([.. rollPrefix, twenty]);
+
+        await AssertSameDrawnOutline(CreateFace(CreateCff(program)), CreateFace(CreateCff(expanded)));
+    }
+
+    /// <summary>Roll with a zero count consumes both arguments even when there are no other operands.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task Type2ZeroRollConsumesArgumentsOnOtherwiseEmptyStack()
+    {
+        const byte escape = 12;
+        const byte roll = 30;
+        const double shift = 32_767;
+        byte[] lineOperands = [EncodedHundred, Zero, Zero, EncodedHundred];
+        var actual = CreateFace(CreateCff(LinesAfterMove([.. lineOperands, RelativeLine, Zero, .. CffFixed(shift), escape, roll, .. lineOperands])));
+        var expected = CreateFace(CreateCff(LinesAfterMove([.. lineOperands, RelativeLine, .. lineOperands])));
+
+        await AssertSameDrawnOutline(actual, expected);
+    }
+
     /// <summary>Escaped operators can use operands across subroutine boundaries and select a subroutine.</summary>
     /// <param name="callOperator">The Type 2 local or global subroutine operator.</param>
     /// <param name="moveOperands">The Type 2 program before rmoveto.</param>
@@ -587,6 +735,29 @@ public sealed class GlyphTypefaceCffContractTests
     /// <returns>The complete Type 2 program.</returns>
     private static byte[] OutlineAfterMoveOperands(byte[] moveOperands) =>
         [.. moveOperands, RelativeMove, Zero, EncodedHundred, Zero + 1, Zero, RelativeLine, EndChar];
+
+    /// <summary>Starts a contour at (30, 40) and draws lines with the supplied operands.</summary>
+    /// <param name="lineOperands">The Type 2 program that supplies the relative line operands.</param>
+    /// <returns>The complete Type 2 program.</returns>
+    private static byte[] LinesAfterMove(byte[] lineOperands)
+    {
+        const int startX = 30;
+        const int startY = 40;
+        return [Zero + startX, Zero + startY, RelativeMove, .. lineOperands, RelativeLine, EndChar];
+    }
+
+    /// <summary>Compares a visible outline to the same drawing with explicitly supplied operands.</summary>
+    /// <param name="actual">The face using Type 2 operators.</param>
+    /// <param name="expected">The face using explicit operands.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    private static async Task AssertSameDrawnOutline(GlyphTypeface actual, GlyphTypeface expected)
+    {
+        var path = actual.GetGlyphOutline(TestGlyph, UnitsPerEm, 0);
+        var baseline = expected.GetGlyphOutline(TestGlyph, UnitsPerEm, 0);
+
+        await Assert.That(baseline.Bounds.IsEmpty).IsFalse();
+        await Assert.That(path.ToString(CultureInfo.InvariantCulture)).IsEqualTo(baseline.ToString(CultureInfo.InvariantCulture));
+    }
 
     /// <summary>Asserts the starting point of the fixture's single contour.</summary>
     /// <param name="face">The initialized glyph face.</param>

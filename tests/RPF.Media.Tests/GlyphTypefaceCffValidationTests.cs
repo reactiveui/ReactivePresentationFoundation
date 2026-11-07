@@ -101,6 +101,14 @@ public sealed class GlyphTypefaceCffValidationTests
     [Arguments("0C050E")] // not without an operand.
     [Arguments("8B0C0F0E")] // eq with only one operand.
     [Arguments("8B8B8B0C160E")] // ifelse with only three operands.
+    [Arguments("0C1D0E")] // index without a depth operand.
+    [Arguments("8B0C1D0E")] // index without an operand to copy.
+    [Arguments("A9B315A9B38D0C1D0C12050E")] // Index depth equals the available count. Dropping a copy would leave a valid line.
+    [Arguments("A9B315A9B3FF7FFFFFFF0C1D0C12050E")] // Index depth at the maximum signed 16.16 value.
+    [Arguments("0C1E0E")] // roll without arguments.
+    [Arguments("8B0C1E0E")] // roll without a shift.
+    [Arguments("A9B315A9B3FFFFFFFFFF8B0C1E050E")] // A count of -1 tick floors to -1, even with a zero shift.
+    [Arguments("A9B315A9B38E8B0C1E050E")] // Roll count above the available operand count, even with a zero shift.
     public async Task MalformedCharStringFailsOnlyWhenItsGlyphIsRequested(string hex)
     {
         var face = GlyphTypefaceCffContractTests.CreateFace(CreateCff(Convert.FromHexString(hex)));

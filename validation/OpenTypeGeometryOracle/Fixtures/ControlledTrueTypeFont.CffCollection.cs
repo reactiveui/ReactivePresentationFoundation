@@ -7,6 +7,12 @@ namespace RPF.FontOracle;
 /// <summary>Builds collections with controlled CFF1 outlines and metrics.</summary>
 internal static partial class ControlledTrueTypeFont
 {
+    /// <summary>Wraps a controlled CFF face as the second face of a mixed collection.</summary>
+    /// <param name="face">The standalone CFF face.</param>
+    /// <returns>The complete font collection.</returns>
+    internal static byte[] WrapCffInCollection(byte[] face) =>
+        CreateCollection(true, Guid.NewGuid().ToString("N"), (index, identity) => index == 0 ? CreateCollectionFace(index, identity) : face);
+
     /// <summary>Builds a collection containing two CFF faces or one TrueType face followed by CFF.</summary>
     /// <param name="version2">Whether to include the TTC version-two DSIG fields.</param>
     /// <param name="identity">The common native font-cache identity suffix.</param>
