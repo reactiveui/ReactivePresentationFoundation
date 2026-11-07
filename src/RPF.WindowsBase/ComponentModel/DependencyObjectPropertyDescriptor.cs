@@ -58,8 +58,14 @@ internal sealed class DependencyObjectPropertyDescriptor : PropertyDescriptor
     public override TypeConverter Converter
     {
         [RequiresUnreferencedCode("The property converter may require types that cannot be statically discovered.")]
-        get => _operations.Converter;
+        get => _operations.GetUnderlyingConverter();
     }
+
+    /// <summary>Gets the dependency-property identity without evaluating component attributes.</summary>
+    internal DependencyProperty DependencyProperty => _operations.DependencyProperty;
+
+    /// <summary>Gets whether this adapter represents an attached property.</summary>
+    internal bool IsAttached => _operations.IsAttached;
 
     /// <inheritdoc/>
     public override object GetValue(object component) => _operations.GetValue(component);

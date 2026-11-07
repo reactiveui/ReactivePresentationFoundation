@@ -145,10 +145,14 @@ public sealed class RegisteredLazyDescriptorTests
         RuntimeTypeRegistry.RegisterPropertyLookup(typeof(HiddenForeignOwner));
         var exposed = DependencyPropertyDescriptor.FromProperty(ForeignOwner.ValueProperty, typeof(ForeignTarget));
         var hidden = DependencyPropertyDescriptor.FromProperty(HiddenForeignOwner.ValueProperty, typeof(ForeignTarget));
+        var provider = typeof(DependencyPropertyDescriptor).Assembly.GetType("MS.Internal.ComponentModel.DependencyObjectProvider")!;
+        var lookup = provider.GetMethod("GetAttachedDescriptor", BindingFlags.Static | BindingFlags.NonPublic)!;
+        var component = (PropertyDescriptor)lookup.Invoke(null, [ForeignOwner.ValueProperty, typeof(ForeignTarget)])!;
 
         await Assert.That(missing).IsTypeOf<RuntimeTypeRegistrationException>();
         await Assert.That(exposed).IsNotNull();
         await Assert.That(exposed!.IsAttached).IsTrue();
+        await Assert.That(DependencyPropertyDescriptor.FromProperty(component)).IsSameReferenceAs(exposed);
         await Assert.That(hidden).IsNull();
     }
 

@@ -18,10 +18,6 @@ public sealed class DependencyPropertyDescriptor : PropertyDescriptor
     /// <summary>Retains the separate native cache for lookups that ignore the CLR property type.</summary>
     private static readonly Dictionary<DependencyProperty, DependencyPropertyDescriptor> IgnorePropertyTypeCache = [];
 
-    /// <summary>Retains attached descriptors for each property and target type.</summary>
-    private static readonly Dictionary<(DependencyProperty Property, Type Target), DependencyPropertyDescriptor> AttachedCache =
-        [with(comparer: MS.Internal.ComponentModel.PropertyKeyComparer.Instance)];
-
     /// <summary>Caches the provider's Boolean reflection type until metadata refresh.</summary>
     private static Type _booleanReflectionType;
 
@@ -154,12 +150,24 @@ public sealed class DependencyPropertyDescriptor : PropertyDescriptor
             }
         }
 
-        if (property.Attributes[typeof(MS.Internal.ComponentModel.DependencyPropertyAttribute)] is not MS.Internal.ComponentModel.DependencyPropertyAttribute marker)
+        DependencyProperty dependencyProperty;
+        bool isAttached;
+        if (property is MS.Internal.ComponentModel.DependencyObjectPropertyDescriptor native)
+        {
+            dependencyProperty = native.DependencyProperty;
+            isAttached = native.IsAttached;
+        }
+        else if (property.Attributes[typeof(MS.Internal.ComponentModel.DependencyPropertyAttribute)] is MS.Internal.ComponentModel.DependencyPropertyAttribute marker)
+        {
+            dependencyProperty = marker.DependencyProperty;
+            isAttached = marker.IsAttached;
+        }
+        else
         {
             return null;
         }
 
-        var result = new DependencyPropertyDescriptor(property, property.Name, property.ComponentType, marker.DependencyProperty, marker.IsAttached);
+        var result = new DependencyPropertyDescriptor(property, property.Name, property.ComponentType, dependencyProperty, isAttached);
         lock (Cache)
         {
             Cache[property] = result;
@@ -384,7 +392,6 @@ public sealed class DependencyPropertyDescriptor : PropertyDescriptor
         lock (Cache)
         {
             Cache.Clear();
-            AttachedCache.Clear();
         }
 
         MS.Internal.ComponentModel.DependencyObjectProvider.ClearCache();
@@ -423,6 +430,15 @@ public sealed class DependencyPropertyDescriptor : PropertyDescriptor
     /// <returns>Whether its owner exposes a matching CLR property.</returns>
     internal static bool HasPublicOwnerProperty(DependencyProperty property) =>
         RPF.RuntimeTypeRegistry.GetPublicPropertyOfType(property.OwnerType, property.Name, property.PropertyType) is not null;
+
+    /// <summary>Gets the underlying converter before the public wrapper applies WPF's visibility filter.</summary>
+    /// <returns>The underlying component converter.</returns>
+    [RequiresUnreferencedCode("The property converter may require types that cannot be statically discovered.")]
+    internal TypeConverter GetUnderlyingConverter()
+    {
+        var property = ResolveProperty();
+        return property is null ? base.Converter : property.Converter;
+    }
 
     /// <summary>Creates the identity cache and subscribes to type-description refreshes.</summary>
     /// <returns>The shared descriptor identity cache.</returns>
@@ -502,22 +518,8 @@ public sealed class DependencyPropertyDescriptor : PropertyDescriptor
     /// <param name="property">The property value.</param>
     /// <param name="targetType">The targetType value.</param>
     /// <returns>The requested descriptor information.</returns>
-    private static DependencyPropertyDescriptor GetAttached(DependencyProperty property, Type targetType)
-    {
-        lock (Cache)
-        {
-            if (AttachedCache.TryGetValue((property, targetType), out var cached))
-            {
-                return cached;
-            }
-        }
-
-        var descriptor = new DependencyPropertyDescriptor(null, $"{property.OwnerType.Name}.{property.Name}", targetType, property, true);
-        lock (Cache)
-        {
-            return AttachedCache.GetValueOrDefault((property, targetType)) ?? (AttachedCache[(property, targetType)] = descriptor);
-        }
-    }
+    private static DependencyPropertyDescriptor GetAttached(DependencyProperty property, Type targetType) =>
+        FromProperty(MS.Internal.ComponentModel.DependencyObjectProvider.GetAttachedDescriptor(property, targetType));
 
     /// <summary>Finds a public static dependency-property accessor with its required signature.</summary>
     /// <param name="property">The property value.</param>

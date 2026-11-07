@@ -3,7 +3,9 @@
 This TUnit fixture runs with `RPF.ReflectionFallbackEnabled` disabled. It checks that a lazy direct descriptor
 uses registered-type property enumeration, forwards the provider's descriptor, and uses an explicit fallback when
 the provider hides the property. It also checks retrying direct and foreign property classification after missing
-CLR-wrapper metadata is registered, including a known-absent wrapper and custom `Type` identity. Run it on a supported .NET host with:
+CLR-wrapper metadata is registered, including a known-absent wrapper and custom `Type` identity. It checks that an
+exposed foreign descriptor and its native component adapter resolve to the same public wrapper in registered-only
+mode. Run it on a supported .NET host with:
 
 ```sh
 dotnet test validation/DescriptorLazyRegistered/DescriptorLazyRegistered.csproj -c Release
