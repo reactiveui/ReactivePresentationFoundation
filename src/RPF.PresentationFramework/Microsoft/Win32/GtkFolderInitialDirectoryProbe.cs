@@ -25,7 +25,7 @@ internal sealed class GtkFolderInitialDirectoryProbe : IDisposable
     private readonly Func<Guid, Func<bool>, string?> _readRemembered;
 
     /// <summary>The cancellable queued operation.</summary>
-    private readonly GtkFolderInitialDirectoryExecutor.Ticket _ticket;
+    private readonly GtkFolderInitialDirectoryExecutor.Ticket? _ticket;
 
     /// <summary>The resolved folder, or an empty string if no hint is usable.</summary>
     private string _directory = string.Empty;
@@ -87,7 +87,14 @@ internal sealed class GtkFolderInitialDirectoryProbe : IDisposable
         _currentDirectoryError = currentDirectoryError;
         _resolveDirectory = resolveDirectory ?? ResolveDirectory;
         _readRemembered = readRemembered;
-        _ticket = GtkFolderInitialDirectoryExecutor.Enqueue(() => Read(initial, fallback, client));
+        if (string.IsNullOrEmpty(initial) && string.IsNullOrEmpty(fallback) && client is null)
+        {
+            _ready = true;
+        }
+        else
+        {
+            _ticket = GtkFolderInitialDirectoryExecutor.Enqueue(() => Read(initial, fallback, client));
+        }
     }
 
     /// <inheritdoc />
@@ -99,7 +106,7 @@ internal sealed class GtkFolderInitialDirectoryProbe : IDisposable
             _ready = false;
             _directory = string.Empty;
             _error = null;
-            _ = _ticket.Cancel();
+            _ = _ticket?.Cancel();
         }
     }
 

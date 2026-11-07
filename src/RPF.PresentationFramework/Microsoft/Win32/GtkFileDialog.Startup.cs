@@ -133,7 +133,7 @@ internal sealed partial class GtkFileDialog
     /// <returns>Whether initialization remains current.</returns>
     private bool DisablePreparationControls(nint dialog, long version)
     {
-        var content = FindStartupChooserWidget();
+        var content = _folderNameEntry?.FindChooserWidget() ?? 0;
         var accept = NativeMethods.GetResponseWidget(dialog, FolderAccept);
         if (!IsCurrentPreparation(dialog, version))
         {
@@ -156,22 +156,6 @@ internal sealed partial class GtkFileDialog
 
         NativeMethods.SetResponseSensitive(dialog, FolderAccept, 0);
         return IsCurrentPreparation(dialog, version);
-    }
-
-    /// <summary>Finds the chooser widget without disabling the dialog's action area.</summary>
-    /// <returns>The chooser widget, or zero when it is unavailable.</returns>
-    private nint FindStartupChooserWidget()
-    {
-        var type = NativeMethods.GetFileChooserWidgetType();
-        for (var widget = _folderNameEntry?.Widget ?? 0; widget != 0; widget = NativeMethods.GetStartupParent(widget))
-        {
-            if (NativeMethods.IsInstanceOf(widget, type) != 0)
-            {
-                return widget;
-            }
-        }
-
-        return 0;
     }
 
     /// <summary>Restores the chooser after startup or releases its temporary signal on cancellation.</summary>

@@ -29,6 +29,36 @@ internal static partial class NativeMethods
     [LibraryImport(Gtk, EntryPoint = "gtk_entry_new")]
     internal static partial nint CreateEntry();
 
+    /// <summary>Gets a child bound by the GTK widget template.</summary>
+    /// <param name="widget">The widget that owns the child.</param>
+    /// <param name="type">The GType declaring the template.</param>
+    /// <param name="name">The bound child name.</param>
+    /// <returns>The borrowed child, or zero if it is unavailable.</returns>
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    [LibraryImport(Gtk, EntryPoint = "gtk_widget_get_template_child", StringMarshalling = StringMarshalling.Utf8)]
+    internal static partial nint GetWidgetTemplateChild(nint widget, nuint type, string name);
+
+    /// <summary>Gets the native type of GTK's stack widget.</summary>
+    /// <returns>The GTK type identifier.</returns>
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    [LibraryImport(Gtk, EntryPoint = "gtk_stack_get_type")]
+    internal static partial nuint GetStackType();
+
+    /// <summary>Gets the visible child name of a GTK stack.</summary>
+    /// <param name="stack">The GTK stack.</param>
+    /// <returns>The borrowed UTF-8 child name.</returns>
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    [LibraryImport(Gtk, EntryPoint = "gtk_stack_get_visible_child_name")]
+    internal static partial nint GetStackVisibleChildName(nint stack);
+
+    /// <summary>Finds a property on a GObject class.</summary>
+    /// <param name="objectClass">The class of the instance.</param>
+    /// <param name="property">The property name.</param>
+    /// <returns>The borrowed property specification, or zero if unavailable.</returns>
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    [LibraryImport(GObject, EntryPoint = "g_object_class_find_property", StringMarshalling = StringMarshalling.Utf8)]
+    internal static partial nint FindObjectProperty(nint objectClass, string property);
+
     /// <summary>Sets a widget name.</summary>
     /// <param name="widget">The widget.</param>
     /// <param name="name">The name.</param>
