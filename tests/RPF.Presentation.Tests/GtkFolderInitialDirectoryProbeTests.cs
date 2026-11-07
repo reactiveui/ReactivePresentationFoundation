@@ -3,7 +3,6 @@
 // See the LICENSE file in the project root for full license information.
 using System.IO;
 using Microsoft.Win32;
-using TUnit.Assertions.Enums;
 
 namespace RPF.Presentation.Tests;
 
@@ -14,22 +13,29 @@ public sealed partial class GtkFolderInitialDirectoryProbeTests
     /// <summary>The initial directory name used by precedence tests.</summary>
     private const string InitialDirectoryName = "initial";
 
+    /// <summary>The fallback directory name used by precedence tests.</summary>
+    private const string FallbackDirectoryName = "fallback";
+
+    /// <summary>The remembered directory name used by precedence tests.</summary>
+    private const string RememberedDirectoryName = "remembered";
+
     /// <summary>The child directory name used by traversal tests.</summary>
     private const string ChildDirectoryName = "child";
 
     /// <summary>The deadline for worker synchronization.</summary>
     private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(10);
 
-    /// <summary>A usable initial hint leaves both remembered and default hints untouched.</summary>
+    /// <summary>Default preparation precedes initial selection and remembered state remains lazy.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
-    public async Task InitialHintWinsWithoutReadingRememberedOrDefault()
+    public async Task InitialHintWinsAfterDefaultPreparationWithoutReadingRemembered()
     {
         var path = Path.Combine(Path.GetTempPath(), InitialDirectoryName);
+        var fallback = Path.Combine(Path.GetTempPath(), FallbackDirectoryName);
         var calls = new List<string>();
         using var probe = new GtkFolderInitialDirectoryProbe(
             path,
-            "\ud800",
+            fallback,
             Guid.NewGuid(),
             Path.GetTempPath(),
             candidate =>
@@ -40,7 +46,7 @@ public sealed partial class GtkFolderInitialDirectoryProbeTests
             static _ => throw new InvalidOperationException("Remembered state must remain lazy."));
 
         await Assert.That(await TakeAsync(probe)).IsEqualTo(path);
-        await Assert.That(calls).IsEquivalentTo([path], CollectionOrdering.Matching);
+        await Assert.That(calls.SequenceEqual([fallback, path])).IsTrue();
         await Assert.That(probe.TryTake(out _)).IsFalse();
     }
 
@@ -51,19 +57,20 @@ public sealed partial class GtkFolderInitialDirectoryProbeTests
     {
         var directory = Path.GetTempPath();
         var initial = Path.Combine(directory, InitialDirectoryName);
-        var remembered = Path.Combine(directory, "remembered");
+        var remembered = Path.Combine(directory, RememberedDirectoryName);
+        var fallback = Path.Combine(directory, FallbackDirectoryName);
         var client = Guid.NewGuid();
         Guid? observedClient = null;
         var calls = new List<string>();
         using var probe = new GtkFolderInitialDirectoryProbe(
             initial,
-            "\ud800",
+            fallback,
             client,
             directory,
             candidate =>
             {
                 calls.Add(candidate);
-                return candidate == remembered ? candidate : null;
+                return candidate == initial ? null : candidate;
             },
             key =>
             {
@@ -73,18 +80,18 @@ public sealed partial class GtkFolderInitialDirectoryProbeTests
 
         await Assert.That(await TakeAsync(probe)).IsEqualTo(remembered);
         await Assert.That(observedClient).IsEqualTo(client);
-        await Assert.That(calls).IsEquivalentTo([initial, remembered], CollectionOrdering.Matching);
+        await Assert.That(calls.SequenceEqual([fallback, initial, remembered])).IsTrue();
     }
 
-    /// <summary>An unusable remembered hint permits the default hint in the original order.</summary>
+    /// <summary>An unusable remembered hint selects the already prepared default.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
-    public async Task DefaultHintFollowsUnusableInitialAndRememberedHints()
+    public async Task DefaultHintWinsAfterUnusableInitialAndRememberedHints()
     {
         var directory = Path.GetTempPath();
         var initial = Path.Combine(directory, InitialDirectoryName);
-        var remembered = Path.Combine(directory, "remembered");
-        var fallback = Path.Combine(directory, "fallback");
+        var remembered = Path.Combine(directory, RememberedDirectoryName);
+        var fallback = Path.Combine(directory, FallbackDirectoryName);
         var calls = new List<string>();
         using var probe = new GtkFolderInitialDirectoryProbe(
             initial,
@@ -99,7 +106,36 @@ public sealed partial class GtkFolderInitialDirectoryProbeTests
             _ => remembered);
 
         await Assert.That(await TakeAsync(probe)).IsEqualTo(fallback);
-        await Assert.That(calls).IsEquivalentTo([initial, remembered, fallback], CollectionOrdering.Matching);
+        await Assert.That(calls.SequenceEqual([fallback, initial, remembered])).IsTrue();
+    }
+
+    /// <summary>A null resolver result falls through, while an empty result is still selected.</summary>
+    /// <param name="initialResult">The initial resolver result.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments(null)]
+    [Arguments("")]
+    public async Task NullAndEmptyInitialResultsHaveDifferentPrecedence(string? initialResult)
+    {
+        var directory = Path.GetTempPath();
+        var initial = Path.Combine(directory, InitialDirectoryName);
+        var fallback = Path.Combine(directory, FallbackDirectoryName);
+        var remembered = Path.Combine(directory, RememberedDirectoryName);
+        var rememberedReads = 0;
+        using var probe = new GtkFolderInitialDirectoryProbe(
+            initial,
+            fallback,
+            Guid.NewGuid(),
+            directory,
+            candidate => candidate == initial ? initialResult : candidate,
+            key =>
+            {
+                _ = Interlocked.Increment(ref rememberedReads);
+                return remembered;
+            });
+
+        await Assert.That(await TakeAsync(probe)).IsEqualTo(initialResult is null ? remembered : string.Empty);
+        await Assert.That(rememberedReads).IsEqualTo(initialResult is null ? 1 : 0);
     }
 
     /// <summary>No client identity means the remembered state operation is never invoked.</summary>
@@ -107,7 +143,7 @@ public sealed partial class GtkFolderInitialDirectoryProbeTests
     [Test]
     public async Task MissingClientSkipsRememberedState()
     {
-        var fallback = Path.Combine(Path.GetTempPath(), "fallback");
+        var fallback = Path.Combine(Path.GetTempPath(), FallbackDirectoryName);
         using var probe = new GtkFolderInitialDirectoryProbe(
             string.Empty,
             fallback,

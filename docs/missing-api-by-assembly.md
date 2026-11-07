@@ -467,10 +467,12 @@ invalid-selection recovery path, not the link-disappearance race itself.
 
 WPF 10.0.13 resolves the default directory, initial directory and custom places in `PrepareDialog` before calling
 the native dialog's `Show`; see the [pinned WPF source](https://github.com/dotnet/wpf/blob/v10.0.13/src/Microsoft.DotNet.Wpf/src/PresentationFramework/Microsoft/Win32/CommonItemDialog.cs).
-GTK currently presents a cancellation-only chooser while its worker waits, and resolves initial, remembered and
-default hints in selection-precedence order. Its preparation and failure ordering therefore differs from WPF.
-Allowing selection before a blocked probe completes would also change that ordering and needs a compatibility
-design covering stale native navigation and late failures.
+GTK and Cocoa now resolve default and initial hints in that order, while retaining initial, remembered and default
+selection precedence. Portable Windows and Linux tests and a focused Linux Native AOT fixture cover preparation,
+failure ordering and cancellation; native GTK X11 and headless Wayland tests confirm that a valid initial folder wins
+over a valid default. Shell-specific path error mapping remains different. GTK presents a
+cancellation-only chooser while its worker waits. Allowing selection before a blocked probe completes would change
+the WPF preparation ordering and needs a compatibility design covering stale navigation and late failures.
 
 GTK's typed-name resolver now checks for disposal between names and between its two Unix parent-path lookups; link resolution also checks between inspection and target lookup. A lookup already blocked in the filesystem cannot be interrupted, and disposal can race the next check.
 

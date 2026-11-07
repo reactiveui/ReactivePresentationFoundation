@@ -112,6 +112,13 @@ internal sealed class FolderDialogHistory
             return null;
         }
 
+        var defaultHint = FolderDialogNameSyntax.InitialName(fallback);
+        var defaultDirectory = string.IsNullOrEmpty(defaultHint) ? null : resolve(defaultHint);
+        if (IsCancelled(cancelled))
+        {
+            return null;
+        }
+
         var candidate = resolve(FolderDialogNameSyntax.InitialName(initial));
         if (candidate is not null)
         {
@@ -131,7 +138,7 @@ internal sealed class FolderDialogHistory
         }
 
         candidate = resolve(remembered);
-        return candidate ?? (IsCancelled(cancelled) ? null : resolve(FolderDialogNameSyntax.InitialName(fallback)));
+        return candidate ?? (IsCancelled(cancelled) ? null : defaultDirectory);
     }
 
     /// <summary>Checks whether a sample was isolated from other history operations.</summary>

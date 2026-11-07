@@ -18,12 +18,15 @@ public sealed partial class FileDialogNativeTests
         var relative = Path.GetRelativePath(Environment.CurrentDirectory, directory);
         var initial = ObserveRelativeInitialFolder(new OpenFolderDialog { InitialDirectory = relative, AddToRecent = false }, directory);
         var fallback = ObserveRelativeInitialFolder(new OpenFolderDialog { DefaultDirectory = relative, AddToRecent = false }, directory);
+        var other = Directory.CreateDirectory(Path.Combine(root, "other-start")).FullName;
+        var both = ObserveRelativeInitialFolder(new OpenFolderDialog { InitialDirectory = directory, DefaultDirectory = other, AddToRecent = false }, directory);
         var file = Path.Combine(directory, "relative-file.txt");
         CreateRelativeProbeFile(file);
         var open = ObserveRelativeInitialFolder(new OpenFileDialog { InitialDirectory = relative, FileName = Path.GetFileName(file), AddToRecent = false }, directory);
         var save = ObserveRelativeInitialFolder(new SaveFileDialog { DefaultDirectory = relative, FileName = Path.GetFileName(file), AddToRecent = false }, directory);
         await Assert.That(initial).IsEqualTo(directory);
         await Assert.That(fallback).IsEqualTo(directory);
+        await Assert.That(both).IsEqualTo(directory);
         await Assert.That(open).IsEqualTo(directory);
         await Assert.That(save).IsEqualTo(directory);
 

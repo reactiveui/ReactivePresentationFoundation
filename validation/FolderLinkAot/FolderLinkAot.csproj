@@ -32,6 +32,7 @@
     <Compile Include="../../tests/RPF.Presentation.Tests/GtkFolderRootProbeTests.cs" Link="GtkFolderRootProbeTests.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFolderInitialDirectoryExecutor.cs" Link="Production/GtkFolderInitialDirectoryExecutor.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFolderInitialDirectoryProbe.cs" Link="Production/GtkFolderInitialDirectoryProbe.cs" />
+    <Compile Include="../../tests/RPF.Presentation.Tests/GtkFolderInitialDirectoryProbeTests*.cs" Exclude="../../tests/RPF.Presentation.Tests/GtkFolderInitialDirectoryProbeTests.DeletedCwd.cs" Link="%(Filename)%(Extension)" />
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFolderAcceptanceExecutor.cs" Link="Production/GtkFolderAcceptanceExecutor.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFolderAcceptanceProbe.cs" Link="Production/GtkFolderAcceptanceProbe.cs" />
     <Compile Include="../../tests/RPF.Presentation.Tests/GtkFolderAcceptanceProbeTests.cs" Link="GtkFolderAcceptanceProbeTests.cs" />
@@ -76,6 +77,7 @@
     <Compile Include="../../src/RPF.Platform/FolderDialogPreflightResult.cs" Link="Production/FolderDialogPreflightResult.cs" />
     <Compile Include="../../src/RPF.Platform/FolderDialogPreflightExecutor.cs" Link="Production/FolderDialogPreflightExecutor.cs" />
     <Compile Include="../../src/RPF.Platform/FolderDialogPreflight.cs" Link="Production/FolderDialogPreflight.cs" />
+    <Compile Include="../../tests/RPF.Platform.Tests/FolderDialogPreflightTests.cs" Link="FolderDialogPreflightTests.cs" />
     <Compile Include="../../src/RPF.Platform/FolderDialogRootProbe.cs" Link="Production/FolderDialogRootProbe.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFolderSnapshotScheduler.cs" Link="Production/GtkFolderSnapshotScheduler.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFolderSnapshotExecutor.cs" Link="Production/GtkFolderSnapshotExecutor.cs" />

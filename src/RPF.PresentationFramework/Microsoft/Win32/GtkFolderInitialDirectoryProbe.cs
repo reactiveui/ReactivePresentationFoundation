@@ -152,7 +152,7 @@ internal sealed class GtkFolderInitialDirectoryProbe : IDisposable
         }
     }
 
-    /// <summary>Evaluates hints in WPF precedence order on the independent bounded worker.</summary>
+    /// <summary>Prepares default then initial hints before selecting the highest-priority usable hint.</summary>
     /// <param name="initial">The initial-directory hint.</param>
     /// <param name="fallback">The default-directory hint.</param>
     /// <param name="client">The optional client identity.</param>
@@ -162,6 +162,7 @@ internal sealed class GtkFolderInitialDirectoryProbe : IDisposable
         ExceptionDispatchInfo? error = null;
         try
         {
+            var defaultDirectory = Resolve(FolderDialogNameSyntax.InitialName(fallback));
             directory = Resolve(FolderDialogNameSyntax.InitialName(initial));
             if (directory is null && !IsClosed() && client is Guid value)
             {
@@ -170,7 +171,7 @@ internal sealed class GtkFolderInitialDirectoryProbe : IDisposable
 
             if (directory is null && !IsClosed())
             {
-                directory = Resolve(FolderDialogNameSyntax.InitialName(fallback));
+                directory = defaultDirectory;
             }
         }
         catch (Exception exception)
