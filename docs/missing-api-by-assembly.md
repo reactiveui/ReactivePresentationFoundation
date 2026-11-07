@@ -457,6 +457,11 @@ Linked GTK acceptance-session tests on Windows and Linux cover a new response, c
 committed tree-navigation replay. Only the replacement response publishes a result in the tested callback sequence.
 These tests use simulated chooser callbacks and do not verify native GTK event ordering.
 
+A WPF 10.0.13 desktop probe found that a local root created after the dialog appears does not become its
+navigation root, while a preexisting root does. GTK consumes a missing initial probe result only once;
+its asynchronous sampling can still occur after the WPF configuration point. See the
+[root appearance oracle](../validation/OpenFolderRootAppearanceOracle/README.md) for the observed scope.
+
 XAML serialization-method lookup has an opt-in registered-only path for public and nonpublic methods; see
 [the focused fixture](../validation/XamlShouldSerializeAot/README.md). Direct and stable-local default-schema reader
 roots and their property and collection initializer chains, including existing collection members, receive limited generated registrations; other cases need manual registration. This does not establish complete XAML or
