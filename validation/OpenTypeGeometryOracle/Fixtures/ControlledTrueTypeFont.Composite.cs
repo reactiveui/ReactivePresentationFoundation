@@ -36,13 +36,7 @@ internal static partial class ControlledTrueTypeFont
         tables[0x6C6F6361] = loca;
         UpdateCompositeProfile(maxp, composites, fixture);
         UpdateCompositeBounds(tables[0x68656164], composites, fixture.LeafPoints);
-        if (fixture.Bearings is not null)
-        {
-            foreach (var pair in fixture.Bearings)
-            {
-                U16(tables[0x686D7478], (pair.Key * DoubleWordSize) + WordSize, pair.Value);
-            }
-        }
+        UpdateCompositeHorizontalMetrics(tables, fixture);
 
         if (fixture.VerticalMetrics)
         {
@@ -64,6 +58,11 @@ internal static partial class ControlledTrueTypeFont
             glyphs[1] = Simple(points, ends);
         }
 
+        if (fixture.LeafHeaderMinimumX is { } minimum)
+        {
+            U16(glyphs[1], WordSize, minimum);
+        }
+
         if (fixture.EmptyGlyphInstructions is { } instructions)
         {
             const int instructionLengthOffset = 10;
@@ -78,6 +77,47 @@ internal static partial class ControlledTrueTypeFont
         {
             glyphs[0x05] = Convert.FromHexString("00000000000000000000");
         }
+    }
+
+    /// <summary>Authors full metrics and optionally encodes the repeated advance as a bearing-only tail.</summary>
+    /// <param name="tables">The mutable horizontal metric tables.</param>
+    /// <param name="fixture">The independent metric declarations.</param>
+    private static void UpdateCompositeHorizontalMetrics(Dictionary<uint, byte[]> tables, CompositeFixture fixture)
+    {
+        var metrics = tables[0x686D7478];
+        if (fixture.Bearings is { } bearings)
+        {
+            foreach (var pair in bearings)
+            {
+                U16(metrics, (pair.Key * DoubleWordSize) + WordSize, pair.Value);
+            }
+        }
+
+        if (fixture.Advances is { } advances)
+        {
+            foreach (var pair in advances)
+            {
+                U16(metrics, pair.Key * DoubleWordSize, pair.Value);
+            }
+        }
+
+        var count = fixture.LongHorizontalMetricCount;
+        if (count == GlyphCount)
+        {
+            return;
+        }
+
+        var longLength = count * DoubleWordSize;
+        var compressed = new byte[longLength + ((GlyphCount - count) * WordSize)];
+        metrics.AsSpan(0, longLength).CopyTo(compressed);
+        for (var index = count; index < GlyphCount; index++)
+        {
+            metrics.AsSpan((index * DoubleWordSize) + WordSize, WordSize)
+                .CopyTo(compressed.AsSpan(longLength + ((index - count) * WordSize)));
+        }
+
+        tables[0x686D7478] = compressed;
+        U16(tables[0x68686561], 0x22, count);
     }
 
     /// <summary>Copies tables from the fixture writer without using the production parser.</summary>
@@ -367,6 +407,15 @@ internal static partial class ControlledTrueTypeFont
     {
         /// <summary>Gets optional contour endpoints for the replacement points in glyph one.</summary>
         internal ushort[]? LeafEnds { get; init; }
+
+        /// <summary>Gets the optional independent glyph-one header minimum x.</summary>
+        internal short? LeafHeaderMinimumX { get; init; }
+
+        /// <summary>Gets optional independently chosen horizontal advances.</summary>
+        internal IReadOnlyDictionary<int, ushort>? Advances { get; init; }
+
+        /// <summary>Gets the number of full horizontal metrics before the bearing-only tail.</summary>
+        internal int LongHorizontalMetricCount { get; init; } = GlyphCount;
 
         /// <summary>Gets an optional raw maxp word override for testing a declared profile.</summary>
         internal (int Offset, int Value)? MaxpOverride { get; init; }

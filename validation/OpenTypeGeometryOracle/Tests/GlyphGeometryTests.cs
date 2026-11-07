@@ -104,7 +104,6 @@ public sealed partial class GlyphGeometryTests
     [Test]
     [Arguments(3)]
     [Arguments(4)]
-    [Arguments(6)]
     public async Task RejectsComposites(int glyph)
     {
         var bytes = ControlledTrueTypeFont.Create();

@@ -15,11 +15,13 @@ namespace System.Windows.Media;
 /// A present zero-contour component anywhere in a composite clears the entire outline
 /// after graph validation, bounded assembly and root-range validation, including when
 /// other components use ordinary real-point attachments. Singleton contours retain
-/// their attachment points and emit no figures. Composites containing these contours
-/// must declare sufficient point, contour and depth limits. Declared simple point,
+/// their attachment points and emit no figures. Composites with singleton contours
+/// or inherited metrics must declare sufficient point, contour and depth limits. Declared simple point,
 /// composite point limits up to 65526 and direct component limits up to 65531 are
 /// empirically verified; the actual flattened root point count remains limited to
-/// 32767. Components with no glyph record, inherited metrics, phantom
+/// 32767. One identity-transformed component may supply the unplaced horizontal
+/// origin of a composite with one or two direct, XY-positioned simple components
+/// containing only nonsingleton contours. Components with no glyph record, phantom
 /// points, fractional transforms and scaled offsets with nonidentity matrices are
 /// rejected. Every product, transformed point and translated point must remain in
 /// the selected signed-word domain.
@@ -72,11 +74,11 @@ internal static partial class OpenTypeGlyphGeometry
         }
 
         var graph = OpenTypeGlyphGraph.Read(data, glyphId, limits);
-        var glyph = graph.Glyphs[graph.RootGlyphId];
-        var origin = (glyph.Bounds?.XMin ?? 0) - metrics.GetLeftSideBearing(glyphId);
-        var clearsOutline = ValidateGraph(graph);
+        var (clearsOutline, metricGlyphId) = ValidateGraph(graph);
+        var metricGlyph = graph.Glyphs[metricGlyphId ?? graph.RootGlyphId];
+        var origin = (metricGlyph.Bounds?.XMin ?? 0) - metrics.GetLeftSideBearing(metricGlyph.GlyphId);
         var outline = OpenTypeGlyphOutline.CreateWithSignedWordRange(graph, expansionLimits);
-        ValidateSingletonCompositeProfile(graph, outline);
+        ValidateCompositeProfile(graph, outline, metricGlyphId.HasValue);
         ValidateRootRange(outline, origin);
         var geometry = new StreamGeometry { FillRule = FillRule.Nonzero };
         if (!clearsOutline)

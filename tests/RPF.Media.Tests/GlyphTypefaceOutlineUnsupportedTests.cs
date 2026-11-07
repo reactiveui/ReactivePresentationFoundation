@@ -10,13 +10,12 @@ namespace RPF.Media.Tests;
 /// <summary>Checks the documented boundary of bounded glyph outline support.</summary>
 public sealed class GlyphTypefaceOutlineUnsupportedTests
 {
-    /// <summary>Unsupported composite transforms and inherited metrics fail explicitly.</summary>
+    /// <summary>Unsupported composite transforms fail explicitly.</summary>
     /// <param name="glyphIndex">The composite glyph index.</param>
     /// <returns>The asynchronous assertion.</returns>
     [Test]
     [Arguments(3)]
     [Arguments(4)]
-    [Arguments(6)]
     public async Task UnsupportedCompositesReportTheirBoundary(ushort glyphIndex)
     {
         var face = new GlyphTypeface(new GlyphTypefaceContractTests.FontFixture(ControlledTrueTypeFont.Create()).Uri);

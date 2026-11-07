@@ -104,7 +104,6 @@ public sealed partial class GlyphGeometryTests
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     [Arguments(0)]
-    [Arguments(1)]
     [Arguments(2)]
     [Arguments(3)]
     [Arguments(4)]
@@ -112,7 +111,7 @@ public sealed partial class GlyphGeometryTests
     [Arguments(7)]
     public async Task RejectsUnresolvedCompositePolicies(int kind)
     {
-        var flags = kind switch { 1 => (ushort)0x0203, 0x02 => (ushort)0x1803, 0x03 or 0x06 or 0x07 => (ushort)1, _ => (ushort)0x03 };
+        var flags = kind switch { 0x02 => (ushort)0x1803, 0x03 or 0x06 or 0x07 => (ushort)1, _ => (ushort)0x03 };
         short[] matrix = kind == 0 ? [0x2000] : [];
         var leaf = kind == 0x04 ? (ushort)0x05 : (ushort)1;
         var parent = kind switch { 0x03 => 0x03, 0x06 => 0x07, _ => 0 };

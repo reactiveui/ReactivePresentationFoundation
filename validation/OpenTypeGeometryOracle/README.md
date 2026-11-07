@@ -32,12 +32,14 @@ previously appended parent points. Default, scaled and unscaled offsets are
 equivalent for identity matrices; integer rounding flags do not change placement.
 Present zero-contour components clear the result with XY offsets and ordinary real-point
 attachments; the graph and expansion limits are still validated. Singleton component
-contours retain their attachment points and emit no figures. Composites containing them
-require sufficient declared point, contour and depth limits; declarations above
+contours retain their attachment points and emit no figures. A single identity-transformed,
+XY-positioned component can supply the horizontal origin for a composite of one or two
+direct XY-positioned simple components with nonsingleton contours. These composites and
+those containing singleton contours require sufficient declared point, contour and depth limits; declarations above
 65526 simple or composite points or 65531 component elements are unsupported.
 Actual flattened outlines above 32767 points remain conservatively unsupported.
 Absent glyph records, fractional matrices, nonidentity matrices with the
-scaled-offset flag, metric inheritance, conflicting flags and nonordinary
+scaled-offset flag, other metric-inheritance combinations, conflicting flags and nonordinary
 attachments fail explicitly. The nonidentity scaled flag remains rejected even on
 point attachments, where the specification ignores it, as an explicit unverified combination.
 See [composite oracle evidence](COMPOSITES.md) for supported and unresolved policies.
@@ -45,8 +47,8 @@ See [composite oracle evidence](COMPOSITES.md) for supported and unresolved poli
 Outside that subset, composite
 `ROUND_XY_TO_GRID` rounds offsets in design units in the observed WPF outline path;
 `USE_MY_METRICS` can change the outline origin without changing WPF's public raw
-left side bearing. Neither policy is substituted with the existing mathematical
-contour assembler. Instructions, variation instances, phantom points, simulations,
+left side bearing. The verified identity subset applies this origin in the geometry
+adapter, while the mathematical contour assembler remains unchanged. Instructions, variation instances, phantom points, simulations,
 font discovery and public `GlyphTypeface` behavior remain outside this adapter.
 
 Nonpositive/nonfinite rendering sizes, sizes that overflow a float, and sizes

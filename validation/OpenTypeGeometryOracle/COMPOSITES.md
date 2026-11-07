@@ -54,11 +54,17 @@ Production support is deliberately restricted:
   signed-word domain.
 - Attachments may reference only previously appended ordinary parent points and
   ordinary child points. Future/current-component and phantom references are rejected.
-- `USE_MY_METRICS`, conflicting offset flags and nonidentity matrices combined with the scaled-offset flag are rejected.
+- One identity-transformed, XY-positioned `USE_MY_METRICS` component can supply
+  the horizontal origin for a composite of one or two direct XY-positioned simple
+  components with nonsingleton contours and a supported profile. The selected
+  component's declared x minimum minus its raw left side bearing supplies the
+  origin; its placement offset does not. Other metric-inheritance combinations,
+  conflicting offset flags and nonidentity matrices with the scaled-offset flag
+  remain unsupported.
 - Present zero-contour component leaves clear the outline; absent glyph records
   remain unsupported in composites. Singleton contours retain their real points
   for attachments and emit no figures. Composite graphs containing singleton
-  contours must declare sufficient simple and composite point and contour limits
+  contours or inherited metrics must declare sufficient simple and composite point and contour limits
   and component depth. Declarations above 65526 simple or composite points,
   or 65531 component elements, are outside the verified subset. Actual flattened
   outlines above 32767 points remain conservatively unsupported.

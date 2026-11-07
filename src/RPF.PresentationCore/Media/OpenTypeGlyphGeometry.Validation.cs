@@ -9,6 +9,12 @@ internal static partial class OpenTypeGlyphGeometry
     /// <summary>The component metric-inheritance flag.</summary>
     private const ushort UseMyMetricsMask = 0x0200;
 
+    /// <summary>The component XY placement flag.</summary>
+    private const ushort XyArgumentsMask = 0x0002;
+
+    /// <summary>The verified maximum number of direct components when inheriting metrics.</summary>
+    private const int MaximumMetricComponents = 2;
+
     /// <summary>The mutually exclusive component-offset flags.</summary>
     private const ushort BothOffsetFlags = 0x1800;
 
@@ -18,21 +24,22 @@ internal static partial class OpenTypeGlyphGeometry
     /// <summary>The exact raw F2DOT14 integer-coefficient step.</summary>
     private const int IntegerCoefficientStep = 0x4000;
 
-    /// <summary>The highest point declaration verified against native WPF for singleton composites.</summary>
-    private const int MaximumSupportedSingletonPointDeclaration = 65_526;
+    /// <summary>The highest point declaration verified against native WPF for these composite profiles.</summary>
+    private const int MaximumSupportedCompositePointDeclaration = 65_526;
 
-    /// <summary>The highest direct component declaration verified against native WPF for singleton composites.</summary>
-    private const int MaximumSupportedSingletonComponentDeclaration = 65_531;
+    /// <summary>The highest direct component declaration verified against native WPF for these composite profiles.</summary>
+    private const int MaximumSupportedCompositeComponentDeclaration = 65_531;
 
     /// <summary>The exact raw F2DOT14 identity matrix.</summary>
     private static readonly OpenTypeGlyphGraph.ComponentTransform IdentityTransform = new(0x4000, 0, 0, 0x4000);
 
     /// <summary>Rejects unsupported components before assembling flattened points.</summary>
     /// <param name="graph">The independently bounded reachable glyph graph.</param>
-    /// <returns>Whether a present zero-contour leaf clears the requested composite outline.</returns>
-    private static bool ValidateGraph(OpenTypeGlyphGraph graph)
+    /// <returns>Whether a present zero-contour leaf clears the outline and the inherited metric source, if any.</returns>
+    private static (bool ClearsOutline, ushort? MetricGlyphId) ValidateGraph(OpenTypeGlyphGraph graph)
     {
         var clearsOutline = false;
+        ushort? metricGlyphId = null;
         foreach (var glyph in graph.Glyphs.Values)
         {
             if (graph.RootComponentDepth != 0 && glyph.Components.Count == 0)
@@ -48,19 +55,62 @@ internal static partial class OpenTypeGlyphGeometry
             foreach (var component in glyph.Components)
             {
                 ValidateComponent(component);
+                if ((component.Flags & UseMyMetricsMask) != 0)
+                {
+                    metricGlyphId = SelectMetricGlyph(component, metricGlyphId);
+                }
             }
         }
 
-        return clearsOutline;
+        if (metricGlyphId.HasValue)
+        {
+            ValidateMetricComponents(graph, clearsOutline);
+        }
+
+        return (clearsOutline, metricGlyphId);
+    }
+
+    /// <summary>Selects the sole metric source with an identity transform.</summary>
+    /// <param name="component">The component carrying the metric-inheritance flag.</param>
+    /// <param name="metricGlyphId">The previously selected source, if any.</param>
+    /// <returns>The glyph index providing the outline's horizontal origin.</returns>
+    private static ushort SelectMetricGlyph(OpenTypeGlyphGraph.Component component, ushort? metricGlyphId)
+    {
+        if (metricGlyphId.HasValue || component.Transform != IdentityTransform)
+        {
+            throw new NotSupportedException("Metric inheritance requires a single source with an identity transform.");
+        }
+
+        return component.GlyphId;
+    }
+
+    /// <summary>Restricts metric inheritance to a small direct composite with XY placement.</summary>
+    /// <param name="graph">The validated reachable glyph graph.</param>
+    /// <param name="clearsOutline">Whether the graph contains a zero-contour component.</param>
+    private static void ValidateMetricComponents(OpenTypeGlyphGraph graph, bool clearsOutline)
+    {
+        var components = graph.Glyphs[graph.RootGlyphId].Components;
+        if (clearsOutline || graph.RootComponentDepth != 1 || components.Count > MaximumMetricComponents)
+        {
+            throw new NotSupportedException("Metric inheritance requires one or two direct simple components with contours.");
+        }
+
+        foreach (var component in components)
+        {
+            if ((component.Flags & XyArgumentsMask) == 0)
+            {
+                throw new NotSupportedException("Metric inheritance requires XY placement for every component.");
+            }
+        }
     }
 
     /// <summary>Restricts transforms to exact integer products with verified unscaled placement.</summary>
     /// <param name="component">The validated raw component record.</param>
     private static void ValidateComponent(OpenTypeGlyphGraph.Component component)
     {
-        if ((component.Flags & UseMyMetricsMask) != 0 || (component.Flags & BothOffsetFlags) == BothOffsetFlags)
+        if ((component.Flags & BothOffsetFlags) == BothOffsetFlags)
         {
-            throw new NotSupportedException("Metric inheritance and conflicting offset flags are outside the verified composite subset.");
+            throw new NotSupportedException("Conflicting offset flags are outside the verified composite subset.");
         }
 
         var matrix = component.Transform;
@@ -77,10 +127,11 @@ internal static partial class OpenTypeGlyphGeometry
         throw new NotSupportedException("Scaled offsets with nonidentity transforms require separately verified native magnitude and rounding policies.");
     }
 
-    /// <summary>Checks the declared TrueType limits required by composites that contain singleton contours.</summary>
+    /// <summary>Checks the verified profile for composites with singleton contours or inherited metrics.</summary>
     /// <param name="graph">The bounded reachable graph, including its declared profile.</param>
     /// <param name="outline">The flattened contours, including the singleton points.</param>
-    private static void ValidateSingletonCompositeProfile(OpenTypeGlyphGraph graph, OpenTypeGlyphOutline outline)
+    /// <param name="inheritsMetrics">Whether a component supplies the outline's horizontal origin.</param>
+    private static void ValidateCompositeProfile(OpenTypeGlyphGraph graph, OpenTypeGlyphOutline outline, bool inheritsMetrics)
     {
         if (graph.RootComponentDepth == 0)
         {
@@ -95,61 +146,76 @@ internal static partial class OpenTypeGlyphGeometry
             hasSingletonContour |= contour.RawPointCount == 1;
         }
 
-        if (!hasSingletonContour)
+        if (inheritsMetrics && hasSingletonContour)
+        {
+            throw new NotSupportedException("Metric inheritance with singleton contours is outside the verified composite subset.");
+        }
+
+        if (!hasSingletonContour && !inheritsMetrics)
         {
             return;
         }
 
         var profile = graph.Profile;
-        ValidateSingletonCompositeDeclarationBounds(profile);
-
-        if (pointCount > short.MaxValue)
-        {
-            throw new NotSupportedException("The composite outline containing a singleton contour exceeds the supported root point count.");
-        }
-
-        if (graph.RootComponentDepth > profile.MaxComponentDepth ||
-            outline.Contours.Count > profile.MaxCompositeContours ||
-            pointCount > profile.MaxCompositePoints)
-        {
-            throw new NotSupportedException("The TrueType maximum profile underdeclares the composite outline containing a singleton contour.");
-        }
-
-        ValidateSingletonCompositeLeaves(graph, profile);
+        ValidateCompositeDeclarationBounds(profile);
+        ValidateCompositeProfileCounts(graph, outline.Contours.Count, pointCount);
+        ValidateCompositeLeaves(graph, profile);
     }
 
-    /// <summary>Checks the independently verified maximum declarations for singleton composites.</summary>
-    /// <param name="profile">The declared TrueType maximum profile.</param>
-    private static void ValidateSingletonCompositeDeclarationBounds(OpenTypeGlyphGraph.MaximumProfile profile)
+    /// <summary>Checks the flattened point count and the declarations required to hold the outline.</summary>
+    /// <param name="graph">The bounded reachable graph, including its declared profile.</param>
+    /// <param name="contourCount">The number of flattened contours.</param>
+    /// <param name="pointCount">The number of flattened real points.</param>
+    private static void ValidateCompositeProfileCounts(OpenTypeGlyphGraph graph, int contourCount, long pointCount)
     {
-        // These independent declaration bounds are empirical: larger values can clear the native outline.
-        if (profile.MaxPoints <= MaximumSupportedSingletonPointDeclaration &&
-            profile.MaxCompositePoints <= MaximumSupportedSingletonPointDeclaration &&
-            profile.MaxComponentElements <= MaximumSupportedSingletonComponentDeclaration)
+        if (pointCount > short.MaxValue)
+        {
+            throw new NotSupportedException("The composite outline exceeds the supported root point count.");
+        }
+
+        var profile = graph.Profile;
+        if (graph.RootComponentDepth <= profile.MaxComponentDepth &&
+            contourCount <= profile.MaxCompositeContours &&
+            pointCount <= profile.MaxCompositePoints)
         {
             return;
         }
 
-        throw new NotSupportedException("The TrueType maximum profile exceeds the supported point or direct component declaration for a singleton composite outline.");
+        throw new NotSupportedException("The TrueType maximum profile underdeclares the composite outline.");
     }
 
-    /// <summary>Checks the declared simple-glyph limits for each leaf in a singleton composite.</summary>
+    /// <summary>Checks the independently verified maximum declarations for checked composite profiles.</summary>
+    /// <param name="profile">The declared TrueType maximum profile.</param>
+    private static void ValidateCompositeDeclarationBounds(OpenTypeGlyphGraph.MaximumProfile profile)
+    {
+        // These independent declaration bounds are empirical: larger values can clear the native outline.
+        if (profile.MaxPoints <= MaximumSupportedCompositePointDeclaration &&
+            profile.MaxCompositePoints <= MaximumSupportedCompositePointDeclaration &&
+            profile.MaxComponentElements <= MaximumSupportedCompositeComponentDeclaration)
+        {
+            return;
+        }
+
+        throw new NotSupportedException("The TrueType maximum profile exceeds the supported point or direct component declaration for the composite outline.");
+    }
+
+    /// <summary>Checks the declared simple-glyph limits for each leaf in a checked composite profile.</summary>
     /// <param name="graph">The bounded reachable graph.</param>
     /// <param name="profile">The declared TrueType maximum profile.</param>
-    private static void ValidateSingletonCompositeLeaves(OpenTypeGlyphGraph graph, OpenTypeGlyphGraph.MaximumProfile profile)
+    private static void ValidateCompositeLeaves(OpenTypeGlyphGraph graph, OpenTypeGlyphGraph.MaximumProfile profile)
     {
         foreach (var glyph in graph.Glyphs.Values)
         {
             if (glyph.Components.Count == 0 && (glyph.Points.Count > profile.MaxPoints || glyph.ContourEnds.Count > profile.MaxContours))
             {
-                throw new NotSupportedException("The TrueType maximum profile underdeclares a simple glyph in a composite outline containing a singleton contour.");
+                throw new NotSupportedException("The TrueType maximum profile underdeclares a simple glyph in the composite outline.");
             }
         }
     }
 
     /// <summary>Checks the root origin correction for every raw/control/implied point before geometry allocation.</summary>
     /// <param name="outline">The signed-word assembled contours.</param>
-    /// <param name="origin">The root declared minimum minus its independent bearing.</param>
+    /// <param name="origin">The selected metric glyph's declared minimum minus its raw bearing.</param>
     private static void ValidateRootRange(OpenTypeGlyphOutline outline, int origin)
     {
         foreach (var contour in outline.Contours)
