@@ -30,6 +30,7 @@ public sealed partial class FileDialogNativeTests
             var trailingLink = VerifyTrailingFolderLink(root.FullName);
             var ancestorLink = VerifyAncestorFolderLink(root.FullName);
             var parentLink = VerifyParentAfterFolderLink(root.FullName);
+            await VerifyInaccessibleFolderAcceptance(root.FullName);
             var ownerWrite = VerifyOwnerWriteDuringFolderAcceptance(root.FullName);
             await names;
             await multipleNames;
@@ -44,6 +45,45 @@ public sealed partial class FileDialogNativeTests
         finally
         {
             root.Delete(recursive: true);
+        }
+    }
+
+    /// <summary>Characterizes a real GTK chooser when enumeration of the selected folder is denied.</summary>
+    /// <param name="root">The parent directory.</param>
+    /// <returns>The assertion task.</returns>
+    private static async Task VerifyInaccessibleFolderAcceptance(string root)
+    {
+        if (OperatingSystem.IsWindows())
+        {
+            return;
+        }
+
+        var child = Directory.CreateDirectory(Path.Combine(root, "inaccessible"));
+        try
+        {
+            File.SetUnixFileMode(child.FullName, UnixFileMode.None);
+            try
+            {
+                _ = Directory.GetFileSystemEntries(child.FullName);
+                return;
+            }
+            catch (UnauthorizedAccessException)
+            {
+                // Elevated processes may bypass the test permissions.
+            }
+
+            await Assert.That(() => Directory.GetFileSystemEntries(child.FullName)).Throws<UnauthorizedAccessException>();
+            foreach (var validate in new[] { false, true })
+            {
+                var result = ExerciseTypedFolderName(string.Empty, root, child.Name, enter: false, validate: validate);
+                await Assert.That(result.Result).IsTrue();
+                await Assert.That(result.Name).IsEqualTo(child.FullName);
+                await Assert.That(result.Observed).IsEqualTo(child.FullName);
+            }
+        }
+        finally
+        {
+            File.SetUnixFileMode(child.FullName, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
         }
     }
 
@@ -393,10 +433,17 @@ public sealed partial class FileDialogNativeTests
     /// <param name="relativeName">The relative folder to type.</param>
     /// <param name="enter">Whether to activate the entry instead of clicking Select.</param>
     /// <param name="dereference">Whether to resolve selected links.</param>
+    /// <param name="validate">Whether name validation is requested.</param>
     /// <returns>The accepted name and callback observation.</returns>
-    private static (bool? Result, string Name, string? Observed) ExerciseTypedFolderName(string initialName, string directory, string relativeName, bool enter, bool dereference = true)
+    private static (bool? Result, string Name, string? Observed) ExerciseTypedFolderName(
+        string initialName,
+        string directory,
+        string relativeName,
+        bool enter,
+        bool dereference = true,
+        bool validate = true)
     {
-        var dialog = new OpenFolderDialog { InitialDirectory = directory, FolderName = initialName, AddToRecent = false, DereferenceLinks = dereference };
+        var dialog = new OpenFolderDialog { InitialDirectory = directory, FolderName = initialName, AddToRecent = false, DereferenceLinks = dereference, ValidateNames = validate };
         string? observed = null;
         dialog.FolderOk += (_, _) => observed = dialog.FolderName;
         var result = Drive(() => dialog.ShowDialog(), (window, message, tick) =>
