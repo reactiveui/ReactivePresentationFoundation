@@ -9,6 +9,35 @@ namespace RPF.Presentation.Tests;
 /// <summary>Exercises real GTK chooser windows on an isolated Linux display.</summary>
 public sealed partial class FileDialogNativeTests
 {
+    /// <summary>Matches WPF's displayed prefix for an initial name containing a null.</summary>
+    /// <returns>The assertion task.</returns>
+    private static async Task VerifyNullFolderName()
+    {
+        const string original = "before\0after";
+        var dialog = new OpenFolderDialog { FolderName = original, AddToRecent = false };
+        string? displayed = null;
+        var result = Drive(() => dialog.ShowDialog(), (window, message, tick) =>
+        {
+            if (message || tick < SelectionTick)
+            {
+                return;
+            }
+
+            var entry = FindFolderNameEntry(window);
+            if (entry == 0)
+            {
+                return;
+            }
+
+            displayed = EntryText(entry);
+            NativeMethods.Respond(window, Cancel);
+        });
+
+        await Assert.That(displayed).IsEqualTo("before");
+        await Assert.That(result).IsFalse();
+        await Assert.That(dialog.FolderName).IsEqualTo(original);
+    }
+
     /// <summary>Runs native path scenarios before awaiting their assertions.</summary>
     /// <param name="root">An isolated test directory.</param>
     /// <returns>The assertion task.</returns>
@@ -16,8 +45,10 @@ public sealed partial class FileDialogNativeTests
     {
         var managed = ExerciseManagedFolderPaths(root);
         var native = ExerciseInvalidNativeFolderName();
+        var nullName = VerifyNullFolderName();
         await VerifyManagedFolderPaths(managed);
         await VerifyInvalidNativeFolderName(native);
+        await nullName;
     }
 
     /// <summary>Exercises malformed and valid managed paths through the public GTK dialog.</summary>
