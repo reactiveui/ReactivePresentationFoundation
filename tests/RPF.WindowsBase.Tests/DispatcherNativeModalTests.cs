@@ -15,6 +15,64 @@ public sealed class DispatcherNativeModalTests
     /// <summary>Bounds isolated dispatcher ownership setup.</summary>
     private static readonly TimeSpan OwnerTimeout = TimeSpan.FromSeconds(5);
 
+    /// <summary>A native callback failure stops a modal slice before later queued work.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task NativeCheckpointFailureLeavesLaterWorkPending()
+    {
+        var dispatcher = new Dispatcher();
+        var expected = new InvalidOperationException("native callback failure");
+        var failed = false;
+        var later = false;
+        _ = dispatcher.BeginInvoke(() => failed = true);
+        var pending = dispatcher.BeginInvoke(() => later = true);
+        void Checkpoint()
+        {
+            if (!failed)
+            {
+                return;
+            }
+
+            throw expected;
+        }
+
+        Exception? observed = null;
+        try
+        {
+            dispatcher.PumpNativeModalSlice(TwoOperationBudget, Checkpoint, default);
+        }
+        catch (InvalidOperationException exception)
+        {
+            observed = exception;
+        }
+
+        var status = pending.Status;
+        var beforeResume = later;
+        dispatcher.PumpNativeModalSlice(SingleOperationBudget);
+        dispatcher.InvokeShutdown();
+        await Assert.That(observed).IsSameReferenceAs(expected);
+        await Assert.That(status).IsEqualTo(DispatcherOperationStatus.Pending);
+        await Assert.That(beforeResume).IsFalse();
+        await Assert.That(later).IsTrue();
+    }
+
+    /// <summary>Owner cancellation from a checkpoint is observed before the next dequeue.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task NativeCheckpointMayCancelBeforeDequeue()
+    {
+        var dispatcher = new Dispatcher();
+        using var cancellation = new CancellationTokenSource();
+        var calls = 0;
+        var pending = dispatcher.BeginInvoke(() => calls++);
+        dispatcher.PumpNativeModalSlice(SingleOperationBudget, () => _ = cancellation.CancelAsync(), cancellation.Token);
+        var status = pending.Status;
+        dispatcher.PumpNativeModalSlice(SingleOperationBudget);
+        dispatcher.InvokeShutdown();
+        await Assert.That(status).IsEqualTo(DispatcherOperationStatus.Pending);
+        await Assert.That(calls).IsEqualTo(1);
+    }
+
     /// <summary>Frame depth reflects nested dispatcher entry and returns to its previous value afterward.</summary>
     /// <returns>The assertion task.</returns>
     [Test]

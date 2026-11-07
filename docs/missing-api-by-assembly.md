@@ -395,6 +395,14 @@ Cocoa modal panels and validation alerts to stop starting dispatcher operations 
 dispatcher tests cover cancellation before and during a slice and subsequent execution of queued work; the macOS
 platform target cross-compiles, but native modal timing remains unverified.
 
+An additional RPF-specific checkpoint overload checks captured native callback failures before each dispatcher
+operation in the ownerless Cocoa panel. Windows and Linux managed tests cover interruption, modal abort and later
+execution of queued work; macOS platform targets cross-compile, but AppKit behavior and full dialog Native AOT
+remain unverified.
+The Cocoa places callback guard also preserves the first captured exception if a nested callback fails and its
+outer callback subsequently throws. Windows and Linux managed tests cover this reentrant guard behavior; native
+AppKit callback reentrancy remains unverified.
+
 Cocoa sheet admission and startup waits now also reject a dispatcher whose shutdown notification is in progress,
 using the RPF-specific `PresentationRuntime.IsDispatcherStopping` state. A started sheet is hidden once even when
 native startup completes synchronously and then fails; incomplete sheets are cancelled before hiding. Windows and
@@ -445,6 +453,11 @@ Cocoa uses the same successful-selection completion rule around its accepted-his
 GTK recent-folder registration uses the prepared launch prefix when available and otherwise quotes the GLib program-name fallback; a fallback that is not executable through `PATH` can still produce an unusable command. Acceptance registers the item immediately, even if identity discovery is pending. Deferring that registration until discovery finishes would lose it if the owner dispatcher stopped pumping, while registering it again would change the application's registration count reported by [GTK](https://docs.gtk.org/gtk3/method.RecentInfo.get_application_info.html). Fedora GTK 3.24.52 and GIO 2.90.1 probes using `gtk_recent_info_create_app_info` observed corrupted percent-encoded URI arguments, malformed commands for a URI containing an apostrophe, and, when a URI list was supplied, an additional decoded argument. A per-folder command with its executable and concrete URI quoted and percent signs escaped for both expansion stages launched correctly in one GIO probe, but exposed doubled percent signs through `gtk_recent_info_get_application_info`. These probes do not establish how every desktop recent-items interface activates entries. A complete fix needs an application activation contract and must account for the different placeholder expansion performed by bookmark and GIO consumers.
 
 GTK folder acceptance captures chooser state on its owner thread and performs selected-path checks and link resolution on a dedicated bounded worker queue while the modal loop remains responsive. Queued work is cancelled on disposal, a dequeued read checks disposal before path capture, and results are discarded when the chooser state changes; two permanently blocked workers can still delay later acceptance. The acceptance worker has focused Linux Native AOT test coverage. Native X11 and KWin Wayland tests cover cancellation, edits, navigation and repeated submission while workers are occupied, plus a queued higher-priority Cancel and a repeating idle source when a result becomes ready. Completion uses a GLib idle source, so continuously ready higher-priority sources can delay it, and a real stalled filesystem has not been tested. Cocoa captures its panel selection and detached entry state after the native panel ends, validates paths and resolves links on two bounded workers while pumping dispatcher and AppKit events, and retries when the captured native or managed state changes. Queued work is removed on closure, and running work checks cancellation between filesystem calls; two stalled workers can delay later validation, in-flight calls cannot be interrupted, and native Cocoa timing and modality remain unverified. Cocoa also invokes `FolderOk` after ordering out its panel, so a veto reopens it instead of leaving the native modal session active. [AppKit's URL validation delegate](https://developer.apple.com/documentation/appkit/nsopensavepaneldelegate/panel%28_%3Avalidate%3A%29) is called once per selected item, so preserving one complete-selection callback and the custom name entry requires further design and native macOS verification.
+
+GTK acceptance treats missing-path and non-directory errors from selected-link resolution as an invalid selection
+when the path changes after the existence check; other I/O failures still propagate. Focused Windows managed and
+Linux Native AOT tests cover the worker, including a removed Unix link target. Native chooser recovery and the
+equivalent Windows Shell race remain unverified.
 
 GTK's typed-name resolver now checks for disposal between names and between its two Unix parent-path lookups; link resolution also checks between inspection and target lookup. A lookup already blocked in the filesystem cannot be interrupted, and disposal can race the next check.
 
@@ -767,6 +780,8 @@ For supported Windows and Macintosh English Roman name records, localized legacy
 Linux tests cover one-face version-one and version-two TrueType and CFF font collections.
 
 Bounded font enumeration supports individual TrueType and CFF application package font parts through a registered package, filters non-font package filenames, and supports simple entry-assembly content or main-assembly neutral generated-resource directories containing at most one font. Simple entry-assembly content files and generated font streams can also be loaded without a registered package; satellite resource directories and other package directory cases remain incomplete.
+
+Generated application font paths in this subset may contain escaped spaces and valid percent-encoded UTF-8 characters; other URI escapes remain incomplete.
 
 Main-assembly neutral generated-resource directory enumeration is checked by the [FontsGeneratedResourcesAot fixture](../validation/FontsGeneratedResourcesAot/README.md).
 

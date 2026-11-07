@@ -187,6 +187,66 @@ public sealed class GtkFolderAcceptanceProbeTests
         await Assert.That(resolvedPaths).IsEmpty();
     }
 
+    /// <summary>A link that disappears after validation rejects the whole selection.</summary>
+    /// <param name="error">The native missing-path or non-directory error.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments(2)]
+    [Arguments(20)]
+    public async Task MissingLinkDuringResolutionRejectsSelection(int error)
+    {
+        using var probe = new GtkFolderAcceptanceProbe(
+            [FirstPath, "other"],
+            true,
+            static _ => true,
+            _ => throw new IOException("link disappeared", new System.ComponentModel.Win32Exception(error)));
+
+        await Assert.That(await TakeAsync(probe)).IsEmpty();
+    }
+
+    /// <summary>A real link whose target disappears during acceptance is rejected.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task RemovedLinkTargetDuringResolutionRejectsSelection()
+    {
+        if (OperatingSystem.IsWindows())
+        {
+            Skip.Test("The test creates a Unix directory symbolic link.");
+            return;
+        }
+
+        var root = Directory.CreateTempSubdirectory("rpf-accept-race-");
+        try
+        {
+            var target = Directory.CreateDirectory(Path.Combine(root.FullName, "target")).FullName;
+            var link = Path.Combine(root.FullName, "link");
+            _ = Directory.CreateSymbolicLink(link, target);
+            using var probe = new GtkFolderAcceptanceProbe([link], true, Directory.Exists, path =>
+            {
+                Directory.Delete(target);
+                return UnixFileSystemPath.ResolveDirectoryLink(path);
+            });
+
+            await Assert.That(await TakeAsync(probe)).IsEmpty();
+        }
+        finally
+        {
+            root.Delete(recursive: true);
+        }
+    }
+
+    /// <summary>A different link-resolution I/O failure remains visible to the caller.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task OtherLinkResolutionIoFailureIsDelivered()
+    {
+        const int PermissionDenied = 13;
+        var expected = new IOException("link resolution failed", new System.ComponentModel.Win32Exception(PermissionDenied));
+        using var probe = new GtkFolderAcceptanceProbe([FirstPath], true, static _ => true, _ => throw expected);
+
+        await Assert.That(await TakeFailureAsync(probe)).IsSameReferenceAs(expected);
+    }
+
     /// <summary>Unexpected filesystem failures are delivered once with their original identity.</summary>
     /// <param name="resolverFails">Whether the link resolver, rather than the existence check, throws.</param>
     /// <returns>The assertion task.</returns>

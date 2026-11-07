@@ -355,7 +355,7 @@ internal static class MacFolderDialog
         var application = NSApplication.SharedApplication;
         var work = new FolderDialogModalPanelWork(
             accessory.ThrowIfFailed,
-            () => PresentationRuntime.PumpNativeModalDispatcher(ModalOperationBurst, ownerClosed),
+            () => PresentationRuntime.PumpNativeModalDispatcher(ModalOperationBurst, accessory.ThrowIfFailed, ownerClosed),
             accessory.PumpRootProbe,
             ownerClosed,
             static () => PresentationRuntime.IsDispatcherStopping);

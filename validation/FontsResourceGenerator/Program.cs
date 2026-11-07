@@ -26,4 +26,8 @@ writer.AddResource("content/prior.ttf", new MemoryStream(bytes), closeAfterWrite
 
 writer.AddResource("priority/font.ttf", new MemoryStream(bytes), closeAfterWrite: true);
 
+writer.AddResource("escaped%20folder/font%20name.ttf", new MemoryStream(bytes), closeAfterWrite: true);
+
+writer.AddResource("caf%c3%a9/font%c3%a9.ttf", new MemoryStream(bytes), closeAfterWrite: true);
+
 writer.Generate();
