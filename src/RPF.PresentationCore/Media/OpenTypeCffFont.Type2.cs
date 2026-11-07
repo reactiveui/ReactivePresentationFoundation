@@ -423,12 +423,11 @@ internal sealed partial class OpenTypeCffFont
                 var operation = (Type2Operator)token;
                 if (operation is Type2Operator.Return or Type2Operator.EndChar)
                 {
-                    return EndProgram(operation, program, depth);
+                    return EndProgram(operation, depth);
                 }
 
                 if (ExecuteOperator(operation, ref program, depth))
                 {
-                    Require(program.IsEmpty, "CFF charstring data follows endchar.");
                     return true;
                 }
             }
@@ -508,20 +507,17 @@ internal sealed partial class OpenTypeCffFont
 
         /// <summary>Ends a glyph or returns from a subroutine after validating its final token.</summary>
         /// <param name="operation">The terminating Type 2 opcode.</param>
-        /// <param name="program">The bytes after the terminating opcode.</param>
         /// <param name="depth">The current subroutine nesting depth.</param>
         /// <returns>Whether the terminating operator ended the glyph.</returns>
-        private bool EndProgram(Type2Operator operation, ReadOnlySpan<byte> program, int depth)
+        private bool EndProgram(Type2Operator operation, int depth)
         {
             if (operation == Type2Operator.Return)
             {
                 RequireGlyphData(depth > 0, "Invalid CFF return outside a subroutine.");
-                Require(program.IsEmpty, "Invalid CFF return.");
                 return false;
             }
 
             Finish();
-            Require(program.IsEmpty, "CFF charstring data follows endchar.");
             return true;
         }
 
