@@ -329,15 +329,33 @@ public sealed class FontsEnumerationTests
         await Assert.That(enumerator.Current.Source).IsEqualTo($"{location}#Beispiel");
     }
 
-    /// <summary>Localized weight-width-slope records remain outside the expanded name subset.</summary>
+    /// <summary>Complete localized weight-width-slope names can agree with the other family names.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task RejectsLocalizedWwsFamilyNames()
+    public async Task EnumeratesLocalizedWwsFamilyNames()
     {
         var bytes = ControlledTrueTypeFont.CreateFamilyNames(
             new(1, FamilyName),
             new(1, FrenchFamilyName, FrenchLanguageId),
             new(WwsFamilyNameId, FamilyName),
+            new(WwsFamilyNameId, FrenchFamilyName, FrenchLanguageId),
+            new(LegacyFaceNameId, RegularFaceName));
+        var fixture = new GlyphTypefaceContractTests.FontFixture(bytes);
+        var families = Fonts.GetFontFamilies(fixture.Uri.AbsoluteUri);
+        using var enumerator = families.GetEnumerator();
+        await Assert.That(enumerator.MoveNext()).IsTrue();
+        var location = fixture.Uri.GetComponents(UriComponents.AbsoluteUri, UriFormat.SafeUnescaped);
+        await Assert.That(enumerator.Current.Source).IsEqualTo($"{location}#Example,,%23%25");
+    }
+
+    /// <summary>An incomplete localized WWS set is not used to select the family source.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task RejectsIncompleteLocalizedWwsFamilyNames()
+    {
+        var bytes = ControlledTrueTypeFont.CreateFamilyNames(
+            new(1, FamilyName),
+            new(1, FrenchFamilyName, FrenchLanguageId),
             new(WwsFamilyNameId, FrenchFamilyName, FrenchLanguageId),
             new(LegacyFaceNameId, RegularFaceName));
         var fixture = new GlyphTypefaceContractTests.FontFixture(bytes);

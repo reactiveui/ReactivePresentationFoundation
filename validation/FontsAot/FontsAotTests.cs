@@ -18,6 +18,9 @@ public sealed class FontsAotTests
     /// <summary>The OpenType legacy face name identifier.</summary>
     private const int LegacyFaceNameId = 2;
 
+    /// <summary>The OpenType weight-width-slope family name identifier.</summary>
+    private const int WwsFamilyNameId = 21;
+
     /// <summary>The rendering size used by the run.</summary>
     private const int RenderingSize = 10;
 
@@ -65,6 +68,8 @@ public sealed class FontsAotTests
             var frenchBytes = ControlledTrueTypeFont.CreateFamilyNames(
                 new(1, "Famille", FrenchLanguageId),
                 new(1, "Family"),
+                new(WwsFamilyNameId, "Famille", FrenchLanguageId),
+                new(WwsFamilyNameId, "Family"),
                 new(LegacyFaceNameId, "Normal", FrenchLanguageId));
             await File.WriteAllBytesAsync(frenchPath, frenchBytes);
             await Assert.That(Fonts.GetFontFamilies(new Uri(frenchPath).AbsoluteUri).Count).IsEqualTo(1);

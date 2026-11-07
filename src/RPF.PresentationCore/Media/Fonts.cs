@@ -362,13 +362,51 @@ public static class Fonts
     /// <param name="familyNames">The localized preferred or fallback family names.</param>
     private static void ValidateRawLocalizedFamilyNames(GlyphTypeface face, IDictionary<CultureInfo, string> familyNames)
     {
+        var wwsLocales = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var record in face.ReadRawNames(NameCharacterBudget).Records)
         {
             if (record.NameId is LegacyFamilyNameId or PreferredFamilyNameId or WwsFamilyNameId)
             {
                 ValidateLocalizedFamilyRecord(record, familyNames);
+                if (record.NameId == WwsFamilyNameId)
+                {
+                    AddWwsLocales(record.LanguageId, wwsLocales);
+                }
             }
         }
+
+        if (wwsLocales.Count == 0)
+        {
+            return;
+        }
+
+        foreach (var culture in familyNames.Keys)
+        {
+            if (!wwsLocales.Contains(culture.Name))
+            {
+                throw new NotSupportedException(AmbiguousFamilyName);
+            }
+        }
+    }
+
+    /// <summary>Adds the locale and any DirectWrite alias represented by a WWS record.</summary>
+    /// <param name="language">The Windows language identifier.</param>
+    /// <param name="locales">The covered locale names.</param>
+    private static void AddWwsLocales(ushort language, HashSet<string> locales)
+    {
+        if (!OpenTypeWindowsLocaleNames.TryGetName(language, out var locale))
+        {
+            throw new NotSupportedException(AmbiguousFamilyName);
+        }
+
+        _ = locales.Add(locale);
+        var alias = OpenTypeWindowsLocaleAliases.GetAlias(language);
+        if (alias is null)
+        {
+            return;
+        }
+
+        _ = locales.Add(alias);
     }
 
     /// <summary>Rejects localized family records outside the verified Windows-name subset.</summary>
@@ -393,7 +431,7 @@ public static class Fonts
         const ushort windowsPlatform = 3;
         const ushort unicodeBmpEncoding = 1;
         const ushort unicodeFullEncoding = 10;
-        return record.NameId != WwsFamilyNameId && record.PlatformId == windowsPlatform
+        return record.PlatformId == windowsPlatform
             && record.EncodingId is unicodeBmpEncoding or unicodeFullEncoding
             && record.HasValidLanguageReference && record.Text is not null
             && OpenTypeWindowsLocaleNames.TryGetName(record.LanguageId, out var locale)
