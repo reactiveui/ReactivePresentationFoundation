@@ -29,6 +29,9 @@ errors: the retained methods exposed one text split constructor diagnostic and t
 diagnostics. With registered text split constructors and registered converter lookup also overlaid, the publish again
 reported 356 errors and those three text diagnostics were absent. The publish still failed; no dialog executable was
 produced, and the comparison does not establish Native AOT text editing or folder-dialog support.
+With the subsequent generated text split registrations overlaid, the same strict snapshot still emitted 356
+analysis-error lines and failed. The focused source-linked fixture verifies generated constructor registration, not
+the complete dialog or text-editing pipelines.
 
 On the Fedora integrated source snapshot based on `98e62a882`, with the later schema generator changes overlaid and both
 `RPF.XamlSchemaDynamicCodeFallbackEnabled` and `RPF.XamlSchemaReflectionFallbackEnabled` set to false at publish time,

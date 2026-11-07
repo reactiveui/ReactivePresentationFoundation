@@ -9,14 +9,13 @@ namespace RPF.Presentation.Tests;
 [NotInParallel]
 public sealed class TextPointerSpanSplitInitializationTests
 {
-    /// <summary>Registered-only paragraph splitting retains the custom span subtype and callback timing.</summary>
+    /// <summary>Generated registration preserves the custom span subtype and callback timing in registered-only splitting.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     public async Task RegisteredCustomSpanRetainsInitializationBehavior()
     {
         const string SwitchName = "RPF.ReflectionFallbackEnabled";
         var hadSwitch = AppContext.TryGetSwitch(SwitchName, out var previous);
-        RPF.TextElementSplitTypeRegistry.Register(typeof(ObservedSpan));
         AppContext.SetSwitch(SwitchName, false);
         try
         {

@@ -335,11 +335,13 @@ previously retained component descriptors can be wrapped again independently and
 also cover pass-through provider changes; arbitrary custom providers and concurrent first lookup remain unverified.
 
 Text range string formatting now obtains its current converter through the registered path when reflection fallback is
-disabled. Text splitting uses registered public parameterless constructors for exact runtime types, with built-in run
-and span types registered without construction; applications must register custom split types with
-`TextElementSplitTypeRegistry.Register(typeof(T))`. Reflection-enabled behavior retains the original converter and
-Activator paths. Focused tests cover provider replacement, custom run and span splits, and a source-linked Native AOT
-constructor fixture; full Native AOT text editing and enum converter registration remain incomplete.
+disabled. Text splitting uses registered public parameterless constructors for exact runtime types. Built-in types and
+discoverable concrete source-declared or directly constructed run and span subtypes are registered without construction;
+other exact custom types require `TextElementSplitTypeRegistry.Register(typeof(T))`. Open, inaccessible, alias-only,
+reflection-, XAML- or plugin-supplied types may require explicit registration, and initializer ordering remains
+unspecified. Reflection-enabled behavior retains the original converter and Activator paths. Focused tests cover provider
+replacement, generated custom run and span splits, and a source-linked Native AOT constructor fixture; full Native AOT
+text editing and enum converter registration remain incomplete.
 
 Dependency-property registration accepts nonempty whitespace names and validates the name, owner type and property type in WPF's order. WPF 10.0.13 and RPF tests cover all four registration families, including null and empty names and simultaneous null type arguments.
 

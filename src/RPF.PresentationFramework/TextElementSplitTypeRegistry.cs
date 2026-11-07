@@ -8,8 +8,8 @@ using System.Windows.Documents;
 namespace RPF;
 
 /// <summary>Preserves constructors used to split text elements in registered-only applications.</summary>
-/// <remarks>Register exact custom <see cref="Run"/> and <see cref="Span"/> types before editing can split them.
-/// The built-in text element types are registered without constructing them.</remarks>
+/// <remarks>The RPF generator registers discoverable custom <see cref="Run"/> and <see cref="Span"/> types;
+/// register other exact runtime types before editing can split them. Registration does not construct the type.</remarks>
 public static class TextElementSplitTypeRegistry
 {
     /// <summary>Retains exact type registrations without preventing collectible types from unloading.</summary>

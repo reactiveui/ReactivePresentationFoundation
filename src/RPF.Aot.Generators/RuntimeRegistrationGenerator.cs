@@ -99,6 +99,7 @@ public sealed partial class RuntimeRegistrationGenerator : IIncrementalGenerator
         context.RegisterSourceOutput(context.CompilationProvider.Combine(arrays), static (output, input) =>
             GenerateArrayRegistrations(output, input.Left, input.Right));
         InitializeFactoryTypeRegistrations(context);
+        InitializeTextSplitTypeRegistrations(context, types);
         InitializeXamlConverterRegistrations(context);
         InitializeSchemaTypeRegistrations(context);
         InitializeDictionaryEntryRegistrations(context);
