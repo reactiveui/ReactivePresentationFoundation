@@ -98,6 +98,18 @@ public class GlyphTypeface : ISupportInitialize
     /// <summary>Gets the number of glyphs in the face.</summary>
     public int GlyphCount => Font.Metrics.GlyphCount;
 
+    /// <summary>Gets the underline position relative to the baseline, in em units.</summary>
+    public double UnderlinePosition => (double)Font.DecorationMetrics.UnderlinePosition / Font.Metrics.UnitsPerEm;
+
+    /// <summary>Gets the underline thickness in em units.</summary>
+    public double UnderlineThickness => (double)Font.DecorationMetrics.UnderlineThickness / Font.Metrics.UnitsPerEm;
+
+    /// <summary>Gets the strikethrough position relative to the baseline, in em units.</summary>
+    public double StrikethroughPosition => (double)Font.DecorationMetrics.StrikethroughPosition / Font.Metrics.UnitsPerEm;
+
+    /// <summary>Gets the strikethrough thickness in em units.</summary>
+    public double StrikethroughThickness => (double)Font.DecorationMetrics.StrikethroughThickness / Font.Metrics.UnitsPerEm;
+
     /// <summary>Gets the font's embedding permissions.</summary>
     public FontEmbeddingRight EmbeddingRights => Font.ReadEmbeddingFlags() is { } flags
         ? GetEmbeddingRights(flags)
