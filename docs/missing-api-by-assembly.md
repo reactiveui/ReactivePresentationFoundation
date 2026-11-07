@@ -697,6 +697,8 @@ Missing types: 52. Missing members (including on missing types): 979.
 
 The declared `FontEmbeddingManager` metadata was compared with the WPF 10.0.13 reference; its focused behavior tests were run on Linux.
 
+The focused Linux Native AOT font fixture also exercises a `.tte` source with runtime registration generation disabled.
+
 - `System.Windows.Media.Fonts` (class) - 8 members (partial: family and typeface enumeration support existing standalone `.ttf`, `.otf` and `.tte` TrueType or CFF files whose decoded legacy, preferred and weight-width-slope family names all match where present, directories containing at most one such font and non-font file locations; unsupported or excessive naming data is rejected; a [focused Native AOT fixture](../validation/FontsAot/README.md) exercises part of that subset with runtime registration generation disabled; system-font, multi-font directory, collection, composite and broader naming cases remain incomplete; its `FontFamily` prerequisite supports canonical name, file-location and tested application-package identity, while other package URI cases and family resolution remain unverified or incomplete)
 - `System.Windows.Media.GlyphRun` (class) - 26 members (partial: basic initialization exposes the typeface, glyph indices, rendering size, display scale and advance widths; WPF-style fixed-size advance storage is supported; default-constructor display scale is fixed at 1 rather than derived from system DPI, and remaining initialization properties, constructors, geometry, hit testing and rendering are incomplete)
 - `System.Windows.Media.GlyphRunDrawing` (class) - 9 members

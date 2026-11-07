@@ -69,6 +69,11 @@ public sealed class FontsAotTests
             await File.WriteAllBytesAsync(cffPath, ControlledTrueTypeFont.CreateCff([endChar]));
             await Assert.That(Fonts.GetFontFamilies(new Uri(cffPath).AbsoluteUri).Count).IsEqualTo(1);
             await Assert.That(Fonts.GetTypefaces(new Uri(cffPath).AbsoluteUri).Count).IsEqualTo(1);
+
+            var ttePath = Path.Combine(directory, "fixture.tte");
+            await File.WriteAllBytesAsync(ttePath, bytes);
+            await Assert.That(Fonts.GetFontFamilies(new Uri(ttePath).AbsoluteUri).Count).IsEqualTo(1);
+            await Assert.That(Fonts.GetTypefaces(new Uri(ttePath).AbsoluteUri).Count).IsEqualTo(1);
         }
         finally
         {
