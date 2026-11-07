@@ -4,19 +4,61 @@
 
 using System.IO.Packaging;
 using System.Windows.Media;
+using RPF.FontOracle;
+
+#if RPF_TEST_NEUTRAL_RESOURCES
+[assembly: System.Resources.NeutralResourcesLanguage("fr-FR", System.Resources.UltimateResourceFallbackLocation.Satellite)]
+#elif RPF_TEST_MAIN_NEUTRAL_RESOURCES
+[assembly: System.Resources.NeutralResourcesLanguage("fr-FR", System.Resources.UltimateResourceFallbackLocation.MainAssembly)]
+#endif
 
 namespace RPF.FontsGeneratedResourcesAot;
 
-/// <summary>Checks that generated application resources are not silently omitted.</summary>
+/// <summary>Checks bounded generated application font-resource enumeration.</summary>
 public sealed class GeneratedResourceTests
 {
-    /// <summary>A generated-resource directory remains explicitly unsupported.</summary>
+#if RPF_TEST_NEUTRAL_RESOURCES
+    /// <summary>Satellite-neutral resource sets remain explicitly unsupported.</summary>
     /// <returns>The asynchronous assertion.</returns>
     [Test]
-    public async Task RejectsGeneratedResourceDirectory()
+    public async Task RejectsSatelliteNeutralResourceDirectory()
     {
         var baseUri = PackUriHelper.Create(new("application://"), new("/document.xaml", UriKind.Relative));
         await Assert.That(() => Fonts.GetFontFamilies(baseUri, "fonts/")).ThrowsExactly<NotSupportedException>();
-        await Assert.That(() => Fonts.GetTypefaces(baseUri, "fonts/")).ThrowsExactly<NotSupportedException>();
     }
+#else
+    /// <summary>An invariant generated-resource name resolves to a registered font part.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task EnumeratesGeneratedResourceDirectory()
+    {
+        const int legacyFaceNameId = 2;
+        var packageUri = new Uri("application://");
+        await using var storage = new MemoryStream();
+        using var package = Package.Open(storage, FileMode.Create, FileAccess.ReadWrite);
+        PackageStore.AddPackage(packageUri, package);
+        try
+        {
+            var partUri = new Uri("/fonts/example.ttf", UriKind.Relative);
+            await using (var stream = package.CreatePart(partUri, "application/vnd.ms-opentype").GetStream(FileMode.Create, FileAccess.Write))
+            {
+                var bytes = ControlledTrueTypeFont.CreateFamilyNames(new(1, "Generated Family"), new(legacyFaceNameId, "Regular"));
+                await stream.WriteAsync(bytes);
+            }
+
+            var baseUri = PackUriHelper.Create(packageUri, new("/document.xaml", UriKind.Relative));
+            var families = Fonts.GetFontFamilies(baseUri, "fonts/");
+            await Assert.That(families.Count).IsEqualTo(1);
+            using var enumerator = families.GetEnumerator();
+            await Assert.That(enumerator.MoveNext()).IsTrue();
+            await Assert.That(enumerator.Current.Source).IsEqualTo("fonts/#Generated Family");
+            await Assert.That(Fonts.GetTypefaces(baseUri, "fonts/").Count).IsEqualTo(1);
+            await Assert.That(() => Fonts.GetFontFamilies(baseUri, "multi/")).ThrowsExactly<NotSupportedException>();
+        }
+        finally
+        {
+            PackageStore.RemovePackage(packageUri);
+        }
+    }
+#endif
 }

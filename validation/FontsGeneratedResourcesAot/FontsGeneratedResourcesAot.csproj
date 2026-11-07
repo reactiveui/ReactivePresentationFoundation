@@ -10,10 +10,17 @@
     <IlcTreatWarningsAsErrors>true</IlcTreatWarningsAsErrors>
     <RPFEnableRuntimeRegistrationGenerator>false</RPFEnableRuntimeRegistrationGenerator>
   </PropertyGroup>
+  <PropertyGroup Condition="'$(RPFTestNeutralResources)' == 'true'">
+    <DefineConstants>$(DefineConstants);RPF_TEST_NEUTRAL_RESOURCES</DefineConstants>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(RPFTestMainNeutralResources)' == 'true'">
+    <DefineConstants>$(DefineConstants);RPF_TEST_MAIN_NEUTRAL_RESOURCES</DefineConstants>
+  </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/RPF.PresentationCore/RPF.PresentationCore.csproj" AdditionalProperties="RPFEnableRuntimeRegistrationGenerator=false" />
+    <Compile Include="../OpenTypeGeometryOracle/Fixtures/ControlledTrueTypeFont*.cs" Link="Fixtures/%(Filename)%(Extension)" />
     <PackageReference Include="TUnit" />
-    <EmbeddedResource Update="Generated.resx" LogicalName="RPF.FontsGeneratedResourcesAot.g.resources" />
+    <EmbeddedResource Update="Generated.resx" LogicalName="FontsGeneratedResourcesAot.g.resources" />
     <Using Include="TUnit.Core" />
     <Using Include="TUnit.Assertions" />
     <Using Include="TUnit.Assertions.Extensions" />

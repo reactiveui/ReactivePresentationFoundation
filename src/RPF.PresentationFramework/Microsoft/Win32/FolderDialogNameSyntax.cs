@@ -71,6 +71,15 @@ internal static class FolderDialogNameSyntax
         return remaining.Length == path.Length ? path : path[..remaining.Length];
     }
 
+    /// <summary>Compares Unix folder spellings without changing case or resolving links.</summary>
+    /// <param name="first">The first folder, if known.</param>
+    /// <param name="second">The second folder, if known.</param>
+    /// <returns>Whether the folder spellings differ only by trailing separators.</returns>
+    internal static bool SameUnixFolder(string? first, string? second) => string.Equals(
+        first is null ? null : TrimTrailingSeparators(first),
+        second is null ? null : TrimTrailingSeparators(second),
+        StringComparison.Ordinal);
+
     /// <summary>Parses fully quoted names separated by whitespace.</summary>
     /// <param name="text">The entry text.</param>
     /// <param name="names">The parsed names, or an empty array when parsing fails.</param>

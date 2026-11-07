@@ -92,14 +92,14 @@ internal sealed class GtkFolderAcceptanceSession(nint dialog, GtkFolderNameEntry
     /// <returns>Whether the observations are compatible.</returns>
     private static bool SelectionMatches(string[] names, string[] selectedNames, string? folder, bool reconciled) =>
         names.SequenceEqual(selectedNames, StringComparer.Ordinal) ||
-        (reconciled && (names.Length == 0 || (names.Length == 1 && string.Equals(names[0], folder, StringComparison.Ordinal))));
+        (reconciled && (names.Length == 0 || (names.Length == 1 && FolderDialogNameSyntax.SameUnixFolder(names[0], folder))));
 
     /// <summary>Checks whether GTK reports no child selection for the given folder.</summary>
     /// <param name="names">The observed selection.</param>
     /// <param name="folder">The current folder.</param>
     /// <returns>Whether the observation represents the folder itself.</returns>
     private static bool IsFolderPlaceholder(IReadOnlyList<string> names, string? folder) =>
-        names.Count == 0 || (names.Count == 1 && string.Equals(names[0], folder, StringComparison.Ordinal));
+        names.Count == 0 || (names.Count == 1 && FolderDialogNameSyntax.SameUnixFolder(names[0], folder));
 
     /// <summary>Starts or defers validation for an affirmative response.</summary>
     /// <param name="generation">The current response generation.</param>

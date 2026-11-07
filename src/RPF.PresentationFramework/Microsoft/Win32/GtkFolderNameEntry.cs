@@ -154,10 +154,10 @@ internal sealed class GtkFolderNameEntry
         _treeNavigationTarget = folder;
         _treeNavigationEditRevision = _entryEditRevision;
         var current = CurrentFolder(_chooser);
-        _treeNavigationCommitted = string.Equals(current, folder, StringComparison.Ordinal);
+        _treeNavigationCommitted = FolderDialogNameSyntax.SameUnixFolder(current, folder);
         RememberPendingTreeSelection(current);
         _treeSourceSelectionUnchanged = _nativeSelectionPresent && !_treeNavigationCommitted && current is not null &&
-            string.Equals(current, _currentFolder, StringComparison.Ordinal) &&
+            FolderDialogNameSyntax.SameUnixFolder(current, _currentFolder) &&
             _lastSelected is { Count: > 0 } selected && IsChildSelection(current, selected);
     }
 
@@ -334,7 +334,7 @@ internal sealed class GtkFolderNameEntry
                 var selected = ReadNativeSelection(entry._chooser);
                 var folder = selected.Count == 1 ? CurrentFolder(entry._chooser) : null;
                 if (entry.Revision == revision &&
-                    (selected.Count == 0 || (selected.Count == 1 && string.Equals(selected[0], folder, StringComparison.Ordinal))))
+                    (selected.Count == 0 || (selected.Count == 1 && FolderDialogNameSyntax.SameUnixFolder(selected[0], folder))))
                 {
                     entry._clearReportedEmpty = true;
                 }
@@ -405,10 +405,9 @@ internal sealed class GtkFolderNameEntry
     /// <param name="folder">The chooser folder.</param>
     /// <param name="selected">The native selected paths.</param>
     /// <returns>Whether every path is a direct child.</returns>
-    private static bool IsChildSelection(string folder, List<string> selected) => selected.TrueForAll(path => string.Equals(
-        Path.GetDirectoryName(Path.TrimEndingDirectorySeparator(path)),
-        folder,
-        StringComparison.Ordinal));
+    private static bool IsChildSelection(string folder, List<string> selected) => selected.TrueForAll(path => FolderDialogNameSyntax.SameUnixFolder(
+        Path.GetDirectoryName(FolderDialogNameSyntax.TrimTrailingSeparators(path)),
+        folder));
 
     /// <summary>Checks whether the selection still represents the state being cleared.</summary>
     /// <param name="folder">The current folder.</param>
@@ -416,7 +415,7 @@ internal sealed class GtkFolderNameEntry
     /// <param name="current">The observed selection.</param>
     /// <returns>Whether the selection is unchanged or cleared.</returns>
     private static bool MatchesClearedSelection(string folder, List<string> selected, List<string> current) =>
-        current.Count == 0 || (current.Count == 1 && string.Equals(current[0], folder, StringComparison.Ordinal)) ||
+        current.Count == 0 || (current.Count == 1 && FolderDialogNameSyntax.SameUnixFolder(current[0], folder)) ||
         current.SequenceEqual(selected, StringComparer.Ordinal);
 
     /// <summary>Checks for GTK's empty or current-folder selection.</summary>
@@ -424,7 +423,7 @@ internal sealed class GtkFolderNameEntry
     /// <param name="folder">The current native folder.</param>
     /// <returns>Whether no child is selected.</returns>
     private static bool IsEmptySelection(List<string> selected, string? folder) =>
-        selected.Count == 0 || (selected.Count == 1 && string.Equals(selected[0], folder, StringComparison.Ordinal));
+        selected.Count == 0 || (selected.Count == 1 && FolderDialogNameSyntax.SameUnixFolder(selected[0], folder));
 
     /// <summary>Checks whether two selections contain the same path occurrences in any order.</summary>
     /// <param name="previous">The formerly observed selection, if any.</param>
@@ -476,8 +475,8 @@ internal sealed class GtkFolderNameEntry
     private List<string> GetNativeSelection(string? folder, List<string> selected)
     {
         if (_lastSelected is { Count: > 0 } && folder is not null &&
-            string.Equals(Path.GetDirectoryName(_lastSelected[0]), folder, StringComparison.Ordinal) &&
-            (selected.Count == 0 || (selected.Count == 1 && string.Equals(selected[0], folder, StringComparison.Ordinal))))
+            FolderDialogNameSyntax.SameUnixFolder(Path.GetDirectoryName(FolderDialogNameSyntax.TrimTrailingSeparators(_lastSelected[0])), folder) &&
+            (selected.Count == 0 || (selected.Count == 1 && FolderDialogNameSyntax.SameUnixFolder(selected[0], folder))))
         {
             return new(_lastSelected);
         }
@@ -504,7 +503,7 @@ internal sealed class GtkFolderNameEntry
             return GtkFolderNavigationResult.Unchanged;
         }
 
-        if (string.Equals(folder, _currentFolder, StringComparison.Ordinal))
+        if (FolderDialogNameSyntax.SameUnixFolder(folder, _currentFolder))
         {
             return GtkFolderNavigationResult.Unchanged;
         }
@@ -764,8 +763,8 @@ internal sealed class GtkFolderNameEntry
     /// <returns>Whether this is the same observed selection in the preceding browse folder.</returns>
     private bool IsUnchangedTreeSourceSelection(List<string> selected, string? folder) =>
         _treeSourceSelectionUnchanged && !_treeNavigationCommitted && _treeNavigationTarget is not null &&
-        folder is not null && string.Equals(folder, _currentFolder, StringComparison.Ordinal) &&
-        !string.Equals(folder, _treeNavigationTarget, StringComparison.Ordinal) &&
+        folder is not null && FolderDialogNameSyntax.SameUnixFolder(folder, _currentFolder) &&
+        !FolderDialogNameSyntax.SameUnixFolder(folder, _treeNavigationTarget) &&
         MatchesPreviousSelection(_previousFolderSelection, selected) && IsBrowsing();
 
     /// <summary>Checks whether a selection repeats the previous folder's observed selection.</summary>
@@ -780,11 +779,11 @@ internal sealed class GtkFolderNameEntry
     /// <param name="folder">The current native chooser folder.</param>
     /// <returns>Whether a preceding-folder selection can be stale in this context.</returns>
     private bool IsPreviousSelectionContext(string folder) =>
-        (string.Equals(folder, _currentFolder, StringComparison.Ordinal) &&
-            (_useEntry || (_treeNavigationCommitted && string.Equals(folder, _treeNavigationTarget, StringComparison.Ordinal)))) ||
+        (FolderDialogNameSyntax.SameUnixFolder(folder, _currentFolder) &&
+            (_useEntry || (_treeNavigationCommitted && FolderDialogNameSyntax.SameUnixFolder(folder, _treeNavigationTarget)))) ||
         (!_treeNavigationCommitted && _treeNavigationTarget is not null &&
-            string.Equals(folder, _treeNavigationTarget, StringComparison.Ordinal) &&
-            !string.Equals(folder, _currentFolder, StringComparison.Ordinal));
+            FolderDialogNameSyntax.SameUnixFolder(folder, _treeNavigationTarget) &&
+            !FolderDialogNameSyntax.SameUnixFolder(folder, _currentFolder));
 
     /// <summary>Checks for GTK's ordinary folder list and path bar.</summary>
     /// <returns>Whether the known chooser widgets show the browse view.</returns>
@@ -838,7 +837,7 @@ internal sealed class GtkFolderNameEntry
             var folder = CurrentFolder(chooser);
             if (_treeNavigationTarget is { } target && folder is not null)
             {
-                if (string.Equals(folder, target, StringComparison.Ordinal))
+                if (FolderDialogNameSyntax.SameUnixFolder(folder, target))
                 {
                     _treeNavigationCommitted = true;
                 }
@@ -861,13 +860,13 @@ internal sealed class GtkFolderNameEntry
     /// <param name="folder">The newly observed folder, if known.</param>
     private void UpdateFolder(string? folder)
     {
-        if (folder is null || string.Equals(folder, _currentFolder, StringComparison.Ordinal))
+        if (folder is null || FolderDialogNameSyntax.SameUnixFolder(folder, _currentFolder))
         {
             return;
         }
 
         var preserveEdit = _useEntry && _entryEditRevision != _treeNavigationEditRevision &&
-            string.Equals(folder, _treeNavigationTarget, StringComparison.Ordinal);
+            FolderDialogNameSyntax.SameUnixFolder(folder, _treeNavigationTarget);
         var previous = _currentFolder;
         RememberFolderChange(folder);
         _nativeSelectionPresent = false;
@@ -876,7 +875,7 @@ internal sealed class GtkFolderNameEntry
             return;
         }
 
-        var name = Path.GetFileName(Path.TrimEndingDirectorySeparator(folder));
+        var name = Path.GetFileName(FolderDialogNameSyntax.TrimTrailingSeparators(folder));
         _lastSelected = null;
         if (preserveEdit)
         {
@@ -952,7 +951,7 @@ internal sealed class GtkFolderNameEntry
             _treeSourceSelectionUnchanged = false;
             var folder = CurrentFolder(_chooser);
             RememberPendingTreeSelection(folder);
-            if (folder is not null && !string.Equals(folder, _currentFolder, StringComparison.Ordinal))
+            if (folder is not null && !FolderDialogNameSyntax.SameUnixFolder(folder, _currentFolder))
             {
                 RememberFolderChange(folder);
             }
@@ -972,8 +971,8 @@ internal sealed class GtkFolderNameEntry
     private void RememberPendingTreeSelection(string? folder)
     {
         if (_treeNavigationTarget is null || _treeNavigationCommitted || folder is null ||
-            string.Equals(folder, _treeNavigationTarget, StringComparison.Ordinal) ||
-            !string.Equals(folder, _currentFolder, StringComparison.Ordinal) ||
+            FolderDialogNameSyntax.SameUnixFolder(folder, _treeNavigationTarget) ||
+            !FolderDialogNameSyntax.SameUnixFolder(folder, _currentFolder) ||
             _lastSelected is not { Count: > 0 } selected || !IsChildSelection(folder, selected))
         {
             return;

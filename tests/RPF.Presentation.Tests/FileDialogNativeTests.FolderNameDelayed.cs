@@ -23,7 +23,8 @@ public sealed partial class FileDialogNativeTests
         var child = Directory.CreateDirectory(Path.Combine(folder, DelayedChosenName)).FullName;
         var edited = ExerciseDelayedFolderNameEvent(oldFolder, folder, child, select: false);
         var selected = ExerciseDelayedFolderNameEvent(oldFolder, folder, child, select: true);
-        foreach (var observation in new[] { edited, selected })
+        var equivalentFolder = ExerciseDelayedFolderNameEvent($"{folder}//", folder, child, select: false, equivalent: true);
+        foreach (var observation in new[] { edited, selected, equivalentFolder })
         {
             await Assert.That(observation.Accepted).IsTrue();
             await Assert.That(observation.Before).IsEqualTo(DelayedChosenName);
@@ -37,12 +38,14 @@ public sealed partial class FileDialogNativeTests
     /// <param name="folder">The current native folder.</param>
     /// <param name="child">The existing child to submit.</param>
     /// <param name="select">Whether to select the child instead of editing its name.</param>
+    /// <param name="equivalent">Whether to inject an equivalent folder spelling after the edit.</param>
     /// <returns>The entry and accepted selection observations.</returns>
     private static (bool Accepted, string? Before, string? After, string[] Names) ExerciseDelayedFolderNameEvent(
         string oldFolder,
         string folder,
         string child,
-        bool select)
+        bool select,
+        bool equivalent = false)
     {
         using var backend = CreateBackend(new OpenFolderDialog { InitialDirectory = folder, AddToRecent = false });
         var nameEntry = Backend.GetField("_folderNameEntry", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(backend)!;
@@ -83,6 +86,11 @@ public sealed partial class FileDialogNativeTests
             }
 
             before = EntryText(entry);
+            if (equivalent)
+            {
+                currentFolder.SetValue(nameEntry, oldFolder);
+            }
+
             _ = folderChanged.Invoke(nameEntry, [window, (nint)0]);
             after = EntryText(entry);
             submitted = true;
