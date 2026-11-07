@@ -117,6 +117,12 @@ When a `FolderOk` handler throws, WPF 10.0.13's native callback returns success,
 
 The opt-in native GTK test requires separate, fresh `rpf-dialog-test-*` directories directly under the system temporary directory for `XDG_DATA_HOME` and `XDG_STATE_HOME`, so that neither recent files nor persisted client state touch the user's data. Set `GSETTINGS_BACKEND=memory` to run the focused hidden-preference checks without changing the user's GTK settings.
 
+A Windows WPF 10.0.13 probe with two alphabetically displayed folders selected the second row and then the first;
+the entry, `FolderOk` and final result used displayed order. A GTK test on X11 and headless Wayland selects the same two-row pattern in reverse
+and checks the entry and both result observations. In a separate WPF probe, clearing the list selection after selecting
+one child left its name in the entry and accepted that child; the existing GTK unselection test covers the corresponding
+outcome. These observations do not establish behavior for other sorting modes or selection changes.
+
 Set `RPF_FOLDER_NAME_FOCUSED_TESTS=1` with `RPF_FILE_DIALOG_NATIVE_TESTS=1` to run the native folder-name and multiple-name scenarios independently of the other GTK scenarios.
 
 Set `RPF_ROOT_CLEANUP_FOCUSED_TESTS=1` with `RPF_FILE_DIALOG_NATIVE_TESTS=1` to run the blocked watcher-cleanup and cleanup-failure scenarios independently.

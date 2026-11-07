@@ -25,6 +25,7 @@ public sealed partial class FileDialogNativeTests
         var other = Directory.CreateDirectory(Path.Combine(directory, "other folder")).FullName;
         var expected = new[] { child, other };
         var selected = ExerciseFolderMultiName(directory, selectAll: true, invalid: false, cancel: false);
+        var reverse = ExerciseFolderMultiName(directory, selectAll: true, invalid: false, cancel: false, reverseSelection: true);
         var typed = ExerciseFolderMultiName(directory, selectAll: false, invalid: false, cancel: false);
         var invalid = ExerciseFolderMultiName(directory, selectAll: false, invalid: true, cancel: false);
         var cancelled = ExerciseFolderMultiName(directory, selectAll: false, invalid: false, cancel: true);
@@ -41,6 +42,12 @@ public sealed partial class FileDialogNativeTests
         await Assert.That(selected.Names.Order(StringComparer.Ordinal).SequenceEqual(expected.Order(StringComparer.Ordinal))).IsTrue();
         await Assert.That(selected.EventNames.Order(StringComparer.Ordinal).SequenceEqual(expected.Order(StringComparer.Ordinal))).IsTrue();
         await Assert.That(selected.EventCount).IsEqualTo(1);
+        await Assert.That(reverse.Text).IsEqualTo(MultiNameText);
+        await Assert.That(reverse.Result).IsTrue();
+        await Assert.That(reverse.MessageShown).IsFalse();
+        await Assert.That(reverse.Names.SequenceEqual(expected)).IsTrue();
+        await Assert.That(reverse.EventNames.SequenceEqual(expected)).IsTrue();
+        await Assert.That(reverse.EventCount).IsEqualTo(1);
         await Assert.That(typed.Result).IsTrue();
         await Assert.That(typed.Names.SequenceEqual(expected)).IsTrue();
         await Assert.That(typed.EventNames.SequenceEqual(expected)).IsTrue();
@@ -71,12 +78,14 @@ public sealed partial class FileDialogNativeTests
     /// <param name="selectAll">Whether to select the folders in GTK.</param>
     /// <param name="invalid">Whether the typed list contains a missing folder.</param>
     /// <param name="cancel">Whether to cancel after typing.</param>
+    /// <param name="reverseSelection">Whether to select the displayed rows in reverse order.</param>
     /// <returns>The observed entry, result, and callback state.</returns>
     private static (bool? Result, string? Text, string[] Names, string[] EventNames, int EventCount, bool MessageShown) ExerciseFolderMultiName(
         string directory,
         bool selectAll,
         bool invalid,
-        bool cancel)
+        bool cancel,
+        bool reverseSelection = false)
     {
         var dialog = new OpenFolderDialog { InitialDirectory = directory, Multiselect = true, AddToRecent = false };
         var eventNames = Array.Empty<string>();
@@ -88,6 +97,7 @@ public sealed partial class FileDialogNativeTests
         };
         string? text = null;
         var selected = false;
+        var selectionStage = 0;
         var submitted = false;
         var messageShown = false;
         var result = Drive(() => dialog.ShowDialog(), (window, message, tick) =>
@@ -113,7 +123,7 @@ public sealed partial class FileDialogNativeTests
 
             if (selectAll)
             {
-                if (!PrepareMultipleSelection(window, ref selected))
+                if (reverseSelection ? !PrepareReverseSelection(window, directory, ref selectionStage) : !PrepareMultipleSelection(window, ref selected))
                 {
                     return;
                 }
@@ -125,16 +135,24 @@ public sealed partial class FileDialogNativeTests
 
             text = EntryText(entry);
             submitted = true;
-            if (cancel)
-            {
-                NativeMethods.Respond(window, Cancel);
-            }
-            else
-            {
-                ClickFolderSelect(window);
-            }
+            SubmitMultiName(window, cancel);
         });
         return (result, text, dialog.FolderNames, eventNames, eventCount, messageShown);
+    }
+
+    /// <summary>Submits or cancels the test chooser.</summary>
+    /// <param name="window">The chooser.</param>
+    /// <param name="cancel">Whether to cancel.</param>
+    private static void SubmitMultiName(nint window, bool cancel)
+    {
+        if (cancel)
+        {
+            NativeMethods.Respond(window, Cancel);
+        }
+        else
+        {
+            ClickFolderSelect(window);
+        }
     }
 
     /// <summary>Selects both folders and waits until GTK reports the selection.</summary>
@@ -151,5 +169,75 @@ public sealed partial class FileDialogNativeTests
         }
 
         return SelectedNames(window).Length == MultiNameFolderCount;
+    }
+
+    /// <summary>Selects the second folder before the first, waiting for each GTK update.</summary>
+    /// <param name="window">The chooser.</param>
+    /// <param name="directory">The directory containing the folders.</param>
+    /// <param name="stage">The selection request stage.</param>
+    /// <returns>Whether both folders are selected.</returns>
+    private static bool PrepareReverseSelection(nint window, string directory, ref int stage)
+    {
+        const int bothRequested = 2;
+        if (stage == 0)
+        {
+            if (SelectFileListRow(window, "1"))
+            {
+                stage = 1;
+            }
+
+            return false;
+        }
+
+        var names = SelectedNames(window);
+        if (stage == 1 && names.Length == 1 && string.Equals(names[0], Path.Combine(directory, "other folder"), StringComparison.Ordinal))
+        {
+            if (SelectFileListRow(window, "0"))
+            {
+                stage = bothRequested;
+            }
+
+            return false;
+        }
+
+        return stage == bothRequested && names.Length == MultiNameFolderCount;
+    }
+
+    /// <summary>Selects one row in the actual GTK chooser file list.</summary>
+    /// <param name="window">The chooser dialog.</param>
+    /// <param name="row">The model row path.</param>
+    /// <returns>Whether the list was loaded and the request was sent.</returns>
+    private static bool SelectFileListRow(nint window, string row)
+    {
+        var chooserType = (nuint)Call("GetFileChooserWidgetType")!;
+        var chooser = FindFolderNameEntry(window);
+        while (chooser != 0 && NativeMethods.IsInstance(chooser, (nint)chooserType) == 0)
+        {
+            chooser = (nint)Call("GetStartupParent", chooser)!;
+        }
+
+        if (chooser == 0)
+        {
+            return false;
+        }
+
+        var tree = NativeMethods.GetChooserTemplateChild(chooser, chooserType, "browse_files_tree_view");
+        var model = tree == 0 ? 0 : NativeMethods.RefreshTreeModel(tree);
+        if (model == 0 || NativeMethods.CountTreeChildren(model, 0) != MultiNameFolderCount)
+        {
+            return false;
+        }
+
+        var path = NativeMethods.TreePath(row);
+        try
+        {
+            NativeMethods.SelectTreePath(NativeMethods.TreeSelection(tree), path);
+        }
+        finally
+        {
+            NativeMethods.FreeTreePath(path);
+        }
+
+        return true;
     }
 }
