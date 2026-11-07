@@ -244,6 +244,13 @@ public sealed partial class FileDialogNativeTests
         [LibraryImport("libgtk-3.so.0", EntryPoint = "gtk_file_chooser_get_show_hidden")]
         internal static partial int HiddenChooserGet(nint chooser);
 
+        /// <summary>Sets the chooser's hidden-file visibility.</summary>
+        /// <param name="chooser">The GTK chooser.</param>
+        /// <param name="visible">Nonzero to show hidden files.</param>
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libgtk-3.so.0", EntryPoint = "gtk_file_chooser_set_show_hidden")]
+        internal static partial void HiddenChooserSet(nint chooser, int visible);
+
         /// <summary>Gets the GTK file chooser widget type.</summary>
         /// <returns>The GTK type identifier.</returns>
         [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]

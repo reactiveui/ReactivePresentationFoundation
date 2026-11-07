@@ -67,10 +67,124 @@ public sealed partial class FileDialogNativeTests
             await Assert.That(acceptedSaveFile.Selected).IsEqualTo(Path.Combine(root.FullName, ".new-file.txt"));
             await Assert.That(acceptedSaveFile.Persisted).IsFalse();
             await VerifyHiddenFileRetry(root.FullName);
+            await VerifyHiddenUserChoice(root.FullName);
         }
         finally
         {
             root.Delete(recursive: true);
+        }
+    }
+
+    /// <summary>Checks whether a chooser action preserves a user's hidden-files choice.</summary>
+    /// <param name="root">The temporary directory.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    private static async Task VerifyHiddenUserChoice(string root)
+    {
+        var ordinary = ObserveHiddenUserChoice(root, static () => new OpenFolderDialog(), forced: false, initial: true, toggleTwice: false);
+        var forced = ObserveHiddenUserChoice(root, static () => new OpenFolderDialog(), forced: true, initial: true, toggleTwice: false);
+        var forcedTwice = ObserveHiddenUserChoice(root, static () => new OpenFolderDialog(), forced: true, initial: false, toggleTwice: true);
+        var open = ObserveHiddenUserChoice(root, static () => new OpenFileDialog(), forced: true, initial: true, toggleTwice: false);
+        var save = ObserveHiddenUserChoice(root, static () => new SaveFileDialog(), forced: true, initial: true, toggleTwice: false);
+        var repeated = ObserveRepeatedHiddenVisibility(root);
+        await Assert.That(ordinary.Toggled).IsTrue();
+        await Assert.That(ordinary.Persisted).IsFalse();
+        await Assert.That(forced.Toggled).IsTrue();
+        await Assert.That(forced.Persisted).IsFalse();
+        await Assert.That(forcedTwice.Toggled).IsTrue();
+        await Assert.That(forcedTwice.Persisted).IsTrue();
+        await Assert.That(open.Toggled).IsTrue();
+        await Assert.That(open.Persisted).IsFalse();
+        await Assert.That(save.Toggled).IsTrue();
+        await Assert.That(save.Persisted).IsFalse();
+        await Assert.That(repeated).IsFalse();
+    }
+
+    /// <summary>Repeats the already forced visibility without making a different user choice.</summary>
+    /// <param name="root">The initial directory.</param>
+    /// <returns>The persisted hidden-file preference.</returns>
+    private static bool ObserveRepeatedHiddenVisibility(string root)
+    {
+        var settings = CreateHiddenPreference(false);
+        try
+        {
+            var dialog = new OpenFolderDialog { InitialDirectory = root, ShowHiddenItems = true, AddToRecent = false };
+            _ = Drive(() => dialog.ShowDialog(), static (window, message, tick) =>
+            {
+                if (message || tick < SelectionTick || NativeMethods.HiddenChooserGet(window) == 0)
+                {
+                    return;
+                }
+
+                NativeMethods.HiddenChooserSet(window, 1);
+                NativeMethods.Respond(window, Cancel);
+            });
+            return NativeMethods.HiddenSettingsGet(settings, HiddenSetting) != 0;
+        }
+        finally
+        {
+            NativeMethods.HiddenSettingsUnref(settings);
+        }
+    }
+
+    /// <summary>Turns hidden files off using the chooser's own action and then cancels.</summary>
+    /// <param name="root">The initial directory.</param>
+    /// <param name="createDialog">Creates the chooser under test.</param>
+    /// <param name="forced">Whether the dialog requests hidden entries initially.</param>
+    /// <param name="initial">The existing shared preference.</param>
+    /// <param name="toggleTwice">Whether the user changes the choice twice.</param>
+    /// <returns>Whether the action changed the chooser and the resulting preference.</returns>
+    private static (bool Toggled, bool Persisted) ObserveHiddenUserChoice(string root, Func<CommonItemDialog> createDialog, bool forced, bool initial, bool toggleTwice)
+    {
+        var settings = CreateHiddenPreference(initial);
+        try
+        {
+            var dialog = createDialog();
+            dialog.InitialDirectory = root;
+            dialog.ShowHiddenItems = forced;
+            dialog.AddToRecent = false;
+            var requested = false;
+            var requestedSecond = false;
+            var toggled = false;
+            _ = Drive(() => dialog.ShowDialog(), (window, message, tick) =>
+            {
+                if (message || tick < SelectionTick)
+                {
+                    return;
+                }
+
+                if (!requested && NativeMethods.HiddenChooserGet(window) != 0)
+                {
+                    ToggleHiddenAction(window);
+                    requested = true;
+                }
+                else if (requested && NativeMethods.HiddenChooserGet(window) == 0)
+                {
+                    if (toggleTwice && !requestedSecond)
+                    {
+                        ToggleHiddenAction(window);
+                        requestedSecond = true;
+                        return;
+                    }
+
+                    if (toggleTwice)
+                    {
+                        return;
+                    }
+
+                    toggled = true;
+                    NativeMethods.Respond(window, Cancel);
+                }
+                else if (requestedSecond && NativeMethods.HiddenChooserGet(window) != 0)
+                {
+                    toggled = true;
+                    NativeMethods.Respond(window, Cancel);
+                }
+            });
+            return (toggled, NativeMethods.HiddenSettingsGet(settings, HiddenSetting) != 0);
+        }
+        finally
+        {
+            NativeMethods.HiddenSettingsUnref(settings);
         }
     }
 
