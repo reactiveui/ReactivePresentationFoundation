@@ -13,6 +13,9 @@ namespace System.Windows.Media;
 [System.Windows.Markup.ValueSerializer(typeof(FontFamilyValueSerializer))]
 public class FontFamily
 {
+    /// <summary>The maximum supported multiplier of em.</summary>
+    private const double MaximumEmMultiplier = 100;
+
     /// <summary>The shared empty map collection for named physical families.</summary>
     private static readonly FontFamilyMapCollection EmptyFamilyMaps = new();
 
@@ -33,6 +36,12 @@ public class FontFamily
 
     /// <summary>The resolved names of a supported physical family.</summary>
     private Dictionary<XmlLanguage, string> _physicalNames;
+
+    /// <summary>The anonymous family's explicitly specified baseline.</summary>
+    private double _baseline;
+
+    /// <summary>The anonymous family's explicitly specified line spacing.</summary>
+    private double _lineSpacing;
 
     /// <summary>Initializes a new instance of the <see cref="FontFamily"/> class as an anonymous font family.</summary>
     public FontFamily()
@@ -66,6 +75,30 @@ public class FontFamily
 
     /// <summary>Gets the base URI used to resolve relative font references.</summary>
     public Uri BaseUri => _baseUri;
+
+    /// <summary>Gets or sets the baseline distance relative to the em size.</summary>
+    [SuppressMessage("Style", "SST2200", Justification = "WPF stores the composite baseline for fallback-aware resolution.")]
+    public double Baseline
+    {
+        get => _baseline != 0 ? _baseline : throw new NotSupportedException("Font-family baseline fallback is not yet supported.");
+        set
+        {
+            VerifyAnonymousFamily();
+            _baseline = ValidateMetric(value, allowZero: true, nameof(Baseline));
+        }
+    }
+
+    /// <summary>Gets or sets the recommended line spacing relative to the em size.</summary>
+    [SuppressMessage("Style", "SST2200", Justification = "WPF stores composite line spacing for fallback-aware resolution.")]
+    public double LineSpacing
+    {
+        get => _lineSpacing != 0 ? _lineSpacing : throw new NotSupportedException("Font-family line-spacing fallback is not yet supported.");
+        set
+        {
+            VerifyAnonymousFamily();
+            _lineSpacing = ValidateMetric(value, allowZero: false, nameof(LineSpacing));
+        }
+    }
 
     /// <summary>Gets the font family maps.</summary>
     [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Content)]
@@ -130,4 +163,41 @@ public class FontFamily
 
     /// <inheritdoc/>
     public override string ToString() => Source ?? string.Empty;
+
+    /// <summary>Checks that a family can be edited.</summary>
+    [SuppressMessage("Style", "RCS1208", Justification = "The check matches WPF's named-family mutation guard.")]
+    private void VerifyAnonymousFamily()
+    {
+        if (Source is not null)
+        {
+            throw new NotSupportedException("A named FontFamily object cannot be modified.");
+        }
+    }
+
+    /// <summary>Validates and clamps a composite-font metric.</summary>
+    /// <param name="value">The requested em multiplier.</param>
+    /// <param name="allowZero">Whether zero is allowed.</param>
+    /// <param name="propertyName">The property name used in a diagnostic.</param>
+    /// <returns>The validated multiplier.</returns>
+    [SuppressMessage("Ordering", "SST1204", Justification = "The metric validator is kept with its related mutation guard.")]
+    private static double ValidateMetric(double value, bool allowZero, string propertyName)
+    {
+        if (double.IsNaN(value))
+        {
+            throw new ArgumentException(FamilyTypefaceResources.Format(FamilyTypefaceResources.PropertyValueCannotBeNaN, propertyName));
+        }
+
+        if (value > MaximumEmMultiplier)
+        {
+            return MaximumEmMultiplier;
+        }
+
+        if (value < 0 || (!allowZero && value == 0))
+        {
+            var format = allowZero ? CharacterMetricsResources.PropertyCannotBeNegative : FamilyTypefaceResources.PropertyMustBeGreaterThanZero;
+            throw new ArgumentException(FamilyTypefaceResources.Format(format, propertyName));
+        }
+
+        return value;
+    }
 }

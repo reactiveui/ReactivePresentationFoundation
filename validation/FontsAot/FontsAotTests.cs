@@ -85,6 +85,13 @@ public sealed class FontsAotTests
             anonymous.FamilyTypefaces.Add(new());
             await Assert.That(anonymous.GetTypefaces().Count).IsEqualTo(1);
             await Assert.That(familyEnumerator.Current.GetTypefaces().Count).IsEqualTo(1);
+            const double baseline = 0.75;
+            const double lineSpacing = 1.5;
+            anonymous.Baseline = baseline;
+            anonymous.LineSpacing = lineSpacing;
+            await Assert.That(anonymous.Baseline).IsEqualTo(baseline);
+            await Assert.That(anonymous.LineSpacing).IsEqualTo(lineSpacing);
+            await Assert.That(() => anonymous.LineSpacing = 0).ThrowsExactly<ArgumentException>();
 
             await CheckLocalizedNamesAsync(directory);
 
