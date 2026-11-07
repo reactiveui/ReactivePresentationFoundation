@@ -33,6 +33,18 @@ public sealed class DependencyPropertyDescriptor : PropertyDescriptor
     /// <summary>Caches the merged CLR and dependency-property attributes.</summary>
     private AttributeCollection _attributes;
 
+    /// <summary>The independently cached reset convention method, if present.</summary>
+    private MethodInfo _resetMethod;
+
+    /// <summary>The independently cached serialization convention method, if usable.</summary>
+    private MethodInfo _shouldSerializeMethod;
+
+    /// <summary>Whether reset method discovery completed.</summary>
+    private bool _queriedResetMethod;
+
+    /// <summary>Whether serialization method discovery completed.</summary>
+    private bool _queriedShouldSerializeMethod;
+
     /// <summary>Initializes a new instance of the <see cref="DependencyPropertyDescriptor"/> class.</summary>
     /// <param name="property">The property value.</param>
     /// <param name="name">The name value.</param>
@@ -249,15 +261,20 @@ public sealed class DependencyPropertyDescriptor : PropertyDescriptor
             return;
         }
 
-        var reset = GetSpecialMethod("Reset");
+        if (!_queriedResetMethod)
+        {
+            _resetMethod = GetSpecialMethod("Reset");
+            _queriedResetMethod = true;
+        }
+
         var instance = GetObject(component);
-        if (reset is null)
+        if (_resetMethod is null)
         {
             instance.ClearValue(DependencyProperty);
         }
         else
         {
-            _ = reset.Invoke(IsAttached ? null : instance, IsAttached ? [instance] : null);
+            _ = _resetMethod.Invoke(IsAttached ? null : instance, IsAttached ? [instance] : null);
         }
     }
 
@@ -275,8 +292,14 @@ public sealed class DependencyPropertyDescriptor : PropertyDescriptor
             return false;
         }
 
-        var method = GetSpecialMethod("ShouldSerialize");
-        return method?.ReturnType != typeof(bool) || (bool)method.Invoke(IsAttached ? null : instance, IsAttached ? [instance] : null)!;
+        if (!_queriedShouldSerializeMethod)
+        {
+            var method = GetSpecialMethod("ShouldSerialize");
+            _shouldSerializeMethod = method?.ReturnType == typeof(bool) ? method : null;
+            _queriedShouldSerializeMethod = true;
+        }
+
+        return _shouldSerializeMethod is null || (bool)_shouldSerializeMethod.Invoke(IsAttached ? null : instance, IsAttached ? [instance] : null)!;
     }
 
     /// <inheritdoc/>

@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.ComponentModel;
 using System.Windows;
 
 namespace RPF.WindowsBase.Tests;
@@ -8,6 +9,107 @@ namespace RPF.WindowsBase.Tests;
 /// <summary>Provides public direct and attached special-method shapes.</summary>
 public sealed partial class DescriptorSpecialMethodTests
 {
+    /// <summary>The result of the alternate reset method.</summary>
+    private const int AlternateReset = 22;
+
+    /// <summary>Provides the initial attached reflection methods.</summary>
+    public static class CacheOwner
+    {
+        /// <summary>The attached property identity.</summary>
+        public static readonly DependencyProperty FooProperty = DependencyProperty.RegisterAttached("Foo", typeof(int), typeof(CacheOwner));
+
+        /// <summary>Gets the attached value.</summary>
+        /// <param name="target">The target object.</param>
+        /// <returns>The attached value.</returns>
+        public static int GetFoo(DependencyObject target) => (int)target.GetValue(FooProperty);
+
+        /// <summary>Sets the attached value.</summary>
+        /// <param name="target">The target object.</param>
+        /// <param name="value">The value to store.</param>
+        public static void SetFoo(DependencyObject target, int value) => target.SetValue(FooProperty, value);
+
+        /// <summary>Returns the initial serialization decision.</summary>
+        /// <param name="target">The target object.</param>
+        /// <returns>False for the initial owner.</returns>
+        public static bool ShouldSerializeFoo(DependencyObject target) => false;
+
+        /// <summary>Performs the initial reset.</summary>
+        /// <param name="target">The target object.</param>
+        public static void ResetFoo(DependencyObject target) => target.ClearValue(FooProperty);
+    }
+
+    /// <summary>Provides alternate methods for a mutable reflection provider.</summary>
+    public static class CacheAlternate
+    {
+        /// <summary>Returns the alternate serialization decision.</summary>
+        /// <param name="target">The target object.</param>
+        /// <returns>True for the alternate owner.</returns>
+        public static bool ShouldSerializeFoo(DependencyObject target) => true;
+
+        /// <summary>Performs the alternate reset.</summary>
+        /// <param name="target">The target object.</param>
+        public static void ResetFoo(DependencyObject target) => target.SetValue(CacheOwner.FooProperty, AlternateReset);
+    }
+
+    /// <summary>Provides no serialization or reset convention methods.</summary>
+    public static class CacheEmpty
+    {
+        /// <summary>Gets a marker for this concrete reflection owner.</summary>
+        public static bool Marker => true;
+    }
+
+    /// <summary>Provides an invalid serialization return type.</summary>
+    public static class CacheWrongReturn
+    {
+        /// <summary>Returns a non-boolean value.</summary>
+        /// <param name="target">The target object.</param>
+        /// <returns>A value that cannot be used for serialization.</returns>
+        public static int ShouldSerializeFoo(DependencyObject target) => 0;
+    }
+
+    /// <summary>Offers invalid nonpublic convention methods for retry tests.</summary>
+    public static class CacheHidden
+    {
+        /// <summary>Gets names of the rooted invalid methods.</summary>
+        public static string Names => $"{nameof(ShouldSerializeFoo)} {nameof(ResetFoo)}";
+
+        /// <summary>Represents an inaccessible serialization method.</summary>
+        /// <param name="target">The target object.</param>
+        /// <returns>False.</returns>
+        private static bool ShouldSerializeFoo(DependencyObject target) => false;
+
+        /// <summary>Represents an inaccessible reset method.</summary>
+        /// <param name="target">The target object.</param>
+        private static void ResetFoo(DependencyObject target) => target.ClearValue(CacheOwner.FooProperty);
+    }
+
+    /// <summary>Provides convention methods that may reenter the same descriptor.</summary>
+    public static class CacheReentrant
+    {
+        /// <summary>Gets or sets a callback from serialization.</summary>
+        public static Action? OnSerialize { get; set; }
+
+        /// <summary>Gets or sets a callback from reset.</summary>
+        public static Action? OnReset { get; set; }
+
+        /// <summary>Invokes the optional callback before declining serialization.</summary>
+        /// <param name="target">The target object.</param>
+        /// <returns>False.</returns>
+        public static bool ShouldSerializeFoo(DependencyObject target)
+        {
+            OnSerialize?.Invoke();
+            return false;
+        }
+
+        /// <summary>Invokes the optional callback before clearing the value.</summary>
+        /// <param name="target">The target object.</param>
+        public static void ResetFoo(DependencyObject target)
+        {
+            OnReset?.Invoke();
+            target.ClearValue(CacheOwner.FooProperty);
+        }
+    }
+
     /// <summary>The real overloaded attached property owner.</summary>
     public static class Overloaded
     {
@@ -116,5 +218,23 @@ public sealed partial class DescriptorSpecialMethodTests
 
         /// <summary>The intentionally private reset hook.</summary>
         private void ResetValue() => Value = 0;
+    }
+
+    /// <summary>Projects one of two reflection owners without refreshing TypeDescriptor.</summary>
+    /// <param name="parent">The original provider.</param>
+    private sealed class MutableReflectionProvider(TypeDescriptionProvider parent) : TypeDescriptionProvider(parent)
+    {
+        /// <summary>Gets or sets the returned reflection owner.</summary>
+        internal Type ReflectionOwner { get; set; } = typeof(CacheOwner);
+
+        /// <summary>Gets the reflection lookup count.</summary>
+        internal int Calls { get; private set; }
+
+        /// <inheritdoc/>
+        public override Type GetReflectionType(Type objectType, object? instance)
+        {
+            Calls++;
+            return ReflectionOwner;
+        }
     }
 }

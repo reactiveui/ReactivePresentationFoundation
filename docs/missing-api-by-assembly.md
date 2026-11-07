@@ -296,6 +296,11 @@ An isolated Fedora Native AOT probe confirmed that .NET 10's `TypeDescriptor.Reg
 
 Dependency-property registration no longer constructs an unused value-type default when metadata already supplies one. WPF 10.0.13 and RPF tests cover normal, attached and read-only registration with side-effecting and throwing struct constructors, as well as construction for unspecified defaults. Full dependency-property and Native AOT parity remain incomplete.
 
+Dependency-property descriptors cache reset and serialization convention-method lookups independently, including missing
+methods, and publish successful lookups before invocation. A failed nonpublic-method lookup is retried. Windows WPF
+10.0.13 probes and managed tests cover attached-owner provider changes and missing methods; other projected reflection
+types and Native AOT method metadata remain incomplete.
+
 Dependency-property registration accepts nonempty whitespace names and validates the name, owner type and property type in WPF's order. WPF 10.0.13 and RPF tests cover all four registration families, including null and empty names and simultaneous null type arguments.
 
 An experimental generated registry for value-type defaults could not safely replace the existing constructor annotations: a consumer module initializer can register a property before the generated initializer runs, and indirect `Type` values can be validly supplied without appearing as direct `typeof` arguments. RPF retains the annotated `Activator.CreateInstance(Type)` path for those cases; strict Native AOT diagnostics rooted through the registration API remain unresolved.
