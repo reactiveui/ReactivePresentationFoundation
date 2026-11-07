@@ -6,6 +6,7 @@ using System.Windows.Documents;
 namespace RPF.Presentation.Tests;
 
 /// <summary>Verifies forward end insertion while a split Run is still initializing inside its source.</summary>
+[NotInParallel]
 public sealed class TextPointerNestedSplitEndParityTests
 {
     /// <summary>The original local tag copied to the empty sibling.</summary>
@@ -28,6 +29,31 @@ public sealed class TextPointerNestedSplitEndParityTests
 
     /// <summary>The nested shell's independently changed local font size.</summary>
     private const double NestedFontSize = 41;
+
+    /// <summary>Registered-only splitting retains the custom runtime subtype and copied formatting.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task RegisteredCustomRunPreservesNestedSplitBehavior()
+    {
+        const string SwitchName = "RPF.ReflectionFallbackEnabled";
+        var hadSwitch = AppContext.TryGetSwitch(SwitchName, out var previous);
+        var observation = CreateObservation(false);
+        RPF.TextElementSplitTypeRegistry.Register(typeof(ObservedRun));
+        AppContext.SetSwitch(SwitchName, false);
+        try
+        {
+            Execute(observation);
+            await Assert.That(observation.Outer).IsTypeOf<ObservedRun>();
+            await Assert.That(observation.Tail).IsTypeOf<ObservedRun>();
+            await Assert.That(observation.Tail!.FontSize).IsEqualTo(OriginalFontSize);
+            await Assert.That(observation.Tail.Tag).IsEqualTo(SourceTag);
+            await Assert.That(observation.Inlines.Count).IsEqualTo(FinalCount);
+        }
+        finally
+        {
+            AppContext.SetSwitch(SwitchName, hadSwitch ? previous : System.Runtime.CompilerServices.RuntimeFeature.IsDynamicCodeSupported);
+        }
+    }
 
     /// <summary>The empty sibling initializes directly under the original owner before either line break is published.</summary>
     /// <param name="insideSpan">Whether a formatting span owns the source run.</param>

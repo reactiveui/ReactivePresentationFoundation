@@ -118,7 +118,7 @@ public partial class TextPointer
         var owner = run.Parent;
         var index = collection.IndexOf(run);
         var offset = Math.Clamp(SymbolOffset - run.ContentStart.SymbolOffset, 0, run.PhysicalText.Length);
-        var after = (Run)Activator.CreateInstance(run.GetType())!;
+        var after = (Run)RPF.TextElementSplitTypeRegistry.Create(run.GetType())!;
         run.CopyLocalEditingValuesTo(after);
         if (run.EditingSplitChild is null && (offset == 0 || offset == run.PhysicalText.Length))
         {

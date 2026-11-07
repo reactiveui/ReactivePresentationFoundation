@@ -320,8 +320,11 @@ the exact target or owner `Type`. Missing metadata throws and can be registered 
 absent. The normal reflection-enabled path retains WPF's property lookup overload. Focused Windows and Linux managed
 tests cover direct and foreign classification, retries and custom `Type` identity; a Linux Native AOT fixture tests
 the lookup helper alone. Registered-only attached accessor discovery now enumerates the exact owner reflection type
-returned by its provider, after explicit `RegisterPublicMethodLookup` registration; converter registration also retains
-the original type. Projected types and other owners reached during global scans require their own registrations.
+returned by its provider. The generator retains public methods on nameable discovered dependency-property field owners,
+and converter registration also retains its original type. `RegisterPublicMethodLookup` remains necessary for projected,
+inaccessible, open, indirect or otherwise undiscovered owner types, including owners reached by global scans. An
+owner supplied separately from its identity field may also require explicit registration. Module initializer ordering
+is unspecified, so callers that discover accessors from an earlier initializer must ensure registration first.
 Descriptor attributes, browsability and the complete descriptor pipeline remain incomplete under Native AOT.
 Descriptor classification and attached-property caches use WPF's `Type` operator equality, including its direction
 for custom projected types. Windows WPF 10.0.13 probes cover runtime types, equivalent type delegators and asymmetric
@@ -330,6 +333,13 @@ Attached lookups by dependency property and by their native component descriptor
 matching Windows WPF 10.0.13 probes in either lookup order. Type and instance refreshes replace the current wrapper;
 previously retained component descriptors can be wrapped again independently and old wrappers remain usable. Tests
 also cover pass-through provider changes; arbitrary custom providers and concurrent first lookup remain unverified.
+
+Text range string formatting now obtains its current converter through the registered path when reflection fallback is
+disabled. Text splitting uses registered public parameterless constructors for exact runtime types, with built-in run
+and span types registered without construction; applications must register custom split types with
+`TextElementSplitTypeRegistry.Register(typeof(T))`. Reflection-enabled behavior retains the original converter and
+Activator paths. Focused tests cover provider replacement, custom run and span splits, and a source-linked Native AOT
+constructor fixture; full Native AOT text editing and enum converter registration remain incomplete.
 
 Dependency-property registration accepts nonempty whitespace names and validates the name, owner type and property type in WPF's order. WPF 10.0.13 and RPF tests cover all four registration families, including null and empty names and simultaneous null type arguments.
 

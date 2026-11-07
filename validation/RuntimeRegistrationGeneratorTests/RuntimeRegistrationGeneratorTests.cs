@@ -95,6 +95,7 @@ public sealed partial class RuntimeRegistrationGeneratorTests
                 public static bool ReflectionFallbackEnabled => false;
                 public static void RegisterInitializer(System.Type type) { }
                 public static void RegisterPropertyLookup(System.Type type) { }
+                public static void RegisterPublicMethodLookup(System.Type type) { }
                 public static void RegisterTypeName(System.Type type) { }
             }
             public static class RuntimeTypeRegistration<T>

@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.ComponentModel;
 using System.Globalization;
 using System.Windows.Documents;
 using System.Windows.Media;
@@ -23,6 +24,47 @@ public sealed class TextRangeValueConversionParityTests
 
     /// <summary>The invalid formatting argument name.</summary>
     private const string ValueParameter = "value";
+
+    /// <summary>The size produced by an application-supplied converter.</summary>
+    private const double CustomSize = 33D;
+
+    /// <summary>The registered path observes converter providers added and removed after registration.</summary>
+    /// <param name="registeredOnly">Whether reflection fallback is disabled for conversion.</param>
+    /// <returns>The assertions.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task UsesCurrentFormattingConverterProvider(bool registeredOnly)
+    {
+        const string SwitchName = "RPF.ReflectionFallbackEnabled";
+        var hadSwitch = AppContext.TryGetSwitch(SwitchName, out var previous);
+        var run = new Run("abc");
+        _ = new FlowDocument(new Paragraph(run));
+        var range = new TextRange(run.ContentStart, run.ContentEnd);
+        RPF.RuntimeTypeRegistration<double>.RegisterConverter();
+        AppContext.SetSwitch(SwitchName, !registeredOnly);
+        try
+        {
+            var provider = TypeDescriptor.AddAttributes(typeof(double), new TypeConverterAttribute(typeof(CustomSizeConverter)));
+            try
+            {
+                range.ApplyPropertyValue(TextElement.FontSizeProperty, "custom");
+                await Assert.That(range.GetPropertyValue(TextElement.FontSizeProperty)).IsEqualTo(CustomSize);
+            }
+            finally
+            {
+                TypeDescriptor.RemoveProvider(provider, typeof(double));
+                TypeDescriptor.Refresh(typeof(double));
+            }
+
+            range.ApplyPropertyValue(TextElement.FontSizeProperty, "24");
+            await Assert.That(range.GetPropertyValue(TextElement.FontSizeProperty)).IsEqualTo(RequestedSize);
+        }
+        finally
+        {
+            AppContext.SetSwitch(SwitchName, hadSwitch ? previous : System.Runtime.CompilerServices.RuntimeFeature.IsDynamicCodeSupported);
+        }
+    }
 
     /// <summary>Distinct character converters preserve their typed formatting values.</summary>
     /// <returns>The assertions.</returns>
@@ -115,12 +157,17 @@ public sealed class TextRangeValueConversionParityTests
 
     /// <summary>Numeric string conversion follows the caller's current culture.</summary>
     /// <param name="collapsed">Whether the range is a caret.</param>
+    /// <param name="registeredOnly">Whether reflection fallback is disabled for conversion.</param>
     /// <returns>The assertions.</returns>
     [Test]
-    [Arguments(true)]
-    [Arguments(false)]
-    public async Task UsesCurrentCulture(bool collapsed)
+    [Arguments(true, false)]
+    [Arguments(false, false)]
+    [Arguments(true, true)]
+    [Arguments(false, true)]
+    public async Task UsesCurrentCulture(bool collapsed, bool registeredOnly)
     {
+        const string SwitchName = "RPF.ReflectionFallbackEnabled";
+        var hadSwitch = AppContext.TryGetSwitch(SwitchName, out var previous);
         var original = CultureInfo.CurrentCulture;
         try
         {
@@ -129,12 +176,23 @@ public sealed class TextRangeValueConversionParityTests
             _ = new FlowDocument(new Paragraph(run));
             var range = new TextRange(run.ContentStart, collapsed ? run.ContentStart : run.ContentEnd);
             var initial = run.FontSize;
+            RPF.RuntimeTypeRegistration<double>.RegisterConverter();
+            AppContext.SetSwitch(SwitchName, !registeredOnly);
             range.ApplyPropertyValue(TextElement.FontSizeProperty, "24,5");
             await Assert.That(range.GetPropertyValue(TextElement.FontSizeProperty)).IsEqualTo(collapsed ? initial : FractionalSize);
         }
         finally
         {
+            AppContext.SetSwitch(SwitchName, hadSwitch ? previous : System.Runtime.CompilerServices.RuntimeFeature.IsDynamicCodeSupported);
             CultureInfo.CurrentCulture = original;
         }
+    }
+
+    /// <summary>Provides a distinct formatting conversion for the provider replacement test.</summary>
+    public sealed class CustomSizeConverter : DoubleConverter
+    {
+        /// <inheritdoc/>
+        public override object? ConvertFrom(ITypeDescriptorContext? context, CultureInfo? culture, object value) =>
+            value is "custom" ? CustomSize : base.ConvertFrom(context, culture, value);
     }
 }

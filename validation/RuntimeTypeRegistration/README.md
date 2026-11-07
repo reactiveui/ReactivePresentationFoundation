@@ -12,6 +12,12 @@ The suite also checks same-thread converter lookup from a registration callback 
 It checks registered property-descriptor converter selection through the linked XAML helper. That focused check does
 not execute the complete value serializer metadata and construction pipeline under Native AOT.
 
+The generator also registers public methods on nameable types declaring dependency-property identity fields. A focused
+test checks that the method metadata is available before the owner's static constructor runs and remains callable. The
+JIT fixture tests switching to registered-only lookup after module initialization. Provider-projected reflection types,
+owners not discoverable from fields, inaccessible or open types, and types needed before generated module initialization
+still require explicit registration. These linked fixtures do not exercise the full attached-descriptor pipeline.
+
 ```powershell
 dotnet run --project validation/RuntimeTypeRegistration -c Release
 dotnet publish validation/RuntimeTypeRegistration -c Release -r win-x64
