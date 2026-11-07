@@ -119,6 +119,9 @@ public class GlyphTypeface : ISupportInitialize
     /// <summary>Gets the normalized left side bearing of each glyph.</summary>
     public IDictionary<ushort, double> LeftSideBearings => new GlyphMetricDictionary((ushort)GlyphCount, GetLeftSideBearing);
 
+    /// <summary>Gets the normalized right side bearing of each glyph.</summary>
+    public IDictionary<ushort, double> RightSideBearings => new GlyphMetricDictionary((ushort)GlyphCount, GetRightSideBearing);
+
     /// <summary>Gets the initialized font snapshot.</summary>
     private OpenTypeFontData Font
     {
@@ -299,6 +302,17 @@ public class GlyphTypeface : ISupportInitialize
         var metrics = Font.Metrics;
         CheckGlyphIndex(glyphIndex, metrics.GlyphCount);
         return (double)metrics.GetLeftSideBearing(glyphIndex) / metrics.UnitsPerEm;
+    }
+
+    /// <summary>Gets a normalized right side bearing for a TrueType glyph.</summary>
+    /// <param name="glyphIndex">The glyph index.</param>
+    /// <returns>The bearing in em units.</returns>
+    private double GetRightSideBearing(ushort glyphIndex)
+    {
+        var font = Font;
+        var metrics = font.Metrics;
+        CheckGlyphIndex(glyphIndex, metrics.GlyphCount);
+        return (double)(metrics.GetAdvanceWidth(glyphIndex) - metrics.GetLeftSideBearing(glyphIndex) - font.ReadGlyphWidth(glyphIndex)) / metrics.UnitsPerEm;
     }
 
     /// <summary>Requires a completed initialization.</summary>

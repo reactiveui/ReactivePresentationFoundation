@@ -2,6 +2,7 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Buffers.Binary;
 using System.ComponentModel;
 using RPF.FontOracle;
 
@@ -10,6 +11,22 @@ namespace RPF.Media.Tests;
 /// <summary>Checks the explicitly incomplete boundaries of glyph typeface support.</summary>
 public sealed class GlyphTypefacePartialTests
 {
+    /// <summary>CFF bearing lookup fails explicitly while other supported font metrics remain available.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task CffRightBearingsAreExplicitlyUnsupported()
+    {
+        const double expectedAdvance = 0.6;
+        var bytes = ControlledTrueTypeFont.Create();
+        BinaryPrimitives.WriteUInt32BigEndian(bytes, 0x4F54544F);
+        var face = new GlyphTypeface(new GlyphTypefaceContractTests.FontFixture(bytes).Uri);
+        var bearings = face.RightSideBearings;
+
+        await Assert.That(bearings.Count).IsEqualTo(ControlledTrueTypeFont.GlyphCount);
+        await Assert.That(face.AdvanceWidths[1]).IsEqualTo(expectedAdvance);
+        await Assert.That(() => bearings[1]).ThrowsExactly<NotSupportedException>();
+    }
+
     /// <summary>Unimplemented style simulations fail clearly instead of returning unmodified metrics.</summary>
     /// <param name="style">A valid WPF simulation that is not yet implemented.</param>
     /// <returns>The asynchronous assertions.</returns>

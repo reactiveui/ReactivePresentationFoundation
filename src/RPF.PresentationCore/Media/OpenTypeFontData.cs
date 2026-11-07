@@ -11,6 +11,9 @@ internal sealed class OpenTypeFontData
     /// <summary>The decoded font bytes, never exposed for mutation.</summary>
     private readonly byte[] _bytes;
 
+    /// <summary>The lazily inspected TrueType glyph bounds.</summary>
+    private readonly Lazy<OpenTypeFontGlyphBounds> _glyphBounds;
+
     /// <summary>Initializes a new instance of the <see cref="OpenTypeFontData"/> class.</summary>
     /// <param name="sourceUri">The resolved resource identity.</param>
     /// <param name="bytes">The exclusively owned decoded SFNT bytes.</param>
@@ -20,6 +23,7 @@ internal sealed class OpenTypeFontData
         SourceUri = sourceUri;
         _bytes = bytes;
         Metrics = metrics;
+        _glyphBounds = new(CreateGlyphBounds);
     }
 
     /// <summary>Gets the resolved resource identity.</summary>
@@ -50,6 +54,11 @@ internal sealed class OpenTypeFontData
             : null;
     }
 
+    /// <summary>Reads the declared horizontal width of a TrueType glyph.</summary>
+    /// <param name="glyphIndex">The glyph index.</param>
+    /// <returns>The width in design units.</returns>
+    internal int ReadGlyphWidth(ushort glyphIndex) => _glyphBounds.Value.GetWidth(glyphIndex);
+
     /// <summary>Inspects naming records without selecting platform cultures or fallback names.</summary>
     /// <param name="maximumDecodedCharacters">The positive budget in total decoded UTF-16 code units.</param>
     /// <returns>The immutable raw name-table snapshot.</returns>
@@ -72,4 +81,8 @@ internal sealed class OpenTypeFontData
     /// <returns>The immutable closed design-space contour commands.</returns>
     internal OpenTypeGlyphOutline ReadGlyphOutline(int glyphId, OpenTypeGlyphGraph.ReadLimits readLimits, OpenTypeGlyphOutline.ExpansionLimits expansionLimits) =>
         OpenTypeGlyphOutline.Create(ReadGlyphGraph(glyphId, readLimits), expansionLimits);
+
+    /// <summary>Creates the glyph bounds reader only when a caller requests glyph widths.</summary>
+    /// <returns>The reader over the retained font snapshot.</returns>
+    private OpenTypeFontGlyphBounds CreateGlyphBounds() => OpenTypeFontGlyphBounds.Create(_bytes, Metrics.GlyphCount);
 }
