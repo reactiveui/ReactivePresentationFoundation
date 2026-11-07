@@ -222,6 +222,21 @@ public sealed class OpenTypeFontNamesTests
         await Assert.That(() => ((IList<string>)names.LanguageTags).Clear()).Throws<NotSupportedException>();
     }
 
+    /// <summary>Source-backed names decode Macintosh Roman within the same character budget.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ReadsBoundedMacintoshRomanNames()
+    {
+        const int insufficientBudget = 3;
+        var tables = OpenTypeFontMetricsTests.CreateTables("bmp");
+        tables[NameTag] = Convert.FromHexString("0000000100120001000000000001000400004361668E");
+        var bytes = OpenTypeFontMetricsTests.CreateFont(tables);
+        var data = new OpenTypeFontData(new("file:///macintosh.ttf"), bytes, OpenTypeFontMetrics.Parse(bytes));
+        await Assert.That(OpenTypeFontNames.Parse(bytes, FixtureBudget).Records[0].Text).IsNull();
+        await Assert.That(data.ReadNames(FixtureBudget).Records[0].Text).IsEqualTo("Café");
+        await Assert.That(() => data.ReadNames(insufficientBudget)).ThrowsExactly<InvalidDataException>();
+    }
+
     /// <summary>Checks structural declarations, storage ranges, references and strict Unicode decoding.</summary>
     /// <param name="table">The malformed naming table.</param>
     /// <returns>The asynchronous assertion.</returns>

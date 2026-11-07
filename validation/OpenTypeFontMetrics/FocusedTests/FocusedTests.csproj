@@ -10,6 +10,7 @@
     <ProjectReference Include="../../../src/RPF.PresentationCore/RPF.PresentationCore.csproj" />
     <Compile Include="../../../src/RPF.PresentationCore/Media/GlyphTypefaceLocalizedStrings.cs" Link="GlyphTypefaceLocalizedStrings.cs" />
     <Compile Include="../../../src/RPF.PresentationCore/Media/OpenTypeFont*.cs" Link="%(Filename)%(Extension)" />
+    <Compile Include="../../../src/RPF.PresentationCore/Media/OpenTypeCffFont*.cs" Link="%(Filename)%(Extension)" />
     <Compile Include="../../../src/RPF.PresentationCore/Media/OpenTypeVerticalMetrics*.cs" Link="%(Filename)%(Extension)" />
     <Compile Include="../../../src/RPF.PresentationCore/Media/OpenTypeGlyphGeometry*.cs" Link="%(Filename)%(Extension)" />
     <Compile Include="../../../src/RPF.PresentationCore/Media/OpenTypeGlyphGraph*.cs" Link="%(Filename)%(Extension)" />
