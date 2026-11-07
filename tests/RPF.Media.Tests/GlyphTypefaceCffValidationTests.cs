@@ -101,32 +101,6 @@ public sealed class GlyphTypefaceCffValidationTests
         await Assert.That(() => face.GetGlyphOutline(FaultyGlyph, unitsPerEm, 0)).ThrowsExactly<NotSupportedException>();
     }
 
-    /// <summary>Leaves other glyphs usable when a transformed point or selected width exceeds the supported range.</summary>
-    /// <param name="factor">The uniform matrix's multiplier of the reciprocal design units.</param>
-    /// <param name="width">The explicit width operand.</param>
-    /// <param name="nominalWidth">The Private DICT width added to the explicit operand.</param>
-    /// <param name="startX">The starting horizontal coordinate of the glyph outline.</param>
-    /// <returns>A task representing the asynchronous test.</returns>
-    [Test]
-    [Arguments(4, 300, 0, 8192)] // Transformed point reaches 32768.
-    [Arguments(4, 8192, 0, 0)] // Transformed width reaches 32768.
-    [Arguments(.5, 20_000, 20_000, 0)] // Resolved width overflows before the matrix is applied.
-    public async Task UniformFontMatrixRejectsOutOfRangeGlyphDataLocally(double factor, double width, double nominalWidth, double startX)
-    {
-        const byte nominalWidthX = 21;
-        const byte move = 21;
-        var diagonal = factor / UnitsPerEm;
-        var lineAndEnd = Convert.FromHexString("EFBD050E"); // Draw a line by (100, 50).
-        var face = GlyphTypefaceCffContractTests.CreateFace(CreateCff(
-            [.. CffFixed(width), .. CffFixed(startX), .. CffFixed(0), move, .. lineAndEnd],
-            [.. CffReal(nominalWidth), nominalWidthX],
-            topDictionary: CffFontMatrix(diagonal, diagonal)));
-
-        await Assert.That(() => face.AdvanceWidths[FaultyGlyph]).ThrowsExactly<NotSupportedException>();
-        await Assert.That(() => face.GetGlyphOutline(FaultyGlyph, UnitsPerEm, 0)).ThrowsExactly<NotSupportedException>();
-        await Assert.That(face.LeftSideBearings[ControlGlyph]).IsEqualTo(ControlBearing * factor);
-    }
-
     /// <summary>Both endchar components draw from the same subroutine token budget.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]

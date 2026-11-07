@@ -12,9 +12,6 @@ internal sealed partial class OpenTypeCffFont
     /// <summary>The fixed-point denominator for Type 2 fractional operands.</summary>
     private const int FractionScale = 1 << FractionBits;
 
-    /// <summary>The largest positive advance before signed 16.16 arithmetic saturates.</summary>
-    private const double MaximumFixedWidth = int.MaxValue / (double)FractionScale;
-
     /// <summary>The half-unit adjustment used for native fixed-point rounding.</summary>
     private const double HalfUnit = 0.5;
 
@@ -393,16 +390,11 @@ internal sealed partial class OpenTypeCffFont
         /// <returns>The design metrics, with zero bounds for a glyph without segments.</returns>
         internal GlyphMetrics GetMetrics()
         {
-            var width = GetDesignWidth();
-            var advance = Math.Floor(width + HalfUnit);
-            if (advance < 0 || width > MaximumFixedWidth)
-            {
-                throw new NotSupportedException("The CFF glyph width is outside the supported design-unit range.");
-            }
-
+            var width = TransformDesignValue(_advance);
+            var advance = unchecked((ushort)(int)Math.Floor(width + HalfUnit));
             return _segments == 0
-                ? new((int)advance, 0, 0, 0, 0)
-                : new((int)advance, (int)Math.Floor(_minimumX), (int)Math.Floor(_minimumY), (int)Math.Ceiling(_maximumX), (int)Math.Ceiling(_maximumY));
+                ? new(advance, 0, 0, 0, 0)
+                : new(advance, (int)Math.Floor(_minimumX), (int)Math.Floor(_minimumY), (int)Math.Ceiling(_maximumX), (int)Math.Ceiling(_maximumY));
         }
 
         /// <summary>Executes a glyph or subroutine, sharing all interpreter state.</summary>
@@ -497,50 +489,18 @@ internal sealed partial class OpenTypeCffFont
         private static bool IsConditionalOperator(EscapedOperator operation) =>
             operation is EscapedOperator.And or EscapedOperator.Or or EscapedOperator.Not or EscapedOperator.Equal or EscapedOperator.IfElse;
 
-        /// <summary>Wraps a sum of exact 16.16 values to the native signed coordinate range.</summary>
-        /// <param name="value">The unwrapped sum in charstring coordinates.</param>
-        /// <returns>The wrapped coordinate.</returns>
-        private static double WrapCoordinate(double value) => unchecked((int)(long)(value * FractionScale)) / (double)FractionScale;
+        /// <summary>Wraps a sum of exact 16.16 values to the native signed range.</summary>
+        /// <param name="value">The unwrapped sum in charstring units.</param>
+        /// <returns>The wrapped sum.</returns>
+        private static double WrapFixedSum(double value) => unchecked((int)(long)(value * FractionScale)) / (double)FractionScale;
 
-        /// <summary>Offsets a design-space point, wrapping signed 16.16 coordinates for components.</summary>
-        /// <param name="point">The current design-space point.</param>
+        /// <summary>Offsets a charstring point, wrapping both signed 16.16 coordinates.</summary>
+        /// <param name="point">The current charstring point.</param>
         /// <param name="dx">The relative horizontal displacement.</param>
         /// <param name="dy">The relative vertical displacement.</param>
-        /// <returns>The new design-space point.</returns>
-        private Point Offset(Point point, double dx, double dy)
-        {
-            var x = point.X + dx;
-            var y = point.Y + dy;
-            if (_composite.HasValue)
-            {
-                return new(WrapCoordinate(x), WrapCoordinate(y));
-            }
-
-            if (x is < short.MinValue or > short.MaxValue || y is < short.MinValue or > short.MaxValue)
-            {
-                throw new NotSupportedException("A CFF glyph coordinate is outside the supported design-unit range.");
-            }
-
-            return new(x, y);
-        }
-
-        /// <summary>Transforms the resolved width before rounding it to design units.</summary>
-        /// <returns>The signed 16.16 advance in design units.</returns>
-        private double GetDesignWidth()
-        {
-            if (font._designScale is 1)
-            {
-                return _advance;
-            }
-
-            var width = TransformDesignValue(_advance);
-            if (_advance is < short.MinValue or > MaximumFixedWidth || width is < short.MinValue or > MaximumFixedWidth)
-            {
-                throw new NotSupportedException("A CFF glyph width exceeds the supported FontMatrix fixed-point range.");
-            }
-
-            return width;
-        }
+        /// <returns>The new charstring point.</returns>
+        private static Point Offset(Point point, double dx, double dy) =>
+            new(WrapFixedSum(point.X + dx), WrapFixedSum(point.Y + dy));
 
         /// <summary>Checks Type 2 program data before using it.</summary>
         /// <param name="condition">Whether the program data is valid.</param>
@@ -891,7 +851,7 @@ internal sealed partial class OpenTypeCffFont
                 return 0;
             }
 
-            _advance = font._nominalWidth + _stack[0];
+            _advance = WrapFixedSum(font._nominalWidth + _stack[0]);
             return 1;
         }
 
@@ -1234,14 +1194,7 @@ internal sealed partial class OpenTypeCffFont
         {
             if (font._designScale is not 1)
             {
-                var x = TransformDesignValue(point.X);
-                var y = TransformDesignValue(point.Y);
-                if (x is < short.MinValue or > short.MaxValue || y is < short.MinValue or > short.MaxValue)
-                {
-                    throw new NotSupportedException("A CFF glyph coordinate exceeds the supported FontMatrix design-unit range.");
-                }
-
-                point = new(x, y);
+                point = new(TransformDesignValue(point.X), TransformDesignValue(point.Y));
             }
 
             _minimumX = Math.Min(_minimumX, point.X);
@@ -1251,11 +1204,14 @@ internal sealed partial class OpenTypeCffFont
             return point;
         }
 
-        /// <summary>Applies the uniform matrix and rounds to signed 16.16 precision.</summary>
+        /// <summary>Applies the uniform matrix, rounding and saturating to signed 16.16 precision.</summary>
         /// <param name="value">The untransformed coordinate or advance.</param>
         /// <returns>The transformed design-space value.</returns>
-        private double TransformDesignValue(double value) =>
-            Math.Round(value * FractionScale * font._designScale, MidpointRounding.AwayFromZero) / FractionScale;
+        private double TransformDesignValue(double value)
+        {
+            var fixedValue = Math.Round(value * FractionScale * font._designScale, MidpointRounding.AwayFromZero);
+            return Math.Clamp(fixedValue, int.MinValue, int.MaxValue) / FractionScale;
+        }
 
         /// <summary>Applies the rendering scale and inverts the baseline y axis.</summary>
         /// <param name="point">The design-space point.</param>
