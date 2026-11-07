@@ -4,12 +4,19 @@
     <GenerateWpfApi>true</GenerateWpfApi>
     <AssemblyName>WindowsBase</AssemblyName>
     <PackageId>RPF.WindowsBase.Canonical</PackageId>
+    <_RPFCertificatePickerExtensionsFramework Condition="'$(TargetFramework)' == 'net10.0' or '$(TargetFramework)' == 'net11.0'">net10.0</_RPFCertificatePickerExtensionsFramework>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="System.Configuration.ConfigurationManager" />
     <PackageReference Include="System.IO.Packaging" />
     <PackageReference Include="System.Security.Cryptography.Xml" />
-    <PackageReference Include="System.Windows.Extensions" />
+    <!-- Compile the Windows certificate picker against the implementation owned by System.Xaml,
+         without exporting the official package's competing generic runtime asset. -->
+    <PackageReference Include="System.Windows.Extensions" PrivateAssets="all" IncludeAssets="none" GeneratePathProperty="true" />
+    <Reference Include="System.Windows.Extensions">
+      <HintPath>$(PkgSystem_Windows_Extensions)/runtimes/win/lib/$(_RPFCertificatePickerExtensionsFramework)/System.Windows.Extensions.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
     <!-- These definitions retain their source and now belong to the real WindowsBase implementation. -->
     <Compile Include="../RPF.WindowsBase.Facade/AttachedPropertyBrowsableAttribute.cs" Link="AttachedPropertyBrowsableAttribute.cs" />
     <Compile Include="../RPF.WindowsBase.Facade/AttachedPropertyBrowsableForTypeAttribute.cs" Link="AttachedPropertyBrowsableForTypeAttribute.cs" />
@@ -35,6 +42,17 @@
   <PropertyGroup>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
   </PropertyGroup>
+  <Target Name="RPFVerifyCertificatePickerExtensionsInput" BeforeTargets="ResolveAssemblyReferences" Condition="'$(TargetFramework)' != ''">
+    <PropertyGroup>
+      <_RPFCertificatePickerExtensionsInput>$(PkgSystem_Windows_Extensions)/runtimes/win/lib/$(_RPFCertificatePickerExtensionsFramework)/System.Windows.Extensions.dll</_RPFCertificatePickerExtensionsInput>
+    </PropertyGroup>
+    <Error Condition="'$(_RPFCertificatePickerExtensionsFramework)' == ''" Code="RPF0010" Text="The certificate picker has no reviewed System.Windows.Extensions runtime mapping for $(TargetFramework)." />
+    <Error Condition="!Exists('$(_RPFCertificatePickerExtensionsInput)')" Code="RPF0010" Text="The pinned certificate-picker build input is missing. Restore RPF.WindowsBase before building." />
+    <GetFileHash Files="$(_RPFCertificatePickerExtensionsInput)" Algorithm="SHA256">
+      <Output TaskParameter="Items" ItemName="_RPFCertificatePickerExtensionsHashed" />
+    </GetFileHash>
+    <Error Condition="'%(_RPFCertificatePickerExtensionsHashed.FileHash)' != '54163AEF0B78412550C50FFE0826E53B6F39DD3CC718D1EB9D16B73C27FD75F9'" Code="RPF0010" Text="Unapproved certificate-picker System.Windows.Extensions input. Use the implementation pinned by RPF.System.Xaml; do not substitute the generic runtime asset." />
+  </Target>
   <Target Name="RPFPackageRuntimeRegistrationGenerator" BeforeTargets="_GetPackageFiles">
     <MSBuild Projects="../RPF.Aot.Generators/RPF.Aot.Generators.csproj" Targets="GetTargetPath"
              RemoveProperties="TargetFramework;TargetFrameworks;RuntimeIdentifier;SelfContained"
