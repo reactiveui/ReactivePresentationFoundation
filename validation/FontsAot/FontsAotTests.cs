@@ -74,10 +74,27 @@ public sealed class FontsAotTests
             await File.WriteAllBytesAsync(ttePath, bytes);
             await Assert.That(Fonts.GetFontFamilies(new Uri(ttePath).AbsoluteUri).Count).IsEqualTo(1);
             await Assert.That(Fonts.GetTypefaces(new Uri(ttePath).AbsoluteUri).Count).IsEqualTo(1);
+
+            await CheckMacNameAsync(directory);
         }
         finally
         {
             Directory.Delete(directory, recursive: true);
         }
+    }
+
+    /// <summary>Checks matching ASCII Macintosh Roman names in a native executable.</summary>
+    /// <param name="directory">The fixture directory.</param>
+    /// <returns>The asynchronous assertion.</returns>
+    private static async Task CheckMacNameAsync(string directory)
+    {
+        const string familyName = "Mac Family";
+        var path = Path.Combine(directory, "mac.ttf");
+        var bytes = ControlledTrueTypeFont.CreateFamilyNames(
+            new(1, familyName),
+            new(1, familyName, Language: 0, Platform: 1, Encoding: 0),
+            new(LegacyFaceNameId, "Regular"));
+        await File.WriteAllBytesAsync(path, bytes);
+        await Assert.That(Fonts.GetFontFamilies(new Uri(path).AbsoluteUri).Count).IsEqualTo(1);
     }
 }

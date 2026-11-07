@@ -206,7 +206,7 @@ internal sealed class OpenTypeFontData
     /// <summary>Inspects naming records without selecting platform cultures or fallback names.</summary>
     /// <param name="maximumDecodedCharacters">The positive budget in total decoded UTF-16 code units.</param>
     /// <returns>The immutable raw name-table snapshot.</returns>
-    internal OpenTypeFontNames ReadNames(int maximumDecodedCharacters) => OpenTypeFontNames.Parse(_bytes, maximumDecodedCharacters, _directoryOffset);
+    internal OpenTypeFontNames ReadNames(int maximumDecodedCharacters) => OpenTypeFontNames.Parse(_bytes, maximumDecodedCharacters, _directoryOffset, decodeMacRomanAscii: true);
 
     /// <summary>Reads a new localized version-name dictionary from the retained font.</summary>
     /// <returns>A fresh WPF-style dictionary view.</returns>

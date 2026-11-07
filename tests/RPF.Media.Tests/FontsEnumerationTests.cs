@@ -354,6 +354,20 @@ public sealed class FontsEnumerationTests
         await Assert.That(Fonts.GetFontFamilies(fixture.Uri.AbsoluteUri).Count).IsEqualTo(1);
     }
 
+    /// <summary>Matching ASCII Macintosh Roman names can accompany Windows names.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task AcceptsMatchingMacintoshAsciiFamilyNameRecord()
+    {
+        var bytes = ControlledTrueTypeFont.CreateFamilyNames(
+            new(1, FamilyName),
+            new(1, FamilyName, Language: 0, Platform: MacintoshPlatformId, Encoding: 0),
+            new(LegacyFaceNameId, RegularFaceName));
+        var fixture = new GlyphTypefaceContractTests.FontFixture(bytes);
+        await Assert.That(Fonts.GetFontFamilies(fixture.Uri.AbsoluteUri).Count).IsEqualTo(1);
+        await Assert.That(Fonts.GetTypefaces(fixture.Uri.AbsoluteUri).Count).IsEqualTo(1);
+    }
+
     /// <summary>Creates a font with one unambiguous English family name.</summary>
     /// <returns>The controlled font fixture.</returns>
     private static GlyphTypefaceContractTests.FontFixture CreateFixture() =>
