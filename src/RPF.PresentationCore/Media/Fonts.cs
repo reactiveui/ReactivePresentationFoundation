@@ -313,11 +313,92 @@ public static class Fonts
             || !TryGetUniformName(familyNames, out var familyName)
             || !string.Equals(legacyName, familyName, StringComparison.Ordinal))
         {
-            throw new NotSupportedException(AmbiguousFamilyName);
+            return GetLocalizedFamilyName(face, legacyNames, familyNames);
         }
 
         ValidateRawFamilyNames(face, familyName);
         return familyName;
+    }
+
+    /// <summary>Reads the first DirectWrite-ordered family name when supported localized names agree per locale.</summary>
+    /// <param name="face">The initialized face.</param>
+    /// <param name="legacyNames">The localized legacy family names.</param>
+    /// <param name="familyNames">The localized preferred or fallback family names.</param>
+    /// <returns>The first localized family name.</returns>
+    private static string GetLocalizedFamilyName(GlyphTypeface face, IDictionary<CultureInfo, string> legacyNames, IDictionary<CultureInfo, string> familyNames)
+    {
+        if (familyNames is null || familyNames.Count == 0 || familyNames.Count != legacyNames.Count)
+        {
+            throw new NotSupportedException(AmbiguousFamilyName);
+        }
+
+        ValidateLocalizedFamilyNames(legacyNames, familyNames);
+        ValidateRawLocalizedFamilyNames(face, familyNames);
+        using var enumerator = familyNames.Values.GetEnumerator();
+        if (!enumerator.MoveNext())
+        {
+            throw new NotSupportedException(AmbiguousFamilyName);
+        }
+
+        return enumerator.Current;
+    }
+
+    /// <summary>Checks that legacy and preferred names agree in every selected locale.</summary>
+    /// <param name="legacyNames">The localized legacy family names.</param>
+    /// <param name="familyNames">The localized preferred or fallback family names.</param>
+    private static void ValidateLocalizedFamilyNames(IDictionary<CultureInfo, string> legacyNames, IDictionary<CultureInfo, string> familyNames)
+    {
+        foreach (var pair in familyNames)
+        {
+            if (!legacyNames.TryGetValue(pair.Key, out var legacyName) || !string.Equals(pair.Value, legacyName, StringComparison.Ordinal))
+            {
+                throw new NotSupportedException(AmbiguousFamilyName);
+            }
+        }
+    }
+
+    /// <summary>Checks all raw family records against the localized names.</summary>
+    /// <param name="face">The initialized face.</param>
+    /// <param name="familyNames">The localized preferred or fallback family names.</param>
+    private static void ValidateRawLocalizedFamilyNames(GlyphTypeface face, IDictionary<CultureInfo, string> familyNames)
+    {
+        foreach (var record in face.ReadRawNames(NameCharacterBudget).Records)
+        {
+            if (record.NameId is LegacyFamilyNameId or PreferredFamilyNameId or WwsFamilyNameId)
+            {
+                ValidateLocalizedFamilyRecord(record, familyNames);
+            }
+        }
+    }
+
+    /// <summary>Rejects localized family records outside the verified Windows-name subset.</summary>
+    /// <param name="record">The raw name record.</param>
+    /// <param name="familyNames">The selected localized family names.</param>
+    private static void ValidateLocalizedFamilyRecord(in OpenTypeFontNames.NameRecord record, IDictionary<CultureInfo, string> familyNames)
+    {
+        if (IsSupportedLocalizedFamilyRecord(record, familyNames))
+        {
+            return;
+        }
+
+        throw new NotSupportedException(AmbiguousFamilyName);
+    }
+
+    /// <summary>Checks whether a localized record agrees with the selected names.</summary>
+    /// <param name="record">The raw name record.</param>
+    /// <param name="familyNames">The selected localized family names.</param>
+    /// <returns>Whether the record is supported and agrees with the selected name.</returns>
+    private static bool IsSupportedLocalizedFamilyRecord(in OpenTypeFontNames.NameRecord record, IDictionary<CultureInfo, string> familyNames)
+    {
+        const ushort windowsPlatform = 3;
+        const ushort unicodeBmpEncoding = 1;
+        const ushort unicodeFullEncoding = 10;
+        return record.NameId != WwsFamilyNameId && record.PlatformId == windowsPlatform
+            && record.EncodingId is unicodeBmpEncoding or unicodeFullEncoding
+            && record.HasValidLanguageReference && record.Text is not null
+            && OpenTypeWindowsLocaleNames.TryGetName(record.LanguageId, out var locale)
+            && familyNames.TryGetValue(CultureInfo.GetCultureInfo(locale), out var expected)
+            && string.Equals(record.Text, expected, StringComparison.Ordinal);
     }
 
     /// <summary>Rejects raw family records that cannot be proven to match the selected name.</summary>

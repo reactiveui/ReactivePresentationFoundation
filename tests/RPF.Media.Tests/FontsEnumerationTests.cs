@@ -12,6 +12,9 @@ public sealed class FontsEnumerationTests
     /// <summary>The controlled family name, including characters escaped by WPF.</summary>
     private const string FamilyName = "Example,#%";
 
+    /// <summary>The translated controlled family name.</summary>
+    private const string FrenchFamilyName = "Exemple";
+
     /// <summary>The controlled regular face name.</summary>
     private const string RegularFaceName = "Regular";
 
@@ -26,6 +29,9 @@ public sealed class FontsEnumerationTests
 
     /// <summary>The French language identifier in the OpenType name table.</summary>
     private const int FrenchLanguageId = 0x040c;
+
+    /// <summary>The German language identifier in the OpenType name table.</summary>
+    private const int GermanLanguageId = 0x0407;
 
     /// <summary>The Macintosh platform identifier in the OpenType name table.</summary>
     private const int MacintoshPlatformId = 1;
@@ -286,14 +292,53 @@ public sealed class FontsEnumerationTests
         }
     }
 
-    /// <summary>Fonts with multiple localized names remain outside the supported subset.</summary>
+    /// <summary>Matching localized legacy and preferred names use DirectWrite's first locale.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task RejectsAmbiguousFamilyNames()
+    public async Task EnumeratesDifferentLocalizedFamilyNames()
     {
         var bytes = ControlledTrueTypeFont.CreateFamilyNames(
             new(1, FamilyName),
-            new(1, "Exemple", FrenchLanguageId),
+            new(1, FrenchFamilyName, FrenchLanguageId),
+            new(PreferredFamilyNameId, FamilyName),
+            new(PreferredFamilyNameId, FrenchFamilyName, FrenchLanguageId),
+            new(LegacyFaceNameId, RegularFaceName));
+        var fixture = new GlyphTypefaceContractTests.FontFixture(bytes);
+        var families = Fonts.GetFontFamilies(fixture.Uri.AbsoluteUri);
+        using var enumerator = families.GetEnumerator();
+        await Assert.That(enumerator.MoveNext()).IsTrue();
+        var location = fixture.Uri.GetComponents(UriComponents.AbsoluteUri, UriFormat.SafeUnescaped);
+        await Assert.That(enumerator.Current.Source).IsEqualTo($"{location}#Example,,%23%25");
+        await Assert.That(Fonts.GetTypefaces(fixture.Uri.AbsoluteUri).Count).IsEqualTo(1);
+    }
+
+    /// <summary>The first locale in DirectWrite order need not be English.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task UsesFirstLocalizedFamilyInDirectWriteOrder()
+    {
+        var bytes = ControlledTrueTypeFont.CreateFamilyNames(
+            new(1, FamilyName),
+            new(1, "Beispiel", GermanLanguageId),
+            new(LegacyFaceNameId, RegularFaceName));
+        var fixture = new GlyphTypefaceContractTests.FontFixture(bytes);
+        var families = Fonts.GetFontFamilies(fixture.Uri.AbsoluteUri);
+        using var enumerator = families.GetEnumerator();
+        await Assert.That(enumerator.MoveNext()).IsTrue();
+        var location = fixture.Uri.GetComponents(UriComponents.AbsoluteUri, UriFormat.SafeUnescaped);
+        await Assert.That(enumerator.Current.Source).IsEqualTo($"{location}#Beispiel");
+    }
+
+    /// <summary>Localized weight-width-slope records remain outside the expanded name subset.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task RejectsLocalizedWwsFamilyNames()
+    {
+        var bytes = ControlledTrueTypeFont.CreateFamilyNames(
+            new(1, FamilyName),
+            new(1, FrenchFamilyName, FrenchLanguageId),
+            new(WwsFamilyNameId, FamilyName),
+            new(WwsFamilyNameId, FrenchFamilyName, FrenchLanguageId),
             new(LegacyFaceNameId, RegularFaceName));
         var fixture = new GlyphTypefaceContractTests.FontFixture(bytes);
         await Assert.That(() => Fonts.GetFontFamilies(fixture.Uri.AbsoluteUri)).ThrowsExactly<NotSupportedException>();

@@ -64,6 +64,7 @@ public sealed class FontsAotTests
             var frenchPath = Path.Combine(directory, "french.ttf");
             var frenchBytes = ControlledTrueTypeFont.CreateFamilyNames(
                 new(1, "Famille", FrenchLanguageId),
+                new(1, "Family"),
                 new(LegacyFaceNameId, "Normal", FrenchLanguageId));
             await File.WriteAllBytesAsync(frenchPath, frenchBytes);
             await Assert.That(Fonts.GetFontFamilies(new Uri(frenchPath).AbsoluteUri).Count).IsEqualTo(1);

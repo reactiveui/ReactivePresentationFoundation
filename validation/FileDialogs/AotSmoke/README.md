@@ -2,6 +2,10 @@
 
 This opt-in TUnit executable exercises `OpenFolderDialog.ShowDialog` with a real GTK 3 chooser on a Linux display. It requires Native AOT, selects an existing folder through GTK, vetoes the first `FolderOk`, and checks the accepted result and both callback observations. Use fresh separate XDG directories for each run, before GTK or GLib has initialized:
 
+To evaluate the existing registered-only paths together, add `-p:RPFRegisteredOnlySmoke=true` to the publish command below. This experimental configuration disables the listed RPF reflection and dynamic-code fallbacks and requires registered `TypeDescriptor` types; it does not change the default smoke configuration or establish that every required type is registered. The configuration test checks the selected runtime switches in a managed run as well as in a successful Native AOT run.
+
+A clean Fedora source archive of `f7b28251b`, with the combined switches added locally before publication, failed strict Native AOT analysis with 490 emitted IL error lines (295 IL3050 and 165 IL2111). A repeat with the opt-in project property and its configuration test overlaid, retaining managed build outputs, also failed with 490 IL error lines. No executable was produced. The archive used SDK 11.0.100-rc.3 and .NET 10.0.14; these results are not directly comparable with earlier runs that used other sources or switches.
+
 A clean Fedora source archive of `36852b7cd`, published with SDK 11.0.100-rc.3 and .NET 10.0.14 Native AOT,
 failed with 359 emitted trim and AOT analysis-error lines, including 279 `IL3050` and 30 `IL2111` lines. No executable
 was produced. This is a baseline for that exact revision and configuration, not evidence of full dialog AOT support.
