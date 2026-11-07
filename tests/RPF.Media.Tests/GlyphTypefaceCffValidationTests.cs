@@ -222,7 +222,7 @@ public sealed class GlyphTypefaceCffValidationTests
         await Assert.That(aboveLimit.LeftSideBearings[ControlGlyph]).IsEqualTo(ControlBearing);
     }
 
-    /// <summary>Repeated calls to shared subroutines use a separate per-glyph budget.</summary>
+    /// <summary>Repeated fractional calls to shared subroutines use a separate per-glyph budget.</summary>
     /// <param name="levels">The number of subroutines that each call the preceding one four times.</param>
     /// <param name="storage">Whether the leaf subroutine reads and writes transient storage.</param>
     /// <param name="exceedsBudget">Whether the expanded subroutine tokens exceed the budget.</param>
@@ -249,8 +249,10 @@ public sealed class GlyphTypefaceCffValidationTests
         subroutines[0] = storage ? [zero, escape, get, zero, escape, put, returnOperator] : [returnOperator];
         for (var level = 1; level < subroutines.Length; level++)
         {
-            var target = (byte)(firstSubroutine + level - 1);
-            subroutines[level] = [target, callGlobal, target, callGlobal, target, callGlobal, target, callGlobal, returnOperator];
+            const int bias = 107;
+            const double fraction = 0.5;
+            var target = CffFixed(level - 1 - bias + fraction);
+            subroutines[level] = [.. target, callGlobal, .. target, callGlobal, .. target, callGlobal, .. target, callGlobal, returnOperator];
         }
 
         var face = GlyphTypefaceCffContractTests.CreateFace(CreateCff(

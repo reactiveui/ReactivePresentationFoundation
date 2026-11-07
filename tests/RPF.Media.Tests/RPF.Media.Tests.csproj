@@ -10,6 +10,7 @@
     <Compile Include="../../validation/GlyphTypefaceOracle/GlyphTypefaceCffCollectionContractTests.cs" Link="GlyphTypefaceCffCollectionContractTests.cs" />
     <Compile Include="../../validation/GlyphTypefaceOracle/GlyphTypefaceCffMalformedContractTests.cs" Link="GlyphTypefaceCffMalformedContractTests.cs" />
     <Compile Include="../../validation/GlyphTypefaceOracle/GlyphTypefaceCffMaskContractTests.cs" Link="GlyphTypefaceCffMaskContractTests.cs" />
+    <Compile Include="../../validation/GlyphTypefaceOracle/GlyphTypefaceCffSubroutineContractTests.cs" Link="GlyphTypefaceCffSubroutineContractTests.cs" />
     <Compile Include="../../validation/GlyphTypefaceOracle/GlyphTypefaceCffTerminationContractTests.cs" Link="GlyphTypefaceCffTerminationContractTests.cs" />
     <Compile Include="../../validation/GlyphTypefaceOracle/GlyphTypefaceCffPaintContractTests.cs" Link="GlyphTypefaceCffPaintContractTests.cs" />
     <Compile Include="../../validation/GlyphTypefaceOracle/GlyphTypefaceCollectionContractTests.cs" Link="GlyphTypefaceCollectionContractTests.cs" />

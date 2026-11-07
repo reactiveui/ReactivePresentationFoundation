@@ -897,8 +897,8 @@ internal sealed partial class OpenTypeCffFont
                 < secondBiasLimit => secondBias,
                 _ => thirdBias,
             };
-            var target = operand + bias;
-            RequireGlyphData(target >= 0 && target < subroutines.Count && double.IsInteger(target), "Invalid CFF subroutine index.");
+            var target = Math.Floor(operand) + bias;
+            RequireGlyphData(target >= 0 && target < subroutines.Count, "Invalid CFF subroutine index.");
             return Execute(subroutines.Get(font._data.Span, (int)target), depth + 1);
         }
 
