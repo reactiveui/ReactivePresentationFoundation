@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
+using System.Reflection;
 using System.Windows;
 using RPF;
 
@@ -108,6 +109,69 @@ public sealed class RegisteredLazyDescriptorTests
             .Throws<ArgumentNullException>();
     }
 
+    /// <summary>A missing CLR-wrapper registration leaves dependency-property classification retryable.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task DirectClassificationRetriesAfterPropertyRegistration()
+    {
+        RuntimeTypeRegistry.RegisterInitializer(typeof(LateRegisteredOwner));
+        RuntimeTypeRegistry.RegisterInitializer(typeof(DependencyObject));
+        RuntimeTypeRegistry.RegisterInitializer(typeof(System.Windows.Threading.DispatcherObject));
+        _ = LateRegisteredOwner.ValueProperty;
+
+        var missing = Capture(static () => DependencyPropertyDescriptor.FromProperty(LateRegisteredOwner.ValueProperty, typeof(LateRegisteredOwner)));
+        RuntimeTypeRegistry.RegisterPropertyLookup(typeof(LateRegisteredOwner));
+        var descriptor = DependencyPropertyDescriptor.FromProperty(LateRegisteredOwner.ValueProperty, typeof(LateRegisteredOwner));
+
+        await Assert.That(missing).IsTypeOf<RuntimeTypeRegistrationException>();
+        await Assert.That(descriptor).IsNotNull();
+        await Assert.That(descriptor!.DependencyProperty).IsSameReferenceAs(LateRegisteredOwner.ValueProperty);
+        await Assert.That(descriptor.IsAttached).IsFalse();
+    }
+
+    /// <summary>Foreign owner classification distinguishes missing metadata from an absent wrapper.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ForeignClassificationRetriesAfterOwnerRegistration()
+    {
+        RuntimeTypeRegistry.RegisterInitializer(typeof(ForeignTarget));
+        RuntimeTypeRegistry.RegisterInitializer(typeof(DependencyObject));
+        RuntimeTypeRegistry.RegisterInitializer(typeof(System.Windows.Threading.DispatcherObject));
+        _ = ForeignOwner.ValueProperty;
+        _ = HiddenForeignOwner.ValueProperty;
+
+        var missing = Capture(static () => DependencyPropertyDescriptor.FromProperty(ForeignOwner.ValueProperty, typeof(ForeignTarget)));
+        RuntimeTypeRegistry.RegisterPropertyLookup(typeof(ForeignOwner));
+        RuntimeTypeRegistry.RegisterPropertyLookup(typeof(HiddenForeignOwner));
+        var exposed = DependencyPropertyDescriptor.FromProperty(ForeignOwner.ValueProperty, typeof(ForeignTarget));
+        var hidden = DependencyPropertyDescriptor.FromProperty(HiddenForeignOwner.ValueProperty, typeof(ForeignTarget));
+
+        await Assert.That(missing).IsTypeOf<RuntimeTypeRegistrationException>();
+        await Assert.That(exposed).IsNotNull();
+        await Assert.That(exposed!.IsAttached).IsTrue();
+        await Assert.That(hidden).IsNull();
+    }
+
+    /// <summary>Equal custom Type objects require their own registration and retain their lookup behavior.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ExactPropertyLookupRetainsCustomTypeIdentity()
+    {
+        RuntimeTypeRegistry.RegisterPropertyLookup(typeof(CustomProjectionTarget));
+        var projected = new HidingType(typeof(CustomProjectionTarget));
+        var lookup = typeof(RuntimeTypeRegistry).GetMethod("GetPublicPropertyOfType", BindingFlags.Static | BindingFlags.NonPublic)!;
+        var missing = Capture(() => lookup.Invoke(null, [projected, nameof(CustomProjectionTarget.Value), typeof(int)]));
+        RuntimeTypeRegistry.RegisterPropertyLookup(projected);
+        var hidden = lookup.Invoke(null, [projected, nameof(CustomProjectionTarget.Value), typeof(int)]);
+        var ordinary = lookup.Invoke(null, [typeof(CustomProjectionTarget), nameof(CustomProjectionTarget.Value), typeof(int)]);
+
+        await Assert.That(projected.Equals(typeof(CustomProjectionTarget))).IsTrue();
+        await Assert.That((missing as TargetInvocationException)?.InnerException).IsTypeOf<RuntimeTypeRegistrationException>();
+        await Assert.That(hidden).IsNull();
+        await Assert.That(ordinary).IsNotNull();
+        await Assert.That(projected.Calls).IsEqualTo(1);
+    }
+
     /// <summary>Captures a failing registered lookup.</summary>
     /// <param name="action">The operation.</param>
     /// <returns>The exception, if any.</returns>
@@ -146,6 +210,51 @@ public sealed class RegisteredLazyDescriptorTests
         }
     }
 
+    /// <summary>A direct owner registered after its first classification attempt.</summary>
+    public sealed class LateRegisteredOwner : DependencyObject
+    {
+        /// <summary>The dependency-property identity.</summary>
+        public static readonly DependencyProperty ValueProperty = DependencyProperty.Register(nameof(Value), typeof(int), typeof(LateRegisteredOwner));
+
+        /// <summary>Gets or sets the property.</summary>
+        public int Value
+        {
+            get => (int)GetValue(ValueProperty);
+            set => SetValue(ValueProperty, value);
+        }
+    }
+
+    /// <summary>A target unrelated to the foreign registrations.</summary>
+    public sealed class ForeignTarget : DependencyObject;
+
+    /// <summary>An owner whose public wrapper exposes a foreign registration.</summary>
+    public sealed class ForeignOwner : DependencyObject
+    {
+        /// <summary>The dependency-property identity.</summary>
+        public static readonly DependencyProperty ValueProperty = DependencyProperty.Register(nameof(Value), typeof(int), typeof(ForeignOwner));
+
+        /// <summary>Gets or sets the property.</summary>
+        public int Value
+        {
+            get => (int)GetValue(ValueProperty);
+            set => SetValue(ValueProperty, value);
+        }
+    }
+
+    /// <summary>An owner without a public wrapper or attached getter.</summary>
+    public sealed class HiddenForeignOwner : DependencyObject
+    {
+        /// <summary>The dependency-property identity.</summary>
+        public static readonly DependencyProperty ValueProperty = DependencyProperty.Register("Value", typeof(int), typeof(HiddenForeignOwner));
+    }
+
+    /// <summary>A runtime type with public property metadata.</summary>
+    public sealed class CustomProjectionTarget
+    {
+        /// <summary>Gets the property.</summary>
+        public int Value => 0;
+    }
+
     /// <summary>An independently registered owner whose property is hidden by its provider.</summary>
     public sealed class HiddenOwner : DependencyObject
     {
@@ -172,6 +281,21 @@ public sealed class RegisteredLazyDescriptorTests
                 Writes++;
                 SetValue(ValueProperty, value);
             }
+        }
+    }
+
+    /// <summary>A custom type that hides a property despite comparing equal to its runtime type.</summary>
+    /// <param name="underlying">The wrapped runtime type.</param>
+    private sealed class HidingType(Type underlying) : TypeDelegator(underlying)
+    {
+        /// <summary>Gets the number of exact property lookups.</summary>
+        internal int Calls { get; private set; }
+
+        /// <inheritdoc/>
+        protected override PropertyInfo? GetPropertyImpl(string name, BindingFlags bindingAttr, Binder? binder, Type? returnType, Type[]? types, ParameterModifier[]? modifiers)
+        {
+            Calls++;
+            return null;
         }
     }
 

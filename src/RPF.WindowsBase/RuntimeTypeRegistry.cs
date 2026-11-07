@@ -26,6 +26,9 @@ public static partial class RuntimeTypeRegistry
     /// <summary>Retains public CLR property and field metadata for registered binding types.</summary>
     private static readonly ConcurrentDictionary<Type, PropertyLookupType> PropertyLookupTypes = new();
 
+    /// <summary>Retains exact type-object registrations for provider-sensitive wrapper lookup.</summary>
+    private static readonly ConditionalWeakTable<Type, PropertyLookupType> ExactPropertyLookupTypes = new();
+
     /// <summary>Retains optional custom-type readers by object identity without extending their lifetime.</summary>
     private static readonly ConditionalWeakTable<Type, CustomTypeProperties> CustomTypeReaders = new();
 
@@ -231,7 +234,9 @@ public static partial class RuntimeTypeRegistry
     {
         ArgumentNullException.ThrowIfNull(type);
         XamlStaticMemberRegistry.Register(type);
-        _ = PropertyLookupTypes.TryAdd(type, new(type));
+        var registration = new PropertyLookupType(type);
+        _ = PropertyLookupTypes.TryAdd(type, registration);
+        _ = ExactPropertyLookupTypes.TryAdd(type, registration);
         RegisterTypeName(type);
     }
 
@@ -305,6 +310,16 @@ public static partial class RuntimeTypeRegistry
         return parsingType is not null;
     }
 
+    /// <summary>Finds a public CLR property with the exact requested property type.</summary>
+    /// <param name="type">The exact runtime type.</param>
+    /// <param name="name">The case-sensitive property name.</param>
+    /// <param name="propertyType">The required property type.</param>
+    /// <returns>The matching property, or null if it is absent.</returns>
+    internal static PropertyInfo? GetPublicPropertyOfType(Type type, string name, Type propertyType) =>
+        ReflectionFallbackEnabled
+            ? GetPublicPropertyWithReflection(type, name, propertyType)
+            : GetExactPropertyLookupType(type).Type.GetProperty(name, propertyType);
+
     /// <summary>Looks up a public static field, including fields inherited from base types.</summary>
     /// <param name="type">The exact runtime type.</param>
     /// <param name="name">The case-sensitive field name.</param>
@@ -356,6 +371,14 @@ public static partial class RuntimeTypeRegistry
     /// <returns>The property, or null.</returns>
     [RequiresUnreferencedCode("CLR property lookup requires preserved public properties.")]
     private static PropertyInfo? GetPublicPropertyWithReflection(Type type, string name) => type.GetProperty(name);
+
+    /// <summary>Performs legacy CLR property lookup with the specified property type.</summary>
+    /// <param name="type">The runtime type.</param>
+    /// <param name="name">The property name.</param>
+    /// <param name="propertyType">The required property type.</param>
+    /// <returns>The matching property, or null if absent.</returns>
+    [RequiresUnreferencedCode("CLR property lookup requires preserved public properties.")]
+    private static PropertyInfo? GetPublicPropertyWithReflection(Type type, string name, Type propertyType) => type.GetProperty(name, propertyType);
 
     /// <summary>Performs legacy CLR field discovery when reflection fallback is enabled.</summary>
     /// <param name="type">The runtime type.</param>
@@ -412,6 +435,14 @@ public static partial class RuntimeTypeRegistry
         PropertyLookupTypes.TryGetValue(type, out var registration)
             ? registration
             : throw new RuntimeTypeRegistrationException($"Type '{type}' needs RPF.RuntimeTypeRegistry.RegisterPropertyLookup(typeof(T)) before Native AOT CLR property lookup.");
+
+    /// <summary>Gets metadata for the exact type object used for CLR-wrapper lookup.</summary>
+    /// <param name="type">The exact runtime or custom type object.</param>
+    /// <returns>The registered metadata.</returns>
+    private static PropertyLookupType GetExactPropertyLookupType(Type type) =>
+        ExactPropertyLookupTypes.TryGetValue(type, out var registration)
+            ? registration
+            : throw new RuntimeTypeRegistrationException($"Type '{type}' needs RPF.RuntimeTypeRegistry.RegisterPropertyLookup(type) for this exact type before Native AOT CLR property lookup.");
 
     /// <summary>Creates an actionable error for a missing conversion registration.</summary>
     /// <param name="type">The missing type.</param>

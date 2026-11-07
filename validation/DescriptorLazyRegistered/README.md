@@ -2,7 +2,8 @@
 
 This TUnit fixture runs with `RPF.ReflectionFallbackEnabled` disabled. It checks that a lazy direct descriptor
 uses registered-type property enumeration, forwards the provider's descriptor, and uses an explicit fallback when
-the provider hides the property. Run it on a supported .NET host with:
+the provider hides the property. It also checks retrying direct and foreign property classification after missing
+CLR-wrapper metadata is registered, including a known-absent wrapper and custom `Type` identity. Run it on a supported .NET host with:
 
 ```sh
 dotnet test validation/DescriptorLazyRegistered/DescriptorLazyRegistered.csproj -c Release
@@ -19,6 +20,11 @@ The factory must return a descriptor for that exact component type and property 
 concurrently, or during application callbacks; replacing the factory affects wrappers that have not yet resolved.
 Existing resolved wrappers retain their descriptors. The ordinary WPF-compatible path uses
 `TypeDescriptor.CreateProperty` instead.
+
+With reflection fallback disabled, CLR-wrapper classification also requires
+`RuntimeTypeRegistry.RegisterPropertyLookup(type)` for the exact target or owner `Type` being inspected. A missing
+registration throws and can be supplied before retrying; a registered type with no matching wrapper is treated as
+having no wrapper. Remaining attached getter and browsability discovery is not covered by this registration alone.
 
 The managed fixture can also enable .NET's separate strict component-model switch at process startup:
 

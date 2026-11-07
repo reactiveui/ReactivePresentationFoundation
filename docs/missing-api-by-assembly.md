@@ -314,6 +314,13 @@ the full descriptor pipeline remain incomplete under Native AOT. With .NET's sep
 registration and a forwarding parent provider on Windows and Linux. Custom parents must forward registration; registered
 extended descriptors and full strict-mode Native AOT behavior remain incomplete or unverified.
 
+Registered-only dependency-property descriptor classification now uses explicit CLR-wrapper property metadata for
+the exact target or owner `Type`. Missing metadata throws and can be registered with
+`RuntimeTypeRegistry.RegisterPropertyLookup(type)` before retrying, while a registered missing wrapper is treated as
+absent. The normal reflection-enabled path retains WPF's property lookup overload. Focused Windows and Linux managed
+tests cover direct and foreign classification, retries and custom `Type` identity; a Linux Native AOT fixture tests
+the lookup helper alone. Attached getter and browsability discovery and the complete descriptor pipeline remain incomplete.
+
 Dependency-property registration accepts nonempty whitespace names and validates the name, owner type and property type in WPF's order. WPF 10.0.13 and RPF tests cover all four registration families, including null and empty names and simultaneous null type arguments.
 
 An experimental generated registry for value-type defaults could not safely replace the existing constructor annotations: a consumer module initializer can register a property before the generated initializer runs, and indirect `Type` values can be validly supplied without appearing as direct `typeof` arguments. RPF retains the annotated `Activator.CreateInstance(Type)` path for those cases; strict Native AOT diagnostics rooted through the registration API remain unresolved.

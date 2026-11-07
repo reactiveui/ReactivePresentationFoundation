@@ -410,7 +410,7 @@ public sealed class DependencyPropertyDescriptor : PropertyDescriptor
     /// <returns>Whether its matching public CLR wrapper is direct on this type.</returns>
     internal static bool IsDirectProperty(DependencyProperty property, Type objectType) =>
         DependencyProperty.FromName(property.Name, objectType) == property &&
-        objectType.GetProperty(property.Name, property.PropertyType) is not null;
+        RPF.RuntimeTypeRegistry.GetPublicPropertyOfType(objectType, property.Name, property.PropertyType) is not null;
 
     /// <summary>Reads the attached getter selected by the component-model signature rules.</summary>
     /// <param name="property">The registration.</param>
@@ -421,7 +421,7 @@ public sealed class DependencyPropertyDescriptor : PropertyDescriptor
     /// <param name="property">The registration.</param>
     /// <returns>Whether its owner exposes a matching CLR property.</returns>
     internal static bool HasPublicOwnerProperty(DependencyProperty property) =>
-        property.OwnerType.GetProperty(property.Name, property.PropertyType) is not null;
+        RPF.RuntimeTypeRegistry.GetPublicPropertyOfType(property.OwnerType, property.Name, property.PropertyType) is not null;
 
     /// <summary>Creates the identity cache and subscribes to type-description refreshes.</summary>
     /// <returns>The shared descriptor identity cache.</returns>
