@@ -3,7 +3,6 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Buffers.Binary;
-using System.Collections.ObjectModel;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 
@@ -41,8 +40,47 @@ public static class Fonts
     /// <param name="location">An optional absolute or relative location.</param>
     /// <returns>The families found at the location.</returns>
     /// <exception cref="NotSupportedException">The font location or its naming data is not yet supported.</exception>
-    [SuppressMessage("Performance", "PSH1409", Justification = "WPF provides a specific message when both the base URI and an absolute location are absent.")]
     public static ICollection<FontFamily> GetFontFamilies(Uri baseUri, string location)
+    {
+        var (family, _) = ReadStandaloneLocation(baseUri, location);
+        return Array.AsReadOnly<FontFamily>([family]);
+    }
+
+    /// <summary>Enumerates typefaces at an absolute location.</summary>
+    /// <param name="location">An absolute font location.</param>
+    /// <returns>The typefaces found at the location.</returns>
+    public static ICollection<Typeface> GetTypefaces(string location)
+    {
+        ArgumentNullException.ThrowIfNull(location);
+        return GetTypefaces(null, location);
+    }
+
+    /// <summary>Enumerates typefaces relative to a base URI.</summary>
+    /// <param name="baseUri">The base URI.</param>
+    /// <returns>The typefaces found at the location.</returns>
+    public static ICollection<Typeface> GetTypefaces(Uri baseUri)
+    {
+        ArgumentNullException.ThrowIfNull(baseUri);
+        return GetTypefaces(baseUri, null);
+    }
+
+    /// <summary>Enumerates typefaces relative to an optional base URI.</summary>
+    /// <param name="baseUri">An optional absolute base URI.</param>
+    /// <param name="location">An optional absolute or relative location.</param>
+    /// <returns>The typefaces found at the location.</returns>
+    /// <exception cref="NotSupportedException">The font location or its naming data is not yet supported.</exception>
+    public static ICollection<Typeface> GetTypefaces(Uri baseUri, string location)
+    {
+        var (family, face) = ReadStandaloneLocation(baseUri, location);
+        return new StandaloneTypefaceCollection(family, face);
+    }
+
+    /// <summary>Resolves and reads a supported standalone font location.</summary>
+    /// <param name="baseUri">An optional absolute base URI.</param>
+    /// <param name="location">An optional absolute or relative location.</param>
+    /// <returns>The family and face.</returns>
+    [SuppressMessage("Performance", "PSH1409", Justification = "WPF provides a specific message when both the base URI and an absolute location are absent.")]
+    private static (FontFamily Family, GlyphTypeface Face) ReadStandaloneLocation(Uri baseUri, string location)
     {
         if (baseUri?.IsAbsoluteUri == false)
         {
@@ -86,8 +124,8 @@ public static class Fonts
     /// <param name="fontLocation">The resolved location.</param>
     /// <param name="baseUri">The font family's base URI.</param>
     /// <param name="location">The location part of the family reference.</param>
-    /// <returns>A read-only family collection.</returns>
-    private static ReadOnlyCollection<FontFamily> ReadStandaloneFamily(Uri fontLocation, Uri baseUri, string location)
+    /// <returns>The family and face.</returns>
+    private static (FontFamily Family, GlyphTypeface Face) ReadStandaloneFamily(Uri fontLocation, Uri baseUri, string location)
     {
         if (!fontLocation.IsFile || fontLocation.Fragment.Length != 0 || fontLocation.Query.Length != 0
             || !string.Equals(Path.GetExtension(fontLocation.LocalPath), ".ttf", StringComparison.OrdinalIgnoreCase)
@@ -108,7 +146,7 @@ public static class Fonts
         var familyName = GetUnambiguousFamilyName(face);
         var escapedName = familyName.Replace("%", "%25", StringComparison.Ordinal).Replace("#", "%23", StringComparison.Ordinal);
         var source = $"{location}#{escapedName}".Replace(",", ",,", StringComparison.Ordinal);
-        return Array.AsReadOnly<FontFamily>([new(baseUri, source)]);
+        return (new(baseUri, source), face);
     }
 
     /// <summary>Reads the supported unambiguous English family name.</summary>

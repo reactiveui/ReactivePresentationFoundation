@@ -62,6 +62,51 @@ public sealed class FontsEnumerationTests
         await Assert.That(static () => Fonts.GetFontFamilies(null, "relative.ttf")).ThrowsExactly<ArgumentNullException>();
         await Assert.That(static () => Fonts.GetFontFamilies(null, "https://example.test/font.ttf")).ThrowsExactly<ArgumentException>();
         await Assert.That(static () => Fonts.GetFontFamilies(new("relative", UriKind.Relative), "file:///font.ttf")).ThrowsExactly<ArgumentException>();
+        await Assert.That(static () => Fonts.GetTypefaces((string)null!)).ThrowsExactly<ArgumentNullException>();
+        await Assert.That(static () => Fonts.GetTypefaces((Uri)null!)).ThrowsExactly<ArgumentNullException>();
+        await Assert.That(static () => Fonts.GetTypefaces(null, "relative.ttf")).ThrowsExactly<ArgumentNullException>();
+    }
+
+    /// <summary>A standalone font exposes one read-only typeface with its physical traits.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task EnumeratesStandaloneTypeface()
+    {
+        var fixture = CreateFixture();
+        var physicalFace = new GlyphTypeface(fixture.Uri);
+        var typefaces = Fonts.GetTypefaces(fixture.Uri.AbsoluteUri);
+        await Assert.That(typefaces.Count).IsEqualTo(1);
+        await Assert.That(typefaces.IsReadOnly).IsTrue();
+        using var enumerator = typefaces.GetEnumerator();
+        await Assert.That(enumerator.MoveNext()).IsTrue();
+        var typeface = enumerator.Current;
+        await Assert.That(typeface.Style).IsEqualTo(physicalFace.Style);
+        await Assert.That(typeface.Weight).IsEqualTo(physicalFace.Weight);
+        await Assert.That(typeface.Stretch).IsEqualTo(physicalFace.Stretch);
+        await Assert.That(typefaces.Contains(typeface)).IsTrue();
+        await Assert.That(typefaces.Contains(null!)).IsFalse();
+        Typeface[] destination = [null!];
+        typefaces.CopyTo(destination, 0);
+        await Assert.That(destination[0].Equals(typeface)).IsTrue();
+        await Assert.That(() => typefaces.CopyTo([], 0)).ThrowsExactly<ArgumentOutOfRangeException>();
+        await Assert.That(() => typefaces.CopyTo(null!, 0)).ThrowsExactly<ArgumentNullException>();
+        await Assert.That(() => typefaces.CopyTo(destination, -1)).ThrowsExactly<ArgumentOutOfRangeException>();
+        await Assert.That(() => typefaces.Add(typeface)).ThrowsExactly<NotSupportedException>();
+    }
+
+    /// <summary>Typeface enumeration keeps the caller's base URI and location reference.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task EnumeratesTypefaceRelativeToBaseUri()
+    {
+        var fixture = CreateFixture();
+        var baseUri = new Uri(fixture.Uri, "document.xaml");
+        var typefaces = Fonts.GetTypefaces(baseUri, "fixture.ttf");
+        using var enumerator = typefaces.GetEnumerator();
+        await Assert.That(enumerator.MoveNext()).IsTrue();
+        var family = enumerator.Current.FontFamily;
+        await Assert.That(family.BaseUri).IsSameReferenceAs(baseUri);
+        await Assert.That(family.Source).IsEqualTo("./fixture.ttf#Example,,%23%25");
     }
 
     /// <summary>Collection data is not silently treated as a single standalone face.</summary>
