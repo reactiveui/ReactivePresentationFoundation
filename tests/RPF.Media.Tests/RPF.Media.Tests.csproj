@@ -8,6 +8,7 @@
     <Compile Include="../../validation/GlyphTypefaceOracle/GlyphTypefaceEmbeddingContractTests.cs" Link="GlyphTypefaceEmbeddingContractTests.cs" />
     <Compile Include="../../validation/GlyphTypefaceOracle/GlyphTypefaceRightBearingContractTests.cs" Link="GlyphTypefaceRightBearingContractTests.cs" />
     <Compile Include="../../validation/GlyphTypefaceOracle/GlyphTypefaceDecorationContractTests.cs" Link="GlyphTypefaceDecorationContractTests.cs" />
+    <Compile Include="../../validation/GlyphTypefaceOracle/GlyphTypefaceLineMetricContractTests.cs" Link="GlyphTypefaceLineMetricContractTests.cs" />
     <Compile Include="../../validation/TextRunCacheOracle/TextRunCacheContractTests.cs" Link="TextRunCacheContractTests.cs" />
     <Compile Include="../../validation/OpenTypeGeometryOracle/Fixtures/ControlledTrueTypeFont*.cs" Link="%(Filename)%(Extension)" />
     <Compile Include="../../validation/OpenTypeGeometryOracle/Genuine/FixtureFileLifetime.cs" Link="FixtureFileLifetime.cs" />

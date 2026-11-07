@@ -17,6 +17,9 @@ internal sealed class OpenTypeFontData
     /// <summary>The lazily interpreted decoration metrics.</summary>
     private readonly Lazy<OpenTypeFontDecorationMetrics> _decorationMetrics;
 
+    /// <summary>The lazily interpreted horizontal line metrics.</summary>
+    private readonly Lazy<OpenTypeFontLineMetrics> _lineMetrics;
+
     /// <summary>Initializes a new instance of the <see cref="OpenTypeFontData"/> class.</summary>
     /// <param name="sourceUri">The resolved resource identity.</param>
     /// <param name="bytes">The exclusively owned decoded SFNT bytes.</param>
@@ -28,6 +31,7 @@ internal sealed class OpenTypeFontData
         Metrics = metrics;
         _glyphBounds = new(CreateGlyphBounds);
         _decorationMetrics = new(CreateDecorationMetrics);
+        _lineMetrics = new(CreateLineMetrics);
     }
 
     /// <summary>Gets the resolved resource identity.</summary>
@@ -38,6 +42,9 @@ internal sealed class OpenTypeFontData
 
     /// <summary>Gets the decoration metrics derived from the retained font snapshot.</summary>
     internal OpenTypeFontDecorationMetrics DecorationMetrics => _decorationMetrics.Value;
+
+    /// <summary>Gets the line metrics derived from the retained font snapshot.</summary>
+    internal OpenTypeFontLineMetrics LineMetrics => _lineMetrics.Value;
 
     /// <summary>Creates an independent read-only stream without exposing the owned buffer.</summary>
     /// <returns>A new stream positioned at the beginning of the decoded SFNT bytes.</returns>
@@ -96,4 +103,8 @@ internal sealed class OpenTypeFontData
     /// <summary>Interprets decoration metrics only when a caller requests them.</summary>
     /// <returns>The effective font-table values in design units.</returns>
     private OpenTypeFontDecorationMetrics CreateDecorationMetrics() => OpenTypeFontDecorationMetrics.Parse(_bytes, Metrics.UnitsPerEm);
+
+    /// <summary>Interprets horizontal line metrics only when a caller requests them.</summary>
+    /// <returns>The effective line metrics in design units.</returns>
+    private OpenTypeFontLineMetrics CreateLineMetrics() => OpenTypeFontLineMetrics.Parse(_bytes);
 }
