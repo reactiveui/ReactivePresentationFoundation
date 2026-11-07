@@ -15,6 +15,9 @@ namespace System.Windows.Media;
 /// </remarks>
 internal sealed partial class OpenTypeFontNames
 {
+    /// <summary>Macintosh Roman characters encoded at bytes 0x80 through 0x9f.</summary>
+    private const string MacRomanAccents = "ÄÅÇÉÑÖÜáàâäãåçéèêëíìîïñóòôöõúùûü";
+
     /// <summary>Strict big-endian UTF-16 decoding, independent of installed code pages.</summary>
     private static readonly UnicodeEncoding Utf16 = new(bigEndian: true, byteOrderMark: false, throwOnInvalidBytes: true);
 
@@ -42,10 +45,11 @@ internal sealed partial class OpenTypeFontNames
     /// <param name="data">The complete standalone SFNT font.</param>
     /// <param name="maximumDecodedCharacters">The positive maximum total UTF-16 code units decoded, including language tags and repeated records.</param>
     /// <param name="directoryOffset">The selected SFNT directory offset in the font bytes.</param>
+    /// <param name="decodeMacRoman">Whether to decode the supported subset of Macintosh Roman names.</param>
     /// <returns>The immutable naming snapshot; absence is distinguished from an empty table.</returns>
     /// <exception cref="InvalidDataException">Consumed data is malformed or the decoded-text budget is exceeded.</exception>
     /// <exception cref="NotSupportedException">The container or name format is unsupported.</exception>
-    internal static OpenTypeFontNames Parse(ReadOnlySpan<byte> data, int maximumDecodedCharacters, int directoryOffset = 0)
+    internal static OpenTypeFontNames Parse(ReadOnlySpan<byte> data, int maximumDecodedCharacters, int directoryOffset = 0, bool decodeMacRoman = false)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maximumDecodedCharacters);
         var tables = OpenTypeFontMetrics.ReadDirectory(data, directoryOffset);
@@ -68,7 +72,7 @@ internal sealed partial class OpenTypeFontNames
         var storage = U16(table, StorageOffset);
         var remaining = maximumDecodedCharacters;
         var tags = ReadLanguageTags(table, format, recordsEnd, storage, ref remaining);
-        var records = ReadRecords(table, format, count, storage, tags, ref remaining);
+        var records = ReadRecords(table, format, count, storage, tags, decodeMacRoman, ref remaining);
         return new(format, records, tags);
     }
 
@@ -108,9 +112,10 @@ internal sealed partial class OpenTypeFontNames
     /// <param name="count">The naming record count.</param>
     /// <param name="storage">The start of string storage.</param>
     /// <param name="tags">The validated language tags.</param>
+    /// <param name="decodeMacRoman">Whether to decode supported Macintosh Roman records.</param>
     /// <param name="remaining">The remaining decoded-text budget.</param>
     /// <returns>The naming records in source order.</returns>
-    private static NameRecord[] ReadRecords(ReadOnlySpan<byte> table, ushort format, int count, int storage, string[] tags, ref int remaining)
+    private static NameRecord[] ReadRecords(ReadOnlySpan<byte> table, ushort format, int count, int storage, string[] tags, bool decodeMacRoman, ref int remaining)
     {
         var records = new NameRecord[count];
         for (var i = 0; i < records.Length; i++)
@@ -121,7 +126,7 @@ internal sealed partial class OpenTypeFontNames
             var language = U16(table, record + LanguageOffset);
             var bytes = ReadStringData(table, storage, record + StringLengthOffset, record + StringOffsetOffset);
             var reference = GetLanguageTag(format, language, tags);
-            var text = reference.IsValid && IsUnicodeEncoding(platform, encoding) ? Decode(bytes, ref remaining) : null;
+            var text = reference.IsValid ? DecodeRecord(bytes, platform, encoding, decodeMacRoman, ref remaining) : null;
             records[i] = new(
                 platform,
                 encoding,
@@ -135,6 +140,45 @@ internal sealed partial class OpenTypeFontNames
         }
 
         return records;
+    }
+
+    /// <summary>Decodes supported Unicode and Macintosh Roman records.</summary>
+    /// <param name="bytes">The raw record bytes.</param>
+    /// <param name="platform">The platform identifier.</param>
+    /// <param name="encoding">The platform encoding identifier.</param>
+    /// <param name="decodeMacRoman">Whether to decode supported Macintosh Roman records.</param>
+    /// <param name="remaining">The remaining decoded-text budget.</param>
+    /// <returns>The decoded value, or null if unsupported.</returns>
+    private static string? DecodeRecord(ReadOnlySpan<byte> bytes, ushort platform, ushort encoding, bool decodeMacRoman, ref int remaining)
+    {
+        if (IsUnicodeEncoding(platform, encoding))
+        {
+            return Decode(bytes, ref remaining);
+        }
+
+        if (!decodeMacRoman || platform != 1 || encoding != 0)
+        {
+            return null;
+        }
+
+        foreach (var value in bytes)
+        {
+            if (value >= 0xa0)
+            {
+                return null;
+            }
+        }
+
+        Require(bytes.Length <= remaining);
+        remaining -= bytes.Length;
+        var characters = new char[bytes.Length];
+        for (var i = 0; i < bytes.Length; i++)
+        {
+            var value = bytes[i];
+            characters[i] = value < 0x80 ? (char)value : MacRomanAccents[value - 0x80];
+        }
+
+        return new(characters);
     }
 
     /// <summary>Resolves only format-1 tag references, leaving platform-specific language IDs raw.</summary>

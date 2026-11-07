@@ -250,9 +250,7 @@ public partial class XamlObjectWriter
         private object ResolveDependencyProperty(object reflectedMember, XamlMember member)
         {
             var ownerType = member.IsAttachable ? member.DeclaringType?.UnderlyingType : ReadServiceTarget()?.Instance?.GetType();
-            var field = ownerType?.GetField(
-                $"{member.Name}Property",
-                BindingFlags.Public | BindingFlags.Static | BindingFlags.FlattenHierarchy);
+            var field = ownerType is null ? null : RPF.XamlDependencyPropertyFieldRegistry.GetField(ownerType, $"{member.Name}Property");
             return string.Equals(field?.FieldType.FullName, DependencyPropertyTypeName, StringComparison.Ordinal)
                 ? field.GetValue(null) ?? reflectedMember
                 : reflectedMember;
