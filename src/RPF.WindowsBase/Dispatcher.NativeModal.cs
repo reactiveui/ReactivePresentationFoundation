@@ -8,12 +8,13 @@ public sealed partial class Dispatcher
 {
     /// <summary>Explicitly permits nested processing for one bounded native modal loop iteration.</summary>
     /// <param name="maxOperations">The positive maximum number of operations to dequeue.</param>
-    internal void PumpNativeModalSlice(int maxOperations)
+    /// <param name="stopToken">Stops the slice before another operation is dequeued.</param>
+    internal void PumpNativeModalSlice(int maxOperations, CancellationToken stopToken = default)
     {
         VerifyAccess();
         VerifyProcessingEnabled();
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maxOperations);
-        if (HasShutdownStarted)
+        if (HasShutdownStarted || stopToken.IsCancellationRequested)
         {
             return;
         }
@@ -23,7 +24,7 @@ public sealed partial class Dispatcher
         try
         {
             PromoteDueOperations();
-            for (var index = 0; index < maxOperations && !HasShutdownStarted; index++)
+            for (var index = 0; index < maxOperations && !HasShutdownStarted && !stopToken.IsCancellationRequested; index++)
             {
                 if (!TryDequeueOperation(out var operation))
                 {

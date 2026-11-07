@@ -390,10 +390,18 @@ Cocoa's supplemental root tree filters Darwin `UF_HIDDEN` and Finder `kIsInvisib
 
 Cocoa owned item dialogs now use a nesting-aware native user-close guard and managed input-suppression lease without changing the owner's managed enabled state. Ownerless folder panels and validation alerts request an AppKit modal abort on dispatcher shutdown, waiting until the target is current if a nested modal is active. A panel work slice skips accessory updates if its dispatcher shuts down during that slice. The linked modal pump passes focused strict Linux Native AOT tests with simulated modal state; this does not test AppKit or the complete dialog. AppKit's `windowShouldClose` does not guard programmatic `close` or necessarily application termination; native macOS behavior, other native input, and ownerless modality remain unverified.
 
+The RPF-specific `PresentationRuntime.PumpNativeModalDispatcher` also has a cancellation-token overload, used by
+Cocoa modal panels and validation alerts to stop starting dispatcher operations after owner closure. Windows and Linux
+dispatcher tests cover cancellation before and during a slice and subsequent execution of queued work; the macOS
+platform target cross-compiles, but native modal timing remains unverified.
+
 Cocoa sheet work now checks completion, owner closure and dispatcher shutdown between managed and native pump calls,
 and before accessory delivery; captured callback failures are checked at each boundary. Windows managed and Linux strict
-Native AOT tests exercise these transitions, and the macOS platform target cross-compiles. Native AppKit event ordering,
-including completion inside an individual native event batch, remains unverified.
+Native AOT tests exercise these transitions, and the macOS platform target cross-compiles. A thread-local scope also
+checks sheet completion, owner closure, shutdown and callback failures before each native event, including drains
+entered indirectly through application window polling. Nested dialog scopes temporarily replace and then restore the
+outer condition. Portable tests cover stopping within a simulated event batch and scope restoration; native AppKit
+event ordering and an event already being dispatched remain unverified.
 
 Cocoa processes at most 64 queued AppKit events per pump call so continuous native input cannot by itself prevent a return to managed dialog checks. Individual event handlers can still take arbitrarily long, and event ordering, input floods, popup modality and modifier-state reconciliation require native macOS verification.
 
