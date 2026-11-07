@@ -1,0 +1,62 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+
+using System.ComponentModel;
+using System.Windows.Media;
+using RPF.FontOracle;
+
+namespace RPF.FontsAot;
+
+/// <summary>Checks bounded font enumeration and usage in a Native AOT executable.</summary>
+public sealed class FontsAotTests
+{
+    /// <summary>The OpenType legacy face name identifier.</summary>
+    private const int LegacyFaceNameId = 2;
+
+    /// <summary>The rendering size used by the run.</summary>
+    private const int RenderingSize = 10;
+
+    /// <summary>Enumerates and records a controlled standalone font.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task EnumeratesAndRecordsStandaloneFont()
+    {
+        var directory = Path.Combine(Path.GetTempPath(), $"rpf-aot-font-{Guid.NewGuid():N}");
+        _ = Directory.CreateDirectory(directory);
+        try
+        {
+            var path = Path.Combine(directory, "fixture.ttf");
+            var bytes = ControlledTrueTypeFont.CreateFamilyNames(new(1, "Aot Family"), new(LegacyFaceNameId, "Regular"));
+            await File.WriteAllBytesAsync(path, bytes);
+            var uri = new Uri(path);
+            var families = Fonts.GetFontFamilies(uri.AbsoluteUri);
+            var typefaces = Fonts.GetTypefaces(uri.AbsoluteUri);
+            await Assert.That(families.Count).IsEqualTo(1);
+            await Assert.That(typefaces.Count).IsEqualTo(1);
+            await Assert.That(Fonts.GetFontFamilies(uri).Count).IsEqualTo(1);
+            await Assert.That(Fonts.GetTypefaces(uri).Count).IsEqualTo(1);
+            var face = new GlyphTypeface(uri);
+            var run = new GlyphRun(1);
+            var initialization = (ISupportInitialize)run;
+            initialization.BeginInit();
+            run.GlyphTypeface = face;
+            run.GlyphIndices = [1];
+            run.AdvanceWidths = [1];
+            run.FontRenderingEmSize = RenderingSize;
+            initialization.EndInit();
+            var manager = new FontEmbeddingManager();
+            manager.RecordUsage(run);
+            await Assert.That(manager.GetUsedGlyphs(uri).Contains(1)).IsTrue();
+            var baseUri = new Uri(uri, "doc.xaml");
+            var first = new FontFamily(baseUri, "./#Aot Family");
+            var second = new FontFamily(baseUri, "./#AOT FAMILY");
+            await Assert.That(first.Equals(second)).IsTrue();
+            await Assert.That(first.GetHashCode()).IsEqualTo(second.GetHashCode());
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+}

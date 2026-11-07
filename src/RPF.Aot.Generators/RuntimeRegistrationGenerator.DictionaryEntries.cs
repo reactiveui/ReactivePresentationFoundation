@@ -28,8 +28,70 @@ public sealed partial class RuntimeRegistrationGenerator
             FindDictionaryEntryCandidate)
             .Where(static candidate => candidate is not null)
             .Collect();
-        context.RegisterSourceOutput(context.CompilationProvider.Combine(candidates), static (output, input) =>
-            GenerateDictionaryEntryRegistrations(output, input.Left, input.Right));
+        var nested = context.SyntaxProvider.CreateSyntaxProvider(
+            static (node, _) => node is ObjectCreationExpressionSyntax or ImplicitObjectCreationExpressionSyntax,
+            FindNestedDictionaryEntryCandidate)
+            .Where(static candidate => candidate is not null)
+            .Collect();
+        context.RegisterSourceOutput(context.CompilationProvider.Combine(candidates).Combine(nested), static (output, input) =>
+            GenerateDictionaryEntryRegistrations(output, input.Left.Left, input.Left.Right.AddRange(input.Right)));
+    }
+
+    /// <summary>Finds a dictionary directly assigned in a constructed reader root's property-initializer chain.</summary>
+    /// <param name="syntax">The candidate construction.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The entry type when its initializer chain can be established.</returns>
+    private static StaticMemberOwner? FindNestedDictionaryEntryCandidate(GeneratorSyntaxContext syntax, System.Threading.CancellationToken cancellationToken)
+    {
+        var contract = FindDictionaryEntryContract(syntax.SemanticModel.Compilation);
+        if (contract is null || syntax.SemanticModel.GetOperation(syntax.Node, cancellationToken) is not IObjectCreationOperation dictionary ||
+            dictionary.Type is not INamedTypeSymbol type || !SymbolEqualityComparer.Default.Equals(type.OriginalDefinition, contract.Value.Dictionary))
+        {
+            return null;
+        }
+
+        return IsDirectReaderInitializer(dictionary, contract.Value.Reader, contract.Value.Settings)
+            ? new(contract.Value.Entry.Construct(type.TypeArguments.ToArray()), dictionary.Syntax.GetLocation())
+            : null;
+    }
+
+    /// <summary>Checks whether an object belongs to a direct reader-root property-initializer chain.</summary>
+    /// <param name="value">The nested constructed value.</param>
+    /// <param name="readerType">The framework reader type.</param>
+    /// <param name="settings">The framework settings type.</param>
+    /// <returns>Whether the initializer is rooted in a supported reader construction.</returns>
+    private static bool IsDirectReaderInitializer(IOperation value, INamedTypeSymbol readerType, INamedTypeSymbol settings)
+    {
+        var nested = false;
+        while (FindInitializerOwner(value) is { } owner)
+        {
+            nested = true;
+            value = owner;
+        }
+
+        return nested && SkipIdentityConversions(value).Parent is IArgumentOperation { Parameter.Ordinal: 0 } argument &&
+            argument.Parent is IObjectCreationOperation reader && IsDefaultSchemaReaderConstructor(reader.Constructor, readerType, settings);
+    }
+
+    /// <summary>Finds the object constructed by an enclosing direct property initializer.</summary>
+    /// <param name="value">The initialized value.</param>
+    /// <returns>The containing construction, or null.</returns>
+    private static IObjectCreationOperation? FindInitializerOwner(IOperation value) =>
+        SkipIdentityConversions(value).Parent is ISimpleAssignmentOperation { Target: IPropertyReferenceOperation } assignment &&
+        assignment.Parent is IObjectOrCollectionInitializerOperation { Parent: IObjectCreationOperation owner } ? owner : null;
+
+    /// <summary>Skips implicit identity and reference conversions around a constructed value.</summary>
+    /// <param name="operation">The constructed value.</param>
+    /// <returns>The outermost supported operation.</returns>
+    private static IOperation SkipIdentityConversions(IOperation operation)
+    {
+        while (operation.Parent is IConversionOperation { IsImplicit: true } conversion &&
+            (conversion.Conversion.IsIdentity || conversion.Conversion.IsReference))
+        {
+            operation = conversion;
+        }
+
+        return operation;
     }
 
     /// <summary>Finds an exact BCL dictionary passed to a default-schema reader constructor.</summary>

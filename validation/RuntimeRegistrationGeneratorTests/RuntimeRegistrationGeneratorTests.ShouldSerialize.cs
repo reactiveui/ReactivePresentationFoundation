@@ -124,6 +124,34 @@ public sealed partial class RuntimeRegistrationGeneratorTests
         await Assert.That(result.Source.Contains("XamlShouldSerializeRegistry.Register(typeof(global::Escaped))", StringComparison.Ordinal)).IsFalse();
     }
 
+    /// <summary>Registers directly initialized nested owners and their dictionary entries.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task NestedReaderOwnersAreRegistered()
+    {
+        var result = Generate(
+            """
+            using System.Collections.Generic;
+            using System.Xaml;
+            public class Parent { public object Child { get; set; } = null!; }
+            public class Child { public object Map { get; set; } = null!; }
+            public class Other { public int Value { get; set; } }
+            public class Consumer
+            {
+                public void Build(XamlSchemaContext schema)
+                {
+                    _ = new XamlObjectReader(new Parent { Child = new Child { Map = new Dictionary<string, int>() } });
+                    _ = new XamlObjectReader(new Parent { Child = new Other() }, schema);
+                }
+            }
+            """, contractSource: ShouldSerializeContracts);
+        await Assert.That(result.Errors).IsEqualTo(string.Empty);
+        await Assert.That(result.Source.Contains("XamlShouldSerializeRegistry.Register(typeof(global::Child))", StringComparison.Ordinal)).IsTrue();
+        await Assert.That(result.Source.Contains("XamlShouldSerializeRegistry.Register(typeof(global::System.Collections.Generic.Dictionary<string, int>))", StringComparison.Ordinal)).IsTrue();
+        await Assert.That(result.Source.Contains("XamlShouldSerializeRegistry.Register(typeof(global::System.Collections.Generic.KeyValuePair<string, int>))", StringComparison.Ordinal)).IsTrue();
+        await Assert.That(result.Source.Contains("XamlShouldSerializeRegistry.Register(typeof(global::Other))", StringComparison.Ordinal)).IsFalse();
+    }
+
     /// <summary>Inaccessible roots request explicit registration from an accessible scope.</summary>
     /// <returns>The assertion task.</returns>
     [Test]

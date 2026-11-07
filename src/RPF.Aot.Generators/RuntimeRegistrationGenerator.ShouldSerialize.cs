@@ -2,6 +2,7 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Collections.Immutable;
+using System.Linq;
 using System.Text;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -22,8 +23,26 @@ public sealed partial class RuntimeRegistrationGenerator
             FindShouldSerializeRoot)
             .Where(static candidate => candidate is not null)
             .Collect();
-        context.RegisterSourceOutput(context.CompilationProvider.Combine(candidates), static (output, input) =>
-            GenerateShouldSerializeRegistrations(output, input.Left, input.Right));
+        var nested = context.SyntaxProvider.CreateSyntaxProvider(
+            static (node, _) => node is ObjectCreationExpressionSyntax or ImplicitObjectCreationExpressionSyntax,
+            FindNestedShouldSerializeOwner)
+            .Where(static candidate => candidate is not null)
+            .Collect();
+        context.RegisterSourceOutput(context.CompilationProvider.Combine(candidates).Combine(nested), static (output, input) =>
+            GenerateShouldSerializeRegistrations(output, input.Left.Left, input.Left.Right.AddRange(input.Right)));
+    }
+
+    /// <summary>Finds a directly initialized nested owner in a supported reader root.</summary>
+    /// <param name="syntax">The candidate construction.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The constructed owner type and location, if supported.</returns>
+    private static StaticMemberOwner? FindNestedShouldSerializeOwner(GeneratorSyntaxContext syntax, System.Threading.CancellationToken cancellationToken)
+    {
+        var contract = FindShouldSerializeContract(syntax.SemanticModel.Compilation);
+        return contract is not null && syntax.SemanticModel.GetOperation(syntax.Node, cancellationToken) is IObjectCreationOperation creation &&
+            creation.Type is INamedTypeSymbol type && IsDirectReaderInitializer(creation, contract.Value.Reader, contract.Value.Settings)
+            ? new(type, creation.Syntax.GetLocation())
+            : null;
     }
 
     /// <summary>Finds a directly constructed root passed to the real default-schema reader.</summary>
@@ -109,6 +128,11 @@ public sealed partial class RuntimeRegistrationGenerator
                     owners.Add(new(current, root.Location));
                 }
             }
+
+            if (FindDictionaryEntryType(compilation, type) is { } entry)
+            {
+                owners.Add(new(entry, root.Location));
+            }
         }
 
         var registrations = CollectStaticMemberRegistrations(context, compilation, owners.ToImmutable(), "RPF.XamlShouldSerializeRegistry.Register(typeof(T))");
@@ -133,6 +157,20 @@ public sealed partial class RuntimeRegistrationGenerator
 
         _ = source.Append("        }\n    }\n}\n");
         context.AddSource("RpfShouldSerializeRegistrations.g.cs", SourceText.From(source.ToString(), Encoding.UTF8));
+    }
+
+    /// <summary>Finds the entry type of an exact BCL dictionary.</summary>
+    /// <param name="compilation">The consumer compilation.</param>
+    /// <param name="type">The constructed root or nested type.</param>
+    /// <returns>The closed dictionary-entry type, if known.</returns>
+    private static INamedTypeSymbol? FindDictionaryEntryType(Compilation compilation, INamedTypeSymbol type)
+    {
+        var dictionary = compilation.GetTypeByMetadataName("System.Collections.Generic.Dictionary`2");
+        var entry = compilation.GetTypeByMetadataName("System.Collections.Generic.KeyValuePair`2");
+        return dictionary is not null && entry is not null && IsMetadataType(dictionary) && IsMetadataType(entry) &&
+            SymbolEqualityComparer.Default.Equals(type.OriginalDefinition, dictionary)
+            ? entry.Construct(type.TypeArguments.ToArray())
+            : null;
     }
 
     /// <summary>Checks for a declared instance property or event that may be exposed by the schema.</summary>
