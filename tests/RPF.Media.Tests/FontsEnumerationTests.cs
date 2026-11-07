@@ -15,6 +15,9 @@ public sealed class FontsEnumerationTests
     /// <summary>The translated controlled family name.</summary>
     private const string FrenchFamilyName = "Exemple";
 
+    /// <summary>A conflicting family name.</summary>
+    private const string DifferentFamilyName = "Different";
+
     /// <summary>The controlled regular face name.</summary>
     private const string RegularFaceName = "Regular";
 
@@ -300,6 +303,7 @@ public sealed class FontsEnumerationTests
         var bytes = ControlledTrueTypeFont.CreateFamilyNames(
             new(1, FamilyName),
             new(1, FrenchFamilyName, FrenchLanguageId),
+            new(1, FamilyName, Language: 0, Platform: MacintoshPlatformId, Encoding: 0),
             new(PreferredFamilyNameId, FamilyName),
             new(PreferredFamilyNameId, FrenchFamilyName, FrenchLanguageId),
             new(LegacyFaceNameId, RegularFaceName));
@@ -339,6 +343,7 @@ public sealed class FontsEnumerationTests
             new(1, FrenchFamilyName, FrenchLanguageId),
             new(WwsFamilyNameId, FamilyName),
             new(WwsFamilyNameId, FrenchFamilyName, FrenchLanguageId),
+            new(WwsFamilyNameId, FamilyName, Language: 0, Platform: MacintoshPlatformId, Encoding: 0),
             new(LegacyFaceNameId, RegularFaceName));
         var fixture = new GlyphTypefaceContractTests.FontFixture(bytes);
         var families = Fonts.GetFontFamilies(fixture.Uri.AbsoluteUri);
@@ -357,6 +362,20 @@ public sealed class FontsEnumerationTests
             new(1, FamilyName),
             new(1, FrenchFamilyName, FrenchLanguageId),
             new(WwsFamilyNameId, FrenchFamilyName, FrenchLanguageId),
+            new(LegacyFaceNameId, RegularFaceName));
+        var fixture = new GlyphTypefaceContractTests.FontFixture(bytes);
+        await Assert.That(() => Fonts.GetFontFamilies(fixture.Uri.AbsoluteUri)).ThrowsExactly<NotSupportedException>();
+    }
+
+    /// <summary>Conflicting Macintosh English records do not participate in localized enumeration.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task RejectsConflictingMacintoshLocalizedFamilyName()
+    {
+        var bytes = ControlledTrueTypeFont.CreateFamilyNames(
+            new(1, FamilyName),
+            new(1, FrenchFamilyName, FrenchLanguageId),
+            new(1, DifferentFamilyName, Language: 0, Platform: MacintoshPlatformId, Encoding: 0),
             new(LegacyFaceNameId, RegularFaceName));
         var fixture = new GlyphTypefaceContractTests.FontFixture(bytes);
         await Assert.That(() => Fonts.GetFontFamilies(fixture.Uri.AbsoluteUri)).ThrowsExactly<NotSupportedException>();
@@ -404,7 +423,7 @@ public sealed class FontsEnumerationTests
     {
         var bytes = ControlledTrueTypeFont.CreateFamilyNames(
             new(1, FamilyName),
-            new(PreferredFamilyNameId, "Different"),
+            new(PreferredFamilyNameId, DifferentFamilyName),
             new(LegacyFaceNameId, RegularFaceName));
         var fixture = new GlyphTypefaceContractTests.FontFixture(bytes);
         await Assert.That(() => Fonts.GetFontFamilies(fixture.Uri.AbsoluteUri)).ThrowsExactly<NotSupportedException>();
@@ -416,7 +435,7 @@ public sealed class FontsEnumerationTests
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     [Arguments(FamilyName, true)]
-    [Arguments("Different", false)]
+    [Arguments(DifferentFamilyName, false)]
     public async Task ChecksWwsFamilyName(string wwsName, bool supported)
     {
         var bytes = ControlledTrueTypeFont.CreateFamilyNames(
@@ -441,7 +460,7 @@ public sealed class FontsEnumerationTests
     {
         var bytes = ControlledTrueTypeFont.CreateFamilyNames(
             new(1, FamilyName),
-            new(1, "Different", Language: 0, Platform: MacintoshPlatformId, Encoding: 0),
+            new(1, DifferentFamilyName, Language: 0, Platform: MacintoshPlatformId, Encoding: 0),
             new(LegacyFaceNameId, RegularFaceName));
         var fixture = new GlyphTypefaceContractTests.FontFixture(bytes);
         await Assert.That(() => Fonts.GetFontFamilies(fixture.Uri.AbsoluteUri)).ThrowsExactly<NotSupportedException>();
