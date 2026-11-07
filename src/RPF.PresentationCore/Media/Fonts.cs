@@ -183,9 +183,19 @@ public static class Fonts
     /// <param name="baseUri">The optional base URI.</param>
     /// <returns>The localized family names.</returns>
     [SuppressMessage("Ordering", "SST1202", Justification = "The helper remains alongside the standalone font resolver it uses.")]
+    internal static IDictionary<CultureInfo, string> ResolvePhysicalFamilyNames(string source, Uri baseUri)
+    {
+        return ResolvePhysicalFamilyFace(source, baseUri).FamilyNames!;
+    }
+
+    /// <summary>Resolves a supported physical family to its single font face.</summary>
+    /// <param name="source">The family source.</param>
+    /// <param name="baseUri">The optional base URI.</param>
+    /// <returns>The resolved physical face.</returns>
+    [SuppressMessage("Ordering", "SST1202", Justification = "The helper remains alongside the standalone font resolver it uses.")]
     [SuppressMessage("Performance", "PSH1100", Justification = "The supported font name set is bounded and already materialized.")]
     [SuppressMessage("Style", "RCS1146", Justification = "The explicit checks document both missing names and an unmatched family.")]
-    internal static IDictionary<CultureInfo, string> ResolvePhysicalFamilyNames(string source, Uri baseUri)
+    private static GlyphTypeface ResolvePhysicalFamilyFace(string source, Uri baseUri)
     {
         if (!FontFamilyIdentity.TryGetSingleLocation(source, baseUri, out var location, out var familyName))
         {
@@ -199,8 +209,15 @@ public static class Fonts
             throw new NotSupportedException("The requested font family could not be resolved.");
         }
 
-        return names;
+        return face;
     }
+
+    /// <summary>Creates the supported physical typeface collection for a named family.</summary>
+    /// <param name="family">The requested family.</param>
+    /// <returns>The typefaces for the physical face.</returns>
+    [SuppressMessage("Ordering", "SST1202", Justification = "The helper is kept with the physical-family resolver.")]
+    internal static ICollection<Typeface> ResolvePhysicalTypefaces(FontFamily family) =>
+        new StandaloneTypefaceCollection(new FontFamily(family.BaseUri, family.Source), ResolvePhysicalFamilyFace(family.Source, family.BaseUri));
 
     /// <summary>Resolves a supported file or application package font part.</summary>
     /// <param name="fontLocation">The resolved font location.</param>

@@ -28,6 +28,9 @@ public class FontFamily
     /// <summary>The mutable names of an anonymous family.</summary>
     private readonly LanguageSpecificStringDictionary _familyNames;
 
+    /// <summary>The mutable typefaces of an anonymous family.</summary>
+    private readonly FamilyTypefaceCollection _familyTypefaces;
+
     /// <summary>The resolved names of a supported physical family.</summary>
     private Dictionary<XmlLanguage, string> _physicalNames;
 
@@ -36,6 +39,7 @@ public class FontFamily
     {
         _familyMaps = new(new object());
         _familyNames = new(new Dictionary<XmlLanguage, string>());
+        _familyTypefaces = new();
     }
 
     /// <summary>Initializes a new instance of the <see cref = "FontFamily"/> class.</summary>
@@ -95,8 +99,22 @@ public class FontFamily
         }
     }
 
+    /// <summary>Gets the typeface definitions of an anonymous family.</summary>
+    [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Content)]
+    public FamilyTypefaceCollection FamilyTypefaces => _familyTypefaces
+        ?? throw new NotSupportedException("Named-family typeface definitions are not yet supported.");
+
     /// <summary>Gets the family source name.</summary>
     public string Source => _source;
+
+    /// <summary>Gets the typefaces in the font family.</summary>
+    /// <returns>The family typefaces.</returns>
+#pragma warning disable CS3021 // Preserve WPF's CLSCompliant(false) metadata.
+    [CLSCompliant(false)]
+    public ICollection<Typeface> GetTypefaces() => Source is null
+        ? new CompositeTypefaceCollection(new FontFamily(), _familyTypefaces)
+        : Fonts.ResolvePhysicalTypefaces(this);
+#pragma warning restore CS3021
 
     /// <inheritdoc/>
     /// <param name="o">The object to compare.</param>

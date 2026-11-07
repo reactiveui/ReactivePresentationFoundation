@@ -25,6 +25,26 @@ public sealed class FontFamilyIdentityTests
     /// <summary>A second named family used in the map tests.</summary>
     private const string TahomaName = "Tahoma";
 
+    /// <summary>Anonymous typeface enumeration reflects changes to the family typeface list.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task AnonymousTypefacesAreALiveReadOnlyView()
+    {
+        var family = new FontFamily();
+        var definitions = family.FamilyTypefaces;
+        var typefaces = family.GetTypefaces();
+        await Assert.That(typefaces.IsReadOnly).IsTrue();
+        await Assert.That(typefaces.Count).IsEqualTo(0);
+        definitions.Add(new() { Style = FontStyles.Italic, Weight = FontWeights.Bold });
+        await Assert.That(typefaces.Count).IsEqualTo(1);
+        using var enumerator = typefaces.GetEnumerator();
+        await Assert.That(enumerator.MoveNext()).IsTrue();
+        await Assert.That(enumerator.Current.Style).IsEqualTo(FontStyles.Italic);
+        await Assert.That(enumerator.Current.Weight).IsEqualTo(FontWeights.Bold);
+        await Assert.That(enumerator.Current.FontFamily.Source).IsNull();
+        await Assert.That(() => typefaces.Clear()).ThrowsExactly<NotSupportedException>();
+    }
+
     /// <summary>Anonymous families retain an editable language-name dictionary.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]

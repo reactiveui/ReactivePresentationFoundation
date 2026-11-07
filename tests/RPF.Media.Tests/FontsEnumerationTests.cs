@@ -65,6 +65,7 @@ public sealed class FontsEnumerationTests
         await Assert.That(family.FamilyNames[extraLanguage]).IsEqualTo(DifferentFamilyName);
         var equivalent = new FontFamily(family.BaseUri, family.Source);
         await Assert.That(equivalent.FamilyNames[language]).IsEqualTo(FamilyName);
+        await Assert.That(equivalent.GetTypefaces().Count).IsEqualTo(1);
         await Assert.That(() => families.Add(family)).ThrowsExactly<NotSupportedException>();
     }
 

@@ -82,6 +82,9 @@ public sealed class FontsAotTests
             await Assert.That(new FontFamily(string.Empty).Equals(anonymous)).IsTrue();
             anonymous.FamilyMaps.Add(new FontFamilyMap { Target = "Arial" });
             await Assert.That(anonymous.FamilyMaps.Count).IsEqualTo(1);
+            anonymous.FamilyTypefaces.Add(new());
+            await Assert.That(anonymous.GetTypefaces().Count).IsEqualTo(1);
+            await Assert.That(familyEnumerator.Current.GetTypefaces().Count).IsEqualTo(1);
 
             await CheckLocalizedNamesAsync(directory);
 
