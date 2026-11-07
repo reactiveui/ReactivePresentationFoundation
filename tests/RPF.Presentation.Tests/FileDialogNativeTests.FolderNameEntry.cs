@@ -30,6 +30,7 @@ public sealed partial class FileDialogNativeTests
             var trailingLink = VerifyTrailingFolderLink(root.FullName);
             var ancestorLink = VerifyAncestorFolderLink(root.FullName);
             var parentLink = VerifyParentAfterFolderLink(root.FullName);
+            var retry = VerifyMissingFolderRetry(root.FullName);
             await VerifyInaccessibleFolderAcceptance(root.FullName);
             var ownerWrite = VerifyOwnerWriteDuringFolderAcceptance(root.FullName);
             await names;
@@ -40,12 +41,70 @@ public sealed partial class FileDialogNativeTests
             await trailingLink;
             await ancestorLink;
             await parentLink;
+            await retry;
             await ownerWrite;
         }
         finally
         {
             root.Delete(recursive: true);
         }
+    }
+
+    /// <summary>Checks that a validation error leaves the chooser usable for a later valid selection.</summary>
+    /// <param name="root">The fixture directory.</param>
+    /// <returns>The assertion task.</returns>
+    private static async Task VerifyMissingFolderRetry(string root)
+    {
+        var valid = Directory.CreateDirectory(Path.Combine(root, "retry-valid")).FullName;
+        var missing = Path.Combine(root, "retry-missing");
+        var dialog = new OpenFolderDialog { InitialDirectory = root, FolderName = missing, AddToRecent = false };
+        var eventCount = 0;
+        string? observed = null;
+        dialog.FolderOk += (_, _) =>
+        {
+            eventCount++;
+            observed = dialog.FolderName;
+        };
+        var attempted = false;
+        var messageShown = false;
+        var retried = false;
+        var eventsAtError = -1;
+        var result = Drive(() => dialog.ShowDialog(), (window, message, tick) =>
+        {
+            if (message)
+            {
+                messageShown = true;
+                eventsAtError = eventCount;
+                NativeMethods.Respond(window, Okay);
+                return;
+            }
+
+            var entry = FindFolderNameEntry(window);
+            if (entry == 0 || tick < SelectionTick || CurrentFolder(window) != root)
+            {
+                return;
+            }
+
+            if (messageShown && !retried)
+            {
+                retried = true;
+                _ = Call(EntrySetterName, entry, valid);
+                ClickFolderSelect(window);
+            }
+            else if (!attempted)
+            {
+                attempted = true;
+                ClickFolderSelect(window);
+            }
+        });
+
+        await Assert.That(messageShown).IsTrue();
+        await Assert.That(eventsAtError).IsEqualTo(0);
+        await Assert.That(retried).IsTrue();
+        await Assert.That(result).IsTrue();
+        await Assert.That(eventCount).IsEqualTo(1);
+        await Assert.That(observed).IsEqualTo(valid);
+        await Assert.That(dialog.FolderName).IsEqualTo(valid);
     }
 
     /// <summary>Characterizes a real GTK chooser when enumeration of the selected folder is denied.</summary>

@@ -26,11 +26,6 @@ internal static class OpenTypeApplicationFontResource
         var contentPath = FindContentFile(assembly, resourceName);
         if (contentPath is not null)
         {
-            if (resourceName.Contains('%'))
-            {
-                throw new NotSupportedException("Escaped application content-file paths are not yet supported.");
-            }
-
             return File.OpenRead(Path.Combine(GetApplicationDirectory(assembly), contentPath));
         }
 

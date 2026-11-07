@@ -456,8 +456,11 @@ GTK folder acceptance captures chooser state on its owner thread and performs se
 
 GTK acceptance treats missing-path and non-directory errors from selected-link resolution as an invalid selection
 when the path changes after the existence check; other I/O failures still propagate. Focused Windows managed and
-Linux Native AOT tests cover the worker, including a removed Unix link target. Native chooser recovery and the
-equivalent Windows Shell race remain unverified.
+Linux Native AOT tests cover the worker, including a removed Unix link target. Native chooser recovery after that
+specific race and the equivalent Windows Shell race remain unverified.
+Isolated Linux X11 and headless Weston Wayland chooser tests also dismiss a missing-path error and successfully
+submit a valid folder, observing no `FolderOk` before the alert and exactly one on retry. They exercise the shared
+invalid-selection recovery path, not the link-disappearance race itself.
 
 GTK's typed-name resolver now checks for disposal between names and between its two Unix parent-path lookups; link resolution also checks between inspection and target lookup. A lookup already blocked in the filesystem cannot be interrupted, and disposal can race the next check.
 
@@ -781,14 +784,18 @@ Linux tests cover one-face version-one and version-two TrueType and CFF font col
 
 Bounded font enumeration supports individual TrueType and CFF application package font parts through a registered package, filters non-font package filenames, and supports simple entry-assembly content or main-assembly neutral generated-resource directories containing at most one font. Simple entry-assembly content files and generated font streams can also be loaded without a registered package; satellite resource directories and other package directory cases remain incomplete.
 
-Generated application font paths in this subset may contain escaped spaces and valid percent-encoded UTF-8 characters; other URI escapes remain incomplete.
+Generated application font paths in this subset may contain escaped spaces, number signs, percent signs, question marks and valid percent-encoded UTF-8 characters; other URI escapes remain incomplete.
+
+Content files can use the supported escapes in their literal relative paths; broader content URI behavior remains incomplete.
 
 Main-assembly neutral generated-resource directory enumeration is checked by the [FontsGeneratedResourcesAot fixture](../validation/FontsGeneratedResourcesAot/README.md).
 
+- `System.Windows.Media.FontFamily` (class) - 6 members (partial: the anonymous constructor exposes WPF's null source and identity semantics but its composite-family behavior remains incomplete; WPF 10.0.13 public names show missing `GetTypefaces` and the `Baseline`, `FamilyMaps`, `FamilyNames`, `FamilyTypefaces` and `LineSpacing` properties; matching signatures and behavior of existing members still require verification)
 - `System.Windows.Media.Fonts` (class) - 8 members (partial: family and typeface enumeration support standalone `.ttf`, `.otf`, `.tte` and `.ttc` TrueType or CFF files and one-face collections with bounded matching family-name records, directories containing at most one such font and non-font file locations; unsupported or excessive naming data is rejected; a [focused Native AOT fixture](../validation/FontsAot/README.md) exercises part of that subset with runtime registration generation disabled; system-font, multi-font directory, multi-face collection, composite and broader naming cases remain incomplete; its `FontFamily` prerequisite supports canonical name, file-location and tested application-package identity, while other package URI cases and family resolution remain unverified or incomplete)
 - `System.Windows.Media.GlyphRun` (class) - 26 members (partial: basic initialization exposes the typeface, glyph indices, rendering size, display scale and advance widths; WPF-style fixed-size advance storage is supported; default-constructor display scale is fixed at 1 rather than derived from system DPI, and remaining initialization properties, constructors, geometry, hit testing and rendering are incomplete)
 - `System.Windows.Media.GlyphRunDrawing` (class) - 9 members
 - `System.Windows.Media.GlyphTypeface` (class) - 47 members (partial: initialization, font streams, face traits, symbol classification, embedding rights, localized family, face, version and informational names, version numbers, line, letter-height and decoration metrics, character maps including bounded mixed symbol/Unicode TrueType formats 4, 12 and 13, glyph counts, horizontal and vertical metrics, and bounded glyph outlines support a subset of standalone fonts and collection faces, including tested package-backed TrueType collections, cached streams and lazy embedding rights, and name-keyed CFF1 faces with 16 through 13107 units per em and a bounded Type 2 operator subset including fixed-point arithmetic, logical, conditional, stack, random and transient-storage operations, tested dotsection, hint-mask, fractional subroutine index, move, drawing operand and terminator handling, and table-metric and empty-outline fallback for tested malformed glyph programs, plus the same fallback at 13108 through 16384; CFF support requires an omitted or exact reciprocal diagonal matrix, or a tested uniform reciprocal multiple of 0.25, 0.5, 0.75, 1.5, 2 or 4 within the bounded coordinate and width ranges; other matrices and scaled overflow behavior remain incomplete; TrueType outlines include native-ordered scale rounding, positive-zero glyph coordinates, absent component origin points, per-product fractional transform rounding, zero-contour clearing and singleton contours with limited nested identity metric inheritance, last-flagged selection and ordinary point attachments within verified profile declaration and actual-point limits; outline size extremes and other composite transforms, malformed collections and character maps, mixed unverified character maps, package stream mutations affecting existing face glyph metrics and outlines, names for user-dependent locales, variable-font named instances, other CFF1 profiles and operators, CFF2 glyph-derived metrics, other CFF collection profiles and VORG behavior, simulations, other font sources and remaining members are incomplete or unverified)
+- `System.Windows.Media.Typeface` (class) - 10 members (partial: WPF 10.0.13 public names show missing `TryGetGlyphTypeface` and nine face metric, name and simulation properties; matching signatures and behavior of existing members still require verification)
 
 ### System.Windows.Media.Imaging
 - `System.Windows.Media.Imaging.BitmapCodecInfo` (class) - 13 members

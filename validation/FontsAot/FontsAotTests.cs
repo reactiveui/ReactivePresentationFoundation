@@ -68,6 +68,10 @@ public sealed class FontsAotTests
             var second = new FontFamily(baseUri, "./#AOT FAMILY");
             await Assert.That(first.Equals(second)).IsTrue();
             await Assert.That(first.GetHashCode()).IsEqualTo(second.GetHashCode());
+            var anonymous = new FontFamily();
+            await Assert.That(anonymous.Source).IsNull();
+            await Assert.That(anonymous.Equals(new FontFamily())).IsFalse();
+            await Assert.That(new FontFamily(string.Empty).Equals(anonymous)).IsTrue();
 
             await CheckLocalizedNamesAsync(directory);
 

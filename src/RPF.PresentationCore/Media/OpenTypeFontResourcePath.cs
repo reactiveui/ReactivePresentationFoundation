@@ -11,7 +11,7 @@ namespace System.Windows.Media;
 /// <summary>Checks the supported subset of escaped application font-resource paths.</summary>
 internal static class OpenTypeFontResourcePath
 {
-    /// <summary>Checks whether a path contains an escape outside the supported space and UTF-8 subset.</summary>
+    /// <summary>Checks whether a path contains an escape outside the supported name-character and UTF-8 subset.</summary>
     /// <param name="path">The escaped path.</param>
     /// <returns>Whether the path contains an unsupported escape.</returns>
     internal static bool HasUnsupportedEscape(string path)
@@ -63,6 +63,9 @@ internal static class OpenTypeFontResourcePath
     private static int GetEncodedCharacterLength(byte first)
     {
         const byte encodedSpace = 0x20;
+        const byte encodedNumberSign = 0x23;
+        const byte encodedPercent = 0x25;
+        const byte encodedQuestionMark = 0x3f;
         const byte firstTwoByte = 0xc2;
         const byte lastTwoByte = 0xdf;
         const byte firstThreeByte = 0xe0;
@@ -74,7 +77,7 @@ internal static class OpenTypeFontResourcePath
         const int fourBytes = 4;
         return first switch
         {
-            encodedSpace => 1,
+            encodedSpace or encodedNumberSign or encodedPercent or encodedQuestionMark => 1,
             >= firstTwoByte and <= lastTwoByte => twoBytes,
             >= firstThreeByte and <= lastThreeByte => threeBytes,
             >= firstFourByte and <= lastFourByte => fourBytes,

@@ -18,6 +18,11 @@ public class FontFamily
     /// <summary>The optional base URI.</summary>
     private readonly Uri _baseUri;
 
+    /// <summary>Initializes a new instance of the <see cref="FontFamily"/> class as an anonymous font family.</summary>
+    public FontFamily()
+    {
+    }
+
     /// <summary>Initializes a new instance of the <see cref = "FontFamily"/> class.</summary>
     /// <param name = "familyName">The familyName value.</param>
     public FontFamily(string familyName)
@@ -50,11 +55,14 @@ public class FontFamily
     /// <param name="o">The object to compare.</param>
     [SuppressMessage("Naming", "CA1725", Justification = "WPF names this public parameter o.")]
     [SuppressMessage("Naming", "SST1318", Justification = "WPF names this public parameter o.")]
-    public override bool Equals(object o) => o is FontFamily family && FontFamilyIdentity.Equals(Source, BaseUri, family.Source, family.BaseUri);
+    public override bool Equals(object o) => Source is null
+        ? ReferenceEquals(this, o)
+        : o is FontFamily family && FontFamilyIdentity.Equals(Source, BaseUri, family.Source ?? string.Empty, family.BaseUri);
 
     /// <inheritdoc/>
-    public override int GetHashCode() => FontFamilyIdentity.GetHashCode(Source, BaseUri);
+    [SuppressMessage("Correctness", "SST2481", Justification = "WPF hashes anonymous families by object identity, including its asymmetric comparison with empty named families.")]
+    public override int GetHashCode() => Source is null ? base.GetHashCode() : FontFamilyIdentity.GetHashCode(Source, BaseUri);
 
     /// <inheritdoc/>
-    public override string ToString() => Source;
+    public override string ToString() => Source ?? string.Empty;
 }
