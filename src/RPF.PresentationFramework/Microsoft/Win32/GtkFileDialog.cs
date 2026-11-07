@@ -131,6 +131,12 @@ internal sealed partial class GtkFileDialog : IDisposable
     /// <summary>Whether root preparation is active on the owner thread.</summary>
     private bool _folderRootApplying;
 
+    /// <summary>Whether the folder-name startup hint has been applied.</summary>
+    private bool _folderInitialNameApplied;
+
+    /// <summary>Whether the folder-name hint is being installed.</summary>
+    private bool _folderInitialNameApplying;
+
     /// <summary>The independently bounded initial, remembered and default folder resolution.</summary>
     private GtkFolderInitialDirectoryProbe? _folderInitialDirectoryProbe;
 
@@ -826,7 +832,16 @@ internal sealed partial class GtkFileDialog : IDisposable
     private void ConfigureFolderName(OpenFolderDialog dialog, Func<string, string?>? initialDirectoryResolver, Func<Guid, string?>? readRememberedDirectory)
     {
         var name = FolderDialogNameSyntax.InitialName(dialog.FolderName);
-        GtkFileSystemPath.Validate(name);
+        try
+        {
+            GtkFileSystemPath.Validate(name);
+        }
+        catch (IOException)
+        {
+            // Do not pass malformed UTF-16 to GTK; validation is delivered after root preparation.
+            name = string.Empty;
+        }
+
         var (currentDirectory, currentDirectoryError) = CaptureCurrentDirectory();
         _folderCustomPlaceDirectory = currentDirectoryError is null ? currentDirectory : null;
         Func<Guid, Func<bool>, string?> readHistory = readRememberedDirectory is null
@@ -1008,7 +1023,31 @@ internal sealed partial class GtkFileDialog : IDisposable
 
     /// <summary>Prepares the folder and shortcuts before presentation.</summary>
     /// <returns>Whether presentation may proceed.</returns>
-    private bool PrepareFolderChooser() => ApplyInitialFolder() && ApplyFolderRoot() && ApplyFolderCustomPlaces();
+    private bool PrepareFolderChooser() => ApplyInitialFolder() && ApplyFolderRoot() && ApplyFolderInitialName() && ApplyFolderCustomPlaces();
+
+    /// <summary>Validates and applies the name after the root and before custom places.</summary>
+    /// <returns>Whether startup can proceed.</returns>
+    private bool ApplyFolderInitialName()
+    {
+        if (_model is not OpenFolderDialog folder || _folderInitialNameApplied)
+        {
+            return !IsCancelled && _dialog != 0 && !_folderInitialNameApplying;
+        }
+
+        var name = FolderDialogNameSyntax.InitialName(folder.FolderName);
+        GtkFileSystemPath.Validate(name);
+        _folderInitialNameApplied = true;
+        _folderInitialNameApplying = true;
+        try
+        {
+            _folderNameEntry!.ApplyInitialName(name);
+            return !IsCancelled && _dialog != 0;
+        }
+        finally
+        {
+            _folderInitialNameApplying = false;
+        }
+    }
 
     /// <summary>Prepares the root after initial hints and before custom shortcuts.</summary>
     /// <returns>Whether the chooser can continue startup.</returns>

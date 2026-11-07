@@ -46,12 +46,22 @@ public sealed partial class FileDialogNativeTests
     {
         var hint = ExerciseStartupFailure(root, failHint: true);
         var rootFailure = ExerciseStartupFailure(root, failHint: false);
+        var invalidName = ExerciseNameBeforePlaces(root, repairName: false);
+        var repairedName = ExerciseNameBeforePlaces(root, repairName: true);
+        var editedName = ExerciseNameBeforePlaces(root, repairName: true, editEntry: true);
         await Assert.That(hint.Observed).IsSameReferenceAs(hint.Expected);
         await Assert.That(hint.RootCalls).IsEqualTo(0);
         await Assert.That(hint.PlaceReads).IsEqualTo(0);
         await Assert.That(rootFailure.Observed).IsSameReferenceAs(rootFailure.Expected);
         await Assert.That(rootFailure.RootCalls).IsEqualTo(1);
         await Assert.That(rootFailure.PlaceReads).IsEqualTo(0);
+        await Assert.That(invalidName.Observed is IOException).IsTrue();
+        await Assert.That(invalidName.PlaceReads).IsEqualTo(0);
+        await Assert.That(repairedName.Observed is InvalidOperationException).IsTrue();
+        await Assert.That(repairedName.PlaceReads).IsEqualTo(1);
+        await Assert.That(repairedName.Displayed).IsEqualTo("repaired");
+        await Assert.That(editedName.Displayed).IsEqualTo("typed");
+        await Assert.That(editedName.PlaceReads).IsEqualTo(1);
     }
 
     /// <summary>Fails a startup stage before the following one can run.</summary>
@@ -63,7 +73,7 @@ public sealed partial class FileDialogNativeTests
         var expected = new InvalidOperationException("startup stage failed");
         var calls = 0;
         var places = new ThrowingStartupPlaces();
-        var model = new OpenFolderDialog { InitialDirectory = root, RootDirectory = root, AddToRecent = false, CustomPlaces = places };
+        var model = new OpenFolderDialog { InitialDirectory = root, RootDirectory = root, FolderName = "\ud800", AddToRecent = false, CustomPlaces = places };
         Func<string, string?> hint = path => failHint ? throw expected : path;
         bool RootExists(string path)
         {
@@ -91,6 +101,45 @@ public sealed partial class FileDialogNativeTests
         return (observed, expected, Volatile.Read(ref calls), places.CountReads);
     }
 
+    /// <summary>Checks malformed names and a name corrected before startup continues.</summary>
+    /// <param name="root">A valid initial folder.</param>
+    /// <param name="repairName">Whether to replace the name after backend construction.</param>
+    /// <param name="editEntry">Whether a reentrant callback edits the entry before startup.</param>
+    /// <returns>The failure and custom-place collection reads.</returns>
+    private static (Exception? Observed, int PlaceReads, string? Displayed) ExerciseNameBeforePlaces(string root, bool repairName, bool editEntry = false)
+    {
+        var places = new ThrowingStartupPlaces();
+        var model = new OpenFolderDialog { InitialDirectory = root, FolderName = "\ud800", AddToRecent = false, CustomPlaces = places };
+        using var backend = (IDisposable)Activator.CreateInstance(Backend, BindingFlags.Instance | BindingFlags.NonPublic, null, [model, null], null)!;
+        var nameEntry = Backend.GetField("_folderNameEntry", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(backend)!;
+        var entry = (nint)nameEntry.GetType().GetField("_entry", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(nameEntry)!;
+        if (repairName)
+        {
+            model.FolderName = "repaired";
+        }
+
+        if (editEntry)
+        {
+            _ = Call("SetEntryText", entry, "typed");
+        }
+
+        Exception? observed = null;
+        try
+        {
+            _ = InvokeBackend(backend, "Show");
+        }
+        catch (TargetInvocationException exception)
+        {
+            observed = exception.InnerException;
+        }
+        catch (Exception exception)
+        {
+            observed = exception;
+        }
+
+        return (observed, places.CountReads, EntryText(entry));
+    }
+
     /// <summary>Holds the initial hint and observes whether shortcut work starts before it completes.</summary>
     /// <param name="root">The initial folder and shortcut.</param>
     /// <param name="cancelWhileBlocked">Whether to cancel before releasing the hint.</param>
@@ -98,7 +147,7 @@ public sealed partial class FileDialogNativeTests
     private static (int EarlyCalls, int PlaceCalls, int EarlyRootCalls, int RootCalls, bool WorkerFinished) ExerciseHintBeforePlaces(string root, bool cancelWhileBlocked)
     {
         var gate = new InitialHintGate(Environment.CurrentManagedThreadId);
-        var model = new OpenFolderDialog { InitialDirectory = root, RootDirectory = root, FolderName = InitialHintName, AddToRecent = false };
+        var model = new OpenFolderDialog { InitialDirectory = root, RootDirectory = root, FolderName = cancelWhileBlocked ? "\ud800" : InitialHintName, AddToRecent = false };
         model.CustomPlaces.Add(new(root));
         var earlyCalls = 0;
         var placeCalls = 0;
