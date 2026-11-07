@@ -362,13 +362,58 @@ public static class Fonts
     /// <param name="familyNames">The localized preferred or fallback family names.</param>
     private static void ValidateRawLocalizedFamilyNames(GlyphTypeface face, IDictionary<CultureInfo, string> familyNames)
     {
+        var wwsLocales = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var record in face.ReadRawNames(NameCharacterBudget).Records)
         {
             if (record.NameId is LegacyFamilyNameId or PreferredFamilyNameId or WwsFamilyNameId)
             {
                 ValidateLocalizedFamilyRecord(record, familyNames);
+                if (record.NameId == WwsFamilyNameId)
+                {
+                    AddWwsLocales(record, wwsLocales);
+                }
             }
         }
+
+        if (wwsLocales.Count == 0)
+        {
+            return;
+        }
+
+        foreach (var culture in familyNames.Keys)
+        {
+            if (!wwsLocales.Contains(culture.Name))
+            {
+                throw new NotSupportedException(AmbiguousFamilyName);
+            }
+        }
+    }
+
+    /// <summary>Adds the locale and any DirectWrite alias represented by a WWS record.</summary>
+    /// <param name="record">The validated WWS name record.</param>
+    /// <param name="locales">The covered locale names.</param>
+    private static void AddWwsLocales(in OpenTypeFontNames.NameRecord record, HashSet<string> locales)
+    {
+        const ushort macintoshPlatform = 1;
+        if (record.PlatformId == macintoshPlatform)
+        {
+            _ = locales.Add("en-US");
+            return;
+        }
+
+        if (!OpenTypeWindowsLocaleNames.TryGetName(record.LanguageId, out var locale))
+        {
+            throw new NotSupportedException(AmbiguousFamilyName);
+        }
+
+        _ = locales.Add(locale);
+        var alias = OpenTypeWindowsLocaleAliases.GetAlias(record.LanguageId);
+        if (alias is null)
+        {
+            return;
+        }
+
+        _ = locales.Add(alias);
     }
 
     /// <summary>Rejects localized family records outside the verified Windows-name subset.</summary>
@@ -390,10 +435,31 @@ public static class Fonts
     /// <returns>Whether the record is supported and agrees with the selected name.</returns>
     private static bool IsSupportedLocalizedFamilyRecord(in OpenTypeFontNames.NameRecord record, IDictionary<CultureInfo, string> familyNames)
     {
+        const ushort macintoshPlatform = 1;
+        return record.PlatformId == macintoshPlatform
+            ? IsSupportedMacintoshFamilyRecord(record, familyNames)
+            : IsSupportedWindowsFamilyRecord(record, familyNames);
+    }
+
+    /// <summary>Checks a Macintosh English family record.</summary>
+    /// <param name="record">The raw name record.</param>
+    /// <param name="familyNames">The selected localized family names.</param>
+    /// <returns>Whether the record agrees with the English family name.</returns>
+    private static bool IsSupportedMacintoshFamilyRecord(in OpenTypeFontNames.NameRecord record, IDictionary<CultureInfo, string> familyNames) =>
+        record.EncodingId == 0 && record.LanguageId == 0 && record.HasValidLanguageReference
+        && record.Text is not null && familyNames.TryGetValue(CultureInfo.GetCultureInfo("en-US"), out var englishName)
+        && string.Equals(record.Text, englishName, StringComparison.Ordinal);
+
+    /// <summary>Checks a Windows localized family record.</summary>
+    /// <param name="record">The raw name record.</param>
+    /// <param name="familyNames">The selected localized family names.</param>
+    /// <returns>Whether the record agrees with its localized family name.</returns>
+    private static bool IsSupportedWindowsFamilyRecord(in OpenTypeFontNames.NameRecord record, IDictionary<CultureInfo, string> familyNames)
+    {
         const ushort windowsPlatform = 3;
         const ushort unicodeBmpEncoding = 1;
         const ushort unicodeFullEncoding = 10;
-        return record.NameId != WwsFamilyNameId && record.PlatformId == windowsPlatform
+        return record.PlatformId == windowsPlatform
             && record.EncodingId is unicodeBmpEncoding or unicodeFullEncoding
             && record.HasValidLanguageReference && record.Text is not null
             && OpenTypeWindowsLocaleNames.TryGetName(record.LanguageId, out var locale)

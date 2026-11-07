@@ -18,6 +18,9 @@ public sealed class FontsAotTests
     /// <summary>The OpenType legacy face name identifier.</summary>
     private const int LegacyFaceNameId = 2;
 
+    /// <summary>The OpenType weight-width-slope family name identifier.</summary>
+    private const int WwsFamilyNameId = 21;
+
     /// <summary>The rendering size used by the run.</summary>
     private const int RenderingSize = 10;
 
@@ -61,13 +64,7 @@ public sealed class FontsAotTests
             await Assert.That(first.Equals(second)).IsTrue();
             await Assert.That(first.GetHashCode()).IsEqualTo(second.GetHashCode());
 
-            var frenchPath = Path.Combine(directory, "french.ttf");
-            var frenchBytes = ControlledTrueTypeFont.CreateFamilyNames(
-                new(1, "Famille", FrenchLanguageId),
-                new(1, "Family"),
-                new(LegacyFaceNameId, "Normal", FrenchLanguageId));
-            await File.WriteAllBytesAsync(frenchPath, frenchBytes);
-            await Assert.That(Fonts.GetFontFamilies(new Uri(frenchPath).AbsoluteUri).Count).IsEqualTo(1);
+            await CheckLocalizedNamesAsync(directory);
 
             const byte endChar = 14;
             var cffPath = Path.Combine(directory, "fixture.otf");
@@ -127,6 +124,25 @@ public sealed class FontsAotTests
         {
             PackageStore.RemovePackage(packageUri);
         }
+    }
+
+    /// <summary>Checks localized Windows and Macintosh family names in a native executable.</summary>
+    /// <param name="directory">The fixture directory.</param>
+    /// <returns>The asynchronous assertion.</returns>
+    private static async Task CheckLocalizedNamesAsync(string directory)
+    {
+        const string frenchFamily = "Famille";
+        const string englishFamily = "Family";
+        var path = Path.Combine(directory, "french.ttf");
+        var bytes = ControlledTrueTypeFont.CreateFamilyNames(
+            new(1, frenchFamily, FrenchLanguageId),
+            new(1, englishFamily),
+            new(1, englishFamily, Language: 0, Platform: 1, Encoding: 0),
+            new(WwsFamilyNameId, frenchFamily, FrenchLanguageId),
+            new(WwsFamilyNameId, englishFamily),
+            new(LegacyFaceNameId, "Normal", FrenchLanguageId));
+        await File.WriteAllBytesAsync(path, bytes);
+        await Assert.That(Fonts.GetFontFamilies(new Uri(path).AbsoluteUri).Count).IsEqualTo(1);
     }
 
     /// <summary>Checks matching ASCII Macintosh Roman names in a native executable.</summary>
