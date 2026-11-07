@@ -11,6 +11,9 @@ The existing descriptor method-discovery diagnostics remain, and this comparison
 With the subsequent lazy direct-descriptor and registered fallback changes overlaid, the strict publish still failed
 with 359 emitted analysis-error lines. Neither the lazy resolver nor its configured fallback was named in the emitted
 diagnostics. The isolated factory fixture and registered-only managed fixture cover only their documented paths.
+With the strict component-model provider bootstrap also overlaid, a repeat publish emitted 359 analysis-error lines
+and failed. This smoke configuration does not enable `TypeDescriptor.RequireRegisteredTypes`; the result does not
+establish Native AOT support for that strict component-model path.
 
 On the Fedora integrated source snapshot based on `98e62a882`, with the later schema generator changes overlaid and both
 `RPF.XamlSchemaDynamicCodeFallbackEnabled` and `RPF.XamlSchemaReflectionFallbackEnabled` set to false at publish time,

@@ -5,6 +5,12 @@
     <IsPackable>false</IsPackable>
     <RPFEnableRuntimeRegistrationGenerator>false</RPFEnableRuntimeRegistrationGenerator>
   </PropertyGroup>
+  <PropertyGroup Condition="'$(RPFStrictTypeDescriptor)' == 'true'">
+    <DefineConstants>$(DefineConstants);RPF_STRICT_TYPE_DESCRIPTOR</DefineConstants>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(RPFStrictProviderProbe)' == 'true'">
+    <DefineConstants>$(DefineConstants);RPF_STRICT_PROVIDER_PROBE</DefineConstants>
+  </PropertyGroup>
   <ItemGroup>
     <RuntimeHostConfigurationOption Include="RPF.ReflectionFallbackEnabled" Value="false" Trim="true" />
     <ProjectReference Include="../../src/RPF.WindowsBase/RPF.WindowsBase.csproj" />
@@ -12,5 +18,8 @@
     <Using Include="TUnit.Core" />
     <Using Include="TUnit.Assertions" />
     <Using Include="TUnit.Assertions.Extensions" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(RPFStrictTypeDescriptor)' == 'true'">
+    <RuntimeHostConfigurationOption Include="System.ComponentModel.TypeDescriptor.RequireRegisteredTypes" Value="true" />
   </ItemGroup>
 </Project>
