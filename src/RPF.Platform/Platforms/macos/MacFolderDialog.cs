@@ -274,9 +274,16 @@ internal static class MacFolderDialog
         using var registration = ownerClosed.Register(static state => ((DispatcherFrame)state!).Continue = false, frame);
         void Complete(nint result) => completion.Complete(result == (nint)NSModalResponse.OK);
 
+        var work = new FolderDialogModalPanelWork(
+            accessory.ThrowIfFailed,
+            static () => PresentationRuntime.PumpApplicationWindows(),
+            accessory.PumpRootProbe,
+            ownerClosed,
+            () => completion.Completed || Dispatcher.CurrentDispatcher.HasShutdownStarted,
+            static () => MacWindow.PumpEvents());
         var pump = new FolderDialogModalPump(
             static () => true,
-            () => PumpPanel(accessory, completion, ownerClosed),
+            work.Run,
             () => frame.Continue = false,
             ownerClosed);
         var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(PumpInterval) };
@@ -356,24 +363,6 @@ internal static class MacFolderDialog
 
         pump.ThrowIfFailed();
         return response == (nint)NSModalResponse.OK && !ownerClosed.IsCancellationRequested && !Dispatcher.CurrentDispatcher.HasShutdownStarted;
-    }
-
-    /// <summary>Processes one panel tick and delivers a pending root check.</summary>
-    /// <param name="accessory">The panel accessory.</param>
-    /// <param name="completion">The native panel completion.</param>
-    /// <param name="ownerClosed">The owner closure signal.</param>
-    private static void PumpPanel(MacFolderDialogAccessory accessory, FolderDialogCompletion completion, CancellationToken ownerClosed)
-    {
-        accessory.ThrowIfFailed();
-        PresentationRuntime.PumpApplicationWindows();
-        MacWindow.PumpEvents();
-        accessory.ThrowIfFailed();
-        if (completion.Completed || ownerClosed.IsCancellationRequested)
-        {
-            return;
-        }
-
-        accessory.PumpRootProbe();
     }
 
     /// <summary>Options captured before startup can pump dispatcher work.</summary>
