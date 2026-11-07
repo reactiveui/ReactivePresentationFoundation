@@ -32,7 +32,7 @@ internal static class FolderDialogNameSyntax
             }
 
             var path = paths[index];
-            var name = Path.GetFileName(Path.TrimEndingDirectorySeparator(path));
+            var name = Path.GetFileName(TrimTrailingSeparators(path));
             if (name.Length == 0)
             {
                 name = path;
@@ -49,6 +49,26 @@ internal static class FolderDialogNameSyntax
         }
 
         return result.ToString();
+    }
+
+    /// <summary>Removes repeated trailing separators without changing a filesystem root.</summary>
+    /// <param name="path">The path to inspect.</param>
+    /// <returns>The path without redundant trailing separators.</returns>
+    internal static string TrimTrailingSeparators(string path)
+    {
+        var remaining = path.AsSpan();
+        while (Path.EndsInDirectorySeparator(remaining))
+        {
+            var trimmed = Path.TrimEndingDirectorySeparator(remaining);
+            if (trimmed.Length == remaining.Length)
+            {
+                break;
+            }
+
+            remaining = trimmed;
+        }
+
+        return remaining.Length == path.Length ? path : path[..remaining.Length];
     }
 
     /// <summary>Parses fully quoted names separated by whitespace.</summary>

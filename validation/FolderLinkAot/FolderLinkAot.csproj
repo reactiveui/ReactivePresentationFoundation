@@ -62,6 +62,7 @@
     <Compile Include="../../tests/RPF.Platform.Tests/FolderDialogHistoryCancellationTests.cs" Link="FolderDialogHistoryCancellationTests.cs" />
     <Compile Include="../../tests/RPF.Platform.Tests/FolderDialogHistoryCacheTests.cs" Link="FolderDialogHistoryCacheTests.cs" />
     <Compile Include="../../tests/RPF.Platform.Tests/FolderDialogHistoryTests.cs" Link="FolderDialogHistoryTests.cs" />
+    <Compile Include="../../tests/RPF.Platform.Tests/FolderDialogTrailingSeparatorTests.cs" Link="FolderDialogTrailingSeparatorTests.cs" />
     <Compile Include="../../src/RPF.Platform/FolderDialogNameState.cs" Link="Production/FolderDialogNameState.cs" />
     <Compile Include="../../src/RPF.Platform/FolderDialogAcceptanceSnapshot.cs" Link="Production/FolderDialogAcceptanceSnapshot.cs" />
     <Compile Include="../../src/RPF.Platform/FolderDialogAcceptanceProbe.cs" Link="Production/FolderDialogAcceptanceProbe.cs" />
