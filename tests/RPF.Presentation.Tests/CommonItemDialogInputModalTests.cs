@@ -2,6 +2,9 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Runtime.ExceptionServices;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Data;
 using Microsoft.Win32;
 
 namespace RPF.Presentation.Tests;
@@ -138,6 +141,145 @@ public sealed class CommonItemDialogInputModalTests
         await Assert.That(result.IsEnabled).IsFalse();
     }
 
+    /// <summary>A direct owner assignment during the fallback must survive its restoration.</summary>
+    /// <param name="throwFromDialog">Whether the nested operation fails.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task FallbackPreservesExplicitDisabledOwnerChange(bool throwFromDialog)
+    {
+        var result = WithOwner(new InputHost { Available = false }, owner =>
+        {
+            var failure = new InvalidOperationException("dialog failure");
+            Exception? observed = null;
+            var isCurrentAfterWrite = true;
+            try
+            {
+                _ = Run(owner, () =>
+                {
+                    owner.IsEnabled = false;
+                    isCurrentAfterWrite = System.Windows.DependencyPropertyHelper.GetValueSource(owner, UIElement.IsEnabledProperty).IsCurrent;
+                    return throwFromDialog ? throw failure : true;
+                });
+            }
+            catch (InvalidOperationException exception)
+            {
+                observed = exception;
+            }
+
+            return (owner.IsEnabled, isCurrentAfterWrite, observed, failure);
+        });
+
+        await Assert.That(result.isCurrentAfterWrite).IsFalse();
+        await Assert.That(result.IsEnabled).IsFalse();
+        await Assert.That(ReferenceEquals(result.observed, result.failure)).IsEqualTo(throwFromDialog);
+    }
+
+    /// <summary>A nested fallback leaves an application write in force after both scopes unwind.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task NestedFallbackPreservesExplicitOwnerChange()
+    {
+        var result = WithOwner(new InputHost { Available = false }, owner =>
+        {
+            var afterInner = true;
+            _ = Run(owner, () =>
+            {
+                _ = Run(owner, () =>
+                {
+                    owner.IsEnabled = false;
+                    return true;
+                });
+                afterInner = owner.IsEnabled;
+                return true;
+            });
+            return (afterInner, owner.IsEnabled);
+        });
+
+        await Assert.That(result.afterInner).IsFalse();
+        await Assert.That(result.IsEnabled).IsFalse();
+    }
+
+    /// <summary>A host without the optional interface preserves an explicit owner write.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task PlainHostPreservesExplicitOwnerChange()
+    {
+        var result = WithOwner(new PlainHost(), owner =>
+        {
+            _ = Run(owner, () =>
+            {
+                owner.IsEnabled = false;
+                return true;
+            });
+            return owner.IsEnabled;
+        });
+
+        await Assert.That(result).IsFalse();
+    }
+
+    /// <summary>A local write reentered from the initial disable notification also survives.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task FallbackPreservesReentrantOwnerChange()
+    {
+        var result = WithOwner(new InputHost { Available = false }, owner =>
+        {
+            var notifications = 0;
+            owner.IsEnabledChanged += (_, args) =>
+            {
+                notifications++;
+                WriteDisabledOnNotification(owner, args);
+            };
+            _ = Run(owner, static () => true);
+            return (owner.IsEnabled, notifications);
+        });
+
+        await Assert.That(result.IsEnabled).IsFalse();
+        await Assert.That(result.notifications).IsEqualTo(1);
+    }
+
+    /// <summary>A binding update made during fallback survives and the expression remains attached.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task FallbackPreservesBindingUpdate()
+    {
+        var result = WithOwner(new InputHost { Available = false }, owner =>
+        {
+            var source = new Button();
+            var binding = BindingOperations.SetBinding(owner, UIElement.IsEnabledProperty, new Binding(nameof(UIElement.IsEnabled)) { Source = source });
+            _ = Run(owner, () =>
+            {
+                source.IsEnabled = false;
+                return true;
+            });
+            return (owner.IsEnabled, binding, Current: BindingOperations.GetBindingExpressionBase(owner, UIElement.IsEnabledProperty));
+        });
+
+        await Assert.That(result.IsEnabled).IsFalse();
+        await Assert.That(result.Current).IsSameReferenceAs(result.binding);
+    }
+
+    /// <summary>An initially disabled owner can be explicitly enabled while a fallback dialog runs.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task FallbackPreservesExplicitEnabledOwnerChange()
+    {
+        var result = WithOwner(new InputHost { Available = false }, owner =>
+        {
+            owner.IsEnabled = false;
+            _ = Run(owner, () =>
+            {
+                owner.IsEnabled = true;
+                return true;
+            });
+            return owner.IsEnabled;
+        });
+
+        await Assert.That(result).IsTrue();
+    }
+
     /// <summary>A close-protection lease is released when acquiring the input lease fails.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
@@ -162,6 +304,19 @@ public sealed class CommonItemDialogInputModalTests
         await Assert.That(result.Released).IsEqualTo(1);
         await Assert.That(result.observed).IsSameReferenceAs(result.Failure);
         await Assert.That(result.IsEnabled).IsTrue();
+    }
+
+    /// <summary>Writes the disabled value during the fallback's first notification.</summary>
+    /// <param name="owner">The managed owner.</param>
+    /// <param name="args">The enabled-state change.</param>
+    private static void WriteDisabledOnNotification(Window owner, DependencyPropertyChangedEventArgs args)
+    {
+        if (args.NewValue is not false)
+        {
+            return;
+        }
+
+        owner.IsEnabled = false;
     }
 
     /// <summary>Executes the item-dialog owner scope with a fake operation.</summary>
@@ -210,6 +365,31 @@ public sealed class CommonItemDialogInputModalTests
     {
         /// <inheritdoc/>
         public IWindowHost Create(Window window) => host;
+    }
+
+    /// <summary>Provides only the required window host capability.</summary>
+    private sealed class PlainHost : IWindowHost
+    {
+        /// <summary>The minimal host implementation.</summary>
+        private readonly InputHost _host = new();
+
+        /// <inheritdoc/>
+        public bool IsOpen => _host.IsOpen;
+
+        /// <inheritdoc/>
+        public bool Topmost { get => _host.Topmost; set => _host.Topmost = value; }
+
+        /// <inheritdoc/>
+        public void Show() => _host.Show();
+
+        /// <inheritdoc/>
+        public void Dispose() => _host.Dispose();
+
+        /// <inheritdoc/>
+        public void Invalidate() => _host.Invalidate();
+
+        /// <inheritdoc/>
+        public void Pump() => _host.Pump();
     }
 
     /// <summary>Provides input leases without implementing close protection.</summary>

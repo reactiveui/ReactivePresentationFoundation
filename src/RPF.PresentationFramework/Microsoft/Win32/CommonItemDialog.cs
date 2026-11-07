@@ -104,7 +104,12 @@ public abstract class CommonItemDialog : CommonDialog
         {
             try
             {
-                owner.SetCurrentValue(UIElement.IsEnabledProperty, enabled);
+                // A local write made during the dialog retires the fallback current value, even
+                // when it writes the same effective value. Do not overwrite that application state.
+                if (DependencyPropertyHelper.GetValueSource(owner, UIElement.IsEnabledProperty).IsCurrent)
+                {
+                    owner.SetCurrentValue(UIElement.IsEnabledProperty, enabled);
+                }
             }
             finally
             {

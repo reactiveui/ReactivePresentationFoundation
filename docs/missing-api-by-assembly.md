@@ -207,6 +207,11 @@ executable. Of these, 274 are `IL3050` diagnostics attributed to generated regis
 `Enum.GetValues(Type)`; schema and collection-view reflection paths also remain. Managed build caches were retained, but
 the smoke target forced native analysis to rerun. This count is not directly comparable to the opt-in snapshots above.
 
+For Unix dialog owners without an input lease, fallback restoration now preserves application local `IsEnabled` writes
+that replaced the fallback current value. WPF 10.0.13 and GTK X11/Wayland folder callback probes cover a direct disabled
+write, with managed nesting, exception and binding tests. The fallback still changes the visible enabled state while open,
+cannot identify later `SetCurrentValue` writes as distinct from its own, and cannot guarantee arbitrary host input queues.
+
 In a Windows WPF 10.0.13 probe, selecting two alphabetically displayed folders in reverse returned them in displayed
 order, and clearing a single selection retained its name. The GTK X11 and headless Wayland native tests cover those corresponding cases;
 other sorting and selection transitions remain unverified.
