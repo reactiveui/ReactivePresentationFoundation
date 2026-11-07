@@ -1,0 +1,137 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+
+namespace RPF.Validation;
+
+/// <summary>Checks automatic registration of directly constructed dictionary reader roots.</summary>
+public sealed partial class RuntimeRegistrationGeneratorTests
+{
+    /// <summary>The registration call expected in generated source.</summary>
+    private const string DictionaryRegisterCall = "XamlDictionaryEntryRegistry.Register";
+
+    /// <summary>The reader and registry contracts required by the generator.</summary>
+    private const string DictionaryEntryContracts = """
+        namespace System.Xaml
+        {
+            public class XamlObjectReaderSettings { }
+            public class XamlSchemaContext { }
+            public class XamlObjectReader
+            {
+                public XamlObjectReader(object instance) { }
+                public XamlObjectReader(object instance, XamlObjectReaderSettings settings) { }
+                public XamlObjectReader(object instance, XamlSchemaContext schemaContext) { }
+            }
+        }
+        namespace RPF
+        {
+            public static class XamlDictionaryEntryRegistry
+            {
+                public static bool ReflectionFallbackEnabled => false;
+                public static void Register(System.Type type) { }
+            }
+        }
+        """;
+
+    /// <summary>Only directly constructed dictionaries with the default schema are discovered.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task DirectDictionaryReaderRootsRegisterExactEntries()
+    {
+        const int expectedCount = 2;
+        var result = Generate(
+            """
+            using System.Collections.Generic;
+            using System.Xaml;
+            using Map = System.Collections.Generic.Dictionary<string, int>;
+            public sealed class Consumer
+            {
+                public void Build(XamlSchemaContext schema, XamlObjectReaderSettings settings)
+                {
+                    _ = new XamlObjectReader(new Map());
+                    XamlObjectReader target = new((new Map()));
+                    _ = new XamlObjectReader(settings: settings, instance: new Dictionary<string, int>());
+                    _ = new XamlObjectReader(new Dictionary<int, string>(), schema);
+                    var indirect = new Dictionary<long, string>();
+                    _ = new XamlObjectReader(indirect);
+                    _ = new Dictionary<byte, string>();
+                }
+            }
+            """,
+            contractSource: DictionaryEntryContracts);
+
+        await Assert.That(result.Errors).IsEqualTo(string.Empty);
+        await Assert.That(result.Source.Split("XamlDictionaryEntryRegistry.Register(typeof(global::System.Collections.Generic.KeyValuePair<string, int>))").Length).IsEqualTo(expectedCount);
+        await Assert.That(result.Source.Contains("KeyValuePair<int, string>", StringComparison.Ordinal)).IsFalse();
+        await Assert.That(result.Source.Contains("KeyValuePair<long, string>", StringComparison.Ordinal)).IsFalse();
+        await Assert.That(result.Source.Contains("KeyValuePair<byte, string>", StringComparison.Ordinal)).IsFalse();
+        await Assert.That(result.Source.Contains("!global::RPF.XamlDictionaryEntryRegistry.ReflectionFallbackEnabled", StringComparison.Ordinal)).IsTrue();
+    }
+
+    /// <summary>Indirect roots, explicit conversions, subclasses and lookalike readers are not inferred.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task NonExactReaderRootsAreNotRegistered()
+    {
+        var result = Generate(
+            """
+            using System.Collections.Generic;
+            using System.Xaml;
+            public sealed class DerivedMap : Dictionary<int, string> { }
+            public sealed class Consumer
+            {
+                public void Build(XamlSchemaContext schema)
+                {
+                    var local = new Dictionary<long, string>();
+                    _ = new XamlObjectReader(local);
+                    _ = new XamlObjectReader((object)new Dictionary<byte, string>());
+                    _ = new XamlObjectReader(new DerivedMap());
+                    _ = new XamlObjectReader(new Dictionary<short, string>(), schema);
+                    _ = new Fake.Reader(new Dictionary<char, string>());
+                }
+            }
+            namespace Fake { public sealed class Reader { public Reader(object instance) { } } }
+            """,
+            contractSource: DictionaryEntryContracts);
+        await Assert.That(result.Errors).IsEqualTo(string.Empty);
+        await Assert.That(result.Source.Contains(DictionaryRegisterCall, StringComparison.Ordinal)).IsFalse();
+    }
+
+    /// <summary>Inaccessible generic arguments request explicit registration instead of emitting invalid source.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task InaccessibleDictionaryEntryRequestsExplicitRegistration()
+    {
+        var result = Generate(
+            """
+            using System.Collections.Generic;
+            using System.Xaml;
+            public sealed class Consumer
+            {
+                private sealed class PrivateKey { }
+                public object Build() => new XamlObjectReader(new Dictionary<PrivateKey, int>());
+            }
+            """,
+            contractSource: DictionaryEntryContracts);
+        await Assert.That(result.Errors).IsEqualTo(string.Empty);
+        await Assert.That(Array.Exists(result.Diagnostics, static diagnostic => diagnostic.Id == ExplicitRegistrationDiagnostic)).IsTrue();
+        await Assert.That(result.Source.Contains(DictionaryRegisterCall, StringComparison.Ordinal)).IsFalse();
+    }
+
+    /// <summary>Incompatible registry or reader signatures do not emit registrations.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task DictionaryDiscoveryRequiresMatchingContracts()
+    {
+        const string source = "public class Consumer { public object Build() => new System.Xaml.XamlObjectReader(new System.Collections.Generic.Dictionary<string, int>()); }";
+        var wrongReturn = DictionaryEntryContracts.Replace("public static void Register(System.Type type) { }", "public static int Register(System.Type type) => 0;", StringComparison.Ordinal);
+        var noSwitch = DictionaryEntryContracts.Replace("public static bool ReflectionFallbackEnabled => false;", "public static int ReflectionFallbackEnabled => 0;", StringComparison.Ordinal);
+        var wrongReader = DictionaryEntryContracts.Replace("XamlObjectReader(object instance)", "XamlObjectReader(System.Collections.IDictionary instance)", StringComparison.Ordinal);
+        foreach (var contract in new[] { wrongReturn, noSwitch, wrongReader })
+        {
+            var result = Generate(source, contractSource: contract);
+            await Assert.That(result.Errors).IsEqualTo(string.Empty);
+            await Assert.That(result.Source.Contains(DictionaryRegisterCall, StringComparison.Ordinal)).IsFalse();
+        }
+    }
+}

@@ -101,6 +101,7 @@ public sealed partial class RuntimeRegistrationGenerator : IIncrementalGenerator
         InitializeFactoryTypeRegistrations(context);
         InitializeXamlConverterRegistrations(context);
         InitializeSchemaTypeRegistrations(context);
+        InitializeDictionaryEntryRegistrations(context);
         var serializers = context.SyntaxProvider.CreateSyntaxProvider(
             static (node, _) => node is AttributeSyntax or InvocationExpressionSyntax
             {
