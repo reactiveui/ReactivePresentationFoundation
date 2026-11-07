@@ -43,6 +43,7 @@ internal sealed class GtkFolderRootProbe : IDisposable
         _resolve = resolve ?? ResolveRoot;
         try
         {
+            root = FolderDialogNameSyntax.InitialName(root);
             GtkFileSystemPath.Validate(root);
             if (string.IsNullOrEmpty(root))
             {

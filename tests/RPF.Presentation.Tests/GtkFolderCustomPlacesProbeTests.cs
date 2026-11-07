@@ -26,6 +26,17 @@ public sealed partial class GtkFolderCustomPlacesProbeTests
     /// <summary>The first two expected descriptors.</summary>
     private static readonly string?[] TwoExpected = [FirstPath, SecondPath];
 
+    /// <summary>Custom-place lookup uses the native-string prefix and ignores the suffix.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task PlaceUsesPrefixBeforeNull()
+    {
+        using var probe = new GtkFolderCustomPlacesProbe([new FileDialogCustomPlace($"{FirstPath}\0\uD800")], directoryExists: static _ => true);
+        await Assert.That(await TakeAsync(probe)).IsEquivalentTo(FirstExpected);
+        using var empty = new GtkFolderCustomPlacesProbe([new FileDialogCustomPlace("\0\uD800")]);
+        await Assert.That(await TakeAsync(empty)).IsEmpty();
+    }
+
     /// <summary>Empty lists finish without resolving a descriptor or checking the filesystem.</summary>
     /// <param name="nullList">Whether to supply a null collection.</param>
     /// <returns>The assertion task.</returns>

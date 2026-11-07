@@ -18,6 +18,9 @@ public sealed partial class WindowsFolderDialogConfigureTests
     /// <summary>The recorded default-folder call name.</summary>
     private const string DefaultCall = "default";
 
+    /// <summary>The configuration calls made without folders or shortcuts.</summary>
+    private const string TextAndOptionsCalls = "title,name,options";
+
     /// <summary>The generic COM failure HRESULT.</summary>
     private const int Failure = unchecked((int)0x80004005);
 
@@ -128,10 +131,66 @@ public sealed partial class WindowsFolderDialogConfigureTests
     public async Task ConfigurePassesEmptyTitleAndName()
     {
         InvokeConfigure(new());
-        await Assert.That(string.Join(",", Calls)).IsEqualTo("title,name,options");
+        await Assert.That(string.Join(",", Calls)).IsEqualTo(TextAndOptionsCalls);
         await Assert.That(_title).IsEqualTo(string.Empty);
         await Assert.That(_name).IsEqualTo(string.Empty);
         await Assert.That(_options).IsEqualTo(0x20001860U);
+    }
+
+    /// <summary>The Shell reads root and place hints through NUL-terminated UTF-16 strings.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task ShellHintsUsePrefixBeforeNull()
+    {
+        if (!OperatingSystem.IsWindows())
+        {
+            Skip.Test(WindowsOnly);
+            return;
+        }
+
+        var initialized = NativeMethods.CoInitializeEx(0, ApartmentThreaded) >= 0;
+        try
+        {
+            var path = $"{Path.GetTempPath()}\0\uD800";
+            InvokeConfigure(new OpenFolderDialog { RootDirectory = path, CustomPlaces = [new FileDialogCustomPlace(path)] });
+        }
+        finally
+        {
+            if (initialized)
+            {
+                NativeMethods.CoUninitialize();
+            }
+        }
+
+        await Assert.That(string.Join(",", Calls)).IsEqualTo("root,title,name,options,place");
+    }
+
+    /// <summary>An empty native prefix can still produce a Shell root and custom place.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task ShellHintsWithEmptyPrefixCanResolve()
+    {
+        if (!OperatingSystem.IsWindows())
+        {
+            Skip.Test(WindowsOnly);
+            return;
+        }
+
+        var initialized = NativeMethods.CoInitializeEx(0, ApartmentThreaded) >= 0;
+        try
+        {
+            const string path = "\0ignored";
+            InvokeConfigure(new OpenFolderDialog { RootDirectory = path, CustomPlaces = [new FileDialogCustomPlace(path)] });
+        }
+        finally
+        {
+            if (initialized)
+            {
+                NativeMethods.CoUninitialize();
+            }
+        }
+
+        await Assert.That(string.Join(",", Calls)).IsEqualTo("root,title,name,options,place");
     }
 
     /// <summary>A failing native configuration call aborts subsequent calls.</summary>
@@ -288,7 +347,7 @@ public sealed partial class WindowsFolderDialogConfigureTests
             }
         }
 
-        await Assert.That(string.Join(",", Calls)).IsEqualTo("title,name,options");
+        await Assert.That(string.Join(",", Calls)).IsEqualTo(TextAndOptionsCalls);
     }
 
     /// <summary>A folder setter failure stops configuration at the failing call.</summary>

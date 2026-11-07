@@ -250,6 +250,9 @@ Entry classification and directory iteration also retry interrupted native reads
 with cancellation between attempts. Windows and Linux portable tests cover the retry policy; Linux strict Native AOT
 fault injection covers directory and link metadata, link-target and identity rechecks, and directory iteration.
 Native Darwin calls and timing remain unverified.
+GTK and Cocoa root and custom-place filesystem hints use the prefix before an embedded NUL, matching the string passed
+to the Windows Shell for nonempty filesystem prefixes; text after the NUL is not validated as a Unix path. Windows Shell
+can resolve an empty prefix as a Shell item, which the Unix filesystem-based hints still do not reproduce.
 
 The runtime registration generator discovers direct C# `typeof(T)` assignments to the real
 `StaticExtension.MemberType` property and registers exact owner metadata when reflection fallback is disabled at module

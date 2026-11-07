@@ -143,6 +143,7 @@ internal sealed class GtkFolderCustomPlacesProbe : IDisposable
                     return;
                 }
 
+                path = path is null ? null : FolderDialogNameSyntax.InitialName(path);
                 GtkFileSystemPath.Validate(path);
                 if (IsClosed())
                 {

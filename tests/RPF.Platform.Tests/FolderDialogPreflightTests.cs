@@ -104,6 +104,19 @@ public sealed class FolderDialogPreflightTests
         await Assert.That(rootOnly.AnchorRoot(absolute)).IsEqualTo(absolute);
     }
 
+    /// <summary>Root preparation uses only the prefix visible to a native Shell string.</summary>
+    /// <returns>The assertions.</returns>
+    [Test]
+    public async Task RootUsesPrefixBeforeNull()
+    {
+        var absolute = Path.GetFullPath("root");
+        var snapshot = FolderDialogPreflightSnapshot.Capture(null, string.Empty, string.Empty, null, root: $"{absolute}\0\uD800");
+        await Assert.That(snapshot.AnchorRoot($"{absolute}\0\uD800")).IsEqualTo(absolute);
+        await Assert.That(snapshot.AnchorRoot("\0ignored")).IsNull();
+        var empty = FolderDialogPreflightSnapshot.Capture(null, string.Empty, string.Empty, null, getCurrentDirectory: static () => throw new IOException(), root: "\0ignored");
+        await Assert.That(empty.CurrentDirectoryError).IsNull();
+    }
+
     /// <summary>History priority precedes ordered place resolution and completion is consumed once.</summary>
     /// <returns>The assertions.</returns>
     [Test]
