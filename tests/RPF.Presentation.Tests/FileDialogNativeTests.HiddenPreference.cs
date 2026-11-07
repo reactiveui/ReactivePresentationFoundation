@@ -9,6 +9,9 @@ namespace RPF.Presentation.Tests;
 /// <summary>Exercises real GTK chooser windows on an isolated Linux display.</summary>
 public sealed partial class FileDialogNativeTests
 {
+    /// <summary>The hidden file used by the open chooser.</summary>
+    private const string ExistingHiddenFileName = ".existing-file.txt";
+
     /// <summary>Checks that forced visibility does not replace the GTK preference on hide.</summary>
     /// <returns>The assertion task.</returns>
     private static async Task VerifyFolderHiddenPreference()
@@ -57,15 +60,31 @@ public sealed partial class FileDialogNativeTests
             await Assert.That(saveFile.Persisted).IsFalse();
             await Assert.That(acceptedOpenFile.Visible).IsTrue();
             await Assert.That(acceptedOpenFile.Result).IsTrue();
+            await Assert.That(acceptedOpenFile.Selected).IsEqualTo(Path.Combine(root.FullName, ExistingHiddenFileName));
             await Assert.That(acceptedOpenFile.Persisted).IsFalse();
             await Assert.That(acceptedSaveFile.Visible).IsTrue();
             await Assert.That(acceptedSaveFile.Result).IsTrue();
+            await Assert.That(acceptedSaveFile.Selected).IsEqualTo(Path.Combine(root.FullName, ".new-file.txt"));
             await Assert.That(acceptedSaveFile.Persisted).IsFalse();
+            await VerifyHiddenFileRetry(root.FullName);
         }
         finally
         {
             root.Delete(recursive: true);
         }
+    }
+
+    /// <summary>Checks a veto and retry of a hidden file before preference restoration.</summary>
+    /// <param name="root">The temporary directory.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    private static async Task VerifyHiddenFileRetry(string root)
+    {
+        const int ExpectedAcceptanceCount = 2;
+        var result = ObserveForcedFileHiddenPreference(root, saving: false, initial: false, replacement: null, accept: true, vetoOnce: true);
+        await Assert.That(result.Result).IsTrue();
+        await Assert.That(result.Selected).IsEqualTo(Path.Combine(root, ExistingHiddenFileName));
+        await Assert.That(result.AcceptanceCount).IsEqualTo(ExpectedAcceptanceCount);
+        await Assert.That(result.Persisted).IsFalse();
     }
 
     /// <summary>Shows a file chooser while observing the shared hidden-files preference.</summary>
@@ -74,8 +93,15 @@ public sealed partial class FileDialogNativeTests
     /// <param name="initial">The initial preference.</param>
     /// <param name="replacement">An optional external change while the chooser is visible.</param>
     /// <param name="accept">Whether to accept a file instead of cancelling.</param>
+    /// <param name="vetoOnce">Whether to veto the first acceptance.</param>
     /// <returns>The chooser and preference observations.</returns>
-    private static (bool Visible, bool? Result, bool Persisted) ObserveForcedFileHiddenPreference(string root, bool saving, bool initial, bool? replacement, bool accept = false)
+    private static (bool Visible, bool? Result, bool Persisted, string Selected, int AcceptanceCount) ObserveForcedFileHiddenPreference(
+        string root,
+        bool saving,
+        bool initial,
+        bool? replacement,
+        bool accept = false,
+        bool vetoOnce = false)
     {
         var settings = CreateHiddenPreference(initial);
         try
@@ -85,15 +111,14 @@ public sealed partial class FileDialogNativeTests
             dialog.ShowHiddenItems = true;
             dialog.AddToRecent = false;
             dialog.ClientGuid = accept ? Guid.NewGuid() : null;
-            var path = Path.Combine(root, saving ? "new-file.txt" : "existing-file.txt");
-            if (accept && !saving)
+            var acceptanceCount = 0;
+            ((FileDialog)dialog).FileOk += (_, args) =>
             {
-                File.WriteAllText(path, "test");
-            }
-            else if (accept)
-            {
-                ((SaveFileDialog)dialog).FileName = Path.GetFileName(path);
-            }
+                acceptanceCount++;
+                args.Cancel = vetoOnce && acceptanceCount == 1;
+            };
+            var path = Path.Combine(root, saving ? ".new-file.txt" : ExistingHiddenFileName);
+            PrepareHiddenFile(dialog, path, saving, accept);
 
             var visible = false;
             var changed = false;
@@ -123,11 +148,28 @@ public sealed partial class FileDialogNativeTests
 
                 NativeMethods.Respond(window, accept ? Accept : Cancel);
             });
-            return (visible, result, NativeMethods.HiddenSettingsGet(settings, HiddenSetting) != 0);
+            return (visible, result, NativeMethods.HiddenSettingsGet(settings, HiddenSetting) != 0, ((FileDialog)dialog).FileName, acceptanceCount);
         }
         finally
         {
             NativeMethods.HiddenSettingsUnref(settings);
+        }
+    }
+
+    /// <summary>Prepares the selected hidden file without creating a save destination.</summary>
+    /// <param name="dialog">The file chooser.</param>
+    /// <param name="path">The desired file.</param>
+    /// <param name="saving">Whether the chooser saves.</param>
+    /// <param name="accept">Whether the chooser will accept.</param>
+    private static void PrepareHiddenFile(CommonItemDialog dialog, string path, bool saving, bool accept)
+    {
+        if (accept && !saving)
+        {
+            File.WriteAllText(path, "test");
+        }
+        else if (accept)
+        {
+            ((SaveFileDialog)dialog).FileName = Path.GetFileName(path);
         }
     }
 
