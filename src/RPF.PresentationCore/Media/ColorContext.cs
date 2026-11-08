@@ -158,8 +158,18 @@ public partial class ColorContext
             throw new NotSupportedException("Color profiles support filesystem, HTTP and PackageStore-backed pack part URIs.");
         }
 
-        var package = PackageStore.GetPackage(PackUriHelper.GetPackageUri(uri))
-            ?? throw new FileNotFoundException("The color profile package is not registered in PackageStore.", uri.AbsoluteUri);
+        var package = PackageStore.GetPackage(PackUriHelper.GetPackageUri(uri));
+        if (package is null && OpenTypeApplicationFontResource.IsApplicationUri(uri))
+        {
+            using var resource = OpenTypeApplicationFontResource.OpenImageOrProfile(uri);
+            return ReadProfile(resource, uri);
+        }
+
+        if (package is null)
+        {
+            throw new FileNotFoundException("The color profile package is not registered in PackageStore.", uri.AbsoluteUri);
+        }
+
         var partUri = PackUriHelper.GetPartUri(uri)
             ?? throw new FileNotFoundException("The color profile URI does not name a package part.", uri.AbsoluteUri);
         using var stream = package.GetPart(partUri).GetStream(FileMode.Open, FileAccess.Read);

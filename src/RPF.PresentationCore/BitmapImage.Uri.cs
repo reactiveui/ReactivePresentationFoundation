@@ -29,8 +29,20 @@ public sealed partial class BitmapImage
             throw new FileFormatException("The bitmap URI references a resource outside the originating XPS package.");
         }
 
-        var package = PackageStore.GetPackage(PackUriHelper.GetPackageUri(uri))
-            ?? throw new NotSupportedException("The bitmap package is not registered in PackageStore.");
+        var package = PackageStore.GetPackage(PackUriHelper.GetPackageUri(uri));
+        if (package is null && OpenTypeApplicationFontResource.IsApplicationUri(uri))
+        {
+            using var resource = OpenTypeApplicationFontResource.OpenImageOrProfile(uri);
+            using var output = new MemoryStream();
+            resource.CopyTo(output);
+            return output.ToArray();
+        }
+
+        if (package is null)
+        {
+            throw new NotSupportedException("The bitmap package is not registered in PackageStore.");
+        }
+
         var partUri = PackUriHelper.GetPartUri(uri)
             ?? throw new InvalidOperationException("The bitmap URI does not name a package part.");
         lock (package)

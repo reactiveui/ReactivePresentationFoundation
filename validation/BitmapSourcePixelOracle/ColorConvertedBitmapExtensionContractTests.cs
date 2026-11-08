@@ -9,6 +9,9 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using RPF.Media.Tests;
 
+[assembly: System.Windows.Resources.AssemblyAssociatedContentFile("rpf-app-image.bmp")]
+[assembly: System.Windows.Resources.AssemblyAssociatedContentFile("rpf-app-profile.icc")]
+
 namespace RPF.Wpf.Skia.Tests;
 
 /// <summary>Compares the color-converted bitmap markup extension with WPF.</summary>
@@ -26,6 +29,9 @@ public sealed class ColorConvertedBitmapExtensionContractTests
 
     /// <summary>The RGB profile fixture.</summary>
     private const string SrgbName = "sRGB-v2-nano.icc";
+
+    /// <summary>Two opaque red BGRA pixels.</summary>
+    private const string RedPixels = "0000FFFF0000FFFF";
 
     /// <summary>Checks the constructor grammar and missing markup services.</summary>
     /// <returns>The asynchronous assertions.</returns>
@@ -143,7 +149,7 @@ public sealed class ColorConvertedBitmapExtensionContractTests
             await Assert.That(package.PartExists(new(ImagePartPath, UriKind.Relative))).IsTrue();
             byte[] pixels = new byte[Stride];
             bitmap.Source.CopyPixels(pixels, Stride, 0);
-            await Assert.That(Convert.ToHexString(pixels)).IsEqualTo("0000FFFF0000FFFF");
+            await Assert.That(Convert.ToHexString(pixels)).IsEqualTo(RedPixels);
             if (!absolute)
             {
                 await CheckPackageXaml(service.BaseUri);
@@ -207,7 +213,7 @@ public sealed class ColorConvertedBitmapExtensionContractTests
             var bitmap = (ColorConvertedBitmap)extension.ProvideValue(service);
             byte[] pixels = new byte[Stride];
             bitmap.Source.CopyPixels(pixels, Stride, 0);
-            await Assert.That(Convert.ToHexString(pixels)).IsEqualTo("0000FFFF0000FFFF");
+            await Assert.That(Convert.ToHexString(pixels)).IsEqualTo(RedPixels);
             await Assert.That(bitmap.SourceColorContext.ProfileUri).IsEqualTo(profileUri);
             await Assert.That(server.RequestCount).IsEqualTo(ProfileRequests);
         }
@@ -222,6 +228,70 @@ public sealed class ColorConvertedBitmapExtensionContractTests
                 // WPF may retain the no-cache image stream until finalization.
             }
         }
+    }
+
+    /// <summary>Loads attributed application content through pack URIs.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ApplicationContentProducesConvertedBitmap()
+    {
+        const string ImageName = "rpf-app-image.bmp";
+        const string ProfileName = "rpf-app-profile.icc";
+        const int Stride = 8;
+        string imagePath = Path.Combine(AppContext.BaseDirectory, ImageName);
+        string profilePath = Path.Combine(AppContext.BaseDirectory, ProfileName);
+        await File.WriteAllBytesAsync(imagePath, Convert.FromBase64String(Bmp));
+        await File.WriteAllBytesAsync(profilePath, await File.ReadAllBytesAsync(Path.Combine(AppContext.BaseDirectory, SrgbName)));
+        try
+        {
+#if !WPF_ORACLE
+            ImageServices.Decoder = new SkiaImageDecoder();
+#endif
+            Uri page = PackUriHelper.Create(new("application:///"), new("/page.xaml", UriKind.Relative));
+            var service = new UriServices(new Uri(page, "."), true);
+            var extension = new ColorConvertedBitmapExtension($"{ImageName} {ProfileName} {ProfileName}");
+            var bitmap = (ColorConvertedBitmap)extension.ProvideValue(service);
+            byte[] pixels = new byte[Stride];
+            bitmap.Source.CopyPixels(pixels, Stride, 0);
+            await Assert.That(Convert.ToHexString(pixels)).IsEqualTo(RedPixels);
+            await Assert.That(() => new ColorConvertedBitmapExtension($"absent.bmp {ProfileName} {ProfileName}").ProvideValue(service)).Throws<IOException>();
+        }
+        finally
+        {
+            try
+            {
+                File.Delete(imagePath);
+                File.Delete(profilePath);
+            }
+            catch (IOException)
+            {
+                // WPF may retain the no-cache image stream until finalization.
+            }
+        }
+    }
+
+    /// <summary>Loads generated application resources with case-insensitive pack paths.</summary>
+    /// <param name="upperCase">Whether the markup uses upper-case names.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task ApplicationResourcesProduceConvertedBitmap(bool upperCase)
+    {
+        const int Stride = 8;
+#if !WPF_ORACLE
+        ImageServices.Decoder = new SkiaImageDecoder();
+#endif
+        Uri page = PackUriHelper.Create(new("application:///"), new("/page.xaml", UriKind.Relative));
+        var service = new UriServices(new Uri(page, "."), true);
+        string image = upperCase ? "RPF-GENERATED-IMAGE.BMP" : "rpf-generated-image.bmp";
+        string profile = upperCase ? "RPF-GENERATED-PROFILE.ICC" : "rpf-generated-profile.icc";
+        var extension = new ColorConvertedBitmapExtension($"{image} {profile} {profile}");
+        var bitmap = (ColorConvertedBitmap)extension.ProvideValue(service);
+        byte[] pixels = new byte[Stride];
+        bitmap.Source.CopyPixels(pixels, Stride, 0);
+        await Assert.That(Convert.ToHexString(pixels)).IsEqualTo(RedPixels);
+        await Assert.That(bitmap.SourceColorContext.ProfileUri).IsEqualTo(new(service.BaseUri, profile));
     }
 
     /// <summary>Falls back to the format-converted image for a CMYK/RGB mismatch.</summary>

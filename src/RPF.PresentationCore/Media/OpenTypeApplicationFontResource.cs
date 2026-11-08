@@ -18,7 +18,24 @@ internal static class OpenTypeApplicationFontResource
     /// <summary>Opens a simple content file or generated resource from the entry assembly.</summary>
     /// <param name="sourceUri">The application package part URI.</param>
     /// <returns>The caller-owned resource stream.</returns>
-    internal static Stream Open(Uri sourceUri)
+    internal static Stream Open(Uri sourceUri) => OpenCore(sourceUri, font: true);
+
+    /// <summary>Opens a simple entry-assembly application image or color profile resource.</summary>
+    /// <param name="sourceUri">The application package part URI.</param>
+    /// <returns>The caller-owned resource stream.</returns>
+    internal static Stream OpenImageOrProfile(Uri sourceUri) => OpenCore(sourceUri, font: false);
+
+    /// <summary>Reports whether a pack URI addresses the application package.</summary>
+    /// <param name="sourceUri">The pack URI.</param>
+    /// <returns>Whether its package is the application package.</returns>
+    internal static bool IsApplicationUri(Uri sourceUri) =>
+        string.Equals(PackUriHelper.GetPackageUri(sourceUri).GetComponents(UriComponents.AbsoluteUri, UriFormat.UriEscaped), "application:///", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>Opens a supported entry-assembly application resource.</summary>
+    /// <param name="sourceUri">The application package part URI.</param>
+    /// <param name="font">Whether to preserve font-specific missing-resource behavior.</param>
+    /// <returns>The caller-owned resource stream.</returns>
+    private static Stream OpenCore(Uri sourceUri, bool font)
     {
         var resourceName = GetResourceName(sourceUri);
         var assembly = ReflectionAssembly.GetEntryAssembly()
@@ -31,9 +48,19 @@ internal static class OpenTypeApplicationFontResource
 
         var assemblyName = assembly.GetName().Name
             ?? throw new FileNotFoundException("The application resource assembly has no name.", sourceUri.AbsoluteUri);
-        return TryOpen(assembly, $"{assemblyName}.g", resourceName, CultureInfo.CurrentUICulture)
-            ?? TryOpen(assembly, $"{assemblyName}.unlocalizable.g", resourceName, CultureInfo.InvariantCulture)
-            ?? throw new FileNotFoundException("The application font resource was not found.", sourceUri.AbsoluteUri);
+        var stream = TryOpen(assembly, $"{assemblyName}.g", resourceName, CultureInfo.CurrentUICulture)
+            ?? TryOpen(assembly, $"{assemblyName}.unlocalizable.g", resourceName, CultureInfo.InvariantCulture);
+        if (stream is not null)
+        {
+            return stream;
+        }
+
+        if (font)
+        {
+            throw new FileNotFoundException("The application font resource was not found.", sourceUri.AbsoluteUri);
+        }
+
+        throw new IOException($"Cannot locate resource '{resourceName}'.");
     }
 
     /// <summary>Normalizes a supported entry-assembly application part name.</summary>
