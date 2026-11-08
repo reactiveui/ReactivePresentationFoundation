@@ -502,6 +502,7 @@ internal sealed partial class GtkFolderRootTree : IDisposable
             }
         }
 
+        var previous = _synchronizing;
         _synchronizing = true;
         try
         {
@@ -512,7 +513,7 @@ internal sealed partial class GtkFolderRootTree : IDisposable
         }
         finally
         {
-            _synchronizing = false;
+            _synchronizing = previous;
         }
     }
 

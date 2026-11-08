@@ -15,6 +15,8 @@ Missing types: 154. Missing members (including on missing types): 2169.
 
 GTK open and save file-dialog custom places now resolve Unix parent components through the filesystem before installation, including paths through symbolic links; missing intermediates are omitted and final links are retained. Native X11 and headless Wayland tests cover this behavior. Resolution remains synchronous and Windows Shell comparison is incomplete.
 
+A strict Linux Native AOT folder-dialog publish from `bf4a231c2` still fails; a repeat native analysis emitted 421 analysis-error lines and produced no executable. Descriptor special-method discovery remains among the diagnostics, including provider-projected types and nonpublic method lookup that require WPF-compatible handling.
+
 GTK open and save file-dialog directory and filename hints also use filesystem-aware parent traversal, retain hint precedence and allow a new save filename. Native X11 and headless Wayland tests cover initial and default directories and absolute and relative filenames; filesystem work remains synchronous and Windows Shell comparison is incomplete.
 
 GTK file dialogs resolve navigation roots through the filesystem and expose a supplemental tree without restricting initial folders, navigation or selection. A pending root probe presents a cancellable chooser, and its result is discarded after cancellation; an already-running filesystem call may remain blocked. X11 tests cover Escape and Return with a prefilled filename during the wait; Wayland keyboard delivery remains unverified. WPF 10.0.13 open/save probes and X11 and headless Wayland tests cover outside initial folders, navigation and selection; broader Shell namespace behavior remains incomplete.
@@ -138,6 +140,10 @@ The shared folder snapshot scheduler also requests cancellation when an in-progr
 invalidated, while reads that have not started use the latest visibility settings and remain current.
 Cancellation is cooperative and cannot interrupt an operating-system call already in progress. GTK
 tree synchronization and refresh passed on X11 and headless Weston; real Wayland keyboard input was not tested.
+
+GTK root-tree synchronization also preserves its enclosing guard during nested selection signals,
+preventing those programmatic changes from requesting navigation. A focused native regression passes
+on X11 and headless Weston Wayland.
 
 Cancelled GTK and Cocoa startup history reads skip failed-write recovery reconciliation when cancellation
 is observed before the store reconciles the disk sample. An already-running read is not interrupted,
