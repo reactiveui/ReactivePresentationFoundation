@@ -11,7 +11,7 @@ namespace System.Windows.Media.Imaging;
 public sealed partial class BitmapImage
 {
     /// <summary>The active download shared with clones.</summary>
-    private HttpBitmapDownload? _download;
+    private volatile HttpBitmapDownload? _download;
 
     /// <inheritdoc/>
     public override bool IsDownloading
@@ -29,14 +29,27 @@ public sealed partial class BitmapImage
     {
         const int Dpi = 96;
         const int Stride = 4;
-        EnsureUriAllowed(uri);
-        InitializeFrom(Create(1, 1, Dpi, Dpi, PixelFormats.Pbgra32, null, new byte[Stride], Stride));
+        EnsureUriAllowed(uri, _xpsOrigin);
+        var placeholder = Create(1, 1, Dpi, Dpi, PixelFormats.Pbgra32, null, new byte[Stride], Stride);
+        if ((_createOptions & BitmapCreateOptions.DelayCreation) != 0)
+        {
+            SetDeferredSnapshot(placeholder);
+        }
+        else
+        {
+            InitializeFrom(placeholder);
+        }
+
         _initializing = false;
         _initialized = true;
-        var download = new HttpBitmapDownload(Dispatcher, uri);
+        var download = new HttpBitmapDownload(Dispatcher ?? System.Windows.Threading.Dispatcher.CurrentDispatcher, uri);
         _download = download;
         download.Add(this);
-        WritePostscript();
+        if (!IsFrozen && (_createOptions & BitmapCreateOptions.DelayCreation) == 0)
+        {
+            WritePostscript();
+        }
+
         download.Start();
     }
 
@@ -45,6 +58,11 @@ public sealed partial class BitmapImage
     private void CopyDownload(BitmapImage source)
     {
         _download = source._download;
+        if (_download is { } download && !download.CheckAccess())
+        {
+            throw new InvalidOperationException("The download belongs to a different dispatcher thread.");
+        }
+
         _download?.Add(this);
     }
 
@@ -53,18 +71,13 @@ public sealed partial class BitmapImage
     /// <param name="error">The transport error, if any.</param>
     private void CompleteHttpDownload(byte[]? bytes, Exception? error)
     {
-        _download = null;
         if (error is null)
         {
             try
             {
                 IImageDecoder decoder = ImageServices.Decoder;
                 BitmapSource decoded = decoder is IImageDecoderWithOptions withOptions ? withOptions.Decode(bytes!, _createOptions) : decoder.Decode(bytes!);
-                ReplaceClonedSnapshot(decoded);
-                if ((_createOptions & BitmapCreateOptions.PreservePixelFormat) != 0)
-                {
-                    PreserveBmpNativeFormat();
-                }
+                InstallDownloadedSnapshot(decoded);
             }
             catch (Exception exception) when (exception is ArgumentException or InvalidOperationException or InvalidDataException or NotSupportedException or FormatException)
             {
@@ -72,14 +85,44 @@ public sealed partial class BitmapImage
             }
         }
 
+        _download = null;
         if (error is not null)
         {
             RaiseDownloadFailed(new(error));
             return;
         }
 
-        WritePostscript();
+        if ((_createOptions & BitmapCreateOptions.DelayCreation) == 0)
+        {
+            WritePostscript();
+        }
+
         RaiseDownloadCompleted();
+    }
+
+    /// <summary>Installs or defers a downloaded snapshot.</summary>
+    /// <param name="decoded">The decoded image.</param>
+    private void InstallDownloadedSnapshot(BitmapSource decoded)
+    {
+        if ((_createOptions & BitmapCreateOptions.DelayCreation) != 0)
+        {
+            decoded.Freeze();
+            lock (_realizationGate)
+            {
+                _deferredSnapshot = decoded;
+                _delayPending = true;
+            }
+
+            return;
+        }
+
+        ReplaceClonedSnapshot(decoded);
+        if ((_createOptions & BitmapCreateOptions.PreservePixelFormat) == 0)
+        {
+            return;
+        }
+
+        PreserveBmpNativeFormat();
     }
 
     /// <summary>Shares the response between a bitmap and its live clones.</summary>
@@ -94,8 +137,20 @@ public sealed partial class BitmapImage
         /// <summary>The requested URI.</summary>
         private readonly Uri _uri;
 
-        /// <summary>The live bitmap listeners.</summary>
-        private readonly List<WeakReference<BitmapImage>> _listeners = [];
+        /// <summary>Protects listener registration and completion publication.</summary>
+        private readonly Lock _gate = new();
+
+        /// <summary>The live bitmap listeners and their dispatchers.</summary>
+        private readonly List<(WeakReference<BitmapImage> Bitmap, Dispatcher Dispatcher)> _listeners = [];
+
+        /// <summary>Whether the response has been published.</summary>
+        private bool _finished;
+
+        /// <summary>The completed response bytes.</summary>
+        private byte[]? _result;
+
+        /// <summary>The completed response error.</summary>
+        private Exception? _error;
 
         /// <summary>Initializes a new instance of the <see cref="HttpBitmapDownload"/> class.</summary>
         /// <param name="dispatcher">The owner dispatcher.</param>
@@ -108,10 +163,55 @@ public sealed partial class BitmapImage
 
         /// <summary>Adds a bitmap without extending its lifetime.</summary>
         /// <param name="bitmap">The listener.</param>
-        internal void Add(BitmapImage bitmap) => _listeners.Add(new(bitmap));
+        internal void Add(BitmapImage bitmap)
+        {
+            var dispatcher = bitmap.Dispatcher ?? System.Windows.Threading.Dispatcher.CurrentDispatcher;
+            lock (_gate)
+            {
+                if (!_finished)
+                {
+                    _listeners.Add((new(bitmap), dispatcher));
+                    return;
+                }
+
+                var listener = new WeakReference<BitmapImage>(bitmap);
+                _ = dispatcher.BeginInvoke(() => CompleteListener(listener, _result, _error));
+            }
+        }
 
         /// <summary>Starts the transport operation.</summary>
         internal void Start() => _ = DownloadAsync();
+
+        /// <summary>Checks whether the current thread owns the download dispatcher.</summary>
+        /// <returns>Whether the dispatcher is accessible.</returns>
+        internal bool CheckAccess() => _dispatcher.CheckAccess();
+
+        /// <summary>Reports progress to a live listener.</summary>
+        /// <param name="listener">The weak bitmap reference.</param>
+        /// <param name="args">The progress notification.</param>
+        private static void ReportProgress(WeakReference<BitmapImage> listener, DownloadProgressEventArgs args)
+        {
+            if (!listener.TryGetTarget(out var bitmap))
+            {
+                return;
+            }
+
+            bitmap.RaiseDownloadProgress(args);
+        }
+
+        /// <summary>Completes a live listener on its dispatcher.</summary>
+        /// <param name="listener">The weak bitmap reference.</param>
+        /// <param name="bytes">The downloaded bytes.</param>
+        /// <param name="error">The download error.</param>
+        private static void CompleteListener(WeakReference<BitmapImage> listener, byte[]? bytes, Exception? error)
+        {
+            if (!listener.TryGetTarget(out var bitmap))
+            {
+                return;
+            }
+
+            bitmap.CompleteHttpDownload(bytes, error);
+        }
 
         /// <summary>Downloads bytes and posts the result to the dispatcher.</summary>
         /// <returns>The transport task.</returns>
@@ -164,11 +264,21 @@ public sealed partial class BitmapImage
         private void PublishProgress(int progress)
         {
             var args = new DownloadProgressEventArgs(progress);
-            foreach (var listener in _listeners.ToArray())
+            (WeakReference<BitmapImage> Bitmap, Dispatcher Dispatcher)[] listeners;
+            lock (_gate)
             {
-                if (listener.TryGetTarget(out var bitmap))
+                listeners = _listeners.ToArray();
+            }
+
+            foreach (var listener in listeners)
+            {
+                if (listener.Dispatcher.CheckAccess())
                 {
-                    bitmap.RaiseDownloadProgress(args);
+                    ReportProgress(listener.Bitmap, args);
+                }
+                else
+                {
+                    _ = listener.Dispatcher.BeginInvoke(() => ReportProgress(listener.Bitmap, args));
                 }
             }
         }
@@ -178,15 +288,27 @@ public sealed partial class BitmapImage
         /// <param name="error">The transport error.</param>
         private void Publish(byte[]? bytes, Exception? error)
         {
-            foreach (var listener in _listeners.ToArray())
+            (WeakReference<BitmapImage> Bitmap, Dispatcher Dispatcher)[] listeners;
+            lock (_gate)
             {
-                if (listener.TryGetTarget(out var bitmap))
-                {
-                    bitmap.CompleteHttpDownload(bytes, error);
-                }
+                _finished = true;
+                _result = bytes;
+                _error = error;
+                listeners = _listeners.ToArray();
+                _listeners.Clear();
             }
 
-            _listeners.Clear();
+            foreach (var listener in listeners)
+            {
+                if (listener.Dispatcher.CheckAccess())
+                {
+                    CompleteListener(listener.Bitmap, bytes, error);
+                }
+                else
+                {
+                    _ = listener.Dispatcher.BeginInvoke(() => CompleteListener(listener.Bitmap, bytes, error));
+                }
+            }
         }
     }
 }

@@ -120,6 +120,7 @@ public partial class BitmapSource : ImageSource, RPF.Presentation.IBgraBitmapPix
         get
         {
             ReadPreamble();
+            EnsureImageCreated();
             return _pixelWidth;
         }
     }
@@ -130,6 +131,7 @@ public partial class BitmapSource : ImageSource, RPF.Presentation.IBgraBitmapPix
         get
         {
             ReadPreamble();
+            EnsureImageCreated();
             return _pixelHeight;
         }
     }
@@ -140,6 +142,7 @@ public partial class BitmapSource : ImageSource, RPF.Presentation.IBgraBitmapPix
         get
         {
             ReadPreamble();
+            EnsureImageCreated();
             return _dpiX;
         }
     }
@@ -150,6 +153,7 @@ public partial class BitmapSource : ImageSource, RPF.Presentation.IBgraBitmapPix
         get
         {
             ReadPreamble();
+            EnsureImageCreated();
             return _dpiY;
         }
     }
@@ -160,6 +164,7 @@ public partial class BitmapSource : ImageSource, RPF.Presentation.IBgraBitmapPix
         get
         {
             ReadPreamble();
+            EnsureImageCreated();
             return _bgraPixels is not null;
         }
     }
@@ -174,6 +179,7 @@ public partial class BitmapSource : ImageSource, RPF.Presentation.IBgraBitmapPix
     public byte[] GetEncodedBytes()
     {
         ReadPreamble();
+        EnsureImageCreated();
         return _encodedBytes.Length != 0 || _bgraPixels is null
             ? (byte[])_encodedBytes.Clone()
             : BgraPngEncoder.Encode(_bgraPixels, _pixelWidth, _pixelHeight, _dpiX, _dpiY);
@@ -218,6 +224,7 @@ public partial class BitmapSource : ImageSource, RPF.Presentation.IBgraBitmapPix
     void RPF.Presentation.IBgraBitmapPixels.CopyBgra32Pixels(Span<byte> destination)
     {
         ReadPreamble();
+        EnsureImageCreated();
         (_bgraPixels ?? throw new InvalidOperationException("This bitmap snapshot stores encoded data.")).CopyTo(destination);
     }
 
@@ -225,6 +232,7 @@ public partial class BitmapSource : ImageSource, RPF.Presentation.IBgraBitmapPix
     internal void VerifySnapshotInitialized()
     {
         ReadPreamble();
+        EnsureImageCreated();
         if (_hasData)
         {
             return;
@@ -233,10 +241,25 @@ public partial class BitmapSource : ImageSource, RPF.Presentation.IBgraBitmapPix
         throw new InvalidOperationException("The bitmap source has not been initialized.");
     }
 
+    /// <summary>Realizes deferred pixel data before it is observed.</summary>
+    internal virtual void EnsureImageCreated()
+    {
+    }
+
+    /// <summary>Replaces a deferred snapshot, including on a frozen bitmap under its realization lock.</summary>
+    /// <param name="source">The realized snapshot.</param>
+    internal void SetDeferredSnapshot(BitmapSource source) => CopySnapshot(source);
+
     /// <summary>Uses the file's supported native BMP pixels while retaining its display pixels.</summary>
     internal void PreserveBmpNativeFormat()
     {
         WritePreamble();
+        PreserveDeferredBmpNativeFormat();
+    }
+
+    /// <summary>Uses supported native BMP pixels while realizing a deferred snapshot.</summary>
+    internal void PreserveDeferredBmpNativeFormat()
+    {
         if (!BmpNativePixels.TryRead(_encodedBytes, _pixelWidth, _pixelHeight, out var pixels))
         {
             return;
@@ -313,6 +336,7 @@ public partial class BitmapSource : ImageSource, RPF.Presentation.IBgraBitmapPix
     private void CopySnapshot(BitmapSource source)
     {
         source.ReadPreamble();
+        source.EnsureImageCreated();
         _encodedBytes = (byte[])source._encodedBytes.Clone();
         _bgraPixels = source._bgraPixels is null ? null : (byte[])source._bgraPixels.Clone();
         _nativePixels = source._nativePixels is null ? null : (byte[])source._nativePixels.Clone();
