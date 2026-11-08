@@ -39,6 +39,13 @@ public sealed class SkiaImageDecoder : IImageDecoderWithOptions, IPngImageEncode
         }
 
         ValidateCodec(codec);
+        if (codec.EncodedFormat == SKEncodedImageFormat.Gif && GifIndexedFrame.TryDecode(encodedBytes, out var frame))
+        {
+            width = frame!.Width;
+            height = frame.Height;
+            return GetGifBgraPixels(frame);
+        }
+
         var info = new SKImageInfo(codec.Info.Width, codec.Info.Height, SKColorType.Bgra8888, SKAlphaType.Unpremul);
         var pixels = new byte[checked(info.Width * info.Height * BytesPerPixel)];
         if (codec.GetPixels(info, pixels) != SKCodecResult.Success)
@@ -66,6 +73,21 @@ public sealed class SkiaImageDecoder : IImageDecoderWithOptions, IPngImageEncode
         }
 
         ValidateCodec(codec);
+
+        if (codec.EncodedFormat == SKEncodedImageFormat.Gif && GifIndexedFrame.TryDecode(encodedBytes, out var frame))
+        {
+            var (gifDpiX, gifDpiY) = BitmapResolutionReader.Read(encodedBytes, codec.EncodedFormat);
+            var pixels = System.Windows.Media.Imaging.BitmapSource.Create(
+                frame!.Width,
+                frame.Height,
+                gifDpiX,
+                gifDpiY,
+                PixelFormats.Indexed8,
+                new(frame.Colors),
+                frame.Pixels,
+                frame.Width);
+            return RPF.Presentation.BitmapSourceHost.CreateEncodedSnapshot(encodedBytes, pixels);
+        }
 
         using var bitmap = SKBitmap.Decode(codec) ?? throw new FormatException(PixelDecodeError);
         var (dpiX, dpiY) = BitmapResolutionReader.Read(encodedBytes, codec.EncodedFormat);
@@ -107,13 +129,24 @@ public sealed class SkiaImageDecoder : IImageDecoderWithOptions, IPngImageEncode
 
         ValidateCodec(codec);
 
-        // A fresh codec has no prior frame; decoding it snapshots GIF frame zero.
-        using var bitmap = SKBitmap.Decode(codec) ?? throw new FormatException(PixelDecodeError);
-        if (codec.EncodedFormat == SKEncodedImageFormat.Png)
+        if (codec.EncodedFormat == SKEncodedImageFormat.Gif && GifIndexedFrame.TryDecode(encodedBytes, out var frame))
         {
-            return encodedBytes.ToArray();
+            var info = new SKImageInfo(frame!.Width, frame.Height, SKColorType.Bgra8888, SKAlphaType.Unpremul);
+            using var imageBitmap = new SKBitmap(info);
+            GetGifBgraPixels(frame).CopyTo(imageBitmap.GetPixelSpan());
+            return EncodeBitmapPng(imageBitmap);
         }
 
+        // A fresh codec has no prior frame; decoding it snapshots GIF frame zero.
+        using var bitmap = SKBitmap.Decode(codec) ?? throw new FormatException(PixelDecodeError);
+        return codec.EncodedFormat == SKEncodedImageFormat.Png ? encodedBytes.ToArray() : EncodeBitmapPng(bitmap);
+    }
+
+    /// <summary>Encodes a native bitmap as a bounded PNG payload.</summary>
+    /// <param name="bitmap">The decoded pixels.</param>
+    /// <returns>The encoded image.</returns>
+    private static byte[] EncodeBitmapPng(SKBitmap bitmap)
+    {
         using var image = SKImage.FromBitmap(bitmap);
         using var png = image.Encode(SKEncodedImageFormat.Png, PngQuality)
             ?? throw new FormatException("The bitmap pixels cannot be encoded as PNG.");
@@ -123,6 +156,27 @@ public sealed class SkiaImageDecoder : IImageDecoderWithOptions, IPngImageEncode
         }
 
         return png.ToArray();
+    }
+
+    /// <summary>Expands indexed GIF pixels to straight-alpha BGRA, including transparent RGB.</summary>
+    /// <param name="frame">The decoded image rectangle.</param>
+    /// <returns>The expanded pixels.</returns>
+    private static byte[] GetGifBgraPixels(GifIndexedFrame frame)
+    {
+        const int RedOffset = 2;
+        const int AlphaOffset = 3;
+        var pixels = new byte[checked(frame.Pixels.Length * BytesPerPixel)];
+        for (int i = 0; i < frame.Pixels.Length; i++)
+        {
+            Color color = frame.Colors[frame.Pixels[i]];
+            int offset = i * BytesPerPixel;
+            pixels[offset] = color.B;
+            pixels[offset + 1] = color.G;
+            pixels[offset + RedOffset] = color.R;
+            pixels[offset + AlphaOffset] = color.A;
+        }
+
+        return pixels;
     }
 
     /// <summary>Rejects oversized payloads before allocating native image storage.</summary>
