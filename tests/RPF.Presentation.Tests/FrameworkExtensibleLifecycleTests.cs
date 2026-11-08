@@ -186,7 +186,7 @@ public sealed class FrameworkExtensibleLifecycleTests
             "Usage",
             "SST1485",
             Justification = "This test-only fault guard reports recursive base-call redispatch before stack exhaustion.")]
-        public override bool Equals(object? obj)
+        public override bool Equals(object? o)
         {
             EqualityCalls++;
             if (EqualityCalls > RecursionLimit)
@@ -194,7 +194,7 @@ public sealed class FrameworkExtensibleLifecycleTests
                 throw new InvalidOperationException("A base equality call recursively redispatched.");
             }
 
-            return obj is BaseCallingFontFamily other && base.Equals(other);
+            return o is BaseCallingFontFamily other && base.Equals(other);
         }
 
         /// <inheritdoc/>
@@ -215,10 +215,10 @@ public sealed class FrameworkExtensibleLifecycleTests
         public int HashCalls { get; private set; }
 
         /// <inheritdoc/>
-        public override bool Equals(object? obj)
+        public override bool Equals(object? o)
         {
             EqualityCalls++;
-            return obj is CustomFontFamily;
+            return o is CustomFontFamily;
         }
 
         /// <inheritdoc/>

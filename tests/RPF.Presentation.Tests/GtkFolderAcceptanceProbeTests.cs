@@ -199,7 +199,7 @@ public sealed class GtkFolderAcceptanceProbeTests
             [FirstPath, "other"],
             true,
             static _ => true,
-            _ => throw new IOException("link disappeared", new System.ComponentModel.Win32Exception(error)));
+            _ => throw new IOException("link disappeared", new Win32Exception(error)));
 
         await Assert.That(await TakeAsync(probe)).IsEmpty();
     }
@@ -277,7 +277,7 @@ public sealed class GtkFolderAcceptanceProbeTests
     public async Task OtherLinkResolutionIoFailureIsDelivered()
     {
         const int PermissionDenied = 13;
-        var expected = new IOException("link resolution failed", new System.ComponentModel.Win32Exception(PermissionDenied));
+        var expected = new IOException("link resolution failed", new Win32Exception(PermissionDenied));
         using var probe = new GtkFolderAcceptanceProbe([FirstPath], true, static _ => true, _ => throw expected);
 
         await Assert.That(await TakeFailureAsync(probe)).IsSameReferenceAs(expected);
