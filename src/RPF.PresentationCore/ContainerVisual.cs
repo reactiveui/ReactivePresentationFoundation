@@ -159,19 +159,8 @@ public class ContainerVisual : Visual
     /// <summary>Gets or sets the translation relative to the parent.</summary>
     public Vector Offset
     {
-        get => field;
-        set
-        {
-            VerifyAccess();
-            if (field == value)
-            {
-                return;
-            }
-
-            field = value;
-            Bounds = new(value.X, value.Y, Bounds.Width, Bounds.Height);
-            InvalidateVisualResource();
-        }
+        get => VisualOffset;
+        set => VisualOffset = value;
     }
 
     /// <summary>Gets the local content bounds before the visual's transform and offset.</summary>

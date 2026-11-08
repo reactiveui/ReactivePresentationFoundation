@@ -79,24 +79,8 @@ public sealed class Viewport3DVisual : Visual
     /// <summary>Gets or sets the translation relative to the parent.</summary>
     public Vector Offset
     {
-        get
-        {
-            var bounds = Bounds;
-            return new(bounds.X, bounds.Y);
-        }
-
-        set
-        {
-            VerifyAccess();
-            var bounds = Bounds;
-            if (value == new Vector(bounds.X, bounds.Y))
-            {
-                return;
-            }
-
-            Bounds = new(value.X, value.Y, bounds.Width, bounds.Height);
-            InvalidateVisualResource();
-        }
+        get => VisualOffset;
+        set => VisualOffset = value;
     }
 
     /// <summary>Gets or sets the opacity applied when composing the rendered viewport.</summary>

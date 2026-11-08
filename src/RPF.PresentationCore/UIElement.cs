@@ -835,13 +835,21 @@ public partial class UIElement : Media.Visual, IInputElement
         Bounds = finalRect;
         var finalSize = new Size(Math.Max(0, finalRect.Width), Math.Max(0, finalRect.Height));
         _renderSizeAssignedDuringArrange = false;
-        ArrangeCore(finalSize);
-        if (_renderSizeAssignedDuringArrange)
+        IsResolvingLayoutBounds = true;
+        try
         {
-            return;
+            ArrangeCore(finalSize);
+            if (!_renderSizeAssignedDuringArrange)
+            {
+                RenderSize = finalSize;
+            }
+        }
+        finally
+        {
+            IsResolvingLayoutBounds = false;
         }
 
-        RenderSize = finalSize;
+        PublishLayoutVisualOffset();
     }
 
     /// <summary>Performs the measure core operation.</summary>

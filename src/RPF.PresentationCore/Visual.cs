@@ -15,6 +15,9 @@ public partial class Visual : DependencyObject
     /// <summary>Retains a weak resource notification callback.</summary>
     private EventHandler? _localTransformChanged;
 
+    /// <summary>Retains the parent-relative translation from explicit positioning or completed layout.</summary>
+    private Vector _visualOffset;
+
     /// <summary>Notifies subscribers when the invalidated changes.</summary>
     public event EventHandler? Invalidated;
 
@@ -70,6 +73,32 @@ public partial class Visual : DependencyObject
             InvalidateVisualResource();
         }
     }
+
+    /// <summary>Gets the translation relative to the visual's parent.</summary>
+    protected internal Vector VisualOffset
+    {
+        get => _visualOffset;
+        protected set
+        {
+            VerifyAccess();
+            if (value == _visualOffset)
+            {
+                return;
+            }
+
+            var bounds = Bounds;
+            if (!IsResolvingLayoutBounds && !bounds.IsEmpty)
+            {
+                Bounds = new(value.X, value.Y, bounds.Width, bounds.Height);
+            }
+
+            _visualOffset = value;
+            InvalidateVisualResource();
+        }
+    }
+
+    /// <summary>Gets or sets whether layout callbacks are still computing this visual's arrangement bounds.</summary>
+    private protected bool IsResolvingLayoutBounds { get; set; }
 
     /// <summary>Performs the invalidate visual operation.</summary>
     public void InvalidateVisual()
@@ -236,6 +265,41 @@ public partial class Visual : DependencyObject
     /// <summary>Performs the on visual parent changed operation.</summary>
     protected virtual void OnVisualParentChanged()
     {
+    }
+
+    /// <summary>Retains the resolved arrangement separately from the bounds used during layout.</summary>
+    private protected void PublishLayoutVisualOffset()
+    {
+        var bounds = Bounds;
+        if (AreLayoutCoordinatesClose(_visualOffset.X, bounds.X) && AreLayoutCoordinatesClose(_visualOffset.Y, bounds.Y))
+        {
+            return;
+        }
+
+        _visualOffset = new(bounds.X, bounds.Y);
+    }
+
+    /// <summary>Compares layout coordinates using WPF's relative tolerance.</summary>
+    /// <param name="previous">The previously accepted coordinate.</param>
+    /// <param name="current">The coordinate from the current arrange pass.</param>
+    /// <returns>Whether the coordinates are equal or within the layout tolerance.</returns>
+    private static bool AreLayoutCoordinatesClose(double previous, double current)
+    {
+        if (double.IsNaN(previous) || double.IsNaN(current))
+        {
+            return false;
+        }
+
+        if (!(previous < current) && !(previous > current))
+        {
+            return true;
+        }
+
+        const double MachineEpsilon = 2.2204460492503131e-16;
+        const double ToleranceOffset = 10;
+        var tolerance = (Math.Abs(previous) + Math.Abs(current) + ToleranceOffset) * MachineEpsilon;
+        var difference = previous - current;
+        return -tolerance < difference && difference < tolerance;
     }
 
     /// <summary>Requests presentation when the retained affine transform changes.</summary>

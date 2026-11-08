@@ -49,6 +49,15 @@ public static class VisualTreeHelper
         return VisualInkBounds.GetContentBounds(reference);
     }
 
+    /// <summary>Gets the translation of a visual relative to its parent.</summary>
+    /// <param name="reference">The visual whose offset is read.</param>
+    /// <returns>The retained parent-relative translation.</returns>
+    public static Vector GetOffset(Visual reference)
+    {
+        ArgumentNullException.ThrowIfNull(reference);
+        return reference.VisualOffset;
+    }
+
     /// <summary>Gets the local transform retained by a visual.</summary>
     /// <param name="reference">The visual whose transform is read.</param>
     /// <returns>The retained transform, or null when the visual has no transform.</returns>

@@ -790,6 +790,8 @@ Missing types: 52. Missing members (including on missing types): 968.
 
 ### System.Windows.Media
 
+`VisualTreeHelper.GetOffset` and protected `VisualOffset` support tested explicit positioning and layout publication, including skipped arrangements and nonfinite coordinates. Layout rounding, layout transforms, constrained alignment and custom arrange overrides remain incomplete or unverified; Windows RPF execution remains unverified.
+
 Tested path flattening limits work for invalid and extreme cubics, handles nonfinite path bounds and applies relative tolerance after path transforms. Native subdivision samples, unfilled figures, and extreme area and hit-testing behavior remain incomplete.
 
 The declared `FontEmbeddingManager` metadata was compared with the WPF 10.0.13 reference; its focused behavior tests were run on Linux.
