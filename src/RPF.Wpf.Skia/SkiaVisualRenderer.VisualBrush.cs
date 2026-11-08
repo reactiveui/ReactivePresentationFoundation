@@ -63,6 +63,11 @@ public sealed partial class SkiaVisualRenderer
     {
         visual.VerifyAccess();
         var bounds = VisualTreeHelper.GetDescendantBounds(visual);
+        if (VisualTreeHelper.GetClip(visual) is { } clip)
+        {
+            bounds.Intersect(clip.Bounds);
+        }
+
         if (visual is UIElement { ClipToBounds: true } clipped)
         {
             bounds.Intersect(new(0, 0, clipped.RenderSize.Width, clipped.RenderSize.Height));
@@ -71,6 +76,11 @@ public sealed partial class SkiaVisualRenderer
         if (visual is RPF.Presentation.IVisualLayoutClipProvider { LayoutClip: { } layoutClip })
         {
             bounds.Intersect(layoutClip);
+        }
+
+        if (!bounds.IsEmpty && VisualTreeHelper.GetTransform(visual) is { } transform)
+        {
+            bounds = transform.TransformBounds(bounds);
         }
 
         if (bounds.IsEmpty || bounds.Width <= 0 || bounds.Height <= 0)

@@ -92,7 +92,7 @@ public partial class FrameworkElement
     /// <param name="metadata">The property metadata.</param>
     /// <returns>Whether the property requires the general measurement invalidation path.</returns>
     private static bool NeedsPropertyMeasure(DependencyProperty property, FrameworkPropertyMetadata? metadata) =>
-        ReferenceEquals(property, IsVisibleProperty)
+        ReferenceEquals(property, IsVisibleProperty) || ReferenceEquals(property, ClipProperty)
             ? metadata?.AffectsMeasure == true
             : !ReferenceEquals(property, OpacityProperty) && !ReferenceEquals(property, ClipToBoundsProperty) &&
                 !ReferenceEquals(property, VisibilityProperty) && !ReferenceEquals(property, FocusableProperty) && NeedsMeasure(metadata);

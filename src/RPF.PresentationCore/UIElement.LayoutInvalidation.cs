@@ -73,15 +73,23 @@ public partial class UIElement
     {
         if (!_arranging)
         {
-            IsArrangeValid = false;
-            _arrangeVersion++;
-            if (_hasArranged)
-            {
-                GetLayoutState().QueueArrange(this);
-            }
+            QueueArrangeLayout();
         }
 
         InvalidateRenderOnly();
+    }
+
+    /// <summary>Marks arrangement dirty without changing the retained drawing commands.</summary>
+    private void QueueArrangeLayout()
+    {
+        IsArrangeValid = false;
+        _arrangeVersion++;
+        if (!_hasArranged)
+        {
+            return;
+        }
+
+        GetLayoutState().QueueArrange(this);
     }
 
     /// <summary>Accepts a completed standalone arrangement even when its callback requested another measurement.</summary>

@@ -312,23 +312,11 @@ public partial class Visual : DependencyObject
     {
     }
 
-    /// <summary>Retains the resolved arrangement separately from the bounds used during layout.</summary>
-    private protected void PublishLayoutVisualOffset()
-    {
-        var bounds = Bounds;
-        if (AreLayoutCoordinatesClose(_visualOffset.X, bounds.X) && AreLayoutCoordinatesClose(_visualOffset.Y, bounds.Y))
-        {
-            return;
-        }
-
-        _visualOffset = new(bounds.X, bounds.Y);
-    }
-
     /// <summary>Compares layout coordinates using WPF's relative tolerance.</summary>
     /// <param name="previous">The previously accepted coordinate.</param>
     /// <param name="current">The coordinate from the current arrange pass.</param>
     /// <returns>Whether the coordinates are equal or within the layout tolerance.</returns>
-    private static bool AreLayoutCoordinatesClose(double previous, double current)
+    private protected static bool AreLayoutCoordinatesClose(double previous, double current)
     {
         if (double.IsNaN(previous) || double.IsNaN(current))
         {
@@ -345,6 +333,18 @@ public partial class Visual : DependencyObject
         var tolerance = (Math.Abs(previous) + Math.Abs(current) + ToleranceOffset) * MachineEpsilon;
         var difference = previous - current;
         return -tolerance < difference && difference < tolerance;
+    }
+
+    /// <summary>Retains the resolved arrangement separately from the bounds used during layout.</summary>
+    private protected void PublishLayoutVisualOffset()
+    {
+        var bounds = Bounds;
+        if (AreLayoutCoordinatesClose(_visualOffset.X, bounds.X) && AreLayoutCoordinatesClose(_visualOffset.Y, bounds.Y))
+        {
+            return;
+        }
+
+        _visualOffset = new(bounds.X, bounds.Y);
     }
 
     /// <summary>Requests presentation when the retained affine transform changes.</summary>

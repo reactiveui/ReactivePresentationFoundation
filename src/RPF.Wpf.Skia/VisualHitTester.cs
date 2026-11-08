@@ -29,7 +29,7 @@ public static class VisualHitTester
             return null;
         }
 
-        if (IsOutsideLayoutClip(root, local))
+        if (IsOutsideClip(root, local))
         {
             return null;
         }
@@ -59,13 +59,14 @@ public static class VisualHitTester
             (transform.Inverse is { } inverse && inverse.TryTransform(local, out local));
     }
 
-    /// <summary>Checks whether a point lies outside a supplied layout clip.</summary>
+    /// <summary>Checks whether a point lies outside the layout or retained geometry clip.</summary>
     /// <param name="visual">The visual supplying the clip.</param>
     /// <param name="point">The element-local pointer position.</param>
-    /// <returns>Whether layout excludes the point.</returns>
-    private static bool IsOutsideLayoutClip(Visual visual, Point point) =>
-        visual is RPF.Presentation.IVisualLayoutClipProvider { LayoutClip: { } clip } &&
-        (point.X < clip.X || point.Y < clip.Y || point.X >= clip.Right || point.Y >= clip.Bottom);
+    /// <returns>Whether a clip excludes the point.</returns>
+    private static bool IsOutsideClip(Visual visual, Point point) =>
+        (visual is RPF.Presentation.IVisualLayoutClipProvider { LayoutClip: { } clip } &&
+            (point.X < clip.X || point.Y < clip.Y || point.X >= clip.Right || point.Y >= clip.Bottom)) ||
+        (VisualTreeHelper.GetClip(visual) is { } geometry && !geometry.FillContains(point));
 
     /// <summary>Checks the element-local render bounds without excluding overflow descendants.</summary>
     /// <param name="visual">The visual whose bounds are inspected.</param>

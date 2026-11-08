@@ -19,6 +19,9 @@ public sealed class ToolTipServiceTests
     /// <summary>The client coordinate within a target used for stable hover.</summary>
     private const double HoverCoordinate = 5;
 
+    /// <summary>The local center and radius of the hover clip.</summary>
+    private const double HoverClipRadius = 20;
+
     /// <summary>The initial hover deadline in milliseconds.</summary>
     private const int InitialHoverDelay = 25;
 
@@ -131,6 +134,95 @@ public sealed class ToolTipServiceTests
         await Assert.That(result.adjacent).IsTrue();
         await Assert.That(result.waited).IsTrue();
         await Assert.That(result.delayed).IsTrue();
+    }
+
+    /// <summary>Verifies that a published nonrectangular ancestor clip limits tooltip targeting in local space.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task PublishedAncestorClipLimitsTooltipHover()
+    {
+        var result = await OnUiThread(static (_, clock) =>
+        {
+            var target = new Border { ToolTip = HelpContent, Width = TargetWidth, Height = TargetHeight };
+            var clip = new EllipseGeometry(new(HoverClipRadius, HoverClipRadius), HoverClipRadius, HoverClipRadius);
+            var panel = new Border { Child = target, Clip = clip };
+            var owner = new Window { Content = panel, Width = TargetWidth, Height = TargetHeight };
+            owner.Show();
+            try
+            {
+                ToolTipService.SetInitialShowDelay(target, InitialHoverDelay);
+                Point outsideFill = new(HoverCoordinate, HoverCoordinate);
+                PopupPresentationRuntime.NotifyPointerMoved(owner, outsideFill);
+                clock.Advance(InitialHoverDelay);
+                var clipped = ToolTipService.GetIsOpen(target);
+
+                Point insideFill = new(HoverClipRadius, HoverClipRadius);
+                PopupPresentationRuntime.NotifyPointerMoved(owner, insideFill);
+                clock.Advance(InitialHoverDelay);
+                var inside = ToolTipService.GetIsOpen(target);
+                PopupPresentationRuntime.NotifyPointerExited(owner);
+
+                panel.Clip = null;
+                owner.UpdateLayout();
+                PopupPresentationRuntime.NotifyPointerMoved(owner, outsideFill);
+                clock.Advance(InitialHoverDelay);
+                var restored = ToolTipService.GetIsOpen(target);
+                return (clipped, inside, restored);
+            }
+            finally
+            {
+                owner.Close();
+            }
+        });
+
+        await Assert.That(result.clipped).IsFalse();
+        await Assert.That(result.inside).IsTrue();
+        await Assert.That(result.restored).IsTrue();
+    }
+
+    /// <summary>Verifies that tooltip targeting skips a visual subtree while its transform has no inverse.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task SingularAncestorTransformExcludesTooltipTarget()
+    {
+        var result = await OnUiThread(static (_, clock) =>
+        {
+            var target = new Border { ToolTip = HelpContent, Width = TargetWidth, Height = TargetHeight };
+            var scale = new ScaleTransform(0, 1);
+            var owner = new Window
+            {
+                Content = new TransformHost(target, scale),
+                Width = TargetWidth,
+                Height = TargetHeight,
+            };
+            owner.Show();
+            try
+            {
+                ToolTipService.SetInitialShowDelay(target, InitialHoverDelay);
+                Point sample = new(HoverCoordinate, HoverCoordinate);
+                PopupPresentationRuntime.NotifyPointerMoved(owner, sample);
+                clock.Advance(InitialHoverDelay);
+                var singular = ToolTipService.GetIsOpen(target);
+
+                scale.ScaleX = 1;
+                PopupPresentationRuntime.NotifyPointerMoved(owner, sample);
+                clock.Advance(InitialHoverDelay);
+                var invertible = ToolTipService.GetIsOpen(target);
+
+                scale.ScaleX = 0;
+                PopupPresentationRuntime.NotifyPointerMoved(owner, sample);
+                var collapsed = ToolTipService.GetIsOpen(target);
+                return (singular, invertible, collapsed);
+            }
+            finally
+            {
+                owner.Close();
+            }
+        });
+
+        await Assert.That(result.singular).IsFalse();
+        await Assert.That(result.invertible).IsTrue();
+        await Assert.That(result.collapsed).IsFalse();
     }
 
     /// <summary>Verifies pending hover cannot outlive a pointer exit, source deactivation, disabled target or detach.</summary>
@@ -356,6 +448,38 @@ public sealed class ToolTipServiceTests
 
         // A timeout ends the caller's wait; the worker retains cleanup ownership until the scenario and clock scope exit.
         return await completion.Task.WaitAsync(TimeSpan.FromSeconds(ScenarioTimeoutSeconds));
+    }
+
+    /// <summary>Hosts an arranged tooltip target beneath a transform-bearing visual.</summary>
+    private sealed class TransformHost : FrameworkElement
+    {
+        /// <summary>The child supplying the tooltip.</summary>
+        private readonly UIElement _child;
+
+        /// <summary>Initializes a new instance of the <see cref="TransformHost"/> class.</summary>
+        /// <param name="child">The tooltip target.</param>
+        /// <param name="transform">The ancestor's mutable transform.</param>
+        public TransformHost(UIElement child, Transform transform)
+        {
+            _child = child;
+            var container = new ContainerVisual { Transform = transform };
+            _ = container.Children.Add(child);
+            AddVisualChild(container);
+        }
+
+        /// <inheritdoc/>
+        protected override Size MeasureOverride(Size availableSize)
+        {
+            _child.Measure(availableSize);
+            return _child.DesiredSize;
+        }
+
+        /// <inheritdoc/>
+        protected override Size ArrangeOverride(Size finalSize)
+        {
+            _child.Arrange(new(default(Point), finalSize));
+            return finalSize;
+        }
     }
 
     /// <summary>Supplies deterministic text dimensions for tooltip content on the fake desktop surface.</summary>
