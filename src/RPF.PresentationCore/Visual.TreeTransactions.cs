@@ -64,6 +64,7 @@ public partial class Visual
         _children.Insert(index, child);
         child.VisualParent = this;
         child.IsEmptyPrecomputeDirty = true;
+        child.IsPointPrecomputeDirty = true;
         InvalidateEmptyPrecompute();
         UIElement.ResumeLayout(this, child);
         child._parentChangeVersion = unchecked(child._parentChangeVersion + 1);

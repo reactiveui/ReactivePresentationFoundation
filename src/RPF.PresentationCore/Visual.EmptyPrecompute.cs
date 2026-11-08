@@ -12,15 +12,34 @@ public partial class Visual
     /// <summary>Gets or sets whether the last empty bounds walk found drawing in this subtree.</summary>
     internal bool? PrecomputedDrawingSubtreeHasContent { get; set; }
 
+    /// <summary>Gets or sets whether the retained point bounds need a new bounds walk.</summary>
+    internal bool IsPointPrecomputeDirty { get; set; } = true;
+
+    /// <summary>Gets or sets the last inner rectangle computed for point hit testing.</summary>
+    internal Rect? PrecomputedPointBounds { get; set; }
+
+    /// <summary>Gets or sets whether point precompute has replaced the initial empty bounds.</summary>
+    internal bool HasPrecomputedPointBounds { get; set; }
+
+    /// <summary>Gets or sets whether unsupported bounds can be retried without crossing a callback snapshot.</summary>
+    internal bool CanRetryPointPrecompute { get; set; }
+
     /// <summary>Gets or sets whether an empty bounds preflight has admitted this visual.</summary>
     internal bool IsAdmittedToEmptyPrecompute { get; set; }
 
     /// <summary>Marks cached empty bounds dirty before publishing an invalidation.</summary>
     internal void InvalidateEmptyPrecompute()
     {
+        VisualTreeHelper.RecordPrecomputeInvalidation(this);
+
         for (Visual? current = this; current is { IsEmptyPrecomputeDirty: false }; current = current.VisualParent)
         {
             current.IsEmptyPrecomputeDirty = true;
+        }
+
+        for (Visual? current = this; current is { IsPointPrecomputeDirty: false }; current = current.VisualParent)
+        {
+            current.IsPointPrecomputeDirty = true;
         }
     }
 

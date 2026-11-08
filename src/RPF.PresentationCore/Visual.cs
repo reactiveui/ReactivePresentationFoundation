@@ -236,6 +236,7 @@ public partial class Visual : DependencyObject
         _children.Insert(index, child);
         child.VisualParent = this;
         child.IsEmptyPrecomputeDirty = true;
+        child.IsPointPrecomputeDirty = true;
         InvalidateEmptyPrecompute();
         child._parentChangeVersion = unchecked(child._parentChangeVersion + 1);
         NotifyChildChange(child, this, child._parentChangeVersion);

@@ -15,9 +15,17 @@ public static class VisualTreeHelper
         double.PositiveInfinity,
         double.PositiveInfinity);
 
-    /// <summary>Prevents retained visual writes and nested hit testing while resource checks run.</summary>
+    /// <summary>The active legacy bounds root, which prevents visual writes and nested hit tests.</summary>
     [ThreadStatic]
-    private static bool _isPrecomputingEmptyBounds;
+    private static Visual? _emptyPrecomputeRoot;
+
+    /// <summary>Tracks bounds invalidations caused by resource callbacks in the active legacy walk.</summary>
+    [ThreadStatic]
+    private static bool _wasInvalidatedDuringPrecompute;
+
+    /// <summary>Tracks whether a nested query may refresh an active point traversal's cached bounds.</summary>
+    [ThreadStatic]
+    private static bool _isPointBoundsTraversalActive;
 
     /// <summary>Gets an owned visual child.</summary>
     /// <param name="reference">The reference value.</param>
@@ -198,7 +206,13 @@ public static class VisualTreeHelper
         VerifyEmptyPrecomputeInactive();
         if (hitTestParameters is GeometryHitTestParameters geometry)
         {
-            if (TryPrecomputeEmptyHitTestSubtree(reference, out var useDrawingBounds))
+            var isEmpty = TryPrecomputeEmptyHitTestSubtree(reference, out var useDrawingBounds);
+            if (_isPointBoundsTraversalActive)
+            {
+                _ = PrecomputeRectanglePointBounds(reference);
+            }
+
+            if (isEmpty)
             {
                 return;
             }
@@ -217,13 +231,7 @@ public static class VisualTreeHelper
             throw new NotSupportedException("Only point and geometry hit-test parameters are supported for two-dimensional visuals.");
         }
 
-        var hitPoint = point.HitPoint;
-        if (TryPrecomputeEmptyHitTestSubtree(reference, out var usePointDrawingBounds) || IsPointOutsideRectangleBounds(reference, hitPoint))
-        {
-            return;
-        }
-
-        _ = HitTestPoint(reference, hitPoint, FilterPrecomputedDrawingSubtrees(reference, filterCallback, usePointDrawingBounds), resultCallback);
+        HitTestPointRoot(reference, point.HitPoint, filterCallback, resultCallback);
     }
 
     /// <summary>Returns the topmost point intersection.</summary>
@@ -248,12 +256,60 @@ public static class VisualTreeHelper
     /// <summary>Rejects reentrant visual writes or hit tests during bounds precomputation.</summary>
     internal static void VerifyEmptyPrecomputeInactive()
     {
-        if (!_isPrecomputingEmptyBounds)
+        if (_emptyPrecomputeRoot is null)
         {
             return;
         }
 
         throw new InvalidOperationException("The visual tree is read-only during bounds precomputation.");
+    }
+
+    /// <summary>Records a retained change that may leave an already visited descendant dirty.</summary>
+    /// <param name="visual">The visual whose bounds changed.</param>
+    internal static void RecordPrecomputeInvalidation(Visual visual)
+    {
+        if (_emptyPrecomputeRoot is not { } root || _wasInvalidatedDuringPrecompute)
+        {
+            return;
+        }
+
+        for (Visual? ancestor = visual; ancestor is not null; ancestor = ancestor.VisualParent)
+        {
+            if (ReferenceEquals(ancestor, root))
+            {
+                _wasInvalidatedDuringPrecompute = true;
+                return;
+            }
+        }
+    }
+
+    /// <summary>Precomputes retained bounds and traverses a point query.</summary>
+    /// <param name="reference">The visual in whose local coordinates the query starts.</param>
+    /// <param name="hitPoint">The point in root coordinates.</param>
+    /// <param name="filterCallback">The optional traversal filter.</param>
+    /// <param name="resultCallback">The result consumer.</param>
+    private static void HitTestPointRoot(Visual reference, Point hitPoint, HitTestFilterCallback? filterCallback, HitTestResultCallback resultCallback)
+    {
+        var isPointEmpty = TryPrecomputeEmptyHitTestSubtree(reference, out var usePointDrawingBounds);
+        var pointBounds = PrecomputeRectanglePointBounds(reference);
+        var usePointBounds = pointBounds.HasValue && double.IsFinite(hitPoint.X) && double.IsFinite(hitPoint.Y) &&
+            reference.VisualClip is null && reference.LocalTransform is null;
+        if (isPointEmpty || (!usePointBounds && IsPointOutsideRectangleBounds(reference, hitPoint)))
+        {
+            return;
+        }
+
+        var filter = usePointBounds ? filterCallback : FilterPrecomputedDrawingSubtrees(reference, filterCallback, usePointDrawingBounds);
+        var wasPointBoundsTraversalActive = _isPointBoundsTraversalActive;
+        _isPointBoundsTraversalActive |= usePointBounds;
+        try
+        {
+            _ = HitTestPoint(reference, hitPoint, filter, resultCallback, usePointBounds);
+        }
+        finally
+        {
+            _isPointBoundsTraversalActive = wasPointBoundsTraversalActive;
+        }
     }
 
     /// <summary>Skips subtrees whose drawing was still empty when their bounds were checked.</summary>
@@ -319,7 +375,8 @@ public static class VisualTreeHelper
         }
 
         using var processing = Threading.Dispatcher.CurrentDispatcher.DisableProcessing();
-        _isPrecomputingEmptyBounds = true;
+        _wasInvalidatedDuringPrecompute = false;
+        _emptyPrecomputeRoot = root;
         try
         {
             useDrawingBounds = PrecomputeEmptyBounds((ContainerVisual)root);
@@ -327,7 +384,7 @@ public static class VisualTreeHelper
         }
         finally
         {
-            _isPrecomputingEmptyBounds = false;
+            _emptyPrecomputeRoot = null;
         }
     }
 
@@ -336,23 +393,26 @@ public static class VisualTreeHelper
     /// <returns>Whether the subtree acquired drawing before its bounds check.</returns>
     private static bool PrecomputeEmptyBounds(ContainerVisual root)
     {
-        Stack<(ContainerVisual Visual, int Index, bool HasDrawing)> ancestors = new();
+        Stack<(ContainerVisual Visual, int Index, bool HasDrawing, Rect? PointBounds, bool CanRetryPointBounds)> ancestors = new();
         var visual = root;
         var index = 0;
-        var hasDrawing = GetKnownVisualCommands(root) is { Length: > 0 };
+        var (hasDrawing, pointBounds) = ReadPrecomputeDrawing(root);
+        var canRetryPointBounds = true;
         while (true)
         {
             if (visual.IsEmptyPrecomputeDirty &&
                 GetNextDeclaredChild(visual.Children, ref index) is { } child)
             {
-                ancestors.Push((visual, index, hasDrawing));
-                (visual, index, hasDrawing) = ((ContainerVisual)child, 0, GetKnownVisualCommands(child) is { Length: > 0 });
+                ancestors.Push((visual, index, hasDrawing, pointBounds, canRetryPointBounds));
+                (visual, index) = ((ContainerVisual)child, 0);
+                (hasDrawing, pointBounds) = ReadPrecomputeDrawing(visual);
+                canRetryPointBounds = true;
                 continue;
             }
 
             // Clearing the inner state here means an outer-resource failure leaves
             // this node clean while its still-dirty parent can retry the outer check.
-            hasDrawing = CompleteEmptyInnerBounds(visual, hasDrawing);
+            hasDrawing = CompleteEmptyInnerBounds(visual, hasDrawing, pointBounds, canRetryPointBounds && !_wasInvalidatedDuringPrecompute);
             _ = visual.VisualClip?.Bounds;
             if (visual.LocalTransform is { IsIdentity: false } transform)
             {
@@ -364,15 +424,28 @@ public static class VisualTreeHelper
                 return hasDrawing;
             }
 
+            pointBounds = UnionPointChildBounds(parent.PointBounds, visual);
+            canRetryPointBounds = parent.CanRetryPointBounds && visual.CanRetryPointPrecompute;
             (visual, index, hasDrawing) = (parent.Visual, parent.Index, parent.HasDrawing || hasDrawing);
         }
+    }
+
+    /// <summary>Reads the local drawing at the start of the legacy bounds visit.</summary>
+    /// <param name="visual">The visual whose content is being checked.</param>
+    /// <returns>The presence of commands and their known local rectangle.</returns>
+    private static (bool HasDrawing, Rect? PointBounds) ReadPrecomputeDrawing(Visual visual)
+    {
+        var commands = GetKnownVisualCommands(visual);
+        return (commands is { Length: > 0 }, visual.IsEmptyPrecomputeDirty ? GetRectangleDrawingBounds(commands) : null);
     }
 
     /// <summary>Publishes newly computed inner bounds or reuses a clean node's previous bounds.</summary>
     /// <param name="visual">The node whose inner bounds are ready.</param>
     /// <param name="hasDrawing">Whether the inner bounds include published drawing.</param>
+    /// <param name="pointBounds">The computed point bounds, if known.</param>
+    /// <param name="canRetryPointBounds">Whether a future retry can safely reread unknown bounds.</param>
     /// <returns>Whether the resulting inner bounds include drawing.</returns>
-    private static bool CompleteEmptyInnerBounds(Visual visual, bool hasDrawing)
+    private static bool CompleteEmptyInnerBounds(Visual visual, bool hasDrawing, Rect? pointBounds, bool canRetryPointBounds)
     {
         if (!visual.IsEmptyPrecomputeDirty)
         {
@@ -381,6 +454,7 @@ public static class VisualTreeHelper
 
         visual.PrecomputedDrawingSubtreeHasContent = hasDrawing;
         visual.IsEmptyPrecomputeDirty = false;
+        CompletePointInnerBounds(visual, pointBounds, canRetryPointBounds);
         return hasDrawing;
     }
 
@@ -474,6 +548,96 @@ public static class VisualTreeHelper
     private static bool IsPointOutsideRectangleBounds(Visual root, Point point) =>
         double.IsFinite(point.X) && double.IsFinite(point.Y) &&
         TryGetRectangleHitTestBounds(root, out var bounds) && !bounds.Contains(point);
+
+    /// <summary>Refreshes dirty inner point bounds using only the exact retained visual types.</summary>
+    /// <param name="root">The visual whose local coordinates the query uses.</param>
+    /// <returns>The cached root rectangle, or null when its bounds are unknown.</returns>
+    private static Rect? PrecomputeRectanglePointBounds(Visual root)
+    {
+        Stack<(Visual Visual, VisualCollection Children, int Index, Rect? Bounds, bool CanRetry)> ancestors = new();
+        var visual = root;
+        var index = 0;
+        var children = GetPointPrecomputeChildren(visual, out var bounds);
+        var canRetry = true;
+        while (true)
+        {
+            if (children is not null && GetNextDeclaredChild(children, ref index) is { } child)
+            {
+                ancestors.Push((visual, children, index, bounds, canRetry));
+                (visual, index) = (child, 0);
+                children = GetPointPrecomputeChildren(visual, out bounds);
+                canRetry = true;
+                continue;
+            }
+
+            if (children is not null)
+            {
+                CompletePointInnerBounds(visual, bounds, canRetry);
+            }
+
+            if (!ancestors.TryPop(out var parent))
+            {
+                return root.PrecomputedPointBounds;
+            }
+
+            bounds = UnionPointChildBounds(parent.Bounds, visual);
+            canRetry = parent.CanRetry && visual.CanRetryPointPrecompute;
+            (visual, children, index) = (parent.Visual, parent.Children, parent.Index);
+        }
+    }
+
+    /// <summary>Reads a dirty built-in node without walking through a clean snapshot.</summary>
+    /// <param name="visual">The visual to visit.</param>
+    /// <param name="bounds">The node's known drawing bounds, if any.</param>
+    /// <returns>The slots to walk, if this node needs a supported precompute.</returns>
+    private static VisualCollection? GetPointPrecomputeChildren(Visual visual, out Rect? bounds)
+    {
+        bounds = null;
+
+        // Frozen resources can become eligible without a change notification. Retry an
+        // unknown rectangle snapshot, while preserving any clean legacy callback snapshot.
+        if (!visual.IsPointPrecomputeDirty && (visual.PrecomputedPointBounds.HasValue || !visual.CanRetryPointPrecompute))
+        {
+            return null;
+        }
+
+        if (GetKnownVisualCommands(visual) is not { } commands)
+        {
+            return null;
+        }
+
+        bounds = GetRectangleDrawingBounds(commands);
+        return ((ContainerVisual)visual).Children;
+    }
+
+    /// <summary>Retains the inner snapshot before evaluating the node's outer placement.</summary>
+    /// <param name="visual">The visual whose inner bounds were computed.</param>
+    /// <param name="bounds">The bounds, or null when unknown.</param>
+    /// <param name="canRetry">Whether an unknown snapshot can be retried safely.</param>
+    private static void CompletePointInnerBounds(Visual visual, Rect? bounds, bool canRetry)
+    {
+        visual.PrecomputedPointBounds = bounds;
+        visual.HasPrecomputedPointBounds = true;
+        visual.IsPointPrecomputeDirty = false;
+        visual.CanRetryPointPrecompute = canRetry;
+    }
+
+    /// <summary>Contributes known child bounds, retaining uncertainty when placement is unsupported.</summary>
+    /// <param name="parent">The parent bounds accumulated so far.</param>
+    /// <param name="child">The child visual whose inner bounds are ready.</param>
+    /// <returns>The updated bounds, or null when unknown.</returns>
+    private static Rect? UnionPointChildBounds(Rect? parent, Visual child)
+    {
+        if (parent is not { } bounds || child.PrecomputedPointBounds is not { } childBounds ||
+            !HasSupportedVisualTransform(child.LocalTransform, isRoot: false) ||
+            !TryGetRectangleClipBounds(child.VisualClip, isRoot: false, out var clip))
+        {
+            return null;
+        }
+
+        UnionChildBounds(ref bounds, childBounds, child, clip);
+        return bounds;
+    }
 
     /// <summary>Computes root-local hit bounds for a tree of plain retained rectangles.</summary>
     /// <param name="root">The visual in whose local coordinates the query begins.</param>
@@ -616,25 +780,40 @@ public static class VisualTreeHelper
         bounds = Rect.Empty;
         clipBounds = null;
         if (GetKnownVisualCommands(visual) is not { } commands || !HasSupportedVisualTransform(visual.LocalTransform, isRoot) ||
-            !TryGetRectangleClipBounds(visual.VisualClip, isRoot, out clipBounds))
+            !TryGetRectangleClipBounds(visual.VisualClip, isRoot, out clipBounds) ||
+            GetRectangleDrawingBounds(commands) is not { } drawingBounds)
         {
             return false;
         }
 
+        bounds = drawingBounds;
+        children = ((ContainerVisual)visual).Children;
+        return true;
+    }
+
+    /// <summary>Unions known local rectangle commands in drawing order.</summary>
+    /// <param name="commands">The built-in command storage, if available.</param>
+    /// <returns>The rectangle, or null when any command is unsupported.</returns>
+    private static Rect? GetRectangleDrawingBounds(DrawCommand[]? commands)
+    {
+        if (commands is null)
+        {
+            return null;
+        }
+
+        var bounds = Rect.Empty;
         foreach (var command in commands)
         {
             if (command is not RectangleDrawCommand { Brush: not null, Pen: null, RadiusX: 0, RadiusY: 0 } rectangle ||
                 rectangle.Rect.Width <= 0 || rectangle.Rect.Height <= 0 || !HasFiniteBounds(rectangle.Rect))
             {
-                return false;
+                return null;
             }
 
             bounds.Union(rectangle.Rect);
         }
 
-        bounds = NormalizeIndeterminateHitTestBounds(bounds);
-        children = ((ContainerVisual)visual).Children;
-        return true;
+        return NormalizeIndeterminateHitTestBounds(bounds);
     }
 
     /// <summary>Recognizes transforms whose values the bounds walk can read without invoking user code.</summary>
@@ -663,8 +842,9 @@ public static class VisualTreeHelper
     /// <param name="point">The parent-local point.</param>
     /// <param name="filter">The optional traversal filter.</param>
     /// <param name="callback">The result consumer.</param>
+    /// <param name="usePointBounds">Whether cached rectangles apply to this subtree.</param>
     /// <returns>Whether traversal should continue.</returns>
-    private static bool HitTestChildren(Visual visual, Point point, HitTestFilterCallback? filter, HitTestResultCallback callback)
+    private static bool HitTestChildren(Visual visual, Point point, HitTestFilterCallback? filter, HitTestResultCallback callback, bool usePointBounds)
     {
         for (var index = visual.DeclaredVisualChildrenCount - 1; index >= 0; index--)
         {
@@ -681,7 +861,7 @@ public static class VisualTreeHelper
                 continue;
             }
 
-            if (!HitTestPoint(child, childPoint, filter, callback))
+            if (!HitTestPoint(child, childPoint, filter, callback, usePointBounds))
             {
                 return false;
             }
@@ -695,25 +875,41 @@ public static class VisualTreeHelper
     /// <param name="point">The point in local coordinates.</param>
     /// <param name="filter">The optional traversal filter.</param>
     /// <param name="callback">The result consumer.</param>
+    /// <param name="usePointBounds">Whether cached rectangles apply to this subtree.</param>
     /// <returns>Whether traversal should continue.</returns>
-    private static bool HitTestPoint(Visual visual, Point point, HitTestFilterCallback? filter, HitTestResultCallback callback)
+    private static bool HitTestPoint(Visual visual, Point point, HitTestFilterCallback? filter, HitTestResultCallback callback, bool usePointBounds)
     {
         visual.VerifyAccess();
+        var bounds = usePointBounds ? GetRetainedPointBounds(visual) : null;
+        if (bounds is { } knownBounds && !knownBounds.Contains(point))
+        {
+            return true;
+        }
+
         if (IsPointClipped(visual, point))
         {
             return true;
         }
 
+        usePointBounds &= bounds.HasValue;
         var behavior = filter?.Invoke(visual) ?? HitTestFilterBehavior.Continue;
         return behavior switch
         {
             HitTestFilterBehavior.Stop => false,
             HitTestFilterBehavior.ContinueSkipSelfAndChildren => true,
-            HitTestFilterBehavior.ContinueSkipSelf => HitTestChildren(visual, point, filter, callback),
+            HitTestFilterBehavior.ContinueSkipSelf => HitTestChildren(visual, point, filter, callback, usePointBounds),
             HitTestFilterBehavior.ContinueSkipChildren => HitTestSelf(visual, point, filter, callback),
-            _ => HitTestChildren(visual, point, filter, callback) && HitTestSelf(visual, point, filter, callback),
+            _ => HitTestChildren(visual, point, filter, callback, usePointBounds) && HitTestSelf(visual, point, filter, callback),
         };
     }
+
+    /// <summary>Reads the last computed rectangle, including the initial empty snapshot for a new built-in visual.</summary>
+    /// <param name="visual">The visual being visited.</param>
+    /// <returns>The retained rectangle, or null when its bounds are unknown.</returns>
+    private static Rect? GetRetainedPointBounds(Visual visual) =>
+        !visual.HasPrecomputedPointBounds && GetKnownVisualCommands(visual) is not null
+            ? Rect.Empty
+            : visual.PrecomputedPointBounds;
 
     /// <summary>Reports a node's projected scene or two-dimensional local hit.</summary>
     /// <param name="visual">The candidate visual.</param>
