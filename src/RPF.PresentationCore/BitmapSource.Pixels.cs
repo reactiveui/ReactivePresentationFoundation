@@ -175,7 +175,7 @@ public partial class BitmapSource
         {
             _bgraPixels = palette is not null && IsIndexed(format)
                 ? RawBitmapConversion.IndexedToBgra(pixels, width, height, RawBitsPerPixel(format), PaletteColors(palette))
-                : RawBitmapConversion.ToBgra(pixels, format),
+                : RawBitmapConversion.ToBgra(pixels, format, width),
             _nativePixels = format == PixelFormats.Bgra32 ? null : pixels,
             _nativeFormat = format,
             _nativePalette = IsIndexed(format) && palette is not null ? SnapshotPalette(palette) : null,
@@ -280,7 +280,7 @@ public partial class BitmapSource
     {
         const int BitsPerByte = 8;
         const int ThreeBytes = 3;
-        if (IsIndexed(format))
+        if (IsIndexed(format) || RawBitmapConversion.IsPackedGray(format))
         {
             return format.BitsPerPixel;
         }
@@ -295,7 +295,7 @@ public partial class BitmapSource
             return ThreeBytes * BitsPerByte;
         }
 
-        return format == PixelFormats.Bgra32 || format == PixelFormats.Bgr32 ? BgraBytesPerPixel * BitsPerByte : 0;
+        return format == PixelFormats.Bgra32 || format == PixelFormats.Pbgra32 || format == PixelFormats.Bgr32 ? BgraBytesPerPixel * BitsPerByte : 0;
     }
 
     /// <summary>Reports whether a format stores palette indices.</summary>

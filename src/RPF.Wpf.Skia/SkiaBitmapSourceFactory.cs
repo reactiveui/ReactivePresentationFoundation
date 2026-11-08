@@ -8,14 +8,23 @@ namespace RPF.Wpf.Skia;
 /// <summary>Uploads internal bitmap pixel snapshots to Skia.</summary>
 internal static class SkiaBitmapSourceFactory
 {
-    /// <summary>Creates an owned image from tightly packed, straight-alpha BGRA pixels.</summary>
+    /// <summary>Creates an owned image from tightly packed BGRA pixels.</summary>
     /// <param name="source">The source pixel snapshot.</param>
     /// <returns>The Skia image.</returns>
     internal static SKImage CreateBgraImage(BitmapSource source)
     {
-        var info = new SKImageInfo(source.PixelWidth, source.PixelHeight, SKColorType.Bgra8888, SKAlphaType.Unpremul);
+        bool premultiplied = source.Format == PixelFormats.Pbgra32;
+        var info = new SKImageInfo(source.PixelWidth, source.PixelHeight, SKColorType.Bgra8888, premultiplied ? SKAlphaType.Premul : SKAlphaType.Unpremul);
         using var bitmap = new SKBitmap(info);
-        ((RPF.Presentation.IBgraBitmapPixels)source).CopyBgra32Pixels(bitmap.GetPixelSpan());
+        if (premultiplied)
+        {
+            source.CopyPixels(Int32Rect.Empty, bitmap.GetPixels(), checked(info.RowBytes * info.Height), info.RowBytes);
+        }
+        else
+        {
+            ((RPF.Presentation.IBgraBitmapPixels)source).CopyBgra32Pixels(bitmap.GetPixelSpan());
+        }
+
         bitmap.SetImmutable();
         return SKImage.FromBitmap(bitmap) ?? throw new InvalidOperationException("The BGRA pixels cannot be uploaded.");
     }

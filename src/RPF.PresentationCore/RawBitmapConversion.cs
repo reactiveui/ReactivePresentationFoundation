@@ -21,8 +21,9 @@ internal static class RawBitmapConversion
     /// <summary>Creates BGRA pixels while leaving native bytes unchanged.</summary>
     /// <param name="pixels">The packed source pixels.</param>
     /// <param name="format">The native format.</param>
+    /// <param name="width">The source width in pixels.</param>
     /// <returns>The BGRA pixels, or the input for BGRA32.</returns>
-    internal static byte[] ToBgra(byte[] pixels, PixelFormat format)
+    internal static byte[] ToBgra(byte[] pixels, PixelFormat format, int width)
     {
         if (format == PixelFormats.Bgra32)
         {
@@ -32,6 +33,16 @@ internal static class RawBitmapConversion
         if (format == PixelFormats.Gray8)
         {
             return ExpandGray(pixels);
+        }
+
+        if (IsPackedGray(format))
+        {
+            return ExpandPackedGray(pixels, width, format.BitsPerPixel);
+        }
+
+        if (format == PixelFormats.Pbgra32)
+        {
+            return ExpandPremultiplied(pixels, width);
         }
 
         int size = format == PixelFormats.Bgr32 ? BgraSize : RgbSize;
@@ -47,6 +58,11 @@ internal static class RawBitmapConversion
 
         return result;
     }
+
+    /// <summary>Checks whether a format uses packed grayscale samples.</summary>
+    /// <param name="format">The pixel format.</param>
+    /// <returns>Whether the format is packed grayscale.</returns>
+    internal static bool IsPackedGray(PixelFormat format) => format == PixelFormats.BlackWhite || format == PixelFormats.Gray2 || format == PixelFormats.Gray4;
 
     /// <summary>Expands packed, MSB-first palette indices to straight-alpha BGRA.</summary>
     /// <param name="pixels">The tightly packed source rows.</param>
@@ -98,5 +114,101 @@ internal static class RawBitmapConversion
         }
 
         return result;
+    }
+
+    /// <summary>Expands packed MSB-first grayscale rows to opaque BGRA.</summary>
+    /// <param name="pixels">The packed samples.</param>
+    /// <param name="width">The row width in pixels.</param>
+    /// <param name="bits">The number of bits per sample.</param>
+    /// <returns>The expanded pixels.</returns>
+    private static byte[] ExpandPackedGray(byte[] pixels, int width, int bits)
+    {
+        const int BitsPerByte = 8;
+        int stride = checked(((width * bits) + BitsPerByte - 1) / BitsPerByte);
+        int height = pixels.Length / stride;
+        int mask = (1 << bits) - 1;
+        var result = new byte[checked(width * height * BgraSize)];
+        for (int y = 0; y < height; y++)
+        {
+            for (int x = 0; x < width; x++)
+            {
+                int bit = x * bits;
+                int sample = (pixels[(y * stride) + (bit / BitsPerByte)] >> (BitsPerByte - bits - (bit % BitsPerByte))) & mask;
+                byte intensity = (byte)((sample * byte.MaxValue) / mask);
+                int destination = ((y * width) + x) * BgraSize;
+                result[destination] = intensity;
+                result[destination + 1] = intensity;
+                result[destination + RedOffset] = intensity;
+                result[destination + AlphaOffset] = byte.MaxValue;
+            }
+        }
+
+        return result;
+    }
+
+    /// <summary>Converts WPF premultiplied channels to straight-alpha BGRA.</summary>
+    /// <param name="pixels">The native premultiplied pixels.</param>
+    /// <param name="width">The source width in pixels.</param>
+    /// <returns>The straight-alpha pixels.</returns>
+    private static byte[] ExpandPremultiplied(byte[] pixels, int width)
+    {
+        const int FractionBits = 16;
+        var result = new byte[pixels.Length];
+        for (int index = 0; index < pixels.Length; index += BgraSize)
+        {
+            byte alpha = pixels[index + AlphaOffset];
+            long factor = alpha == 0 ? 0 : ((long)byte.MaxValue << FractionBits) / alpha;
+            int x = (index / BgraSize) % width;
+            bool transparentBlock = alpha == 0 && PreserveTransparentBlock(pixels, index, x, width);
+            for (int channel = 0; channel < AlphaOffset; channel++)
+            {
+                byte value = pixels[index + channel];
+                if (alpha == 0)
+                {
+                    result[index + channel] = transparentBlock ? value : (byte)0;
+                }
+                else
+                {
+                    result[index + channel] = (byte)Math.Min(byte.MaxValue, (value * factor) >> FractionBits);
+                }
+            }
+
+            result[index + AlphaOffset] = alpha;
+        }
+
+        return result;
+    }
+
+    /// <summary>Checks WPF's observed binary-alpha block conversion fast path.</summary>
+    /// <param name="pixels">The premultiplied source.</param>
+    /// <param name="index">The byte offset of the current pixel.</param>
+    /// <param name="x">The pixel column.</param>
+    /// <param name="width">The row width.</param>
+    /// <returns>Whether this block is copied without conversion.</returns>
+    private static bool PreserveTransparentBlock(byte[] pixels, int index, int x, int width)
+    {
+        // WIC on the verified Windows x64 host copies binary-alpha SIMD blocks unchanged.
+        // Scalar tails convert even fully transparent pixels. Other processors may differ.
+        const int LargeBlock = 8;
+        const int SmallBlock = 4;
+        int largeEnd = width - (width % LargeBlock);
+        int blockSize = x < largeEnd ? LargeBlock : SmallBlock;
+        int startX = x < largeEnd ? x - (x % LargeBlock) : largeEnd;
+        if (startX + blockSize > width || x >= startX + blockSize)
+        {
+            return false;
+        }
+
+        int start = index - ((x - startX) * BgraSize);
+        for (int pixel = 0; pixel < blockSize; pixel++)
+        {
+            byte alpha = pixels[start + (pixel * BgraSize) + AlphaOffset];
+            if (alpha is not (0 or byte.MaxValue))
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 }
