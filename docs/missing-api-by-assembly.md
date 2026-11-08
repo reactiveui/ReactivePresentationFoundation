@@ -3,7 +3,7 @@
 | Assembly | Missing types | Missing members |
 |---|---:|---:|
 | PresentationFramework | 154 | 2169 |
-| PresentationCore | 52 | 979 |
+| PresentationCore | 52 | 976 |
 | WindowsBase | 2 | 26 |
 | System.Xaml | 0 | 0 |
 
@@ -757,7 +757,7 @@ The ReachFramework `PrintTicket` prerequisite supports XML and its strongly type
 
 ## PresentationCore.dll
 
-Missing types: 52. Missing members (including on missing types): 979.
+Missing types: 52. Missing members (including on missing types): 976.
 
 ### System.IO.Packaging
 
@@ -855,7 +855,7 @@ Main-assembly neutral generated-resource directory enumeration is checked by the
 - `System.Windows.Media.Media3D.Viewport2DVisual3D` (class) - 14 members
 
 ### System.Windows.Media.TextFormatting
-- `System.Windows.Media.TextFormatting.IndexedGlyphRun` (class) - 3 members
+- `System.Windows.Media.TextFormatting.IndexedGlyphRun` (class) - 0 members (partial: the internal constructor and three read-only properties match tested WPF value and reference behavior; Windows RPF execution remains unverified, and public production of instances depends on the missing text formatter)
 - `System.Windows.Media.TextFormatting.TextFormatter` (class) - 8 members
 - `System.Windows.Media.TextFormatting.TextLine` (class) - 36 members
 - `System.Windows.Media.TextFormatting.TextLineBreak` (class) - 3 members
