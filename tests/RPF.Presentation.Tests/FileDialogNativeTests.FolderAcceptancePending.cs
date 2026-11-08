@@ -30,6 +30,7 @@ public sealed partial class FileDialogNativeTests
         try
         {
             await VerifyQueuedCancelBeforeReadyAcceptance(root.FullName);
+            await VerifyQueuedKeyboardCancelBeforeReadyAcceptance(root.FullName);
             await VerifyAcceptanceWithRepeatingIdle(root.FullName);
             foreach (var change in new[] { PendingCancel, PendingEdit, PendingNavigate })
             {

@@ -14,6 +14,12 @@ public sealed partial class FileDialogNativeTests
     /// <summary>The GLib default idle source priority.</summary>
     private const int DefaultIdlePriority = 200;
 
+    /// <summary>The GLib default event source priority.</summary>
+    private const int DefaultSourcePriority = 0;
+
+    /// <summary>The name of the selected child folder.</summary>
+    private const string QueuedChildName = "child";
+
     /// <summary>A one-shot native GLib source callback.</summary>
     /// <param name="window">The native chooser.</param>
     /// <returns>Zero to remove the source.</returns>
@@ -26,7 +32,7 @@ public sealed partial class FileDialogNativeTests
     private static async Task VerifyQueuedCancelBeforeReadyAcceptance(string root)
     {
         var folder = Directory.CreateDirectory(Path.Combine(root, "queued-cancel")).FullName;
-        var child = Directory.CreateDirectory(Path.Combine(folder, "child")).FullName;
+        var child = Directory.CreateDirectory(Path.Combine(folder, QueuedChildName)).FullName;
         var previous = Directory.CreateDirectory(Path.Combine(folder, "previous")).FullName;
         var dialog = new OpenFolderDialog { InitialDirectory = folder, FolderName = previous, AddToRecent = false };
         var events = 0;
@@ -90,6 +96,72 @@ public sealed partial class FileDialogNativeTests
         await Assert.That(gate.WaitForWorkers()).IsTrue();
     }
 
+    /// <summary>Checks that queued X11 keyboard input reaches Cancel before a ready acceptance.</summary>
+    /// <param name="root">The owned fixture root.</param>
+    /// <returns>The assertion task.</returns>
+    private static async Task VerifyQueuedKeyboardCancelBeforeReadyAcceptance(string root)
+    {
+        if (Environment.GetEnvironmentVariable("GDK_BACKEND") != "x11")
+        {
+            return;
+        }
+
+        const nuint shiftLeft = 0xffe1;
+        var folder = Directory.CreateDirectory(Path.Combine(root, "queued-keyboard-cancel")).FullName;
+        var child = Directory.CreateDirectory(Path.Combine(folder, QueuedChildName)).FullName;
+        var previous = Directory.CreateDirectory(Path.Combine(folder, "previous")).FullName;
+        var dialog = new OpenFolderDialog { InitialDirectory = folder, FolderName = previous, AddToRecent = false };
+        var events = 0;
+        dialog.FolderOk += (_, _) => events++;
+        using var gate = new PendingAcceptanceGate();
+        var clicked = false;
+        var injected = false;
+        var readyBeforePump = false;
+        bool? result;
+        try
+        {
+            gate.Start();
+            result = Drive(() => dialog.ShowDialog(), (window, message, tick) =>
+            {
+                if (message)
+                {
+                    NativeMethods.Respond(window, Cancel);
+                    return;
+                }
+
+                if (!clicked)
+                {
+                    clicked = SubmitQueuedAcceptance(window, tick, folder, child);
+                    return;
+                }
+
+                if (readyBeforePump || gate.PendingTicket is not { } ticket)
+                {
+                    return;
+                }
+
+                var shiftSent = SendChooserKey(window, shiftLeft);
+                var escapeSent = SendEscape(window);
+                var gdkWindow = NativeMethods.EscapeGdkWindow(window);
+                var display = NativeMethods.EscapeXDisplay(NativeMethods.EscapeGdkDisplay(gdkWindow));
+                _ = NativeMethods.EscapeSync(display, 0);
+                injected = shiftSent && escapeSent;
+                readyBeforePump = PublishQueuedAcceptance(ticket, gate);
+            });
+        }
+        finally
+        {
+            gate.Release();
+        }
+
+        await Assert.That(injected).IsTrue();
+        await Assert.That(readyBeforePump).IsTrue();
+        await Assert.That(result).IsFalse();
+        await Assert.That(events).IsEqualTo(0);
+        await Assert.That(dialog.FolderName).IsEqualTo(previous);
+        await Assert.That(gate.WaitForWorkers()).IsTrue();
+    }
+
     /// <summary>Submits the native folder selection when loading completes.</summary>
     /// <param name="window">The chooser.</param>
     /// <param name="tick">The automation tick.</param>
@@ -114,9 +186,20 @@ public sealed partial class FileDialogNativeTests
     /// <returns>The assertion task.</returns>
     private static async Task VerifyAcceptanceWithRepeatingIdle(string root)
     {
+        await VerifyAcceptanceWithRepeatingSource(root, DefaultIdlePriority, "repeating-idle");
+        await VerifyAcceptanceWithRepeatingSource(root, DefaultSourcePriority, "repeating-default-priority");
+    }
+
+    /// <summary>Checks acceptance while a bounded, continuously ready GLib source competes for dispatch.</summary>
+    /// <param name="root">The owned fixture root.</param>
+    /// <param name="priority">The priority of the competing source.</param>
+    /// <param name="directory">The unique scenario directory.</param>
+    /// <returns>The assertion task.</returns>
+    private static async Task VerifyAcceptanceWithRepeatingSource(string root, int priority, string directory)
+    {
         const int MaximumIdleCallbacks = 1000;
-        var folder = Directory.CreateDirectory(Path.Combine(root, "repeating-idle")).FullName;
-        var child = Directory.CreateDirectory(Path.Combine(folder, "child")).FullName;
+        var folder = Directory.CreateDirectory(Path.Combine(root, directory)).FullName;
+        var child = Directory.CreateDirectory(Path.Combine(folder, QueuedChildName)).FullName;
         var dialog = new OpenFolderDialog { InitialDirectory = folder, AddToRecent = false };
         var events = 0;
         dialog.FolderOk += (_, _) => events++;
@@ -148,7 +231,7 @@ public sealed partial class FileDialogNativeTests
                 }
                 else if (!readyBeforePump && gate.PendingTicket is { } ticket)
                 {
-                    source = NativeMethods.AddQueuedCancel(DefaultIdlePriority, Marshal.GetFunctionPointerForDelegate(callback), window, 0);
+                    source = NativeMethods.AddQueuedCancel(priority, Marshal.GetFunctionPointerForDelegate(callback), window, 0);
                     readyBeforePump = PublishQueuedAcceptance(ticket, gate);
                 }
             });
@@ -168,7 +251,7 @@ public sealed partial class FileDialogNativeTests
         await Assert.That(result).IsTrue();
         await Assert.That(events).IsEqualTo(1);
         await Assert.That(dialog.FolderName).IsEqualTo(child);
-        await Assert.That(callbacks is > 0 and < MaximumIdleCallbacks).IsTrue();
+        await Assert.That(callbacks < MaximumIdleCallbacks && (priority == DefaultIdlePriority || callbacks > 0)).IsTrue();
     }
 
     /// <summary>Releases validation and waits for publication without pumping native events.</summary>

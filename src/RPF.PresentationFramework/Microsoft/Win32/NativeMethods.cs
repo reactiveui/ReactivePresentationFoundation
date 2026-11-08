@@ -95,6 +95,12 @@ internal static partial class NativeMethods
     [LibraryImport(Gtk, EntryPoint = "gtk_events_pending")]
     internal static partial int EventsPending();
 
+    /// <summary>Checks whether GDK has queued native events.</summary>
+    /// <returns>Nonzero when GDK reports pending events.</returns>
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    [LibraryImport("libgdk-3.so.0", EntryPoint = "gdk_events_pending")]
+    internal static partial int GdkEventsPending();
+
     /// <summary>Calls gtk_main_iteration_do.</summary>
     /// <param name="blocking">The native blocking argument.</param>
     /// <returns>The native result.</returns>
@@ -109,6 +115,16 @@ internal static partial class NativeMethods
     [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
     [LibraryImport(GLib, EntryPoint = "g_idle_add")]
     internal static partial uint AddIdle(nint callback, nint data);
+
+    /// <summary>Adds an idle source with an explicit priority to the default GLib context.</summary>
+    /// <param name="priority">The GLib source priority.</param>
+    /// <param name="callback">The rooted native callback.</param>
+    /// <param name="data">The callback data.</param>
+    /// <param name="notify">The optional destroy callback.</param>
+    /// <returns>The source identifier.</returns>
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    [LibraryImport(GLib, EntryPoint = "g_idle_add_full")]
+    internal static partial uint AddIdleWithPriority(int priority, nint callback, nint data, nint notify);
 
     /// <summary>Removes a pending source from the default GLib context.</summary>
     /// <param name="source">The pending source identifier.</param>
