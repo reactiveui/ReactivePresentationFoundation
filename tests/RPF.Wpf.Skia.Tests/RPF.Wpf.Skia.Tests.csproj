@@ -14,6 +14,8 @@
     <Compile Include="../../validation/BitmapSourcePixelOracle/BitmapDownloadContractTests.cs" Link="BitmapDownloadContractTests.cs" />
     <Compile Include="../../validation/BitmapSourcePixelOracle/BitmapImageHttpContractTests.cs" Link="BitmapImageHttpContractTests.cs" />
     <Compile Include="../../validation/BitmapSourcePixelOracle/BitmapImageDelayContractTests.cs" Link="BitmapImageDelayContractTests.cs" />
+    <Compile Include="../../validation/BitmapSourcePixelOracle/BitmapImageGifContractTests.cs" Link="BitmapImageGifContractTests.cs" />
+    <None Include="../../validation/BitmapSourcePixelOracle/GifFixtures/random16.gif" Link="random16.gif" CopyToOutputDirectory="PreserveNewest" />
     <Compile Include="../../validation/BitmapSourcePixelOracle/HttpColorContextContractTests.cs" Link="HttpColorContextContractTests.cs" />
     <Compile Include="../../validation/BitmapSourcePixelOracle/StreamColorContextContractTests.cs" Link="StreamColorContextContractTests.cs" />
     <Compile Include="../../validation/BitmapSourcePixelOracle/ColorContextTagTableContractTests.cs" Link="ColorContextTagTableContractTests.cs" />
