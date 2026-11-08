@@ -338,10 +338,10 @@ public class GlyphTypeface : ISupportInitialize
     /// <exception cref="InvalidOperationException">The glyph typeface is uninitialized.</exception>
     /// <exception cref="ArgumentException">The rendering size is zero, negative, NaN or rounds to zero in single precision.</exception>
     /// <exception cref="NotSupportedException">
-    /// The outline is outside the supported subset, an infinite size is used outside the CFF1 empty-outline fallback,
-    /// or a size produces a subnormal or zero scale for an outline format other than CFF1.
+    /// The outline is outside the supported subset, or an infinite size or subnormal or zero scale is used for an
+    /// outline format other than CFF1.
     /// </exception>
-    /// <exception cref="InvalidDataException">The outline data is malformed, exceeds a resource limit or produces a nonfinite coordinate.</exception>
+    /// <exception cref="InvalidDataException">The outline data is malformed, exceeds a resource limit or produces a nonfinite TrueType coordinate.</exception>
     /// <remarks>
     /// RPF supports TrueType outlines with signed-word coordinates and a subset of
     /// composite glyphs. Individual transform products are rounded to 1/64 design unit at
@@ -361,11 +361,10 @@ public class GlyphTypeface : ISupportInitialize
             throw new ArgumentException("Value does not fall within the expected range.");
         }
 
-        // A positive finite size may underflow during CFF1 coordinate scaling. Identify CFF1 lazily
+        // CFF1 accepts an infinite size and can underflow during coordinate scaling. Identify CFF1 lazily
         // through its validated outline source when the scale would otherwise be rejected.
-        if (float.IsFinite(size)
-            ? size / font.Metrics.UnitsPerEm < minimumNormalScale && !font.HasCff1OutlineSource
-            : !font.UsesCffGlyphFallback)
+        if ((float.IsPositiveInfinity(size) || size / font.Metrics.UnitsPerEm < minimumNormalScale)
+            && !font.HasCff1OutlineSource)
         {
             throw new NotSupportedException("The rendering size is outside the supported single-precision glyph scale range.");
         }

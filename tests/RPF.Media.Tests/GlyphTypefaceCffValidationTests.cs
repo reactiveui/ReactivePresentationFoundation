@@ -24,15 +24,17 @@ public sealed class GlyphTypefaceCffValidationTests
     /// <summary>The hexadecimal Type 2 instruction for a zero-length relative line.</summary>
     private const string ZeroLengthRelativeLine = "8B8B05";
 
-    /// <summary>Retains CFF1 Top DICT validation when high design units suppress the outline.</summary>
+    /// <summary>Retains CFF1 Top DICT validation for ordinary outlines and high-design-scale fallback.</summary>
     /// <param name="hex">The unsupported CFF DICT operator and operands.</param>
+    /// <param name="unitsPerEm">The face's design units per em.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    [Arguments("8C0C06")] // CharstringType 1.
-    [Arguments("8C8B8B8C8B8B0C07")] // Out-of-range FontMatrix scale.
-    public async Task UnsupportedTopDictionaryStillFailsInHighDesignUnitsFallback(string hex)
+    [Arguments("8C0C06", 1000)] // CharstringType 1.
+    [Arguments("8C0C06", 13_108)]
+    [Arguments("8C8B8B8C8B8B0C07", 1000)] // Out-of-range FontMatrix scale.
+    [Arguments("8C8B8B8C8B8B0C07", 13_108)]
+    public async Task UnsupportedTopDictionaryStillFailsAtOutlineProjection(string hex, int unitsPerEm)
     {
-        const int unitsPerEm = 13_108;
         var face = GlyphTypefaceCffContractTests.CreateFace(CreateCff(
             GlyphTypefaceCffContractTests.MixedOutline(),
             topDictionary: Convert.FromHexString(hex),
@@ -70,46 +72,6 @@ public sealed class GlyphTypefaceCffValidationTests
         await Assert.That(() => face.AdvanceWidths[FaultyGlyph]).ThrowsExactly<NotSupportedException>();
         await Assert.That(() => face.GetGlyphOutline(FaultyGlyph, unitsPerEm, 0)).ThrowsExactly<NotSupportedException>();
         await Assert.That(() => face.GetGlyphOutline(FaultyGlyph, float.Epsilon, 0)).ThrowsExactly<NotSupportedException>();
-    }
-
-    /// <summary>Rejects sizes that are infinite after conversion to single precision.</summary>
-    /// <param name="size">The rendering size supplied to the outline API.</param>
-    /// <returns>The asynchronous assertions.</returns>
-    [Test]
-    [Arguments(double.PositiveInfinity)]
-    [Arguments(double.MaxValue)]
-    public async Task NonfallbackCff1OutlineRejectsNonfiniteRenderingSizes(double size)
-    {
-        const int unitsPerEm = 13_107;
-        var face = GlyphTypefaceCffContractTests.CreateFace(CreateCff(GlyphTypefaceCffContractTests.MixedOutline(), unitsPerEm: unitsPerEm));
-
-        await Assert.That(() => face.GetGlyphOutline(FaultyGlyph, size, 0)).ThrowsExactly<NotSupportedException>();
-    }
-
-    /// <summary>Rejects rendering sizes that become infinite for high-design-scale CFF1 shrink matrices.</summary>
-    /// <param name="size">The rendering size supplied to the outline API.</param>
-    /// <returns>The asynchronous assertions.</returns>
-    [Test]
-    [Arguments(double.PositiveInfinity)]
-    [Arguments(double.MaxValue)]
-    public async Task HighDesignScaleShrinkMatrixRejectsNonfiniteRenderingSizes(double size)
-    {
-        const int unitsPerEm = 13_108;
-        const double factor = .5;
-        var face = GlyphTypefaceCffContractTests.CreateFace(CreateCffUniformMatrixFace(unitsPerEm, factor, 1));
-
-        await Assert.That(() => face.GetGlyphOutline(FaultyGlyph, size, 0)).ThrowsExactly<NotSupportedException>();
-    }
-
-    /// <summary>Rejects an outline whose projected coordinates overflow at a finite rendering size.</summary>
-    /// <returns>The asynchronous assertions.</returns>
-    [Test]
-    public async Task NonfallbackCff1OutlineRejectsCoordinateOverflow()
-    {
-        // Move to (3000, -3000) and draw a line to the origin.
-        var face = GlyphTypefaceCffContractTests.CreateFace(CreateCff(Convert.FromHexString("1C0BB81CF448151CF4481C0BB8050E")));
-
-        await Assert.That(() => face.GetGlyphOutline(FaultyGlyph, float.MaxValue, 0)).ThrowsExactly<InvalidDataException>();
     }
 
     /// <summary>TrueType retains its existing minimum outline scale.</summary>

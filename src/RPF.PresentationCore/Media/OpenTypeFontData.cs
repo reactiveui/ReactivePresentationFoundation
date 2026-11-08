@@ -131,10 +131,6 @@ internal sealed class OpenTypeFontData
     /// <summary>Gets whether the selected face has a validated CFF1 outline source.</summary>
     internal bool HasCff1OutlineSource => _cffFont.Value is not null;
 
-    /// <summary>Gets whether the validated CFF1 face returns empty glyph outlines without scaling coordinates.</summary>
-    internal bool UsesCffGlyphFallback => Metrics.UnitsPerEm > OpenTypeCffFont.MaximumOutlineUnitsPerEm
-        && _cffFont.Value is { UsesGlyphFallback: true };
-
     /// <summary>Gets the decoration metrics derived from the retained font snapshot.</summary>
     internal OpenTypeFontDecorationMetrics DecorationMetrics => _decorationMetrics.Value;
 
@@ -273,7 +269,7 @@ internal sealed class OpenTypeFontData
 
     /// <summary>Creates bounded rendering geometry from the retained font snapshot.</summary>
     /// <param name="glyphId">The requested glyph index.</param>
-    /// <param name="renderingEmSize">The positive rendering size in device-independent units, finite when scaling is required.</param>
+    /// <param name="renderingEmSize">The positive rendering size in device-independent units, which may be infinite for CFF1.</param>
     /// <param name="italicSimulation">Whether to shear the outline before rendering.</param>
     /// <returns>The frozen glyph geometry.</returns>
     internal StreamGeometry ReadGlyphGeometry(int glyphId, float renderingEmSize, bool italicSimulation = false) =>

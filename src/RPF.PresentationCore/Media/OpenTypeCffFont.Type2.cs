@@ -194,7 +194,7 @@ internal sealed partial class OpenTypeCffFont
 
     /// <summary>Creates a frozen, unhinted outline at the font's design scale.</summary>
     /// <param name="glyphId">The validated glyph index.</param>
-    /// <param name="renderingEmSize">The positive rendering size, finite when scaling is required.</param>
+    /// <param name="renderingEmSize">The positive rendering size, which may be infinite.</param>
     /// <param name="italicSimulation">Whether to shear the outline after the design matrix.</param>
     /// <returns>The complete geometry in rendering coordinates.</returns>
     internal StreamGeometry ReadGlyphGeometry(int glyphId, float renderingEmSize, bool italicSimulation)
@@ -202,7 +202,7 @@ internal sealed partial class OpenTypeCffFont
         StreamGeometry? geometry = null;
         if (!UsesGlyphFallback)
         {
-            // The native outline retains its contours when the single-precision 16.16 scale underflows.
+            // The native outline retains its contours with zero, infinite or NaN projected coordinates.
             var fixedScale = renderingEmSize / FractionScale / _unitsPerEm;
             var candidate = new StreamGeometry { FillRule = FillRule.Nonzero };
             using var context = candidate.Open();
@@ -1213,7 +1213,6 @@ internal sealed partial class OpenTypeCffFont
             var horizontal = italicSimulation ? OpenTypeItalicSimulation.GetOutlineX(point.X, point.Y, FractionScale) : point.X;
             var x = (float)(horizontal * FractionScale) * fixedScale;
             var y = (float)(-point.Y * FractionScale) * fixedScale;
-            Require(float.IsFinite(x) && float.IsFinite(y), "A scaled CFF coordinate exceeds the supported finite range.");
             return new(x == 0 ? 0 : x, y == 0 ? 0 : y);
         }
     }
