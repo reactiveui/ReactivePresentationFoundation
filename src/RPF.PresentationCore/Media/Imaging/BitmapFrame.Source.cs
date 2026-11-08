@@ -121,6 +121,7 @@ public abstract partial class BitmapFrame
         public override void CopyPixels(Int32Rect sourceRect, Array pixels, int stride, int offset)
         {
             ReadPreamble();
+            _decoder?.VerifyNetworkPixelAccess();
             ReadPixelSource().CopyPixels(sourceRect, pixels, stride, offset);
         }
 
@@ -128,6 +129,7 @@ public abstract partial class BitmapFrame
         public override void CopyPixels(Array pixels, int stride, int offset)
         {
             ReadPreamble();
+            _decoder?.VerifyNetworkPixelAccess();
             ReadPixelSource().CopyPixels(pixels, stride, offset);
         }
 
@@ -135,6 +137,7 @@ public abstract partial class BitmapFrame
         public override void CopyPixels(Int32Rect sourceRect, IntPtr buffer, int bufferSize, int stride)
         {
             ReadPreamble();
+            _decoder?.VerifyNetworkPixelAccess();
             ReadPixelSource().CopyPixels(sourceRect, buffer, bufferSize, stride);
         }
 
@@ -156,12 +159,26 @@ public abstract partial class BitmapFrame
         /// <param name="decoder">The completed container decoder.</param>
         internal void SetDownloadedSource(BitmapSource source, BitmapDecoder decoder)
         {
-            WritePreamble();
-            _source = source;
-            _pixels = SourcePixelState.Create(source);
-            _metadata = source.Metadata as BitmapMetadata;
-            _decoder = decoder;
-            ReplaceClonedSnapshot(source);
+            lock (_snapshotLock)
+            {
+                if (!IsFrozen)
+                {
+                    WritePreamble();
+                }
+
+                _source = source;
+                _pixels = SourcePixelState.Create(source);
+                _metadata = source.Metadata as BitmapMetadata;
+                _decoder = decoder;
+                if (IsFrozen)
+                {
+                    SetDeferredSnapshot(source);
+                }
+                else
+                {
+                    ReplaceClonedSnapshot(source);
+                }
+            }
         }
 
         /// <inheritdoc/>
@@ -171,7 +188,7 @@ public abstract partial class BitmapFrame
             {
                 // Renderers and encoded-byte readers use BitmapSource's backing snapshot.
                 // Refresh it without acquiring ownership or freezing the retained source.
-                SetDeferredSnapshot(ReadPixelSource());
+                SetDeferredSnapshot(ReadPixelSourceLocked());
             }
         }
 
@@ -231,7 +248,17 @@ public abstract partial class BitmapFrame
 
         /// <summary>Uses live pixels on their owner thread and a published snapshot elsewhere.</summary>
         /// <returns>A bitmap accessible to the current thread.</returns>
-        private BitmapSource ReadPixelSource() => _source.CheckAccess() ? _source : _pixels.Snapshot;
+        private BitmapSource ReadPixelSource()
+        {
+            lock (_snapshotLock)
+            {
+                return ReadPixelSourceLocked();
+            }
+        }
+
+        /// <summary>Returns the source while the snapshot lock is held.</summary>
+        /// <returns>A bitmap accessible to the current thread.</returns>
+        private BitmapSource ReadPixelSourceLocked() => _source.CheckAccess() ? _source : _pixels.Snapshot;
 
         /// <summary>Publishes independent frozen snapshots without freezing the retained bitmap.</summary>
         private sealed class SourcePixelState
