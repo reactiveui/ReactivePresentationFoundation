@@ -492,9 +492,9 @@ public static class VisualTreeHelper
         }
 
         HashSet<Visual> visited = [with(comparer: ReferenceEqualityComparer.Instance), root];
-        Stack<(VisualCollection Children, int Index, Rect Bounds, Vector Offset, Rect? ClipBounds)> ancestors = new();
+        Stack<(Visual Visual, VisualCollection Children, int Index, Rect Bounds, Rect? ClipBounds)> ancestors = new();
+        var visual = root;
         var index = 0;
-        var offset = default(Vector);
         while (true)
         {
             if (GetNextDeclaredChild(children, ref index) is { } child)
@@ -505,8 +505,8 @@ public static class VisualTreeHelper
                     return false;
                 }
 
-                ancestors.Push((children, index, bounds, offset, clipBounds));
-                (children, index, bounds, offset, clipBounds) = (childChildren, 0, childBounds, child.VisualOffset, childClipBounds);
+                ancestors.Push((visual, children, index, bounds, clipBounds));
+                (visual, children, index, bounds, clipBounds) = (child, childChildren, 0, childBounds, childClipBounds);
                 continue;
             }
 
@@ -515,12 +515,12 @@ public static class VisualTreeHelper
                 return true;
             }
 
-            if (!TryUnionClippedChildBounds(ref parent.Bounds, bounds, offset, clipBounds))
+            if (!TryUnionChildBounds(ref parent.Bounds, bounds, visual, clipBounds))
             {
                 return false;
             }
 
-            (children, index, bounds, offset, clipBounds) = parent;
+            (visual, children, index, bounds, clipBounds) = parent;
         }
     }
 
@@ -549,13 +549,13 @@ public static class VisualTreeHelper
         return HasFiniteBounds(rect);
     }
 
-    /// <summary>Applies the local clip before placing the child subtree in its parent.</summary>
+    /// <summary>Applies the local clip, transform, and offset before merging the child into its parent.</summary>
     /// <param name="parent">The parent bounds to update.</param>
     /// <param name="child">The child-local subtree bounds.</param>
-    /// <param name="offset">The child offset from its parent.</param>
+    /// <param name="visual">The child visual whose placement is applied.</param>
     /// <param name="clipBounds">The finite clip bounds, if present.</param>
     /// <returns>Whether clipping and placement produced supported bounds.</returns>
-    private static bool TryUnionClippedChildBounds(ref Rect parent, Rect child, Vector offset, Rect? clipBounds)
+    private static bool TryUnionChildBounds(ref Rect parent, Rect child, Visual visual, Rect? clipBounds)
     {
         if (clipBounds is { } clip)
         {
@@ -567,7 +567,12 @@ public static class VisualTreeHelper
             }
         }
 
-        return TryUnionTranslatedBounds(ref parent, child, offset);
+        if (visual.LocalTransform is MatrixTransform matrixTransform)
+        {
+            child = matrixTransform.Matrix.TransformVisualBounds(child);
+        }
+
+        return TryUnionTranslatedBounds(ref parent, child, visual.VisualOffset);
     }
 
     /// <summary>Advances past any empty slots to the next declared child.</summary>
@@ -606,25 +611,24 @@ public static class VisualTreeHelper
             return false;
         }
 
-        if (child != IndeterminateHitTestBounds)
+        child.Offset(offset);
+        child = NormalizeIndeterminateHitTestBounds(child);
+        if (child != IndeterminateHitTestBounds && !HasFiniteBounds(child))
         {
-            child.Offset(offset);
-            if (double.IsInfinity(child.Right) || double.IsInfinity(child.Bottom))
-            {
-                return false;
-            }
-
-            if (double.IsNaN(child.X) || double.IsNaN(child.Y))
-            {
-                // The normalized bounds contain finite points but have NaN far edges,
-                // so Rect.IntersectsWith rejects geometry queries against them.
-                child = IndeterminateHitTestBounds;
-            }
+            return false;
         }
 
         parent.Union(child);
         return parent == IndeterminateHitTestBounds || HasFiniteBounds(parent);
     }
+
+    /// <summary>Normalizes NaN bounds so they contain finite points but reject geometry intersections.</summary>
+    /// <param name="bounds">The candidate child bounds in parent coordinates.</param>
+    /// <returns>The normalized sentinel or the original bounds.</returns>
+    private static Rect NormalizeIndeterminateHitTestBounds(Rect bounds) =>
+        double.IsNaN(bounds.X) || double.IsNaN(bounds.Y) || double.IsNaN(bounds.Width) || double.IsNaN(bounds.Height)
+            ? IndeterminateHitTestBounds
+            : bounds;
 
     /// <summary>Recognizes plain filled rectangles without reading their brushes or any virtual drawing methods.</summary>
     /// <param name="visual">The candidate node.</param>
@@ -643,7 +647,7 @@ public static class VisualTreeHelper
         children = null;
         bounds = Rect.Empty;
         clipBounds = null;
-        if (GetKnownVisualCommands(visual) is not { } commands || visual.LocalTransform is not null ||
+        if (GetKnownVisualCommands(visual) is not { } commands || !HasSupportedVisualTransform(visual.LocalTransform, isRoot) ||
             !TryGetRectangleClipBounds(visual.VisualClip, isRoot, out clipBounds))
         {
             return false;
@@ -667,6 +671,13 @@ public static class VisualTreeHelper
         children = ((ContainerVisual)visual).Children;
         return true;
     }
+
+    /// <summary>Recognizes transforms whose values the bounds walk can read without invoking user code.</summary>
+    /// <param name="transform">The visual transform, if present.</param>
+    /// <param name="isRoot">Whether the visual is the hit-test root.</param>
+    /// <returns>Whether the transform is supported at this position in the tree.</returns>
+    private static bool HasSupportedVisualTransform(Transform? transform, bool isRoot) =>
+        transform is null || (!isRoot && transform is MatrixTransform { IsFrozen: true });
 
     /// <summary>Checks for disjoint bounds while retaining inclusive edge intersections.</summary>
     /// <param name="bounds">The root-local subtree bounds.</param>

@@ -462,6 +462,59 @@ public struct Matrix : IFormattable
     /// <returns>The coefficients, or Identity.</returns>
     public string ToString(IFormatProvider provider) => ((IFormattable)this).ToString(null, provider);
 
+    /// <summary>Transforms visual bounds using WPF's retained matrix classification and arithmetic order.</summary>
+    /// <param name="bounds">The bounds in the visual's local coordinates.</param>
+    /// <returns>The transformed axis-aligned bounds.</returns>
+    internal Rect TransformVisualBounds(Rect bounds)
+    {
+        if (bounds.IsEmpty || IsIdentity)
+        {
+            return bounds;
+        }
+
+        // Off-diagonal setters retain the general path even when both coefficients are zero.
+        if (_type == MatrixTypes.Unknown)
+        {
+            var topLeft = Transform(bounds.TopLeft);
+            var topRight = Transform(bounds.TopRight);
+            var bottomRight = Transform(bounds.BottomRight);
+            var bottomLeft = Transform(bounds.BottomLeft);
+            var left = Math.Min(Math.Min(topLeft.X, topRight.X), Math.Min(bottomRight.X, bottomLeft.X));
+            var top = Math.Min(Math.Min(topLeft.Y, topRight.Y), Math.Min(bottomRight.Y, bottomLeft.Y));
+            var right = Math.Max(Math.Max(topLeft.X, topRight.X), Math.Max(bottomRight.X, bottomLeft.X));
+            var bottom = Math.Max(Math.Max(topLeft.Y, topRight.Y), Math.Max(bottomRight.Y, bottomLeft.Y));
+            return new(left, top, right - left, bottom - top);
+        }
+
+        var (x, y, width, height) = bounds;
+        if ((_type & MatrixTypes.Scaling) != 0)
+        {
+            x *= _m11;
+            y *= _m22;
+            width *= _m11;
+            height *= _m22;
+            if (width < 0)
+            {
+                x += width;
+                width = -width;
+            }
+
+            if (height < 0)
+            {
+                y += height;
+                height = -height;
+            }
+        }
+
+        if ((_type & MatrixTypes.Translation) != 0)
+        {
+            x += _offsetX;
+            y += _offsetY;
+        }
+
+        return new(x, y, width, height);
+    }
+
     /// <inheritdoc/>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "SST1318", Justification = "WPF declares this explicit formatting parameter as provider.")]
     string IFormattable.ToString(string format, IFormatProvider provider)
