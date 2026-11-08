@@ -23,7 +23,7 @@ GTK file dialogs also retain the startup keyboard guard for a Return held across
 
 GTK folder acceptance can complete alongside a continuously ready normal-priority GLib source, while queued X11 keyboard cancellation and a queued native Cancel callback remain effective in focused tests. Higher-priority source starvation and unread Wayland input ordering remain unverified or incomplete.
 
-X11 and headless Wayland tests also cover cancellation and a captured chooser failure dispatched from inside the completion source's nested native iteration, including selection preservation and chooser recovery. A same-process Windows WPF probe of an unset `ClientGuid` observed the supplied default folder, or Documents without a default, after a previous acceptance; Shell history scope and timing remain incomplete.
+X11 and headless Wayland tests also cover cancellation and a captured chooser failure dispatched from inside the completion source's nested native iteration, including selection preservation and chooser recovery. Windows WPF probes of an unset `ClientGuid` observed the supplied default folder, or Documents without a default, after a previous acceptance in the same process and in separate processes sharing one executable and application identity; broader Shell history scope and timing remain incomplete.
 
 Collection-view item-type inference follows WPF's interface-name matching and stops at an
 `ICustomTypeProvider` item contract, while continuing past an `object` contract. Native AOT
