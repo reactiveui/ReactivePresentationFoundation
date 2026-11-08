@@ -1,11 +1,12 @@
 # ICC matrix/TRC validation
 
-The two unchanged ICC files in `Genuine` are from Clinton Ingram's
+The unchanged ICC files in `Genuine` are from Clinton Ingram's
 [Compact ICC Profiles](https://github.com/saucecontrol/Compact-ICC-Profiles),
 released under CC0-1.0. Their SHA-256 hashes are:
 
 - `sRGB-v2-nano.icc`: `72c1355ac9fa7c7e626e1faa30bd4ef89e57a3d039df249f9ca3f0aed98b3c58`
 - `AdobeCompat-v2.icc`: `60fb2adecacf82132db0b1c09b303316f3bbd9e2823e7ba096d01627d12d57c9`
+- `sRGB-v4.icc`: `c56e1685d888f5edb92fe07f2750f387f8fe8e91b32ff8fb0b56bfbbb9458353`
 
 The TUnit reference project targets Windows Desktop runtime 10.0.13 with roll
 forward disabled. Its cases load these files using actual WPF and check
@@ -26,6 +27,16 @@ floating-point output can exceed the nominal range slightly; the RPF foundation
 clips its result. Portable tests compare with a documented tolerance, not an
 assertion of bit-for-bit equivalence with Windows ICM.
 
+The profile-pair tests additionally compare Adobe-compatible and sampled sRGB
+profiles in both directions with LittleCMS 2.16 using `TYPE_RGB_16`, relative
+colorimetric intent and default flags. Inputs are quantized to 16 bits for the
+reference. The managed transform uses D50 connection-space values directly,
+inverts monotone destination curves and rejects singular destination matrices.
+It is an internal prerequisite, not yet part of bitmap conversion; the sampled
+comparisons do not establish equivalence to WPF or support for LUT profiles.
+The same TUnit cases can be published as an isolated Native AOT executable with
+`dotnet publish validation/IccProfileTransformAot -r linux-x64 -c Release`.
+
 The v2 specification reserves header bytes 84–99. WPF 10.0.13 accepts these
 profiles with a v4-style profile ID in those bytes and with overlapping ignored
 description data. The parser permits those compatibility extensions while
@@ -34,11 +45,11 @@ establish full ICC, ContextColor, Color, Native AOT or WPF parity.
 
 ## Profile-backed colors
 
-`Color.FromValues`, `Color.FromAValues`, and `ContextColor` accept ICC v2 RGB
+`Color.FromValues`, `Color.FromAValues`, and `ContextColor` accept ICC v2/v4 RGB
 matrix/TRC profiles supported by the managed parser. Profile URIs are loaded
 from files or registered `PackageStore` parts; HTTP and application-resource
 profile loading are not implemented. Other profile types, including LUT and
-ICC v4 parametric-curve transforms, remain unsupported.
+ICC v4 multi-process transforms, remain unsupported.
 
 On Windows, RPF uses Windows ICM with the system sRGB destination profile and
 WPF's channel packing and transform flags. Other platforms use the managed D50
