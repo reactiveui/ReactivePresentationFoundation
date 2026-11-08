@@ -624,6 +624,8 @@ and other access failures and native Wayland and macOS panel behavior for this c
 ### System.Windows
 
 Tested `FrameworkElement` size changes publish the retained clip before deferred, coalesced actual-size notifications. RPF uses weak dispatcher queue entries so abandoned detached elements can be collected; WPF retains a strong pending chain. Windows RPF execution and other layout notification cases remain unverified.
+
+The managed RGB matrix profile path accepts ICC v2 and v4 parametric curves, including a genuine v4 sRGB profile checked against Windows color management. This does not implement bitmap profile-to-profile conversion or LUT profiles. Windows color management rejected RPF's generated fallback standard profile as invalid; the cause and its interoperability remain unresolved.
 - `System.Windows.ColorConvertedBitmapExtension` (class) - 3 members
 - `System.Windows.MessageBox` (class) - 12 members
 - `System.Windows.TemplateBindingExpression` (class) - 1 members

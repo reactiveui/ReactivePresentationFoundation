@@ -9,7 +9,7 @@ namespace RPF.Media.Tests;
 public sealed class IccMatrixProfileTests
 {
     /// <summary>The unsupported ICC version used in validation.</summary>
-    private const byte UnsupportedVersion = 4;
+    private const byte UnsupportedVersion = 5;
 
     /// <summary>CC0 sRGB-v2-nano.icc from Compact-ICC-Profiles; SHA-256 72C1355AC9FA7C7E626E1FAA30BD4EF89E57A3D039DF249F9CA3F0AED98B3C58.</summary>
     private const string SampledSrgbProfile =
@@ -241,19 +241,19 @@ public sealed class IccMatrixProfileTests
         await Assert.That(() => IccMatrixProfile.Parse(illuminant)).Throws<FormatException>();
     }
 
-    /// <summary>Unsupported profile versions and curve variants have explicit failures.</summary>
+    /// <summary>Unsupported profile versions and malformed parametric tags have explicit failures.</summary>
     /// <returns>Completion of the assertions.</returns>
     [Test]
     public async Task ParseUnsupportedProfileVariantThrowsNotSupportedException()
     {
-        byte[] versionFour = Convert.FromBase64String(GammaAdobeProfile);
+        byte[] unsupportedVersion = Convert.FromBase64String(GammaAdobeProfile);
         byte[] parametricCurve = Convert.FromBase64String(GammaAdobeProfile);
         const int versionOffset = 8;
-        versionFour[versionOffset] = UnsupportedVersion;
+        unsupportedVersion[versionOffset] = UnsupportedVersion;
 
         // The shared rTRC, gTRC and bTRC payload starts at offset 0x168.
         BinaryPrimitives.WriteUInt32BigEndian(parametricCurve.AsSpan(0x168), 0x70617261);
-        await Assert.That(() => IccMatrixProfile.Parse(versionFour)).Throws<NotSupportedException>();
-        await Assert.That(() => IccMatrixProfile.Parse(parametricCurve)).Throws<NotSupportedException>();
+        await Assert.That(() => IccMatrixProfile.Parse(unsupportedVersion)).Throws<NotSupportedException>();
+        await Assert.That(() => IccMatrixProfile.Parse(parametricCurve)).Throws<FormatException>();
     }
 }
