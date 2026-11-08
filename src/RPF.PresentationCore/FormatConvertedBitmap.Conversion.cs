@@ -70,7 +70,7 @@ public sealed partial class FormatConvertedBitmap
         if (!indexedIdentity && IsIndexedFormat(format) && palette is null)
         {
             PixelFormat sourceFormat = GetAutomaticSourceFormat(source);
-            byte[] pixels = ColorConvertedBitmap.GetStraightPixels(source, source.PixelWidth, source.PixelHeight);
+            byte[] pixels = GetFormatConversionPixels(source, source.PixelWidth, source.PixelHeight);
             return CreateAutomaticPalette(pixels, sourceFormat, format, alphaThreshold);
         }
 
@@ -90,7 +90,7 @@ public sealed partial class FormatConvertedBitmap
 
         if (!available.HasBgra32Pixels && TryGetPngFormat(source.GetEncodedBytes(), out PixelFormat format))
         {
-            return format;
+            return format == PixelFormats.Pbgra32 && PreservesPngPixelFormat(source) ? PixelFormats.Bgra32 : format;
         }
 
         throw new NotSupportedException("Automatic palette generation requires a supported source format.");
@@ -118,23 +118,23 @@ public sealed partial class FormatConvertedBitmap
         }
 
         byte colorType = data[ColorTypeOffset];
-        if (colorType == Rgba && data[BitDepthOffset] == EightBits)
+        if (colorType == Rgba)
         {
-            format = PixelFormats.Bgra32;
+            format = data[BitDepthOffset] == EightBits ? PixelFormats.Bgra32 : PixelFormats.Pbgra32;
             return true;
         }
 
         return (colorType == Rgb || (colorType == Gray && data[BitDepthOffset] == EightBits)) &&
-            TryGetPngTransparency(data, colorType == Gray, data[BitDepthOffset] == EightBits, out format);
+            TryGetPngTransparency(data, colorType == Gray, data[BitDepthOffset] == SixteenBits, out format);
     }
 
     /// <summary>Finds transparency metadata before PNG image data.</summary>
     /// <param name="data">The encoded PNG data.</param>
     /// <param name="gray">Whether the source is grayscale.</param>
-    /// <param name="allowTransparency">Whether transparent pixels are supported for this bit depth.</param>
+    /// <param name="wide">Whether the source uses sixteen-bit samples.</param>
     /// <param name="format">The corresponding WPF source format.</param>
     /// <returns>Whether the source format can be represented.</returns>
-    private static bool TryGetPngTransparency(ReadOnlySpan<byte> data, bool gray, bool allowTransparency, out PixelFormat format)
+    private static bool TryGetPngTransparency(ReadOnlySpan<byte> data, bool gray, bool wide, out PixelFormat format)
     {
         const int FirstChunk = 8;
         const int ChunkOverhead = 12;
@@ -152,13 +152,8 @@ public sealed partial class FormatConvertedBitmap
             ReadOnlySpan<byte> type = data.Slice(offset + TypeOffset, sizeof(uint));
             if (type.SequenceEqual("tRNS"u8))
             {
-                if (gray || !allowTransparency || length != RgbTransparencySize)
-                {
-                    return false;
-                }
-
-                format = PixelFormats.Bgra32;
-                return true;
+                format = wide ? PixelFormats.Pbgra32 : PixelFormats.Bgra32;
+                return !gray && length == RgbTransparencySize;
             }
 
             if (type.SequenceEqual("IDAT"u8))
@@ -171,6 +166,31 @@ public sealed partial class FormatConvertedBitmap
         }
 
         return false;
+    }
+
+    /// <summary>Checks whether an encoded PNG retains its native source format.</summary>
+    /// <param name="source">The source bitmap.</param>
+    /// <returns>Whether pixel-format preservation was requested.</returns>
+    private static bool PreservesPngPixelFormat(BitmapSource source) =>
+        source is BitmapImage image && (image.CreateOptions & BitmapCreateOptions.PreservePixelFormat) != 0;
+
+    /// <summary>Gets straight pixels after applying WPF's encoded PNG source conversion.</summary>
+    /// <param name="source">The input bitmap.</param>
+    /// <param name="width">The input width.</param>
+    /// <param name="height">The input height.</param>
+    /// <returns>The independently owned straight-alpha pixels.</returns>
+    private static byte[] GetFormatConversionPixels(BitmapSource source, int width, int height)
+    {
+        byte[] pixels = ColorConvertedBitmap.GetStraightPixels(source, width, height);
+        var available = (RPF.Presentation.IBgraBitmapPixels)source;
+        if (!available.HasBgra32Pixels && !PreservesPngPixelFormat(source) &&
+            TryGetPngFormat(source.GetEncodedBytes(), out PixelFormat format) && format == PixelFormats.Pbgra32)
+        {
+            ColorConvertedBitmap.Premultiply(pixels);
+            return RawBitmapConversion.ToBgra(pixels, PixelFormats.Pbgra32, width);
+        }
+
+        return pixels;
     }
 
     /// <summary>Checks which destination formats can be represented by this converter.</summary>
@@ -282,7 +302,7 @@ public sealed partial class FormatConvertedBitmap
             return native;
         }
 
-        byte[] pixels = ColorConvertedBitmap.GetStraightPixels(source, width, height);
+        byte[] pixels = GetFormatConversionPixels(source, width, height);
         if (format == PixelFormats.Gray8)
         {
             return GrayBitmapConversion.ToGray8(pixels);
