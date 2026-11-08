@@ -29,6 +29,17 @@ public static class VisualTreeHelper
         return SceneTree.Count(reference);
     }
 
+    /// <summary>Gets the local geometry clip retained by a visual.</summary>
+    /// <param name="reference">The visual whose clip is read.</param>
+    /// <returns>The retained clip, or null when the visual has no clip.</returns>
+#nullable disable annotations
+    public static Geometry GetClip(Visual reference)
+#nullable restore annotations
+    {
+        ArgumentNullException.ThrowIfNull(reference);
+        return reference.VisualClip;
+    }
+
     /// <summary>Gets a visual's model bounds in the visual's local coordinate space.</summary>
     /// <param name="reference">The reference value.</param>
     /// <returns>The computed value.</returns>

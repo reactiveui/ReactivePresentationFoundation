@@ -42,46 +42,6 @@ public partial class Visual : DependencyObject
     /// <summary>Gets whether this visual starts an independent document layout island.</summary>
     internal bool IsLayoutIslandRoot { get; init; }
 
-    /// <summary>Gets or sets the geometry clipping this visual in local coordinates.</summary>
-    internal Geometry? VisualClip
-    {
-        get
-        {
-            VerifyAccess();
-            return field;
-        }
-
-        set
-        {
-            VerifyAccess();
-            if (value?.CheckAccess() == false)
-            {
-                throw new ArgumentException("This API was accessed with arguments from the wrong context.");
-            }
-
-            if (ReferenceEquals(field, value))
-            {
-                return;
-            }
-
-            var subscription = Media3D.WeakSceneSubscription.Create(value, this, static visual => visual.InvalidateVisualResource());
-            try
-            {
-                _visualClipSubscription?.Dispose();
-            }
-            catch (InvalidOperationException)
-            {
-                // An active Freezable operation can prevent detaching the previous clip.
-                subscription?.Dispose();
-                throw;
-            }
-
-            _visualClipSubscription = subscription;
-            field = value;
-            InvalidateVisualResource();
-        }
-    }
-
     /// <summary>Gets or sets the shared affine rendering transform.</summary>
     internal Transform? LocalTransform
     {
@@ -113,6 +73,48 @@ public partial class Visual : DependencyObject
                 value.Changed += _localTransformChanged;
             }
 
+            InvalidateVisualResource();
+        }
+    }
+
+    /// <summary>Gets the geometry clipping this visual in local coordinates.</summary>
+#nullable disable annotations
+    protected internal Geometry VisualClip
+#nullable restore annotations
+    {
+        get
+        {
+            VerifyAccess();
+            return field;
+        }
+
+        protected set
+        {
+            VerifyAccess();
+            if (value?.CheckAccess() == false)
+            {
+                throw new ArgumentException("This API was accessed with arguments from the wrong context.");
+            }
+
+            if (ReferenceEquals(field, value))
+            {
+                return;
+            }
+
+            var subscription = Media3D.WeakSceneSubscription.Create(value, this, static visual => visual.InvalidateVisualResource());
+            try
+            {
+                _visualClipSubscription?.Dispose();
+            }
+            catch (InvalidOperationException)
+            {
+                // An active Freezable operation can prevent detaching the previous clip.
+                subscription?.Dispose();
+                throw;
+            }
+
+            _visualClipSubscription = subscription;
+            field = value;
             InvalidateVisualResource();
         }
     }
