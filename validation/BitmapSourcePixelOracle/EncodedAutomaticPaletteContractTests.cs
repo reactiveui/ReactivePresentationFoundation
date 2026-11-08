@@ -332,6 +332,85 @@ public sealed class EncodedAutomaticPaletteContractTests
         await Assert.That(Convert.ToHexString(actual)).IsEqualTo("00000000282828015050507F78787880A0A0A081C8C8C8FEF0F0F0FF");
     }
 
+    /// <summary>Checks full-precision grayscale transparency keys and palette generation.</summary>
+    /// <param name="unused">Whether the transparency key is absent from the source samples.</param>
+    /// <param name="preserve">Whether to preserve the source pixel format.</param>
+    /// <param name="threshold">The alpha threshold.</param>
+    /// <param name="expectedPixels">The expected WPF indexed pixels.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(false, false, 0.0, "00000000000000000200030205050505")]
+    [Arguments(false, true, 0.0, "00000000000000000203030205050505")]
+    [Arguments(false, false, 50.0, "00000000000000000206030205050505")]
+    [Arguments(false, true, 50.0, "00000000000000000206030205050505")]
+    [Arguments(true, false, 50.0, "00000000000000000203030205050505")]
+    [Arguments(true, true, 50.0, "00000000000000000203030205050505")]
+    public async Task Gray16TransparencyKeyProducesWpfPalette(bool unused, bool preserve, double threshold, string expectedPixels)
+    {
+        const int Width = 16;
+        const string UsedKey = "iVBORw0KGgoAAAANSUhEUgAAABAAAAABEAAAAACigq3AAAAAAnRSTlOAAE0QVXMAAAAgSURBVHicBcGBAQAwDIIwvFz3eFkCEMp4GJI61u0UTz+MiA14f6b94wAAAABJRU5ErkJggg==";
+        const string UnusedKey = "iVBORw0KGgoAAAANSUhEUgAAABAAAAABEAAAAACigq3AAAAAAnRSTlOAAToXZeUAAAAgSURBVHicBcGBAQAwDIIwvFz3eFkCEMp4GJI61u0UTz+MiA14f6b94wAAAABJRU5ErkJggg==";
+        var bitmap = new FormatConvertedBitmap(LoadPng(unused ? UnusedKey : UsedKey, true, preserve), PixelFormats.Indexed8, null!, threshold);
+        byte[] grays = Convert.FromHexString("00017F80FEFF");
+        var expected = new List<Color>();
+        foreach (byte gray in grays)
+        {
+            expected.Add(Color.FromRgb(gray, gray, gray));
+        }
+
+        if (threshold > 0)
+        {
+            expected.Add(Color.FromArgb(0, 0, 0, 0));
+        }
+
+        await Assert.That(bitmap.Palette!.Colors.SequenceEqual(expected)).IsTrue();
+        byte[] actual = new byte[Width];
+        bitmap.CopyPixels(actual, Width, 0);
+        await Assert.That(Convert.ToHexString(actual)).IsEqualTo(expectedPixels);
+    }
+
+    /// <summary>Checks the key's hidden gray channel when converting to BGRA.</summary>
+    /// <param name="preserve">Whether to preserve the source pixel format.</param>
+    /// <param name="expectedGray">The expected gray channel for the keyed pixel.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(false, 0)]
+    [Arguments(true, 128)]
+    public async Task Gray16TransparencyKeyRespectsPixelFormat(bool preserve, byte expectedGray)
+    {
+        const int Width = 16;
+        const int Channels = 4;
+        const int KeyPixel = 9;
+        const int AlphaOffset = 3;
+        const string Png = "iVBORw0KGgoAAAANSUhEUgAAABAAAAABEAAAAACigq3AAAAAAnRSTlOAAE0QVXMAAAAgSURBVHicBcGBAQAwDIIwvFz3eFkCEMp4GJI61u0UTz+MiA14f6b94wAAAABJRU5ErkJggg==";
+        var bitmap = new FormatConvertedBitmap(LoadPng(Png, true, preserve), PixelFormats.Bgra32, null!, 0);
+        byte[] pixels = new byte[Width * Channels];
+        bitmap.CopyPixels(pixels, pixels.Length, 0);
+        const int Offset = KeyPixel * Channels;
+        await Assert.That(pixels[Offset]).IsEqualTo(expectedGray);
+        await Assert.That(pixels[Offset + AlphaOffset]).IsEqualTo((byte)0);
+        await Assert.That(pixels[Offset + Channels + AlphaOffset]).IsEqualTo(byte.MaxValue);
+    }
+
+    /// <summary>Checks supplied-palette conversion of a grayscale transparency key.</summary>
+    /// <param name="threshold">The alpha threshold.</param>
+    /// <param name="expected">The WPF output indices.</param>
+    /// <returns>The asynchronous assertion.</returns>
+    [Test]
+    [Arguments(0.0, "01010101010101010201020203030303")]
+    [Arguments(50.0, "01010101010101010200020203030303")]
+    public async Task Gray16TransparencyKeyUsesSuppliedPalette(double threshold, string expected)
+    {
+        const int Width = 16;
+        const byte Gray = 128;
+        const string Png = "iVBORw0KGgoAAAANSUhEUgAAABAAAAABEAAAAACigq3AAAAAAnRSTlOAAE0QVXMAAAAgSURBVHicBcGBAQAwDIIwvFz3eFkCEMp4GJI61u0UTz+MiA14f6b94wAAAABJRU5ErkJggg==";
+        var palette = new BitmapPalette([Color.FromArgb(0, Gray, Gray, Gray), Colors.Black, Color.FromRgb(Gray, Gray, Gray), Colors.White]);
+        var bitmap = new FormatConvertedBitmap(LoadPng(Png, false), PixelFormats.Indexed8, palette, threshold);
+        byte[] pixels = new byte[Width];
+        bitmap.CopyPixels(pixels, Width, 0);
+        await Assert.That(Convert.ToHexString(pixels)).IsEqualTo(expected);
+    }
+
     /// <summary>Loads a PNG through the requested public source path.</summary>
     /// <param name="base64">The encoded PNG.</param>
     /// <param name="image">Whether to create a BitmapImage.</param>
