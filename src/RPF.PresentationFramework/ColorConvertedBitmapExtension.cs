@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.IO;
 using System.Windows.Markup;
 using System.Windows.Media.Imaging;
 
@@ -89,12 +90,15 @@ public class ColorConvertedBitmapExtension : MarkupExtension
         image.CreateOptions = BitmapCreateOptions.IgnoreColorProfile | BitmapCreateOptions.IgnoreImageCache;
         image.CacheOption = BitmapCacheOption.None;
         image.EndInit();
-        int width = image.PixelWidth;
-        int height = image.PixelHeight;
-        const int Channels = 4;
-        var pixels = ColorConvertedBitmap.GetStraightPixels(image, width, height);
-        var bitmap = BitmapSource.Create(width, height, image.DpiX, image.DpiY, PixelFormats.Bgra32, null, pixels, checked(width * Channels));
-        return new ColorConvertedBitmap(bitmap, sourceContext, destinationContext, PixelFormats.Bgra32);
+        var bitmap = new FormatConvertedBitmap(image, PixelFormats.Bgra32, null, 0);
+        try
+        {
+            return new ColorConvertedBitmap(bitmap, sourceContext, destinationContext, PixelFormats.Bgra32);
+        }
+        catch (FileFormatException)
+        {
+            return bitmap;
+        }
     }
 }
 

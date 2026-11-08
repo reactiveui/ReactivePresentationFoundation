@@ -9,6 +9,7 @@
     <Compile Include="../../validation/BitmapSourcePixelOracle/PackedGrayBitmapContractTests.cs" Link="PackedGrayBitmapContractTests.cs" />
     <Compile Include="../../validation/BitmapSourcePixelOracle/IccBitmapTransformReferenceTests.cs" Link="IccBitmapTransformReferenceTests.cs" />
     <Compile Include="../../validation/BitmapSourcePixelOracle/ColorConvertedBitmapContractTests.cs" Link="ColorConvertedBitmapContractTests.cs" />
+    <Compile Include="../../validation/BitmapSourcePixelOracle/FormatConvertedBitmapContractTests.cs" Link="FormatConvertedBitmapContractTests.cs" />
     <None Include="../../validation/IccMatrixProfile/Genuine/*.icc" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <Compile Include="../../validation/GlyphTypefaceOracle/GlyphRunPositioningContractTests.cs" Link="GlyphRunPositioningContractTests.cs" />
     <Compile Include="../../validation/GlyphTypefaceOracle/GlyphRunInkBoundsContractTests.cs" Link="GlyphRunInkBoundsContractTests.cs" />

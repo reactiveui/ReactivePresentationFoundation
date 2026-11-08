@@ -38,6 +38,23 @@ public sealed partial class ColorConvertedBitmap
         return decoded;
     }
 
+    /// <summary>Associates the output color channels with alpha.</summary>
+    /// <param name="pixels">The straight-alpha BGRA pixels to update.</param>
+    internal static void Premultiply(byte[] pixels)
+    {
+        const int Channels = 4;
+        const int AlphaOffset = 3;
+        const int Half = 127;
+        for (int offset = 0; offset < pixels.Length; offset += Channels)
+        {
+            int alpha = pixels[offset + AlphaOffset];
+            for (int channel = 0; channel < AlphaOffset; channel++)
+            {
+                pixels[offset + channel] = (byte)(((pixels[offset + channel] * alpha) + Half) / byte.MaxValue);
+            }
+        }
+    }
+
     /// <summary>Converts the supported source and destination bitmap representations.</summary>
     /// <param name="source">The source bitmap.</param>
     /// <param name="sourceContext">The source profile.</param>
@@ -62,23 +79,6 @@ public sealed partial class ColorConvertedBitmap
         }
 
         return BitmapSource.Create(width, height, source.DpiX, source.DpiY, format, null, converted, checked(width * Channels));
-    }
-
-    /// <summary>Associates the output color channels with alpha.</summary>
-    /// <param name="pixels">The straight-alpha BGRA pixels to update.</param>
-    private static void Premultiply(byte[] pixels)
-    {
-        const int Channels = 4;
-        const int AlphaOffset = 3;
-        const int Half = 127;
-        for (int offset = 0; offset < pixels.Length; offset += Channels)
-        {
-            int alpha = pixels[offset + AlphaOffset];
-            for (int channel = 0; channel < AlphaOffset; channel++)
-            {
-                pixels[offset + channel] = (byte)(((pixels[offset + channel] * alpha) + Half) / byte.MaxValue);
-            }
-        }
     }
 }
 

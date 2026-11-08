@@ -88,9 +88,8 @@ public sealed class ColorConvertedBitmapExtensionContractTests
             {
                 await CheckConvertedPixels(bitmap);
             }
-#if WPF_ORACLE
+
             await Assert.That(bitmap.Source is FormatConvertedBitmap).IsTrue();
-#endif
             if (explicitDestination && !absolute)
             {
                 await CheckXaml(service.BaseUri);
