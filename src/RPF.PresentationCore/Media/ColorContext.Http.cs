@@ -107,6 +107,14 @@ public partial class ColorContext
             Marshal.ThrowExceptionForHR(InvalidProfileHresult);
         }
 
+        const int TagCountSize = 4;
+        const int TagEntrySize = 12;
+        if (profile.Length < HeaderSize + TagCountSize ||
+            BinaryPrimitives.ReadUInt32BigEndian(profile.AsSpan(HeaderSize)) > (uint)((profile.Length - HeaderSize - TagCountSize) / TagEntrySize))
+        {
+            Marshal.ThrowExceptionForHR(InvalidProfileHresult);
+        }
+
         return profile;
     }
 }
