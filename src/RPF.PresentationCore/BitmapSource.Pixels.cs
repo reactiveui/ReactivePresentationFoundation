@@ -128,12 +128,29 @@ public partial class BitmapSource
         }
 
         var copy = ValidateCopy(sourceRect, bufferSize, stride);
+        byte[]? converted = GetCopyPixelsOverride(new(copy.X, copy.Y, copy.Width, copy.Height));
+        byte mask = converted is null ? (byte)0 : UnusedBitsMask(copy.Width);
+        byte[] previous = mask == 0 ? Array.Empty<byte>() : new byte[1];
         byte[] rowBuffer = new byte[copy.RowBytes];
         int destination = checked(offset * elementSize);
         for (int row = 0; row < copy.Height; row++)
         {
-            CopyRawRow(copy.Y + row, copy.X, rowBuffer);
-            Buffer.BlockCopy(rowBuffer, 0, pixels, checked(destination + (row * stride)), copy.RowBytes);
+            int destinationRow = checked(destination + (row * stride));
+            if (converted is null)
+            {
+                CopyRawRow(copy.Y + row, copy.X, rowBuffer);
+            }
+            else
+            {
+                converted.AsSpan(row * copy.RowBytes, copy.RowBytes).CopyTo(rowBuffer);
+                if (mask != 0)
+                {
+                    Buffer.BlockCopy(pixels, destinationRow + copy.RowBytes - 1, previous, 0, 1);
+                    rowBuffer[^1] |= (byte)(previous[0] & mask);
+                }
+            }
+
+            Buffer.BlockCopy(rowBuffer, 0, pixels, destinationRow, copy.RowBytes);
         }
     }
 
@@ -153,12 +170,28 @@ public partial class BitmapSource
         VerifySnapshotInitialized();
         ArgumentNullException.ThrowIfNull((void*)buffer, nameof(buffer));
         var copy = ValidateCopy(sourceRect, unchecked((uint)bufferSize), stride);
+        byte[]? converted = GetCopyPixelsOverride(new(copy.X, copy.Y, copy.Width, copy.Height));
+        byte mask = converted is null ? (byte)0 : UnusedBitsMask(copy.Width);
         for (int row = 0; row < copy.Height; row++)
         {
             Span<byte> destination = new((byte*)buffer + ((nint)row * stride), copy.RowBytes);
-            CopyRawRow(copy.Y + row, copy.X, destination);
+            if (converted is null)
+            {
+                CopyRawRow(copy.Y + row, copy.X, destination);
+            }
+            else
+            {
+                byte previous = (byte)(destination[^1] & mask);
+                converted.AsSpan(row * copy.RowBytes, copy.RowBytes).CopyTo(destination);
+                destination[^1] |= previous;
+            }
         }
     }
+
+    /// <summary>Provides region-dependent converted pixels when a derived bitmap requires them.</summary>
+    /// <param name="region">The validated copy region.</param>
+    /// <returns>Tightly packed rows, or null for the stored snapshot.</returns>
+    internal virtual byte[]? GetCopyPixelsOverride(Int32Rect region) => null;
 
     /// <summary>Creates an independently owned raw cached snapshot.</summary>
     /// <param name="pixels">Tightly packed pixels.</param>
@@ -351,7 +384,7 @@ public partial class BitmapSource
     /// <param name="bufferSize">The destination byte count.</param>
     /// <param name="stride">The destination stride.</param>
     /// <returns>The normalized copy region.</returns>
-    private (int X, int Y, int Height, int RowBytes) ValidateCopy(Int32Rect rect, uint bufferSize, int stride)
+    private (int X, int Y, int Width, int Height, int RowBytes) ValidateCopy(Int32Rect rect, uint bufferSize, int stride)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(stride);
         int width = rect.Width <= 0 ? _pixelWidth : rect.Width;
@@ -372,7 +405,17 @@ public partial class BitmapSource
             throw new ArgumentException("The source rectangle is outside the bitmap.");
         }
 
-        return (rect.X, rect.Y, height, rowBytes);
+        return (rect.X, rect.Y, width, height, rowBytes);
+    }
+
+    /// <summary>Gets the mask of unused low bits in the last byte of a packed row.</summary>
+    /// <param name="width">The copied pixel width.</param>
+    /// <returns>A mask of bits outside the copied region.</returns>
+    private byte UnusedBitsMask(int width)
+    {
+        const int BitsPerByte = 8;
+        int used = (int)(((long)width * RawBitsPerPixel(Format)) % BitsPerByte);
+        return used == 0 ? (byte)0 : (byte)((1 << (BitsPerByte - used)) - 1);
     }
 
     /// <summary>Gets native bytes for a raw snapshot.</summary>

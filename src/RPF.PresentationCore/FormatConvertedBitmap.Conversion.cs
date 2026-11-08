@@ -32,8 +32,9 @@ public sealed partial class FormatConvertedBitmap
     /// <param name="format">The destination format.</param>
     /// <param name="palette">The destination palette.</param>
     /// <param name="alphaThreshold">The alpha threshold percentage.</param>
+    /// <param name="ditherSource">The captured input for rectangle-dependent copies, if needed.</param>
     /// <returns>The converted snapshot.</returns>
-    private static BitmapSource ConvertSnapshot(BitmapSource source, PixelFormat format, BitmapPalette palette, double alphaThreshold)
+    private static BitmapSource ConvertSnapshot(BitmapSource source, PixelFormat format, BitmapPalette palette, double alphaThreshold, out GrayDitherSource ditherSource)
     {
         const int MaximumThreshold = 100;
         if (alphaThreshold < 0 || alphaThreshold > MaximumThreshold)
@@ -41,14 +42,14 @@ public sealed partial class FormatConvertedBitmap
             throw new ArgumentException("The alpha threshold must be between 0 and 100.");
         }
 
-        if (!IsSupportedFormat(format) && !IsSameGrayFormat(source, format))
+        if (!IsSupportedFormat(format))
         {
             throw new NotSupportedException("Pixel format not supported.");
         }
 
         int width = source.PixelWidth;
         int height = source.PixelHeight;
-        byte[] pixels = GetDestinationPixels(source, format, width, height);
+        byte[] pixels = GetDestinationPixels(source, format, width, height, alphaThreshold, out ditherSource);
         int stride = RowBytes(width, format);
         return BitmapSource.Create(width, height, source.DpiX, source.DpiY, format, palette, pixels, stride);
     }
@@ -57,24 +58,20 @@ public sealed partial class FormatConvertedBitmap
     /// <param name="format">The requested format.</param>
     /// <returns>Whether conversion is supported.</returns>
     private static bool IsSupportedFormat(PixelFormat format) => format == PixelFormats.Bgra32 || format == PixelFormats.Pbgra32 ||
-        format == PixelFormats.Bgr32 || format == PixelFormats.Bgr24 || format == PixelFormats.Rgb24 || format == PixelFormats.Gray8;
-
-    /// <summary>Checks whether an existing native grayscale snapshot can be copied unchanged.</summary>
-    /// <param name="source">The source bitmap.</param>
-    /// <param name="format">The destination format.</param>
-    /// <returns>Whether the source already has the requested grayscale format.</returns>
-    private static bool IsSameGrayFormat(BitmapSource source, PixelFormat format) =>
-        (format == PixelFormats.Gray8 || RawBitmapConversion.IsPackedGray(format)) &&
-        ((RPF.Presentation.IBgraBitmapPixels)source).HasBgra32Pixels && source.Format == format;
+        format == PixelFormats.Bgr32 || format == PixelFormats.Bgr24 || format == PixelFormats.Rgb24 || format == PixelFormats.Gray8 ||
+        RawBitmapConversion.IsPackedGray(format);
 
     /// <summary>Converts source pixels into the requested storage layout.</summary>
     /// <param name="source">The source bitmap.</param>
     /// <param name="format">The destination format.</param>
     /// <param name="width">The source width.</param>
     /// <param name="height">The source height.</param>
+    /// <param name="alphaThreshold">The alpha threshold percentage.</param>
+    /// <param name="ditherSource">The captured grayscale conversion input, if needed.</param>
     /// <returns>Owned destination bytes.</returns>
-    private static byte[] GetDestinationPixels(BitmapSource source, PixelFormat format, int width, int height)
+    private static byte[] GetDestinationPixels(BitmapSource source, PixelFormat format, int width, int height, double alphaThreshold, out GrayDitherSource ditherSource)
     {
+        ditherSource = null;
         var available = (RPF.Presentation.IBgraBitmapPixels)source;
         if (available.HasBgra32Pixels && source.Format == format)
         {
@@ -88,6 +85,12 @@ public sealed partial class FormatConvertedBitmap
         if (format == PixelFormats.Gray8)
         {
             return GrayBitmapConversion.ToGray8(pixels);
+        }
+
+        if (RawBitmapConversion.IsPackedGray(format))
+        {
+            ditherSource = new(pixels, width, alphaThreshold, format.BitsPerPixel);
+            return ditherSource.Convert(new(0, 0, width, height), format.BitsPerPixel);
         }
 
         if (format == PixelFormats.Pbgra32)

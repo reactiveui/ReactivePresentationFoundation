@@ -29,6 +29,9 @@ public sealed partial class FormatConvertedBitmap : BitmapSource, System.Compone
     /// <summary>The effective alpha threshold.</summary>
     private double _alphaThreshold;
 
+    /// <summary>The immutable input used for rectangle-dependent grayscale diffusion.</summary>
+    private GrayDitherSource _ditherSource;
+
     /// <summary>Initializes a new instance of the <see cref="FormatConvertedBitmap"/> class.</summary>
     public FormatConvertedBitmap()
     {
@@ -197,7 +200,8 @@ public sealed partial class FormatConvertedBitmap : BitmapSource, System.Compone
         BitmapSource snapshot;
         try
         {
-            snapshot = ConvertSnapshot(_source, format, DestinationPalette, AlphaThreshold);
+            snapshot = ConvertSnapshot(_source, format, DestinationPalette, AlphaThreshold, out var ditherSource);
+            _ditherSource = ditherSource;
         }
         catch
         {
