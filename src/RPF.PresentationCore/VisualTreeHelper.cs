@@ -181,7 +181,8 @@ public static class VisualTreeHelper
         if (hitTestParameters is GeometryHitTestParameters geometry)
         {
             var query = geometry.HitGeometry;
-            if (!HasKnownEmptyHitTestSubtree(reference))
+            if (!HasKnownEmptyHitTestSubtree(reference) &&
+                (!TryGetRectangleHitTestBounds(reference, out var bounds) || !AreDisjoint(bounds, query.Bounds)))
             {
                 _ = HitTestGeometry(reference, query, filterCallback, resultCallback);
             }
@@ -194,12 +195,13 @@ public static class VisualTreeHelper
             throw new NotSupportedException("Only point and geometry hit-test parameters are supported for two-dimensional visuals.");
         }
 
-        if (HasKnownEmptyHitTestSubtree(reference))
+        var hitPoint = point.HitPoint;
+        if (HasKnownEmptyHitTestSubtree(reference) || IsPointOutsideRectangleBounds(reference, hitPoint))
         {
             return;
         }
 
-        _ = HitTestPoint(reference, point.HitPoint, filterCallback, resultCallback);
+        _ = HitTestPoint(reference, hitPoint, filterCallback, resultCallback);
     }
 
     /// <summary>Returns the topmost point intersection.</summary>
@@ -266,18 +268,174 @@ public static class VisualTreeHelper
     /// <returns>The built-in collection, or null if local content cannot be proven empty.</returns>
     private static VisualCollection? GetKnownEmptyVisualChildren(Visual visual)
     {
-        if (visual is not ContainerVisual container || !visual.CheckAccess())
+        return GetKnownVisualCommands(visual) is { Length: 0 } ? ((ContainerVisual)visual).Children : null;
+    }
+
+    /// <summary>Reads only the known storage of exact built-in visuals on their owner thread.</summary>
+    /// <param name="visual">The candidate node.</param>
+    /// <returns>The retained array, or null if the content is unknown.</returns>
+    private static DrawCommand[]? GetKnownVisualCommands(Visual visual)
+    {
+        if (visual is not ContainerVisual || !visual.CheckAccess())
         {
             return null;
         }
 
-        // The recorder publishes a command array. Unknown storage and derived rendering can have content.
         var type = visual.GetType();
-        return type == typeof(ContainerVisual) ||
-            (type == typeof(DrawingVisual) && ((DrawingVisual)visual).RetainedDrawingCommands is DrawCommand[] { Length: 0 })
-            ? container.Children
+        if (type == typeof(ContainerVisual))
+        {
+            return [];
+        }
+
+        // The recorder publishes a command array. Unknown storage and derived rendering can have content.
+        return type == typeof(DrawingVisual)
+            ? ((DrawingVisual)visual).RetainedDrawingCommands as DrawCommand[]
             : null;
     }
+
+    /// <summary>Checks whether known root bounds exclude a finite point before traversal.</summary>
+    /// <param name="root">The visual in whose local coordinates the query begins.</param>
+    /// <param name="point">The point to test.</param>
+    /// <returns>Whether the point is outside known bounds.</returns>
+    private static bool IsPointOutsideRectangleBounds(Visual root, Point point) =>
+        double.IsFinite(point.X) && double.IsFinite(point.Y) &&
+        TryGetRectangleHitTestBounds(root, out var bounds) && !bounds.Contains(point);
+
+    /// <summary>Computes root-local hit bounds for a tree of plain retained rectangles.</summary>
+    /// <param name="root">The visual in whose local coordinates the query begins.</param>
+    /// <param name="bounds">The root-local subtree bounds.</param>
+    /// <returns>Whether the bounds can be computed without invoking rendering or callbacks.</returns>
+    private static bool TryGetRectangleHitTestBounds(Visual root, out Rect bounds)
+    {
+        if (!TryGetLocalRectangleBounds(root, out var children, out bounds))
+        {
+            return false;
+        }
+
+        if (children.Count == 0)
+        {
+            return true;
+        }
+
+        HashSet<Visual> visited = [with(comparer: ReferenceEqualityComparer.Instance), root];
+        Stack<(VisualCollection Children, int Index, Rect Bounds, Vector Offset)> ancestors = new();
+        var index = 0;
+        var offset = default(Vector);
+        while (true)
+        {
+            if (GetNextDeclaredChild(children, ref index) is { } child)
+            {
+                if (!visited.Add(child) || !TryGetLocalRectangleBounds(child, out var childChildren, out var childBounds))
+                {
+                    return false;
+                }
+
+                ancestors.Push((children, index, bounds, offset));
+                (children, index, bounds, offset) = (childChildren, 0, childBounds, child.VisualOffset);
+                continue;
+            }
+
+            if (!ancestors.TryPop(out var parent))
+            {
+                return true;
+            }
+
+            if (!TryUnionTranslatedBounds(ref parent.Bounds, bounds, offset))
+            {
+                return false;
+            }
+
+            (children, index, bounds, offset) = parent;
+        }
+    }
+
+    /// <summary>Advances past any empty slots to the next declared child.</summary>
+    /// <param name="children">The declared slots.</param>
+    /// <param name="index">The next slot to inspect.</param>
+    /// <returns>The next child, or null if all slots have been examined.</returns>
+    private static Visual? GetNextDeclaredChild(VisualCollection children, ref int index)
+    {
+        while (index < children.Count)
+        {
+            var child = children[index];
+            index++;
+            if (child is not null)
+            {
+                return child;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>Translates a completed child subtree before merging it into its parent.</summary>
+    /// <param name="parent">The parent bounds to update.</param>
+    /// <param name="child">The child-local bounds.</param>
+    /// <param name="offset">The child offset from its parent.</param>
+    /// <returns>Whether the offset and result are supported.</returns>
+    private static bool TryUnionTranslatedBounds(ref Rect parent, Rect child, Vector offset)
+    {
+        if (!double.IsFinite(offset.X) || !double.IsFinite(offset.Y))
+        {
+            return false;
+        }
+
+        if (child.IsEmpty)
+        {
+            return true;
+        }
+
+        child.Offset(offset);
+        parent.Union(child);
+        return HasFiniteBounds(parent);
+    }
+
+    /// <summary>Recognizes plain filled rectangles without reading their brushes or any virtual drawing methods.</summary>
+    /// <param name="visual">The candidate node.</param>
+    /// <param name="children">The collection of declared children.</param>
+    /// <param name="bounds">The union of the local rectangles.</param>
+    /// <returns>Whether the node has supported bounds.</returns>
+    private static bool TryGetLocalRectangleBounds(Visual visual, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out VisualCollection? children, out Rect bounds)
+    {
+        children = null;
+        bounds = Rect.Empty;
+        if (GetKnownVisualCommands(visual) is not { } commands || visual.VisualClip is not null || visual.LocalTransform is not null)
+        {
+            return false;
+        }
+
+        foreach (var command in commands)
+        {
+            if (command is not RectangleDrawCommand { Brush: not null, Pen: null, RadiusX: 0, RadiusY: 0 } rectangle ||
+                rectangle.Rect.Width <= 0 || rectangle.Rect.Height <= 0 || !HasFiniteBounds(rectangle.Rect))
+            {
+                return false;
+            }
+
+            bounds.Union(rectangle.Rect);
+            if (!HasFiniteBounds(bounds))
+            {
+                return false;
+            }
+        }
+
+        children = ((ContainerVisual)visual).Children;
+        return true;
+    }
+
+    /// <summary>Checks for disjoint bounds while retaining inclusive edge intersections.</summary>
+    /// <param name="bounds">The root-local subtree bounds.</param>
+    /// <param name="queryBounds">The bounds of the frozen query geometry.</param>
+    /// <returns>Whether finite geometry bounds establish that the query is outside the subtree.</returns>
+    private static bool AreDisjoint(Rect bounds, Rect queryBounds) =>
+        HasFiniteBounds(queryBounds) && !bounds.IntersectsWith(queryBounds);
+
+    /// <summary>Checks that both the stored values and computed far edges are finite.</summary>
+    /// <param name="bounds">The candidate rectangle.</param>
+    /// <returns>Whether the rectangle can be used for bounds rejection.</returns>
+    private static bool HasFiniteBounds(Rect bounds) =>
+        double.IsFinite(bounds.Left) && double.IsFinite(bounds.Top) &&
+        double.IsFinite(bounds.Right) && double.IsFinite(bounds.Bottom);
 
     /// <summary>Visits declared two-dimensional children in painter order.</summary>
     /// <param name="visual">The parent visual.</param>
