@@ -29,6 +29,10 @@ public sealed class PreservedPng16SourceContractTests
         await Assert.That(source.Format).IsEqualTo(PixelFormats.Gray16);
         await Assert.That(source.Palette).IsNull();
         await Assert.That(Convert.ToHexString(pixels)).IsEqualTo("341235120000FFFF");
+        var wide = new FormatConvertedBitmap(source, PixelFormats.Rgba64, null, 0);
+        byte[] converted = new byte[32];
+        wide.CopyPixels(converted, converted.Length, 0);
+        await Assert.That(Convert.ToHexString(converted)).IsEqualTo("341234123412FFFF351235123512FFFF000000000000FFFFFFFFFFFFFFFFFFFF");
     }
 
     /// <summary>Checks all PNG row filters, split IDAT chunks and Adam7 passes.</summary>

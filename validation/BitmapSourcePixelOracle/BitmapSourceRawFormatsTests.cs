@@ -190,6 +190,59 @@ public sealed class BitmapSourceRawFormatsTests
         await Assert.That(Convert.ToHexString(output)).IsEqualTo("1212343456560000ABABCDCDEFEF8080");
     }
 
+    /// <summary>Checks the full Gray16 input range against WPF wide output.</summary>
+    /// <param name="alpha">Whether to include an alpha channel.</param>
+    /// <param name="expectedHash">The WPF reference output hash.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(false, "1ECF217F22130814B2033914D5C0FBD065AC782A0D6F5AAE45C7EAB5D74BCD9F")]
+    [Arguments(true, "EFA280A9986EC59900CBFD739A8545A05D0C8CE5C3A6AEA0885A41B45C2D613E")]
+    public async Task Gray16WideConversionMatchesEveryWpfSample(bool alpha, string expectedHash)
+    {
+        const int Width = 256;
+        const int Height = 256;
+        const int Dpi = 96;
+        const int RgbSize = 6;
+        const int RgbaSize = 8;
+        const int BitsPerByte = 8;
+        byte[] input = new byte[Width * Height * sizeof(ushort)];
+        for (int sample = 0; sample < Width * Height; sample++)
+        {
+            input[sample * sizeof(ushort)] = (byte)sample;
+            input[(sample * sizeof(ushort)) + 1] = (byte)(sample >> BitsPerByte);
+        }
+
+        var source = BitmapSource.Create(Width, Height, Dpi, Dpi, PixelFormats.Gray16, null, input, Width * sizeof(ushort));
+        PixelFormat format = alpha ? PixelFormats.Rgba64 : PixelFormats.Rgb48;
+        var converted = new FormatConvertedBitmap(source, format, null, 0);
+        int stride = Width * (alpha ? RgbaSize : RgbSize);
+        byte[] output = new byte[stride * Height];
+        converted.CopyPixels(output, stride, 0);
+        await Assert.That(Convert.ToHexString(SHA256.HashData(output))).IsEqualTo(expectedHash);
+    }
+
+    /// <summary>Checks Gray16 wide output cloning, DPI, crop and padded strides.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task Gray16WideConversionPreservesLayoutAndMetadata()
+    {
+        const int Width = 2;
+        const int Height = 2;
+        const int DpiX = 123;
+        const int DpiY = 77;
+        const int InputStride = 5;
+        const int OutputStride = 8;
+        byte[] input = Convert.FromHexString("0000FF00A50080FFFF");
+        var source = BitmapSource.Create(Width, Height, DpiX, DpiY, PixelFormats.Gray16, null, input, InputStride);
+        var converted = new FormatConvertedBitmap(source, PixelFormats.Rgb48, null, 0).Clone();
+        byte[] output = new byte[15];
+        Array.Fill(output, (byte)0xA5);
+        converted.CopyPixels(new(1, 0, 1, Height), output, OutputStride, 1);
+        await Assert.That(converted.DpiX).IsEqualTo((double)DpiX);
+        await Assert.That(converted.DpiY).IsEqualTo((double)DpiY);
+        await Assert.That(Convert.ToHexString(output)).IsEqualTo("A5FE00FE00FE00A5A5FFFFFFFFFFFF");
+    }
+
     /// <summary>Checks that native bytes survive padded creation, cropping and cloning.</summary>
     /// <param name="name">The WPF format name.</param>
     /// <param name="pixelBytes">The number of bytes per pixel.</param>
