@@ -2,6 +2,7 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Runtime.InteropServices;
+using System.Security.Cryptography;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 
@@ -10,6 +11,59 @@ namespace RPF.Media.Tests;
 /// <summary>Checks byte-aligned raw bitmap formats against WPF.</summary>
 public sealed class BitmapSourceRawFormatsTests
 {
+    /// <summary>Checks every Gray16 sample against the WPF grayscale projection.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task Gray16ProjectionMatchesWpfForEverySample()
+    {
+        const int SampleCount = 65_536;
+        const int Dpi = 96;
+        const int PixelSize = 4;
+        const int RedOffset = 2;
+        const int AlphaOffset = 3;
+        byte[] samples = new byte[SampleCount * sizeof(ushort)];
+        for (int value = 0; value < SampleCount; value++)
+        {
+            samples[value * sizeof(ushort)] = (byte)value;
+            samples[(value * sizeof(ushort)) + 1] = (byte)(value >> 8);
+        }
+
+        var source = BitmapSource.Create(SampleCount, 1, Dpi, Dpi, PixelFormats.Gray16, null, samples, samples.Length);
+        var converted = new FormatConvertedBitmap(source, PixelFormats.Bgra32, null, 0);
+        byte[] bgra = new byte[SampleCount * PixelSize];
+        converted.CopyPixels(bgra, bgra.Length, 0);
+        byte[] gray = new byte[SampleCount];
+        bool channelsMatch = true;
+        for (int i = 0; i < SampleCount; i++)
+        {
+            gray[i] = bgra[i * PixelSize];
+            channelsMatch &= bgra[(i * PixelSize) + 1] == gray[i] && bgra[(i * PixelSize) + RedOffset] == gray[i] && bgra[(i * PixelSize) + AlphaOffset] == byte.MaxValue;
+        }
+
+        await Assert.That(channelsMatch).IsTrue();
+        await Assert.That(Convert.ToHexString(SHA256.HashData(gray))).IsEqualTo("E2400B8B6D926F549603249E02CE2DA08A60CF5AB69C1134E0A068AAB19C9A23");
+        var grayBitmap = new FormatConvertedBitmap(source, PixelFormats.Gray8, null, 0);
+        byte[] convertedGray = new byte[SampleCount];
+        grayBitmap.CopyPixels(convertedGray, SampleCount, 0);
+        await Assert.That(convertedGray.SequenceEqual(gray)).IsTrue();
+    }
+
+    /// <summary>Checks automatic palette generation from opaque Gray16 samples.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task Gray16AutomaticPaletteMatchesWpf()
+    {
+        const int Dpi = 96;
+        const int Width = 2;
+        byte[] samples = [0, 0, byte.MaxValue, byte.MaxValue];
+        var source = BitmapSource.Create(Width, 1, Dpi, Dpi, PixelFormats.Gray16, null, samples, samples.Length);
+        var indexed = new FormatConvertedBitmap(source, PixelFormats.Indexed4, null!, 0);
+        byte[] pixels = new byte[1];
+        indexed.CopyPixels(pixels, 1, 0);
+        await Assert.That(indexed.Palette!.Colors.SequenceEqual(new[] { Colors.Black, Colors.White })).IsTrue();
+        await Assert.That(pixels[0]).IsEqualTo((byte)1);
+    }
+
     /// <summary>Checks that native bytes survive padded creation, cropping and cloning.</summary>
     /// <param name="name">The WPF format name.</param>
     /// <param name="pixelBytes">The number of bytes per pixel.</param>
@@ -20,6 +74,7 @@ public sealed class BitmapSourceRawFormatsTests
     [Arguments("Bgr32", 4)]
     [Arguments("Pbgra32", 4)]
     [Arguments("Gray8", 1)]
+    [Arguments("Gray16", 2)]
     [Arguments("Rgb48", 6)]
     [Arguments("Rgba64", 8)]
     public async Task NativePixelsPreserveFormatAndBytes(string name, int pixelBytes)
@@ -63,6 +118,7 @@ public sealed class BitmapSourceRawFormatsTests
     [Arguments("Bgr32", 4)]
     [Arguments("Pbgra32", 4)]
     [Arguments("Gray8", 1)]
+    [Arguments("Gray16", 2)]
     [Arguments("Rgb48", 6)]
     [Arguments("Rgba64", 8)]
     public async Task UnmanagedBuffersPreserveNativeBytes(string name, int pixelBytes)
@@ -133,6 +189,7 @@ public sealed class BitmapSourceRawFormatsTests
         "Bgr32" => PixelFormats.Bgr32,
         "Pbgra32" => PixelFormats.Pbgra32,
         "Gray8" => PixelFormats.Gray8,
+        "Gray16" => PixelFormats.Gray16,
         "Rgb48" => PixelFormats.Rgb48,
         "Rgba64" => PixelFormats.Rgba64,
         _ => throw new ArgumentOutOfRangeException(nameof(name)),

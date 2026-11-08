@@ -226,7 +226,7 @@ public sealed partial class FormatConvertedBitmap
     /// <summary>Checks additional raw source formats with supported BGRA projection.</summary>
     /// <param name="format">The source format.</param>
     /// <returns>Whether conversion from this format is supported.</returns>
-    private static bool IsSupportedSourceFormat(PixelFormat format) => IsSupportedFormat(format) || RawBitmapConversion.IsWideRgb(format);
+    private static bool IsSupportedSourceFormat(PixelFormat format) => IsSupportedFormat(format) || RawBitmapConversion.IsWideRgb(format) || format == PixelFormats.Gray16;
 
     /// <summary>Checks whether a destination uses palette indices.</summary>
     /// <param name="format">The destination pixel format.</param>

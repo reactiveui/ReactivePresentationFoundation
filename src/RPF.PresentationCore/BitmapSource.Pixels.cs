@@ -313,7 +313,7 @@ public partial class BitmapSource
     {
         const int BitsPerByte = 8;
         const int ThreeBytes = 3;
-        if (IsIndexed(format) || RawBitmapConversion.IsPackedGray(format) || RawBitmapConversion.IsWideRgb(format))
+        if (IsNativeRawFormat(format))
         {
             return format.BitsPerPixel;
         }
@@ -330,6 +330,12 @@ public partial class BitmapSource
 
         return format == PixelFormats.Bgra32 || format == PixelFormats.Pbgra32 || format == PixelFormats.Bgr32 ? BgraBytesPerPixel * BitsPerByte : 0;
     }
+
+    /// <summary>Checks raw formats whose storage size comes directly from their pixel format.</summary>
+    /// <param name="format">The native format.</param>
+    /// <returns>Whether the native format has a supported storage layout.</returns>
+    private static bool IsNativeRawFormat(PixelFormat format) => IsIndexed(format) || RawBitmapConversion.IsPackedGray(format) ||
+        RawBitmapConversion.IsWideRgb(format) || format == PixelFormats.Gray16;
 
     /// <summary>Reports whether a format stores palette indices.</summary>
     /// <param name="format">The native format.</param>

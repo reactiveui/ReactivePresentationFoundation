@@ -14,6 +14,23 @@ namespace RPF.Wpf.Skia.Tests;
 #endif
 public sealed class PreservedPng16SourceContractTests
 {
+    /// <summary>Preserves opaque sixteen-bit grayscale samples through both loading paths.</summary>
+    /// <param name="image">Whether to use BitmapImage.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task PreserveOpaqueGray16Samples(bool image)
+    {
+        const string Png = "iVBORw0KGgoAAAANSUhEUgAAAAQAAAABEAAAAACMx4xSAAAAEUlEQVR4nGMQMhEyZWD4/x8ABncCjN7/cNEAAAAASUVORK5CYII=";
+        BitmapSource source = LoadPreserved(Convert.FromBase64String(Png), image).Clone();
+        byte[] pixels = new byte[8];
+        source.CopyPixels(pixels, pixels.Length, 0);
+        await Assert.That(source.Format).IsEqualTo(PixelFormats.Gray16);
+        await Assert.That(source.Palette).IsNull();
+        await Assert.That(Convert.ToHexString(pixels)).IsEqualTo("341235120000FFFF");
+    }
+
     /// <summary>Checks all PNG row filters, split IDAT chunks and Adam7 passes.</summary>
     /// <param name="interlaced">Whether the PNG uses Adam7 interlacing.</param>
     /// <returns>The asynchronous assertions.</returns>

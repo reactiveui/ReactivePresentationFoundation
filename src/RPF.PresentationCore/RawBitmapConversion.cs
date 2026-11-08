@@ -30,9 +30,9 @@ internal static class RawBitmapConversion
             return pixels;
         }
 
-        if (format == PixelFormats.Gray8)
+        if (IsByteOrWideGray(format))
         {
-            return ExpandGray(pixels);
+            return ExpandByteOrWideGray(pixels, format);
         }
 
         if (IsPackedGray(format))
@@ -108,6 +108,18 @@ internal static class RawBitmapConversion
 
         return result;
     }
+
+    /// <summary>Checks grayscale formats stored as whole-byte samples.</summary>
+    /// <param name="format">The source format.</param>
+    /// <returns>Whether the format is Gray8 or Gray16.</returns>
+    private static bool IsByteOrWideGray(PixelFormat format) => format == PixelFormats.Gray8 || format == PixelFormats.Gray16;
+
+    /// <summary>Expands whole-byte grayscale samples.</summary>
+    /// <param name="pixels">The source samples.</param>
+    /// <param name="format">The source format.</param>
+    /// <returns>Opaque BGRA pixels.</returns>
+    private static byte[] ExpandByteOrWideGray(byte[] pixels, PixelFormat format) =>
+        format == PixelFormats.Gray8 ? ExpandGray(pixels) : Gray16Projection.ToBgra(pixels);
 
     /// <summary>Projects little-endian sixteen-bit RGB channels into straight BGRA.</summary>
     /// <param name="pixels">The native source pixels.</param>
