@@ -102,23 +102,22 @@ public sealed partial class FormatConvertedBitmap
     /// <returns>Whether the PNG source format is supported.</returns>
     private static bool TryGetPngFormat(ReadOnlySpan<byte> data, out PixelFormat format)
     {
-        const int HeaderLength = 26;
         const int BitDepthOffset = 24;
         const int ColorTypeOffset = 25;
         const byte EightBits = 8;
         const byte SixteenBits = 16;
         const byte Rgba = 6;
+        const byte GrayAlpha = 4;
         const byte Rgb = 2;
         const byte Gray = 0;
-        ReadOnlySpan<byte> signature = [137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 13, 73, 72, 68, 82];
         format = default;
-        if (data.Length < HeaderLength || !data.StartsWith(signature) || data[BitDepthOffset] is not (EightBits or SixteenBits))
+        if (!HasSupportedPngHeader(data))
         {
             return false;
         }
 
         byte colorType = data[ColorTypeOffset];
-        if (colorType == Rgba)
+        if (colorType is Rgba or GrayAlpha)
         {
             format = data[BitDepthOffset] == EightBits ? PixelFormats.Bgra32 : PixelFormats.Pbgra32;
             return true;
@@ -126,6 +125,19 @@ public sealed partial class FormatConvertedBitmap
 
         return (colorType == Rgb || (colorType == Gray && data[BitDepthOffset] == EightBits)) &&
             TryGetPngTransparency(data, colorType == Gray, data[BitDepthOffset] == SixteenBits, out format);
+    }
+
+    /// <summary>Checks the PNG signature and supported channel depths.</summary>
+    /// <param name="data">The encoded PNG data.</param>
+    /// <returns>Whether the header is supported.</returns>
+    private static bool HasSupportedPngHeader(ReadOnlySpan<byte> data)
+    {
+        const int HeaderLength = 26;
+        const int BitDepthOffset = 24;
+        const byte EightBits = 8;
+        const byte SixteenBits = 16;
+        ReadOnlySpan<byte> signature = [137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 13, 73, 72, 68, 82];
+        return data.Length >= HeaderLength && data.StartsWith(signature) && data[BitDepthOffset] is EightBits or SixteenBits;
     }
 
     /// <summary>Finds transparency metadata before PNG image data.</summary>
