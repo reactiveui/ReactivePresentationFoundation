@@ -13,7 +13,12 @@ public sealed partial class RuntimeRegistrationGeneratorTests
     private const string SchemaMemberContracts = """
         namespace System.Xaml
         {
-            public class XamlType { }
+            public class XamlType
+            {
+                public XamlType() { }
+                public XamlType(System.Type underlyingType, XamlSchemaContext schemaContext) { }
+                public XamlType(System.Type underlyingType, XamlSchemaContext schemaContext, Schema.XamlTypeInvoker invoker) { }
+            }
             public class XamlSchemaContext { public virtual XamlType GetXamlType(System.Type type) => new(); }
             public class XamlObjectReaderSettings { }
             public class XamlObjectReader
@@ -23,6 +28,7 @@ public sealed partial class RuntimeRegistrationGeneratorTests
             }
             public class XamlObjectWriterSettings { public object RootObjectInstance { get; set; } }
         }
+        namespace System.Xaml.Schema { public class XamlTypeInvoker { } }
         namespace RPF
         {
             public static class XamlSchemaMemberRegistry
@@ -108,6 +114,70 @@ public sealed partial class RuntimeRegistrationGeneratorTests
         var handler = result.Source.IndexOf("XamlSchemaMemberRegistry.RegisterHandlerType", StringComparison.Ordinal);
         await Assert.That(guard >= 0 && handler > guard).IsTrue();
         await Assert.That(result.Source.IndexOf('}', guard) > handler).IsTrue();
+    }
+
+    /// <summary>Direct XamlType constructors discover only exact attributed handler owners.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task SchemaHandlerTypesRegisterDirectXamlTypeConstructorOwners()
+    {
+        var result = Generate(
+            """
+            using System;
+            using System.Windows.Markup;
+            using System.Xaml;
+            using System.Xaml.Schema;
+            [XamlSetMarkupExtension("Handle")] public class TwoArguments { }
+            [XamlSetTypeConverter("Handle")] public class ThreeArguments { }
+            [XamlSetMarkupExtension("Handle")] public class NamedArguments { }
+            [XamlSetMarkupExtension("Handle")] public class CastArguments { }
+            [XamlSetMarkupExtension("Handle")] public class BaseOwner { }
+            public class InheritedOwner : BaseOwner { }
+            [XamlSetMarkupExtension("Handle")] public class IndirectOwner { }
+            [XamlSetMarkupExtension("Handle")] public class ObjectCastOwner { }
+            [XamlSetMarkupExtension("Handle")] public class DecoyOwner { }
+            [XamlSetMarkupExtension("Handle")] public class PrimaryOwner { }
+            public class PlainOwner { }
+            namespace First { [XamlSetMarkupExtension("Handle")] public class SameName { } }
+            namespace Second { [XamlSetMarkupExtension("Handle")] public class SameName { } }
+            public class Decoy { public Decoy(Type type, XamlSchemaContext schema) { } }
+            public class DerivedTwo : XamlType { public DerivedTwo(XamlSchemaContext schema) : base(typeof(InheritedOwner), schema) { } }
+            public class PrimaryDerived(XamlSchemaContext schema) : XamlType(typeof(PrimaryOwner), schema) { }
+            public class DerivedThree : XamlType { public DerivedThree(XamlSchemaContext schema, XamlTypeInvoker invoker)
+                : base(invoker: invoker, schemaContext: schema, underlyingType: typeof(First.SameName)) { } }
+            public class Consumer
+            {
+                public void Build(XamlSchemaContext schema, XamlTypeInvoker invoker)
+                {
+                    _ = new XamlType(typeof(TwoArguments), schema);
+                    _ = new XamlType(typeof(TwoArguments), schema, invoker);
+                    _ = new XamlType(typeof(ThreeArguments), schema, invoker);
+                    _ = new XamlType(schemaContext: schema, underlyingType: typeof(NamedArguments));
+                    _ = new XamlType((Type)(Type)typeof(CastArguments), schema);
+                    _ = new XamlType(typeof(Second.SameName), schema);
+                    _ = new XamlType(typeof(PlainOwner), schema);
+                    Type type = typeof(IndirectOwner);
+                    _ = new XamlType(type, schema);
+                    _ = new XamlType((Type)(object)typeof(ObjectCastOwner), schema);
+                    _ = new Decoy(typeof(DecoyOwner), schema);
+                }
+            }
+            """, contractSource: SchemaMemberContracts);
+        await Assert.That(result.Errors).IsEqualTo(string.Empty);
+        foreach (var name in new[] { "TwoArguments", "ThreeArguments", "NamedArguments", "CastArguments", "InheritedOwner", "PrimaryOwner", "First.SameName", "Second.SameName" })
+        {
+            var call = $"XamlSchemaMemberRegistry.RegisterHandlerType(typeof(global::{name}))";
+            var first = result.Source.IndexOf(call, StringComparison.Ordinal);
+            await Assert.That(first >= 0).IsTrue();
+            await Assert.That(result.Source.LastIndexOf(call, StringComparison.Ordinal)).IsEqualTo(first);
+        }
+
+        foreach (var name in new[] { "BaseOwner", "IndirectOwner", "ObjectCastOwner", "DecoyOwner", "PlainOwner" })
+        {
+            await Assert.That(result.Source.Contains($"XamlSchemaMemberRegistry.RegisterHandlerType(typeof(global::{name}))", StringComparison.Ordinal)).IsFalse();
+        }
+
+        await Assert.That(result.Source.Contains("XamlSchemaMemberRegistry.Register(typeof(", StringComparison.Ordinal)).IsFalse();
     }
 
     /// <summary>Older runtime registries without handler registration still generate schema metadata.</summary>

@@ -42,17 +42,44 @@ public sealed partial class RuntimeRegistrationGenerator
                 MemberAccessExpressionSyntax { Name.Identifier.ValueText: WriterRootPropertyName } },
             static (syntax, token) => FindRegisteredWriterRoot(syntax, SchemaMemberRegistryName, token))
             .Where(static candidate => candidate is not null).Collect();
-        context.RegisterSourceOutput(context.CompilationProvider.Combine(readers).Combine(nested).Combine(lookups).Combine(writers), static (output, input) =>
-            GenerateSchemaMemberRegistrations(output, input.Left.Left.Left.Left, input.Left.Left.Left.Right.AddRange(input.Left.Left.Right).AddRange(input.Left.Right).AddRange(input.Right)));
+        var constructors = context.SyntaxProvider.CreateSyntaxProvider(
+            static (node, _) => IsPotentialSchemaConstructor(node),
+            FindHandlerConstructorOwner)
+            .Where(static candidate => candidate is not null).Collect();
+        context.RegisterSourceOutput(context.CompilationProvider.Combine(readers).Combine(nested).Combine(lookups).Combine(writers).Combine(constructors), static (output, input) =>
+            GenerateSchemaMemberRegistrations(
+                output,
+                input.Left.Left.Left.Left.Left,
+                input.Left.Left.Left.Left.Right.AddRange(input.Left.Left.Left.Right).AddRange(input.Left.Left.Right).AddRange(input.Left.Right),
+                input.Right));
+    }
+
+    /// <summary>Finds a directly named handler owner passed to a paired XamlType constructor.</summary>
+    /// <param name="syntax">The candidate and semantic model.</param>
+    /// <param name="cancellationToken">The generator cancellation token.</param>
+    /// <returns>The exact named owner, when supported.</returns>
+    private static StaticMemberOwner? FindHandlerConstructorOwner(GeneratorSyntaxContext syntax, System.Threading.CancellationToken cancellationToken)
+    {
+        var compilation = syntax.SemanticModel.Compilation;
+        var schema = compilation.GetTypeByMetadataName("System.Xaml.XamlSchemaContext");
+        var registry = compilation.GetTypeByMetadataName(SchemaMemberRegistryName);
+        return schema is not null && registry is not null && IsReaderRegistry(compilation, schema, registry)
+            ? FindSchemaConstructorOwner(syntax, schema, cancellationToken)
+            : null;
     }
 
     /// <summary>Emits guarded registrations for known exact schema member types.</summary>
     /// <param name="context">The output sink.</param>
     /// <param name="compilation">The consumer compilation.</param>
     /// <param name="candidates">The discovered exact types.</param>
-    private static void GenerateSchemaMemberRegistrations(in SourceProductionContext context, Compilation compilation, ImmutableArray<StaticMemberOwner?> candidates)
+    /// <param name="constructors">Owners directly named in XamlType constructors.</param>
+    private static void GenerateSchemaMemberRegistrations(
+        in SourceProductionContext context,
+        Compilation compilation,
+        ImmutableArray<StaticMemberOwner?> candidates,
+        ImmutableArray<StaticMemberOwner?> constructors)
     {
-        if (candidates.IsDefaultOrEmpty || compilation.GetTypeByMetadataName(SchemaMemberRegistryName) is not { } registry)
+        if ((candidates.IsDefaultOrEmpty && constructors.IsDefaultOrEmpty) || compilation.GetTypeByMetadataName(SchemaMemberRegistryName) is not { } registry)
         {
             return;
         }
@@ -60,16 +87,31 @@ public sealed partial class RuntimeRegistrationGenerator
         var resolved = ResolveRegistrationTypes(compilation, [registry]);
         if (resolved.Count != 1 || resolved[0] is not { } rebound || !SameRuntimeType(registry, rebound))
         {
-            ReportSchemaMemberRegistryIdentityFailure(context, candidates);
+            ReportSchemaMemberRegistryIdentityFailure(context, candidates.AddRange(constructors));
             return;
         }
 
         var registrations = CollectStaticMemberRegistrations(context, compilation, candidates, "RPF.XamlSchemaMemberRegistry.Register(typeof(T))");
-        if (registrations.Count == 0)
+        var handlers = CollectHandlerRegistrations(context, compilation, registry, candidates.AddRange(constructors));
+        if (registrations.Count == 0 && handlers.Count == 0)
         {
             return;
         }
 
+        EmitSchemaMemberRegistrations(context, compilation, registrations, handlers);
+    }
+
+    /// <summary>Emits the guarded module initializer.</summary>
+    /// <param name="context">The output sink.</param>
+    /// <param name="compilation">The consumer compilation.</param>
+    /// <param name="registrations">The schema member owners.</param>
+    /// <param name="handlers">The handler owners.</param>
+    private static void EmitSchemaMemberRegistrations(
+        in SourceProductionContext context,
+        Compilation compilation,
+        System.Collections.Generic.List<string> registrations,
+        System.Collections.Generic.List<string> handlers)
+    {
         var className = new StringBuilder("RpfGeneratedSchemaMemberRegistrations");
         while (HasGlobalMember(compilation, className.ToString()))
         {
@@ -84,43 +126,42 @@ public sealed partial class RuntimeRegistrationGenerator
             _ = source.Append("            global::RPF.XamlSchemaMemberRegistry.Register(typeof(").Append(type).Append("));\n");
         }
 
-        AppendHandlerRegistrations(context, compilation, registry, candidates, source);
+        foreach (var type in handlers)
+        {
+            _ = source.Append("            global::RPF.XamlSchemaMemberRegistry.RegisterHandlerType(typeof(").Append(type).Append("));\n");
+        }
 
         _ = source.Append("        }\n    }\n}\n");
         context.AddSource("RpfSchemaMemberRegistrations.g.cs", SourceText.From(source.ToString(), Encoding.UTF8));
     }
 
-    /// <summary>Emits handler metadata only for statically attributed schema owners.</summary>
+    /// <summary>Collects handler metadata only for statically attributed schema owners.</summary>
     /// <param name="context">The output sink.</param>
     /// <param name="compilation">The consumer compilation.</param>
     /// <param name="registry">The paired schema registry.</param>
     /// <param name="candidates">The discovered exact types.</param>
-    /// <param name="source">The generated initializer.</param>
-    private static void AppendHandlerRegistrations(
+    /// <returns>The distinct registration type names.</returns>
+    private static System.Collections.Generic.List<string> CollectHandlerRegistrations(
         in SourceProductionContext context,
         Compilation compilation,
         INamedTypeSymbol registry,
-        ImmutableArray<StaticMemberOwner?> candidates,
-        StringBuilder source)
+        ImmutableArray<StaticMemberOwner?> candidates)
     {
         if (!HasHandlerRegistration(compilation, registry))
         {
-            return;
+            return [];
         }
 
         var handlerCandidates = ImmutableArray.CreateBuilder<StaticMemberOwner?>();
         foreach (var candidate in candidates)
         {
-            if (candidate is not null && HasDeclaredHandlerAttribute(compilation, candidate.Type))
+            if (candidate is not null && HasDeclaredHandlerAttribute(registry.ContainingAssembly, candidate.Type))
             {
                 handlerCandidates.Add(candidate);
             }
         }
 
-        foreach (var type in CollectStaticMemberRegistrations(context, compilation, handlerCandidates.ToImmutable(), "RPF.XamlSchemaMemberRegistry.RegisterHandlerType(typeof(T))"))
-        {
-            _ = source.Append("            global::RPF.XamlSchemaMemberRegistry.RegisterHandlerType(typeof(").Append(type).Append("));\n");
-        }
+        return CollectStaticMemberRegistrations(context, compilation, handlerCandidates.ToImmutable(), "RPF.XamlSchemaMemberRegistry.RegisterHandlerType(typeof(T))");
     }
 
     /// <summary>Checks that the paired runtime supports handler registration.</summary>
@@ -129,7 +170,7 @@ public sealed partial class RuntimeRegistrationGenerator
     /// <returns>Whether the public registration method is available.</returns>
     private static bool HasHandlerRegistration(Compilation compilation, INamedTypeSymbol registry)
     {
-        var systemType = compilation.GetTypeByMetadataName("System.Type");
+        var systemType = compilation.GetSpecialType(SpecialType.System_Object).ContainingAssembly.GetTypeByMetadataName(SystemTypeName);
         foreach (var member in registry.GetMembers("RegisterHandlerType"))
         {
             if (member is IMethodSymbol { IsStatic: true, ReturnsVoid: true, Arity: 0, DeclaredAccessibility: Accessibility.Public, Parameters.Length: 1 } method &&
@@ -143,13 +184,15 @@ public sealed partial class RuntimeRegistrationGenerator
     }
 
     /// <summary>Finds inherited statically declared WPF assignment handler attributes.</summary>
-    /// <param name="compilation">The consumer compilation.</param>
+    /// <param name="assembly">The paired framework assembly.</param>
     /// <param name="type">The exact schema type.</param>
     /// <returns>Whether a recognized attribute occurs on the type or a base class.</returns>
-    private static bool HasDeclaredHandlerAttribute(Compilation compilation, ITypeSymbol type)
+    private static bool HasDeclaredHandlerAttribute(IAssemblySymbol assembly, ITypeSymbol type)
     {
-        var markup = compilation.GetTypeByMetadataName("System.Windows.Markup.XamlSetMarkupExtensionAttribute");
-        var converter = compilation.GetTypeByMetadataName("System.Windows.Markup.XamlSetTypeConverterAttribute");
+        var markup = assembly.GetTypeByMetadataName("System.Windows.Markup.XamlSetMarkupExtensionAttribute") ??
+            assembly.ResolveForwardedType("System.Windows.Markup.XamlSetMarkupExtensionAttribute");
+        var converter = assembly.GetTypeByMetadataName("System.Windows.Markup.XamlSetTypeConverterAttribute") ??
+            assembly.ResolveForwardedType("System.Windows.Markup.XamlSetTypeConverterAttribute");
         for (var current = type as INamedTypeSymbol; current is not null; current = current.BaseType)
         {
             foreach (var attribute in current.GetAttributes())

@@ -23,6 +23,17 @@ public sealed class GeneratedHandlerTests
         await Assert.That(converter.Handled).IsTrue();
     }
 
+    /// <summary>A directly constructed descriptor registers its exact attributed owner.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task GeneratedConstructorOwnerBindsHandler()
+    {
+        _ = new XamlType(typeof(ConstructorOwner), new XamlSchemaContext());
+        var args = new XamlSetMarkupExtensionEventArgs();
+        XamlSchemaMemberRegistry.CreateMarkupExtensionHandler(typeof(ConstructorOwner), nameof(BaseOwner.SetMarkup))(this, args);
+        await Assert.That(args.Handled).IsTrue();
+    }
+
     /// <summary>Declares assignment handlers inherited by the queried owner.</summary>
     [XamlSetMarkupExtension(nameof(SetMarkup))]
     [XamlSetTypeConverter(nameof(SetConverter))]
@@ -44,4 +55,7 @@ public sealed class GeneratedHandlerTests
 
     /// <summary>Inherits the handlers of the base owner.</summary>
     public sealed class DerivedOwner : BaseOwner;
+
+    /// <summary>Inherits a handler for direct descriptor construction.</summary>
+    public sealed class ConstructorOwner : BaseOwner;
 }

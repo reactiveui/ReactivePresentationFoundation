@@ -26,6 +26,7 @@ public sealed partial class RuntimeRegistrationGenerator
             ObjectCreationExpressionSyntax creation => creation.ArgumentList,
             ImplicitObjectCreationExpressionSyntax creation => creation.ArgumentList,
             ConstructorInitializerSyntax initializer => initializer.ArgumentList,
+            PrimaryConstructorBaseTypeSyntax initializer => initializer.ArgumentList,
             _ => null,
         };
         if (arguments is null || arguments.Arguments.Count is not (SchemaConstructorParameterCount or InvokerSchemaConstructorParameterCount))
@@ -57,23 +58,32 @@ public sealed partial class RuntimeRegistrationGenerator
             return null;
         }
 
+        var candidate = FindSchemaConstructorOwner(syntax, schema, cancellationToken);
+        return candidate is not null && IsSchemaConstructedType(candidate.Type) ? candidate : null;
+    }
+
+    /// <summary>Finds an exact CLR type passed to a canonical schema type constructor.</summary>
+    /// <param name="syntax">The candidate syntax and semantic model.</param>
+    /// <param name="schema">The paired framework schema context.</param>
+    /// <param name="cancellationToken">The generator cancellation token.</param>
+    /// <returns>The named type and location, when statically known.</returns>
+    private static StaticMemberOwner? FindSchemaConstructorOwner(GeneratorSyntaxContext syntax, INamedTypeSymbol schema, System.Threading.CancellationToken cancellationToken)
+    {
+        var compilation = syntax.SemanticModel.Compilation;
         var arguments = syntax.Node switch
         {
             ObjectCreationExpressionSyntax creation => creation.ArgumentList,
             ImplicitObjectCreationExpressionSyntax creation => creation.ArgumentList,
             ConstructorInitializerSyntax initializer => initializer.ArgumentList,
+            PrimaryConstructorBaseTypeSyntax initializer => initializer.ArgumentList,
             _ => null,
         };
-        var constructor = syntax.Node is ConstructorInitializerSyntax initializerSyntax
-            ? syntax.SemanticModel.GetSymbolInfo(initializerSyntax, cancellationToken).Symbol as IMethodSymbol
+        var constructor = syntax.Node is ConstructorInitializerSyntax or PrimaryConstructorBaseTypeSyntax
+            ? syntax.SemanticModel.GetSymbolInfo(syntax.Node, cancellationToken).Symbol as IMethodSymbol
             : (syntax.SemanticModel.GetOperation(syntax.Node, cancellationToken) as IObjectCreationOperation)?.Constructor;
-        if (arguments is null || constructor is null || !IsSchemaTypeConstructor(compilation, schema, constructor))
-        {
-            return null;
-        }
-
-        var candidate = FindXamlConverterArgument(syntax.SemanticModel, arguments, constructor, cancellationToken, allowSchemaIdentityCasts: true);
-        return candidate is not null && IsSchemaConstructedType(candidate.Type) ? candidate : null;
+        return arguments is null || constructor is null || !IsSchemaTypeConstructor(compilation, schema, constructor)
+            ? null
+            : FindXamlConverterArgument(syntax.SemanticModel, arguments, constructor, cancellationToken, allowSchemaIdentityCasts: true);
     }
 
     /// <summary>Checks the two public Type-based framework XamlType constructors.</summary>
