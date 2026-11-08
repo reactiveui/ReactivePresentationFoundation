@@ -40,6 +40,48 @@ public sealed partial class FileDialogNativeTests
         }
     }
 
+    /// <summary>Sends Escape to the isolated chooser.</summary>
+    /// <param name="window">The GTK chooser.</param>
+    /// <returns>Whether both XTest requests were accepted.</returns>
+    private static bool SendEscape(nint window) => SendChooserKey(window, 0xff1b);
+
+    /// <summary>Sends Return to the isolated chooser.</summary>
+    /// <param name="window">The GTK chooser.</param>
+    /// <returns>Whether both XTest requests were accepted.</returns>
+    private static bool SendReturn(nint window) => SendChooserKey(window, 0xff0d);
+
+    /// <summary>Targets the isolated chooser and sends a key.</summary>
+    /// <param name="window">The GTK chooser.</param>
+    /// <param name="symbol">The X11 key symbol.</param>
+    /// <returns>Whether both XTest requests were accepted.</returns>
+    private static bool SendChooserKey(nint window, nuint symbol)
+    {
+        var gdkWindow = NativeMethods.EscapeGdkWindow(window);
+        if (gdkWindow == 0)
+        {
+            throw new InvalidOperationException("The isolated GTK chooser does not have a GDK window.");
+        }
+
+        var display = NativeMethods.EscapeXDisplay(NativeMethods.EscapeGdkDisplay(gdkWindow));
+        if (display == 0)
+        {
+            throw new InvalidOperationException("The isolated GTK chooser does not have an X11 display.");
+        }
+
+        var xid = NativeMethods.EscapeXid(gdkWindow);
+        var key = NativeMethods.EscapeKeycode(display, symbol);
+        if (xid == 0 || key == 0)
+        {
+            throw new InvalidOperationException("The isolated GTK chooser does not have an X11 keyboard target.");
+        }
+
+        _ = NativeMethods.EscapeSetFocus(display, xid, 1, 0);
+        var down = NativeMethods.EscapeKeyEvent(display, key, 1, 0);
+        var up = NativeMethods.EscapeKeyEvent(display, key, 0, 0);
+        _ = NativeMethods.EscapeFlush(display);
+        return down != 0 && up != 0;
+    }
+
     /// <summary>Declares the X11 test-only keyboard operations.</summary>
     private static partial class NativeMethods
     {
@@ -49,6 +91,12 @@ public sealed partial class FileDialogNativeTests
         [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
         [LibraryImport("libgtk-3.so.0", EntryPoint = "gtk_widget_get_window")]
         internal static partial nint EscapeGdkWindow(nint widget);
+
+        /// <summary>Moves focus to a widget for a keyboard interaction test.</summary>
+        /// <param name="widget">The target widget.</param>
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libgtk-3.so.0", EntryPoint = "gtk_widget_grab_focus")]
+        internal static partial void EscapeGrabFocus(nint widget);
 
         /// <summary>Gets the GDK window's borrowed display.</summary>
         /// <param name="window">The GDK window.</param>
@@ -126,37 +174,6 @@ public sealed partial class FileDialogNativeTests
             }
 
             Injected = SendEscape(window);
-        }
-
-        /// <summary>Targets the isolated chooser and sends Escape.</summary>
-        /// <param name="window">The GTK chooser.</param>
-        /// <returns>Whether both XTest requests were accepted.</returns>
-        private static bool SendEscape(nint window)
-        {
-            var gdkWindow = NativeMethods.EscapeGdkWindow(window);
-            if (gdkWindow == 0)
-            {
-                throw new InvalidOperationException("The isolated GTK chooser does not have a GDK window.");
-            }
-
-            var display = NativeMethods.EscapeXDisplay(NativeMethods.EscapeGdkDisplay(gdkWindow));
-            if (display == 0)
-            {
-                throw new InvalidOperationException("The isolated GTK chooser does not have an X11 display.");
-            }
-
-            var xid = NativeMethods.EscapeXid(gdkWindow);
-            var key = NativeMethods.EscapeKeycode(display, 0xff1b);
-            if (xid == 0 || key == 0)
-            {
-                throw new InvalidOperationException("The isolated GTK chooser does not have an X11 keyboard target.");
-            }
-
-            _ = NativeMethods.EscapeSetFocus(display, xid, 1, 0);
-            var down = NativeMethods.EscapeKeyEvent(display, key, 1, 0);
-            var up = NativeMethods.EscapeKeyEvent(display, key, 0, 0);
-            _ = NativeMethods.EscapeFlush(display);
-            return down != 0 && up != 0;
         }
     }
 }

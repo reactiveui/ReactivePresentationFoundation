@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 using System.IO;
 using System.Reflection;
+using System.Runtime.InteropServices;
 using System.Windows.Threading;
 using Microsoft.Win32;
 
@@ -24,11 +25,79 @@ public sealed partial class FileDialogNativeTests
                 var completed = ExercisePendingFileRoot(root.FullName, saving, cancelWhileBlocked: false);
                 await VerifyPendingFileRootResult(cancelled, cancelledEarly: true);
                 await VerifyPendingFileRootResult(completed, cancelledEarly: false);
+                if (Environment.GetEnvironmentVariable("GDK_BACKEND") == "x11")
+                {
+                    await VerifyPendingFileKeys(root.FullName, saving, cancelWithReturn: false);
+                    await VerifyPendingFileKeys(root.FullName, saving, cancelWithReturn: true);
+                }
             }
         }
         finally
         {
             root.Delete(recursive: true);
+        }
+    }
+
+    /// <summary>Checks Return and Escape while a file chooser root probe is held.</summary>
+    /// <param name="root">The root directory.</param>
+    /// <param name="saving">Whether to use a save chooser.</param>
+    /// <param name="cancelWithReturn">Whether to focus Cancel and activate it with Return.</param>
+    /// <returns>The assertion task.</returns>
+    private static async Task VerifyPendingFileKeys(string root, bool saving, bool cancelWithReturn)
+    {
+        FileDialog model = saving ? new SaveFileDialog() : new OpenFileDialog();
+        model.RootDirectory = root;
+        model.InitialDirectory = root;
+        model.FileName = Path.Combine(root, saving ? "pending-save.txt" : "pending-open.txt");
+        model.AddToRecent = false;
+        var gate = new RootProbeGate(Environment.CurrentManagedThreadId);
+        Func<string, bool> exists = gate.Exists;
+        using var backend = (IDisposable)Activator.CreateInstance(Backend, BindingFlags.Instance | BindingFlags.NonPublic, null, [model, exists], null)!;
+        var escapeInjected = false;
+        var returnInjected = false;
+        var returnTick = 0;
+        try
+        {
+            var accepted = Drive(() => (bool)InvokeBackend(backend, "Show")!, (window, message, tick) =>
+            {
+                if (escapeInjected || message || !gate.Started || gate.Released || tick < BlockedResponsiveTicks)
+                {
+                    return;
+                }
+
+                if (!returnInjected)
+                {
+                    if (cancelWithReturn)
+                    {
+                        NativeMethods.EscapeGrabFocus(NativeMethods.ResponseWidget(window, Cancel));
+                    }
+
+                    returnInjected = SendReturn(window);
+                    returnTick = tick;
+                    return;
+                }
+
+                if (cancelWithReturn || tick - returnTick < BlockedResponsiveTicks)
+                {
+                    return;
+                }
+
+                escapeInjected = SendEscape(window);
+            });
+            var returnedWhileBlocked = gate.Started && !gate.Released && !gate.Finished;
+            gate.Release();
+            gate.WaitForFinish();
+            await Assert.That(returnInjected).IsTrue();
+            await Assert.That(escapeInjected).IsEqualTo(!cancelWithReturn);
+            await Assert.That(accepted).IsFalse();
+            await Assert.That(returnedWhileBlocked).IsTrue();
+            await Assert.That(gate.Finished).IsTrue();
+            await Assert.That(gate.TimedOut).IsFalse();
+        }
+        finally
+        {
+            gate.Release();
+            gate.WaitForFinish();
         }
     }
 
@@ -40,6 +109,7 @@ public sealed partial class FileDialogNativeTests
     {
         await Assert.That(result.Accepted).IsEqualTo(!cancelledEarly);
         await Assert.That(result.CorrectFile).IsEqualTo(!cancelledEarly);
+        await Assert.That(result.KeysDisconnected).IsTrue();
         await Assert.That(result.WorkerThread).IsTrue();
         await Assert.That(result.TimedOut).IsFalse();
         await Assert.That(result.Visible).IsTrue();
@@ -72,7 +142,7 @@ public sealed partial class FileDialogNativeTests
         var gate = new RootProbeGate(Environment.CurrentManagedThreadId);
         Func<string, bool> exists = gate.Exists;
         using var backend = (IDisposable)Activator.CreateInstance(Backend, BindingFlags.Instance | BindingFlags.NonPublic, null, [model, exists], null)!;
-        var state = new FileRootPendingObservation(gate, cancelWhileBlocked, saving, file);
+        var state = new FileRootPendingObservation(gate, cancelWhileBlocked, saving, file, backend);
         var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(TickMilliseconds) };
         timer.Tick += state.ObserveBlocked;
         timer.Start();
@@ -94,7 +164,8 @@ public sealed partial class FileDialogNativeTests
                 state.TreeAfterRelease,
                 state.ControlsRestored,
                 cancelWhileBlocked && Backend.GetField("_folderRootTree", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(backend) is not null,
-                accepted && ((string[])Backend.GetProperty("FileNames", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(backend)!).SequenceEqual([file]));
+                accepted && ((string[])Backend.GetProperty("FileNames", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(backend)!).SequenceEqual([file]),
+                KeysDisconnected(backend, state));
         }
         finally
         {
@@ -104,12 +175,37 @@ public sealed partial class FileDialogNativeTests
         }
     }
 
+    /// <summary>Checks both temporary keyboard signals have been retired.</summary>
+    /// <param name="backend">The native backend.</param>
+    /// <param name="state">The recorded native signal identifiers.</param>
+    /// <returns>Whether neither signal remains connected.</returns>
+    private static bool KeysDisconnected(IDisposable backend, FileRootPendingObservation state)
+    {
+        var dialog = (nint)Backend.GetField("_dialog", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(backend)!;
+        return dialog != 0 && state.KeySignal != 0 && state.KeyReleaseSignal != 0 &&
+            NativeMethods.StartupSignalConnected(dialog, state.KeySignal) == 0 &&
+            NativeMethods.StartupSignalConnected(dialog, state.KeyReleaseSignal) == 0;
+    }
+
+    /// <summary>Declares the test-only GTK signal query.</summary>
+    private static partial class NativeMethods
+    {
+        /// <summary>Checks whether a native signal handler remains connected.</summary>
+        /// <param name="instance">The GTK instance.</param>
+        /// <param name="signal">The handler identifier.</param>
+        /// <returns>Nonzero when the handler is connected.</returns>
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libgobject-2.0.so.0", EntryPoint = "g_signal_handler_is_connected")]
+        internal static partial int StartupSignalConnected(nint instance, nuint signal);
+    }
+
     /// <summary>Tracks responsiveness and native control state while a worker is held.</summary>
     /// <param name="gate">The held root probe.</param>
     /// <param name="cancelWhileBlocked">Whether to cancel while held.</param>
     /// <param name="saving">Whether this is a save chooser.</param>
     /// <param name="file">The file to accept after startup.</param>
-    private sealed class FileRootPendingObservation(RootProbeGate gate, bool cancelWhileBlocked, bool saving, string file)
+    /// <param name="backend">The scoped native backend.</param>
+    private sealed class FileRootPendingObservation(RootProbeGate gate, bool cancelWhileBlocked, bool saving, string file, IDisposable backend)
     {
         /// <summary>The number of dispatcher ticks observed while blocked.</summary>
         private int _ticks;
@@ -140,6 +236,12 @@ public sealed partial class FileDialogNativeTests
 
         /// <summary>Gets whether the chooser controls were restored after release.</summary>
         internal bool ControlsRestored { get; private set; }
+
+        /// <summary>Gets the connected key-press handler identifier.</summary>
+        internal nuint KeySignal { get; private set; }
+
+        /// <summary>Gets the connected key-release handler identifier.</summary>
+        internal nuint KeyReleaseSignal { get; private set; }
 
         /// <summary>Observes startup independently of whether a window is visible.</summary>
         /// <param name="sender">The timer.</param>
@@ -239,6 +341,8 @@ public sealed partial class FileDialogNativeTests
         /// <param name="window">The GTK chooser.</param>
         private void ObserveControls(nint window)
         {
+            KeySignal = (nuint)Backend.GetField("_startupKeySignal", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(backend)!;
+            KeyReleaseSignal = (nuint)Backend.GetField("_startupKeyReleaseSignal", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(backend)!;
             var chooser = FindHiddenChooser(window);
             var accept = NativeMethods.ResponseWidget(window, Accept);
             var cancel = NativeMethods.ResponseWidget(window, Cancel);
@@ -264,6 +368,7 @@ public sealed partial class FileDialogNativeTests
 
             _requestedDuringWait = true;
             SelectPendingFile(window);
+            NativeMethods.Respond(window, Accept);
         }
 
         /// <summary>Releases or cancels after enough dispatcher ticks.</summary>
@@ -304,6 +409,7 @@ public sealed partial class FileDialogNativeTests
     /// <param name="ControlsRestored">Whether controls were restored.</param>
     /// <param name="LateTreeAfterCancellation">Whether a cancelled worker attached a tree.</param>
     /// <param name="CorrectFile">Whether acceptance returned the expected file.</param>
+    /// <param name="KeysDisconnected">Whether the temporary key handlers were retired.</param>
     private sealed record FileRootPendingResult(
         bool Accepted,
         bool WorkerThread,
@@ -316,5 +422,6 @@ public sealed partial class FileDialogNativeTests
         bool TreeAfterRelease,
         bool ControlsRestored,
         bool LateTreeAfterCancellation,
-        bool CorrectFile);
+        bool CorrectFile,
+        bool KeysDisconnected);
 }
