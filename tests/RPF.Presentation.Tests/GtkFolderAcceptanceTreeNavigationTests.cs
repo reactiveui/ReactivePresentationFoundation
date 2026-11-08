@@ -8,7 +8,7 @@ namespace RPF.Presentation.Tests;
 
 /// <summary>Checks deferred acceptance while a tree navigation is outstanding.</summary>
 [NotInParallel]
-public sealed class GtkFolderAcceptanceTreeNavigationTests
+public sealed partial class GtkFolderAcceptanceTreeNavigationTests
 {
     /// <summary>The maximum number of validation polls.</summary>
     private const int MaximumPolls = 500;
@@ -18,9 +18,6 @@ public sealed class GtkFolderAcceptanceTreeNavigationTests
 
     /// <summary>The native cancel response.</summary>
     private const int Cancel = -6;
-
-    /// <summary>The delay beyond the bounded navigation wait.</summary>
-    private static readonly TimeSpan ExpiredNavigationDelay = TimeSpan.FromSeconds(11);
 
     /// <summary>A confirmed navigation retries the affirmative response against its new folder.</summary>
     /// <returns>The asynchronous assertions.</returns>
@@ -36,7 +33,7 @@ public sealed class GtkFolderAcceptanceTreeNavigationTests
             await Assert.That(session.CompleteResponse()).IsNull();
             entry.TreeCommitted = true;
             await Assert.That(await CompleteAsync(session)).IsEqualTo(1);
-            await Assert.That(session.AcceptedSelection).IsEquivalentTo([folder.FullName]);
+            await Assert.That(session.AcceptedSelection!.SequenceEqual([folder.FullName], StringComparer.Ordinal)).IsTrue();
         }
         finally
         {
@@ -73,7 +70,7 @@ public sealed class GtkFolderAcceptanceTreeNavigationTests
             entry.TreeCommitted = true;
             await Assert.That(await CompleteAsync(session)).IsEqualTo(1);
             await Assert.That(invoked).IsTrue();
-            await Assert.That(session.AcceptedSelection).IsEquivalentTo([replacement]);
+            await Assert.That(session.AcceptedSelection!.SequenceEqual([replacement], StringComparer.Ordinal)).IsTrue();
         }
         finally
         {
@@ -144,7 +141,7 @@ public sealed class GtkFolderAcceptanceTreeNavigationTests
         entry.OnTreeCancel = () => _ = session.FilterResponse(1);
         await Assert.That(session.FilterResponse(1)).IsFalse();
         await Assert.That(await CompleteAsync(session)).IsEqualTo(1);
-        await Assert.That(session.AcceptedSelection).IsEquivalentTo([oldFolder]);
+        await Assert.That(session.AcceptedSelection!.SequenceEqual([oldFolder], StringComparer.Ordinal)).IsTrue();
     }
 
     /// <summary>A later tree request or edit discards the earlier affirmative response.</summary>
@@ -213,7 +210,7 @@ public sealed class GtkFolderAcceptanceTreeNavigationTests
         await Assert.That(session.CompleteResponse()).IsNull();
         entry.TreeCommitted = true;
         await Assert.That(await CompleteAsync(session)).IsEqualTo(1);
-        await Assert.That(session.AcceptedSelection).IsEquivalentTo([path]);
+        await Assert.That(session.AcceptedSelection!.SequenceEqual([path], StringComparer.Ordinal)).IsTrue();
     }
 
     /// <summary>A tree request invalidates an ordinary worker captured before the click.</summary>
@@ -246,7 +243,7 @@ public sealed class GtkFolderAcceptanceTreeNavigationTests
         entry.Revision++;
         names.Add(path);
         await Assert.That(await CompleteAsync(session)).IsEqualTo(1);
-        await Assert.That(session.AcceptedSelection).IsEquivalentTo([path]);
+        await Assert.That(session.AcceptedSelection!.SequenceEqual([path], StringComparer.Ordinal)).IsTrue();
     }
 
     /// <summary>A stale old-folder selection and an empty selection are equivalent during replay.</summary>
@@ -272,7 +269,7 @@ public sealed class GtkFolderAcceptanceTreeNavigationTests
         names.Clear();
         entry.Revision++;
         await Assert.That(await CompleteAsync(session)).IsEqualTo(1);
-        await Assert.That(session.AcceptedSelection).IsEquivalentTo([path]);
+        await Assert.That(session.AcceptedSelection!.SequenceEqual([path], StringComparer.Ordinal)).IsTrue();
     }
 
     /// <summary>A stale selection cleared during replay capture does not lose the response.</summary>
@@ -316,7 +313,7 @@ public sealed class GtkFolderAcceptanceTreeNavigationTests
         await Assert.That(session.FilterResponse(1)).IsFalse();
         entry.TreeCommitted = true;
         await Assert.That(await CompleteAsync(session)).IsEqualTo(1);
-        await Assert.That(session.AcceptedSelection).IsEquivalentTo([path]);
+        await Assert.That(session.AcceptedSelection!.SequenceEqual([path], StringComparer.Ordinal)).IsTrue();
     }
 
     /// <summary>A navigation that never signals is retired, allowing a fresh submission.</summary>
@@ -326,9 +323,18 @@ public sealed class GtkFolderAcceptanceTreeNavigationTests
     {
         var path = Path.GetTempPath();
         var entry = new GtkFolderNameEntry { Folder = path, TreeNavigation = (path, 1, 0, 0) };
-        using var session = new GtkFolderAcceptanceSession(0, entry, () => [path], false);
+        var validation = new DeferredTreeValidation();
+        using var session = new GtkFolderAcceptanceSession(0, entry, () => [path], false, validation.GetTimestamp, validation.CreateProbe);
         await Assert.That(session.FilterResponse(1)).IsFalse();
-        await Task.Delay(ExpiredNavigationDelay);
+        validation.Advance(ExpiredNavigationDelay);
+        await Assert.That(session.CompleteResponse()).IsNull();
+        await Assert.That(entry.TreeNavigation).IsNotNull();
+        validation.Complete();
+        await Assert.That(session.CompleteResponse()).IsNull();
+        validation.Advance(UnexpiredNavigationDelay);
+        await Assert.That(session.CompleteResponse()).IsNull();
+        await Assert.That(entry.TreeNavigation).IsNotNull();
+        validation.Advance(TimeSpan.FromSeconds(1));
         await Assert.That(session.CompleteResponse()).IsNull();
         await Assert.That(entry.TreeNavigation).IsNull();
         await Assert.That(session.FilterResponse(1)).IsFalse();

@@ -11,7 +11,15 @@ namespace Microsoft.Win32;
 /// <param name="entry">The owner-thread folder entry.</param>
 /// <param name="getSelectedNames">Reads native selection on the owner thread.</param>
 /// <param name="dereferenceLinks">Whether to resolve selected directory links.</param>
-internal sealed class GtkFolderAcceptanceSession(nint dialog, GtkFolderNameEntry entry, Func<List<string>> getSelectedNames, bool dereferenceLinks) : IDisposable
+/// <param name="getTimestamp">Optional monotonic timestamp source.</param>
+/// <param name="createTreeProbe">Optional tree-target validation worker factory.</param>
+internal sealed class GtkFolderAcceptanceSession(
+    nint dialog,
+    GtkFolderNameEntry entry,
+    Func<List<string>> getSelectedNames,
+    bool dereferenceLinks,
+    Func<long>? getTimestamp = null,
+    Func<string, GtkFolderAcceptanceProbe>? createTreeProbe = null) : IDisposable
 {
     /// <summary>The standard GTK affirmative response.</summary>
     private const int Accept = -3;
@@ -24,6 +32,12 @@ internal sealed class GtkFolderAcceptanceSession(nint dialog, GtkFolderNameEntry
 
     /// <summary>Bounds a response waiting for a native navigation that may never report failure.</summary>
     private static readonly TimeSpan TreeNavigationTimeout = TimeSpan.FromSeconds(10);
+
+    /// <summary>Reads monotonic timestamps for the native-navigation wait.</summary>
+    private readonly Func<long> _getTimestamp = getTimestamp ?? Stopwatch.GetTimestamp;
+
+    /// <summary>Creates the independent filesystem validator for a tree target.</summary>
+    private readonly Func<string, GtkFolderAcceptanceProbe> _createTreeProbe = createTreeProbe ?? (static target => new([target], false));
 
     /// <summary>The current cancellable acceptance operation.</summary>
     private GtkFolderAcceptanceProbe? _pending;
@@ -172,7 +186,7 @@ internal sealed class GtkFolderAcceptanceSession(nint dialog, GtkFolderNameEntry
             return false;
         }
 
-        _treeWait = new(navigation);
+        _treeWait = new(navigation, _createTreeProbe(navigation.Target));
         return true;
     }
 
@@ -331,12 +345,6 @@ internal sealed class GtkFolderAcceptanceSession(nint dialog, GtkFolderNameEntry
             return null;
         }
 
-        if (Stopwatch.GetElapsedTime(wait.Started) >= TreeNavigationTimeout)
-        {
-            _ = RetireTreeWait(wait);
-            return null;
-        }
-
         if (!wait.Validated)
         {
             return CompleteTreeValidation(wait);
@@ -344,6 +352,11 @@ internal sealed class GtkFolderAcceptanceSession(nint dialog, GtkFolderNameEntry
 
         if (!entry.TreeNavigationCommitted())
         {
+            if (Stopwatch.GetElapsedTime(wait.Started, _getTimestamp()) >= TreeNavigationTimeout)
+            {
+                _ = RetireTreeWait(wait);
+            }
+
             return null;
         }
 
@@ -384,6 +397,7 @@ internal sealed class GtkFolderAcceptanceSession(nint dialog, GtkFolderNameEntry
             return FolderAccept;
         }
 
+        wait.Started = _getTimestamp();
         wait.Validated = true;
         return CompleteTreeNavigation(wait);
     }
@@ -409,12 +423,13 @@ internal sealed class GtkFolderAcceptanceSession(nint dialog, GtkFolderNameEntry
     {
         /// <summary>Initializes a new instance of the <see cref="TreeNavigationWait"/> class.</summary>
         /// <param name="navigation">The captured tree request.</param>
-        internal TreeNavigationWait((string Target, long Generation, long Edit, long Selection) navigation)
+        /// <param name="probe">The tree-target validator.</param>
+        internal TreeNavigationWait((string Target, long Generation, long Edit, long Selection) navigation, GtkFolderAcceptanceProbe probe)
         {
             Generation = navigation.Generation;
             Edit = navigation.Edit;
             Selection = navigation.Selection;
-            Probe = new([navigation.Target], false);
+            Probe = probe;
         }
 
         /// <summary>Gets the navigation generation.</summary>
@@ -426,8 +441,8 @@ internal sealed class GtkFolderAcceptanceSession(nint dialog, GtkFolderNameEntry
         /// <summary>Gets the captured selection revision.</summary>
         internal long Selection { get; }
 
-        /// <summary>Gets the monotonic request start.</summary>
-        internal long Started { get; } = Stopwatch.GetTimestamp();
+        /// <summary>Gets or sets the monotonic start after filesystem validation completes.</summary>
+        internal long Started { get; set; }
 
         /// <summary>Gets the target validator.</summary>
         internal GtkFolderAcceptanceProbe Probe { get; }

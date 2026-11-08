@@ -12,6 +12,8 @@ This focused TUnit fixture links the production Unix path, folder-selection, GTK
 
 The file-dialog hint worker and its 28 focused cases also run in this fixture. Windows and Linux managed runs and a strict Linux Native AOT run passed. These tests cover the worker rather than the complete native dialog; macOS execution remains unverified.
 
+The file shortcut worker's 10 focused cases passed on Windows and Linux managed runtimes and under Linux Native AOT. They cover file-specific path validation, captured working directories, deferred failures and cancellation; they do not establish Native AOT support for the complete chooser.
+
 After adding device/inode checks for the GTK hidden-policy pathname fallback, the Linux Native AOT executable passed 67 tests with four platform-specific skips. The fallback can still open a replacement special device before comparing identities.
 
 The focused fixture also exercises ordered Cocoa history commits, queued cancellation and worker failure delivery. Portable dispatcher tests cover owner closure during a blocked write. Two blocked history workers can delay later commits, same-client writes retain enqueue order, pending work is not capacity-bounded, and an in-flight write can still persist after closure; native Cocoa execution remains unverified.

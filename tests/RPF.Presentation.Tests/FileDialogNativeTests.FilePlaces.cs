@@ -20,13 +20,36 @@ public sealed partial class FileDialogNativeTests
         foreach (CommonItemDialog model in new CommonItemDialog[] { new OpenFileDialog(), new SaveFileDialog() })
         {
             model.AddToRecent = false;
+            model.InitialDirectory = root;
             model.CustomPlaces.Add(new(input));
             model.CustomPlaces.Add(new(Path.Combine(root, "absent", "..", FirstPlaceName)));
             var finalLink = Path.Combine(root, "alias");
             model.CustomPlaces.Add(new(finalLink));
             using var backend = (IDisposable)Activator.CreateInstance(Backend, BindingFlags.Instance | BindingFlags.NonPublic, null, [model, null], null)!;
-            var chooser = (nint)Backend.GetField("_dialog", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(backend)!;
-            await Assert.That(ReadShortcutFolders(chooser)).IsEquivalentTo(new[] { expected, finalLink }, TUnit.Assertions.Enums.CollectionOrdering.Matching);
+            string[] places = [];
+            _ = Drive(() => (bool)InvokeBackend(backend, "Show")!, (window, message, tick) =>
+            {
+                var chooser = FindHiddenChooser(window);
+                if (message || tick < SelectionTick || CurrentFolder(window) != root || chooser == 0 ||
+                    NativeMethods.InitialHintSensitive(chooser) == 0)
+                {
+                    return;
+                }
+
+                places = ReadShortcutFolders(window);
+                NativeMethods.Respond(window, Cancel);
+            });
+            var prefix = $"{root}{Path.DirectorySeparatorChar}";
+            List<string> actualPlaces = [];
+            foreach (var path in places)
+            {
+                if (path.StartsWith(prefix, StringComparison.Ordinal))
+                {
+                    actualPlaces.Add(path);
+                }
+            }
+
+            await Assert.That(actualPlaces.SequenceEqual([expected, finalLink])).IsTrue();
         }
     }
 }

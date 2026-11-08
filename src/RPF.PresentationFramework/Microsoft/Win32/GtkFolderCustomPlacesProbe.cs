@@ -7,7 +7,7 @@ using System.Security;
 
 namespace Microsoft.Win32;
 
-/// <summary>Prepares custom folder shortcuts without blocking the GTK owner thread.</summary>
+/// <summary>Prepares custom shortcuts without blocking the GTK owner thread.</summary>
 internal sealed class GtkFolderCustomPlacesProbe : IDisposable
 {
     /// <summary>Protects result publication and cancellation.</summary>
@@ -24,6 +24,12 @@ internal sealed class GtkFolderCustomPlacesProbe : IDisposable
 
     /// <summary>The owner-thread current directory used by relative custom places.</summary>
     private readonly string? _currentDirectory;
+
+    /// <summary>Whether complete file-dialog paths bypass the folder chooser's native-string prefix.</summary>
+    private readonly bool _fileDialog;
+
+    /// <summary>The captured directory failure, deferred until a file-dialog relative path needs it.</summary>
+    private readonly ExceptionDispatchInfo? _currentDirectoryError;
 
     /// <summary>The cancellable queued read.</summary>
     private readonly GtkFolderCustomPlacesExecutor.Ticket? _ticket;
@@ -47,26 +53,33 @@ internal sealed class GtkFolderCustomPlacesProbe : IDisposable
     /// <param name="useCapturedDirectory">Whether to use the supplied startup directory instead of capturing it now.</param>
     /// <param name="capturedDirectory">The earlier startup directory, or null if it was unavailable.</param>
     /// <param name="canContinue">An optional owner-thread check after collection callbacks.</param>
+    /// <param name="fileDialog">Selects complete file-dialog paths and carries an earlier process-directory capture failure.</param>
     internal GtkFolderCustomPlacesProbe(
         IList<FileDialogCustomPlace>? places,
         Func<Guid, string?, string?>? resolvePlace = null,
         Func<string, bool>? directoryExists = null,
         bool useCapturedDirectory = false,
         string? capturedDirectory = null,
-        Func<bool>? canContinue = null)
+        Func<bool>? canContinue = null,
+        FileDialogOptions? fileDialog = null)
     {
         _places = SnapshotPlaces(places, canContinue);
         _resolvePlace = resolvePlace ?? GtkKnownFolders.Resolve;
         _directoryExists = directoryExists;
+        _fileDialog = fileDialog is not null;
         if (canContinue?.Invoke() == false)
         {
             _closed = true;
             return;
         }
 
-        _currentDirectory = directoryExists is null && _places.Length != 0
-            ? GetStartingDirectory(useCapturedDirectory, capturedDirectory)
-            : null;
+        if (directoryExists is null && _places.Length != 0)
+        {
+            var currentDirectoryError = fileDialog?.CurrentDirectoryError;
+            _currentDirectory = useCapturedDirectory ? capturedDirectory : CaptureCurrentDirectory(out currentDirectoryError);
+            _currentDirectoryError = currentDirectoryError;
+        }
+
         if (_places.Length == 0)
         {
             _ready = true;
@@ -114,25 +127,21 @@ internal sealed class GtkFolderCustomPlacesProbe : IDisposable
     }
 
     /// <summary>Captures the owner-thread directory without failing absolute custom places.</summary>
+    /// <param name="error">The capture failure for later relative-path resolution.</param>
     /// <returns>The current directory, or null when it is unavailable.</returns>
-    private static string? CaptureCurrentDirectory()
+    private static string? CaptureCurrentDirectory(out ExceptionDispatchInfo? error)
     {
+        error = null;
         try
         {
             return Environment.CurrentDirectory;
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or SecurityException)
         {
+            error = ExceptionDispatchInfo.Capture(exception);
             return null;
         }
     }
-
-    /// <summary>Uses the earlier chooser directory when supplied.</summary>
-    /// <param name="useCapturedDirectory">Whether an earlier capture is authoritative.</param>
-    /// <param name="capturedDirectory">The captured directory, if available.</param>
-    /// <returns>The startup directory, or null when it is unavailable.</returns>
-    private static string? GetStartingDirectory(bool useCapturedDirectory, string? capturedDirectory) =>
-        useCapturedDirectory ? capturedDirectory : CaptureCurrentDirectory();
 
     /// <summary>Snapshots descriptors while respecting closure during collection callbacks.</summary>
     /// <param name="places">The collection to snapshot.</param>
@@ -194,7 +203,7 @@ internal sealed class GtkFolderCustomPlacesProbe : IDisposable
                     return;
                 }
 
-                path = path is null ? null : FolderDialogNameSyntax.InitialName(path);
+                path = path is null || _fileDialog ? path : FolderDialogNameSyntax.InitialName(path);
                 GtkFileSystemPath.Validate(path);
                 if (IsClosed())
                 {
@@ -264,6 +273,11 @@ internal sealed class GtkFolderCustomPlacesProbe : IDisposable
                 return UnixFileSystemPath.ResolveDirectoryHintCancellable(path, IsClosed);
             }
 
+            if (_fileDialog)
+            {
+                _currentDirectoryError?.Throw();
+            }
+
             return _currentDirectory is null ? null : UnixFileSystemPath.ResolveDirectoryHintCancellable(Path.Combine(_currentDirectory, path), IsClosed);
         }
         catch (Exception exception) when (exception is ArgumentException or NotSupportedException or PathTooLongException)
@@ -271,6 +285,10 @@ internal sealed class GtkFolderCustomPlacesProbe : IDisposable
             return null;
         }
     }
+
+    /// <summary>Selects file-dialog path semantics while retaining a deferred process-directory failure.</summary>
+    /// <param name="CurrentDirectoryError">The earlier process-directory capture failure, if any.</param>
+    internal sealed record FileDialogOptions(ExceptionDispatchInfo? CurrentDirectoryError = null);
 
     /// <summary>An immutable shortcut descriptor, without a reference to the dialog model.</summary>
     /// <param name="KnownFolder">The captured known-folder identifier.</param>
