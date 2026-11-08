@@ -21,6 +21,9 @@ public sealed class BitmapDecoderHttpContractTests
     /// <summary>The successful image request path.</summary>
     private const string ImagePath = "image";
 
+    /// <summary>The invalid image request path.</summary>
+    private const string InvalidPath = "invalid";
+
     /// <summary>The changed event marker.</summary>
     private const string ChangedEvent = "changed";
 
@@ -108,7 +111,7 @@ public sealed class BitmapDecoderHttpContractTests
 #if !WPF_ORACLE
         ImageServices.Decoder = new SkiaImageDecoder();
 #endif
-        var decoder = BitmapDecoder.Create(server.UriFor(invalid ? "invalid" : "missing"), BitmapCreateOptions.None, BitmapCacheOption.OnDemand);
+        var decoder = BitmapDecoder.Create(server.UriFor(invalid ? InvalidPath : "missing"), BitmapCreateOptions.None, BitmapCacheOption.OnDemand);
         var image = decoder.Frames[0];
         var events = new List<string>();
         Exception? failure = null;
@@ -169,6 +172,257 @@ public sealed class BitmapDecoderHttpContractTests
         await Assert.That(completed).IsFalse();
         await Assert.That(failure).IsTypeOf<WebException>();
         await Assert.That(server.RequestCount).IsEqualTo(0);
+    }
+
+    /// <summary>Checks delayed decoding of an invalid downloaded image without requesting a frame.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task DelayedInvalidImageReportsDownloadBeforeDecode()
+    {
+        await using var server = new ImageServer();
+#if !WPF_ORACLE
+        ImageServices.Decoder = new SkiaImageDecoder();
+#endif
+        var decoder = BitmapDecoder.Create(server.UriFor(InvalidPath), BitmapCreateOptions.DelayCreation, BitmapCacheOption.OnDemand);
+        bool completed = false;
+        Exception? failure = null;
+        var loop = new DispatcherFrame();
+        decoder.DownloadCompleted += (_, _) =>
+        {
+            completed = true;
+            loop.Continue = false;
+        };
+        decoder.DownloadFailed += (_, args) =>
+        {
+            failure = args.ErrorException;
+            loop.Continue = false;
+        };
+        server.Release();
+        Pump(loop);
+        bool downloading = decoder.IsDownloading;
+        await Assert.That(completed).IsTrue();
+        await Assert.That(failure).IsNull();
+        await Assert.That(downloading).IsFalse();
+        await Assert.That(() => decoder.Frames).Throws<NotSupportedException>();
+    }
+
+    /// <summary>Checks frames first requested after an HTTP download completes.</summary>
+    /// <param name="delay">Whether decoder creation is delayed.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task FramesFirstRequestedAfterDownloadAreFrozen(bool delay)
+    {
+        await using var server = new ImageServer();
+#if !WPF_ORACLE
+        ImageServices.Decoder = new SkiaImageDecoder();
+#endif
+        var options = delay ? BitmapCreateOptions.DelayCreation : BitmapCreateOptions.None;
+        var decoder = BitmapDecoder.Create(server.UriFor(ImagePath), options, BitmapCacheOption.OnDemand);
+        bool completed = false;
+        var loop = new DispatcherFrame();
+        decoder.DownloadCompleted += (_, _) =>
+        {
+            completed = true;
+            loop.Continue = false;
+        };
+        decoder.DownloadFailed += (_, _) => loop.Continue = false;
+        server.Release();
+        Pump(loop);
+        bool frozen = decoder.Frames[0].IsFrozen;
+        await Assert.That(completed).IsTrue();
+        await Assert.That(frozen).IsTrue();
+    }
+
+    /// <summary>Checks delayed errors when a placeholder frame was obtained during download.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task DelayedInvalidFrameCompletesBeforePixelAccess()
+    {
+        await using var server = new ImageServer();
+#if !WPF_ORACLE
+        ImageServices.Decoder = new SkiaImageDecoder();
+#endif
+        var decoder = BitmapDecoder.Create(server.UriFor(InvalidPath), BitmapCreateOptions.DelayCreation, BitmapCacheOption.OnDemand);
+        var frame = decoder.Frames[0];
+        bool frameCompleted = false;
+        bool decoderCompleted = false;
+        Exception? failure = null;
+        var loop = new DispatcherFrame();
+        frame.DownloadCompleted += (_, _) => frameCompleted = true;
+        decoder.DownloadCompleted += (_, _) =>
+        {
+            decoderCompleted = true;
+            loop.Continue = false;
+        };
+        decoder.DownloadFailed += (_, args) =>
+        {
+            failure = args.ErrorException;
+            loop.Continue = false;
+        };
+        server.Release();
+        Pump(loop);
+        await Assert.That(frameCompleted).IsTrue();
+        await Assert.That(decoderCompleted).IsTrue();
+        await Assert.That(failure).IsNull();
+        await Assert.That(frame.PixelWidth).IsEqualTo(1);
+        await Assert.That(() => decoder.Frames).Throws<NotSupportedException>();
+    }
+
+    /// <summary>Checks when a delayed downloaded frame receives its decoded pixels.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task DelayedFrameIsRealizedWhenDecoderFramesAreRequested()
+    {
+        const int ExpectedWidth = 2;
+        await using var server = new ImageServer();
+#if !WPF_ORACLE
+        ImageServices.Decoder = new SkiaImageDecoder();
+#endif
+        var decoder = BitmapDecoder.Create(server.UriFor(ImagePath), BitmapCreateOptions.DelayCreation, BitmapCacheOption.OnDemand);
+        var frame = decoder.Frames[0];
+        bool completed = false;
+        var loop = new DispatcherFrame();
+        decoder.DownloadCompleted += (_, _) =>
+        {
+            completed = true;
+            loop.Continue = false;
+        };
+        decoder.DownloadFailed += (_, _) => loop.Continue = false;
+        server.Release();
+        Pump(loop);
+        int widthBefore = frame.PixelWidth;
+        var completedFrame = decoder.Frames[0];
+        int widthAfter = frame.PixelWidth;
+        await Assert.That(completed).IsTrue();
+        await Assert.That(widthBefore).IsEqualTo(1);
+        await Assert.That(ReferenceEquals(frame, completedFrame)).IsTrue();
+        await Assert.That(widthAfter).IsEqualTo(ExpectedWidth);
+    }
+
+    /// <summary>Checks delayed realization when the pending frame has a clone.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task DelayedPendingCloneRealizesBothFrames()
+    {
+        const int ExpectedWidth = 2;
+        await using var server = new ImageServer();
+#if !WPF_ORACLE
+        ImageServices.Decoder = new SkiaImageDecoder();
+#endif
+        var decoder = BitmapDecoder.Create(server.UriFor(ImagePath), BitmapCreateOptions.DelayCreation, BitmapCacheOption.OnDemand);
+        var frame = decoder.Frames[0];
+        var clone = (BitmapFrame)frame.Clone();
+        bool cloneCompleted = false;
+        var loop = new DispatcherFrame();
+        clone.DownloadCompleted += (_, _) => cloneCompleted = true;
+        decoder.DownloadCompleted += (_, _) => loop.Continue = false;
+        decoder.DownloadFailed += (_, _) => loop.Continue = false;
+        server.Release();
+        Pump(loop);
+        int originalWidth = frame.PixelWidth;
+        int cloneWidth = clone.PixelWidth;
+        await Assert.That(cloneCompleted).IsTrue();
+        await Assert.That(originalWidth).IsEqualTo(ExpectedWidth);
+        await Assert.That(cloneWidth).IsEqualTo(ExpectedWidth);
+    }
+
+    /// <summary>Checks invalid delayed decoding triggered by a pending clone.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task DelayedInvalidPendingCloneRaisesDuringCompletion()
+    {
+        await using var server = new ImageServer();
+#if !WPF_ORACLE
+        ImageServices.Decoder = new SkiaImageDecoder();
+#endif
+        var decoder = BitmapDecoder.Create(server.UriFor(InvalidPath), BitmapCreateOptions.DelayCreation, BitmapCacheOption.OnDemand);
+        var clone = (BitmapFrame)decoder.Frames[0].Clone();
+        var loop = new DispatcherFrame();
+        clone.DownloadCompleted += (_, _) => loop.Continue = false;
+        decoder.DownloadCompleted += (_, _) => loop.Continue = false;
+        decoder.DownloadFailed += (_, _) => loop.Continue = false;
+        server.Release();
+        await Assert.That(() => Pump(loop)).Throws<NotSupportedException>();
+    }
+
+    /// <summary>Checks delayed frame realization after the placeholder is frozen.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task FrozenDelayedPlaceholderIsRealized()
+    {
+        const int ExpectedWidth = 2;
+        await using var server = new ImageServer();
+#if !WPF_ORACLE
+        ImageServices.Decoder = new SkiaImageDecoder();
+#endif
+        var decoder = BitmapDecoder.Create(server.UriFor(ImagePath), BitmapCreateOptions.DelayCreation, BitmapCacheOption.OnDemand);
+        var frame = decoder.Frames[0];
+        var loop = new DispatcherFrame();
+        decoder.DownloadCompleted += (_, _) => loop.Continue = false;
+        decoder.DownloadFailed += (_, _) => loop.Continue = false;
+        server.Release();
+        Pump(loop);
+        frame.Freeze();
+        var decoded = decoder.Frames[0];
+        int width = frame.PixelWidth;
+        await Assert.That(frame.IsFrozen).IsTrue();
+        await Assert.That(ReferenceEquals(frame, decoded)).IsTrue();
+        await Assert.That(width).IsEqualTo(ExpectedWidth);
+    }
+
+    /// <summary>Checks frozen HTTP frame pixel access from another thread before and after realization.</summary>
+    /// <param name="realize">Whether to realize the decoder first.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task FrozenDelayedPixelsRespectDecoderThreadAffinity(bool realize)
+    {
+        await using var server = new ImageServer();
+#if !WPF_ORACLE
+        ImageServices.Decoder = new SkiaImageDecoder();
+#endif
+        var decoder = BitmapDecoder.Create(server.UriFor(ImagePath), BitmapCreateOptions.DelayCreation, BitmapCacheOption.OnDemand);
+        var frame = decoder.Frames[0];
+        var loop = new DispatcherFrame();
+        decoder.DownloadCompleted += (_, _) => loop.Continue = false;
+        decoder.DownloadFailed += (_, _) => loop.Continue = false;
+        server.Release();
+        Pump(loop);
+        frame.Freeze();
+        if (realize)
+        {
+            _ = decoder.Frames;
+        }
+
+        var failure = await Task.Run(() => CapturePixelReadException(frame));
+        await Assert.That(failure).IsTypeOf<InvalidOperationException>();
+    }
+
+    /// <summary>Checks a delayed placeholder cloned inside its change notification.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task DelayedFrameClonedDuringCompletion()
+    {
+        await using var server = new ImageServer();
+#if !WPF_ORACLE
+        ImageServices.Decoder = new SkiaImageDecoder();
+#endif
+        var decoder = BitmapDecoder.Create(server.UriFor(ImagePath), BitmapCreateOptions.DelayCreation, BitmapCacheOption.OnDemand);
+        var frame = decoder.Frames[0];
+        BitmapFrame? clone = null;
+        var loop = new DispatcherFrame();
+        frame.Changed += (_, _) => clone = (BitmapFrame)frame.Clone();
+        decoder.DownloadCompleted += (_, _) => loop.Continue = false;
+        decoder.DownloadFailed += (_, _) => loop.Continue = false;
+        server.Release();
+        Pump(loop);
+        _ = decoder.Frames;
+        int width = clone!.PixelWidth;
+        await Assert.That(clone).IsNotNull();
+        await Assert.That(width).IsEqualTo(1);
     }
 
 #if !WPF_ORACLE
@@ -310,16 +564,20 @@ public sealed class BitmapDecoderHttpContractTests
     }
 
     /// <summary>Checks all downloaded GIF frames are available while the first frame retains identity.</summary>
+    /// <param name="delay">Whether decoder creation is delayed.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task DownloadedGifPreservesFirstFrameAndExposesAllFrames()
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task DownloadedGifPreservesFirstFrameAndExposesAllFrames(bool delay)
     {
         const int ExpectedFrameCount = 3;
         await using var server = new ImageServer();
 #if !WPF_ORACLE
         ImageServices.Decoder = new SkiaImageDecoder();
 #endif
-        var decoder = BitmapDecoder.Create(server.UriFor("gif"), BitmapCreateOptions.None, BitmapCacheOption.OnDemand);
+        var options = delay ? BitmapCreateOptions.DelayCreation : BitmapCreateOptions.None;
+        var decoder = BitmapDecoder.Create(server.UriFor("gif"), options, BitmapCacheOption.OnDemand);
         var initialFrames = decoder.Frames;
         var first = initialFrames[0];
         int initialCount = initialFrames.Count;
@@ -339,6 +597,23 @@ public sealed class BitmapDecoderHttpContractTests
         await Assert.That(completed).IsTrue();
         await Assert.That(finalCount).IsEqualTo(ExpectedFrameCount);
         await Assert.That(sameFrame).IsTrue();
+    }
+
+    /// <summary>Captures an exception from a pixel read on the current thread.</summary>
+    /// <param name="frame">The frame to read.</param>
+    /// <returns>The failure, or null when the read succeeded.</returns>
+    private static InvalidOperationException? CapturePixelReadException(BitmapFrame frame)
+    {
+        const int Stride = 8;
+        try
+        {
+            frame.CopyPixels(new byte[Stride], Stride, 0);
+            return null;
+        }
+        catch (InvalidOperationException exception)
+        {
+            return exception;
+        }
     }
 
     /// <summary>Pumps the owning dispatcher until the notification or timeout.</summary>

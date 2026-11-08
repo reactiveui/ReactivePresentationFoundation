@@ -52,6 +52,12 @@ public sealed class LateBoundBitmapDecoder : BitmapDecoder
     /// <summary>The completed real container decoder.</summary>
     private BitmapDecoder? _decoder;
 
+    /// <summary>The completed response awaiting delayed decoder creation.</summary>
+    private byte[]? _pendingBytes;
+
+    /// <summary>Whether a caller obtained the downloading placeholder.</summary>
+    private bool _frameRequested;
+
     /// <summary>Whether the dispatcher has published the terminal state.</summary>
     private bool _downloading = true;
 
@@ -84,6 +90,11 @@ public sealed class LateBoundBitmapDecoder : BitmapDecoder
         get
         {
             VerifyAccess();
+            if (!_downloading && !_failed)
+            {
+                EnsureDecoder();
+            }
+
             return _decoder!;
         }
     }
@@ -99,6 +110,12 @@ public sealed class LateBoundBitmapDecoder : BitmapDecoder
     {
         get
         {
+            if (IsDownloading)
+            {
+                _frameRequested = true;
+                return _frames;
+            }
+
             _ = ReadCompletedDecoder();
             return _frames;
         }
@@ -148,6 +165,11 @@ public sealed class LateBoundBitmapDecoder : BitmapDecoder
         {
             // WPF accesses its absent completed decoder after a failed asynchronous load.
             _decoder!.VerifyAccess();
+        }
+
+        if (!_downloading)
+        {
+            EnsureDecoder();
         }
 
         return _decoder;
@@ -268,15 +290,17 @@ public sealed class LateBoundBitmapDecoder : BitmapDecoder
     /// <param name="error">The transport failure, if any.</param>
     private void Publish(byte[]? bytes, Exception? error)
     {
+        if (ShouldDelay(error))
+        {
+            PublishDelayed(bytes!);
+            return;
+        }
+
         if (error is null)
         {
             try
             {
-                var decoder = CreateSnapshot(bytes!, _host, _options, _cacheOption, SourceUri, false);
-                decoder.RetainDownloadingFrame(_firstFrame);
-                _decoder = decoder;
-                _frames = decoder.Frames;
-                CompleteClones(decoder);
+                _decoder = CreateCompletedDecoder(bytes!, _options);
             }
             catch (Exception exception) when (exception is ArgumentException or InvalidOperationException or InvalidDataException or NotSupportedException or FormatException)
             {
@@ -295,10 +319,76 @@ public sealed class LateBoundBitmapDecoder : BitmapDecoder
             return;
         }
 
-        _firstFrame.RaiseDownloadedChanged();
-        _firstFrame.RaiseDownloadCompleted();
+        if (_frameRequested)
+        {
+            _firstFrame.RaiseDownloadedChanged();
+            _firstFrame.RaiseDownloadCompleted();
+        }
+
         NotifyClones(null);
         RaiseDownloadCompleted();
+    }
+
+    /// <summary>Checks whether a successful response should defer decoder creation.</summary>
+    /// <param name="error">The transport failure, if any.</param>
+    /// <returns>Whether decoder creation should be delayed.</returns>
+    private bool ShouldDelay(Exception? error) => error is null && (_options & BitmapCreateOptions.DelayCreation) != 0;
+
+    /// <summary>Publishes download completion while retaining bytes for lazy decoding.</summary>
+    /// <param name="bytes">The downloaded response.</param>
+    private void PublishDelayed(byte[] bytes)
+    {
+        _pendingBytes = bytes;
+        _downloading = false;
+        if (_frameRequested)
+        {
+            _firstFrame.RaiseDownloadedChanged();
+            _firstFrame.RaiseDownloadCompleted();
+        }
+
+        if (_clones.Exists(static reference => reference.TryGetTarget(out _)))
+        {
+            EnsureDecoder();
+        }
+
+        NotifyClones(null);
+        RaiseDownloadCompleted();
+    }
+
+    /// <summary>Creates a delayed decoder only when the completed container is requested.</summary>
+    private void EnsureDecoder()
+    {
+        if (_decoder is not null || _pendingBytes is null)
+        {
+            return;
+        }
+
+        try
+        {
+            _decoder = CreateCompletedDecoder(_pendingBytes, _options & ~BitmapCreateOptions.DelayCreation);
+            _pendingBytes = null;
+        }
+        catch (Exception exception) when (exception is ArgumentException or InvalidOperationException or InvalidDataException or FormatException)
+        {
+            throw new NotSupportedException("The downloaded image format is not supported.", exception);
+        }
+    }
+
+    /// <summary>Creates the real decoder and transfers an exposed placeholder and its clones.</summary>
+    /// <param name="bytes">The encoded response.</param>
+    /// <param name="options">The options for the completed decoder.</param>
+    /// <returns>The completed decoder.</returns>
+    private BitmapDecoder CreateCompletedDecoder(byte[] bytes, BitmapCreateOptions options)
+    {
+        var decoder = CreateSnapshot(bytes, _host, options, _cacheOption, SourceUri, false);
+        if (_frameRequested)
+        {
+            decoder.RetainDownloadingFrame(_firstFrame);
+        }
+
+        _frames = decoder.Frames;
+        CompleteClones(decoder);
+        return decoder;
     }
 
     /// <summary>Updates clone pixels before publishing terminal download notifications.</summary>

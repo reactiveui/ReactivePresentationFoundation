@@ -238,6 +238,18 @@ public abstract partial class BitmapDecoder : DispatcherObject
         throw new InvalidOperationException("The original bitmap source is not writable.");
     }
 
+    /// <summary>Preserves the dispatcher check used by WPF when reading pixels from a network source.</summary>
+    internal void VerifyNetworkPixelAccess()
+    {
+        var uri = _sourceUri ?? _container?.SourceUri;
+        if (uri is null || !IsHttpUri(uri))
+        {
+            return;
+        }
+
+        VerifyAccess();
+    }
+
     /// <summary>Seals a built-in decoder after initialization.</summary>
     internal abstract void SealObject();
 
