@@ -48,12 +48,36 @@ public sealed partial class FormatConvertedBitmap
             throw new NotSupportedException("Pixel format not supported.");
         }
 
-        BitmapPalette outputPalette = indexedIdentity ? source.Palette : GetOutputPalette(format, palette);
         int width = source.PixelWidth;
         int height = source.PixelHeight;
+        BitmapPalette outputPalette = ResolveOutputPalette(source, format, palette, alphaThreshold, indexedIdentity);
         byte[] pixels = GetDestinationPixels(source, format, outputPalette, width, height, alphaThreshold, out ditherSource);
         int stride = RowBytes(width, format);
         return BitmapSource.Create(width, height, source.DpiX, source.DpiY, format, outputPalette, pixels, stride);
+    }
+
+    /// <summary>Resolves an explicit palette or generates an exact-color palette.</summary>
+    /// <param name="source">The source bitmap.</param>
+    /// <param name="format">The destination format.</param>
+    /// <param name="palette">The requested palette.</param>
+    /// <param name="alphaThreshold">The alpha threshold percentage.</param>
+    /// <param name="indexedIdentity">Whether the indexed format is unchanged.</param>
+    /// <returns>The output palette.</returns>
+    private static BitmapPalette ResolveOutputPalette(BitmapSource source, PixelFormat format, BitmapPalette palette, double alphaThreshold, bool indexedIdentity)
+    {
+        if (!indexedIdentity && IsIndexedFormat(format) && palette is null)
+        {
+            var available = (RPF.Presentation.IBgraBitmapPixels)source;
+            if (!available.HasBgra32Pixels || !IsSupportedFormat(source.Format))
+            {
+                throw new NotSupportedException("Automatic palette generation requires a supported raw source format.");
+            }
+
+            byte[] pixels = ColorConvertedBitmap.GetStraightPixels(source, source.PixelWidth, source.PixelHeight);
+            return CreateAutomaticPalette(pixels, source.Format, format, alphaThreshold);
+        }
+
+        return indexedIdentity ? source.Palette : GetOutputPalette(format, palette);
     }
 
     /// <summary>Checks which destination formats can be represented by this converter.</summary>
@@ -97,6 +121,47 @@ public sealed partial class FormatConvertedBitmap
         for (int i = 0; i < count; i++)
         {
             colors[i] = palette.Colors[i];
+        }
+
+        return new(colors);
+    }
+
+    /// <summary>Builds the exact-color palette when all source colors fit.</summary>
+    /// <param name="pixels">Straight-alpha BGRA source pixels.</param>
+    /// <param name="sourceFormat">The source pixel format.</param>
+    /// <param name="format">The indexed destination format.</param>
+    /// <param name="alphaThreshold">The alpha threshold percentage.</param>
+    /// <returns>The generated palette.</returns>
+    private static BitmapPalette CreateAutomaticPalette(byte[] pixels, PixelFormat sourceFormat, PixelFormat format, double alphaThreshold)
+    {
+        const int Channels = 4;
+        const int RedOffset = 2;
+        const int RedShift = 16;
+        const int GreenShift = 8;
+        bool reserveTransparency = alphaThreshold > 0 &&
+            (IsIndexedFormat(sourceFormat) || sourceFormat == PixelFormats.Bgra32 || sourceFormat == PixelFormats.Pbgra32);
+        int capacity = (1 << format.BitsPerPixel) - (reserveTransparency ? 1 : 0);
+        var seen = new HashSet<int>();
+        var colors = new List<Color>();
+        for (int offset = 0; offset < pixels.Length; offset += Channels)
+        {
+            int rgb = (pixels[offset + RedOffset] << RedShift) | (pixels[offset + 1] << GreenShift) | pixels[offset];
+            if (!seen.Add(rgb))
+            {
+                continue;
+            }
+
+            if (colors.Count == capacity)
+            {
+                throw new NotSupportedException("Automatic palette quantization for images with more colors than the destination capacity is not yet supported.");
+            }
+
+            colors.Add(Color.FromRgb(pixels[offset + RedOffset], pixels[offset + 1], pixels[offset]));
+        }
+
+        if (reserveTransparency)
+        {
+            colors.Add(Color.FromArgb(0, 0, 0, 0));
         }
 
         return new(colors);
