@@ -252,6 +252,13 @@ public static partial class RuntimeTypeRegistry
         _ = PublicMethodLookupTypes.TryAdd(type, new(type));
     }
 
+    /// <summary>Preserves an exact input type for its current type-description provider's reflection-type lookup.</summary>
+    /// <param name="type">The owner or property type passed to the provider.</param>
+    /// <remarks>The provider is queried on every lookup; register types supplied dynamically by the application.</remarks>
+    public static void RegisterReflectionTypeInput(
+        [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicParameterlessConstructor | DynamicallyAccessedMemberTypes.PublicFields)] Type type)
+        => ReflectionTypeInputRegistry.Register(type);
+
     /// <summary>Registers an uncached property reader for an exact custom type object.</summary>
     /// <param name="type">The exact custom type returned by an item provider.</param>
     /// <param name="getProperties">Reads the properties that the custom type would return at that moment.</param>
@@ -332,6 +339,13 @@ public static partial class RuntimeTypeRegistry
             ? GetPublicPropertyWithReflection(type, name, propertyType)
             : GetExactPropertyLookupType(type).Type.GetProperty(name, propertyType);
 
+    /// <summary>Resolves the current provider's reflection type using the configured discovery path.</summary>
+    /// <param name="type">The original provider input.</param>
+    /// <returns>The type returned by the current provider.</returns>
+    internal static Type GetProviderReflectionType(Type type) => ReflectionFallbackEnabled
+        ? GetProviderReflectionTypeWithReflection(type)
+        : TypeDescriptor.GetReflectionType(ReflectionTypeInputRegistry.Get(type));
+
     /// <summary>Gets declared public static methods in the order supplied by the exact reflection type.</summary>
     /// <param name="type">The exact reflection type.</param>
     /// <returns>The methods supplied by the type.</returns>
@@ -384,6 +398,12 @@ public static partial class RuntimeTypeRegistry
         registration?.EnsureProviderRegistered();
         return registration is not null;
     }
+
+    /// <summary>Uses ordinary TypeDescriptor discovery for the reflection type.</summary>
+    /// <param name="type">The provider input.</param>
+    /// <returns>The type returned by the current provider.</returns>
+    [RequiresUnreferencedCode("Reflection-type discovery requires the input type's preserved public fields and constructor.")]
+    private static Type GetProviderReflectionTypeWithReflection(Type type) => TypeDescriptor.GetReflectionType(type);
 
     /// <summary>Performs legacy CLR property discovery when reflection fallback is enabled.</summary>
     /// <param name="type">The runtime type.</param>

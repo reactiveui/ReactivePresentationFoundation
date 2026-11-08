@@ -137,6 +137,8 @@ public sealed class RegisteredLazyDescriptorTests
         RuntimeTypeRegistry.RegisterInitializer(typeof(ForeignTarget));
         RuntimeTypeRegistry.RegisterInitializer(typeof(DependencyObject));
         RuntimeTypeRegistry.RegisterInitializer(typeof(System.Windows.Threading.DispatcherObject));
+        RuntimeTypeRegistry.RegisterReflectionTypeInput(typeof(ForeignOwner));
+        RuntimeTypeRegistry.RegisterReflectionTypeInput(typeof(HiddenForeignOwner));
         _ = ForeignOwner.ValueProperty;
         _ = HiddenForeignOwner.ValueProperty;
 

@@ -68,6 +68,13 @@ returned. `RegisterNoSpecialMethods` records a known absence without preserving 
 precedence. The method registration preserves public and nonpublic methods, which may retain additional code. Ordinary
 reflection-enabled lookup continues to use the current provider directly.
 
+Attached accessor discovery uses `RegisterReflectionTypeInput` for the exact dependency-property owner and, when
+resolving a setter, its value type. The current provider is queried on every lookup; projected owner types still need
+public-method registration. Converter registration includes the input, and the generator handles discoverable owner
+types and directly named property types. Applications must register types supplied indirectly or at runtime and must
+not assume generated module initializers run before their own initializers. Converter registration records the input
+before invoking the provider, so a reentrant provider can resolve it even if registration later fails and is retried.
+
 Serializer attribute discovery and construction have a separate, opt-in registered-only mode. Set the runtime
 feature switch `RPF.ValueSerializerReflectionFallbackEnabled` to `false` (and mark it `Trim="true"` in
 `RuntimeHostConfigurationOption` for Native AOT). Before a lookup, register the exact value type with

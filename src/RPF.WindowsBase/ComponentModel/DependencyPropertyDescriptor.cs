@@ -528,9 +528,9 @@ public sealed class DependencyPropertyDescriptor : PropertyDescriptor
     private static MethodInfo GetAttachedAccessor(DependencyProperty property, bool setter)
     {
         const int SetterParameterCount = 2;
-        var type = TypeDescriptor.GetReflectionType(property.OwnerType);
+        var type = RPF.RuntimeTypeRegistry.GetProviderReflectionType(property.OwnerType);
         var targetType = GetDependencyObjectReflectionType();
-        var valueType = setter ? TypeDescriptor.GetReflectionType(property.PropertyType) : null;
+        var valueType = setter ? RPF.RuntimeTypeRegistry.GetProviderReflectionType(property.PropertyType) : null;
         foreach (var method in RPF.RuntimeTypeRegistry.GetDeclaredPublicStaticMethods(type))
         {
             var parameters = method.GetParameters();
