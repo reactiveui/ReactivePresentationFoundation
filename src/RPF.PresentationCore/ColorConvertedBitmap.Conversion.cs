@@ -8,6 +8,36 @@ namespace System.Windows.Media.Imaging;
 /// <summary>Creates the color-converted bitmap snapshot.</summary>
 public sealed partial class ColorConvertedBitmap
 {
+    /// <summary>Gets unassociated source channels without applying an embedded profile.</summary>
+    /// <param name="source">The source bitmap.</param>
+    /// <param name="width">The source width.</param>
+    /// <param name="height">The source height.</param>
+    /// <returns>Owned straight-alpha BGRA bytes.</returns>
+    internal static byte[] GetStraightPixels(BitmapSource source, int width, int height)
+    {
+        const int Channels = 4;
+        var pixelSource = (RPF.Presentation.IBgraBitmapPixels)source;
+        if (pixelSource.HasBgra32Pixels)
+        {
+            var pixels = new byte[checked(width * height * Channels)];
+            pixelSource.CopyBgra32Pixels(pixels);
+            return pixels;
+        }
+
+        if (ImageServices.Decoder is not IUnmanagedColorImageDecoder decoder)
+        {
+            throw new NotSupportedException("The image decoder cannot provide pixels without applying an embedded color profile.");
+        }
+
+        var decoded = decoder.DecodeBgra32(source.GetEncodedBytes(), out int decodedWidth, out int decodedHeight);
+        if (decodedWidth != width || decodedHeight != height || decoded.Length != checked(width * height * Channels))
+        {
+            throw new FormatException("The decoded bitmap dimensions do not match the source.");
+        }
+
+        return decoded;
+    }
+
     /// <summary>Converts the supported source and destination bitmap representations.</summary>
     /// <param name="source">The source bitmap.</param>
     /// <param name="sourceContext">The source profile.</param>
@@ -32,36 +62,6 @@ public sealed partial class ColorConvertedBitmap
         }
 
         return BitmapSource.Create(width, height, source.DpiX, source.DpiY, format, null, converted, checked(width * Channels));
-    }
-
-    /// <summary>Gets unassociated source channels without applying an embedded profile.</summary>
-    /// <param name="source">The source bitmap.</param>
-    /// <param name="width">The source width.</param>
-    /// <param name="height">The source height.</param>
-    /// <returns>Owned straight-alpha BGRA bytes.</returns>
-    private static byte[] GetStraightPixels(BitmapSource source, int width, int height)
-    {
-        const int Channels = 4;
-        var pixelSource = (RPF.Presentation.IBgraBitmapPixels)source;
-        if (pixelSource.HasBgra32Pixels)
-        {
-            var pixels = new byte[checked(width * height * Channels)];
-            pixelSource.CopyBgra32Pixels(pixels);
-            return pixels;
-        }
-
-        if (ImageServices.Decoder is not IUnmanagedColorImageDecoder decoder)
-        {
-            throw new NotSupportedException("The image decoder cannot provide pixels without applying an embedded color profile.");
-        }
-
-        var decoded = decoder.DecodeBgra32(source.GetEncodedBytes(), out int decodedWidth, out int decodedHeight);
-        if (decodedWidth != width || decodedHeight != height || decoded.Length != checked(width * height * Channels))
-        {
-            throw new FormatException("The decoded bitmap dimensions do not match the source.");
-        }
-
-        return decoded;
     }
 
     /// <summary>Associates the output color channels with alpha.</summary>

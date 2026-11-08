@@ -3,6 +3,7 @@
   <ItemGroup>
     <None Include="../../validation/IccMatrixProfile/Genuine/*.icc" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <Compile Include="../../validation/BitmapSourcePixelOracle/BmpNativePixelsContractTests.cs" Link="BmpNativePixelsContractTests.cs" />
+    <Compile Include="../../validation/BitmapSourcePixelOracle/ColorConvertedBitmapExtensionContractTests.cs" Link="ColorConvertedBitmapExtensionContractTests.cs" />
     <Compile Include="../../samples/LayoutControlLab/LayoutProbeControl.cs;../../samples/LayoutControlLab/TemplateProbeControl.cs;../../samples/LayoutControlLab/LayoutSceneGeometry.cs" Link="LayoutControlLab/%(Filename)%(Extension)" />
     <Compile Include="../../samples/LayoutControlLab/IContentLayoutProbe.cs;../../samples/LayoutControlLab/ContentLayoutProbe.cs;../../samples/LayoutControlLab/UserLayoutProbe.cs" Link="LayoutControlLab/%(Filename)%(Extension)" />
     <Compile Include="../../samples/LayoutControlLab/ItemsLayoutProbe.cs" Link="LayoutControlLab/%(Filename)%(Extension)" />

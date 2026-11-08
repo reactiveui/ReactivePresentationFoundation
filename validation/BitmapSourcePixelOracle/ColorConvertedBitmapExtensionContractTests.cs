@@ -1,0 +1,197 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+using System.IO;
+using System.Windows;
+using System.Windows.Markup;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+
+namespace RPF.Wpf.Skia.Tests;
+
+/// <summary>Compares the color-converted bitmap markup extension with WPF.</summary>
+[NotInParallel]
+#if WPF_ORACLE
+[TUnit.Core.Executors.STAThreadExecutor]
+#endif
+public sealed class ColorConvertedBitmapExtensionContractTests
+{
+    /// <summary>An uncompressed two-pixel red bitmap.</summary>
+    private const string Bmp = "Qk0+AAAAAAAAADYAAAAoAAAAAgAAAAEAAAABABgAAAAAAAgAAADEDgAAxA4AAAAAAAAAAAAAAAD/AAD/AAA=";
+
+    /// <summary>Checks the constructor grammar and missing markup services.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ConstructorAndContextValidation()
+    {
+        const int NonString = 42;
+        await Assert.That(static () => new ColorConvertedBitmapExtension(null!)).Throws<ArgumentNullException>();
+        await Assert.That(static () => new ColorConvertedBitmapExtension(NonString)).Throws<InvalidCastException>();
+        await Assert.That(static () => new ColorConvertedBitmapExtension("a b c d")).Throws<InvalidOperationException>();
+        await Assert.That(static () => new ColorConvertedBitmapExtension().ProvideValue(null!)).Throws<InvalidOperationException>();
+        await Assert.That(static () => new ColorConvertedBitmapExtension("a").ProvideValue(null!)).Throws<InvalidOperationException>();
+        await Assert.That(static () => new ColorConvertedBitmapExtension("a\tb").ProvideValue(null!)).Throws<InvalidOperationException>();
+        var valid = new ColorConvertedBitmapExtension("a b");
+        await Assert.That(() => valid.ProvideValue(null!)).Throws<NullReferenceException>();
+        await Assert.That(() => valid.ProvideValue(new UriServices(null, false))).Throws<InvalidOperationException>();
+        await Assert.That(() => valid.ProvideValue(new UriServices(null, true))).Throws<ArgumentNullException>();
+        await Assert.That(() => valid.ProvideValue(new UriServices(new Uri("relative", UriKind.Relative), true))).Throws<ArgumentOutOfRangeException>();
+    }
+
+    /// <summary>Resolves relative image and profile URIs and returns Bgra32 pixels.</summary>
+    /// <param name="explicitDestination">Whether to supply the destination profile.</param>
+    /// <param name="absolute">Whether to supply absolute file URIs.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(false, false)]
+    [Arguments(true, false)]
+    [Arguments(true, true)]
+    public async Task RelativeFilesProduceColorConvertedBitmap(bool explicitDestination, bool absolute)
+    {
+        const int Width = 2;
+        const int Stride = 8;
+        const string ImageName = "image.bmp";
+        const string SourceName = "sRGB-v2-nano.icc";
+        const string DestinationName = "AdobeCompat-v2.icc";
+        string directory = Path.Combine(Path.GetTempPath(), $"rpf-color-extension-{Guid.NewGuid():N}");
+        _ = Directory.CreateDirectory(directory);
+        string imagePath = Path.Combine(directory, ImageName);
+        string sourcePath = Path.Combine(directory, SourceName);
+        string destinationPath = Path.Combine(directory, DestinationName);
+        try
+        {
+            await File.WriteAllBytesAsync(imagePath, Convert.FromBase64String(Bmp));
+            await File.WriteAllBytesAsync(sourcePath, await File.ReadAllBytesAsync(Path.Combine(AppContext.BaseDirectory, SourceName)));
+            await File.WriteAllBytesAsync(destinationPath, await File.ReadAllBytesAsync(Path.Combine(AppContext.BaseDirectory, DestinationName)));
+#if !WPF_ORACLE
+            ImageServices.Decoder = new SkiaImageDecoder();
+#endif
+            string imageToken = absolute ? new Uri(imagePath).AbsoluteUri : ImageName;
+            string sourceToken = absolute ? new Uri(sourcePath).AbsoluteUri : SourceName;
+            string destinationToken = absolute ? new Uri(destinationPath).AbsoluteUri : DestinationName;
+            string markup = explicitDestination ? $"  {imageToken}   {sourceToken}  {destinationToken} " : $"  {imageToken}   {sourceToken} ";
+            var extension = new ColorConvertedBitmapExtension(markup);
+            var service = new UriServices(new Uri(directory + Path.DirectorySeparatorChar), true);
+            object value = extension.ProvideValue(service);
+            await Assert.That(service.ReadCount).IsEqualTo(1);
+            await Assert.That(value is ColorConvertedBitmap).IsTrue();
+            var bitmap = (ColorConvertedBitmap)value;
+            await Assert.That(bitmap.Format).IsEqualTo(PixelFormats.Bgra32);
+            await Assert.That(bitmap.PixelWidth).IsEqualTo(Width);
+            await Assert.That(bitmap.Source.Format).IsEqualTo(PixelFormats.Bgra32);
+            await Assert.That(bitmap.SourceColorContext.ProfileUri).IsEqualTo(new(sourcePath));
+            byte[] sourcePixels = new byte[Stride];
+            bitmap.Source.CopyPixels(sourcePixels, Stride, 0);
+            byte[] expected = [0, 0, 255, 255, 0, 0, 255, 255];
+            await Assert.That(sourcePixels.SequenceEqual(expected)).IsTrue();
+            if (explicitDestination)
+            {
+                await CheckConvertedPixels(bitmap);
+            }
+#if WPF_ORACLE
+            await Assert.That(bitmap.Source is FormatConvertedBitmap).IsTrue();
+#endif
+            if (explicitDestination && !absolute)
+            {
+                await CheckXaml(service.BaseUri);
+            }
+        }
+        finally
+        {
+            Cleanup(directory, imagePath, sourcePath, destinationPath);
+        }
+    }
+
+    /// <summary>Checks the converted red channel against the WPF reference.</summary>
+    /// <param name="bitmap">The converted bitmap.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    private static async Task CheckConvertedPixels(ColorConvertedBitmap bitmap)
+    {
+        const int Stride = 8;
+        const int RedOffset = 2;
+        const int WpfRed = 219;
+#if !WPF_ORACLE
+        const int PortableTolerance = 3;
+#endif
+        byte[] converted = new byte[Stride];
+        bitmap.CopyPixels(converted, Stride, 0);
+#if WPF_ORACLE
+        const int Tolerance = 0;
+        await Assert.That(Math.Abs(converted[RedOffset] - WpfRed)).IsLessThanOrEqualTo(Tolerance);
+#else
+        int tolerance = OperatingSystem.IsWindows() ? 0 : PortableTolerance;
+        await Assert.That(Math.Abs(converted[RedOffset] - WpfRed)).IsLessThanOrEqualTo(tolerance);
+#endif
+        await Assert.That(converted[0]).IsEqualTo((byte)0);
+    }
+
+    /// <summary>Loads the extension through the WPF XAML reader.</summary>
+    /// <param name="baseUri">The fixture directory.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    private static async Task CheckXaml(Uri baseUri)
+    {
+        const string Xaml = "<Image xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' " +
+            "Source='{ColorConvertedBitmap image.bmp sRGB-v2-nano.icc AdobeCompat-v2.icc}' />";
+        var context = new ParserContext { BaseUri = baseUri };
+        var image = (System.Windows.Controls.Image)XamlReader.Parse(Xaml, context);
+        await Assert.That(image.Source is ColorConvertedBitmap).IsTrue();
+    }
+
+    /// <summary>Removes the fixture unless the WPF decoder still holds it open.</summary>
+    /// <param name="directory">The temporary directory.</param>
+    /// <param name="imagePath">The image file.</param>
+    /// <param name="sourcePath">The source profile.</param>
+    /// <param name="destinationPath">The destination profile.</param>
+    private static void Cleanup(string directory, string imagePath, string sourcePath, string destinationPath)
+    {
+#if WPF_ORACLE
+        try
+        {
+            DeleteFixture(directory, imagePath, sourcePath, destinationPath);
+        }
+        catch (IOException)
+        {
+            // WPF's no-cache decoder may retain the temporary image until finalization.
+        }
+#else
+        DeleteFixture(directory, imagePath, sourcePath, destinationPath);
+#endif
+    }
+
+    /// <summary>Deletes the temporary fixture files and their directory.</summary>
+    /// <param name="directory">The temporary directory.</param>
+    /// <param name="imagePath">The image file.</param>
+    /// <param name="sourcePath">The source profile.</param>
+    /// <param name="destinationPath">The destination profile.</param>
+    private static void DeleteFixture(string directory, string imagePath, string sourcePath, string destinationPath)
+    {
+        File.Delete(imagePath);
+        File.Delete(sourcePath);
+        File.Delete(destinationPath);
+        Directory.Delete(directory);
+    }
+
+    /// <summary>Supplies the requested markup URI service.</summary>
+    /// <param name="baseUri">The base URI.</param>
+    /// <param name="provideContext">Whether to expose the service.</param>
+    private sealed class UriServices(Uri? baseUri, bool provideContext) : IServiceProvider, IUriContext
+    {
+        /// <summary>Gets the number of times the base URI was read.</summary>
+        public int ReadCount { get; private set; }
+
+        /// <inheritdoc/>
+        public Uri BaseUri
+        {
+            get
+            {
+                ReadCount++;
+                return field;
+            }
+
+            set => field = value;
+        } = baseUri!;
+
+        /// <inheritdoc/>
+        public object? GetService(Type serviceType) => provideContext && serviceType == typeof(IUriContext) ? this : null;
+    }
+}
