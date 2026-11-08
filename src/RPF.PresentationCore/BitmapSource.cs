@@ -15,6 +15,12 @@ public partial class BitmapSource : ImageSource, RPF.Presentation.IBgraBitmapPix
     /// <summary>The optional tightly packed, straight-alpha BGRA snapshot.</summary>
     private byte[]? _bgraPixels;
 
+    /// <summary>The native pixels when their storage differs from BGRA32.</summary>
+    private byte[]? _nativePixels;
+
+    /// <summary>The native storage format associated with <see cref="_nativePixels"/>.</summary>
+    private PixelFormat _nativeFormat;
+
     /// <summary>Prevents replacing a snapshot after initialization.</summary>
     private bool _hasData;
 
@@ -256,6 +262,8 @@ public partial class BitmapSource : ImageSource, RPF.Presentation.IBgraBitmapPix
         source.ReadPreamble();
         _encodedBytes = (byte[])source._encodedBytes.Clone();
         _bgraPixels = source._bgraPixels is null ? null : (byte[])source._bgraPixels.Clone();
+        _nativePixels = source._nativePixels is null ? null : (byte[])source._nativePixels.Clone();
+        _nativeFormat = source._nativeFormat;
         _pixelWidth = source._pixelWidth;
         _pixelHeight = source._pixelHeight;
         _dpiX = source._dpiX;

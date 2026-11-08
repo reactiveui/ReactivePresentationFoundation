@@ -15,7 +15,12 @@ public partial class BitmapSource
         get
         {
             VerifySnapshotInitialized();
-            return _bgraPixels is not null ? PixelFormats.Bgra32 : throw new NotSupportedException("The encoded image's native pixel format is not available.");
+            if (_bgraPixels is null)
+            {
+                throw new NotSupportedException("The encoded image's native pixel format is not available.");
+            }
+
+            return _nativePixels is null ? PixelFormats.Bgra32 : _nativeFormat;
         }
     }
 
@@ -46,14 +51,14 @@ public partial class BitmapSource
         int elementSize = PixelArrayElementSize(pixels);
         int size = checked(elementSize * pixels.Length);
         ValidateCreate(pixelWidth, pixelHeight, pixelFormat, palette, size, stride);
-        int rowBytes = checked(pixelWidth * BgraBytesPerPixel);
+        int rowBytes = checked(pixelWidth * RawBytesPerPixel(pixelFormat));
         byte[] data = new byte[checked(rowBytes * pixelHeight)];
         for (int row = 0; row < pixelHeight; row++)
         {
             Buffer.BlockCopy(pixels, row * stride, data, row * rowBytes, rowBytes);
         }
 
-        return CreateRawSnapshot(data, pixelWidth, pixelHeight, dpiX, dpiY);
+        return CreateRawSnapshot(data, pixelWidth, pixelHeight, dpiX, dpiY, pixelFormat);
     }
 
     /// <summary>Creates a cached bitmap from an unmanaged pixel buffer.</summary>
@@ -76,14 +81,14 @@ public partial class BitmapSource
             throw new ArgumentException("The pixel buffer cannot be null.");
         }
 
-        int rowBytes = checked(pixelWidth * BgraBytesPerPixel);
+        int rowBytes = checked(pixelWidth * RawBytesPerPixel(pixelFormat));
         byte[] data = new byte[checked(rowBytes * pixelHeight)];
         for (int row = 0; row < pixelHeight; row++)
         {
             new ReadOnlySpan<byte>((byte*)buffer + ((nint)row * stride), rowBytes).CopyTo(data.AsSpan(row * rowBytes));
         }
 
-        return CreateRawSnapshot(data, pixelWidth, pixelHeight, dpiX, dpiY);
+        return CreateRawSnapshot(data, pixelWidth, pixelHeight, dpiX, dpiY, pixelFormat);
     }
 
     /// <summary>Creates a modifiable copy of this bitmap source.</summary>
@@ -127,7 +132,7 @@ public partial class BitmapSource
         int destination = checked(offset * elementSize);
         for (int row = 0; row < copy.Height; row++)
         {
-            int sourceOffset = checked((((copy.Y + row) * _pixelWidth) + copy.X) * BgraBytesPerPixel);
+            int sourceOffset = checked((((copy.Y + row) * _pixelWidth) + copy.X) * RawBytesPerPixel(Format));
             Buffer.BlockCopy(source, sourceOffset, pixels, checked(destination + (row * stride)), copy.RowBytes);
         }
     }
@@ -151,7 +156,7 @@ public partial class BitmapSource
         byte[] source = GetRawPixels();
         for (int row = 0; row < copy.Height; row++)
         {
-            int sourceOffset = checked((((copy.Y + row) * _pixelWidth) + copy.X) * BgraBytesPerPixel);
+            int sourceOffset = checked((((copy.Y + row) * _pixelWidth) + copy.X) * RawBytesPerPixel(Format));
             Span<byte> destination = new((byte*)buffer + ((nint)row * stride), copy.RowBytes);
             source.AsSpan(sourceOffset, copy.RowBytes).CopyTo(destination);
         }
@@ -163,10 +168,21 @@ public partial class BitmapSource
     /// <param name="height">The pixel height.</param>
     /// <param name="dpiX">The horizontal DPI.</param>
     /// <param name="dpiY">The vertical DPI.</param>
+    /// <param name="format">The native pixel format.</param>
     /// <returns>A cached bitmap.</returns>
-    private static CachedBitmap CreateRawSnapshot(byte[] pixels, int width, int height, double dpiX, double dpiY)
+    private static CachedBitmap CreateRawSnapshot(byte[] pixels, int width, int height, double dpiX, double dpiY, PixelFormat format)
     {
-        var source = new BitmapSource { _bgraPixels = pixels, _pixelWidth = width, _pixelHeight = height, _dpiX = dpiX, _dpiY = dpiY, _hasData = true };
+        var source = new BitmapSource
+        {
+            _bgraPixels = RawBitmapConversion.ToBgra(pixels, format),
+            _nativePixels = format == PixelFormats.Bgra32 ? null : pixels,
+            _nativeFormat = format,
+            _pixelWidth = width,
+            _pixelHeight = height,
+            _dpiX = dpiX,
+            _dpiY = dpiY,
+            _hasData = true,
+        };
         return CachedBitmap.FromRawSnapshot(source);
     }
 
@@ -180,7 +196,7 @@ public partial class BitmapSource
     private static void ValidateCreate(int width, int height, PixelFormat format, BitmapPalette? palette, int size, int stride)
     {
         ValidateCreateFormat(format, palette);
-        ValidateCreateBuffer(width, height, size, stride);
+        ValidateCreateBuffer(width, height, size, stride, RawBytesPerPixel(format));
     }
 
     /// <summary>Validates the currently supported raw format.</summary>
@@ -198,12 +214,12 @@ public partial class BitmapSource
             throw new ArgumentException("The default pixel format cannot be used to create a bitmap.", "pixelFormat");
         }
 
-        if (format == PixelFormats.Bgra32)
+        if (RawBytesPerPixel(format) != 0)
         {
             return;
         }
 
-        throw new NotSupportedException("Raw bitmap creation currently supports only Bgra32.");
+        throw new NotSupportedException("The raw pixel format is not yet supported.");
     }
 
     /// <summary>Validates the dimensions and byte span of a source buffer.</summary>
@@ -211,7 +227,8 @@ public partial class BitmapSource
     /// <param name="height">The pixel height.</param>
     /// <param name="size">The source byte count.</param>
     /// <param name="stride">The source row stride.</param>
-    private static void ValidateCreateBuffer(int width, int height, int size, int stride)
+    /// <param name="bytesPerPixel">The native pixel size.</param>
+    private static void ValidateCreateBuffer(int width, int height, int size, int stride, int bytesPerPixel)
     {
         if (width < 0 || height < 0)
         {
@@ -223,7 +240,7 @@ public partial class BitmapSource
             throw new ArgumentException("The bitmap dimensions or buffer are invalid.");
         }
 
-        long rowBytes = (long)width * BgraBytesPerPixel;
+        long rowBytes = (long)width * bytesPerPixel;
         long required = ((long)(height - 1) * stride) + rowBytes;
         if (rowBytes <= stride && required <= size)
         {
@@ -253,7 +270,26 @@ public partial class BitmapSource
         };
     }
 
-    /// <summary>Validates a raw BGRA copy and resolves empty dimensions.</summary>
+    /// <summary>Gets the storage size of a supported byte-aligned raw format.</summary>
+    /// <param name="format">The native format.</param>
+    /// <returns>Bytes per pixel, or zero when unsupported.</returns>
+    private static int RawBytesPerPixel(PixelFormat format)
+    {
+        const int ThreeBytes = 3;
+        if (format == PixelFormats.Gray8)
+        {
+            return 1;
+        }
+
+        if (format == PixelFormats.Bgr24 || format == PixelFormats.Rgb24)
+        {
+            return ThreeBytes;
+        }
+
+        return format == PixelFormats.Bgra32 || format == PixelFormats.Bgr32 ? BgraBytesPerPixel : 0;
+    }
+
+    /// <summary>Validates a raw pixel copy and resolves empty dimensions.</summary>
     /// <param name="rect">The requested source region.</param>
     /// <param name="bufferSize">The destination byte count.</param>
     /// <param name="stride">The destination stride.</param>
@@ -265,7 +301,7 @@ public partial class BitmapSource
         int height = rect.Height <= 0 ? _pixelHeight : rect.Height;
         ArgumentOutOfRangeException.ThrowIfGreaterThan(width, _pixelWidth, "sourceRect.Width");
         ArgumentOutOfRangeException.ThrowIfGreaterThan(height, _pixelHeight, "sourceRect.Height");
-        int rowBytes = checked(width * BgraBytesPerPixel);
+        int rowBytes = checked(width * RawBytesPerPixel(Format));
         ArgumentOutOfRangeException.ThrowIfLessThan(stride, rowBytes);
         uint required = checked(((uint)stride * (uint)(height - 1)) + (uint)rowBytes);
         ArgumentOutOfRangeException.ThrowIfLessThan(bufferSize, required);
@@ -282,7 +318,7 @@ public partial class BitmapSource
         return (rect.X, rect.Y, height, rowBytes);
     }
 
-    /// <summary>Gets native BGRA bytes for a raw snapshot.</summary>
+    /// <summary>Gets native bytes for a raw snapshot.</summary>
     /// <returns>The internal pixel data.</returns>
-    private byte[] GetRawPixels() => _bgraPixels ?? throw new NotSupportedException("Copying encoded image pixels in their native format is not yet supported.");
+    private byte[] GetRawPixels() => _nativePixels ?? _bgraPixels ?? throw new NotSupportedException("Copying encoded image pixels in their native format is not yet supported.");
 }

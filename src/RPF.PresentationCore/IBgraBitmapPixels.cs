@@ -4,7 +4,7 @@
 namespace RPF.Presentation;
 
 /// <summary>Provides a host renderer with optional tightly packed BGRA image pixels.</summary>
-/// <remarks>This is an RPF host extension, not a WPF API. Pixels use straight alpha.</remarks>
+/// <remarks>This is an RPF host extension, not a WPF API. Pixels use straight alpha and may be converted from the snapshot's native format.</remarks>
 public interface IBgraBitmapPixels
 {
     /// <summary>Gets whether the source contains a raw pixel snapshot.</summary>
