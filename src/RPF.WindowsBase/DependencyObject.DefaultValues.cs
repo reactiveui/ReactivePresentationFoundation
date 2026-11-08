@@ -121,7 +121,7 @@ public partial class DependencyObject
         }
 
         _ = _ordinaryFactoryDefaults.Remove(property);
-        entry.Value.Changed -= entry.OnChanged;
+        entry.Value.RemoveMutableDefaultHandler(entry.OnChanged);
     }
 
     /// <summary>Promotes the effective default through the local assignment pipeline.</summary>
@@ -140,7 +140,7 @@ public partial class DependencyObject
             return;
         }
 
-        entry.Value.Changed -= entry.OnChanged;
+        entry.Value.RemoveMutableDefaultHandler(entry.OnChanged);
         try
         {
             SetValue(property, entry.Value);
@@ -298,7 +298,7 @@ public partial class DependencyObject
             }
             else
             {
-                Value.Changed -= OnChanged;
+                Value.RemoveMutableDefaultHandler(OnChanged);
             }
         }
     }

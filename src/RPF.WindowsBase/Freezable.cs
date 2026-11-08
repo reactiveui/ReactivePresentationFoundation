@@ -42,6 +42,9 @@ public abstract partial class Freezable : DependencyObject
     /// <summary>Reserves mutable objects while freeze operations snapshot their graph.</summary>
     private int _operationDepth;
 
+    /// <summary>Retains the inheritance context while the frozen notification is pending or has failed.</summary>
+    private DependencyObject? _publishedInheritanceContext;
+
     /// <summary>Tracks which current property scope already published its Changed notification.</summary>
     private PropertyChangeFrame? _propertyFrame;
 
@@ -82,12 +85,12 @@ public abstract partial class Freezable : DependencyObject
     }
 
     /// <summary>Gets whether the current graph can become immutable.</summary>
-    public bool CanFreeze => IsFrozen || RunFreeze(true);
+    public bool CanFreeze => IsFrozen || RunFreeze(checking: true, checkAccess: false);
 
-    /// <summary>Gets whether the object's immutable snapshot have been published.</summary>
+    /// <summary>Gets whether the object's immutable snapshot has been published.</summary>
     public bool IsFrozen => Volatile.Read(ref _publication)?.Completed == true;
 
-    /// <summary>Gets whether a freeze graph snapshot currently reserves this mutable object.</summary>
+    /// <summary>Gets whether final freeze publication is capturing this object's values.</summary>
     internal bool IsGraphOperationActive => _operationDepth != 0;
 
     /// <summary>Gets the unique live inheritance-context owner, or null for ambiguous ownership.</summary>
@@ -127,16 +130,31 @@ public abstract partial class Freezable : DependencyObject
 #nullable restore annotations
         => RunClone(CloneKind.FrozenCurrent);
 
-    /// <summary>Publishes an immutable snapshot for the entire reachable Freezable graph.</summary>
-    /// <exception cref="InvalidOperationException">The graph cannot be frozen or is already being modified by a graph operation.</exception>
+    /// <summary>Makes this object immutable after processing its Freezable descendants.</summary>
+    /// <exception cref="InvalidOperationException">The object cannot be frozen.</exception>
     public void Freeze()
     {
-        if (IsFrozen || RunFreeze(false))
+        if (CanFreeze && (IsFrozen || RunFreeze(false)))
         {
             return;
         }
 
         throw new InvalidOperationException("The Freezable graph cannot become immutable.");
+    }
+
+    /// <inheritdoc/>
+    internal override void SuppressGraphNotificationForFreeze() => _propertyFrame?.SuppressGraphNotification = true;
+
+    /// <summary>Detaches an internal handler from a mutable default instance.</summary>
+    /// <param name="handler">The handler to detach.</param>
+    internal void RemoveMutableDefaultHandler(EventHandler handler)
+    {
+        if (IsFrozen)
+        {
+            return;
+        }
+
+        Changed -= handler;
     }
 
     /// <summary>Captures the array and occupied count without evaluating any values.</summary>
@@ -289,7 +307,7 @@ public abstract partial class Freezable : DependencyObject
     protected internal static bool Freeze(Freezable freezable, bool isChecking)
 #nullable restore annotations
     {
-        if (freezable?.IsFrozen != false)
+        if (freezable is null)
         {
             return true;
         }
@@ -303,7 +321,7 @@ public abstract partial class Freezable : DependencyObject
 #nullable restore annotations
     {
         var value = base.GetValueCore(dp);
-        if (!IsFrozen && _operationDepth == 0)
+        if (Volatile.Read(ref _publication) is null && _operationDepth == 0)
         {
             _readValues[dp] = value;
         }
@@ -365,7 +383,7 @@ public abstract partial class Freezable : DependencyObject
     /// <summary>Checks or prepares the descendants for freezing.</summary>
     /// <param name="isChecking">Whether only feasibility is checked.</param>
     /// <returns>Whether all owned descendants permit freezing.</returns>
-    protected virtual bool FreezeCore(bool isChecking) => _freezeSession is { } session ? session.ProcessChildren(this, isChecking) : RunFreeze(isChecking);
+    protected virtual bool FreezeCore(bool isChecking) => _freezeSession is { } session ? session.ProcessChildren(this, isChecking) : RunFreeze(isChecking, baseOnly: true);
 
     /// <summary>Provides a derived-class hook before Changed handlers execute.</summary>
     protected virtual void OnChanged()
@@ -422,6 +440,10 @@ public abstract partial class Freezable : DependencyObject
         if (_propertyFrame is { } frame)
         {
             frame.Notified = true;
+            if (frame.SuppressGraphNotification)
+            {
+                return;
+            }
         }
 
         RaiseGraphChanged();
@@ -433,12 +455,13 @@ public abstract partial class Freezable : DependencyObject
     /// <summary>Validates a write before changing any CLR field.</summary>
     protected void WritePreamble()
     {
-        if (IsFrozen || _operationDepth != 0)
+        VerifyAccess();
+        if (Volatile.Read(ref _publication) is null && _operationDepth == 0)
         {
-            throw new InvalidOperationException("A frozen or reserved Freezable cannot be modified.");
+            return;
         }
 
-        VerifyAccess();
+        throw new InvalidOperationException("A frozen or reserved Freezable cannot be modified.");
     }
 
     /// <summary>Publishes one CLR-field modification through the owned graph.</summary>
@@ -484,6 +507,16 @@ public abstract partial class Freezable : DependencyObject
         _propertyFrame = frame?.Previous;
         base.EndPropertyChange(args, frame?.BaseState);
     }
+
+    /// <summary>Checks a raw foreign-thread value through the normal child feasibility helper.</summary>
+    /// <param name="value">The raw value obtained without executing an application getter.</param>
+    /// <returns>Whether the value can be shared without a dispatcher.</returns>
+    private static bool IsForeignFreezeValueShareable(object? value) => value switch
+    {
+        Freezable child => Freeze(child, isChecking: true),
+        DispatcherObject { Dispatcher: not null } or Expression => false,
+        _ => true,
+    };
 
     /// <summary>Traverses weak ownership edges once even when the graph has cycles.</summary>
     /// <param name="node">The affected descendant.</param>
@@ -556,7 +589,12 @@ public abstract partial class Freezable : DependencyObject
     private DependencyObject? GetInheritanceContext()
     {
         ReadPreamble();
-        if (IsFrozen || _hasMultipleInheritanceContexts)
+        if (IsFrozen)
+        {
+            return Volatile.Read(ref _publishedInheritanceContext);
+        }
+
+        if (_hasMultipleInheritanceContexts)
         {
             return null;
         }
@@ -625,6 +663,149 @@ public abstract partial class Freezable : DependencyObject
         }
 
         _fieldChildren[child] = count - 1;
+    }
+
+    /// <summary>Checks foreign-thread raw entries without invoking thread-affine value providers.</summary>
+    /// <returns>Whether the selected raw values can be shared without thread-affine providers.</returns>
+    private bool CheckForeignFreezeValues()
+    {
+        var count = Volatile.Read(ref _cloneEntryCount);
+        var entries = Volatile.Read(ref _cloneEntries);
+        for (var index = 0; index < count; index++)
+        {
+            var entry = entries![index];
+            if (entry.IsExpression)
+            {
+                return false;
+            }
+
+            if (entry.Property is not { } property || property.PropertyType.IsValueType)
+            {
+                continue;
+            }
+
+            if (!TryReadForeignFreezeValue(property, out var value))
+            {
+                ReadPreamble();
+            }
+
+            if (!IsForeignFreezeValueShareable(value))
+            {
+                return false;
+            }
+        }
+
+        if (_fieldChildren.Count == 0)
+        {
+            return true;
+        }
+
+        ReadPreamble();
+        return true;
+    }
+
+    /// <summary>Publishes values and detaches on the first completed preparation.</summary>
+    /// <param name="observed">Validated RPF fallback values selected before the hook.</param>
+    private void PublishFreeze(Dictionary<DependencyProperty, object?>? observed)
+    {
+        if (IsFrozen)
+        {
+            return;
+        }
+
+        var publication = new FreezePublication();
+        CaptureFrozenValues(observed);
+        _publishedInheritanceContext = GetInheritanceContext();
+        _readValues.Clear();
+        Volatile.Write(ref _publication, publication);
+        DetachFromDispatcher();
+        publication.Complete();
+        _freezeProgress++;
+    }
+
+    /// <summary>Delivers notifications for each preparation that began while mutable.</summary>
+    /// <param name="notify">Whether the owner-retained value can emit a notification without changing its source.</param>
+    private void NotifyFreezeCompleted(bool notify)
+    {
+        if (notify)
+        {
+            FireFreezeChanged();
+        }
+
+        ReleaseFreezableChildren();
+        _fieldChildren.Clear();
+        ClearFreezeContextAndHandlers();
+        if (!notify)
+        {
+            return;
+        }
+
+        OnChanged();
+    }
+
+    /// <summary>Collects and invokes the first change wave before clearing ownership.</summary>
+    private void FireFreezeChanged()
+    {
+        List<EventHandler> handlers = [];
+        GatherFreezeHandlers(handlers, [with(comparer: ReferenceEqualityComparer.Instance)]);
+        foreach (var handler in handlers)
+        {
+            handler(this, EventArgs.Empty);
+        }
+    }
+
+    /// <summary>Clears context and handlers after the first freeze notification succeeds.</summary>
+    private void ClearFreezeContextAndHandlers()
+    {
+        _owners.Clear();
+        _singletonContextOwner = null;
+        _usingContextList = false;
+        ClearInheritanceContextListeners();
+        _contextRequests.Clear();
+        _changed = null;
+        Volatile.Write(ref _publishedInheritanceContext, null);
+    }
+
+    /// <summary>Walks owner paths before collecting handlers for the current object.</summary>
+    /// <param name="handlers">The handlers to invoke with the frozen sender.</param>
+    /// <param name="path">The active path used to stop cycles in ownership.</param>
+    private void GatherFreezeHandlers(List<EventHandler> handlers, HashSet<Freezable> path)
+    {
+        if (!path.Add(this))
+        {
+            return;
+        }
+
+        OnChanged();
+        PruneDeadOwners();
+        var owners = _owners.ToArray();
+        DependencyObject? previous = null;
+        foreach (var link in owners)
+        {
+            if (!link.Owner.TryGetTarget(out var owner))
+            {
+                continue;
+            }
+
+            if (!ReferenceEquals(previous, owner) && owner is Freezable parent)
+            {
+                parent.GatherFreezeHandlers(handlers, path);
+            }
+
+            if (link.Property is { } property)
+            {
+                owner.NotifyFreezableSubProperty(property, this, isFreezeNotification: true);
+            }
+
+            previous = owner;
+        }
+
+        if (_changed is { } handler)
+        {
+            handlers.Add(handler);
+        }
+
+        _ = path.Remove(this);
     }
 
     /// <summary>Captures an affected owner graph before invoking reentrant callbacks.</summary>
@@ -737,6 +918,9 @@ public abstract partial class Freezable : DependencyObject
 
         /// <summary>Gets or sets whether this scope already notified its graph.</summary>
         internal bool Notified { get; set; }
+
+        /// <summary>Gets or sets whether this notification already belongs to a freeze wave.</summary>
+        internal bool SuppressGraphNotification { get; set; }
     }
 
     /// <summary>Publishes a node after its complete forward graph becomes immutable.</summary>

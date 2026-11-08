@@ -79,10 +79,7 @@ public abstract partial class Freezable
             return;
         }
 
-        if (!entry.Value.IsFrozen)
-        {
-            entry.Value.Changed -= entry.OnChanged;
-        }
+        entry.Value.RemoveMutableDefaultHandler(entry.OnChanged);
 
         RemoveFieldChild(entry.Value);
         entry.Value.RemoveOwner(this, property);
@@ -99,6 +96,44 @@ public abstract partial class Freezable
         }
 
         RetireFactoryDefault(property);
+    }
+
+    /// <summary>Checks whether the field is a cached default with a separate freeze lifetime.</summary>
+    /// <param name="child">The field child.</param>
+    /// <returns>Whether the field was acquired through default metadata.</returns>
+    private bool IsCachedFreezeDefault(Freezable child)
+    {
+        foreach (var entry in _factoryDefaults.Values)
+        {
+            if (ReferenceEquals(entry.Value, child))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>Freezes and discards default instances after detaching their callbacks.</summary>
+    private void FreezeCachedDefaults()
+    {
+        foreach (var pair in (KeyValuePair<DependencyProperty, DefaultValueEntry>[])[.. _factoryDefaults])
+        {
+            if (!_factoryDefaults.TryGetValue(pair.Key, out var current) || !ReferenceEquals(current, pair.Value))
+            {
+                continue;
+            }
+
+            var child = pair.Value.Value;
+            child.ClearFreezeContextAndHandlers();
+            child.Freeze();
+            if (!_factoryDefaults.TryGetValue(pair.Key, out current) || !ReferenceEquals(current, pair.Value))
+            {
+                continue;
+            }
+
+            RetireFactoryDefault(pair.Key);
+        }
     }
 
     /// <summary>Promotes a changed cached default through the ordinary local-value pipeline.</summary>
@@ -118,7 +153,8 @@ public abstract partial class Freezable
             return;
         }
 
-        entry.Value.Changed -= entry.OnChanged;
+        entry.Value.RemoveMutableDefaultHandler(entry.OnChanged);
+
         try
         {
             SetValue(property, entry.Value);
@@ -155,7 +191,7 @@ public abstract partial class Freezable
             }
             else
             {
-                Value.Changed -= OnChanged;
+                Value.RemoveMutableDefaultHandler(OnChanged);
             }
         }
     }

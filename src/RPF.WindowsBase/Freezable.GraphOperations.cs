@@ -10,6 +10,14 @@ public abstract partial class Freezable
     [ThreadStatic]
     private static FreezeSession? _freezeSession;
 
+    /// <summary>Tracks callback-producing work that has not advanced immutable publication.</summary>
+    [ThreadStatic]
+    private static Dictionary<Freezable, FreezeHookState>? _freezeHooks;
+
+    /// <summary>Counts immutable publications on the active thread.</summary>
+    [ThreadStatic]
+    private static long _freezeProgress;
+
     /// <summary>Stores the clone operation active on this thread.</summary>
     [ThreadStatic]
     private static CloneSession? _cloneSession;
@@ -28,6 +36,19 @@ public abstract partial class Freezable
 
         /// <summary>Copies current values and reuses frozen descendants.</summary>
         FrozenCurrent,
+    }
+
+    /// <summary>Distinguishes callback-producing capture from virtual feasibility and preparation.</summary>
+    private enum FreezeCallbackPhase
+    {
+        /// <summary>Resolves retained RPF fallback values or completes publication.</summary>
+        Capture,
+
+        /// <summary>Runs the overridable feasibility hook.</summary>
+        CheckingHook,
+
+        /// <summary>Runs the overridable preparation hook.</summary>
+        PreparingHook,
     }
 
     /// <summary>Copies a collection slot independently while preserving references to active ancestors.</summary>
@@ -51,24 +72,25 @@ public abstract partial class Freezable
     /// <returns>Whether the result must be frozen.</returns>
     private static bool IsFrozenClone(CloneKind kind) => kind is CloneKind.FrozenBase or CloneKind.FrozenCurrent;
 
-    /// <summary>Executes both feasibility and preparation before publishing frozen state.</summary>
-    /// <param name="checking">Whether to stop after checking eligibility.</param>
-    /// <returns>Whether every graph node accepts the operation.</returns>
-    private bool RunFreeze(bool checking)
+    /// <summary>Runs a public freeze phase with its own cycle detection.</summary>
+    /// <param name="checking">Whether to check eligibility instead of publishing.</param>
+    /// <param name="baseOnly">Whether the protected base hook was invoked directly.</param>
+    /// <param name="checkAccess">Whether this phase enters through the protected child helper.</param>
+    /// <returns>Whether the requested phase succeeds.</returns>
+    private bool RunFreeze(bool checking, bool baseOnly = false, bool checkAccess = true)
     {
-        ReadPreamble();
-        if (_freezeSession is { } active)
+        if (_freezeHooks?.TryGetValue(this, out var state) == true &&
+            state.Generation == _freezeProgress && state.Phase != FreezeCallbackPhase.CheckingHook)
         {
-            return active.ProcessNode(this, checking);
+            throw new InvalidOperationException("A freeze hook cannot reenter the same node without publication progress.");
         }
 
-        using var graph = new GraphSnapshot(this);
-        var session = new FreezeSession(graph);
         var previous = _freezeSession;
+        var session = new FreezeSession();
         _freezeSession = session;
         try
         {
-            return !session.CheckAll() || checking ? session.CheckSucceeded : session.PrepareAll();
+            return baseOnly ? session.ProcessChildren(this, checking) : session.ProcessNode(this, checking, checkAccess);
         }
         finally
         {
@@ -141,303 +163,221 @@ public abstract partial class Freezable
         }
     }
 
-    /// <summary>Owns graph snapshots and releases every reservation after failure or success.</summary>
-    private sealed class GraphSnapshot : IDisposable
+    /// <summary>Captures the final effective values and their default origins for foreign readers.</summary>
+    /// <param name="observed">Validated RPF fallback values selected before the hook.</param>
+    private void CaptureFrozenValues(Dictionary<DependencyProperty, object?>? observed)
     {
-        /// <summary>Initializes a new instance of the <see cref="GraphSnapshot"/> class.</summary>
-        /// <param name="root">The root whose graph is captured.</param>
-        internal GraphSnapshot(Freezable root)
-        {
-            try
-            {
-                Add(root);
-            }
-            catch
-            {
-                Dispose();
-                throw;
-            }
-        }
+        var values = DependencyProperty.CaptureApplicableDefaults(GetType());
+        HashSet<DependencyProperty> defaults = [.. values.Keys];
 
-        /// <summary>Gets the captured nodes indexed by reference identity.</summary>
-        internal Dictionary<Freezable, NodeSnapshot> Nodes { get; } = [with(comparer: ReferenceEqualityComparer.Instance)];
+        // Internal snapshot reads avoid refreshing an expression or allocating another factory default.
+        _operationDepth++;
+        try
+        {
+            foreach (var property in _readValues.Keys)
+            {
+                if (observed?.TryGetValue(property, out var fallback) == true)
+                {
+                    values[property] = fallback;
+                    _ = defaults.Remove(property);
+                    continue;
+                }
+
+                values[property] = ReadValueForFrozenCapture(property, out var metadataDefault);
+                if (metadataDefault)
+                {
+                    _ = defaults.Add(property);
+                }
+                else
+                {
+                    _ = defaults.Remove(property);
+                }
+            }
+
+            foreach (var pair in CaptureEffectiveValues())
+            {
+                values[pair.Key] = pair.Value;
+                _ = defaults.Remove(pair.Key);
+            }
+
+            PublishFrozenValues(values, defaults);
+        }
+        finally
+        {
+            _operationDepth--;
+        }
+    }
+
+    /// <summary>Runs one virtual hook while exposing its phase to nested public calls.</summary>
+    /// <param name="checking">Whether the hook checks feasibility.</param>
+    /// <returns>The hook's decision.</returns>
+    private bool InvokeFreezeCore(bool checking)
+    {
+        FreezeHookScope.SetPhase(this, checking ? FreezeCallbackPhase.CheckingHook : FreezeCallbackPhase.PreparingHook);
+        try
+        {
+            return FreezeCore(checking);
+        }
+        finally
+        {
+            FreezeHookScope.SetPhase(this, FreezeCallbackPhase.Capture);
+        }
+    }
+
+    /// <summary>Retains a node's publication generation, callback phase and checking depth.</summary>
+    /// <param name="Generation">The publication generation when this visit began.</param>
+    /// <param name="Phase">The callback-producing phase currently executing.</param>
+    /// <param name="CheckingDepth">The number of checking visits without publication progress.</param>
+    private readonly record struct FreezeHookState(long Generation, FreezeCallbackPhase Phase, int CheckingDepth);
+
+    /// <summary>Allows bounded feasibility reentry while protecting capture and preparation callbacks.</summary>
+    private readonly struct FreezeHookScope : IDisposable
+    {
+        /// <summary>Bounds malformed recursive checking hooks as an RPF safety extension.</summary>
+        private const int MaximumCheckingDepth = 64;
+
+        /// <summary>The node whose callbacks are active.</summary>
+        private readonly Freezable _node;
+
+        /// <summary>The thread-local registration table.</summary>
+        private readonly Dictionary<Freezable, FreezeHookState> _hooks;
+
+        /// <summary>The previous registration restored after a progress-making nested visit.</summary>
+        private readonly FreezeHookState _previous;
+
+        /// <summary>Whether an outer visit already registered this node.</summary>
+        private readonly bool _hadPrevious;
+
+        /// <summary>Initializes a new instance of the <see cref="FreezeHookScope"/> struct.</summary>
+        /// <param name="node">The node entering callback-producing work.</param>
+        /// <param name="checking">Whether this visit checks feasibility.</param>
+        internal FreezeHookScope(Freezable node, bool checking)
+        {
+            _node = node;
+            _hooks = _freezeHooks ??= [with(comparer: ReferenceEqualityComparer.Instance)];
+            _hadPrevious = _hooks.TryGetValue(node, out _previous);
+            var sameGeneration = _hadPrevious && _previous.Generation == _freezeProgress;
+            var checkingDepth = checking && sameGeneration ? _previous.CheckingDepth + 1 : 1;
+            if (sameGeneration &&
+                (_previous.Phase != FreezeCallbackPhase.CheckingHook || checkingDepth > MaximumCheckingDepth))
+            {
+                throw new InvalidOperationException("A freeze callback exceeded the supported reentry for its phase.");
+            }
+
+            _hooks[node] = new(_freezeProgress, FreezeCallbackPhase.Capture, checkingDepth);
+        }
 
         /// <inheritdoc/>
         public void Dispose()
         {
-            foreach (var snapshot in Nodes.Values)
+            if (_hadPrevious)
             {
-                if (snapshot.Reserved)
-                {
-                    snapshot.Node._operationDepth--;
-                    snapshot.Reserved = false;
-                }
+                _hooks[_node] = _previous;
             }
-        }
+            else
+            {
+                _ = _hooks.Remove(_node);
+            }
 
-        /// <summary>Captures one node before descending, so cycles stop at existing snapshots.</summary>
-        /// <param name="node">The node to capture.</param>
-        internal void Add(Freezable node)
-        {
-            if (Nodes.ContainsKey(node))
+            if (_hooks.Count != 0)
             {
                 return;
             }
 
-            node.ReadPreamble();
-            var reserved = !node.IsFrozen;
-            if (reserved && node._operationDepth != 0)
-            {
-                throw new InvalidOperationException("A graph node is already reserved by another operation.");
-            }
-
-            var snapshot = new NodeSnapshot(node, reserved);
-            Nodes.Add(node, snapshot);
-            if (reserved)
-            {
-                node._operationDepth++;
-            }
-
-            snapshot.Capture();
-            foreach (var child in snapshot.Children)
-            {
-                Add(child);
-            }
+            _freezeHooks = null;
         }
 
-        /// <summary>Copies the current node list before overridable hooks may discover more children.</summary>
-        /// <returns>The stable node list.</returns>
-        internal NodeSnapshot[] SnapshotNodes()
+        /// <summary>Marks the phase surrounding one virtual hook.</summary>
+        /// <param name="node">The node whose callback phase changes.</param>
+        /// <param name="phase">The phase now executing.</param>
+        internal static void SetPhase(Freezable node, FreezeCallbackPhase phase)
         {
-            var nodes = new NodeSnapshot[Nodes.Count];
-            Nodes.Values.CopyTo(nodes, 0);
-            return nodes;
+            var hooks = _freezeHooks!;
+            hooks[node] = hooks[node] with { Phase = phase };
         }
     }
 
-    /// <summary>Captures one node's local/current values and all owned descendants.</summary>
-    /// <param name="node">The node whose values are captured.</param>
-    /// <param name="reserved">Whether this operation reserves its mutable state.</param>
-    private sealed class NodeSnapshot(Freezable node, bool reserved)
+    /// <summary>Tracks the active forward paths during the virtual freeze phases.</summary>
+    private sealed class FreezeSession
     {
-        /// <summary>Gets the source node.</summary>
-        internal Freezable Node { get; } = node;
-
-        /// <summary>Gets or sets whether a mutable reservation must be released.</summary>
-        internal bool Reserved { get; set; } = reserved;
-
-        /// <summary>Gets the explicit base assignments.</summary>
-        internal Dictionary<DependencyProperty, object?> Local { get; } = [];
-
-        /// <summary>Gets the current effective values, including observed defaults.</summary>
-        internal Dictionary<DependencyProperty, object?> Effective { get; } = [];
-
-        /// <summary>Gets immutable defaults certified at capture rather than guessed from stored values.</summary>
-        internal HashSet<DependencyProperty> DefaultSources { get; } = [];
-
-        /// <summary>Gets effective assignments whose origins must survive current-value cloning.</summary>
-        internal Dictionary<DependencyProperty, object?> CurrentAssignments { get; } = [];
-
-        /// <summary>Gets cached defaults whose nonlocal origin survives cloning.</summary>
-        internal Dictionary<DependencyProperty, Freezable> Defaults { get; } = [];
-
-        /// <summary>Gets the owned child identities.</summary>
-        internal HashSet<Freezable> Children { get; } = [with(comparer: ReferenceEqualityComparer.Instance)];
-
-        /// <summary>Gets whether a mutable non-Freezable dependency object is retained.</summary>
-        internal bool HasMutableDependencyObject { get; private set; }
-
-        /// <summary>Gets whether a live expression prevents immutable publication.</summary>
-        internal bool HasExpression { get; private set; }
-
-        /// <summary>Captures values after reserving the node against callback mutation.</summary>
-        internal void Capture()
-        {
-            Node.CopyLocalValuesTo(Local);
-            var metadataDefaults = DependencyProperty.CaptureApplicableDefaults(Node.GetType());
-            CopyLayer(metadataDefaults, Effective);
-            DefaultSources.UnionWith(metadataDefaults.Keys);
-            foreach (var pair in Node._factoryDefaults)
-            {
-                Defaults.Add(pair.Key, pair.Value.Value);
-                Effective[pair.Key] = pair.Value.Value;
-                _ = DefaultSources.Add(pair.Key);
-            }
-
-            foreach (var property in Node._readValues.Keys)
-            {
-                Effective[property] = Node.ReadValueForFrozenCapture(property, out var metadataDefault);
-                if (metadataDefault)
-                {
-                    _ = DefaultSources.Add(property);
-                }
-                else
-                {
-                    _ = DefaultSources.Remove(property);
-                }
-            }
-
-            var stored = Node.CaptureEffectiveValues();
-            CopyLayer(stored, Effective);
-            DefaultSources.ExceptWith(stored.Keys);
-            Node.CopyCurrentAssignmentsTo(CurrentAssignments);
-
-            // A current-value modifier hides the raw value from child traversal, but
-            // it does not detach an expression that still owns the local property.
-            foreach (var pair in Local)
-            {
-                if (pair.Value is Expression && Node.HasLocalExpression(pair.Key))
-                {
-                    HasExpression = true;
-                    break;
-                }
-            }
-
-            AddValues(Node.CaptureRetainedValues());
-            AddValues(Effective.Values);
-            foreach (var child in Node._fieldChildren.Keys)
-            {
-                _ = Children.Add(child);
-            }
-        }
-
-        /// <summary>Copies one owned snapshot without sharing a mutable dictionary.</summary>
-        /// <param name="source">The values to capture.</param>
-        /// <param name="target">The private snapshot.</param>
-        private static void CopyLayer(Dictionary<DependencyProperty, object?> source, Dictionary<DependencyProperty, object?> target)
-        {
-            foreach (var pair in source)
-            {
-                target[pair.Key] = pair.Value;
-            }
-        }
-
-        /// <summary>Discovers Freezable children and unsupported mutable dependency objects.</summary>
-        /// <param name="values">The retained values.</param>
-        private void AddValues(IEnumerable<object?> values)
-        {
-            foreach (var value in values)
-            {
-                if (value is Expression)
-                {
-                    HasExpression = true;
-                }
-                else if (value is Freezable child)
-                {
-                    _ = Children.Add(child);
-                }
-                else if (value is DependencyObject)
-                {
-                    HasMutableDependencyObject = true;
-                }
-            }
-        }
-    }
-
-    /// <summary>Runs virtual freeze hooks once per phase and immediately publishes each successful acyclic node.</summary>
-    /// <param name="graph">The reserved graph snapshot.</param>
-    private sealed class FreezeSession(GraphSnapshot graph)
-    {
-        /// <summary>Tracks nodes whose check hooks are active.</summary>
+        /// <summary>Tracks nodes whose feasibility hooks are active.</summary>
         private readonly HashSet<Freezable> _checking = [with(comparer: ReferenceEqualityComparer.Instance)];
-
-        /// <summary>Tracks successful or vetoed check results.</summary>
-        private readonly Dictionary<Freezable, bool> _checked = [with(comparer: ReferenceEqualityComparer.Instance)];
 
         /// <summary>Tracks nodes whose preparation hooks are active.</summary>
         private readonly HashSet<Freezable> _preparing = [with(comparer: ReferenceEqualityComparer.Instance)];
 
-        /// <summary>Tracks completed preparation hooks.</summary>
-        private readonly Dictionary<Freezable, bool> _prepared = [with(comparer: ReferenceEqualityComparer.Instance)];
+        /// <summary>Tracks RPF field extensions until the current node's derived hook finishes.</summary>
+        private FieldScope? _fields;
 
-        /// <summary>Prevents a checking hook from publishing immutable state.</summary>
-        private bool _checkingPhase = true;
-
-        /// <summary>Gets whether graph checking completed successfully.</summary>
-        internal bool CheckSucceeded { get; private set; }
-
-        /// <summary>Checks every node, including children of derived hooks that omit the base call.</summary>
-        /// <returns>Whether every node permits freezing.</returns>
-        internal bool CheckAll()
-        {
-            foreach (var snapshot in graph.SnapshotNodes())
-            {
-                if (!ProcessNode(snapshot.Node, true))
-                {
-                    return false;
-                }
-            }
-
-            CheckSucceeded = true;
-            return true;
-        }
-
-        /// <summary>Freezes every node, retaining already frozen children after later preparation failures.</summary>
-        /// <returns>Whether every preparation hook succeeds.</returns>
-        internal bool PrepareAll()
-        {
-            _checkingPhase = false;
-            foreach (var snapshot in graph.SnapshotNodes())
-            {
-                if (!ProcessNode(snapshot.Node, false))
-                {
-                    return false;
-                }
-            }
-
-            return true;
-        }
-
-        /// <summary>Checks or prepares one node exactly once, using reference identity for cycles.</summary>
+        /// <summary>Checks or freezes one object, skipping forward cycles during feasibility.</summary>
         /// <param name="node">The node to process.</param>
-        /// <param name="checking">The current hook phase.</param>
-        /// <returns>The phase result.</returns>
-        internal bool ProcessNode(Freezable node, bool checking)
+        /// <param name="checking">Whether to run feasibility instead of preparation.</param>
+        /// <param name="checkAccess">Whether to validate dispatcher access before a feasibility hook.</param>
+        /// <returns>The feasibility decision, or true after publication.</returns>
+        internal bool ProcessNode(Freezable node, bool checking, bool checkAccess = true)
         {
-            if (node.IsFrozen)
+            if (!checking && node.IsFrozen)
             {
                 return true;
             }
 
-            graph.Add(node);
-            if (!CanProcessPhase(node, checking))
+            if (checking && checkAccess)
             {
-                return false;
+                node.ReadPreamble();
             }
 
-            var complete = checking ? _checked : _prepared;
             var active = checking ? _checking : _preparing;
-            if (complete.TryGetValue(node, out var result))
-            {
-                return result;
-            }
-
             if (!active.Add(node))
             {
-                // This bounded implementation refuses forward cycles rather than
-                // claiming a child is frozen before its parent can become immutable.
-                return false;
+                if (checking)
+                {
+                    return false;
+                }
+
+                throw new InvalidOperationException("A cyclic Freezable graph cannot become immutable.");
             }
 
+            var previous = _fields;
+            var observedDefault = previous?.VisitChild(node) == true;
             try
             {
-                return ProcessReservedNode(node, checking, complete);
+                using var hook = new FreezeHookScope(node, checking);
+                _fields = CaptureFields(node);
+                return InvokePhase(node, checking, observedDefault);
             }
             finally
             {
+                _fields = previous;
                 _ = active.Remove(node);
             }
         }
 
-        /// <summary>Processes the children discovered before invoking a node's virtual hook.</summary>
-        /// <param name="node">The parent node.</param>
-        /// <param name="checking">The current hook phase.</param>
-        /// <returns>Whether every child succeeds.</returns>
+        /// <summary>Walks the occupied effective slots and the initially present RPF extension values.</summary>
+        /// <param name="node">The owner of the values.</param>
+        /// <param name="checking">Whether to run feasibility instead of preparation.</param>
+        /// <returns>Whether all visited children accepted the phase.</returns>
         internal bool ProcessChildren(Freezable node, bool checking)
         {
-            foreach (var child in graph.Nodes[node].Children)
+            // Public CanFreeze reaches the base hook without a dispatcher check. An
+            // empty owner needs no thread-affine values to answer that query.
+            if (!node.CheckAccess())
             {
-                if (!ProcessNode(child, checking))
+                return node.CheckForeignFreezeValues();
+            }
+
+            var entries = node.CaptureCloneEntries();
+            var extensions = node.CaptureCloneExtensionProperties(entries);
+            for (var index = 0; index < entries.Count; index++)
+            {
+                if (entries.GetEntry(index).Property is { } property && !ProcessProperty(node, property, checking, entries, index))
+                {
+                    return false;
+                }
+            }
+
+            foreach (var property in extensions)
+            {
+                if (!ProcessProperty(node, property, checking))
                 {
                     return false;
                 }
@@ -446,62 +386,234 @@ public abstract partial class Freezable
             return true;
         }
 
-        /// <summary>Publishes one prepared node only after all its forward children are immutable.</summary>
-        /// <param name="snapshot">The successfully prepared node.</param>
-        private static void PublishNode(NodeSnapshot snapshot)
+        /// <summary>Captures field and observed fallback extensions when their owner is accessible.</summary>
+        /// <param name="node">The owner of the fields.</param>
+        /// <returns>The initially present retained children, or null when none are available.</returns>
+        private static FieldScope? CaptureFields(Freezable node)
         {
-            var node = snapshot.Node;
-            var publication = new FreezePublication();
-            node.PublishFrozenValues(snapshot.Effective, snapshot.DefaultSources);
-            node.ReleaseFreezableChildren();
-            node._fieldChildren.Clear();
-            node._owners.Clear();
-            node._singletonContextOwner = null;
-            node._usingContextList = false;
-            node.ClearInheritanceContextListeners();
-            node._contextRequests.Clear();
-            node._changed = null;
-            node._readValues.Clear();
-            Volatile.Write(ref node._publication, publication);
-            node.DetachFromDispatcher();
-            publication.Complete();
+            if (node.IsFrozen || !node.CheckAccess())
+            {
+                return null;
+            }
+
+            var values = CaptureObservedValues(node);
+            var observed = CaptureObservedDefaults(values);
+            if (node._fieldChildren.Count == 0 && values is null)
+            {
+                return null;
+            }
+
+            HashSet<Freezable> remaining = [with(comparer: ReferenceEqualityComparer.Instance), .. node._fieldChildren.Keys];
+            if (observed is not null)
+            {
+                remaining.UnionWith(observed);
+            }
+
+            return new(remaining, observed, values);
         }
 
-        /// <summary>Validates preparation phase entry and its preceding feasibility check.</summary>
-        /// <param name="node">The node to check.</param>
-        /// <param name="checking">The requested phase.</param>
-        /// <returns>Whether processing may continue.</returns>
-        private bool CanProcessPhase(Freezable node, bool checking)
+        /// <summary>Resolves previously observed fallback properties at the phase boundary.</summary>
+        /// <param name="node">The owner that previously observed the fallbacks.</param>
+        /// <returns>The actual fallback values selected for validation and frozen publication.</returns>
+        private static Dictionary<DependencyProperty, object?>? CaptureObservedValues(Freezable node)
         {
-            if (!checking && _checkingPhase)
+            Dictionary<DependencyProperty, object?>? values = null;
+            foreach (var pair in (KeyValuePair<DependencyProperty, object?>[])[.. node._readValues])
             {
-                throw new InvalidOperationException("A feasibility check cannot freeze a child.");
+                if (node.HasStoredFreezeProperty(pair.Key) || node._factoryDefaults.ContainsKey(pair.Key))
+                {
+                    continue;
+                }
+
+                object? value;
+                bool metadataDefault;
+                node._operationDepth++;
+                try
+                {
+                    value = node.ReadValueForFrozenCapture(pair.Key, out metadataDefault);
+                }
+                finally
+                {
+                    node._operationDepth--;
+                }
+
+                if (!metadataDefault && !node.HasStoredFreezeProperty(pair.Key))
+                {
+                    (values ??= [])[pair.Key] = value;
+                }
             }
 
-            return checking || ProcessNode(node, true);
+            return values;
         }
 
-        /// <summary>Invokes one reserved node's hook and immediately publishes successful preparation.</summary>
-        /// <param name="node">The reserved node.</param>
-        /// <param name="checking">The current phase.</param>
-        /// <param name="complete">The phase result cache.</param>
-        /// <returns>The node's phase result.</returns>
-        private bool ProcessReservedNode(Freezable node, bool checking, Dictionary<Freezable, bool> complete)
+        /// <summary>Finds getter-backed Freezable identities that retain an unassigned origin.</summary>
+        /// <param name="values">The live fallback values selected for this phase.</param>
+        /// <returns>The fallback identities that retain their source and identity.</returns>
+        private static HashSet<Freezable>? CaptureObservedDefaults(Dictionary<DependencyProperty, object?>? values)
         {
-            var snapshot = graph.Nodes[node];
-            var result = !snapshot.HasExpression && !snapshot.HasMutableDependencyObject && node.FreezeCore(checking);
-            if (result)
+            if (values is null)
             {
-                result = ProcessChildren(node, checking);
+                return null;
             }
 
-            complete[node] = result;
-            if (result && !checking)
+            HashSet<Freezable>? observed = null;
+            foreach (var value in values.Values)
             {
-                PublishNode(graph.Nodes[node]);
+                if (value is Freezable { IsFrozen: false } child)
+                {
+                    _ = (observed ??= [with(comparer: ReferenceEqualityComparer.Instance)]).Add(child);
+                }
             }
 
-            return result;
+            return observed;
+        }
+
+        /// <summary>Invokes a phase and traverses only field children omitted by the derived hook.</summary>
+        /// <param name="node">The node to process.</param>
+        /// <param name="checking">Whether to run feasibility instead of preparation.</param>
+        /// <param name="observedDefault">Whether this is an owner-retained RPF fallback.</param>
+        /// <returns>The feasibility decision, or true after publication.</returns>
+        private bool InvokePhase(Freezable node, bool checking, bool observedDefault)
+        {
+            if (checking)
+            {
+                return node.InvokeFreezeCore(true) && ProcessFields(node, _fields, checking: true) && ProcessObservedValues(_fields, checking: true);
+            }
+
+            node.WritePreamble();
+            _ = node.InvokeFreezeCore(false);
+            _ = ProcessFields(node, _fields, checking: false);
+            _ = ProcessObservedValues(_fields, checking: false);
+            node.FreezeCachedDefaults();
+            node.PublishFreeze(_fields?.ObservedValues);
+            node.NotifyFreezeCompleted(notify: !observedDefault);
+            return true;
+        }
+
+        /// <summary>Validates observed fallbacks that do not participate in Freezable field traversal.</summary>
+        /// <param name="fields">The retained extension values.</param>
+        /// <param name="checking">Whether this is the feasibility phase.</param>
+        /// <returns>Whether every observed non-Freezable value is shareable.</returns>
+        private bool ProcessObservedValues(FieldScope? fields, bool checking)
+        {
+            if (fields?.ObservedValues is not { } values)
+            {
+                return true;
+            }
+
+            foreach (var value in values.Values)
+            {
+                if (value is not Freezable && !ProcessValue(value, checking))
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        /// <summary>Processes tracked field children omitted by a derived freeze hook.</summary>
+        /// <param name="node">The property owner.</param>
+        /// <param name="fields">The remaining initially present field children.</param>
+        /// <param name="checking">Whether to run feasibility instead of preparation.</param>
+        /// <returns>Whether all remaining fields accepted the phase.</returns>
+        private bool ProcessFields(Freezable node, FieldScope? fields, bool checking)
+        {
+            if (fields is null)
+            {
+                return true;
+            }
+
+            foreach (var field in (Freezable[])[.. fields.Remaining])
+            {
+                if ((node._fieldChildren.ContainsKey(field) || fields.ObservedDefaults?.Contains(field) == true) &&
+                    !node.IsCachedFreezeDefault(field) && !ProcessNode(field, checking))
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        /// <summary>Resolves one slot after callbacks from its earlier siblings.</summary>
+        /// <param name="node">The property owner.</param>
+        /// <param name="property">The dependency property to visit.</param>
+        /// <param name="checking">Whether to run feasibility instead of preparation.</param>
+        /// <param name="entries">The captured cursor for an occupied effective slot.</param>
+        /// <param name="index">The index to resolve in live effective storage.</param>
+        /// <returns>Whether its selected values accept the phase.</returns>
+        private bool ProcessProperty(Freezable node, DependencyProperty property, bool checking, CloneEntryCursor? entries = null, int index = 0)
+        {
+            var selected = entries is { } cursor ? (cursor.IsFrozen ? cursor.Entries : node._cloneEntries)![index].Property : property;
+            if (selected is null)
+            {
+                return true;
+            }
+
+            if (checking && node.HasLocalExpression(selected))
+            {
+                return false;
+            }
+
+            if (property.PropertyType.IsValueType)
+            {
+                return true;
+            }
+
+            var value = entries is { } captured ? node.ReadCloneValue(captured, index, useCurrentValue: true) : node.GetValue(property);
+            return ProcessPropertyValues(node, selected, value, checking);
+        }
+
+        /// <summary>Checks the selected effective value and separately retained RPF layers.</summary>
+        /// <param name="node">The owner of the property.</param>
+        /// <param name="selected">The property currently occupying the slot.</param>
+        /// <param name="value">Its effective value.</param>
+        /// <param name="checking">Whether this is the feasibility phase.</param>
+        /// <returns>Whether the values accepted the phase.</returns>
+        private bool ProcessPropertyValues(Freezable node, DependencyProperty selected, object? value, bool checking)
+        {
+            if (!ProcessValue(value, checking))
+            {
+                return false;
+            }
+
+            foreach (var retained in node.CaptureRetainedValues(selected))
+            {
+                if (!ReferenceEquals(retained, value) && !ProcessValue(retained, checking))
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        /// <summary>Processes a retained value that might prevent immutable publication.</summary>
+        /// <param name="value">The selected value.</param>
+        /// <param name="checking">Whether to run feasibility instead of preparation.</param>
+        /// <returns>Whether the value accepts the phase.</returns>
+        private bool ProcessValue(object? value, bool checking) => value switch
+        {
+            Freezable child => ProcessNode(child, checking),
+            DispatcherObject { Dispatcher: not null } or Expression => false,
+            _ => true,
+        };
+
+        /// <summary>Tracks implicit field visits and getter-backed RPF defaults for one owner.</summary>
+        /// <param name="Remaining">Children that the derived hook has yet to visit.</param>
+        /// <param name="ObservedDefaults">Getter-backed values that must preserve their unassigned origin.</param>
+        /// <param name="ObservedValues">Validated fallback values selected for final publication.</param>
+        private sealed record FieldScope(HashSet<Freezable> Remaining, HashSet<Freezable>? ObservedDefaults, Dictionary<DependencyProperty, object?>? ObservedValues)
+        {
+            /// <summary>Records a derived hook's explicit visit before falling back to automatic traversal.</summary>
+            /// <param name="node">The child being visited.</param>
+            /// <returns>Whether this child is an owner-retained observed default.</returns>
+            internal bool VisitChild(Freezable node)
+            {
+                _ = Remaining.Remove(node);
+                return ObservedDefaults?.Contains(node) == true;
+            }
         }
     }
 

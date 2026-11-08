@@ -226,10 +226,10 @@ public sealed partial class FreezableTests
         await Assert.That(failure).IsSameReferenceAs(expected);
     }
 
-    /// <summary>A protected child freeze immediately exposes immutable state even when the parent later vetoes.</summary>
+    /// <summary>A protected child freeze immediately exposes immutable state even when preparation returns false.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task ProtectedChildFreezeIsImmediateBeforeLaterParentVeto()
+    public async Task ProtectedChildFreezeIsImmediateAndParentIgnoresFalsePreparation()
     {
         var child = new GraphNode { Value = 1 };
         var parent = new FreezeProbe { Child = child };
@@ -238,12 +238,12 @@ public sealed partial class FreezableTests
         var childFrozen = child.IsFrozen;
         var parentFrozen = parent.IsFrozen;
         await Assert.That(canFreeze).IsTrue();
-        await Assert.That(failure).IsTypeOf<InvalidOperationException>();
+        await Assert.That(failure).IsNull();
         await Assert.That(parent.ObservedChildFrozen).IsTrue();
         await Assert.That(parent.ObservedChildDetached).IsTrue();
         await Assert.That(parent.ObservedWriteRejected).IsTrue();
         await Assert.That(childFrozen).IsTrue();
-        await Assert.That(parentFrozen).IsFalse();
+        await Assert.That(parentFrozen).IsTrue();
     }
 
     /// <summary>Cyclic forward graphs remain clonable but are explicitly ineligible for freezing in this bounded implementation.</summary>
@@ -270,10 +270,10 @@ public sealed partial class FreezableTests
         await Assert.That(recovered).IsEqualTo(1);
     }
 
-    /// <summary>A hook cannot mutate a reserved sibling or partially freeze it during feasibility checks.</summary>
+    /// <summary>A feasibility hook may mutate a sibling on the owning thread.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task ReentrantFreezeMutationIsRejectedAndReservationsAreReleased()
+    public async Task FeasibilityHookCanMutateSibling()
     {
         var root = new GraphNode { First = new(), Second = new() };
         root.First!.FreezeBehavior = _ =>
@@ -288,8 +288,8 @@ public sealed partial class FreezableTests
         var recovered = root.CanFreeze;
         var finalValue = root.Second!.Value;
         var rootFrozen = root.IsFrozen;
-        await Assert.That(failure).IsTypeOf<InvalidOperationException>();
-        await Assert.That(siblingValue).IsEqualTo(0);
+        await Assert.That(failure).IsNull();
+        await Assert.That(siblingValue).IsEqualTo(1);
         await Assert.That(rootFrozen).IsFalse();
         await Assert.That(recovered).IsTrue();
         await Assert.That(finalValue).IsEqualTo(DistinctChildValue);

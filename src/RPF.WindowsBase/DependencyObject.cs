@@ -477,44 +477,35 @@ public partial class DependencyObject : DispatcherObject
     /// <summary>Notifies an ordinary owner's metadata when its current Freezable value changes internally.</summary>
     /// <param name="property">The owning property.</param>
     /// <param name="child">The changed child.</param>
-    internal void NotifyFreezableSubProperty(DependencyProperty property, Freezable child)
+    /// <param name="isFreezeNotification">Whether the owner walk is already in progress.</param>
+    internal void NotifyFreezableSubProperty(DependencyProperty property, Freezable child, bool isFreezeNotification = false)
     {
-        VerifyMutationAccess();
-        if (!ReferenceEquals(GetValue(property), child))
+        var notifySealedOwner = isFreezeNotification && IsSealed;
+        if (!notifySealedOwner)
+        {
+            VerifyMutationAccess();
+        }
+
+        var value = GetValue(property);
+        if (!isFreezeNotification && !ReferenceEquals(value, child))
         {
             return;
         }
 
-        var change = new DependencyPropertyChangedEventArgs(property, child, child);
-        var publicationScope = PreparePropertyPublication(change);
-        object? state = null;
-        var began = false;
-        Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
-        try
+        var change = new DependencyPropertyChangedEventArgs(property, value!, value!);
+        if (notifySealedOwner)
         {
-            try
-            {
-                state = BeginPropertyChange(change);
-                began = true;
-                property.GetMetadata(GetType()).PropertyChangedCallback?.Invoke(this, change);
-                OnPropertyChanged(change);
-            }
-            catch (Exception exception)
-            {
-                failure = Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
-            }
-
-            if (began)
-            {
-                CompletePropertyPublication(change, state, ref failure);
-            }
-        }
-        finally
-        {
-            ReleasePublicationScope(change, publicationScope, false, ref failure);
+            property.GetMetadata(GetType()).PropertyChangedCallback?.Invoke(this, change);
+            OnPropertyChanged(change);
+            return;
         }
 
-        failure?.Throw();
+        PublishFreezableSubPropertyChange(change, isFreezeNotification);
+    }
+
+    /// <summary>Marks a subproperty notification as part of the active freeze wave.</summary>
+    internal virtual void SuppressGraphNotificationForFreeze()
+    {
     }
 
     /// <summary>Publishes values before the frozen flag becomes visible.</summary>
@@ -529,21 +520,8 @@ public partial class DependencyObject : DispatcherObject
         _frozenValues = values;
     }
 
-    /// <summary>Releases child links after descendants become immutable.</summary>
-    internal void ReleaseFreezableChildren()
-    {
-        if (_freezableChildren is not { } children)
-        {
-            return;
-        }
-
-        foreach (var pair in children)
-        {
-            pair.Value.RemoveOwner(this, pair.Key);
-        }
-
-        _freezableChildren = null;
-    }
+    /// <summary>Releases the forward link table after immutable publication.</summary>
+    internal void ReleaseFreezableChildren() => _freezableChildren = null;
 
     /// <summary>Reserves a parent-dependent request without allocating state for ordinary dependency objects.</summary>
     /// <param name="property">The inherited identity.</param>
@@ -1000,6 +978,47 @@ public partial class DependencyObject : DispatcherObject
 
         value = null;
         return false;
+    }
+
+    /// <summary>Completes mutable-owner publication for a subproperty change.</summary>
+    /// <param name="change">The effective property and value being invalidated.</param>
+    /// <param name="isFreezeNotification">Whether a freeze wave already walks the graph.</param>
+    private void PublishFreezableSubPropertyChange(DependencyPropertyChangedEventArgs change, bool isFreezeNotification)
+    {
+        var publicationScope = PreparePropertyPublication(change);
+        object? state = null;
+        var began = false;
+        Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
+        try
+        {
+            try
+            {
+                state = BeginPropertyChange(change);
+                began = true;
+                if (isFreezeNotification)
+                {
+                    SuppressGraphNotificationForFreeze();
+                }
+
+                change.Property.GetMetadata(GetType()).PropertyChangedCallback?.Invoke(this, change);
+                OnPropertyChanged(change);
+            }
+            catch (Exception exception)
+            {
+                failure = Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+            }
+
+            if (began)
+            {
+                CompletePropertyPublication(change, state, ref failure);
+            }
+        }
+        finally
+        {
+            ReleasePublicationScope(change, publicationScope, false, ref failure);
+        }
+
+        failure?.Throw();
     }
 
     /// <summary>Combines expression ownership with optional inherited effective-publication authority.</summary>

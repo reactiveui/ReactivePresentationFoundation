@@ -368,7 +368,8 @@ public class FreezableCollection<T> : Animatable, IList, IList<T>, INotifyCollec
     protected override bool FreezeCore(bool isChecking)
     {
         var canFreeze = base.FreezeCore(isChecking);
-        for (var i = 0; i < _items.Count && canFreeze; i++)
+        var count = _items.Count;
+        for (var i = 0; i < count && canFreeze; i++)
         {
             var item = _items[i];
             canFreeze = item is Freezable child ? Freeze(child, isChecking) : item.Dispatcher is null;
