@@ -263,6 +263,7 @@ public partial class BitmapSource : ImageSource, RPF.Presentation.IBgraBitmapPix
     {
         base.CloneCore(sourceFreezable);
         CopySnapshot((BitmapSource)sourceFreezable);
+        CopyDownloadHandlers((BitmapSource)sourceFreezable);
     }
 
     /// <inheritdoc/>
@@ -270,6 +271,7 @@ public partial class BitmapSource : ImageSource, RPF.Presentation.IBgraBitmapPix
     {
         base.CloneCurrentValueCore(sourceFreezable);
         CopySnapshot((BitmapSource)sourceFreezable);
+        CopyDownloadHandlers((BitmapSource)sourceFreezable);
     }
 
     /// <inheritdoc/>
@@ -277,6 +279,7 @@ public partial class BitmapSource : ImageSource, RPF.Presentation.IBgraBitmapPix
     {
         base.GetAsFrozenCore(sourceFreezable);
         CopySnapshot((BitmapSource)sourceFreezable);
+        CopyDownloadHandlers((BitmapSource)sourceFreezable);
     }
 
     /// <inheritdoc/>
@@ -284,7 +287,11 @@ public partial class BitmapSource : ImageSource, RPF.Presentation.IBgraBitmapPix
     {
         base.GetCurrentValueAsFrozenCore(sourceFreezable);
         CopySnapshot((BitmapSource)sourceFreezable);
+        CopyDownloadHandlers((BitmapSource)sourceFreezable);
     }
+
+    /// <inheritdoc/>
+    protected override bool FreezeCore(bool isChecking) => base.FreezeCore(isChecking) && !IsDownloading;
 
     /// <summary>Copies an initialized snapshot into a derived bitmap.</summary>
     /// <param name="source">The decoded snapshot.</param>
