@@ -210,6 +210,11 @@ public sealed partial class FileDialogNativeTests
     /// <returns>The asynchronous assertions.</returns>
     private static Task ExecuteFolderStartupScenarios()
     {
+        if (Environment.GetEnvironmentVariable("RPF_GTK_PLACE_MUTATION_TESTS") == "1")
+        {
+            return VerifyPlaceMutation();
+        }
+
         if (Environment.GetEnvironmentVariable("RPF_GTK_PLACE_SHUTDOWN_TESTS") == "1")
         {
             return VerifyPlaceShutdown();
