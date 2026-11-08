@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Buffers.Binary;
+
 namespace System.Windows.Media.Imaging;
 
 #nullable disable annotations
@@ -48,12 +50,147 @@ public sealed partial class FormatConvertedBitmap
             throw new NotSupportedException("Pixel format not supported.");
         }
 
-        BitmapPalette outputPalette = indexedIdentity ? source.Palette : GetOutputPalette(format, palette);
         int width = source.PixelWidth;
         int height = source.PixelHeight;
+        BitmapPalette outputPalette = ResolveOutputPalette(source, format, palette, alphaThreshold, indexedIdentity);
         byte[] pixels = GetDestinationPixels(source, format, outputPalette, width, height, alphaThreshold, out ditherSource);
         int stride = RowBytes(width, format);
         return BitmapSource.Create(width, height, source.DpiX, source.DpiY, format, outputPalette, pixels, stride);
+    }
+
+    /// <summary>Resolves an explicit palette or generates an exact-color palette.</summary>
+    /// <param name="source">The source bitmap.</param>
+    /// <param name="format">The destination format.</param>
+    /// <param name="palette">The requested palette.</param>
+    /// <param name="alphaThreshold">The alpha threshold percentage.</param>
+    /// <param name="indexedIdentity">Whether the indexed format is unchanged.</param>
+    /// <returns>The output palette.</returns>
+    private static BitmapPalette ResolveOutputPalette(BitmapSource source, PixelFormat format, BitmapPalette palette, double alphaThreshold, bool indexedIdentity)
+    {
+        if (!indexedIdentity && IsIndexedFormat(format) && palette is null)
+        {
+            PixelFormat sourceFormat = GetAutomaticSourceFormat(source);
+            byte[] pixels = GetFormatConversionPixels(source, source.PixelWidth, source.PixelHeight);
+            return CreateAutomaticPalette(pixels, sourceFormat, format, alphaThreshold);
+        }
+
+        return indexedIdentity ? source.Palette : GetOutputPalette(format, palette);
+    }
+
+    /// <summary>Identifies source formats whose palette behavior is known.</summary>
+    /// <param name="source">The source bitmap.</param>
+    /// <returns>The format WPF uses for palette generation.</returns>
+    private static PixelFormat GetAutomaticSourceFormat(BitmapSource source)
+    {
+        var available = (RPF.Presentation.IBgraBitmapPixels)source;
+        if (available.HasBgra32Pixels && IsSupportedFormat(source.Format))
+        {
+            return source.Format;
+        }
+
+        if (!available.HasBgra32Pixels && TryGetPngFormat(source.GetEncodedBytes(), out PixelFormat format))
+        {
+            return format == PixelFormats.Pbgra32 && PreservesPngPixelFormat(source) ? PixelFormats.Bgra32 : format;
+        }
+
+        throw new NotSupportedException("Automatic palette generation requires a supported source format.");
+    }
+
+    /// <summary>Identifies PNG source formats whose decoding behavior is known.</summary>
+    /// <param name="data">The encoded bitmap.</param>
+    /// <param name="format">The corresponding WPF source format.</param>
+    /// <returns>Whether the PNG source format is supported.</returns>
+    private static bool TryGetPngFormat(ReadOnlySpan<byte> data, out PixelFormat format)
+    {
+        const int HeaderLength = 26;
+        const int BitDepthOffset = 24;
+        const int ColorTypeOffset = 25;
+        const byte EightBits = 8;
+        const byte SixteenBits = 16;
+        const byte Rgba = 6;
+        const byte Rgb = 2;
+        const byte Gray = 0;
+        ReadOnlySpan<byte> signature = [137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 13, 73, 72, 68, 82];
+        format = default;
+        if (data.Length < HeaderLength || !data.StartsWith(signature) || data[BitDepthOffset] is not (EightBits or SixteenBits))
+        {
+            return false;
+        }
+
+        byte colorType = data[ColorTypeOffset];
+        if (colorType == Rgba)
+        {
+            format = data[BitDepthOffset] == EightBits ? PixelFormats.Bgra32 : PixelFormats.Pbgra32;
+            return true;
+        }
+
+        return (colorType == Rgb || (colorType == Gray && data[BitDepthOffset] == EightBits)) &&
+            TryGetPngTransparency(data, colorType == Gray, data[BitDepthOffset] == SixteenBits, out format);
+    }
+
+    /// <summary>Finds transparency metadata before PNG image data.</summary>
+    /// <param name="data">The encoded PNG data.</param>
+    /// <param name="gray">Whether the source is grayscale.</param>
+    /// <param name="wide">Whether the source uses sixteen-bit samples.</param>
+    /// <param name="format">The corresponding WPF source format.</param>
+    /// <returns>Whether the source format can be represented.</returns>
+    private static bool TryGetPngTransparency(ReadOnlySpan<byte> data, bool gray, bool wide, out PixelFormat format)
+    {
+        const int FirstChunk = 8;
+        const int ChunkOverhead = 12;
+        const int TypeOffset = 4;
+        const int RgbTransparencySize = 6;
+        format = default;
+        for (int offset = FirstChunk; offset <= data.Length - ChunkOverhead;)
+        {
+            uint length = BinaryPrimitives.ReadUInt32BigEndian(data.Slice(offset, sizeof(uint)));
+            if (length > (uint)(data.Length - offset - ChunkOverhead))
+            {
+                return false;
+            }
+
+            ReadOnlySpan<byte> type = data.Slice(offset + TypeOffset, sizeof(uint));
+            if (type.SequenceEqual("tRNS"u8))
+            {
+                format = wide ? PixelFormats.Pbgra32 : PixelFormats.Bgra32;
+                return !gray && length == RgbTransparencySize;
+            }
+
+            if (type.SequenceEqual("IDAT"u8))
+            {
+                format = gray ? PixelFormats.Gray8 : PixelFormats.Bgr32;
+                return true;
+            }
+
+            offset += (int)length + ChunkOverhead;
+        }
+
+        return false;
+    }
+
+    /// <summary>Checks whether an encoded PNG retains its native source format.</summary>
+    /// <param name="source">The source bitmap.</param>
+    /// <returns>Whether pixel-format preservation was requested.</returns>
+    private static bool PreservesPngPixelFormat(BitmapSource source) =>
+        source is BitmapImage image && (image.CreateOptions & BitmapCreateOptions.PreservePixelFormat) != 0;
+
+    /// <summary>Gets straight pixels after applying WPF's encoded PNG source conversion.</summary>
+    /// <param name="source">The input bitmap.</param>
+    /// <param name="width">The input width.</param>
+    /// <param name="height">The input height.</param>
+    /// <returns>The independently owned straight-alpha pixels.</returns>
+    private static byte[] GetFormatConversionPixels(BitmapSource source, int width, int height)
+    {
+        byte[] pixels = ColorConvertedBitmap.GetStraightPixels(source, width, height);
+        var available = (RPF.Presentation.IBgraBitmapPixels)source;
+        if (!available.HasBgra32Pixels && !PreservesPngPixelFormat(source) &&
+            TryGetPngFormat(source.GetEncodedBytes(), out PixelFormat format) && format == PixelFormats.Pbgra32)
+        {
+            ColorConvertedBitmap.Premultiply(pixels);
+            return RawBitmapConversion.ToBgra(pixels, PixelFormats.Pbgra32, width);
+        }
+
+        return pixels;
     }
 
     /// <summary>Checks which destination formats can be represented by this converter.</summary>
@@ -102,6 +239,47 @@ public sealed partial class FormatConvertedBitmap
         return new(colors);
     }
 
+    /// <summary>Builds the exact-color palette when all source colors fit.</summary>
+    /// <param name="pixels">Straight-alpha BGRA source pixels.</param>
+    /// <param name="sourceFormat">The source pixel format.</param>
+    /// <param name="format">The indexed destination format.</param>
+    /// <param name="alphaThreshold">The alpha threshold percentage.</param>
+    /// <returns>The generated palette.</returns>
+    private static BitmapPalette CreateAutomaticPalette(byte[] pixels, PixelFormat sourceFormat, PixelFormat format, double alphaThreshold)
+    {
+        const int Channels = 4;
+        const int RedOffset = 2;
+        const int RedShift = 16;
+        const int GreenShift = 8;
+        bool reserveTransparency = alphaThreshold > 0 &&
+            (IsIndexedFormat(sourceFormat) || sourceFormat == PixelFormats.Bgra32 || sourceFormat == PixelFormats.Pbgra32);
+        int capacity = (1 << format.BitsPerPixel) - (reserveTransparency ? 1 : 0);
+        var seen = new HashSet<int>();
+        var colors = new List<Color>();
+        for (int offset = 0; offset < pixels.Length; offset += Channels)
+        {
+            int rgb = (pixels[offset + RedOffset] << RedShift) | (pixels[offset + 1] << GreenShift) | pixels[offset];
+            if (!seen.Add(rgb))
+            {
+                continue;
+            }
+
+            if (colors.Count == capacity)
+            {
+                throw new NotSupportedException("Automatic palette quantization for images with more colors than the destination capacity is not yet supported.");
+            }
+
+            colors.Add(Color.FromRgb(pixels[offset + RedOffset], pixels[offset + 1], pixels[offset]));
+        }
+
+        if (reserveTransparency)
+        {
+            colors.Add(Color.FromArgb(0, 0, 0, 0));
+        }
+
+        return new(colors);
+    }
+
     /// <summary>Converts source pixels into the requested storage layout.</summary>
     /// <param name="source">The source bitmap.</param>
     /// <param name="format">The destination format.</param>
@@ -124,7 +302,7 @@ public sealed partial class FormatConvertedBitmap
             return native;
         }
 
-        byte[] pixels = ColorConvertedBitmap.GetStraightPixels(source, width, height);
+        byte[] pixels = GetFormatConversionPixels(source, width, height);
         if (format == PixelFormats.Gray8)
         {
             return GrayBitmapConversion.ToGray8(pixels);
