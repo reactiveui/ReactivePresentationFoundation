@@ -220,6 +220,19 @@ public partial class BitmapSource : ImageSource, RPF.Presentation.IBgraBitmapPix
         throw new InvalidOperationException("The bitmap source has not been initialized.");
     }
 
+    /// <summary>Uses the file's supported native BMP pixels while retaining its display pixels.</summary>
+    internal void PreserveBmpNativeFormat()
+    {
+        WritePreamble();
+        if (!BmpNativePixels.TryRead(_encodedBytes, _pixelWidth, _pixelHeight, out var pixels))
+        {
+            return;
+        }
+
+        _nativePixels = pixels;
+        _nativeFormat = PixelFormats.Bgr24;
+    }
+
     /// <inheritdoc/>
     protected override Freezable CreateInstanceCore() => new BitmapSource();
 

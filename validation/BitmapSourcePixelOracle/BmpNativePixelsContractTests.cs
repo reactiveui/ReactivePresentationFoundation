@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 using System.Buffers.Binary;
 using System.IO;
+using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 
@@ -79,7 +80,114 @@ public sealed class BmpNativePixelsContractTests
 #endif
     }
 
+    /// <summary>PreservePixelFormat exposes the packed Bgr24 rows instead of default Bgr32.</summary>
+    /// <param name="topDown">Whether the BMP stores rows from top to bottom.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task PreservePixelFormatExposesBgr24(bool topDown)
+    {
+        const int Height = 2;
+        const int Stride = 9;
+        byte[] expected = [1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 13, 14, 15, 16, 17, 18, 19];
+        byte[] encoded = Fixture(topDown);
 #if !WPF_ORACLE
+        ImageServices.Decoder = new SkiaImageDecoder();
+#endif
+        await using var stream = new MemoryStream(encoded);
+        var bitmap = new BitmapImage();
+        bitmap.BeginInit();
+        bitmap.CreateOptions = BitmapCreateOptions.PreservePixelFormat;
+        bitmap.CacheOption = BitmapCacheOption.OnLoad;
+        bitmap.StreamSource = stream;
+        bitmap.EndInit();
+        await Assert.That(bitmap.Format).IsEqualTo(PixelFormats.Bgr24);
+        await Assert.That(bitmap.Palette).IsNull();
+        await Assert.That(bitmap.Clone().Format).IsEqualTo(PixelFormats.Bgr24);
+        byte[] pixels = new byte[Stride * Height];
+        bitmap.CopyPixels(pixels, Stride, 0);
+        await Assert.That(pixels.SequenceEqual(expected)).IsTrue();
+#if !WPF_ORACLE
+        await Assert.That(bitmap.GetEncodedBytes().SequenceEqual(encoded)).IsTrue();
+        byte[] display = new byte[Expected.Length];
+        ((RPF.Presentation.IBgraBitmapPixels)bitmap).CopyBgra32Pixels(display);
+        await Assert.That(display.SequenceEqual(Expected)).IsTrue();
+#endif
+    }
+
+    /// <summary>Checks coercion and clone behavior for the creation options dependency property.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task CreationOptionsFollowInitializationAndCloneValues()
+    {
+        const int UnknownFlag = 16;
+        var property = BitmapImage.CreateOptionsProperty;
+        await Assert.That(property.OwnerType).IsEqualTo(typeof(BitmapImage));
+        await Assert.That(property.PropertyType).IsEqualTo(typeof(BitmapCreateOptions));
+        await Assert.That(property.GetMetadata(typeof(BitmapImage)).DefaultValue).IsEqualTo(BitmapCreateOptions.None);
+        var unspecified = new BitmapImage();
+        unspecified.BeginInit();
+        unspecified.CreateOptions = (BitmapCreateOptions)UnknownFlag;
+        await Assert.That(unspecified.CreateOptions).IsEqualTo((BitmapCreateOptions)UnknownFlag);
+        var before = new BitmapImage { CreateOptions = BitmapCreateOptions.PreservePixelFormat };
+        await Assert.That(before.CreateOptions).IsEqualTo(BitmapCreateOptions.None);
+        await Assert.That(before.ReadLocalValue(BitmapImage.CreateOptionsProperty)).IsEqualTo(BitmapCreateOptions.PreservePixelFormat);
+        before.BeginInit();
+        await Assert.That(before.CreateOptions).IsEqualTo(BitmapCreateOptions.None);
+
+#if !WPF_ORACLE
+        ImageServices.Decoder = new SkiaImageDecoder();
+#endif
+        await using var stream = new MemoryStream(Fixture(false));
+        var bitmap = new BitmapImage();
+        bitmap.BeginInit();
+        bitmap.CreateOptions = BitmapCreateOptions.PreservePixelFormat;
+        bitmap.CacheOption = BitmapCacheOption.OnLoad;
+        bitmap.StreamSource = stream;
+        bitmap.EndInit();
+        bitmap.CreateOptions = BitmapCreateOptions.None;
+        await Assert.That(bitmap.CreateOptions).IsEqualTo(BitmapCreateOptions.PreservePixelFormat);
+        await Assert.That(bitmap.ReadLocalValue(BitmapImage.CreateOptionsProperty)).IsEqualTo(BitmapCreateOptions.None);
+        var baseClone = (BitmapImage)((Freezable)bitmap).Clone();
+        var currentClone = (BitmapImage)((Freezable)bitmap).CloneCurrentValue();
+        await Assert.That(baseClone.CreateOptions).IsEqualTo(BitmapCreateOptions.None);
+        await Assert.That(currentClone.CreateOptions).IsEqualTo(BitmapCreateOptions.PreservePixelFormat);
+        await Assert.That(((BitmapImage)bitmap.GetAsFrozen()).CreateOptions).IsEqualTo(BitmapCreateOptions.None);
+        await Assert.That(((BitmapImage)bitmap.GetCurrentValueAsFrozen()).CreateOptions).IsEqualTo(BitmapCreateOptions.PreservePixelFormat);
+        bitmap.ClearValue(BitmapImage.CreateOptionsProperty);
+        await Assert.That(bitmap.CreateOptions).IsEqualTo(BitmapCreateOptions.None);
+        var frozen = bitmap.GetCurrentValueAsFrozen();
+        await Assert.That(() => frozen.SetValue(property, BitmapCreateOptions.PreservePixelFormat)).Throws<InvalidOperationException>();
+    }
+
+#if !WPF_ORACLE
+    /// <summary>Preserving native pixels never mutates a shared decoder result.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task PreserveDoesNotMutateFrozenDecoderResult()
+    {
+        byte[] encoded = Fixture(false);
+        var shared = new SkiaImageDecoder().Decode(encoded);
+        shared.Freeze();
+        ImageServices.Decoder = new SharedDecoder(shared);
+        try
+        {
+            await using var stream = new MemoryStream(encoded);
+            var bitmap = new BitmapImage();
+            bitmap.BeginInit();
+            bitmap.CreateOptions = BitmapCreateOptions.PreservePixelFormat;
+            bitmap.StreamSource = stream;
+            bitmap.EndInit();
+            await Assert.That(bitmap.Format).IsEqualTo(PixelFormats.Bgr24);
+            await Assert.That(shared.Format).IsEqualTo(PixelFormats.Bgr32);
+        }
+        finally
+        {
+            ImageServices.Decoder = new SkiaImageDecoder();
+        }
+    }
+
     /// <summary>Both Skia drawing paths consume the decoded pixel snapshot.</summary>
     /// <param name="brush">Whether to render with an image brush.</param>
     /// <returns>The asynchronous assertions.</returns>
@@ -137,6 +245,7 @@ public sealed class BmpNativePixelsContractTests
             await Assert.That(bitmap.GetEncodedBytes().SequenceEqual(variant)).IsTrue();
         }
     }
+
 #endif
 
     /// <summary>Creates a padded two-row bitmap with a gap before the pixel array.</summary>
@@ -173,4 +282,13 @@ public sealed class BmpNativePixelsContractTests
         (topDown ? lower : upper).CopyTo(result, Offset + RowStride);
         return result;
     }
+#if !WPF_ORACLE
+    /// <summary>A decoder that returns one already-frozen shared snapshot.</summary>
+    /// <param name="bitmap">The shared bitmap.</param>
+    private sealed class SharedDecoder(BitmapSource bitmap) : IImageDecoder
+    {
+        /// <inheritdoc/>
+        public BitmapSource Decode(ReadOnlySpan<byte> encodedBytes) => bitmap;
+    }
+#endif
 }

@@ -4,13 +4,16 @@
 namespace System.Windows.Media.Imaging;
 
 /// <summary>Loads a first-frame bitmap snapshot from a local URI or a caller-owned stream.</summary>
-public sealed class BitmapImage : BitmapSource, System.ComponentModel.ISupportInitialize
+public sealed partial class BitmapImage : BitmapSource, System.ComponentModel.ISupportInitialize
 {
     /// <summary>Stores initialization state or image data.</summary>
     private bool _initializing;
 
     /// <summary>Stores initialization state or image data.</summary>
     private bool _initialized;
+
+    /// <summary>Tracks clearing the creation options local value.</summary>
+    private bool _clearingCreateOptions;
 
     /// <summary>Stores initialization state or image data.</summary>
     private Uri? _uriSource;
@@ -20,6 +23,9 @@ public sealed class BitmapImage : BitmapSource, System.ComponentModel.ISupportIn
 
     /// <summary>Stores the selected cache option.</summary>
     private BitmapCacheOption _cacheOption;
+
+    /// <summary>The last effective creation options.</summary>
+    private BitmapCreateOptions _createOptions;
 
     /// <summary>Initializes a new instance of the <see cref="BitmapImage"/> class.</summary>
     public BitmapImage() { }
@@ -85,6 +91,13 @@ public sealed class BitmapImage : BitmapSource, System.ComponentModel.ISupportIn
         }
     }
 
+    /// <summary>Gets or sets options used when creating the bitmap.</summary>
+    public BitmapCreateOptions CreateOptions
+    {
+        get => (BitmapCreateOptions)GetValue(CreateOptionsProperty);
+        set => SetValue(CreateOptionsProperty, value);
+    }
+
     /// <inheritdoc/>
     public void BeginInit()
     {
@@ -126,6 +139,11 @@ public sealed class BitmapImage : BitmapSource, System.ComponentModel.ISupportIn
         }
 
         InitializeFrom(Decode(bytes));
+        if ((_createOptions & BitmapCreateOptions.PreservePixelFormat) != 0)
+        {
+            PreserveBmpNativeFormat();
+        }
+
         _streamSource = null;
         _initializing = false;
         _initialized = true;
@@ -148,6 +166,7 @@ public sealed class BitmapImage : BitmapSource, System.ComponentModel.ISupportIn
     /// <inheritdoc/>
     protected override void CloneCore(Freezable sourceFreezable)
     {
+        _initializing = true;
         base.CloneCore(sourceFreezable);
         CopyInitialization((BitmapImage)sourceFreezable);
     }
@@ -155,6 +174,7 @@ public sealed class BitmapImage : BitmapSource, System.ComponentModel.ISupportIn
     /// <inheritdoc/>
     protected override void CloneCurrentValueCore(Freezable sourceFreezable)
     {
+        _initializing = true;
         base.CloneCurrentValueCore(sourceFreezable);
         CopyInitialization((BitmapImage)sourceFreezable);
     }
@@ -162,6 +182,7 @@ public sealed class BitmapImage : BitmapSource, System.ComponentModel.ISupportIn
     /// <inheritdoc/>
     protected override void GetAsFrozenCore(Freezable sourceFreezable)
     {
+        _initializing = true;
         base.GetAsFrozenCore(sourceFreezable);
         CopyInitialization((BitmapImage)sourceFreezable);
     }
@@ -169,12 +190,35 @@ public sealed class BitmapImage : BitmapSource, System.ComponentModel.ISupportIn
     /// <inheritdoc/>
     protected override void GetCurrentValueAsFrozenCore(Freezable sourceFreezable)
     {
+        _initializing = true;
         base.GetCurrentValueAsFrozenCore(sourceFreezable);
         CopyInitialization((BitmapImage)sourceFreezable);
     }
 
     /// <inheritdoc/>
     protected override bool FreezeCore(bool isChecking) => !_initializing && base.FreezeCore(isChecking);
+
+    /// <inheritdoc/>
+    protected override void ClearValueCore(DependencyProperty dp)
+    {
+        if (dp != CreateOptionsProperty)
+        {
+            base.ClearValueCore(dp);
+            return;
+        }
+
+        WritePreamble();
+        bool previous = _clearingCreateOptions;
+        _clearingCreateOptions = true;
+        try
+        {
+            base.ClearValueCore(dp);
+        }
+        finally
+        {
+            _clearingCreateOptions = previous;
+        }
+    }
 
     /// <summary>Copies source configuration alongside the bitmap snapshot.</summary>
     /// <param name="source">The source bitmap.</param>
