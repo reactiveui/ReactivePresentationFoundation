@@ -233,6 +233,15 @@ public partial class BitmapSource : ImageSource, RPF.Presentation.IBgraBitmapPix
         _nativeFormat = PixelFormats.Bgr24;
     }
 
+    /// <summary>Replaces a clone's copied snapshot after its dependency properties are cloned.</summary>
+    /// <param name="source">The newly generated snapshot.</param>
+    internal void ReplaceClonedSnapshot(BitmapSource source)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        WritePreamble();
+        CopySnapshot(source);
+    }
+
     /// <inheritdoc/>
     protected override Freezable CreateInstanceCore() => new BitmapSource();
 
