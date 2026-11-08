@@ -205,7 +205,14 @@ internal static partial class SkiaBrushPaintFactory
             return SKImage.FromBitmap(bitmap) ?? throw new InvalidOperationException("The RGBA pixels cannot be uploaded.");
         }
 
-        using var data = SKData.CreateCopy(((System.Windows.Media.Imaging.BitmapSource)source).GetEncodedBytes());
+        var bitmapSource = (System.Windows.Media.Imaging.BitmapSource)source;
+        if (((RPF.Presentation.IBgraBitmapPixels)bitmapSource).HasBgra32Pixels)
+        {
+            CheckBrushImageSize(bitmapSource.PixelWidth, bitmapSource.PixelHeight);
+            return SkiaBitmapSourceFactory.CreateBgraImage(bitmapSource);
+        }
+
+        using var data = SKData.CreateCopy(bitmapSource.GetEncodedBytes());
         using var codec = SKCodec.Create(data);
         CheckBrushImageSize(codec.Info.Width, codec.Info.Height);
         using var decoded = SKBitmap.Decode(codec) ?? throw new FormatException("The bitmap pixels cannot be decoded.");

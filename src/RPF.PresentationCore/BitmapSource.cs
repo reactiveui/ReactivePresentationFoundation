@@ -3,14 +3,17 @@
 // See the LICENSE file in the project root for full license information.
 namespace System.Windows.Media.Imaging;
 
-/// <summary>Stores an immutable snapshot of encoded bitmap data.</summary>
-public class BitmapSource : ImageSource
+/// <summary>Stores an immutable bitmap snapshot.</summary>
+public class BitmapSource : ImageSource, RPF.Presentation.IBgraBitmapPixels
 {
     /// <summary>The device independent resolution.</summary>
     private const double DefaultDpi = 96;
 
     /// <summary>Stores initialization state or image data.</summary>
     private byte[] _encodedBytes = [];
+
+    /// <summary>The optional tightly packed, straight-alpha BGRA snapshot.</summary>
+    private byte[]? _bgraPixels;
 
     /// <summary>Prevents replacing a snapshot after initialization.</summary>
     private bool _hasData;
@@ -134,6 +137,16 @@ public class BitmapSource : ImageSource
         }
     }
 
+    /// <summary>Gets whether the snapshot contains straight-alpha BGRA pixels.</summary>
+    bool RPF.Presentation.IBgraBitmapPixels.HasBgra32Pixels
+    {
+        get
+        {
+            ReadPreamble();
+            return _bgraPixels is not null;
+        }
+    }
+
     /// <summary>Decodes a bitmap using the host's image decoder.</summary>
     /// <param name="encodedBytes">Encoded image data.</param>
     /// <returns>The bitmap snapshot.</returns>
@@ -141,10 +154,45 @@ public class BitmapSource : ImageSource
 
     /// <summary>Returns a copy of the encoded data.</summary>
     /// <returns>The independent byte array.</returns>
+    /// <exception cref="InvalidOperationException">The snapshot stores raw pixels instead of encoded data.</exception>
     public byte[] GetEncodedBytes()
     {
         ReadPreamble();
+        if (_bgraPixels is not null)
+        {
+            throw new InvalidOperationException("This bitmap snapshot stores raw pixels, not encoded data.");
+        }
+
         return (byte[])_encodedBytes.Clone();
+    }
+
+    /// <summary>Creates an internal immutable pixel snapshot for bitmap conversion.</summary>
+    /// <param name="pixels">Tightly packed straight-alpha BGRA pixels.</param>
+    /// <param name="width">The pixel width.</param>
+    /// <param name="height">The pixel height.</param>
+    /// <param name="dpiX">The horizontal resolution.</param>
+    /// <param name="dpiY">The vertical resolution.</param>
+    /// <returns>A bitmap with independently owned pixels.</returns>
+    internal static BitmapSource CreateBgra32(byte[] pixels, int width, int height, double dpiX, double dpiY)
+    {
+        const int BytesPerPixel = 4;
+        ArgumentNullException.ThrowIfNull(pixels);
+        var result = new BitmapSource(ReadOnlySpan<byte>.Empty, width, height, dpiX, dpiY);
+        if (pixels.Length != checked(width * height * BytesPerPixel))
+        {
+            throw new ArgumentException("The buffer must contain exactly four bytes per pixel.", nameof(pixels));
+        }
+
+        result._bgraPixels = (byte[])pixels.Clone();
+        return result;
+    }
+
+    /// <summary>Copies the internal tightly packed pixel snapshot.</summary>
+    /// <param name="destination">The destination pixel buffer.</param>
+    void RPF.Presentation.IBgraBitmapPixels.CopyBgra32Pixels(Span<byte> destination)
+    {
+        ReadPreamble();
+        (_bgraPixels ?? throw new InvalidOperationException("This bitmap snapshot stores encoded data.")).CopyTo(destination);
     }
 
     /// <summary>Verifies that an immutable bitmap snapshot is available.</summary>
@@ -209,7 +257,9 @@ public class BitmapSource : ImageSource
     /// <param name="source">The source snapshot.</param>
     private void CopySnapshot(BitmapSource source)
     {
-        _encodedBytes = source.GetEncodedBytes();
+        source.ReadPreamble();
+        _encodedBytes = (byte[])source._encodedBytes.Clone();
+        _bgraPixels = source._bgraPixels is null ? null : (byte[])source._bgraPixels.Clone();
         _pixelWidth = source._pixelWidth;
         _pixelHeight = source._pixelHeight;
         _dpiX = source._dpiX;

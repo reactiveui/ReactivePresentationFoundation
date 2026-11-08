@@ -627,6 +627,8 @@ Tested `FrameworkElement` size changes publish the retained clip before deferred
 
 The managed RGB matrix profile path accepts ICC v2 and v4 parametric curves, including a genuine v4 sRGB profile checked against Windows color management. The fallback standard profile now contains the required copyright tag and v2 sampled tone curves; Windows color management accepts it. An internal profile-pair transform preserves wide-gamut values through the ICC connection space and has been checked against selected LittleCMS samples. This approximation is not yet connected to bitmap conversion or established as WPF-equivalent; bitmap conversion and LUT profiles remain incomplete.
 
+Bitmap snapshots can internally retain tightly packed BGRA pixels with straight alpha and preserve them through cloning. Both Skia image and image-brush rendering paths consume those snapshots; the RPF host interface exposes this optional representation. WPF bitmap creation and pixel-copy APIs, color conversion integration, and encoded clipboard output for raw snapshots remain incomplete. A WPF 10.0.13 oracle covers one padded BGRA copy and an empty-rectangle copy.
+
 The Skia bitmap decoder preserves tested BMP and PNG pixels-per-meter resolution, GIF pixel-aspect resolution, and JPEG JFIF/EXIF density as observed in WPF 10.0.13, including zero density and tested metadata ordering and malformed EXIF cases. Other metadata and malformed-image cases remain unverified; bitmap conversion remains incomplete.
 - `System.Windows.ColorConvertedBitmapExtension` (class) - 3 members
 - `System.Windows.MessageBox` (class) - 12 members
