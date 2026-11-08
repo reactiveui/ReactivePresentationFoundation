@@ -14,8 +14,14 @@ namespace System.Windows.Media.TextFormatting;
 /// The portable factory measures empty paragraphs consisting of a single-character paragraph
 /// terminator with default left-to-right layout, no indentation or marker, and a finite positive
 /// font size and display scale. A client-owned run cache can retain those paragraph terminators for
-/// subsequent measurements. General run caching, line formatting and other paragraph content remain
-/// unsupported; formatting requests outside this limited measurement throw <see cref="NotSupportedException"/>.
+/// subsequent measurements and line formatting. In ideal mode, the same terminal-only paragraphs can
+/// be formatted into lines when their font family supplies supported baseline and line-spacing metrics,
+/// with no decorations, always-collapsible layout or previous line break. These lines retain the
+/// terminal source run and family metrics without generating glyphs. General run caching, display-mode
+/// line formatting and other paragraph content remain unsupported; requests outside these bounds throw
+/// <see cref="NotSupportedException"/>.
+/// Terminal line drawing supports non-inverted axes and retains an empty drawing group. WPF's
+/// baseline guideline semantics are not yet represented by the portable drawing infrastructure.
 /// Applications can derive a formatter to provide additional layout behavior.
 /// Negative source indices in portable paragraph measurement throw <see cref="NotSupportedException"/>
 /// to avoid the unrecoverable native failure observed in WPF for that input.
@@ -42,7 +48,7 @@ public abstract class TextFormatter : IDisposable
             throw new InvalidEnumArgumentException(nameof(textFormattingMode), (int)textFormattingMode, typeof(TextFormattingMode));
         }
 
-        return new PortableTextFormatter();
+        return new PortableTextFormatter(textFormattingMode);
     }
 
     /// <summary>Releases resources owned by the formatter.</summary>

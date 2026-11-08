@@ -1,0 +1,167 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+// Terminal behavior adapted from dotnet/wpf v10.0.13 SimpleTextLine.cs under the .NET Foundation MIT license.
+
+namespace System.Windows.Media.TextFormatting;
+
+/// <summary>A line consisting solely of a single paragraph terminator, with no drawable content.</summary>
+/// <param name="firstIndex">The source index.</param>
+/// <param name="terminal">The retained source run.</param>
+/// <param name="pixelsPerDip">The source display scale.</param>
+/// <param name="height">The family line spacing rounded to ideal resolution.</param>
+/// <param name="baseline">The family baseline rounded to ideal resolution.</param>
+internal sealed class TerminalTextLine(int firstIndex, TextEndOfParagraph terminal, double pixelsPerDip, double height, double baseline)
+    : TextLine(pixelsPerDip)
+{
+    /// <inheritdoc/>
+    public override bool HasOverflowed => false;
+
+    /// <inheritdoc/>
+    public override bool HasCollapsed => false;
+
+    /// <inheritdoc/>
+    public override int Length => 1;
+
+    /// <inheritdoc/>
+    public override int TrailingWhitespaceLength => 1;
+
+    /// <inheritdoc/>
+    public override int DependentLength => 0;
+
+    /// <inheritdoc/>
+    public override int NewlineLength => 1;
+
+    /// <inheritdoc/>
+    public override double Start => 0;
+
+    /// <inheritdoc/>
+    public override double Width => 0;
+
+    /// <inheritdoc/>
+    public override double WidthIncludingTrailingWhitespace => 0;
+
+    /// <inheritdoc/>
+    public override double Height => height;
+
+    /// <inheritdoc/>
+    public override double TextHeight => height;
+
+    /// <inheritdoc/>
+    public override double Extent => 0;
+
+    /// <inheritdoc/>
+    public override double Baseline => baseline;
+
+    /// <inheritdoc/>
+    public override double TextBaseline => baseline;
+
+    /// <inheritdoc/>
+    public override double MarkerBaseline => baseline;
+
+    /// <inheritdoc/>
+    public override double MarkerHeight => height;
+
+    /// <inheritdoc/>
+    public override double OverhangLeading => 0;
+
+    /// <inheritdoc/>
+    public override double OverhangTrailing => 0;
+
+    /// <inheritdoc/>
+    public override double OverhangAfter => -height;
+
+    /// <inheritdoc/>
+    public override void Dispose()
+    {
+    }
+
+    /// <inheritdoc/>
+    public override void Draw(DrawingContext drawingContext, Point origin, InvertAxes inversion)
+    {
+        ArgumentNullException.ThrowIfNull(drawingContext);
+        if (inversion != InvertAxes.None)
+        {
+            throw new NotSupportedException("Portable terminal line drawing does not support inverted axes.");
+        }
+
+        drawingContext.DrawDrawing(new DrawingGroup());
+    }
+
+    /// <inheritdoc/>
+    public override TextLine Collapse(params TextCollapsingProperties[] collapsingPropertiesList) => this;
+
+    /// <inheritdoc/>
+    public override IList<TextCollapsedRange> GetTextCollapsedRanges() => null!;
+
+    /// <inheritdoc/>
+    public override CharacterHit GetCharacterHitFromDistance(double distance) => new(firstIndex, 0);
+
+    /// <inheritdoc/>
+    public override double GetDistanceFromCharacterHit(CharacterHit characterHit)
+    {
+        VerifyHit(characterHit);
+        return 0;
+    }
+
+    /// <inheritdoc/>
+    public override CharacterHit GetNextCaretCharacterHit(CharacterHit characterHit)
+    {
+        VerifyHit(characterHit);
+        return characterHit;
+    }
+
+    /// <inheritdoc/>
+    public override CharacterHit GetPreviousCaretCharacterHit(CharacterHit characterHit)
+    {
+        VerifyHit(characterHit);
+        return characterHit.FirstCharacterIndex > firstIndex || characterHit.TrailingLength != 0 ? new(firstIndex, 0) : characterHit;
+    }
+
+    /// <inheritdoc/>
+    public override CharacterHit GetBackspaceCaretCharacterHit(CharacterHit characterHit) => GetPreviousCaretCharacterHit(characterHit);
+
+    /// <inheritdoc/>
+    public override IList<TextBounds> GetTextBounds(int firstTextSourceCharacterIndex, int textLength)
+    {
+        ArgumentOutOfRangeException.ThrowIfZero(textLength);
+        if (textLength < 0)
+        {
+            firstTextSourceCharacterIndex += textLength;
+            textLength = -textLength;
+        }
+
+        if (firstTextSourceCharacterIndex < firstIndex)
+        {
+            textLength += firstTextSourceCharacterIndex - firstIndex;
+            firstTextSourceCharacterIndex = firstIndex;
+        }
+
+        if (firstTextSourceCharacterIndex + textLength > firstIndex + Length)
+        {
+            textLength = firstIndex + Length - firstTextSourceCharacterIndex;
+        }
+
+        VerifyHit(new(firstTextSourceCharacterIndex, 0));
+        VerifyHit(new(firstTextSourceCharacterIndex + textLength, 0));
+        return [new(new(0, 0, 0, height), FlowDirection.LeftToRight, null!)];
+    }
+
+    /// <inheritdoc/>
+    public override IList<TextSpan<TextRun>> GetTextRunSpans() => [new(1, terminal)];
+
+    /// <inheritdoc/>
+    public override IEnumerable<IndexedGlyphRun> GetIndexedGlyphRuns() => [];
+
+    /// <inheritdoc/>
+    public override TextLineBreak GetTextLineBreak() => default(TextLineBreak)!;
+
+    /// <summary>Preserves WPF's caret range checks and parameter names.</summary>
+    /// <param name="characterHit">The caret position.</param>
+    private void VerifyHit(CharacterHit characterHit)
+    {
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(firstIndex, characterHit.FirstCharacterIndex, "cpFirst");
+        ArgumentOutOfRangeException.ThrowIfLessThan(firstIndex, characterHit.FirstCharacterIndex - Length, "cpFirst");
+        ArgumentOutOfRangeException.ThrowIfNegative(characterHit.TrailingLength, "cchLength");
+    }
+}

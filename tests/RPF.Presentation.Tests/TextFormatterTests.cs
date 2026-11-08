@@ -69,7 +69,6 @@ public sealed partial class TextFormatterTests
     /// <param name="mode">The metric mode.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    [Arguments(TextFormattingMode.Ideal)]
     [Arguments(TextFormattingMode.Display)]
     public async Task UnimplementedLayoutThrowsInsteadOfReturningFabricatedMetrics(TextFormattingMode mode)
     {

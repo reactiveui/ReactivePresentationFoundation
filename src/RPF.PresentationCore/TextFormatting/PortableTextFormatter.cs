@@ -5,8 +5,12 @@
 namespace System.Windows.Media.TextFormatting;
 
 /// <summary>Provides the portable formatter entry points while layout support is incomplete.</summary>
-internal sealed class PortableTextFormatter : TextFormatter
+/// <param name="formattingMode">The requested metric mode.</param>
+internal sealed class PortableTextFormatter(TextFormattingMode formattingMode) : TextFormatter
 {
+    /// <summary>The number of ideal units per device-independent pixel.</summary>
+    private const double IdealUnitsPerDip = 300;
+
     /// <inheritdoc/>
     public override TextLine FormatLine(TextSource textSource, int firstCharIndex, double paragraphWidth, TextParagraphProperties paragraphProperties, TextLineBreak? previousLineBreak) =>
         FormatLine(textSource, firstCharIndex, paragraphWidth, paragraphProperties, previousLineBreak, new());
@@ -21,7 +25,24 @@ internal sealed class PortableTextFormatter : TextFormatter
         TextRunCache textRunCache)
     {
         ValidateArguments(textSource, paragraphWidth, paragraphProperties, textRunCache);
-        throw new NotSupportedException("Portable TextFormatter line layout is not implemented.");
+        var properties = paragraphProperties.DefaultTextRunProperties;
+        if (formattingMode != TextFormattingMode.Ideal || firstCharIndex < 0 || previousLineBreak is not null
+            || !HasDefaultTerminalLineLayout(paragraphProperties)
+            || !IsPositiveFinite(properties.FontRenderingEmSize) || !IsPositiveFinite(textSource.PixelsPerDip))
+        {
+            throw new NotSupportedException("Portable line formatting supports only ideal-mode terminal paragraphs with default layout and positive finite metrics.");
+        }
+
+        var run = FetchTerminal(textSource, firstCharIndex, textRunCache);
+        run.Properties?.PixelsPerDip = textSource.PixelsPerDip;
+        var family = properties.Typeface.FontFamily;
+        var idealEm = Math.Max(1, Math.Round(properties.FontRenderingEmSize * IdealUnitsPerDip));
+        return new TerminalTextLine(
+            firstCharIndex,
+            run,
+            textSource.PixelsPerDip,
+            Math.Round(family.LineSpacing * idealEm) * (1.0 / IdealUnitsPerDip),
+            Math.Round(family.Baseline * idealEm) * (1.0 / IdealUnitsPerDip));
     }
 
     /// <inheritdoc/>
@@ -93,6 +114,16 @@ internal sealed class PortableTextFormatter : TextFormatter
         && properties.TextAlignment == TextAlignment.Left
         && properties.TextWrapping == TextWrapping.Wrap
         && properties.LineHeight == 0;
+
+    /// <summary>Checks the narrower line formatting layout supported by terminal lines.</summary>
+    /// <param name="properties">The paragraph settings.</param>
+    /// <returns>Whether no additional line layout features are requested.</returns>
+    private static bool HasDefaultTerminalLineLayout(TextParagraphProperties properties) =>
+        HasDefaultParagraphLayout(properties)
+        && properties.Indent == 0 && properties.ParagraphIndent == 0
+        && properties.TextMarkerProperties is null && !properties.AlwaysCollapsible
+        && properties.TextDecorations is not { Count: > 0 }
+        && properties.DefaultTextRunProperties.TextDecorations is not { Count: > 0 };
 
     /// <summary>Checks whether a font size or display scale is usable.</summary>
     /// <param name="value">The requested metric.</param>
