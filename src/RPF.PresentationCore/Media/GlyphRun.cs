@@ -11,7 +11,7 @@ namespace System.Windows.Media;
 #nullable disable annotations
 
 /// <summary>Represents a sequence of glyphs from a single font face.</summary>
-/// <remarks>Only basic initialization is currently implemented.</remarks>
+/// <remarks>Supports initialization and calculation of alignment bounds.</remarks>
 [SuppressMessage("Design", "RCS1225:Make class sealed", Justification = "WPF exposes GlyphRun as a nonsealed class.")]
 public class GlyphRun : ISupportInitialize
 {
@@ -20,6 +20,9 @@ public class GlyphRun : ISupportInitialize
 
     /// <summary>The glyph index parameter name.</summary>
     private const string GlyphIndicesParameter = "glyphIndices";
+
+    /// <summary>The ratio of sideways ascent to the full character cell height.</summary>
+    private const double SidewaysAscentRatio = 0.5;
 
     /// <summary>The font face being initialized.</summary>
     private GlyphTypeface _typeface;
@@ -32,6 +35,12 @@ public class GlyphRun : ISupportInitialize
 
     /// <summary>The rendering size.</summary>
     private double _renderingSize;
+
+    /// <summary>The bidirectional nesting level.</summary>
+    private int _bidiLevel;
+
+    /// <summary>Whether the glyphs use sideways positioning.</summary>
+    private bool _isSideways;
 
     /// <summary>The display scale.</summary>
     private float _pixelsPerDip = 1;
@@ -154,6 +163,81 @@ public class GlyphRun : ISupportInitialize
         }
     }
 
+    /// <summary>Gets or sets the origin of the glyph run's baseline.</summary>
+    public Point BaselineOrigin
+    {
+        get
+        {
+            CheckInitialized();
+            return field;
+        }
+
+        set
+        {
+            CheckInitializing();
+            field = value;
+        }
+    }
+
+    /// <summary>Gets or sets the bidirectional nesting level that determines reading order.</summary>
+    public int BidiLevel
+    {
+        get
+        {
+            CheckInitialized();
+            return _bidiLevel;
+        }
+
+        set
+        {
+            CheckInitializing();
+            _bidiLevel = value;
+        }
+    }
+
+    /// <summary>Gets or sets a value indicating whether to rotate the glyphs counterclockwise by 90 degrees and use vertical baseline metrics.</summary>
+    public bool IsSideways
+    {
+        get
+        {
+            CheckInitialized();
+            return _isSideways;
+        }
+
+        set
+        {
+            CheckInitializing();
+            _isSideways = value;
+        }
+    }
+
+    /// <summary>Gets a value indicating whether the glyph run reads from left to right.</summary>
+    private bool IsLeftToRight => (_bidiLevel & 1) == 0;
+
+    /// <summary>Computes the glyph run's alignment bounds relative to its baseline origin.</summary>
+    /// <returns>The alignment bounds.</returns>
+    public Rect ComputeAlignmentBox()
+    {
+        CheckInitialized();
+
+        var width = 0.0;
+        for (var i = 0; i < _advances.Count; i++)
+        {
+            width += _advances[i];
+        }
+
+        var extendsRight = IsLeftToRight;
+        if (width < 0)
+        {
+            width = -width;
+            extendsRight = !extendsRight;
+        }
+
+        var height = _typeface.Height * _renderingSize;
+        var ascent = _isSideways ? height * SidewaysAscentRatio : _typeface.Baseline * _renderingSize;
+        return new(extendsRight ? 0 : -width, -ascent, width, height);
+    }
+
     /// <inheritdoc/>
     void ISupportInitialize.BeginInit()
     {
@@ -196,8 +280,15 @@ public class GlyphRun : ISupportInitialize
         }
 
         _advances = advances;
-        _initialized = true;
+
+        // WPF leaves initialization before checking the combination of direction and orientation.
         _initializing = false;
+        if (_isSideways && !IsLeftToRight)
+        {
+            throw new ArgumentException("Sideways right to left text is not supported.");
+        }
+
+        _initialized = true;
     }
 
     /// <summary>Checks that initialization is active.</summary>
