@@ -56,6 +56,12 @@ public partial class FrameworkElement : RPF.Presentation.IVisualLayoutClipProvid
     /// <summary>Stores the local rectangle shared by rendering and hit testing.</summary>
     private Rect? _constraintLayoutClip;
 
+    /// <summary>Stores whether framework layout required clipping in the current arrangement.</summary>
+    private bool _needsLayoutClip;
+
+    /// <summary>Stores the effective maxima captured before invoking the arrangement callback.</summary>
+    private Size _arrangeMaximumSize;
+
     /// <summary>Stores whether the effective size constraints have been inspected.</summary>
     private bool _sizeConstraintsInitialized;
 
@@ -96,7 +102,58 @@ public partial class FrameworkElement : RPF.Presentation.IVisualLayoutClipProvid
     public double MaxHeight { get => (double)GetValue(MaxHeightProperty)!; set => SetValue(MaxHeightProperty, value); }
 
     /// <summary>Gets the clip computed by the latest arrangement.</summary>
-    Rect? RPF.Presentation.IVisualLayoutClipProvider.LayoutClip => _constraintLayoutClip;
+    Rect? RPF.Presentation.IVisualLayoutClipProvider.LayoutClip => IsReadingSupplementalLayoutClip ? null : _constraintLayoutClip;
+
+    /// <inheritdoc />
+#nullable disable annotations
+    protected override Geometry GetLayoutClip(Size layoutSlotSize)
+#nullable restore annotations
+    {
+        var clipToBounds = ClipToBounds;
+        return _needsLayoutClip || clipToBounds ? CreateFrameworkLayoutClip(layoutSlotSize, clipToBounds) : null;
+    }
+
+    /// <summary>Computes the available content size inside the layout margins.</summary>
+    /// <param name="slotSize">The parent-assigned size.</param>
+    /// <param name="margin">The element's margin.</param>
+    /// <returns>The nonnegative content slot size.</returns>
+    private static Size GetLayoutClippingSize(Size slotSize, Thickness margin) => new(
+        Math.Max(0, slotSize.Width - (margin.Left + margin.Right)),
+        Math.Max(0, slotSize.Height - (margin.Top + margin.Bottom)));
+
+    /// <summary>Builds the local clip from effective maximum dimensions or the ink size for unbounded axes.</summary>
+    /// <param name="ink">The render size.</param>
+    /// <param name="maximumWidth">The effective maximum width.</param>
+    /// <param name="maximumHeight">The effective maximum height.</param>
+    /// <returns>The local clip before accounting for the parent slot.</returns>
+    private static Rect GetLocalLayoutClipRect(Size ink, double maximumWidth, double maximumHeight) => new(
+        0,
+        0,
+        double.IsPositiveInfinity(maximumWidth) ? ink.Width : maximumWidth,
+        double.IsPositiveInfinity(maximumHeight) ? ink.Height : maximumHeight);
+
+    /// <summary>Checks whether either dimension of a size is smaller.</summary>
+    /// <param name="value">The first size.</param>
+    /// <param name="other">The second size.</param>
+    /// <returns>Whether the first size is smaller on either axis.</returns>
+    private static bool IsLayoutSizeSmaller(Size value, Size other) =>
+        IsLayoutDimensionSmaller(value.Width, other.Width) || IsLayoutDimensionSmaller(value.Height, other.Height);
+
+    /// <summary>Compares layout dimensions with the layout coordinate tolerance.</summary>
+    /// <param name="value">The first dimension.</param>
+    /// <param name="other">The second dimension.</param>
+    /// <returns>Whether the first dimension is smaller by more than the tolerance.</returns>
+    private static bool IsLayoutDimensionSmaller(double value, double other) => value < other && !AreLayoutCoordinatesClose(value, other);
+
+    /// <summary>Sizes an arranged axis using the desired size, dimension bounds, and alignment.</summary>
+    /// <param name="desired">The unclipped desired dimension.</param>
+    /// <param name="slot">The available content dimension.</param>
+    /// <param name="minimum">The effective minimum.</param>
+    /// <param name="maximum">The effective maximum.</param>
+    /// <param name="stretch">Whether the axis is stretched.</param>
+    /// <returns>The dimension to arrange.</returns>
+    private static double GetConstrainedArrangeDimension(double desired, double slot, double minimum, double maximum, bool stretch) =>
+        Math.Max(desired, stretch ? Math.Min(slot, maximum) : minimum);
 
     /// <summary>Validates a finite, nonnegative minimum dimension.</summary>
     /// <param name="value">The requested value.</param>
@@ -140,6 +197,76 @@ public partial class FrameworkElement : RPF.Presentation.IVisualLayoutClipProvid
         ReferenceEquals(property, MinWidthProperty) || ReferenceEquals(property, MinHeightProperty) ||
         ReferenceEquals(property, MaxWidthProperty) || ReferenceEquals(property, MaxHeightProperty) ||
         ReferenceEquals(property, WidthProperty) || ReferenceEquals(property, HeightProperty);
+
+    /// <summary>Calculates the geometry that clips the rendered ink to the local maxima and parent slot.</summary>
+    /// <param name="layoutSlotSize">The parent-assigned slot size.</param>
+    /// <param name="clipToBounds">Whether clipping to bounds was explicitly enabled.</param>
+    /// <returns>The combined layout rectangle, if layout clips the ink.</returns>
+    private RectangleGeometry? CreateFrameworkLayoutClip(Size layoutSlotSize, bool clipToBounds)
+    {
+        var slot = GetLayoutClippingSize(layoutSlotSize, Margin);
+        var renderSize = RenderSize;
+        if (renderSize.IsEmpty)
+        {
+            return clipToBounds ? new RectangleGeometry(Rect.Empty) : null;
+        }
+
+        var maximumWidth = double.PositiveInfinity;
+        var maximumHeight = double.PositiveInfinity;
+        if (HasSizeConstraints())
+        {
+            GetEffectiveDimensionBounds(out _, out maximumWidth, out _, out maximumHeight);
+        }
+
+        var inkSize = new Size(Math.Min(renderSize.Width, maximumWidth), Math.Min(renderSize.Height, maximumHeight));
+        var clipLocally = clipToBounds || IsLayoutSizeSmaller(inkSize, renderSize);
+        var clipToSlot = clipToBounds || IsLayoutSizeSmaller(slot, inkSize);
+        if (!clipLocally && !clipToSlot)
+        {
+            return null;
+        }
+
+        var localClip = GetLocalLayoutClipRect(renderSize, maximumWidth, maximumHeight);
+        if (!clipToSlot)
+        {
+            return new(localClip);
+        }
+
+        var offset = GetLayoutAlignmentOffset(slot, inkSize);
+        var slotClip = new Rect(-offset.X, -offset.Y, slot.Width, slot.Height);
+        if (clipLocally)
+        {
+            slotClip.Intersect(localClip);
+        }
+
+        return new(slotClip);
+    }
+
+    /// <summary>Positions clipped ink in its content slot using the layout alignments.</summary>
+    /// <param name="slot">The content slot size.</param>
+    /// <param name="ink">The visible ink size.</param>
+    /// <returns>The alignment displacement in the parent coordinate space.</returns>
+    private Vector GetLayoutAlignmentOffset(Size slot, Size ink)
+    {
+        const double CenterAlignmentDivisor = 2;
+        var horizontal = slot.Width - ink.Width;
+        var vertical = slot.Height - ink.Height;
+        return new(
+            HorizontalAlignment switch
+            {
+                HorizontalAlignment.Center => horizontal / CenterAlignmentDivisor,
+                HorizontalAlignment.Right => horizontal,
+                HorizontalAlignment.Stretch => Math.Max(0, horizontal / CenterAlignmentDivisor),
+                _ => 0,
+            },
+            VerticalAlignment switch
+            {
+                VerticalAlignment.Center => vertical / CenterAlignmentDivisor,
+                VerticalAlignment.Bottom => vertical,
+                VerticalAlignment.Stretch => Math.Max(0, vertical / CenterAlignmentDivisor),
+                _ => 0,
+            });
+    }
 
     /// <summary>Checks whether layout needs bounded dimension handling.</summary>
     /// <returns>Whether a dimension differs from its default.</returns>
@@ -213,43 +340,45 @@ public partial class FrameworkElement : RPF.Presentation.IVisualLayoutClipProvid
             Math.Max(0, Math.Min(availableSize.Height, Math.Min(maximumHeight, _unclippedDesiredSize.Height) + verticalMargin)));
     }
 
+    /// <summary>Records whether the arrangement's actual ink exceeded the slot or effective maxima.</summary>
+    /// <param name="slot">The available space inside the layout margins.</param>
+    private void RecordRenderSizeClipping(Size slot)
+    {
+        var ink = RenderSize;
+        if (_needsLayoutClip || ink.IsEmpty)
+        {
+            return;
+        }
+
+        var clippedInk = new Size(Math.Min(ink.Width, _arrangeMaximumSize.Width), Math.Min(ink.Height, _arrangeMaximumSize.Height));
+        _needsLayoutClip = IsLayoutSizeSmaller(clippedInk, ink) || IsLayoutSizeSmaller(slot, clippedInk);
+    }
+
     /// <summary>Arranges retained content dimensions and clips overflow to the visible layout space.</summary>
     /// <param name="finalRect">The allocated layout rectangle.</param>
+    /// <param name="slot">The available space inside the layout margins.</param>
+    /// <param name="margin">The element's margin.</param>
     /// <returns>The resolved element bounds.</returns>
-    private Rect ResolveConstrainedArrangeRect(Rect finalRect)
+    private Rect ResolveConstrainedArrangeRect(Rect finalRect, Size slot, Thickness margin)
     {
-        var margin = Margin;
-        var slotWidth = Math.Max(0, finalRect.Width - margin.Left - margin.Right);
-        var slotHeight = Math.Max(0, finalRect.Height - margin.Top - margin.Bottom);
         GetEffectiveDimensionBounds(out var minimumWidth, out var maximumWidth, out var minimumHeight, out var maximumHeight);
-        var horizontalAlignment = HorizontalAlignment;
-        var verticalAlignment = VerticalAlignment;
-        var width = Math.Max(_unclippedDesiredSize.Width, horizontalAlignment == HorizontalAlignment.Stretch ? Math.Min(slotWidth, maximumWidth) : minimumWidth);
-        var height = Math.Max(_unclippedDesiredSize.Height, verticalAlignment == VerticalAlignment.Stretch ? Math.Min(slotHeight, maximumHeight) : minimumHeight);
-        var inkWidth = Math.Min(width, maximumWidth);
-        var inkHeight = Math.Min(height, maximumHeight);
-        const double CenterAlignmentDivisor = 2;
-        var horizontalOffset = horizontalAlignment switch
-        {
-            HorizontalAlignment.Center => (slotWidth - inkWidth) / CenterAlignmentDivisor,
-            HorizontalAlignment.Right => slotWidth - inkWidth,
-            HorizontalAlignment.Stretch => Math.Max(0, (slotWidth - inkWidth) / CenterAlignmentDivisor),
-            _ => 0,
-        };
-        var verticalOffset = verticalAlignment switch
-        {
-            VerticalAlignment.Center => (slotHeight - inkHeight) / CenterAlignmentDivisor,
-            VerticalAlignment.Bottom => slotHeight - inkHeight,
-            VerticalAlignment.Stretch => Math.Max(0, (slotHeight - inkHeight) / CenterAlignmentDivisor),
-            _ => 0,
-        };
-        var clipX = Math.Max(0, -horizontalOffset);
-        var clipY = Math.Max(0, -verticalOffset);
-        var clipWidth = Math.Max(0, Math.Min(inkWidth, slotWidth - horizontalOffset) - clipX);
-        var clipHeight = Math.Max(0, Math.Min(inkHeight, slotHeight - verticalOffset) - clipY);
+        _arrangeMaximumSize = new(maximumWidth, maximumHeight);
+        var stretchWidth = HorizontalAlignment == HorizontalAlignment.Stretch;
+        var stretchHeight = VerticalAlignment == VerticalAlignment.Stretch;
+        var width = GetConstrainedArrangeDimension(_unclippedDesiredSize.Width, slot.Width, minimumWidth, maximumWidth, stretchWidth);
+        var height = GetConstrainedArrangeDimension(_unclippedDesiredSize.Height, slot.Height, minimumHeight, maximumHeight, stretchHeight);
+        _needsLayoutClip = IsLayoutSizeSmaller(slot, _unclippedDesiredSize) ||
+            (stretchWidth && IsLayoutDimensionSmaller(width, slot.Width)) ||
+            (stretchHeight && IsLayoutDimensionSmaller(height, slot.Height));
+        var ink = new Size(Math.Min(width, maximumWidth), Math.Min(height, maximumHeight));
+        var offset = GetLayoutAlignmentOffset(slot, ink);
+        var clipX = Math.Max(0, -offset.X);
+        var clipY = Math.Max(0, -offset.Y);
+        var clipWidth = Math.Max(0, Math.Min(ink.Width, slot.Width - offset.X) - clipX);
+        var clipHeight = Math.Max(0, Math.Min(ink.Height, slot.Height - offset.Y) - clipY);
         _constraintLayoutClip = clipX <= 0 && clipY <= 0 && clipWidth >= width && clipHeight >= height
             ? null
             : new(clipX, clipY, clipWidth, clipHeight);
-        return new(finalRect.X + margin.Left + horizontalOffset, finalRect.Y + margin.Top + verticalOffset, width, height);
+        return new(finalRect.X + margin.Left + offset.X, finalRect.Y + margin.Top + offset.Y, width, height);
     }
 }

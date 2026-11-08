@@ -118,8 +118,9 @@ public sealed class VisualTreeHelperClipTests
     public async Task OracleUsesWindowsDesktopTenPointZeroPointThirteen() =>
         await Assert.That(typeof(VisualTreeHelper).Assembly.Location)
             .Contains(@"Microsoft.WindowsDesktop.App\10.0.13\PresentationCore.dll");
+#endif
 
-    /// <summary>Records when WPF publishes a computed layout clip alongside an explicit clip.</summary>
+    /// <summary>Verifies that layout publishes the intersection of layout and explicit clips.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     public async Task LayoutPublishesTheIntersectionWithTheExplicitClip()
@@ -140,7 +141,6 @@ public sealed class VisualTreeHelperClipTests
         await Assert.That(ReferenceEquals(afterArrange, explicitClip)).IsFalse();
         await Assert.That(intersection).IsEqualTo(expected);
     }
-#endif
 
     /// <summary>Runs an operation on a distinct thread and captures any failure.</summary>
     /// <param name="operation">The operation to invoke.</param>

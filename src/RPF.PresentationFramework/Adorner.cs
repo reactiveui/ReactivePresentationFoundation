@@ -34,11 +34,8 @@ public abstract class Adorner : FrameworkElement
     /// <returns>The transform to use.</returns>
     public virtual GeneralTransform GetDesiredTransform(GeneralTransform transform) => transform;
 
-    /// <summary>Gets the clip that confines the adorner to its layout slot.</summary>
-    /// <param name="layoutSlotSize">The size of the layout slot.</param>
-    /// <returns>A rectangle clip when clipping is enabled, otherwise null.</returns>
-    protected virtual Geometry GetLayoutClip(Size layoutSlotSize) =>
-        IsClipEnabled ? new RectangleGeometry(new Rect(0, 0, layoutSlotSize.Width, layoutSlotSize.Height)) : null;
+    /// <inheritdoc />
+    protected override Geometry GetLayoutClip(Size layoutSlotSize) => null;
 
     /// <summary>Sizes the adorner to the element it decorates.</summary>
     /// <param name="constraint">The available size, which the adorner does not use.</param>

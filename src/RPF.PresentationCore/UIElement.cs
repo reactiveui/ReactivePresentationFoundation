@@ -461,7 +461,7 @@ public partial class UIElement : Media.Visual, IInputElement
         try
         {
             ArrangeLayoutCore(finalRect);
-            PublishArrangeClip();
+            PublishArrangeClip(finalRect.Size);
 
             IsArrangeValid = IsArrangePassCurrent(version);
             CompleteArrangeLayout();

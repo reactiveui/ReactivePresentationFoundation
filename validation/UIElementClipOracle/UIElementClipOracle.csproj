@@ -10,9 +10,11 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../../tests/RPF.Presentation.Tests/UIElementClipTests.cs" Link="UIElementClipTests.cs" />
+    <Compile Include="../../tests/RPF.Presentation.Tests/UIElementLayoutClipTests.cs" Link="UIElementLayoutClipTests.cs" />
     <Compile Include="../../tests/RPF.Wpf.Skia.Tests/UIElementClipRenderingTests.cs" Link="UIElementClipRenderingTests.cs" />
     <Using Include="System.Windows" />
     <Using Include="System.Windows.Controls" />
+    <Using Include="System.Windows.Controls.Primitives" />
     <Using Include="System.Windows.Media" />
     <Using Include="TUnit.Core" />
     <Using Include="TUnit.Assertions" />

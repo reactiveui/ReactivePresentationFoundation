@@ -43,6 +43,15 @@ public sealed class UIElementClipRenderingTests
     /// <summary>The inset for pixel samples near an edge.</summary>
     private const int EdgeInset = 2;
 
+    /// <summary>The horizontal ellipse center in the Canvas clip scene.</summary>
+    private const int CanvasClipCenterX = 24;
+
+    /// <summary>The horizontal ellipse radius in the Canvas clip scene.</summary>
+    private const int CanvasClipRadiusX = 20;
+
+    /// <summary>The vertical ellipse radius in the Canvas clip scene.</summary>
+    private const int CanvasClipRadiusY = 14;
+
     /// <summary>Verifies that the renderer masks descendants in local coordinates and restores the clip before the sibling.</summary>
     /// <returns>A task representing the asynchronous test.</returns>
     [Test]
@@ -83,6 +92,61 @@ public sealed class UIElementClipRenderingTests
         await Assert.That(outsideAlpha).IsEqualTo((byte)0);
         await Assert.That(siblingAlpha).IsEqualTo(byte.MaxValue);
         await Assert.That(mutatedAlpha).IsEqualTo(byte.MaxValue);
+    }
+
+    /// <summary>Verifies that the retained clip restricts Canvas overflow and preserves the ellipse shape.</summary>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public async Task CanvasLayoutClipIntersectsExplicitEllipse()
+    {
+        const int CenterY = ClippedExtent / CenterDivisor;
+        const int OverflowX = 39;
+        const int CornerX = 7;
+        const int CornerY = 5;
+        var (source, child) = CreateClippedCanvas();
+        var inside = new Int32Rect(CanvasClipCenterX, CenterY, 1, 1);
+        var ellipseCorner = new Int32Rect(CornerX, CornerY, 1, 1);
+        var overflow = new Int32Rect(OverflowX, CenterY, 1, 1);
+        var insideAlpha = RenderAlpha(source, inside);
+        var cornerAlpha = RenderAlpha(source, ellipseCorner);
+        var overflowAlpha = RenderAlpha(source, overflow);
+        var insideHit = FindHit(source, inside);
+        var cornerHit = FindHit(source, ellipseCorner);
+        var overflowHit = FindHit(source, overflow);
+
+        source.ClipToBounds = false;
+        var pendingAlpha = RenderAlpha(source, overflow);
+        var pendingHit = FindHit(source, overflow);
+        source.Arrange(new(0, 0, ClippedExtent, ClippedExtent));
+        var restoredAlpha = RenderAlpha(source, overflow);
+        var restoredHit = FindHit(source, overflow);
+
+        await Assert.That(insideAlpha).IsEqualTo(byte.MaxValue);
+        await Assert.That(cornerAlpha).IsEqualTo((byte)0);
+        await Assert.That(overflowAlpha).IsEqualTo((byte)0);
+        await Assert.That(insideHit).IsSameReferenceAs(child);
+        await Assert.That(cornerHit).IsNotSameReferenceAs(child);
+        await Assert.That(overflowHit).IsNull();
+        await Assert.That(pendingAlpha).IsEqualTo((byte)0);
+        await Assert.That(pendingHit).IsNull();
+        await Assert.That(restoredAlpha).IsEqualTo(byte.MaxValue);
+        await Assert.That(restoredHit).IsSameReferenceAs(child);
+    }
+
+    /// <summary>Verifies that VisualBrush maps the combined extent and keeps the curved edge.</summary>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public async Task VisualBrushMapsCombinedCanvasClipBoundsAndFill()
+    {
+        var (source, _) = CreateClippedCanvas();
+        var target = RecordBrush(source, Stretch.Fill);
+        var nearRight = new Int32Rect(Extent - EdgeInset, Extent / CenterDivisor, 1, 1);
+        var corner = new Int32Rect(EdgeInset, EdgeInset, 1, 1);
+        var mappedAlpha = RenderAlpha(target, nearRight);
+        var cornerAlpha = RenderAlpha(target, corner);
+
+        await Assert.That(mappedAlpha).IsEqualTo(byte.MaxValue);
+        await Assert.That(cornerAlpha).IsEqualTo((byte)0);
     }
 
     /// <summary>Verifies that a VisualBrush maps the source clip bounds and masks pixels using the clip fill.</summary>
@@ -149,6 +213,36 @@ public sealed class UIElementClipRenderingTests
         await Assert.That(nearRightAlpha).IsEqualTo(byte.MaxValue);
         await Assert.That(topMarginAlpha).IsEqualTo((byte)0);
         await Assert.That(bottomMarginAlpha).IsEqualTo((byte)0);
+    }
+
+    /// <summary>Arranges a Canvas whose ellipse admits some of its overflowing child ink.</summary>
+    /// <returns>The clipped Canvas and its painted child.</returns>
+    private static (Canvas Source, Border Child) CreateClippedCanvas()
+    {
+        const int CenterY = ClippedExtent / CenterDivisor;
+        var child = new Border { Width = Extent, Height = ClippedExtent, Background = Brushes.Red };
+        var source = new Canvas
+        {
+            ClipToBounds = true,
+            Clip = new EllipseGeometry(new(CanvasClipCenterX, CenterY), CanvasClipRadiusX, CanvasClipRadiusY),
+            Children = { child },
+        };
+        source.Measure(new(ClippedExtent, ClippedExtent));
+        source.Arrange(new(0, 0, ClippedExtent, ClippedExtent));
+        return (source, child);
+    }
+
+    /// <summary>Finds the visual at the sampled pixel.</summary>
+    /// <param name="root">The root of the scene.</param>
+    /// <param name="sample">The pixel to hit test.</param>
+    /// <returns>The hit visual, if any.</returns>
+    private static Visual? FindHit(Visual root, Int32Rect sample)
+    {
+#if NATIVE_WPF
+        return VisualTreeHelper.HitTest(root, new(sample.X, sample.Y))?.VisualHit as Visual;
+#else
+        return VisualHitTester.HitTest(root, new(sample.X, sample.Y));
+#endif
     }
 
     /// <summary>Records a brush painting its source into the fixed output rectangle.</summary>

@@ -1,8 +1,6 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
-using RPF.Presentation;
-
 namespace System.Windows.Controls.Primitives;
 
 /// <summary>Provides layout information about elements and dispatchers.</summary>
@@ -23,7 +21,7 @@ public static class LayoutInformation
     public static Geometry? GetLayoutClip(FrameworkElement element)
     {
         ArgumentNullException.ThrowIfNull(element);
-        return element is IVisualLayoutClipProvider provider && provider.LayoutClip is { } clip ? new RectangleGeometry(clip) : null;
+        return element.GetValidLayoutClip();
     }
 
     /// <summary>Gets the element whose layout most recently failed on a dispatcher.</summary>

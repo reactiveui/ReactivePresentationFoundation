@@ -111,8 +111,12 @@ public sealed class HitTestVisibilityParityTests
         var disabledChild = VisualHitTester.HitTest(root, point);
         child.IsHitTestVisible = true;
         root.ClipToBounds = true;
+        var beforeClippingArrange = VisualHitTester.HitTest(root, point);
+        root.Arrange(new(0, 0, Extent, Extent));
         var clipped = VisualHitTester.HitTest(root, point);
         root.ClipToBounds = false;
+        var beforeUnclippingArrange = VisualHitTester.HitTest(root, point);
+        root.Arrange(new(0, 0, Extent, Extent));
         root.Visibility = Visibility.Hidden;
         var hidden = VisualHitTester.HitTest(root, point);
         root.Visibility = Visibility.Visible;
@@ -120,7 +124,9 @@ public sealed class HitTestVisibilityParityTests
 
         await Assert.That(overflow).IsSameReferenceAs(child);
         await Assert.That(disabledChild).IsNull();
+        await Assert.That(beforeClippingArrange).IsSameReferenceAs(child);
         await Assert.That(clipped).IsNull();
+        await Assert.That(beforeUnclippingArrange).IsNull();
         await Assert.That(hidden).IsNull();
         await Assert.That(restored).IsSameReferenceAs(child);
     }

@@ -61,10 +61,10 @@ public sealed class BoundsClippingTests
         await Assert.That(bitmap.GetPixel(OverflowSampleX, OverflowSampleY)).IsEqualTo(SKColors.Red);
     }
 
-    /// <summary>Toggling clipping changes both pixels and hit testing, then restores overflow.</summary>
+    /// <summary>Arrangement publishes clipping changes to pixels and hit testing.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
-    public async Task ClipToBoundsToggleUpdatesRenderingAndHitTesting()
+    public async Task ClipToBoundsToggleUpdatesRenderingAndHitTestingAfterArrange()
     {
         const int ChildOffset = 20;
         const int OverflowSampleX = 35;
@@ -83,18 +83,32 @@ public sealed class BoundsClippingTests
 
         canvas.ClipToBounds = true;
         Render(renderer, canvas, drawingCanvas);
+        var overflowPixelBeforeClippingArrange = bitmap.GetPixel(OverflowSampleX, SampleY);
+        var overflowHitBeforeClippingArrange = VisualHitTester.HitTest(canvas, new(OverflowSampleX, SampleY));
+
+        Arrange(canvas, CanvasExtent, CanvasExtent);
+        Render(renderer, canvas, drawingCanvas);
         var overflowPixelWhileClipped = bitmap.GetPixel(OverflowSampleX, SampleY);
         var overflowHitWhileClipped = VisualHitTester.HitTest(canvas, new(OverflowSampleX, SampleY));
 
         canvas.ClipToBounds = false;
+        Render(renderer, canvas, drawingCanvas);
+        var overflowPixelBeforeUnclippingArrange = bitmap.GetPixel(OverflowSampleX, SampleY);
+        var overflowHitBeforeUnclippingArrange = VisualHitTester.HitTest(canvas, new(OverflowSampleX, SampleY));
+
+        Arrange(canvas, CanvasExtent, CanvasExtent);
         Render(renderer, canvas, drawingCanvas);
         var overflowPixelAfterUnclip = bitmap.GetPixel(OverflowSampleX, SampleY);
         var overflowHitAfterUnclip = VisualHitTester.HitTest(canvas, new(OverflowSampleX, SampleY));
 
         await Assert.That(overflowPixelBeforeClip).IsEqualTo(SKColors.Red);
         await Assert.That(overflowHitBeforeClip).IsSameReferenceAs(child);
+        await Assert.That(overflowPixelBeforeClippingArrange).IsEqualTo(SKColors.Red);
+        await Assert.That(overflowHitBeforeClippingArrange).IsSameReferenceAs(child);
         await Assert.That(overflowPixelWhileClipped).IsEqualTo(SKColors.White);
         await Assert.That(overflowHitWhileClipped).IsNull();
+        await Assert.That(overflowPixelBeforeUnclippingArrange).IsEqualTo(SKColors.White);
+        await Assert.That(overflowHitBeforeUnclippingArrange).IsNull();
         await Assert.That(overflowPixelAfterUnclip).IsEqualTo(SKColors.Red);
         await Assert.That(overflowHitAfterUnclip).IsSameReferenceAs(child);
     }

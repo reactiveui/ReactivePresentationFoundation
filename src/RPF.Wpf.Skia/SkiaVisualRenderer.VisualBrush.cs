@@ -68,12 +68,7 @@ public sealed partial class SkiaVisualRenderer
             bounds.Intersect(clip.Bounds);
         }
 
-        if (visual is UIElement { ClipToBounds: true } clipped)
-        {
-            bounds.Intersect(new(0, 0, clipped.RenderSize.Width, clipped.RenderSize.Height));
-        }
-
-        if (visual is RPF.Presentation.IVisualLayoutClipProvider { LayoutClip: { } layoutClip })
+        if (RPF.Presentation.IVisualLayoutClipProvider.GetSupplementalLayoutClip(visual) is { } layoutClip)
         {
             bounds.Intersect(layoutClip);
         }

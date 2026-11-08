@@ -589,12 +589,7 @@ public sealed partial class SkiaVisualRenderer
         {
             canvas.Translate((float)visual.Bounds.X, (float)visual.Bounds.Y);
             ApplyRetainedVisualState(visual, canvas);
-            if (visual is UIElement { ClipToBounds: true } clipped)
-            {
-                canvas.ClipRect(new(0, 0, (float)clipped.RenderSize.Width, (float)clipped.RenderSize.Height));
-            }
-
-            if (visual is IVisualLayoutClipProvider { LayoutClip: { } layoutClip })
+            if (IVisualLayoutClipProvider.GetSupplementalLayoutClip(visual) is { } layoutClip)
             {
                 canvas.ClipRect(new((float)layoutClip.X, (float)layoutClip.Y, (float)layoutClip.Right, (float)layoutClip.Bottom));
             }

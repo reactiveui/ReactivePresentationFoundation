@@ -18,7 +18,7 @@ public partial class UIElement
         nameof(ClipToBounds),
         typeof(bool),
         typeof(UIElement),
-        new(false, static (owner, _) => ((UIElement)owner).InvalidateArrange()));
+        new(false, static (owner, _) => ((UIElement)owner).InvalidateClipLayout()));
 
     /// <summary>Gets or sets the geometry that clips the element's content.</summary>
 #nullable disable annotations
@@ -34,6 +34,48 @@ public partial class UIElement
     {
         get => (bool)GetValue(ClipToBoundsProperty)!;
         set => SetValue(ClipToBoundsProperty, value);
+    }
+
+    /// <summary>Gets whether a renderer or hit tester is asking for a supplemental provider clip.</summary>
+    internal bool IsReadingSupplementalLayoutClip { get; private set; }
+
+    /// <summary>Queries the RPF provider while allowing the framework implementation to omit its legacy rectangle.</summary>
+    /// <param name="provider">The provider implemented by this element.</param>
+    /// <returns>The custom provider rectangle, if any.</returns>
+    internal Rect? ReadSupplementalLayoutClip(RPF.Presentation.IVisualLayoutClipProvider provider)
+    {
+        var previous = IsReadingSupplementalLayoutClip;
+        IsReadingSupplementalLayoutClip = true;
+        try
+        {
+            return provider.LayoutClip;
+        }
+        finally
+        {
+            IsReadingSupplementalLayoutClip = previous;
+        }
+    }
+
+    /// <summary>Queries the layout clip using the last valid arrange slot.</summary>
+    /// <returns>The layout geometry, or null if layout is invalid or does not clip.</returns>
+    internal Media.Geometry? GetValidLayoutClip() => IsMeasureValid && IsArrangeValid ? GetLayoutClip(_previousFinalRect.Size) : null;
+
+    /// <summary>Gets the geometry supplied by layout for the current render size.</summary>
+    /// <param name="layoutSlotSize">The size of the slot assigned by the parent.</param>
+    /// <returns>The layout geometry, or null when layout does not clip.</returns>
+    /// <remarks>The base implementation returns a frozen rectangle of the render bounds when <see cref="ClipToBounds"/> is true.</remarks>
+#nullable disable annotations
+    protected virtual Media.Geometry GetLayoutClip(Size layoutSlotSize)
+#nullable restore annotations
+    {
+        if (!ClipToBounds)
+        {
+            return null;
+        }
+
+        var clip = new Media.RectangleGeometry(new Rect(RenderSize));
+        clip.Freeze();
+        return clip;
     }
 
     /// <summary>Checks whether two rectangular clips can share the current retained geometry.</summary>
@@ -65,10 +107,18 @@ public partial class UIElement
         QueueArrangeLayout();
     }
 
-    /// <summary>Publishes the explicit clip after the arrangement callback succeeds.</summary>
-    private void PublishArrangeClip()
+    /// <summary>Publishes the layout and explicit clips after the arrangement callback succeeds.</summary>
+    /// <param name="layoutSlotSize">The size of the slot assigned by the parent.</param>
+    private void PublishArrangeClip(Size layoutSlotSize)
     {
-        var clip = Clip;
+        var layoutClip = GetLayoutClip(layoutSlotSize);
+        var explicitClip = Clip;
+        var clip = layoutClip ?? explicitClip;
+        if (layoutClip is not null && explicitClip is not null)
+        {
+            clip = new Media.CombinedGeometry(Media.GeometryCombineMode.Intersect, layoutClip, explicitClip);
+        }
+
         var current = VisualClip;
         if (ReferenceEquals(current, clip) ||
             (current is Media.RectangleGeometry currentRect && clip is Media.RectangleGeometry requestedRect &&
@@ -77,8 +127,9 @@ public partial class UIElement
             return;
         }
 
+        var clipToBounds = ClipToBounds;
         VisualClip = clip;
-        if (ReferenceEquals(Clip, clip))
+        if (ReferenceEquals(Clip, explicitClip) && ClipToBounds == clipToBounds)
         {
             return;
         }

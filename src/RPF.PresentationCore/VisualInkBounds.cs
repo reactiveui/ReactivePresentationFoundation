@@ -88,12 +88,7 @@ internal static class VisualInkBounds
             bounds.Intersect(geometry.Bounds);
         }
 
-        if (visual is UIElement { ClipToBounds: true } element)
-        {
-            bounds.Intersect(new(0, 0, element.RenderSize.Width, element.RenderSize.Height));
-        }
-
-        if (visual is RPF.Presentation.IVisualLayoutClipProvider { LayoutClip: { } clip })
+        if (RPF.Presentation.IVisualLayoutClipProvider.GetSupplementalLayoutClip(visual) is { } clip)
         {
             bounds.Intersect(clip);
         }

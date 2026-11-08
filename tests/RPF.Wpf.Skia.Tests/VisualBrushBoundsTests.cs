@@ -70,10 +70,15 @@ public sealed class VisualBrushBoundsTests
     public async Task LayoutClipMapsOnlyVisibleChildInk()
     {
         Container source = new(new Rect(ContainerX, ContainerY, 0, 0)) { LayoutClip = new Rect(SourceX, SourceY, TileSize, TileSize) };
-        source.Add(Source(SourceX, SourceY));
+        var child = Source(SourceX, SourceY);
+        source.Add(child);
         using var bitmap = Render(source);
+        var visible = VisualHitTester.HitTest(source, new(ContainerX + SourceX + LeftSample, ContainerY + SourceY + CenterSample));
+        var clipped = VisualHitTester.HitTest(source, new(ContainerX + SourceX + RightSample, ContainerY + SourceY + CenterSample));
         await Assert.That(bitmap.GetPixel(LeftSample, CenterSample)).IsEqualTo(SKColors.Red);
         await Assert.That(bitmap.GetPixel(RightSample, CenterSample)).IsEqualTo(SKColors.Red);
+        await Assert.That(visible).IsSameReferenceAs(child);
+        await Assert.That(clipped).IsNull();
     }
 
     /// <summary>ClipToBounds excludes overflowing child ink from source mapping.</summary>

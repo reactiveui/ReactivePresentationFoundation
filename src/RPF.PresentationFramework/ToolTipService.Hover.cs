@@ -65,7 +65,7 @@ public static partial class ToolTipService
         }
 
         var inside = new Rect(0, 0, visual.Bounds.Width, visual.Bounds.Height).Contains(local);
-        if (IsOutsideClip(visual, local, inside))
+        if (IsOutsideClip(visual, local))
         {
             return null;
         }
@@ -84,11 +84,9 @@ public static partial class ToolTipService
     /// <summary>Checks whether a local clip excludes the pointer.</summary>
     /// <param name="visual">The visual supplying the clips.</param>
     /// <param name="point">The pointer coordinate in local space.</param>
-    /// <param name="insideBounds">Whether the pointer is inside the visual's bounds.</param>
     /// <returns>Whether any clip excludes the pointer.</returns>
-    private static bool IsOutsideClip(Visual visual, Point point, bool insideBounds) =>
-        (!insideBounds && visual is UIElement { ClipToBounds: true }) ||
-        (visual is RPF.Presentation.IVisualLayoutClipProvider { LayoutClip: { } clip } && !clip.Contains(point)) ||
+    private static bool IsOutsideClip(Visual visual, Point point) =>
+        (RPF.Presentation.IVisualLayoutClipProvider.GetSupplementalLayoutClip(visual) is { } clip && !clip.Contains(point)) ||
         (Media.VisualTreeHelper.GetClip(visual) is { } geometry && !geometry.FillContains(point));
 
     /// <summary>Checks whether a target remains connected to its source and eligible for hover.</summary>

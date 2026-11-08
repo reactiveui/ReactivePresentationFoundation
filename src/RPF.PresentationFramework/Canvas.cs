@@ -112,6 +112,11 @@ public class Canvas : Panel, RPF.Presentation.IVisualLayoutClipProvider
 
     Rect? RPF.Presentation.IVisualLayoutClipProvider.LayoutClip => null;
 
+    /// <inheritdoc />
+#nullable disable annotations
+    protected override Geometry GetLayoutClip(Size layoutSlotSize) => ClipToBounds ? new RectangleGeometry(new Rect(RenderSize)) : null;
+#nullable restore annotations
+
     /// <summary>Measures children without contributing to the desired size.</summary>
     /// <param name="availableSize">The available size.</param>
     /// <returns>An empty desired size.</returns>

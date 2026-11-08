@@ -20,6 +20,8 @@ public partial class FrameworkElement
     /// <param name="finalSize">The allocated content size.</param>
     protected override void ArrangeCore(Size finalSize)
     {
+        var slot = LayoutSlot;
+        var margin = Margin;
         var arrangedSize = ArrangeOverride(finalSize);
         RenderSize = arrangedSize;
         if (arrangedSize.Equals(finalSize))
@@ -27,24 +29,9 @@ public partial class FrameworkElement
             return;
         }
 
-        const double CenterDivisor = 2;
-        var horizontal = finalSize.Width - arrangedSize.Width;
-        var vertical = finalSize.Height - arrangedSize.Height;
-        var offsetX = HorizontalAlignment switch
-        {
-            HorizontalAlignment.Left => 0,
-            HorizontalAlignment.Right => horizontal,
-            HorizontalAlignment.Stretch when horizontal < 0 => 0,
-            _ => horizontal / CenterDivisor,
-        };
-        var offsetY = VerticalAlignment switch
-        {
-            VerticalAlignment.Top => 0,
-            VerticalAlignment.Bottom => vertical,
-            VerticalAlignment.Stretch when vertical < 0 => 0,
-            _ => vertical / CenterDivisor,
-        };
-        Bounds = new(Bounds.X + offsetX, Bounds.Y + offsetY, arrangedSize.Width, arrangedSize.Height);
+        var ink = new Size(Math.Min(arrangedSize.Width, _arrangeMaximumSize.Width), Math.Min(arrangedSize.Height, _arrangeMaximumSize.Height));
+        var offset = GetLayoutAlignmentOffset(GetLayoutClippingSize(slot.Size, margin), ink);
+        Bounds = new(slot.X + margin.Left + offset.X, slot.Y + margin.Top + offset.Y, arrangedSize.Width, arrangedSize.Height);
     }
 
     /// <summary>Arranges the custom element's content.</summary>

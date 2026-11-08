@@ -664,46 +664,25 @@ public partial class FrameworkElement : UIElement
     /// <param name = "finalRect">The finalRect value.</param>
     protected override void ArrangeLayoutCore(Rect finalRect)
     {
-        if (HasSizeConstraints())
-        {
-            base.ArrangeLayoutCore(ResolveConstrainedArrangeRect(finalRect));
-            PublishActualSize();
-            return;
-        }
-
         var margin = Margin;
-        var width = Math.Max(0, finalRect.Width - margin.Left - margin.Right);
-        var height = Math.Max(0, finalRect.Height - margin.Top - margin.Bottom);
-        var desiredWidth = _unclippedDesiredSize.Width;
-        var desiredHeight = _unclippedDesiredSize.Height;
-        if (desiredWidth > width || desiredHeight > height)
+        var slot = GetLayoutClippingSize(finalRect.Size, margin);
+        if (HasSizeConstraints() || IsLayoutSizeSmaller(slot, _unclippedDesiredSize))
         {
-            base.ArrangeLayoutCore(ResolveConstrainedArrangeRect(finalRect));
-            PublishActualSize();
-            return;
+            base.ArrangeLayoutCore(ResolveConstrainedArrangeRect(finalRect, slot, margin));
+        }
+        else
+        {
+            _constraintLayoutClip = null;
+            _needsLayoutClip = false;
+            _arrangeMaximumSize = new(double.PositiveInfinity, double.PositiveInfinity);
+            var contentSize = new Size(
+                HorizontalAlignment == HorizontalAlignment.Stretch ? slot.Width : _unclippedDesiredSize.Width,
+                VerticalAlignment == VerticalAlignment.Stretch ? slot.Height : _unclippedDesiredSize.Height);
+            var offset = GetLayoutAlignmentOffset(slot, contentSize);
+            base.ArrangeLayoutCore(new(finalRect.X + margin.Left + offset.X, finalRect.Y + margin.Top + offset.Y, contentSize.Width, contentSize.Height));
         }
 
-        _constraintLayoutClip = null;
-        var horizontalAlignment = HorizontalAlignment;
-        var verticalAlignment = VerticalAlignment;
-        const double CenterAlignmentDivisor = 2;
-        var w = horizontalAlignment == HorizontalAlignment.Stretch ? width : desiredWidth;
-        var h = verticalAlignment == VerticalAlignment.Stretch ? height : desiredHeight;
-        var horizontalOffset = horizontalAlignment switch
-        {
-            HorizontalAlignment.Center => (width - w) / CenterAlignmentDivisor,
-            HorizontalAlignment.Right => width - w,
-            _ => 0,
-        };
-        var verticalOffset = verticalAlignment switch
-        {
-            VerticalAlignment.Center => (height - h) / CenterAlignmentDivisor,
-            VerticalAlignment.Bottom => height - h,
-            _ => 0,
-        };
-        var x = finalRect.X + margin.Left + horizontalOffset;
-        var y = finalRect.Y + margin.Top + verticalOffset;
-        base.ArrangeLayoutCore(new(x, y, w, h));
+        RecordRenderSizeClipping(slot);
         PublishActualSize();
     }
 

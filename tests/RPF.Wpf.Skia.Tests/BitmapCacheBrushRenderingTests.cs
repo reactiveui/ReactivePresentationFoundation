@@ -184,7 +184,12 @@ public sealed class BitmapCacheBrushRenderingTests
     [Test]
     public async Task RootOffsetOpacityAndClipAreBypassed()
     {
-        PaintedElement target = new() { Opacity = 0, ClipToBounds = true };
+        PaintedElement target = new()
+        {
+            Opacity = 0,
+            ClipToBounds = true,
+            Clip = new EllipseGeometry(new(Shift, Shift), Shift, Shift),
+        };
         target.Measure(new(Shift, Shift));
         target.Arrange(new(SourceX, SourceY, Shift, Shift));
         using var bitmap = Render(new(target) { AutoLayoutContent = false });

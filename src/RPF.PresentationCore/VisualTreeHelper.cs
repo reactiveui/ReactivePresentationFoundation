@@ -309,16 +309,8 @@ public static class VisualTreeHelper
     /// <param name="visual">The visual supplying local clips.</param>
     /// <param name="geometry">The local query geometry.</param>
     /// <returns>Whether clipping excludes the entire query.</returns>
-    private static bool IsGeometryClipped(Visual visual, Geometry geometry)
-    {
-        if (visual.VisualClip is { } clip && clip.FillContainsWithDetail(geometry) == IntersectionDetail.Empty)
-        {
-            return true;
-        }
-
-        return visual is UIElement { ClipToBounds: true } element &&
-            new RectangleGeometry(new(0, 0, element.RenderSize.Width, element.RenderSize.Height)).FillContainsWithDetail(geometry) == IntersectionDetail.Empty;
-    }
+    private static bool IsGeometryClipped(Visual visual, Geometry geometry) =>
+        visual.VisualClip is { } clip && clip.FillContainsWithDetail(geometry) == IntersectionDetail.Empty;
 
     /// <summary>Delivers one local geometry result through the protected virtual dispatch.</summary>
     /// <param name="visual">The current visual.</param>
@@ -396,18 +388,7 @@ public static class VisualTreeHelper
     /// <param name="visual">The visual being visited.</param>
     /// <param name="point">The local point.</param>
     /// <returns>Whether the node and its descendants should be skipped.</returns>
-    private static bool IsPointClipped(Visual visual, Point point)
-    {
-        if (visual.VisualClip is { } clip && !clip.FillContains(point))
-        {
-            return true;
-        }
-
-        if (visual is UIElement { Visibility: not Visibility.Visible })
-        {
-            return true;
-        }
-
-        return visual is UIElement { ClipToBounds: true } element && !new Rect(0, 0, element.RenderSize.Width, element.RenderSize.Height).Contains(point);
-    }
+    private static bool IsPointClipped(Visual visual, Point point) =>
+        visual is UIElement { Visibility: not Visibility.Visible } ||
+        (visual.VisualClip is { } clip && !clip.FillContains(point));
 }

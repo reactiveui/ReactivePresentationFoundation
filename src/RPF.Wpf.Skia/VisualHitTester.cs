@@ -24,11 +24,6 @@ public static class VisualHitTester
         }
 
         var outsideBounds = IsOutsideBounds(root, local);
-        if (outsideBounds && root is UIElement { ClipToBounds: true })
-        {
-            return null;
-        }
-
         if (IsOutsideClip(root, local))
         {
             return null;
@@ -64,7 +59,7 @@ public static class VisualHitTester
     /// <param name="point">The element-local pointer position.</param>
     /// <returns>Whether a clip excludes the point.</returns>
     private static bool IsOutsideClip(Visual visual, Point point) =>
-        (visual is RPF.Presentation.IVisualLayoutClipProvider { LayoutClip: { } clip } &&
+        (RPF.Presentation.IVisualLayoutClipProvider.GetSupplementalLayoutClip(visual) is { } clip &&
             (point.X < clip.X || point.Y < clip.Y || point.X >= clip.Right || point.Y >= clip.Bottom)) ||
         (VisualTreeHelper.GetClip(visual) is { } geometry && !geometry.FillContains(point));
 
