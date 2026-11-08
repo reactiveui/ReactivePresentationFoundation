@@ -17,20 +17,23 @@ internal static class VisualInkBounds
 
     /// <summary>Measures the geometric subtree before the root clip and offset.</summary>
     /// <param name="visual">The source visual.</param>
+    /// <param name="projectViewport">Whether to measure projected 3D ink instead of the retained surface.</param>
     /// <returns>The inner-space bounds.</returns>
-    internal static Rect GetInnerBounds(Visual visual) => NormalizeBounds(Measure(visual, true, false));
+    internal static Rect GetInnerBounds(Visual visual, bool projectViewport = false) => NormalizeBounds(Measure(visual, true, false, projectViewport));
 
     /// <summary>Measures geometric subtree bounds including the root clip and offset.</summary>
     /// <param name="visual">The source visual.</param>
+    /// <param name="projectViewport">Whether to measure projected 3D ink instead of the retained surface.</param>
     /// <returns>The outer-space bounds.</returns>
-    internal static Rect GetOuterBounds(Visual visual) => Measure(visual, true, true);
+    internal static Rect GetOuterBounds(Visual visual, bool projectViewport = false) => Measure(visual, true, true, projectViewport);
 
     /// <summary>Walks one bounded path and releases it even if rendering fails.</summary>
     /// <param name="visual">The current source.</param>
     /// <param name="children">Whether to include descendants.</param>
     /// <param name="outer">Whether to apply the current node's clip and position.</param>
+    /// <param name="projectViewport">Whether to measure projected 3D ink instead of the retained surface.</param>
     /// <returns>The geometric ink bounds.</returns>
-    private static Rect Measure(Visual visual, bool children, bool outer)
+    private static Rect Measure(Visual visual, bool children, bool outer, bool projectViewport = false)
     {
         ArgumentNullException.ThrowIfNull(visual);
         visual.VerifyAccess();
@@ -54,9 +57,9 @@ internal static class VisualInkBounds
             context.Close();
             var bounds = visual switch
             {
-                DrawingVisual drawing => drawing.RetainedContentBounds,
-                Media3D.Viewport3DVisual viewport => viewport.ContentBounds,
-                _ => DrawingVisual.MeasureCommandBounds(context.Commands),
+                DrawingVisual drawing when !projectViewport => drawing.RetainedContentBounds,
+                Media3D.Viewport3DVisual viewport => projectViewport ? Media3D.ViewportProjectedBounds.Measure(viewport) : viewport.ContentBounds,
+                _ => DrawingVisual.MeasureCommandBounds(context.Commands, projectViewport: projectViewport),
             };
             if (children)
             {
@@ -64,7 +67,7 @@ internal static class VisualInkBounds
                 {
                     if (!IsEmbedded(context.Commands, child))
                     {
-                        bounds.Union(GetOuterBounds(child));
+                        bounds.Union(GetOuterBounds(child, projectViewport));
                     }
                 }
             }

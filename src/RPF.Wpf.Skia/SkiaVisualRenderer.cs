@@ -595,7 +595,7 @@ public sealed partial class SkiaVisualRenderer
             }
 
             using var opacity = CreateVisualOpacity(visual);
-            var mask = (visual as ContainerVisual)?.OpacityMask;
+            var mask = VisualTreeHelper.GetOpacityMask(visual);
             if (opacity is not null || mask is not null)
             {
                 _ = canvas.SaveLayer(opacity);
@@ -604,7 +604,8 @@ public sealed partial class SkiaVisualRenderer
             RenderVisualContent(visual, canvas);
             if (mask is not null)
             {
-                ApplyOpacityMask(canvas, mask, VisualTreeHelper.GetDescendantBounds(visual));
+                var bounds = mask is SolidColorBrush ? default : DrawingCommandBounds.MeasureOpacityMask(visual);
+                ApplyOpacityMask(canvas, mask, bounds.IsEmpty ? default : bounds);
             }
         }
         finally

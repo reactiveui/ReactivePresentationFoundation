@@ -116,6 +116,15 @@ public sealed class Viewport3DVisual : Visual
         }
     }
 
+    /// <summary>Gets or sets the brush whose alpha multiplies the rendered viewport.</summary>
+#nullable disable annotations
+    public Brush OpacityMask
+#nullable restore annotations
+    {
+        get => VisualOpacityMask;
+        set => VisualOpacityMask = value;
+    }
+
     /// <summary>Gets the two-dimensional visual parent.</summary>
     public DependencyObject? Parent
     {

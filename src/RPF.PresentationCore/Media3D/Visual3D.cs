@@ -245,6 +245,33 @@ public abstract class Visual3D : DependencyObject
         return descendant.TransformToAncestor(this).Inverse;
     }
 
+    /// <summary>Maps homogeneous clip coordinates into the viewport rectangle.</summary>
+    /// <param name="rectangle">The viewport rectangle.</param>
+    /// <returns>The mapping from clip space into the viewport.</returns>
+    internal static Matrix3D CreateViewportMapping(Rect rectangle)
+    {
+        const double half = 0.5;
+        var halfWidth = rectangle.Width * half;
+        var halfHeight = rectangle.Height * half;
+        return new(
+            halfWidth,
+            0,
+            0,
+            0,
+            0,
+            -halfHeight,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            rectangle.X + halfWidth,
+            rectangle.Y + halfHeight,
+            0,
+            1);
+    }
+
 /// <summary>Stores the ValidateChild value.</summary>
     /// <param name="owner">The owner value.</param>
     /// <param name="child">The edited default collection.</param>
@@ -360,33 +387,6 @@ public abstract class Visual3D : DependencyObject
 
         var previous = child.CommitParent(null);
         SceneCallbacks.Run(() => child.NotifyParentChanged(previous), () => OnVisualChildrenChanged(null, child), InvalidateScene);
-    }
-
-    /// <summary>Maps homogeneous clip coordinates into the viewport rectangle.</summary>
-    /// <param name="rectangle">The viewport rectangle.</param>
-    /// <returns>The mapping from clip space into the viewport.</returns>
-    private static Matrix3D CreateViewportMapping(Rect rectangle)
-    {
-        const double half = 0.5;
-        var halfWidth = rectangle.Width * half;
-        var halfHeight = rectangle.Height * half;
-        return new(
-            halfWidth,
-            0,
-            0,
-            0,
-            0,
-            -halfHeight,
-            0,
-            0,
-            0,
-            0,
-            1,
-            0,
-            rectangle.X + halfWidth,
-            rectangle.Y + halfHeight,
-            0,
-            1);
     }
 
     /// <summary>Tests whether the physical parent chain includes the supplied visual.</summary>

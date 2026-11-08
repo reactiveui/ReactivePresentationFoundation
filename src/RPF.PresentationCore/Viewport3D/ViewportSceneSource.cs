@@ -2,6 +2,7 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Runtime.ExceptionServices;
+using System.Windows;
 using System.Windows.Media.Media3D;
 
 namespace RPF.Presentation;
@@ -145,6 +146,10 @@ public sealed class ViewportSceneSource
         _owner.VerifyAccess();
         _owner.InvalidateVisual();
     }
+
+    /// <summary>Projects each retained mesh box into viewport coordinates for relative brush sizing.</summary>
+    /// <returns>The union of projected mesh bounds in viewport coordinates.</returns>
+    internal Rect GetProjectedBounds() => ViewportProjectedBounds.Measure(_owner);
 
     /// <summary>Invalidates the target and completes every owner notification while preserving its first failure.</summary>
     internal void RetireTarget()

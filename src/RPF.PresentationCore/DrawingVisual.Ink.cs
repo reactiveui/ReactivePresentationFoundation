@@ -16,8 +16,10 @@ public partial class DrawingVisual
     /// <param name="commands">The transient drawing commands.</param>
     /// <param name="start">The first command.</param>
     /// <param name="count">The command count, or negative for all remaining commands.</param>
+    /// <param name="projectViewport">Whether to measure projected 3D ink instead of the retained surface.</param>
     /// <returns>The local geometric ink bounds.</returns>
-    internal static Rect MeasureCommandBounds(IReadOnlyList<DrawCommand> commands, int start = 0, int count = -1) => BuildInkRegions(commands, start, count).Bounds;
+    internal static Rect MeasureCommandBounds(IReadOnlyList<DrawCommand> commands, int start = 0, int count = -1, bool projectViewport = false) =>
+        BuildInkRegions(commands, start, count, projectViewport).Bounds;
 
     /// <summary>Tests the published drawing at a point expressed in local coordinates.</summary>
     /// <param name="point">The local point.</param>
@@ -40,8 +42,9 @@ public partial class DrawingVisual
     /// <param name="commands">The proposed retained drawing commands.</param>
     /// <param name="start">The first command.</param>
     /// <param name="count">The command count, or negative for all remaining commands.</param>
+    /// <param name="projectViewport">Whether to measure projected 3D ink instead of the retained surface.</param>
     /// <returns>The drawing bounds and hit-test regions.</returns>
-    private static (Rect Bounds, IReadOnlyList<DrawingInkRegion> Regions) BuildInkRegions(IReadOnlyList<DrawCommand> commands, int start = 0, int count = -1)
+    private static (Rect Bounds, IReadOnlyList<DrawingInkRegion> Regions) BuildInkRegions(IReadOnlyList<DrawCommand> commands, int start = 0, int count = -1, bool projectViewport = false)
     {
         List<DrawingInkRegion> regions = [];
         List<DrawingClip> clips = [];
@@ -57,7 +60,7 @@ public partial class DrawingVisual
                 continue;
             }
 
-            if (TryCreateInkRegion(command, [], out var localRegion) &&
+            if (TryCreateInkRegion(command, [], projectViewport, out var localRegion) &&
                 TryClipRegion(localRegion with { Bounds = TransformInkBounds(localRegion.Bounds, matrix), Matrix = matrix, Clips = SnapshotClips(clips) }, out var region))
             {
                 regions.Add(region);
@@ -143,9 +146,10 @@ public partial class DrawingVisual
     /// <summary>Creates a clipped ink region for one drawing command.</summary>
     /// <param name="command">The retained command.</param>
     /// <param name="clips">The active drawing clips.</param>
+    /// <param name="projectViewport">Whether to measure projected 3D ink instead of the retained surface.</param>
     /// <param name="region">The resulting region.</param>
     /// <returns>Whether the command contributes visible ink.</returns>
-    private static bool TryCreateInkRegion(DrawCommand command, IReadOnlyList<DrawingClip> clips, out DrawingInkRegion region)
+    private static bool TryCreateInkRegion(DrawCommand command, IReadOnlyList<DrawingClip> clips, bool projectViewport, out DrawingInkRegion region)
     {
         if (command is RectangleDrawCommand rectangle)
         {
@@ -192,11 +196,14 @@ public partial class DrawingVisual
                 return TryClipRegion(DrawingInkRegion.CreateRectangle(video.GetRectangle(), SnapshotClips(clips)), out region);
 
             case ViewportDrawCommand viewport:
-                return TryClipRegion(DrawingInkRegion.CreateRectangle(viewport.Rect, SnapshotClips(clips)), out region);
+            {
+                var bounds = projectViewport ? viewport.Source.GetProjectedBounds() : viewport.Rect;
+                return TryClipRegion(DrawingInkRegion.CreateRectangle(bounds, SnapshotClips(clips)), out region);
+            }
 
             case VisualDrawCommand embedded:
             {
-                var embeddedBounds = VisualInkBounds.GetOuterBounds(embedded.Visual);
+                var embeddedBounds = VisualInkBounds.GetOuterBounds(embedded.Visual, projectViewport);
 
                 return TryClipRegion(DrawingInkRegion.CreateRectangle(embeddedBounds, SnapshotClips(clips)), out region);
             }

@@ -9,6 +9,11 @@ namespace RPF.Presentation;
 /// <summary>Measures live command ranges in an independent local coordinate space.</summary>
 public static class DrawingCommandBounds
 {
+    /// <summary>Measures the local subtree used to size a relative visual opacity mask, including projected 3D content.</summary>
+    /// <param name="visual">The visual carrying the mask.</param>
+    /// <returns>The subtree bounds before the visual's own clip, transform, and offset.</returns>
+    public static Rect MeasureOpacityMask(Visual visual) => VisualInkBounds.GetInnerBounds(visual, projectViewport: true);
+
     /// <summary>Measures enclosed content without inheriting state preceding the range.</summary>
     /// <param name="commands">The retained commands.</param>
     /// <param name="start">The first command in the range.</param>

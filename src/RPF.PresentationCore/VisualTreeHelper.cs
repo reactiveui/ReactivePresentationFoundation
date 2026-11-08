@@ -60,6 +60,17 @@ public static class VisualTreeHelper
         return VisualInkBounds.GetContentBounds(reference);
     }
 
+    /// <summary>Gets the opacity mask retained by a visual.</summary>
+    /// <param name="reference">The visual whose opacity mask is read.</param>
+    /// <returns>The retained brush, or null when the visual has no opacity mask.</returns>
+#nullable disable annotations
+    public static Brush GetOpacityMask(Visual reference)
+#nullable restore annotations
+    {
+        ArgumentNullException.ThrowIfNull(reference);
+        return reference.VisualOpacityMask;
+    }
+
     /// <summary>Gets the translation of a visual relative to its parent.</summary>
     /// <param name="reference">The visual whose offset is read.</param>
     /// <returns>The retained parent-relative translation.</returns>

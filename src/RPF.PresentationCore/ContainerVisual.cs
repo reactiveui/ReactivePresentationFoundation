@@ -83,8 +83,8 @@ public class ContainerVisual : Visual
     public Brush OpacityMask
 #nullable restore annotations
     {
-        get => ReadResource(field)!;
-        set => SetResource(ref field, value);
+        get => VisualOpacityMask;
+        set => VisualOpacityMask = value;
     }
 
     /// <summary>Gets or sets the bitmap caching policy.</summary>

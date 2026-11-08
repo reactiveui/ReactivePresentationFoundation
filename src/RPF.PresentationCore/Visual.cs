@@ -18,6 +18,9 @@ public partial class Visual : DependencyObject
     /// <summary>Observes changes to the retained visual clip.</summary>
     private Media3D.WeakSceneSubscription? _visualClipSubscription;
 
+    /// <summary>Observes changes to the retained opacity mask.</summary>
+    private Media3D.WeakSceneSubscription? _visualOpacityMaskSubscription;
+
     /// <summary>Retains the parent-relative translation from explicit positioning or completed layout.</summary>
     private Vector _visualOffset;
 
@@ -88,35 +91,21 @@ public partial class Visual : DependencyObject
             return field;
         }
 
-        protected set
+        protected set => SetVisualResource(ref field, value, ref _visualClipSubscription);
+    }
+
+    /// <summary>Gets the brush whose alpha multiplies the rendered visual subtree.</summary>
+#nullable disable annotations
+    protected internal Brush VisualOpacityMask
+#nullable restore annotations
+    {
+        get
         {
             VerifyAccess();
-            if (value?.CheckAccess() == false)
-            {
-                throw new ArgumentException("This API was accessed with arguments from the wrong context.");
-            }
-
-            if (ReferenceEquals(field, value))
-            {
-                return;
-            }
-
-            var subscription = Media3D.WeakSceneSubscription.Create(value, this, static visual => visual.InvalidateVisualResource());
-            try
-            {
-                _visualClipSubscription?.Dispose();
-            }
-            catch (InvalidOperationException)
-            {
-                // An active Freezable operation can prevent detaching the previous clip.
-                subscription?.Dispose();
-                throw;
-            }
-
-            _visualClipSubscription = subscription;
-            field = value;
-            InvalidateVisualResource();
+            return field;
         }
+
+        protected set => SetVisualResource(ref field, value, ref _visualOpacityMaskSubscription);
     }
 
     /// <summary>Gets the translation relative to the visual's parent.</summary>
@@ -357,6 +346,42 @@ public partial class Visual : DependencyObject
         }
 
         owner.InvalidateVisualResource();
+    }
+
+    /// <summary>Replaces a shared rendering resource and its weak invalidation subscription.</summary>
+    /// <typeparam name="T">The retained resource type.</typeparam>
+    /// <param name="resource">The current resource.</param>
+    /// <param name="value">The replacement resource.</param>
+    /// <param name="subscription">The current weak subscription.</param>
+    private void SetVisualResource<T>(ref T? resource, T? value, ref Media3D.WeakSceneSubscription? subscription)
+        where T : Freezable
+    {
+        VerifyAccess();
+        if (value?.CheckAccess() == false)
+        {
+            throw new ArgumentException("This API was accessed with arguments from the wrong context.");
+        }
+
+        if (ReferenceEquals(resource, value))
+        {
+            return;
+        }
+
+        var replacement = Media3D.WeakSceneSubscription.Create(value, this, static visual => visual.InvalidateVisualResource());
+        try
+        {
+            subscription?.Dispose();
+        }
+        catch (InvalidOperationException)
+        {
+            // An active Freezable operation can prevent detaching the previous resource.
+            replacement?.Dispose();
+            throw;
+        }
+
+        subscription = replacement;
+        resource = value;
+        InvalidateVisualResource();
     }
 
     /// <summary>Propagates presentation invalidation without rebuilding ancestor drawings.</summary>
