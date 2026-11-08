@@ -8,6 +8,7 @@
     <IsPackable>false</IsPackable>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="../../src/RPF.PresentationCore/BgraPngEncoder.cs" Link="BgraPngEncoder.cs" />
     <PackageReference Include="TUnit" />
     <Using Include="TUnit.Core" />
     <Using Include="TUnit.Assertions" />

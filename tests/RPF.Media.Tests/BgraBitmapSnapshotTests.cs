@@ -9,7 +9,10 @@ namespace RPF.Media.Tests;
 /// <summary>Tests independently owned raw BGRA bitmap snapshots.</summary>
 public sealed class BgraBitmapSnapshotTests
 {
-    /// <summary>Verifies cloning, ownership and the encoded-data boundary.</summary>
+    /// <summary>The PNG file signature.</summary>
+    private static readonly byte[] PngSignature = [137, 80, 78, 71, 13, 10, 26, 10];
+
+    /// <summary>Verifies cloning, ownership and encoded PNG output.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     public async Task SnapshotAndCloneOwnPixels()
@@ -27,7 +30,10 @@ public sealed class BgraBitmapSnapshotTests
         await Assert.That(raw.HasBgra32Pixels).IsTrue();
         await Assert.That(copied[0]).IsEqualTo((byte)1);
         await Assert.That(copied[1]).IsEqualTo(ExpectedSecondChannel);
-        await Assert.That(() => clone.GetEncodedBytes()).Throws<InvalidOperationException>();
+        var encoded = clone.GetEncodedBytes();
+        await Assert.That(encoded.AsSpan().StartsWith(PngSignature)).IsTrue();
+        encoded[0] = 0;
+        await Assert.That(clone.GetEncodedBytes().AsSpan().StartsWith(PngSignature)).IsTrue();
     }
 
     /// <summary>Rejects mismatched buffers and overflow before accepting a snapshot.</summary>

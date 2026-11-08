@@ -152,18 +152,14 @@ public class BitmapSource : ImageSource, RPF.Presentation.IBgraBitmapPixels
     /// <returns>The bitmap snapshot.</returns>
     public static BitmapSource Decode(ReadOnlySpan<byte> encodedBytes) => ImageServices.Decoder.Decode(encodedBytes);
 
-    /// <summary>Returns a copy of the encoded data.</summary>
+    /// <summary>Returns encoded image data, encoding raw snapshots as PNG.</summary>
     /// <returns>The independent byte array.</returns>
-    /// <exception cref="InvalidOperationException">The snapshot stores raw pixels instead of encoded data.</exception>
     public byte[] GetEncodedBytes()
     {
         ReadPreamble();
-        if (_bgraPixels is not null)
-        {
-            throw new InvalidOperationException("This bitmap snapshot stores raw pixels, not encoded data.");
-        }
-
-        return (byte[])_encodedBytes.Clone();
+        return _bgraPixels is not null
+            ? BgraPngEncoder.Encode(_bgraPixels, _pixelWidth, _pixelHeight, _dpiX, _dpiY)
+            : (byte[])_encodedBytes.Clone();
     }
 
     /// <summary>Creates an internal immutable pixel snapshot for bitmap conversion.</summary>

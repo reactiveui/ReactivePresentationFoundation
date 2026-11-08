@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.IO;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Media;
@@ -53,5 +54,29 @@ public sealed class BitmapSourcePixelTests
         clone.CopyPixels(Int32Rect.Empty, output, Stride, 0);
         await Assert.That(output.SequenceEqual(input)).IsTrue();
         await Assert.That(clone.IsFrozen).IsTrue();
+    }
+
+    /// <summary>WPF decodes the portable raw snapshot encoding with its original pixel values.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task PortablePngDecodesOnWpf()
+    {
+        const int Width = 2;
+        const int Height = 2;
+        const int Stride = 8;
+        const int DpiX = 120;
+        const int DpiY = 144;
+        const double Tolerance = 0.02;
+        byte[] pixels = [0, 0, 255, 255, 255, 0, 0, 128, 7, 11, 17, 0, 30, 40, 50, 255];
+        var png = BgraPngEncoder.Encode(pixels, Width, Height, DpiX, DpiY);
+        await using var stream = new MemoryStream(png);
+        var decoder = BitmapDecoder.Create(stream, BitmapCreateOptions.PreservePixelFormat, BitmapCacheOption.OnLoad);
+        var frame = decoder.Frames[0];
+        byte[] result = new byte[pixels.Length];
+        frame.CopyPixels(result, Stride, 0);
+        await Assert.That(frame.Format).IsEqualTo(PixelFormats.Bgra32);
+        await Assert.That(result.SequenceEqual(pixels)).IsTrue();
+        await Assert.That(Math.Abs(frame.DpiX - DpiX)).IsLessThan(Tolerance);
+        await Assert.That(Math.Abs(frame.DpiY - DpiY)).IsLessThan(Tolerance);
     }
 }
