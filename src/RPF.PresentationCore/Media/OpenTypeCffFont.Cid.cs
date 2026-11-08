@@ -333,8 +333,8 @@ internal sealed partial class OpenTypeCffFont
         /// <param name="privateOffset">The Top DICT Private offset.</param>
         /// <param name="hasEncoding">Whether the Top DICT supplies an Encoding entry.</param>
         /// <param name="unitsPerEm">The units per em from the OpenType head table.</param>
-        /// <param name="hasShrinkMatrix">Whether any Top DICT matrix shrinks glyph coordinates.</param>
-        internal readonly void Validate(int charsetOffset, int privateOffset, bool hasEncoding, ushort unitsPerEm, bool hasShrinkMatrix)
+        /// <param name="designScale">The scale of an explicit Top DICT FontMatrix, when present.</param>
+        internal readonly void Validate(int charsetOffset, int privateOffset, bool hasEncoding, ushort unitsPerEm, double? designScale)
         {
             var hasFontDictionaries = ArrayOffset != 0 || SelectOffset != 0;
             if (!hasFontDictionaries && !_hasRos && !_hasMetadata)
@@ -349,26 +349,26 @@ internal sealed partial class OpenTypeCffFont
 
             Require(_hasRos && ArrayOffset != 0 && SelectOffset != 0, "Missing CFF ROS, FDArray, or FDSelect.");
             Require(charsetOffset > LastPredefinedCharset && privateOffset == 0, "Invalid CFF CID charset or Top DICT Private entry.");
-            ValidateProfile(hasEncoding, unitsPerEm, hasShrinkMatrix);
+            ValidateProfile(hasEncoding, unitsPerEm, designScale);
         }
 
         /// <summary>Checks the supported CID Top DICT encoding and matrix profiles.</summary>
         /// <param name="hasEncoding">Whether the Top DICT supplies an Encoding entry.</param>
         /// <param name="unitsPerEm">The units per em from the OpenType head table.</param>
-        /// <param name="hasShrinkMatrix">Whether any Top DICT matrix shrinks glyph coordinates.</param>
-        private static void ValidateProfile(bool hasEncoding, ushort unitsPerEm, bool hasShrinkMatrix)
+        /// <param name="designScale">The scale of an explicit Top DICT FontMatrix, when present.</param>
+        private static void ValidateProfile(bool hasEncoding, ushort unitsPerEm, double? designScale)
         {
             if (hasEncoding)
             {
                 throw new NotSupportedException("CFF CID fonts with an explicit Encoding are unsupported.");
             }
 
-            if (!hasShrinkMatrix || unitsPerEm <= MaximumOutlineUnitsPerEm)
+            if (designScale is null or 1 || unitsPerEm <= MaximumOutlineUnitsPerEm)
             {
                 return;
             }
 
-            throw new NotSupportedException("High units per em with a shrinking CFF Top DICT matrix require a name-keyed font.");
+            throw new NotSupportedException("High units per em with a nonidentity CFF Top DICT matrix require a name-keyed font.");
         }
     }
 

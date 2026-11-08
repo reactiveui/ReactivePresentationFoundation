@@ -45,25 +45,31 @@ public sealed class GlyphTypefaceCffValidationTests
         await Assert.That(() => face.GetGlyphOutline(FaultyGlyph, unitsPerEm, 0)).ThrowsExactly<NotSupportedException>();
     }
 
-    /// <summary>Rejects high-design-scale name-keyed widening matrices.</summary>
-    /// <param name="factor">The widening matrix's multiplier of the reciprocal design scale.</param>
+    /// <summary>Rejects high-design-scale name-keyed matrices outside the supported expansion profiles.</summary>
+    /// <param name="factor">The horizontal multiplier of the reciprocal design scale.</param>
+    /// <param name="nearSupportedScale">Whether to use a horizontal diagonal one representable value from the requested scale.</param>
+    /// <param name="nonuniform">Whether to use a different vertical multiplier.</param>
     /// <returns>A task representing the asynchronous test.</returns>
     [Test]
-    [Arguments(1.5)]
-    [Arguments(2D)]
-    [Arguments(4D)]
-    public async Task WideningFontMatrixFailsAboveSupportedDesignUnits(double factor)
+    [Arguments(3D, false, false)]
+    [Arguments(2D, true, false)]
+    [Arguments(2D, false, true)]
+    public async Task UnsupportedWideningFontMatrixFailsAtHighDesignUnits(double factor, bool nearSupportedScale, bool nonuniform)
     {
         const int unitsPerEm = 13_108;
-        var diagonal = factor / unitsPerEm;
+        const double nonuniformVerticalFactor = 1.5;
+        var scale = factor / unitsPerEm;
+        var horizontal = nearSupportedScale ? Math.BitIncrement(scale) : scale;
+        var vertical = nonuniform ? nonuniformVerticalFactor / unitsPerEm : horizontal;
         var face = GlyphTypefaceCffContractTests.CreateFace(CreateCff(
             GlyphTypefaceCffContractTests.MixedOutline(),
-            topDictionary: CffFontMatrix(diagonal, diagonal),
+            topDictionary: CffFontMatrix(horizontal, vertical),
             unitsPerEm: unitsPerEm));
 
         await Assert.That(face.GlyphCount).IsEqualTo(GlyphCount);
         await Assert.That(() => face.AdvanceWidths[FaultyGlyph]).ThrowsExactly<NotSupportedException>();
         await Assert.That(() => face.GetGlyphOutline(FaultyGlyph, unitsPerEm, 0)).ThrowsExactly<NotSupportedException>();
+        await Assert.That(() => face.GetGlyphOutline(FaultyGlyph, float.Epsilon, 0)).ThrowsExactly<NotSupportedException>();
     }
 
     /// <summary>Rejects sizes that are infinite after conversion to single precision.</summary>

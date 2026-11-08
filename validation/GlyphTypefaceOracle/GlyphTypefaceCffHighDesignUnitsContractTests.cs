@@ -66,18 +66,27 @@ public sealed class GlyphTypefaceCffHighDesignUnitsContractTests
 
     /// <summary>Uses table metrics for both drawn and empty Type 2 programs.</summary>
     /// <param name="unitsPerEm">The selected face's design scale.</param>
-    /// <param name="explicitMatrix">Whether to include the reciprocal FontMatrix.</param>
+    /// <param name="matrixFactor">The multiplier of the reciprocal design scale, or null to omit FontMatrix.</param>
     /// <param name="verticalMetrics">Whether the font has explicit vertical metrics.</param>
     /// <param name="collection">Whether to select the second face of a TTC.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    [Arguments(13_108, false, false, false)]
-    [Arguments(13_108, true, true, false)]
-    [Arguments(16_384, true, false, false)]
-    [Arguments(16_384, false, true, false)]
-    [Arguments(13_108, false, true, true)]
-    [Arguments(16_384, false, false, true)]
-    public async Task GlyphMetricsUseTablesAndZeroBounds(int unitsPerEm, bool explicitMatrix, bool verticalMetrics, bool collection)
+    [Arguments(13_108, null, false, false)]
+    [Arguments(13_108, 1D, true, false)]
+    [Arguments(16_384, 1D, false, false)]
+    [Arguments(16_384, null, true, false)]
+    [Arguments(13_108, null, true, true)]
+    [Arguments(16_384, null, false, true)]
+    [Arguments(13_108, 1.5, false, false)]
+    [Arguments(13_108, 2D, true, true)]
+    [Arguments(13_108, 4D, false, true)]
+    [Arguments(14_000, 1.5, true, false)]
+    [Arguments(14_000, 2D, false, true)]
+    [Arguments(14_000, 4D, true, true)]
+    [Arguments(16_384, 1.5, false, true)]
+    [Arguments(16_384, 2D, true, false)]
+    [Arguments(16_384, 4D, true, true)]
+    public async Task GlyphMetricsUseTablesAndZeroBounds(int unitsPerEm, double? matrixFactor, bool verticalMetrics, bool collection)
     {
         const double advanceHeight = 1000;
         const double explicitTop = 100;
@@ -86,7 +95,7 @@ public sealed class GlyphTypefaceCffHighDesignUnitsContractTests
         const double ordinaryAdvanceWidth = 789;
         const double ordinaryLeftBearing = -123;
         const double ordinaryRightBearing = ordinaryAdvanceWidth - ordinaryLeftBearing;
-        var font = CreateCffHighDesignUnits(unitsPerEm, explicitMatrix, verticalMetrics, collection, (0, 0));
+        var font = CreateCffHighDesignUnits(unitsPerEm, matrixFactor, verticalMetrics, collection, (0, 0));
         var face = GlyphTypefaceCffContractTests.CreateFace(font, collection ? "#1" : string.Empty);
         var top = verticalMetrics ? explicitTop : synthesizedTop;
 
@@ -106,7 +115,7 @@ public sealed class GlyphTypefaceCffHighDesignUnitsContractTests
 
         foreach (var glyph in new[] { EmptyGlyph, CapGlyph, XGlyph })
         {
-            await Assert.That(face.AdvanceHeights[glyph]).IsEqualTo(advanceHeight / unitsPerEm);
+            await Assert.That(face.AdvanceHeights[glyph]).IsEqualTo(advanceHeight * (1D / unitsPerEm));
             await Assert.That(face.TopSideBearings[glyph]).IsEqualTo(top / unitsPerEm);
             await Assert.That(face.BottomSideBearings[glyph]).IsEqualTo((advanceHeight - top) / unitsPerEm);
             await Assert.That(face.DistancesFromHorizontalBaselineToBlackBoxBottom[glyph]).IsEqualTo(0D);
@@ -115,19 +124,31 @@ public sealed class GlyphTypefaceCffHighDesignUnitsContractTests
 
     /// <summary>Returns fresh mutable empty paths for every tested size that converts to a positive float.</summary>
     /// <param name="unitsPerEm">The selected face's design scale.</param>
-    /// <param name="explicitMatrix">Whether to include the reciprocal FontMatrix.</param>
+    /// <param name="matrixFactor">The multiplier of the reciprocal design scale, or null to omit FontMatrix.</param>
     /// <param name="collection">Whether to select the second face of a TTC.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    [Arguments(13_108, false, false)]
-    [Arguments(13_108, false, true)]
-    [Arguments(13_108, true, false)]
-    [Arguments(13_108, true, true)]
-    [Arguments(16_384, false, false)]
-    [Arguments(16_384, false, true)]
-    [Arguments(16_384, true, false)]
-    [Arguments(16_384, true, true)]
-    public async Task GetGlyphOutlineReturnsFreshEmptyPaths(int unitsPerEm, bool explicitMatrix, bool collection)
+    [Arguments(13_108, null, false)]
+    [Arguments(13_108, null, true)]
+    [Arguments(13_108, 1D, false)]
+    [Arguments(13_108, 1D, true)]
+    [Arguments(13_108, 1.5, false)]
+    [Arguments(13_108, 1.5, true)]
+    [Arguments(13_108, 2D, false)]
+    [Arguments(13_108, 2D, true)]
+    [Arguments(13_108, 4D, false)]
+    [Arguments(13_108, 4D, true)]
+    [Arguments(16_384, null, false)]
+    [Arguments(16_384, null, true)]
+    [Arguments(16_384, 1D, false)]
+    [Arguments(16_384, 1D, true)]
+    [Arguments(16_384, 1.5, false)]
+    [Arguments(16_384, 1.5, true)]
+    [Arguments(16_384, 2D, false)]
+    [Arguments(16_384, 2D, true)]
+    [Arguments(16_384, 4D, false)]
+    [Arguments(16_384, 4D, true)]
+    public async Task GetGlyphOutlineReturnsFreshEmptyPaths(int unitsPerEm, double? matrixFactor, bool collection)
     {
         const double halfwayToSmallestFloat = (double)float.Epsilon / 2;
         const float minimumNormalFloat = 1.17549435E-38F;
@@ -143,7 +164,7 @@ public sealed class GlyphTypefaceCffHighDesignUnitsContractTests
             double.MaxValue,
             double.PositiveInfinity,
         ];
-        var font = CreateCffHighDesignUnits(unitsPerEm, explicitMatrix, false, collection, (0, 0));
+        var font = CreateCffHighDesignUnits(unitsPerEm, matrixFactor, false, collection, (0, 0));
         var face = GlyphTypefaceCffContractTests.CreateFace(font, collection ? "#1" : string.Empty);
 
         foreach (var size in sizes)
@@ -168,23 +189,35 @@ public sealed class GlyphTypefaceCffHighDesignUnitsContractTests
 
     /// <summary>Rejects rendering sizes that convert to zero, a negative float or NaN.</summary>
     /// <param name="unitsPerEm">The selected face's design scale.</param>
-    /// <param name="explicitMatrix">Whether to include the reciprocal FontMatrix.</param>
+    /// <param name="matrixFactor">The multiplier of the reciprocal design scale, or null to omit FontMatrix.</param>
     /// <param name="collection">Whether to select the second face of a TTC.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    [Arguments(13_108, false, false)]
-    [Arguments(13_108, false, true)]
-    [Arguments(13_108, true, false)]
-    [Arguments(13_108, true, true)]
-    [Arguments(16_384, false, false)]
-    [Arguments(16_384, false, true)]
-    [Arguments(16_384, true, false)]
-    [Arguments(16_384, true, true)]
-    public async Task GetGlyphOutlineRejectsInvalidRenderingSizes(int unitsPerEm, bool explicitMatrix, bool collection)
+    [Arguments(13_108, null, false)]
+    [Arguments(13_108, null, true)]
+    [Arguments(13_108, 1D, false)]
+    [Arguments(13_108, 1D, true)]
+    [Arguments(13_108, 1.5, false)]
+    [Arguments(13_108, 1.5, true)]
+    [Arguments(13_108, 2D, false)]
+    [Arguments(13_108, 2D, true)]
+    [Arguments(13_108, 4D, false)]
+    [Arguments(13_108, 4D, true)]
+    [Arguments(16_384, null, false)]
+    [Arguments(16_384, null, true)]
+    [Arguments(16_384, 1D, false)]
+    [Arguments(16_384, 1D, true)]
+    [Arguments(16_384, 1.5, false)]
+    [Arguments(16_384, 1.5, true)]
+    [Arguments(16_384, 2D, false)]
+    [Arguments(16_384, 2D, true)]
+    [Arguments(16_384, 4D, false)]
+    [Arguments(16_384, 4D, true)]
+    public async Task GetGlyphOutlineRejectsInvalidRenderingSizes(int unitsPerEm, double? matrixFactor, bool collection)
     {
         const double halfwayToSmallestFloat = (double)float.Epsilon / 2;
         double[] sizes = [0D, -0D, double.Epsilon, halfwayToSmallestFloat, -(double)float.Epsilon, -1D, double.NegativeInfinity, double.NaN];
-        var font = CreateCffHighDesignUnits(unitsPerEm, explicitMatrix, false, collection, (0, 0));
+        var font = CreateCffHighDesignUnits(unitsPerEm, matrixFactor, false, collection, (0, 0));
         var face = GlyphTypefaceCffContractTests.CreateFace(font, collection ? "#1" : string.Empty);
 
         foreach (var size in sizes)
@@ -196,6 +229,26 @@ public sealed class GlyphTypefaceCffHighDesignUnitsContractTests
                 await Assert.That(error.Message).IsEqualTo("Value does not fall within the expected range.");
             }
         }
+    }
+
+    /// <summary>Preserves the empty fallback outline and table bearings when italic simulation is requested.</summary>
+    /// <param name="unitsPerEm">The selected face's design scale.</param>
+    /// <param name="matrixFactor">The multiplier of the reciprocal design scale.</param>
+    /// <param name="collection">Whether to select the second face of a TTC.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(13_108, 1.5, false)]
+    [Arguments(16_384, 4D, true)]
+    public async Task ItalicSimulationPreservesExpansionFallback(int unitsPerEm, double matrixFactor, bool collection)
+    {
+        var font = CreateCffHighDesignUnits(unitsPerEm, matrixFactor, true, collection, (0, 0));
+        var face = GlyphTypefaceCffContractTests.CreateFace(font, collection ? "#1" : string.Empty);
+        var simulated = new GlyphTypeface(face.FontUri, StyleSimulations.ItalicSimulation);
+
+        await Assert.That(simulated.GetGlyphOutline(XGlyph, unitsPerEm, 0).Bounds.IsEmpty).IsTrue();
+        await Assert.That(simulated.AdvanceWidths[XGlyph]).IsEqualTo(face.AdvanceWidths[XGlyph]);
+        await Assert.That(simulated.LeftSideBearings[XGlyph]).IsEqualTo(face.LeftSideBearings[XGlyph]);
+        await Assert.That(simulated.RightSideBearings[XGlyph]).IsEqualTo(face.RightSideBearings[XGlyph]);
     }
 
     /// <summary>Uses OS/2 letter heights when supplied and design-scale defaults when they are zero.</summary>
@@ -211,7 +264,7 @@ public sealed class GlyphTypefaceCffHighDesignUnitsContractTests
     [Arguments(13_108, 4300, 3800, 4300, 3800)]
     public async Task LetterHeightsUseTableOrDesignScaleFallback(int unitsPerEm, int rawCap, int rawX, int expectedCap, int expectedX)
     {
-        var font = CreateCffHighDesignUnits(unitsPerEm, false, false, false, (rawCap, rawX));
+        var font = CreateCffHighDesignUnits(unitsPerEm, null, false, false, (rawCap, rawX));
         var face = GlyphTypefaceCffContractTests.CreateFace(font);
 
         await Assert.That(face.CapsHeight).IsEqualTo((double)expectedCap / unitsPerEm);
@@ -225,7 +278,7 @@ public sealed class GlyphTypefaceCffHighDesignUnitsContractTests
     {
         const int unitsPerEm = 13_108;
         const double ascender = 800;
-        var font = CreateCffHighDesignUnits(unitsPerEm, false, false, false, null);
+        var font = CreateCffHighDesignUnits(unitsPerEm, null, false, false, null);
         var face = GlyphTypefaceCffContractTests.CreateFace(font);
 
         await Assert.That(face.AdvanceHeights[CapGlyph]).IsEqualTo(ascender / unitsPerEm);

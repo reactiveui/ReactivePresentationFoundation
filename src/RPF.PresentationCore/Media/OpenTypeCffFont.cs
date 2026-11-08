@@ -202,7 +202,7 @@ internal sealed partial class OpenTypeCffFont
 
     /// <summary>Gets whether the native scaler falls back to table metrics and empty glyph outlines.</summary>
     internal bool UsesGlyphFallback => _unitsPerEm > MaximumOutlineUnitsPerEm
-        && (_cidDictionaries is not null || _glyphDictionary.DesignScale is 1);
+        && (_cidDictionaries is not null || _glyphDictionary.DesignScale >= 1);
 
     /// <summary>Gets the verified nonidentity scales from charstring coordinates to design units.</summary>
     private static ReadOnlySpan<double> SupportedCustomDesignScales
@@ -347,7 +347,6 @@ internal sealed partial class OpenTypeCffFont
         var privateOffset = 0;
         var privateLength = 0;
         double? designScale = null;
-        var hasShrinkMatrix = false;
         var charsetOffset = 0;
         int? encodingOffset = null;
         var cid = new CidTopDictionary(maximumSid);
@@ -369,9 +368,7 @@ internal sealed partial class OpenTypeCffFont
 
             if (operation == DictOperator.FontMatrix)
             {
-                var scale = ReadFontMatrixScale(values, unitsPerEm);
-                designScale = scale;
-                hasShrinkMatrix |= scale < 1;
+                designScale = ReadFontMatrixScale(values, unitsPerEm);
                 continue;
             }
 
@@ -397,7 +394,7 @@ internal sealed partial class OpenTypeCffFont
         }
 
         Require(charStringsOffset != 0, "Missing CFF CharStrings offset.");
-        cid.Validate(charsetOffset, privateOffset, encodingOffset.HasValue, unitsPerEm, hasShrinkMatrix);
+        cid.Validate(charsetOffset, privateOffset, encodingOffset.HasValue, unitsPerEm, designScale);
         return (charStringsOffset, privateOffset, privateLength, designScale, charsetOffset, encodingOffset ?? 0, cid);
     }
 
@@ -458,8 +455,7 @@ internal sealed partial class OpenTypeCffFont
         foreach (var scale in SupportedCustomDesignScales)
         {
             var diagonal = scale / unitsPerEm;
-            if ((unitsPerEm <= MaximumOutlineUnitsPerEm || scale < 1)
-                && values.SequenceEqual([diagonal, 0, 0, diagonal, 0, 0]))
+            if (values.SequenceEqual([diagonal, 0, 0, diagonal, 0, 0]))
             {
                 return scale;
             }

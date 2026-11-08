@@ -181,13 +181,16 @@ public sealed class GlyphTypefaceCffCidValidationTests
         await Assert.That(() => face.GetGlyphOutline(SecondGlyph, unitsPerEm, 0)).ThrowsExactly<NotSupportedException>();
     }
 
-    /// <summary>Rejects explicit CID Top DICT shrink matrices at high design scales.</summary>
-    /// <param name="factor">The shrink matrix's multiplier of the reciprocal design scale.</param>
+    /// <summary>Rejects explicit CID Top DICT shrink and expansion matrices at high design scales.</summary>
+    /// <param name="factor">The matrix's multiplier of the reciprocal design scale.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     [Arguments(.25)]
     [Arguments(.5)]
     [Arguments(.75)]
+    [Arguments(1.5)]
+    [Arguments(2D)]
+    [Arguments(4D)]
     public async Task HighDesignScaleTopDictionaryMatrixFailsAtFirstCffUse(double factor)
     {
         const int unitsPerEm = 13_108;

@@ -46,6 +46,8 @@ public sealed class GlyphTypefaceCffFontMatrixContractTests
     [Arguments(1024, 1, false)]
     [Arguments(1001, 1.5, true)]
     [Arguments(2048, 2, false)]
+    [Arguments(13_107, 1.5, false)]
+    [Arguments(13_107, 2, true)]
     [Arguments(13_107, 4, true)]
     public async Task UniformFontMatrixMatchesPretransformedCharString(int unitsPerEm, double factor, bool verticalMetrics)
     {

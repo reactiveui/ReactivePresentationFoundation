@@ -35,14 +35,14 @@ internal static partial class ControlledTrueTypeFont
 
     /// <summary>Builds a high-design-scale face with distinguishable horizontal and vertical metrics.</summary>
     /// <param name="unitsPerEm">The selected face's design scale.</param>
-    /// <param name="explicitMatrix">Whether to encode the exact reciprocal FontMatrix.</param>
+    /// <param name="matrixFactor">The multiplier of the reciprocal design scale, or null to omit FontMatrix.</param>
     /// <param name="verticalMetrics">Whether to include vhea and vmtx.</param>
     /// <param name="collection">Whether to place the face second in a TTC v2.</param>
     /// <param name="letterHeights">The raw OS/2 cap and x heights, or null to omit the table.</param>
     /// <returns>The standalone SFNT or complete TTC.</returns>
     internal static byte[] CreateCffHighDesignUnits(
         int unitsPerEm,
-        bool explicitMatrix,
+        double? matrixFactor,
         bool verticalMetrics,
         bool collection,
         (int Cap, int X)? letterHeights)
@@ -86,8 +86,8 @@ internal static partial class ControlledTrueTypeFont
             AddVerticalTables(tables);
         }
 
-        var reciprocal = 1D / unitsPerEm;
-        tables[CffFixtureTableTag] = CreateCffTable(identity, CreateHighDesignUnitsPrograms(), topDictionary: explicitMatrix ? CffFontMatrix(reciprocal, reciprocal) : []);
+        var diagonal = matrixFactor / unitsPerEm;
+        tables[CffFixtureTableTag] = CreateCffTable(identity, CreateHighDesignUnitsPrograms(), topDictionary: diagonal is double scale ? CffFontMatrix(scale, scale) : []);
         var face = WrapCff(tables);
         return collection ? CreateCollection(true, identity, (index, name) => index == 0 ? CreateCollectionFace(index, name) : face) : face;
     }
