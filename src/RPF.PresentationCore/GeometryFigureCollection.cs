@@ -31,6 +31,17 @@ internal static class GeometryFigureCollection
         return result;
     }
 
+    /// <summary>Transforms path figures using the complete point groups consumed by flattening.</summary>
+    /// <param name="source">The source path.</param>
+    /// <param name="matrix">The combined transform.</param>
+    /// <returns>The transformed figures.</returns>
+    internal static PathFigureCollection CollectForFlattening(PathGeometry source, Matrix matrix)
+    {
+        PathFigureCollection result = new();
+        AddPath(source, matrix, result, completePolyCurves: true);
+        return result;
+    }
+
     /// <summary>Converts a group while retaining its outer fill rule.</summary>
     /// <param name="group">The source group.</param>
     /// <returns>A new path retaining WPF's identity figure sharing.</returns>
@@ -108,7 +119,8 @@ internal static class GeometryFigureCollection
     /// <param name="path">The source path.</param>
     /// <param name="matrix">The combined transform.</param>
     /// <param name="result">The receiving figures.</param>
-    private static void AddPath(PathGeometry path, Matrix matrix, PathFigureCollection result)
+    /// <param name="completePolyCurves">Whether to omit trailing points outside complete polycurve segments.</param>
+    private static void AddPath(PathGeometry path, Matrix matrix, PathFigureCollection result, bool completePolyCurves = false)
     {
         if (path.Figures is null)
         {
@@ -117,15 +129,16 @@ internal static class GeometryFigureCollection
 
         foreach (PathFigure figure in path.Figures)
         {
-            result.Add(matrix.IsIdentity ? figure : CopyFigure(figure, matrix));
+            result.Add(matrix.IsIdentity ? figure : CopyFigure(figure, matrix, completePolyCurves));
         }
     }
 
     /// <summary>Copies a figure and keeps the current point in source coordinates for arcs.</summary>
     /// <param name="source">The source figure.</param>
     /// <param name="matrix">The combined transform.</param>
+    /// <param name="completePolyCurves">Whether to omit trailing points outside complete polycurve segments.</param>
     /// <returns>An independent figure.</returns>
-    private static PathFigure CopyFigure(PathFigure source, Matrix matrix)
+    private static PathFigure CopyFigure(PathFigure source, Matrix matrix, bool completePolyCurves = false)
     {
         if (matrix.IsIdentity)
         {
@@ -143,7 +156,7 @@ internal static class GeometryFigureCollection
         {
             foreach (PathSegment segment in source.Segments)
             {
-                AddSegment(segment, matrix, result, ref current);
+                AddSegment(segment, matrix, result, ref current, completePolyCurves);
             }
         }
 
@@ -155,7 +168,8 @@ internal static class GeometryFigureCollection
     /// <param name="matrix">The combined transform.</param>
     /// <param name="figure">The receiving figure.</param>
     /// <param name="current">The current source-space point.</param>
-    private static void AddSegment(PathSegment segment, Matrix matrix, PathFigure figure, ref Point current)
+    /// <param name="completePolyCurves">Whether to omit trailing points outside complete polycurve segments.</param>
+    private static void AddSegment(PathSegment segment, Matrix matrix, PathFigure figure, ref Point current, bool completePolyCurves)
     {
         if (segment is LineSegment line)
         {
@@ -178,57 +192,61 @@ internal static class GeometryFigureCollection
             return;
         }
 
-        if (segment is PolyLineSegment polyLine)
+        if (segment is ArcSegment arc)
         {
-            AddPoly(polyLine.Points, PolyLineMinimum, matrix, figure, polyLine, ref current);
+            ArcBezierConversion.AddToFigure(arc, current, matrix, figure);
+            current = arc.Point;
             return;
         }
 
-        if (segment is PolyBezierSegment polyBezier)
-        {
-            AddPoly(polyBezier.Points, PolyBezierMinimum, matrix, figure, polyBezier, ref current);
-            return;
-        }
-
-        if (segment is PolyQuadraticBezierSegment polyQuadratic)
-        {
-            AddPoly(polyQuadratic.Points, PolyQuadraticMinimum, matrix, figure, polyQuadratic, ref current);
-            return;
-        }
-
-        if (segment is not ArcSegment arc)
-        {
-            return;
-        }
-
-        ArcBezierConversion.AddToFigure(arc, current, matrix, figure);
-        current = arc.Point;
+        current = AddPolySegment(segment, matrix, figure, completePolyCurves) ?? current;
     }
 
-    /// <summary>Copies a polysegment only when WPF's minimum point count is present.</summary>
+    /// <summary>Copies the points of a polyline or polycurve.</summary>
+    /// <param name="segment">The source segment.</param>
+    /// <param name="matrix">The combined transform.</param>
+    /// <param name="figure">The receiving figure.</param>
+    /// <param name="completePolyCurves">Whether to omit trailing points outside complete polycurve segments.</param>
+    /// <returns>The last source-space endpoint, or null if no segment was copied.</returns>
+    private static Point? AddPolySegment(PathSegment segment, Matrix matrix, PathFigure figure, bool completePolyCurves) => segment switch
+    {
+        PolyLineSegment line => AddPoly(line.Points, PolyLineMinimum, matrix, figure, line, completePolyCurves),
+        PolyBezierSegment cubic => AddPoly(cubic.Points, PolyBezierMinimum, matrix, figure, cubic, completePolyCurves),
+        PolyQuadraticBezierSegment quadratic => AddPoly(quadratic.Points, PolyQuadraticMinimum, matrix, figure, quadratic, completePolyCurves),
+        _ => null,
+    };
+
+    /// <summary>Copies a polysegment when at least one complete point group is present.</summary>
     /// <param name="points">The source points.</param>
-    /// <param name="minimum">The minimum count for this type.</param>
+    /// <param name="pointsPerSegment">The number of points in a complete group for this type.</param>
     /// <param name="matrix">The combined transform.</param>
     /// <param name="figure">The receiving figure.</param>
     /// <param name="segment">The source segment.</param>
-    /// <param name="current">The current source-space point.</param>
-    private static void AddPoly(
+    /// <param name="completePolyCurves">Whether to omit trailing points outside complete polycurve segments.</param>
+    /// <returns>The last source-space endpoint, or null if no segment was copied.</returns>
+    private static Point? AddPoly(
         PointCollection? points,
-        int minimum,
+        int pointsPerSegment,
         Matrix matrix,
         PathFigure figure,
         PathSegment segment,
-        ref Point current)
+        bool completePolyCurves)
     {
-        if (points is null || points.Count < minimum)
+        if (points is null || points.Count < pointsPerSegment)
         {
-            return;
+            return null;
+        }
+
+        var count = points.Count;
+        if (completePolyCurves)
+        {
+            count -= count % pointsPerSegment;
         }
 
         PointCollection copy = new();
-        foreach (Point point in points)
+        for (var index = 0; index < count; index++)
         {
-            copy.Add(matrix.Transform(point));
+            copy.Add(matrix.Transform(points[index]));
         }
 
         PathSegment transformed = segment switch
@@ -238,7 +256,7 @@ internal static class GeometryFigureCollection
             _ => new PolyQuadraticBezierSegment(copy, segment.IsStroked) { IsSmoothJoin = segment.IsSmoothJoin },
         };
         figure.Segments.Add(transformed);
-        current = points[points.Count - 1];
+        return points[count - 1];
     }
 
     /// <summary>Expands an ellipse into WPF's four individual smooth cubic segments.</summary>

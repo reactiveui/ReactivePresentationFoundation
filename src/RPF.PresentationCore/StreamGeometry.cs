@@ -51,7 +51,9 @@ public sealed class StreamGeometry : Geometry
         get
         {
             ReadPreamble();
-            return base.Bounds;
+            var pathMatrix = _path.Transform?.Value ?? Matrix.Identity;
+            var streamMatrix = Transform?.Value ?? Matrix.Identity;
+            return PathGeometryBounds.Calculate(_path.Figures, pathMatrix * streamMatrix);
         }
     }
 

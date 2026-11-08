@@ -116,7 +116,13 @@ public sealed class PathFigure : Animatable, IFormattable
     public PathFigure GetFlattenedPathFigure(double tolerance, ToleranceType type)
     {
         ReadPreamble();
-        return GeometryAlgorithms.Flatten(new PathGeometry([CloneCurrentValue()]), tolerance, type).Figures[0];
+        var figures = GeometryAlgorithms.Flatten(new PathGeometry([CloneCurrentValue()]), tolerance, type).Figures;
+        return figures.Count switch
+        {
+            0 => new(),
+            1 => figures[0],
+            _ => throw new InvalidOperationException("Flattening a path figure returned more than one figure."),
+        };
     }
 
     /// <summary>Determines whether this figure contains curved segments.</summary>

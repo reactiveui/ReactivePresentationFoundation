@@ -13,6 +13,9 @@ internal static class GeometryAlgorithms
     /// <summary>The minimum absolute subdivision tolerance.</summary>
     private const double MinimumTolerance = 0.000001;
 
+    /// <summary>WPF's minimum subdivision tolerance as a fraction of the path extent.</summary>
+    private const double MinimumRelativeTolerance = 1e-12;
+
     /// <summary>The tolerance used for point-on-edge cross products.</summary>
     private const double BoundaryEpsilon = 1e-10;
 
@@ -31,8 +34,8 @@ internal static class GeometryAlgorithms
     /// <summary>The number of quadrants spanning an ellipse.</summary>
     private const int QuadrantCount = 4;
 
-    /// <summary>The maximum recursive subdivision depth.</summary>
-    private const int MaximumSubdivisionDepth = 20;
+    /// <summary>The depth corresponding to WPF's minimum cubic flattening step of 1/1024.</summary>
+    private const int MaximumSubdivisionDepth = 10;
 
     /// <summary>The midpoint interpolation fraction.</summary>
     private const double Half = 0.5;
@@ -54,15 +57,9 @@ internal static class GeometryAlgorithms
     internal static PathGeometry Flatten(Geometry geometry, double tolerance, ToleranceType type)
     {
         var error = double.IsFinite(tolerance) && tolerance > 0 ? tolerance : Geometry.StandardFlatteningTolerance;
-        if (type == ToleranceType.Relative)
-        {
-            // Derive a scale without querying Bounds, which itself uses flattening.
-            var coarse = FlattenCore(geometry, Geometry.StandardFlatteningTolerance);
-            var bounds = Bounds(coarse);
-            error *= bounds.IsEmpty ? 1 : Math.Max(bounds.Width, bounds.Height);
-        }
-
-        return FlattenCore(geometry, Math.Max(error, MinimumTolerance));
+        return type == ToleranceType.Relative
+            ? FlattenRelative(geometry, error)
+            : FlattenCore(geometry, Math.Max(error, MinimumTolerance));
     }
 
     /// <summary>Computes the bounds of a line path without recursion.</summary>
@@ -373,16 +370,68 @@ internal static class GeometryAlgorithms
         runs.Add(run);
     }
 
+    /// <summary>Flattens a geometry using a fraction of its extent as the tolerance.</summary>
+    /// <param name="geometry">The source geometry.</param>
+    /// <param name="tolerance">The fraction of the extent.</param>
+    /// <returns>The line path.</returns>
+    private static PathGeometry FlattenRelative(Geometry geometry, double tolerance)
+    {
+        if (geometry is PathGeometry path)
+        {
+            return FlattenRelativePath(path, path, tolerance);
+        }
+
+        if (geometry is StreamGeometry stream)
+        {
+            return FlattenRelativePath(stream, stream.GetPathGeometry(), tolerance);
+        }
+
+        // Some geometry bounds depend on flattening.
+        var coarse = FlattenCore(geometry, Geometry.StandardFlatteningTolerance);
+        var bounds = Bounds(coarse);
+        var extent = bounds.IsEmpty ? 1 : Math.Max(bounds.Width, bounds.Height);
+        return FlattenCore(geometry, Math.Max(tolerance * extent, MinimumTolerance));
+    }
+
+    /// <summary>Measures a path's relative tolerance in the coordinate space of its subdivision.</summary>
+    /// <param name="geometry">The path or stream geometry.</param>
+    /// <param name="path">The path data.</param>
+    /// <param name="tolerance">The fraction of the extent.</param>
+    /// <returns>The transformed line path.</returns>
+    private static PathGeometry FlattenRelativePath(Geometry geometry, PathGeometry path, double tolerance)
+    {
+        var matrix = geometry.Transform?.Value ?? Matrix.Identity;
+        if (matrix.IsIdentity)
+        {
+            return FlattenCore(geometry, tolerance, relativePath: true);
+        }
+
+        if (HasInvalidFlatteningBounds(geometry.Bounds))
+        {
+            return new();
+        }
+
+        if (geometry is StreamGeometry)
+        {
+            matrix = (path.Transform?.Value ?? Matrix.Identity) * matrix;
+        }
+
+        var transformed = new PathGeometry { FillRule = path.FillRule, Figures = GeometryFigureCollection.CollectForFlattening(path, matrix) };
+        return FlattenPath(transformed, tolerance, relative: true);
+    }
+
     /// <summary>Flattens concrete geometry data and applies its own transform.</summary>
     /// <param name="geometry">The source geometry.</param>
     /// <param name="error">The curve approximation tolerance.</param>
+    /// <param name="relativePath">Whether a path should scale the tolerance by its extent.</param>
     /// <returns>The transformed line path.</returns>
-    private static PathGeometry FlattenCore(Geometry geometry, double error)
+    private static PathGeometry FlattenCore(Geometry geometry, double error, bool relativePath = false)
     {
         var result = geometry switch
         {
-            PathGeometry path => FlattenPath(path, error),
-            StreamGeometry stream => FlattenCore(stream.GetPathGeometry(), error),
+            PathGeometry path => FlattenPath(path, error, relativePath),
+            StreamGeometry stream when stream.Transform?.Value.IsIdentity == false && HasInvalidFlatteningBounds(stream.Bounds) => new PathGeometry(),
+            StreamGeometry stream => FlattenCore(stream.GetPathGeometry(), error, relativePath),
             LineGeometry line => new PathGeometry([new PathFigure(line.StartPoint, [new LineSegment(line.EndPoint, true)], false) { IsFilled = false }]),
             RectangleGeometry rectangle => FlattenRectangle(rectangle, error),
             EllipseGeometry ellipse => new PathGeometry([Ellipse(ellipse, error)]),
@@ -397,20 +446,37 @@ internal static class GeometryAlgorithms
     /// <summary>Flattens a path's individual figures.</summary>
     /// <param name="path">The source path.</param>
     /// <param name="error">The curve tolerance.</param>
+    /// <param name="relative">Whether to scale the tolerance by the path extent.</param>
     /// <returns>The path in local coordinates.</returns>
-    private static PathGeometry FlattenPath(PathGeometry path, double error)
+    private static PathGeometry FlattenPath(PathGeometry path, double error, bool relative)
     {
-        var result = new PathGeometry { FillRule = path.FillRule };
-        if (path.Figures is not null)
+        // Subdivision precedes ApplyTransform, so derive its tolerance from the local extent.
+        var localBounds = PathGeometryBounds.Calculate(path.Figures, Matrix.Identity);
+        if (HasInvalidFlatteningBounds(localBounds)
+            || (path.Transform?.Value.IsIdentity == false && HasInvalidFlatteningBounds(path.Bounds)))
         {
-            foreach (var figure in path.Figures)
-            {
-                result.Figures.Add(FlattenFigure(figure, error));
-            }
+            return new();
+        }
+
+        var extent = Math.Max(localBounds.Width, localBounds.Height);
+        error = relative
+            ? Math.Max(Math.Max(error, MinimumRelativeTolerance) * extent, MinimumTolerance)
+            : Math.Max(error, extent * MinimumRelativeTolerance);
+
+        var result = new PathGeometry { FillRule = path.FillRule };
+        foreach (var figure in path.Figures)
+        {
+            result.Figures.Add(FlattenFigure(figure, error));
         }
 
         return result;
     }
+
+    /// <summary>Checks for empty or undefined bounds before flattening a path.</summary>
+    /// <param name="bounds">The path bounds.</param>
+    /// <returns>Whether the bounds prevent flattening.</returns>
+    private static bool HasInvalidFlatteningBounds(Rect bounds) =>
+        bounds.IsEmpty || double.IsNaN(bounds.Width) || double.IsNaN(bounds.Height);
 
     /// <summary>Flattens a rectangle, preserving empty-rectangle semantics.</summary>
     /// <param name="rectangle">The rectangle.</param>
@@ -611,7 +677,7 @@ internal static class GeometryAlgorithms
     /// <param name="depth">The depth input.</param>
     private static void Cubic(Point a, Point b, Point c, Point d, double error, List<Point> points, int depth)
     {
-        if (depth >= MaximumSubdivisionDepth || Math.Max(LineDistance(b, a, d), LineDistance(c, a, d)) <= error)
+        if (depth >= MaximumSubdivisionDepth || double.IsPositiveInfinity(error) || Math.Max(LineDistance(b, a, d), LineDistance(c, a, d)) <= error)
         {
             points.Add(d);
             return;

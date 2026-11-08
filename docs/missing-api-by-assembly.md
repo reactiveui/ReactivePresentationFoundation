@@ -786,6 +786,8 @@ Missing types: 52. Missing members (including on missing types): 979.
 
 ### System.Windows.Media
 
+Tested path flattening limits work for invalid and extreme cubics, handles nonfinite path bounds and applies relative tolerance after path transforms. Native subdivision samples, unfilled figures, and extreme area and hit-testing behavior remain incomplete.
+
 The declared `FontEmbeddingManager` metadata was compared with the WPF 10.0.13 reference; its focused behavior tests were run on Linux.
 
 The focused Linux Native AOT font fixture also exercises a `.tte` source with runtime registration generation disabled.
