@@ -3,7 +3,7 @@
 | Assembly | Missing types | Missing members |
 |---|---:|---:|
 | PresentationFramework | 154 | 2169 |
-| PresentationCore | 52 | 950 |
+| PresentationCore | 52 | 911 |
 | WindowsBase | 2 | 26 |
 | System.Xaml | 0 | 0 |
 
@@ -812,7 +812,7 @@ The ReachFramework `PrintTicket` prerequisite supports XML and its strongly type
 
 ## PresentationCore.dll
 
-Missing types: 52. Missing members (including on missing types): 950.
+Missing types: 52. Missing members (including on missing types): 911.
 
 ### System.IO.Packaging
 
@@ -923,8 +923,8 @@ Tested viewport opacity masks compose with viewport opacity and local clips, and
 ### System.Windows.Media.TextFormatting
 - `System.Windows.Media.TextFormatting.IndexedGlyphRun` (class) - 0 members (partial: the internal constructor and three read-only properties match tested WPF value and reference behavior; Windows RPF execution remains unverified, and public production of instances depends on the missing text formatter)
 - `System.Windows.Media.TextFormatting.TextFormatter` (class) - 8 members
-- `System.Windows.Media.TextFormatting.TextLine` (class) - 36 members
-- `System.Windows.Media.TextFormatting.TextLineBreak` (class) - 3 members
+- `System.Windows.Media.TextFormatting.TextLine` (class) - 0 members (partial: the public abstract contract, protected constructors and tested default scale and truncation behavior support consumer-defined lines; formatter-produced lines and Windows RPF execution remain incomplete or unverified)
+- `System.Windows.Media.TextFormatting.TextLineBreak` (class) - 0 members (partial: record-free, scope-free instances support tested cloning and disposal; formatter-owned break records, modifier scopes and Windows RPF execution remain incomplete or unverified)
 - `System.Windows.Media.TextFormatting.TextRunCache` (class) - 3 members (partial: empty-cache operations are available; populated-cache behavior requires the missing text formatter)
 
 ## WindowsBase.dll
