@@ -11,6 +11,9 @@ internal sealed partial class GtkFileDialog
     /// <summary>The GTK delete-event response.</summary>
     private const int DeleteEvent = -4;
 
+    /// <summary>The GTK dialog response signal name.</summary>
+    private const string ResponseSignal = "response";
+
     /// <summary>The rooted startup response callback.</summary>
     private StartupResponseHandler? _startupResponseHandler;
 
@@ -25,6 +28,15 @@ internal sealed partial class GtkFileDialog
 
     /// <summary>The original folder acceptance sensitivity.</summary>
     private int _startupAcceptSensitive;
+
+    /// <summary>The response disabled during startup.</summary>
+    private int _startupAcceptResponse;
+
+    /// <summary>The file response widget hidden during startup.</summary>
+    private nint _startupHiddenAccept;
+
+    /// <summary>The original show-all exclusion on the hidden response widget.</summary>
+    private int _startupAcceptNoShowAll;
 
     /// <summary>Whether the shared startup presentation is active.</summary>
     private bool _startupPresentationActive;
@@ -41,6 +53,41 @@ internal sealed partial class GtkFileDialog
     /// <param name="data">The callback data.</param>
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
     private delegate void StartupResponseHandler(nint dialog, int response, nint data);
+
+    /// <summary>Finds the borrowed chooser widget inside a GTK dialog.</summary>
+    /// <param name="widget">The widget to inspect.</param>
+    /// <returns>The chooser widget, or zero.</returns>
+    private static nint FindStartupChooser(nint widget)
+    {
+        if (NativeMethods.IsInstanceOf(widget, NativeMethods.GetFileChooserWidgetType()) != 0)
+        {
+            return widget;
+        }
+
+        if (NativeMethods.IsInstanceOf(widget, NativeMethods.GetStartupContainerType()) == 0)
+        {
+            return 0;
+        }
+
+        var children = NativeMethods.GetStartupChildren(widget);
+        try
+        {
+            for (var node = children; node != 0; node = Marshal.ReadIntPtr(node, IntPtr.Size))
+            {
+                var found = FindStartupChooser(Marshal.ReadIntPtr(node));
+                if (found != 0)
+                {
+                    return found;
+                }
+            }
+
+            return 0;
+        }
+        finally
+        {
+            NativeMethods.FreeStartupChildren(children);
+        }
+    }
 
     /// <summary>Completes startup and transitions the shared chooser to interactive mode.</summary>
     /// <returns>Whether the chooser is ready to run.</returns>
@@ -71,7 +118,7 @@ internal sealed partial class GtkFileDialog
     /// <summary>Presents the chooser with only cancellation available during a pending startup operation.</summary>
     private void EnsureFolderPreparationVisible()
     {
-        if (_model is not OpenFolderDialog || _startupPresentationActive || FolderPlacesClosed())
+        if (_startupPresentationActive || FolderPlacesClosed())
         {
             return;
         }
@@ -107,7 +154,7 @@ internal sealed partial class GtkFileDialog
     private bool ConnectPreparationSignal(nint dialog, long version)
     {
         _startupResponseHandler ??= OnStartupResponse;
-        var signal = NativeMethods.Connect(dialog, "response", Marshal.GetFunctionPointerForDelegate(_startupResponseHandler), 0, 0, 0);
+        var signal = NativeMethods.Connect(dialog, ResponseSignal, Marshal.GetFunctionPointerForDelegate(_startupResponseHandler), 0, 0, 0);
         if (!IsCurrentPreparation(dialog, version))
         {
             if (_dialog == dialog && signal != 0)
@@ -133,8 +180,9 @@ internal sealed partial class GtkFileDialog
     /// <returns>Whether initialization remains current.</returns>
     private bool DisablePreparationControls(nint dialog, long version)
     {
-        var content = _folderNameEntry?.FindChooserWidget() ?? 0;
-        var accept = NativeMethods.GetResponseWidget(dialog, FolderAccept);
+        var content = _folderNameEntry?.FindChooserWidget() ?? FindStartupChooser(dialog);
+        var response = _model is OpenFolderDialog ? FolderAccept : Accept;
+        var accept = NativeMethods.GetResponseWidget(dialog, response);
         if (!IsCurrentPreparation(dialog, version))
         {
             return false;
@@ -146,15 +194,49 @@ internal sealed partial class GtkFileDialog
         }
 
         _startupContent = content;
+        _startupAcceptResponse = response;
         _startupContentSensitive = NativeMethods.GetWidgetSensitive(content);
         _startupAcceptSensitive = NativeMethods.GetWidgetSensitive(accept);
+        if (!HideFileAcceptDuringPreparation(dialog, version, accept))
+        {
+            return false;
+        }
+
         NativeMethods.SetWidgetSensitive(content, 0);
         if (!IsCurrentPreparation(dialog, version))
         {
             return false;
         }
 
-        NativeMethods.SetResponseSensitive(dialog, FolderAccept, 0);
+        if (_startupHiddenAccept == 0)
+        {
+            NativeMethods.SetResponseSensitive(dialog, response, 0);
+        }
+
+        return IsCurrentPreparation(dialog, version);
+    }
+
+    /// <summary>Hides file acceptance without changing GTK's dynamic sensitivity.</summary>
+    /// <param name="dialog">The chooser.</param>
+    /// <param name="version">The startup generation.</param>
+    /// <param name="accept">The response widget.</param>
+    /// <returns>Whether initialization remains current.</returns>
+    private bool HideFileAcceptDuringPreparation(nint dialog, long version, nint accept)
+    {
+        if (_model is not FileDialog)
+        {
+            return true;
+        }
+
+        _startupHiddenAccept = accept;
+        _startupAcceptNoShowAll = NativeMethods.GetStartupNoShowAll(accept);
+        NativeMethods.SetStartupNoShowAll(accept, 1);
+        if (!IsCurrentPreparation(dialog, version))
+        {
+            return false;
+        }
+
+        NativeMethods.Hide(accept);
         return IsCurrentPreparation(dialog, version);
     }
 
@@ -172,10 +254,14 @@ internal sealed partial class GtkFileDialog
         var content = _startupContent;
         var contentSensitive = _startupContentSensitive;
         var acceptSensitive = _startupAcceptSensitive;
+        var acceptResponse = _startupAcceptResponse;
+        var hiddenAccept = _startupHiddenAccept;
+        var acceptNoShowAll = _startupAcceptNoShowAll;
         var version = ++_startupPresentationVersion;
         _startupPresentationActive = false;
         _startupResponseSignal = 0;
         _startupContent = 0;
+        _startupHiddenAccept = 0;
         if (!ready)
         {
             _preparationParentApplied = false;
@@ -203,13 +289,38 @@ internal sealed partial class GtkFileDialog
             return;
         }
 
-        NativeMethods.SetResponseSensitive(dialog, FolderAccept, acceptSensitive);
+        RestorePreparationAccept(dialog, version, hiddenAccept, acceptNoShowAll, acceptResponse, acceptSensitive);
+
         if (ready || !CanFinishPreparation(dialog, version))
         {
             return;
         }
 
         NativeMethods.Hide(dialog);
+    }
+
+    /// <summary>Restores acceptance without overriding GTK's file-selection state.</summary>
+    /// <param name="dialog">The chooser.</param>
+    /// <param name="version">The cleanup generation.</param>
+    /// <param name="hiddenAccept">The hidden file response widget, if any.</param>
+    /// <param name="acceptNoShowAll">Its original show-all exclusion.</param>
+    /// <param name="acceptResponse">The response identifier.</param>
+    /// <param name="acceptSensitive">The original folder response sensitivity.</param>
+    private void RestorePreparationAccept(nint dialog, long version, nint hiddenAccept, int acceptNoShowAll, int acceptResponse, int acceptSensitive)
+    {
+        if (hiddenAccept == 0)
+        {
+            NativeMethods.SetResponseSensitive(dialog, acceptResponse, acceptSensitive);
+            return;
+        }
+
+        NativeMethods.SetStartupNoShowAll(hiddenAccept, acceptNoShowAll);
+        if (!CanFinishPreparation(dialog, version) || acceptNoShowAll != 0)
+        {
+            return;
+        }
+
+        NativeMethods.ShowStartupWidget(hiddenAccept);
     }
 
     /// <summary>Applies the retained native owner before presentation.</summary>
@@ -270,6 +381,12 @@ internal sealed partial class GtkFileDialog
     /// <param name="data">The callback data.</param>
     private void OnStartupResponse(nint dialog, int response, nint data)
     {
+        if (response == Accept && _model is FileDialog)
+        {
+            NativeMethods.StopStartupEmission(dialog, ResponseSignal);
+            return;
+        }
+
         if (response is not (Cancel or DeleteEvent))
         {
             return;
