@@ -139,6 +139,10 @@ invalidated, while reads that have not started use the latest visibility setting
 Cancellation is cooperative and cannot interrupt an operating-system call already in progress. GTK
 tree synchronization and refresh passed on X11 and headless Weston; real Wayland keyboard input was not tested.
 
+GTK root-tree synchronization also preserves its enclosing guard during nested selection signals,
+preventing those programmatic changes from requesting navigation. A focused native regression passes
+on X11 and headless Weston Wayland.
+
 Cancelled GTK and Cocoa startup history reads skip failed-write recovery reconciliation when cancellation
 is observed before the store reconciles the disk sample. An already-running read is not interrupted,
 and cancellation after the reconciliation check does not roll back an earlier change. Three shared

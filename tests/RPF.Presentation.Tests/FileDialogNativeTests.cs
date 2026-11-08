@@ -142,6 +142,11 @@ public sealed partial class FileDialogNativeTests
             return VerifyFocusedRootRefresh();
         }
 
+        if (Environment.GetEnvironmentVariable("RPF_TREE_REENTRANT_FOCUSED_TESTS") == "1")
+        {
+            return VerifyTreeReentrantSynchronization();
+        }
+
         if (Environment.GetEnvironmentVariable("RPF_ROOT_SYNC_FOCUSED_TESTS") == "1")
         {
             return VerifyFocusedRootSync();
@@ -307,6 +312,7 @@ public sealed partial class FileDialogNativeTests
                 VerifyRootTreeExistingChildAcceptance(),
                 VerifyRootTreeStaleSelection(),
                 VerifyRootTreeSourceSelectionNotifications(),
+                VerifyTreeReentrantSynchronization(),
                 VerifyFocusedFolderFailure(),
                 VerifyFocusedPendingAcceptance(),
                 VerifyFocusedFolderHistoryCommit(),

@@ -161,6 +161,8 @@ Set `RPF_ROOT_PROBE_FOCUSED_TESTS=1` with `RPF_FILE_DIALOG_NATIVE_TESTS=1` to ex
 
 Set `RPF_INITIAL_HINT_FOCUSED_TESTS=1` with `RPF_FILE_DIALOG_NATIVE_TESTS=1` to check dispatcher responsiveness, owner cancellation, disposal and nested waits while folder initial-directory resolution is blocked. The focused native checks passed on X11 and headless Weston Wayland.
 
+Set `RPF_TREE_REENTRANT_FOCUSED_TESTS=1` with the same isolation to exercise nested GTK selection signals. A reentrant synchronization preserves the enclosing guard so that programmatic selection changes do not request navigation. This check passed on X11 and headless Weston Wayland.
+
 Set `RPF_ROOT_SYNC_FOCUSED_TESTS=1` with the same isolation and `GSETTINGS_BACKEND=memory` to check root-tree synchronization with hidden folders both excluded and included.
 Set `RPF_ROOT_REFRESH_FOCUSED_TESTS=1` under the same conditions to check tree refresh and selection preservation in both modes. Both focused tests and the full native suite passed on Fedora X11.
 

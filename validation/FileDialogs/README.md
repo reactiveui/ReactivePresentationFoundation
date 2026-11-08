@@ -41,6 +41,8 @@ Set `RPF_FILE_HINT_TRAVERSAL_TESTS=1` to run the isolated open/save startup-hint
 
 Set `RPF_FILE_ROOT_PARITY_TESTS=1` to run the isolated GTK open/save root-tree, outside-navigation and outside-selection cases. The Windows WPF comparison is described in `validation/FileDialogRootOracle`.
 
+Set `RPF_TREE_REENTRANT_FOCUSED_TESTS=1` to exercise nested GTK root-tree synchronization and verify that programmatic selection signals do not request navigation. The complete native suite also includes this scenario.
+
 Set `RPF_FILE_ROOT_PENDING_TESTS=1` to exercise open/save cancellation during a held root probe and normal acceptance after the probe completes, using actual GTK widgets. On X11 it also injects Return and Escape, including Return on a focused Cancel button.
 
 Set `RPF_FOLDER_ACCEPTANCE_PENDING_FOCUSED_TESTS=1` to exercise folder acceptance while validation is held, including queued cancellation and competing GLib sources. On X11 it also injects queued keyboard input with XTest; this keyboard case is not run on Wayland.
