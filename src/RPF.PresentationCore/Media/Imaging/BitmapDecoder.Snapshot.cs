@@ -70,7 +70,9 @@ public abstract partial class BitmapDecoder
         internal bool HasKnownOptionalValues => HasNoContainerMetadata || bytes.AsSpan().StartsWith("GIF8"u8);
 
         /// <summary>Gets whether this container has no decoder-level metadata reader.</summary>
-        internal bool HasNoContainerMetadata { get; } = bytes.AsSpan().StartsWith("BM"u8) || (bytes.Length >= 8 && bytes[0] == 0x89 && bytes.AsSpan(1).StartsWith("PNG\r\n\x1a\n"u8));
+        internal bool HasNoContainerMetadata { get; } = bytes.AsSpan().StartsWith("BM"u8) ||
+            bytes.AsSpan().StartsWith("\0\0\u0001\0"u8) ||
+            (bytes.Length >= 8 && bytes[0] == 0x89 && bytes.AsSpan(1).StartsWith("PNG\r\n\x1a\n"u8));
 
         /// <summary>Publishes the completed collection containing the original downloading frame.</summary>
         /// <param name="frames">The completed frame collection.</param>
