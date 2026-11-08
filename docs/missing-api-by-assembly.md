@@ -15,6 +15,8 @@ Missing types: 154. Missing members (including on missing types): 2169.
 
 GTK open and save file-dialog custom places resolve Unix parent components on bounded workers before owner-thread installation; missing intermediates are omitted and final links are retained. X11 and headless Wayland tests exercise pending shortcut cancellation and traversal. Running filesystem calls cannot be interrupted and the worker pool is shared with folder shortcuts. X11 and headless Wayland tests cover live-list mutation, property replacement, cancellation and resolver-failure precedence during a wait; mutation can invalidate enumeration, and WPF Shell reentrancy is unverified. Windows Shell comparison remains incomplete.
 
+GTK folder tree acceptance retains an affirmative response during slow filesystem validation and starts its bounded native-navigation wait only after a valid target is known. Controlled Windows and Linux tests cover slow, invalid, cancelled and superseded validation; native X11 and headless Wayland tests cover surrounding navigation behavior. Filesystem calls already running cannot be interrupted, and native Windows Shell timing remains unverified.
+
 A strict Linux Native AOT folder-dialog publish from `bf4a231c2` still fails; a repeat native analysis emitted 421 analysis-error lines and produced no executable. Descriptor special-method discovery remains among the diagnostics, including provider-projected types and nonpublic method lookup that require WPF-compatible handling.
 
 With registered descriptor convention lookup and generated known-empty registrations applied to that source snapshot,
