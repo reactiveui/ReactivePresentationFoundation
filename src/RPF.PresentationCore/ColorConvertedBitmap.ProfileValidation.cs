@@ -46,7 +46,7 @@ public sealed partial class ColorConvertedBitmap
     /// <summary>Identifies supported source formats without CMYK channels.</summary>
     /// <param name="format">The source pixel format.</param>
     /// <returns>Whether the channel model is known.</returns>
-    private static bool IsKnownNonCmyk(PixelFormat format) => format == PixelFormats.Gray8 || format == PixelFormats.Bgra32 ||
+    private static bool IsKnownNonCmyk(PixelFormat format) => format == PixelFormats.Gray8 || format == PixelFormats.Gray16 || format == PixelFormats.Bgra32 ||
         format == PixelFormats.Pbgra32 || format == PixelFormats.Bgr32 || format == PixelFormats.Bgr24 || format == PixelFormats.Rgb24;
 
     /// <summary>Checks for a complete four-channel ICC v2 lut16 A2B0 transform.</summary>
