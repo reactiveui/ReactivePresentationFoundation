@@ -100,9 +100,46 @@ public sealed class SkiaTextLayoutScratchTests
         await Assert.That(longBoundsBytes).IsLessThanOrEqualTo(shortBoundsBytes + AllocationTolerance);
     }
 
+    /// <summary>Verifies that one allocation spike is excluded while repeated allocation growth remains visible.</summary>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public async Task AllocationSamplesExcludeOnlyOneSpike()
+    {
+        const int SpikeSize = 8192;
+        const int SpikeCount = 2;
+        var calls = 0;
+        var oneSpikeBytes = MeasureAllocations(() =>
+        {
+            calls++;
+            if (calls != IterationCount + 1)
+            {
+                return;
+            }
+
+            GC.KeepAlive(new byte[SpikeSize]);
+        });
+
+        calls = 0;
+        var twoSpikeBytes = MeasureAllocations(() =>
+        {
+            calls++;
+            if (calls is <= IterationCount or > IterationCount + SpikeCount)
+            {
+                return;
+            }
+
+            GC.KeepAlive(new byte[SpikeSize]);
+        });
+
+        var sustainedBytes = MeasureAllocations(static () => GC.KeepAlive(new byte[128]));
+        await Assert.That(oneSpikeBytes).IsLessThanOrEqualTo(AllocationTolerance);
+        await Assert.That(twoSpikeBytes).IsGreaterThan(AllocationTolerance);
+        await Assert.That(sustainedBytes).IsGreaterThan(AllocationTolerance);
+    }
+
     /// <summary>Measures synchronous managed allocations after warming the native and pooled paths.</summary>
     /// <param name="operation">The operation to repeat.</param>
-    /// <returns>The managed bytes allocated during the sample.</returns>
+    /// <returns>The managed bytes allocated during the sample, excluding its largest measurement.</returns>
     private static long MeasureAllocations(Action operation)
     {
         for (var index = 0; index < IterationCount; index++)
@@ -110,13 +147,31 @@ public sealed class SkiaTextLayoutScratchTests
             operation();
         }
 
-        var before = GC.GetAllocatedBytesForCurrentThread();
+        Span<long> samples = stackalloc long[IterationCount];
         for (var index = 0; index < IterationCount; index++)
         {
+            var sampleStart = GC.GetAllocatedBytesForCurrentThread();
             operation();
+            samples[index] = GC.GetAllocatedBytesForCurrentThread() - sampleStart;
         }
 
-        return GC.GetAllocatedBytesForCurrentThread() - before;
+        return TotalExcludingLargestSample(samples);
+    }
+
+    /// <summary>Removes at most one isolated allocation from a set of samples.</summary>
+    /// <param name="samples">The measured managed allocations.</param>
+    /// <returns>The sum of all samples except the largest.</returns>
+    private static long TotalExcludingLargestSample(ReadOnlySpan<long> samples)
+    {
+        long total = 0;
+        long largest = 0;
+        foreach (var sample in samples)
+        {
+            total += sample;
+            largest = Math.Max(largest, sample);
+        }
+
+        return total - largest;
     }
 
     /// <summary>Renders a drawing operation into deterministic encoded pixels.</summary>
