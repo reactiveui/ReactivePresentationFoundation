@@ -98,8 +98,9 @@ internal static class GtkDialogLoop
         DeleteHandler preventDestroy = static (_, _, _) => 1;
         var deleteSignal = NativeMethods.Connect(dialog, "delete-event", Marshal.GetFunctionPointerForDelegate(preventDestroy), 0, 0, 0);
         var callbacks = new CallbackState(frame, Check);
+        var nestedCallbacks = new CallbackState(frame, () => CheckFailures(state, checkCallback));
         var completion = new CallbackState(frame, () => CompleteWhenReady(frame, lifetime, state, completedResponse));
-        using var completionSource = new CompletionSource(completion.Check);
+        using var completionSource = new CompletionSource(completion.Check, nestedCallbacks.Check, completion.Fail);
         var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(PumpInterval) };
         timer.Tick += (_, _) => Pump(frame, lifetime, callbacks.Check, completedResponse is null ? null : completionSource.Schedule);
         try
@@ -117,6 +118,7 @@ internal static class GtkDialogLoop
             timer.Start();
             Dispatcher.PushFrame(frame);
             callbacks.ThrowIfFailed();
+            nestedCallbacks.ThrowIfFailed();
             completion.ThrowIfFailed();
             state.ThrowIfFailed();
             return state.Response;
@@ -134,8 +136,7 @@ internal static class GtkDialogLoop
 
         void Check()
         {
-            state.ThrowIfFailed();
-            checkCallback?.Invoke();
+            CheckFailures(state, checkCallback);
             if (!CanContinue(frame, lifetime))
             {
                 return;
@@ -143,6 +144,15 @@ internal static class GtkDialogLoop
 
             pumpCallback?.Invoke();
         }
+    }
+
+    /// <summary>Checks errors from native response and chooser callbacks.</summary>
+    /// <param name="state">The current response state.</param>
+    /// <param name="checkCallback">The chooser's captured-error check.</param>
+    private static void CheckFailures(ResponseState state, Action? checkCallback)
+    {
+        state.ThrowIfFailed();
+        checkCallback?.Invoke();
     }
 
     /// <summary>Completes a validated response while the modal frame remains active.</summary>
@@ -228,6 +238,9 @@ internal static class GtkDialogLoop
     /// <summary>Owns one idle check at a time for a modal invocation.</summary>
     private sealed class CompletionSource : IDisposable
     {
+        /// <summary>The priority used by normal GTK input sources.</summary>
+        private const int DefaultSourcePriority = 0;
+
         /// <summary>The rooted native callback.</summary>
         private readonly IdleHandler _handler;
 
@@ -239,14 +252,39 @@ internal static class GtkDialogLoop
 
         /// <summary>Initializes a new instance of the <see cref="CompletionSource"/> class.</summary>
         /// <param name="check">The exception-capturing completion check.</param>
-        internal CompletionSource(Action check)
+        /// <param name="checkCallbacks">Checks native callback failures after a nested event iteration.</param>
+        /// <param name="fail">Captures failures before returning across the native callback boundary.</param>
+        internal CompletionSource(Action check, Action checkCallbacks, Action<Exception> fail)
         {
             _handler = _ =>
             {
-                _source = 0;
-                if (!_disposed)
+                try
                 {
-                    check();
+                    if (!_disposed)
+                    {
+                        // Give native input another dispatch opportunity after GLib's outer readiness check.
+                        _ = NativeMethods.Iterate(0);
+                        if (!_disposed)
+                        {
+                            checkCallbacks();
+                        }
+                    }
+
+                    if (!_disposed && NativeMethods.GdkEventsPending() != 0)
+                    {
+                        return 1;
+                    }
+
+                    _source = 0;
+                    if (!_disposed)
+                    {
+                        check();
+                    }
+                }
+                catch (Exception exception)
+                {
+                    _source = 0;
+                    fail(exception);
                 }
 
                 return 0;
@@ -272,7 +310,7 @@ internal static class GtkDialogLoop
             GC.KeepAlive(_handler);
         }
 
-        /// <summary>Schedules behind native input without waiting for unrelated idle sources.</summary>
+        /// <summary>Schedules with normal GTK input priority without waiting for idle sources.</summary>
         internal void Schedule()
         {
             if (_disposed || _source != 0)
@@ -280,7 +318,7 @@ internal static class GtkDialogLoop
                 return;
             }
 
-            _source = NativeMethods.AddIdle(Marshal.GetFunctionPointerForDelegate(_handler), 0);
+            _source = NativeMethods.AddIdleWithPriority(DefaultSourcePriority, Marshal.GetFunctionPointerForDelegate(_handler), 0, 0);
         }
     }
 
@@ -306,9 +344,16 @@ internal static class GtkDialogLoop
             }
             catch (Exception exception)
             {
-                _failure ??= ExceptionDispatchInfo.Capture(exception);
-                frame.Continue = false;
+                Fail(exception);
             }
+        }
+
+        /// <summary>Captures a callback failure and stops the owning frame.</summary>
+        /// <param name="exception">The failure crossing the callback boundary.</param>
+        internal void Fail(Exception exception)
+        {
+            _failure ??= ExceptionDispatchInfo.Capture(exception);
+            frame.Continue = false;
         }
 
         /// <summary>Rethrows the original failure after leaving the nested frame.</summary>

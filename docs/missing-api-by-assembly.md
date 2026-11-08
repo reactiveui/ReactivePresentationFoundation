@@ -21,6 +21,8 @@ GTK file dialogs resolve navigation roots through the filesystem and expose a su
 
 GTK file dialogs also retain the startup keyboard guard for a Return held across root-probe completion. X11 tests cover repeat and focus transitions; unavailable event timestamps and releases outside the chooser remain limitations when reconciliation is unavailable or has not yet run.
 
+GTK folder acceptance can complete alongside a continuously ready normal-priority GLib source, while queued X11 keyboard cancellation and a queued native Cancel callback remain effective in focused tests. Higher-priority source starvation and unread Wayland input ordering remain unverified or incomplete.
+
 Collection-view item-type inference follows WPF's interface-name matching and stops at an
 `ICustomTypeProvider` item contract, while continuing past an `object` contract. Native AOT
 collection metadata discovery and representative-item behavior remain incomplete.
