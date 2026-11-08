@@ -562,6 +562,76 @@ public sealed class FormatConvertedBitmapContractTests
         await Assert.That(output.SequenceEqual(pixels)).IsTrue();
     }
 
+    /// <summary>Preserves same-format indexed pixels and their source palette.</summary>
+    /// <param name="bits">The indexed bits per pixel.</param>
+    /// <param name="paletteKind">The requested destination palette case.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(1, "null")]
+    [Arguments(1, "reversed")]
+    [Arguments(1, "single")]
+    [Arguments(1, "oversized")]
+    [Arguments(2, "reversed")]
+    [Arguments(4, "reversed")]
+    [Arguments(8, "reversed")]
+    public async Task SameIndexedFormatPreservesSourcePalette(int bits, string paletteKind)
+    {
+        const int Width = 5;
+        const int Dpi = 96;
+        const int TwoBits = 2;
+        const int FourBits = 4;
+        byte[] pixels = Convert.FromHexString(bits switch { 1 => "58", TwoBits => "1140", FourBits => "010110", _ => "0001000101" });
+        PixelFormat format = bits switch { 1 => PixelFormats.Indexed1, TwoBits => PixelFormats.Indexed2, FourBits => PixelFormats.Indexed4, _ => PixelFormats.Indexed8 };
+        var original = new BitmapPalette([Colors.Black, Colors.White]);
+        BitmapPalette? destination = paletteKind switch
+        {
+            "null" => null,
+            "single" => new([Colors.Red]),
+            "oversized" => new([Colors.Red, Colors.Green, Colors.Blue]),
+            _ => new([Colors.White, Colors.Black]),
+        };
+        var source = BitmapSource.Create(Width, 1, Dpi, Dpi, format, original, pixels, pixels.Length);
+        var bitmap = new FormatConvertedBitmap(source, format, destination!, 0);
+        await Assert.That(ReferenceEquals(bitmap.DestinationPalette, destination)).IsTrue();
+        await Assert.That(bitmap.Palette!.Colors.SequenceEqual(source.Palette!.Colors)).IsTrue();
+        await Assert.That(ReferenceEquals(bitmap.Palette, source.Palette)).IsFalse();
+        byte[] output = new byte[pixels.Length];
+        bitmap.CopyPixels(output, output.Length, 0);
+        await Assert.That(output.SequenceEqual(pixels)).IsTrue();
+        if (paletteKind is "null" or "oversized")
+        {
+            await Assert.That(() => bitmap.Clone()).Throws<InvalidOperationException>();
+            await Assert.That(() => bitmap.CloneCurrentValue()).Throws<InvalidOperationException>();
+        }
+        else
+        {
+            var clone = bitmap.Clone();
+            clone.CopyPixels(output, output.Length, 0);
+            await Assert.That(output.SequenceEqual(pixels)).IsTrue();
+            await Assert.That(ReferenceEquals(clone.DestinationPalette, destination)).IsTrue();
+        }
+    }
+
+    /// <summary>EndInit validates indexed palettes even when the source format matches.</summary>
+    /// <param name="missing">Whether the destination palette is absent.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(true)]
+    [Arguments(false)]
+    public async Task IndexedEndInitValidatesDestinationPalette(bool missing)
+    {
+        const int Dpi = 96;
+        var sourcePalette = new BitmapPalette([Colors.Black, Colors.White]);
+        var source = BitmapSource.Create(1, 1, Dpi, Dpi, PixelFormats.Indexed1, sourcePalette, new byte[1], 1);
+        var bitmap = new FormatConvertedBitmap();
+        bitmap.BeginInit();
+        bitmap.Source = source;
+        bitmap.DestinationFormat = PixelFormats.Indexed1;
+        bitmap.DestinationPalette = missing ? null! : new([Colors.Red, Colors.Green, Colors.Blue]);
+        await Assert.That(() => bitmap.EndInit()).Throws<InvalidOperationException>();
+        await Assert.That(() => bitmap.BeginInit()).Throws<InvalidOperationException>();
+    }
+
     /// <summary>Checks initialization validation and default-format coercion.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]

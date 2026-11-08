@@ -56,7 +56,9 @@ public sealed partial class FormatConvertedBitmap : BitmapSource, System.Compone
         DestinationFormat = destinationFormat;
         DestinationPalette = destinationPalette;
         AlphaThreshold = alphaThreshold;
-        EndInit();
+        _initializing = false;
+        _initialized = true;
+        FinalizeSnapshot(replace: false, validatePalette: false);
     }
 
     /// <summary>Gets or sets the source bitmap.</summary>
@@ -123,7 +125,7 @@ public sealed partial class FormatConvertedBitmap : BitmapSource, System.Compone
 
         _initializing = false;
         _initialized = true;
-        FinalizeSnapshot(replace: false);
+        FinalizeSnapshot(replace: false, validatePalette: true);
     }
 
     /// <inheritdoc/>
@@ -188,7 +190,8 @@ public sealed partial class FormatConvertedBitmap : BitmapSource, System.Compone
 
     /// <summary>Validates the effective source and creates the converted snapshot.</summary>
     /// <param name="replace">Whether a cloned snapshot must be replaced.</param>
-    private void FinalizeSnapshot(bool replace)
+    /// <param name="validatePalette">Whether to apply EndInit palette validation.</param>
+    private void FinalizeSnapshot(bool replace, bool validatePalette)
     {
         if (_source is null)
         {
@@ -196,7 +199,11 @@ public sealed partial class FormatConvertedBitmap : BitmapSource, System.Compone
         }
 
         var format = DestinationFormat;
-        ValidatePalette(format, DestinationPalette);
+        if (validatePalette)
+        {
+            ValidatePalette(format, DestinationPalette);
+        }
+
         BitmapSource snapshot;
         try
         {
@@ -223,7 +230,7 @@ public sealed partial class FormatConvertedBitmap : BitmapSource, System.Compone
     {
         _initializing = false;
         _initialized = true;
-        FinalizeSnapshot(replace: true);
+        FinalizeSnapshot(replace: true, validatePalette: true);
     }
 }
 

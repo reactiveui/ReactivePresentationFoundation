@@ -42,7 +42,8 @@ public sealed partial class FormatConvertedBitmap
             throw new ArgumentException("The alpha threshold must be between 0 and 100.");
         }
 
-        if (!IsSupportedFormat(format))
+        bool indexedIdentity = IsIndexedIdentity(source, format);
+        if (!IsSupportedFormat(format) && !indexedIdentity)
         {
             throw new NotSupportedException("Pixel format not supported.");
         }
@@ -51,7 +52,7 @@ public sealed partial class FormatConvertedBitmap
         int height = source.PixelHeight;
         byte[] pixels = GetDestinationPixels(source, format, width, height, alphaThreshold, out ditherSource);
         int stride = RowBytes(width, format);
-        return BitmapSource.Create(width, height, source.DpiX, source.DpiY, format, palette, pixels, stride);
+        return BitmapSource.Create(width, height, source.DpiX, source.DpiY, format, indexedIdentity ? source.Palette : palette, pixels, stride);
     }
 
     /// <summary>Checks which destination formats can be represented by this converter.</summary>
@@ -60,6 +61,14 @@ public sealed partial class FormatConvertedBitmap
     private static bool IsSupportedFormat(PixelFormat format) => format == PixelFormats.Bgra32 || format == PixelFormats.Pbgra32 ||
         format == PixelFormats.Bgr32 || format == PixelFormats.Bgr24 || format == PixelFormats.Rgb24 || format == PixelFormats.Gray8 ||
         RawBitmapConversion.IsPackedGray(format);
+
+    /// <summary>Identifies indexed inputs WPF copies without changing their palette or samples.</summary>
+    /// <param name="source">The input bitmap.</param>
+    /// <param name="format">The destination format.</param>
+    /// <returns>Whether the source already has the same indexed format.</returns>
+    private static bool IsIndexedIdentity(BitmapSource source, PixelFormat format) =>
+        (format == PixelFormats.Indexed1 || format == PixelFormats.Indexed2 || format == PixelFormats.Indexed4 || format == PixelFormats.Indexed8) &&
+        ((RPF.Presentation.IBgraBitmapPixels)source).HasBgra32Pixels && source.Format == format;
 
     /// <summary>Converts source pixels into the requested storage layout.</summary>
     /// <param name="source">The source bitmap.</param>
