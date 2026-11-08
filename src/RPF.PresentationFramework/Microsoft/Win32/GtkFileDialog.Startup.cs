@@ -11,6 +11,15 @@ internal sealed partial class GtkFileDialog
     /// <summary>The GTK delete-event response.</summary>
     private const int DeleteEvent = -4;
 
+    /// <summary>The X11-compatible GDK Escape key symbol.</summary>
+    private const uint EscapeKey = 0xff1b;
+
+    /// <summary>The GDK Return key symbol.</summary>
+    private const uint ReturnKey = 0xff0d;
+
+    /// <summary>The GDK keypad Enter key symbol.</summary>
+    private const uint KeypadEnterKey = 0xff8d;
+
     /// <summary>The GTK dialog response signal name.</summary>
     private const string ResponseSignal = "response";
 
@@ -19,6 +28,15 @@ internal sealed partial class GtkFileDialog
 
     /// <summary>The active startup response signal.</summary>
     private nuint _startupResponseSignal;
+
+    /// <summary>The rooted temporary keyboard callback.</summary>
+    private StartupKeyHandler? _startupKeyHandler;
+
+    /// <summary>The temporary keyboard signal.</summary>
+    private nuint _startupKeySignal;
+
+    /// <summary>The temporary key-release signal.</summary>
+    private nuint _startupKeyReleaseSignal;
 
     /// <summary>The borrowed content widget whose sensitivity was changed.</summary>
     private nint _startupContent;
@@ -53,6 +71,14 @@ internal sealed partial class GtkFileDialog
     /// <param name="data">The callback data.</param>
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
     private delegate void StartupResponseHandler(nint dialog, int response, nint data);
+
+    /// <summary>The GTK key-event callback signature.</summary>
+    /// <param name="dialog">The emitting dialog.</param>
+    /// <param name="keyEvent">The borrowed GDK event.</param>
+    /// <param name="data">The callback data.</param>
+    /// <returns>Nonzero when the event was handled.</returns>
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+    private delegate int StartupKeyHandler(nint dialog, nint keyEvent, nint data);
 
     /// <summary>Finds the borrowed chooser widget inside a GTK dialog.</summary>
     /// <param name="widget">The widget to inspect.</param>
@@ -166,12 +192,56 @@ internal sealed partial class GtkFileDialog
         }
 
         _startupResponseSignal = signal;
-        if (signal != 0)
+        if (signal == 0)
         {
-            return true;
+            throw new InvalidOperationException("GTK could not monitor folder chooser cancellation during startup.");
         }
 
-        throw new InvalidOperationException("GTK could not monitor folder chooser cancellation during startup.");
+        return _model is not FileDialog || ConnectPreparationKeys(dialog, version);
+    }
+
+    /// <summary>Intercepts keyboard cancellation while file chooser controls are disabled.</summary>
+    /// <param name="dialog">The chooser.</param>
+    /// <param name="version">The startup generation.</param>
+    /// <returns>Whether initialization remains current.</returns>
+    private bool ConnectPreparationKeys(nint dialog, long version)
+    {
+        _startupKeyHandler ??= OnStartupKey;
+        if (!ConnectPreparationKeySignal(dialog, version, "key-press-event", out _startupKeySignal))
+        {
+            return false;
+        }
+
+        return ConnectPreparationKeySignal(dialog, version, "key-release-event", out _startupKeyReleaseSignal);
+    }
+
+    /// <summary>Connects one temporary GTK key signal.</summary>
+    /// <param name="dialog">The chooser.</param>
+    /// <param name="version">The startup generation.</param>
+    /// <param name="name">The GTK signal name.</param>
+    /// <param name="connected">Receives the signal identifier.</param>
+    /// <returns>Whether initialization remains current.</returns>
+    private bool ConnectPreparationKeySignal(nint dialog, long version, string name, out nuint connected)
+    {
+        connected = 0;
+        var signal = NativeMethods.Connect(dialog, name, Marshal.GetFunctionPointerForDelegate(_startupKeyHandler!), 0, 0, 0);
+        if (!IsCurrentPreparation(dialog, version))
+        {
+            if (_dialog == dialog && signal != 0)
+            {
+                NativeMethods.Disconnect(dialog, signal);
+            }
+
+            return false;
+        }
+
+        if (signal == 0)
+        {
+            throw new InvalidOperationException("GTK could not monitor file chooser keys during startup.");
+        }
+
+        connected = signal;
+        return true;
     }
 
     /// <summary>Disables chooser interaction while retaining its previous sensitivity settings.</summary>
@@ -251,6 +321,8 @@ internal sealed partial class GtkFileDialog
 
         var dialog = _dialog;
         var signal = _startupResponseSignal;
+        var keySignal = _startupKeySignal;
+        var keyReleaseSignal = _startupKeyReleaseSignal;
         var content = _startupContent;
         var contentSensitive = _startupContentSensitive;
         var acceptSensitive = _startupAcceptSensitive;
@@ -260,6 +332,8 @@ internal sealed partial class GtkFileDialog
         var version = ++_startupPresentationVersion;
         _startupPresentationActive = false;
         _startupResponseSignal = 0;
+        _startupKeySignal = 0;
+        _startupKeyReleaseSignal = 0;
         _startupContent = 0;
         _startupHiddenAccept = 0;
         if (!ready)
@@ -277,6 +351,9 @@ internal sealed partial class GtkFileDialog
             NativeMethods.Disconnect(dialog, signal);
             GC.KeepAlive(_startupResponseHandler);
         }
+
+        DisconnectPreparationKey(dialog, keySignal);
+        DisconnectPreparationKey(dialog, keyReleaseSignal);
 
         if (!CanFinishPreparation(dialog, version) || content == 0)
         {
@@ -297,6 +374,20 @@ internal sealed partial class GtkFileDialog
         }
 
         NativeMethods.Hide(dialog);
+    }
+
+    /// <summary>Disconnects a temporary key signal if its dialog remains live.</summary>
+    /// <param name="dialog">The captured chooser.</param>
+    /// <param name="signal">The signal identifier.</param>
+    private void DisconnectPreparationKey(nint dialog, nuint signal)
+    {
+        if (signal == 0 || _dialog != dialog)
+        {
+            return;
+        }
+
+        NativeMethods.Disconnect(dialog, signal);
+        GC.KeepAlive(_startupKeyHandler);
     }
 
     /// <summary>Restores acceptance without overriding GTK's file-selection state.</summary>
@@ -393,5 +484,32 @@ internal sealed partial class GtkFileDialog
         }
 
         _ownerLifetime.Cancel();
+    }
+
+    /// <summary>Handles keys before GTK forwards them to a disabled or unrealized focus widget.</summary>
+    /// <param name="dialog">The emitting chooser.</param>
+    /// <param name="keyEvent">The borrowed GDK event.</param>
+    /// <param name="data">The callback data.</param>
+    /// <returns>Nonzero when startup consumed the key.</returns>
+    private int OnStartupKey(nint dialog, nint keyEvent, nint data)
+    {
+        if (!_startupPresentationActive || _dialog != dialog || NativeMethods.GetStartupKeyValue(keyEvent, out var key) == 0)
+        {
+            return 0;
+        }
+
+        if (key == EscapeKey)
+        {
+            _ownerLifetime.Cancel();
+            return 1;
+        }
+
+        if (key is not (ReturnKey or KeypadEnterKey))
+        {
+            return 0;
+        }
+
+        var cancel = NativeMethods.GetResponseWidget(dialog, Cancel);
+        return cancel != 0 && NativeMethods.GetStartupFocus(dialog) == cancel ? 0 : 1;
     }
 }

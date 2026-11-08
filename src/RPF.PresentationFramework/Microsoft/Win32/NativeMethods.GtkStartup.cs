@@ -8,6 +8,21 @@ namespace Microsoft.Win32;
 /// <summary>Declares GTK APIs used while a folder chooser prepares its startup state.</summary>
 internal static partial class NativeMethods
 {
+    /// <summary>Gets the focus widget of a GTK window.</summary>
+    /// <param name="window">The GTK window.</param>
+    /// <returns>The borrowed focus widget, or zero.</returns>
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    [LibraryImport(Gtk, EntryPoint = "gtk_window_get_focus")]
+    internal static partial nint GetStartupFocus(nint window);
+
+    /// <summary>Reads the symbol from a GDK key event.</summary>
+    /// <param name="keyEvent">The borrowed event.</param>
+    /// <param name="keyval">The key symbol.</param>
+    /// <returns>Nonzero when the event has a key symbol.</returns>
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    [LibraryImport("libgdk-3.so.0", EntryPoint = "gdk_event_get_keyval")]
+    internal static partial int GetStartupKeyValue(nint keyEvent, out uint keyval);
+
     /// <summary>Gets the GTK container type.</summary>
     /// <returns>The container type identifier.</returns>
     [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
