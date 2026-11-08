@@ -12,13 +12,14 @@ public sealed partial class BitmapImage
     /// <summary>Reads a local file, application resource or registered package part.</summary>
     /// <param name="uri">The source URI.</param>
     /// <param name="origin">The captured XPS package origin.</param>
+    /// <param name="readStream">An optional reader for enforcing the caller's encoded-input limit.</param>
     /// <returns>Owned image bytes.</returns>
-    private static byte[] ReadUriBytes(Uri uri, Uri? origin)
+    internal static byte[] ReadUriBytes(Uri uri, Uri? origin, Func<Stream, byte[]>? readStream = null)
     {
         EnsureUriAllowed(uri, origin);
         if (!uri.IsAbsoluteUri || uri.IsFile)
         {
-            return File.ReadAllBytes(uri.IsAbsoluteUri ? uri.LocalPath : uri.OriginalString);
+            return ReadLocalBytes(uri.IsAbsoluteUri ? uri.LocalPath : uri.OriginalString, readStream);
         }
 
         if (!string.Equals(uri.Scheme, PackUriHelper.UriSchemePack, StringComparison.OrdinalIgnoreCase))
@@ -30,9 +31,7 @@ public sealed partial class BitmapImage
         if (package is null && OpenTypeApplicationFontResource.IsApplicationUri(uri))
         {
             using var resource = OpenTypeApplicationFontResource.OpenImageOrProfile(uri);
-            using var output = new MemoryStream();
-            resource.CopyTo(output);
-            return output.ToArray();
+            return ReadStreamBytes(resource, readStream);
         }
 
         if (package is null)
@@ -45,10 +44,39 @@ public sealed partial class BitmapImage
         lock (package)
         {
             using var stream = package.GetPart(partUri).GetStream(FileMode.Open, FileAccess.Read);
-            using var buffer = new MemoryStream();
-            stream.CopyTo(buffer);
-            return buffer.ToArray();
+            return ReadStreamBytes(stream, readStream);
         }
+    }
+
+    /// <summary>Reads a local file using the optional bounded reader.</summary>
+    /// <param name="path">The local file path.</param>
+    /// <param name="readStream">The optional stream reader.</param>
+    /// <returns>The encoded bytes.</returns>
+    private static byte[] ReadLocalBytes(string path, Func<Stream, byte[]>? readStream)
+    {
+        if (readStream is null)
+        {
+            return File.ReadAllBytes(path);
+        }
+
+        using var file = File.OpenRead(path);
+        return readStream(file);
+    }
+
+    /// <summary>Reads a resource stream using the optional bounded reader.</summary>
+    /// <param name="stream">The resource stream.</param>
+    /// <param name="readStream">The optional stream reader.</param>
+    /// <returns>The encoded bytes.</returns>
+    private static byte[] ReadStreamBytes(Stream stream, Func<Stream, byte[]>? readStream)
+    {
+        if (readStream is not null)
+        {
+            return readStream(stream);
+        }
+
+        using var buffer = new MemoryStream();
+        stream.CopyTo(buffer);
+        return buffer.ToArray();
     }
 
     /// <summary>Checks the actual read location against the active XPS package.</summary>

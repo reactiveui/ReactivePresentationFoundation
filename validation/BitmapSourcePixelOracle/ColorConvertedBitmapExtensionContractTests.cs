@@ -169,6 +169,39 @@ public sealed class ColorConvertedBitmapExtensionContractTests
         }
     }
 
+    /// <summary>Decodes a registered package part through the public frame decoder.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task BitmapDecoderReadsRegisteredPackagePart()
+    {
+        const int Width = 2;
+        const int Stride = 8;
+        var packageUri = new Uri($"http://example.test/{Guid.NewGuid():N}.zip");
+        await using var storage = CreatePackageBytes();
+        using var package = Package.Open(storage, FileMode.Open, FileAccess.Read);
+        PackageStore.AddPackage(packageUri, package);
+        try
+        {
+#if !WPF_ORACLE
+            ImageServices.Decoder = new SkiaImageDecoder();
+#endif
+            Uri image = PackUriHelper.Create(packageUri, new(ImagePartPath, UriKind.Relative));
+            var decoder = BitmapDecoder.Create(image, BitmapCreateOptions.IgnoreColorProfile | BitmapCreateOptions.IgnoreImageCache, BitmapCacheOption.None);
+            var frame = decoder.Frames[0];
+            var converted = new FormatConvertedBitmap(frame, PixelFormats.Bgra32, null, 0);
+            byte[] pixels = new byte[Stride];
+            converted.CopyPixels(pixels, Stride, 0);
+            await Assert.That(ReferenceEquals(frame.Decoder, decoder)).IsTrue();
+            await Assert.That(frame.IsFrozen).IsTrue();
+            await Assert.That(frame.PixelWidth).IsEqualTo(Width);
+            await Assert.That(Convert.ToHexString(pixels)).IsEqualTo(RedPixels);
+        }
+        finally
+        {
+            PackageStore.RemovePackage(packageUri);
+        }
+    }
+
     /// <summary>Reports a missing package image or profile as WPF does.</summary>
     /// <param name="missingImage">Whether the missing part is the image.</param>
     /// <returns>The asynchronous assertions.</returns>

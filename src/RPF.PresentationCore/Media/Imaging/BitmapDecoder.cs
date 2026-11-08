@@ -9,7 +9,7 @@ namespace System.Windows.Media.Imaging;
 
 /// <summary>Provides access to the frames in a bitmap container.</summary>
 /// <remarks>
-/// RPF currently loads streams and absolute file URIs synchronously through the rendering host's
+/// RPF currently loads streams, absolute file URIs and registered package resources synchronously through the rendering host's
 /// <see cref="IImageFrameDecoder"/>. Returned frames are frozen, independently owned snapshots.
 /// All cache options retain independent pixel snapshots; DelayCreation defers frame decoding.
 /// WPF source-stream lifetime rules, network downloads, URI decoder caching and format-specific decoder runtime types are not implemented.
@@ -140,26 +140,26 @@ public abstract partial class BitmapDecoder : DispatcherObject
         return CreateSnapshot(bytes, decoder, createOptions, cacheOption, null, bitmapStream.CanWrite);
     }
 
-    /// <summary>Creates a decoder from an absolute file URI.</summary>
-    /// <param name="bitmapUri">The encoded image file URI.</param>
+    /// <summary>Creates a decoder from an absolute file or package URI.</summary>
+    /// <param name="bitmapUri">The encoded image URI.</param>
     /// <param name="createOptions">The bitmap creation options.</param>
     /// <param name="cacheOption">The bitmap caching option.</param>
     /// <returns>A decoder containing frozen frames.</returns>
     public static BitmapDecoder Create(Uri bitmapUri, BitmapCreateOptions createOptions, BitmapCacheOption cacheOption) =>
         Create(bitmapUri, createOptions, cacheOption, null);
 
-    /// <summary>Creates a decoder from an absolute file URI.</summary>
-    /// <param name="bitmapUri">The encoded image file URI.</param>
+    /// <summary>Creates a decoder from an absolute file or package URI.</summary>
+    /// <param name="bitmapUri">The encoded image URI.</param>
     /// <param name="createOptions">The bitmap creation options.</param>
     /// <param name="cacheOption">The bitmap caching option.</param>
-    /// <param name="uriCachePolicy">The optional network cache policy; file reads do not use a network cache.</param>
+    /// <param name="uriCachePolicy">The optional network cache policy; supported URI reads do not use a network cache.</param>
     /// <returns>A decoder containing frozen frames.</returns>
     public static BitmapDecoder Create(Uri bitmapUri, BitmapCreateOptions createOptions, BitmapCacheOption cacheOption, RequestCachePolicy? uriCachePolicy)
     {
         ArgumentNullException.ThrowIfNull(bitmapUri);
-        if (!bitmapUri.IsAbsoluteUri || !bitmapUri.IsFile)
+        if (!bitmapUri.IsAbsoluteUri || (!bitmapUri.IsFile && !string.Equals(bitmapUri.Scheme, System.IO.Packaging.PackUriHelper.UriSchemePack, StringComparison.OrdinalIgnoreCase)))
         {
-            throw new NotSupportedException("BitmapDecoder currently supports only absolute file URIs; relative, pack and network URI loading are not implemented.");
+            throw new NotSupportedException("BitmapDecoder currently supports only absolute file and pack URIs; relative and network URI loading are not implemented.");
         }
 
         if (!MS.Internal.XpsLoadingContext.IsUriAllowedInCurrentContext(bitmapUri))
@@ -168,8 +168,8 @@ public abstract partial class BitmapDecoder : DispatcherObject
         }
 
         var decoder = GetFrameDecoder();
-        using var file = File.OpenRead(bitmapUri.LocalPath);
-        return CreateSnapshot(ReadEncodedBytes(file), decoder, createOptions, cacheOption, bitmapUri, false);
+        byte[] bytes = BitmapImage.ReadUriBytes(bitmapUri, MS.Internal.XpsLoadingContext.ActivePackageUri, ReadEncodedBytes);
+        return CreateSnapshot(bytes, decoder, createOptions, cacheOption, bitmapUri, false);
     }
 
     /// <summary>Creates a writer that edits metadata in the original encoded source.</summary>
