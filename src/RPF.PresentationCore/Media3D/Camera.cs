@@ -55,6 +55,34 @@ public abstract class Camera : Animatable, IFormattable
     /// <returns>Whether preparation or transformation succeeded.</returns>
     internal abstract bool TryGetMatrices(double aspectRatio, out Matrix3D view, out Matrix3D projection);
 
+    /// <summary>Builds the matrices used by coordinate projection.</summary>
+    /// <param name="aspectRatio">The viewport width divided by its height.</param>
+    /// <param name="view">The world-to-view matrix.</param>
+    /// <param name="projection">The view-to-clip matrix.</param>
+    internal abstract void GetCoordinateMatrices(double aspectRatio, out Matrix3D view, out Matrix3D projection);
+
+    /// <summary>Applies the camera transform for coordinate projection, including singular transforms.</summary>
+    /// <param name="view">The world-to-view matrix.</param>
+    internal void ApplyCoordinateTransform(ref Matrix3D view)
+    {
+        if (Transform is not { } transform || ReferenceEquals(transform, Transform3D.Identity))
+        {
+            return;
+        }
+
+        var inverse = transform.Value;
+        const double inversionTolerance = 2.2204460492503131e-15;
+        if (Math.Abs(inverse.Determinant) < inversionTolerance || !inverse.HasInverse)
+        {
+            const double nan = double.NaN;
+            view = new(nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan);
+            return;
+        }
+
+        inverse.Invert();
+        view = inverse * view;
+    }
+
     /// <summary>Prepends the inverse camera transform to the world-to-view matrix.</summary>
     /// <param name="view">The resulting world-to-view matrix.</param>
     /// <returns>The computed value.</returns>

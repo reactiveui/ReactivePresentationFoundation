@@ -3,7 +3,7 @@
 | Assembly | Missing types | Missing members |
 |---|---:|---:|
 | PresentationFramework | 154 | 2169 |
-| PresentationCore | 52 | 976 |
+| PresentationCore | 52 | 968 |
 | WindowsBase | 2 | 26 |
 | System.Xaml | 0 | 0 |
 
@@ -757,7 +757,7 @@ The ReachFramework `PrintTicket` prerequisite supports XML and its strongly type
 
 ## PresentationCore.dll
 
-Missing types: 52. Missing members (including on missing types): 976.
+Missing types: 52. Missing members (including on missing types): 968.
 
 ### System.IO.Packaging
 
@@ -853,7 +853,7 @@ The tested `Viewport3DVisual.Viewport` property defaults to `Rect.Empty` and acc
 
 - `System.Windows.Media.Media3D.ContainerUIElement3D` (class) - 5 members
 - `System.Windows.Media.Media3D.GeneralTransform2DTo3D` (class) - 7 members
-- `System.Windows.Media.Media3D.GeneralTransform3DTo2D` (class) - 8 members
+- `System.Windows.Media.Media3D.GeneralTransform3DTo2D` (class) - 0 members (partial: point projection, depth-clipped bounds, frozen snapshots and ordinary 3D-to-2D ancestor transforms are covered for tested cameras; default camera, mixed 2D/3D ancestry, the missing `Viewport3DVisual.Transform` API and Windows RPF execution remain incomplete or unverified)
 - `System.Windows.Media.Media3D.ModelUIElement3D` (class) - 4 members
 - `System.Windows.Media.Media3D.Viewport2DVisual3D` (class) - 14 members
 

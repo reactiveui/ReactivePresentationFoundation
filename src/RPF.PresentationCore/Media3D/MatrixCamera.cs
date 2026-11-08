@@ -66,5 +66,13 @@ public sealed class MatrixCamera : Camera
     }
 
     /// <inheritdoc/>
+    internal override void GetCoordinateMatrices(double aspectRatio, out Matrix3D view, out Matrix3D projection)
+    {
+        view = ViewMatrix;
+        ApplyCoordinateTransform(ref view);
+        projection = ProjectionMatrix;
+    }
+
+    /// <inheritdoc/>
     protected override Freezable CreateInstanceCore() => new MatrixCamera();
 }

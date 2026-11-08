@@ -36,7 +36,9 @@ public sealed class Transform3DGroup : Transform3D
         get
         {
             ReadPreamble();
-            return ComputeValue();
+            var matrix = Matrix3D.Identity;
+            AppendChildren(ref matrix, false);
+            return matrix;
         }
     }
 
@@ -58,6 +60,13 @@ public sealed class Transform3DGroup : Transform3D
     /// <summary>Creates a mutable deep copy of current values.</summary>
     /// <returns>The independent mutable copy.</returns>
     public new Transform3DGroup CloneCurrentValue() => (Transform3DGroup)base.CloneCurrentValue();
+
+    /// <inheritdoc/>
+    internal override void AppendForProjection(ref Matrix3D matrix)
+    {
+        ReadPreamble();
+        AppendChildren(ref matrix, true);
+    }
 
     /// <inheritdoc/>
     protected override object? ResolveFallbackValue(DependencyProperty dependencyProperty)
@@ -189,9 +198,10 @@ public sealed class Transform3DGroup : Transform3D
         _ = GetValue(ChildrenProperty);
     }
 
-    /// <summary>Composes the current child matrices while rejecting cyclic evaluation.</summary>
-    /// <returns>The ordered row-vector transformation matrix.</returns>
-    private Matrix3D ComputeValue()
+    /// <summary>Appends the current children while rejecting cyclic evaluation.</summary>
+    /// <param name="matrix">The accumulated transformation matrix.</param>
+    /// <param name="appendNestedChildren">Whether to append nested children directly to the accumulator.</param>
+    private void AppendChildren(ref Matrix3D matrix, bool appendNestedChildren)
     {
         var path = _evaluationPath ??= new HashSet<Transform3DGroup>(ReferenceEqualityComparer.Instance);
         if (!path.Add(this))
@@ -201,18 +211,22 @@ public sealed class Transform3DGroup : Transform3D
 
         try
         {
-            var result = Matrix3D.Identity;
             if (Children is not { } children)
             {
-                return result;
+                return;
             }
 
             foreach (var child in children)
             {
-                result.Append(child.Value);
+                if (appendNestedChildren)
+                {
+                    child.AppendForProjection(ref matrix);
+                }
+                else
+                {
+                    matrix.Append(child.Value);
+                }
             }
-
-            return result;
         }
         finally
         {

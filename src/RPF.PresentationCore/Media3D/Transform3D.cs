@@ -99,6 +99,10 @@ public abstract class Transform3D : GeneralTransform3D
     /// <returns>The independent mutable copy.</returns>
     public new Transform3D CloneCurrentValue() => (Transform3D)base.CloneCurrentValue();
 
+    /// <summary>Appends this transform to an existing coordinate projection.</summary>
+    /// <param name="matrix">The accumulated transformation matrix.</param>
+    internal virtual void AppendForProjection(ref Matrix3D matrix) => matrix.Append(Value);
+
     /// <inheritdoc/>
     internal override string ConvertToString(string? format, IFormatProvider? provider) => ((IFormattable)Value).ToString(format, provider);
 

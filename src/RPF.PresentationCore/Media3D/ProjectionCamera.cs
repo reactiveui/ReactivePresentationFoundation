@@ -114,9 +114,43 @@ public abstract class ProjectionCamera : Camera
         }
 
         right.Normalize();
-        up = Vector3D.CrossProduct(back, right);
+        view = CreateView(position, back, right);
+        return ApplyTransform(ref view);
+    }
+
+    /// <summary>Builds the unfiltered view matrix used for coordinate projection.</summary>
+    /// <returns>The camera's world-to-view matrix.</returns>
+    internal Matrix3D GetCoordinateView()
+    {
+        var back = -LookDirection;
+        back.Normalize();
+        var right = Vector3D.CrossProduct(UpDirection, back);
+        right.Normalize();
+        var view = CreateView(Position, back, right);
+        ApplyCoordinateTransform(ref view);
+        return view;
+    }
+
+    /// <summary>Checks the required near and far clipping distances.</summary>
+    /// <param name="allowInfiniteFar">Whether a positive infinite far distance is accepted.</param>
+    /// <returns>The computed value.</returns>
+    internal bool HasValidClipPlanes(bool allowInfiniteFar)
+    {
+        var near = NearPlaneDistance;
+        var far = FarPlaneDistance;
+        return double.IsFinite(near) && near > 0 && far > near && (double.IsFinite(far) || (allowInfiniteFar && double.IsPositiveInfinity(far)));
+    }
+
+    /// <summary>Builds a world-to-view matrix from the camera's position and orientation.</summary>
+    /// <param name="position">The camera position.</param>
+    /// <param name="back">The normalized backward direction.</param>
+    /// <param name="right">The normalized right direction.</param>
+    /// <returns>The view matrix before the camera transform.</returns>
+    private static Matrix3D CreateView(Point3D position, Vector3D back, Vector3D right)
+    {
+        var up = Vector3D.CrossProduct(back, right);
         var positionVector = new Vector3D(position.X, position.Y, position.Z);
-        view = new(
+        return new(
             right.X,
             up.X,
             back.X,
@@ -133,16 +167,5 @@ public abstract class ProjectionCamera : Camera
             -Vector3D.DotProduct(positionVector, up),
             -Vector3D.DotProduct(positionVector, back),
             1);
-        return ApplyTransform(ref view);
-    }
-
-    /// <summary>Checks the required near and far clipping distances.</summary>
-    /// <param name="allowInfiniteFar">Whether a positive infinite far distance is accepted.</param>
-    /// <returns>The computed value.</returns>
-    internal bool HasValidClipPlanes(bool allowInfiniteFar)
-    {
-        var near = NearPlaneDistance;
-        var far = FarPlaneDistance;
-        return double.IsFinite(near) && near > 0 && far > near && (double.IsFinite(far) || (allowInfiniteFar && double.IsPositiveInfinity(far)));
     }
 }

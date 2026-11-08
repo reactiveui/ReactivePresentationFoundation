@@ -60,7 +60,6 @@ public sealed class OrthographicCamera : ProjectionCamera
             return false;
         }
 
-        var near = NearPlaneDistance;
         var far = FarPlaneDistance;
 
         // An infinite orthographic far plane collapses depth; native preparation must choose a finite scene-dependent far plane.
@@ -69,14 +68,37 @@ public sealed class OrthographicCamera : ProjectionCamera
             return false;
         }
 
-        var depthScale = 1 / (near - far);
-        projection = new(
-            ClipSpaceWidth / width,
+        projection = CreateProjection(ClipSpaceWidth / width, ClipSpaceWidth * aspectRatio / width);
+        return true;
+    }
+
+    /// <inheritdoc/>
+    internal override void GetCoordinateMatrices(double aspectRatio, out Matrix3D view, out Matrix3D projection)
+    {
+        view = GetCoordinateView();
+        var width = Width;
+        var height = width / aspectRatio;
+        projection = CreateProjection(ClipSpaceWidth / width, ClipSpaceWidth / height);
+    }
+
+    /// <inheritdoc/>
+    protected override Freezable CreateInstanceCore() => new OrthographicCamera();
+
+    /// <summary>Builds the orthographic projection with the current camera values.</summary>
+    /// <param name="horizontalScale">The horizontal projection scale.</param>
+    /// <param name="verticalScale">The vertical projection scale.</param>
+    /// <returns>The projection matrix.</returns>
+    private Matrix3D CreateProjection(double horizontalScale, double verticalScale)
+    {
+        var near = NearPlaneDistance;
+        var depthScale = 1 / (near - FarPlaneDistance);
+        return new(
+            horizontalScale,
             0,
             0,
             0,
             0,
-            ClipSpaceWidth * aspectRatio / width,
+            verticalScale,
             0,
             0,
             0,
@@ -87,9 +109,5 @@ public sealed class OrthographicCamera : ProjectionCamera
             0,
             near * depthScale,
             1);
-        return true;
     }
-
-    /// <inheritdoc/>
-    protected override Freezable CreateInstanceCore() => new OrthographicCamera();
 }

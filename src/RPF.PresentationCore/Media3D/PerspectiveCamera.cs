@@ -70,16 +70,39 @@ public sealed class PerspectiveCamera : ProjectionCamera
         }
 
         var horizontalScale = 1 / Math.Tan(fieldOfView * Math.PI / FullTurnDegrees);
+        projection = CreateProjection(horizontalScale, horizontalScale * aspectRatio);
+        return true;
+    }
+
+    /// <inheritdoc/>
+    internal override void GetCoordinateMatrices(double aspectRatio, out Matrix3D view, out Matrix3D projection)
+    {
+        view = GetCoordinateView();
+        const double half = 0.5;
+        var halfAngle = FieldOfView * (Math.PI / MaximumFieldOfViewDegrees) * half;
+        var halfWidthDepthRatio = Math.Tan(halfAngle);
+        projection = CreateProjection(1 / halfWidthDepthRatio, aspectRatio / halfWidthDepthRatio);
+    }
+
+    /// <inheritdoc/>
+    protected override Freezable CreateInstanceCore() => new PerspectiveCamera();
+
+    /// <summary>Builds the perspective projection with the current camera values.</summary>
+    /// <param name="horizontalScale">The horizontal projection scale.</param>
+    /// <param name="verticalScale">The vertical projection scale.</param>
+    /// <returns>The projection matrix.</returns>
+    private Matrix3D CreateProjection(double horizontalScale, double verticalScale)
+    {
         var near = NearPlaneDistance;
         var far = FarPlaneDistance;
         var depthScale = double.IsPositiveInfinity(far) ? -1 : far / (near - far);
-        projection = new(
+        return new(
             horizontalScale,
             0,
             0,
             0,
             0,
-            horizontalScale * aspectRatio,
+            verticalScale,
             0,
             0,
             0,
@@ -90,9 +113,5 @@ public sealed class PerspectiveCamera : ProjectionCamera
             0,
             near * depthScale,
             0);
-        return true;
     }
-
-    /// <inheritdoc/>
-    protected override Freezable CreateInstanceCore() => new PerspectiveCamera();
 }

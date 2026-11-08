@@ -185,6 +185,56 @@ public abstract class Visual3D : DependencyObject
         throw new InvalidOperationException("The supplied visual is not an ancestor.");
     }
 
+    /// <summary>Creates a frozen transform from this node into a two-dimensional ancestor's coordinates.</summary>
+    /// <param name="ancestor">The destination visual.</param>
+    /// <returns>The projection transform, or null when the node has no containing viewport.</returns>
+    public GeneralTransform3DTo2D? TransformToAncestor(Visual ancestor)
+    {
+        ArgumentNullException.ThrowIfNull(ancestor);
+        VerifyAccess();
+        ancestor.VerifyAccess();
+
+        var world = Matrix3D.Identity;
+        DependencyObject? current = this;
+        while (current is Visual3D node)
+        {
+            node.Transform?.AppendForProjection(ref world);
+            current = node.Parent3D;
+        }
+
+        if (current is not Viewport3DVisual viewport)
+        {
+            return null;
+        }
+
+        var rectangle = viewport.Viewport;
+        var camera = viewport.Camera!;
+        var aspect = rectangle.Width / rectangle.Height;
+        camera.GetCoordinateMatrices(aspect, out var view, out var projection);
+
+        var localToViewport = world * (view * projection * CreateViewportMapping(rectangle));
+
+        var viewportToAncestor = Matrix.Identity;
+        for (Visual? visual = viewport; !ReferenceEquals(visual, ancestor); visual = visual.VisualParent)
+        {
+            if (visual is null)
+            {
+                throw new InvalidOperationException("The supplied visual is not an ancestor.");
+            }
+
+            if (visual.LocalTransform is { } transform)
+            {
+                viewportToAncestor.Append(transform.Value);
+            }
+
+            viewportToAncestor.Translate(visual.Bounds.X, visual.Bounds.Y);
+        }
+
+        var result = new GeneralTransform3DTo2D(localToViewport, viewportToAncestor);
+        result.Freeze();
+        return result;
+    }
+
 /// <summary>Creates the inverse transform into a descendant's coordinates.</summary>
     /// <param name="descendant">The descendant value.</param>
     /// <returns>The computed value.</returns>
@@ -311,6 +361,33 @@ public abstract class Visual3D : DependencyObject
 
         var previous = child.CommitParent(null);
         SceneCallbacks.Run(() => child.NotifyParentChanged(previous), () => OnVisualChildrenChanged(null, child), InvalidateScene);
+    }
+
+    /// <summary>Maps homogeneous clip coordinates into the viewport rectangle.</summary>
+    /// <param name="rectangle">The viewport rectangle.</param>
+    /// <returns>The mapping from clip space into the viewport.</returns>
+    private static Matrix3D CreateViewportMapping(Rect rectangle)
+    {
+        const double half = 0.5;
+        var halfWidth = rectangle.Width * half;
+        var halfHeight = rectangle.Height * half;
+        return new(
+            halfWidth,
+            0,
+            0,
+            0,
+            0,
+            -halfHeight,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            rectangle.X + halfWidth,
+            rectangle.Y + halfHeight,
+            0,
+            1);
     }
 
 /// <summary>Stores the OnModelChanged value.</summary>
