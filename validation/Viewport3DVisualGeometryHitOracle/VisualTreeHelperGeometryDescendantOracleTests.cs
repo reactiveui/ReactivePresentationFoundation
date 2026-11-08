@@ -28,6 +28,12 @@ public sealed class VisualTreeHelperGeometryDescendantOracleTests
     /// <summary>The geometry query in the untransformed cases.</summary>
     private static readonly Rect NearQuery = new(QueryOrigin, QueryOrigin, 1, 1);
 
+    /// <summary>The query before any placement in the cancellation cases.</summary>
+    private static readonly Rect CancellationQuery = new(0, 0, 1, 1);
+
+    /// <summary>The drawing reached only when placement is composed in traversal order.</summary>
+    private static readonly Rect CancellationDrawing = new(1.25, 0, 0.5, 1);
+
     /// <summary>An overlapping root drawing still prunes a disjoint child before filtering.</summary>
     /// <returns>A task representing the assertions.</returns>
     [Test]
@@ -185,6 +191,119 @@ public sealed class VisualTreeHelperGeometryDescendantOracleTests
         await AssertOrder(hits, near);
     }
 
+    /// <summary>The drawing test uses the same cumulative placement as the descendant bounds test.</summary>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public async Task GeometryUsesCumulativePlacementForDrawingHit()
+    {
+        var (root, leaf) = CreateCancellationTree(CancellationDrawing);
+
+        var (_, hits) = Query(root, CancellationQuery);
+
+        await AssertOrder(hits, leaf);
+    }
+
+    /// <summary>A clip replaced by an earlier callback sees the cumulative query in leaf coordinates.</summary>
+    /// <param name="admitsQuery">Whether the replacement clip intersects the cumulatively placed query.</param>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    [Arguments(true)]
+    [Arguments(false)]
+    public async Task GeometryUsesCumulativePlacementForLiveClip(bool admitsQuery)
+    {
+        const double ExcludedClipX = 0.25;
+        const double LeafWidth = 2;
+        var (root, leaf) = CreateCancellationTree(new(0, 0, LeafWidth, 1));
+        var initialClip = new RectangleGeometry(CancellationDrawing);
+        initialClip.Freeze();
+        leaf.Clip = initialClip;
+        var foreground = Drawing(CancellationQuery);
+        _ = root.Children.Add(foreground);
+
+        var (filters, hits) = Query(root, CancellationQuery, visual =>
+        {
+            if (!ReferenceEquals(visual, foreground))
+            {
+                return;
+            }
+
+            var replacement = admitsQuery ? CancellationDrawing : new Rect(ExcludedClipX, 0, CancellationDrawing.Width, CancellationDrawing.Height);
+            leaf.Clip = new RectangleGeometry(replacement);
+        });
+
+        await Assert.That(filters.Contains(leaf)).IsEqualTo(admitsQuery);
+        await AssertOrder(hits, admitsQuery ? [foreground, leaf] : [foreground]);
+    }
+
+    /// <summary>A nested query and a throwing result callback leave the outer query reusable in root coordinates.</summary>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public async Task GeometryCumulativePlacementSurvivesReentryAndCallbackException()
+    {
+        var (root, leaf) = CreateCancellationTree(CancellationDrawing);
+        var backing = Drawing(NearDrawing);
+        _ = root.Children.Add(backing);
+        var source = new RectangleGeometry(CancellationQuery);
+        var parameters = new GeometryHitTestParameters(source);
+        source.Rect = FarDrawing;
+        List<DependencyObject> nestedHits = [];
+        HitTestFilterCallback filter = visual => ReferenceEquals(visual, backing)
+            ? HitTestFilterBehavior.ContinueSkipSelfAndChildren
+            : HitTestFilterBehavior.Continue;
+        HitTestResultCallback fail = _ =>
+        {
+            nestedHits = Query(leaf, CancellationDrawing).Hits;
+            throw new InvalidOperationException("Result callback failed.");
+        };
+
+        await Assert.That(() => VisualTreeHelper.HitTest(root, filter, fail, parameters)).Throws<InvalidOperationException>();
+
+        List<DependencyObject> hits = [];
+        VisualTreeHelper.HitTest(
+            root,
+            filter,
+            result =>
+            {
+                hits.Add(result.VisualHit);
+                return HitTestResultBehavior.Continue;
+            },
+            parameters);
+
+        await AssertOrder(nestedHits, leaf);
+        await AssertOrder(hits, leaf);
+        await Assert.That(parameters.HitGeometry.Bounds).IsEqualTo(CancellationQuery);
+        await Assert.That(parameters.HitGeometry.IsFrozen).IsTrue();
+        await Assert.That(source.Rect).IsEqualTo(FarDrawing);
+    }
+
+    /// <summary>A non-rectangle source still reaches retained ink through ordinary nested offsets.</summary>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public async Task GeometryMapsEllipseQueryThroughOrdinaryOffsets()
+    {
+        var root = new ContainerVisual();
+        var group = new ContainerVisual { Offset = new(DisjointX, QueryOrigin) };
+        var leaf = Drawing(NearDrawing);
+        leaf.Offset = new(QueryOrigin, QueryOrigin);
+        _ = group.Children.Add(leaf);
+        _ = root.Children.Add(group);
+        List<DependencyObject> hits = [];
+
+        var center = new Point(group.Offset.X + leaf.Offset.X + QueryOrigin, group.Offset.Y + leaf.Offset.Y + QueryOrigin);
+        var source = new EllipseGeometry(center, 1, 1);
+        VisualTreeHelper.HitTest(
+            root,
+            null,
+            result =>
+            {
+                hits.Add(result.VisualHit);
+                return HitTestResultBehavior.Continue;
+            },
+            new GeometryHitTestParameters(source));
+
+        await AssertOrder(hits, leaf);
+    }
+
     /// <summary>A nested query refreshes the redrawn child's bounds for the suspended traversal.</summary>
     /// <param name="refresh">Whether to issue a nested query after redrawing.</param>
     /// <param name="queryChild">Whether the nested query starts directly at the redrawn child.</param>
@@ -284,6 +403,23 @@ public sealed class VisualTreeHelperGeometryDescendantOracleTests
         var visual = new DrawingVisual();
         Draw(visual, rectangle);
         return visual;
+    }
+
+    /// <summary>Creates a chain whose inverse offsets cancel before the final one is appended.</summary>
+    /// <param name="rectangle">The leaf drawing in its local coordinates.</param>
+    /// <returns>The root and the leaf reached through three placements.</returns>
+    private static (ContainerVisual Root, DrawingVisual Leaf) CreateCancellationTree(Rect rectangle)
+    {
+        const double LargeOffset = 1e16;
+        var root = new ContainerVisual();
+        var outer = new ContainerVisual { Offset = new(-LargeOffset, 0) };
+        var inner = new ContainerVisual { Offset = new(LargeOffset, 0) };
+        var leaf = Drawing(rectangle);
+        leaf.Offset = new(-1, 0);
+        _ = inner.Children.Add(leaf);
+        _ = outer.Children.Add(inner);
+        _ = root.Children.Add(outer);
+        return (root, leaf);
     }
 
     /// <summary>Replaces a drawing visual's content with a filled rectangle.</summary>

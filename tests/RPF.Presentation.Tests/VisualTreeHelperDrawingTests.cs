@@ -102,6 +102,38 @@ public sealed class VisualTreeHelperDrawingTests
         await Assert.That(failure is InvalidOperationException).IsTrue();
     }
 
+    /// <summary>Moving large root coordinates into a drawing preserves the fractional part of the offset.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task GeometryHitTestPreservesFractionalOffsetAtLargeCoordinates()
+    {
+        const double RootX = 16_777_216;
+        const double OffsetFraction = 0.25;
+        const double QueryWidth = 2;
+        const double InkX = 2.125;
+        const double InkWidth = 0.125;
+        var root = new ContainerVisual();
+        var leaf = new DrawingVisual { Offset = new(RootX - OffsetFraction, 0) };
+        using (var context = leaf.RenderOpen())
+        {
+            context.DrawRectangle(Brushes.Red, null, new(InkX, 0, InkWidth, 1));
+        }
+
+        _ = root.Children.Add(leaf);
+        GeometryHitTestResult? hit = null;
+        VisualTreeHelper.HitTest(
+            root,
+            null,
+            result =>
+            {
+                hit = (GeometryHitTestResult)result;
+                return HitTestResultBehavior.Stop;
+            },
+            new GeometryHitTestParameters(new RectangleGeometry(new(RootX, 0, QueryWidth, 1))));
+
+        await Assert.That(hit?.VisualHit).IsSameReferenceAs(leaf);
+    }
+
     /// <summary>Records callback invocations and a fixed rectangle.</summary>
     private sealed class RetainedElement : UIElement
     {

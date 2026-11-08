@@ -932,7 +932,9 @@ public static class VisualTreeHelper
             return;
         }
 
-        RectangleGeometryBounds? boundsQuery = retainedBounds.HasValue ? new(rectangleQueryBounds.GetValueOrDefault(), Matrix.Identity) : null;
+        RectangleGeometryBounds? boundsQuery = retainedBounds.HasValue && query is PathGeometry path && rectangleQueryBounds is { } originalBounds
+            ? new(path, originalBounds, Matrix.Identity, originalBounds)
+            : null;
         var filter = boundsQuery.HasValue ? filterCallback : FilterPrecomputedDrawingSubtrees(reference, filterCallback, useDrawingBounds);
         var wasRectangleBoundsTraversalActive = _isRectangleBoundsTraversalActive;
         _isRectangleBoundsTraversalActive |= boundsQuery.HasValue;
@@ -1035,10 +1037,9 @@ public static class VisualTreeHelper
             return false;
         }
 
-        var localBounds = rectangle.Transform.TransformVisualBounds(rectangle.Original);
-        if (HasFiniteBounds(localBounds) && GetRetainedPointBounds(visual) is { } known && (known.IsEmpty || HasFiniteBounds(known)))
+        if (GetRetainedPointBounds(visual) is { } known && (known.IsEmpty || HasFiniteBounds(known)))
         {
-            return !known.IntersectsWith(localBounds);
+            return !known.IntersectsWith(rectangle.LocalBounds);
         }
 
         boundsQuery = null;
@@ -1091,10 +1092,8 @@ public static class VisualTreeHelper
                 matrix *= inverse;
             }
 
-            var local = new GeometryGroup { Transform = new MatrixTransform(matrix), Children = new() { geometry } };
-            RectangleGeometryBounds? childBoundsQuery = boundsQuery is { } rectangle
-                ? rectangle with { Transform = rectangle.Transform * matrix }
-                : null;
+            var childBoundsQuery = boundsQuery?.Map(matrix);
+            var local = CreateChildQueryGeometry(geometry, matrix, childBoundsQuery);
             if (!HitTestGeometry(child, local, filter, callback, childBoundsQuery))
             {
                 return false;
@@ -1103,6 +1102,17 @@ public static class VisualTreeHelper
 
         return true;
     }
+
+    /// <summary>Applies a single transform to the original rectangle points before computing path bounds.</summary>
+    /// <param name="parent">The parent-local geometry used when the rectangle path is unavailable.</param>
+    /// <param name="placement">The inverse placement from parent to child.</param>
+    /// <param name="rectangle">The original rectangle path and its cumulative inverse placement, when supported.</param>
+    /// <returns>The child-local geometry for clipping and hit testing.</returns>
+    private static GeometryGroup CreateChildQueryGeometry(Geometry parent, Matrix placement, RectangleGeometryBounds? rectangle) => new()
+    {
+        Transform = new MatrixTransform(rectangle?.Transform ?? placement),
+        Children = new() { rectangle?.Path ?? parent },
+    };
 
     /// <summary>Reports synchronous camera-projected managed mesh intersections.</summary>
     /// <param name="viewport">The owning viewport.</param>
@@ -1136,8 +1146,21 @@ public static class VisualTreeHelper
         visual is UIElement { Visibility: not Visibility.Visible } ||
         (visual.VisualClip is { } clip && !clip.FillContains(point));
 
-    /// <summary>Carries the constructor bounds so each cumulative transform encloses the same rectangle.</summary>
+    /// <summary>Carries the original rectangle path and bounds through cumulative query placement.</summary>
+    /// <param name="Path">The frozen, untransformed query path.</param>
     /// <param name="Original">The rectangle in root coordinates.</param>
     /// <param name="Transform">The cumulative inverse placement into the current visual.</param>
-    private readonly record struct RectangleGeometryBounds(Rect Original, Matrix Transform);
+    /// <param name="LocalBounds">The finite transformed rectangle in local coordinates.</param>
+    private readonly record struct RectangleGeometryBounds(PathGeometry Path, Rect Original, Matrix Transform, Rect LocalBounds)
+    {
+        /// <summary>Appends a child placement to the original path and bounds.</summary>
+        /// <param name="placement">The inverse placement into the child.</param>
+        /// <returns>The local rectangle query, or null when its bounds are nonfinite.</returns>
+        internal RectangleGeometryBounds? Map(Matrix placement)
+        {
+            var transform = Transform * placement;
+            var bounds = transform.TransformVisualBounds(Original);
+            return HasFiniteBounds(bounds) ? new(Path, Original, transform, bounds) : null;
+        }
+    }
 }
