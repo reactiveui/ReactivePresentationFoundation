@@ -171,6 +171,11 @@ public sealed partial class FileDialogNativeTests
     /// <returns>The asynchronous assertions.</returns>
     private static Task ExecuteRootProbeOrFolderScenarios()
     {
+        if (Environment.GetEnvironmentVariable("RPF_FILE_INITIAL_PENDING_TESTS") == "1")
+        {
+            return VerifyFileInitialPending();
+        }
+
         if (Environment.GetEnvironmentVariable("RPF_FILE_ROOT_HELD_KEY_TESTS") == "1")
         {
             return VerifyHeldFileReturn();

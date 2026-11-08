@@ -11,6 +11,7 @@
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkRecentLaunchPreparation.cs" Link="GtkRecentLaunchPreparation.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFolderRootProbe.cs" Link="GtkFolderRootProbe.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFolderInitialDirectoryProbe.cs" Link="GtkFolderInitialDirectoryProbe.cs" />
+    <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFileInitialSelection*.cs" Link="%(Filename)%(Extension)" />
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFolderInitialDirectoryExecutor.cs" Link="GtkFolderInitialDirectoryExecutor.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/DialogClientStateStore.cs" Link="DialogClientStateStore.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFolderCustomPlacesProbe.cs" Link="GtkFolderCustomPlacesProbe.cs" />

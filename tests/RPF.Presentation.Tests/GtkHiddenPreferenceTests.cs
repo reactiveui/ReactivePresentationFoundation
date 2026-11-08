@@ -16,13 +16,15 @@ public sealed class GtkHiddenPreferenceTests
     {
         var type = typeof(OpenFolderDialog).Assembly.GetType("Microsoft.Win32.GtkHiddenPreference", throwOnError: true)!;
         var method = type.GetMethod("ShouldRestore", BindingFlags.Static | BindingFlags.NonPublic)!;
-        var shouldRestore = method.CreateDelegate<Func<bool, bool?, bool, bool>>();
-        await Assert.That(shouldRestore(false, null, false)).IsTrue();
-        await Assert.That(shouldRestore(false, null, true)).IsTrue();
-        await Assert.That(shouldRestore(true, false, true)).IsTrue();
-        await Assert.That(shouldRestore(true, true, false)).IsTrue();
-        await Assert.That(shouldRestore(true, false, false)).IsFalse();
-        await Assert.That(shouldRestore(true, true, true)).IsFalse();
-        await Assert.That(shouldRestore(true, null, true)).IsFalse();
+        var shouldRestore = method.CreateDelegate<Func<bool, bool?, bool, bool, bool>>();
+        await Assert.That(shouldRestore(false, null, false, false)).IsTrue();
+        await Assert.That(shouldRestore(false, null, true, false)).IsTrue();
+        await Assert.That(shouldRestore(true, false, true, false)).IsTrue();
+        await Assert.That(shouldRestore(true, true, false, false)).IsTrue();
+        await Assert.That(shouldRestore(true, false, false, false)).IsFalse();
+        await Assert.That(shouldRestore(true, true, true, false)).IsFalse();
+        await Assert.That(shouldRestore(true, null, true, false)).IsFalse();
+        await Assert.That(shouldRestore(true, false, false, true)).IsTrue();
+        await Assert.That(shouldRestore(true, null, true, true)).IsTrue();
     }
 }

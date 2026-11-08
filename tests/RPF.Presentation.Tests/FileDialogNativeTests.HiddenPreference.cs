@@ -12,6 +12,23 @@ public sealed partial class FileDialogNativeTests
     /// <summary>The hidden file used by the open chooser.</summary>
     private const string ExistingHiddenFileName = ".existing-file.txt";
 
+    /// <summary>Identifies the ordered chooser and preference operations in the round-trip probe.</summary>
+    private enum HiddenRoundTripStage
+    {
+        /// <summary>Turn chooser visibility off.</summary>
+        FirstToggle,
+        /// <summary>Turn chooser visibility back on.</summary>
+        SecondToggle,
+        /// <summary>Set the shared preference to true.</summary>
+        ExternalTrue,
+        /// <summary>Set the shared preference to false.</summary>
+        ExternalFalse,
+        /// <summary>Wait until the last external value is visible.</summary>
+        Complete,
+        /// <summary>Cancel the chooser.</summary>
+        Cancelled,
+    }
+
     /// <summary>Checks that forced visibility does not replace the GTK preference on hide.</summary>
     /// <returns>The assertion task.</returns>
     private static async Task VerifyFolderHiddenPreference()
@@ -90,6 +107,7 @@ public sealed partial class FileDialogNativeTests
         var userLast = ObserveHiddenChoiceAndExternalChange(root, static () => new OpenFolderDialog(), externalFirst: true);
         var openExternal = ObserveHiddenChoiceAndExternalChange(root, static () => new OpenFileDialog(), externalFirst: false);
         var saveExternal = ObserveHiddenChoiceAndExternalChange(root, static () => new SaveFileDialog(), externalFirst: false);
+        var roundTrip = ObserveHiddenPreferenceRoundTrip(root);
         await Assert.That(ordinary.Toggled).IsTrue();
         await Assert.That(ordinary.Persisted).IsFalse();
         await Assert.That(forced.Toggled).IsTrue();
@@ -108,6 +126,60 @@ public sealed partial class FileDialogNativeTests
         await Assert.That(userLast.Persisted).IsFalse();
         await Assert.That(openExternal.Toggled && openExternal.Changed && openExternal.Persisted).IsTrue();
         await Assert.That(saveExternal.Toggled && saveExternal.Changed && saveExternal.Persisted).IsTrue();
+        await Assert.That(roundTrip.Completed).IsTrue();
+        await Assert.That(roundTrip.Persisted).IsFalse();
+        await VerifyHiddenObserverEdges(root);
+    }
+
+    /// <summary>Observes two external changes returning to the preference captured at the last chooser toggle.</summary>
+    /// <param name="root">The initial directory.</param>
+    /// <returns>Whether all changes completed and the final preference.</returns>
+    private static (bool Completed, bool Persisted) ObserveHiddenPreferenceRoundTrip(string root)
+    {
+        var settings = CreateHiddenPreference(false);
+        try
+        {
+            var dialog = new OpenFolderDialog { InitialDirectory = root, ShowHiddenItems = true, AddToRecent = false };
+            var stage = HiddenRoundTripStage.FirstToggle;
+            _ = Drive(() => dialog.ShowDialog(), (window, message, tick) =>
+            {
+                if (message || tick < SelectionTick)
+                {
+                    return;
+                }
+
+                if (stage == HiddenRoundTripStage.FirstToggle && NativeMethods.HiddenChooserGet(window) != 0)
+                {
+                    ToggleHiddenAction(window);
+                    stage = HiddenRoundTripStage.SecondToggle;
+                }
+                else if (stage == HiddenRoundTripStage.SecondToggle && NativeMethods.HiddenChooserGet(window) == 0)
+                {
+                    ToggleHiddenAction(window);
+                    stage = HiddenRoundTripStage.ExternalTrue;
+                }
+                else if (stage == HiddenRoundTripStage.ExternalTrue && NativeMethods.HiddenChooserGet(window) != 0 &&
+                    NativeMethods.HiddenSettingsSet(settings, HiddenSetting, 1) != 0)
+                {
+                    stage = HiddenRoundTripStage.ExternalFalse;
+                }
+                else if (stage == HiddenRoundTripStage.ExternalFalse && NativeMethods.HiddenSettingsGet(settings, HiddenSetting) != 0 &&
+                    NativeMethods.HiddenSettingsSet(settings, HiddenSetting, 0) != 0)
+                {
+                    stage = HiddenRoundTripStage.Complete;
+                }
+                else if (stage == HiddenRoundTripStage.Complete && NativeMethods.HiddenSettingsGet(settings, HiddenSetting) == 0)
+                {
+                    stage = HiddenRoundTripStage.Cancelled;
+                    NativeMethods.Respond(window, Cancel);
+                }
+            });
+            return (stage == HiddenRoundTripStage.Cancelled, NativeMethods.HiddenSettingsGet(settings, HiddenSetting) != 0);
+        }
+        finally
+        {
+            NativeMethods.HiddenSettingsUnref(settings);
+        }
     }
 
     /// <summary>Observes ordered external preference and chooser visibility changes.</summary>

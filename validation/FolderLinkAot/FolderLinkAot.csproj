@@ -32,6 +32,8 @@
     <Compile Include="../../tests/RPF.Presentation.Tests/GtkFolderRootProbeTests.cs" Link="GtkFolderRootProbeTests.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFolderInitialDirectoryExecutor.cs" Link="Production/GtkFolderInitialDirectoryExecutor.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFolderInitialDirectoryProbe.cs" Link="Production/GtkFolderInitialDirectoryProbe.cs" />
+    <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFileInitialSelection*.cs" Link="Production/%(Filename)%(Extension)" />
+    <Compile Include="../../tests/RPF.Presentation.Tests/GtkFileInitialSelectionProbeTests*.cs" Link="%(Filename)%(Extension)" />
     <Compile Include="../../tests/RPF.Presentation.Tests/GtkFolderInitialDirectoryProbeTests*.cs" Exclude="../../tests/RPF.Presentation.Tests/GtkFolderInitialDirectoryProbeTests.DeletedCwd.cs" Link="%(Filename)%(Extension)" />
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFolderAcceptanceExecutor.cs" Link="Production/GtkFolderAcceptanceExecutor.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFolderAcceptanceProbe.cs" Link="Production/GtkFolderAcceptanceProbe.cs" />
@@ -91,6 +93,7 @@
     <Compile Include="../../src/RPF.Platform/FolderDialogSelection.cs" Link="Production/FolderDialogSelection.cs" />
     <PackageReference Include="TUnit" />
     <Using Include="System.Diagnostics.CodeAnalysis" />
+    <Using Include="System.ComponentModel" />
     <Using Include="System.Runtime.InteropServices" />
     <Using Include="System.Reflection.Assembly" Alias="Assembly" />
     <Using Include="TUnit.Core" />
