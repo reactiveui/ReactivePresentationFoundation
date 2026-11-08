@@ -83,7 +83,7 @@ internal sealed class PortableTextFormatter(TextFormattingMode formattingMode) :
     /// <param name="index">The source position.</param>
     /// <param name="textRunCache">The client-owned cache.</param>
     /// <returns>The accepted terminator.</returns>
-    private static TextEndOfParagraph FetchTerminal(TextSource textSource, int index, TextRunCache textRunCache)
+    private static TextEndOfLine FetchTerminal(TextSource textSource, int index, TextRunCache textRunCache)
     {
         var storage = textRunCache.Storage as TerminalTextRunCacheStorage;
         if (storage is null)
@@ -96,9 +96,9 @@ internal sealed class PortableTextFormatter(TextFormattingMode formattingMode) :
         if (run is null)
         {
             var fetchedRun = textSource.GetTextRun(index);
-            if (fetchedRun is not TextEndOfParagraph { Length: 1 } terminal)
+            if (fetchedRun is not TextEndOfLine { Length: 1 } terminal)
             {
-                throw new NotSupportedException("Portable TextFormatter paragraph measurement supports only a single-character paragraph terminator.");
+                throw new NotSupportedException("Portable TextFormatter paragraph measurement supports only a single-character line or paragraph terminator.");
             }
 
             run = terminal;

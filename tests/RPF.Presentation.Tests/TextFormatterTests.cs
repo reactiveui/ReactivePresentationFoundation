@@ -104,13 +104,13 @@ public sealed partial class TextFormatterTests
         await Assert.That(source.RequestCount).IsEqualTo(MeasurementCalls);
     }
 
-    /// <summary>Checks that a line terminator is not mistaken for an empty paragraph.</summary>
+    /// <summary>Checks that unsupported runs cannot produce empty paragraph metrics.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task NonParagraphContentCannotProduceSuccessfulMeasurement()
+    public async Task NonTerminalContentCannotProduceSuccessfulMeasurement()
     {
         using var formatter = TextFormatter.Create();
-        await Assert.That(() => formatter.FormatMinMaxParagraphWidth(new TerminalSource(false), 0, new ParagraphProperties())).Throws<NotSupportedException>();
+        await Assert.That(() => formatter.FormatMinMaxParagraphWidth(new CallbackSource(static () => new TextHidden(1)), 0, new ParagraphProperties())).Throws<NotSupportedException>();
         await Assert.That(() => formatter.FormatMinMaxParagraphWidth(new TerminalSource(), -1, new ParagraphProperties())).Throws<NotSupportedException>();
     }
 

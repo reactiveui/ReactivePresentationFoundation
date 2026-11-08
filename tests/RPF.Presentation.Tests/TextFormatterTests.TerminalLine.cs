@@ -24,12 +24,15 @@ public sealed partial class TextFormatterTests
     private const double IdealScale = 300;
 
     /// <summary>Checks real family metrics, source metadata and the absence of ink.</summary>
+    /// <param name="paragraphTerminator">Whether the source terminates a paragraph instead of a line.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task TerminalLineUsesFamilyMetricsAndRetainsSourceRun()
+    [Arguments(true)]
+    [Arguments(false)]
+    public async Task TerminalLineUsesFamilyMetricsAndRetainsSourceRun(bool paragraphTerminator)
     {
         using var formatter = TextFormatter.Create();
-        var source = new TerminalSource { PixelsPerDip = TerminalScale };
+        var source = new TerminalSource(paragraphTerminator) { PixelsPerDip = TerminalScale };
         var paragraph = TerminalParagraph();
         using var line = formatter.FormatLine(source, TerminalIndex, ParagraphWidth, paragraph, null);
         var family = paragraph.Run.Typeface.FontFamily;
@@ -50,7 +53,7 @@ public sealed partial class TextFormatterTests
         using var glyphs = line.GetIndexedGlyphRuns().GetEnumerator();
         await Assert.That(glyphs.MoveNext()).IsFalse();
         await Assert.That(line.GetTextRunSpans().Count).IsEqualTo(1);
-        await Assert.That(line.GetTextRunSpans()[0].Value).IsTypeOf<TextEndOfParagraph>();
+        await Assert.That(line.GetTextRunSpans()[0].Value.GetType()).IsEqualTo(paragraphTerminator ? typeof(TextEndOfParagraph) : typeof(TextEndOfLine));
         await Assert.That(line.GetTextLineBreak()).IsNull();
         await Assert.That(line.GetTextCollapsedRanges()).IsNull();
         await Assert.That(ReferenceEquals(line.Collapse(null!), line)).IsTrue();

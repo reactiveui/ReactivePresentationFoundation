@@ -5,14 +5,14 @@
 
 namespace System.Windows.Media.TextFormatting;
 
-/// <summary>A line consisting solely of a single paragraph terminator, with no drawable content.</summary>
+/// <summary>A line consisting solely of a single line or paragraph terminator, with no drawable content.</summary>
 /// <param name="firstIndex">The source index.</param>
 /// <param name="terminal">The retained source run.</param>
 /// <param name="pixelsPerDip">The source display scale.</param>
 /// <param name="height">The family line spacing rounded to ideal resolution.</param>
 /// <param name="baseline">The family baseline rounded to ideal resolution.</param>
 /// <param name="paragraphWidth">The quantized paragraph width used for axis inversion.</param>
-internal sealed class TerminalTextLine(int firstIndex, TextEndOfParagraph terminal, double pixelsPerDip, double height, double baseline, double paragraphWidth)
+internal sealed class TerminalTextLine(int firstIndex, TextEndOfLine terminal, double pixelsPerDip, double height, double baseline, double paragraphWidth)
     : TextLine(pixelsPerDip)
 {
     /// <inheritdoc/>

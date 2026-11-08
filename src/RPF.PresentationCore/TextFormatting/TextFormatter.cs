@@ -11,9 +11,9 @@ namespace System.Windows.Media.TextFormatting;
 
 /// <summary>Provides text line formatting and paragraph measurement services.</summary>
 /// <remarks>
-/// The portable factory measures empty paragraphs consisting of a single-character paragraph
+/// The portable factory measures empty paragraphs consisting of a single-character line or paragraph
 /// terminator with default left-to-right layout, no indentation or marker, and a finite positive
-/// font size and display scale. A client-owned run cache can retain those paragraph terminators for
+/// font size and display scale. A client-owned run cache can retain those terminators for
 /// subsequent measurements and line formatting. In ideal mode, the same terminal-only paragraphs can
 /// be formatted into lines when their font family supplies supported baseline and line-spacing metrics,
 /// with no decorations, always-collapsible layout or previous line break. These lines retain the

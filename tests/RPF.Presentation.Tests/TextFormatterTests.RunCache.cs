@@ -38,12 +38,15 @@ public sealed partial class TextFormatterTests
     private const double UpdatedScale = 3;
 
     /// <summary>Checks that a cache retains the actual run across sources, formatters and metric modes.</summary>
+    /// <param name="paragraphTerminator">Whether the source terminates a paragraph instead of a line.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task CachedTerminatorIsSharedAcrossSourcesAndModesAndRefreshesRunScale()
+    [Arguments(true)]
+    [Arguments(false)]
+    public async Task CachedTerminatorIsSharedAcrossSourcesAndModesAndRefreshesRunScale(bool paragraphTerminator)
     {
         var properties = new RunProperties();
-        var first = new CallbackSource(() => new TextEndOfParagraph(1, properties)) { PixelsPerDip = InitialScale };
+        var first = new CallbackSource(() => paragraphTerminator ? new TextEndOfParagraph(1, properties) : new TextEndOfLine(1, properties)) { PixelsPerDip = InitialScale };
         var second = new CallbackSource(static () => throw new InvalidOperationException()) { PixelsPerDip = UpdatedScale };
         var cache = new TextRunCache();
         using var ideal = TextFormatter.Create(TextFormattingMode.Ideal);
@@ -129,7 +132,7 @@ public sealed partial class TextFormatterTests
     [Test]
     public async Task RejectedRunsAndSourceExceptionsAreNotCached()
     {
-        var source = new CallbackSource(static () => new TextEndOfLine(1));
+        var source = new CallbackSource(static () => new TextHidden(1));
         var paragraph = new ParagraphProperties();
         var cache = new TextRunCache();
         using var formatter = TextFormatter.Create();
