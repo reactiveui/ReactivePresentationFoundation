@@ -4,7 +4,7 @@
 namespace RPF.Wpf.Skia;
 
 /// <summary>Decodes PNG, JPEG, BMP, and GIF snapshots. Animated images display their first frame.</summary>
-public sealed class SkiaImageDecoder : IImageDecoder, IPngImageEncoder
+public sealed class SkiaImageDecoder : IImageDecoder, IPngImageEncoder, IUnmanagedColorImageDecoder
 {
     /// <summary>The maximum encoded image payload size.</summary>
     private const int MaximumBytes = 32 * 1024 * 1024;
@@ -18,6 +18,39 @@ public sealed class SkiaImageDecoder : IImageDecoder, IPngImageEncoder
     /// <summary>The requested PNG encoder quality.</summary>
     private const int PngQuality = 100;
 
+    /// <summary>The number of bytes in a BGRA pixel.</summary>
+    private const int BytesPerPixel = 4;
+
+    /// <summary>The error for an unreadable image header.</summary>
+    private const string HeaderDecodeError = "The bitmap data cannot be decoded.";
+
+    /// <summary>The error for unreadable image pixels.</summary>
+    private const string PixelDecodeError = "The bitmap pixels cannot be decoded.";
+
+    /// <inheritdoc/>
+    public byte[] DecodeBgra32(ReadOnlySpan<byte> encodedBytes, out int width, out int height)
+    {
+        ValidatePayload(encodedBytes);
+        using var source = new SKMemoryStream(encodedBytes.ToArray());
+        using var codec = SKCodec.Create(source, out var result);
+        if (result != SKCodecResult.Success)
+        {
+            throw new FormatException(HeaderDecodeError);
+        }
+
+        ValidateCodec(codec);
+        var info = new SKImageInfo(codec.Info.Width, codec.Info.Height, SKColorType.Bgra8888, SKAlphaType.Unpremul);
+        var pixels = new byte[checked(info.Width * info.Height * BytesPerPixel)];
+        if (codec.GetPixels(info, pixels) != SKCodecResult.Success)
+        {
+            throw new FormatException(PixelDecodeError);
+        }
+
+        width = info.Width;
+        height = info.Height;
+        return pixels;
+    }
+
     /// <inheritdoc/>
     public System.Windows.Media.Imaging.BitmapSource Decode(ReadOnlySpan<byte> encodedBytes)
     {
@@ -26,12 +59,12 @@ public sealed class SkiaImageDecoder : IImageDecoder, IPngImageEncoder
         using var codec = SKCodec.Create(source, out var result);
         if (result != SKCodecResult.Success)
         {
-            throw new FormatException("The bitmap data cannot be decoded.");
+            throw new FormatException(HeaderDecodeError);
         }
 
         ValidateCodec(codec);
 
-        using var bitmap = SKBitmap.Decode(codec) ?? throw new FormatException("The bitmap pixels cannot be decoded.");
+        using var bitmap = SKBitmap.Decode(codec) ?? throw new FormatException(PixelDecodeError);
         return new(encodedBytes, bitmap.Width, bitmap.Height);
     }
 
@@ -43,13 +76,13 @@ public sealed class SkiaImageDecoder : IImageDecoder, IPngImageEncoder
         using var codec = SKCodec.Create(source, out var result);
         if (result != SKCodecResult.Success)
         {
-            throw new FormatException("The bitmap data cannot be decoded.");
+            throw new FormatException(HeaderDecodeError);
         }
 
         ValidateCodec(codec);
 
         // A fresh codec has no prior frame; decoding it snapshots GIF frame zero.
-        using var bitmap = SKBitmap.Decode(codec) ?? throw new FormatException("The bitmap pixels cannot be decoded.");
+        using var bitmap = SKBitmap.Decode(codec) ?? throw new FormatException(PixelDecodeError);
         if (codec.EncodedFormat == SKEncodedImageFormat.Png)
         {
             return encodedBytes.ToArray();
