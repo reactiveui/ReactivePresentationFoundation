@@ -5,11 +5,17 @@ using System.Buffers.Binary;
 
 namespace RPF.Wpf.Skia;
 
-/// <summary>Reads the first GIF image as palette indices, without compositing the logical screen.</summary>
+/// <summary>Reads GIF images as palette indices, without compositing the logical screen.</summary>
 internal sealed class GifIndexedFrame
 {
     /// <summary>The largest supported frame area.</summary>
     private const int MaximumPixels = 67_108_864;
+
+    /// <summary>The largest total frame area decoded from one GIF.</summary>
+    private const int MaximumTotalPixels = 67_108_864;
+
+    /// <summary>The largest number of frames decoded from one GIF.</summary>
+    private const int MaximumFrames = 4096;
 
     /// <summary>The largest supported frame dimension.</summary>
     private const int MaximumDimension = 32_768;
@@ -136,7 +142,81 @@ internal sealed class GifIndexedFrame
                 continue;
             }
 
-            return marker == 0x2c && ReadImage(data, ref offset, globalColors, transparency, out frame);
+            return marker == 0x2c && ReadImage(data, ref offset, globalColors, transparency, MaximumPixels, out frame);
+        }
+
+        return false;
+    }
+
+    /// <summary>Decodes every image through the GIF trailer, preserving each raw frame rectangle.</summary>
+    /// <param name="data">The encoded GIF data.</param>
+    /// <param name="frames">The decoded frames, or an empty array on failure.</param>
+    /// <returns>Whether at least one frame and a complete trailer were decoded.</returns>
+    internal static bool TryDecodeAll(ReadOnlySpan<byte> data, out GifIndexedFrame[] frames)
+    {
+        frames = [];
+        if (data.Length < HeaderLength || !(data[..SignatureLength].SequenceEqual("GIF87a"u8) || data[..SignatureLength].SequenceEqual("GIF89a"u8)))
+        {
+            return false;
+        }
+
+        int offset = HeaderLength;
+        int globalSize = GetColorTableSize(data[PackedFieldsOffset]);
+        if (!ReadPalette(data, ref offset, globalSize, out Color[] globalColors))
+        {
+            return false;
+        }
+
+        return ReadAllImages(data, offset, globalColors, out frames);
+    }
+
+    /// <summary>Reads image and extension blocks until the trailer.</summary>
+    /// <param name="data">The encoded container.</param>
+    /// <param name="offset">The first block position.</param>
+    /// <param name="globalColors">The global palette.</param>
+    /// <param name="frames">The decoded frames.</param>
+    /// <returns>Whether the complete container was decoded.</returns>
+    private static bool ReadAllImages(ReadOnlySpan<byte> data, int offset, Color[] globalColors, out GifIndexedFrame[] frames)
+    {
+        frames = [];
+        var decoded = new List<GifIndexedFrame>();
+        int remainingPixels = MaximumTotalPixels;
+
+        // WPF's GIF frame palettes retain this index until another graphics control extension changes it.
+        int transparency = -1;
+        while (offset < data.Length)
+        {
+            byte marker = data[offset];
+            offset++;
+            if (marker == 0x3b)
+            {
+                if (decoded.Count == 0)
+                {
+                    return false;
+                }
+
+                frames = decoded.ToArray();
+                return true;
+            }
+
+            if (marker == 0x21)
+            {
+                if (!ReadExtension(data, ref offset, ref transparency))
+                {
+                    return false;
+                }
+
+                continue;
+            }
+
+            if (marker != 0x2c || decoded.Count >= MaximumFrames ||
+                !ReadImage(data, ref offset, globalColors, transparency, remainingPixels, out GifIndexedFrame? frame) || frame is null)
+            {
+                return false;
+            }
+
+            decoded.Add(frame);
+            remainingPixels -= frame.Width * frame.Height;
         }
 
         return false;
@@ -184,14 +264,15 @@ internal sealed class GifIndexedFrame
         return true;
     }
 
-    /// <summary>Reads the first image descriptor and pixels.</summary>
+    /// <summary>Reads an image descriptor and pixels.</summary>
     /// <param name="data">The encoded data.</param>
     /// <param name="offset">The current position.</param>
     /// <param name="globalColors">The global color table.</param>
     /// <param name="transparency">The transparent palette index.</param>
+    /// <param name="pixelBudget">The remaining number of pixels permitted.</param>
     /// <param name="frame">The decoded frame.</param>
     /// <returns>Whether the image was decoded.</returns>
-    private static bool ReadImage(ReadOnlySpan<byte> data, ref int offset, Color[] globalColors, int transparency, out GifIndexedFrame? frame)
+    private static bool ReadImage(ReadOnlySpan<byte> data, ref int offset, Color[] globalColors, int transparency, int pixelBudget, out GifIndexedFrame? frame)
     {
         frame = null;
         if (data.Length - offset < ImageDescriptorLength)
@@ -203,7 +284,7 @@ internal sealed class GifIndexedFrame
         int height = BinaryPrimitives.ReadUInt16LittleEndian(data.Slice(offset + ImageHeightOffset, DimensionBytes));
         byte flags = data[offset + ImageFlagsOffset];
         offset += ImageDescriptorLength;
-        if (!ValidDimensions(width, height))
+        if (!ValidDimensions(width, height) || (long)width * height > pixelBudget)
         {
             return false;
         }
@@ -214,7 +295,7 @@ internal sealed class GifIndexedFrame
             return false;
         }
 
-        Color[] colors = localSize != 0 ? localColors : globalColors;
+        Color[] colors = localSize != 0 ? localColors : (Color[])globalColors.Clone();
         if (colors.Length == 0 || transparency >= colors.Length || offset >= data.Length)
         {
             return false;
