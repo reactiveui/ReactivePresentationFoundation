@@ -67,17 +67,45 @@ public sealed partial class FormatConvertedBitmap
     {
         if (!indexedIdentity && IsIndexedFormat(format) && palette is null)
         {
-            var available = (RPF.Presentation.IBgraBitmapPixels)source;
-            if (!available.HasBgra32Pixels || !IsSupportedFormat(source.Format))
-            {
-                throw new NotSupportedException("Automatic palette generation requires a supported raw source format.");
-            }
-
+            PixelFormat sourceFormat = GetAutomaticSourceFormat(source);
             byte[] pixels = ColorConvertedBitmap.GetStraightPixels(source, source.PixelWidth, source.PixelHeight);
-            return CreateAutomaticPalette(pixels, source.Format, format, alphaThreshold);
+            return CreateAutomaticPalette(pixels, sourceFormat, format, alphaThreshold);
         }
 
         return indexedIdentity ? source.Palette : GetOutputPalette(format, palette);
+    }
+
+    /// <summary>Identifies source formats whose palette behavior is known.</summary>
+    /// <param name="source">The source bitmap.</param>
+    /// <returns>The format WPF uses for palette generation.</returns>
+    private static PixelFormat GetAutomaticSourceFormat(BitmapSource source)
+    {
+        var available = (RPF.Presentation.IBgraBitmapPixels)source;
+        if (available.HasBgra32Pixels && IsSupportedFormat(source.Format))
+        {
+            return source.Format;
+        }
+
+        if (!available.HasBgra32Pixels && IsRgba8Png(source.GetEncodedBytes()))
+        {
+            return PixelFormats.Bgra32;
+        }
+
+        throw new NotSupportedException("Automatic palette generation requires a supported source format.");
+    }
+
+    /// <summary>Identifies eight-bit RGBA PNG data, which WPF decodes as BGRA32.</summary>
+    /// <param name="data">The encoded bitmap.</param>
+    /// <returns>Whether the PNG header identifies an eight-bit RGBA image.</returns>
+    private static bool IsRgba8Png(ReadOnlySpan<byte> data)
+    {
+        const int HeaderLength = 26;
+        const int BitDepthOffset = 24;
+        const int ColorTypeOffset = 25;
+        const byte BitDepth = 8;
+        const byte Rgba = 6;
+        ReadOnlySpan<byte> signature = [137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 13, 73, 72, 68, 82];
+        return data.Length >= HeaderLength && data.StartsWith(signature) && data[BitDepthOffset] == BitDepth && data[ColorTypeOffset] == Rgba;
     }
 
     /// <summary>Checks which destination formats can be represented by this converter.</summary>
