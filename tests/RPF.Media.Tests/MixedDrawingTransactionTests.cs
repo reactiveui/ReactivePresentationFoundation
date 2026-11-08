@@ -63,35 +63,66 @@ public sealed class MixedDrawingTransactionTests
     }
 
     /// <summary>A reserved player's real Changed accessor failure rolls back earlier paint, player and clock observers.</summary>
+    /// <returns>A task representing the asynchronous test.</returns>
     [Test]
-    public void ReservedPlayerRollsBackStagedMixedObservers()
+    public async Task ReservedPlayerRollsBackStagedMixedObservers()
     {
-        using var original = new Sources();
-        using var proposed = new Sources();
+        var original = new Sources();
+        var proposed = new Sources();
         var visual = new DrawingVisual();
         var probe = new InvalidationProbe(visual);
+        bool canFreeze;
+        Exception? failure;
+        bool preservedPublication;
+        bool replayPreserved;
+        int brushInvalidations;
+        int playerInvalidations;
+        int clockInvalidations;
+        int proposedInvalidations;
         try
         {
             var published = PublishMixed(visual, original);
             using var replacement = visual.RenderOpen();
             RecordMixed(replacement, proposed);
-            var reserved = new ReservedPlayer { Attempt = replacement.Close };
+            var reserved = new ReservedPlayer();
+            _ = reserved.GetValue(ReservedPlayer.FallbackProperty);
+            reserved.Attempt = replacement.Close;
             replacement.DrawVideo(reserved, Rectangle);
             var before = probe.Count;
-            Check(!reserved.CanFreeze, "The fixture must refuse freezing after attempting its reserved transaction.");
-            Check(reserved.Failure is InvalidOperationException, "A reserved player's Changed accessor must fail during observer staging.");
-            Check(probe.Count == before, "Staging rollback must not invalidate the published drawing.");
-            CheckReplayIdentity(visual, published);
-            CheckAllSourcesInvalidate(original, probe);
+            canFreeze = reserved.CanFreeze;
+            failure = reserved.Failure;
+            preservedPublication = probe.Count == before;
+            replayPreserved = ReplayMatches(visual, published);
+            before = probe.Count;
+            original.Brush.Color = Colors.Blue;
+            brushInvalidations = probe.Count - before;
+            before = probe.Count;
+            original.Player.Volume = AdjustedVolume;
+            playerInvalidations = probe.Count - before;
+            before = probe.Count;
+            original.Clock.Controller!.SeekAlignedToLastTick(TimeSpan.FromMilliseconds(SeekMilliseconds), TimeSeekOrigin.BeginTime);
+            clockInvalidations = probe.Count - before;
             before = probe.Count;
             ChangeSources(proposed);
             reserved.Volume = AdjustedVolume;
-            Check(probe.Count == before, "Rollback must detach every proposed paint, player and clock observer despite a failing reserved cleanup.");
+            proposedInvalidations = probe.Count - before;
         }
         finally
         {
             visual.RenderOpen().Close();
+            original.Dispose();
+            proposed.Dispose();
         }
+
+        await Assert.That(canFreeze).IsFalse();
+        await Assert.That(failure).IsTypeOf<InvalidOperationException>();
+        await Assert.That(failure?.Message).IsEqualTo("A frozen or reserved Freezable cannot be modified.");
+        await Assert.That(preservedPublication).IsTrue();
+        await Assert.That(replayPreserved).IsTrue();
+        await Assert.That(brushInvalidations).IsEqualTo(SharedPaintNotifications);
+        await Assert.That(playerInvalidations).IsGreaterThan(0);
+        await Assert.That(clockInvalidations).IsGreaterThan(0);
+        await Assert.That(proposedInvalidations).IsEqualTo(0);
     }
 
     /// <summary>A throwing publication callback preserves the new mixed drawing and retires every old source.</summary>
@@ -213,6 +244,30 @@ public sealed class MixedDrawingTransactionTests
         }
     }
 
+    /// <summary>Checks retained command identities without making assertions on the dispatcher thread.</summary>
+    /// <param name="visual">The retained owner.</param>
+    /// <param name="expected">The successfully published identities.</param>
+    /// <returns>Whether replay retains each identity in order.</returns>
+    private static bool ReplayMatches(DrawingVisual visual, DrawCommand[] expected)
+    {
+        using var replay = new DrawingRecorder();
+        visual.RenderDrawing(replay);
+        if (replay.Commands.Count != expected.Length)
+        {
+            return false;
+        }
+
+        for (var index = 0; index < expected.Length; index++)
+        {
+            if (!ReferenceEquals(replay.Commands[index], expected[index]))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
     /// <summary>Changes each independently mutable source to prove it has no uncommitted observer.</summary>
     /// <param name="sources">The uncommitted or retired resources.</param>
     private static void ChangeSources(Sources sources)
@@ -325,21 +380,32 @@ public sealed class MixedDrawingTransactionTests
         public void Dispose() => Clock.Controller!.Remove();
     }
 
-    /// <summary>Attempts the commit while its own Freezable event state is reserved by a real freeze feasibility check.</summary>
+    /// <summary>Attempts the commit while a previously observed fallback is captured for freezing.</summary>
     private sealed class ReservedPlayer : MediaPlayer
     {
-        /// <summary>Gets the commit attempted inside the reservation.</summary>
-        internal Action Attempt { get; init; } = null!;
+        /// <summary>Identifies an unassigned fallback captured during freeze feasibility.</summary>
+        internal static readonly DependencyProperty FallbackProperty = DependencyProperty.Register("Fallback", typeof(object), typeof(ReservedPlayer));
+
+        /// <summary>Gets or sets the commit attempted inside the reservation.</summary>
+        internal Action? Attempt { get; set; }
 
         /// <summary>Gets the first actual event-staging failure.</summary>
         internal Exception? Failure { get; private set; }
 
         /// <inheritdoc/>
-        protected override bool FreezeCore(bool isChecking)
+        protected override object? ResolveFallbackValue(DependencyProperty dependencyProperty)
         {
-            Failure = CaptureFailure(Attempt);
-            return false;
+            if (ReferenceEquals(dependencyProperty, FallbackProperty) && Attempt is { } attempt)
+            {
+                Attempt = null;
+                Failure = CaptureFailure(attempt);
+            }
+
+            return base.ResolveFallbackValue(dependencyProperty);
         }
+
+        /// <inheritdoc/>
+        protected override bool FreezeCore(bool isChecking) => false;
 
         /// <inheritdoc/>
         protected override Freezable CreateInstanceCore() => new ReservedPlayer();
