@@ -272,7 +272,7 @@ public sealed partial class RuntimeRegistrationGenerator
         return items.ToImmutable();
     }
 
-    /// <summary>Adds exact item constructions from a source initializer.</summary>
+    /// <summary>Adds exact item constructions and non-null constants from a source initializer.</summary>
     /// <param name="model">The source semantic model.</param>
     /// <param name="expression">The source construction.</param>
     /// <param name="items">The item output.</param>
@@ -314,33 +314,44 @@ public sealed partial class RuntimeRegistrationGenerator
         ImmutableArray<StaticMemberOwner?>.Builder items,
         System.Threading.CancellationToken cancellationToken)
     {
-        if (!IsDirectCollectionConstruction(item))
+        var isConstruction = IsDirectCollectionConstruction(item);
+        if (!isConstruction && model.GetConstantValue(item, cancellationToken) is not { HasValue: true, Value: not null })
         {
             return;
         }
 
         var conversion = model.GetConversion(item, cancellationToken);
-        var info = model.GetTypeInfo(item, cancellationToken);
-        if (conversion.IsUserDefined || info.Type is not { } type)
+        var type = GetCollectionInitializerItemType(model.GetTypeInfo(item, cancellationToken), conversion);
+        if (type is null)
         {
             return;
-        }
-
-        if ((conversion.IsNumeric || conversion.IsNullable) && info.ConvertedType is { } converted)
-        {
-            type = converted;
         }
 
         if (type is INamedTypeSymbol nullable && nullable.OriginalDefinition.SpecialType == SpecialType.System_Nullable_T)
         {
             items.Add(new(nullable.TypeArguments[0], item.GetLocation()));
-            if (conversion.IsBoxing)
+            if (conversion.IsBoxing || !isConstruction)
             {
                 return;
             }
         }
 
         items.Add(new(type, item.GetLocation()));
+    }
+
+    /// <summary>Resolves the known runtime type across built-in initializer conversions.</summary>
+    /// <param name="info">The initializer's source and converted types.</param>
+    /// <param name="conversion">The implicit conversion into the collection.</param>
+    /// <returns>The known item type, or null for dynamic or user-defined conversions.</returns>
+    private static ITypeSymbol? GetCollectionInitializerItemType(in TypeInfo info, Conversion conversion)
+    {
+        if (conversion.IsUserDefined || info.Type is not { TypeKind: not TypeKind.Dynamic } type || info.ConvertedType?.TypeKind == TypeKind.Dynamic)
+        {
+            return null;
+        }
+
+        return (conversion.IsNumeric || conversion.IsNullable || conversion.IsConstantExpression || conversion.IsEnumeration) &&
+            info.ConvertedType is { } converted ? converted : type;
     }
 
     /// <summary>Emits registrations for exact types that bind correctly from generated code.</summary>
