@@ -467,7 +467,7 @@ public struct Matrix : IFormattable
     /// <returns>The transformed axis-aligned bounds.</returns>
     internal Rect TransformVisualBounds(Rect bounds)
     {
-        if (bounds.IsEmpty || IsIdentity)
+        if (bounds.IsEmpty || _type == MatrixTypes.Identity)
         {
             return bounds;
         }

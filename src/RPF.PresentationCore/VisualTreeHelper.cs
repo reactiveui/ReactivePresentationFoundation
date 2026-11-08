@@ -23,9 +23,9 @@ public static class VisualTreeHelper
     [ThreadStatic]
     private static bool _wasInvalidatedDuringPrecompute;
 
-    /// <summary>Tracks whether a nested query may refresh an active point traversal's cached bounds.</summary>
+    /// <summary>Tracks whether a nested query may refresh an active rectangle traversal's cached bounds.</summary>
     [ThreadStatic]
-    private static bool _isPointBoundsTraversalActive;
+    private static bool _isRectangleBoundsTraversalActive;
 
     /// <summary>Gets an owned visual child.</summary>
     /// <param name="reference">The reference value.</param>
@@ -284,15 +284,15 @@ public static class VisualTreeHelper
         }
 
         var filter = usePointBounds ? filterCallback : FilterPrecomputedDrawingSubtrees(reference, filterCallback, usePointDrawingBounds);
-        var wasPointBoundsTraversalActive = _isPointBoundsTraversalActive;
-        _isPointBoundsTraversalActive |= usePointBounds;
+        var wasRectangleBoundsTraversalActive = _isRectangleBoundsTraversalActive;
+        _isRectangleBoundsTraversalActive |= usePointBounds;
         try
         {
             _ = HitTestPoint(reference, hitPoint, filter, resultCallback, usePointBounds);
         }
         finally
         {
-            _isPointBoundsTraversalActive = wasPointBoundsTraversalActive;
+            _isRectangleBoundsTraversalActive = wasRectangleBoundsTraversalActive;
         }
     }
 
@@ -705,9 +705,9 @@ public static class VisualTreeHelper
             child.Intersect(clip);
         }
 
-        if (visual.LocalTransform is MatrixTransform matrixTransform)
+        if (visual.LocalTransform is MatrixTransform { Matrix: { IsIdentity: false } matrix })
         {
-            child = matrixTransform.Matrix.TransformVisualBounds(child);
+            child = matrix.TransformVisualBounds(child);
         }
 
         if (!child.IsEmpty)
@@ -919,19 +919,9 @@ public static class VisualTreeHelper
     private static void HitTestGeometryRoot(Visual reference, GeometryHitTestParameters geometry, HitTestFilterCallback? filterCallback, HitTestResultCallback resultCallback)
     {
         var isEmpty = TryPrecomputeEmptyHitTestSubtree(reference, out var useDrawingBounds);
-        if (_isPointBoundsTraversalActive)
-        {
-            _ = PrecomputeRectanglePointBounds(reference);
-        }
-
-        if (isEmpty)
-        {
-            return;
-        }
-
         var rectangleQueryBounds = geometry.RectangleQueryBounds;
-        if (rectangleQueryBounds is { } queryBounds &&
-            TryGetRectangleHitTestBounds(reference, out var rectangleBounds) && !rectangleBounds.IntersectsWith(queryBounds))
+        var retainedBounds = GetGeometryRetainedBounds(reference, rectangleQueryBounds);
+        if (isEmpty || IsRectangleGeometryRootMiss(reference, rectangleQueryBounds, retainedBounds))
         {
             return;
         }
@@ -942,16 +932,63 @@ public static class VisualTreeHelper
             return;
         }
 
-        _ = HitTestGeometry(reference, query, FilterPrecomputedDrawingSubtrees(reference, filterCallback, useDrawingBounds), resultCallback);
+        RectangleGeometryBounds? boundsQuery = retainedBounds.HasValue ? new(rectangleQueryBounds.GetValueOrDefault(), Matrix.Identity) : null;
+        var filter = boundsQuery.HasValue ? filterCallback : FilterPrecomputedDrawingSubtrees(reference, filterCallback, useDrawingBounds);
+        var wasRectangleBoundsTraversalActive = _isRectangleBoundsTraversalActive;
+        _isRectangleBoundsTraversalActive |= boundsQuery.HasValue;
+        try
+        {
+            _ = HitTestGeometry(reference, query, filter, resultCallback, boundsQuery);
+        }
+        finally
+        {
+            _isRectangleBoundsTraversalActive = wasRectangleBoundsTraversalActive;
+        }
     }
+
+    /// <summary>Refreshes the shared snapshot for an eligible query or a suspended rectangle traversal.</summary>
+    /// <param name="root">The visual in whose local coordinates the query begins.</param>
+    /// <param name="queryBounds">The constructor-time bounds of an unrounded rectangle, if available.</param>
+    /// <returns>The root's retained bounds when the current query can use them.</returns>
+    private static Rect? GetGeometryRetainedBounds(Visual root, Rect? queryBounds)
+    {
+        var canUseRetainedBounds = queryBounds is { Width: > 0, Height: > 0 } candidate && HasExactPathBounds(candidate) &&
+            root.VisualClip is null && root.LocalTransform is null;
+        var bounds = canUseRetainedBounds || _isRectangleBoundsTraversalActive ? PrecomputeRectanglePointBounds(root) : null;
+        return canUseRetainedBounds && bounds is { } retained && HasFiniteBounds(retained) ? bounds : null;
+    }
+
+    /// <summary>Checks a rectangle root before requesting the lazy public geometry snapshot.</summary>
+    /// <param name="root">The visual in whose local coordinates the query begins.</param>
+    /// <param name="queryBounds">The constructor-time query bounds, if available.</param>
+    /// <param name="retainedBounds">The root's finite cached bounds, if supported.</param>
+    /// <returns>Whether the query is disjoint from known root bounds.</returns>
+    private static bool IsRectangleGeometryRootMiss(Visual root, Rect? queryBounds, Rect? retainedBounds) =>
+        queryBounds is { } query && (retainedBounds is { } retained
+            ? !retained.IntersectsWith(query)
+            : TryGetRectangleHitTestBounds(root, out var bounds) && !bounds.IntersectsWith(query));
+
+    /// <summary>Checks whether WPF's native single-precision path bounds preserve all four query edges.</summary>
+    /// <param name="bounds">The constructor-time query bounds.</param>
+    /// <returns>Whether these finite edges can be used for retained descendant rejection.</returns>
+    private static bool HasExactPathBounds(Rect bounds) =>
+        HasFiniteBounds(bounds) && IsExactlyRepresentableAsSingle(bounds.Left) && IsExactlyRepresentableAsSingle(bounds.Top) &&
+        IsExactlyRepresentableAsSingle(bounds.Right) && IsExactlyRepresentableAsSingle(bounds.Bottom);
+
+    /// <summary>Checks whether the value keeps its representation after conversion to single precision.</summary>
+    /// <param name="value">The finite path edge.</param>
+    /// <returns>Whether the round trip through single precision preserves the edge.</returns>
+    private static bool IsExactlyRepresentableAsSingle(double value) =>
+        BitConverter.DoubleToInt64Bits(value) == BitConverter.DoubleToInt64Bits((float)value);
 
     /// <summary>Traverses a geometry query in each visual's local coordinate system.</summary>
     /// <param name="visual">The current visual.</param>
     /// <param name="geometry">The local query region.</param>
     /// <param name="filter">The optional subtree filter.</param>
     /// <param name="callback">The result consumer.</param>
+    /// <param name="boundsQuery">The original rectangle bounds and their cumulative placement, when supported.</param>
     /// <returns>Whether traversal should continue.</returns>
-    private static bool HitTestGeometry(Visual visual, Geometry geometry, HitTestFilterCallback? filter, HitTestResultCallback callback)
+    private static bool HitTestGeometry(Visual visual, Geometry geometry, HitTestFilterCallback? filter, HitTestResultCallback callback, RectangleGeometryBounds? boundsQuery)
     {
         visual.VerifyAccess();
         if (visual is UIElement { Visibility: not Visibility.Visible })
@@ -964,7 +1001,7 @@ public static class VisualTreeHelper
             return true;
         }
 
-        if (visual is Viewport3DVisual viewport && !viewport.GetGeometryHitTestBounds().IntersectsWith(geometry.Bounds))
+        if (IsOutsideGeometryBounds(visual, geometry, ref boundsQuery))
         {
             return true;
         }
@@ -974,10 +1011,38 @@ public static class VisualTreeHelper
         {
             HitTestFilterBehavior.Stop => false,
             HitTestFilterBehavior.ContinueSkipSelfAndChildren => true,
-            HitTestFilterBehavior.ContinueSkipSelf => HitTestGeometryChildren(visual, geometry, filter, callback),
+            HitTestFilterBehavior.ContinueSkipSelf => HitTestGeometryChildren(visual, geometry, filter, callback, boundsQuery),
             HitTestFilterBehavior.ContinueSkipChildren => HitTestGeometrySelf(visual, geometry, callback),
-            _ => HitTestGeometryChildren(visual, geometry, filter, callback) && HitTestGeometrySelf(visual, geometry, callback),
+            _ => HitTestGeometryChildren(visual, geometry, filter, callback, boundsQuery) && HitTestGeometrySelf(visual, geometry, callback),
         };
+    }
+
+    /// <summary>Tests the query against the applicable visual bounds in local coordinates.</summary>
+    /// <param name="visual">The visual supplying its retained inner bounds.</param>
+    /// <param name="geometry">The local query region used for a viewport.</param>
+    /// <param name="boundsQuery">The rectangle query, cleared for unsupported subtrees.</param>
+    /// <returns>Whether the retained bounds exclude the query.</returns>
+    private static bool IsOutsideGeometryBounds(Visual visual, Geometry geometry, ref RectangleGeometryBounds? boundsQuery)
+    {
+        if (visual is Viewport3DVisual viewport)
+        {
+            boundsQuery = null;
+            return !viewport.GetGeometryHitTestBounds().IntersectsWith(geometry.Bounds);
+        }
+
+        if (boundsQuery is not { } rectangle)
+        {
+            return false;
+        }
+
+        var localBounds = rectangle.Transform.TransformVisualBounds(rectangle.Original);
+        if (HasFiniteBounds(localBounds) && GetRetainedPointBounds(visual) is { } known && (known.IsEmpty || HasFiniteBounds(known)))
+        {
+            return !known.IntersectsWith(localBounds);
+        }
+
+        boundsQuery = null;
+        return false;
     }
 
     /// <summary>Prunes a query excluded by the visual's retained clips without changing its classification region.</summary>
@@ -1000,8 +1065,9 @@ public static class VisualTreeHelper
     /// <param name="geometry">The parent-local query.</param>
     /// <param name="filter">The optional subtree filter.</param>
     /// <param name="callback">The result consumer.</param>
+    /// <param name="boundsQuery">The original rectangle bounds and their cumulative placement, when supported.</param>
     /// <returns>Whether traversal should continue.</returns>
-    private static bool HitTestGeometryChildren(Visual visual, Geometry geometry, HitTestFilterCallback? filter, HitTestResultCallback callback)
+    private static bool HitTestGeometryChildren(Visual visual, Geometry geometry, HitTestFilterCallback? filter, HitTestResultCallback callback, RectangleGeometryBounds? boundsQuery)
     {
         for (var index = visual.DeclaredVisualChildrenCount - 1; index >= 0; index--)
         {
@@ -1026,7 +1092,10 @@ public static class VisualTreeHelper
             }
 
             var local = new GeometryGroup { Transform = new MatrixTransform(matrix), Children = new() { geometry } };
-            if (!HitTestGeometry(child, local, filter, callback))
+            RectangleGeometryBounds? childBoundsQuery = boundsQuery is { } rectangle
+                ? rectangle with { Transform = rectangle.Transform * matrix }
+                : null;
+            if (!HitTestGeometry(child, local, filter, callback, childBoundsQuery))
             {
                 return false;
             }
@@ -1066,4 +1135,9 @@ public static class VisualTreeHelper
     private static bool IsPointClipped(Visual visual, Point point) =>
         visual is UIElement { Visibility: not Visibility.Visible } ||
         (visual.VisualClip is { } clip && !clip.FillContains(point));
+
+    /// <summary>Carries the constructor bounds so each cumulative transform encloses the same rectangle.</summary>
+    /// <param name="Original">The rectangle in root coordinates.</param>
+    /// <param name="Transform">The cumulative inverse placement into the current visual.</param>
+    private readonly record struct RectangleGeometryBounds(Rect Original, Matrix Transform);
 }
