@@ -43,6 +43,7 @@
     <Compile Include="../../validation/GlyphTypefaceOracle/GlyphTypefaceFamilyNamesContractTests.cs" Link="GlyphTypefaceFamilyNamesContractTests.cs" />
     <Compile Include="../../validation/GlyphTypefaceOracle/GlyphTypefaceInformationNamesContractTests.cs" Link="GlyphTypefaceInformationNamesContractTests.cs" />
     <Compile Include="../../validation/GlyphTypefaceOracle/GlyphTypefaceOutlineContractTests.cs" Link="GlyphTypefaceOutlineContractTests.cs" />
+    <Compile Include="../../validation/GlyphTypefaceOracle/GlyphTypefaceItalicSimulationContractTests.cs" Link="GlyphTypefaceItalicSimulationContractTests.cs" />
     <Compile Include="../../validation/GlyphTypefaceOracle/GlyphTypefaceAbsentComponentContractTests.cs" Link="GlyphTypefaceAbsentComponentContractTests.cs" />
     <Compile Include="../../validation/GlyphTypefaceOracle/GlyphTypefaceCompositeMetricOriginContractTests.cs" Link="GlyphTypefaceCompositeMetricOriginContractTests.cs" />
     <Compile Include="../../validation/GlyphTypefaceOracle/GlyphTypefaceZeroContourContractTests.cs" Link="GlyphTypefaceZeroContourContractTests.cs" />

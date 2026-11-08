@@ -14,6 +14,7 @@
     <Compile Include="../../../src/RPF.PresentationCore/Media/OpenTypeCffFont*.cs" Link="%(Filename)%(Extension)" />
     <Compile Include="../../../src/RPF.PresentationCore/Media/OpenTypeVerticalMetrics*.cs" Link="%(Filename)%(Extension)" />
     <Compile Include="../../../src/RPF.PresentationCore/Media/OpenTypeGlyphGeometry*.cs" Link="%(Filename)%(Extension)" />
+    <Compile Include="../../../src/RPF.PresentationCore/Media/OpenTypeItalicSimulation.cs" Link="%(Filename)%(Extension)" />
     <Compile Include="../../../src/RPF.PresentationCore/Media/OpenTypeGlyphGraph*.cs" Link="%(Filename)%(Extension)" />
     <Compile Include="../../../src/RPF.PresentationCore/Media/OpenTypeGlyphOutline*.cs" Link="%(Filename)%(Extension)" />
     <Compile Include="../../../src/RPF.PresentationCore/Media/OpenTypeWindowsLocale*.cs" Link="%(Filename)%(Extension)" />

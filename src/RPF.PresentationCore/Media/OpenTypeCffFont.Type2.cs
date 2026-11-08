@@ -182,7 +182,7 @@ internal sealed partial class OpenTypeCffFont
     /// <returns>The effective design metrics.</returns>
     internal GlyphMetrics ReadGlyphMetrics(int glyphId, OpenTypeFontMetrics metrics)
     {
-        if (!UsesGlyphFallback && Decode(glyphId, null, 0) is { } decoded)
+        if (!UsesGlyphFallback && Decode(glyphId, null, 0, italicSimulation: false) is { } decoded)
         {
             return decoded;
         }
@@ -195,8 +195,9 @@ internal sealed partial class OpenTypeCffFont
     /// <summary>Creates a frozen, unhinted outline at the font's design scale.</summary>
     /// <param name="glyphId">The validated glyph index.</param>
     /// <param name="renderingEmSize">The positive rendering size, finite when scaling is required.</param>
+    /// <param name="italicSimulation">Whether to shear the outline after the design matrix.</param>
     /// <returns>The complete geometry in rendering coordinates.</returns>
-    internal StreamGeometry ReadGlyphGeometry(int glyphId, float renderingEmSize)
+    internal StreamGeometry ReadGlyphGeometry(int glyphId, float renderingEmSize, bool italicSimulation)
     {
         StreamGeometry? geometry = null;
         if (!UsesGlyphFallback)
@@ -205,7 +206,7 @@ internal sealed partial class OpenTypeCffFont
             var fixedScale = renderingEmSize / FractionScale / _unitsPerEm;
             var candidate = new StreamGeometry { FillRule = FillRule.Nonzero };
             using var context = candidate.Open();
-            if (Decode(glyphId, context, fixedScale) is not null)
+            if (Decode(glyphId, context, fixedScale, italicSimulation) is not null)
             {
                 geometry = candidate;
             }
@@ -220,13 +221,14 @@ internal sealed partial class OpenTypeCffFont
     /// <param name="glyphId">The validated glyph index.</param>
     /// <param name="context">The geometry writer, when rendering.</param>
     /// <param name="fixedScale">The rendering scale for 16.16 coordinates.</param>
+    /// <param name="italicSimulation">Whether to shear rendered outline points.</param>
     /// <returns>The decoded design metrics, or null when the glyph requires fallback.</returns>
-    private GlyphMetrics? Decode(int glyphId, StreamGeometryContext? context, float fixedScale)
+    private GlyphMetrics? Decode(int glyphId, StreamGeometryContext? context, float fixedScale, bool italicSimulation)
     {
         Span<double> operands = stackalloc double[MaximumOperands];
         Span<double> transientValues = stackalloc double[TransientSlotCount];
         transientValues.Clear();
-        var decoder = new Decoder(this, GetGlyphDictionary(glyphId), operands, transientValues, context, fixedScale);
+        var decoder = new Decoder(this, GetGlyphDictionary(glyphId), operands, transientValues, context, fixedScale, italicSimulation);
         try
         {
             _ = decoder.Execute(_charStrings.Get(_data.Span, glyphId), 0);
@@ -261,7 +263,15 @@ internal sealed partial class OpenTypeCffFont
     /// <param name="transientValues">The transient storage shared by the glyph and its subroutines.</param>
     /// <param name="context">The optional geometry writer.</param>
     /// <param name="fixedScale">The single-precision rendering scale for 16.16 coordinates.</param>
-    private ref struct Decoder(OpenTypeCffFont font, GlyphDictionary dictionary, Span<double> stack, Span<double> transientValues, StreamGeometryContext? context, float fixedScale)
+    /// <param name="italicSimulation">Whether to shear rendered outline points.</param>
+    private ref struct Decoder(
+        OpenTypeCffFont font,
+        GlyphDictionary dictionary,
+        Span<double> stack,
+        Span<double> transientValues,
+        StreamGeometryContext? context,
+        float fixedScale,
+        bool italicSimulation)
     {
         /// <summary>The Type 2 limit on nested subroutine calls.</summary>
         private const int MaximumSubroutineDepth = 10;
@@ -1200,7 +1210,8 @@ internal sealed partial class OpenTypeCffFont
         /// <returns>The rendering-space point.</returns>
         private Point Scale(Point point)
         {
-            var x = (float)(point.X * FractionScale) * fixedScale;
+            var horizontal = italicSimulation ? OpenTypeItalicSimulation.GetOutlineX(point.X, point.Y, FractionScale) : point.X;
+            var x = (float)(horizontal * FractionScale) * fixedScale;
             var y = (float)(-point.Y * FractionScale) * fixedScale;
             Require(float.IsFinite(x) && float.IsFinite(y), "A scaled CFF coordinate exceeds the supported finite range.");
             return new(x == 0 ? 0 : x, y == 0 ? 0 : y);

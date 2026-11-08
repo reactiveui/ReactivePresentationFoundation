@@ -8,7 +8,8 @@ namespace System.Windows.Media;
 /// This internal subset uses native-WPF-observed separately rounded single-precision scaling, baseline
 /// y inversion and the declared xMin/left-side-bearing origin. Empty glyphs are supported.
 /// Raw x/y and horizontally corrected x must remain in the inclusive signed-word range.
-/// Out-of-range coordinates fail explicitly before output; native wrapping is not emulated.
+/// Out-of-range base coordinates fail explicitly. Italic simulation wraps the corrected
+/// coordinates after applying the shear to real points.
 /// Quadratic conversion uses empirically verified native float weights after exact
 /// design-space implied-point construction. Each component transform rounds its individual
 /// coefficient products to the nearest 1/64 design unit with ties away from zero. Components may
@@ -32,7 +33,7 @@ namespace System.Windows.Media;
 /// origin. Phantom points, conflicting offset flags and scaled offsets with nonidentity
 /// matrices are rejected. Every product, transformed point and translated point must remain in
 /// the selected signed-word domain.
-/// Instructions, variations and style simulations are not applied. This is not the
+/// Instructions and variations are not applied. This is not the
 /// public GlyphTypeface.GetGlyphOutline contract.
 /// </remarks>
 internal static partial class OpenTypeGlyphGeometry
@@ -68,6 +69,7 @@ internal static partial class OpenTypeGlyphGeometry
     /// <param name="limits">The independent raw decoding budgets.</param>
     /// <param name="expansionLimits">The cumulative cached-point/contour, emitted-segment, component-operation and path-depth budgets.</param>
     /// <param name="directoryOffset">The selected SFNT directory offset in the font bytes.</param>
+    /// <param name="italicSimulation">Whether to shear the assembled real points.</param>
     /// <returns>The complete frozen geometry.</returns>
     /// <exception cref="ArgumentOutOfRangeException">A size, glyph index or limit is unsupported.</exception>
     /// <exception cref="InvalidDataException">Font data, a coordinate conversion or a work/storage budget is invalid.</exception>
@@ -78,7 +80,41 @@ internal static partial class OpenTypeGlyphGeometry
         double renderingEmSize,
         OpenTypeGlyphGraph.ReadLimits limits,
         OpenTypeGlyphOutline.ExpansionLimits expansionLimits,
-        int directoryOffset = 0)
+        int directoryOffset = 0,
+        bool italicSimulation = false)
+    {
+        var (metrics, scale) = ReadMetricsAndScale(data, renderingEmSize, directoryOffset);
+        var graph = OpenTypeGlyphGraph.Read(data, glyphId, limits, directoryOffset);
+        var (clearsOutline, hasRestrictedPointCount, metricGlyphId) = ValidateGraph(graph);
+        var metricGlyph = graph.Glyphs[metricGlyphId];
+        var origin = (metricGlyph.Bounds?.XMin ?? 0) - metrics.GetLeftSideBearing(metricGlyph.GlyphId);
+        var outline = OpenTypeGlyphOutline.CreateForGeometry(
+            graph,
+            expansionLimits,
+            italicSimulation ? CreateItalicTransform(origin) : null);
+        ValidateCompositeProfile(graph, outline, hasRestrictedPointCount);
+        if (!italicSimulation)
+        {
+            ValidateRootRange(outline, origin);
+        }
+
+        var geometry = new StreamGeometry { FillRule = FillRule.Nonzero };
+        if (!clearsOutline)
+        {
+            using var context = geometry.Open();
+            WriteContours(context, outline, italicSimulation ? 0 : origin, scale);
+        }
+
+        geometry.Freeze();
+        return geometry;
+    }
+
+    /// <summary>Reads the horizontal metrics and validates the native single-precision rendering scale.</summary>
+    /// <param name="data">The complete TrueType font.</param>
+    /// <param name="renderingEmSize">The rendering size in device-independent units.</param>
+    /// <param name="directoryOffset">The selected SFNT directory offset.</param>
+    /// <returns>The horizontal metrics and scale.</returns>
+    private static (OpenTypeFontMetrics Metrics, float Scale) ReadMetricsAndScale(ReadOnlySpan<byte> data, double renderingEmSize, int directoryOffset)
     {
         var size = (float)renderingEmSize;
         if (!double.IsFinite(renderingEmSize) || !float.IsFinite(size) || size <= 0)
@@ -95,22 +131,24 @@ internal static partial class OpenTypeGlyphGeometry
             throw new ArgumentOutOfRangeException(nameof(renderingEmSize));
         }
 
-        var graph = OpenTypeGlyphGraph.Read(data, glyphId, limits, directoryOffset);
-        var (clearsOutline, hasRestrictedPointCount, metricGlyphId) = ValidateGraph(graph);
-        var metricGlyph = graph.Glyphs[metricGlyphId];
-        var origin = (metricGlyph.Bounds?.XMin ?? 0) - metrics.GetLeftSideBearing(metricGlyph.GlyphId);
-        var outline = OpenTypeGlyphOutline.CreateForGeometry(graph, expansionLimits);
-        ValidateCompositeProfile(graph, outline, hasRestrictedPointCount);
-        ValidateRootRange(outline, origin);
-        var geometry = new StreamGeometry { FillRule = FillRule.Nonzero };
-        if (!clearsOutline)
-        {
-            using var context = geometry.Open();
-            WriteContours(context, outline, origin, scale);
-        }
+        return (metrics, scale);
+    }
 
-        geometry.Freeze();
-        return geometry;
+    /// <summary>Creates the per-glyph transform with its selected horizontal metric origin.</summary>
+    /// <param name="origin">The horizontal metric origin.</param>
+    /// <returns>The real-point transform.</returns>
+    private static Func<OpenTypeGlyphOutline.OutlinePoint, OpenTypeGlyphOutline.OutlinePoint> CreateItalicTransform(int origin) =>
+        point => SimulateItalicPoint(point, origin);
+
+    /// <summary>Corrects the baseline origin and shears a real point before constructing implied points.</summary>
+    /// <param name="point">The real point in the assembled glyph.</param>
+    /// <param name="origin">The horizontal metric origin.</param>
+    /// <returns>The transformed design point with the corrected origin.</returns>
+    private static OpenTypeGlyphOutline.OutlinePoint SimulateItalicPoint(OpenTypeGlyphOutline.OutlinePoint point, int origin)
+    {
+        const int fractionScale = 64;
+        ValidateCorrectedPoint(point, origin);
+        return point with { X = OpenTypeItalicSimulation.GetOutlineX(point.X - origin, point.Y, fractionScale) };
     }
 
     /// <summary>Writes exact mathematical contour commands with native-observed float conversion.</summary>

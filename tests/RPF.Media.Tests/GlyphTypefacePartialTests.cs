@@ -63,7 +63,6 @@ public sealed class GlyphTypefacePartialTests
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     [Arguments(StyleSimulations.BoldSimulation)]
-    [Arguments(StyleSimulations.ItalicSimulation)]
     [Arguments(StyleSimulations.BoldItalicSimulation)]
     public async Task StyleSimulationsAreExplicitlyUnsupported(StyleSimulations style)
     {

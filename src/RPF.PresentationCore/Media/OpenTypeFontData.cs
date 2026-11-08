@@ -207,11 +207,6 @@ internal sealed class OpenTypeFontData
     /// <returns>The width in design units.</returns>
     internal int ReadGlyphWidth(ushort glyphIndex) => _glyphBounds.Value.GetWidth(glyphIndex);
 
-    /// <summary>Reads the minimum vertical coordinate of a glyph.</summary>
-    /// <param name="glyphIndex">The glyph index.</param>
-    /// <returns>The minimum y coordinate in design units.</returns>
-    internal int ReadGlyphYMin(ushort glyphIndex) => ReadCffGlyphMetrics(glyphIndex)?.YMin ?? _glyphBounds.Value.GetYMin(glyphIndex);
-
     /// <summary>Reads the vertical maximum of a glyph.</summary>
     /// <param name="glyphIndex">The glyph index.</param>
     /// <returns>The vertical maximum in design units, or zero when unavailable.</returns>
@@ -279,10 +274,11 @@ internal sealed class OpenTypeFontData
     /// <summary>Creates bounded rendering geometry from the retained font snapshot.</summary>
     /// <param name="glyphId">The requested glyph index.</param>
     /// <param name="renderingEmSize">The positive rendering size in device-independent units, finite when scaling is required.</param>
+    /// <param name="italicSimulation">Whether to shear the outline before rendering.</param>
     /// <returns>The frozen glyph geometry.</returns>
-    internal StreamGeometry ReadGlyphGeometry(int glyphId, float renderingEmSize) =>
-        _cffFont.Value?.ReadGlyphGeometry(glyphId, renderingEmSize)
-        ?? OpenTypeGlyphGeometry.Read(_bytes, glyphId, renderingEmSize, GlyphGeometryReadLimits, GlyphGeometryExpansionLimits, _directoryOffset);
+    internal StreamGeometry ReadGlyphGeometry(int glyphId, float renderingEmSize, bool italicSimulation = false) =>
+        _cffFont.Value?.ReadGlyphGeometry(glyphId, renderingEmSize, italicSimulation)
+        ?? OpenTypeGlyphGeometry.Read(_bytes, glyphId, renderingEmSize, GlyphGeometryReadLimits, GlyphGeometryExpansionLimits, _directoryOffset, italicSimulation);
 
     /// <summary>Reads the embedding flags from the selected OS/2 table.</summary>
     /// <param name="bytes">The complete font bytes.</param>

@@ -26,7 +26,8 @@ namespace System.Windows.Media;
 /// selected per-Font DICT multiples at up to 6553 units per em. Paint and stroke values are ignored.
 /// Tested high-design-unit fallback faces use table metrics and empty outlines. Unsupported profiles
 /// or charstring operators are rejected, and other CFF matrix and CID behaviors remain incomplete.
-/// CFF2, other CFF collection profiles, style simulations, additional font sources and other WPF members remain incomplete.
+/// Tested TrueType and CFF1 profiles support italic simulation. Bold simulation, CFF2, other CFF
+/// collection profiles, additional font sources and other WPF members remain incomplete.
 /// </remarks>
 [SuppressMessage("Design", "RCS1225:Make class sealed", Justification = "WPF exposes GlyphTypeface as a nonsealed class.")]
 public class GlyphTypeface : ISupportInitialize
@@ -112,6 +113,7 @@ public class GlyphTypeface : ISupportInitialize
     /// <summary>Initializes a new instance of the <see cref="GlyphTypeface"/> class from a font URI and simulation flags.</summary>
     /// <param name="typefaceSource">The absolute font URI.</param>
     /// <param name="styleSimulations">The requested simulation flags.</param>
+    /// <exception cref="NotSupportedException">The requested simulations include bold simulation.</exception>
     public GlyphTypeface(Uri typefaceSource, StyleSimulations styleSimulations) => Initialize(typefaceSource, styleSimulations);
 
     /// <summary>Gets or sets the original font URI.</summary>
@@ -159,7 +161,7 @@ public class GlyphTypeface : ISupportInitialize
     public bool Symbol => Font.Symbol;
 
     /// <summary>Gets the face's font style.</summary>
-    public FontStyle Style => new(Font.FaceTraits.Style);
+    public FontStyle Style => HasItalicSimulation ? FontStyles.Oblique : new(Font.FaceTraits.Style);
 
     /// <summary>Gets the face's font weight.</summary>
     public FontWeight Weight => FontWeight.FromOpenTypeWeight(Font.FaceTraits.Weight);
@@ -316,6 +318,9 @@ public class GlyphTypeface : ISupportInitialize
         }
     }
 
+    /// <summary>Gets a value indicating whether the face uses the synthetic oblique style.</summary>
+    private bool HasItalicSimulation => StyleSimulations == StyleSimulations.ItalicSimulation;
+
     /// <summary>Opens a stream over the font data.</summary>
     /// <returns>An independent font stream positioned at its beginning.</returns>
     /// <remarks>Cached package font streams are writable and share their contents with other streams for that source.</remarks>
@@ -366,7 +371,7 @@ public class GlyphTypeface : ISupportInitialize
         }
 
         var glyphId = glyphIndex < font.Metrics.GlyphCount ? glyphIndex : 0;
-        return PathGeometry.CreateFromGeometry(font.ReadGlyphGeometry(glyphId, size));
+        return PathGeometry.CreateFromGeometry(font.ReadGlyphGeometry(glyphId, size, HasItalicSimulation));
     }
 #pragma warning restore CS3021
 
@@ -417,22 +422,29 @@ public class GlyphTypeface : ISupportInitialize
     /// <summary>Combines the font's vertical tables and glyph bounds using WPF's signed-word arithmetic.</summary>
     /// <param name="font">The initialized font snapshot.</param>
     /// <param name="glyphIndex">The validated glyph index.</param>
-    /// <returns>The design-unit advance, vertical origin and bottom bearing.</returns>
-    private static (int Advance, int Origin, int Bottom) GetVerticalGlyphMetrics(OpenTypeFontData font, ushort glyphIndex)
+    /// <param name="bounds">The vertical bounds when already available.</param>
+    /// <returns>The design-unit advance, vertical origin and side bearings.</returns>
+    private static (int Advance, int Origin, int Top, int Bottom) GetVerticalGlyphMetrics(
+        OpenTypeFontData font,
+        ushort glyphIndex,
+        (int Minimum, int Maximum)? bounds = null)
     {
         var vertical = font.VerticalMetrics;
         if (vertical is null)
         {
             var fallback = font.VerticalFallback;
-            return (fallback.Ascent + fallback.Descent, fallback.Ascent, unchecked((short)(fallback.Descent + font.ReadGlyphYMin(glyphIndex))));
+            var (minimum, maximum) = bounds ?? font.ReadGlyphYBounds(glyphIndex);
+            var topBearing = unchecked((short)(fallback.Ascent - maximum));
+            var bottomBearing = unchecked((short)(fallback.Descent + minimum));
+            return (fallback.Ascent + fallback.Descent, fallback.Ascent, topBearing, bottomBearing);
         }
 
-        var (minimumY, maximumY) = font.ReadGlyphYBounds(glyphIndex);
+        var (minimumY, maximumY) = bounds ?? font.ReadGlyphYBounds(glyphIndex);
         var advance = vertical.GetAdvanceHeight(glyphIndex);
         var top = vertical.GetTopSideBearing(glyphIndex);
         var origin = unchecked((short)(top + maximumY));
         var bottom = unchecked((short)(advance - top - (maximumY - minimumY)));
-        return (advance, origin, bottom);
+        return (advance, origin, top, bottom);
     }
 
     /// <summary>Interprets OS/2 embedding permissions using WPF's precedence rules.</summary>
@@ -520,9 +532,9 @@ public class GlyphTypeface : ISupportInitialize
             throw new InvalidEnumArgumentException(nameof(styleSimulations), (int)styleSimulations, typeof(StyleSimulations));
         }
 
-        if (styleSimulations != StyleSimulations.None)
+        if ((styleSimulations & StyleSimulations.BoldSimulation) != 0)
         {
-            throw new NotSupportedException("Font style simulations are not yet supported.");
+            throw new NotSupportedException("Bold font style simulation is not yet supported.");
         }
 
         var fontSource = new OpenTypeFontSource(source, Array.MaxLength);
@@ -572,7 +584,15 @@ public class GlyphTypeface : ISupportInitialize
         var font = Font;
         var metrics = font.Metrics;
         CheckGlyphIndex(glyphIndex, metrics.GlyphCount);
-        return (double)(font.ReadCffGlyphMetrics(glyphIndex)?.XMin ?? metrics.GetLeftSideBearing(glyphIndex)) / metrics.UnitsPerEm;
+        if (font.ReadCffGlyphMetrics(glyphIndex) is { } cff)
+        {
+            var cffRight = unchecked((short)(cff.Advance - cff.XMax));
+            var cffOffsets = GetItalicBearingOffsets(font, glyphIndex, cff.Advance - cff.XMin - cffRight, (cff.YMin, cff.YMax));
+            return (double)(cff.XMin + cffOffsets.Left) / metrics.UnitsPerEm;
+        }
+
+        var offsets = HasItalicSimulation ? GetItalicBearingOffsets(font, glyphIndex, font.ReadGlyphWidth(glyphIndex)) : default;
+        return (double)(metrics.GetLeftSideBearing(glyphIndex) + offsets.Left) / metrics.UnitsPerEm;
     }
 
     /// <summary>Gets a normalized right side bearing for a glyph.</summary>
@@ -583,10 +603,43 @@ public class GlyphTypeface : ISupportInitialize
         var font = Font;
         var metrics = font.Metrics;
         CheckGlyphIndex(glyphIndex, metrics.GlyphCount);
-        var bearing = font.ReadCffGlyphMetrics(glyphIndex) is { } cff
-            ? unchecked((short)(cff.Advance - cff.XMax))
-            : metrics.GetAdvanceWidth(glyphIndex) - metrics.GetLeftSideBearing(glyphIndex) - font.ReadGlyphWidth(glyphIndex);
+        if (font.ReadCffGlyphMetrics(glyphIndex) is { } cff)
+        {
+            var cffRight = unchecked((short)(cff.Advance - cff.XMax));
+            var cffOffsets = GetItalicBearingOffsets(font, glyphIndex, cff.Advance - cff.XMin - cffRight, (cff.YMin, cff.YMax));
+            return (double)(cffRight - cffOffsets.Right) / metrics.UnitsPerEm;
+        }
+
+        var width = font.ReadGlyphWidth(glyphIndex);
+        var offsets = GetItalicBearingOffsets(font, glyphIndex, width);
+        var bearing = metrics.GetAdvanceWidth(glyphIndex) - metrics.GetLeftSideBearing(glyphIndex) - width - offsets.Right;
         return (double)bearing / metrics.UnitsPerEm;
+    }
+
+    /// <summary>Gets the horizontal simulation offsets for a positive-area control rectangle.</summary>
+    /// <param name="font">The initialized font snapshot.</param>
+    /// <param name="glyphIndex">The validated glyph index.</param>
+    /// <param name="width">The unmodified horizontal extent.</param>
+    /// <param name="bounds">The vertical bounds when already available.</param>
+    /// <returns>The changes to the horizontal bounds, or zero offsets when there is no simulation.</returns>
+    private (int Left, int Right) GetItalicBearingOffsets(
+        OpenTypeFontData font,
+        ushort glyphIndex,
+        int width,
+        (int Minimum, int Maximum)? bounds = null)
+    {
+        if (!HasItalicSimulation || width <= 0)
+        {
+            return default;
+        }
+
+        // WPF reconstructs the control rectangle from the signed metrics.
+        var vertical = GetVerticalGlyphMetrics(font, glyphIndex, bounds);
+        var bottom = vertical.Origin + vertical.Bottom - vertical.Advance;
+        var top = vertical.Origin - vertical.Top;
+        return top > bottom
+            ? ((int)Math.Floor(OpenTypeItalicSimulation.GetOffset(bottom)), (int)Math.Floor(OpenTypeItalicSimulation.GetOffset(top)))
+            : default;
     }
 
     /// <summary>Gets a glyph's normalized vertical advance.</summary>

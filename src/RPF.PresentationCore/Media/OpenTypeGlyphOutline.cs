@@ -6,7 +6,7 @@ namespace System.Windows.Media;
 /// <summary>Assembles bounded unhinted TrueType contours in font design space.</summary>
 /// <remarks>
 /// Supports XY placement and attachment to ordinary contour points. Phantom-point
-/// attachments fail explicitly. Pixel grid rounding, hinting, style simulations,
+/// attachments fail explicitly. Pixel grid rounding, hinting,
 /// variations, em scaling, y inversion and WPF geometry-object conversion are not applied.
 /// Returned closed contours use nonzero winding without flattening quadratic curves.
 /// </remarks>
@@ -33,13 +33,27 @@ internal sealed partial class OpenTypeGlyphOutline
     /// <param name="limits">The independent intermediate-storage and output-command budgets.</param>
     /// <param name="policy">The coordinate domain for component placement and cached points.</param>
     /// <param name="synthesizeAbsentComponents">Whether to assemble missing glyph records as singleton component contours.</param>
+    /// <param name="transform">An optional transform of each assembled real point before contour conversion.</param>
     /// <returns>The immutable unhinted contour outline.</returns>
-    private static OpenTypeGlyphOutline Create(OpenTypeGlyphGraph graph, ExpansionLimits limits, CoordinatePolicy policy, bool synthesizeAbsentComponents = false)
+    private static OpenTypeGlyphOutline Create(
+        OpenTypeGlyphGraph graph,
+        ExpansionLimits limits,
+        CoordinatePolicy policy,
+        bool synthesizeAbsentComponents = false,
+        Func<OutlinePoint, OutlinePoint>? transform = null)
     {
         ArgumentNullException.ThrowIfNull(graph);
         ValidateLimits(limits);
         var state = new AssemblyState(graph, limits, policy, synthesizeAbsentComponents);
         var shape = Assemble(state);
+        if (transform is not null)
+        {
+            foreach (ref var point in shape.Points.AsSpan())
+            {
+                point = point with { Position = transform(point.Position) };
+            }
+        }
+
         return new(ConvertContours(shape, state.Budget));
     }
 

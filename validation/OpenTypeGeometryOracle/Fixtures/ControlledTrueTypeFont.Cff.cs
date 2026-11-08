@@ -49,6 +49,24 @@ internal static partial class ControlledTrueTypeFont
         return WrapCff(tables);
     }
 
+    /// <summary>Builds a CFF1 face with independent vertical metrics for the first drawn glyph.</summary>
+    /// <param name="program">The Type 2 charstring for glyph one.</param>
+    /// <param name="advance">The first drawn glyph's vertical advance.</param>
+    /// <param name="top">The first drawn glyph's signed top bearing.</param>
+    /// <returns>The checksum-adjusted SFNT bytes.</returns>
+    internal static byte[] CreateCffWithVerticalMetrics(byte[] program, ushort advance, short top)
+    {
+        const uint verticalMetricsTag = 0x766D7478;
+        const uint headTag = 0x68656164;
+        const int checksumAdjustment = 0x08;
+        var tables = CopyFixtureTables(CreateCff(program, verticalMetrics: true));
+        var metrics = tables[verticalMetricsTag];
+        U16(metrics, DoubleWordSize, advance);
+        U16(metrics, DoubleWordSize + WordSize, top);
+        U32(tables[headTag], checksumAdjustment, 0);
+        return WrapCff(tables);
+    }
+
     /// <summary>Builds a CFF1 SFNT with independent programs for glyphs one and two.</summary>
     /// <param name="program">The Type 2 program for glyph one.</param>
     /// <param name="controlProgram">The Type 2 program for glyph two.</param>
