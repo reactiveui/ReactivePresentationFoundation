@@ -63,6 +63,8 @@ public partial class Visual
     {
         _children.Insert(index, child);
         child.VisualParent = this;
+        child.IsEmptyPrecomputeDirty = true;
+        InvalidateEmptyPrecompute();
         UIElement.ResumeLayout(this, child);
         child._parentChangeVersion = unchecked(child._parentChangeVersion + 1);
         return new(this, child, this, child._parentChangeVersion);
@@ -82,6 +84,7 @@ public partial class Visual
 
         _children.RemoveAt(index);
         child.VisualParent = null;
+        InvalidateEmptyPrecompute();
         UIElement.SuspendLayout(child);
         child._parentChangeVersion = unchecked(child._parentChangeVersion + 1);
         return new(this, child, null, child._parentChangeVersion);

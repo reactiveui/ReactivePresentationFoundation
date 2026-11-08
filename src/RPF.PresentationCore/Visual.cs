@@ -56,7 +56,7 @@ public partial class Visual : DependencyObject
 
         set
         {
-            VerifyAccess();
+            VerifyVisualWriteAccess();
             value?.VerifyAccess();
             if (ReferenceEquals(_localTransform, value))
             {
@@ -76,7 +76,7 @@ public partial class Visual : DependencyObject
                 value.Changed += _localTransformChanged;
             }
 
-            InvalidateVisualResource();
+            InvalidateVisualBoundsResource();
         }
     }
 
@@ -114,7 +114,7 @@ public partial class Visual : DependencyObject
         get => _visualOffset;
         protected set
         {
-            VerifyAccess();
+            VerifyVisualWriteAccess();
             if (value == _visualOffset)
             {
                 return;
@@ -127,7 +127,7 @@ public partial class Visual : DependencyObject
             }
 
             _visualOffset = value;
-            InvalidateVisualResource();
+            InvalidateVisualBoundsResource();
         }
     }
 
@@ -235,6 +235,8 @@ public partial class Visual : DependencyObject
         ValidateContextAttachment(child);
         _children.Insert(index, child);
         child.VisualParent = this;
+        child.IsEmptyPrecomputeDirty = true;
+        InvalidateEmptyPrecompute();
         child._parentChangeVersion = unchecked(child._parentChangeVersion + 1);
         NotifyChildChange(child, this, child._parentChangeVersion);
     }
@@ -262,6 +264,7 @@ public partial class Visual : DependencyObject
 
         _children.RemoveAt(previousIndex);
         _children.Insert(index, child);
+        InvalidateEmptyPrecompute();
         OnVisualChildrenChanged();
     }
 
@@ -278,6 +281,7 @@ public partial class Visual : DependencyObject
 
         _children.RemoveAt(index);
         child.VisualParent = null;
+        InvalidateEmptyPrecompute();
         child._parentChangeVersion = unchecked(child._parentChangeVersion + 1);
         NotifyChildChange(child, null, child._parentChangeVersion);
     }
@@ -345,7 +349,7 @@ public partial class Visual : DependencyObject
             return;
         }
 
-        owner.InvalidateVisualResource();
+        owner.InvalidateVisualBoundsResource();
     }
 
     /// <summary>Replaces a shared rendering resource and its weak invalidation subscription.</summary>
@@ -356,7 +360,7 @@ public partial class Visual : DependencyObject
     private void SetVisualResource<T>(ref T? resource, T? value, ref Media3D.WeakSceneSubscription? subscription)
         where T : Freezable
     {
-        VerifyAccess();
+        VerifyVisualWriteAccess();
         if (value?.CheckAccess() == false)
         {
             throw new ArgumentException("This API was accessed with arguments from the wrong context.");
@@ -367,7 +371,7 @@ public partial class Visual : DependencyObject
             return;
         }
 
-        var replacement = Media3D.WeakSceneSubscription.Create(value, this, static visual => visual.InvalidateVisualResource());
+        var replacement = Media3D.WeakSceneSubscription.Create(value, this, static visual => visual.InvalidateVisualBoundsResource());
         try
         {
             subscription?.Dispose();
@@ -381,7 +385,7 @@ public partial class Visual : DependencyObject
 
         subscription = replacement;
         resource = value;
-        InvalidateVisualResource();
+        InvalidateVisualBoundsResource();
     }
 
     /// <summary>Propagates presentation invalidation without rebuilding ancestor drawings.</summary>

@@ -38,6 +38,9 @@
     <Compile Include="../../validation/Viewport3DVisualGeometryHitOracle/VisualTreeHelperRectangleRootBoundsTests.cs" Link="VisualTreeHelperRectangleRootBoundsTests.cs" />
     <Compile Include="../../validation/Viewport3DVisualGeometryHitOracle/VisualTreeHelperRectangleFallbackTests.cs" Link="VisualTreeHelperRectangleFallbackTests.cs" />
     <Compile Include="../../validation/Viewport3DVisualGeometryHitOracle/VisualTreeHelperRectangleOverflowTests.cs" Link="VisualTreeHelperRectangleOverflowTests.cs" />
+    <Compile Include="../../validation/VisualTreeHelperOffsetOracle/EmptyVisualPrecomputeAccessProbeTests.cs" Link="EmptyVisualPrecomputeAccessProbeTests.cs" />
+    <Compile Include="../../validation/VisualTreeHelperOffsetOracle/EmptyVisualPrecomputeOrderProbeTests.cs" Link="EmptyVisualPrecomputeOrderProbeTests.cs" />
+    <Compile Include="../../validation/VisualTreeHelperOffsetOracle/EmptyVisualResourceProbeTests.cs" Link="EmptyVisualResourceProbeTests.cs" />
     <Compile Include="../../validation/Matrix3DProjectiveOracle/Matrix3DProjectiveTests.cs" Link="Matrix3DProjectiveTests.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/Documents/Serialization/ISerializerCatalog.cs" Link="SerializerCatalog/ISerializerCatalog.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/Documents/Serialization/SerializerMetadataSetter.cs" Link="SerializerCatalog/SerializerMetadataSetter.cs" />

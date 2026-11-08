@@ -79,7 +79,7 @@ public sealed partial class VisualCollection : ICollection
 
         set
         {
-            _owner.VerifyAccess();
+            _owner.VerifyVisualWriteAccess();
             _items.Capacity = value;
         }
     }
@@ -94,7 +94,8 @@ public sealed partial class VisualCollection : ICollection
         get => _items[index]!;
         set
         {
-            VerifyAccess(value);
+            _owner.VerifyVisualWriteAccess();
+            value?.VerifyAccess();
             ValidateIndex(index);
             if (value is not null)
             {
@@ -120,7 +121,8 @@ public sealed partial class VisualCollection : ICollection
     public int Add(Visual visual)
 #nullable restore annotations
     {
-        var index = Count;
+        _owner.VerifyVisualWriteAccess();
+        var index = _items.Count;
         PrepareChildAttachment(visual, index);
         var change = CommitPreparedChildAttachment(visual, index);
         IncrementVersion();
@@ -135,6 +137,7 @@ public sealed partial class VisualCollection : ICollection
     public void Insert(int index, Visual visual)
 #nullable restore annotations
     {
+        _owner.VerifyVisualWriteAccess();
         PrepareChildAttachment(visual, index);
         CommitPreparedChildAttachment(visual, index)?.Invoke();
     }
@@ -175,7 +178,8 @@ public sealed partial class VisualCollection : ICollection
     public void Remove(Visual visual)
 #nullable restore annotations
     {
-        VerifyAccess(visual);
+        _owner.VerifyVisualWriteAccess();
+        visual?.VerifyAccess();
         var index = IndexOf(visual);
         if (index < 0)
         {
@@ -189,7 +193,7 @@ public sealed partial class VisualCollection : ICollection
     /// <param name="index">The zero-based slot index.</param>
     public void RemoveAt(int index)
     {
-        _owner.VerifyAccess();
+        _owner.VerifyVisualWriteAccess();
         ValidateIndex(index);
         var child = _items[index];
         child?.VerifyAccess();
@@ -213,7 +217,7 @@ public sealed partial class VisualCollection : ICollection
     /// <summary>Removes all slots while retaining allocated capacity.</summary>
     public void Clear()
     {
-        _owner.VerifyAccess();
+        _owner.VerifyVisualWriteAccess();
         IncrementVersion();
         for (var index = 0; index < _items.Count; index++)
         {
@@ -228,7 +232,7 @@ public sealed partial class VisualCollection : ICollection
     /// <param name="count">The number of slots to remove.</param>
     public void RemoveRange(int index, int count)
     {
-        _owner.VerifyAccess();
+        _owner.VerifyVisualWriteAccess();
         ArgumentOutOfRangeException.ThrowIfNegative(index);
         ArgumentOutOfRangeException.ThrowIfNegative(count);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(count, _items.Count - index);

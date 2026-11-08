@@ -67,7 +67,7 @@ public class ContainerVisual : Visual
 
         set
         {
-            VerifyAccess();
+            VerifyVisualWriteAccess();
             if (!double.IsNaN(value) && EqualityComparer<double>.Default.Equals(field, value))
             {
                 return;
@@ -183,7 +183,7 @@ public class ContainerVisual : Visual
             }
 
             var weak = new WeakReference<ContainerVisual>(this);
-            _resourceChanged = (_, _) => OnResourceChanged(weak);
+            _resourceChanged = (sender, _) => OnResourceChanged(weak, sender);
             return _resourceChanged;
         }
     }
@@ -218,21 +218,29 @@ public class ContainerVisual : Visual
 
     /// <summary>Invalidates the weak owner when a retained resource changes.</summary>
     /// <param name="weak">The resource owner's weak reference.</param>
-    private static void OnResourceChanged(WeakReference<ContainerVisual> weak)
+    /// <param name="sender">The changed resource.</param>
+    private static void OnResourceChanged(WeakReference<ContainerVisual> weak, object? sender)
     {
         if (!weak.TryGetTarget(out var owner))
         {
             return;
         }
 
-        owner.InvalidateVisualResource();
+        if (sender is Effects.Effect or System.Windows.Media.CacheMode or DoubleCollection)
+        {
+            owner.InvalidateVisualBoundsResource();
+        }
+        else
+        {
+            owner.InvalidateVisualResource();
+        }
     }
 
     /// <summary>Retains a modern effect while preserving WPF's legacy-state exclusion.</summary>
     /// <param name="value">The modern effect to assign.</param>
     private void SetEffect(Effect? value)
     {
-        VerifyAccess();
+        VerifyVisualWriteAccess();
         value?.VerifyAccess();
         if (!_hasLegacyEffectState)
         {
@@ -252,7 +260,7 @@ public class ContainerVisual : Visual
     /// <param name="value">The legacy effect to assign.</param>
     private void SetBitmapEffect(BitmapEffect? value)
     {
-        VerifyAccess();
+        VerifyVisualWriteAccess();
         value?.VerifyAccess();
         ValidateLegacyEffect(value);
         if (ReferenceEquals(_bitmapEffect, value))
@@ -274,7 +282,7 @@ public class ContainerVisual : Visual
     /// <param name="value">The legacy input to assign.</param>
     private void SetBitmapEffectInput(BitmapEffectInput? value)
     {
-        VerifyAccess();
+        VerifyVisualWriteAccess();
         value?.VerifyAccess();
         ValidateLegacyEffect(value);
         if (ReferenceEquals(_bitmapEffectInput, value))
@@ -317,13 +325,13 @@ public class ContainerVisual : Visual
     private void SetResource<T>(ref T? field, T? value)
         where T : Freezable
     {
-        VerifyAccess();
+        VerifyVisualWriteAccess();
         if (!ReplaceResource(ref field, value))
         {
             return;
         }
 
-        InvalidateVisualResource();
+        InvalidateVisualBoundsResource();
     }
 
     /// <summary>Replaces subscriptions and a resource field without publishing an intermediate state.</summary>

@@ -41,7 +41,7 @@ public partial class DrawingVisual : ContainerVisual
     /// <returns>The context whose retained commands replace the previous drawing after validation.</returns>
     public DrawingContext RenderOpen()
     {
-        VerifyAccess();
+        VerifyVisualWriteAccess();
         return new RPF.Presentation.DrawingRecorder(CommitDrawing);
     }
 
@@ -184,6 +184,7 @@ public partial class DrawingVisual : ContainerVisual
         _contentBounds = contentBounds;
         _inkRegions = inkRegions;
         _detach = subscriptions;
+        InvalidateEmptyPrecompute();
 
         Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
         DetachSubscriptions(previous, ref failure);

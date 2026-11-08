@@ -8,6 +8,10 @@ namespace System.Windows.Media;
 /// <summary>Traverses the actual two-dimensional and three-dimensional visual tree.</summary>
 public static class VisualTreeHelper
 {
+    /// <summary>Prevents retained visual writes and nested hit testing while resource checks run.</summary>
+    [ThreadStatic]
+    private static bool _isPrecomputingEmptyBounds;
+
     /// <summary>Gets an owned visual child.</summary>
     /// <param name="reference">The reference value.</param>
     /// <param name="childIndex">The child index value.</param>
@@ -47,6 +51,7 @@ public static class VisualTreeHelper
     {
         ArgumentNullException.ThrowIfNull(reference);
         reference.VerifyAccess();
+        VerifyEmptyPrecomputeInactive();
         return reference.Model?.Bounds ?? Rect3D.Empty;
     }
 
@@ -57,6 +62,7 @@ public static class VisualTreeHelper
     {
         ArgumentNullException.ThrowIfNull(reference);
         reference.VerifyAccess();
+        VerifyEmptyPrecomputeInactive();
         return VisualInkBounds.GetContentBounds(reference);
     }
 
@@ -137,6 +143,9 @@ public static class VisualTreeHelper
     /// <returns>The computed value.</returns>
     public static Rect GetDescendantBounds(Visual reference)
     {
+        ArgumentNullException.ThrowIfNull(reference);
+        reference.VerifyAccess();
+        VerifyEmptyPrecomputeInactive();
         return VisualInkBounds.GetInnerBounds(reference);
     }
 
@@ -160,6 +169,7 @@ public static class VisualTreeHelper
         ArgumentNullException.ThrowIfNull(reference);
         ArgumentNullException.ThrowIfNull(resultCallback);
         ArgumentNullException.ThrowIfNull(hitTestParameters);
+        VerifyEmptyPrecomputeInactive();
         if (hitTestParameters is not RayHitTestParameters ray)
         {
             throw new NotSupportedException("Only ray hit-test parameters are supported.");
@@ -178,13 +188,18 @@ public static class VisualTreeHelper
         ArgumentNullException.ThrowIfNull(reference);
         ArgumentNullException.ThrowIfNull(resultCallback);
         ArgumentNullException.ThrowIfNull(hitTestParameters);
+        VerifyEmptyPrecomputeInactive();
         if (hitTestParameters is GeometryHitTestParameters geometry)
         {
-            var query = geometry.HitGeometry;
-            if (!HasKnownEmptyHitTestSubtree(reference) &&
-                (!TryGetRectangleHitTestBounds(reference, out var bounds) || !AreDisjoint(bounds, query.Bounds)))
+            if (TryPrecomputeEmptyHitTestSubtree(reference, out var useDrawingBounds))
             {
-                _ = HitTestGeometry(reference, query, filterCallback, resultCallback);
+                return;
+            }
+
+            var query = geometry.HitGeometry;
+            if (!TryGetRectangleHitTestBounds(reference, out var bounds) || !AreDisjoint(bounds, query.Bounds))
+            {
+                _ = HitTestGeometry(reference, query, FilterPrecomputedDrawingSubtrees(reference, filterCallback, useDrawingBounds), resultCallback);
             }
 
             return;
@@ -196,12 +211,12 @@ public static class VisualTreeHelper
         }
 
         var hitPoint = point.HitPoint;
-        if (HasKnownEmptyHitTestSubtree(reference) || IsPointOutsideRectangleBounds(reference, hitPoint))
+        if (TryPrecomputeEmptyHitTestSubtree(reference, out var usePointDrawingBounds) || IsPointOutsideRectangleBounds(reference, hitPoint))
         {
             return;
         }
 
-        _ = HitTestPoint(reference, hitPoint, filterCallback, resultCallback);
+        _ = HitTestPoint(reference, hitPoint, FilterPrecomputedDrawingSubtrees(reference, filterCallback, usePointDrawingBounds), resultCallback);
     }
 
     /// <summary>Returns the topmost point intersection.</summary>
@@ -223,18 +238,159 @@ public static class VisualTreeHelper
         return result;
     }
 
-    /// <summary>Checks whether the entire query root has empty retained bounds before invoking callbacks.</summary>
-    /// <param name="root">The visual in whose local coordinates the query begins.</param>
-    /// <returns>Whether every node has known empty content.</returns>
-    private static bool HasKnownEmptyHitTestSubtree(Visual root)
+    /// <summary>Rejects reentrant visual writes or hit tests during bounds precomputation.</summary>
+    internal static void VerifyEmptyPrecomputeInactive()
     {
-        if (GetKnownEmptyVisualChildren(root) is not { } rootChildren)
+        if (!_isPrecomputingEmptyBounds)
+        {
+            return;
+        }
+
+        throw new InvalidOperationException("The visual tree is read-only during bounds precomputation.");
+    }
+
+    /// <summary>Skips subtrees whose drawing was still empty when their bounds were checked.</summary>
+    /// <param name="root">The visual whose bounds apply to this query.</param>
+    /// <param name="filter">The caller's filter.</param>
+    /// <param name="useDrawingBounds">Whether precompute has recorded subtree visibility.</param>
+    /// <returns>The filter used for this traversal.</returns>
+    private static HitTestFilterCallback? FilterPrecomputedDrawingSubtrees(
+        Visual root,
+        HitTestFilterCallback? filter,
+        bool useDrawingBounds)
+    {
+        if (!useDrawingBounds)
+        {
+            return filter;
+        }
+
+        return target => target is Visual visual && HasPrecomputedEmptyDrawingBounds(root, visual)
+            ? HitTestFilterBehavior.ContinueSkipSelfAndChildren
+            : filter?.Invoke(target) ?? HitTestFilterBehavior.Continue;
+    }
+
+    /// <summary>Uses a node's cached bounds unless an ancestor was refreshed by ordinary traversal.</summary>
+    /// <param name="root">The visual whose bounds apply to this query.</param>
+    /// <param name="visual">The candidate node.</param>
+    /// <returns>Whether the current drawing snapshot excludes the subtree.</returns>
+    private static bool HasPrecomputedEmptyDrawingBounds(Visual root, Visual visual)
+    {
+        if (visual.PrecomputedDrawingSubtreeHasContent != false)
+        {
+            return false;
+        }
+
+        for (var parent = visual.VisualParent; parent is not null && !ReferenceEquals(parent, root); parent = parent.VisualParent)
+        {
+            if (parent.PrecomputedDrawingSubtreeHasContent is null)
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /// <summary>Precomputes resource bounds before rejecting a known empty query root.</summary>
+    /// <param name="root">The visual in whose local coordinates the query begins.</param>
+    /// <param name="useDrawingBounds">Whether precompute has recorded subtree visibility.</param>
+    /// <returns>Whether the subtree has known empty bounds.</returns>
+    private static bool TryPrecomputeEmptyHitTestSubtree(Visual root, out bool useDrawingBounds)
+    {
+        root.VerifyAccess();
+        if (!root.IsEmptyPrecomputeDirty && root.PrecomputedDrawingSubtreeHasContent is { } hasDrawing)
+        {
+            useDrawingBounds = hasDrawing;
+            return !hasDrawing;
+        }
+
+        useDrawingBounds = false;
+        if (!TryAdmitPrecomputeHitTestSubtree(root))
+        {
+            root.PrecomputedDrawingSubtreeHasContent = null;
+            return false;
+        }
+
+        using var processing = Threading.Dispatcher.CurrentDispatcher.DisableProcessing();
+        _isPrecomputingEmptyBounds = true;
+        try
+        {
+            useDrawingBounds = PrecomputeEmptyBounds((ContainerVisual)root);
+            return !useDrawingBounds;
+        }
+        finally
+        {
+            _isPrecomputingEmptyBounds = false;
+        }
+    }
+
+    /// <summary>Checks outer resources after walking each dirty node's children in declared order.</summary>
+    /// <param name="root">The dirty root of a proven empty subtree.</param>
+    /// <returns>Whether the subtree acquired drawing before its bounds check.</returns>
+    private static bool PrecomputeEmptyBounds(ContainerVisual root)
+    {
+        Stack<(ContainerVisual Visual, int Index, bool HasDrawing)> ancestors = new();
+        var visual = root;
+        var index = 0;
+        var hasDrawing = GetKnownVisualCommands(root) is { Length: > 0 };
+        while (true)
+        {
+            if (visual.IsEmptyPrecomputeDirty &&
+                GetNextDeclaredChild(visual.Children, ref index) is { } child)
+            {
+                ancestors.Push((visual, index, hasDrawing));
+                (visual, index, hasDrawing) = ((ContainerVisual)child, 0, GetKnownVisualCommands(child) is { Length: > 0 });
+                continue;
+            }
+
+            // Clearing the inner state here means an outer-resource failure leaves
+            // this node clean while its still-dirty parent can retry the outer check.
+            hasDrawing = CompleteEmptyInnerBounds(visual, hasDrawing);
+            _ = visual.VisualClip?.Bounds;
+            if (visual.LocalTransform is { IsIdentity: false } transform)
+            {
+                _ = transform.Value;
+            }
+
+            if (!ancestors.TryPop(out var parent))
+            {
+                return hasDrawing;
+            }
+
+            (visual, index, hasDrawing) = (parent.Visual, parent.Index, parent.HasDrawing || hasDrawing);
+        }
+    }
+
+    /// <summary>Publishes newly computed inner bounds or reuses a clean node's previous bounds.</summary>
+    /// <param name="visual">The node whose inner bounds are ready.</param>
+    /// <param name="hasDrawing">Whether the inner bounds include published drawing.</param>
+    /// <returns>Whether the resulting inner bounds include drawing.</returns>
+    private static bool CompleteEmptyInnerBounds(Visual visual, bool hasDrawing)
+    {
+        if (!visual.IsEmptyPrecomputeDirty)
+        {
+            return visual.PrecomputedDrawingSubtreeHasContent ?? hasDrawing;
+        }
+
+        visual.PrecomputedDrawingSubtreeHasContent = hasDrawing;
+        visual.IsEmptyPrecomputeDirty = false;
+        return hasDrawing;
+    }
+
+    /// <summary>Admits a supported subtree before the bounds walk invokes any callbacks.</summary>
+    /// <param name="root">The visual in whose local coordinates the query begins.</param>
+    /// <returns>Whether every node has supported retained content.</returns>
+    private static bool TryAdmitPrecomputeHitTestSubtree(Visual root)
+    {
+        var allowDrawing = root.IsAdmittedToEmptyPrecompute;
+        if (GetPrecomputeVisualChildren(root, allowDrawing) is not { } rootChildren)
         {
             return false;
         }
 
         if (rootChildren.Count == 0)
         {
+            root.IsAdmittedToEmptyPrecompute = true;
             return true;
         }
 
@@ -251,7 +407,7 @@ public static class VisualTreeHelper
                     continue;
                 }
 
-                if (!visited.Add(child) || GetKnownEmptyVisualChildren(child) is not { } childChildren)
+                if (!visited.Add(child) || GetPrecomputeVisualChildren(child, allowDrawing) is not { } childChildren)
                 {
                     return false;
                 }
@@ -260,15 +416,26 @@ public static class VisualTreeHelper
             }
         }
 
+        // A callback can publish to an as-yet unvisited node and throw. Remember
+        // the proven closure so a direct query of any interrupted node can retry.
+        foreach (var visual in visited)
+        {
+            visual.IsAdmittedToEmptyPrecompute = true;
+        }
+
         return true;
     }
 
-    /// <summary>Reads the declared slots of a built-in visual with provably empty local drawing.</summary>
+    /// <summary>Reads declared slots for a built-in visual with supported drawing.</summary>
     /// <param name="visual">The candidate node.</param>
-    /// <returns>The built-in collection, or null if local content cannot be proven empty.</returns>
-    private static VisualCollection? GetKnownEmptyVisualChildren(Visual visual)
+    /// <param name="allowDrawing">Whether the query root admits previously proven drawing nodes.</param>
+    /// <returns>The built-in collection, or null if the local drawing is unsupported.</returns>
+    private static VisualCollection? GetPrecomputeVisualChildren(Visual visual, bool allowDrawing)
     {
-        return GetKnownVisualCommands(visual) is { Length: 0 } ? ((ContainerVisual)visual).Children : null;
+        return GetKnownVisualCommands(visual) is { } commands &&
+            (commands.Length == 0 || (allowDrawing && visual.IsAdmittedToEmptyPrecompute))
+            ? ((ContainerVisual)visual).Children
+            : null;
     }
 
     /// <summary>Reads only the known storage of exact built-in visuals on their owner thread.</summary>
