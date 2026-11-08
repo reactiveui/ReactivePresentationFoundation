@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.IO;
+
 namespace System.Windows.Media.Imaging;
 
 #nullable disable annotations
@@ -71,14 +73,43 @@ public sealed partial class ColorConvertedBitmap
 
         int width = source.PixelWidth;
         int height = source.PixelHeight;
+        byte[] sourceProfile = sourceContext.GetProfileBytes();
+        byte[] destinationProfile = destinationContext.GetProfileBytes();
+        ValidateGraySourceProfile(source.Format, sourceProfile);
         byte[] pixels = GetStraightPixels(source, width, height);
-        byte[] converted = IccBitmapColorTransform.Convert(sourceContext.GetProfileBytes(), destinationContext.GetProfileBytes(), pixels, width, height);
+        byte[] converted = IccBitmapColorTransform.Convert(sourceProfile, destinationProfile, pixels, width, height);
         if (format == PixelFormats.Pbgra32)
         {
             Premultiply(converted);
         }
 
         return BitmapSource.Create(width, height, source.DpiX, source.DpiY, format, null, converted, checked(width * Channels));
+    }
+
+    /// <summary>Rejects an RGB matrix profile on a single-channel Gray8 source, as WIC does.</summary>
+    /// <param name="format">The source pixel format before normalization.</param>
+    /// <param name="profile">The source ICC profile.</param>
+    private static void ValidateGraySourceProfile(PixelFormat format, byte[] profile)
+    {
+        if (format != PixelFormats.Gray8)
+        {
+            return;
+        }
+
+        try
+        {
+            _ = IccMatrixProfile.Parse(profile);
+        }
+        catch (FormatException)
+        {
+            return;
+        }
+        catch (NotSupportedException)
+        {
+            return;
+        }
+
+        throw new FileFormatException("Bitmap color context is not valid.");
     }
 }
 

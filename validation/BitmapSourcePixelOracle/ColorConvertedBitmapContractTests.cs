@@ -317,6 +317,21 @@ public sealed class ColorConvertedBitmapContractTests
         await Assert.That(() => bitmap.Clone()).Throws<InvalidOperationException>();
     }
 
+    /// <summary>Rejects RGB profiles for single-channel source pixels.</summary>
+    /// <param name="profileName">The RGB matrix profile fixture.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(Srgb)]
+    [Arguments(Adobe)]
+    public async Task GraySourceRejectsRgbProfile(string profileName)
+    {
+        const int Dpi = 96;
+        byte[] pixels = [128];
+        var source = BitmapSource.Create(1, 1, Dpi, Dpi, PixelFormats.Gray8, null, pixels, 1);
+        var context = Profile(profileName);
+        await Assert.That(() => new ColorConvertedBitmap(source, context, context, PixelFormats.Bgra32)).Throws<FileFormatException>();
+    }
+
     /// <summary>Checks null guards and incomplete initialization.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
