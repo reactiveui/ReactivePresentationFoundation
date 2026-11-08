@@ -151,6 +151,19 @@ public abstract partial class BitmapFrame
             throw new NotSupportedException("In-place frame metadata updates are not implemented by the portable image decoder.");
         }
 
+        /// <summary>Replaces pending pixels on the owning dispatcher before notifying observers.</summary>
+        /// <param name="source">The completed immutable pixels.</param>
+        /// <param name="decoder">The completed container decoder.</param>
+        internal void SetDownloadedSource(BitmapSource source, BitmapDecoder decoder)
+        {
+            WritePreamble();
+            _source = source;
+            _pixels = SourcePixelState.Create(source);
+            _metadata = source.Metadata as BitmapMetadata;
+            _decoder = decoder;
+            ReplaceClonedSnapshot(source);
+        }
+
         /// <inheritdoc/>
         internal override void EnsureImageCreated()
         {
@@ -208,6 +221,12 @@ public abstract partial class BitmapFrame
             _colorContexts = source._colorContexts;
             _decoder = source._decoder;
             _metadata = _decoder is null ? source._metadata?.Clone() : source._metadata;
+            if (_decoder is not LateBoundBitmapDecoder { IsDownloading: true } pending)
+            {
+                return;
+            }
+
+            pending.AddDownloadingFrame(this);
         }
 
         /// <summary>Uses live pixels on their owner thread and a published snapshot elsewhere.</summary>

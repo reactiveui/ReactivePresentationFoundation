@@ -9,10 +9,11 @@ namespace System.Windows.Media.Imaging;
 
 /// <summary>Provides access to the frames in a bitmap container.</summary>
 /// <remarks>
-/// RPF currently loads streams, absolute file URIs and registered package resources synchronously through the rendering host's
+/// RPF loads streams, absolute file URIs and registered package resources synchronously through the rendering host's
 /// <see cref="IImageFrameDecoder"/>. Returned frames are frozen, independently owned snapshots.
 /// All cache options retain independent pixel snapshots; DelayCreation defers frame decoding.
-/// WPF source-stream lifetime rules, network downloads, URI decoder caching and format-specific decoder runtime types are not implemented.
+/// HTTP and HTTPS URIs produce an asynchronous late-bound decoder. WPF source-stream lifetime rules,
+/// URI decoder caching and format-specific decoder runtime types are not implemented.
 /// Container metadata, codec information, color contexts, global palettes, previews and thumbnails
 /// require host capabilities that are not yet available and report <see cref="NotSupportedException"/>.
 /// </remarks>
@@ -24,6 +25,12 @@ public abstract partial class BitmapDecoder : DispatcherObject
     /// <summary>The independently owned decoded container.</summary>
     private readonly DecodedContainer? _container;
 
+    /// <summary>The URI retained by an asynchronous wrapper.</summary>
+    private readonly Uri? _sourceUri;
+
+    /// <summary>Whether this decoder is the initialized asynchronous wrapper.</summary>
+    private readonly bool _isLateBound;
+
     /// <summary>The completion subscribers; synchronous loading does not raise download events.</summary>
     private EventHandler? _downloadCompleted;
 
@@ -32,6 +39,14 @@ public abstract partial class BitmapDecoder : DispatcherObject
 
     /// <summary>The progress subscribers; synchronous loading does not raise download events.</summary>
     private EventHandler<DownloadProgressEventArgs>? _downloadProgress;
+
+    /// <summary>Initializes a new instance of the <see cref="BitmapDecoder"/> class for an asynchronous download.</summary>
+    /// <param name="sourceUri">The original absolute image URI.</param>
+    internal BitmapDecoder(Uri sourceUri)
+    {
+        _sourceUri = sourceUri;
+        _isLateBound = true;
+    }
 
     /// <summary>Initializes a new instance of the <see cref="BitmapDecoder"/> class.</summary>
     protected BitmapDecoder()
@@ -53,13 +68,13 @@ public abstract partial class BitmapDecoder : DispatcherObject
     {
         add
         {
-            _ = GetContainer();
+            VerifyEventAccess();
             _downloadCompleted += value;
         }
 
         remove
         {
-            _ = GetContainer();
+            VerifyEventAccess();
             _downloadCompleted -= value;
         }
     }
@@ -69,13 +84,13 @@ public abstract partial class BitmapDecoder : DispatcherObject
     {
         add
         {
-            _ = GetContainer();
+            VerifyEventAccess();
             _downloadFailed += value;
         }
 
         remove
         {
-            _ = GetContainer();
+            VerifyEventAccess();
             _downloadFailed -= value;
         }
     }
@@ -85,13 +100,13 @@ public abstract partial class BitmapDecoder : DispatcherObject
     {
         add
         {
-            _ = GetContainer();
+            VerifyEventAccess();
             _downloadProgress += value;
         }
 
         remove
         {
-            _ = GetContainer();
+            VerifyEventAccess();
             _downloadProgress -= value;
         }
     }
@@ -116,7 +131,20 @@ public abstract partial class BitmapDecoder : DispatcherObject
     }
 
     /// <summary>Gets the metadata applying to the container.</summary>
-    public virtual BitmapMetadata? Metadata => GetContainer().HasNoContainerMetadata ? null : GetUnavailableValue<BitmapMetadata>(nameof(Metadata));
+    public virtual BitmapMetadata? Metadata
+    {
+        get
+        {
+            VerifyAccess();
+            if (_isLateBound)
+            {
+                // WPF's inherited metadata reader has no initialized container on a late-bound wrapper.
+                ArgumentNullException.ThrowIfNull(_container);
+            }
+
+            return GetContainer().HasNoContainerMetadata ? null : GetUnavailableValue<BitmapMetadata>(nameof(Metadata));
+        }
+    }
 
     /// <summary>Gets the global palette applying to the container.</summary>
     public virtual BitmapPalette? Palette => GetContainer().GetPalette();
@@ -140,7 +168,7 @@ public abstract partial class BitmapDecoder : DispatcherObject
         return CreateSnapshot(bytes, decoder, createOptions, cacheOption, null, bitmapStream.CanWrite);
     }
 
-    /// <summary>Creates a decoder from an absolute file or package URI.</summary>
+    /// <summary>Creates a decoder from an absolute file, package, HTTP or HTTPS URI.</summary>
     /// <param name="bitmapUri">The encoded image URI.</param>
     /// <param name="createOptions">The bitmap creation options.</param>
     /// <param name="cacheOption">The bitmap caching option.</param>
@@ -148,18 +176,19 @@ public abstract partial class BitmapDecoder : DispatcherObject
     public static BitmapDecoder Create(Uri bitmapUri, BitmapCreateOptions createOptions, BitmapCacheOption cacheOption) =>
         Create(bitmapUri, createOptions, cacheOption, null);
 
-    /// <summary>Creates a decoder from an absolute file or package URI.</summary>
+    /// <summary>Creates a decoder from an absolute file, package, HTTP or HTTPS URI.</summary>
     /// <param name="bitmapUri">The encoded image URI.</param>
     /// <param name="createOptions">The bitmap creation options.</param>
     /// <param name="cacheOption">The bitmap caching option.</param>
-    /// <param name="uriCachePolicy">The optional network cache policy; supported URI reads do not use a network cache.</param>
+    /// <param name="uriCachePolicy">The optional network cache directives; RPF does not provide a local HTTP response cache.</param>
     /// <returns>A decoder containing frozen frames.</returns>
     public static BitmapDecoder Create(Uri bitmapUri, BitmapCreateOptions createOptions, BitmapCacheOption cacheOption, RequestCachePolicy? uriCachePolicy)
     {
         ArgumentNullException.ThrowIfNull(bitmapUri);
-        if (!bitmapUri.IsAbsoluteUri || (!bitmapUri.IsFile && !string.Equals(bitmapUri.Scheme, System.IO.Packaging.PackUriHelper.UriSchemePack, StringComparison.OrdinalIgnoreCase)))
+        if (!bitmapUri.IsAbsoluteUri || (!bitmapUri.IsFile && !IsHttpUri(bitmapUri) &&
+            !string.Equals(bitmapUri.Scheme, System.IO.Packaging.PackUriHelper.UriSchemePack, StringComparison.OrdinalIgnoreCase)))
         {
-            throw new NotSupportedException("BitmapDecoder currently supports only absolute file and pack URIs; relative and network URI loading are not implemented.");
+            throw new NotSupportedException("BitmapDecoder supports only absolute file, pack, HTTP and HTTPS URIs.");
         }
 
         if (!MS.Internal.XpsLoadingContext.IsUriAllowedInCurrentContext(bitmapUri))
@@ -168,6 +197,11 @@ public abstract partial class BitmapDecoder : DispatcherObject
         }
 
         var decoder = GetFrameDecoder();
+        if (IsHttpUri(bitmapUri))
+        {
+            return new LateBoundBitmapDecoder(bitmapUri, decoder, createOptions, cacheOption, uriCachePolicy);
+        }
+
         byte[] bytes = BitmapImage.ReadUriBytes(bitmapUri, MS.Internal.XpsLoadingContext.ActivePackageUri, ReadEncodedBytes);
         return CreateSnapshot(bytes, decoder, createOptions, cacheOption, bitmapUri, false);
     }
@@ -185,6 +219,11 @@ public abstract partial class BitmapDecoder : DispatcherObject
     public override string ToString()
     {
         VerifyAccess();
+        if (_sourceUri is not null)
+        {
+            return _sourceUri.ToString();
+        }
+
         return _container is null ? base.ToString()! : _container.SourceUri?.ToString() ?? "Image";
     }
 
@@ -202,6 +241,22 @@ public abstract partial class BitmapDecoder : DispatcherObject
     /// <summary>Seals a built-in decoder after initialization.</summary>
     internal abstract void SealObject();
 
+    /// <summary>Notifies decoder subscribers after frame completion has been published.</summary>
+    internal void RaiseDownloadCompleted() => _downloadCompleted?.Invoke(this, null!);
+
+    /// <summary>Notifies decoder subscribers after frame failure has been published.</summary>
+    /// <param name="args">The failure notification.</param>
+    internal void RaiseDownloadFailed(ExceptionEventArgs args) => _downloadFailed?.Invoke(this, args);
+
+    /// <summary>Notifies decoder subscribers after frame progress has been published.</summary>
+    /// <param name="args">The progress notification.</param>
+    internal void RaiseDownloadProgress(DownloadProgressEventArgs args) => _downloadProgress?.Invoke(this, args);
+
+    /// <summary>Identifies supported network schemes.</summary>
+    /// <param name="uri">The absolute image URI.</param>
+    /// <returns>Whether the URI uses HTTP or HTTPS.</returns>
+    private static bool IsHttpUri(Uri uri) => uri.Scheme is "http" or "https";
+
     /// <summary>Reads a bounded encoded snapshot while leaving the caller's stream open.</summary>
     /// <param name="stream">The encoded source.</param>
     /// <returns>The encoded bytes.</returns>
@@ -215,6 +270,18 @@ public abstract partial class BitmapDecoder : DispatcherObject
         {
             throw new FormatException("The bitmap payload exceeds the portable decoder limit.", exception);
         }
+    }
+
+    /// <summary>Allows subscriptions on initialized snapshot and late-bound decoders.</summary>
+    private void VerifyEventAccess()
+    {
+        VerifyAccess();
+        if (_isLateBound)
+        {
+            return;
+        }
+
+        _ = GetContainer();
     }
 
     /// <summary>Checks dispatcher access and rejects unimplemented custom-decoder base operations.</summary>
