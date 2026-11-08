@@ -50,11 +50,60 @@ public sealed partial class FileDialogNativeTests
     /// <returns>Whether both XTest requests were accepted.</returns>
     private static bool SendReturn(nint window) => SendChooserKey(window, 0xff0d);
 
+    /// <summary>Sends one Return key transition to the isolated chooser.</summary>
+    /// <param name="window">The GTK chooser.</param>
+    /// <param name="pressed">Whether to press or release the key.</param>
+    /// <param name="focusChooser">Whether to focus the chooser before sending the event.</param>
+    /// <returns>Whether the XTest request was accepted.</returns>
+    private static bool SendReturnEdge(nint window, bool pressed, bool focusChooser = true) => SendChooserKey(window, 0xff0d, pressed, focusChooser);
+
+    /// <summary>Enables rapid auto-repeat on the isolated X11 display.</summary>
+    /// <param name="window">The GTK chooser.</param>
+    /// <returns>Whether the X server accepted the repeat rate.</returns>
+    private static bool EnableChooserKeyRepeat(nint window)
+    {
+        const uint coreKeyboard = 0x0100;
+        const uint delayMilliseconds = 200;
+        const uint intervalMilliseconds = 50;
+        var gdkWindow = NativeMethods.EscapeGdkWindow(window);
+        var display = NativeMethods.EscapeXDisplay(NativeMethods.EscapeGdkDisplay(gdkWindow));
+        _ = NativeMethods.EnableKeyRepeat(display);
+        return NativeMethods.SetKeyRepeatRate(display, coreKeyboard, delayMilliseconds, intervalMilliseconds) != 0;
+    }
+
+    /// <summary>Moves X11 input focus to or from the isolated chooser.</summary>
+    /// <param name="window">The GTK chooser.</param>
+    /// <param name="focusChooser">Whether to focus the chooser rather than the root window.</param>
+    private static void SetChooserKeyboardFocus(nint window, bool focusChooser)
+    {
+        var gdkWindow = NativeMethods.EscapeGdkWindow(window);
+        var display = NativeMethods.EscapeXDisplay(NativeMethods.EscapeGdkDisplay(gdkWindow));
+        var target = focusChooser ? NativeMethods.EscapeXid(gdkWindow) : NativeMethods.EscapeRootWindow(display);
+        _ = NativeMethods.EscapeSetFocus(display, target, 1, 0);
+        _ = NativeMethods.EscapeFlush(display);
+    }
+
+    /// <summary>Creates a mapped X11 sibling window to receive focus in an isolated display.</summary>
+    /// <param name="window">The GTK chooser.</param>
+    /// <returns>The display and owned X11 window.</returns>
+    private static (nint Display, nuint Window) CreateChooserFocusTarget(nint window)
+    {
+        const uint size = 20;
+        var gdkWindow = NativeMethods.EscapeGdkWindow(window);
+        var display = NativeMethods.EscapeXDisplay(NativeMethods.EscapeGdkDisplay(gdkWindow));
+        var target = NativeMethods.EscapeCreateWindow(display, NativeMethods.EscapeRootWindow(display), 0, 0, size, size, 0, 0, 0);
+        _ = NativeMethods.EscapeMapWindow(display, target);
+        _ = NativeMethods.EscapeSync(display, 0);
+        return (display, target);
+    }
+
     /// <summary>Targets the isolated chooser and sends a key.</summary>
     /// <param name="window">The GTK chooser.</param>
     /// <param name="symbol">The X11 key symbol.</param>
+    /// <param name="pressed">A single key transition, or null for a complete press.</param>
+    /// <param name="focusChooser">Whether to focus the chooser before sending the event.</param>
     /// <returns>Whether both XTest requests were accepted.</returns>
-    private static bool SendChooserKey(nint window, nuint symbol)
+    private static bool SendChooserKey(nint window, nuint symbol, bool? pressed = null, bool focusChooser = true)
     {
         var gdkWindow = NativeMethods.EscapeGdkWindow(window);
         if (gdkWindow == 0)
@@ -75,9 +124,13 @@ public sealed partial class FileDialogNativeTests
             throw new InvalidOperationException("The isolated GTK chooser does not have an X11 keyboard target.");
         }
 
-        _ = NativeMethods.EscapeSetFocus(display, xid, 1, 0);
-        var down = NativeMethods.EscapeKeyEvent(display, key, 1, 0);
-        var up = NativeMethods.EscapeKeyEvent(display, key, 0, 0);
+        if (focusChooser)
+        {
+            _ = NativeMethods.EscapeSetFocus(display, xid, 1, 0);
+        }
+
+        var down = pressed == false ? 1 : NativeMethods.EscapeKeyEvent(display, key, 1, 0);
+        var up = pressed == true ? 1 : NativeMethods.EscapeKeyEvent(display, key, 0, 0);
         _ = NativeMethods.EscapeFlush(display);
         return down != 0 && up != 0;
     }
@@ -97,6 +150,69 @@ public sealed partial class FileDialogNativeTests
         [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
         [LibraryImport("libgtk-3.so.0", EntryPoint = "gtk_widget_grab_focus")]
         internal static partial void EscapeGrabFocus(nint widget);
+
+        /// <summary>Enables keyboard auto-repeat on an X11 display.</summary>
+        /// <param name="display">The X11 display.</param>
+        /// <returns>The Xlib status.</returns>
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libX11.so.6", EntryPoint = "XAutoRepeatOn")]
+        internal static partial int EnableKeyRepeat(nint display);
+
+        /// <summary>Gets the root window of an isolated X11 display.</summary>
+        /// <param name="display">The X11 display.</param>
+        /// <returns>The X11 root window.</returns>
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libX11.so.6", EntryPoint = "XDefaultRootWindow")]
+        internal static partial nuint EscapeRootWindow(nint display);
+
+        /// <summary>Creates a simple X11 window.</summary>
+        /// <param name="display">The X11 display.</param>
+        /// <param name="parent">The parent window.</param>
+        /// <param name="x">The horizontal position.</param>
+        /// <param name="y">The vertical position.</param>
+        /// <param name="width">The width.</param>
+        /// <param name="height">The height.</param>
+        /// <param name="borderWidth">The border width.</param>
+        /// <param name="border">The border pixel.</param>
+        /// <param name="background">The background pixel.</param>
+        /// <returns>The owned window identifier.</returns>
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libX11.so.6", EntryPoint = "XCreateSimpleWindow")]
+        internal static partial nuint EscapeCreateWindow(nint display, nuint parent, int x, int y, uint width, uint height, uint borderWidth, nuint border, nuint background);
+
+        /// <summary>Maps an X11 window.</summary>
+        /// <param name="display">The X11 display.</param>
+        /// <param name="window">The window.</param>
+        /// <returns>The Xlib status.</returns>
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libX11.so.6", EntryPoint = "XMapWindow")]
+        internal static partial int EscapeMapWindow(nint display, nuint window);
+
+        /// <summary>Destroys an owned X11 test window.</summary>
+        /// <param name="display">The X11 display.</param>
+        /// <param name="window">The window.</param>
+        /// <returns>The Xlib status.</returns>
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libX11.so.6", EntryPoint = "XDestroyWindow")]
+        internal static partial int EscapeDestroyWindow(nint display, nuint window);
+
+        /// <summary>Waits for queued X11 requests.</summary>
+        /// <param name="display">The X11 display.</param>
+        /// <param name="discard">Whether to discard pending events.</param>
+        /// <returns>The Xlib status.</returns>
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libX11.so.6", EntryPoint = "XSync")]
+        internal static partial int EscapeSync(nint display, int discard);
+
+        /// <summary>Sets the repeat delay and interval for the isolated X11 keyboard.</summary>
+        /// <param name="display">The X11 display.</param>
+        /// <param name="device">The XKB keyboard identifier.</param>
+        /// <param name="delay">The delay in milliseconds.</param>
+        /// <param name="interval">The repeat interval in milliseconds.</param>
+        /// <returns>Nonzero if accepted.</returns>
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libX11.so.6", EntryPoint = "XkbSetAutoRepeatRate")]
+        internal static partial int SetKeyRepeatRate(nint display, uint device, uint delay, uint interval);
 
         /// <summary>Gets the GDK window's borrowed display.</summary>
         /// <param name="window">The GDK window.</param>

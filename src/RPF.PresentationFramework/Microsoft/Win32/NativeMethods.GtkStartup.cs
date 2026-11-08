@@ -23,6 +23,44 @@ internal static partial class NativeMethods
     [LibraryImport("libgdk-3.so.0", EntryPoint = "gdk_event_get_keyval")]
     internal static partial int GetStartupKeyValue(nint keyEvent, out uint keyval);
 
+    /// <summary>Gets the timestamp of a GDK event.</summary>
+    /// <param name="keyEvent">The borrowed event.</param>
+    /// <returns>The event timestamp, or zero when unavailable.</returns>
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    [LibraryImport("libgdk-3.so.0", EntryPoint = "gdk_event_get_time")]
+    internal static partial uint GetStartupEventTime(nint keyEvent);
+
+    /// <summary>Reads the hardware key code from a GDK event.</summary>
+    /// <param name="keyEvent">The borrowed event.</param>
+    /// <param name="keycode">The hardware key code.</param>
+    /// <returns>Nonzero when the code is available.</returns>
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    [LibraryImport("libgdk-3.so.0", EntryPoint = "gdk_event_get_keycode")]
+    internal static partial int GetStartupKeyCode(nint keyEvent, out ushort keycode);
+
+    /// <summary>Gets the Xlib display behind a GDK X11 display.</summary>
+    /// <param name="display">The borrowed GDK display.</param>
+    /// <returns>The borrowed Xlib display.</returns>
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    [LibraryImport("libgdk-3.so.0", EntryPoint = "gdk_x11_display_get_xdisplay")]
+    internal static partial nint GetStartupXDisplay(nint display);
+
+    /// <summary>Reads the 256-key state bitmap from an X11 display.</summary>
+    /// <param name="display">The borrowed Xlib display.</param>
+    /// <param name="keys">A 32-byte destination.</param>
+    /// <returns>The Xlib status.</returns>
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    [LibraryImport("libX11.so.6", EntryPoint = "XQueryKeymap")]
+    internal static unsafe partial int QueryStartupXKeys(nint display, byte* keys);
+
+    /// <summary>Counts X events already read from the server.</summary>
+    /// <param name="display">The borrowed Xlib display.</param>
+    /// <param name="mode">The Xlib queue mode.</param>
+    /// <returns>The number of queued events.</returns>
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    [LibraryImport("libX11.so.6", EntryPoint = "XEventsQueued")]
+    internal static partial int CountStartupXEvents(nint display, int mode);
+
     /// <summary>Gets the GTK container type.</summary>
     /// <returns>The container type identifier.</returns>
     [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]

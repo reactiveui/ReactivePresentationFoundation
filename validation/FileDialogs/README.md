@@ -43,6 +43,8 @@ Set `RPF_FILE_ROOT_PARITY_TESTS=1` to run the isolated GTK open/save root-tree, 
 
 Set `RPF_FILE_ROOT_PENDING_TESTS=1` to exercise open/save cancellation during a held root probe and normal acceptance after the probe completes, using actual GTK widgets. On X11 it also injects Return and Escape, including Return on a focused Cancel button.
 
+Set `RPF_FILE_ROOT_HELD_KEY_TESTS=1` on X11 to exercise Return held across root-probe completion, including auto-repeat and focus changes. The isolated display must provide the XTest and XKB extensions.
+
 `GenuineCaller` compiles only against official Microsoft.WindowsDesktop.App.Ref 10.0.13 assemblies in `artifacts/verification-packages`. Its resolved-reference receipt is written under `obj/Release/net10.0`. It calls the canonical APIs and executes unchanged against RPF; it has no source-framework project reference.
 
 `SdkSwitch.csproj.before` records the Microsoft.NET.Sdk project. `SdkSwitch.csproj` changes the SDK and adds the RPF backend setting; application C# and XAML remain identical. `PackageTests` references this SDK consumer and the genuine caller, without a source-framework reference. Its native cases exercise both consumer open and save operations, including cancellation.
