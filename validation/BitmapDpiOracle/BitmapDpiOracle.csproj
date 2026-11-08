@@ -8,6 +8,7 @@
     <IsPackable>false</IsPackable>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="../../tests/RPF.Wpf.Skia.Tests/PngDpiFixture.cs" Link="PngDpiFixture.cs" />
     <PackageReference Include="TUnit" />
     <Using Include="TUnit.Core" />
     <Using Include="TUnit.Assertions" />

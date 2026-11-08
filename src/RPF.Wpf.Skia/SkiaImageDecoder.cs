@@ -1,8 +1,6 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
-using System.Buffers.Binary;
-
 namespace RPF.Wpf.Skia;
 
 /// <summary>Decodes PNG, JPEG, BMP, and GIF snapshots. Animated images display their first frame.</summary>
@@ -67,7 +65,7 @@ public sealed class SkiaImageDecoder : IImageDecoder, IPngImageEncoder, IUnmanag
         ValidateCodec(codec);
 
         using var bitmap = SKBitmap.Decode(codec) ?? throw new FormatException(PixelDecodeError);
-        var (dpiX, dpiY) = ReadResolution(encodedBytes, codec.EncodedFormat);
+        var (dpiX, dpiY) = BitmapResolutionReader.Read(encodedBytes, codec.EncodedFormat);
         return new(encodedBytes, bitmap.Width, bitmap.Height, dpiX, dpiY);
     }
 
@@ -112,30 +110,6 @@ public sealed class SkiaImageDecoder : IImageDecoder, IPngImageEncoder, IUnmanag
         }
 
         throw new FormatException("The bitmap payload exceeds the limit or is empty.");
-    }
-
-    /// <summary>Reads BMP pixels-per-meter metadata using the WPF decoder's single-precision conversion.</summary>
-    /// <param name="bytes">The validated encoded image.</param>
-    /// <param name="format">The decoded container format.</param>
-    /// <returns>The horizontal and vertical DPI.</returns>
-    private static (double X, double Y) ReadResolution(ReadOnlySpan<byte> bytes, SKEncodedImageFormat format)
-    {
-        const double DefaultDpi = 96;
-        const int HeaderSizeOffset = 14;
-        const int MinimumInfoHeaderSize = 40;
-        const int HorizontalOffset = 38;
-        const int VerticalOffset = 42;
-        const int RequiredBytes = VerticalOffset + sizeof(int);
-        const float InchesPerMeter = 0.0254F;
-        if (format != SKEncodedImageFormat.Bmp || bytes.Length < RequiredBytes ||
-            BinaryPrimitives.ReadUInt32LittleEndian(bytes[HeaderSizeOffset..]) < MinimumInfoHeaderSize)
-        {
-            return (DefaultDpi, DefaultDpi);
-        }
-
-        int x = BinaryPrimitives.ReadInt32LittleEndian(bytes[HorizontalOffset..]);
-        int y = BinaryPrimitives.ReadInt32LittleEndian(bytes[VerticalOffset..]);
-        return x > 0 && y > 0 ? (x * InchesPerMeter, y * InchesPerMeter) : (DefaultDpi, DefaultDpi);
     }
 
     /// <summary>Rejects unsupported formats and dimensions before decoding pixels.</summary>

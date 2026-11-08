@@ -627,7 +627,7 @@ Tested `FrameworkElement` size changes publish the retained clip before deferred
 
 The managed RGB matrix profile path accepts ICC v2 and v4 parametric curves, including a genuine v4 sRGB profile checked against Windows color management. The fallback standard profile now contains the required copyright tag and v2 sampled tone curves; Windows color management accepts it. Bitmap profile-to-profile conversion and LUT profiles remain incomplete.
 
-The Skia bitmap decoder preserves BMP pixels-per-meter resolution using the single-precision values and invalid-density fallback observed in WPF 10.0.13. Resolution metadata in other image formats and bitmap conversion remain incomplete.
+The Skia bitmap decoder preserves tested BMP and PNG pixels-per-meter resolution and GIF pixel-aspect resolution as observed in WPF 10.0.13, including zero PNG density and BMP invalid-density fallback. JPEG resolution metadata and bitmap conversion remain incomplete.
 - `System.Windows.ColorConvertedBitmapExtension` (class) - 3 members
 - `System.Windows.MessageBox` (class) - 12 members
 - `System.Windows.TemplateBindingExpression` (class) - 1 members
