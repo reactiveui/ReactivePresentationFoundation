@@ -48,6 +48,31 @@ public sealed class XpsLoadingContextTests
         }
     }
 
+    /// <summary>Rejects external bitmap URIs before reading or contacting them.</summary>
+    /// <param name="uri">The external bitmap location.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments("file:///rpf-nonexistent-image.png")]
+    [Arguments("rpf-nonexistent-image.png")]
+    [Arguments("http://127.0.0.1:1/image.png")]
+    [Arguments("https://127.0.0.1:1/image.png")]
+    public async Task BitmapImageRejectsExternalUriDuringXpsLoad(string uri)
+    {
+        var previous = XpsLoadingContext.ActivePackageUri;
+        try
+        {
+            XpsLoadingContext.ActivePackageUri = new(FirstPackage);
+            var image = new BitmapImage();
+            image.BeginInit();
+            image.UriSource = new(uri, UriKind.RelativeOrAbsolute);
+            await Assert.That(image.EndInit).Throws<FileFormatException>();
+        }
+        finally
+        {
+            XpsLoadingContext.ActivePackageUri = previous;
+        }
+    }
+
     /// <summary>Rejects an HTTP color profile outside the active XPS origin.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]

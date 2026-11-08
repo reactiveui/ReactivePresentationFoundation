@@ -9,11 +9,12 @@ namespace System.Windows.Media.Imaging;
 /// <summary>Loads bitmap URI sources.</summary>
 public sealed partial class BitmapImage
 {
-    /// <summary>Reads a local file or a registered package part.</summary>
+    /// <summary>Reads a local file, application resource or registered package part.</summary>
     /// <param name="uri">The source URI.</param>
     /// <returns>Owned image bytes.</returns>
     private static byte[] ReadUriBytes(Uri uri)
     {
+        EnsureUriAllowed(uri);
         if (!uri.IsAbsoluteUri || uri.IsFile)
         {
             return File.ReadAllBytes(uri.IsAbsoluteUri ? uri.LocalPath : uri.OriginalString);
@@ -21,12 +22,7 @@ public sealed partial class BitmapImage
 
         if (!string.Equals(uri.Scheme, PackUriHelper.UriSchemePack, StringComparison.OrdinalIgnoreCase))
         {
-            throw new NotSupportedException("Only local file, relative and registered package bitmap URIs are supported.");
-        }
-
-        if (!XpsLoadingContext.IsUriAllowedInCurrentContext(uri))
-        {
-            throw new FileFormatException("The bitmap URI references a resource outside the originating XPS package.");
+            throw new NotSupportedException("Only local file, relative and pack bitmap URIs are supported.");
         }
 
         var package = PackageStore.GetPackage(PackUriHelper.GetPackageUri(uri));
@@ -52,5 +48,18 @@ public sealed partial class BitmapImage
             stream.CopyTo(buffer);
             return buffer.ToArray();
         }
+    }
+
+    /// <summary>Checks the actual read location against the active XPS package.</summary>
+    /// <param name="uri">The requested bitmap URI.</param>
+    private static void EnsureUriAllowed(Uri uri)
+    {
+        var readLocation = !uri.IsAbsoluteUri && XpsLoadingContext.IsActive ? new Uri(Path.GetFullPath(uri.OriginalString)) : uri;
+        if (XpsLoadingContext.IsUriAllowedInCurrentContext(readLocation))
+        {
+            return;
+        }
+
+        throw new FileFormatException("The bitmap URI references a resource outside the originating XPS package.");
     }
 }
