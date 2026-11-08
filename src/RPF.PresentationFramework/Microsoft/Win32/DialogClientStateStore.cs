@@ -6,14 +6,27 @@ using System.Runtime.InteropServices;
 using System.Security;
 using System.Security.Cryptography;
 using System.Text;
+using Microsoft.Win32.SafeHandles;
 
 namespace Microsoft.Win32;
 
 /// <summary>Persists a directory for each explicit dialog client and application.</summary>
-internal sealed class DialogClientStateStore
+internal sealed partial class DialogClientStateStore
 {
     /// <summary>Maximum encoded directory length.</summary>
     private const int MaximumBytes = 16_384;
+
+    /// <summary>Linux read-only open flags: nonblocking, no controlling terminal, close on exec.</summary>
+    private const int LinuxReadFlags = 0x800 | 0x100 | 0x80000;
+
+    /// <summary>Darwin read-only open flags: nonblocking, no controlling terminal, close on exec.</summary>
+    private const int DarwinReadFlags = 0x4 | 0x20000 | 0x1000000;
+
+    /// <summary>Linux fcntl command to duplicate a descriptor with close-on-exec.</summary>
+    private const int LinuxDuplicateCloseOnExec = 1030;
+
+    /// <summary>Darwin fcntl command to duplicate a descriptor with close-on-exec.</summary>
+    private const int DarwinDuplicateCloseOnExec = 67;
 
     /// <summary>Permissions for created directories.</summary>
     private const UnixFileMode PrivateDirectory = UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute;
@@ -220,6 +233,42 @@ internal sealed class DialogClientStateStore
     /// <returns>Whether the exception can be handled as a cache miss.</returns>
     private static bool IsStorageException(Exception ex) => ex is IOException or UnauthorizedAccessException or SecurityException or ArgumentException or NotSupportedException;
 
+    /// <summary>Opens history without waiting for a FIFO writer on supported Unix platforms.</summary>
+    /// <param name="path">The history pathname.</param>
+    /// <returns>The open stream, or null when the native open fails.</returns>
+    private static FileStream? OpenHistory(string path)
+    {
+        if (!OperatingSystem.IsLinux() && !OperatingSystem.IsMacOS())
+        {
+            return new(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+        }
+
+        var darwin = OperatingSystem.IsMacOS();
+        var descriptor = NativeMethods.Open(path, darwin ? DarwinReadFlags : LinuxReadFlags);
+        if (descriptor == 0)
+        {
+            // SafeFileHandle treats zero as invalid even though it is a valid Unix descriptor.
+            descriptor = NativeMethods.Duplicate(0, darwin ? DarwinDuplicateCloseOnExec : LinuxDuplicateCloseOnExec, 1);
+            _ = NativeMethods.Close(0);
+        }
+
+        if (descriptor < 0)
+        {
+            return null;
+        }
+
+        var handle = new SafeFileHandle((nint)descriptor, ownsHandle: true);
+        try
+        {
+            return new(handle, FileAccess.Read);
+        }
+        catch
+        {
+            handle.Dispose();
+            throw;
+        }
+    }
+
     /// <summary>Reads bounded state while stopping between potentially blocking stream operations.</summary>
     /// <param name="stream">The already opened state stream.</param>
     /// <param name="isCancelled">Checks whether the requesting dialog has closed.</param>
@@ -354,8 +403,8 @@ internal sealed class DialogClientStateStore
                 return null;
             }
 
-            using var stream = _openRead?.Invoke(path) ?? new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
-            return ReadStream(stream, isCancelled);
+            using var stream = _openRead is null ? OpenHistory(path) : _openRead(path);
+            return stream is null ? null : ReadStream(stream, isCancelled);
         }
         catch (Exception ex) when (IsStorageException(ex))
         {
@@ -439,6 +488,34 @@ internal sealed class DialogClientStateStore
 
         var identity = Convert.ToHexString(SHA256.HashData(StrictUtf8.GetBytes(_applicationIdentity)));
         return Path.Combine(_storageRoot, "RPF", "dialog-state", identity, $"{client:N}.txt");
+    }
+
+    /// <summary>Unix history file operations.</summary>
+    private static partial class NativeMethods
+    {
+        /// <summary>Opens a read-only file descriptor.</summary>
+        /// <param name="path">The file pathname.</param>
+        /// <param name="flags">Platform-specific open flags.</param>
+        /// <returns>The file descriptor, or -1 on failure.</returns>
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libc", EntryPoint = "open", StringMarshalling = StringMarshalling.Utf8, SetLastError = true)]
+        internal static partial int Open(string path, int flags);
+
+        /// <summary>Duplicates a descriptor with close-on-exec.</summary>
+        /// <param name="descriptor">The descriptor to duplicate.</param>
+        /// <param name="command">The platform's duplication command.</param>
+        /// <param name="minimum">The smallest permitted result descriptor.</param>
+        /// <returns>The new descriptor, or -1 on failure.</returns>
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libc", EntryPoint = "fcntl", SetLastError = true)]
+        internal static partial int Duplicate(int descriptor, int command, int minimum);
+
+        /// <summary>Closes a descriptor.</summary>
+        /// <param name="descriptor">The descriptor to close.</param>
+        /// <returns>Zero on success.</returns>
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libc", EntryPoint = "close", SetLastError = true)]
+        internal static partial int Close(int descriptor);
     }
 
     /// <summary>Shares invalidation and write serialization state for one client.</summary>
