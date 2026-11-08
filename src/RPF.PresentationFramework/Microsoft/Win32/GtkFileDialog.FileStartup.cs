@@ -13,6 +13,9 @@ internal sealed partial class GtkFileDialog
     /// <summary>The pending file startup operation.</summary>
     private GtkFileInitialSelectionProbe? _fileInitialSelectionProbe;
 
+    /// <summary>The captured process-directory failure for relative file shortcuts.</summary>
+    private ExceptionDispatchInfo? _fileCustomPlaceDirectoryError;
+
     /// <summary>The resolved initial directory.</summary>
     private string _fileInitialDirectory = string.Empty;
 
@@ -34,6 +37,9 @@ internal sealed partial class GtkFileDialog
     /// <summary>Whether the chooser accepts a new file name.</summary>
     private bool _fileInitialSaving;
 
+    /// <summary>Whether a file shortcut lookup presented the chooser before preparation completed.</summary>
+    private bool _fileCustomPlacesWaited;
+
     /// <summary>Captures startup hints before a dispatcher frame can reenter application code.</summary>
     /// <param name="dialog">The managed file dialog.</param>
     /// <param name="saving">Whether the chooser accepts a new file name.</param>
@@ -42,6 +48,8 @@ internal sealed partial class GtkFileDialog
     private void BeginFileSelection(FileDialog dialog, bool saving, Func<string, string?>? resolveDirectory, Func<Guid, string?>? readRemembered)
     {
         var (currentDirectory, currentDirectoryError) = CaptureCurrentDirectory();
+        _folderCustomPlaceDirectory = currentDirectoryError is null ? currentDirectory : null;
+        _fileCustomPlaceDirectoryError = currentDirectoryError;
         Func<Guid, Func<bool>, string?> history = readRemembered is null
             ? static (client, cancelled) => ClientDirectories.Read(client, cancelled)
             : (client, _) => readRemembered(client);
@@ -121,6 +129,28 @@ internal sealed partial class GtkFileDialog
         }
 
         return !FileStartupClosed();
+    }
+
+    /// <summary>Restores configured file hints after a visible shortcut wait.</summary>
+    /// <returns>Whether the chooser remains usable.</returns>
+    private bool RestoreFileHintsAfterPlaces()
+    {
+        if (_model is not FileDialog || !_fileCustomPlacesWaited)
+        {
+            return !FileStartupClosed();
+        }
+
+        _fileCustomPlacesWaited = false;
+        if (_fileInitialDirectory.Length != 0)
+        {
+            _ = NativeMethods.CurrentFolder(_dialog, _fileInitialDirectory);
+            if (FileStartupClosed())
+            {
+                return false;
+            }
+        }
+
+        return ApplyInitialFileName();
     }
 
     /// <summary>Waits for the shared probe while keeping the visible chooser cancellable.</summary>

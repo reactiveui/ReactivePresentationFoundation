@@ -171,6 +171,16 @@ public sealed partial class FileDialogNativeTests
     /// <returns>The asynchronous assertions.</returns>
     private static Task ExecuteRootProbeOrFolderScenarios()
     {
+        if (Environment.GetEnvironmentVariable("RPF_FILE_PLACES_INITIAL_NAME_TESTS") == "1")
+        {
+            return VerifyFilePlacesInitialName();
+        }
+
+        if (Environment.GetEnvironmentVariable("RPF_FILE_PLACES_PENDING_TESTS") == "1")
+        {
+            return VerifyFilePlacesPending();
+        }
+
         if (Environment.GetEnvironmentVariable("RPF_FILE_INITIAL_PENDING_TESTS") == "1")
         {
             return VerifyFileInitialPending();
@@ -191,11 +201,15 @@ public sealed partial class FileDialogNativeTests
             return VerifyFileRootParity();
         }
 
-        if (Environment.GetEnvironmentVariable("RPF_FILE_HINT_TRAVERSAL_TESTS") == "1")
-        {
-            return VerifyFileHintTraversal();
-        }
+        return Environment.GetEnvironmentVariable("RPF_FILE_HINT_TRAVERSAL_TESTS") == "1"
+            ? VerifyFileHintTraversal()
+            : ExecuteFolderStartupScenarios();
+    }
 
+    /// <summary>Runs folder startup scenarios after the focused file tests.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    private static Task ExecuteFolderStartupScenarios()
+    {
         if (Environment.GetEnvironmentVariable("RPF_GTK_PLACE_SHUTDOWN_TESTS") == "1")
         {
             return VerifyPlaceShutdown();

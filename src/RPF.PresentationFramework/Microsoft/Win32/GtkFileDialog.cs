@@ -903,22 +903,13 @@ internal sealed partial class GtkFileDialog : IDisposable
             ConfigureFolderName(folderDialog, initialDirectoryResolver, readRememberedDirectory);
         }
 
-        if (_model is FileDialog fileDialog)
-        {
-            ConfigureFilters(fileDialog);
-        }
-
-        if (_model is FileDialog file)
-        {
-            BeginFileSelection(file, saving, initialDirectoryResolver, readRememberedDirectory);
-        }
-
-        if (_model is OpenFolderDialog)
+        if (_model is not FileDialog fileDialog)
         {
             return;
         }
 
-        ConfigurePlaces();
+        ConfigureFilters(fileDialog);
+        BeginFileSelection(fileDialog, saving, initialDirectoryResolver, readRememberedDirectory);
     }
 
     /// <summary>Builds the folder-name entry and optional navigation tree.</summary>
@@ -1024,36 +1015,23 @@ internal sealed partial class GtkFileDialog : IDisposable
         return true;
     }
 
-    /// <summary>Adds available custom shortcuts without creating missing directories.</summary>
-    private void ConfigurePlaces()
-    {
-        if (_model.CustomPlaces is not { } places)
-        {
-            return;
-        }
-
-        foreach (var place in places)
-        {
-            var path = UnixFileSystemPath.ResolveDirectoryHint(GtkKnownFolders.Resolve(place));
-            if (path is not null)
-            {
-                _ = NativeMethods.AddShortcut(_dialog, path, 0);
-            }
-        }
-    }
-
     /// <summary>Prepares the folder and shortcuts before presentation.</summary>
     /// <returns>Whether presentation may proceed.</returns>
     private bool PrepareFolderChooser() =>
         FolderStartupAvailable() && ApplyInitialFolder() &&
         FolderStartupAvailable() && ApplyInitialFileSelection() &&
+        PrepareRemainingStartup();
+
+    /// <summary>Completes root, folder-name and shortcut startup.</summary>
+    /// <returns>Whether presentation may proceed.</returns>
+    private bool PrepareRemainingStartup() =>
         FolderStartupAvailable() && ApplyFolderRoot() &&
         FolderStartupAvailable() && ApplyFolderInitialName() &&
         FolderStartupAvailable() && ApplyFolderCustomPlaces();
 
     /// <summary>Stops folder startup when its dispatcher is shutting down.</summary>
     /// <returns>Whether folder preparation can continue.</returns>
-    private bool FolderStartupAvailable() => _model is not OpenFolderDialog || !FolderPlacesClosed();
+    private bool FolderStartupAvailable() => !FolderPlacesClosed();
 
     /// <summary>Validates and applies the name after the root and before custom places.</summary>
     /// <returns>Whether startup can proceed.</returns>
@@ -1150,7 +1128,7 @@ internal sealed partial class GtkFileDialog : IDisposable
     /// <returns>Whether every shortcut is installed and the chooser remains available.</returns>
     private bool ApplyFolderCustomPlaces()
     {
-        if (_model is not OpenFolderDialog || _folderCustomPlacesApplied)
+        if (_folderCustomPlacesApplied)
         {
             return !FolderCustomPlacesUnavailable();
         }
@@ -1170,7 +1148,7 @@ internal sealed partial class GtkFileDialog : IDisposable
         _folderCustomPlacesApplying = true;
         try
         {
-            return PrepareFolderPlaces();
+            return PrepareFolderPlaces() && RestoreFileHintsAfterPlaces();
         }
         finally
         {
@@ -1223,13 +1201,15 @@ internal sealed partial class GtkFileDialog : IDisposable
             _folderCustomPlaceExists,
             useCapturedDirectory: true,
             capturedDirectory: _folderCustomPlaceDirectory,
-            canContinue: () => !FolderPlacesClosed());
+            canContinue: () => !FolderPlacesClosed(),
+            fileDialog: _model is FileDialog ? new(_fileCustomPlaceDirectoryError) : null);
         _folderCustomPlacesProbe = probe;
         try
         {
             string[] paths = [];
             if (!probe.TryTake(out paths))
             {
+                _fileCustomPlacesWaited = _model is FileDialog;
                 EnsureFolderPreparationVisible();
                 if (!GtkDialogLoop.WaitUntil(() => probe.TryTake(out paths), _ownerLifetime))
                 {
