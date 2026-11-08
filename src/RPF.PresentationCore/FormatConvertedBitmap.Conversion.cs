@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Buffers.Binary;
+
 namespace System.Windows.Media.Imaging;
 
 #nullable disable annotations
@@ -86,26 +88,89 @@ public sealed partial class FormatConvertedBitmap
             return source.Format;
         }
 
-        if (!available.HasBgra32Pixels && IsRgba8Png(source.GetEncodedBytes()))
+        if (!available.HasBgra32Pixels && TryGetPngFormat(source.GetEncodedBytes(), out PixelFormat format))
         {
-            return PixelFormats.Bgra32;
+            return format;
         }
 
         throw new NotSupportedException("Automatic palette generation requires a supported source format.");
     }
 
-    /// <summary>Identifies eight-bit RGBA PNG data, which WPF decodes as BGRA32.</summary>
+    /// <summary>Identifies PNG source formats whose decoding behavior is known.</summary>
     /// <param name="data">The encoded bitmap.</param>
-    /// <returns>Whether the PNG header identifies an eight-bit RGBA image.</returns>
-    private static bool IsRgba8Png(ReadOnlySpan<byte> data)
+    /// <param name="format">The corresponding WPF source format.</param>
+    /// <returns>Whether the PNG source format is supported.</returns>
+    private static bool TryGetPngFormat(ReadOnlySpan<byte> data, out PixelFormat format)
     {
         const int HeaderLength = 26;
         const int BitDepthOffset = 24;
         const int ColorTypeOffset = 25;
-        const byte BitDepth = 8;
+        const byte EightBits = 8;
+        const byte SixteenBits = 16;
         const byte Rgba = 6;
+        const byte Rgb = 2;
+        const byte Gray = 0;
         ReadOnlySpan<byte> signature = [137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 13, 73, 72, 68, 82];
-        return data.Length >= HeaderLength && data.StartsWith(signature) && data[BitDepthOffset] == BitDepth && data[ColorTypeOffset] == Rgba;
+        format = default;
+        if (data.Length < HeaderLength || !data.StartsWith(signature) || data[BitDepthOffset] is not (EightBits or SixteenBits))
+        {
+            return false;
+        }
+
+        byte colorType = data[ColorTypeOffset];
+        if (colorType == Rgba && data[BitDepthOffset] == EightBits)
+        {
+            format = PixelFormats.Bgra32;
+            return true;
+        }
+
+        return (colorType == Rgb || (colorType == Gray && data[BitDepthOffset] == EightBits)) &&
+            TryGetPngTransparency(data, colorType == Gray, data[BitDepthOffset] == EightBits, out format);
+    }
+
+    /// <summary>Finds transparency metadata before PNG image data.</summary>
+    /// <param name="data">The encoded PNG data.</param>
+    /// <param name="gray">Whether the source is grayscale.</param>
+    /// <param name="allowTransparency">Whether transparent pixels are supported for this bit depth.</param>
+    /// <param name="format">The corresponding WPF source format.</param>
+    /// <returns>Whether the source format can be represented.</returns>
+    private static bool TryGetPngTransparency(ReadOnlySpan<byte> data, bool gray, bool allowTransparency, out PixelFormat format)
+    {
+        const int FirstChunk = 8;
+        const int ChunkOverhead = 12;
+        const int TypeOffset = 4;
+        const int RgbTransparencySize = 6;
+        format = default;
+        for (int offset = FirstChunk; offset <= data.Length - ChunkOverhead;)
+        {
+            uint length = BinaryPrimitives.ReadUInt32BigEndian(data.Slice(offset, sizeof(uint)));
+            if (length > (uint)(data.Length - offset - ChunkOverhead))
+            {
+                return false;
+            }
+
+            ReadOnlySpan<byte> type = data.Slice(offset + TypeOffset, sizeof(uint));
+            if (type.SequenceEqual("tRNS"u8))
+            {
+                if (gray || !allowTransparency || length != RgbTransparencySize)
+                {
+                    return false;
+                }
+
+                format = PixelFormats.Bgra32;
+                return true;
+            }
+
+            if (type.SequenceEqual("IDAT"u8))
+            {
+                format = gray ? PixelFormats.Gray8 : PixelFormats.Bgr32;
+                return true;
+            }
+
+            offset += (int)length + ChunkOverhead;
+        }
+
+        return false;
     }
 
     /// <summary>Checks which destination formats can be represented by this converter.</summary>
