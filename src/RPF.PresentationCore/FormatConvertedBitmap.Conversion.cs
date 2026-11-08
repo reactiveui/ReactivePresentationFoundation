@@ -41,7 +41,7 @@ public sealed partial class FormatConvertedBitmap
             throw new ArgumentException("The alpha threshold must be between 0 and 100.");
         }
 
-        if (!IsSupportedFormat(format))
+        if (!IsSupportedFormat(format) && !IsSameGrayFormat(source, format))
         {
             throw new NotSupportedException("Pixel format not supported.");
         }
@@ -49,15 +49,23 @@ public sealed partial class FormatConvertedBitmap
         int width = source.PixelWidth;
         int height = source.PixelHeight;
         byte[] pixels = GetDestinationPixels(source, format, width, height);
-        int bytesPerPixel = BytesPerPixel(format);
-        return BitmapSource.Create(width, height, source.DpiX, source.DpiY, format, palette, pixels, checked(width * bytesPerPixel));
+        int stride = RowBytes(width, format);
+        return BitmapSource.Create(width, height, source.DpiX, source.DpiY, format, palette, pixels, stride);
     }
 
     /// <summary>Checks which destination formats can be represented by this converter.</summary>
     /// <param name="format">The requested format.</param>
     /// <returns>Whether conversion is supported.</returns>
     private static bool IsSupportedFormat(PixelFormat format) => format == PixelFormats.Bgra32 || format == PixelFormats.Pbgra32 ||
-        format == PixelFormats.Bgr32 || format == PixelFormats.Bgr24 || format == PixelFormats.Rgb24;
+        format == PixelFormats.Bgr32 || format == PixelFormats.Bgr24 || format == PixelFormats.Rgb24 || format == PixelFormats.Gray8;
+
+    /// <summary>Checks whether an existing native grayscale snapshot can be copied unchanged.</summary>
+    /// <param name="source">The source bitmap.</param>
+    /// <param name="format">The destination format.</param>
+    /// <returns>Whether the source already has the requested grayscale format.</returns>
+    private static bool IsSameGrayFormat(BitmapSource source, PixelFormat format) =>
+        (format == PixelFormats.Gray8 || RawBitmapConversion.IsPackedGray(format)) &&
+        ((RPF.Presentation.IBgraBitmapPixels)source).HasBgra32Pixels && source.Format == format;
 
     /// <summary>Converts source pixels into the requested storage layout.</summary>
     /// <param name="source">The source bitmap.</param>
@@ -70,13 +78,18 @@ public sealed partial class FormatConvertedBitmap
         var available = (RPF.Presentation.IBgraBitmapPixels)source;
         if (available.HasBgra32Pixels && source.Format == format)
         {
-            int stride = checked(width * BytesPerPixel(format));
+            int stride = RowBytes(width, format);
             var native = new byte[checked(stride * height)];
             source.CopyPixels(native, stride, 0);
             return native;
         }
 
         byte[] pixels = ColorConvertedBitmap.GetStraightPixels(source, width, height);
+        if (format == PixelFormats.Gray8)
+        {
+            return GrayBitmapConversion.ToGray8(pixels);
+        }
+
         if (format == PixelFormats.Pbgra32)
         {
             ColorConvertedBitmap.Premultiply(pixels);
@@ -85,14 +98,14 @@ public sealed partial class FormatConvertedBitmap
         return format == PixelFormats.Bgr24 || format == PixelFormats.Rgb24 ? PackThreeChannels(pixels, format == PixelFormats.Rgb24) : pixels;
     }
 
-    /// <summary>Gets the number of bytes per supported destination pixel.</summary>
-    /// <param name="format">The supported destination format.</param>
-    /// <returns>The pixel size in bytes.</returns>
-    private static int BytesPerPixel(PixelFormat format)
+    /// <summary>Gets the number of bytes required for a destination row.</summary>
+    /// <param name="width">The width in pixels.</param>
+    /// <param name="format">The destination format.</param>
+    /// <returns>The minimum stride.</returns>
+    private static int RowBytes(int width, PixelFormat format)
     {
-        const int ThreeChannels = 3;
-        const int FourChannels = 4;
-        return format == PixelFormats.Bgr24 || format == PixelFormats.Rgb24 ? ThreeChannels : FourChannels;
+        const int BitsPerByte = 8;
+        return checked((int)((((long)width * format.BitsPerPixel) + BitsPerByte - 1) / BitsPerByte));
     }
 
     /// <summary>Packs straight BGRA channels into an opaque three-channel format.</summary>
