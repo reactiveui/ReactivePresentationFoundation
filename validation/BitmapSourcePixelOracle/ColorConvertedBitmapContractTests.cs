@@ -18,6 +18,9 @@ public sealed class ColorConvertedBitmapContractTests
     /// <summary>The Adobe-compatible destination profile fixture.</summary>
     private const string Adobe = "AdobeCompat-v2.icc";
 
+    /// <summary>A CMYK LUT profile with a four-channel source transform.</summary>
+    private const string Cmyk = "CGATS001Compat-synthetic-bidirectional.icc";
+
     /// <summary>The opt-in switch for host-specific WIC references.</summary>
     private const string GridReferenceFlag = "RPF_WPF_ICC_GRID_REFERENCE";
 
@@ -315,6 +318,109 @@ public sealed class ColorConvertedBitmapContractTests
         await Assert.That(bitmap.CloneCurrentValue().Source).IsNotNull();
         bitmap.ClearValue(ColorConvertedBitmap.SourceProperty);
         await Assert.That(() => bitmap.Clone()).Throws<InvalidOperationException>();
+    }
+
+#if WPF_ORACLE
+    /// <summary>Checks that WPF accepts the CMYK fixture when the pixel formats match.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task CmykFixtureSupportsMatchedPixelFormats()
+    {
+        const int Dpi = 96;
+        const int Stride = 4;
+        var cmyk = Profile(Cmyk);
+        var rgb = Profile(Srgb);
+        var cmykSource = BitmapSource.Create(1, 1, Dpi, Dpi, PixelFormats.Cmyk32, null, new byte[Stride], Stride);
+        var rgbSource = BitmapSource.Create(1, 1, Dpi, Dpi, PixelFormats.Bgra32, null, new byte[Stride], Stride);
+        var convertedRgb = new ColorConvertedBitmap(cmykSource, cmyk, rgb, PixelFormats.Bgra32);
+        var convertedCmyk = new ColorConvertedBitmap(rgbSource, rgb, cmyk, PixelFormats.Cmyk32);
+        convertedRgb.CopyPixels(new byte[Stride], Stride, 0);
+        convertedCmyk.CopyPixels(new byte[Stride], Stride, 0);
+        await Assert.That(convertedRgb.Format == PixelFormats.Bgra32).IsTrue();
+        await Assert.That(convertedCmyk.Format == PixelFormats.Cmyk32).IsTrue();
+    }
+#endif
+
+    /// <summary>Rejects a CMYK profile for three-channel pixels on either side.</summary>
+    /// <param name="cmykSource">Whether the CMYK profile is the source profile.</param>
+    /// <param name="cmykDestination">Whether the CMYK profile is the destination profile.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(true, false)]
+    [Arguments(false, true)]
+    [Arguments(true, true)]
+    public async Task RgbPixelsRejectCmykProfile(bool cmykSource, bool cmykDestination)
+    {
+        const int Dpi = 96;
+        const int Stride = 4;
+        byte[] pixels = [10, 20, 30, 255];
+        var source = BitmapSource.Create(1, 1, Dpi, Dpi, PixelFormats.Bgra32, null, pixels, Stride);
+        var rgb = Profile(Srgb);
+        var cmyk = Profile(Cmyk);
+        await Assert.That(() => new ColorConvertedBitmap(source, cmykSource ? cmyk : rgb, cmykDestination ? cmyk : rgb, PixelFormats.Bgra32)).Throws<FileFormatException>();
+    }
+
+    /// <summary>Checks mismatches across the supported source layouts.</summary>
+    /// <param name="name">The source pixel format.</param>
+    /// <param name="cmykSource">Whether CMYK is the source profile.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments("Gray8", true)]
+    [Arguments("Bgra32", true)]
+    [Arguments("Pbgra32", true)]
+    [Arguments("Bgr32", true)]
+    [Arguments("Bgr24", true)]
+    [Arguments("Rgb24", true)]
+    [Arguments("Gray8", false)]
+    [Arguments("Bgra32", false)]
+    [Arguments("Pbgra32", false)]
+    [Arguments("Bgr32", false)]
+    [Arguments("Bgr24", false)]
+    [Arguments("Rgb24", false)]
+    public async Task CmykProfileRejectsNonCmykPixels(string name, bool cmykSource)
+    {
+        const int Dpi = 96;
+        const int BitsPerByte = 8;
+        PixelFormat format = name switch
+        {
+            "Gray8" => PixelFormats.Gray8,
+            "Pbgra32" => PixelFormats.Pbgra32,
+            "Bgr32" => PixelFormats.Bgr32,
+            "Bgr24" => PixelFormats.Bgr24,
+            "Rgb24" => PixelFormats.Rgb24,
+            _ => PixelFormats.Bgra32,
+        };
+        int stride = format.BitsPerPixel / BitsPerByte;
+        var source = BitmapSource.Create(1, 1, Dpi, Dpi, format, null, new byte[stride], stride);
+        var rgb = Profile(Srgb);
+        var cmyk = Profile(Cmyk);
+        await Assert.That(() => new ColorConvertedBitmap(source, cmykSource ? cmyk : rgb, cmykSource ? rgb : cmyk, PixelFormats.Bgra32)).Throws<FileFormatException>();
+    }
+
+    /// <summary>Preserves WPF's unsupported-format error before a CMYK mismatch.</summary>
+    /// <param name="name">The packed grayscale pixel format.</param>
+    /// <param name="cmykSource">Whether the CMYK profile is the source profile.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments("BlackWhite", true)]
+    [Arguments("Gray2", true)]
+    [Arguments("Gray4", true)]
+    [Arguments("BlackWhite", false)]
+    [Arguments("Gray2", false)]
+    [Arguments("Gray4", false)]
+    public async Task PackedGrayIsUnsupportedWithCmykProfile(string name, bool cmykSource)
+    {
+        const int Dpi = 96;
+        PixelFormat format = name switch
+        {
+            "BlackWhite" => PixelFormats.BlackWhite,
+            "Gray2" => PixelFormats.Gray2,
+            _ => PixelFormats.Gray4,
+        };
+        var source = BitmapSource.Create(1, 1, Dpi, Dpi, format, null, new byte[1], 1);
+        var rgb = Profile(Srgb);
+        var cmyk = Profile(Cmyk);
+        await Assert.That(() => new ColorConvertedBitmap(source, cmykSource ? cmyk : rgb, cmykSource ? rgb : cmyk, PixelFormats.Bgra32)).Throws<NotSupportedException>();
     }
 
     /// <summary>Rejects RGB profiles for single-channel source pixels.</summary>

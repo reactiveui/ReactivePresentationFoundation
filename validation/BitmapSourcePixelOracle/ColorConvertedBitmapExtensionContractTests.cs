@@ -101,6 +101,50 @@ public sealed class ColorConvertedBitmapExtensionContractTests
         }
     }
 
+    /// <summary>Falls back to the format-converted image for a CMYK/RGB mismatch.</summary>
+    /// <param name="cmykSource">Whether the CMYK profile is the source profile.</param>
+    /// <param name="cmykDestination">Whether the CMYK profile is the destination profile.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(true, false)]
+    [Arguments(false, true)]
+    [Arguments(true, true)]
+    public async Task MismatchedCmykProfileFallsBack(bool cmykSource, bool cmykDestination)
+    {
+        const int Stride = 8;
+        string imagePath = Path.Combine(Path.GetTempPath(), $"rpf-color-extension-{Guid.NewGuid():N}.bmp");
+        await File.WriteAllBytesAsync(imagePath, Convert.FromBase64String(Bmp));
+        try
+        {
+#if !WPF_ORACLE
+            ImageServices.Decoder = new SkiaImageDecoder();
+#endif
+            string rgb = new Uri(Path.Combine(AppContext.BaseDirectory, "sRGB-v2-nano.icc")).AbsoluteUri;
+            string cmyk = new Uri(Path.Combine(AppContext.BaseDirectory, "CGATS001Compat-synthetic-bidirectional.icc")).AbsoluteUri;
+            string markup = $"{new Uri(imagePath).AbsoluteUri} {(cmykSource ? cmyk : rgb)} {(cmykDestination ? cmyk : rgb)}";
+            var extension = new ColorConvertedBitmapExtension(markup);
+            var service = new UriServices(new Uri(Path.GetTempPath()), true);
+            object result = extension.ProvideValue(service);
+            await Assert.That(result is FormatConvertedBitmap).IsTrue();
+            var bitmap = (FormatConvertedBitmap)result;
+            byte[] actual = new byte[Stride];
+            bitmap.CopyPixels(actual, Stride, 0);
+            byte[] expected = [0, 0, 255, 255, 0, 0, 255, 255];
+            await Assert.That(actual.SequenceEqual(expected)).IsTrue();
+        }
+        finally
+        {
+            try
+            {
+                File.Delete(imagePath);
+            }
+            catch (IOException)
+            {
+                // WPF's no-cache decoder may retain the temporary image until finalization.
+            }
+        }
+    }
+
     /// <summary>Checks the converted red channel against the WPF reference.</summary>
     /// <param name="bitmap">The converted bitmap.</param>
     /// <returns>The asynchronous assertions.</returns>

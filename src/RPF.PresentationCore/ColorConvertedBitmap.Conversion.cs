@@ -76,6 +76,7 @@ public sealed partial class ColorConvertedBitmap
         byte[] sourceProfile = sourceContext.GetProfileBytes();
         byte[] destinationProfile = destinationContext.GetProfileBytes();
         ValidateGraySourceProfile(source.Format, sourceProfile);
+        ValidateCmykLutProfiles(source.Format, sourceProfile, destinationProfile);
         byte[] pixels = GetStraightPixels(source, width, height);
         byte[] converted = IccBitmapColorTransform.Convert(sourceProfile, destinationProfile, pixels, width, height);
         if (format == PixelFormats.Pbgra32)

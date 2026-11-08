@@ -1,12 +1,18 @@
 # ICC matrix/TRC validation
 
-The unchanged ICC files in `Genuine` are from Clinton Ingram's
+The following unchanged ICC files in `Genuine` are from Clinton Ingram's
 [Compact ICC Profiles](https://github.com/saucecontrol/Compact-ICC-Profiles),
 released under CC0-1.0. Their SHA-256 hashes are:
 
 - `sRGB-v2-nano.icc`: `72c1355ac9fa7c7e626e1faa30bd4ef89e57a3d039df249f9ca3f0aed98b3c58`
 - `AdobeCompat-v2.icc`: `60fb2adecacf82132db0b1c09b303316f3bbd9e2823e7ba096d01627d12d57c9`
 - `sRGB-v4.icc`: `c56e1685d888f5edb92fe07f2750f387f8fe8e91b32ff8fb0b56bfbbb9458353`
+- `CGATS001Compat-v2-micro.icc`: `73e1ba37d2bad5bab2a964f40a9eed96209666efc067c3322626214bbef234a0`
+
+`CGATS001Compat-synthetic-bidirectional.icc` derives from the CC0 CMYK profile
+above. It appends an artificial B2A0 lut16 transform for testing both conversion
+directions; it is not a color-accurate printing profile. Its SHA-256 hash is
+`d6bbeeecb82de5bdd1e5a298fb8b43fdee56fe563293440fcf678193252e8a67`.
 
 The TUnit reference project targets Windows Desktop runtime 10.0.13 with roll
 forward disabled. Its cases load these files using actual WPF and check
