@@ -44,7 +44,7 @@ internal sealed class PortableTextFormatter(TextFormattingMode formattingMode) :
         var run = FetchTerminal(textSource, firstCharIndex, textRunCache);
         run.Properties?.PixelsPerDip = textSource.PixelsPerDip;
         var (height, baseline) = GetTerminalMetrics(family, properties.FontRenderingEmSize, textSource.PixelsPerDip, baselineRatio, spacingRatio);
-        return new TerminalTextLine(firstCharIndex, run, textSource.PixelsPerDip, height, baseline);
+        return new TerminalTextLine(firstCharIndex, run, textSource.PixelsPerDip, height, baseline, GetTerminalParagraphWidth(paragraphWidth, textSource.PixelsPerDip));
     }
 
     /// <inheritdoc/>
@@ -159,6 +159,19 @@ internal sealed class PortableTextFormatter(TextFormattingMode formattingMode) :
         ArgumentOutOfRangeException.ThrowIfGreaterThan(paragraphProperties.LineHeight, MaximumWidth, "paragraphProperties.LineHeight");
         ArgumentOutOfRangeException.ThrowIfNegative(paragraphProperties.DefaultIncrementalTab, "paragraphProperties.DefaultIncrementalTab");
         ArgumentOutOfRangeException.ThrowIfGreaterThan(paragraphProperties.DefaultIncrementalTab, MaximumWidth, "paragraphProperties.DefaultIncrementalTab");
+    }
+
+    /// <summary>Quantizes paragraph width for the retained anti-inversion transform.</summary>
+    /// <param name="paragraphWidth">The requested paragraph width.</param>
+    /// <param name="pixelsPerDip">The display scale.</param>
+    /// <returns>The quantized width.</returns>
+    private double GetTerminalParagraphWidth(double paragraphWidth, double pixelsPerDip)
+    {
+        var idealWidth = paragraphWidth > 0 ? Math.Max(1, Math.Floor(paragraphWidth * IdealUnitsPerDip)) : 0;
+        var width = idealWidth * (1.0 / IdealUnitsPerDip);
+        return formattingMode == TextFormattingMode.Display && idealWidth > 0
+            ? Math.Max(1.0 / IdealUnitsPerDip, Math.Round(width * pixelsPerDip) / pixelsPerDip)
+            : width;
     }
 
     /// <summary>Quantizes family metrics before applying the requested display mode.</summary>

@@ -62,7 +62,6 @@ public sealed partial class TextFormatterTests
         var drawing = new DrawingGroup();
         using (var context = drawing.Open())
         {
-            await Assert.That(() => line.Draw(context, default, InvertAxes.Horizontal)).Throws<NotSupportedException>();
             line.Draw(context, default, InvertAxes.None);
         }
 
@@ -70,6 +69,10 @@ public sealed partial class TextFormatterTests
         var child = await Assert.That(drawing.Children[0]).IsTypeOf<DrawingGroup>();
         await Assert.That(child!.Children.Count).IsEqualTo(0);
         await Assert.That(child.Bounds.IsEmpty).IsTrue();
+        await Assert.That(child.GuidelineSet!.IsFrozen).IsTrue();
+        await Assert.That(child.GuidelineSet.GuidelinesY.Count).IsEqualTo(TerminalGuidelineCoordinateCount);
+        await Assert.That(child.GuidelineSet.GuidelinesY[0]).IsEqualTo(line.Baseline);
+        await Assert.That(child.GuidelineSet.GuidelinesY[1]).IsEqualTo(0.0);
     }
 
     /// <summary>Checks invisible terminator caret navigation and retained use after disposal.</summary>

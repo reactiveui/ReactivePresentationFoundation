@@ -22,6 +22,9 @@ public sealed class GuidelineSet : Animatable
         typeof(GuidelineSet),
         PropertyMetadata.CreateFreezableDefault(DefaultStorage.Guidelines));
 
+    /// <summary>Identifies the internal dynamic-pair marker.</summary>
+    internal static readonly DependencyProperty IsDynamicProperty = DependencyProperty.Register(nameof(IsDynamic), typeof(bool), typeof(GuidelineSet), new(false));
+
     /// <summary>Initializes a new instance of the <see cref="GuidelineSet"/> class.</summary>
     public GuidelineSet()
     {
@@ -45,6 +48,13 @@ public sealed class GuidelineSet : Animatable
         GuidelinesY = new(guidelinesY);
     }
 
+    /// <summary>Initializes a new instance of the <see cref="GuidelineSet"/> class with dynamic guideline pairs.</summary>
+    /// <param name="guidelinesX">The X coordinate pairs.</param>
+    /// <param name="guidelinesY">The Y coordinate pairs.</param>
+    /// <param name="isDynamic">Whether coordinates represent dynamic pairs.</param>
+    internal GuidelineSet(double[]? guidelinesX, double[]? guidelinesY, bool isDynamic)
+        : this(guidelinesX, guidelinesY) => IsDynamic = isDynamic;
+
     /// <summary>Gets or sets the X guideline coordinates.</summary>
     [SuppressMessage("Design", "SST2305", Justification = "WPF requires a replaceable GuidelinesX collection.")]
     public DoubleCollection GuidelinesX
@@ -60,6 +70,9 @@ public sealed class GuidelineSet : Animatable
         get => (DoubleCollection)GetValue(GuidelinesYProperty)!;
         set => SetValue(GuidelinesYProperty, value);
     }
+
+    /// <summary>Gets whether coordinates represent dynamic guideline pairs.</summary>
+    internal bool IsDynamic { get => (bool)GetValue(IsDynamicProperty)!; private set => SetValue(IsDynamicProperty, value); }
 
     /// <summary>Creates a mutable deep copy of base values.</summary>
     /// <returns>The independent copy.</returns>
