@@ -95,12 +95,9 @@ public sealed class Viewport3DVisual : Visual
         set
         {
             VerifyAccess();
-            if (!double.IsFinite(value) || value < 0 || value > 1)
-            {
-                throw new ArgumentOutOfRangeException(nameof(value));
-            }
 
-            if (_opacity.CompareTo(value) == 0)
+            // WPF compares using IEEE equality, so each NaN assignment updates the stored value.
+            if (!double.IsNaN(value) && _opacity.CompareTo(value) == 0)
             {
                 return;
             }
@@ -192,12 +189,12 @@ public sealed class Viewport3DVisual : Visual
         ArgumentNullException.ThrowIfNull(context);
         VerifyAccess();
         var rectangle = Viewport;
-        if (!HasDrawableArea(rectangle) || Camera is null || _opacity == 0)
+        if (!HasDrawableArea(rectangle) || Camera is null || double.IsNaN(_opacity) || _opacity <= 0)
         {
             return;
         }
 
-        context.DrawViewport(this, rectangle, _opacity);
+        context.DrawViewport(this, rectangle, Math.Min(_opacity, 1));
     }
 
     /// <summary>Checks whether the viewport can be used to render or pick scene geometry.</summary>
