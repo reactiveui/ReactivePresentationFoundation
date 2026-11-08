@@ -185,9 +185,7 @@ public sealed class VisualTreeHelperNaNOffsetBoundsTests
     [Arguments(double.NegativeInfinity, false, 1)]
     [Arguments(double.PositiveInfinity, false, 1)]
     [Arguments(double.PositiveInfinity, true, 1)]
-#if NATIVE_WPF
     [Arguments(double.NegativeInfinity, true, 0)]
-#endif
     public async Task InfiniteChildOffsetFilters(double offset, bool geometry, int expectedFilters)
     {
         var root = CreateDrawing();
@@ -216,10 +214,8 @@ public sealed class VisualTreeHelperNaNOffsetBoundsTests
     [Arguments(false, false, true, true, 1)]
     [Arguments(true, false, false, true, 1)]
     [Arguments(true, false, true, true, 1)]
-#if NATIVE_WPF
     [Arguments(false, true, true, false, 0)]
     [Arguments(true, true, true, false, 0)]
-#endif
     public async Task FiniteChildPlacementOverflowFiltersRootHit(bool vertical, bool negative, bool geometry, bool farEdge, int expected)
     {
         var root = CreateDrawing();

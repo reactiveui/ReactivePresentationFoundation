@@ -8,7 +8,7 @@ namespace System.Windows.Media;
 /// <summary>Traverses the actual two-dimensional and three-dimensional visual tree.</summary>
 public static class VisualTreeHelper
 {
-    /// <summary>WPF's normalized bounds for a child with an indeterminate outer position.</summary>
+    /// <summary>WPF's normalized bounds for an indeterminate rectangle.</summary>
     private static readonly Rect IndeterminateHitTestBounds = new(
         double.NegativeInfinity,
         double.NegativeInfinity,
@@ -515,11 +515,7 @@ public static class VisualTreeHelper
                 return true;
             }
 
-            if (!TryUnionChildBounds(ref parent.Bounds, bounds, visual, clipBounds))
-            {
-                return false;
-            }
-
+            UnionChildBounds(ref parent.Bounds, bounds, visual, clipBounds);
             (visual, children, index, bounds, clipBounds) = parent;
         }
     }
@@ -554,17 +550,11 @@ public static class VisualTreeHelper
     /// <param name="child">The child-local subtree bounds.</param>
     /// <param name="visual">The child visual whose placement is applied.</param>
     /// <param name="clipBounds">The finite clip bounds, if present.</param>
-    /// <returns>Whether clipping and placement produced supported bounds.</returns>
-    private static bool TryUnionChildBounds(ref Rect parent, Rect child, Visual visual, Rect? clipBounds)
+    private static void UnionChildBounds(ref Rect parent, Rect child, Visual visual, Rect? clipBounds)
     {
         if (clipBounds is { } clip)
         {
-            // WPF's normalized NaN bounds have NaN far edges, so Rect.Intersect also makes those empty.
             child.Intersect(clip);
-            if (!child.IsEmpty && !HasFiniteBounds(child))
-            {
-                return false;
-            }
         }
 
         if (visual.LocalTransform is MatrixTransform matrixTransform)
@@ -572,7 +562,13 @@ public static class VisualTreeHelper
             child = matrixTransform.Matrix.TransformVisualBounds(child);
         }
 
-        return TryUnionTranslatedBounds(ref parent, child, visual.VisualOffset);
+        if (!child.IsEmpty)
+        {
+            child.Offset(visual.VisualOffset);
+        }
+
+        // WPF normalizes the child's outer bounds here and retains the parent's raw inner union.
+        parent.Union(NormalizeIndeterminateHitTestBounds(child));
     }
 
     /// <summary>Advances past any empty slots to the next declared child.</summary>
@@ -594,36 +590,8 @@ public static class VisualTreeHelper
         return null;
     }
 
-    /// <summary>Translates a completed child subtree before merging it into its parent.</summary>
-    /// <param name="parent">The parent bounds to update.</param>
-    /// <param name="child">The child-local bounds.</param>
-    /// <param name="offset">The child offset from its parent.</param>
-    /// <returns>Whether the offset and result are supported.</returns>
-    private static bool TryUnionTranslatedBounds(ref Rect parent, Rect child, Vector offset)
-    {
-        if (child.IsEmpty)
-        {
-            return true;
-        }
-
-        if (double.IsInfinity(offset.X) || double.IsInfinity(offset.Y))
-        {
-            return false;
-        }
-
-        child.Offset(offset);
-        child = NormalizeIndeterminateHitTestBounds(child);
-        if (child != IndeterminateHitTestBounds && !HasFiniteBounds(child))
-        {
-            return false;
-        }
-
-        parent.Union(child);
-        return parent == IndeterminateHitTestBounds || HasFiniteBounds(parent);
-    }
-
     /// <summary>Normalizes NaN bounds so they contain finite points but reject geometry intersections.</summary>
-    /// <param name="bounds">The candidate child bounds in parent coordinates.</param>
+    /// <param name="bounds">The candidate bounds.</param>
     /// <returns>The normalized sentinel or the original bounds.</returns>
     private static Rect NormalizeIndeterminateHitTestBounds(Rect bounds) =>
         double.IsNaN(bounds.X) || double.IsNaN(bounds.Y) || double.IsNaN(bounds.Width) || double.IsNaN(bounds.Height)
@@ -662,12 +630,9 @@ public static class VisualTreeHelper
             }
 
             bounds.Union(rectangle.Rect);
-            if (!HasFiniteBounds(bounds))
-            {
-                return false;
-            }
         }
 
+        bounds = NormalizeIndeterminateHitTestBounds(bounds);
         children = ((ContainerVisual)visual).Children;
         return true;
     }

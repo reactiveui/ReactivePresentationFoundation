@@ -62,13 +62,17 @@ public sealed class VisualTreeHelperFrozenTransformEdgeTests
         await Assert.That(Query(root, geometry, new(1, 1))).IsEqualTo(expected);
     }
 
-    /// <summary>Transform arithmetic can overflow from finite source values.</summary>
+    /// <summary>Transform overflow preserves rejection on the finite axis.</summary>
     /// <param name="geometry">Whether the query uses geometry.</param>
+    /// <param name="y">The query's vertical position.</param>
+    /// <param name="expectedFilters">The expected number of root filter callbacks.</param>
     /// <returns>A task representing the assertions.</returns>
     [Test]
-    [Arguments(false)]
-    [Arguments(true)]
-    public async Task FiniteTransformOverflowPreservesRootHit(bool geometry)
+    [Arguments(false, 1, 1)]
+    [Arguments(true, 1, 1)]
+    [Arguments(false, 10, 0)]
+    [Arguments(true, 10, 0)]
+    public async Task FiniteTransformOverflowRetainsVerticalBounds(bool geometry, int y, int expectedFilters)
     {
         const int Extent = 4;
         const int Origin = 2;
@@ -80,7 +84,7 @@ public sealed class VisualTreeHelperFrozenTransformEdgeTests
         child.Transform = transform;
         _ = root.Children.Add(child);
 
-        await Assert.That(Query(root, geometry, new(1, 1))).IsEqualTo(1);
+        await Assert.That(Query(root, geometry, new(1, y))).IsEqualTo(expectedFilters);
     }
 
     /// <summary>Creates a retained rectangle visual.</summary>

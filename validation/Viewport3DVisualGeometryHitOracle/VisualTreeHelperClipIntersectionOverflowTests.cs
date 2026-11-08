@@ -68,18 +68,23 @@ public sealed class VisualTreeHelperClipIntersectionOverflowTests
 
     /// <summary>Records traversal where finite rectangles produce an infinite intersection width.</summary>
     /// <param name="geometry">Whether to query using a geometry.</param>
+    /// <param name="extremeQuery">Whether to query near the largest finite horizontal coordinate.</param>
+    /// <param name="expectedFilters">The expected number of filter callbacks.</param>
     /// <returns>A task representing the assertions.</returns>
     [Test]
-    [Arguments(false)]
+    [Arguments(false, true, 1)]
+    [Arguments(false, false, 0)]
+    [Arguments(true, false, 0)]
 #if NATIVE_WPF
     // WPF prunes this extreme geometry query; RPF currently reaches the root filter.
-    [Arguments(true)]
+    [Arguments(true, true, 0)]
 #endif
-    public async Task FiniteChildAndClipCanProduceUnboundedIntersection(bool geometry)
+    public async Task FiniteChildAndClipCanProduceUnboundedIntersection(bool geometry, bool extremeQuery, int expectedFilters)
     {
         const double Multiplier = -3;
         const int Exponent = 970;
-        const double QueryY = 0.25;
+        const double InsideY = 0.25;
+        const int OutsideY = 2;
         const double QueryHeight = 0.5;
         var rectangle = new Rect(Multiplier * Math.ScaleB(1D, Exponent), 0, double.MaxValue, 1);
         var intersection = rectangle;
@@ -97,9 +102,11 @@ public sealed class VisualTreeHelperClipIntersectionOverflowTests
         _ = root.Children.Add(child);
         var filters = new List<DependencyObject>();
         var hits = new List<HitTestResult>();
+        var queryX = extremeQuery ? double.MaxValue : 1;
+        var queryY = extremeQuery ? InsideY : OutsideY;
         HitTestParameters parameters = geometry
-            ? new GeometryHitTestParameters(new RectangleGeometry(new Rect(double.MaxValue, QueryY, 1, QueryHeight)))
-            : new PointHitTestParameters(new Point(double.MaxValue, QueryY));
+            ? new GeometryHitTestParameters(new RectangleGeometry(new Rect(queryX, queryY, 1, QueryHeight)))
+            : new PointHitTestParameters(new Point(queryX, queryY));
         VisualTreeHelper.HitTest(
             root,
             visual =>
@@ -117,9 +124,9 @@ public sealed class VisualTreeHelperClipIntersectionOverflowTests
         await Assert.That(double.IsFinite(rectangle.Right)).IsTrue();
         await Assert.That(rectangle.Right < double.MaxValue).IsTrue();
         await Assert.That(double.IsPositiveInfinity(intersection.Width)).IsTrue();
-        await Assert.That(filters.Count).IsEqualTo(geometry ? 0 : 1);
+        await Assert.That(filters.Count).IsEqualTo(expectedFilters);
         await Assert.That(hits.Count).IsEqualTo(0);
-        if (geometry)
+        if (expectedFilters == 0)
         {
             return;
         }

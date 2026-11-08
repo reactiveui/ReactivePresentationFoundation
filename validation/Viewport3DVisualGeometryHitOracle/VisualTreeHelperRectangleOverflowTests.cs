@@ -43,13 +43,17 @@ public sealed class VisualTreeHelperRectangleOverflowTests
         await Assert.That(hits[0].VisualHit).IsSameReferenceAs(populated);
     }
 
-    /// <summary>The span of finite rectangles can overflow and still reach the root filter.</summary>
+    /// <summary>An overflowing span preserves rejection on the finite axis.</summary>
     /// <param name="geometry">Whether to test a geometry instead of a point.</param>
+    /// <param name="y">The query's vertical position.</param>
+    /// <param name="expectedFilters">The expected number of filter callbacks.</param>
     /// <returns>A task representing the assertions.</returns>
     [Test]
-    [Arguments(false)]
-    [Arguments(true)]
-    public async Task FiniteRectangleUnionOverflowStillReachesRootFilter(bool geometry)
+    [Arguments(false, 1, 1)]
+    [Arguments(true, 1, 1)]
+    [Arguments(false, 20, 0)]
+    [Arguments(true, 20, 0)]
+    public async Task FiniteRectangleUnionOverflowRetainsVerticalBounds(bool geometry, int y, int expectedFilters)
     {
         const double Outer = 1e308;
         const double Width = 1e307;
@@ -71,12 +75,12 @@ public sealed class VisualTreeHelperRectangleOverflowTests
                 return HitTestFilterBehavior.Stop;
             },
             static _ => HitTestResultBehavior.Continue,
-            Parameters(geometry, 0));
+            Parameters(geometry, 0, y));
 
         await Assert.That(double.IsFinite(Outer)).IsTrue();
         await Assert.That(double.IsFinite(Width)).IsTrue();
         await Assert.That(double.IsPositiveInfinity(bounds.Width)).IsTrue();
-        await Assert.That(filters).IsEqualTo(1);
+        await Assert.That(filters).IsEqualTo(expectedFilters);
     }
 
     /// <summary>Records filter and result callbacks and stops after the first hit.</summary>
@@ -107,8 +111,9 @@ public sealed class VisualTreeHelperRectangleOverflowTests
     /// <summary>Creates equivalent point or rectangle query parameters.</summary>
     /// <param name="geometry">Whether to use geometry.</param>
     /// <param name="x">The query's horizontal position.</param>
+    /// <param name="y">The query's vertical position.</param>
     /// <returns>The query parameters.</returns>
-    private static HitTestParameters Parameters(bool geometry, int x) => geometry
-        ? new GeometryHitTestParameters(new RectangleGeometry(new Rect(x, 1, 1, 1)))
-        : new PointHitTestParameters(new Point(x, 1));
+    private static HitTestParameters Parameters(bool geometry, int x, int y = 1) => geometry
+        ? new GeometryHitTestParameters(new RectangleGeometry(new Rect(x, y, 1, 1)))
+        : new PointHitTestParameters(new Point(x, y));
 }
