@@ -23,6 +23,7 @@ internal static class BitmapResolutionReader
         SKEncodedImageFormat.Bmp => ReadBmp(bytes),
         SKEncodedImageFormat.Gif => ReadGif(bytes),
         SKEncodedImageFormat.Png => ReadPng(bytes),
+        SKEncodedImageFormat.Jpeg => JpegResolutionReader.Read(bytes),
         _ => (DefaultDpi, DefaultDpi),
     };
 
