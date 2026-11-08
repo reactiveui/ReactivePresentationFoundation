@@ -24,9 +24,18 @@ public class GeometryHitTestParameters : HitTestParameters
         ArgumentNullException.ThrowIfNull(geometry);
         _hitGeometryInternal = PathGeometry.CreateFromGeometry(geometry);
         Transform transform = _hitGeometryInternal.Transform;
-        _hitGeometryInternal.Transform = new MatrixTransform(transform?.Value ?? Matrix.Identity);
+        var matrix = transform?.Value ?? Matrix.Identity;
+        _hitGeometryInternal.Transform = new MatrixTransform(matrix);
+
+        // The rectangle conversion emits either no figure or a single polyline for unrounded rectangles.
+        RectangleQueryBounds = geometry is RectangleGeometry && matrix.IsIdentity && _hitGeometryInternal.Figures is [] or [{ Segments: [PolyLineSegment] }]
+            ? _hitGeometryInternal.Bounds
+            : null;
     }
 
     /// <summary>Gets a cached frozen copy of the geometry region.</summary>
     public Geometry HitGeometry => _hitGeometryCache ??= (Geometry)_hitGeometryInternal.GetAsFrozen();
+
+    /// <summary>Gets the constructor-time path bounds for a supported rectangle query.</summary>
+    internal Rect? RectangleQueryBounds { get; }
 }

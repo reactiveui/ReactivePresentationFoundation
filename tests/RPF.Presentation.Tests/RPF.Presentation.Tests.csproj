@@ -45,6 +45,7 @@
     <Compile Include="../../validation/Viewport3DVisualGeometryHitOracle/VisualTreeHelperFrozenTransformEdgeTests.cs" Link="VisualTreeHelperFrozenTransformEdgeTests.cs" />
     <Compile Include="../../validation/Viewport3DVisualGeometryHitOracle/VisualTreeHelperNegativeVerticalScaleTests.cs" Link="VisualTreeHelperNegativeVerticalScaleTests.cs" />
     <Compile Include="../../validation/Viewport3DVisualGeometryHitOracle/VisualTreeHelperDescendantPointBoundsTests.cs" Link="VisualTreeHelperDescendantPointBoundsTests.cs" />
+    <Compile Include="../../validation/Viewport3DVisualGeometryHitOracle/VisualTreeHelperNonfiniteGeometryQueryTests.cs" Link="VisualTreeHelperNonfiniteGeometryQueryTests.cs" />
     <Compile Include="../../validation/Viewport3DVisualGeometryHitOracle/VisualTreeHelperClipIntersectionOverflowTests.cs" Link="VisualTreeHelperClipIntersectionOverflowTests.cs" />
     <Compile Include="../../validation/VisualTreeHelperOffsetOracle/EmptyVisualPrecomputeAccessProbeTests.cs" Link="EmptyVisualPrecomputeAccessProbeTests.cs" />
     <Compile Include="../../validation/VisualTreeHelperOffsetOracle/EmptyVisualPrecomputeOrderProbeTests.cs" Link="EmptyVisualPrecomputeOrderProbeTests.cs" />

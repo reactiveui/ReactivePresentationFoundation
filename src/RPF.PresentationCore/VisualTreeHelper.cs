@@ -206,23 +206,7 @@ public static class VisualTreeHelper
         VerifyEmptyPrecomputeInactive();
         if (hitTestParameters is GeometryHitTestParameters geometry)
         {
-            var isEmpty = TryPrecomputeEmptyHitTestSubtree(reference, out var useDrawingBounds);
-            if (_isPointBoundsTraversalActive)
-            {
-                _ = PrecomputeRectanglePointBounds(reference);
-            }
-
-            if (isEmpty)
-            {
-                return;
-            }
-
-            var query = geometry.HitGeometry;
-            if (!TryGetRectangleHitTestBounds(reference, out var bounds) || !AreDisjoint(bounds, query.Bounds))
-            {
-                _ = HitTestGeometry(reference, query, FilterPrecomputedDrawingSubtrees(reference, filterCallback, useDrawingBounds), resultCallback);
-            }
-
+            HitTestGeometryRoot(reference, geometry, filterCallback, resultCallback);
             return;
         }
 
@@ -925,6 +909,40 @@ public static class VisualTreeHelper
             UIElement => !new Rect(0, 0, visual.Bounds.Width, visual.Bounds.Height).Contains(point) || callback(new PointHitTestResult(visual, point)) != HitTestResultBehavior.Stop,
             _ => visual.HitTestContent(new PointHitTestParameters(point)) is not { } hit || callback(hit) != HitTestResultBehavior.Stop,
         };
+    }
+
+    /// <summary>Precomputes retained bounds and traverses a geometry query.</summary>
+    /// <param name="reference">The visual in whose local coordinates the query starts.</param>
+    /// <param name="geometry">The geometry query in root coordinates.</param>
+    /// <param name="filterCallback">The optional traversal filter.</param>
+    /// <param name="resultCallback">The result consumer.</param>
+    private static void HitTestGeometryRoot(Visual reference, GeometryHitTestParameters geometry, HitTestFilterCallback? filterCallback, HitTestResultCallback resultCallback)
+    {
+        var isEmpty = TryPrecomputeEmptyHitTestSubtree(reference, out var useDrawingBounds);
+        if (_isPointBoundsTraversalActive)
+        {
+            _ = PrecomputeRectanglePointBounds(reference);
+        }
+
+        if (isEmpty)
+        {
+            return;
+        }
+
+        var rectangleQueryBounds = geometry.RectangleQueryBounds;
+        if (rectangleQueryBounds is { } queryBounds &&
+            TryGetRectangleHitTestBounds(reference, out var rectangleBounds) && !rectangleBounds.IntersectsWith(queryBounds))
+        {
+            return;
+        }
+
+        var query = geometry.HitGeometry;
+        if (!rectangleQueryBounds.HasValue && TryGetRectangleHitTestBounds(reference, out var bounds) && AreDisjoint(bounds, query.Bounds))
+        {
+            return;
+        }
+
+        _ = HitTestGeometry(reference, query, FilterPrecomputedDrawingSubtrees(reference, filterCallback, useDrawingBounds), resultCallback);
     }
 
     /// <summary>Traverses a geometry query in each visual's local coordinate system.</summary>

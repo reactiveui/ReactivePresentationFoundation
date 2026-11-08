@@ -2,9 +2,9 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+#if NATIVE_WPF
 namespace RPF.Presentation.Tests;
 
-#if NATIVE_WPF
 /// <summary>Characterizes callback traversal through nonfinite descendant bounds.</summary>
 [TUnit.Core.Executors.STAThreadExecutor]
 public sealed class VisualTreeHelperNonfiniteCallbackOracleTests
