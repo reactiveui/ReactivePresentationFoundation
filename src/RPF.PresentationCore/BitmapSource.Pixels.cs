@@ -313,7 +313,7 @@ public partial class BitmapSource
     {
         const int BitsPerByte = 8;
         const int ThreeBytes = 3;
-        if (IsIndexed(format) || RawBitmapConversion.IsPackedGray(format))
+        if (IsIndexed(format) || RawBitmapConversion.IsPackedGray(format) || RawBitmapConversion.IsWideRgb(format))
         {
             return format.BitsPerPixel;
         }

@@ -83,7 +83,7 @@ public sealed partial class FormatConvertedBitmap
     private static PixelFormat GetAutomaticSourceFormat(BitmapSource source)
     {
         var available = (RPF.Presentation.IBgraBitmapPixels)source;
-        if (available.HasBgra32Pixels && IsSupportedFormat(source.Format))
+        if (available.HasBgra32Pixels && IsSupportedSourceFormat(source.Format))
         {
             return source.Format;
         }
@@ -223,6 +223,11 @@ public sealed partial class FormatConvertedBitmap
         format == PixelFormats.Bgr32 || format == PixelFormats.Bgr24 || format == PixelFormats.Rgb24 || format == PixelFormats.Gray8 ||
         RawBitmapConversion.IsPackedGray(format) || IsIndexedFormat(format);
 
+    /// <summary>Checks additional raw source formats with supported BGRA projection.</summary>
+    /// <param name="format">The source format.</param>
+    /// <returns>Whether conversion from this format is supported.</returns>
+    private static bool IsSupportedSourceFormat(PixelFormat format) => IsSupportedFormat(format) || RawBitmapConversion.IsWideRgb(format);
+
     /// <summary>Checks whether a destination uses palette indices.</summary>
     /// <param name="format">The destination pixel format.</param>
     /// <returns>Whether the format is indexed.</returns>
@@ -275,7 +280,7 @@ public sealed partial class FormatConvertedBitmap
         const int RedShift = 16;
         const int GreenShift = 8;
         bool reserveTransparency = alphaThreshold > 0 &&
-            (IsIndexedFormat(sourceFormat) || sourceFormat == PixelFormats.Bgra32 || sourceFormat == PixelFormats.Pbgra32);
+            (IsIndexedFormat(sourceFormat) || sourceFormat == PixelFormats.Bgra32 || sourceFormat == PixelFormats.Pbgra32 || sourceFormat == PixelFormats.Rgba64);
         int capacity = (1 << format.BitsPerPixel) - (reserveTransparency ? 1 : 0);
         var seen = new HashSet<int>();
         var colors = new List<Color>();

@@ -45,6 +45,11 @@ internal static class RawBitmapConversion
             return ExpandPremultiplied(pixels, width);
         }
 
+        if (IsWideRgb(format))
+        {
+            return ExpandRgb16(pixels, format == PixelFormats.Rgba64);
+        }
+
         int size = format == PixelFormats.Bgr32 ? BgraSize : RgbSize;
         var result = new byte[checked((pixels.Length / size) * BgraSize)];
         bool rgb = format == PixelFormats.Rgb24;
@@ -63,6 +68,11 @@ internal static class RawBitmapConversion
     /// <param name="format">The pixel format.</param>
     /// <returns>Whether the format is packed grayscale.</returns>
     internal static bool IsPackedGray(PixelFormat format) => format == PixelFormats.BlackWhite || format == PixelFormats.Gray2 || format == PixelFormats.Gray4;
+
+    /// <summary>Checks whether a format stores sixteen-bit RGB channels.</summary>
+    /// <param name="format">The source format.</param>
+    /// <returns>Whether the format uses supported wide RGB channels.</returns>
+    internal static bool IsWideRgb(PixelFormat format) => format == PixelFormats.Rgb48 || format == PixelFormats.Rgba64;
 
     /// <summary>Expands packed, MSB-first palette indices to straight-alpha BGRA.</summary>
     /// <param name="pixels">The tightly packed source rows.</param>
@@ -94,6 +104,30 @@ internal static class RawBitmapConversion
                 result[destination + RedOffset] = (byte)(color >> RedShift);
                 result[destination + AlphaOffset] = (byte)(color >> AlphaShift);
             }
+        }
+
+        return result;
+    }
+
+    /// <summary>Projects little-endian sixteen-bit RGB channels into straight BGRA.</summary>
+    /// <param name="pixels">The native source pixels.</param>
+    /// <param name="alpha">Whether each source pixel has an alpha channel.</param>
+    /// <returns>The projected pixels.</returns>
+    private static byte[] ExpandRgb16(byte[] pixels, bool alpha)
+    {
+        const int Rgb48Size = 6;
+        const int Rgba64Size = 8;
+        const int GreenHigh = 3;
+        const int BlueHigh = 5;
+        const int AlphaHigh = 7;
+        int size = alpha ? Rgba64Size : Rgb48Size;
+        var result = new byte[checked((pixels.Length / size) * BgraSize)];
+        for (int source = 0, destination = 0; source < pixels.Length; source += size, destination += BgraSize)
+        {
+            result[destination] = pixels[source + BlueHigh];
+            result[destination + 1] = pixels[source + GreenHigh];
+            result[destination + RedOffset] = pixels[source + 1];
+            result[destination + AlphaOffset] = alpha ? pixels[source + AlphaHigh] : byte.MaxValue;
         }
 
         return result;

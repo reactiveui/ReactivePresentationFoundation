@@ -20,6 +20,8 @@ public sealed class BitmapSourceRawFormatsTests
     [Arguments("Bgr32", 4)]
     [Arguments("Pbgra32", 4)]
     [Arguments("Gray8", 1)]
+    [Arguments("Rgb48", 6)]
+    [Arguments("Rgba64", 8)]
     public async Task NativePixelsPreserveFormatAndBytes(string name, int pixelBytes)
     {
         const int Width = 2;
@@ -61,6 +63,8 @@ public sealed class BitmapSourceRawFormatsTests
     [Arguments("Bgr32", 4)]
     [Arguments("Pbgra32", 4)]
     [Arguments("Gray8", 1)]
+    [Arguments("Rgb48", 6)]
+    [Arguments("Rgba64", 8)]
     public async Task UnmanagedBuffersPreserveNativeBytes(string name, int pixelBytes)
     {
         const int Dpi = 96;
@@ -84,6 +88,41 @@ public sealed class BitmapSourceRawFormatsTests
         }
     }
 
+    /// <summary>Checks WPF's sixteen-bit RGB projection and automatic indexed palettes.</summary>
+    /// <param name="alpha">Whether the source includes sixteen-bit alpha.</param>
+    /// <param name="threshold">The alpha threshold.</param>
+    /// <param name="expectedPixels">The expected indexed byte.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(false, 0.0, "01")]
+    [Arguments(false, 50.0, "01")]
+    [Arguments(true, 0.0, "01")]
+    [Arguments(true, 50.0, "02")]
+    public async Task SixteenBitRgbProjectionMatchesWpf(bool alpha, double threshold, string expectedPixels)
+    {
+        const int Width = 2;
+        const int Dpi = 96;
+        const int BgraStride = 8;
+        const byte Red = 0x12;
+        const byte Green = 0x56;
+        const byte Blue = 0x9A;
+        const byte Blue2 = 0x80;
+        byte[] pixels = Convert.FromHexString(alpha ? "34127856BC9A0180FFFF000000800000" : "34127856BC9AFFFF00000080");
+        var source = BitmapSource.Create(Width, 1, Dpi, Dpi, alpha ? PixelFormats.Rgba64 : PixelFormats.Rgb48, null, pixels, pixels.Length);
+        var bgra = new FormatConvertedBitmap(source, PixelFormats.Bgra32, null!, 0);
+        byte[] actual = new byte[BgraStride];
+        bgra.CopyPixels(actual, BgraStride, 0);
+        await Assert.That(Convert.ToHexString(actual)).IsEqualTo(alpha ? "9A5612808000FF00" : "9A5612FF8000FFFF");
+        var indexed = new FormatConvertedBitmap(source, PixelFormats.Indexed4, null!, threshold);
+        Color first = Color.FromRgb(Red, Green, Blue);
+        Color second = Color.FromRgb(byte.MaxValue, 0, Blue2);
+        Color[] expected = alpha && threshold > 0 ? [first, second, Color.FromArgb(0, 0, 0, 0)] : [first, second];
+        await Assert.That(indexed.Palette!.Colors.SequenceEqual(expected)).IsTrue();
+        byte[] packed = new byte[1];
+        indexed.CopyPixels(packed, 1, 0);
+        await Assert.That(Convert.ToHexString(packed)).IsEqualTo(expectedPixels);
+    }
+
     /// <summary>Maps fixture names to WPF pixel formats.</summary>
     /// <param name="name">The format name.</param>
     /// <returns>The WPF format.</returns>
@@ -94,6 +133,8 @@ public sealed class BitmapSourceRawFormatsTests
         "Bgr32" => PixelFormats.Bgr32,
         "Pbgra32" => PixelFormats.Pbgra32,
         "Gray8" => PixelFormats.Gray8,
+        "Rgb48" => PixelFormats.Rgb48,
+        "Rgba64" => PixelFormats.Rgba64,
         _ => throw new ArgumentOutOfRangeException(nameof(name)),
     };
 }
