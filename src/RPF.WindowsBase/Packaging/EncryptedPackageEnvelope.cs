@@ -30,17 +30,23 @@ public class EncryptedPackageEnvelope : IDisposable
     /// <summary>The macOS error code reported when an advisory file lock would block.</summary>
     private const int MacOSLockWouldBlock = 35;
 
-    /// <summary>The backing compound file.</summary>
-    private readonly CompoundFileContainer _container;
-
     /// <summary>The rights metadata bound to the mapped transform instance.</summary>
     private readonly RightsManagementInformation _rightsManagementInformation;
+
+    /// <summary>The backing compound file.</summary>
+    private CompoundFileContainer? _container;
 
     /// <summary>Whether the envelope has been disposed.</summary>
     private bool _disposed;
 
     /// <summary>The lazily opened OLE package metadata.</summary>
     private StorageBasedPackageProperties? _packageProperties;
+
+    /// <summary>The package opened over the transformed envelope stream.</summary>
+    private Package? _package;
+
+    /// <summary>The transformed stream owned by the envelope.</summary>
+    private Stream? _packageStream;
 
     /// <summary>Initializes a new instance of the <see cref="EncryptedPackageEnvelope"/> class.</summary>
     /// <param name="container">The backing compound file.</param>
@@ -164,8 +170,41 @@ public class EncryptedPackageEnvelope : IDisposable
         return Probe(stream, CompoundFileMessages.UnableToCreateOnStream);
     }
 
-    /// <summary>Writes pending changes to the compound storage.</summary>
-    public void Flush() => GetContainer().Flush();
+    /// <summary>Gets the package contained in the encrypted envelope.</summary>
+    /// <returns>The package opened over the rights-managed stream.</returns>
+    /// <remarks>The envelope owns the returned package. Opening it requires an initialized rights-management transform.</remarks>
+    public Package GetPackage()
+    {
+        var container = GetContainer();
+        if (_package is not null)
+        {
+            return _package;
+        }
+
+        if (_packageStream is null)
+        {
+            var marker = new StreamInfo(container.Root, EncryptedPackageName);
+            if (!marker.InternalExists())
+            {
+                throw new FileFormatException(SR.PackageNotFound);
+            }
+
+            _packageStream = marker.GetStream(FileMode.Open, container.OpenAccess);
+        }
+
+        var streamAccess = (_packageStream.CanRead ? FileAccess.Read : 0) | (_packageStream.CanWrite ? FileAccess.Write : 0);
+        _package = Package.Open(_packageStream, FileMode.Open, streamAccess & container.OpenAccess);
+        return _package;
+    }
+
+    /// <summary>Writes pending package and compound-storage changes.</summary>
+    public void Flush()
+    {
+        var container = GetContainer();
+        _package?.Flush();
+        _packageStream?.Flush();
+        container.Flush();
+    }
 
     /// <summary>Closes the envelope and releases its storage.</summary>
     public void Close() => Dispose();
@@ -191,8 +230,38 @@ public class EncryptedPackageEnvelope : IDisposable
         {
             if (disposing)
             {
-                _packageProperties?.Dispose();
-                _container.Close();
+                try
+                {
+                    _package?.Close();
+                }
+                finally
+                {
+                    _package = null;
+                    try
+                    {
+                        _packageStream?.Dispose();
+                    }
+                    finally
+                    {
+                        _packageStream = null;
+                        try
+                        {
+                            _packageProperties?.Dispose();
+                        }
+                        finally
+                        {
+                            _packageProperties = null;
+                            try
+                            {
+                                _container?.Close();
+                            }
+                            finally
+                            {
+                                _container = null;
+                            }
+                        }
+                    }
+                }
             }
         }
         finally
@@ -579,7 +648,7 @@ public class EncryptedPackageEnvelope : IDisposable
     /// <returns>The backing compound file.</returns>
     private CompoundFileContainer GetContainer()
     {
-        if (_disposed)
+        if (_disposed || _container is null)
         {
             throw new ObjectDisposedException(null, SR.EncryptedPackageEnvelopeDisposed);
         }
