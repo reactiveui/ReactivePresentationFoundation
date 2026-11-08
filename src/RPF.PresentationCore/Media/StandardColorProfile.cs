@@ -37,11 +37,14 @@ internal static class StandardColorProfile
     /// <summary>The signature of a description tag type.</summary>
     private const uint DescriptionType = 0x64657363;
 
-    /// <summary>The signature of a parametric curve tag type.</summary>
-    private const uint ParametricCurveType = 0x70617261;
+    /// <summary>The signature of a sampled curve tag type.</summary>
+    private const uint CurveType = 0x63757276;
 
-    /// <summary>The parametric curve function that the sRGB transfer function uses.</summary>
-    private const ushort SrgbFunction = 3;
+    /// <summary>The signature of an ASCII text tag type.</summary>
+    private const uint TextType = 0x74657874;
+
+    /// <summary>The number of samples in each tone-reproduction curve.</summary>
+    private const int CurveSamples = 4096;
 
     /// <summary>The number of bytes in the description record that follow the text: language, count, script code, and script data.</summary>
     private const int DescriptionTrailerSize = 78;
@@ -59,6 +62,7 @@ internal static class StandardColorProfile
         var tags = new List<(uint Signature, byte[] Data)>
         {
             (0x64657363, DescriptionTag()),
+            (0x63707274, CopyrightTag()),
             (0x77747074, Xyz(0.9642, 1.0, 0.8249)),
             (0x7258595A, Xyz(0.4360747, 0.2225045, 0.0139322)),
             (0x6758595A, Xyz(0.3850649, 0.7168786, 0.0971045)),
@@ -137,18 +141,31 @@ internal static class StandardColorProfile
         return data;
     }
 
-    /// <summary>Gets the parametric curve tag that the sRGB transfer function uses.</summary>
+    /// <summary>Gets the required copyright tag for the generated profile.</summary>
+    /// <returns>The tag bytes.</returns>
+    private static byte[] CopyrightTag()
+    {
+        ReadOnlySpan<byte> text = "Copyright (c) 2019-2026 Chris Pulman and contributors"u8;
+        var data = new byte[8 + text.Length + 1];
+        BinaryPrimitives.WriteUInt32BigEndian(data, TextType);
+        text.CopyTo(data.AsSpan(8));
+        return data;
+    }
+
+    /// <summary>Samples the sRGB transfer function as an ICC v2 curveType tag.</summary>
     /// <returns>The tag bytes.</returns>
     private static byte[] SrgbCurve()
     {
-        var data = new byte[32];
-        BinaryPrimitives.WriteUInt32BigEndian(data.AsSpan(0), ParametricCurveType);
-        BinaryPrimitives.WriteUInt16BigEndian(data.AsSpan(8), SrgbFunction);
-        WriteFixed(data, 12, 2.4);
-        WriteFixed(data, 16, 1.0 / 1.055);
-        WriteFixed(data, 20, 0.055 / 1.055);
-        WriteFixed(data, 24, 1.0 / 12.92);
-        WriteFixed(data, 28, 0.04045);
+        var data = new byte[12 + (CurveSamples * sizeof(ushort))];
+        BinaryPrimitives.WriteUInt32BigEndian(data, CurveType);
+        BinaryPrimitives.WriteUInt32BigEndian(data.AsSpan(8), CurveSamples);
+        for (int index = 0; index < CurveSamples; index++)
+        {
+            double encoded = (double)index / (CurveSamples - 1);
+            double linear = encoded <= 0.04045 ? encoded / 12.92 : Math.Pow((encoded + 0.055) / 1.055, 2.4);
+            BinaryPrimitives.WriteUInt16BigEndian(data.AsSpan(12 + (index * sizeof(ushort))), (ushort)Math.Round(linear * ushort.MaxValue));
+        }
+
         return data;
     }
 

@@ -625,7 +625,9 @@ and other access failures and native Wayland and macOS panel behavior for this c
 
 Tested `FrameworkElement` size changes publish the retained clip before deferred, coalesced actual-size notifications. RPF uses weak dispatcher queue entries so abandoned detached elements can be collected; WPF retains a strong pending chain. Windows RPF execution and other layout notification cases remain unverified.
 
-The managed RGB matrix profile path accepts ICC v2 and v4 parametric curves, including a genuine v4 sRGB profile checked against Windows color management. This does not implement bitmap profile-to-profile conversion or LUT profiles. Windows color management rejected RPF's generated fallback standard profile as invalid; the cause and its interoperability remain unresolved.
+The managed RGB matrix profile path accepts ICC v2 and v4 parametric curves, including a genuine v4 sRGB profile checked against Windows color management. The fallback standard profile now contains the required copyright tag and v2 sampled tone curves; Windows color management accepts it. Bitmap profile-to-profile conversion and LUT profiles remain incomplete.
+
+The Skia bitmap decoder preserves BMP pixels-per-meter resolution using the single-precision values and invalid-density fallback observed in WPF 10.0.13. Resolution metadata in other image formats and bitmap conversion remain incomplete.
 - `System.Windows.ColorConvertedBitmapExtension` (class) - 3 members
 - `System.Windows.MessageBox` (class) - 12 members
 - `System.Windows.TemplateBindingExpression` (class) - 1 members
