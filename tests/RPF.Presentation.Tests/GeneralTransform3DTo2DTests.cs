@@ -35,6 +35,59 @@ public sealed class GeneralTransform3DTo2DTests
         await Assert.That(type.GetConstructors()).IsEmpty();
     }
 
+    /// <summary>Checks the viewport shares its optional transform with the visual tree.</summary>
+    /// <returns>The asynchronous assertion sequence.</returns>
+    [Test]
+    public async Task ViewportTransformUsesTheVisualTreeProperty()
+    {
+        var (startsWithoutTransform, sharesAssignedTransform, clearsSharedTransform) = await OnUiThread(static () =>
+        {
+            var viewport = new Viewport3DVisual();
+            var initial = viewport.Transform;
+            var transform = new TranslateTransform(1, 1);
+            viewport.Transform = transform;
+            var assigned = ReferenceEquals(viewport.Transform, transform) &&
+                ReferenceEquals(VisualTreeHelper.GetTransform(viewport), transform);
+            viewport.Transform = null!;
+            return (initial is null, assigned, VisualTreeHelper.GetTransform(viewport) is null);
+        });
+
+        await Assert.That(startsWithoutTransform).IsTrue();
+        await Assert.That(sharesAssignedTransform).IsTrue();
+        await Assert.That(clearsSharedTransform).IsTrue();
+    }
+
+    /// <summary>Checks that a viewport transform affects projection into its parent and preserves earlier snapshots.</summary>
+    /// <returns>The asynchronous assertion sequence.</returns>
+    [Test]
+    public async Task ViewportTransformComposesAfterProjection()
+    {
+        const int OffsetX = 7;
+        const int OffsetY = 11;
+        const int MutatedOffsetX = 19;
+        const int Depth = -2;
+        const double Half = 0.5;
+
+        var (viewportPoint, snapshotPoint, updatedPoint) = await OnUiThread(static () =>
+        {
+            var (viewport, visual) = Attach(CreatePerspective());
+            var transform = new TranslateTransform(OffsetX, OffsetY);
+            viewport.Transform = transform;
+            var ancestor = new ContainerVisual();
+            _ = ancestor.Children.Add(viewport);
+            var center = new Point3D(0, 0, Depth);
+            var local = visual.TransformToAncestor(viewport)!.Transform(center);
+            var snapshot = visual.TransformToAncestor(ancestor)!;
+            transform.X = MutatedOffsetX;
+            return (local, snapshot.Transform(center), visual.TransformToAncestor(ancestor)!.Transform(center));
+        });
+
+        var viewportCenter = new Point(Viewport.X + (Viewport.Width * Half), Viewport.Y + (Viewport.Height * Half));
+        await Assert.That(viewportPoint).IsEqualTo(viewportCenter);
+        await Assert.That(snapshotPoint).IsEqualTo(viewportCenter + new Vector(OffsetX, OffsetY));
+        await Assert.That(updatedPoint).IsEqualTo(viewportCenter + new Vector(MutatedOffsetX, OffsetY));
+    }
+
     /// <summary>Checks detached trees, invalid ancestors, and the exception for a missing camera.</summary>
     /// <returns>The asynchronous assertion sequence.</returns>
     [Test]
@@ -56,6 +109,31 @@ public sealed class GeneralTransform3DTo2DTests
             return visual.TransformToAncestor(viewport);
         });
         await Assert.That(missingCamera).Throws<NullReferenceException>();
+    }
+
+    /// <summary>Checks that an unset viewport camera supplies the default perspective projection.</summary>
+    /// <returns>The asynchronous assertion sequence.</returns>
+    [Test]
+    public async Task TransformToAncestorProjectsWithTheDefaultViewportCamera()
+    {
+        const double HorizontalCoordinate = 0.5;
+        const int Depth = -2;
+        const int DecimalPlaces = 6;
+        const double ExpectedX = 173.355339;
+        const int ExpectedY = 67;
+
+        var (usesDefaultCamera, projectedPoint) = await OnUiThread(static () =>
+        {
+            var viewport = new Viewport3DVisual { Viewport = Viewport };
+            var visual = new ModelVisual3D();
+            viewport.Children.Add(visual);
+            var point = visual.TransformToAncestor(viewport)!.Transform(new(HorizontalCoordinate, 0, Depth));
+            return (ReferenceEquals(viewport.ReadLocalValue(Viewport3DVisual.CameraProperty), DependencyProperty.UnsetValue), point);
+        });
+
+        await Assert.That(usesDefaultCamera).IsTrue();
+        await Assert.That(Math.Round(projectedPoint.X, DecimalPlaces)).IsEqualTo(ExpectedX);
+        await Assert.That(projectedPoint.Y).IsEqualTo(ExpectedY);
     }
 
     /// <summary>Checks child-to-parent order for 3D transforms and the final 2D ancestor transform.</summary>

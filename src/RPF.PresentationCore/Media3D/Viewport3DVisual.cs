@@ -67,6 +67,15 @@ public sealed class Viewport3DVisual : Visual
         set => SetValue(ViewportProperty, value);
     }
 
+    /// <summary>Gets or sets the local transform applied before the parent offset.</summary>
+#nullable disable annotations
+    public Transform Transform
+#nullable restore annotations
+    {
+        get => LocalTransform!;
+        set => LocalTransform = value;
+    }
+
     /// <summary>Gets or sets the opacity applied when composing the rendered viewport.</summary>
     public double Opacity
     {

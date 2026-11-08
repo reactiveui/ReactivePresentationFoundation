@@ -855,7 +855,7 @@ The tested `Viewport3DVisual.Viewport` property defaults to `Rect.Empty` and acc
 
 - `System.Windows.Media.Media3D.ContainerUIElement3D` (class) - 5 members
 - `System.Windows.Media.Media3D.GeneralTransform2DTo3D` (class) - 7 members
-- `System.Windows.Media.Media3D.GeneralTransform3DTo2D` (class) - 0 members (partial: point projection, depth-clipped bounds, frozen snapshots and ordinary 3D-to-2D ancestor transforms are covered for tested cameras; default-camera projection, mixed 2D/3D ancestry, the missing `Viewport3DVisual.Transform` API and Windows RPF execution remain incomplete or unverified)
+- `System.Windows.Media.Media3D.GeneralTransform3DTo2D` (class) - 0 members (partial: point projection, depth-clipped bounds, frozen snapshots and ordinary 3D-to-2D ancestor transforms are covered for tested cameras, including the default camera and `Viewport3DVisual.Transform`; mixed 2D/3D ancestry and Windows RPF execution remain incomplete or unverified)
 - `System.Windows.Media.Media3D.ModelUIElement3D` (class) - 4 members
 - `System.Windows.Media.Media3D.Viewport2DVisual3D` (class) - 14 members
 
