@@ -14,9 +14,16 @@ public class Viewport3D : FrameworkElement, IAddChild
     public static readonly DependencyProperty CameraProperty = Viewport3DVisual.CameraProperty.AddOwner(
         typeof(Viewport3D),
         new FrameworkPropertyMetadata(
-            null,
-            FrameworkPropertyMetadataOptions.AffectsRender,
-            static (owner, args) => ((Viewport3D)owner).OwnedViewport.Camera = args.NewValue as Camera));
+            new PerspectiveCamera(),
+            static (owner, args) =>
+            {
+                if (ReferenceEquals(args.OldValue, args.NewValue))
+                {
+                    return;
+                }
+
+                ((Viewport3D)owner).OwnedViewport.Camera = args.NewValue as Camera;
+            }));
 
     /// <summary>Identifies the read-only collection of owned three-dimensional visual children.</summary>
     public static readonly DependencyProperty ChildrenProperty;
@@ -155,7 +162,7 @@ public class Viewport3D : FrameworkElement, IAddChild
     /// <returns>The attached viewport visual.</returns>
     private Viewport3DVisual CreateViewport()
     {
-        Viewport3DVisual viewport = new() { Camera = Camera };
+        Viewport3DVisual viewport = new() { CanBeInheritanceContext = false };
         _viewport = viewport;
         SetValue(ChildrenPropertyKey, viewport.Children);
         AttachVisual(viewport);

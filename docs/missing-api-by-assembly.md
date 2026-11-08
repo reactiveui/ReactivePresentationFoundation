@@ -849,11 +849,11 @@ Main-assembly neutral generated-resource directory enumeration is checked by the
 
 ### System.Windows.Media.Media3D
 
-The tested `Viewport3DVisual.Viewport` property defaults to `Rect.Empty` and accepts nonfinite values; RPF avoids rendering or hit testing undrawable rectangles. Default camera behavior and Windows RPF execution remain unverified or incomplete.
+The tested `Viewport3DVisual.Viewport` property defaults to `Rect.Empty` and accepts nonfinite values; RPF avoids rendering or hit testing undrawable rectangles. The visual and control have separate frozen default cameras, and tested control camera bindings retain their inheritance context. Windows RPF execution remains unverified.
 
 - `System.Windows.Media.Media3D.ContainerUIElement3D` (class) - 5 members
 - `System.Windows.Media.Media3D.GeneralTransform2DTo3D` (class) - 7 members
-- `System.Windows.Media.Media3D.GeneralTransform3DTo2D` (class) - 0 members (partial: point projection, depth-clipped bounds, frozen snapshots and ordinary 3D-to-2D ancestor transforms are covered for tested cameras; default camera, mixed 2D/3D ancestry, the missing `Viewport3DVisual.Transform` API and Windows RPF execution remain incomplete or unverified)
+- `System.Windows.Media.Media3D.GeneralTransform3DTo2D` (class) - 0 members (partial: point projection, depth-clipped bounds, frozen snapshots and ordinary 3D-to-2D ancestor transforms are covered for tested cameras; default-camera projection, mixed 2D/3D ancestry, the missing `Viewport3DVisual.Transform` API and Windows RPF execution remain incomplete or unverified)
 - `System.Windows.Media.Media3D.ModelUIElement3D` (class) - 4 members
 - `System.Windows.Media.Media3D.Viewport2DVisual3D` (class) - 14 members
 

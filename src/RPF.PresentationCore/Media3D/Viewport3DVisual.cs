@@ -13,7 +13,7 @@ public sealed class Viewport3DVisual : Visual
         nameof(Camera),
         typeof(Camera),
         typeof(Viewport3DVisual),
-        new(null));
+        new(new PerspectiveCamera()));
 
     /// <summary>Identifies the viewport rectangle dependency property.</summary>
     public static readonly DependencyProperty ViewportProperty = DependencyProperty.Register(
