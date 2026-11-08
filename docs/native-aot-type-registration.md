@@ -59,6 +59,15 @@ lookup. TypeDescriptor provider changes concurrent with the check remain non-ato
 Property-level value serializer discovery uses `PropertyDescriptor.ConverterFromRegisteredType` when reflection
 fallback is disabled. A custom descriptor that supplies a converter must override that registered-type property to
 participate in this path; the ordinary reflection-enabled path continues to use `PropertyDescriptor.Converter`.
+
+Dependency-property reset and serialization conventions use `RegisterSpecialMethodInput` for the exact component
+or owner type and `RegisterSpecialMethodLookup` for the current provider's exact reflection type when RPF reflection
+fallback is disabled. The generator registers discoverable dependency-object types and property identity owners;
+applications must register additional provider projections. A fresh projection object must be registered before it is
+returned. `RegisterNoSpecialMethods` records a known absence without preserving methods; full method registration takes
+precedence. The method registration preserves public and nonpublic methods, which may retain additional code. Ordinary
+reflection-enabled lookup continues to use the current provider directly.
+
 Serializer attribute discovery and construction have a separate, opt-in registered-only mode. Set the runtime
 feature switch `RPF.ValueSerializerReflectionFallbackEnabled` to `false` (and mark it `Trim="true"` in
 `RuntimeHostConfigurationOption` for Native AOT). Before a lookup, register the exact value type with

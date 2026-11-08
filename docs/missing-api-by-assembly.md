@@ -17,6 +17,11 @@ GTK open and save file-dialog custom places now resolve Unix parent components t
 
 A strict Linux Native AOT folder-dialog publish from `bf4a231c2` still fails; a repeat native analysis emitted 421 analysis-error lines and produced no executable. Descriptor special-method discovery remains among the diagnostics, including provider-projected types and nonpublic method lookup that require WPF-compatible handling.
 
+With registered descriptor convention lookup and generated known-empty registrations applied to that source snapshot,
+the strict publish emitted 417 analysis-error lines and no longer reported the four special-method lookup diagnostics.
+The isolated registry fixture passes under Linux Native AOT, but the full folder-dialog publish still fails and native
+macOS execution remains unverified. Provider projections must be registered by exact type identity.
+
 GTK open and save file-dialog directory and filename hints also use filesystem-aware parent traversal, retain hint precedence and allow a new save filename. Native X11 and headless Wayland tests cover initial and default directories and absolute and relative filenames; filesystem work remains synchronous and Windows Shell comparison is incomplete.
 
 GTK file dialogs resolve navigation roots through the filesystem and expose a supplemental tree without restricting initial folders, navigation or selection. A pending root probe presents a cancellable chooser, and its result is discarded after cancellation; an already-running filesystem call may remain blocked. X11 tests cover Escape and Return with a prefilled filename during the wait; Wayland keyboard delivery remains unverified. WPF 10.0.13 open/save probes and X11 and headless Wayland tests cover outside initial folders, navigation and selection; broader Shell namespace behavior remains incomplete.
