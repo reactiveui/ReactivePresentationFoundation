@@ -76,6 +76,15 @@ public sealed class SkiaImageDecoder : IImageDecoderWithOptions, IPngImageEncode
             return GrayKeyPng.Create(resultBitmap, encodedBytes, pixels, depth, key);
         }
 
+        if ((options & System.Windows.Media.Imaging.BitmapCreateOptions.PreservePixelFormat) != 0 &&
+            Png16NativePixels.TryDecode(encodedBytes, bitmap.Width, bitmap.Height, out byte[] native, out PixelFormat format))
+        {
+            const int BitsPerByte = 8;
+            int stride = checked(bitmap.Width * (format.BitsPerPixel / BitsPerByte));
+            var decoded = System.Windows.Media.Imaging.BitmapSource.Create(bitmap.Width, bitmap.Height, dpiX, dpiY, format, null, native, stride);
+            return RPF.Presentation.BitmapSourceHost.CreateEncodedSnapshot(encodedBytes, decoded);
+        }
+
         if ((options & System.Windows.Media.Imaging.BitmapCreateOptions.PreservePixelFormat) == 0 && WideAlphaPng.IsSupported(encodedBytes))
         {
             byte[] pixels = DecodeBgra32(encodedBytes, out _, out _);
