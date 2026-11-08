@@ -7,7 +7,8 @@ using System.Buffers.Binary;
 namespace System.IO.Packaging;
 
 /// <summary>Reads and conservatively updates an OLE property-set stream.</summary>
-/// <remarks>Updates append a replacement section and change only its descriptor offset. Original bytes, opaque property values,
+/// <remarks>Verified same-size typed values are replaced in their original slots; other updates append a replacement section.
+/// Original bytes outside the changed typed value, opaque property values,
 /// other sections and stream header fields are retained. Unsupported oversized streams fail before any storage mutation.</remarks>
 internal sealed class OlePackagePropertySet
 {
@@ -153,12 +154,12 @@ internal sealed class OlePackagePropertySet
             return;
         }
 
-        if (value is null && !_properties.ContainsKey(id))
+        var properties = PrepareReplacement(id, value);
+        if (TryReplaceSameSize(container, id, value))
         {
             return;
         }
 
-        var properties = PrepareReplacement(id, value);
         long size = SectionHeaderSize + (properties.Count * SectionHeaderSize);
         foreach (var property in properties.Values)
         {
@@ -306,6 +307,42 @@ internal sealed class OlePackagePropertySet
         return properties;
     }
 
+    /// <summary>Measures a supported typed value without treating its opaque suffix as writable capacity.</summary>
+    /// <param name="value">The bounded property slot.</param>
+    /// <param name="length">The logical serialized value length.</param>
+    /// <returns>Whether the logical value is validated.</returns>
+    private static bool TryGetTypedLength(ReadOnlySpan<byte> value, out int length)
+    {
+        const uint fileTimeVariant = 64;
+        const int fileTimeSize = 12;
+        length = 0;
+        if (value.Length < IntegerSize)
+        {
+            return false;
+        }
+
+        var variant = ReadUInt32(value, 0);
+        if (variant == fileTimeVariant && value.Length >= fileTimeSize)
+        {
+            length = fileTimeSize;
+            return true;
+        }
+
+        if (variant != StringVariant || value.Length < SectionHeaderSize)
+        {
+            return false;
+        }
+
+        var count = ReadUInt32(value, IntegerSize);
+        if (count == 0 || count > value.Length - SectionHeaderSize || value[SectionHeaderSize + (int)count - 1] != 0)
+        {
+            return false;
+        }
+
+        length = SectionHeaderSize + (int)count;
+        return true;
+    }
+
     /// <summary>Gets the reserved stream name.</summary>
     /// <param name="document">Whether to use document summary information.</param>
     /// <returns>The compound stream name.</returns>
@@ -339,6 +376,39 @@ internal sealed class OlePackagePropertySet
     /// <summary>Creates the corrupt property-stream failure.</summary>
     /// <returns>The format exception.</returns>
     private static System.Runtime.InteropServices.COMException Invalid() => EncryptedPackageEnvelope.CreateStorageFailure(unchecked((int)0x800300FB));
+
+    /// <summary>Replaces only a verified typed payload, retaining any opaque bytes following its logical value.</summary>
+    /// <param name="container">The owning storage.</param>
+    /// <param name="id">The property identifier.</param>
+    /// <param name="value">The replacement payload.</param>
+    /// <returns>Whether the replacement was performed without growing the stream.</returns>
+    private bool TryReplaceSameSize(CompoundFileContainer container, uint id, byte[]? value)
+    {
+        if (value is null || !_properties.TryGetValue(id, out var current) ||
+            !TryGetTypedLength(current, out var length) || length != value.Length ||
+            !TryGetTypedLength(value, out var replacementLength) || replacementLength != length ||
+            ReadUInt32(current, 0) != ReadUInt32(value, 0))
+        {
+            return false;
+        }
+
+        var start = (int)ReadUInt32(_image, _descriptor + GuidSize);
+        var count = ReadUInt32(_image, start + IntegerSize);
+        for (var index = 0; index < count; index++)
+        {
+            var entry = start + SectionHeaderSize + (index * SectionHeaderSize);
+            if (ReadUInt32(_image, entry) == id)
+            {
+                var offset = start + (int)ReadUInt32(_image, entry + IntegerSize);
+                var image = (byte[])_image.Clone();
+                value.CopyTo(image, offset);
+                container.RootNode.Children![GetName(_document)].Content!.Write(0, image);
+                return true;
+            }
+        }
+
+        return false;
+    }
 
     /// <summary>Validates and prepares a mutation without modifying the loaded property set.</summary>
     /// <param name="id">The property identifier.</param>
@@ -381,6 +451,7 @@ internal sealed class OlePackagePropertySet
     /// <param name="id">The property identifier.</param>
     /// <param name="value">The new value.</param>
     /// <returns>Whether no write is needed.</returns>
-    private bool IsUnchanged(uint id, byte[]? value) => value is not null && _properties.TryGetValue(id, out var current) &&
-        value.AsSpan().SequenceEqual(current.AsSpan(0, Math.Min(value.Length, current.Length)));
+    private bool IsUnchanged(uint id, byte[]? value) => value is null
+        ? !_properties.ContainsKey(id)
+        : _properties.TryGetValue(id, out var current) && value.AsSpan().SequenceEqual(current.AsSpan(0, Math.Min(value.Length, current.Length)));
 }
