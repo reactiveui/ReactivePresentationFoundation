@@ -12,6 +12,9 @@ namespace System.IO.Packaging;
 /// other sections and stream header fields are retained. Unsupported oversized streams fail before any storage mutation.</remarks>
 internal sealed class OlePackagePropertySet
 {
+    /// <summary>The Unicode property-set code page.</summary>
+    private const ushort UnicodeCodePage = 1200;
+
     /// <summary>The OLE binary layout StreamHeaderSize value.</summary>
     private const int StreamHeaderSize = 28;
 
@@ -75,6 +78,11 @@ internal sealed class OlePackagePropertySet
         _properties = properties;
         _document = document;
     }
+
+    /// <summary>Gets whether LPSTR payloads contain UTF-16LE code units.</summary>
+    internal bool HasUnicodeCodePage => Get(1) is { Length: >= sizeof(uint) + sizeof(ushort) } value &&
+        BinaryPrimitives.ReadUInt32LittleEndian(value) == ShortVariant &&
+        BinaryPrimitives.ReadUInt16LittleEndian(value.AsSpan(IntegerSize)) == UnicodeCodePage;
 
     /// <summary>Gets the standard format identifier.</summary>
     /// <param name="document">Whether to use document summary information.</param>
@@ -309,9 +317,10 @@ internal sealed class OlePackagePropertySet
 
     /// <summary>Measures a supported typed value without treating its opaque suffix as writable capacity.</summary>
     /// <param name="value">The bounded property slot.</param>
+    /// <param name="unicodeCodePage">Whether LPSTR values use UTF-16LE storage.</param>
     /// <param name="length">The logical serialized value length.</param>
     /// <returns>Whether the logical value is validated.</returns>
-    private static bool TryGetTypedLength(ReadOnlySpan<byte> value, out int length)
+    private static bool TryGetTypedLength(ReadOnlySpan<byte> value, bool unicodeCodePage, out int length)
     {
         const uint fileTimeVariant = 64;
         const int fileTimeSize = 12;
@@ -339,9 +348,23 @@ internal sealed class OlePackagePropertySet
             return false;
         }
 
+        if (!HasValidStringTerminator(value, count, unicodeCodePage))
+        {
+            return false;
+        }
+
         length = SectionHeaderSize + (int)count;
         return true;
     }
+
+    /// <summary>Checks the UTF-16 terminator after the byte count has been bounded to its slot.</summary>
+    /// <param name="value">The bounded property slot.</param>
+    /// <param name="count">The bounded nonzero payload byte count.</param>
+    /// <param name="unicodeCodePage">Whether LPSTR values use UTF-16LE storage.</param>
+    /// <returns>Whether the code-page-specific terminator is valid.</returns>
+    private static bool HasValidStringTerminator(ReadOnlySpan<byte> value, uint count, bool unicodeCodePage) =>
+        !unicodeCodePage || (count >= sizeof(char) && (count & 1) == 0 &&
+        BinaryPrimitives.ReadUInt16LittleEndian(value[(SectionHeaderSize + (int)count - sizeof(char))..]) == 0);
 
     /// <summary>Gets the reserved stream name.</summary>
     /// <param name="document">Whether to use document summary information.</param>
@@ -385,8 +408,8 @@ internal sealed class OlePackagePropertySet
     private bool TryReplaceSameSize(CompoundFileContainer container, uint id, byte[]? value)
     {
         if (value is null || !_properties.TryGetValue(id, out var current) ||
-            !TryGetTypedLength(current, out var length) || length != value.Length ||
-            !TryGetTypedLength(value, out var replacementLength) || replacementLength != length ||
+            !TryGetTypedLength(current, HasUnicodeCodePage, out var length) || length != value.Length ||
+            !TryGetTypedLength(value, HasUnicodeCodePage, out var replacementLength) || replacementLength != length ||
             ReadUInt32(current, 0) != ReadUInt32(value, 0))
         {
             return false;
@@ -441,12 +464,14 @@ internal sealed class OlePackagePropertySet
         const int minimumCodePageSize = sizeof(uint) + sizeof(ushort);
         if (_properties.TryGetValue(codePagePropertyId, out var codePage) && codePage.Length >= minimumCodePageSize &&
             BinaryPrimitives.ReadUInt32LittleEndian(codePage) == ShortVariant &&
-            (!stringWrite || BinaryPrimitives.ReadUInt16LittleEndian(codePage.AsSpan(IntegerSize)) is cyrillicCodePage or westernCodePage or utf8CodePage))
+            (!stringWrite || HasUnicodeCodePage ||
+                BinaryPrimitives.ReadUInt16LittleEndian(codePage.AsSpan(IntegerSize)) is cyrillicCodePage or westernCodePage or utf8CodePage))
         {
             return;
         }
 
-        throw new NotSupportedException("Updating OLE property sets with a missing or malformed code page, or inserting strings with a code page other than 1251, 1252 or 65001, is not supported.");
+        throw new NotSupportedException(
+            "Updating OLE property sets with a missing or malformed code page, or inserting strings with a code page other than 1200, 1251, 1252 or 65001, is not supported.");
     }
 
     /// <summary>Determines whether assigning a value would retain the current serialized payload.</summary>

@@ -67,9 +67,11 @@ public class EncryptedPackageEnvelope : IDisposable
     /// <remarks>
     /// RPF preserves opaque property-stream bytes by appending replacement sections. The resulting stream image is limited to 16 MiB;
     /// exceeding that limit or adding a missing standard section to an existing property stream throws <see cref="NotSupportedException"/>.
-    /// Writes require a property set using code page 1252 and, on Windows, system ANSI code page 1252; other code pages
+    /// String writes support property-set code pages 1200, 1251, 1252 and 65001 and, on Windows, require system ANSI code page 1252; other code pages
     /// throw <see cref="NotSupportedException"/> before modifying storage. Linux and macOS use code page 1252 as their portable default.
     /// Strings fall back to UTF-8 when an ANSI round trip changes the string. Reading other ANSI code pages remains partial.
+    /// CP1200 strings store that byte sequence transcoded through CP1252 into UTF-16LE. Existing CP1200 strings requiring Windows
+    /// best-fit conversion, or containing malformed serialized values, throw <see cref="NotSupportedException"/>.
     /// </remarks>
     public PackageProperties PackageProperties
     {

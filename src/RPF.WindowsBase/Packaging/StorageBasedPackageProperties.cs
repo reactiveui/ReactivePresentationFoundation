@@ -12,6 +12,9 @@ namespace System.IO.Packaging;
 /// <summary>Exposes the standard OLE metadata stored outside an encrypted package.</summary>
 internal sealed class StorageBasedPackageProperties : PackageProperties
 {
+    /// <summary>The portable Windows ANSI code page.</summary>
+    private const int PortableAnsiCodePage = 1252;
+
     /// <summary>The standard OLE property identifier.</summary>
     private const uint TitleId = 2;
 
@@ -218,8 +221,9 @@ internal sealed class StorageBasedPackageProperties : PackageProperties
 
     /// <summary>Serializes a string or FILETIME before attempting to write an existing property set.</summary>
     /// <param name="value">The string, timestamp, or null for deletion.</param>
+    /// <param name="unicodeCodePage">Whether the property set uses UTF-16 storage.</param>
     /// <returns>The serialized value.</returns>
-    private static byte[]? EncodeValue(object? value)
+    private static byte[]? EncodeValue(object? value, bool unicodeCodePage)
     {
         byte[]? encoded = null;
         if (value is string text)
@@ -231,9 +235,15 @@ internal sealed class StorageBasedPackageProperties : PackageProperties
                 bytes = bytes.AsSpan(0, terminator).ToArray();
             }
 
-            encoded = new byte[checked(StringHeaderSize + 1 + bytes.Length)];
+            if (unicodeCodePage)
+            {
+                bytes = Encoding.Unicode.GetBytes(GetAnsiEncoding(PortableAnsiCodePage).GetString(bytes));
+            }
+
+            var terminatorSize = unicodeCodePage ? sizeof(char) : 1;
+            encoded = new byte[checked(StringHeaderSize + terminatorSize + bytes.Length)];
             BinaryPrimitives.WriteUInt32LittleEndian(encoded, StringVariant);
-            BinaryPrimitives.WriteUInt32LittleEndian(encoded.AsSpan(sizeof(uint)), checked((uint)bytes.Length + 1));
+            BinaryPrimitives.WriteUInt32LittleEndian(encoded.AsSpan(sizeof(uint)), checked((uint)(bytes.Length + terminatorSize)));
             bytes.CopyTo(encoded, LastModifiedById);
         }
         else if (value is DateTime date)
@@ -272,13 +282,42 @@ internal sealed class StorageBasedPackageProperties : PackageProperties
         return string.Equals(text, converted, StringComparison.Ordinal) ? bytes : Encoding.UTF8.GetBytes(text);
     }
 
+    /// <summary>Reverses native CP1200 storage conversion within the portable exact CP1252 subset.</summary>
+    /// <param name="value">The serialized property.</param>
+    /// <param name="length">The byte count including the UTF-16 terminator.</param>
+    /// <returns>The UTF-8 interpretation of the recovered ANSI bytes.</returns>
+    private static string DecodeUnicodeString(byte[] value, uint length)
+    {
+        if (length < sizeof(char) || (length & 1) != 0 || length > value.Length - StringHeaderSize ||
+            BinaryPrimitives.ReadUInt16LittleEndian(value.AsSpan(StringHeaderSize + (int)length - sizeof(char))) != 0)
+        {
+            throw new NotSupportedException("Malformed CP1200 OLE string properties are not supported.");
+        }
+
+        var characters = Encoding.Unicode.GetString(value, StringHeaderSize, (int)length - sizeof(char));
+        var terminator = characters.IndexOf('\0');
+        if (terminator >= 0)
+        {
+            characters = characters[..terminator];
+        }
+
+        var encoding = GetAnsiEncoding(PortableAnsiCodePage);
+        var bytes = encoding.GetBytes(characters);
+        if (!string.Equals(encoding.GetString(bytes), characters, StringComparison.Ordinal))
+        {
+            throw new NotSupportedException("Reading CP1200 OLE strings requiring Windows CP1252 best-fit conversion is not supported.");
+        }
+
+        return Encoding.UTF8.GetString(bytes);
+    }
+
     /// <summary>Reads a UTF-8 string from a VT_LPSTR property.</summary>
     /// <param name="document">Whether to use document summary information.</param>
     /// <param name="id">The property identifier.</param>
     /// <returns>The string or null when absent.</returns>
     private string? GetString(bool document, uint id)
     {
-        var value = Read(document, id, StringVariant);
+        var value = Read(document, id, StringVariant, out var set);
         if (value is null)
         {
             return null;
@@ -290,6 +329,12 @@ internal sealed class StorageBasedPackageProperties : PackageProperties
         }
 
         var length = BinaryPrimitives.ReadUInt32LittleEndian(value.AsSpan(sizeof(uint)));
+        if (set!.HasUnicodeCodePage)
+        {
+            ValidateWriteCodePage();
+            return DecodeUnicodeString(value, length);
+        }
+
         if (length == 0 || length > value.Length - StringHeaderSize || value[StringHeaderSize - 1 + (int)length] != 0)
         {
             throw new FileFormatException("The OLE string property has an invalid length or terminator.");
@@ -325,10 +370,18 @@ internal sealed class StorageBasedPackageProperties : PackageProperties
     /// <param name="id">The property identifier.</param>
     /// <param name="expected">The required variant type.</param>
     /// <returns>The serialized value or null when absent.</returns>
-    private byte[]? Read(bool document, uint id, uint expected)
+    private byte[]? Read(bool document, uint id, uint expected) => Read(document, id, expected, out _);
+
+    /// <summary>Reads a typed property and its metadata from one storage snapshot.</summary>
+    /// <param name="document">Whether to use document summary information.</param>
+    /// <param name="id">The property identifier.</param>
+    /// <param name="expected">The required variant type.</param>
+    /// <param name="set">The loaded property set, or null when absent.</param>
+    /// <returns>The serialized value or null when absent.</returns>
+    private byte[]? Read(bool document, uint id, uint expected, out OlePackagePropertySet? set)
     {
         CheckDisposed();
-        var set = OlePackagePropertySet.Load(_container, document);
+        set = OlePackagePropertySet.Load(_container, document);
         var value = set?.Get(id);
         if (value is not null)
         {
@@ -366,7 +419,7 @@ internal sealed class StorageBasedPackageProperties : PackageProperties
             throw EncryptedPackageEnvelope.CreateStorageFailure(unchecked((int)0x800300FF));
         }
 
-        var encoded = EncodeValue(value);
+        var encoded = EncodeValue(value, set?.HasUnicodeCodePage == true);
 
         if (_container.OpenAccess == FileAccess.Read)
         {
