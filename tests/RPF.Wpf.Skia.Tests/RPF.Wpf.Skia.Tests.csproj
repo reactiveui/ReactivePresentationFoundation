@@ -15,6 +15,7 @@
     <Compile Include="../../validation/BitmapSourcePixelOracle/BitmapImageHttpContractTests.cs" Link="BitmapImageHttpContractTests.cs" />
     <Compile Include="../../validation/BitmapSourcePixelOracle/BitmapImageDelayContractTests.cs" Link="BitmapImageDelayContractTests.cs" />
     <Compile Include="../../validation/BitmapSourcePixelOracle/HttpColorContextContractTests.cs" Link="HttpColorContextContractTests.cs" />
+    <Compile Include="../../validation/BitmapSourcePixelOracle/StreamColorContextContractTests.cs" Link="StreamColorContextContractTests.cs" />
     <Compile Include="../../samples/LayoutControlLab/LayoutProbeControl.cs;../../samples/LayoutControlLab/TemplateProbeControl.cs;../../samples/LayoutControlLab/LayoutSceneGeometry.cs" Link="LayoutControlLab/%(Filename)%(Extension)" />
     <Compile Include="../../samples/LayoutControlLab/IContentLayoutProbe.cs;../../samples/LayoutControlLab/ContentLayoutProbe.cs;../../samples/LayoutControlLab/UserLayoutProbe.cs" Link="LayoutControlLab/%(Filename)%(Extension)" />
     <Compile Include="../../samples/LayoutControlLab/ItemsLayoutProbe.cs" Link="LayoutControlLab/%(Filename)%(Extension)" />

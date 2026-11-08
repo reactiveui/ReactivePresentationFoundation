@@ -47,13 +47,13 @@ public partial class ColorContext
         }
 
         using var stream = response.Content.ReadAsStream();
-        return ReadHttpProfile(stream);
+        return ReadStreamProfile(stream);
     }
 
-    /// <summary>Reads the declared profile bytes without retaining trailing response data.</summary>
-    /// <param name="stream">The response stream.</param>
+    /// <summary>Reads the declared profile bytes without retaining trailing data.</summary>
+    /// <param name="stream">The profile stream.</param>
     /// <returns>The profile snapshot.</returns>
-    private static byte[] ReadHttpProfile(Stream stream)
+    private static byte[] ReadStreamProfile(Stream stream)
     {
         const int EmptyProfileSize = 132;
         const int VersionOffset = 11;

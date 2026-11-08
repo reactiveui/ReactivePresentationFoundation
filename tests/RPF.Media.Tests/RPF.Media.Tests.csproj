@@ -10,6 +10,7 @@
     <Compile Include="../../validation/BitmapSourcePixelOracle/IccBitmapTransformReferenceTests.cs" Link="IccBitmapTransformReferenceTests.cs" />
     <Compile Include="../../validation/BitmapSourcePixelOracle/ColorConvertedBitmapContractTests.cs" Link="ColorConvertedBitmapContractTests.cs" />
     <Compile Include="../../validation/BitmapSourcePixelOracle/HttpColorContextContractTests.cs" Link="HttpColorContextContractTests.cs" />
+    <Compile Include="../../validation/BitmapSourcePixelOracle/StreamColorContextContractTests.cs" Link="StreamColorContextContractTests.cs" />
     <Compile Include="../../validation/BitmapSourcePixelOracle/FormatConvertedBitmapContractTests.cs" Link="FormatConvertedBitmapContractTests.cs" />
     <Compile Include="../../validation/BitmapSourcePixelOracle/IndexedFormatConversionContractTests.cs" Link="IndexedFormatConversionContractTests.cs" />
     <Compile Include="../../validation/BitmapSourcePixelOracle/AutomaticIndexedPaletteContractTests.cs" Link="AutomaticIndexedPaletteContractTests.cs" />

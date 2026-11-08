@@ -162,7 +162,7 @@ public partial class ColorContext
         if (package is null && OpenTypeApplicationFontResource.IsApplicationUri(uri))
         {
             using var resource = OpenTypeApplicationFontResource.OpenImageOrProfile(uri);
-            return ReadProfile(resource, uri);
+            return ReadStreamProfile(resource);
         }
 
         if (package is null)
@@ -173,7 +173,7 @@ public partial class ColorContext
         var partUri = PackUriHelper.GetPartUri(uri)
             ?? throw new FileNotFoundException("The color profile URI does not name a package part.", uri.AbsoluteUri);
         using var stream = package.GetPart(partUri).GetStream(FileMode.Open, FileAccess.Read);
-        return ReadProfile(stream, uri);
+        return ReadStreamProfile(stream);
     }
 
     /// <summary>Reads a profile from a filesystem URI.</summary>
@@ -182,23 +182,7 @@ public partial class ColorContext
     private static byte[] LoadFileProfile(Uri uri)
     {
         using var file = File.OpenRead(uri.LocalPath);
-        return ReadProfile(file, uri);
-    }
-
-    /// <summary>Reads a profile without trusting a stream's reported length.</summary>
-    /// <param name="stream">The source stream.</param>
-    /// <param name="uri">The source URI, used to identify oversized profiles.</param>
-    /// <returns>The source bytes.</returns>
-    private static byte[] ReadProfile(Stream stream, Uri uri)
-    {
-        try
-        {
-            return OpenTypeFontSource.ReadBoundedBytes(stream, MaximumProfileBytes);
-        }
-        catch (InvalidDataException exception)
-        {
-            throw new ArgumentException("The color profile is too large.", uri.AbsolutePath, exception);
-        }
+        return ReadStreamProfile(file);
     }
 
     /// <summary>Checks the basic ICC header without requiring a particular color space or transform.</summary>
