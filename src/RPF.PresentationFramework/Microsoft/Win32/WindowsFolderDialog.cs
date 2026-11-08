@@ -314,7 +314,7 @@ internal static unsafe class WindowsFolderDialog
         SetFolder(dialog, model.DefaultDirectory, SetDefaultFolderSlot);
         if (!string.IsNullOrEmpty(model.InitialDirectory))
         {
-            SetFolder(dialog, model.InitialDirectory, SetFolderSlot, string.IsNullOrEmpty(model.DefaultDirectory));
+            SetInitialFolder(dialog, model, ParseItem, Release);
         }
 
         SetNavigationRoot(dialog, model.RootDirectory);
@@ -348,24 +348,44 @@ internal static unsafe class WindowsFolderDialog
         return options;
     }
 
-    /// <summary>Applies an optional default or initial directory if it resolves.</summary>
+    /// <summary>Applies an optional directory if it resolves.</summary>
     /// <param name="dialog">The dialog argument.</param>
     /// <param name="path">The path argument.</param>
     /// <param name="slot">The slot argument.</param>
-    /// <param name="setDefaultFirst">Whether the same item is first supplied as the default folder.</param>
-    private static void SetFolder(nint dialog, string path, int slot, bool setDefaultFirst = false)
+    private static void SetFolder(nint dialog, string path, int slot)
     {
         var item = ParseItem(path);
         try
         {
             if (item != 0)
             {
-                SetFolderItem(dialog, item, slot, setDefaultFirst);
+                SetFolderItem(dialog, item, slot, setDefaultFirst: false);
             }
         }
         finally
         {
             Release(item);
+        }
+    }
+
+    /// <summary>Resolves the initial folder before sampling the current default-folder hint.</summary>
+    /// <param name="dialog">The native dialog.</param>
+    /// <param name="model">The live dialog options.</param>
+    /// <param name="parse">The Shell-item resolver.</param>
+    /// <param name="release">Releases the resolved Shell item.</param>
+    private static void SetInitialFolder(nint dialog, OpenFolderDialog model, Func<string, nint> parse, Action<nint> release)
+    {
+        var item = parse(model.InitialDirectory);
+        try
+        {
+            if (item != 0)
+            {
+                SetFolderItem(dialog, item, SetFolderSlot, string.IsNullOrEmpty(model.DefaultDirectory));
+            }
+        }
+        finally
+        {
+            release(item);
         }
     }
 
