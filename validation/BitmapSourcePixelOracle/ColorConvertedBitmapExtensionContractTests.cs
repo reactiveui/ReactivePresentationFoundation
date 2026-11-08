@@ -11,6 +11,8 @@ using RPF.Media.Tests;
 
 [assembly: System.Windows.Resources.AssemblyAssociatedContentFile("rpf-app-image.bmp")]
 [assembly: System.Windows.Resources.AssemblyAssociatedContentFile("rpf-app-profile.icc")]
+[assembly: System.Windows.Resources.AssemblyAssociatedContentFile("rpf-component-image.bmp")]
+[assembly: System.Windows.Resources.AssemblyAssociatedContentFile("rpf-component-profile.icc")]
 
 namespace RPF.Wpf.Skia.Tests;
 
@@ -32,6 +34,12 @@ public sealed class ColorConvertedBitmapExtensionContractTests
 
     /// <summary>Two opaque red BGRA pixels.</summary>
     private const string RedPixels = "0000FFFF0000FFFF";
+
+    /// <summary>The application package URI.</summary>
+    private const string ApplicationPackage = "application:///";
+
+    /// <summary>The application page part.</summary>
+    private const string ApplicationPage = "/page.xaml";
 
     /// <summary>Checks the constructor grammar and missing markup services.</summary>
     /// <returns>The asynchronous assertions.</returns>
@@ -231,15 +239,18 @@ public sealed class ColorConvertedBitmapExtensionContractTests
     }
 
     /// <summary>Loads attributed application content through pack URIs.</summary>
+    /// <param name="component">Whether the entry assembly is named explicitly.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task ApplicationContentProducesConvertedBitmap()
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task ApplicationContentProducesConvertedBitmap(bool component)
     {
-        const string ImageName = "rpf-app-image.bmp";
-        const string ProfileName = "rpf-app-profile.icc";
         const int Stride = 8;
-        string imagePath = Path.Combine(AppContext.BaseDirectory, ImageName);
-        string profilePath = Path.Combine(AppContext.BaseDirectory, ProfileName);
+        string imageName = component ? "rpf-component-image.bmp" : "rpf-app-image.bmp";
+        string profileName = component ? "rpf-component-profile.icc" : "rpf-app-profile.icc";
+        string imagePath = Path.Combine(AppContext.BaseDirectory, imageName);
+        string profilePath = Path.Combine(AppContext.BaseDirectory, profileName);
         await File.WriteAllBytesAsync(imagePath, Convert.FromBase64String(Bmp));
         await File.WriteAllBytesAsync(profilePath, await File.ReadAllBytesAsync(Path.Combine(AppContext.BaseDirectory, SrgbName)));
         try
@@ -247,14 +258,15 @@ public sealed class ColorConvertedBitmapExtensionContractTests
 #if !WPF_ORACLE
             ImageServices.Decoder = new SkiaImageDecoder();
 #endif
-            Uri page = PackUriHelper.Create(new("application:///"), new("/page.xaml", UriKind.Relative));
+            Uri page = PackUriHelper.Create(new(ApplicationPackage), new(ApplicationPage, UriKind.Relative));
             var service = new UriServices(new Uri(page, "."), true);
-            var extension = new ColorConvertedBitmapExtension($"{ImageName} {ProfileName} {ProfileName}");
+            string prefix = component ? $"/{System.Reflection.Assembly.GetEntryAssembly()!.GetName().Name};component/" : string.Empty;
+            var extension = new ColorConvertedBitmapExtension($"{prefix}{imageName} {prefix}{profileName} {prefix}{profileName}");
             var bitmap = (ColorConvertedBitmap)extension.ProvideValue(service);
             byte[] pixels = new byte[Stride];
             bitmap.Source.CopyPixels(pixels, Stride, 0);
             await Assert.That(Convert.ToHexString(pixels)).IsEqualTo(RedPixels);
-            await Assert.That(() => new ColorConvertedBitmapExtension($"absent.bmp {ProfileName} {ProfileName}").ProvideValue(service)).Throws<IOException>();
+            await Assert.That(() => new ColorConvertedBitmapExtension($"absent.bmp {profileName} {profileName}").ProvideValue(service)).Throws<IOException>();
         }
         finally
         {
@@ -282,7 +294,7 @@ public sealed class ColorConvertedBitmapExtensionContractTests
 #if !WPF_ORACLE
         ImageServices.Decoder = new SkiaImageDecoder();
 #endif
-        Uri page = PackUriHelper.Create(new("application:///"), new("/page.xaml", UriKind.Relative));
+        Uri page = PackUriHelper.Create(new(ApplicationPackage), new(ApplicationPage, UriKind.Relative));
         var service = new UriServices(new Uri(page, "."), true);
         string image = upperCase ? "RPF-GENERATED-IMAGE.BMP" : "rpf-generated-image.bmp";
         string profile = upperCase ? "RPF-GENERATED-PROFILE.ICC" : "rpf-generated-profile.icc";
@@ -292,6 +304,43 @@ public sealed class ColorConvertedBitmapExtensionContractTests
         bitmap.Source.CopyPixels(pixels, Stride, 0);
         await Assert.That(Convert.ToHexString(pixels)).IsEqualTo(RedPixels);
         await Assert.That(bitmap.SourceColorContext.ProfileUri).IsEqualTo(new(service.BaseUri, profile));
+    }
+
+    /// <summary>Loads generated resources addressed through the entry assembly component URI.</summary>
+    /// <param name="upperCase">Whether the component and resource names use upper case.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task EntryAssemblyComponentResourcesProduceConvertedBitmap(bool upperCase)
+    {
+        const int Stride = 8;
+#if !WPF_ORACLE
+        ImageServices.Decoder = new SkiaImageDecoder();
+#endif
+        string assembly = System.Reflection.Assembly.GetEntryAssembly()!.GetName().Name!;
+        string image = $"/{assembly};component/rpf-generated-image.bmp";
+        string profile = $"/{assembly};component/rpf-generated-profile.icc";
+        if (upperCase)
+        {
+            image = image.ToUpperInvariant();
+            profile = profile.ToUpperInvariant();
+        }
+
+        var package = new Uri(ApplicationPackage);
+        var imageUri = PackUriHelper.Create(package, new(image, UriKind.Relative));
+        var profileUri = PackUriHelper.Create(package, new(profile, UriKind.Relative));
+        var page = PackUriHelper.Create(package, new(ApplicationPage, UriKind.Relative));
+        var extension = new ColorConvertedBitmapExtension($"{imageUri.AbsoluteUri} {profileUri.AbsoluteUri} {profileUri.AbsoluteUri}");
+        var bitmap = (ColorConvertedBitmap)extension.ProvideValue(new UriServices(new Uri(page, "."), true));
+        byte[] pixels = new byte[Stride];
+        bitmap.Source.CopyPixels(pixels, Stride, 0);
+        await Assert.That(Convert.ToHexString(pixels)).IsEqualTo(RedPixels);
+        await Assert.That(bitmap.SourceColorContext.ProfileUri).IsEqualTo(profileUri);
+        var missingUri = PackUriHelper.Create(package, new($"/{assembly};component/absent.bmp", UriKind.Relative));
+        var missing = new ColorConvertedBitmapExtension($"{missingUri.AbsoluteUri} {profileUri.AbsoluteUri} {profileUri.AbsoluteUri}");
+        var services = new UriServices(new Uri(page, "."), true);
+        await Assert.That(() => missing.ProvideValue(services)).Throws<IOException>();
     }
 
     /// <summary>Falls back to the format-converted image for a CMYK/RGB mismatch.</summary>

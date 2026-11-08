@@ -12,7 +12,7 @@ using ReflectionAssembly = System.Reflection.Assembly;
 
 namespace System.Windows.Media;
 
-/// <summary>Opens a bounded subset of entry-assembly application font resources.</summary>
+/// <summary>Opens a bounded subset of entry-assembly application resources.</summary>
 internal static class OpenTypeApplicationFontResource
 {
     /// <summary>Opens a simple content file or generated resource from the entry assembly.</summary>
@@ -20,7 +20,7 @@ internal static class OpenTypeApplicationFontResource
     /// <returns>The caller-owned resource stream.</returns>
     internal static Stream Open(Uri sourceUri) => OpenCore(sourceUri, font: true);
 
-    /// <summary>Opens a simple entry-assembly application image or color profile resource.</summary>
+    /// <summary>Opens a supported entry-assembly application image or color profile resource.</summary>
     /// <param name="sourceUri">The application package part URI.</param>
     /// <returns>The caller-owned resource stream.</returns>
     internal static Stream OpenImageOrProfile(Uri sourceUri) => OpenCore(sourceUri, font: false);
@@ -37,9 +37,9 @@ internal static class OpenTypeApplicationFontResource
     /// <returns>The caller-owned resource stream.</returns>
     private static Stream OpenCore(Uri sourceUri, bool font)
     {
-        var resourceName = GetResourceName(sourceUri);
         var assembly = ReflectionAssembly.GetEntryAssembly()
             ?? throw new FileNotFoundException("The application resource assembly is unavailable.", sourceUri.AbsoluteUri);
+        var resourceName = GetResourceName(sourceUri, assembly, font);
         var contentPath = FindContentFile(assembly, resourceName);
         if (contentPath is not null)
         {
@@ -65,8 +65,10 @@ internal static class OpenTypeApplicationFontResource
 
     /// <summary>Normalizes a supported entry-assembly application part name.</summary>
     /// <param name="sourceUri">The application package part URI.</param>
+    /// <param name="assembly">The entry assembly.</param>
+    /// <param name="font">Whether font-specific URI restrictions apply.</param>
     /// <returns>The normalized resource name.</returns>
-    private static string GetResourceName(Uri sourceUri)
+    private static string GetResourceName(Uri sourceUri, ReflectionAssembly assembly, bool font)
     {
         var packageUri = PackUriHelper.GetPackageUri(sourceUri);
         if (!string.Equals(packageUri.GetComponents(UriComponents.AbsoluteUri, UriFormat.UriEscaped), "application:///", StringComparison.OrdinalIgnoreCase)
@@ -76,12 +78,35 @@ internal static class OpenTypeApplicationFontResource
         }
 
         var path = part.OriginalString;
-        if (path.Length < 2 || path[0] != '/' || OpenTypeFontResourcePath.HasUnsupportedEscape(path) || path.Contains(';'))
+        if (path.Length < 2 || path[0] != '/' || OpenTypeFontResourcePath.HasUnsupportedEscape(path))
         {
             throw new NotSupportedException("Only simple entry-assembly application font resources are currently supported.");
         }
 
+        if (path.Contains(';'))
+        {
+            path = GetEntryComponentPath(path, assembly, font);
+        }
+
         return path[1..].ToLowerInvariant();
+    }
+
+    /// <summary>Strips an unqualified entry-assembly component prefix for image and profile resources.</summary>
+    /// <param name="path">The escaped application part path.</param>
+    /// <param name="assembly">The entry assembly.</param>
+    /// <param name="font">Whether font-specific URI restrictions apply.</param>
+    /// <returns>The path within the entry assembly.</returns>
+    private static string GetEntryComponentPath(string path, ReflectionAssembly assembly, bool font)
+    {
+        const string Suffix = ";component";
+        int slash = path.IndexOf('/', 1);
+        var name = assembly.GetName().Name;
+        if (font || slash < 0 || name is null || !path.AsSpan(1, slash - 1).Equals($"{name}{Suffix}", StringComparison.OrdinalIgnoreCase) || path.AsSpan(slash).Contains(';'))
+        {
+            throw new NotSupportedException("Only unqualified entry-assembly component resources are currently supported.");
+        }
+
+        return path[slash..];
     }
 
     /// <summary>Finds a content file, which takes precedence over generated resources in WPF.</summary>
