@@ -326,10 +326,7 @@ public sealed partial class FileDialogNativeTests
                     throw new TimeoutException("The FUSE unmount helper timed out.");
                 }
 
-                if (unmount.ExitCode != 0)
-                {
-                    throw new InvalidOperationException($"The FUSE unmount helper exited with code {unmount.ExitCode}.");
-                }
+                EnsureUnmountSucceeded(unmount);
             }
 
             // Never traverse a still-mounted filesystem during cleanup.
@@ -339,6 +336,28 @@ public sealed partial class FileDialogNativeTests
             }
 
             Directory.Delete(directory, recursive: true);
+        }
+
+        /// <summary>Checks that the unmount helper exited successfully.</summary>
+        /// <param name="unmount">The exited unmount helper.</param>
+        private static void EnsureUnmountSucceeded(Process unmount)
+        {
+#if NET11_0_OR_GREATER
+            var status = unmount.WaitForExitStatus();
+            if (!status.Canceled && status.Signal is null && status.ExitCode == 0)
+            {
+                return;
+            }
+
+            throw new InvalidOperationException($"The FUSE unmount helper failed: canceled={status.Canceled}, signal={status.Signal}, exit code={status.ExitCode}.");
+#else
+            if (unmount.ExitCode == 0)
+            {
+                return;
+            }
+
+            throw new InvalidOperationException($"The FUSE unmount helper exited with code {unmount.ExitCode}.");
+#endif
         }
 
         /// <summary>Checks whether any filesystem is still mounted at the fixture path.</summary>
