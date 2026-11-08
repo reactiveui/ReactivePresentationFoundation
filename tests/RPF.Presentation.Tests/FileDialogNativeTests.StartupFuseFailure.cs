@@ -48,6 +48,7 @@ public sealed partial class FileDialogNativeTests
                 await Assert.That(filesystem.TimedOut).IsFalse();
                 await Assert.That(gate.WorkerThread).IsTrue();
                 await Assert.That(gate.TimedOut).IsFalse();
+                await Assert.That(gate.WaitForFinish()).IsTrue();
                 await Assert.That(state.AfterVisit).IsEqualTo(FailedStartupName);
                 await Assert.That(accepted).IsTrue();
                 await Assert.That(names).IsEquivalentTo(new[] { initial });
