@@ -110,6 +110,9 @@ internal sealed partial class GtkFileDialog : IDisposable
     /// <summary>Whether hidden visibility changed while the chooser was mapped.</summary>
     private bool _hiddenVisibilityChanged;
 
+    /// <summary>The shared preference observed when the chooser last changed visibility.</summary>
+    private bool? _hiddenPreferenceAtChange;
+
     /// <summary>The last observed chooser visibility.</summary>
     private bool _observedHiddenVisibility;
 
@@ -531,7 +534,8 @@ internal sealed partial class GtkFileDialog : IDisposable
     /// <summary>Prevents a forced chooser view from becoming GTK's saved preference.</summary>
     private void RestoreHiddenPreference()
     {
-        if (!_forceHiddenItems || _hiddenVisibilityChanged || NativeMethods.IsMapped(_dialog) == 0 || !GtkHiddenPreference.TryRead(out var showHidden))
+        if (!_forceHiddenItems || NativeMethods.IsMapped(_dialog) == 0 || !GtkHiddenPreference.TryRead(out var showHidden) ||
+            !GtkHiddenPreference.ShouldRestore(_hiddenVisibilityChanged, _hiddenPreferenceAtChange, showHidden))
         {
             return;
         }
@@ -546,7 +550,12 @@ internal sealed partial class GtkFileDialog : IDisposable
     private void OnHiddenVisibilityChanged(nint dialog, nint property, nint data)
     {
         var visible = NativeMethods.GetShowHidden(dialog) != 0;
-        _hiddenVisibilityChanged |= NativeMethods.IsMapped(dialog) != 0 && visible != _observedHiddenVisibility;
+        if (NativeMethods.IsMapped(dialog) != 0 && visible != _observedHiddenVisibility)
+        {
+            _hiddenVisibilityChanged = true;
+            _hiddenPreferenceAtChange = GtkHiddenPreference.TryRead(out var preference) ? preference : null;
+        }
+
         _observedHiddenVisibility = visible;
     }
 

@@ -86,6 +86,10 @@ public sealed partial class FileDialogNativeTests
         var open = ObserveHiddenUserChoice(root, static () => new OpenFileDialog(), forced: true, initial: true, toggleTwice: false);
         var save = ObserveHiddenUserChoice(root, static () => new SaveFileDialog(), forced: true, initial: true, toggleTwice: false);
         var repeated = ObserveRepeatedHiddenVisibility(root);
+        var external = ObserveHiddenChoiceAndExternalChange(root, static () => new OpenFolderDialog(), externalFirst: false);
+        var userLast = ObserveHiddenChoiceAndExternalChange(root, static () => new OpenFolderDialog(), externalFirst: true);
+        var openExternal = ObserveHiddenChoiceAndExternalChange(root, static () => new OpenFileDialog(), externalFirst: false);
+        var saveExternal = ObserveHiddenChoiceAndExternalChange(root, static () => new SaveFileDialog(), externalFirst: false);
         await Assert.That(ordinary.Toggled).IsTrue();
         await Assert.That(ordinary.Persisted).IsFalse();
         await Assert.That(forced.Toggled).IsTrue();
@@ -97,6 +101,67 @@ public sealed partial class FileDialogNativeTests
         await Assert.That(save.Toggled).IsTrue();
         await Assert.That(save.Persisted).IsFalse();
         await Assert.That(repeated).IsFalse();
+        await Assert.That(external.Toggled).IsTrue();
+        await Assert.That(external.Changed).IsTrue();
+        await Assert.That(external.Persisted).IsTrue();
+        await Assert.That(userLast.Toggled && userLast.Changed).IsTrue();
+        await Assert.That(userLast.Persisted).IsFalse();
+        await Assert.That(openExternal.Toggled && openExternal.Changed && openExternal.Persisted).IsTrue();
+        await Assert.That(saveExternal.Toggled && saveExternal.Changed && saveExternal.Persisted).IsTrue();
+    }
+
+    /// <summary>Observes ordered external preference and chooser visibility changes.</summary>
+    /// <param name="root">The initial directory.</param>
+    /// <param name="createDialog">Creates the item dialog.</param>
+    /// <param name="externalFirst">Whether to change the shared preference before the chooser.</param>
+    /// <returns>The observed chooser action, external write and final preference.</returns>
+    private static (bool Toggled, bool Changed, bool Persisted) ObserveHiddenChoiceAndExternalChange(string root, Func<CommonItemDialog> createDialog, bool externalFirst)
+    {
+        var settings = CreateHiddenPreference(false);
+        try
+        {
+            var dialog = createDialog();
+            dialog.InitialDirectory = root;
+            dialog.ShowHiddenItems = true;
+            dialog.AddToRecent = false;
+            var requested = false;
+            var toggled = false;
+            var changed = false;
+            _ = Drive(() => dialog.ShowDialog(), (window, message, tick) =>
+            {
+                if (message || tick < SelectionTick)
+                {
+                    return;
+                }
+
+                if (externalFirst && !changed)
+                {
+                    changed = NativeMethods.HiddenSettingsSet(settings, HiddenSetting, 1) != 0;
+                }
+                else if (!requested && NativeMethods.HiddenChooserGet(window) != 0)
+                {
+                    ToggleHiddenAction(window);
+                    requested = true;
+                }
+                else if (requested && !toggled && NativeMethods.HiddenChooserGet(window) == 0)
+                {
+                    toggled = true;
+                    if (!externalFirst)
+                    {
+                        changed = NativeMethods.HiddenSettingsSet(settings, HiddenSetting, 1) != 0;
+                    }
+                }
+                else if (toggled && changed)
+                {
+                    NativeMethods.Respond(window, Cancel);
+                }
+            });
+            return (toggled, changed, NativeMethods.HiddenSettingsGet(settings, HiddenSetting) != 0);
+        }
+        finally
+        {
+            NativeMethods.HiddenSettingsUnref(settings);
+        }
     }
 
     /// <summary>Repeats the already forced visibility without making a different user choice.</summary>
