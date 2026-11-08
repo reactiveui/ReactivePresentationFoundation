@@ -3,7 +3,7 @@
 | Assembly | Missing types | Missing members |
 |---|---:|---:|
 | PresentationFramework | 154 | 2169 |
-| PresentationCore | 51 | 878 |
+| PresentationCore | 51 | 852 |
 | WindowsBase | 2 | 4 |
 | System.Xaml | 0 | 0 |
 
@@ -824,7 +824,7 @@ The ReachFramework `PrintTicket` prerequisite supports XML and its strongly type
 
 ## PresentationCore.dll
 
-Missing types: 51. Missing members (including on missing types): 878.
+Missing types: 51. Missing members (including on missing types): 852.
 
 ### System.IO.Packaging
 
@@ -891,7 +891,7 @@ Main-assembly neutral generated-resource directory enumeration is checked by the
 - `System.Windows.Media.Imaging.BitmapDecoder` (class) - 18 members
 - `System.Windows.Media.Imaging.BitmapEncoder` (class) - 10 members
 - `System.Windows.Media.Imaging.BitmapFrame` (class) - 15 members
-- `System.Windows.Media.Imaging.BitmapMetadata` (class) - 26 members
+- `System.Windows.Media.Imaging.BitmapMetadata` (class) - 0 members (partial: the public shape, known format construction, mutable GIF graphics-control and image-descriptor query fields, tested nested shared views, cloning, freezing, validation and empty JPEG/PNG/TIFF policy values are implemented. Decoder-provided read-only metadata, GIF container/extension metadata, cross-thread alias mutation, most query schemas, policy setters, nested paths and format-specific persistence remain incomplete or unverified.)
 - `System.Windows.Media.Imaging.BmpBitmapDecoder` (class) - 2 members
 - `System.Windows.Media.Imaging.BmpBitmapEncoder` (class) - 1 members
 - `System.Windows.Media.Imaging.CachedBitmap` (class) - 0 members (partial: initialized immutable encoded sources support tested snapshot, clone, freezing and dispatcher behavior; pixel format and color conversion, mutable source cache modes, download lifecycle and Windows RPF execution remain incomplete or unverified)
