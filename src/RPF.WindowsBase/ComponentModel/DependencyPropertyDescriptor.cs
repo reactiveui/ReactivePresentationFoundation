@@ -550,7 +550,11 @@ public sealed class DependencyPropertyDescriptor : PropertyDescriptor
     /// <param name="name">The method name.</param>
     /// <param name="targetType">The projected dependency-object type.</param>
     /// <returns>The matching method, or null.</returns>
-    private static MethodInfo FindAttachedSpecialMethod(Type type, BindingFlags flags, string name, Type targetType)
+    private static MethodInfo FindAttachedSpecialMethod(
+        [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicMethods | DynamicallyAccessedMemberTypes.NonPublicMethods)] Type type,
+        BindingFlags flags,
+        string name,
+        Type targetType)
     {
         foreach (var method in type.GetMethods(flags))
         {
@@ -562,6 +566,45 @@ public sealed class DependencyPropertyDescriptor : PropertyDescriptor
 
         return null;
     }
+
+    /// <summary>Uses the current provider and ordinary reflection for convention-method discovery.</summary>
+    /// <param name="owner">The owner or component type.</param>
+    /// <param name="flags">The method lookup flags.</param>
+    /// <param name="name">The convention method name.</param>
+    /// <param name="targetType">The projected dependency-object type for an attached property.</param>
+    /// <param name="attached">Whether the property is attached.</param>
+    /// <returns>The matching method, or null.</returns>
+    [RequiresUnreferencedCode("Convention-method discovery requires the provider's projected methods to be preserved.")]
+    private static MethodInfo GetSpecialMethodWithReflection(Type owner, BindingFlags flags, string name, Type targetType, bool attached) =>
+        FindSpecialMethod(TypeDescriptor.GetReflectionType(owner), flags, name, targetType, attached);
+
+    /// <summary>Finds a convention on the registered provider projection.</summary>
+    /// <param name="owner">The owner or component type.</param>
+    /// <param name="flags">The method lookup flags.</param>
+    /// <param name="name">The convention method name.</param>
+    /// <param name="targetType">The projected dependency-object type for an attached property.</param>
+    /// <param name="attached">Whether the property is attached.</param>
+    /// <returns>The matching method, or null.</returns>
+    private static MethodInfo GetRegisteredSpecialMethod(Type owner, BindingFlags flags, string name, Type targetType, bool attached)
+    {
+        var type = RPF.RuntimeTypeRegistry.GetSpecialMethodReflectionType(owner);
+        return type is null ? null : FindSpecialMethod(type, flags, name, targetType, attached);
+    }
+
+    /// <summary>Finds a convention method on the provider's projected type.</summary>
+    /// <param name="type">The projected type.</param>
+    /// <param name="flags">The method lookup flags.</param>
+    /// <param name="name">The convention method name.</param>
+    /// <param name="targetType">The projected dependency-object type for an attached property.</param>
+    /// <param name="attached">Whether the property is attached.</param>
+    /// <returns>The matching method, or null.</returns>
+    private static MethodInfo FindSpecialMethod(
+        [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicMethods | DynamicallyAccessedMemberTypes.NonPublicMethods)] Type type,
+        BindingFlags flags,
+        string name,
+        Type targetType,
+        bool attached) =>
+        attached ? FindAttachedSpecialMethod(type, flags, name, targetType) : type.GetMethod(name, flags, null, Type.EmptyTypes, null);
 
     /// <summary>Resolves a direct wrapper's component descriptor only when a delegated member needs it.</summary>
     /// <returns>The existing or lazily resolved component descriptor.</returns>
@@ -588,11 +631,12 @@ public sealed class DependencyPropertyDescriptor : PropertyDescriptor
     private MethodInfo GetSpecialMethod(string prefix)
     {
         var targetType = IsAttached ? GetDependencyObjectReflectionType() : null;
-        var type = TypeDescriptor.GetReflectionType(IsAttached ? DependencyProperty.OwnerType : _property?.ComponentType ?? ComponentType);
+        var owner = IsAttached ? DependencyProperty.OwnerType : _property?.ComponentType ?? ComponentType;
         var flags = BindingFlags.Public | BindingFlags.NonPublic | (IsAttached ? BindingFlags.Static : BindingFlags.Instance);
-        var method = IsAttached
-            ? FindAttachedSpecialMethod(type, flags, $"{prefix}{DependencyProperty.Name}", targetType)
-            : type.GetMethod($"{prefix}{DependencyProperty.Name}", flags, null, Type.EmptyTypes, null);
+        var name = $"{prefix}{DependencyProperty.Name}";
+        var method = RPF.RuntimeTypeRegistry.ReflectionFallbackEnabled
+            ? GetSpecialMethodWithReflection(owner, flags, name, targetType, IsAttached)
+            : GetRegisteredSpecialMethod(owner, flags, name, targetType, IsAttached);
 
         if (method?.IsPublic == false)
         {

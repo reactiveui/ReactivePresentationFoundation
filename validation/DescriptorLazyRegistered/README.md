@@ -33,6 +33,17 @@ provider-projected types must be registered separately. An extended-property sca
 dependency-property owners, so their projected reflection types need registrations too. Attribute and browsability
 discovery and the full descriptor pipeline remain incomplete for Native AOT.
 
+Reset and serialization convention discovery also requires `RegisterSpecialMethodInput(type)` for the exact owner
+or component type and `RegisterSpecialMethodLookup(reflectionType)` for the exact type returned by its current
+provider. Generated registrations cover discoverable dependency-object types and dependency-property field owners;
+provider projections and undiscoverable types require explicit registration. The provider is queried at each new
+lookup, and successful descriptor lookups retain their existing cache behavior. A provider that returns a fresh
+type object on each call must arrange to register that exact object before returning it. Method registration retains
+public and nonpublic methods and can increase trimming roots. For an exact type known to have no relevant conventions,
+`RegisterNoSpecialMethods(type)` records their absence without preserving every method; a full registration takes
+precedence. The isolated
+[Native AOT fixture](../DescriptorSpecialMethodAot/README.md) covers only the registry, not the full descriptor.
+
 The managed fixture can also enable .NET's separate strict component-model switch at process startup:
 
 ```sh
