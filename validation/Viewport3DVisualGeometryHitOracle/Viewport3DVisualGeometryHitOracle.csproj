@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <UseNativeWpf Condition="'$(UseNativeWpf)' == ''">true</UseNativeWpf>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(UseNativeWpf)' == 'true'">
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <RuntimeFrameworkVersion>10.0.13</RuntimeFrameworkVersion>
+    <RollForward>Disable</RollForward>
+    <DefineConstants>$(DefineConstants);NATIVE_WPF</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(UseNativeWpf)' != 'true'">
+    <ProjectReference Include="../../src/RPF.PresentationCore/RPF.PresentationCore.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="System.Windows" />
+    <Using Include="System.Windows.Media" />
+    <Using Include="System.Windows.Media.Media3D" />
+    <Using Include="TUnit.Core" />
+    <Using Include="TUnit.Assertions" />
+    <Using Include="TUnit.Assertions.Extensions" />
+    <PackageReference Include="TUnit" />
+    <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />
+  </ItemGroup>
+</Project>

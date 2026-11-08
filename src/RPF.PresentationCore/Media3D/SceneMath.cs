@@ -29,7 +29,7 @@ internal static class SceneMath
 
         if (!matrix.IsAffine)
         {
-            throw new InvalidOperationException("Non-affine matrices cannot transform axis-aligned bounds.");
+            return TransformProjectiveBounds(bounds, matrix);
         }
 
         var result = Rect3D.Empty;
@@ -71,4 +71,52 @@ internal static class SceneMath
     /// <returns>Whether all four components are finite.</returns>
     private static bool IsFiniteRow(double first, double second, double third, double fourth) =>
     double.IsFinite(first) && double.IsFinite(second) && double.IsFinite(third) && double.IsFinite(fourth);
+
+    /// <summary>Projects the corners of a nonempty box and accumulates its bounds in WPF corner order.</summary>
+    /// <param name="bounds">The source axis-aligned bounds.</param>
+    /// <param name="matrix">The projective transformation matrix.</param>
+    /// <returns>The transformed bounds.</returns>
+    private static Rect3D TransformProjectiveBounds(Rect3D bounds, Matrix3D matrix)
+    {
+        const int upperXMask = 4;
+        var right = bounds.X + bounds.SizeX;
+        var top = bounds.Y + bounds.SizeY;
+        var back = bounds.Z + bounds.SizeZ;
+        var first = matrix.Transform(new Point4D(bounds.X, bounds.Y, bounds.Z, 1));
+        var minX = first.X / first.W;
+        var minY = first.Y / first.W;
+        var minZ = first.Z / first.W;
+        double sizeX = 0;
+        double sizeY = 0;
+        double sizeZ = 0;
+        for (var index = 1; index < CornerCount; index++)
+        {
+            var x = (index & upperXMask) == 0 ? bounds.X : right;
+            var y = (index & UpperYMask) == 0 ? bounds.Y : top;
+            var z = (index & 1) == 0 ? bounds.Z : back;
+            var point = matrix.Transform(new Point4D(x, y, z, 1));
+            IncludeCoordinate(point.X / point.W, ref minX, ref sizeX);
+            IncludeCoordinate(point.Y / point.W, ref minY, ref sizeY);
+            IncludeCoordinate(point.Z / point.W, ref minZ, ref sizeZ);
+        }
+
+        return new(minX, minY, minZ, sizeX, sizeY, sizeZ);
+    }
+
+    /// <summary>Expands an interval while retaining the bounds when a later coordinate is NaN.</summary>
+    /// <param name="coordinate">The projected coordinate.</param>
+    /// <param name="minimum">The current minimum coordinate.</param>
+    /// <param name="size">The distance from the minimum to the current maximum.</param>
+    private static void IncludeCoordinate(double coordinate, ref double minimum, ref double size)
+    {
+        if (coordinate < minimum)
+        {
+            size += minimum - coordinate;
+            minimum = coordinate;
+        }
+        else if (coordinate > minimum + size)
+        {
+            size = coordinate - minimum;
+        }
+    }
 }

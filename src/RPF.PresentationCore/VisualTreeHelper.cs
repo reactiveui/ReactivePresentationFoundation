@@ -304,6 +304,11 @@ public static class VisualTreeHelper
             return true;
         }
 
+        if (visual is Viewport3DVisual viewport && !viewport.GetGeometryHitTestBounds().IntersectsWith(geometry.Bounds))
+        {
+            return true;
+        }
+
         var behavior = filter?.Invoke(visual) ?? HitTestFilterBehavior.Continue;
         return behavior switch
         {

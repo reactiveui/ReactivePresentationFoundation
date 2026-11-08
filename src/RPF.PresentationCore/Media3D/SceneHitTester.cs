@@ -103,6 +103,26 @@ internal static class SceneHitTester
         return TryUnproject(view, rectangle, point, out ray);
     }
 
+    /// <summary>Combines the transformed bounds of the viewport's three-dimensional descendants.</summary>
+    /// <param name="viewport">The viewport whose children contribute bounds.</param>
+    /// <returns>The scene-space bounds.</returns>
+    internal static Rect3D GetSceneBounds(Viewport3DVisual viewport)
+    {
+        var bounds = Rect3D.Empty;
+        foreach (var child in viewport.Children)
+        {
+            var childBounds = VisualTreeHelper.GetDescendantBounds(child);
+            if (child.Transform is { } transform)
+            {
+                childBounds = transform.TransformBounds(childBounds);
+            }
+
+            bounds.Union(childBounds);
+        }
+
+        return bounds;
+    }
+
     /// <summary>Validates and normalizes the root-space ray direction.</summary>
     /// <param name="ray">The supplied ray.</param>
     /// <param name="direction">The normalized direction.</param>
@@ -232,26 +252,6 @@ internal static class SceneHitTester
         {
             _ = context.Path.Remove(model);
         }
-    }
-
-    /// <summary>Combines visual descendant bounds for camera preparation.</summary>
-    /// <param name="viewport">The viewport whose children contribute bounds.</param>
-    /// <returns>The scene-space bounds.</returns>
-    private static Rect3D GetSceneBounds(Viewport3DVisual viewport)
-    {
-        var bounds = Rect3D.Empty;
-        foreach (var child in viewport.Children)
-        {
-            var childBounds = VisualTreeHelper.GetDescendantBounds(child);
-            if (child.Transform is { } transform)
-            {
-                childBounds = transform.TransformBounds(childBounds);
-            }
-
-            bounds.Union(childBounds);
-        }
-
-        return bounds;
     }
 
     /// <summary>Transforms clip-space endpoints into a finite origin and nonzero direction.</summary>

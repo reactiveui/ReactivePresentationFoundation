@@ -220,6 +220,29 @@ public sealed class Viewport3DVisual : Visual
     /// <returns>Whether the rectangle has positive finite dimensions and a finite position.</returns>
     internal static bool HasDrawableArea(Rect rectangle) => rectangle.Width > 0 && rectangle.Height > 0 && IsFiniteViewport(rectangle);
 
+    /// <summary>Projects the scene's combined bounds for two-dimensional geometry hit-test traversal.</summary>
+    /// <returns>The projected scene bounds in the viewport's local coordinates.</returns>
+    internal Rect GetGeometryHitTestBounds()
+    {
+        var rectangle = Viewport;
+        if (rectangle.IsEmpty || Camera is not { } camera)
+        {
+            return Rect.Empty;
+        }
+
+        var sceneBounds = SceneHitTester.GetSceneBounds(this);
+        if (sceneBounds.IsEmpty)
+        {
+            return Rect.Empty;
+        }
+
+        camera.GetCoordinateMatrices(rectangle.Width / rectangle.Height, out var view, out var projection);
+        var bounds = ProjectedBounds.Project(sceneBounds, view * projection);
+        var mapping = Visual3D.CreateViewportMapping(rectangle);
+        bounds.Transform(new(mapping.M11, 0, 0, mapping.M22, mapping.OffsetX, mapping.OffsetY));
+        return bounds;
+    }
+
     /// <summary>Stores the InvalidateScene value.</summary>
     internal void InvalidateScene()
     {
@@ -227,6 +250,12 @@ public sealed class Viewport3DVisual : Visual
         _sceneRevision = checked(_sceneRevision + 1);
         InvalidateVisual();
     }
+
+    /// <inheritdoc/>
+#nullable disable annotations
+    protected override GeometryHitTestResult HitTestCore(GeometryHitTestParameters hitTestParameters) =>
+        throw new NotSupportedException("'GeometryHitTestParameters' HitTestParameters are not supported on 'Viewport3DVisual'.");
+#nullable restore annotations
 
     /// <inheritdoc/>
     protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
