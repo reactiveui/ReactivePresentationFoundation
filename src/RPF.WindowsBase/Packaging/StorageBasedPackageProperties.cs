@@ -373,7 +373,11 @@ internal sealed class StorageBasedPackageProperties : PackageProperties
             throw EncryptedPackageEnvelope.CreateStorageFailure(unchecked((int)0x80030005));
         }
 
-        ValidateWriteCodePage();
+        if (value is string)
+        {
+            ValidateWriteCodePage();
+        }
+
         (set ?? OlePackagePropertySet.Create(document)).Set(_container, id, encoded);
     }
 

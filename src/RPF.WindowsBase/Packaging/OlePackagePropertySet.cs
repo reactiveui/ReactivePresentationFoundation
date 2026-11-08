@@ -44,6 +44,9 @@ internal sealed class OlePackagePropertySet
     /// <summary>The signed short OLE variant type.</summary>
     private const byte ShortVariant = 2;
 
+    /// <summary>The OLE ANSI string variant type.</summary>
+    private const uint StringVariant = 30;
+
     /// <summary>The bounded stream image size supported by this metadata implementation.</summary>
     private const int MaximumImageLength = 16 * 1024 * 1024;
 
@@ -150,21 +153,14 @@ internal sealed class OlePackagePropertySet
             return;
         }
 
-        if (value is null)
+        if (value is null && !_properties.ContainsKey(id))
         {
-            if (!_properties.Remove(id))
-            {
-                return;
-            }
-        }
-        else
-        {
-            _properties[id] = value;
+            return;
         }
 
-        ValidateWriteCodePage();
-        long size = SectionHeaderSize + (_properties.Count * SectionHeaderSize);
-        foreach (var property in _properties.Values)
+        var properties = PrepareReplacement(id, value);
+        long size = SectionHeaderSize + (properties.Count * SectionHeaderSize);
+        foreach (var property in properties.Values)
         {
             size += (property.Length + AlignmentMask) & ~AlignmentMask;
         }
@@ -181,10 +177,10 @@ internal sealed class OlePackagePropertySet
         BinaryPrimitives.WriteUInt32LittleEndian(image.AsSpan(_descriptor + GuidSize), (uint)start);
         var section = image.AsSpan(start);
         BinaryPrimitives.WriteUInt32LittleEndian(section, (uint)size);
-        BinaryPrimitives.WriteUInt32LittleEndian(section[IntegerSize..], (uint)_properties.Count);
+        BinaryPrimitives.WriteUInt32LittleEndian(section[IntegerSize..], (uint)properties.Count);
         var table = SectionHeaderSize;
-        var data = SectionHeaderSize + (_properties.Count * SectionHeaderSize);
-        foreach (var property in _properties)
+        var data = SectionHeaderSize + (properties.Count * SectionHeaderSize);
+        foreach (var property in properties)
         {
             BinaryPrimitives.WriteUInt32LittleEndian(section[table..], property.Key);
             BinaryPrimitives.WriteUInt32LittleEndian(section[(table + IntegerSize)..], (uint)data);
@@ -344,20 +340,41 @@ internal sealed class OlePackagePropertySet
     /// <returns>The format exception.</returns>
     private static System.Runtime.InteropServices.COMException Invalid() => EncryptedPackageEnvelope.CreateStorageFailure(unchecked((int)0x800300FB));
 
-    /// <summary>Rejects writes when the existing OLE string code page cannot safely be retained.</summary>
-    private void ValidateWriteCodePage()
+    /// <summary>Validates and prepares a mutation without modifying the loaded property set.</summary>
+    /// <param name="id">The property identifier.</param>
+    /// <param name="value">The replacement payload, or null to delete.</param>
+    /// <returns>The replacement property dictionary.</returns>
+    private SortedDictionary<uint, byte[]> PrepareReplacement(uint id, byte[]? value)
+    {
+        ValidateWriteCodePage(value is not null && BinaryPrimitives.ReadUInt32LittleEndian(value) == StringVariant);
+        var properties = new SortedDictionary<uint, byte[]>(_properties);
+        if (value is null)
+        {
+            _ = properties.Remove(id);
+        }
+        else
+        {
+            properties[id] = value;
+        }
+
+        return properties;
+    }
+
+    /// <summary>Allows code-page-independent changes while restricting new strings to the supported encoding.</summary>
+    /// <param name="stringWrite">Whether the mutation inserts a serialized string.</param>
+    private void ValidateWriteCodePage(bool stringWrite)
     {
         const uint codePagePropertyId = 1;
         const ushort supportedCodePage = 1252;
         const int minimumCodePageSize = sizeof(uint) + sizeof(ushort);
         if (_properties.TryGetValue(codePagePropertyId, out var codePage) && codePage.Length >= minimumCodePageSize &&
             BinaryPrimitives.ReadUInt32LittleEndian(codePage) == ShortVariant &&
-            BinaryPrimitives.ReadUInt16LittleEndian(codePage.AsSpan(IntegerSize)) == supportedCodePage)
+            (!stringWrite || BinaryPrimitives.ReadUInt16LittleEndian(codePage.AsSpan(IntegerSize)) == supportedCodePage))
         {
             return;
         }
 
-        throw new NotSupportedException("Updating OLE property sets with a missing or non-1252 code page is not supported.");
+        throw new NotSupportedException("Updating OLE property sets with a missing or malformed code page, or inserting strings with a non-1252 code page, is not supported.");
     }
 
     /// <summary>Determines whether assigning a value would retain the current serialized payload.</summary>
