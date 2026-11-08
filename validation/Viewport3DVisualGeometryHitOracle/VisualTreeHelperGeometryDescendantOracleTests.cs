@@ -382,6 +382,147 @@ public sealed class VisualTreeHelperGeometryDescendantOracleTests
         await AssertOrder(hits, foreground);
     }
 
+    /// <summary>Source-derived WPF 10.0.13 expectation: live infinite placement rejects before filtering.</summary>
+    /// <param name="offset">The live horizontal placement.</param>
+    /// <returns>A task representing the assertions.</returns>
+    [Test]
+    [Arguments(double.PositiveInfinity)]
+    [Arguments(double.NegativeInfinity)]
+    [Arguments(double.NaN)]
+    public async Task GeometryRejectsLiveNonfinitePlacement(double offset)
+    {
+        var root = new ContainerVisual();
+        var later = Drawing(NearDrawing);
+        var foreground = Drawing(NearDrawing);
+        _ = root.Children.Add(later);
+        _ = root.Children.Add(foreground);
+
+        var (filters, hits) = Query(root, NearQuery, visual =>
+        {
+            if (!ReferenceEquals(visual, foreground))
+            {
+                return;
+            }
+
+            later.Offset = new(offset, 0);
+        });
+
+        await AssertOrder(filters, root, foreground);
+        await AssertOrder(hits, foreground);
+    }
+
+    /// <summary>Source-derived WPF 10.0.13 bounds comparisons retain both overflow outcomes.</summary>
+    /// <param name="startsAtZero">Whether overflow spans the finite drawing or starts beyond it.</param>
+    /// <returns>A task representing the assertions.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task GeometryComparesLiveFinitePlacementOverflow(bool startsAtZero)
+    {
+        const double TinyScale = 1e-308;
+        const double LargeScale = 1e308;
+        const int OverflowQueryWidth = 4;
+        var root = new ContainerVisual();
+        var later = Drawing(NearDrawing);
+        var foreground = Drawing(NearDrawing);
+        _ = root.Children.Add(later);
+        _ = root.Children.Add(foreground);
+        List<DependencyObject> filters = [];
+        var query = startsAtZero ? new Rect(0, 0, OverflowQueryWidth, 1) : NearQuery;
+        VisualTreeHelper.HitTest(
+            root,
+            visual =>
+            {
+                filters.Add(visual);
+                return ReferenceEquals(visual, later) ? HitTestFilterBehavior.ContinueSkipSelfAndChildren : HitTestFilterBehavior.Continue;
+            },
+            result =>
+            {
+                if (ReferenceEquals(result.VisualHit, foreground))
+                {
+                    later.Transform = new MatrixTransform(new Matrix(TinyScale, 0, 0, LargeScale, 0, 0));
+                }
+
+                return HitTestResultBehavior.Continue;
+            },
+            new GeometryHitTestParameters(new RectangleGeometry(query)));
+
+        await AssertOrder(filters, startsAtZero ? [root, foreground, later] : [root, foreground]);
+    }
+
+    /// <summary>Source-derived WPF 10.0.13 expectations include refreshed infinite retained inner bounds.</summary>
+    /// <param name="refresh">Whether a nested point query refreshes the pending branch.</param>
+    /// <returns>A task representing the assertions.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task GeometryUsesLiveNonfiniteBoundsAfterNestedRefresh(bool refresh)
+    {
+        var root = new ContainerVisual();
+        var branch = new ContainerVisual();
+        var leaf = Drawing(NearDrawing);
+        var foreground = Drawing(NearDrawing);
+        _ = branch.Children.Add(leaf);
+        _ = root.Children.Add(branch);
+        _ = root.Children.Add(foreground);
+        var (filters, hits) = Query(root, NearQuery, visual =>
+        {
+            if (!ReferenceEquals(visual, foreground))
+            {
+                return;
+            }
+
+            leaf.Offset = new(double.PositiveInfinity, 0);
+            if (!refresh)
+            {
+                return;
+            }
+
+            _ = Query(branch, NearQuery, point: true);
+        });
+
+        await AssertOrder(filters, refresh ? [root, foreground] : [root, foreground, branch]);
+        await AssertOrder(hits, foreground);
+    }
+
+    /// <summary>A nested local query and callback exception do not retain nonfinite query placement.</summary>
+    /// <returns>A task representing the assertions.</returns>
+    [Test]
+    public async Task GeometryNonfinitePlacementSurvivesNestedQueryAndException()
+    {
+        var root = new ContainerVisual();
+        var later = Drawing(NearDrawing);
+        var foreground = Drawing(NearDrawing);
+        _ = root.Children.Add(later);
+        _ = root.Children.Add(foreground);
+        var parameters = new GeometryHitTestParameters(new RectangleGeometry(NearQuery));
+        List<DependencyObject> nestedHits = [];
+        HitTestResultCallback fail = _ =>
+        {
+            later.Offset = new(double.PositiveInfinity, 0);
+            nestedHits = Query(later, NearQuery).Hits;
+            throw new InvalidOperationException("Result callback failed.");
+        };
+
+        await Assert.That(() => VisualTreeHelper.HitTest(root, null, fail, parameters)).Throws<InvalidOperationException>();
+
+        later.Offset = new(0, 0);
+        List<DependencyObject> hits = [];
+        VisualTreeHelper.HitTest(
+            root,
+            null,
+            result =>
+            {
+                hits.Add(result.VisualHit);
+                return HitTestResultBehavior.Continue;
+            },
+            parameters);
+
+        await AssertOrder(nestedHits, later);
+        await AssertOrder(hits, foreground, later);
+        await Assert.That(parameters.HitGeometry.Bounds).IsEqualTo(NearQuery);
+    }
+
     /// <summary>Checks which visuals triggered callbacks and in what order.</summary>
     /// <param name="actual">The visual sequence recorded by the callback.</param>
     /// <param name="expected">The visuals expected in callback order.</param>

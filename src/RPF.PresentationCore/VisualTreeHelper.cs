@@ -1037,7 +1037,8 @@ public static class VisualTreeHelper
             return false;
         }
 
-        if (GetRetainedPointBounds(visual) is { } known && (known.IsEmpty || HasFiniteBounds(known)))
+        // Root admission stays finite; callbacks can make supported retained bounds nonfinite.
+        if (GetRetainedPointBounds(visual) is { } known)
         {
             return !known.IntersectsWith(rectangle.LocalBounds);
         }
@@ -1150,17 +1151,17 @@ public static class VisualTreeHelper
     /// <param name="Path">The frozen, untransformed query path.</param>
     /// <param name="Original">The rectangle in root coordinates.</param>
     /// <param name="Transform">The cumulative inverse placement into the current visual.</param>
-    /// <param name="LocalBounds">The finite transformed rectangle in local coordinates.</param>
+    /// <param name="LocalBounds">The raw transformed rectangle in local coordinates.</param>
     private readonly record struct RectangleGeometryBounds(PathGeometry Path, Rect Original, Matrix Transform, Rect LocalBounds)
     {
         /// <summary>Appends a child placement to the original path and bounds.</summary>
         /// <param name="placement">The inverse placement into the child.</param>
-        /// <returns>The local rectangle query, or null when its bounds are nonfinite.</returns>
-        internal RectangleGeometryBounds? Map(Matrix placement)
+        /// <returns>The local rectangle query, including nonfinite placement results.</returns>
+        internal RectangleGeometryBounds Map(Matrix placement)
         {
             var transform = Transform * placement;
             var bounds = transform.TransformVisualBounds(Original);
-            return HasFiniteBounds(bounds) ? new(Path, Original, transform, bounds) : null;
+            return new(Path, Original, transform, bounds);
         }
     }
 }
