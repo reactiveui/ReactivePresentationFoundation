@@ -47,6 +47,8 @@ Set `RPF_FILE_ROOT_PENDING_TESTS=1` to exercise open/save cancellation during a 
 
 Set `RPF_FOLDER_ACCEPTANCE_PENDING_FOCUSED_TESTS=1` to exercise folder acceptance while validation is held, including queued cancellation and competing GLib sources. On X11 it also injects queued keyboard input with XTest; this keyboard case is not run on Wayland.
 
+Set `RPF_FOLDER_STARTUP_NAME_TESTS=1` to hold initial-directory resolution while two native folder changes arrive. The focused scenario checks the displayed and accepted name for an unchanged preview, edits before and after the second notification, and a later child selection. X11 and headless Weston Wayland pass; delayed notifications after name application remain unverified. The headless Wayland run has no physical input seat.
+
 Set `RPF_FILE_ROOT_HELD_KEY_TESTS=1` on X11 to exercise Return held across root-probe completion, including auto-repeat and focus changes. The isolated display must provide the XTest and XKB extensions.
 
 `GenuineCaller` compiles only against official Microsoft.WindowsDesktop.App.Ref 10.0.13 assemblies in `artifacts/verification-packages`. Its resolved-reference receipt is written under `obj/Release/net10.0`. It calls the canonical APIs and executes unchanged against RPF; it has no source-framework project reference.

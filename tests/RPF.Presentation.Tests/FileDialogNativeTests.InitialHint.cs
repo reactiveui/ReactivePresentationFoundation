@@ -181,7 +181,7 @@ public sealed partial class FileDialogNativeTests
             }
 
             _entered = true;
-            NestedResult = (string)InvokeBackend(backend, "ChooseDirectory")!;
+            NestedResult = (string)InvokeBackend(backend, "ChooseFolderDirectory")!;
         }
 
         /// <summary>Releases the worker from a separate timer inside the nested frame.</summary>

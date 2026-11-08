@@ -171,6 +171,11 @@ public sealed partial class FileDialogNativeTests
     /// <returns>The asynchronous assertions.</returns>
     private static Task ExecuteRootProbeOrFolderScenarios()
     {
+        if (Environment.GetEnvironmentVariable("RPF_FOLDER_STARTUP_NAME_TESTS") == "1")
+        {
+            return VerifyStartupNameScenarios();
+        }
+
         if (Environment.GetEnvironmentVariable("RPF_FILE_PLACES_INITIAL_NAME_TESTS") == "1")
         {
             return VerifyFilePlacesInitialName();
