@@ -50,6 +50,12 @@ internal sealed class GtkFolderNameEntry
     /// <summary>A failure caught at the unmanaged callback boundary.</summary>
     private ExceptionDispatchInfo? _failure;
 
+    /// <summary>Whether a folder change replaced the startup preview before it was applied.</summary>
+    private bool _initialPreviewReplaced;
+
+    /// <summary>Whether the final startup-name step has been reached.</summary>
+    private bool _initialNameApplied;
+
     /// <summary>Whether an entry change is programmatic.</summary>
     private string? _updatingText;
 
@@ -153,7 +159,9 @@ internal sealed class GtkFolderNameEntry
     /// <param name="name">The validated startup hint.</param>
     internal void ApplyInitialName(string name)
     {
-        if (_entryEditRevision != 0 || string.Equals(name, _initialName, StringComparison.Ordinal))
+        _initialNameApplied = true;
+        if (_entryEditRevision != 0 ||
+            (string.Equals(name, _initialName, StringComparison.Ordinal) && (name.Length == 0 || !_initialPreviewReplaced || _meaningfulSelectionRevision != 0)))
         {
             return;
         }
@@ -882,8 +890,8 @@ internal sealed class GtkFolderNameEntry
             return;
         }
 
-        var preserveEdit = _useEntry && _entryEditRevision != _treeNavigationEditRevision &&
-            FolderDialogNameSyntax.SameUnixFolder(folder, _treeNavigationTarget);
+        var preserveEdit = _useEntry && ((!_initialNameApplied && _entryEditRevision != 0) ||
+            (_entryEditRevision != _treeNavigationEditRevision && FolderDialogNameSyntax.SameUnixFolder(folder, _treeNavigationTarget)));
         var previous = _currentFolder;
         RememberFolderChange(folder);
         _nativeSelectionPresent = false;
@@ -900,6 +908,7 @@ internal sealed class GtkFolderNameEntry
         }
 
         _useEntry = false;
+        _initialPreviewReplaced = true;
         SetEntryText(name.Length == 0 ? folder : name);
     }
 
