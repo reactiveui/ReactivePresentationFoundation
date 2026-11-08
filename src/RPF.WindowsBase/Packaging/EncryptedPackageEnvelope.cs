@@ -39,6 +39,9 @@ public class EncryptedPackageEnvelope : IDisposable
     /// <summary>Whether the envelope has been disposed.</summary>
     private bool _disposed;
 
+    /// <summary>The lazily opened OLE package metadata.</summary>
+    private StorageBasedPackageProperties? _packageProperties;
+
     /// <summary>Initializes a new instance of the <see cref="EncryptedPackageEnvelope"/> class.</summary>
     /// <param name="container">The backing compound file.</param>
     /// <param name="transform">The mapped rights-management transform instance.</param>
@@ -53,6 +56,23 @@ public class EncryptedPackageEnvelope : IDisposable
 
     /// <summary>Gets the root storage for accessing the streams outside the encrypted package.</summary>
     public StorageInfo StorageInfo => GetContainer().Root;
+
+    /// <summary>Gets the package metadata stored outside the encrypted payload.</summary>
+    /// <remarks>
+    /// RPF preserves opaque property-stream bytes by appending replacement sections. The resulting stream image is limited to 16 MiB;
+    /// exceeding that limit or adding a missing standard section to an existing property stream throws <see cref="NotSupportedException"/>.
+    /// Writes require a property set using code page 1252 and, on Windows, system ANSI code page 1252; other code pages
+    /// throw <see cref="NotSupportedException"/> before modifying storage. Linux and macOS use code page 1252 as their portable default.
+    /// Strings fall back to UTF-8 when an ANSI round trip changes the string. Reading other ANSI code pages remains partial.
+    /// </remarks>
+    public PackageProperties PackageProperties
+    {
+        get
+        {
+            var container = GetContainer();
+            return _packageProperties ??= new(container);
+        }
+    }
 
     /// <summary>Gets the rights-management metadata of the encrypted package.</summary>
     public RightsManagementInformation RightsManagementInformation
@@ -171,6 +191,7 @@ public class EncryptedPackageEnvelope : IDisposable
         {
             if (disposing)
             {
+                _packageProperties?.Dispose();
                 _container.Close();
             }
         }

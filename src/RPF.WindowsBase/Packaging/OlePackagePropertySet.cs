@@ -1,0 +1,369 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+
+using System.Buffers.Binary;
+
+namespace System.IO.Packaging;
+
+/// <summary>Reads and conservatively updates an OLE property-set stream.</summary>
+/// <remarks>Updates append a replacement section and change only its descriptor offset. Original bytes, opaque property values,
+/// other sections and stream header fields are retained. Unsupported oversized streams fail before any storage mutation.</remarks>
+internal sealed class OlePackagePropertySet
+{
+    /// <summary>The OLE binary layout StreamHeaderSize value.</summary>
+    private const int StreamHeaderSize = 28;
+
+    /// <summary>The OLE binary layout SectionDescriptorSize value.</summary>
+    private const int SectionDescriptorSize = 20;
+
+    /// <summary>The OLE binary layout WindowsSystemIdentifier value.</summary>
+    private const uint WindowsSystemIdentifier = 0x00020006;
+
+    /// <summary>The OLE binary layout GuidSize value.</summary>
+    private const int GuidSize = 16;
+
+    /// <summary>The OLE binary layout AlignmentMask value.</summary>
+    private const int AlignmentMask = 3;
+
+    /// <summary>The OLE binary layout SectionCountOffset value.</summary>
+    private const int SectionCountOffset = 24;
+
+    /// <summary>The OLE binary layout SectionHeaderSize value.</summary>
+    private const int SectionHeaderSize = 8;
+
+    /// <summary>The OLE binary layout LittleEndianMarker value.</summary>
+    private const ushort LittleEndianMarker = 0xfffe;
+
+    /// <summary>The OLE binary layout IntegerSize value.</summary>
+    private const int IntegerSize = 4;
+
+    /// <summary>The OLE binary layout InitialHeaderLength value.</summary>
+    private const int InitialHeaderLength = 48;
+
+    /// <summary>The signed short OLE variant type.</summary>
+    private const byte ShortVariant = 2;
+
+    /// <summary>The bounded stream image size supported by this metadata implementation.</summary>
+    private const int MaximumImageLength = 16 * 1024 * 1024;
+
+    /// <summary>The original complete stream image.</summary>
+    private readonly byte[] _image;
+
+    /// <summary>The descriptor of the section being exposed.</summary>
+    private readonly int _descriptor;
+
+    /// <summary>The property payloads, including opaque unknown properties and padding.</summary>
+    private readonly SortedDictionary<uint, byte[]> _properties;
+
+    /// <summary>Whether this is the document summary information stream.</summary>
+    private readonly bool _document;
+
+    /// <summary>Initializes a new instance of the <see cref="OlePackagePropertySet"/> class.</summary>
+    /// <param name="image">The validated stream image.</param>
+    /// <param name="descriptor">The selected section descriptor.</param>
+    /// <param name="properties">The serialized property values.</param>
+    /// <param name="document">Whether to use document summary information.</param>
+    private OlePackagePropertySet(byte[] image, int descriptor, SortedDictionary<uint, byte[]> properties, bool document)
+    {
+        _image = image;
+        _descriptor = descriptor;
+        _properties = properties;
+        _document = document;
+    }
+
+    /// <summary>Gets the standard format identifier.</summary>
+    /// <param name="document">Whether to use document summary information.</param>
+    /// <returns>The OLE format identifier.</returns>
+    internal static Guid GetFormat(bool document) => document
+        ? new("d5cdd502-2e9c-101b-9397-08002b2cf9ae")
+        : new("f29f85e0-4ff9-1068-ab91-08002b27b3d9");
+
+    /// <summary>Creates an empty ANSI property set.</summary>
+    /// <param name="document">Whether to use document summary information.</param>
+    /// <returns>The initialized property set.</returns>
+    internal static OlePackagePropertySet Create(bool document)
+    {
+        var image = new byte[InitialHeaderLength];
+        BinaryPrimitives.WriteUInt16LittleEndian(image, LittleEndianMarker);
+        BinaryPrimitives.WriteUInt32LittleEndian(image.AsSpan(IntegerSize), WindowsSystemIdentifier);
+        _ = GetFormat(document).TryWriteBytes(image.AsSpan(SectionHeaderSize));
+        BinaryPrimitives.WriteUInt32LittleEndian(image.AsSpan(SectionCountOffset), 1);
+        _ = GetFormat(document).TryWriteBytes(image.AsSpan(StreamHeaderSize));
+        return new(image, StreamHeaderSize, new() { [1] = [ShortVariant, 0, 0, 0, 0xe4, IntegerSize, 0, 0] }, document);
+    }
+
+    /// <summary>Loads a bounded, validated property stream without modifying storage.</summary>
+    /// <param name="container">The envelope storage.</param>
+    /// <param name="document">Whether to use document summary information.</param>
+    /// <returns>The property set, or null when no stream exists.</returns>
+    internal static OlePackagePropertySet? Load(CompoundFileContainer container, bool document)
+    {
+        if (!container.RootNode.Children!.TryGetValue(GetName(document), out var node))
+        {
+            return null;
+        }
+
+        var content = node.Content ?? throw Invalid();
+        if (content.Length > MaximumImageLength)
+        {
+            throw new NotSupportedException("OLE package property streams larger than 16 MiB are not supported.");
+        }
+
+        if (content.Length < StreamHeaderSize)
+        {
+            throw Invalid();
+        }
+
+        Span<byte> header = stackalloc byte[StreamHeaderSize];
+        ReadExactly(content, 0, header);
+        var count = BinaryPrimitives.ReadUInt32LittleEndian(header[SectionCountOffset..]);
+        if (BinaryPrimitives.ReadUInt16LittleEndian(header) != LittleEndianMarker || count == 0 || count > (content.Length - StreamHeaderSize) / SectionDescriptorSize)
+        {
+            throw Invalid();
+        }
+
+        // The stream length and descriptor table bounds have been checked before allocating its bounded image.
+        var image = new byte[(int)content.Length];
+        ReadExactly(content, 0, image);
+        return Parse(image, document, count);
+    }
+
+    /// <summary>Gets an opaque serialized property value.</summary>
+    /// <param name="id">The property identifier.</param>
+    /// <returns>The payload or null.</returns>
+    internal byte[]? Get(uint id) => _properties.GetValueOrDefault(id);
+
+    /// <summary>Writes a replacement section while preserving all original bytes.</summary>
+    /// <param name="container">The envelope storage.</param>
+    /// <param name="id">The property identifier.</param>
+    /// <param name="value">The payload, or null to delete.</param>
+    internal void Set(CompoundFileContainer container, uint id, byte[]? value)
+    {
+        if (_descriptor < 0 && value is not null)
+        {
+            throw new NotSupportedException("Adding the missing standard section to an existing OLE stream is not supported.");
+        }
+
+        if (IsUnchanged(id, value))
+        {
+            return;
+        }
+
+        if (value is null)
+        {
+            if (!_properties.Remove(id))
+            {
+                return;
+            }
+        }
+        else
+        {
+            _properties[id] = value;
+        }
+
+        ValidateWriteCodePage();
+        long size = SectionHeaderSize + (_properties.Count * SectionHeaderSize);
+        foreach (var property in _properties.Values)
+        {
+            size += (property.Length + AlignmentMask) & ~AlignmentMask;
+        }
+
+        var start = (_image.Length + AlignmentMask) & ~AlignmentMask;
+        var total = start + size;
+        if (total > MaximumImageLength)
+        {
+            throw new NotSupportedException("Updating this OLE property stream would exceed the supported 16 MiB image size.");
+        }
+
+        var image = new byte[(int)total];
+        _image.CopyTo(image, 0);
+        BinaryPrimitives.WriteUInt32LittleEndian(image.AsSpan(_descriptor + GuidSize), (uint)start);
+        var section = image.AsSpan(start);
+        BinaryPrimitives.WriteUInt32LittleEndian(section, (uint)size);
+        BinaryPrimitives.WriteUInt32LittleEndian(section[IntegerSize..], (uint)_properties.Count);
+        var table = SectionHeaderSize;
+        var data = SectionHeaderSize + (_properties.Count * SectionHeaderSize);
+        foreach (var property in _properties)
+        {
+            BinaryPrimitives.WriteUInt32LittleEndian(section[table..], property.Key);
+            BinaryPrimitives.WriteUInt32LittleEndian(section[(table + IntegerSize)..], (uint)data);
+            property.Value.CopyTo(section[data..]);
+            table += SectionHeaderSize;
+            data += (property.Value.Length + AlignmentMask) & ~AlignmentMask;
+        }
+
+        var children = container.RootNode.Children!;
+        var name = GetName(_document);
+        if (!children.TryGetValue(name, out var node))
+        {
+            node = CompoundFileNode.CreateStream(name, new());
+            children.Add(name, node);
+            container.MarkStructureChanged();
+        }
+
+        node.Content!.Write(0, image);
+        node.Content.SetLength(image.Length);
+    }
+
+    /// <summary>Locates the standard section in a validated bounded stream image.</summary>
+    /// <param name="image">The bounded stream bytes.</param>
+    /// <param name="document">Whether to use document summary information.</param>
+    /// <param name="count">The bounded section count.</param>
+    /// <returns>The selected property set.</returns>
+    private static OlePackagePropertySet Parse(byte[] image, bool document, uint count)
+    {
+        var sections = new List<(uint Start, uint End)>();
+        var descriptor = -1;
+        var properties = new SortedDictionary<uint, byte[]>();
+        for (var index = 0; index < count; index++)
+        {
+            var entry = checked(StreamHeaderSize + (index * SectionDescriptorSize));
+            var offset = ReadUInt32(image, entry + GuidSize);
+            if (offset < StreamHeaderSize + (count * SectionDescriptorSize) || offset > image.Length - SectionHeaderSize)
+            {
+                throw Invalid();
+            }
+
+            var size = ReadUInt32(image, (int)offset);
+            if (size < SectionHeaderSize || size > image.Length - offset)
+            {
+                throw Invalid();
+            }
+
+            sections.Add((offset, offset + size));
+            var propertyCount = ReadUInt32(image, (int)offset + IntegerSize);
+            if (propertyCount > (size - SectionHeaderSize) / SectionHeaderSize)
+            {
+                throw Invalid();
+            }
+
+            if (new Guid(image.AsSpan(entry, GuidSize)) == GetFormat(document))
+            {
+                if (descriptor >= 0)
+                {
+                    throw Invalid();
+                }
+
+                descriptor = entry;
+                properties = ReadProperties(image.AsSpan((int)offset, (int)size), propertyCount);
+            }
+        }
+
+        ValidateOverlap(sections);
+
+        return new(image, descriptor, properties, document);
+    }
+
+    /// <summary>Rejects overlapping section ranges in bounded sorting time.</summary>
+    /// <param name="sections">The validated section ranges.</param>
+    private static void ValidateOverlap(List<(uint Start, uint End)> sections)
+    {
+        sections.Sort(static (left, right) => left.Start.CompareTo(right.Start));
+        for (var index = 1; index < sections.Count; index++)
+        {
+            if (sections[index].Start < sections[index - 1].End)
+            {
+                throw Invalid();
+            }
+        }
+    }
+
+    /// <summary>Reads payloads only after checking every property offset.</summary>
+    /// <param name="section">The complete section.</param>
+    /// <param name="count">The bounded property count.</param>
+    /// <returns>The preserved opaque property payloads.</returns>
+    private static SortedDictionary<uint, byte[]> ReadProperties(ReadOnlySpan<byte> section, uint count)
+    {
+        var offsets = new SortedDictionary<uint, uint>();
+        var ids = new HashSet<uint>();
+        for (var index = 0; index < count; index++)
+        {
+            var entry = checked(SectionHeaderSize + (index * SectionHeaderSize));
+            var id = ReadUInt32(section, entry);
+            var offset = ReadUInt32(section, entry + IntegerSize);
+            if (offset < SectionHeaderSize + (count * SectionHeaderSize) || offset > section.Length - IntegerSize || !ids.Add(id) || !offsets.TryAdd(offset, id))
+            {
+                throw Invalid();
+            }
+        }
+
+        var properties = new SortedDictionary<uint, byte[]>();
+        uint? previousOffset = null;
+        uint previousId = 0;
+        foreach (var property in offsets)
+        {
+            if (previousOffset is uint start)
+            {
+                properties.Add(previousId, section[(int)start..(int)property.Key].ToArray());
+            }
+
+            previousOffset = property.Key;
+            previousId = property.Value;
+        }
+
+        if (previousOffset is uint last)
+        {
+            properties.Add(previousId, section[(int)last..].ToArray());
+        }
+
+        return properties;
+    }
+
+    /// <summary>Gets the reserved stream name.</summary>
+    /// <param name="document">Whether to use document summary information.</param>
+    /// <returns>The compound stream name.</returns>
+    private static string GetName(bool document) => document ? "\u0005DocumentSummaryInformation" : "\u0005SummaryInformation";
+
+    /// <summary>Reads one checked little-endian integer.</summary>
+    /// <param name="image">The bounded image.</param>
+    /// <param name="offset">The validated offset.</param>
+    /// <returns>The unsigned value.</returns>
+    private static uint ReadUInt32(ReadOnlySpan<byte> image, int offset) => BinaryPrimitives.ReadUInt32LittleEndian(image[offset..]);
+
+    /// <summary>Reads all bytes even when the underlying caller stream returns short reads.</summary>
+    /// <param name="content">The property stream.</param>
+    /// <param name="position">The starting offset.</param>
+    /// <param name="destination">The destination.</param>
+    private static void ReadExactly(CompoundFileStreamContent content, long position, Span<byte> destination)
+    {
+        while (!destination.IsEmpty)
+        {
+            var read = content.Read(position, destination);
+            if (read == 0)
+            {
+                throw Invalid();
+            }
+
+            position += read;
+            destination = destination[read..];
+        }
+    }
+
+    /// <summary>Creates the corrupt property-stream failure.</summary>
+    /// <returns>The format exception.</returns>
+    private static System.Runtime.InteropServices.COMException Invalid() => EncryptedPackageEnvelope.CreateStorageFailure(unchecked((int)0x800300FB));
+
+    /// <summary>Rejects writes when the existing OLE string code page cannot safely be retained.</summary>
+    private void ValidateWriteCodePage()
+    {
+        const uint codePagePropertyId = 1;
+        const ushort supportedCodePage = 1252;
+        const int minimumCodePageSize = sizeof(uint) + sizeof(ushort);
+        if (_properties.TryGetValue(codePagePropertyId, out var codePage) && codePage.Length >= minimumCodePageSize &&
+            BinaryPrimitives.ReadUInt32LittleEndian(codePage) == ShortVariant &&
+            BinaryPrimitives.ReadUInt16LittleEndian(codePage.AsSpan(IntegerSize)) == supportedCodePage)
+        {
+            return;
+        }
+
+        throw new NotSupportedException("Updating OLE property sets with a missing or non-1252 code page is not supported.");
+    }
+
+    /// <summary>Determines whether assigning a value would retain the current serialized payload.</summary>
+    /// <param name="id">The property identifier.</param>
+    /// <param name="value">The new value.</param>
+    /// <returns>Whether no write is needed.</returns>
+    private bool IsUnchanged(uint id, byte[]? value) => value is not null && _properties.TryGetValue(id, out var current) &&
+        value.AsSpan().SequenceEqual(current.AsSpan(0, Math.Min(value.Length, current.Length)));
+}
