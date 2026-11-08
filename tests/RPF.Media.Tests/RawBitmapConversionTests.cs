@@ -27,6 +27,12 @@ public sealed class RawBitmapConversionTests
     /// <summary>Expected conversion for grayscale storage.</summary>
     private static readonly byte[] ExpectedGray = [32, 32, 32, 255, 128, 128, 128, 255];
 
+    /// <summary>Indexed colors include a transparent color with nonzero RGB.</summary>
+    private static readonly uint[] IndexedPalette = [0x000C2238, 0x800B1621];
+
+    /// <summary>Expected straight-alpha indexed pixels.</summary>
+    private static readonly byte[] ExpectedIndexed = [56, 34, 12, 0, 33, 22, 11, 128];
+
     /// <summary>Checks WPF-derived conversion references and source ownership.</summary>
     /// <param name="name">The source format.</param>
     /// <returns>The asynchronous assertions.</returns>
@@ -51,5 +57,66 @@ public sealed class RawBitmapConversionTests
         var converted = RawBitmapConversion.ToBgra(copy, format);
         await Assert.That(converted.SequenceEqual(expected)).IsTrue();
         await Assert.That(copy.SequenceEqual(source)).IsTrue();
+    }
+
+    /// <summary>Expands packed indexed colors without losing transparent RGB.</summary>
+    /// <param name="bits">The index bit width.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(1)]
+    [Arguments(2)]
+    [Arguments(4)]
+    [Arguments(8)]
+    public async Task IndexedConversionUsesPalette(int bits)
+    {
+        const int Width = 2;
+        const int BitsPerByte = 8;
+        int length = ((Width * bits) + BitsPerByte - 1) / BitsPerByte;
+        byte[] packed = new byte[length];
+        int secondBit = bits;
+        packed[secondBit / BitsPerByte] = (byte)(1 << (BitsPerByte - bits - (secondBit % BitsPerByte)));
+        var converted = RawBitmapConversion.IndexedToBgra(packed, Width, 1, bits, IndexedPalette);
+        await Assert.That(converted.SequenceEqual(ExpectedIndexed)).IsTrue();
+    }
+
+    /// <summary>Indices outside the palette become opaque black.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task MissingPaletteIndexBecomesOpaqueBlack()
+    {
+        const int Bits = 8;
+        const byte Missing = 2;
+        byte[] packed = [Missing];
+        byte[] expected = [0, 0, 0, byte.MaxValue];
+        var converted = RawBitmapConversion.IndexedToBgra(packed, 1, 1, Bits, IndexedPalette);
+        await Assert.That(converted.SequenceEqual(expected)).IsTrue();
+    }
+
+    /// <summary>Each packed row starts at its own byte boundary.</summary>
+    /// <param name="bits">The index bit width.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(1)]
+    [Arguments(2)]
+    [Arguments(4)]
+    [Arguments(8)]
+    public async Task IndexedRowsHonorPackedStride(int bits)
+    {
+        const int Width = 3;
+        const int Height = 2;
+        const int BitsPerByte = 8;
+        const int PixelBytes = 4;
+        int stride = ((Width * bits) + BitsPerByte - 1) / BitsPerByte;
+        byte[] packed = new byte[stride * Height];
+        packed[stride] = (byte)(1 << (BitsPerByte - bits));
+        var converted = RawBitmapConversion.IndexedToBgra(packed, Width, Height, bits, IndexedPalette);
+        byte[] expected = new byte[Width * Height * PixelBytes];
+        for (int index = 0; index < Width * Height; index++)
+        {
+            int paletteOffset = index == Width ? PixelBytes : 0;
+            Array.Copy(ExpectedIndexed, paletteOffset, expected, index * PixelBytes, PixelBytes);
+        }
+
+        await Assert.That(converted.SequenceEqual(expected)).IsTrue();
     }
 }

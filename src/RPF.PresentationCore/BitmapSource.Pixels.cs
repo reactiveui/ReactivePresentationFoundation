@@ -30,7 +30,7 @@ public partial class BitmapSource
         get
         {
             VerifySnapshotInitialized();
-            return _bgraPixels is not null ? null : throw new NotSupportedException("The encoded image's native palette is not available.");
+            return _bgraPixels is not null ? _nativePalette : throw new NotSupportedException("The encoded image's native palette is not available.");
         }
     }
 
@@ -51,14 +51,14 @@ public partial class BitmapSource
         int elementSize = PixelArrayElementSize(pixels);
         int size = checked(elementSize * pixels.Length);
         ValidateCreate(pixelWidth, pixelHeight, pixelFormat, palette, size, stride);
-        int rowBytes = checked(pixelWidth * RawBytesPerPixel(pixelFormat));
+        int rowBytes = RawRowBytes(pixelWidth, RawBitsPerPixel(pixelFormat));
         byte[] data = new byte[checked(rowBytes * pixelHeight)];
         for (int row = 0; row < pixelHeight; row++)
         {
             Buffer.BlockCopy(pixels, row * stride, data, row * rowBytes, rowBytes);
         }
 
-        return CreateRawSnapshot(data, pixelWidth, pixelHeight, dpiX, dpiY, pixelFormat);
+        return CreateRawSnapshot(data, pixelWidth, pixelHeight, dpiX, dpiY, pixelFormat, palette);
     }
 
     /// <summary>Creates a cached bitmap from an unmanaged pixel buffer.</summary>
@@ -81,14 +81,14 @@ public partial class BitmapSource
             throw new ArgumentException("The pixel buffer cannot be null.");
         }
 
-        int rowBytes = checked(pixelWidth * RawBytesPerPixel(pixelFormat));
+        int rowBytes = RawRowBytes(pixelWidth, RawBitsPerPixel(pixelFormat));
         byte[] data = new byte[checked(rowBytes * pixelHeight)];
         for (int row = 0; row < pixelHeight; row++)
         {
             new ReadOnlySpan<byte>((byte*)buffer + ((nint)row * stride), rowBytes).CopyTo(data.AsSpan(row * rowBytes));
         }
 
-        return CreateRawSnapshot(data, pixelWidth, pixelHeight, dpiX, dpiY, pixelFormat);
+        return CreateRawSnapshot(data, pixelWidth, pixelHeight, dpiX, dpiY, pixelFormat, palette);
     }
 
     /// <summary>Creates a modifiable copy of this bitmap source.</summary>
@@ -128,12 +128,12 @@ public partial class BitmapSource
         }
 
         var copy = ValidateCopy(sourceRect, bufferSize, stride);
-        byte[] source = GetRawPixels();
+        byte[] rowBuffer = new byte[copy.RowBytes];
         int destination = checked(offset * elementSize);
         for (int row = 0; row < copy.Height; row++)
         {
-            int sourceOffset = checked((((copy.Y + row) * _pixelWidth) + copy.X) * RawBytesPerPixel(Format));
-            Buffer.BlockCopy(source, sourceOffset, pixels, checked(destination + (row * stride)), copy.RowBytes);
+            CopyRawRow(copy.Y + row, copy.X, rowBuffer);
+            Buffer.BlockCopy(rowBuffer, 0, pixels, checked(destination + (row * stride)), copy.RowBytes);
         }
     }
 
@@ -153,12 +153,10 @@ public partial class BitmapSource
         VerifySnapshotInitialized();
         ArgumentNullException.ThrowIfNull((void*)buffer, nameof(buffer));
         var copy = ValidateCopy(sourceRect, unchecked((uint)bufferSize), stride);
-        byte[] source = GetRawPixels();
         for (int row = 0; row < copy.Height; row++)
         {
-            int sourceOffset = checked((((copy.Y + row) * _pixelWidth) + copy.X) * RawBytesPerPixel(Format));
             Span<byte> destination = new((byte*)buffer + ((nint)row * stride), copy.RowBytes);
-            source.AsSpan(sourceOffset, copy.RowBytes).CopyTo(destination);
+            CopyRawRow(copy.Y + row, copy.X, destination);
         }
     }
 
@@ -169,14 +167,18 @@ public partial class BitmapSource
     /// <param name="dpiX">The horizontal DPI.</param>
     /// <param name="dpiY">The vertical DPI.</param>
     /// <param name="format">The native pixel format.</param>
+    /// <param name="palette">The indexed palette, if present.</param>
     /// <returns>A cached bitmap.</returns>
-    private static CachedBitmap CreateRawSnapshot(byte[] pixels, int width, int height, double dpiX, double dpiY, PixelFormat format)
+    private static CachedBitmap CreateRawSnapshot(byte[] pixels, int width, int height, double dpiX, double dpiY, PixelFormat format, BitmapPalette? palette)
     {
         var source = new BitmapSource
         {
-            _bgraPixels = RawBitmapConversion.ToBgra(pixels, format),
+            _bgraPixels = palette is not null && IsIndexed(format)
+                ? RawBitmapConversion.IndexedToBgra(pixels, width, height, RawBitsPerPixel(format), PaletteColors(palette))
+                : RawBitmapConversion.ToBgra(pixels, format),
             _nativePixels = format == PixelFormats.Bgra32 ? null : pixels,
             _nativeFormat = format,
+            _nativePalette = IsIndexed(format) && palette is not null ? SnapshotPalette(palette) : null,
             _pixelWidth = width,
             _pixelHeight = height,
             _dpiX = dpiX,
@@ -196,7 +198,7 @@ public partial class BitmapSource
     private static void ValidateCreate(int width, int height, PixelFormat format, BitmapPalette? palette, int size, int stride)
     {
         ValidateCreateFormat(format, palette);
-        ValidateCreateBuffer(width, height, size, stride, RawBytesPerPixel(format));
+        ValidateCreateBuffer(width, height, size, stride, RawBitsPerPixel(format));
     }
 
     /// <summary>Validates the currently supported raw format.</summary>
@@ -204,7 +206,7 @@ public partial class BitmapSource
     /// <param name="palette">The palette for indexed formats.</param>
     private static void ValidateCreateFormat(PixelFormat format, BitmapPalette? palette)
     {
-        if (palette is null && (format == PixelFormats.Indexed1 || format == PixelFormats.Indexed2 || format == PixelFormats.Indexed4 || format == PixelFormats.Indexed8))
+        if (palette is null && IsIndexed(format))
         {
             throw new InvalidOperationException("An indexed bitmap requires a palette.");
         }
@@ -214,7 +216,7 @@ public partial class BitmapSource
             throw new ArgumentException("The default pixel format cannot be used to create a bitmap.", "pixelFormat");
         }
 
-        if (RawBytesPerPixel(format) != 0)
+        if (RawBitsPerPixel(format) != 0)
         {
             return;
         }
@@ -227,9 +229,10 @@ public partial class BitmapSource
     /// <param name="height">The pixel height.</param>
     /// <param name="size">The source byte count.</param>
     /// <param name="stride">The source row stride.</param>
-    /// <param name="bytesPerPixel">The native pixel size.</param>
-    private static void ValidateCreateBuffer(int width, int height, int size, int stride, int bytesPerPixel)
+    /// <param name="bitsPerPixel">The native pixel size.</param>
+    private static void ValidateCreateBuffer(int width, int height, int size, int stride, int bitsPerPixel)
     {
+        const int BitsPerByte = 8;
         if (width < 0 || height < 0)
         {
             throw new OverflowException();
@@ -240,7 +243,7 @@ public partial class BitmapSource
             throw new ArgumentException("The bitmap dimensions or buffer are invalid.");
         }
 
-        long rowBytes = (long)width * bytesPerPixel;
+        long rowBytes = (((long)width * bitsPerPixel) + BitsPerByte - 1) / BitsPerByte;
         long required = ((long)(height - 1) * stride) + rowBytes;
         if (rowBytes <= stride && required <= size)
         {
@@ -270,23 +273,77 @@ public partial class BitmapSource
         };
     }
 
-    /// <summary>Gets the storage size of a supported byte-aligned raw format.</summary>
+    /// <summary>Gets the storage size of a supported raw format.</summary>
     /// <param name="format">The native format.</param>
-    /// <returns>Bytes per pixel, or zero when unsupported.</returns>
-    private static int RawBytesPerPixel(PixelFormat format)
+    /// <returns>Bits per pixel, or zero when unsupported.</returns>
+    private static int RawBitsPerPixel(PixelFormat format)
     {
+        const int BitsPerByte = 8;
         const int ThreeBytes = 3;
+        if (IsIndexed(format))
+        {
+            return format.BitsPerPixel;
+        }
+
         if (format == PixelFormats.Gray8)
         {
-            return 1;
+            return BitsPerByte;
         }
 
         if (format == PixelFormats.Bgr24 || format == PixelFormats.Rgb24)
         {
-            return ThreeBytes;
+            return ThreeBytes * BitsPerByte;
         }
 
-        return format == PixelFormats.Bgra32 || format == PixelFormats.Bgr32 ? BgraBytesPerPixel : 0;
+        return format == PixelFormats.Bgra32 || format == PixelFormats.Bgr32 ? BgraBytesPerPixel * BitsPerByte : 0;
+    }
+
+    /// <summary>Reports whether a format stores palette indices.</summary>
+    /// <param name="format">The native format.</param>
+    /// <returns>Whether the format is indexed.</returns>
+    private static bool IsIndexed(PixelFormat format) => format == PixelFormats.Indexed1 || format == PixelFormats.Indexed2 ||
+        format == PixelFormats.Indexed4 || format == PixelFormats.Indexed8;
+
+    /// <summary>Calculates a packed row's byte count.</summary>
+    /// <param name="width">The pixel width.</param>
+    /// <param name="bitsPerPixel">Bits per pixel.</param>
+    /// <returns>The minimum row byte count.</returns>
+    private static int RawRowBytes(int width, int bitsPerPixel)
+    {
+        const int BitsPerByte = 8;
+        return checked(((width * bitsPerPixel) + BitsPerByte - 1) / BitsPerByte);
+    }
+
+    /// <summary>Captures palette colors as ARGB channel values.</summary>
+    /// <param name="palette">The source palette.</param>
+    /// <returns>The packed colors.</returns>
+    private static uint[] PaletteColors(BitmapPalette palette)
+    {
+        var colors = palette.Colors;
+        var result = new uint[colors.Count];
+        for (int index = 0; index < result.Length; index++)
+        {
+            var color = colors[index];
+            result[index] = ((uint)color.A << 24) | ((uint)color.R << 16) | ((uint)color.G << 8) | color.B;
+        }
+
+        return result;
+    }
+
+    /// <summary>Captures the byte-channel colors exposed by WPF's bitmap palette.</summary>
+    /// <param name="palette">The supplied palette.</param>
+    /// <returns>The independently owned palette.</returns>
+    private static BitmapPalette SnapshotPalette(BitmapPalette palette)
+    {
+        var original = palette.Colors;
+        var colors = new Color[original.Count];
+        for (int index = 0; index < colors.Length; index++)
+        {
+            var color = original[index];
+            colors[index] = Color.FromArgb(color.A, color.R, color.G, color.B);
+        }
+
+        return new(colors);
     }
 
     /// <summary>Validates a raw pixel copy and resolves empty dimensions.</summary>
@@ -301,7 +358,7 @@ public partial class BitmapSource
         int height = rect.Height <= 0 ? _pixelHeight : rect.Height;
         ArgumentOutOfRangeException.ThrowIfGreaterThan(width, _pixelWidth, "sourceRect.Width");
         ArgumentOutOfRangeException.ThrowIfGreaterThan(height, _pixelHeight, "sourceRect.Height");
-        int rowBytes = checked(width * RawBytesPerPixel(Format));
+        int rowBytes = RawRowBytes(width, RawBitsPerPixel(Format));
         ArgumentOutOfRangeException.ThrowIfLessThan(stride, rowBytes);
         uint required = checked(((uint)stride * (uint)(height - 1)) + (uint)rowBytes);
         ArgumentOutOfRangeException.ThrowIfLessThan(bufferSize, required);
@@ -321,4 +378,37 @@ public partial class BitmapSource
     /// <summary>Gets native bytes for a raw snapshot.</summary>
     /// <returns>The internal pixel data.</returns>
     private byte[] GetRawPixels() => _nativePixels ?? _bgraPixels ?? throw new NotSupportedException("Copying encoded image pixels in their native format is not yet supported.");
+
+    /// <summary>Copies one region row, repacking a non-byte-aligned indexed start.</summary>
+    /// <param name="y">The source row.</param>
+    /// <param name="x">The source column.</param>
+    /// <param name="destination">The complete destination row.</param>
+    private void CopyRawRow(int y, int x, Span<byte> destination)
+    {
+        const int BitsPerByte = 8;
+        int bits = RawBitsPerPixel(Format);
+        int sourceStride = RawRowBytes(_pixelWidth, bits);
+        int bitOffset = checked(x * bits);
+        int shift = bitOffset % BitsPerByte;
+        int start = checked((y * sourceStride) + (bitOffset / BitsPerByte));
+        byte[] source = GetRawPixels();
+        if (shift == 0)
+        {
+            source.AsSpan(start, destination.Length).CopyTo(destination);
+            return;
+        }
+
+        int end = checked((y + 1) * sourceStride);
+        for (int index = 0; index < destination.Length; index++)
+        {
+            int position = start + index;
+            int value = source[position] << shift;
+            if (position + 1 < end)
+            {
+                value |= source[position + 1] >> (BitsPerByte - shift);
+            }
+
+            destination[index] = unchecked((byte)value);
+        }
+    }
 }

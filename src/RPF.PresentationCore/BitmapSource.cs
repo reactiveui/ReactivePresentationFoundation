@@ -21,6 +21,9 @@ public partial class BitmapSource : ImageSource, RPF.Presentation.IBgraBitmapPix
     /// <summary>The native storage format associated with <see cref="_nativePixels"/>.</summary>
     private PixelFormat _nativeFormat;
 
+    /// <summary>The palette of an indexed snapshot.</summary>
+    private BitmapPalette? _nativePalette;
+
     /// <summary>Prevents replacing a snapshot after initialization.</summary>
     private bool _hasData;
 
@@ -264,6 +267,7 @@ public partial class BitmapSource : ImageSource, RPF.Presentation.IBgraBitmapPix
         _bgraPixels = source._bgraPixels is null ? null : (byte[])source._bgraPixels.Clone();
         _nativePixels = source._nativePixels is null ? null : (byte[])source._nativePixels.Clone();
         _nativeFormat = source._nativeFormat;
+        _nativePalette = source._nativePalette;
         _pixelWidth = source._pixelWidth;
         _pixelHeight = source._pixelHeight;
         _dpiX = source._dpiX;

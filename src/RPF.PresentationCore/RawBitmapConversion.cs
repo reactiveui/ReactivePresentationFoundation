@@ -48,6 +48,41 @@ internal static class RawBitmapConversion
         return result;
     }
 
+    /// <summary>Expands packed, MSB-first palette indices to straight-alpha BGRA.</summary>
+    /// <param name="pixels">The tightly packed source rows.</param>
+    /// <param name="width">The width in pixels.</param>
+    /// <param name="height">The height in pixels.</param>
+    /// <param name="bits">The index bit width.</param>
+    /// <param name="palette">The ARGB palette colors.</param>
+    /// <returns>The expanded pixels.</returns>
+    internal static byte[] IndexedToBgra(byte[] pixels, int width, int height, int bits, uint[] palette)
+    {
+        const int BitsPerByte = 8;
+        const int GreenShift = 8;
+        const int RedShift = 16;
+        const int AlphaShift = 24;
+        const uint OpaqueBlack = 0xFF000000;
+        int stride = checked(((width * bits) + BitsPerByte - 1) / BitsPerByte);
+        int mask = (1 << bits) - 1;
+        var result = new byte[checked(width * height * BgraSize)];
+        for (int y = 0; y < height; y++)
+        {
+            for (int x = 0; x < width; x++)
+            {
+                int bit = x * bits;
+                int index = (pixels[(y * stride) + (bit / BitsPerByte)] >> (BitsPerByte - bits - (bit % BitsPerByte))) & mask;
+                uint color = index < palette.Length ? palette[index] : OpaqueBlack;
+                int destination = ((y * width) + x) * BgraSize;
+                result[destination] = (byte)color;
+                result[destination + 1] = (byte)(color >> GreenShift);
+                result[destination + RedOffset] = (byte)(color >> RedShift);
+                result[destination + AlphaOffset] = (byte)(color >> AlphaShift);
+            }
+        }
+
+        return result;
+    }
+
     /// <summary>Expands grayscale samples to opaque BGRA.</summary>
     /// <param name="pixels">The grayscale samples.</param>
     /// <returns>The expanded pixels.</returns>
