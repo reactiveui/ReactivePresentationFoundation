@@ -8,11 +8,6 @@ namespace System.Windows.Media.Imaging;
 /// <summary>Provides synchronous host-backed container snapshots.</summary>
 public abstract partial class BitmapDecoder
 {
-    /// <summary>Requires a host that explicitly supports decoding the complete container.</summary>
-    /// <returns>The registered frame decoder.</returns>
-    private static IImageFrameDecoder GetFrameDecoder() => ImageServices.Decoder as IImageFrameDecoder ??
-        throw new NotSupportedException("The rendering host must register an IImageFrameDecoder to decode complete bitmap containers.");
-
     /// <summary>Creates a decoder with a stable, frozen frame collection.</summary>
     /// <param name="bytes">The encoded image data.</param>
     /// <param name="host">The complete-container decoder.</param>
@@ -21,7 +16,7 @@ public abstract partial class BitmapDecoder
     /// <param name="sourceUri">The optional original file URI.</param>
     /// <param name="originalWritable">Whether the original stream was writable.</param>
     /// <returns>The initialized decoder.</returns>
-    private static SnapshotBitmapDecoder CreateSnapshot(byte[] bytes, IImageFrameDecoder host, BitmapCreateOptions options, BitmapCacheOption cacheOption, Uri? sourceUri, bool originalWritable)
+    internal static BitmapDecoder CreateSnapshot(byte[] bytes, IImageFrameDecoder host, BitmapCreateOptions options, BitmapCacheOption cacheOption, Uri? sourceUri, bool originalWritable)
     {
         var container = new DecodedContainer(bytes, host, options, sourceUri, originalWritable);
         var result = new SnapshotBitmapDecoder(container);
@@ -32,6 +27,24 @@ public abstract partial class BitmapDecoder
 
         return result;
     }
+
+    /// <summary>Retains the first downloading frame when the real container becomes available.</summary>
+    /// <param name="frame">The original mutable placeholder.</param>
+    internal void RetainDownloadingFrame(BitmapFrame frame)
+    {
+        var container = GetContainer();
+        var completedFrames = container.GetFrames(this);
+        var frames = new BitmapFrame[completedFrames.Count];
+        completedFrames.CopyTo(frames, 0);
+        frame.CompleteDownload(frames[0], this);
+        frames[0] = frame;
+        container.SetFrames(Array.AsReadOnly(frames));
+    }
+
+    /// <summary>Requires a host that explicitly supports decoding the complete container.</summary>
+    /// <returns>The registered frame decoder.</returns>
+    private static IImageFrameDecoder GetFrameDecoder() => ImageServices.Decoder as IImageFrameDecoder ??
+        throw new NotSupportedException("The rendering host must register an IImageFrameDecoder to decode complete bitmap containers.");
 
     /// <summary>Stores the decoded state separately from the public decoder contract.</summary>
     /// <param name="bytes">The owned encoded image bytes.</param>
@@ -58,6 +71,10 @@ public abstract partial class BitmapDecoder
 
         /// <summary>Gets whether this container has no decoder-level metadata reader.</summary>
         internal bool HasNoContainerMetadata { get; } = bytes.AsSpan().StartsWith("BM"u8) || (bytes.Length >= 8 && bytes[0] == 0x89 && bytes.AsSpan(1).StartsWith("PNG\r\n\x1a\n"u8));
+
+        /// <summary>Publishes the completed collection containing the original downloading frame.</summary>
+        /// <param name="frames">The completed frame collection.</param>
+        internal void SetFrames(ReadOnlyCollection<BitmapFrame> frames) => _frames = frames;
 
         /// <summary>Reads the GIF global color table without substituting a frame-local palette.</summary>
         /// <returns>The global palette or null when the supported container has none.</returns>

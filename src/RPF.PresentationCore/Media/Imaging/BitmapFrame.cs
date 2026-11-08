@@ -107,6 +107,12 @@ public abstract partial class BitmapFrame : BitmapSource, IUriContext
     public static BitmapFrame Create(BitmapSource source, BitmapSource? thumbnail, BitmapMetadata? metadata, ReadOnlyCollection<ColorContext>? colorContexts)
     {
         ArgumentNullException.ThrowIfNull(source);
+        if (source.IsDownloading)
+        {
+            source = CachedBitmap.FromRawSnapshot(source);
+            source.Freeze();
+        }
+
         return new SourceBitmapFrame(source, thumbnail, metadata, colorContexts, null);
     }
 
@@ -119,4 +125,24 @@ public abstract partial class BitmapFrame : BitmapSource, IUriContext
     /// <param name="decoder">The owning decoder.</param>
     /// <returns>The decoded frame.</returns>
     internal static BitmapFrame CreateDecoded(BitmapSource source, BitmapDecoder decoder) => new SourceBitmapFrame(source, null, source.Metadata as BitmapMetadata, null, decoder);
+
+    /// <summary>Creates a mutable one-pixel frame while the owning decoder downloads.</summary>
+    /// <param name="decoder">The downloading decoder.</param>
+    /// <returns>The stable placeholder frame.</returns>
+    internal static BitmapFrame CreateDownloading(BitmapDecoder decoder)
+    {
+        const int Stride = 4;
+        const int Dpi = 96;
+        var source = BitmapSource.Create(1, 1, Dpi, Dpi, PixelFormats.Pbgra32, null, new byte[Stride], Stride);
+        source.Freeze();
+        return CreateDecoded(source, decoder);
+    }
+
+    /// <summary>Rebinds the original placeholder to its completed pixels and decoder.</summary>
+    /// <param name="source">The independently owned completed frame.</param>
+    /// <param name="decoder">The completed decoder.</param>
+    internal void CompleteDownload(BitmapSource source, BitmapDecoder decoder) => ((SourceBitmapFrame)this).SetDownloadedSource(source, decoder);
+
+    /// <summary>Publishes the pixel replacement before completion events.</summary>
+    internal void RaiseDownloadedChanged() => WritePostscript();
 }

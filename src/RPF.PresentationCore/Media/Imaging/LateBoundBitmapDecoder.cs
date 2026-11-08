@@ -1,0 +1,344 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+using System.Collections.ObjectModel;
+using System.Net;
+using System.Net.Cache;
+using System.Net.Http;
+using System.Net.Http.Headers;
+using System.Windows.Threading;
+
+namespace System.Windows.Media.Imaging;
+
+/// <summary>Defers bitmap container decoding until an asynchronous image download completes.</summary>
+/// <remarks>
+/// RPF downloads at most 32 MiB of encoded data, then decodes all frames through the registered
+/// <see cref="IImageFrameDecoder"/> on the owning dispatcher. HTTP cache directives are sent to the
+/// server; RPF has no persistent response cache, so CacheOnly reports a cache miss without a request.
+/// Other response-cache behavior and format-specific decoder runtime types are not implemented.
+/// </remarks>
+public sealed class LateBoundBitmapDecoder : BitmapDecoder
+{
+    /// <summary>The maximum encoded response size.</summary>
+    private const int MaximumEncodedBytes = 32 * 1024 * 1024;
+
+    /// <summary>The shared transport, without ambient cookie storage.</summary>
+    private static readonly HttpClient Client = new(new SocketsHttpHandler { UseCookies = false });
+
+    /// <summary>The host captured when the download starts.</summary>
+    private readonly IImageFrameDecoder _host;
+
+    /// <summary>The requested decoding options.</summary>
+    private readonly BitmapCreateOptions _options;
+
+    /// <summary>The requested cache behavior.</summary>
+    private readonly BitmapCacheOption _cacheOption;
+
+    /// <summary>The optional network cache policy.</summary>
+    private readonly RequestCachePolicy? _cachePolicy;
+
+    /// <summary>The dispatcher that publishes frame state and notifications.</summary>
+    private readonly Dispatcher _dispatcher;
+
+    /// <summary>The frame whose identity survives completion.</summary>
+    private readonly BitmapFrame _firstFrame;
+
+    /// <summary>The weakly retained clones that share the pending download.</summary>
+    private readonly List<WeakReference<BitmapFrame>> _clones = [];
+
+    /// <summary>The pending or completed collection.</summary>
+    private ReadOnlyCollection<BitmapFrame> _frames;
+
+    /// <summary>The completed real container decoder.</summary>
+    private BitmapDecoder? _decoder;
+
+    /// <summary>Whether the dispatcher has published the terminal state.</summary>
+    private bool _downloading = true;
+
+    /// <summary>Whether the download or decoding failed.</summary>
+    private bool _failed;
+
+    /// <summary>Initializes a new instance of the <see cref="LateBoundBitmapDecoder"/> class.</summary>
+    /// <param name="uri">The absolute HTTP or HTTPS image URI.</param>
+    /// <param name="host">The captured complete-container decoder.</param>
+    /// <param name="options">The requested bitmap options.</param>
+    /// <param name="cacheOption">The requested frame cache option.</param>
+    /// <param name="cachePolicy">The optional HTTP cache policy.</param>
+    internal LateBoundBitmapDecoder(Uri uri, IImageFrameDecoder host, BitmapCreateOptions options, BitmapCacheOption cacheOption, RequestCachePolicy? cachePolicy)
+        : base(uri)
+    {
+        SourceUri = uri;
+        _host = host;
+        _options = options;
+        _cacheOption = cacheOption;
+        _cachePolicy = cachePolicy;
+        _dispatcher = Dispatcher ?? System.Windows.Threading.Dispatcher.CurrentDispatcher;
+        _firstFrame = BitmapFrame.CreateDownloading(this);
+        _frames = Array.AsReadOnly(new[] { _firstFrame });
+        StartDownload();
+    }
+
+    /// <summary>Gets the real container decoder after the download completes.</summary>
+    public BitmapDecoder Decoder
+    {
+        get
+        {
+            VerifyAccess();
+            return _decoder!;
+        }
+    }
+
+    /// <inheritdoc/>
+    public override BitmapCodecInfo CodecInfo => ReadCompletedDecoder()?.CodecInfo!;
+
+    /// <inheritdoc/>
+    public override ReadOnlyCollection<ColorContext>? ColorContexts => ReadCompletedDecoder()?.ColorContexts;
+
+    /// <inheritdoc/>
+    public override ReadOnlyCollection<BitmapFrame> Frames
+    {
+        get
+        {
+            _ = ReadCompletedDecoder();
+            return _frames;
+        }
+    }
+
+    /// <inheritdoc/>
+    public override bool IsDownloading
+    {
+        get
+        {
+            VerifyAccess();
+            return _downloading;
+        }
+    }
+
+    /// <inheritdoc/>
+    public override BitmapPalette? Palette => ReadCompletedDecoder()?.Palette;
+
+    /// <inheritdoc/>
+    public override BitmapSource? Preview => ReadCompletedDecoder()?.Preview;
+
+    /// <inheritdoc/>
+    public override BitmapSource? Thumbnail => ReadCompletedDecoder()?.Thumbnail;
+
+    /// <summary>Gets the original URI without accessing download state.</summary>
+    internal Uri SourceUri { get; }
+
+    /// <inheritdoc/>
+    internal override void SealObject()
+    {
+    }
+
+    /// <summary>Registers a clone without extending its lifetime.</summary>
+    /// <param name="frame">The newly cloned pending frame.</param>
+    internal void AddDownloadingFrame(BitmapFrame frame)
+    {
+        VerifyAccess();
+        _clones.Add(new(frame));
+    }
+
+    /// <summary>Reads completed state and preserves WPF's failed-decoder property behavior.</summary>
+    /// <returns>The completed decoder, or null while pending.</returns>
+    private BitmapDecoder? ReadCompletedDecoder()
+    {
+        VerifyAccess();
+        if (_failed)
+        {
+            // WPF accesses its absent completed decoder after a failed asynchronous load.
+            _decoder!.VerifyAccess();
+        }
+
+        return _decoder;
+    }
+
+    /// <summary>Starts a network request or reports that the local cache is empty.</summary>
+    private void StartDownload()
+    {
+        if (_cachePolicy?.Level == RequestCacheLevel.CacheOnly)
+        {
+            var cacheMiss = new WebException("No cached bitmap response is available.", WebExceptionStatus.CacheEntryNotFound);
+            _ = _dispatcher.BeginInvoke(() => Publish(null, cacheMiss));
+            return;
+        }
+
+        _ = DownloadAsync();
+    }
+
+    /// <summary>Downloads bounded bytes without performing dispatcher-bound image work.</summary>
+    /// <returns>The asynchronous transport operation.</returns>
+    private async Task DownloadAsync()
+    {
+        const int BufferSize = 81_920;
+        const int CompletePercent = 100;
+        byte[]? bytes = null;
+        Exception? error = null;
+        try
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Get, SourceUri);
+            ApplyCachePolicy(request);
+            using var response = await Client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead).ConfigureAwait(false);
+            _ = response.EnsureSuccessStatusCode();
+            long total = response.Content.Headers.ContentLength.GetValueOrDefault();
+            if (total > MaximumEncodedBytes)
+            {
+                throw new NotSupportedException("The bitmap response exceeds the portable decoder limit.");
+            }
+
+            await using var stream = await response.Content.ReadAsStreamAsync().ConfigureAwait(false);
+            await using var output = new MemoryStream();
+            byte[] buffer = new byte[BufferSize];
+            int lastProgress = -1;
+            int read;
+            while ((read = await stream.ReadAsync(buffer).ConfigureAwait(false)) != 0)
+            {
+                if (output.Length > MaximumEncodedBytes - read)
+                {
+                    throw new NotSupportedException("The bitmap response exceeds the portable decoder limit.");
+                }
+
+                output.Write(buffer, 0, read);
+                if (total > 0)
+                {
+                    int progress = (int)Math.Min(CompletePercent, output.Length * CompletePercent / total);
+                    if (progress != lastProgress)
+                    {
+                        lastProgress = progress;
+                        _ = _dispatcher.BeginInvoke(() => PublishProgress(progress));
+                    }
+                }
+            }
+
+            bytes = output.ToArray();
+        }
+        catch (HttpRequestException exception)
+        {
+            var status = exception.StatusCode.HasValue ? WebExceptionStatus.ProtocolError : WebExceptionStatus.ConnectFailure;
+            error = new WebException(exception.Message, exception, status, null);
+        }
+        catch (TaskCanceledException exception)
+        {
+            error = new WebException(exception.Message, exception, WebExceptionStatus.Timeout, null);
+        }
+        catch (IOException exception)
+        {
+            error = new WebException(exception.Message, exception, WebExceptionStatus.ReceiveFailure, null);
+        }
+        catch (NotSupportedException exception)
+        {
+            error = exception;
+        }
+
+        _ = _dispatcher.BeginInvoke(() => Publish(bytes, error));
+    }
+
+    /// <summary>Expresses supported request policy as standard HTTP cache directives.</summary>
+    /// <param name="request">The outgoing request.</param>
+    private void ApplyCachePolicy(HttpRequestMessage request)
+    {
+        request.Headers.CacheControl = _cachePolicy?.Level switch
+        {
+            RequestCacheLevel.Reload or RequestCacheLevel.Revalidate => new CacheControlHeaderValue { NoCache = true },
+            RequestCacheLevel.NoCacheNoStore => new CacheControlHeaderValue { NoCache = true, NoStore = true },
+            _ => null,
+        };
+    }
+
+    /// <summary>Publishes frame progress before decoder progress on the owner thread.</summary>
+    /// <param name="progress">The completed percentage.</param>
+    private void PublishProgress(int progress)
+    {
+        var args = new DownloadProgressEventArgs(progress);
+        var clones = _clones.ToArray();
+        _firstFrame.RaiseDownloadProgress(args);
+        foreach (var reference in clones)
+        {
+            if (reference.TryGetTarget(out var frame))
+            {
+                frame.RaiseDownloadProgress(args);
+            }
+        }
+
+        RaiseDownloadProgress(args);
+    }
+
+    /// <summary>Decodes and publishes terminal state before notifying event subscribers.</summary>
+    /// <param name="bytes">The bounded encoded response.</param>
+    /// <param name="error">The transport failure, if any.</param>
+    private void Publish(byte[]? bytes, Exception? error)
+    {
+        if (error is null)
+        {
+            try
+            {
+                var decoder = CreateSnapshot(bytes!, _host, _options, _cacheOption, SourceUri, false);
+                decoder.RetainDownloadingFrame(_firstFrame);
+                _decoder = decoder;
+                _frames = decoder.Frames;
+                CompleteClones(decoder);
+            }
+            catch (Exception exception) when (exception is ArgumentException or InvalidOperationException or InvalidDataException or NotSupportedException or FormatException)
+            {
+                error = exception is NotSupportedException ? exception : new NotSupportedException("The downloaded image format is not supported.", exception);
+            }
+        }
+
+        _downloading = false;
+        if (error is not null)
+        {
+            _failed = true;
+            var args = new ExceptionEventArgs(error);
+            _firstFrame.RaiseDownloadFailed(args);
+            NotifyClones(args);
+            RaiseDownloadFailed(args);
+            return;
+        }
+
+        _firstFrame.RaiseDownloadedChanged();
+        _firstFrame.RaiseDownloadCompleted();
+        NotifyClones(null);
+        RaiseDownloadCompleted();
+    }
+
+    /// <summary>Updates clone pixels before publishing terminal download notifications.</summary>
+    /// <param name="decoder">The real completed container decoder.</param>
+    private void CompleteClones(BitmapDecoder decoder)
+    {
+        foreach (var reference in _clones)
+        {
+            if (reference.TryGetTarget(out var frame))
+            {
+                frame.CompleteDownload(_firstFrame, decoder);
+            }
+        }
+    }
+
+    /// <summary>Notifies each live clone and releases its pending registration.</summary>
+    /// <param name="failure">The failure notification, or null after successful decoding.</param>
+    private void NotifyClones(ExceptionEventArgs? failure)
+    {
+        foreach (var reference in _clones)
+        {
+            if (!reference.TryGetTarget(out var frame))
+            {
+                continue;
+            }
+
+            if (failure is not null)
+            {
+                frame.RaiseDownloadFailed(failure);
+                continue;
+            }
+
+            if (!frame.IsFrozen)
+            {
+                frame.RaiseDownloadedChanged();
+            }
+
+            frame.RaiseDownloadCompleted();
+        }
+
+        _clones.Clear();
+    }
+}
