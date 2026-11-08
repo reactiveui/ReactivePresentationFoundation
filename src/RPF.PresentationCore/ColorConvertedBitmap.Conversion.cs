@@ -10,6 +10,9 @@ namespace System.Windows.Media.Imaging;
 /// <summary>Creates the color-converted bitmap snapshot.</summary>
 public sealed partial class ColorConvertedBitmap
 {
+    /// <summary>Message used for unsupported pixel format failures.</summary>
+    private const string UnsupportedPixelFormatMessage = "Pixel format not supported.";
+
     /// <summary>Gets unassociated source channels without applying an embedded profile.</summary>
     /// <param name="source">The source bitmap.</param>
     /// <param name="width">The source width.</param>
@@ -66,9 +69,9 @@ public sealed partial class ColorConvertedBitmap
     private static BitmapSource ConvertSnapshot(BitmapSource source, ColorContext sourceContext, ColorContext destinationContext, PixelFormat format)
     {
         const int Channels = 4;
-        if (format != PixelFormats.Bgra32 && format != PixelFormats.Pbgra32)
+        if (format == PixelFormats.Default)
         {
-            throw new NotSupportedException("Pixel format not supported.");
+            throw new NotSupportedException(UnsupportedPixelFormatMessage);
         }
 
         int width = source.PixelWidth;
@@ -77,6 +80,11 @@ public sealed partial class ColorConvertedBitmap
         byte[] destinationProfile = destinationContext.GetProfileBytes();
         ValidateGraySourceProfile(source.Format, sourceProfile);
         ValidateCmykLutProfiles(source.Format, sourceProfile, destinationProfile);
+        if (format != PixelFormats.Bgra32 && format != PixelFormats.Pbgra32)
+        {
+            throw new NotSupportedException(UnsupportedPixelFormatMessage);
+        }
+
         byte[] pixels = GetStraightPixels(source, width, height);
         byte[] converted = IccBitmapColorTransform.Convert(sourceProfile, destinationProfile, pixels, width, height);
         if (format == PixelFormats.Pbgra32)
@@ -87,12 +95,13 @@ public sealed partial class ColorConvertedBitmap
         return BitmapSource.Create(width, height, source.DpiX, source.DpiY, format, null, converted, checked(width * Channels));
     }
 
-    /// <summary>Rejects an RGB matrix profile on a single-channel Gray8 source, as WIC does.</summary>
+    /// <summary>Rejects an RGB matrix profile on a supported single-channel grayscale source, as WIC does.</summary>
     /// <param name="format">The source pixel format before normalization.</param>
     /// <param name="profile">The source ICC profile.</param>
     private static void ValidateGraySourceProfile(PixelFormat format, byte[] profile)
     {
-        if (format != PixelFormats.Gray8)
+        bool packed = IsUnsupportedPackedGray(format);
+        if (!packed && format != PixelFormats.Gray8 && format != PixelFormats.Gray16)
         {
             return;
         }
@@ -108,6 +117,11 @@ public sealed partial class ColorConvertedBitmap
         catch (NotSupportedException)
         {
             return;
+        }
+
+        if (packed)
+        {
+            throw new NotSupportedException(UnsupportedPixelFormatMessage);
         }
 
         throw new FileFormatException("Bitmap color context is not valid.");

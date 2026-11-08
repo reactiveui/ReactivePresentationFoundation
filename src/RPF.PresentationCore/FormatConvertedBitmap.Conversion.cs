@@ -45,7 +45,7 @@ public sealed partial class FormatConvertedBitmap
         }
 
         bool indexedIdentity = IsIndexedIdentity(source, format);
-        if (!IsSupportedFormat(format) && !indexedIdentity)
+        if (!IsSupportedFormat(format) && !indexedIdentity && !IsWideIdentity(source, format))
         {
             throw new NotSupportedException("Pixel format not supported.");
         }
@@ -221,12 +221,12 @@ public sealed partial class FormatConvertedBitmap
     /// <returns>Whether conversion is supported.</returns>
     private static bool IsSupportedFormat(PixelFormat format) => format == PixelFormats.Bgra32 || format == PixelFormats.Pbgra32 ||
         format == PixelFormats.Bgr32 || format == PixelFormats.Bgr24 || format == PixelFormats.Rgb24 || format == PixelFormats.Gray8 ||
-        RawBitmapConversion.IsPackedGray(format) || IsIndexedFormat(format);
+        RawBitmapConversion.IsPackedGray(format) || RawBitmapConversion.IsWideRgb(format) || IsIndexedFormat(format);
 
     /// <summary>Checks additional raw source formats with supported BGRA projection.</summary>
     /// <param name="format">The source format.</param>
     /// <returns>Whether conversion from this format is supported.</returns>
-    private static bool IsSupportedSourceFormat(PixelFormat format) => IsSupportedFormat(format) || RawBitmapConversion.IsWideRgb(format);
+    private static bool IsSupportedSourceFormat(PixelFormat format) => IsSupportedFormat(format) || RawBitmapConversion.IsWideRgb(format) || format == PixelFormats.Gray16;
 
     /// <summary>Checks whether a destination uses palette indices.</summary>
     /// <param name="format">The destination pixel format.</param>
@@ -240,6 +240,14 @@ public sealed partial class FormatConvertedBitmap
     /// <returns>Whether the source already has the same indexed format.</returns>
     private static bool IsIndexedIdentity(BitmapSource source, PixelFormat format) =>
         IsIndexedFormat(format) && ((RPF.Presentation.IBgraBitmapPixels)source).HasBgra32Pixels && source.Format == format;
+
+    /// <summary>Identifies supported wide inputs copied without changing their native samples.</summary>
+    /// <param name="source">The input bitmap.</param>
+    /// <param name="format">The destination format.</param>
+    /// <returns>Whether the source already has the requested wide format.</returns>
+    private static bool IsWideIdentity(BitmapSource source, PixelFormat format) =>
+        (format == PixelFormats.Gray16 || RawBitmapConversion.IsWideRgb(format)) &&
+        ((RPF.Presentation.IBgraBitmapPixels)source).HasBgra32Pixels && source.Format == format;
 
     /// <summary>Resolves the output palette, truncating it to the destination capacity.</summary>
     /// <param name="format">The destination format.</param>
@@ -328,6 +336,11 @@ public sealed partial class FormatConvertedBitmap
             var native = new byte[checked(stride * height)];
             source.CopyPixels(native, stride, 0);
             return native;
+        }
+
+        if (RawBitmapConversion.IsWideRgb(format))
+        {
+            return GetWideDestinationPixels(source, format, width, height);
         }
 
         byte[] pixels = GetFormatConversionPixels(source, width, height);

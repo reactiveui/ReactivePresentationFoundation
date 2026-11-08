@@ -100,13 +100,8 @@ internal static class Png16NativePixels
         int colorType = data[ColorOffset];
         using var compressed = new MemoryStream();
         byte[]? key = ReadChunks(data, colorType, compressed);
-        if (colorType == Grayscale && key is null)
-        {
-            return false;
-        }
-
         ValidateHeader(data, width, height);
-        int outputChannels = colorType == Truecolor && key is null ? ColorChannels : AlphaChannels;
+        int outputChannels = GetOutputChannels(colorType, key);
         long pixelCount = (long)width * height;
         if (pixelCount > int.MaxValue / (outputChannels * sizeof(ushort)))
         {
@@ -114,7 +109,7 @@ internal static class Png16NativePixels
         }
 
         pixels = new byte[(int)pixelCount * outputChannels * sizeof(ushort)];
-        format = outputChannels == ColorChannels ? PixelFormats.Rgb48 : PixelFormats.Rgba64;
+        format = outputChannels switch { 1 => PixelFormats.Gray16, ColorChannels => PixelFormats.Rgb48, _ => PixelFormats.Rgba64 };
         compressed.Position = 0;
         try
         {
@@ -132,6 +127,17 @@ internal static class Png16NativePixels
 
         return true;
     }
+
+    /// <summary>Returns the native output channel count for a color type and transparency key.</summary>
+    /// <param name="colorType">The PNG color type.</param>
+    /// <param name="key">The optional transparency key.</param>
+    /// <returns>The output channel count.</returns>
+    private static int GetOutputChannels(int colorType, byte[]? key) => (colorType, key is null) switch
+    {
+        (Grayscale, true) => 1,
+        (Truecolor, true) => ColorChannels,
+        _ => AlphaChannels,
+    };
 
     /// <summary>Checks the signature, sample depth, and supported color types.</summary>
     /// <param name="data">Encoded PNG bytes.</param>
@@ -380,6 +386,23 @@ internal static class Png16NativePixels
     /// <param name="colorType">PNG color type.</param>
     /// <param name="key">Optional transparency key.</param>
     private static void WritePixel(ReadOnlySpan<byte> source, Span<byte> target, int colorType, byte[]? key)
+    {
+        if (colorType == Grayscale && key is null)
+        {
+            target[0] = source[1];
+            target[1] = source[0];
+            return;
+        }
+
+        WriteColorPixel(source, target, colorType, key);
+    }
+
+    /// <summary>Writes RGB or RGBA channel words in little-endian order.</summary>
+    /// <param name="source">The PNG pixel.</param>
+    /// <param name="target">The output pixel.</param>
+    /// <param name="colorType">The PNG color type.</param>
+    /// <param name="key">The optional transparency key.</param>
+    private static void WriteColorPixel(ReadOnlySpan<byte> source, Span<byte> target, int colorType, byte[]? key)
     {
         bool gray = colorType is Grayscale or GrayscaleAlpha;
         for (int channel = 0; channel < ColorChannels; channel++)

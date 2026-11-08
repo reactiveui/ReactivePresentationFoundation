@@ -366,12 +366,14 @@ public sealed class ColorConvertedBitmapContractTests
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     [Arguments("Gray8", true)]
+    [Arguments("Gray16", true)]
     [Arguments("Bgra32", true)]
     [Arguments("Pbgra32", true)]
     [Arguments("Bgr32", true)]
     [Arguments("Bgr24", true)]
     [Arguments("Rgb24", true)]
     [Arguments("Gray8", false)]
+    [Arguments("Gray16", false)]
     [Arguments("Bgra32", false)]
     [Arguments("Pbgra32", false)]
     [Arguments("Bgr32", false)]
@@ -384,6 +386,7 @@ public sealed class ColorConvertedBitmapContractTests
         PixelFormat format = name switch
         {
             "Gray8" => PixelFormats.Gray8,
+            "Gray16" => PixelFormats.Gray16,
             "Pbgra32" => PixelFormats.Pbgra32,
             "Bgr32" => PixelFormats.Bgr32,
             "Bgr24" => PixelFormats.Bgr24,
@@ -423,19 +426,54 @@ public sealed class ColorConvertedBitmapContractTests
         await Assert.That(() => new ColorConvertedBitmap(source, cmykSource ? cmyk : rgb, cmykSource ? rgb : cmyk, PixelFormats.Bgra32)).Throws<NotSupportedException>();
     }
 
-    /// <summary>Rejects RGB profiles for single-channel source pixels.</summary>
-    /// <param name="profileName">The RGB matrix profile fixture.</param>
+    /// <summary>Rejects packed grayscale sources with RGB matrix profiles.</summary>
+    /// <param name="name">The packed grayscale format.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    [Arguments(Srgb)]
-    [Arguments(Adobe)]
-    public async Task GraySourceRejectsRgbProfile(string profileName)
+    [Arguments("BlackWhite")]
+    [Arguments("Gray2")]
+    [Arguments("Gray4")]
+    public async Task PackedGrayIsUnsupportedWithRgbProfile(string name)
     {
         const int Dpi = 96;
-        byte[] pixels = [128];
-        var source = BitmapSource.Create(1, 1, Dpi, Dpi, PixelFormats.Gray8, null, pixels, 1);
+        PixelFormat format = name switch { "BlackWhite" => PixelFormats.BlackWhite, "Gray2" => PixelFormats.Gray2, _ => PixelFormats.Gray4 };
+        var source = BitmapSource.Create(1, 1, Dpi, Dpi, format, null, new byte[1], 1);
+        var context = Profile(Srgb);
+        await Assert.That(() => new ColorConvertedBitmap(source, context, context, PixelFormats.Bgra32)).Throws<NotSupportedException>();
+    }
+
+    /// <summary>Rejects RGB profiles for single-channel source pixels.</summary>
+    /// <param name="profileName">The RGB matrix profile fixture.</param>
+    /// <param name="wide">Whether to use Gray16 pixels.</param>
+    /// <param name="premultiplied">Whether to request Pbgra32 output.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(Srgb, false, false)]
+    [Arguments(Adobe, false, false)]
+    [Arguments(Srgb, true, false)]
+    [Arguments(Adobe, true, false)]
+    [Arguments(Srgb, true, true)]
+    public async Task GraySourceRejectsRgbProfile(string profileName, bool wide, bool premultiplied)
+    {
+        const int Dpi = 96;
+        const byte Sample = 128;
+        byte[] pixels = wide ? [0, Sample] : [Sample];
+        var source = BitmapSource.Create(1, 1, Dpi, Dpi, wide ? PixelFormats.Gray16 : PixelFormats.Gray8, null, pixels, pixels.Length);
         var context = Profile(profileName);
-        await Assert.That(() => new ColorConvertedBitmap(source, context, context, PixelFormats.Bgra32)).Throws<FileFormatException>();
+        await Assert.That(() => new ColorConvertedBitmap(source, context, context, premultiplied ? PixelFormats.Pbgra32 : PixelFormats.Bgra32)).Throws<FileFormatException>();
+    }
+
+    /// <summary>Checks destination validation order for Gray16 with an RGB profile.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task Gray16ProfileMismatchPrecedesUnsupportedDestination()
+    {
+        const int Dpi = 96;
+        byte[] pixels = [0, 128];
+        var source = BitmapSource.Create(1, 1, Dpi, Dpi, PixelFormats.Gray16, null, pixels, pixels.Length);
+        var context = Profile(Srgb);
+        await Assert.That(() => new ColorConvertedBitmap(source, context, context, PixelFormats.Gray8)).Throws<FileFormatException>();
+        await Assert.That(() => new ColorConvertedBitmap(source, context, context, PixelFormats.Default)).Throws<NotSupportedException>();
     }
 
     /// <summary>Checks null guards and incomplete initialization.</summary>
