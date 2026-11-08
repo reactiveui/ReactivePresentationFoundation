@@ -17,7 +17,7 @@ public sealed partial class FormatConvertedBitmap
         var available = (RPF.Presentation.IBgraBitmapPixels)source;
         if (available.HasBgra32Pixels && source.Format == PixelFormats.Gray16)
         {
-            throw new NotSupportedException("Gray16 conversion to wide RGB is not yet supported.");
+            return ConvertGray16Channels(source, format, width, height);
         }
 
         if (available.HasBgra32Pixels && RawBitmapConversion.IsWideRgb(source.Format))
@@ -27,6 +27,42 @@ public sealed partial class FormatConvertedBitmap
 
         byte[] pixels = GetFormatConversionPixels(source, width, height);
         return ExpandBgraChannels(pixels, format == PixelFormats.Rgba64);
+    }
+
+    /// <summary>Expands native Gray16 samples using the WPF-reference wide mapping.</summary>
+    /// <param name="source">The native Gray16 source.</param>
+    /// <param name="format">The destination format.</param>
+    /// <param name="width">The image width.</param>
+    /// <param name="height">The image height.</param>
+    /// <returns>The converted native pixels.</returns>
+    private static byte[] ConvertGray16Channels(BitmapSource source, PixelFormat format, int width, int height)
+    {
+        const int RgbBytes = 6;
+        const int RgbaBytes = 8;
+        const int BitsPerByte = 8;
+        int outputSize = format == PixelFormats.Rgba64 ? RgbaBytes : RgbBytes;
+        int stride = checked(width * sizeof(ushort));
+        byte[] input = new byte[checked(stride * height)];
+        byte[] output = new byte[checked(width * height * outputSize)];
+        source.CopyPixels(input, stride, 0);
+        for (int src = 0, dest = 0; src < input.Length; src += sizeof(ushort), dest += outputSize)
+        {
+            int sample = input[src] | (input[src + 1] << BitsPerByte);
+            int value = Gray16WideProjection.Convert(sample);
+            for (int channel = 0; channel < RgbBytes; channel += sizeof(ushort))
+            {
+                output[dest + channel] = (byte)value;
+                output[dest + channel + 1] = (byte)(value >> BitsPerByte);
+            }
+
+            if (outputSize == RgbaBytes)
+            {
+                output[dest + RgbBytes] = byte.MaxValue;
+                output[dest + RgbBytes + 1] = byte.MaxValue;
+            }
+        }
+
+        return output;
     }
 
     /// <summary>Copies native wide RGB channels, adding or removing alpha.</summary>
