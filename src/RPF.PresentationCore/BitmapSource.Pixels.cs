@@ -280,7 +280,7 @@ public partial class BitmapSource
     {
         const int BitsPerByte = 8;
         const int ThreeBytes = 3;
-        if (IsIndexed(format))
+        if (IsIndexed(format) || RawBitmapConversion.IsPackedGray(format))
         {
             return format.BitsPerPixel;
         }
