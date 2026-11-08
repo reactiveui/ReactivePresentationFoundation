@@ -19,15 +19,13 @@ internal static partial class GrayBitmapConversion
         const int BitsPerByte = 8;
         const int Channels = 4;
         const int AlphaOffset = 3;
-        const float AlphaScale = 2.55F;
-        const double Half = 0.5;
         int width = region.Width;
         int height = region.Height;
         int stride = checked((int)((((long)width * bits) + BitsPerByte - 1) / BitsPerByte));
         byte[] output = new byte[checked(stride * height)];
         var current = new int[width];
         var next = new int[width];
-        int threshold = double.IsNaN(alphaThreshold) ? 0 : (int)(((float)alphaThreshold * AlphaScale) + Half);
+        int threshold = AlphaThresholdByte(alphaThreshold);
         for (int y = 0; y < region.Y + height; y++)
         {
             int direction = (y & 1) == 0 ? -1 : 1;
@@ -52,6 +50,16 @@ internal static partial class GrayBitmapConversion
         }
 
         return output;
+    }
+
+    /// <summary>Quantizes WPF's percentage alpha threshold to an eight-bit cutoff.</summary>
+    /// <param name="alphaThreshold">The threshold percentage.</param>
+    /// <returns>The first alpha value that is not masked.</returns>
+    internal static int AlphaThresholdByte(double alphaThreshold)
+    {
+        const float AlphaScale = 2.55F;
+        const double Half = 0.5;
+        return double.IsNaN(alphaThreshold) ? 0 : (int)(((float)alphaThreshold * AlphaScale) + Half);
     }
 
     /// <summary>Maps a grayscale value to a packed sample.</summary>

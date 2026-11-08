@@ -29,8 +29,8 @@ public sealed partial class FormatConvertedBitmap : BitmapSource, System.Compone
     /// <summary>The effective alpha threshold.</summary>
     private double _alphaThreshold;
 
-    /// <summary>The immutable input used for rectangle-dependent grayscale diffusion.</summary>
-    private GrayDitherSource _ditherSource;
+    /// <summary>The immutable input used for rectangle-dependent packed diffusion.</summary>
+    private IPackedDitherSource _ditherSource;
 
     /// <summary>Initializes a new instance of the <see cref="FormatConvertedBitmap"/> class.</summary>
     public FormatConvertedBitmap()

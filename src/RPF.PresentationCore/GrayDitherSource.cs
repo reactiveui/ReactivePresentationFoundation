@@ -4,7 +4,7 @@
 namespace System.Windows.Media.Imaging;
 
 /// <summary>Captures immutable input for rectangle-dependent grayscale conversion.</summary>
-internal sealed class GrayDitherSource
+internal sealed class GrayDitherSource : IPackedDitherSource
 {
     /// <summary>The owned source BGRA bytes.</summary>
     private readonly byte[] _pixels;
@@ -52,4 +52,7 @@ internal sealed class GrayDitherSource
         region.X == 0 && region.Y == 0 && region.Width == _width && region.Height == _height && bits == _bits
             ? _fullImage
             : GrayBitmapConversion.Dither(_gray, _pixels, _width, region, bits, _alphaThreshold);
+
+    /// <inheritdoc/>
+    byte[] IPackedDitherSource.Convert(Int32Rect region, int bits) => Convert(region, bits);
 }

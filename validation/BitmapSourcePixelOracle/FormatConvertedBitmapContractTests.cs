@@ -242,6 +242,28 @@ public sealed class FormatConvertedBitmapContractTests
         await Assert.That(Convert.ToHexString(output.AsSpan(Prefix))).IsEqualTo(expectedHex);
     }
 
+    /// <summary>Preserves region-dependent diffusion through a same-format converter.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ChainedPackedGrayRetainsRectangleDiffusion()
+    {
+        const int Width = 7;
+        const int Height = 5;
+        const int Channels = 4;
+        const int Dpi = 96;
+        const int Threshold = 20;
+        const int RectY = 2;
+        const int RectWidth = 5;
+        const int RectHeight = 3;
+        const int Stride = 3;
+        var source = BitmapSource.Create(Width, Height, Dpi, Dpi, PixelFormats.Bgra32, null, CreateDitherFixture(), Width * Channels);
+        var first = new FormatConvertedBitmap(source, PixelFormats.Gray4, null, Threshold);
+        var chained = new FormatConvertedBitmap(first, PixelFormats.Gray4, null, 0);
+        byte[] output = new byte[Stride * RectHeight];
+        chained.CopyPixels(new(1, RectY, RectWidth, RectHeight), output, Stride, 0);
+        await Assert.That(Convert.ToHexString(output)).IsEqualTo("9A9AB0BCCCD0DF3000");
+    }
+
     /// <summary>Checks rectangles beginning on an odd row with a full alpha threshold.</summary>
     /// <param name="name">The destination format.</param>
     /// <param name="premultiplied">Whether source pixels are premultiplied.</param>
