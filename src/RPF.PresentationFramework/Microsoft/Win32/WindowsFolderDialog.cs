@@ -422,12 +422,13 @@ internal static unsafe class WindowsFolderDialog
         {
             if (item != 0)
             {
-                var result = ((delegate* unmanaged[Stdcall]<nint, nint, int, int>)Table(dialog)[21])(dialog, item, 0);
-
-                // WPF ignores E_INVALIDARG for Shell items that cannot be places.
-                if (result != unchecked((int)0x80070057))
+                try
                 {
-                    Marshal.ThrowExceptionForHR(result);
+                    Marshal.ThrowExceptionForHR(((delegate* unmanaged[Stdcall]<nint, nint, int, int>)Table(dialog)[21])(dialog, item, 0));
+                }
+                catch (ArgumentException)
+                {
+                    // WPF ignores argument failures for Shell items that cannot be places.
                 }
             }
         }
