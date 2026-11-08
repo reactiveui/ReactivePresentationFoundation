@@ -64,6 +64,41 @@ public sealed class BitmapSourceRawFormatsTests
         await Assert.That(pixels[0]).IsEqualTo((byte)1);
     }
 
+    /// <summary>Copies wide formats without changing native samples or retaining an unused palette.</summary>
+    /// <param name="name">The source and destination format.</param>
+    /// <param name="withPalette">Whether an unused destination palette is supplied.</param>
+    /// <param name="threshold">The alpha threshold.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments("Gray16", false, 0.0)]
+    [Arguments("Gray16", true, 100.0)]
+    [Arguments("Rgb48", false, 50.0)]
+    [Arguments("Rgb48", true, 100.0)]
+    [Arguments("Rgba64", false, 0.0)]
+    [Arguments("Rgba64", true, 50.0)]
+    public async Task WideIdentityRetainsNativePixels(string name, bool withPalette, double threshold)
+    {
+        const int Width = 2;
+        const int Dpi = 96;
+        const int BitsPerByte = 8;
+        const int SampleStep = 17;
+        PixelFormat format = Parse(name);
+        byte[] pixels = new byte[Width * (format.BitsPerPixel / BitsPerByte)];
+        for (int i = 0; i < pixels.Length; i++)
+        {
+            pixels[i] = (byte)((i * SampleStep) + 1);
+        }
+
+        var source = BitmapSource.Create(Width, 1, Dpi, Dpi, format, null, pixels, pixels.Length);
+        BitmapPalette? palette = withPalette ? new BitmapPalette([Colors.Red, Colors.Blue]) : null;
+        var bitmap = new FormatConvertedBitmap(source, format, palette, threshold);
+        byte[] actual = new byte[pixels.Length];
+        bitmap.CopyPixels(actual, actual.Length, 0);
+        await Assert.That(bitmap.Format).IsEqualTo(format);
+        await Assert.That(bitmap.Palette).IsNull();
+        await Assert.That(actual.SequenceEqual(pixels)).IsTrue();
+    }
+
     /// <summary>Checks that native bytes survive padded creation, cropping and cloning.</summary>
     /// <param name="name">The WPF format name.</param>
     /// <param name="pixelBytes">The number of bytes per pixel.</param>
