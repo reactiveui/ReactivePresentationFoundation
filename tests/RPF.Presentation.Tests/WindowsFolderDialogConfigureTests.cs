@@ -452,12 +452,13 @@ public sealed partial class WindowsFolderDialogConfigureTests
         await Assert.That(string.Join(",", Calls)).IsEqualTo(DefaultCall);
     }
 
-    /// <summary>WPF ignores E_INVALIDARG for an unusable custom place but propagates other errors.</summary>
+    /// <summary>WPF ignores argument failures for an unusable custom place but propagates other errors.</summary>
     /// <param name="result">The HRESULT returned by AddPlace.</param>
     /// <param name="throws">Whether the HRESULT should be propagated.</param>
     /// <returns>The assertion task.</returns>
     [Test]
     [Arguments(InvalidArgument, false)]
+    [Arguments(unchecked((int)0x80131502), false)]
     [Arguments(Failure, true)]
     public async Task ConfigureHandlesPlaceHResults(int result, bool throws)
     {
