@@ -430,21 +430,23 @@ internal sealed class OlePackagePropertySet
         return properties;
     }
 
-    /// <summary>Allows code-page-independent changes while restricting new strings to the supported encoding.</summary>
+    /// <summary>Allows code-page-independent changes and string writes verified against the native oracle.</summary>
     /// <param name="stringWrite">Whether the mutation inserts a serialized string.</param>
     private void ValidateWriteCodePage(bool stringWrite)
     {
         const uint codePagePropertyId = 1;
-        const ushort supportedCodePage = 1252;
+        const ushort cyrillicCodePage = 1251;
+        const ushort westernCodePage = 1252;
+        const ushort utf8CodePage = 65_001;
         const int minimumCodePageSize = sizeof(uint) + sizeof(ushort);
         if (_properties.TryGetValue(codePagePropertyId, out var codePage) && codePage.Length >= minimumCodePageSize &&
             BinaryPrimitives.ReadUInt32LittleEndian(codePage) == ShortVariant &&
-            (!stringWrite || BinaryPrimitives.ReadUInt16LittleEndian(codePage.AsSpan(IntegerSize)) == supportedCodePage))
+            (!stringWrite || BinaryPrimitives.ReadUInt16LittleEndian(codePage.AsSpan(IntegerSize)) is cyrillicCodePage or westernCodePage or utf8CodePage))
         {
             return;
         }
 
-        throw new NotSupportedException("Updating OLE property sets with a missing or malformed code page, or inserting strings with a non-1252 code page, is not supported.");
+        throw new NotSupportedException("Updating OLE property sets with a missing or malformed code page, or inserting strings with a code page other than 1251, 1252 or 65001, is not supported.");
     }
 
     /// <summary>Determines whether assigning a value would retain the current serialized payload.</summary>
