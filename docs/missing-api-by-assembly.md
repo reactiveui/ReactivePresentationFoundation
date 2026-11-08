@@ -42,6 +42,10 @@ XAML assignment-handler types can now be registered explicitly for a registered-
 source-linked Native AOT fixture passes, while real-schema tests pass on Windows and Linux. A default Fedora dialog
 publish still reports 414 analysis errors and produces no executable. Generated handler registration covers statically discovered schema owners and directly constructed XamlType owners with declared or inherited handler attributes; generator tests also cover runtime-forwarded attributes with competing same-name assemblies; custom-provider and dynamically selected owners still require explicit registration.
 
+GTK forced hidden-file visibility now retains a later observable shared-preference change even after a chooser toggle;
+if the chooser changes last, its choice is retained. Isolated X11 and headless Wayland tests cover both orders.
+Same-value rewrites and changes racing the final sample remain unobservable.
+
 GTK open and save file-dialog directory and filename hints also use filesystem-aware parent traversal, retain hint precedence and allow a new save filename. Native X11 and headless Wayland tests cover initial and default directories and absolute and relative filenames; filesystem work remains synchronous and Windows Shell comparison is incomplete.
 
 GTK file dialogs resolve navigation roots through the filesystem and expose a supplemental tree without restricting initial folders, navigation or selection. A pending root probe presents a cancellable chooser, and its result is discarded after cancellation; an already-running filesystem call may remain blocked. X11 tests cover Escape and Return with a prefilled filename during the wait; Wayland keyboard delivery remains unverified. WPF 10.0.13 open/save probes and X11 and headless Wayland tests cover outside initial folders, navigation and selection; broader Shell namespace behavior remains incomplete.

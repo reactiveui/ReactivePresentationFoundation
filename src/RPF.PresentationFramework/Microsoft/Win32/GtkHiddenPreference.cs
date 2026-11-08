@@ -8,6 +8,14 @@ namespace Microsoft.Win32;
 /// <summary>Reads GTK's shared file chooser preference without changing it.</summary>
 internal static partial class GtkHiddenPreference
 {
+    /// <summary>Checks whether the shared preference should replace the chooser's forced visibility.</summary>
+    /// <param name="chooserChanged">Whether the mapped chooser changed visibility.</param>
+    /// <param name="preferenceAtChange">The shared preference sampled at the last chooser change, if available.</param>
+    /// <param name="currentPreference">The current shared preference.</param>
+    /// <returns>Whether the preference should be restored before unmapping.</returns>
+    internal static bool ShouldRestore(bool chooserChanged, bool? preferenceAtChange, bool currentPreference) =>
+        !chooserChanged || (preferenceAtChange.HasValue && preferenceAtChange.Value != currentPreference);
+
     /// <summary>Reads the most recent hidden-files preference when its schema is available.</summary>
     /// <param name="showHidden">The current preference.</param>
     /// <returns>Whether the preference was read.</returns>
