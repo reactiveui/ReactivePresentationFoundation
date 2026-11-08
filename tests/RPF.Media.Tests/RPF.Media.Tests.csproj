@@ -12,6 +12,7 @@
     <Compile Include="../../validation/BitmapSourcePixelOracle/ColorConvertedBitmapContractTests.cs" Link="ColorConvertedBitmapContractTests.cs" />
     <Compile Include="../../validation/BitmapSourcePixelOracle/HttpColorContextContractTests.cs" Link="HttpColorContextContractTests.cs" />
     <Compile Include="../../validation/BitmapSourcePixelOracle/BitmapMetadataGifContractTests.cs" Link="BitmapMetadataGifContractTests.cs" />
+    <Compile Include="../../validation/BitmapSourcePixelOracle/BitmapFrameSourceContractTests.cs" Link="BitmapFrameSourceContractTests.cs" />
     <Compile Include="../../validation/BitmapSourcePixelOracle/StreamColorContextContractTests.cs" Link="StreamColorContextContractTests.cs" />
     <Compile Include="../../validation/BitmapSourcePixelOracle/ColorContextTagTableContractTests.cs" Link="ColorContextTagTableContractTests.cs" />
     <Compile Include="../../validation/BitmapSourcePixelOracle/FormatConvertedBitmapContractTests.cs" Link="FormatConvertedBitmapContractTests.cs" />
