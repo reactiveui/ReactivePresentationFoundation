@@ -8,6 +8,8 @@ A clean Fedora source archive of `f7b28251b`, with the combined switches added l
 
 A separate Fedora archive of `9be721f49`, published with the default smoke configuration and strict analysis, failed with 421 emitted IL analysis-error lines, including 283 IL3050 and 92 IL2111 lines. The compiler was 10.0.14 under SDK 11.0.100-rc.3. A second strict publish also failed after rerunning native analysis. No Native AOT executable was produced; the errors still include generated enum registration and reflection discovery.
 
+The ordinary runtime-converter candidate path still emits enum registrations under the registered-only switch, independently of the dynamic-code guard used for serializer-only enum candidates. Those registrations preserve the current TypeDescriptor provider callback contract; removing them would leave enum conversion unregistered. A provider-compatible Native AOT solution is still needed.
+
 A clean Fedora source archive of `36852b7cd`, published with SDK 11.0.100-rc.3 and .NET 10.0.14 Native AOT,
 failed with 359 emitted trim and AOT analysis-error lines, including 279 `IL3050` and 30 `IL2111` lines. No executable
 was produced. This is a baseline for that exact revision and configuration, not evidence of full dialog AOT support.
