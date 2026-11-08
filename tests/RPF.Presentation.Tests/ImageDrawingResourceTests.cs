@@ -55,7 +55,7 @@ public sealed class ImageDrawingResourceTests
     {
         byte[] bytes = "abc"u8.ToArray();
         BitmapSource source = new(bytes, PixelWidth, 1, DoubleDpi, DoubleDpi);
-        var clone = (BitmapSource)source.Clone();
+        var clone = source.Clone();
         Array.Clear(bytes);
         var copy = clone.GetEncodedBytes();
         Array.Clear(copy);

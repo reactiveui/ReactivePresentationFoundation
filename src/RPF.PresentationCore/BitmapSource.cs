@@ -3,14 +3,23 @@
 // See the LICENSE file in the project root for full license information.
 namespace System.Windows.Media.Imaging;
 
-/// <summary>Stores an immutable snapshot of encoded bitmap data.</summary>
-public class BitmapSource : ImageSource
+/// <summary>Stores an immutable bitmap snapshot.</summary>
+public partial class BitmapSource : ImageSource, RPF.Presentation.IBgraBitmapPixels
 {
     /// <summary>The device independent resolution.</summary>
     private const double DefaultDpi = 96;
 
     /// <summary>Stores initialization state or image data.</summary>
     private byte[] _encodedBytes = [];
+
+    /// <summary>The optional tightly packed, straight-alpha BGRA snapshot.</summary>
+    private byte[]? _bgraPixels;
+
+    /// <summary>The native pixels when their storage differs from BGRA32.</summary>
+    private byte[]? _nativePixels;
+
+    /// <summary>The native storage format associated with <see cref="_nativePixels"/>.</summary>
+    private PixelFormat _nativeFormat;
 
     /// <summary>Prevents replacing a snapshot after initialization.</summary>
     private bool _hasData;
@@ -70,7 +79,7 @@ public class BitmapSource : ImageSource
         get
         {
             ReadPreamble();
-            return PixelsToDIPs(_dpiX, _pixelWidth);
+            return PixelsToDIPs(DpiX, PixelWidth);
         }
     }
 
@@ -80,7 +89,7 @@ public class BitmapSource : ImageSource
         get
         {
             ReadPreamble();
-            return PixelsToDIPs(_dpiY, _pixelHeight);
+            return PixelsToDIPs(DpiY, PixelHeight);
         }
     }
 
@@ -95,7 +104,7 @@ public class BitmapSource : ImageSource
     }
 
     /// <summary>Gets the width in pixels.</summary>
-    public int PixelWidth
+    public virtual int PixelWidth
     {
         get
         {
@@ -105,7 +114,7 @@ public class BitmapSource : ImageSource
     }
 
     /// <summary>Gets the height in pixels.</summary>
-    public int PixelHeight
+    public virtual int PixelHeight
     {
         get
         {
@@ -115,7 +124,7 @@ public class BitmapSource : ImageSource
     }
 
     /// <summary>Gets the horizontal resolution.</summary>
-    public double DpiX
+    public virtual double DpiX
     {
         get
         {
@@ -125,7 +134,7 @@ public class BitmapSource : ImageSource
     }
 
     /// <summary>Gets the vertical resolution.</summary>
-    public double DpiY
+    public virtual double DpiY
     {
         get
         {
@@ -134,17 +143,58 @@ public class BitmapSource : ImageSource
         }
     }
 
+    /// <summary>Gets whether the snapshot contains straight-alpha BGRA pixels.</summary>
+    bool RPF.Presentation.IBgraBitmapPixels.HasBgra32Pixels
+    {
+        get
+        {
+            ReadPreamble();
+            return _bgraPixels is not null;
+        }
+    }
+
     /// <summary>Decodes a bitmap using the host's image decoder.</summary>
     /// <param name="encodedBytes">Encoded image data.</param>
     /// <returns>The bitmap snapshot.</returns>
     public static BitmapSource Decode(ReadOnlySpan<byte> encodedBytes) => ImageServices.Decoder.Decode(encodedBytes);
 
-    /// <summary>Returns a copy of the encoded data.</summary>
+    /// <summary>Returns encoded image data, encoding raw snapshots as PNG.</summary>
     /// <returns>The independent byte array.</returns>
     public byte[] GetEncodedBytes()
     {
         ReadPreamble();
-        return (byte[])_encodedBytes.Clone();
+        return _bgraPixels is not null
+            ? BgraPngEncoder.Encode(_bgraPixels, _pixelWidth, _pixelHeight, _dpiX, _dpiY)
+            : (byte[])_encodedBytes.Clone();
+    }
+
+    /// <summary>Creates an internal immutable pixel snapshot for bitmap conversion.</summary>
+    /// <param name="pixels">Tightly packed straight-alpha BGRA pixels.</param>
+    /// <param name="width">The pixel width.</param>
+    /// <param name="height">The pixel height.</param>
+    /// <param name="dpiX">The horizontal resolution.</param>
+    /// <param name="dpiY">The vertical resolution.</param>
+    /// <returns>A bitmap with independently owned pixels.</returns>
+    internal static BitmapSource CreateBgra32(byte[] pixels, int width, int height, double dpiX, double dpiY)
+    {
+        const int BytesPerPixel = 4;
+        ArgumentNullException.ThrowIfNull(pixels);
+        var result = new BitmapSource(ReadOnlySpan<byte>.Empty, width, height, dpiX, dpiY);
+        if (pixels.Length != checked(width * height * BytesPerPixel))
+        {
+            throw new ArgumentException("The buffer must contain exactly four bytes per pixel.", nameof(pixels));
+        }
+
+        result._bgraPixels = (byte[])pixels.Clone();
+        return result;
+    }
+
+    /// <summary>Copies the internal tightly packed pixel snapshot.</summary>
+    /// <param name="destination">The destination pixel buffer.</param>
+    void RPF.Presentation.IBgraBitmapPixels.CopyBgra32Pixels(Span<byte> destination)
+    {
+        ReadPreamble();
+        (_bgraPixels ?? throw new InvalidOperationException("This bitmap snapshot stores encoded data.")).CopyTo(destination);
     }
 
     /// <summary>Verifies that an immutable bitmap snapshot is available.</summary>
@@ -209,7 +259,11 @@ public class BitmapSource : ImageSource
     /// <param name="source">The source snapshot.</param>
     private void CopySnapshot(BitmapSource source)
     {
-        _encodedBytes = source.GetEncodedBytes();
+        source.ReadPreamble();
+        _encodedBytes = (byte[])source._encodedBytes.Clone();
+        _bgraPixels = source._bgraPixels is null ? null : (byte[])source._bgraPixels.Clone();
+        _nativePixels = source._nativePixels is null ? null : (byte[])source._nativePixels.Clone();
+        _nativeFormat = source._nativeFormat;
         _pixelWidth = source._pixelWidth;
         _pixelHeight = source._pixelHeight;
         _dpiX = source._dpiX;

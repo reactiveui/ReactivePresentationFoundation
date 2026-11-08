@@ -38,7 +38,7 @@ public abstract class BitmapEffect : Animatable
             throw new InvalidOperationException("A context-derived input requires a rendering context.");
         }
 
-        return (BitmapSource)source.Clone();
+        return source.Clone();
     }
 
     /// <summary>Retains WPF's retired no-op unmanaged property operation.</summary>

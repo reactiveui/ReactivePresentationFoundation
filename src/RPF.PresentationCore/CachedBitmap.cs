@@ -3,7 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 namespace System.Windows.Media.Imaging;
 
-/// <summary>Caches the encoded snapshot of an initialized bitmap source.</summary>
+/// <summary>Caches the snapshot of an initialized bitmap source.</summary>
 public sealed class CachedBitmap : BitmapSource
 {
     /// <summary>The original bitmap whose dispatcher access applies when cloning the cache.</summary>
@@ -11,8 +11,8 @@ public sealed class CachedBitmap : BitmapSource
 
     /// <summary>Initializes a new instance of the <see cref="CachedBitmap"/> class.</summary>
     /// <param name="source">The initialized bitmap to snapshot.</param>
-    /// <param name="createOptions">The requested creation options. Encoded snapshots retain the source data as supplied.</param>
-    /// <param name="cacheOption">The requested cache mode. Encoded snapshots are captured during construction.</param>
+    /// <param name="createOptions">The requested creation options. Snapshots retain the source data as supplied.</param>
+    /// <param name="cacheOption">The requested cache mode. Snapshots are captured during construction.</param>
     /// <exception cref="ArgumentNullException"><paramref name="source"/> is null.</exception>
     /// <exception cref="InvalidOperationException">The source bitmap has not been initialized or belongs to another thread.</exception>
     public CachedBitmap(BitmapSource source, BitmapCreateOptions createOptions, BitmapCacheOption cacheOption)
@@ -30,6 +30,13 @@ public sealed class CachedBitmap : BitmapSource
     {
     }
 
+    /// <summary>Initializes a new instance of the <see cref="CachedBitmap"/> class without retaining a source bitmap.</summary>
+    /// <param name="snapshot">The pixel snapshot to copy.</param>
+    private CachedBitmap(BitmapSource snapshot)
+    {
+        InitializeFrom(snapshot);
+    }
+
     /// <summary>Copies the bitmap and its base values.</summary>
     /// <returns>The unfrozen copy.</returns>
     public new CachedBitmap Clone() => (CachedBitmap)base.Clone();
@@ -37,6 +44,11 @@ public sealed class CachedBitmap : BitmapSource
     /// <summary>Copies the bitmap and its current values.</summary>
     /// <returns>The unfrozen copy.</returns>
     public new CachedBitmap CloneCurrentValue() => (CachedBitmap)base.CloneCurrentValue();
+
+    /// <summary>Creates a cache whose pixels are not tied to a source bitmap.</summary>
+    /// <param name="snapshot">The raw snapshot.</param>
+    /// <returns>The independently owned cache.</returns>
+    internal static CachedBitmap FromRawSnapshot(BitmapSource snapshot) => new(snapshot);
 
     /// <inheritdoc/>
     protected override Freezable CreateInstanceCore() => new CachedBitmap();

@@ -357,8 +357,9 @@ public sealed partial class SkiaVisualRenderer
         }
         else if (command.ImageSource is System.Windows.Media.Imaging.BitmapSource bitmap)
         {
-            cached = Images.GetValue(bitmap, static source => SKImage.FromEncodedData(source.GetEncodedBytes())
-                ?? throw new FormatException("The bitmap pixels cannot be decoded."));
+            cached = Images.GetValue(bitmap, static source => ((IBgraBitmapPixels)source).HasBgra32Pixels
+                ? SkiaBitmapSourceFactory.CreateBgraImage(source)
+                : SKImage.FromEncodedData(source.GetEncodedBytes()) ?? throw new FormatException("The bitmap pixels cannot be decoded."));
         }
         else
         {
