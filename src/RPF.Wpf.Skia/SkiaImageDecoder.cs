@@ -4,7 +4,7 @@
 namespace RPF.Wpf.Skia;
 
 /// <summary>Decodes PNG, JPEG, BMP, and GIF snapshots. Animated images display their first frame.</summary>
-public sealed class SkiaImageDecoder : IImageDecoder, IPngImageEncoder, IUnmanagedColorImageDecoder
+public sealed class SkiaImageDecoder : IImageDecoderWithOptions, IPngImageEncoder, IUnmanagedColorImageDecoder
 {
     /// <summary>The maximum encoded image payload size.</summary>
     private const int MaximumBytes = 32 * 1024 * 1024;
@@ -52,7 +52,10 @@ public sealed class SkiaImageDecoder : IImageDecoder, IPngImageEncoder, IUnmanag
     }
 
     /// <inheritdoc/>
-    public System.Windows.Media.Imaging.BitmapSource Decode(ReadOnlySpan<byte> encodedBytes)
+    public System.Windows.Media.Imaging.BitmapSource Decode(ReadOnlySpan<byte> encodedBytes) => Decode(encodedBytes, System.Windows.Media.Imaging.BitmapCreateOptions.None);
+
+    /// <inheritdoc/>
+    public System.Windows.Media.Imaging.BitmapSource Decode(ReadOnlySpan<byte> encodedBytes, System.Windows.Media.Imaging.BitmapCreateOptions options)
     {
         ValidatePayload(encodedBytes);
         using var source = new SKMemoryStream(encodedBytes.ToArray());
@@ -71,6 +74,12 @@ public sealed class SkiaImageDecoder : IImageDecoder, IPngImageEncoder, IUnmanag
         {
             byte[] pixels = DecodeBgra32(encodedBytes, out _, out _);
             return GrayKeyPng.Create(resultBitmap, encodedBytes, pixels, depth, key);
+        }
+
+        if ((options & System.Windows.Media.Imaging.BitmapCreateOptions.PreservePixelFormat) == 0 && WideAlphaPng.IsSupported(encodedBytes))
+        {
+            byte[] pixels = DecodeBgra32(encodedBytes, out _, out _);
+            return WideAlphaPng.Create(resultBitmap, encodedBytes, pixels);
         }
 
         return resultBitmap;
