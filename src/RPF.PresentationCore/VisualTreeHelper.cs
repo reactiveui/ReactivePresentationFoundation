@@ -180,13 +180,23 @@ public static class VisualTreeHelper
         ArgumentNullException.ThrowIfNull(hitTestParameters);
         if (hitTestParameters is GeometryHitTestParameters geometry)
         {
-            _ = HitTestGeometry(reference, geometry.HitGeometry, filterCallback, resultCallback);
+            var query = geometry.HitGeometry;
+            if (!HasKnownEmptyHitTestSubtree(reference))
+            {
+                _ = HitTestGeometry(reference, query, filterCallback, resultCallback);
+            }
+
             return;
         }
 
         if (hitTestParameters is not PointHitTestParameters point)
         {
             throw new NotSupportedException("Only point and geometry hit-test parameters are supported for two-dimensional visuals.");
+        }
+
+        if (HasKnownEmptyHitTestSubtree(reference))
+        {
+            return;
         }
 
         _ = HitTestPoint(reference, point.HitPoint, filterCallback, resultCallback);
@@ -209,6 +219,64 @@ public static class VisualTreeHelper
             },
             new PointHitTestParameters(point));
         return result;
+    }
+
+    /// <summary>Checks whether the entire query root has empty retained bounds before invoking callbacks.</summary>
+    /// <param name="root">The visual in whose local coordinates the query begins.</param>
+    /// <returns>Whether every node has known empty content.</returns>
+    private static bool HasKnownEmptyHitTestSubtree(Visual root)
+    {
+        if (GetKnownEmptyVisualChildren(root) is not { } rootChildren)
+        {
+            return false;
+        }
+
+        if (rootChildren.Count == 0)
+        {
+            return true;
+        }
+
+        HashSet<Visual> visited = [with(comparer: ReferenceEqualityComparer.Instance), root];
+        Stack<VisualCollection> pending = new();
+        pending.Push(rootChildren);
+        while (pending.TryPop(out var children))
+        {
+            var count = children.Count;
+            for (var index = 0; index < count; index++)
+            {
+                if (children[index] is not { } child)
+                {
+                    continue;
+                }
+
+                if (!visited.Add(child) || GetKnownEmptyVisualChildren(child) is not { } childChildren)
+                {
+                    return false;
+                }
+
+                pending.Push(childChildren);
+            }
+        }
+
+        return true;
+    }
+
+    /// <summary>Reads the declared slots of a built-in visual with provably empty local drawing.</summary>
+    /// <param name="visual">The candidate node.</param>
+    /// <returns>The built-in collection, or null if local content cannot be proven empty.</returns>
+    private static VisualCollection? GetKnownEmptyVisualChildren(Visual visual)
+    {
+        if (visual is not ContainerVisual container || !visual.CheckAccess())
+        {
+            return null;
+        }
+
+        // The recorder publishes a command array. Unknown storage and derived rendering can have content.
+        var type = visual.GetType();
+        return type == typeof(ContainerVisual) ||
+            (type == typeof(DrawingVisual) && ((DrawingVisual)visual).RetainedDrawingCommands is DrawCommand[] { Length: 0 })
+            ? container.Children
+            : null;
     }
 
     /// <summary>Visits declared two-dimensional children in painter order.</summary>
