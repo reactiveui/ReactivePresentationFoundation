@@ -221,7 +221,7 @@ public sealed partial class FormatConvertedBitmap
     /// <returns>Whether conversion is supported.</returns>
     private static bool IsSupportedFormat(PixelFormat format) => format == PixelFormats.Bgra32 || format == PixelFormats.Pbgra32 ||
         format == PixelFormats.Bgr32 || format == PixelFormats.Bgr24 || format == PixelFormats.Rgb24 || format == PixelFormats.Gray8 ||
-        RawBitmapConversion.IsPackedGray(format) || IsIndexedFormat(format);
+        RawBitmapConversion.IsPackedGray(format) || RawBitmapConversion.IsWideRgb(format) || IsIndexedFormat(format);
 
     /// <summary>Checks additional raw source formats with supported BGRA projection.</summary>
     /// <param name="format">The source format.</param>
@@ -336,6 +336,11 @@ public sealed partial class FormatConvertedBitmap
             var native = new byte[checked(stride * height)];
             source.CopyPixels(native, stride, 0);
             return native;
+        }
+
+        if (RawBitmapConversion.IsWideRgb(format))
+        {
+            return GetWideDestinationPixels(source, format, width, height);
         }
 
         byte[] pixels = GetFormatConversionPixels(source, width, height);

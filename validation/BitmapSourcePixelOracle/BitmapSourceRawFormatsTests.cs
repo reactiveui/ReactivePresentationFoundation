@@ -99,6 +99,97 @@ public sealed class BitmapSourceRawFormatsTests
         await Assert.That(actual.SequenceEqual(pixels)).IsTrue();
     }
 
+    /// <summary>Checks wide RGB channel expansion and native precision against WPF.</summary>
+    /// <param name="sourceName">The source format.</param>
+    /// <param name="destinationName">The destination format.</param>
+    /// <param name="input">The source bytes.</param>
+    /// <param name="expected">The expected little-endian output.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments("Bgra32", "Rgb48", "1020300012345678", "303020201010565634341212")]
+    [Arguments("Bgra32", "Rgba64", "1020300012345678", "30302020101000005656343412127878")]
+    [Arguments("Rgb24", "Rgb48", "123456ABCDEF", "121234345656ABABCDCDEFEF")]
+    [Arguments("Gray8", "Rgba64", "0080", "000000000000FFFF808080808080FFFF")]
+    [Arguments("Rgb48", "Rgba64", "34127856BC9A01800200FFFF", "34127856BC9AFFFF01800200FFFFFFFF")]
+    [Arguments("Rgba64", "Rgb48", "34127856BC9A000001800200FFFF1234", "34127856BC9A01800200FFFF")]
+    public async Task WideConversionPreservesChannels(string sourceName, string destinationName, string input, string expected)
+    {
+        const int Width = 2;
+        const int Dpi = 96;
+        const int HexCharactersPerByte = 2;
+        byte[] pixels = Convert.FromHexString(input);
+        var source = BitmapSource.Create(Width, 1, Dpi, Dpi, Parse(sourceName), null, pixels, pixels.Length);
+        var bitmap = new FormatConvertedBitmap(source, Parse(destinationName), null, 0).Clone();
+        byte[] result = new byte[expected.Length / HexCharactersPerByte];
+        bitmap.CopyPixels(result, result.Length, 0);
+        await Assert.That(bitmap.Format).IsEqualTo(Parse(destinationName));
+        await Assert.That(Convert.ToHexString(result)).IsEqualTo(expected);
+    }
+
+    /// <summary>Checks premultiplied channel and alpha combinations against WPF's BGRA projection.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task WideConversionExpandsPremultipliedProjection()
+    {
+        const int Width = 256;
+        const int Height = 256;
+        const int Dpi = 96;
+        const int InputSize = 4;
+        const int OutputSize = 8;
+        const int Red = 2;
+        const int Alpha = 3;
+        const int RgbBytes = 6;
+        byte[] pixels = new byte[Width * Height * InputSize];
+        for (int alpha = 0; alpha < Height; alpha++)
+        {
+            for (int channel = 0; channel < Width; channel++)
+            {
+                int offset = ((alpha * Width) + channel) * InputSize;
+                pixels[offset] = (byte)channel;
+                pixels[offset + 1] = (byte)channel;
+                pixels[offset + Red] = (byte)channel;
+                pixels[offset + Alpha] = (byte)alpha;
+            }
+        }
+
+        var source = BitmapSource.Create(Width, Height, Dpi, Dpi, PixelFormats.Pbgra32, null, pixels, Width * InputSize);
+        var bgra = new FormatConvertedBitmap(source, PixelFormats.Bgra32, null, 0);
+        var wide = new FormatConvertedBitmap(source, PixelFormats.Rgba64, null, 0);
+        byte[] projection = new byte[pixels.Length];
+        byte[] actual = new byte[Width * Height * OutputSize];
+        bgra.CopyPixels(projection, Width * InputSize, 0);
+        wide.CopyPixels(actual, Width * OutputSize, 0);
+        bool matches = true;
+        for (int src = 0, dest = 0; src < projection.Length; src += InputSize, dest += OutputSize)
+        {
+            for (int channel = 0; channel < Alpha; channel++)
+            {
+                byte expected = projection[src + Red - channel];
+                matches &= actual[dest + (channel * sizeof(ushort))] == expected && actual[dest + (channel * sizeof(ushort)) + 1] == expected;
+            }
+
+            matches &= actual[dest + RgbBytes] == projection[src + Alpha] && actual[dest + RgbBytes + 1] == projection[src + Alpha];
+        }
+
+        await Assert.That(matches).IsTrue();
+        await Assert.That(Convert.ToHexString(SHA256.HashData(actual))).IsEqualTo("266F55CFAB49A170775453CB78288E6FB6C9FCF469ED18F4640CE113C01BC28A");
+    }
+
+    /// <summary>Expands indexed palette channels, including transparent hidden colors.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task WideConversionExpandsIndexedPalette()
+    {
+        const int Width = 2;
+        const int Dpi = 96;
+        var palette = new BitmapPalette([Color.FromArgb(0, 0x12, 0x34, 0x56), Color.FromArgb(0x80, 0xAB, 0xCD, 0xEF)]);
+        var source = BitmapSource.Create(Width, 1, Dpi, Dpi, PixelFormats.Indexed1, palette, Convert.FromHexString("40"), 1);
+        var bitmap = new FormatConvertedBitmap(source, PixelFormats.Rgba64, null, 0);
+        byte[] output = new byte[16];
+        bitmap.CopyPixels(output, output.Length, 0);
+        await Assert.That(Convert.ToHexString(output)).IsEqualTo("1212343456560000ABABCDCDEFEF8080");
+    }
+
     /// <summary>Checks that native bytes survive padded creation, cropping and cloning.</summary>
     /// <param name="name">The WPF format name.</param>
     /// <param name="pixelBytes">The number of bytes per pixel.</param>
@@ -222,6 +313,7 @@ public sealed class BitmapSourceRawFormatsTests
         "Bgr24" => PixelFormats.Bgr24,
         "Rgb24" => PixelFormats.Rgb24,
         "Bgr32" => PixelFormats.Bgr32,
+        "Bgra32" => PixelFormats.Bgra32,
         "Pbgra32" => PixelFormats.Pbgra32,
         "Gray8" => PixelFormats.Gray8,
         "Gray16" => PixelFormats.Gray16,
