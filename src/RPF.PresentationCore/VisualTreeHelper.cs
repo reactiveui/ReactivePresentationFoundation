@@ -8,6 +8,13 @@ namespace System.Windows.Media;
 /// <summary>Traverses the actual two-dimensional and three-dimensional visual tree.</summary>
 public static class VisualTreeHelper
 {
+    /// <summary>WPF's normalized bounds for a child with an indeterminate outer position.</summary>
+    private static readonly Rect IndeterminateHitTestBounds = new(
+        double.NegativeInfinity,
+        double.NegativeInfinity,
+        double.PositiveInfinity,
+        double.PositiveInfinity);
+
     /// <summary>Prevents retained visual writes and nested hit testing while resource checks run.</summary>
     [ThreadStatic]
     private static bool _isPrecomputingEmptyBounds;
@@ -542,19 +549,34 @@ public static class VisualTreeHelper
     /// <returns>Whether the offset and result are supported.</returns>
     private static bool TryUnionTranslatedBounds(ref Rect parent, Rect child, Vector offset)
     {
-        if (!double.IsFinite(offset.X) || !double.IsFinite(offset.Y))
-        {
-            return false;
-        }
-
         if (child.IsEmpty)
         {
             return true;
         }
 
-        child.Offset(offset);
+        if (double.IsInfinity(offset.X) || double.IsInfinity(offset.Y))
+        {
+            return false;
+        }
+
+        if (child != IndeterminateHitTestBounds)
+        {
+            child.Offset(offset);
+            if (double.IsInfinity(child.Right) || double.IsInfinity(child.Bottom))
+            {
+                return false;
+            }
+
+            if (double.IsNaN(child.X) || double.IsNaN(child.Y))
+            {
+                // The normalized bounds contain finite points but have NaN far edges,
+                // so Rect.IntersectsWith rejects geometry queries against them.
+                child = IndeterminateHitTestBounds;
+            }
+        }
+
         parent.Union(child);
-        return HasFiniteBounds(parent);
+        return parent == IndeterminateHitTestBounds || HasFiniteBounds(parent);
     }
 
     /// <summary>Recognizes plain filled rectangles without reading their brushes or any virtual drawing methods.</summary>
