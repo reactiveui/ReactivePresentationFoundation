@@ -20,6 +20,9 @@ public sealed partial class FormatConvertedBitmap : BitmapSource, System.Compone
     /// <summary>The effective source.</summary>
     private BitmapSource _source;
 
+    /// <summary>The weak link used to forward source download events.</summary>
+    private BitmapDownloadLink _downloadLink;
+
     /// <summary>The effective destination format.</summary>
     private PixelFormat _destinationFormat;
 
@@ -231,6 +234,34 @@ public sealed partial class FormatConvertedBitmap : BitmapSource, System.Compone
         _initializing = false;
         _initialized = true;
         FinalizeSnapshot(replace: true, validatePalette: true);
+    }
+
+    /// <summary>Refreshes the conversion after the source download completes.</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "SST1429", Justification = "WPF suppresses asynchronous reconversion failures and still forwards download completion.")]
+    private void OnSourceDownloadCompleted()
+    {
+        if (!_initialized || _source is null)
+        {
+            return;
+        }
+
+        bool rebuilt = false;
+        try
+        {
+            FinalizeSnapshot(replace: true, validatePalette: true);
+            rebuilt = true;
+        }
+        catch
+        {
+            // WPF preserves its previous image and still signals completion if reconversion fails.
+        }
+
+        if (rebuilt)
+        {
+            WritePostscript();
+        }
+
+        RaiseDownloadCompleted();
     }
 }
 

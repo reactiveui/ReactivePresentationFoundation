@@ -15,7 +15,7 @@ public sealed partial class SkiaVisualRenderer
     /// <summary>The number of radii spanning an ellipse diameter.</summary>
     private const float EllipseDiameterScale = 2;
 
-    /// <summary>Caches native image handles for the lifetime of each bitmap snapshot.</summary>
+    /// <summary>Caches native image handles for the lifetime of each frozen bitmap snapshot.</summary>
     private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<System.Windows.Media.Imaging.BitmapSource, SKImage> Images = new();
 
     /// <summary>Caches native image handles for the lifetime of each raw pixel snapshot.</summary>
@@ -350,6 +350,9 @@ public sealed partial class SkiaVisualRenderer
             return;
         }
 
+        using var ownedBitmap = command.ImageSource is System.Windows.Media.Imaging.BitmapSource source && !SkiaBitmapSourceFactory.CanCache(source)
+            ? CreateBitmapImage(source)
+            : null;
         SKImage cached;
         if (command.ImageSource is RgbaBitmapSource rgba)
         {
@@ -357,9 +360,7 @@ public sealed partial class SkiaVisualRenderer
         }
         else if (command.ImageSource is System.Windows.Media.Imaging.BitmapSource bitmap)
         {
-            cached = Images.GetValue(bitmap, static source => ((IBgraBitmapPixels)source).HasBgra32Pixels
-                ? SkiaBitmapSourceFactory.CreateBgraImage(source)
-                : SKImage.FromEncodedData(source.GetEncodedBytes()) ?? throw new FormatException("The bitmap pixels cannot be decoded."));
+            cached = ownedBitmap ?? Images.GetValue(bitmap, CreateBitmapImage);
         }
         else
         {
@@ -370,6 +371,14 @@ public sealed partial class SkiaVisualRenderer
         var destination = new SKRect((float)rect.X, (float)rect.Y, (float)rect.Right, (float)rect.Bottom);
         canvas.DrawImage(cached, destination, new SKSamplingOptions(SKFilterMode.Linear));
     }
+
+    /// <summary>Creates an owned native image from the current bitmap snapshot.</summary>
+    /// <param name="source">The bitmap to render.</param>
+    /// <returns>The native image.</returns>
+    private static SKImage CreateBitmapImage(System.Windows.Media.Imaging.BitmapSource source) =>
+        ((IBgraBitmapPixels)source).HasBgra32Pixels
+            ? SkiaBitmapSourceFactory.CreateBgraImage(source)
+            : SKImage.FromEncodedData(source.GetEncodedBytes()) ?? throw new FormatException("The bitmap pixels cannot be decoded.");
 
     /// <summary>Copies a raw snapshot into Skia-owned pixel memory.</summary>
     /// <param name="source">The immutable RGBA8888 snapshot with unpremultiplied alpha.</param>

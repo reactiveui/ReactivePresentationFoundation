@@ -11,10 +11,11 @@ public sealed partial class BitmapImage
 {
     /// <summary>Reads a local file, application resource or registered package part.</summary>
     /// <param name="uri">The source URI.</param>
+    /// <param name="origin">The captured XPS package origin.</param>
     /// <returns>Owned image bytes.</returns>
-    private static byte[] ReadUriBytes(Uri uri)
+    private static byte[] ReadUriBytes(Uri uri, Uri? origin)
     {
-        EnsureUriAllowed(uri);
+        EnsureUriAllowed(uri, origin);
         if (!uri.IsAbsoluteUri || uri.IsFile)
         {
             return File.ReadAllBytes(uri.IsAbsoluteUri ? uri.LocalPath : uri.OriginalString);
@@ -52,10 +53,11 @@ public sealed partial class BitmapImage
 
     /// <summary>Checks the actual read location against the active XPS package.</summary>
     /// <param name="uri">The requested bitmap URI.</param>
-    private static void EnsureUriAllowed(Uri uri)
+    /// <param name="origin">The captured XPS package origin.</param>
+    private static void EnsureUriAllowed(Uri uri, Uri? origin)
     {
-        var readLocation = !uri.IsAbsoluteUri && XpsLoadingContext.IsActive ? new Uri(Path.GetFullPath(uri.OriginalString)) : uri;
-        if (XpsLoadingContext.IsUriAllowedInCurrentContext(readLocation))
+        var readLocation = !uri.IsAbsoluteUri && origin is not null ? new Uri(Path.GetFullPath(uri.OriginalString)) : uri;
+        if (XpsLoadingContext.IsUriAllowedAgainstPackage(origin, readLocation))
         {
             return;
         }

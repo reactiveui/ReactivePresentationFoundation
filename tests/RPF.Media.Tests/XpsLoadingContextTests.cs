@@ -73,6 +73,32 @@ public sealed class XpsLoadingContextTests
         }
     }
 
+    /// <summary>Retains the XPS boundary when delayed bitmap creation runs after parsing.</summary>
+    /// <param name="uri">The external bitmap location.</param>
+    /// <returns>The asynchronous assertion.</returns>
+    [Test]
+    [Arguments("rpf-nonexistent-image.png")]
+    [Arguments("http://127.0.0.1:1/image.png")]
+    public async Task DelayedBitmapRetainsItsXpsOrigin(string uri)
+    {
+        var previous = XpsLoadingContext.ActivePackageUri;
+        try
+        {
+            XpsLoadingContext.ActivePackageUri = new(FirstPackage);
+            var image = new BitmapImage();
+            image.BeginInit();
+            image.CreateOptions = BitmapCreateOptions.DelayCreation;
+            image.UriSource = new(uri, UriKind.RelativeOrAbsolute);
+            image.EndInit();
+            XpsLoadingContext.ActivePackageUri = null;
+            await Assert.That(() => image.PixelWidth).Throws<FileFormatException>();
+        }
+        finally
+        {
+            XpsLoadingContext.ActivePackageUri = previous;
+        }
+    }
+
     /// <summary>Rejects an HTTP color profile outside the active XPS origin.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]

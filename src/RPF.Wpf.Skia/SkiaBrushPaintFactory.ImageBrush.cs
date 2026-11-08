@@ -54,7 +54,7 @@ internal static partial class SkiaBrushPaintFactory
             return CreateSolid(Colors.Transparent, 1);
         }
 
-        using var ownedImage = source.IsFrozen ? null : DecodeBrushImage(source);
+        using var ownedImage = SkiaBitmapSourceFactory.CanCache(source) ? null : DecodeBrushImage(source);
         var image = ownedImage ?? BrushImages.GetValue(source, DecodeBrushImage);
         var resolution = Math.Min(1, MaximumTileEdge / Math.Max(viewport.Width, viewport.Height));
         var width = Math.Clamp((int)Math.Ceiling(viewport.Width * resolution), 1, MaximumTileEdge);

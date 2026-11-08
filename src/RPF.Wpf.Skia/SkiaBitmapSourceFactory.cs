@@ -8,6 +8,33 @@ namespace RPF.Wpf.Skia;
 /// <summary>Uploads internal bitmap pixel snapshots to Skia.</summary>
 internal static class SkiaBitmapSourceFactory
 {
+    /// <summary>Determines whether an image's native snapshot can be reused across draws.</summary>
+    /// <param name="source">The source image.</param>
+    /// <returns>Whether the snapshot is safe to cache.</returns>
+    internal static bool CanCache(ImageSource source)
+    {
+        if (!source.IsFrozen)
+        {
+            return false;
+        }
+
+        if (source is not BitmapSource bitmap)
+        {
+            return true;
+        }
+
+        // A frozen deferred image can start downloading only when its dimensions are read.
+        _ = bitmap.PixelWidth;
+        if (bitmap.IsDownloading)
+        {
+            return false;
+        }
+
+        // Keep delayed and converted sources uncached while their broader lifetime semantics remain incomplete.
+        return bitmap is not (FormatConvertedBitmap or ColorConvertedBitmap) &&
+            (bitmap is not BitmapImage image || (image.CreateOptions & BitmapCreateOptions.DelayCreation) == 0);
+    }
+
     /// <summary>Creates an owned image from tightly packed BGRA pixels.</summary>
     /// <param name="source">The source pixel snapshot.</param>
     /// <returns>The Skia image.</returns>

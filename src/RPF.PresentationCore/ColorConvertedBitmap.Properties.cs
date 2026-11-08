@@ -39,7 +39,19 @@ public sealed partial class ColorConvertedBitmap
     /// <summary>Stores an effective source change.</summary>
     /// <param name="owner">The bitmap.</param>
     /// <param name="args">The effective value change.</param>
-    private static void SourceChanged(DependencyObject owner, DependencyPropertyChangedEventArgs args) => ((ColorConvertedBitmap)owner)._source = (BitmapSource)args.NewValue;
+    private static void SourceChanged(DependencyObject owner, DependencyPropertyChangedEventArgs args)
+    {
+        var bitmap = (ColorConvertedBitmap)owner;
+        var source = (BitmapSource)args.NewValue;
+        if (ReferenceEquals(bitmap._source, source))
+        {
+            return;
+        }
+
+        bitmap._source = source;
+        bitmap._downloadLink ??= new(bitmap, static target => ((ColorConvertedBitmap)target).OnSourceDownloadCompleted());
+        bitmap._downloadLink.SetSource(source);
+    }
 
     /// <summary>Stores an effective source context change.</summary>
     /// <param name="owner">The bitmap.</param>
