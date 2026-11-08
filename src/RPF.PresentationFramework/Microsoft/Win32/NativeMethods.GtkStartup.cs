@@ -8,6 +8,52 @@ namespace Microsoft.Win32;
 /// <summary>Declares GTK APIs used while a folder chooser prepares its startup state.</summary>
 internal static partial class NativeMethods
 {
+    /// <summary>Gets the GTK container type.</summary>
+    /// <returns>The container type identifier.</returns>
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    [LibraryImport(Gtk, EntryPoint = "gtk_container_get_type")]
+    internal static partial nuint GetStartupContainerType();
+
+    /// <summary>Gets the children of a GTK container.</summary>
+    /// <param name="container">The GTK container.</param>
+    /// <returns>An owned list of borrowed widgets.</returns>
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    [LibraryImport(Gtk, EntryPoint = "gtk_container_get_children")]
+    internal static partial nint GetStartupChildren(nint container);
+
+    /// <summary>Frees a GTK child list.</summary>
+    /// <param name="list">The owned list.</param>
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    [LibraryImport(GLib, EntryPoint = "g_list_free")]
+    internal static partial void FreeStartupChildren(nint list);
+
+    /// <summary>Prevents or permits show-all to show a widget.</summary>
+    /// <param name="widget">The widget.</param>
+    /// <param name="prevent">Nonzero to exclude it from show-all.</param>
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    [LibraryImport(Gtk, EntryPoint = "gtk_widget_set_no_show_all")]
+    internal static partial void SetStartupNoShowAll(nint widget, int prevent);
+
+    /// <summary>Reads whether show-all excludes a widget.</summary>
+    /// <param name="widget">The widget.</param>
+    /// <returns>Nonzero if show-all excludes the widget.</returns>
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    [LibraryImport(Gtk, EntryPoint = "gtk_widget_get_no_show_all")]
+    internal static partial int GetStartupNoShowAll(nint widget);
+
+    /// <summary>Shows one widget without changing its children.</summary>
+    /// <param name="widget">The widget.</param>
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    [LibraryImport(Gtk, EntryPoint = "gtk_widget_show")]
+    internal static partial void ShowStartupWidget(nint widget);
+
+    /// <summary>Stops a response signal before its default handler.</summary>
+    /// <param name="instance">The signal instance.</param>
+    /// <param name="name">The signal name.</param>
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    [LibraryImport(GObject, EntryPoint = "g_signal_stop_emission_by_name", StringMarshalling = StringMarshalling.Utf8)]
+    internal static partial void StopStartupEmission(nint instance, string name);
+
     /// <summary>Gets the parent of a GTK widget.</summary>
     /// <param name="widget">The GTK widget.</param>
     /// <returns>The borrowed parent widget.</returns>
