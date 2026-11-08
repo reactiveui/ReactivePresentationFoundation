@@ -37,7 +37,10 @@ internal sealed class DialogClientStateStore
     private readonly string _applicationIdentity;
 
     /// <summary>Reads persistent state outside the reconciliation gate.</summary>
-    private readonly Func<Guid, string?> _read;
+    private readonly Func<Guid, string?>? _read;
+
+    /// <summary>Opens a state stream for an isolated reader, when supplied.</summary>
+    private readonly Func<string, Stream>? _openRead;
 
     /// <summary>Writes persistent state outside the reconciliation gate.</summary>
     private readonly Func<Guid, string, bool> _write;
@@ -58,12 +61,14 @@ internal sealed class DialogClientStateStore
     /// <param name="applicationIdentity">Identity, or null for the entry application.</param>
     /// <param name="read">An optional persistent-state reader.</param>
     /// <param name="write">An optional persistent-state writer.</param>
-    internal DialogClientStateStore(string? storageRoot, string? applicationIdentity, Func<Guid, string?>? read, Func<Guid, string, bool>? write)
+    /// <param name="openRead">An optional state-stream opener for testing.</param>
+    internal DialogClientStateStore(string? storageRoot, string? applicationIdentity, Func<Guid, string?>? read, Func<Guid, string, bool>? write, Func<string, Stream>? openRead = null)
     {
         _storageRoot = storageRoot ?? GetDefaultRoot();
         _applicationIdentity = applicationIdentity ?? GetDefaultApplicationIdentity();
-        _read = read ?? ReadCore;
+        _read = read;
         _write = write ?? WriteCore;
+        _openRead = openRead;
     }
 
     /// <summary>Reads a remembered absolute directory, or null when none is available.</summary>
@@ -80,7 +85,7 @@ internal sealed class DialogClientStateStore
         var (state, version, initialFallback) = BeginRead(client);
         try
         {
-            var current = _read(client);
+            var current = _read is null ? ReadCore(client, isCancelled) : _read(client);
             lock (_gate)
             {
                 return isCancelled?.Invoke() == true ? null : ReconcileRead(client, state, version, initialFallback, current);
@@ -215,6 +220,34 @@ internal sealed class DialogClientStateStore
     /// <returns>Whether the exception can be handled as a cache miss.</returns>
     private static bool IsStorageException(Exception ex) => ex is IOException or UnauthorizedAccessException or SecurityException or ArgumentException or NotSupportedException;
 
+    /// <summary>Reads bounded state while stopping between potentially blocking stream operations.</summary>
+    /// <param name="stream">The already opened state stream.</param>
+    /// <param name="isCancelled">Checks whether the requesting dialog has closed.</param>
+    /// <returns>The remembered directory, if valid and still needed.</returns>
+    private static string? ReadStream(Stream stream, Func<bool>? isCancelled)
+    {
+        var bytes = new byte[MaximumBytes + 1];
+        var count = 0;
+        while (count < bytes.Length && isCancelled?.Invoke() != true)
+        {
+            var read = stream.Read(bytes, count, bytes.Length - count);
+            if (read == 0)
+            {
+                break;
+            }
+
+            count += read;
+        }
+
+        if (isCancelled?.Invoke() == true || count == 0 || count > MaximumBytes)
+        {
+            return null;
+        }
+
+        var directory = StrictUtf8.GetString(bytes, 0, count);
+        return IsValidDirectory(directory) ? directory : null;
+    }
+
     /// <summary>Registers an in-flight read and captures its recovery state.</summary>
     /// <param name="client">The client identifier.</param>
     /// <returns>The shared read state, its version and any initial fallback.</returns>
@@ -304,8 +337,9 @@ internal sealed class DialogClientStateStore
 
     /// <summary>Reads one bounded state file.</summary>
     /// <param name="client">Client identifier.</param>
+    /// <param name="isCancelled">Checks whether the requesting dialog has closed.</param>
     /// <returns>The remembered directory, if valid.</returns>
-    private string? ReadCore(Guid client)
+    private string? ReadCore(Guid client, Func<bool>? isCancelled)
     {
         try
         {
@@ -315,27 +349,13 @@ internal sealed class DialogClientStateStore
                 return null;
             }
 
-            using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
-            var bytes = new byte[MaximumBytes + 1];
-            var count = 0;
-            while (count < bytes.Length)
-            {
-                var read = stream.Read(bytes, count, bytes.Length - count);
-                if (read == 0)
-                {
-                    break;
-                }
-
-                count += read;
-            }
-
-            if (count == 0 || count > MaximumBytes)
+            if (isCancelled?.Invoke() == true)
             {
                 return null;
             }
 
-            var directory = StrictUtf8.GetString(bytes, 0, count);
-            return IsValidDirectory(directory) ? directory : null;
+            using var stream = _openRead?.Invoke(path) ?? new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+            return ReadStream(stream, isCancelled);
         }
         catch (Exception ex) when (IsStorageException(ex))
         {
