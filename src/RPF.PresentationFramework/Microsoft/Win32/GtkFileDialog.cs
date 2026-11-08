@@ -365,6 +365,8 @@ internal sealed partial class GtkFileDialog : IDisposable
         FinishFolderPreparation(ready: false);
         _folderInitialDirectoryProbe?.Dispose();
         _folderInitialDirectoryProbe = null;
+        _fileInitialSelectionProbe?.Dispose();
+        _fileInitialSelectionProbe = null;
         _folderCustomPlacesProbe?.Dispose();
         _folderCustomPlacesProbe = null;
         _folderRootProbe?.Dispose();
@@ -481,15 +483,6 @@ internal sealed partial class GtkFileDialog : IDisposable
         {
             return (string.Empty, ExceptionDispatchInfo.Capture(exception));
         }
-    }
-
-    /// <summary>Checks a directory without allowing lossy Unix path encoding.</summary>
-    /// <param name="path">The directory path, if any.</param>
-    /// <returns>Whether the directory exists.</returns>
-    private static bool DirectoryExists([NotNullWhen(true)] string? path)
-    {
-        GtkFileSystemPath.Validate(path);
-        return Directory.Exists(path);
     }
 
     /// <summary>Selects a host capability appropriate to the GTK display.</summary>
@@ -915,7 +908,11 @@ internal sealed partial class GtkFileDialog : IDisposable
             ConfigureFilters(fileDialog);
         }
 
-        ConfigureSelection(saving);
+        if (_model is FileDialog file)
+        {
+            BeginFileSelection(file, saving, initialDirectoryResolver, readRememberedDirectory);
+        }
+
         if (_model is OpenFolderDialog)
         {
             return;
@@ -955,25 +952,6 @@ internal sealed partial class GtkFileDialog : IDisposable
             readHistory,
             currentDirectoryError);
         _folderNameEntry = new(_dialog, name, dialog.Multiselect);
-    }
-
-    /// <summary>Selects the configured initial folder, falling back to remembered state and root hints.</summary>
-    /// <returns>The folder hint, which can be empty or unavailable.</returns>
-    private string ChooseDirectory()
-    {
-        if (_model is OpenFolderDialog)
-        {
-            return ChooseFolderDirectory();
-        }
-
-        var directory = UnixFileSystemPath.ResolveDirectoryHint(_model.InitialDirectory);
-        if (directory is null && _clientGuid is Guid client)
-        {
-            directory = UnixFileSystemPath.ResolveDirectoryHint(ClientDirectories.Read(client));
-        }
-
-        directory ??= UnixFileSystemPath.ResolveDirectoryHint(_model.DefaultDirectory);
-        return directory ?? string.Empty;
     }
 
     /// <summary>Selects an existing initial, remembered or default folder hint.</summary>
@@ -1046,51 +1024,6 @@ internal sealed partial class GtkFileDialog : IDisposable
         return true;
     }
 
-    /// <summary>Applies the initial folder and file-name hint.</summary>
-    /// <param name="saving">Whether a new name may be entered.</param>
-    private void ConfigureSelection(bool saving)
-    {
-        if (_model is OpenFolderDialog)
-        {
-            return;
-        }
-
-        var directory = ChooseDirectory();
-        if (DirectoryExists(directory))
-        {
-            directory = Path.GetFullPath(directory);
-            _ = NativeMethods.CurrentFolder(_dialog, directory);
-        }
-
-        var name = _model switch
-        {
-            FileDialog fileDialog => fileDialog.FileName,
-            _ => string.Empty,
-        };
-
-        if (name.Length == 0)
-        {
-            return;
-        }
-
-        GtkFileSystemPath.Validate(name);
-        var path = UnixFileSystemPath.ResolveEntry(name, DirectoryExists(directory) ? directory : Environment.CurrentDirectory);
-        if (path is null)
-        {
-            return;
-        }
-
-        if (saving)
-        {
-            _ = NativeMethods.CurrentFolder(_dialog, Path.GetDirectoryName(path)!);
-            NativeMethods.CurrentName(_dialog, Path.GetFileName(path));
-        }
-        else
-        {
-            _ = NativeMethods.SetFileName(_dialog, path);
-        }
-    }
-
     /// <summary>Adds available custom shortcuts without creating missing directories.</summary>
     private void ConfigurePlaces()
     {
@@ -1113,6 +1046,7 @@ internal sealed partial class GtkFileDialog : IDisposable
     /// <returns>Whether presentation may proceed.</returns>
     private bool PrepareFolderChooser() =>
         FolderStartupAvailable() && ApplyInitialFolder() &&
+        FolderStartupAvailable() && ApplyInitialFileSelection() &&
         FolderStartupAvailable() && ApplyFolderRoot() &&
         FolderStartupAvailable() && ApplyFolderInitialName() &&
         FolderStartupAvailable() && ApplyFolderCustomPlaces();
