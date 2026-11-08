@@ -23,6 +23,10 @@ including a provider that reenters during converter registration. The complete f
 managed and under strict Fedora Linux Native AOT with the generator enabled. This is an isolated registry check and
 does not establish complete descriptor or dialog Native AOT support.
 
+`ReflectionTypeAttributeTests` also exercises direct and inherited attributes on current provider projections using
+the same reflection operation as the attached descriptor. The complete strict Linux Native AOT fixture passed 28 tests;
+the complete attached-descriptor attribute pipeline is not part of this fixture.
+
 ```powershell
 dotnet run --project validation/RuntimeTypeRegistration -c Release
 dotnet publish validation/RuntimeTypeRegistration -c Release -r win-x64

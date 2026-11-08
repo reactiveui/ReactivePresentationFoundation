@@ -12,6 +12,10 @@ On a clean `91564a5d5` Fedora source archive, strict analysis emitted 417 errors
 provider inputs and their generator changes overlaid, it emitted 415, without the two former accessor-input diagnostics.
 The publish still failed and produced no executable; attached attribute reflection and other diagnostics remain.
 
+On a clean `e449740f5` Fedora archive, strict analysis emitted 415 errors; after rebuilding with registered
+attached value-type attribute input lookup, it emitted 414 without the former attribute-input diagnostic. The publish
+still failed and produced no executable. Dynamic `AttributeProvider` name and member resolution remains incomplete.
+
 A clean Fedora source archive of `f7b28251b`, with the combined switches added locally before publication, failed strict Native AOT analysis with 490 emitted IL error lines (295 IL3050 and 165 IL2111). A repeat with the opt-in project property and its configuration test overlaid, retaining managed build outputs, also failed with 490 IL error lines. No executable was produced. The archive used SDK 11.0.100-rc.3 and .NET 10.0.14; these results are not directly comparable with earlier runs that used other sources or switches.
 
 A separate Fedora archive of `9be721f49`, published with the default smoke configuration and strict analysis, failed with 421 emitted IL analysis-error lines, including 283 IL3050 and 92 IL2111 lines. The compiler was 10.0.14 under SDK 11.0.100-rc.3. A second strict publish also failed after rerunning native analysis. No Native AOT executable was produced; the errors still include generated enum registration and reflection discovery.

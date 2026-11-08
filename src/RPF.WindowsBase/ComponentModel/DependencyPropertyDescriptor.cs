@@ -703,7 +703,7 @@ public sealed class DependencyPropertyDescriptor : PropertyDescriptor
 
         List<Attribute> attributes = [];
         attributes.AddRange(method.GetCustomAttributes<Attribute>(true));
-        attributes.AddRange(TypeDescriptor.GetReflectionType(PropertyType).GetCustomAttributes<Attribute>(true));
+        attributes.AddRange(RPF.RuntimeTypeRegistry.GetProviderReflectionType(PropertyType).GetCustomAttributes<Attribute>(true));
 
         // Only the original getter/type attributes supply providers; imported providers are not recursive.
         var originalCount = attributes.Count;

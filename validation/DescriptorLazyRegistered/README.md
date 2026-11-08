@@ -42,6 +42,10 @@ run after user module initializers, so code that resolves descriptors during mod
 its inputs explicitly first.
 The [generated accessor fixture](../DescriptorGeneratedAccessor/DescriptorGeneratedAccessor.csproj) checks a separate
 registrar, fieldless owner and value type against the real descriptor in registered-only managed execution.
+Attached value-type attribute lookup also uses the registered input, including for getter-only properties. The current
+provider's reflection type supplies the attributes; dynamically named `AttributeProvider` types and members still use
+reflection and are not made Native AOT-safe by this registration. Managed tests cover a custom `TypeDelegator`
+projection that fails once and is retried; its trimming and Native AOT behavior has not been verified.
 
 Reset and serialization convention discovery also requires `RegisterSpecialMethodInput(type)` for the exact owner
 or component type and `RegisterSpecialMethodLookup(reflectionType)` for the exact type returned by its current
