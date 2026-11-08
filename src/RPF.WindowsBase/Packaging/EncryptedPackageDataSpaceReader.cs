@@ -71,10 +71,13 @@ internal static class EncryptedPackageDataSpaceReader
                 using var stream = definitions.OpenStream(name)!;
                 using var reader = new BinaryReader(stream, Encoding.Unicode);
                 var count = ReadHeader(reader);
+                var stack = new List<string>();
                 for (var i = 0; i < count; i++)
                 {
-                    _ = ReadString(reader);
+                    stack.Add(ReadString(reader));
                 }
+
+                references.SetDefinition(name, stack);
             }
         }
 
@@ -84,11 +87,29 @@ internal static class EncryptedPackageDataSpaceReader
             {
                 var storage = transforms.OpenStorage(name)!;
                 using var stream = storage.OpenStream("\u0006Primary") ?? throw MissingPrimary();
-                ReadTransform(stream);
+                references.SetTransform(name, ReadTransform(stream));
             }
         }
 
         return references;
+    }
+
+    /// <summary>Checks the class information WPF uses to instantiate the mapped transform.</summary>
+    /// <param name="transform">The transform to validate.</param>
+    internal static void ValidateTransform(TransformDefinition transform)
+    {
+        if (transform.Type != 1)
+        {
+            throw new NotSupportedException(SR.TransformTypeUnsupported);
+        }
+
+        if (string.Equals(transform.Identifier, CompoundFileDataSpaces.RightsManagementTransformIdentifier, StringComparison.OrdinalIgnoreCase)
+            || string.Equals(transform.Identifier, CompoundFileDataSpaces.CompressionTransformIdentifier, StringComparison.OrdinalIgnoreCase))
+        {
+            return;
+        }
+
+        throw new ArgumentException(SR.TransformLabelUndefined);
     }
 
     /// <summary>Creates the WPF IStorage.OpenStream failure for a missing transform primary stream.</summary>
@@ -159,25 +180,22 @@ internal static class EncryptedPackageDataSpaceReader
 
     /// <summary>Reads the transform primary header and all remaining instance bytes.</summary>
     /// <param name="stream">The transform primary stream.</param>
-    private static void ReadTransform(Stream stream)
+    /// <returns>The transform type and identifier.</returns>
+    private static TransformDefinition ReadTransform(Stream stream)
     {
         using var reader = new BinaryReader(stream, Encoding.Unicode);
         var header = reader.ReadInt32();
-        _ = reader.ReadInt32();
+        var type = reader.ReadInt32();
         if (header < 0)
         {
             throw new FileFormatException(SR.CorruptedData);
         }
 
-        _ = ReadString(reader);
+        var identifier = ReadString(reader);
         ReadExtension(reader, checked((int)(header - stream.Position)));
         var remaining = checked((int)(stream.Length - stream.Position));
-        if (remaining == 0)
-        {
-            return;
-        }
 
-        // Detection needs to consume the instance content, but does not need to retain its bytes.
+        // Opening leaves the version and license records inside the instance data uninterpreted.
         Span<byte> buffer = stackalloc byte[ReadBufferSize];
         while (remaining > 0)
         {
@@ -185,6 +203,8 @@ internal static class EncryptedPackageDataSpaceReader
             stream.ReadExactly(buffer[..count]);
             remaining -= count;
         }
+
+        return new(type, identifier);
     }
 
     /// <summary>Reads the optional version stream before the map.</summary>
@@ -412,11 +432,17 @@ internal static class EncryptedPackageDataSpaceReader
     /// <param name="NormalizedPath">The invariant-uppercase logical path.</param>
     internal readonly record struct MapReference(bool IsStream, string NormalizedPath);
 
-    /// <summary>Retains WPF's sorted reference comparisons for later stream existence checks.</summary>
+    /// <summary>Retains the stream mappings and the definitions they reference.</summary>
     internal sealed class ReferenceMap
     {
         /// <summary>The mappings in WPF's case-insensitive reference order.</summary>
         private readonly SortedList<MapReference, string> _entries = new(new ReferenceComparer());
+
+        /// <summary>The transform labels in each data space.</summary>
+        private readonly Dictionary<string, List<string>> _definitions = [with(StringComparer.OrdinalIgnoreCase)];
+
+        /// <summary>The registered transform classes.</summary>
+        private readonly Dictionary<string, TransformDefinition> _transforms = [with(StringComparer.OrdinalIgnoreCase)];
 
         /// <summary>Checks the map using the same stream-reference comparison as WPF.</summary>
         /// <param name="name">The root stream name.</param>
@@ -426,6 +452,43 @@ internal static class EncryptedPackageDataSpaceReader
         /// <param name="reference">The parsed reference.</param>
         /// <param name="label">The data-space label.</param>
         internal void Set(MapReference reference, string label) => _entries[reference] = label;
+
+        /// <summary>Stores the transform labels for a data space.</summary>
+        /// <param name="label">The data space label.</param>
+        /// <param name="stack">The transform labels in application order.</param>
+        internal void SetDefinition(string label, List<string> stack) => _definitions[label] = stack;
+
+        /// <summary>Stores the class registered for a transform label.</summary>
+        /// <param name="label">The transform label.</param>
+        /// <param name="definition">The serialized class information.</param>
+        internal void SetTransform(string label, TransformDefinition definition) => _transforms[label] = definition;
+
+        /// <summary>Resolves the stream's complete stack before the caller inspects its transforms.</summary>
+        /// <param name="name">The root stream name.</param>
+        /// <returns>The transform class information in stack order.</returns>
+        internal TransformDefinition?[] GetTransforms(string name)
+        {
+            if (!_entries.TryGetValue(new(true, name.ToUpperInvariant()), out var label))
+            {
+                return [];
+            }
+
+            // WPF dereferences the definition returned by a lookup even when the label is undefined.
+            var stack = _definitions.GetValueOrDefault(label)!;
+            var transforms = new TransformDefinition?[stack.Count];
+            for (var i = 0; i < stack.Count; i++)
+            {
+                var transform = _transforms.GetValueOrDefault(stack[i]);
+                if (transform is not null)
+                {
+                    ValidateTransform(transform);
+                }
+
+                transforms[i] = transform;
+            }
+
+            return transforms;
+        }
     }
 
     /// <summary>Compares references without permitting WPF's distinct reference types to mix.</summary>
@@ -442,4 +505,9 @@ internal static class EncryptedPackageDataSpaceReader
             return string.CompareOrdinal(x.NormalizedPath, y.NormalizedPath);
         }
     }
+
+    /// <summary>Identifies one serialized data transform.</summary>
+    /// <param name="Type">The serialized transform class type.</param>
+    /// <param name="Identifier">The class identifier.</param>
+    internal sealed record TransformDefinition(int Type, string Identifier);
 }

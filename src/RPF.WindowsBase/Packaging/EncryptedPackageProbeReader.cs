@@ -90,6 +90,17 @@ internal static class EncryptedPackageProbeReader
         /// <param name="name">The marker stream name.</param>
         /// <returns>Whether the marker exists.</returns>
         internal bool HasRootStream(string name) => root.HasRootStream(name);
+
+        /// <summary>Resolves the mapped transform stack for an existing root stream.</summary>
+        /// <param name="name">The root stream name.</param>
+        /// <returns>The serialized transform classes.</returns>
+        internal EncryptedPackageDataSpaceReader.TransformDefinition?[] GetTransforms(string name) => root.GetTransforms(name);
+
+        /// <summary>Builds the storage tree, binding it to the original stream instead of the probe's view.</summary>
+        /// <param name="file">The stream backing the tree.</param>
+        /// <param name="tables">The allocation tables bound to the stream.</param>
+        /// <returns>The root node.</returns>
+        internal CompoundFileNode LoadTree(Stream file, out CompoundFileTables tables) => root.LoadTree(file, out tables);
     }
 
     /// <summary>Overlays a private header copy while leaving the caller's bytes and stream ownership intact.</summary>

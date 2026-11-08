@@ -83,7 +83,7 @@ internal static class CompoundFileReader
             throw new InvalidDataException(CompoundFileMessages.CorruptContainer, error);
         }
 
-        return new(directory, child, dataSpaces);
+        return new(directory, child, dataSpaces, header, fat);
     }
 
     /// <summary>Loads the element tree and allocation tables of a container.</summary>
@@ -103,6 +103,18 @@ internal static class CompoundFileReader
         var header = CompoundFileHeader.Parse(headerBytes);
         var fat = ReadFat(file, header, file.Length);
         var entries = ReadDirectory(file, fat, header);
+        return LoadTree(file, header, fat, entries, out tables);
+    }
+
+    /// <summary>Builds a storage tree from an already-read directory and FAT.</summary>
+    /// <param name="file">The stream backing the storage tree.</param>
+    /// <param name="header">The validated container header.</param>
+    /// <param name="fat">The container allocation table.</param>
+    /// <param name="entries">The parsed directory entries.</param>
+    /// <param name="tables">The allocation tables bound to the container stream.</param>
+    /// <returns>The root node.</returns>
+    private static CompoundFileNode LoadTree(Stream file, in CompoundFileHeader header, int[] fat, CompoundFileRawDirectoryEntry[] entries, out CompoundFileTables tables)
+    {
         var miniFat = ReadMiniFat(file, fat, header.SectorShift, header.FirstMiniFatSector);
         if (entries.Length == 0 || entries[0].Type != CompoundFileConstants.TypeRoot)
         {
@@ -111,15 +123,31 @@ internal static class CompoundFileReader
 
         var rootEntry = entries[0];
         tables = new(file, header.SectorShift, fat, miniFat, rootEntry.Start, rootEntry.Size);
-        var root = CompoundFileNode.CreateStorage(CompoundFileConstants.RootEntryName);
-        root.ClassId = rootEntry.ClassId;
-        root.StateBits = rootEntry.StateBits;
-        root.CreationTime = rootEntry.CreationTime;
-        root.ModificationTime = rootEntry.ModificationTime;
+        var root = CreateRoot(rootEntry);
         var visited = new bool[entries.Length];
         visited[0] = true;
         BuildChildren(root, rootEntry.Child, entries, visited, tables);
         return root;
+    }
+
+    /// <summary>Creates a root storage from its directory entry.</summary>
+    /// <param name="entry">The root directory entry.</param>
+    /// <param name="loadChildren">The optional loader for the root's direct children.</param>
+    /// <returns>The root node.</returns>
+    private static CompoundFileNode CreateRoot(in CompoundFileRawDirectoryEntry entry, Func<SortedDictionary<string, CompoundFileNode>>? loadChildren = null)
+        => ApplyEntryMetadata(CompoundFileNode.CreateStorage(CompoundFileConstants.RootEntryName, loadChildren), entry);
+
+    /// <summary>Applies persisted metadata to a directory node.</summary>
+    /// <param name="node">The directory node.</param>
+    /// <param name="entry">The directory entry.</param>
+    /// <returns>The node with its persisted metadata.</returns>
+    private static CompoundFileNode ApplyEntryMetadata(CompoundFileNode node, in CompoundFileRawDirectoryEntry entry)
+    {
+        node.ClassId = entry.ClassId;
+        node.StateBits = entry.StateBits;
+        node.CreationTime = entry.CreationTime;
+        node.ModificationTime = entry.ModificationTime;
+        return node;
     }
 
     /// <summary>Reads raw directory sectors without validating entries unrelated to a named lookup.</summary>
@@ -267,8 +295,9 @@ internal static class CompoundFileReader
     /// <summary>Creates the node for a directory entry.</summary>
     /// <param name="entry">The directory entry.</param>
     /// <param name="tables">The allocation tables.</param>
+    /// <param name="loadChildren">The optional loader for a storage's direct children.</param>
     /// <returns>The node.</returns>
-    private static CompoundFileNode CreateNode(in CompoundFileRawDirectoryEntry entry, CompoundFileTables tables)
+    private static CompoundFileNode CreateNode(in CompoundFileRawDirectoryEntry entry, CompoundFileTables tables, Func<SortedDictionary<string, CompoundFileNode>>? loadChildren = null)
     {
         if (entry.Name is null)
         {
@@ -277,16 +306,12 @@ internal static class CompoundFileReader
 
         var node = entry.Type switch
         {
-            CompoundFileConstants.TypeStorage => CompoundFileNode.CreateStorage(entry.Name),
+            CompoundFileConstants.TypeStorage => CompoundFileNode.CreateStorage(entry.Name, loadChildren),
             CompoundFileConstants.TypeStream => CompoundFileNode.CreateStream(entry.Name, new(tables.CreateChain(entry.Start, entry.Size))),
             _ => throw Corrupt(),
         };
 
-        node.ClassId = entry.ClassId;
-        node.StateBits = entry.StateBits;
-        node.CreationTime = entry.CreationTime;
-        node.ModificationTime = entry.ModificationTime;
-        return node;
+        return ApplyEntryMetadata(node, entry);
     }
 
     /// <summary>Builds the children of a storage by traversing its sibling tree in order.</summary>
@@ -582,7 +607,9 @@ internal static class CompoundFileReader
     /// <param name="directory">The raw directory.</param>
     /// <param name="child">The root sibling tree.</param>
     /// <param name="dataSpaces">The optional DataSpaces storage.</param>
-    internal sealed class RootProbe(byte[] directory, int child, EncryptedPackageDataSpaceReader.IDataSpaceStorage? dataSpaces)
+    /// <param name="header">The validated container header.</param>
+    /// <param name="fat">The container allocation table.</param>
+    internal sealed class RootProbe(byte[] directory, int child, EncryptedPackageDataSpaceReader.IDataSpaceStorage? dataSpaces, CompoundFileHeader header, int[] fat)
     {
         /// <summary>The initialized reference map used when querying a stream.</summary>
         private EncryptedPackageDataSpaceReader.ReferenceMap? _references;
@@ -614,6 +641,146 @@ internal static class CompoundFileReader
                 // WPF's final StreamExists lookup treats a corrupt marker search path as an absent stream.
                 return false;
             }
+        }
+
+        /// <summary>Resolves the mapped transform stack for an existing root stream.</summary>
+        /// <param name="name">The root stream name.</param>
+        /// <returns>The serialized transform classes.</returns>
+        internal EncryptedPackageDataSpaceReader.TransformDefinition?[] GetTransforms(string name) => _references?.GetTransforms(name) ?? [];
+
+        /// <summary>Builds the complete tree for a storage handle from the directory and FAT read during the probe.</summary>
+        /// <param name="file">The original stream that backs the returned tree.</param>
+        /// <param name="tables">The allocation tables bound to the original stream.</param>
+        /// <returns>The root node.</returns>
+        internal CompoundFileNode LoadTree(Stream file, out CompoundFileTables tables)
+        {
+            var root = ParseEntry(directory, header.MajorVersion);
+            var miniFat = ReadMiniFat(file, fat, header.SectorShift, header.FirstMiniFatSector);
+            tables = new(file, header.SectorShift, fat, miniFat, root.Start, root.Size);
+            var storage = new DeferredDirectory(directory, header.MajorVersion, tables, child);
+            return CreateRoot(root, () => storage.LoadChildren(child));
+        }
+    }
+
+    /// <summary>Materializes only the direct children of an accessed storage.</summary>
+    /// <param name="directory">The raw directory entries.</param>
+    /// <param name="version">The compound file major version.</param>
+    /// <param name="tables">The backing allocation tables.</param>
+    /// <param name="first">The root storage's first sibling identifier.</param>
+    private sealed class DeferredDirectory(byte[] directory, ushort version, CompoundFileTables tables, int first)
+    {
+        /// <summary>The number of directory pointers to each entry, saturated at two.</summary>
+        private readonly byte[] _incomingReferences = CountReferences(directory, first);
+
+        /// <summary>The directory identifiers already attached to a parent, including the root.</summary>
+        private readonly HashSet<int> _attached = [0];
+
+        /// <summary>Serializes attachment of direct children to their respective parents.</summary>
+        private readonly Lock _gate = new();
+
+        /// <summary>Reads the sibling tree for one parent without opening its child storages.</summary>
+        /// <param name="first">The first sibling identifier.</param>
+        /// <returns>The direct children.</returns>
+        internal SortedDictionary<string, CompoundFileNode> LoadChildren(int first)
+        {
+            try
+            {
+                return ReadChildren(first);
+            }
+            catch (IOException)
+            {
+                throw EncryptedPackageEnvelope.CreateStorageFailure(EncryptedPackageEnvelope.CompoundFileFailure);
+            }
+        }
+
+        /// <summary>Counts physical pointers without parsing or opening unrelated directory entries.</summary>
+        /// <param name="bytes">The raw directory.</param>
+        /// <param name="first">The root storage's first sibling identifier.</param>
+        /// <returns>The incoming reference counts.</returns>
+        private static byte[] CountReferences(byte[] bytes, int first)
+        {
+            var counts = new byte[bytes.Length / CompoundFileConstants.DirectoryEntrySize];
+            var pending = new Stack<int>();
+            CountReference(first, counts, pending);
+            while (pending.TryPop(out var index))
+            {
+                var entry = bytes.AsSpan(index * CompoundFileConstants.DirectoryEntrySize, CompoundFileConstants.DirectoryEntrySize);
+                var type = entry[CompoundFileLayoutOffsets.EntryObjectType];
+                if (type is CompoundFileConstants.TypeStorage or CompoundFileConstants.TypeStream)
+                {
+                    CountReference(BinaryPrimitives.ReadInt32LittleEndian(entry[CompoundFileLayoutOffsets.EntryLeft..]), counts, pending);
+                    CountReference(BinaryPrimitives.ReadInt32LittleEndian(entry[CompoundFileLayoutOffsets.EntryRight..]), counts, pending);
+                }
+
+                if (type == CompoundFileConstants.TypeStorage)
+                {
+                    CountReference(BinaryPrimitives.ReadInt32LittleEndian(entry[CompoundFileLayoutOffsets.EntryChild..]), counts, pending);
+                }
+            }
+
+            return counts;
+        }
+
+        /// <summary>Counts a pointer when it refers to a directory entry.</summary>
+        /// <param name="target">The referenced directory identifier.</param>
+        /// <param name="counts">The incoming reference counts.</param>
+        /// <param name="pending">The entries whose pointers have yet to be read.</param>
+        private static void CountReference(int target, byte[] counts, Stack<int> pending)
+        {
+            const byte multipleReferences = 2;
+            if ((uint)target >= (uint)counts.Length || counts[target] >= multipleReferences)
+            {
+                return;
+            }
+
+            if (counts[target] == 0)
+            {
+                pending.Push(target);
+            }
+
+            counts[target]++;
+        }
+
+        /// <summary>Reads and attaches one sibling tree as a unit.</summary>
+        /// <param name="first">The first sibling identifier.</param>
+        /// <returns>The direct children.</returns>
+        private SortedDictionary<string, CompoundFileNode> ReadChildren(int first)
+        {
+            SortedDictionary<string, CompoundFileNode> children = new(CompoundFileNameComparer.Instance);
+            var pending = new Stack<int>();
+            var visited = new HashSet<int>();
+            pending.Push(first);
+            lock (_gate)
+            {
+                while (pending.TryPop(out var identifier))
+                {
+                    if (identifier == CompoundFileConstants.NoStream)
+                    {
+                        continue;
+                    }
+
+                    if ((uint)identifier >= (uint)_incomingReferences.Length || _incomingReferences[identifier] > 1
+                        || _attached.Contains(identifier)
+                        || !visited.Add(identifier))
+                    {
+                        throw Corrupt();
+                    }
+
+                    var entry = ParseEntry(directory.AsSpan(identifier * CompoundFileConstants.DirectoryEntrySize), version);
+                    var node = CreateNode(entry, tables, entry.Type == CompoundFileConstants.TypeStorage ? () => LoadChildren(entry.Child) : null);
+                    if (!children.TryAdd(node.Name, node))
+                    {
+                        throw Corrupt();
+                    }
+
+                    pending.Push(entry.Right);
+                    pending.Push(entry.Left);
+                }
+
+                _attached.UnionWith(visited);
+            }
+
+            return children;
         }
     }
 

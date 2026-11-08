@@ -55,10 +55,10 @@ public partial class StreamInfo
     }
 
     /// <summary>Gets the compression option of the stream.</summary>
-    public CompressionOption CompressionOption => StreamInfoDisposed ? CompressionOption.NotCompressed : _compressionOption;
+    public CompressionOption CompressionOption => StreamInfoDisposed ? CompressionOption.NotCompressed : GetTransformOptions().Compression;
 
     /// <summary>Gets the encryption option of the stream.</summary>
-    public EncryptionOption EncryptionOption => StreamInfoDisposed ? EncryptionOption.None : _encryptionOption;
+    public EncryptionOption EncryptionOption => StreamInfoDisposed ? EncryptionOption.None : GetTransformOptions().Encryption;
 
     /// <summary>Gets the name of the stream. It is an empty string once the stream has been deleted.</summary>
     public string Name => StreamInfoDisposed ? string.Empty : _core.Name;

@@ -81,6 +81,46 @@ internal static class CompoundFileContainerFactory
         }
     }
 
+    /// <summary>Maps an access value to read-only or read-write, rejecting the values that are not supported.</summary>
+    /// <param name="access">The access value.</param>
+    /// <returns><see langword="true"/> for read-only access.</returns>
+    internal static bool ResolveReadOnly(FileAccess access)
+    {
+        if (access == FileAccess.Write)
+        {
+            throw new NotSupportedException(CompoundFileMessages.WriteOnlyUnsupported);
+        }
+
+        if ((access & FileAccess.ReadWrite) == FileAccess.ReadWrite)
+        {
+            return false;
+        }
+
+        if ((access & FileAccess.Read) == FileAccess.Read)
+        {
+            return true;
+        }
+
+        throw new ArgumentException(CompoundFileMessages.FileAccessInvalid);
+    }
+
+    /// <summary>Rejects the sharing values that the container does not support.</summary>
+    /// <param name="share">The sharing value.</param>
+    internal static void ValidateShare(FileShare share)
+    {
+        if ((share & FileShare.Inheritable) != 0)
+        {
+            throw new ArgumentException(CompoundFileMessages.FileShareUnsupported);
+        }
+
+        if (share is FileShare.None or FileShare.Read or FileShare.Write or FileShare.ReadWrite)
+        {
+            return;
+        }
+
+        throw new ArgumentException(CompoundFileMessages.FileShareInvalid);
+    }
+
     /// <summary>Determines whether a file mode creates the container, and rejects the modes that are not supported.</summary>
     /// <param name="path">The container path.</param>
     /// <param name="mode">The file mode.</param>
@@ -113,46 +153,6 @@ internal static class CompoundFileContainerFactory
         }
 
         throw new ArgumentException(CompoundFileMessages.FileModeInvalid);
-    }
-
-    /// <summary>Maps an access value to read-only or read-write, rejecting the values that are not supported.</summary>
-    /// <param name="access">The access value.</param>
-    /// <returns><see langword="true"/> for read-only access.</returns>
-    private static bool ResolveReadOnly(FileAccess access)
-    {
-        if (access == FileAccess.Write)
-        {
-            throw new NotSupportedException(CompoundFileMessages.WriteOnlyUnsupported);
-        }
-
-        if ((access & FileAccess.ReadWrite) == FileAccess.ReadWrite)
-        {
-            return false;
-        }
-
-        if ((access & FileAccess.Read) == FileAccess.Read)
-        {
-            return true;
-        }
-
-        throw new ArgumentException(CompoundFileMessages.FileAccessInvalid);
-    }
-
-    /// <summary>Rejects the sharing values that the container does not support.</summary>
-    /// <param name="share">The sharing value.</param>
-    private static void ValidateShare(FileShare share)
-    {
-        if ((share & FileShare.Inheritable) != 0)
-        {
-            throw new ArgumentException(CompoundFileMessages.FileShareUnsupported);
-        }
-
-        if (share is FileShare.None or FileShare.Read or FileShare.Write or FileShare.ReadWrite)
-        {
-            return;
-        }
-
-        throw new ArgumentException(CompoundFileMessages.FileShareInvalid);
     }
 
     /// <summary>Validates the access of a stream that holds a container, and determines whether the container is read-only.</summary>

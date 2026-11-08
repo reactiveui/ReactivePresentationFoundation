@@ -8,7 +8,7 @@ Run from the repository root:
 dotnet run --project validation/EncryptedPackageEnvelopeOracle -c Release -- --disable-logo
 ```
 
-Verified on Windows x64, 2026-11-06: all 154 TUnit cases pass, including linked portable contract cases and native observation/fixture tests. Linux/macOS execution does not apply to this native WPF oracle. TUnit assertions are used throughout. The Mtpunittestmcp coverage tools were consulted; the native oracle coverage run emits an empty coverage summary because framework code is outside the instrumented assembly, so no coverage percentage is claimed.
+On 2026-11-08 all 169 TUnit cases passed on Windows x64, including linked portable contract cases and native observation and fixture tests. The oracle requires Windows. The Mtpunittestmcp class query found no native `EncryptedPackageEnvelope` instrumentation in the existing coverage report.
 
 ## Independent fixtures
 
@@ -17,6 +17,18 @@ Verified on Windows x64, 2026-11-06: all 154 TUnit cases pass, including linked 
 WPF's public `CreateStream` rejects the reserved name `EncryptedPackage`. The generator creates the equal-length neutral name `EncryptedPackagx` (and lowercase variant), then changes the last UTF-16 directory character from `x` to `e`. All compound structure, FAT and directory allocation comes from native Windows OLE. The root storage and nested stream variants receive the same rename. The root marker fixture also includes an unrelated native Unrelated/Child subtree. This reflection/rename mechanism is validation-only and makes no AOT claim.
 
 The run regenerates `bin/Release/net10.0-windows/fixtures/*.ole`, including the five independent native fixtures. Additional malformed fixtures are truncations or a sector-shift mutation of the native root fixture. Nineteen `*-observations.txt` reports and one `callback-trace.txt` report are generated beside the executable. The linked portable tests separately construct their own minimal OLE fixtures; those also pass the native oracle.
+
+## Opening and closing
+
+`EnvelopeOracleTests.Open.cs` creates native fixtures with zero, one, or two rights-management transform instances. It defines the transform metadata and marker mapping through the native data-space manager. A single mapped transform lets WPF open the envelope without a license or crypto provider. Fifteen TUnit cases cover the following behavior.
+
+- Open parses a malformed data-space map before checking whether the root marker exists. With valid metadata, a nested marker or a root storage with the marker name fails the root stream check. A root marker requires exactly one mapped rights-management transform.
+- Stream open derives `FileOpenAccess` from `CanWrite`, accepts a nonzero initial position, and leaves the caller's stream open after successful or failed open and repeated close and disposal. A noncompound empty stream produces `IOException` with inner `COMException` `0x80030050`.
+- The envelope returns stable `StorageInfo`, `PackageProperties`, and `RightsManagementInformation` objects. Root stream enumeration includes the encrypted marker alongside ordinary streams. Flush works before and after `GetPackage` fails with `InvalidOperationException` because the transform has no provider. Close invalidates the envelope and its cached storage and package properties.
+- The opened marker's stream reports `RightsManagement` and `NotCompressed`. A `Visible` stream mapped to the compression-only `Plain` data space reports `None` and `Maximum`. Rewriting a later `vISIBLx` map reference to `vISIBLE` makes the `Protected` mapping take precedence, and the same stream then reports `RightsManagement` and `NotCompressed`.
+- A corrupt child directory pointer on an unrelated root storage does not prevent open, root lookup, flush, or close. Looking up the unrelated storage succeeds. Enumerating its child streams throws `COMException` with HRESULT `0x80030109`.
+- A one-byte unrelated root stream with a start mini-sector of `int.MaxValue` leaves envelope open, root stream lookup and enumeration, and the unrelated stream's `GetStream` and `Length` usable. Reading one byte throws `COMException`. Flush succeeds before and after the read failure, and close leaves the caller stream readable. The fixture preserves the root mini-stream container that holds the rights-management metadata.
+- The default file open is exclusive and read/write. A title written before flush and close is visible on reopening with explicit read access. A missing file gives `FileNotFoundException`. A missing parent directory gives `IOException` with inner `COMException` `0x80030003`.
 
 ## Observations
 

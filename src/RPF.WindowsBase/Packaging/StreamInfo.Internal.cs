@@ -14,6 +14,20 @@ public partial class StreamInfo
     /// <summary>Gets a value indicating whether this handle, its stream or its parent storage has been deleted or closed.</summary>
     internal bool StreamInfoDisposed => _core.Name is null || _parentStorage.StorageDisposed;
 
+    /// <summary>Gets the compression of the validated package stream, or null for other streams.</summary>
+    private CompressionOption? EnvelopeCompression
+    {
+        get
+        {
+            var container = _parentStorage.Root;
+            return container.EnvelopeCompression.HasValue
+                && ReferenceEquals(_parentStorage, container.Root)
+                && string.Equals(_core.Name, EncryptedPackageEnvelope.EncryptedPackageName, StringComparison.OrdinalIgnoreCase)
+                ? container.EnvelopeCompression
+                : null;
+        }
+    }
+
     /// <summary>Creates the stream with the access of the container, as used by <see cref="StorageInfo.CreateStream(string, CompressionOption, EncryptionOption)"/>.</summary>
     internal void Create()
     {
@@ -139,13 +153,40 @@ public partial class StreamInfo
             return false;
         }
 
-        var reason = CompoundFileDataSpaces.UnsupportedReason(_parentStorage.Root.RootNode, node, out var mapped);
+        var container = _parentStorage.Root;
+        if (EnvelopeCompression.HasValue)
+        {
+            throw new InvalidOperationException(MS.Internal.WindowsBase.SR.TransformObjectInitFailed);
+        }
+
+        var isEnvelope = container.EnvelopeCompression.HasValue;
+        var reason = CompoundFileDataSpaces.UnsupportedReason(container.RootNode, _parentStorage.GetElementPath(_core.Name), isEnvelope, out var mapped, out var rightsManaged);
+        if (isEnvelope && rightsManaged)
+        {
+            throw new InvalidOperationException(MS.Internal.WindowsBase.SR.TransformObjectInitFailed);
+        }
+
         if (reason is not null)
         {
             throw new NotSupportedException(reason);
         }
 
         return mapped;
+    }
+
+    /// <summary>Gets the effective transform options of an envelope stream.</summary>
+    /// <returns>The effective compression and encryption options.</returns>
+    private (CompressionOption Compression, EncryptionOption Encryption) GetTransformOptions()
+    {
+        if (EnvelopeCompression is { } compression)
+        {
+            return (compression, EncryptionOption.RightsManagement);
+        }
+
+        var container = _parentStorage.Root;
+        return container.EnvelopeCompression.HasValue && InternalExists()
+            ? CompoundFileDataSpaces.GetOptions(container.RootNode, _parentStorage.GetElementPath(_core.Name))
+            : (_compressionOption, _encryptionOption);
     }
 
     /// <summary>Checks that an existing stream can be opened with the requested access.</summary>

@@ -32,9 +32,21 @@ public partial class StorageInfo
     }
 
     /// <summary>Gets a value indicating whether this storage, its parent chain or its container has been deleted or closed.</summary>
-    internal bool StorageDisposed => _parentStorage is not null
-        ? _core.Name is null || _parentStorage.StorageDisposed
-        : _container.RootDisposed;
+    internal bool StorageDisposed
+    {
+        get
+        {
+            for (var current = this; current._parentStorage is not null; current = current._parentStorage)
+            {
+                if (current._core.Name is null)
+                {
+                    return true;
+                }
+            }
+
+            return _container.RootDisposed;
+        }
+    }
 
     /// <summary>Gets the element node of this storage, or <see langword="null"/> when the storage does not exist.</summary>
     /// <returns>The storage node.</returns>
@@ -45,13 +57,49 @@ public partial class StorageInfo
             return _container.RootNode;
         }
 
-        var parent = _parentStorage.FindNode();
-        if (parent is null || _core.Name is null)
+        var path = new Stack<string>();
+        for (var current = this; current._parentStorage is not null; current = current._parentStorage)
         {
-            return null;
+            if (current._core.Name is null)
+            {
+                return null;
+            }
+
+            path.Push(current._core.Name);
         }
 
-        return parent.Children.TryGetValue(_core.Name, out var child) && child.IsStorage ? child : null;
+        var node = _container.RootNode;
+        while (path.TryPop(out var name))
+        {
+            if (!node.Children.TryGetValue(name, out var child) || !child.IsStorage)
+            {
+                return null;
+            }
+
+            node = child;
+        }
+
+        return node;
+    }
+
+    /// <summary>Builds the logical compound-file path of a child of this storage.</summary>
+    /// <param name="elementName">The child's name.</param>
+    /// <returns>The path components separated by backslashes.</returns>
+    internal string GetElementPath(string elementName)
+    {
+        if (_parentStorage is null)
+        {
+            return elementName;
+        }
+
+        var path = new Stack<string>();
+        path.Push(elementName);
+        for (var current = this; current._parentStorage is not null; current = current._parentStorage)
+        {
+            path.Push(current._core.Name);
+        }
+
+        return string.Join('\\', path);
     }
 
     /// <summary>Creates this storage, and the storages above it, when it does not exist.</summary>
@@ -149,12 +197,12 @@ public partial class StorageInfo
             return true;
         }
 
-        if (!_parentStorage.Exists)
+        if (_parentStorage.FindNode() is not { } parent)
         {
             return false;
         }
 
-        return _parentStorage.CanOpenStorage(name);
+        return CanOpenStorage(parent, name);
     }
 
     /// <summary>Determines whether this storage exists under its current name.</summary>
@@ -182,7 +230,7 @@ public partial class StorageInfo
         if (children.TryGetValue(elementName, out var node))
         {
             // The map is updated before the element goes, so that the entries are still resolved against the tree.
-            CompoundFileDataSpaces.RemoveMappingsFor(_container.RootNode, node);
+            CompoundFileDataSpaces.RemoveMappingsFor(_container.RootNode, GetElementPath(elementName), node.IsStorage);
             _ = children.Remove(elementName);
             node.ReleaseContents();
             _container.MarkStructureChanged();
@@ -193,22 +241,42 @@ public partial class StorageInfo
     }
 
     /// <summary>Closes the most recently exposed stream of every stream handle below this storage, which writes its buffered bytes, as WPF does on close.</summary>
-    internal void CloseOpenStreams() => CloseOpenStreams(_core);
-
-    /// <summary>Closes the exposed stream of each stream core below a storage core, then does the same for each child storage core.</summary>
-    /// <param name="core">The storage core.</param>
-    private static void CloseOpenStreams(StorageInfoCore core)
+    internal void CloseOpenStreams()
     {
-        foreach (var streamCore in core.Streams.Values)
+        var pending = new Stack<StorageInfoCore>();
+        var reverse = new Stack<StorageInfoCore>();
+        pending.Push(_core);
+        while (pending.TryPop(out var core))
         {
-            // Closing a stream that the caller already closed does nothing.
-            streamCore.ExposedStream?.Close();
+            foreach (var streamCore in core.Streams.Values)
+            {
+                streamCore.ExposedStream?.Close();
+            }
+
+            foreach (var storageCore in core.Storages.Values)
+            {
+                reverse.Push(storageCore);
+            }
+
+            while (reverse.TryPop(out var storageCore))
+            {
+                pending.Push(storageCore);
+            }
+        }
+    }
+
+    /// <summary>Determines whether a child storage can be opened under the given name, failing on names the container cannot hold.</summary>
+    /// <param name="node">The parent storage node.</param>
+    /// <param name="name">The child name.</param>
+    /// <returns><see langword="true"/> when a child storage with that name exists.</returns>
+    private static bool CanOpenStorage(CompoundFileNode node, string name)
+    {
+        if (!CompoundFileNameComparer.IsValidElementName(name))
+        {
+            throw new IOException(CompoundFileMessages.CanNotOpenStorage);
         }
 
-        foreach (var storageCore in core.Storages.Values)
-        {
-            CloseOpenStreams(storageCore);
-        }
+        return node.Children.TryGetValue(name, out var child) && child.IsStorage;
     }
 
     /// <summary>Retires the core of a deleted child storage, so that its handles report disposal.</summary>
@@ -273,19 +341,5 @@ public partial class StorageInfo
         children.Add(name, created);
         _container.MarkStructureChanged();
         return newSubStorage;
-    }
-
-    /// <summary>Determines whether a child storage can be opened under the given name, failing on names the container cannot hold.</summary>
-    /// <param name="name">The child name.</param>
-    /// <returns><see langword="true"/> when a child storage with that name exists.</returns>
-    private bool CanOpenStorage(string name)
-    {
-        if (!CompoundFileNameComparer.IsValidElementName(name))
-        {
-            throw new IOException(CompoundFileMessages.CanNotOpenStorage);
-        }
-
-        var node = FindNode();
-        return node.Children.TryGetValue(name, out var child) && child.IsStorage;
     }
 }

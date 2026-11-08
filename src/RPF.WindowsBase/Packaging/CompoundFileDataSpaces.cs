@@ -16,8 +16,17 @@ namespace System.IO.Packaging;
 /// </summary>
 internal static class CompoundFileDataSpaces
 {
+    /// <summary>The identifier of the compression transform.</summary>
+    internal const string CompressionTransformIdentifier = "{86DE7F2B-DDCE-486d-B016-405BBE82B8BC}";
+
+    /// <summary>The identifier of the rights management encryption transform.</summary>
+    internal const string RightsManagementTransformIdentifier = "{C73DFACD-061F-43B0-8B64-0C620D2A8B50}";
+
     /// <summary>The name of the storage that holds the data space parts.</summary>
     private const string DataSpaceStorageName = "\u0006DataSpaces";
+
+    /// <summary>The reserved storage path in the reference map's invariant casing.</summary>
+    private const string DataSpaceStoragePath = "\u0006DATASPACES";
 
     /// <summary>The name of the stream that maps elements to data spaces.</summary>
     private const string DataSpaceMapName = "DataSpaceMap";
@@ -30,12 +39,6 @@ internal static class CompoundFileDataSpaces
 
     /// <summary>The name of the stream inside a transform storage that holds the transform identifier.</summary>
     private const string TransformPrimaryName = "\u0006Primary";
-
-    /// <summary>The identifier of the compression transform.</summary>
-    private const string CompressionTransformIdentifier = "{86DE7F2B-DDCE-486d-B016-405BBE82B8BC}";
-
-    /// <summary>The identifier of the rights management encryption transform.</summary>
-    private const string RightsManagementTransformIdentifier = "{C73DFACD-061F-43B0-8B64-0C620D2A8B50}";
 
     /// <summary>The size of the two-value header that starts the map, and the definition and transform parts.</summary>
     private const int HeaderLength = 2 * sizeof(int);
@@ -51,59 +54,56 @@ internal static class CompoundFileDataSpaces
 
     /// <summary>Determines why a stream cannot be read as stored, and whether a data space covers it.</summary>
     /// <param name="root">The root node of the container.</param>
-    /// <param name="target">The stream node.</param>
+    /// <param name="targetPath">The logical stream path.</param>
+    /// <param name="validateClasses">Whether to apply WPF envelope transform class validation.</param>
     /// <param name="mapped">Receives whether the data space map names the stream, which includes a data space with no transform.</param>
+    /// <param name="rightsManaged">Receives whether the stack contains a rights-management transform.</param>
     /// <returns>The reason, or <see langword="null"/> when no data space transform applies to the stream.</returns>
     /// <exception cref="IOException">The data space parts are malformed, so the transform of the stream cannot be determined.</exception>
-    internal static string? UnsupportedReason(CompoundFileNode root, CompoundFileNode target, out bool mapped)
+    internal static string? UnsupportedReason(CompoundFileNode root, string targetPath, bool validateClasses, out bool mapped, out bool rightsManaged)
     {
-        mapped = false;
-        var dataSpaces = TryChild(root, DataSpaceStorageName);
-        if (dataSpaces is not { IsStorage: true })
+        var mapping = FindMapping(root, targetPath);
+        mapped = mapping.HasValue;
+        rightsManaged = false;
+        if (mapping is not { } match)
         {
             return null;
         }
 
-        // The parts of the data space storage are stored as they are, so they are never transformed. This also lets the map itself be written.
-        if (Contains(dataSpaces, target))
+        var transforms = ReadStack(match.Storage, match.Label, validateClasses, stopAtRightsManagement: validateClasses);
+        foreach (var transform in transforms)
         {
-            return null;
+            rightsManaged |= string.Equals(transform!.Identifier, RightsManagementTransformIdentifier, StringComparison.OrdinalIgnoreCase);
         }
 
-        var mapNode = TryChild(dataSpaces, DataSpaceMapName);
-        if (mapNode is not { IsStorage: false })
-        {
-            return null;
-        }
+        return transforms.Count == 0 ? null : ReasonForTransform(transforms[0]!.Identifier);
+    }
 
-        var map = new PartReader(ReadPart(mapNode));
-        var headerLength = map.ReadInt32();
-        var entryCount = map.ReadInt32();
-        if (headerLength < HeaderLength || entryCount < 0)
+    /// <summary>Gets the recognized compression and encryption options of a mapped stream.</summary>
+    /// <param name="root">The container root.</param>
+    /// <param name="targetPath">The logical stream path.</param>
+    /// <returns>The compression and encryption options.</returns>
+    internal static (CompressionOption Compression, EncryptionOption Encryption) GetOptions(CompoundFileNode root, string targetPath)
+    {
+        var compression = CompressionOption.NotCompressed;
+        var encryption = EncryptionOption.None;
+        if (FindMapping(root, targetPath) is { } match)
         {
-            throw Corrupt();
-        }
-
-        map.Skip(headerLength - HeaderLength);
-        for (var i = 0; i < entryCount; i++)
-        {
-            var entryLength = map.ReadInt32();
-            var entryStart = map.Position - sizeof(int);
-            var element = ReadReference(root, ref map);
-            var label = map.ReadString();
-            if (entryLength != map.Position - entryStart)
+            foreach (var transform in ReadStack(match.Storage, match.Label, validateClasses: true))
             {
-                throw Corrupt();
-            }
-
-            if (ReferenceEquals(element, target))
-            {
-                mapped = true;
-                return ReasonForDataSpace(dataSpaces, label);
+                var identifier = transform!.Identifier;
+                if (string.Equals(identifier, CompressionTransformIdentifier, StringComparison.OrdinalIgnoreCase))
+                {
+                    compression = CompressionOption.Maximum;
+                }
+                else if (string.Equals(identifier, RightsManagementTransformIdentifier, StringComparison.OrdinalIgnoreCase))
+                {
+                    encryption = EncryptionOption.RightsManagement;
+                }
             }
         }
 
-        return null;
+        return (compression, encryption);
     }
 
     /// <summary>
@@ -112,14 +112,16 @@ internal static class CompoundFileDataSpaces
     /// as WPF does, and the caller marks the container as changed.
     /// </summary>
     /// <param name="root">The root node of the container.</param>
-    /// <param name="destroyed">The node that is about to be destroyed.</param>
+    /// <param name="elementPath">The logical path of the element that is about to be destroyed.</param>
+    /// <param name="isStorage">Whether to remove mapped descendants.</param>
     /// <exception cref="IOException">The data space map is malformed.</exception>
-    internal static void RemoveMappingsFor(CompoundFileNode root, CompoundFileNode destroyed)
+    internal static void RemoveMappingsFor(CompoundFileNode root, string elementPath, bool isStorage)
     {
+        elementPath = elementPath.ToUpperInvariant();
         var dataSpaces = TryChild(root, DataSpaceStorageName);
 
         // The map is not edited when it is itself being destroyed, and the parts of the data space storage are never mapped.
-        if (dataSpaces is not { IsStorage: true } || ReferenceEquals(destroyed, dataSpaces) || Contains(dataSpaces, destroyed))
+        if (dataSpaces is not { IsStorage: true } || IsWithin(elementPath, DataSpaceStoragePath))
         {
             return;
         }
@@ -140,7 +142,7 @@ internal static class CompoundFileDataSpaces
         }
 
         map.Skip(headerLength - HeaderLength);
-        var kept = KeptEntries(root, destroyed, ref map, entryCount);
+        var kept = KeptEntries(elementPath, isStorage, ref map, entryCount);
         if (kept.Count == entryCount)
         {
             return;
@@ -156,13 +158,57 @@ internal static class CompoundFileDataSpaces
         WriteMap(mapNode, bytes, headerLength, kept, map.Position);
     }
 
+    /// <summary>Finds the last case-insensitive map entry for a logical stream path.</summary>
+    /// <param name="root">The container root.</param>
+    /// <param name="targetPath">The logical stream path.</param>
+    /// <returns>The effective mapping, if present.</returns>
+    private static (CompoundFileNode Storage, string Label)? FindMapping(CompoundFileNode root, string targetPath)
+    {
+        targetPath = targetPath.ToUpperInvariant();
+        var dataSpaces = TryChild(root, DataSpaceStorageName);
+        if (dataSpaces is not { IsStorage: true } || IsWithin(targetPath, DataSpaceStoragePath)
+            || TryChild(dataSpaces, DataSpaceMapName) is not { IsStorage: false } mapNode)
+        {
+            return null;
+        }
+
+        var map = new PartReader(ReadPart(mapNode));
+        var headerLength = map.ReadInt32();
+        var entryCount = map.ReadInt32();
+        if (headerLength < HeaderLength || entryCount < 0)
+        {
+            throw Corrupt();
+        }
+
+        map.Skip(headerLength - HeaderLength);
+        string? matchedLabel = null;
+        for (var i = 0; i < entryCount; i++)
+        {
+            var entryLength = map.ReadInt32();
+            var entryStart = map.Position - sizeof(int);
+            var element = ReadReference(ref map);
+            var label = map.ReadString();
+            if (entryLength != map.Position - entryStart)
+            {
+                throw Corrupt();
+            }
+
+            if (string.Equals(element, targetPath, StringComparison.Ordinal))
+            {
+                matchedLabel = label;
+            }
+        }
+
+        return matchedLabel is null ? null : (dataSpaces, matchedLabel);
+    }
+
     /// <summary>Reads the entries of a map and lists the ones that do not name the destroyed node or a node below it.</summary>
-    /// <param name="root">The root node of the container.</param>
-    /// <param name="destroyed">The node that is about to be destroyed.</param>
+    /// <param name="elementPath">The logical path of the element that is about to be destroyed.</param>
+    /// <param name="isStorage">Whether to remove mapped descendants.</param>
     /// <param name="map">The reader, positioned at the first entry.</param>
     /// <param name="entryCount">The number of entries.</param>
     /// <returns>The byte range of each entry that is kept.</returns>
-    private static List<(int Start, int Length)> KeptEntries(CompoundFileNode root, CompoundFileNode destroyed, ref PartReader map, int entryCount)
+    private static List<(int Start, int Length)> KeptEntries(string elementPath, bool isStorage, ref PartReader map, int entryCount)
     {
         // The count is checked against the bytes that remain before the list is sized, so a corrupt count cannot force a large allocation.
         if (entryCount > map.Remaining / MinimumEntryLength)
@@ -175,14 +221,15 @@ internal static class CompoundFileDataSpaces
         {
             var entryStart = map.Position;
             var entryLength = map.ReadInt32();
-            var element = ReadReference(root, ref map);
+            var element = ReadReference(ref map);
             _ = map.ReadString();
             if (entryLength != map.Position - entryStart)
             {
                 throw Corrupt();
             }
 
-            if (!IsWithin(element, destroyed))
+            if (!string.Equals(element, elementPath, StringComparison.Ordinal)
+                && (!isStorage || element is null || !IsWithin(element, elementPath)))
             {
                 kept.Add((entryStart, entryLength));
             }
@@ -221,40 +268,17 @@ internal static class CompoundFileDataSpaces
         content.SetLength(result.Length);
     }
 
-    /// <summary>Determines whether a node named by a map entry is the destroyed node, or is held by it.</summary>
-    /// <param name="element">The node named by the entry, or <see langword="null"/> when the reference names nothing.</param>
-    /// <param name="destroyed">The node that is about to be destroyed.</param>
-    /// <returns><see langword="true"/> when the entry names the destroyed node or a node below it.</returns>
-    private static bool IsWithin(CompoundFileNode? element, CompoundFileNode destroyed)
-        => element is not null && (ReferenceEquals(element, destroyed) || Contains(destroyed, element));
+    /// <summary>Checks whether a logical path identifies a storage or one of its descendants.</summary>
+    /// <param name="path">The logical element path.</param>
+    /// <param name="storage">The logical storage path.</param>
+    /// <returns>Whether the path is the storage or a descendant.</returns>
+    private static bool IsWithin(string path, string storage)
+        => path.StartsWith(storage, StringComparison.Ordinal) && (path.Length == storage.Length || path[storage.Length] == '\\');
 
-    /// <summary>Determines whether a node is held by a storage, at any depth.</summary>
-    /// <param name="storage">The storage to search.</param>
-    /// <param name="target">The node to look for.</param>
-    /// <returns><see langword="true"/> when the node is below the storage.</returns>
-    private static bool Contains(CompoundFileNode storage, CompoundFileNode target)
-    {
-        if (storage.Children is not { } children)
-        {
-            return false;
-        }
-
-        foreach (var child in children.Values)
-        {
-            if (ReferenceEquals(child, target) || (child.IsStorage && Contains(child, target)))
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    /// <summary>Reads a container reference and resolves it to the element that it names.</summary>
-    /// <param name="root">The root node of the container.</param>
+    /// <summary>Reads a container reference and reconstructs its logical stream path.</summary>
     /// <param name="reader">The reader positioned at the reference.</param>
-    /// <returns>The named stream, or <see langword="null"/> when the reference names a storage or an element that does not exist.</returns>
-    private static CompoundFileNode? ReadReference(CompoundFileNode root, ref PartReader reader)
+    /// <returns>The logical stream path, or <see langword="null"/> for a storage reference.</returns>
+    private static string? ReadReference(ref PartReader reader)
     {
         var componentCount = reader.ReadInt32();
         if (componentCount < 0)
@@ -294,30 +318,25 @@ internal static class CompoundFileDataSpaces
             return null;
         }
 
-        CompoundFileNode parent = root;
-        foreach (var storageName in storages)
-        {
-            var storage = TryChild(parent, storageName);
-            if (storage is not { IsStorage: true })
-            {
-                return null;
-            }
-
-            parent = storage;
-        }
-
-        var stream = TryChild(parent, streamName);
-        return stream is { IsStorage: false } ? stream : null;
+        var storagePath = string.Join('\\', storages);
+        return (storagePath.Length == 0 ? streamName : $"{storagePath}\\{streamName}").ToUpperInvariant();
     }
 
-    /// <summary>Determines the reason that the streams of a data space cannot be read.</summary>
+    /// <summary>Reads the transform identifiers of a data space.</summary>
     /// <param name="dataSpaces">The data space storage.</param>
     /// <param name="label">The label of the data space.</param>
-    /// <returns>The reason, or <see langword="null"/> when the data space has no transform.</returns>
-    private static string? ReasonForDataSpace(CompoundFileNode dataSpaces, string label)
+    /// <param name="validateClasses">Whether to apply WPF envelope transform class validation.</param>
+    /// <param name="stopAtRightsManagement">Whether opening the stream stops at an uninitialized rights-management transform.</param>
+    /// <returns>The serialized transform classes in stack order.</returns>
+    private static List<EncryptedPackageDataSpaceReader.TransformDefinition?> ReadStack(CompoundFileNode dataSpaces, string label, bool validateClasses, bool stopAtRightsManagement = false)
     {
-        var definition = Child(Child(dataSpaces, DataSpaceInfoName, isStorage: true), label, isStorage: false);
-        var reader = new PartReader(ReadPart(definition));
+        var definitions = TryChild(dataSpaces, DataSpaceInfoName);
+        var definition = validateClasses
+            ? TryLabel(definitions, label, isStorage: false)
+            : Child(Child(dataSpaces, DataSpaceInfoName, isStorage: true), label, isStorage: false);
+
+        // WPF dereferences a missing data-space definition when resolving an envelope stream.
+        var reader = new PartReader(ReadPart(definition!));
         var headerLength = reader.ReadInt32();
         var transformCount = reader.ReadInt32();
         if (headerLength < HeaderLength || transformCount < 0)
@@ -326,38 +345,65 @@ internal static class CompoundFileDataSpaces
         }
 
         reader.Skip(headerLength - HeaderLength);
-        if (transformCount == 0)
+        var transforms = new List<EncryptedPackageDataSpaceReader.TransformDefinition?>();
+        var count = validateClasses ? transformCount : Math.Min(transformCount, 1);
+        for (var i = 0; i < count; i++)
         {
-            return null;
+            var transformLabel = reader.ReadString();
+            var transform = ReadTransformDefinition(dataSpaces, transformLabel, validateClasses);
+            transforms.Add(transform);
+            if (stopAtRightsManagement && (transform is null || string.Equals(transform.Identifier, RightsManagementTransformIdentifier, StringComparison.OrdinalIgnoreCase)))
+            {
+                break;
+            }
         }
 
-        // RPF applies no transform, so any transform in the stack makes the stream unreadable, and the first one names the reason.
-        var transformLabel = reader.ReadString();
-        var identifier = ReadTransformIdentifier(Child(dataSpaces, TransformInfoName, isStorage: true), transformLabel);
-        return identifier switch
+        return transforms;
+    }
+
+    /// <summary>Gets the reason the selected transform cannot be applied.</summary>
+    /// <param name="identifier">The transform class identifier.</param>
+    /// <returns>The diagnostic for the unavailable transform.</returns>
+    private static string ReasonForTransform(string identifier) =>
+        identifier switch
         {
             _ when string.Equals(identifier, CompressionTransformIdentifier, StringComparison.OrdinalIgnoreCase) => CompoundFileMessages.CompressionNotSupported,
             _ when string.Equals(identifier, RightsManagementTransformIdentifier, StringComparison.OrdinalIgnoreCase) => CompoundFileMessages.RightsManagementNotSupported,
             _ => string.Format(CultureInfo.CurrentCulture, CompoundFileMessages.DataSpaceTransformNotSupportedFormat, identifier),
         };
-    }
 
-    /// <summary>Reads the identifier of a transform from its primary stream.</summary>
-    /// <param name="transformInfo">The transform info storage.</param>
+    /// <summary>Reads a transform class from its primary stream.</summary>
+    /// <param name="dataSpaces">The data space storage.</param>
     /// <param name="transformLabel">The label of the transform.</param>
-    /// <returns>The transform identifier.</returns>
-    private static string ReadTransformIdentifier(CompoundFileNode transformInfo, string transformLabel)
+    /// <param name="validateClass">Whether to apply WPF envelope transform class validation.</param>
+    /// <returns>The class information, or null for a missing envelope transform label.</returns>
+    private static EncryptedPackageDataSpaceReader.TransformDefinition? ReadTransformDefinition(CompoundFileNode dataSpaces, string transformLabel, bool validateClass)
     {
-        var primary = Child(Child(transformInfo, transformLabel, isStorage: true), TransformPrimaryName, isStorage: false);
+        var transformInfo = TryChild(dataSpaces, TransformInfoName);
+        var storage = validateClass
+            ? TryLabel(transformInfo, transformLabel, isStorage: true)
+            : Child(Child(dataSpaces, TransformInfoName, isStorage: true), transformLabel, isStorage: true);
+        if (storage is not { IsStorage: true })
+        {
+            return null;
+        }
+
+        var primary = Child(storage, TransformPrimaryName, isStorage: false);
         var reader = new PartReader(ReadPart(primary));
         var headerLength = reader.ReadInt32();
-        _ = reader.ReadInt32();
+        var classType = reader.ReadInt32();
         if (headerLength < 0)
         {
             throw Corrupt();
         }
 
-        return reader.ReadString();
+        var definition = new EncryptedPackageDataSpaceReader.TransformDefinition(classType, reader.ReadString());
+        if (validateClass)
+        {
+            EncryptedPackageDataSpaceReader.ValidateTransform(definition);
+        }
+
+        return definition;
     }
 
     /// <summary>Reads the whole content of a stream part. The stream length bounds the read, and WPF sets no other limit on a part.</summary>
@@ -388,6 +434,17 @@ internal static class CompoundFileDataSpaces
     /// <returns>The child, or <see langword="null"/>.</returns>
     private static CompoundFileNode? TryChild(CompoundFileNode parent, string name)
         => parent.Children is { } children && children.TryGetValue(name, out var child) ? child : null;
+
+    /// <summary>Finds a WPF label using the metadata comparer, which differs from the directory name comparer.</summary>
+    /// <param name="parent">The label's containing storage.</param>
+    /// <param name="label">The requested metadata label.</param>
+    /// <param name="isStorage">Whether the label must identify a storage.</param>
+    /// <returns>The labeled element, if present.</returns>
+    private static CompoundFileNode? TryLabel(CompoundFileNode? parent, string label, bool isStorage)
+    {
+        var child = parent is null ? null : TryChild(parent, label);
+        return child is not null && child.IsStorage == isStorage && string.Equals(child.Name, label, StringComparison.OrdinalIgnoreCase) ? child : null;
+    }
 
     /// <summary>Finds a child element that a data space part requires, failing when it is missing or of the wrong kind.</summary>
     /// <param name="parent">The parent storage.</param>

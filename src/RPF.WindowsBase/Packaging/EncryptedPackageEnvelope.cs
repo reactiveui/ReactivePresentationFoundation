@@ -6,24 +6,101 @@ using System.Buffers;
 using System.Buffers.Binary;
 using System.Diagnostics.CodeAnalysis;
 using System.Runtime.InteropServices;
+using MS.Internal.WindowsBase;
 
 namespace System.IO.Packaging;
 
-/// <summary>Provides structural detection of encrypted package envelopes.</summary>
-/// <remarks>Opening, creating, and decrypting envelopes are not yet implemented.</remarks>
+/// <summary>Detects encrypted package envelopes and provides access to their compound storage.</summary>
+/// <remarks>The encrypted payload requires rights-management support.</remarks>
 [SuppressMessage("Design", "RCS1225:Make class sealed", Justification = "WPF exposes this type as a nonsealed class.")]
-[SuppressMessage("Style", "SST2451", Justification = "WPF exposes a nonstatic envelope created by factories that remain to be implemented.")]
-public class EncryptedPackageEnvelope
+public class EncryptedPackageEnvelope : IDisposable
 {
     /// <summary>The root stream name used by encrypted package envelopes.</summary>
-    private const string EncryptedPackageName = "EncryptedPackage";
+    internal const string EncryptedPackageName = "EncryptedPackage";
 
     /// <summary>The structured-storage error for a corrupt compound file.</summary>
-    private const int CompoundFileFailure = unchecked((int)0x80030109);
+    internal const int CompoundFileFailure = unchecked((int)0x80030109);
+
+    /// <summary>The structured-storage error for a file that is not a compound document.</summary>
+    private const int NotCompoundFile = unchecked((int)0x80030050);
+
+    /// <summary>The Linux error code reported when an advisory file lock would block.</summary>
+    private const int LinuxLockWouldBlock = 11;
+
+    /// <summary>The macOS error code reported when an advisory file lock would block.</summary>
+    private const int MacOSLockWouldBlock = 35;
+
+    /// <summary>The backing compound file.</summary>
+    private readonly CompoundFileContainer _container;
+
+    /// <summary>Whether the envelope has been disposed.</summary>
+    private bool _disposed;
 
     /// <summary>Initializes a new instance of the <see cref="EncryptedPackageEnvelope"/> class.</summary>
-    private EncryptedPackageEnvelope()
+    /// <param name="container">The backing compound file.</param>
+    private EncryptedPackageEnvelope(CompoundFileContainer container) => _container = container;
+
+    /// <summary>Gets the access with which the envelope was opened.</summary>
+    public FileAccess FileOpenAccess => GetContainer().OpenAccess;
+
+    /// <summary>Gets the root storage for accessing the streams outside the encrypted package.</summary>
+    public StorageInfo StorageInfo => GetContainer().Root;
+
+    /// <summary>Opens an existing envelope for exclusive read and write access.</summary>
+    /// <param name="envelopeFileName">The path to the envelope.</param>
+    /// <returns>The opened envelope.</returns>
+    public static EncryptedPackageEnvelope Open(string envelopeFileName) => Open(envelopeFileName, FileAccess.ReadWrite, FileShare.None);
+
+    /// <summary>Opens an existing envelope for exclusive access.</summary>
+    /// <param name="envelopeFileName">The path to the envelope.</param>
+    /// <param name="access">The requested file access.</param>
+    /// <returns>The opened envelope.</returns>
+    public static EncryptedPackageEnvelope Open(string envelopeFileName, FileAccess access) => Open(envelopeFileName, access, FileShare.None);
+
+    /// <summary>Opens an existing envelope with the specified file access and sharing.</summary>
+    /// <param name="envelopeFileName">The path to the envelope.</param>
+    /// <param name="access">The requested file access.</param>
+    /// <param name="sharing">The requested file sharing.</param>
+    /// <returns>The opened envelope.</returns>
+    public static EncryptedPackageEnvelope Open(string envelopeFileName, FileAccess access, FileShare sharing)
     {
+        ArgumentNullException.ThrowIfNull(envelopeFileName);
+        if (envelopeFileName.Length == 0)
+        {
+            throw new ArgumentException(SR.StringEmpty, nameof(Path));
+        }
+
+        var readOnly = CompoundFileContainerFactory.ResolveReadOnly(access);
+        CompoundFileContainerFactory.ValidateShare(sharing);
+        if (sharing != FileShare.None && (!readOnly || sharing != FileShare.Read))
+        {
+            throw new ArgumentException(CompoundFileMessages.StorageFlagsUnsupported, CreateStorageFailure(unchecked((int)0x800300FF)));
+        }
+
+        var path = Path.GetFullPath(envelopeFileName);
+        var file = OpenEnvelopeFile(path, readOnly ? FileAccess.Read : FileAccess.ReadWrite, sharing);
+        try
+        {
+            return OpenEnvelope(file, readOnly, path, sharing);
+        }
+        catch
+        {
+            file.Dispose();
+            throw;
+        }
+    }
+
+    /// <summary>Opens an envelope from a readable, seekable stream.</summary>
+    /// <param name="envelopeStream">The stream containing the envelope.</param>
+    /// <returns>The opened envelope.</returns>
+    /// <remarks>The caller retains ownership of the stream.</remarks>
+    public static EncryptedPackageEnvelope Open(Stream envelopeStream)
+    {
+        ArgumentNullException.ThrowIfNull(envelopeStream);
+        ValidateReadable(envelopeStream);
+        var readOnly = !envelopeStream.CanWrite;
+        ValidateSeekable(envelopeStream);
+        return OpenEnvelope(envelopeStream, readOnly, path: null, FileShare.None);
     }
 
     /// <summary>Determines whether a file contains the encrypted-package root stream.</summary>
@@ -44,17 +121,184 @@ public class EncryptedPackageEnvelope
     public static bool IsEncryptedPackageEnvelope(Stream stream)
     {
         ArgumentNullException.ThrowIfNull(stream);
-        if (!stream.CanRead)
-        {
-            throw new ArgumentException(CompoundFileMessages.CanNotCreateStorageRootOnNonReadableStream);
-        }
-
-        if (!stream.CanSeek)
-        {
-            throw new NotSupportedException("Streams for exposure as ILockBytes must be seekable.");
-        }
-
+        ValidateReadable(stream);
+        ValidateSeekable(stream);
         return Probe(stream, CompoundFileMessages.UnableToCreateOnStream);
+    }
+
+    /// <summary>Writes pending changes to the compound storage.</summary>
+    public void Flush() => GetContainer().Flush();
+
+    /// <summary>Closes the envelope and releases its storage.</summary>
+    public void Close() => Dispose();
+
+    /// <summary>Closes the envelope and releases its storage.</summary>
+    public void Dispose()
+    {
+        Dispose(disposing: true);
+        GC.SuppressFinalize(this);
+    }
+
+    /// <summary>Creates the inner exception exposed by native structured-storage failures.</summary>
+    /// <param name="errorCode">The structured-storage HRESULT.</param>
+    /// <returns>The native failure.</returns>
+    [SuppressMessage("Usage", "CA2201:Do not raise reserved exception types", Justification = "WPF exposes a COMException with the structured-storage HRESULT as the inner exception.")]
+    internal static COMException CreateStorageFailure(int errorCode) => new("Compound File API failure.", errorCode);
+
+    /// <summary>Releases the envelope's storage when disposing managed resources.</summary>
+    /// <param name="disposing">Whether managed resources should be released.</param>
+    protected virtual void Dispose(bool disposing)
+    {
+        try
+        {
+            if (disposing)
+            {
+                _container.Close();
+            }
+        }
+        finally
+        {
+            _disposed = true;
+        }
+    }
+
+    /// <summary>Validates that structured storage can read the input.</summary>
+    /// <param name="stream">The caller-owned stream.</param>
+    private static void ValidateReadable(Stream stream)
+    {
+        if (stream.CanRead)
+        {
+            return;
+        }
+
+        throw new ArgumentException(CompoundFileMessages.CanNotCreateStorageRootOnNonReadableStream);
+    }
+
+    /// <summary>Validates that structured storage can seek in the input.</summary>
+    /// <param name="stream">The caller-owned stream.</param>
+    private static void ValidateSeekable(Stream stream)
+    {
+        if (stream.CanSeek)
+        {
+            return;
+        }
+
+        throw new NotSupportedException("Streams for exposure as ILockBytes must be seekable.");
+    }
+
+    /// <summary>Opens the file handle and translates file-system errors to structured-storage errors.</summary>
+    /// <param name="path">The full path to the file.</param>
+    /// <param name="access">The requested file access.</param>
+    /// <param name="sharing">The requested file sharing.</param>
+    /// <returns>The file handle.</returns>
+    private static FileStream OpenEnvelopeFile(string path, FileAccess access, FileShare sharing)
+    {
+        try
+        {
+            return new(path, FileMode.Open, access, sharing);
+        }
+        catch (FileNotFoundException)
+        {
+            throw new FileNotFoundException(CompoundFileMessages.ContainerNotFound);
+        }
+        catch (DirectoryNotFoundException)
+        {
+            throw CreateStorageException(CompoundFileMessages.ContainerCanNotOpen, unchecked((int)0x80030003));
+        }
+        catch (UnauthorizedAccessException)
+        {
+            throw CreateStorageException(CompoundFileMessages.ContainerCanNotOpen, unchecked((int)0x80030005));
+        }
+        catch (IOException exception)
+        {
+            var code = exception.HResult is LinuxLockWouldBlock or MacOSLockWouldBlock or unchecked((int)0x80070020)
+                ? unchecked((int)0x80030020)
+                : exception.HResult;
+            throw CreateStorageException(CompoundFileMessages.ContainerCanNotOpen, code);
+        }
+    }
+
+    /// <summary>Validates the envelope's mapped transform stack and opens its compound storage.</summary>
+    /// <param name="stream">The backing stream.</param>
+    /// <param name="readOnly">Whether the compound storage is read-only.</param>
+    /// <param name="path">The full path of an owned file, or null for a caller's stream.</param>
+    /// <param name="sharing">The sharing mode of an owned file.</param>
+    /// <returns>The opened envelope.</returns>
+    private static EncryptedPackageEnvelope OpenEnvelope(Stream stream, bool readOnly, string? path, FileShare sharing)
+    {
+        var errorMessage = path is null ? CompoundFileMessages.UnableToCreateOnStream : CompoundFileMessages.ContainerCanNotOpen;
+        using var input = new CallbackStream(stream);
+        try
+        {
+            using var probe = ReadProbe(input, errorMessage) ?? throw CreateStorageException(errorMessage, NotCompoundFile);
+            ValidateDataSpaces(input, probe);
+            if (!probe.HasRootStream(EncryptedPackageName))
+            {
+                throw new FileFormatException(SR.PackageNotFound);
+            }
+
+            var compression = ValidateTransformStack(probe.GetTransforms(EncryptedPackageName));
+            var root = LoadStorageTree(stream, probe, errorMessage, out var tables);
+            var container = new CompoundFileContainer(tables, ownsStream: path is not null, readOnly, root, path, sharing)
+            {
+                EnvelopeCompression = compression,
+            };
+            return new(container);
+        }
+        catch (Exception exception) when (ReferenceEquals(exception, input.CallbackFailure))
+        {
+            throw CreateStorageException(errorMessage, exception.HResult);
+        }
+    }
+
+    /// <summary>Requires exactly one rights-management transform in the resolved stack.</summary>
+    /// <param name="transforms">The resolved transform classes in stack order.</param>
+    /// <returns>The compression option of the encrypted stream.</returns>
+    private static CompressionOption ValidateTransformStack(EncryptedPackageDataSpaceReader.TransformDefinition?[] transforms)
+    {
+        var foundRightsManagement = false;
+        var compression = CompressionOption.NotCompressed;
+        foreach (var transform in transforms)
+        {
+            // WPF inspects each resolved transform even when an undefined label resolved to null.
+            if (!string.Equals(transform!.Identifier, CompoundFileDataSpaces.RightsManagementTransformIdentifier, StringComparison.OrdinalIgnoreCase))
+            {
+                compression = CompressionOption.Maximum;
+                continue;
+            }
+
+            if (foundRightsManagement)
+            {
+                throw new FileFormatException(SR.MultipleRightsManagementEncryptionTransformFound);
+            }
+
+            foundRightsManagement = true;
+        }
+
+        if (foundRightsManagement)
+        {
+            return compression;
+        }
+
+        throw new FileFormatException(SR.RightsManagementEncryptionTransformNotFound);
+    }
+
+    /// <summary>Builds the storage tree using the compound file directory read during validation.</summary>
+    /// <param name="stream">The backing stream.</param>
+    /// <param name="probe">The validated compound file probe.</param>
+    /// <param name="errorMessage">The WPF file or stream failure message.</param>
+    /// <param name="tables">The allocation tables bound to the stream.</param>
+    /// <returns>The root node.</returns>
+    private static CompoundFileNode LoadStorageTree(Stream stream, EncryptedPackageProbeReader.ProbeSession probe, string errorMessage, out CompoundFileTables tables)
+    {
+        try
+        {
+            return probe.LoadTree(stream, out tables);
+        }
+        catch (IOException)
+        {
+            throw CreateStorageException(errorMessage, CompoundFileFailure);
+        }
     }
 
     /// <summary>Reads the storage header and, when present, inspects its root directory.</summary>
@@ -66,26 +310,12 @@ public class EncryptedPackageEnvelope
         using var input = new CallbackStream(stream);
         try
         {
-            var length = ReadLength(input);
-            _ = input.Seek(0, SeekOrigin.Begin);
-            Span<byte> header = stackalloc byte[CompoundFileConstants.HeaderSize];
-            var count = input.Read(header);
-            if (count != header.Length || BinaryPrimitives.ReadUInt64LittleEndian(header) != CompoundFileConstants.Signature)
+            using var probe = ReadProbe(input, errorMessage);
+            if (probe is null)
             {
                 return false;
             }
 
-            ValidateInitialSectors(input, header, length, errorMessage);
-            _ = input.Length;
-            var storageLength = input.Length;
-            _ = input.Seek(0, SeekOrigin.Begin);
-            count = input.Read(header);
-            if (count != header.Length || BinaryPrimitives.ReadUInt64LittleEndian(header) != CompoundFileConstants.Signature)
-            {
-                return false;
-            }
-
-            using var probe = OpenProbe(input, header, storageLength, errorMessage);
             ValidateDataSpaces(input, probe);
             return probe.HasRootStream(EncryptedPackageName);
         }
@@ -93,6 +323,29 @@ public class EncryptedPackageEnvelope
         {
             throw CreateStorageException(errorMessage, exception.HResult);
         }
+    }
+
+    /// <summary>Reads and validates the storage header before opening the compound file probe.</summary>
+    /// <param name="input">The nonowning caller stream adapter.</param>
+    /// <param name="errorMessage">The WPF file or stream failure message.</param>
+    /// <returns>The compound file probe, or null when the stream is not a compound file.</returns>
+    private static EncryptedPackageProbeReader.ProbeSession? ReadProbe(CallbackStream input, string errorMessage)
+    {
+        var length = ReadLength(input);
+        _ = input.Seek(0, SeekOrigin.Begin);
+        Span<byte> header = stackalloc byte[CompoundFileConstants.HeaderSize];
+        if (input.Read(header) != header.Length || BinaryPrimitives.ReadUInt64LittleEndian(header) != CompoundFileConstants.Signature)
+        {
+            return null;
+        }
+
+        ValidateInitialSectors(input, header, length, errorMessage);
+        _ = input.Length;
+        var storageLength = input.Length;
+        _ = input.Seek(0, SeekOrigin.Begin);
+        return input.Read(header) != header.Length || BinaryPrimitives.ReadUInt64LittleEndian(header) != CompoundFileConstants.Signature
+            ? null
+            : OpenProbe(input, header, storageLength, errorMessage);
     }
 
     /// <summary>Reads a metadata-phase length callback with WPF's direct HRESULT translation.</summary>
@@ -269,15 +522,26 @@ public class EncryptedPackageEnvelope
     /// <param name="message">The outer failure message.</param>
     /// <param name="errorCode">The structured-storage or callback HRESULT.</param>
     /// <returns>The translated I/O exception.</returns>
-    [SuppressMessage("Usage", "CA2201:Do not raise reserved exception types", Justification = "WPF exposes a COMException with the structured-storage HRESULT as the inner exception.")]
     private static IOException CreateStorageException(string message, int errorCode) =>
-        new(message, new COMException("Compound File API failure.", errorCode));
+        new(message, CreateStorageFailure(errorCode));
 
     /// <summary>Creates the WPF error for a failed data-space storage lookup.</summary>
     /// <returns>The translated I/O exception.</returns>
     [SuppressMessage("Usage", "CA2201:Do not raise reserved exception types", Justification = "WPF exposes the native IStorage COMException as the inner exception.")]
     private static IOException CreateDataSpaceException() =>
         new("Cannot open data storage.", new COMException("Failed call to IStorage::OpenStorage.", CompoundFileFailure));
+
+    /// <summary>Gets the backing compound file while the envelope is open.</summary>
+    /// <returns>The backing compound file.</returns>
+    private CompoundFileContainer GetContainer()
+    {
+        if (_disposed)
+        {
+            throw new ObjectDisposedException(null, SR.EncryptedPackageEnvelopeDisposed);
+        }
+
+        return _container;
+    }
 
     /// <summary>Translates caller stream callbacks without taking ownership of their stream.</summary>
     /// <param name="inner">The caller-owned stream.</param>

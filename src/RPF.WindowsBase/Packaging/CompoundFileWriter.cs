@@ -148,14 +148,21 @@ internal static class CompoundFileWriter
     private static List<WriterEntry> BuildDirectory(CompoundFileNode root)
     {
         var entries = new List<WriterEntry> { new(root, CompoundFileConstants.TypeRoot) };
-        AssignChildren(entries, 0);
+        var pending = new Stack<int>();
+        pending.Push(0);
+        while (pending.TryPop(out var parentIndex))
+        {
+            AssignChildren(entries, parentIndex, pending);
+        }
+
         return entries;
     }
 
     /// <summary>Adds the children of one storage to the directory and links them into a sibling tree.</summary>
     /// <param name="entries">The directory entries.</param>
     /// <param name="parentIndex">The index of the storage entry.</param>
-    private static void AssignChildren(List<WriterEntry> entries, int parentIndex)
+    /// <param name="pending">The remaining storage entries to visit.</param>
+    private static void AssignChildren(List<WriterEntry> entries, int parentIndex, Stack<int> pending)
     {
         var children = entries[parentIndex].Node.Children!;
         if (children.Count == 0)
@@ -173,14 +180,13 @@ internal static class CompoundFileWriter
 
         var maxDepth = BitOperations.Log2((uint)indices.Count);
         entries[parentIndex].Child = LinkSiblings(entries, indices, 0, indices.Count - 1, 0, maxDepth);
-        foreach (var index in indices)
+        for (var i = indices.Count - 1; i >= 0; i--)
         {
-            if (!entries[index].Node.IsStorage)
+            var index = indices[i];
+            if (entries[index].Node.IsStorage)
             {
-                continue;
+                pending.Push(index);
             }
-
-            AssignChildren(entries, index);
         }
     }
 

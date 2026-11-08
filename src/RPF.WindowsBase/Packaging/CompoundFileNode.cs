@@ -11,16 +11,24 @@ namespace System.IO.Packaging;
 /// </summary>
 internal sealed class CompoundFileNode
 {
+    /// <summary>The immediate children of an already materialized storage.</summary>
+    private readonly SortedDictionary<string, CompoundFileNode>? _children;
+
+    /// <summary>The immediate children of a storage loaded on its first use.</summary>
+    private readonly Lazy<SortedDictionary<string, CompoundFileNode>>? _deferredChildren;
+
     /// <summary>Initializes a new instance of the <see cref="CompoundFileNode"/> class.</summary>
     /// <param name="name">The element name.</param>
     /// <param name="isStorage">Whether the element is a storage.</param>
     /// <param name="content">The stream content, or <see langword="null"/> for a storage.</param>
-    private CompoundFileNode(string name, bool isStorage, CompoundFileStreamContent? content)
+    /// <param name="loadChildren">The optional loader for an existing storage's children.</param>
+    private CompoundFileNode(string name, bool isStorage, CompoundFileStreamContent? content, Func<SortedDictionary<string, CompoundFileNode>>? loadChildren = null)
     {
         Name = name;
         IsStorage = isStorage;
         Content = content;
-        Children = isStorage ? new(CompoundFileNameComparer.Instance) : null;
+        _children = isStorage && loadChildren is null ? new(CompoundFileNameComparer.Instance) : null;
+        _deferredChildren = loadChildren is null ? null : new(loadChildren);
     }
 
     /// <summary>Gets the element name, which keeps its casing.</summary>
@@ -30,7 +38,7 @@ internal sealed class CompoundFileNode
     internal bool IsStorage { get; }
 
     /// <summary>Gets the children of a storage, ordered by the directory name rule, or <see langword="null"/> for a stream.</summary>
-    internal SortedDictionary<string, CompoundFileNode>? Children { get; }
+    internal SortedDictionary<string, CompoundFileNode>? Children => _deferredChildren?.Value ?? _children;
 
     /// <summary>Gets the content of a stream, or <see langword="null"/> for a storage.</summary>
     internal CompoundFileStreamContent? Content { get; }
@@ -52,8 +60,10 @@ internal sealed class CompoundFileNode
 
     /// <summary>Creates a storage node with no children.</summary>
     /// <param name="name">The element name.</param>
+    /// <param name="loadChildren">The optional loader for an existing storage's children.</param>
     /// <returns>The node.</returns>
-    internal static CompoundFileNode CreateStorage(string name) => new(name, isStorage: true, content: null);
+    internal static CompoundFileNode CreateStorage(string name, Func<SortedDictionary<string, CompoundFileNode>>? loadChildren = null)
+        => new(name, isStorage: true, content: null, loadChildren);
 
     /// <summary>Creates a stream node.</summary>
     /// <param name="name">The element name.</param>
@@ -65,19 +75,9 @@ internal sealed class CompoundFileNode
     /// <returns><see langword="true"/> when a modified stream is found.</returns>
     internal bool HasModifiedContent()
     {
-        if (Content is { IsModified: true })
+        foreach (var node in EnumerateLoadedNodes())
         {
-            return true;
-        }
-
-        if (Children is null)
-        {
-            return false;
-        }
-
-        foreach (var child in Children.Values)
-        {
-            if (child.HasModifiedContent())
+            if (node.Content is { IsModified: true })
             {
                 return true;
             }
@@ -89,14 +89,31 @@ internal sealed class CompoundFileNode
     /// <summary>Releases the content of this node and of every stream below it.</summary>
     internal void ReleaseContents()
     {
-        if (Children is { } children)
+        foreach (var node in EnumerateLoadedNodes())
         {
+            node.Content?.Dispose();
+        }
+    }
+
+    /// <summary>Visits loaded nodes without opening deferred subtrees or recursing through their hierarchy.</summary>
+    /// <returns>The materialized storage nodes and streams.</returns>
+    private IEnumerable<CompoundFileNode> EnumerateLoadedNodes()
+    {
+        var pending = new Stack<CompoundFileNode>();
+        pending.Push(this);
+        while (pending.TryPop(out var node))
+        {
+            yield return node;
+            var children = node._deferredChildren is { IsValueCreated: true } loaded ? loaded.Value : node._children;
+            if (children is null)
+            {
+                continue;
+            }
+
             foreach (var child in children.Values)
             {
-                child.ReleaseContents();
+                pending.Push(child);
             }
         }
-
-        Content?.Dispose();
     }
 }

@@ -11,7 +11,7 @@ using System.Text;
 namespace EncryptedPackageEnvelopeOracle;
 
 /// <summary>Observes native compound storage detection.</summary>
-public sealed class EnvelopeOracleTests
+public sealed partial class EnvelopeOracleTests
 {
     /// <summary>Empty native DataSpaces storage shape.</summary>
     private const string EmptyDataSpaces = "empty-storage";

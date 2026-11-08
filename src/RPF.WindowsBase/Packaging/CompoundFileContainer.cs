@@ -65,6 +65,9 @@ internal sealed class CompoundFileContainer
     /// <summary>Gets the root node of the element tree.</summary>
     internal CompoundFileNode RootNode => _rootNode;
 
+    /// <summary>Gets the compression of the rights-managed package stream, or null for other containers.</summary>
+    internal CompressionOption? EnvelopeCompression { get; init; }
+
     /// <summary>Gets a value indicating whether the container has been closed.</summary>
     internal bool RootDisposed => _closed;
 
