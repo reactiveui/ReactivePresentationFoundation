@@ -53,6 +53,8 @@
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFolderCustomPlacesProbe.cs" Link="Production/GtkFolderCustomPlacesProbe.cs" />
     <Compile Include="../../tests/RPF.Presentation.Tests/GtkFileCustomPlacesProbeTests.cs" Link="GtkFileCustomPlacesProbeTests.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/DialogClientStateStore.cs" Link="Production/DialogClientStateStore.cs" />
+    <Compile Include="../../tests/RPF.Platform.Tests/DialogClientStateStoreReadCancellationTests.cs" Link="DialogClientStateStoreReadCancellationTests.cs" />
+    <Compile Include="../../tests/RPF.Platform.Tests/DialogClientStateStoreFifoTests.cs" Link="DialogClientStateStoreFifoTests.cs" />
     <Compile Include="../../src/RPF.Platform/FolderDialogHistory.cs" Link="Production/FolderDialogHistory.cs" />
     <Compile Include="../../src/RPF.Platform/FolderDialogCloseGuard.cs" Link="Production/FolderDialogCloseGuard.cs" />
     <Compile Include="../../src/RPF.Platform/FolderDialogModalPump.cs" Link="Production/FolderDialogModalPump.cs" />

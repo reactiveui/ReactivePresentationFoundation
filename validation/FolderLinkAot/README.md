@@ -8,6 +8,16 @@ and both completion orders for overlapping reads and local writes. Overlapping r
 unchanged because their storage sample order is unknown. A read crossing an accepted local write returns the local
 directory; an uncontended later read can observe an external update. Native macOS dialog persistence remains unverified.
 
+The linked history-stream tests also check that cancellation during a partial read prevents another read, and that
+uncancelled short reads retain a complete UTF-8 path. Both passed in a strict Linux x64 Native AOT publish; the focused
+history-store suite passed on Windows and Linux managed runtimes. An operating-system read or open already in progress
+cannot be interrupted. Native macOS execution was not verified.
+
+Linux FIFO tests cover a state FIFO both without a writer and with an idle writer. An additional descriptor-zero test
+must run alone in a fresh Linux process with `RPF_HISTORY_CLOSED_STDIN_TESTS=1`; it temporarily closes and restores
+standard input. It verifies that opening a normal state file when descriptor zero is available still reads and closes it.
+These cases passed in the Linux x64 Native AOT fixture. The native macOS open flags have not been exercised on a Mac.
+
 This focused TUnit fixture links the production Unix path, folder-selection, GTK acceptance worker, GTK hidden-file reader, Finder metadata parser and consistency checks, root-probe, initial-directory resolution, custom-place preparation, Cocoa startup preflight, watcher-monitor, watch-preparation and bounded cleanup-worker code. It checks symbolic-link resolution and typed parent traversal, acceptance validation and cancellation, literal GTK hidden-file policy and metadata fallbacks, Finder metadata parsing and simulated read races, discovers an existing folder root and resolves a relative root against its captured startup directory, resolves an initial-directory fallback, prepares GTK custom places in order through a symbolic-link parent while skipping a missing intermediate, and resolves relative places against the earlier captured startup directory, and stops GTK collection callbacks when the owner closes, resolves a remembered folder and a matching custom place through the Cocoa preflight, and checks staged hint, root, name and place ordering, owner-thread per-place iteration, abandonment of blocked shortcut resolution and cooperative root cancellation, verifies that watcher cleanup can run on a worker, and prepares a filesystem watch with identity samples while dynamic code is unavailable.
 
 The file-dialog hint worker and its 28 focused cases also run in this fixture. Windows and Linux managed runs and a strict Linux Native AOT run passed. These tests cover the worker rather than the complete native dialog; macOS execution remains unverified.
