@@ -80,6 +80,9 @@ internal sealed partial class GtkFileDialog : IDisposable
     /// <summary>Keeps the hidden-visibility observer alive until the chooser is destroyed.</summary>
     private readonly HiddenVisibilityHandler _hiddenVisibilityHandler;
 
+    /// <summary>Keeps the shared-preference notification handler alive until it is disconnected.</summary>
+    private readonly HiddenPreferenceHandler _hiddenPreferenceHandler;
+
     /// <summary>The optional managed filesystem operation used to discover a folder root.</summary>
     private readonly Func<string, bool>? _rootExists;
 
@@ -112,6 +115,25 @@ internal sealed partial class GtkFileDialog : IDisposable
 
     /// <summary>The shared preference observed when the chooser last changed visibility.</summary>
     private bool? _hiddenPreferenceAtChange;
+
+    /// <summary>The count of shared-preference notifications observed on the GTK thread.</summary>
+    private ulong _hiddenPreferenceVersion;
+
+    /// <summary>The notification count when chooser visibility last changed.</summary>
+    private ulong _hiddenPreferenceVersionAtChange;
+
+    /// <summary>The most recent preference value observed by the settings subscription.</summary>
+    private bool _hiddenObservedPreference;
+
+    /// <summary>Whether RPF is restoring visibility before native unmapping.</summary>
+    private bool _restoringHiddenVisibility;
+
+    /// <summary>The owned settings object used for preference notifications.</summary>
+    [SuppressMessage("Reliability", "SST2317", Justification = "The settings observer is disconnected and released on the GTK owner thread; finalizer-thread cleanup is unsafe.")]
+    private nint _hiddenPreferenceSettings;
+
+    /// <summary>The settings notification signal connection, or zero when unavailable.</summary>
+    private nuint _hiddenPreferenceSignal;
 
     /// <summary>The last observed chooser visibility.</summary>
     private bool _observedHiddenVisibility;
@@ -247,6 +269,7 @@ internal sealed partial class GtkFileDialog : IDisposable
         _dereferenceLinks = model.DereferenceLinks;
         _forceHiddenItems = model.ShowHiddenItems;
         _hiddenVisibilityHandler = OnHiddenVisibilityChanged;
+        _hiddenPreferenceHandler = OnHiddenPreferenceChanged;
         _rootExists = rootExists;
         _deleteHandler = OnDelete;
         _ownerLifetime = new(model.DialogOwner);
@@ -307,6 +330,13 @@ internal sealed partial class GtkFileDialog : IDisposable
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
     private delegate void HiddenVisibilityHandler(nint dialog, nint property, nint data);
 
+    /// <summary>The shared settings change notification signature.</summary>
+    /// <param name="settings">The emitting settings object.</param>
+    /// <param name="key">The changed key.</param>
+    /// <param name="data">The callback data.</param>
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+    private delegate void HiddenPreferenceHandler(nint settings, nint key, nint data);
+
     /// <summary>Gets whether the owner or the chooser has requested closure.</summary>
     internal bool IsCancelled => _ownerLifetime.IsCancelled;
 
@@ -341,6 +371,7 @@ internal sealed partial class GtkFileDialog : IDisposable
         _folderRootProbe = null;
         if (_dialog == 0)
         {
+            DisconnectHiddenPreferenceObserver();
             _ownerLifetime.Dispose();
             return;
         }
@@ -360,11 +391,18 @@ internal sealed partial class GtkFileDialog : IDisposable
         {
             try
             {
-                _parent?.Dispose();
+                DisconnectHiddenPreferenceObserver();
             }
             finally
             {
-                _ownerLifetime.Dispose();
+                try
+                {
+                    _parent?.Dispose();
+                }
+                finally
+                {
+                    _ownerLifetime.Dispose();
+                }
             }
         }
     }
@@ -535,12 +573,24 @@ internal sealed partial class GtkFileDialog : IDisposable
     private void RestoreHiddenPreference()
     {
         if (!_forceHiddenItems || NativeMethods.IsMapped(_dialog) == 0 || !GtkHiddenPreference.TryRead(out var showHidden) ||
-            !GtkHiddenPreference.ShouldRestore(_hiddenVisibilityChanged, _hiddenPreferenceAtChange, showHidden))
+            !GtkHiddenPreference.ShouldRestore(
+                _hiddenVisibilityChanged,
+                _hiddenPreferenceAtChange,
+                showHidden,
+                _hiddenPreferenceSettings != 0 && _hiddenPreferenceVersion != _hiddenPreferenceVersionAtChange))
         {
             return;
         }
 
-        NativeMethods.ShowHidden(_dialog, showHidden ? 1 : 0);
+        _restoringHiddenVisibility = true;
+        try
+        {
+            NativeMethods.ShowHidden(_dialog, showHidden ? 1 : 0);
+        }
+        finally
+        {
+            _restoringHiddenVisibility = false;
+        }
     }
 
     /// <summary>Tracks chooser visibility changes after it becomes interactive.</summary>
@@ -550,13 +600,70 @@ internal sealed partial class GtkFileDialog : IDisposable
     private void OnHiddenVisibilityChanged(nint dialog, nint property, nint data)
     {
         var visible = NativeMethods.GetShowHidden(dialog) != 0;
-        if (NativeMethods.IsMapped(dialog) != 0 && visible != _observedHiddenVisibility)
+        if (!_restoringHiddenVisibility && NativeMethods.IsMapped(dialog) != 0 && visible != _observedHiddenVisibility)
         {
             _hiddenVisibilityChanged = true;
-            _hiddenPreferenceAtChange = GtkHiddenPreference.TryRead(out var preference) ? preference : null;
+            if (_hiddenPreferenceSettings != 0)
+            {
+                _hiddenObservedPreference = GtkHiddenPreference.ReadObservedPreference(_hiddenPreferenceSettings);
+                _hiddenPreferenceAtChange = _hiddenObservedPreference;
+            }
+            else
+            {
+                _hiddenPreferenceAtChange = GtkHiddenPreference.TryRead(out var preference) ? preference : null;
+            }
+
+            _hiddenPreferenceVersionAtChange = _hiddenPreferenceVersion;
         }
 
         _observedHiddenVisibility = visible;
+    }
+
+    /// <summary>Records a shared preference change observed after connection.</summary>
+    /// <param name="settings">The emitting settings object.</param>
+    /// <param name="key">The changed key.</param>
+    /// <param name="data">The callback data.</param>
+    private void OnHiddenPreferenceChanged(nint settings, nint key, nint data)
+    {
+        if (settings != _hiddenPreferenceSettings)
+        {
+            return;
+        }
+
+        var current = GtkHiddenPreference.ReadObservedPreference(settings);
+        if (current == _hiddenObservedPreference)
+        {
+            return;
+        }
+
+        _hiddenObservedPreference = current;
+        _hiddenPreferenceVersion = unchecked(_hiddenPreferenceVersion + 1);
+    }
+
+    /// <summary>Disconnects the shared preference observer on the GTK thread.</summary>
+    private void DisconnectHiddenPreferenceObserver()
+    {
+        var settings = _hiddenPreferenceSettings;
+        var signal = _hiddenPreferenceSignal;
+        _hiddenPreferenceSettings = 0;
+        _hiddenPreferenceSignal = 0;
+        if (settings == 0)
+        {
+            return;
+        }
+
+        try
+        {
+            if (signal != 0)
+            {
+                NativeMethods.Disconnect(settings, signal);
+            }
+        }
+        finally
+        {
+            GtkHiddenPreference.ReleaseSettings(settings);
+            GC.KeepAlive(_hiddenPreferenceHandler);
+        }
     }
 
     /// <summary>Observes visibility changes until the chooser destroys its own signal handlers.</summary>
@@ -569,6 +676,26 @@ internal sealed partial class GtkFileDialog : IDisposable
 
         _observedHiddenVisibility = NativeMethods.GetShowHidden(_dialog) != 0;
         _ = NativeMethods.Connect(_dialog, "notify::show-hidden", Marshal.GetFunctionPointerForDelegate(_hiddenVisibilityHandler), 0, 0, 0);
+        ConnectHiddenPreferenceObserver();
+    }
+
+    /// <summary>Subscribes to observable preference transitions on GTK's event context.</summary>
+    private void ConnectHiddenPreferenceObserver()
+    {
+        _hiddenPreferenceSettings = GtkHiddenPreference.CreateObservableSettings();
+        if (_hiddenPreferenceSettings == 0)
+        {
+            return;
+        }
+
+        _hiddenPreferenceSignal = NativeMethods.Connect(_hiddenPreferenceSettings, "changed::show-hidden", Marshal.GetFunctionPointerForDelegate(_hiddenPreferenceHandler), 0, 0, 0);
+        if (_hiddenPreferenceSignal == 0)
+        {
+            DisconnectHiddenPreferenceObserver();
+            return;
+        }
+
+        _hiddenObservedPreference = GtkHiddenPreference.ReadObservedPreference(_hiddenPreferenceSettings);
     }
 
     /// <summary>Applies the prepared initial folder before the chooser is presented.</summary>
