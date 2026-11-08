@@ -262,10 +262,9 @@ public static class VisualTreeHelper
         {
             HitTestFilterBehavior.Stop => false,
             HitTestFilterBehavior.ContinueSkipSelfAndChildren => true,
-            HitTestFilterBehavior.Continue => HitTestChildren(visual, point, filter, callback) && HitTestSelf(visual, point, filter, callback),
             HitTestFilterBehavior.ContinueSkipSelf => HitTestChildren(visual, point, filter, callback),
             HitTestFilterBehavior.ContinueSkipChildren => HitTestSelf(visual, point, filter, callback),
-            _ => throw new ArgumentOutOfRangeException(nameof(filter)),
+            _ => HitTestChildren(visual, point, filter, callback) && HitTestSelf(visual, point, filter, callback),
         };
     }
 
@@ -314,10 +313,9 @@ public static class VisualTreeHelper
         {
             HitTestFilterBehavior.Stop => false,
             HitTestFilterBehavior.ContinueSkipSelfAndChildren => true,
-            HitTestFilterBehavior.Continue => HitTestGeometryChildren(visual, geometry, filter, callback) && HitTestGeometrySelf(visual, geometry, callback),
             HitTestFilterBehavior.ContinueSkipSelf => HitTestGeometryChildren(visual, geometry, filter, callback),
             HitTestFilterBehavior.ContinueSkipChildren => HitTestGeometrySelf(visual, geometry, callback),
-            _ => throw new ArgumentOutOfRangeException(nameof(filter)),
+            _ => HitTestGeometryChildren(visual, geometry, filter, callback) && HitTestGeometrySelf(visual, geometry, callback),
         };
     }
 
