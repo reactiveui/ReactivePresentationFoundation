@@ -7,6 +7,8 @@
   <ItemGroup>
     <RuntimeHostConfigurationOption Include="RPF.XamlSchemaMemberReflectionFallbackEnabled" Value="false" Trim="true" />
     <Compile Include="../../src/RPF.System.Xaml/XamlSchemaMemberRegistry.cs" Link="XamlSchemaMemberRegistry.cs" />
+    <Compile Include="../../src/RPF.System.Xaml/Markup/XamlSetMarkupExtensionAttribute.cs" Link="XamlSetMarkupExtensionAttribute.cs" />
+    <Compile Include="../../src/RPF.System.Xaml/Markup/XamlSetTypeConverterAttribute.cs" Link="XamlSetTypeConverterAttribute.cs" />
     <PackageReference Include="TUnit" /><Using Include="TUnit.Core" /><Using Include="TUnit.Assertions" /><Using Include="TUnit.Assertions.Extensions" />
   </ItemGroup>
 </Project>

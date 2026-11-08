@@ -29,9 +29,106 @@ public sealed partial class RuntimeRegistrationGeneratorTests
             {
                 public static bool ReflectionFallbackEnabled => false;
                 public static void Register(System.Type type) { }
+                public static void RegisterHandlerType(System.Type type) { }
+            }
+        }
+        namespace System.Windows.Markup
+        {
+            [System.AttributeUsage(System.AttributeTargets.Class, Inherited = true)]
+            public sealed class XamlSetMarkupExtensionAttribute : System.Attribute
+            {
+                public XamlSetMarkupExtensionAttribute(string handler) { }
+            }
+            [System.AttributeUsage(System.AttributeTargets.Class, Inherited = true)]
+            public sealed class XamlSetTypeConverterAttribute : System.Attribute
+            {
+                public XamlSetTypeConverterAttribute(string handler) { }
             }
         }
         """;
+
+    /// <summary>Registers only discovered exact owners with declared or inherited XAML handler attributes.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task SchemaHandlerTypesRegisterAttributedKnownTypes()
+    {
+        var result = Generate(
+            """
+            using System.Windows.Markup;
+            using System.Xaml;
+            [XamlSetMarkupExtension("BaseHandler")]
+            public class BaseOwner { }
+            public class InheritedOwner : BaseOwner { }
+            [XamlSetMarkupExtension("OverrideHandler")]
+            [XamlSetTypeConverter("ConverterHandler")]
+            public class OverrideOwner : BaseOwner { }
+            [XamlSetTypeConverter("ConverterHandler")]
+            public class WriterOwner { }
+            [XamlSetTypeConverter("NestedHandler")]
+            public class NestedOwner { }
+            public class ReaderRoot { public NestedOwner Value { get; set; } }
+            [XamlSetMarkupExtension("UnusedHandler")]
+            public class UnusedOwner { }
+            public class PlainOwner { }
+            namespace Other
+            {
+                public sealed class XamlSetMarkupExtensionAttribute : System.Attribute { }
+                [XamlSetMarkupExtension] public class ImpostorOwner { }
+            }
+            public class Consumer
+            {
+                public void Build(XamlSchemaContext schema)
+                {
+                    _ = new XamlObjectReader(new InheritedOwner());
+                    _ = new XamlObjectReader(new InheritedOwner());
+                    _ = new XamlObjectReader(new ReaderRoot { Value = new NestedOwner() });
+                    _ = schema.GetXamlType(typeof(OverrideOwner));
+                    _ = schema.GetXamlType(typeof(OverrideOwner));
+                    _ = new XamlObjectWriterSettings { RootObjectInstance = new WriterOwner() };
+                    _ = schema.GetXamlType(typeof(PlainOwner));
+                    _ = schema.GetXamlType(typeof(Other.ImpostorOwner));
+                }
+            }
+            """, contractSource: SchemaMemberContracts);
+        await Assert.That(result.Errors).IsEqualTo(string.Empty);
+        foreach (var name in new[] { "InheritedOwner", "OverrideOwner", "WriterOwner", "NestedOwner" })
+        {
+            var call = $"XamlSchemaMemberRegistry.RegisterHandlerType(typeof(global::{name}))";
+            var first = result.Source.IndexOf(call, StringComparison.Ordinal);
+            await Assert.That(first >= 0).IsTrue();
+            await Assert.That(result.Source.LastIndexOf(call, StringComparison.Ordinal)).IsEqualTo(first);
+        }
+
+        foreach (var name in new[] { "BaseOwner", "UnusedOwner", "PlainOwner", "ReaderRoot", "Other.ImpostorOwner" })
+        {
+            await Assert.That(result.Source.Contains($"XamlSchemaMemberRegistry.RegisterHandlerType(typeof(global::{name}))", StringComparison.Ordinal)).IsFalse();
+        }
+
+        var guard = result.Source.IndexOf("if (!global::RPF.XamlSchemaMemberRegistry.ReflectionFallbackEnabled)", StringComparison.Ordinal);
+        var handler = result.Source.IndexOf("XamlSchemaMemberRegistry.RegisterHandlerType", StringComparison.Ordinal);
+        await Assert.That(guard >= 0 && handler > guard).IsTrue();
+        await Assert.That(result.Source.IndexOf('}', guard) > handler).IsTrue();
+    }
+
+    /// <summary>Older runtime registries without handler registration still generate schema metadata.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task SchemaHandlerRegistrationRequiresRuntimeSupport()
+    {
+        var contract = SchemaMemberContracts.Replace("public static void RegisterHandlerType(System.Type type) { }", string.Empty, StringComparison.Ordinal);
+        var result = Generate(
+            """
+            [System.Windows.Markup.XamlSetMarkupExtension("Handle")]
+            public class Owner { }
+            public class Consumer
+            {
+                public object Build() => new System.Xaml.XamlSchemaContext().GetXamlType(typeof(Owner));
+            }
+            """, contractSource: contract);
+        await Assert.That(result.Errors).IsEqualTo(string.Empty);
+        await Assert.That(result.Source.Contains("XamlSchemaMemberRegistry.Register(typeof(global::Owner))", StringComparison.Ordinal)).IsTrue();
+        await Assert.That(result.Source.Contains("XamlSchemaMemberRegistry.RegisterHandlerType", StringComparison.Ordinal)).IsFalse();
+    }
 
     /// <summary>Discovers exact roots and nested owners across the supported entry points.</summary>
     /// <returns>The assertion task.</returns>

@@ -84,8 +84,86 @@ public sealed partial class RuntimeRegistrationGenerator
             _ = source.Append("            global::RPF.XamlSchemaMemberRegistry.Register(typeof(").Append(type).Append("));\n");
         }
 
+        AppendHandlerRegistrations(context, compilation, registry, candidates, source);
+
         _ = source.Append("        }\n    }\n}\n");
         context.AddSource("RpfSchemaMemberRegistrations.g.cs", SourceText.From(source.ToString(), Encoding.UTF8));
+    }
+
+    /// <summary>Emits handler metadata only for statically attributed schema owners.</summary>
+    /// <param name="context">The output sink.</param>
+    /// <param name="compilation">The consumer compilation.</param>
+    /// <param name="registry">The paired schema registry.</param>
+    /// <param name="candidates">The discovered exact types.</param>
+    /// <param name="source">The generated initializer.</param>
+    private static void AppendHandlerRegistrations(
+        in SourceProductionContext context,
+        Compilation compilation,
+        INamedTypeSymbol registry,
+        ImmutableArray<StaticMemberOwner?> candidates,
+        StringBuilder source)
+    {
+        if (!HasHandlerRegistration(compilation, registry))
+        {
+            return;
+        }
+
+        var handlerCandidates = ImmutableArray.CreateBuilder<StaticMemberOwner?>();
+        foreach (var candidate in candidates)
+        {
+            if (candidate is not null && HasDeclaredHandlerAttribute(compilation, candidate.Type))
+            {
+                handlerCandidates.Add(candidate);
+            }
+        }
+
+        foreach (var type in CollectStaticMemberRegistrations(context, compilation, handlerCandidates.ToImmutable(), "RPF.XamlSchemaMemberRegistry.RegisterHandlerType(typeof(T))"))
+        {
+            _ = source.Append("            global::RPF.XamlSchemaMemberRegistry.RegisterHandlerType(typeof(").Append(type).Append("));\n");
+        }
+    }
+
+    /// <summary>Checks that the paired runtime supports handler registration.</summary>
+    /// <param name="compilation">The consumer compilation.</param>
+    /// <param name="registry">The resolved runtime registry.</param>
+    /// <returns>Whether the public registration method is available.</returns>
+    private static bool HasHandlerRegistration(Compilation compilation, INamedTypeSymbol registry)
+    {
+        var systemType = compilation.GetTypeByMetadataName("System.Type");
+        foreach (var member in registry.GetMembers("RegisterHandlerType"))
+        {
+            if (member is IMethodSymbol { IsStatic: true, ReturnsVoid: true, Arity: 0, DeclaredAccessibility: Accessibility.Public, Parameters.Length: 1 } method &&
+                method.Parameters[0].RefKind == RefKind.None && SymbolEqualityComparer.Default.Equals(method.Parameters[0].Type, systemType))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>Finds inherited statically declared WPF assignment handler attributes.</summary>
+    /// <param name="compilation">The consumer compilation.</param>
+    /// <param name="type">The exact schema type.</param>
+    /// <returns>Whether a recognized attribute occurs on the type or a base class.</returns>
+    private static bool HasDeclaredHandlerAttribute(Compilation compilation, ITypeSymbol type)
+    {
+        var markup = compilation.GetTypeByMetadataName("System.Windows.Markup.XamlSetMarkupExtensionAttribute");
+        var converter = compilation.GetTypeByMetadataName("System.Windows.Markup.XamlSetTypeConverterAttribute");
+        for (var current = type as INamedTypeSymbol; current is not null; current = current.BaseType)
+        {
+            foreach (var attribute in current.GetAttributes())
+            {
+                if (attribute.AttributeClass is { } attributeType &&
+                    ((markup is not null && SymbolEqualityComparer.Default.Equals(attributeType, markup)) ||
+                     (converter is not null && SymbolEqualityComparer.Default.Equals(attributeType, converter))))
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     /// <summary>Reports an unsafe registry binding.</summary>

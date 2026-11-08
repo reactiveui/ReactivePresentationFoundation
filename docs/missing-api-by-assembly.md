@@ -40,7 +40,7 @@ after this change and produced no executable.
 
 XAML assignment-handler types can now be registered explicitly for a registered-only Native AOT path. The Linux
 source-linked Native AOT fixture passes, while real-schema tests pass on Windows and Linux. A default Fedora dialog
-publish still reports 414 analysis errors and produces no executable; automatic handler registration remains incomplete.
+publish still reports 414 analysis errors and produces no executable. Generated handler registration covers statically discovered schema owners with declared or inherited handler attributes; custom-provider and dynamically selected owners still require explicit registration.
 
 GTK open and save file-dialog directory and filename hints also use filesystem-aware parent traversal, retain hint precedence and allow a new save filename. Native X11 and headless Wayland tests cover initial and default directories and absolute and relative filenames; filesystem work remains synchronous and Windows Shell comparison is incomplete.
 
