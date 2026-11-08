@@ -30,6 +30,13 @@ public sealed class CachedBitmap : BitmapSource
     {
     }
 
+    /// <summary>Initializes a new instance of the <see cref="CachedBitmap"/> class without retaining a source bitmap.</summary>
+    /// <param name="snapshot">The pixel snapshot to copy.</param>
+    private CachedBitmap(BitmapSource snapshot)
+    {
+        InitializeFrom(snapshot);
+    }
+
     /// <summary>Copies the bitmap and its base values.</summary>
     /// <returns>The unfrozen copy.</returns>
     public new CachedBitmap Clone() => (CachedBitmap)base.Clone();
@@ -37,6 +44,11 @@ public sealed class CachedBitmap : BitmapSource
     /// <summary>Copies the bitmap and its current values.</summary>
     /// <returns>The unfrozen copy.</returns>
     public new CachedBitmap CloneCurrentValue() => (CachedBitmap)base.CloneCurrentValue();
+
+    /// <summary>Creates a cache whose pixels are not tied to a source bitmap.</summary>
+    /// <param name="snapshot">The raw snapshot.</param>
+    /// <returns>The independently owned cache.</returns>
+    internal static CachedBitmap FromRawSnapshot(BitmapSource snapshot) => new(snapshot);
 
     /// <inheritdoc/>
     protected override Freezable CreateInstanceCore() => new CachedBitmap();

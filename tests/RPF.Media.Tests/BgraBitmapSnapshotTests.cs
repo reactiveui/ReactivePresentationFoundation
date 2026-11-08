@@ -22,7 +22,7 @@ public sealed class BgraBitmapSnapshotTests
         byte[] original = [1, 2, 3, 4];
         var bitmap = BitmapSource.CreateBgra32(original, 1, 1, Dpi, Dpi);
         original[0] = 0;
-        var clone = (BitmapSource)bitmap.Clone();
+        var clone = bitmap.Clone();
         clone.Freeze();
         var raw = (IBgraBitmapPixels)clone;
         byte[] copied = new byte[4];

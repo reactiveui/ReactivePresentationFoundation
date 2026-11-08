@@ -29,7 +29,7 @@ public sealed class BgraBitmapRenderingTests
         byte[] pixels = [0, 0, Full, Full, Full, 0, 0, Full];
         var source = CreateSource(pixels, Width, 1, DpiX, DpiY);
         pixels[2] = 0;
-        var clone = (BitmapSource)source.Clone();
+        var clone = source.Clone();
         clone.Freeze();
         var image = new Controls.Image { Width = Width, Height = 1, Source = clone, Stretch = Stretch.Fill };
         image.Measure(new(Width, 1));
@@ -150,7 +150,7 @@ public sealed class BgraBitmapRenderingTests
         await Assert.That(result.SequenceEqual(pixels)).IsTrue();
     }
 
-    /// <summary>Calls the internal factory before the WPF raw-pixel factory is implemented.</summary>
+    /// <summary>Creates a raw bitmap through the WPF factory.</summary>
     /// <param name="pixels">The straight-alpha pixels.</param>
     /// <param name="width">The pixel width.</param>
     /// <param name="height">The pixel height.</param>
@@ -159,9 +159,8 @@ public sealed class BgraBitmapRenderingTests
     /// <returns>The test snapshot.</returns>
     private static BitmapSource CreateSource(byte[] pixels, int width, int height, double dpiX, double dpiY)
     {
-        var factory = typeof(BitmapSource).GetMethod("CreateBgra32", BindingFlags.Static | BindingFlags.NonPublic)
-            ?? throw new InvalidOperationException("The bitmap snapshot factory is unavailable.");
-        return (BitmapSource)factory.Invoke(null, [pixels, width, height, dpiX, dpiY])!;
+        const int BytesPerPixel = 4;
+        return BitmapSource.Create(width, height, dpiX, dpiY, PixelFormats.Bgra32, null, pixels, checked(width * BytesPerPixel));
     }
 
     /// <summary>Captures the clipboard data sent to an operating-system transport.</summary>

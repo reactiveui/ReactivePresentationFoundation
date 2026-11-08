@@ -4,7 +4,7 @@
 namespace System.Windows.Media.Imaging;
 
 /// <summary>Stores an immutable bitmap snapshot.</summary>
-public class BitmapSource : ImageSource, RPF.Presentation.IBgraBitmapPixels
+public partial class BitmapSource : ImageSource, RPF.Presentation.IBgraBitmapPixels
 {
     /// <summary>The device independent resolution.</summary>
     private const double DefaultDpi = 96;
@@ -73,7 +73,7 @@ public class BitmapSource : ImageSource, RPF.Presentation.IBgraBitmapPixels
         get
         {
             ReadPreamble();
-            return PixelsToDIPs(_dpiX, _pixelWidth);
+            return PixelsToDIPs(DpiX, PixelWidth);
         }
     }
 
@@ -83,7 +83,7 @@ public class BitmapSource : ImageSource, RPF.Presentation.IBgraBitmapPixels
         get
         {
             ReadPreamble();
-            return PixelsToDIPs(_dpiY, _pixelHeight);
+            return PixelsToDIPs(DpiY, PixelHeight);
         }
     }
 
@@ -98,7 +98,7 @@ public class BitmapSource : ImageSource, RPF.Presentation.IBgraBitmapPixels
     }
 
     /// <summary>Gets the width in pixels.</summary>
-    public int PixelWidth
+    public virtual int PixelWidth
     {
         get
         {
@@ -108,7 +108,7 @@ public class BitmapSource : ImageSource, RPF.Presentation.IBgraBitmapPixels
     }
 
     /// <summary>Gets the height in pixels.</summary>
-    public int PixelHeight
+    public virtual int PixelHeight
     {
         get
         {
@@ -118,7 +118,7 @@ public class BitmapSource : ImageSource, RPF.Presentation.IBgraBitmapPixels
     }
 
     /// <summary>Gets the horizontal resolution.</summary>
-    public double DpiX
+    public virtual double DpiX
     {
         get
         {
@@ -128,7 +128,7 @@ public class BitmapSource : ImageSource, RPF.Presentation.IBgraBitmapPixels
     }
 
     /// <summary>Gets the vertical resolution.</summary>
-    public double DpiY
+    public virtual double DpiY
     {
         get
         {

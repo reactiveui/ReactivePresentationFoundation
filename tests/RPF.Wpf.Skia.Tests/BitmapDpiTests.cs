@@ -33,7 +33,7 @@ public sealed class BitmapDpiTests
         BinaryPrimitives.WriteInt32LittleEndian(bytes.AsSpan(XOffset), x);
         BinaryPrimitives.WriteInt32LittleEndian(bytes.AsSpan(YOffset), y);
         var bitmap = new SkiaImageDecoder().Decode(bytes);
-        var clone = (BitmapSource)bitmap.Clone();
+        var clone = bitmap.Clone();
         await Assert.That(bitmap.DpiX).IsEqualTo(expectedX);
         await Assert.That(bitmap.DpiY).IsEqualTo(expectedY);
         await Assert.That(clone.DpiX).IsEqualTo(expectedX);
@@ -80,7 +80,7 @@ public sealed class BitmapDpiTests
     public async Task PngResolution(uint x, uint y, byte unit, double expectedX, double expectedY)
     {
         var bitmap = new SkiaImageDecoder().Decode(PngDpiFixture.Create(x, y, unit));
-        var clone = (BitmapSource)bitmap.Clone();
+        var clone = bitmap.Clone();
         await Assert.That(bitmap.DpiX).IsEqualTo(expectedX);
         await Assert.That(bitmap.DpiY).IsEqualTo(expectedY);
         await Assert.That(clone.DpiX).IsEqualTo(expectedX);
