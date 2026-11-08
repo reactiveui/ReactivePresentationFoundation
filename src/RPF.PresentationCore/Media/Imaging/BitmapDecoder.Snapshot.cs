@@ -1,0 +1,159 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+using System.Collections.ObjectModel;
+
+namespace System.Windows.Media.Imaging;
+
+/// <summary>Provides synchronous host-backed container snapshots.</summary>
+public abstract partial class BitmapDecoder
+{
+    /// <summary>Requires a host that explicitly supports decoding the complete container.</summary>
+    /// <returns>The registered frame decoder.</returns>
+    private static IImageFrameDecoder GetFrameDecoder() => ImageServices.Decoder as IImageFrameDecoder ??
+        throw new NotSupportedException("The rendering host must register an IImageFrameDecoder to decode complete bitmap containers.");
+
+    /// <summary>Creates a decoder with a stable, frozen frame collection.</summary>
+    /// <param name="bytes">The encoded image data.</param>
+    /// <param name="host">The complete-container decoder.</param>
+    /// <param name="options">The bitmap creation options.</param>
+    /// <param name="cacheOption">The requested cache option.</param>
+    /// <param name="sourceUri">The optional original file URI.</param>
+    /// <param name="originalWritable">Whether the original stream was writable.</param>
+    /// <returns>The initialized decoder.</returns>
+    private static SnapshotBitmapDecoder CreateSnapshot(byte[] bytes, IImageFrameDecoder host, BitmapCreateOptions options, BitmapCacheOption cacheOption, Uri? sourceUri, bool originalWritable)
+    {
+        var container = new DecodedContainer(bytes, host, options, sourceUri, originalWritable);
+        var result = new SnapshotBitmapDecoder(container);
+        if ((options & BitmapCreateOptions.DelayCreation) == 0 || cacheOption == BitmapCacheOption.OnLoad)
+        {
+            _ = result.Frames;
+        }
+
+        return result;
+    }
+
+    /// <summary>Stores the decoded state separately from the public decoder contract.</summary>
+    /// <param name="bytes">The owned encoded image bytes.</param>
+    /// <param name="host">The captured frame decoder.</param>
+    /// <param name="options">The creation options.</param>
+    /// <param name="sourceUri">The optional source file URI.</param>
+    /// <param name="originalWritable">Whether the original stream was writable.</param>
+    private sealed class DecodedContainer(byte[] bytes, IImageFrameDecoder host, BitmapCreateOptions options, Uri? sourceUri, bool originalWritable)
+    {
+        /// <summary>The completed frame collection.</summary>
+        private ReadOnlyCollection<BitmapFrame>? _frames;
+
+        /// <summary>The cached global palette, when present.</summary>
+        private BitmapPalette? _palette;
+
+        /// <summary>Gets the source file URI.</summary>
+        internal Uri? SourceUri { get; } = sourceUri;
+
+        /// <summary>Gets whether the original caller-owned stream was writable.</summary>
+        internal bool OriginalWritable { get; } = originalWritable;
+
+        /// <summary>Gets whether known container-level image and color context values are absent.</summary>
+        internal bool HasKnownOptionalValues => HasNoContainerMetadata || bytes.AsSpan().StartsWith("GIF8"u8);
+
+        /// <summary>Gets whether this container has no decoder-level metadata reader.</summary>
+        internal bool HasNoContainerMetadata { get; } = bytes.AsSpan().StartsWith("BM"u8) || (bytes.Length >= 8 && bytes[0] == 0x89 && bytes.AsSpan(1).StartsWith("PNG\r\n\x1a\n"u8));
+
+        /// <summary>Reads the GIF global color table without substituting a frame-local palette.</summary>
+        /// <returns>The global palette or null when the supported container has none.</returns>
+        internal BitmapPalette? GetPalette()
+        {
+            if (HasNoContainerMetadata)
+            {
+                return null;
+            }
+
+            if (!bytes.AsSpan().StartsWith("GIF8"u8))
+            {
+                throw new NotSupportedException("Global palette decoding is currently implemented only for BMP, PNG and GIF containers.");
+            }
+
+            const int HeaderLength = 13;
+            const int GlobalTableFlag = 0x80;
+            const int SizeMask = 7;
+            const int ColorComponents = 3;
+            const int PackedFieldsOffset = 10;
+            const int GreenOffset = 1;
+            const int BlueOffset = 2;
+            if (bytes.Length < HeaderLength)
+            {
+                throw new FormatException("The GIF logical screen descriptor is incomplete.");
+            }
+
+            if ((bytes[PackedFieldsOffset] & GlobalTableFlag) == 0)
+            {
+                return null;
+            }
+
+            if (_palette is not null)
+            {
+                return _palette;
+            }
+
+            var count = 1 << ((bytes[PackedFieldsOffset] & SizeMask) + 1);
+            if (bytes.Length < HeaderLength + (count * ColorComponents))
+            {
+                throw new FormatException("The GIF global color table is incomplete.");
+            }
+
+            var colors = new Color[count];
+            for (var i = 0; i < count; i++)
+            {
+                var offset = HeaderLength + (i * ColorComponents);
+                colors[i] = Color.FromRgb(bytes[offset], bytes[offset + GreenOffset], bytes[offset + BlueOffset]);
+            }
+
+            _palette = new(colors);
+            return _palette;
+        }
+
+        /// <summary>Decodes and freezes the container frames on first access.</summary>
+        /// <param name="owner">The decoder associated with every frame.</param>
+        /// <returns>The stable frame collection.</returns>
+        internal ReadOnlyCollection<BitmapFrame> GetFrames(BitmapDecoder owner)
+        {
+            if (_frames is not null)
+            {
+                return _frames;
+            }
+
+            var snapshots = host.DecodeFrames(bytes, options);
+            if (snapshots.Count == 0)
+            {
+                throw new FormatException("The bitmap container does not contain any frames.");
+            }
+
+            var frames = new BitmapFrame[snapshots.Count];
+            for (var i = 0; i < frames.Length; i++)
+            {
+                var snapshot = snapshots[i];
+                if (snapshot?.IsFrozen != true)
+                {
+                    throw new InvalidOperationException("The image frame decoder must return independently owned, frozen frame snapshots.");
+                }
+
+                var frame = BitmapFrame.CreateDecoded(snapshot, owner);
+                frame.Freeze();
+                frames[i] = frame;
+            }
+
+            _frames = Array.AsReadOnly(frames);
+            return _frames;
+        }
+    }
+
+    /// <summary>Adapts owned host snapshots to the WPF decoder surface.</summary>
+    /// <param name="container">The owned container state.</param>
+    private sealed class SnapshotBitmapDecoder(DecodedContainer container) : BitmapDecoder(container)
+    {
+        /// <inheritdoc/>
+        internal override void SealObject()
+        {
+        }
+    }
+}
