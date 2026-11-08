@@ -43,6 +43,12 @@ public class FontFamily
     /// <summary>The anonymous family's explicitly specified line spacing.</summary>
     private double _lineSpacing;
 
+    /// <summary>Whether the baseline was assigned rather than obtained from fallback.</summary>
+    private bool _hasExplicitBaseline;
+
+    /// <summary>Whether the line spacing was assigned rather than obtained from fallback.</summary>
+    private bool _hasExplicitLineSpacing;
+
     /// <summary>The first resolved family used for composite metric fallback.</summary>
     private FontFamily _firstCompositeFamily;
 
@@ -91,6 +97,7 @@ public class FontFamily
         {
             VerifyAnonymousFamily();
             _baseline = ValidateMetric(value, allowZero: true, nameof(Baseline));
+            _hasExplicitBaseline = _baseline != 0;
         }
     }
 
@@ -107,6 +114,7 @@ public class FontFamily
         {
             VerifyAnonymousFamily();
             _lineSpacing = ValidateMetric(value, allowZero: false, nameof(LineSpacing));
+            _hasExplicitLineSpacing = true;
         }
     }
 
@@ -175,6 +183,17 @@ public class FontFamily
 
     /// <inheritdoc/>
     public override string ToString() => Source ?? string.Empty;
+
+    /// <summary>Reads explicitly assigned composite metrics without resolving or caching fallback fonts.</summary>
+    /// <param name="baseline">The assigned baseline ratio.</param>
+    /// <param name="lineSpacing">The assigned line spacing ratio.</param>
+    /// <returns>Whether both metrics belong to an anonymous family and were explicitly assigned.</returns>
+    internal bool TryGetExplicitCompositeMetrics(out double baseline, out double lineSpacing)
+    {
+        baseline = _baseline;
+        lineSpacing = _lineSpacing;
+        return _source is null && _hasExplicitBaseline && _hasExplicitLineSpacing;
+    }
 
     /// <summary>Gets the first mapped family when WPF's simple-composite fast path applies.</summary>
     /// <param name="family">The mapped family when the fast path applies.</param>

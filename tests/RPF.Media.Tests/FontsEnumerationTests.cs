@@ -102,8 +102,16 @@ public sealed class FontsEnumerationTests
         await Assert.That(composite.Baseline).IsEqualTo(expectedBaseline);
         composite.FamilyMaps[0].Target = otherEnumerator.Current.Source;
         await Assert.That(composite.LineSpacing).IsEqualTo(expectedLineSpacing);
+        await Assert.That(composite.TryGetExplicitCompositeMetrics(out _, out _)).IsFalse();
         composite.Baseline = 0;
         await Assert.That(composite.Baseline).IsEqualTo(expectedBaseline);
+        await Assert.That(composite.TryGetExplicitCompositeMetrics(out _, out _)).IsFalse();
+        composite.Baseline = expectedBaseline;
+        await Assert.That(composite.TryGetExplicitCompositeMetrics(out _, out _)).IsFalse();
+        composite.LineSpacing = expectedLineSpacing;
+        await Assert.That(composite.TryGetExplicitCompositeMetrics(out var explicitBaseline, out var explicitSpacing)).IsTrue();
+        await Assert.That(explicitBaseline).IsEqualTo(expectedBaseline);
+        await Assert.That(explicitSpacing).IsEqualTo(expectedLineSpacing);
         var negativeGap = ControlledTrueTypeFont.CreateLineMetrics([0x3E8, 0x2BD, -0xD3, 0, 0x259, -0x83, -1, 0x38F, 0x137, 0x80, -1, 0x04]);
         var negativeFixture = new GlyphTypefaceContractTests.FontFixture(negativeGap);
         using var negativeEnumerator = Fonts.GetFontFamilies(negativeFixture.Uri.AbsoluteUri).GetEnumerator();

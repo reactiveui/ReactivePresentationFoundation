@@ -26,23 +26,25 @@ internal sealed class PortableTextFormatter(TextFormattingMode formattingMode) :
     {
         ValidateArguments(textSource, paragraphWidth, paragraphProperties, textRunCache);
         var properties = paragraphProperties.DefaultTextRunProperties;
-        if (formattingMode != TextFormattingMode.Ideal || firstCharIndex < 0 || previousLineBreak is not null
+        if (firstCharIndex < 0 || previousLineBreak is not null
             || !HasDefaultTerminalLineLayout(paragraphProperties)
             || !IsPositiveFinite(properties.FontRenderingEmSize) || !IsPositiveFinite(textSource.PixelsPerDip))
         {
-            throw new NotSupportedException("Portable line formatting supports only ideal-mode terminal paragraphs with default layout and positive finite metrics.");
+            throw new NotSupportedException("Portable line formatting supports only terminal paragraphs with default layout and positive finite metrics.");
+        }
+
+        var family = properties.Typeface.FontFamily;
+        double baselineRatio = 0;
+        double spacingRatio = 0;
+        if (formattingMode == TextFormattingMode.Display && !family.TryGetExplicitCompositeMetrics(out baselineRatio, out spacingRatio))
+        {
+            throw new NotSupportedException("Portable Display line formatting requires explicitly assigned nonzero anonymous composite family metrics.");
         }
 
         var run = FetchTerminal(textSource, firstCharIndex, textRunCache);
         run.Properties?.PixelsPerDip = textSource.PixelsPerDip;
-        var family = properties.Typeface.FontFamily;
-        var idealEm = Math.Max(1, Math.Round(properties.FontRenderingEmSize * IdealUnitsPerDip));
-        return new TerminalTextLine(
-            firstCharIndex,
-            run,
-            textSource.PixelsPerDip,
-            Math.Round(family.LineSpacing * idealEm) * (1.0 / IdealUnitsPerDip),
-            Math.Round(family.Baseline * idealEm) * (1.0 / IdealUnitsPerDip));
+        var (height, baseline) = GetTerminalMetrics(family, properties.FontRenderingEmSize, textSource.PixelsPerDip, baselineRatio, spacingRatio);
+        return new TerminalTextLine(firstCharIndex, run, textSource.PixelsPerDip, height, baseline);
     }
 
     /// <inheritdoc/>
@@ -157,5 +159,26 @@ internal sealed class PortableTextFormatter(TextFormattingMode formattingMode) :
         ArgumentOutOfRangeException.ThrowIfGreaterThan(paragraphProperties.LineHeight, MaximumWidth, "paragraphProperties.LineHeight");
         ArgumentOutOfRangeException.ThrowIfNegative(paragraphProperties.DefaultIncrementalTab, "paragraphProperties.DefaultIncrementalTab");
         ArgumentOutOfRangeException.ThrowIfGreaterThan(paragraphProperties.DefaultIncrementalTab, MaximumWidth, "paragraphProperties.DefaultIncrementalTab");
+    }
+
+    /// <summary>Quantizes family metrics before applying the requested display mode.</summary>
+    /// <param name="family">The selected family.</param>
+    /// <param name="renderingSize">The rendering em size.</param>
+    /// <param name="pixelsPerDip">The source display scale.</param>
+    /// <param name="baselineRatio">The explicit Display baseline ratio.</param>
+    /// <param name="spacingRatio">The explicit Display line spacing ratio.</param>
+    /// <returns>The line height and baseline.</returns>
+    private (double Height, double Baseline) GetTerminalMetrics(FontFamily family, double renderingSize, double pixelsPerDip, double baselineRatio, double spacingRatio)
+    {
+        var idealEm = Math.Max(1, Math.Round(renderingSize * IdealUnitsPerDip));
+        var height = Math.Round((formattingMode == TextFormattingMode.Display ? spacingRatio : family.LineSpacing) * idealEm) * (1.0 / IdealUnitsPerDip);
+        var baseline = Math.Round((formattingMode == TextFormattingMode.Display ? baselineRatio : family.Baseline) * idealEm) * (1.0 / IdealUnitsPerDip);
+        if (formattingMode == TextFormattingMode.Display)
+        {
+            height = height > 0 ? Math.Max(1.0 / IdealUnitsPerDip, Math.Round(height * pixelsPerDip) / pixelsPerDip) : 0;
+            baseline = baseline > 0 ? Math.Max(1.0 / IdealUnitsPerDip, Math.Round(baseline * pixelsPerDip) / pixelsPerDip) : 0;
+        }
+
+        return (height, baseline);
     }
 }
