@@ -91,7 +91,6 @@ public sealed partial class FrameworkElementLayoutPropertyParityTests
         }
 
         await Assert.That(exposedKeys).IsEqualTo(0);
-        await Assert.That(typeof(FrameworkElement).GetNestedType("ActualSizeKeys", BindingFlags.NonPublic)?.IsNestedPrivate).IsTrue();
 
         var element = new FrameworkElement();
         await Assert.That(() => element.SetValue(FrameworkElement.ActualWidthProperty, RejectedDimension)).Throws<InvalidOperationException>();

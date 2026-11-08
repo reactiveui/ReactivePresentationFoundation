@@ -20,7 +20,7 @@ public partial class FrameworkElement
     /// <param name="finalSize">The allocated content size.</param>
     protected override void ArrangeCore(Size finalSize)
     {
-        var slot = LayoutSlot;
+        var slot = ArrangingSlot;
         var margin = Margin;
         var arrangedSize = ArrangeOverride(finalSize);
         RenderSize = arrangedSize;

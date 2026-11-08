@@ -139,6 +139,14 @@ public sealed partial class ReactivePropertyStore
     /// <param name = "property">The property value.</param>
     /// <returns>The operation result.</returns>
     public IObservable<T> ObserveValue<T>(ReactiveProperty<T> property)
+        => ObserveValue(property, null);
+
+    /// <summary>Observes changes and replays the current value using its effective-value reader.</summary>
+    /// <typeparam name="T">The property value type.</typeparam>
+    /// <param name="property">The property whose changes are observed.</param>
+    /// <param name="readCurrentValue">The reader for the initial replay.</param>
+    /// <returns>The observable value stream.</returns>
+    internal IObservable<T> ObserveValue<T>(ReactiveProperty<T> property, Func<T>? readCurrentValue)
     {
         ArgumentNullException.ThrowIfNull(property);
         VerifyAccess();
@@ -148,7 +156,7 @@ public sealed partial class ReactivePropertyStore
             var subscription = ObserveChanges(property).Subscribe(new ValueObserver<T>(observer));
             try
             {
-                observer.OnNext(GetValue(property));
+                observer.OnNext(readCurrentValue is null ? GetValue(property) : readCurrentValue());
             }
             catch
             {

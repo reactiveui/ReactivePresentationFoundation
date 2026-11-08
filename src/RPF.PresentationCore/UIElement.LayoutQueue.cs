@@ -16,14 +16,24 @@ public partial class UIElement
     /// <summary>The element's pending arrangement request.</summary>
     private LinkedListNode<UIElement>? _arrangeRequest;
 
+    /// <summary>The element's pending render-size change.</summary>
+    private SizeChangedInfo? _pendingSizeChange;
+
+    /// <summary>The slot currently being arranged.</summary>
+    private Rect _arrangingSlot;
+
     /// <summary>Gets the slot assigned to this element by the last arrange.</summary>
     internal Rect LayoutSlot => _previousFinalRect;
 
-    /// <summary>Completes pending measurement and arrangement throughout this dispatcher.</summary>
+    /// <summary>Gets the slot used by framework arrangement.</summary>
+    internal Rect ArrangingSlot => _arranging ? _arrangingSlot : LayoutSlot;
+
+    /// <summary>Completes pending layout and size notifications throughout this dispatcher.</summary>
     public void UpdateLayout()
     {
         VerifyAccess();
         GetLayoutState().Update();
+        GC.KeepAlive(this); // A size callback can trigger collection before the receiver's notification.
     }
 
     /// <summary>Suspends the actual detached visual subtree while retaining dirty flags and accepted sizes.</summary>
@@ -83,6 +93,34 @@ public partial class UIElement
         }
 
         InvalidateMeasure();
+    }
+
+    /// <summary>Compares arrangement slots using the layout tolerance.</summary>
+    /// <param name="previous">The accepted arrangement slot.</param>
+    /// <param name="current">The proposed arrangement slot.</param>
+    /// <returns>Whether the slot has remained effectively unchanged.</returns>
+    private static bool AreArrangeSlotsClose(Rect previous, Rect current) =>
+        previous.IsEmpty || current.IsEmpty
+            ? previous.IsEmpty && current.IsEmpty
+            : AreLayoutCoordinatesClose(previous.X, current.X) && AreLayoutCoordinatesClose(previous.Y, current.Y) &&
+                AreLayoutCoordinatesClose(previous.Width, current.Width) && AreLayoutCoordinatesClose(previous.Height, current.Height);
+
+    /// <summary>Accumulates changes until the dispatcher's next layout drain.</summary>
+    /// <param name="layout">The current dispatcher layout state.</param>
+    /// <param name="previous">The render size before this arrangement.</param>
+    private void QueueRenderSizeChange(LayoutState layout, Size previous)
+    {
+        var current = RenderSize;
+        var widthChanged = !AreLayoutCoordinatesClose(previous.Width, current.Width);
+        var heightChanged = !AreLayoutCoordinatesClose(previous.Height, current.Height);
+        if (_pendingSizeChange is { } pending)
+        {
+            pending.Update(widthChanged, heightChanged);
+        }
+        else if (widthChanged || heightChanged)
+        {
+            layout.PushSizeChange(new(this, previous, widthChanged, heightChanged));
+        }
     }
 
     /// <summary>Finds the nearest actual layout parent through non-layout visual bridges.</summary>
@@ -248,18 +286,30 @@ public partial class UIElement
         parent.OnChildDesiredSizeChanged(this);
     }
 
-    /// <summary>Holds dispatcher-affine queues and prevents nested layout flushing.</summary>
+    /// <summary>Holds dispatcher-affine layout queues and deferred size notifications.</summary>
     /// <param name="dispatcher">The owner-thread dispatcher shared by the pending elements.</param>
     private sealed class LayoutState(Threading.Dispatcher dispatcher)
     {
         /// <summary>Bounds one synchronous drain before yielding to other dispatcher work.</summary>
         private const int IterationLimit = 153;
 
+        /// <summary>Allows a small number of weak tickets to accumulate before the first compaction.</summary>
+        private const int MinimumSizeChangePruneCount = 32;
+
+        /// <summary>Lets the list grow between compactions when its notifications remain live.</summary>
+        private const int SizeChangePruneGrowthFactor = 2;
+
         /// <summary>Measurement requests, with newest requests at the head like native layout.</summary>
         private readonly LinkedList<UIElement> _measures = new();
 
         /// <summary>Arrangement requests, with newest requests at the head like native layout.</summary>
         private readonly LinkedList<UIElement> _arranges = new();
+
+        /// <summary>Pending notifications in insertion order, without retaining detached elements.</summary>
+        private List<WeakReference<SizeChangedInfo>>? _sizeChanges;
+
+        /// <summary>The pending count at which to prune collected size changes again.</summary>
+        private int _sizeChangePruneCount = MinimumSizeChangePruneCount;
 
         /// <summary>The posted render-priority layout drain.</summary>
         private Threading.DispatcherOperation? _scheduled;
@@ -268,7 +318,7 @@ public partial class UIElement
         private UIElement? _recoveryElement;
 
         /// <summary>Preserves an existing render request, then yields subsequent failures to application idle.</summary>
-        private Threading.DispatcherPriority _recoveryPriority = Threading.DispatcherPriority.ApplicationIdle;
+        private Threading.DispatcherPriority? _recoveryPriority;
 
         /// <summary>The number of active explicit layout callbacks.</summary>
         private int _depth;
@@ -276,11 +326,20 @@ public partial class UIElement
         /// <summary>Whether a drain already owns the queues.</summary>
         private bool _updating;
 
+        /// <summary>Whether an element is receiving its size notifications.</summary>
+        private bool _notifyingSize;
+
         /// <summary>Allows input and shutdown to run when callbacks keep requesting more layout.</summary>
         private bool _yielding;
 
         /// <summary>Gets the last queue-owned failing element, or null.</summary>
         internal UIElement? RecoveryElement => _recoveryElement;
+
+        /// <summary>Gets whether another measure or arrange request must run before notifications.</summary>
+        private bool HasLayoutRequests => _measures.Count != 0 || _arranges.Count != 0;
+
+        /// <summary>Gets whether this drain can deliver a deferred size change.</summary>
+        private bool HasSizeNotifications => !_notifyingSize && _sizeChanges is not null;
 
         /// <summary>Enters one accepted explicit layout pass.</summary>
         internal void Enter() => _depth++;
@@ -290,6 +349,30 @@ public partial class UIElement
         {
             _depth--;
             Schedule();
+        }
+
+        /// <summary>Pushes a new size notification onto the dispatcher's pending list.</summary>
+        /// <param name="change">The first change for the element since the last notification.</param>
+        internal void PushSizeChange(SizeChangedInfo change)
+        {
+            if (dispatcher.HasShutdownStarted)
+            {
+                return;
+            }
+
+            if (_sizeChanges is null)
+            {
+                dispatcher.ShutdownFinished += ClearPendingSizeChanges;
+                _sizeChanges = [];
+            }
+            else if (_sizeChanges.Count >= _sizeChangePruneCount)
+            {
+                _ = _sizeChanges.RemoveAll(static ticket => !ticket.TryGetTarget(out _));
+                _sizeChangePruneCount = Math.Max(MinimumSizeChangePruneCount, _sizeChanges.Count * SizeChangePruneGrowthFactor);
+            }
+
+            change.Element._pendingSizeChange = change;
+            _sizeChanges.Add(new(change));
         }
 
         /// <summary>Queues one previously measured element.</summary>
@@ -347,26 +430,24 @@ public partial class UIElement
         /// <summary>Drains all local measurements before each highest-ancestor arrangement.</summary>
         internal void Update()
         {
-            if (_depth != 0 || _updating || dispatcher.HasShutdownStarted)
+            if (_depth != 0 || _updating || dispatcher.HasShutdownStarted || (_notifyingSize && !HasLayoutRequests))
             {
                 return;
             }
 
             var pendingPriority = _scheduled?.Priority;
             CancelScheduled();
+            _recoveryPriority = null;
             _updating = true;
             _yielding = false;
             UIElement? currentElement = null;
             try
             {
-                using var processing = dispatcher.DisableProcessing();
-                RecoverFailedTree();
                 Drain(ref currentElement);
             }
             catch
             {
-                _recoveryElement = currentElement;
-                _recoveryPriority = pendingPriority ?? Threading.DispatcherPriority.ApplicationIdle;
+                RecordLayoutFailure(currentElement, pendingPriority);
                 throw;
             }
             finally
@@ -469,40 +550,163 @@ public partial class UIElement
             QueueArrange(root);
         }
 
-        /// <summary>Processes native measure-before-arrange ordering until clean or the bounded yield point.</summary>
+        /// <summary>Schedules recovery without replacing a failing element already reported by a nested update.</summary>
+        /// <param name="current">The element running its layout phase, if any.</param>
+        /// <param name="pendingPriority">The priority of the layout operation that was pending.</param>
+        private void RecordLayoutFailure(UIElement? current, Threading.DispatcherPriority? pendingPriority)
+        {
+            _recoveryElement ??= current;
+            _recoveryPriority ??= current is null
+                ? Threading.DispatcherPriority.ApplicationIdle
+                : pendingPriority ?? Threading.DispatcherPriority.ApplicationIdle;
+        }
+
+        /// <summary>Settles layout before each size notification until work is done or the drain must yield.</summary>
         /// <param name="currentElement">The current queue owner retained for exception recovery.</param>
         private void Drain(ref UIElement? currentElement)
         {
-            for (var iteration = 0; iteration < IterationLimit; iteration++)
+            var remaining = IterationLimit;
+            using (dispatcher.DisableProcessing())
             {
+                RecoverFailedTree();
+            }
+
+            while (remaining > 0)
+            {
+                using (dispatcher.DisableProcessing())
+                {
+                    DrainLayoutRequests(ref currentElement, ref remaining);
+                }
+
+                currentElement = null;
+                if (HasLayoutRequests || !HasSizeNotifications)
+                {
+                    break;
+                }
+
+                NotifySizeChanges();
+            }
+
+            _yielding = HasLayoutRequests;
+        }
+
+        /// <summary>Drains pending measurement before each highest-ancestor arrangement.</summary>
+        /// <param name="currentElement">The current queue owner retained for exception recovery.</param>
+        /// <param name="remaining">The number of layout passes still allowed before yielding.</param>
+        private void DrainLayoutRequests(ref UIElement? currentElement, ref int remaining)
+        {
+            while (remaining > 0 && HasLayoutRequests)
+            {
+                remaining--;
                 if (GetTopMost(_measures) is { } measure)
                 {
                     currentElement = measure;
                     measure.Measure(measure._previousAvailableSize);
+                    continue;
                 }
-                else if (GetTopMost(_arranges) is { } arrange)
+
+                var arrange = GetTopMost(_arranges)!;
+                currentElement = arrange;
+                arrange.Arrange(GetArrangeRect(arrange));
+            }
+        }
+
+        /// <summary>Delivers size changes until a callback requests further layout.</summary>
+        private void NotifySizeChanges()
+        {
+            _updating = false;
+            _notifyingSize = true;
+            try
+            {
+                while (!HasLayoutRequests && TakeSizeChange() is { } change)
                 {
-                    currentElement = arrange;
-                    arrange.Arrange(GetArrangeRect(arrange));
-                }
-                else
-                {
-                    return;
+                    change.Element.OnRenderSizeChanged(change);
                 }
             }
+            finally
+            {
+                _notifyingSize = false;
+                _updating = true;
+            }
+        }
 
-            _yielding = true;
+        /// <summary>Removes the newest surviving notification before its element can arrange again.</summary>
+        /// <returns>The next live size change, if any.</returns>
+        private SizeChangedInfo? TakeSizeChange()
+        {
+            if (_sizeChanges is not { } changes)
+            {
+                return null;
+            }
+
+            SizeChangedInfo? change = null;
+            while (changes.Count > 0)
+            {
+                var ticket = changes[^1];
+                changes.RemoveAt(changes.Count - 1);
+                if (!ticket.TryGetTarget(out change))
+                {
+                    continue;
+                }
+
+                change.Element._pendingSizeChange = null;
+                break;
+            }
+
+            if (changes.Count == 0)
+            {
+                ReleaseSizeChanges();
+            }
+
+            return change;
+        }
+
+        /// <summary>Releases pending size changes when their dispatcher finishes shutting down.</summary>
+        /// <param name="sender">The dispatcher raising the event.</param>
+        /// <param name="e">The shutdown notification.</param>
+        private void ClearPendingSizeChanges(object? sender, EventArgs e)
+        {
+            if (_sizeChanges is not { } changes)
+            {
+                return;
+            }
+
+            foreach (var ticket in changes)
+            {
+                if (!ticket.TryGetTarget(out var change))
+                {
+                    continue;
+                }
+
+                change.Element._pendingSizeChange = null;
+            }
+
+            ReleaseSizeChanges();
+        }
+
+        /// <summary>Discards the notification list and retires its shutdown callback.</summary>
+        private void ReleaseSizeChanges()
+        {
+            _sizeChanges = null;
+            _sizeChangePruneCount = MinimumSizeChangePruneCount;
+            dispatcher.ShutdownFinished -= ClearPendingSizeChanges;
         }
 
         /// <summary>Posts a single layout drain without synchronously reentering active callbacks.</summary>
         private void Schedule()
         {
-            if (_scheduled is not null || _updating || _depth != 0 || dispatcher.HasShutdownStarted || (_measures.Count == 0 && _arranges.Count == 0))
+            if (_scheduled is not null || _updating || _notifyingSize || _depth != 0 || dispatcher.HasShutdownStarted)
             {
                 return;
             }
 
-            var priority = _recoveryElement is not null ? _recoveryPriority : GetPendingPriority();
+            // Arrangement alone queues a size change for a later layout or presentation pass.
+            if (!HasLayoutRequests && (_recoveryPriority is null || !HasSizeNotifications))
+            {
+                return;
+            }
+
+            var priority = _recoveryPriority ?? GetPendingPriority();
             _scheduled = dispatcher.BeginInvoke(PostedUpdate, priority);
         }
 
@@ -521,7 +725,7 @@ public partial class UIElement
         /// <summary>Retires stale dispatcher callbacks after explicit layout already settled all requests.</summary>
         private void CancelIfEmpty()
         {
-            if (_measures.Count != 0 || _arranges.Count != 0)
+            if (HasLayoutRequests || _sizeChanges is not null)
             {
                 return;
             }

@@ -106,6 +106,9 @@ public class PropertyMetadata
     /// <summary>Gets whether this metadata participates in the internal inherited-value pipeline.</summary>
     internal virtual bool IsInherited => false;
 
+    /// <summary>Gets an optional reader for a read-only property whose value lives outside the property store.</summary>
+    internal virtual Func<DependencyObject, (object Value, BaseValueSourceInternal Source)>? ReadOnlyValueGetter => null;
+
     /// <summary>Gets the immutable prototype only for an actual per-owner factory default.</summary>
     internal Freezable? FactoryDefaultPrototype => _hasFreezableDefault ? (Freezable)_defaultValue! : null;
 

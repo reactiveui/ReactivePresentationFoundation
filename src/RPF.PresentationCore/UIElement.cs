@@ -445,33 +445,37 @@ public partial class UIElement : Media.Visual, IInputElement
             Measure(_hasMeasured ? _previousAvailableSize : new(finalRect.Width, finalRect.Height));
         }
 
-        if (_hasArranged && IsArrangeValid && _previousFinalRect.Equals(finalRect))
+        if (_hasArranged && IsArrangeValid && AreArrangeSlotsClose(_previousFinalRect, finalRect))
         {
             return;
         }
 
         var version = _arrangeVersion;
+        var previousSize = RenderSize;
         _hasArranged = true;
-        _previousFinalRect = finalRect;
-        IsArrangeValid = false;
+        _arrangingSlot = finalRect;
         LayoutCompletion.Enter(Dispatcher);
         _arranging = true;
         var layout = GetLayoutState();
         layout.Enter();
+        var completed = false;
         try
         {
             ArrangeLayoutCore(finalRect);
             PublishArrangeClip(finalRect.Size);
+            QueueRenderSizeChange(layout, previousSize);
 
+            _previousFinalRect = finalRect;
             IsArrangeValid = IsArrangePassCurrent(version);
             CompleteArrangeLayout();
+            completed = true;
             NotifyAutomationBoundsChanged();
         }
         finally
         {
             _arranging = false;
             layout.Exit();
-            LayoutCompletion.Exit(Dispatcher, IsArrangeValid);
+            LayoutCompletion.Exit(Dispatcher, completed && IsArrangeValid);
         }
     }
 
@@ -748,6 +752,36 @@ public partial class UIElement : Media.Visual, IInputElement
 
     /// <summary>Allows the framework assembly to complete initialization before cached or collapsed layout.</summary>
     internal virtual void OnLayoutStarting()
+    {
+    }
+
+    /// <summary>Registers a typed WPF event handler without an owner-thread check.</summary>
+    /// <typeparam name="TDelegate">The event delegate type.</typeparam>
+    /// <param name="routedEvent">The routed event.</param>
+    /// <param name="handler">The delegate to register.</param>
+    /// <param name="invoke">The typed invocation callback.</param>
+    internal void AddWpfTypedHandler<TDelegate>(RoutedEvent routedEvent, TDelegate handler, Action<TDelegate, object, RoutedEventArgs> invoke)
+        where TDelegate : Delegate
+    {
+        ArgumentNullException.ThrowIfNull(routedEvent);
+        ArgumentNullException.ThrowIfNull(handler);
+        ValidateRoutedHandlerType(routedEvent, handler);
+        ArgumentNullException.ThrowIfNull(invoke);
+        if (handler is EventHandler<RoutedEventArgs> compatibility)
+        {
+            AddHandlerRegistrationCore(routedEvent, compatibility, false);
+        }
+        else
+        {
+            AddTypedHandlerCore(routedEvent, handler, invoke, false);
+        }
+    }
+
+    /// <summary>Called after layout when an arrangement changes the render size.</summary>
+    /// <param name="info">The pending size change.</param>
+#nullable disable annotations
+    protected internal virtual void OnRenderSizeChanged(SizeChangedInfo info)
+#nullable restore annotations
     {
     }
 
@@ -1138,28 +1172,6 @@ public partial class UIElement : Media.Visual, IInputElement
         ArgumentNullException.ThrowIfNull(handler);
         ArgumentNullException.ThrowIfNull(invoke);
         AddTypedHandlerCore(routedEvent, handler, invoke, handledEventsToo);
-    }
-
-    /// <summary>Registers a generated WPF event handler without an owner-thread check.</summary>
-    /// <typeparam name="TDelegate">The event delegate type.</typeparam>
-    /// <param name="routedEvent">The routed event.</param>
-    /// <param name="handler">The delegate to register.</param>
-    /// <param name="invoke">The typed invocation callback.</param>
-    private void AddWpfTypedHandler<TDelegate>(RoutedEvent routedEvent, TDelegate handler, Action<TDelegate, object, RoutedEventArgs> invoke)
-        where TDelegate : Delegate
-    {
-        ArgumentNullException.ThrowIfNull(routedEvent);
-        ArgumentNullException.ThrowIfNull(handler);
-        ValidateRoutedHandlerType(routedEvent, handler);
-        ArgumentNullException.ThrowIfNull(invoke);
-        if (handler is EventHandler<RoutedEventArgs> compatibility)
-        {
-            AddHandlerRegistrationCore(routedEvent, compatibility, false);
-        }
-        else
-        {
-            AddTypedHandlerCore(routedEvent, handler, invoke, false);
-        }
     }
 
     /// <summary>Registers a complete typed handler after the caller has validated its arguments.</summary>

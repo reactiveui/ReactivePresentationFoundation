@@ -9,8 +9,8 @@ namespace System.Windows;
 public class SizeChangedInfo
 {
     /// <summary>Links the next pending size change.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "SST1401", Justification = "Preserves the canonical internal link field used by layout integration.")]
-#pragma warning disable CS0649 // Canonical link is assigned by layout integration.
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "SST1401", Justification = "Preserves the pinned WPF internal field metadata.")]
+#pragma warning disable CS0649 // Retained for WPF field metadata compatibility.
     internal SizeChangedInfo Next;
 #pragma warning restore CS0649
 

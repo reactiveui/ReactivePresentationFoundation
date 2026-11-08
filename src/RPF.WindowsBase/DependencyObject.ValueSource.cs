@@ -60,35 +60,14 @@ public partial class DependencyObject
         DependencyProperty property,
         out (bool IsExpression, bool IsAnimated, bool IsCoerced, bool IsCurrent) modifiers)
     {
-        if (TryReadInheritedParentSource(property, out var inheritedSource))
+        if (GetReadOnlyValueGetter(property) is { } read)
         {
+            VerifyAccess();
             modifiers = default;
-            return inheritedSource;
+            return read(this).Source;
         }
 
-        if (TryReadAcceptedValueSource(property, out var source, out modifiers))
-        {
-            return source;
-        }
-
-        if (_frozenDefaultSources?.Contains(property) == true)
-        {
-            return BaseValueSourceInternal.Default;
-        }
-
-        if (HasUnclassifiedStoredValue(property))
-        {
-            return BaseValueSourceInternal.Unknown;
-        }
-
-        return property.GetMetadata(GetType()).IsInherited && ValueSourceInheritanceParent is { } parent && CanInheritFromParent(property, parent)
-            ? parent.ReadInheritanceContribution(property) switch
-            {
-                InheritanceContribution.Present => BaseValueSourceInternal.Inherited,
-                InheritanceContribution.Absent => BaseValueSourceInternal.Default,
-                _ => BaseValueSourceInternal.Unknown,
-            }
-            : BaseValueSourceInternal.Default;
+        return ReadOrdinaryValueSource(property, out modifiers);
     }
 
     /// <summary>Distinguishes actual ancestor contributions from initialized metadata defaults and uncertified providers.</summary>
@@ -304,6 +283,45 @@ public partial class DependencyObject
         _ = (layer as StyleValueStorage)?.Sources.Remove(property);
         _ = (layer as TemplateValueStorage)?.Expressions.Remove(property);
         return true;
+    }
+
+    /// <summary>Reads the source and modifiers of a property governed by the precedence store.</summary>
+    /// <param name="property">The property identity.</param>
+    /// <param name="modifiers">The accepted owner modifiers.</param>
+    /// <returns>The source of the effective value.</returns>
+    private BaseValueSourceInternal ReadOrdinaryValueSource(
+        DependencyProperty property,
+        out (bool IsExpression, bool IsAnimated, bool IsCoerced, bool IsCurrent) modifiers)
+    {
+        if (TryReadInheritedParentSource(property, out var inheritedSource))
+        {
+            modifiers = default;
+            return inheritedSource;
+        }
+
+        if (TryReadAcceptedValueSource(property, out var source, out modifiers))
+        {
+            return source;
+        }
+
+        if (_frozenDefaultSources?.Contains(property) == true)
+        {
+            return BaseValueSourceInternal.Default;
+        }
+
+        if (HasUnclassifiedStoredValue(property))
+        {
+            return BaseValueSourceInternal.Unknown;
+        }
+
+        return property.GetMetadata(GetType()).IsInherited && ValueSourceInheritanceParent is { } parent && CanInheritFromParent(property, parent)
+            ? parent.ReadInheritanceContribution(property) switch
+            {
+                InheritanceContribution.Present => BaseValueSourceInternal.Inherited,
+                InheritanceContribution.Absent => BaseValueSourceInternal.Default,
+                _ => BaseValueSourceInternal.Unknown,
+            }
+            : BaseValueSourceInternal.Default;
     }
 
     /// <summary>Stores a template expression's scalar and producer tag at the same raw acceptance boundary.</summary>

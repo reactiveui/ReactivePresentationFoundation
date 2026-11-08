@@ -231,26 +231,6 @@ public partial class DependencyObject : DispatcherObject
         SetAdmittedValue(dp, null, true, true, invalidate: true);
     }
 
-    /// <summary>Performs the observe changes operation.</summary>
-    /// <param name="property">The property identity.</param>
-    /// <returns>The property changes.</returns>
-    public IObservable<ReactivePropertyChange<object?>> ObserveChanges(DependencyProperty property)
-    {
-        ArgumentNullException.ThrowIfNull(property);
-        InitializeStorage(property);
-        return new MutationGuardedObservable<ReactivePropertyChange<object?>>(this, GetPropertyStore().ObserveChanges(property.Storage));
-    }
-
-    /// <summary>Observes the current effective value and subsequent changes.</summary>
-    /// <param name="property">The property identity.</param>
-    /// <returns>The property values.</returns>
-    public IObservable<object?> ObserveValue(DependencyProperty property)
-    {
-        ArgumentNullException.ThrowIfNull(property);
-        InitializeStorage(property);
-        return new MutationGuardedObservable<object?>(this, GetPropertyStore().ObserveValue(property.Storage), property);
-    }
-
     /// <summary>Assigns a value in the Template layer.</summary>
     /// <param name="property">The property identity.</param>
     /// <param name="value">The layer value.</param>
@@ -692,25 +672,7 @@ public partial class DependencyObject : DispatcherObject
             return frozen.TryGetValue(dp, out var captured) ? captured : GetFrozenDefault(dp);
         }
 
-        if (this is not Freezable { IsGraphOperationActive: true })
-        {
-            ReadLocalExpression(dp)?.RefreshValueBeforeRead();
-        }
-
-        if (TryReadDeferredPreviousValue(dp, out var previous))
-        {
-            return previous;
-        }
-
-        if (TryReadInitialPendingExpression(dp, out var pending))
-        {
-            return pending;
-        }
-
-        return ReadCurrentValueModifier(dp) is { Deferred: { } state } deferred &&
-            (state.Factory is not null || state.IsResolvedUnset)
-            ? MaterializeDeferredCurrentValue(dp, deferred)
-            : ReadStoredOrInheritedParentValue(dp);
+        return GetReadOnlyValueGetter(dp) is { } read ? read(this).Value : ReadMutableEffectiveValue(dp);
     }
 
     /// <summary>Assigns an ordinary local value through the optional RPF extension hook.</summary>

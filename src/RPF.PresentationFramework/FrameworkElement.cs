@@ -683,7 +683,6 @@ public partial class FrameworkElement : UIElement
         }
 
         RecordRenderSizeClipping(slot);
-        PublishActualSize();
     }
 
     /// <summary>Measures content and includes explicit dimensions and margins.</summary>
@@ -746,11 +745,6 @@ public partial class FrameworkElement : UIElement
         if (ReferenceEquals(e.Property, NameScope.NameScopeProperty))
         {
             UpdateAttachedNameScopeSubscription();
-        }
-
-        if (ReferenceEquals(e.Property, VisibilityProperty))
-        {
-            PublishActualSize();
         }
 
         if (e.IsValueChange)

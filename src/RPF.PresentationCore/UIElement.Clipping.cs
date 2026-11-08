@@ -99,7 +99,7 @@ public partial class UIElement
     /// <summary>Requests arrangement when the effective clip or a mutable subproperty changes.</summary>
     private void InvalidateClipLayout()
     {
-        if ((!_hasMeasured && !_hasArranged) || !IsArrangeValid)
+        if ((!_hasMeasured && !_hasArranged) || !IsArrangeValid || _arranging)
         {
             return;
         }
