@@ -86,7 +86,7 @@ public sealed class FreezableFreezeBoundaryTests
         await Assert.That(owner.PreparationCalls).IsEqualTo(1);
     }
 
-    /// <summary>Public feasibility can check an empty foreign-thread graph while the protected helper verifies access.</summary>
+    /// <summary>Foreign reference-property feasibility conservatively requires owner access, including boxed scalars.</summary>
     /// <param name="kind">The empty or raw local assignment being inspected.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
@@ -134,8 +134,16 @@ public sealed class FreezableFreezeBoundaryTests
         thread.Start();
         thread.Join();
 
-        await Assert.That(publicFailure).IsNull();
-        await Assert.That(canFreeze).IsTrue();
+        if (kind == EmptyCase)
+        {
+            await Assert.That(publicFailure).IsNull();
+            await Assert.That(canFreeze).IsTrue();
+        }
+        else
+        {
+            await Assert.That(publicFailure).IsTypeOf<InvalidOperationException>();
+        }
+
         await Assert.That(failure).IsTypeOf<InvalidOperationException>();
     }
 

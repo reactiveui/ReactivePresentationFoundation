@@ -429,6 +429,7 @@ public abstract partial class Freezable : DependencyObject
         }
 
         _fieldChildren[current] = _fieldChildren.GetValueOrDefault(current) + 1;
+        PublishForeignFreezeSnapshot();
         _ = ProvideSelfAsInheritanceContext(current, property);
     }
 
@@ -507,16 +508,6 @@ public abstract partial class Freezable : DependencyObject
         _propertyFrame = frame?.Previous;
         base.EndPropertyChange(args, frame?.BaseState);
     }
-
-    /// <summary>Checks a raw foreign-thread value through the normal child feasibility helper.</summary>
-    /// <param name="value">The raw value obtained without executing an application getter.</param>
-    /// <returns>Whether the value can be shared without a dispatcher.</returns>
-    private static bool IsForeignFreezeValueShareable(object? value) => value switch
-    {
-        Freezable child => Freeze(child, isChecking: true),
-        DispatcherObject { Dispatcher: not null } or Expression => false,
-        _ => true,
-    };
 
     /// <summary>Traverses weak ownership edges once even when the graph has cycles.</summary>
     /// <param name="node">The affected descendant.</param>
@@ -659,49 +650,12 @@ public abstract partial class Freezable : DependencyObject
         if (count <= 1)
         {
             _ = _fieldChildren.Remove(child);
+            PublishForeignFreezeSnapshot();
             return;
         }
 
         _fieldChildren[child] = count - 1;
-    }
-
-    /// <summary>Checks foreign-thread raw entries without invoking thread-affine value providers.</summary>
-    /// <returns>Whether the selected raw values can be shared without thread-affine providers.</returns>
-    private bool CheckForeignFreezeValues()
-    {
-        var count = Volatile.Read(ref _cloneEntryCount);
-        var entries = Volatile.Read(ref _cloneEntries);
-        for (var index = 0; index < count; index++)
-        {
-            var entry = entries![index];
-            if (entry.IsExpression)
-            {
-                return false;
-            }
-
-            if (entry.Property is not { } property || property.PropertyType.IsValueType)
-            {
-                continue;
-            }
-
-            if (!TryReadForeignFreezeValue(property, out var value))
-            {
-                ReadPreamble();
-            }
-
-            if (!IsForeignFreezeValueShareable(value))
-            {
-                return false;
-            }
-        }
-
-        if (_fieldChildren.Count == 0)
-        {
-            return true;
-        }
-
-        ReadPreamble();
-        return true;
+        PublishForeignFreezeSnapshot();
     }
 
     /// <summary>Publishes values and detaches on the first completed preparation.</summary>
@@ -734,6 +688,7 @@ public abstract partial class Freezable : DependencyObject
 
         ReleaseFreezableChildren();
         _fieldChildren.Clear();
+        PublishForeignFreezeSnapshot();
         ClearFreezeContextAndHandlers();
         if (!notify)
         {
@@ -871,6 +826,7 @@ public abstract partial class Freezable : DependencyObject
     /// <summary>Publishes a new immutable cursor after an admitted operation completes on a frozen owner.</summary>
     private void CompleteCloneEntryMutation()
     {
+        PublishForeignFreezeSnapshot();
         if (_frozenCloneEntries is null)
         {
             return;

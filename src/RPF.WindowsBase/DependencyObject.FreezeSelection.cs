@@ -11,17 +11,6 @@ public partial class DependencyObject
     /// <returns>Whether the property is present in the accepted storage index.</returns>
     internal bool HasStoredFreezeProperty(DependencyProperty property) => _storedProperties?.Contains(property) == true;
 
-    /// <summary>Reads an unmodified raw local assignment without evaluating application providers.</summary>
-    /// <param name="property">The property being inspected by foreign-thread feasibility.</param>
-    /// <param name="value">The raw local value when it has no selected modifier.</param>
-    /// <returns>Whether the value can be inspected without a dispatcher-bound getter.</returns>
-    internal bool TryReadForeignFreezeValue(DependencyProperty property, out object? value)
-    {
-        value = null;
-        return !HasLocalExpression(property) && !HasEffectiveValueModifier(property) &&
-            ReadCurrentValueModifier(property) is null && TryGetLayerValue(_localValues, property, out value);
-    }
-
     /// <summary>Captures layer children whose identities are not hidden by an actual current or coercion entry.</summary>
     /// <param name="property">The dependency property whose layers are being visited.</param>
     /// <returns>The selected layer values.</returns>
