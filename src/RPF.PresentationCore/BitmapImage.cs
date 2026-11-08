@@ -3,7 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 namespace System.Windows.Media.Imaging;
 
-/// <summary>Loads a first-frame bitmap snapshot from a local URI or a caller-owned stream.</summary>
+/// <summary>Loads a first-frame bitmap snapshot from a local URI, registered package part or caller-owned stream.</summary>
 public sealed partial class BitmapImage : BitmapSource, System.ComponentModel.ISupportInitialize
 {
     /// <summary>Stores initialization state or image data.</summary>
@@ -130,12 +130,7 @@ public sealed partial class BitmapImage : BitmapSource, System.ComponentModel.IS
         else
         {
             var uri = _uriSource!;
-            if (uri.IsAbsoluteUri && !uri.IsFile)
-            {
-                throw new NotSupportedException("Only local file and relative bitmap URIs are supported.");
-            }
-
-            bytes = File.ReadAllBytes(uri.IsAbsoluteUri ? uri.LocalPath : uri.OriginalString);
+            bytes = ReadUriBytes(uri);
         }
 
         IImageDecoder decoder = ImageServices.Decoder;

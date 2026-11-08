@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 using System.IO;
 using System.IO.Packaging;
+using System.Windows.Media.Imaging;
 using MS.Internal;
 
 namespace RPF.Media.Tests;
@@ -25,6 +26,26 @@ public sealed class XpsLoadingContextTests
 
     /// <summary>The page part name.</summary>
     private const string PagePart = "/page.fpage";
+
+    /// <summary>Rejects a bitmap package outside the active XPS origin before opening it.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task BitmapImageRejectsAnotherPackageDuringXpsLoad()
+    {
+        var previous = XpsLoadingContext.ActivePackageUri;
+        try
+        {
+            XpsLoadingContext.ActivePackageUri = new(FirstPackage);
+            var image = new BitmapImage();
+            image.BeginInit();
+            image.UriSource = Part(SecondPackage, ResourcePart);
+            await Assert.That(image.EndInit).Throws<FileFormatException>();
+        }
+        finally
+        {
+            XpsLoadingContext.ActivePackageUri = previous;
+        }
+    }
 
     /// <summary>Checks containment by decoded package identity, including URI resolution edge cases.</summary>
     /// <returns>The asynchronous assertion operation.</returns>

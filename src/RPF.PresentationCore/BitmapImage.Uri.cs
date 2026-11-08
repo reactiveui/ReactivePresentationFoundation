@@ -1,0 +1,44 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+using System.IO.Packaging;
+using MS.Internal;
+
+namespace System.Windows.Media.Imaging;
+
+/// <summary>Loads bitmap URI sources.</summary>
+public sealed partial class BitmapImage
+{
+    /// <summary>Reads a local file or a registered package part.</summary>
+    /// <param name="uri">The source URI.</param>
+    /// <returns>Owned image bytes.</returns>
+    private static byte[] ReadUriBytes(Uri uri)
+    {
+        if (!uri.IsAbsoluteUri || uri.IsFile)
+        {
+            return File.ReadAllBytes(uri.IsAbsoluteUri ? uri.LocalPath : uri.OriginalString);
+        }
+
+        if (!string.Equals(uri.Scheme, PackUriHelper.UriSchemePack, StringComparison.OrdinalIgnoreCase))
+        {
+            throw new NotSupportedException("Only local file, relative and registered package bitmap URIs are supported.");
+        }
+
+        if (!XpsLoadingContext.IsUriAllowedInCurrentContext(uri))
+        {
+            throw new FileFormatException("The bitmap URI references a resource outside the originating XPS package.");
+        }
+
+        var package = PackageStore.GetPackage(PackUriHelper.GetPackageUri(uri))
+            ?? throw new NotSupportedException("The bitmap package is not registered in PackageStore.");
+        var partUri = PackUriHelper.GetPartUri(uri)
+            ?? throw new InvalidOperationException("The bitmap URI does not name a package part.");
+        lock (package)
+        {
+            using var stream = package.GetPart(partUri).GetStream(FileMode.Open, FileAccess.Read);
+            using var buffer = new MemoryStream();
+            stream.CopyTo(buffer);
+            return buffer.ToArray();
+        }
+    }
+}

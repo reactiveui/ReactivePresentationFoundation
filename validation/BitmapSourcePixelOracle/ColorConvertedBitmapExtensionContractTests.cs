@@ -2,6 +2,7 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.IO;
+using System.IO.Packaging;
 using System.Windows;
 using System.Windows.Markup;
 using System.Windows.Media;
@@ -18,6 +19,9 @@ public sealed class ColorConvertedBitmapExtensionContractTests
 {
     /// <summary>An uncompressed two-pixel red bitmap.</summary>
     private const string Bmp = "Qk0+AAAAAAAAADYAAAAoAAAAAgAAAAEAAAABABgAAAAAAAgAAADEDgAAxA4AAAAAAAAAAAAAAAD/AAD/AAA=";
+
+    /// <summary>The registered bitmap part name.</summary>
+    private const string ImagePartPath = "/nested/image.bmp";
 
     /// <summary>Checks the constructor grammar and missing markup services.</summary>
     /// <returns>The asynchronous assertions.</returns>
@@ -101,6 +105,82 @@ public sealed class ColorConvertedBitmapExtensionContractTests
         }
     }
 
+    /// <summary>Loads image and profile parts from a registered package.</summary>
+    /// <param name="absolute">Whether markup uses absolute pack URIs.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task RegisteredPackagePartsProduceConvertedBitmap(bool absolute)
+    {
+        const int Width = 2;
+        const int Stride = 8;
+        var packageUri = new Uri($"http://example.test/{Guid.NewGuid():N}.zip");
+        await using var storage = CreatePackageBytes();
+        using var package = Package.Open(storage, FileMode.Open, FileAccess.Read);
+        PackageStore.AddPackage(packageUri, package);
+        try
+        {
+#if !WPF_ORACLE
+            ImageServices.Decoder = new SkiaImageDecoder();
+#endif
+            Uri image = PackUriHelper.Create(packageUri, new(ImagePartPath, UriKind.Relative));
+            Uri profile = PackUriHelper.Create(packageUri, new("/nested/profile.icc", UriKind.Relative));
+            Uri page = PackUriHelper.Create(packageUri, new("/nested/page.xaml", UriKind.Relative));
+            var service = new UriServices(new Uri(page, "."), true);
+            string imageToken = absolute ? image.AbsoluteUri : "image.bmp";
+            string profileToken = absolute ? profile.AbsoluteUri : "profile.icc";
+            var extension = new ColorConvertedBitmapExtension($"{imageToken} {profileToken} {profileToken}");
+            object result = extension.ProvideValue(service);
+            await Assert.That(result is ColorConvertedBitmap).IsTrue();
+            var bitmap = (ColorConvertedBitmap)result;
+            await Assert.That(bitmap.PixelWidth).IsEqualTo(Width);
+            await Assert.That(bitmap.SourceColorContext.ProfileUri).IsEqualTo(profile);
+            await Assert.That(package.PartExists(new(ImagePartPath, UriKind.Relative))).IsTrue();
+            byte[] pixels = new byte[Stride];
+            bitmap.Source.CopyPixels(pixels, Stride, 0);
+            await Assert.That(Convert.ToHexString(pixels)).IsEqualTo("0000FFFF0000FFFF");
+            if (!absolute)
+            {
+                await CheckPackageXaml(service.BaseUri);
+            }
+        }
+        finally
+        {
+            PackageStore.RemovePackage(packageUri);
+        }
+    }
+
+    /// <summary>Reports a missing package image or profile as WPF does.</summary>
+    /// <param name="missingImage">Whether the missing part is the image.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task RegisteredPackageMissingPartIsRejected(bool missingImage)
+    {
+        var packageUri = new Uri($"http://example.test/{Guid.NewGuid():N}.zip");
+        await using var storage = CreatePackageBytes();
+        using var package = Package.Open(storage, FileMode.Open, FileAccess.Read);
+        PackageStore.AddPackage(packageUri, package);
+        try
+        {
+#if !WPF_ORACLE
+            ImageServices.Decoder = new SkiaImageDecoder();
+#endif
+            Uri page = PackUriHelper.Create(packageUri, new("/nested/page.xaml", UriKind.Relative));
+            var service = new UriServices(new Uri(page, "."), true);
+            string image = missingImage ? "missing.bmp" : "image.bmp";
+            string profile = missingImage ? "profile.icc" : "missing.icc";
+            var extension = new ColorConvertedBitmapExtension($"{image} {profile} profile.icc");
+            await Assert.That(() => extension.ProvideValue(service)).Throws<InvalidOperationException>();
+        }
+        finally
+        {
+            PackageStore.RemovePackage(packageUri);
+        }
+    }
+
     /// <summary>Falls back to the format-converted image for a CMYK/RGB mismatch.</summary>
     /// <param name="cmykSource">Whether the CMYK profile is the source profile.</param>
     /// <param name="cmykDestination">Whether the CMYK profile is the destination profile.</param>
@@ -143,6 +223,38 @@ public sealed class ColorConvertedBitmapExtensionContractTests
                 // WPF's no-cache decoder may retain the temporary image until finalization.
             }
         }
+    }
+
+    /// <summary>Builds an image and profile package for the shared WPF reference cases.</summary>
+    /// <returns>A readable stream containing the package.</returns>
+    private static MemoryStream CreatePackageBytes()
+    {
+        using var output = new MemoryStream();
+        using (var package = Package.Open(output, FileMode.Create, FileAccess.ReadWrite))
+        {
+            var image = package.CreatePart(new(ImagePartPath, UriKind.Relative), "image/bmp");
+            using (var stream = image.GetStream(FileMode.Create, FileAccess.Write))
+            {
+                stream.Write(Convert.FromBase64String(Bmp));
+            }
+
+            var profile = package.CreatePart(new("/nested/profile.icc", UriKind.Relative), "application/octet-stream");
+            using var profileStream = profile.GetStream(FileMode.Create, FileAccess.Write);
+            profileStream.Write(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "sRGB-v2-nano.icc")));
+        }
+
+        return new(output.ToArray());
+    }
+
+    /// <summary>Loads relative registered package parts through the XAML reader.</summary>
+    /// <param name="baseUri">The package directory URI.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    private static async Task CheckPackageXaml(Uri baseUri)
+    {
+        const string Xaml = "<Image xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' " +
+            "Source='{ColorConvertedBitmap image.bmp profile.icc profile.icc}' />";
+        var image = (System.Windows.Controls.Image)XamlReader.Parse(Xaml, new ParserContext { BaseUri = baseUri });
+        await Assert.That(image.Source is ColorConvertedBitmap).IsTrue();
     }
 
     /// <summary>Checks the converted red channel against the WPF reference.</summary>
