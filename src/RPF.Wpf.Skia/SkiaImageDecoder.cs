@@ -1,9 +1,11 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Windows.Media.Imaging;
+
 namespace RPF.Wpf.Skia;
 
-/// <summary>Decodes PNG, JPEG, BMP, and GIF snapshots. Animated images display their first frame.</summary>
+/// <summary>Decodes PNG, JPEG, BMP, GIF and ICO snapshots. Animated images display their first frame.</summary>
 public sealed class SkiaImageDecoder : IImageFrameDecoder, IPngImageEncoder, IUnmanagedColorImageDecoder
 {
     /// <summary>The maximum encoded image payload size.</summary>
@@ -31,6 +33,17 @@ public sealed class SkiaImageDecoder : IImageFrameDecoder, IPngImageEncoder, IUn
     public byte[] DecodeBgra32(ReadOnlySpan<byte> encodedBytes, out int width, out int height)
     {
         ValidatePayload(encodedBytes);
+        if (IcoFrameDecoder.IsIco(encodedBytes))
+        {
+            var iconFrame = IcoFrameDecoder.DecodeFrames(encodedBytes)[0];
+            width = iconFrame.PixelWidth;
+            height = iconFrame.PixelHeight;
+            int stride = checked(width * BytesPerPixel);
+            byte[] resultPixels = new byte[checked(stride * height)];
+            iconFrame.CopyPixels(resultPixels, stride, 0);
+            return resultPixels;
+        }
+
         using var source = new SKMemoryStream(encodedBytes.ToArray());
         using var codec = SKCodec.Create(source, out var result);
         if (result != SKCodecResult.Success)
@@ -59,9 +72,14 @@ public sealed class SkiaImageDecoder : IImageFrameDecoder, IPngImageEncoder, IUn
     }
 
     /// <inheritdoc/>
-    public IReadOnlyList<System.Windows.Media.Imaging.BitmapSource> DecodeFrames(ReadOnlySpan<byte> encodedBytes, System.Windows.Media.Imaging.BitmapCreateOptions options)
+    public IReadOnlyList<BitmapSource> DecodeFrames(ReadOnlySpan<byte> encodedBytes, BitmapCreateOptions options)
     {
         ValidatePayload(encodedBytes);
+        if (IcoFrameDecoder.IsIco(encodedBytes))
+        {
+            return IcoFrameDecoder.DecodeFrames(encodedBytes);
+        }
+
         using var source = new SKMemoryStream(encodedBytes.ToArray());
         using var codec = SKCodec.Create(source, out var result);
         if (result != SKCodecResult.Success)
@@ -88,11 +106,11 @@ public sealed class SkiaImageDecoder : IImageFrameDecoder, IPngImageEncoder, IUn
         }
 
         var (dpiX, dpiY) = BitmapResolutionReader.Read(encodedBytes, codec.EncodedFormat);
-        var snapshots = new System.Windows.Media.Imaging.BitmapSource[frames.Length];
+        var snapshots = new BitmapSource[frames.Length];
         for (int i = 0; i < frames.Length; i++)
         {
             var frame = frames[i];
-            var snapshot = System.Windows.Media.Imaging.BitmapSource.Create(frame.Width, frame.Height, dpiX, dpiY, PixelFormats.Indexed8, new(frame.Colors), frame.Pixels, frame.Width);
+            var snapshot = BitmapSource.Create(frame.Width, frame.Height, dpiX, dpiY, PixelFormats.Indexed8, new(frame.Colors), frame.Pixels, frame.Width);
             snapshot.Freeze();
             snapshots[i] = snapshot;
         }
@@ -101,67 +119,33 @@ public sealed class SkiaImageDecoder : IImageFrameDecoder, IPngImageEncoder, IUn
     }
 
     /// <inheritdoc/>
-    public System.Windows.Media.Imaging.BitmapSource Decode(ReadOnlySpan<byte> encodedBytes) => Decode(encodedBytes, System.Windows.Media.Imaging.BitmapCreateOptions.None);
+    public BitmapSource Decode(ReadOnlySpan<byte> encodedBytes) => Decode(encodedBytes, BitmapCreateOptions.None);
 
     /// <inheritdoc/>
-    public System.Windows.Media.Imaging.BitmapSource Decode(ReadOnlySpan<byte> encodedBytes, System.Windows.Media.Imaging.BitmapCreateOptions options)
+    public BitmapSource Decode(ReadOnlySpan<byte> encodedBytes, BitmapCreateOptions options)
     {
         ValidatePayload(encodedBytes);
-        using var source = new SKMemoryStream(encodedBytes.ToArray());
-        using var codec = SKCodec.Create(source, out var result);
-        if (result != SKCodecResult.Success)
+        if (IcoFrameDecoder.IsIco(encodedBytes))
         {
-            throw new FormatException(HeaderDecodeError);
+            var first = IcoFrameDecoder.DecodeFrames(encodedBytes)[0];
+            return RPF.Presentation.BitmapSourceHost.CreateEncodedSnapshot(encodedBytes, first);
         }
 
-        ValidateCodec(codec);
-
-        if (codec.EncodedFormat == SKEncodedImageFormat.Gif && GifIndexedFrame.TryDecode(encodedBytes, out var frame))
-        {
-            var (gifDpiX, gifDpiY) = BitmapResolutionReader.Read(encodedBytes, codec.EncodedFormat);
-            var pixels = System.Windows.Media.Imaging.BitmapSource.Create(
-                frame!.Width,
-                frame.Height,
-                gifDpiX,
-                gifDpiY,
-                PixelFormats.Indexed8,
-                new(frame.Colors),
-                frame.Pixels,
-                frame.Width);
-            return RPF.Presentation.BitmapSourceHost.CreateEncodedSnapshot(encodedBytes, pixels);
-        }
-
-        using var bitmap = SKBitmap.Decode(codec) ?? throw new FormatException(PixelDecodeError);
-        var (dpiX, dpiY) = BitmapResolutionReader.Read(encodedBytes, codec.EncodedFormat);
-        var resultBitmap = new System.Windows.Media.Imaging.BitmapSource(encodedBytes, bitmap.Width, bitmap.Height, dpiX, dpiY);
-        if (GrayKeyPng.TryGetKey(encodedBytes, out int depth, out int key))
-        {
-            byte[] pixels = DecodeBgra32(encodedBytes, out _, out _);
-            return GrayKeyPng.Create(resultBitmap, encodedBytes, pixels, depth, key);
-        }
-
-        if ((options & System.Windows.Media.Imaging.BitmapCreateOptions.PreservePixelFormat) != 0 &&
-            Png16NativePixels.TryDecode(encodedBytes, bitmap.Width, bitmap.Height, out byte[] native, out PixelFormat format))
-        {
-            const int BitsPerByte = 8;
-            int stride = checked(bitmap.Width * (format.BitsPerPixel / BitsPerByte));
-            var decoded = System.Windows.Media.Imaging.BitmapSource.Create(bitmap.Width, bitmap.Height, dpiX, dpiY, format, null, native, stride);
-            return RPF.Presentation.BitmapSourceHost.CreateEncodedSnapshot(encodedBytes, decoded);
-        }
-
-        if ((options & System.Windows.Media.Imaging.BitmapCreateOptions.PreservePixelFormat) == 0 && WideAlphaPng.IsSupported(encodedBytes))
-        {
-            byte[] pixels = DecodeBgra32(encodedBytes, out _, out _);
-            return WideAlphaPng.Create(resultBitmap, encodedBytes, pixels);
-        }
-
-        return resultBitmap;
+        return DecodeNonIcon(encodedBytes, options);
     }
 
     /// <inheritdoc/>
     public byte[] EncodePng(ReadOnlySpan<byte> encodedBytes)
     {
         ValidatePayload(encodedBytes);
+        if (IcoFrameDecoder.IsIco(encodedBytes))
+        {
+            byte[] pixels = DecodeBgra32(encodedBytes, out int width, out int height);
+            using var first = new SKBitmap(new SKImageInfo(width, height, SKColorType.Bgra8888, SKAlphaType.Unpremul));
+            pixels.CopyTo(first.GetPixelSpan());
+            return EncodeBitmapPng(first);
+        }
+
         using var source = new SKMemoryStream(encodedBytes.ToArray());
         using var codec = SKCodec.Create(source, out var result);
         if (result != SKCodecResult.Success)
@@ -250,5 +234,62 @@ public sealed class SkiaImageDecoder : IImageFrameDecoder, IPngImageEncoder, IUn
         }
 
         throw new FormatException("The bitmap dimensions exceed the limit.");
+    }
+
+    /// <summary>Decodes an image in one of the existing non-icon formats.</summary>
+    /// <param name="encodedBytes">The encoded image data.</param>
+    /// <param name="options">The bitmap creation options.</param>
+    /// <returns>The decoded snapshot.</returns>
+    private BitmapSource DecodeNonIcon(ReadOnlySpan<byte> encodedBytes, BitmapCreateOptions options)
+    {
+        using var source = new SKMemoryStream(encodedBytes.ToArray());
+        using var codec = SKCodec.Create(source, out var result);
+        if (result != SKCodecResult.Success)
+        {
+            throw new FormatException(HeaderDecodeError);
+        }
+
+        ValidateCodec(codec);
+
+        if (codec.EncodedFormat == SKEncodedImageFormat.Gif && GifIndexedFrame.TryDecode(encodedBytes, out var frame))
+        {
+            var (gifDpiX, gifDpiY) = BitmapResolutionReader.Read(encodedBytes, codec.EncodedFormat);
+            var pixels = BitmapSource.Create(
+                frame!.Width,
+                frame.Height,
+                gifDpiX,
+                gifDpiY,
+                PixelFormats.Indexed8,
+                new(frame.Colors),
+                frame.Pixels,
+                frame.Width);
+            return RPF.Presentation.BitmapSourceHost.CreateEncodedSnapshot(encodedBytes, pixels);
+        }
+
+        using var bitmap = SKBitmap.Decode(codec) ?? throw new FormatException(PixelDecodeError);
+        var (dpiX, dpiY) = BitmapResolutionReader.Read(encodedBytes, codec.EncodedFormat);
+        var resultBitmap = new BitmapSource(encodedBytes, bitmap.Width, bitmap.Height, dpiX, dpiY);
+        if (GrayKeyPng.TryGetKey(encodedBytes, out int depth, out int key))
+        {
+            byte[] pixels = DecodeBgra32(encodedBytes, out _, out _);
+            return GrayKeyPng.Create(resultBitmap, encodedBytes, pixels, depth, key);
+        }
+
+        if ((options & BitmapCreateOptions.PreservePixelFormat) != 0 &&
+            Png16NativePixels.TryDecode(encodedBytes, bitmap.Width, bitmap.Height, out byte[] native, out PixelFormat format))
+        {
+            const int BitsPerByte = 8;
+            int stride = checked(bitmap.Width * (format.BitsPerPixel / BitsPerByte));
+            var decoded = BitmapSource.Create(bitmap.Width, bitmap.Height, dpiX, dpiY, format, null, native, stride);
+            return RPF.Presentation.BitmapSourceHost.CreateEncodedSnapshot(encodedBytes, decoded);
+        }
+
+        if ((options & BitmapCreateOptions.PreservePixelFormat) == 0 && WideAlphaPng.IsSupported(encodedBytes))
+        {
+            byte[] pixels = DecodeBgra32(encodedBytes, out _, out _);
+            return WideAlphaPng.Create(resultBitmap, encodedBytes, pixels);
+        }
+
+        return resultBitmap;
     }
 }
