@@ -31,6 +31,7 @@ public sealed partial class FileDialogNativeTests
             var ancestorLink = VerifyAncestorFolderLink(root.FullName);
             var parentLink = VerifyParentAfterFolderLink(root.FullName);
             var retry = VerifyMissingFolderRetry(root.FullName);
+            var editNavigation = VerifyFolderEditThenNavigate(root.FullName);
             await VerifyInaccessibleFolderAcceptance(root.FullName);
             var ownerWrite = VerifyOwnerWriteDuringFolderAcceptance(root.FullName);
             await names;
@@ -42,6 +43,7 @@ public sealed partial class FileDialogNativeTests
             await ancestorLink;
             await parentLink;
             await retry;
+            await editNavigation;
             await ownerWrite;
         }
         finally

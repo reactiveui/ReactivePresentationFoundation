@@ -51,6 +51,8 @@ Set `RPF_FOLDER_STARTUP_NAME_TESTS=1` to hold initial-directory resolution while
 
 Set `RPF_FOLDER_STARTUP_FUSE_FAILURE_TESTS=1` on Linux with `fuse-overlayfs`, `fusermount3`, and access to `/dev/fuse` to exercise an invalid startup file followed by a later visit to the same path as a directory. The fixture owns an isolated temporary mount and resumes its server on cleanup. It uses GTK 3's busy-cursor transition and the mount-wide FUSE waiting count as implementation-specific witnesses; neither identifies an individual request. The scenario passes on X11 and headless Weston Wayland; the latter has no physical input seat and emits GDK seat warnings. macOS is unverified.
 
+The focused folder-name suite also checks that a native folder request after an entry edit updates the entry and accepted folder to the destination. The Windows WPF local-folder observation is reproducible with `validation/FolderEditNavigationOracle`.
+
 Set `RPF_FILE_ROOT_HELD_KEY_TESTS=1` on X11 to exercise Return held across root-probe completion, including auto-repeat and focus changes. The isolated display must provide the XTest and XKB extensions.
 
 `GenuineCaller` compiles only against official Microsoft.WindowsDesktop.App.Ref 10.0.13 assemblies in `artifacts/verification-packages`. Its resolved-reference receipt is written under `obj/Release/net10.0`. It calls the canonical APIs and executes unchanged against RPF; it has no source-framework project reference.
