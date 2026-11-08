@@ -10,6 +10,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../../src/RPF.PresentationCore/BgraPngEncoder.cs" Link="BgraPngEncoder.cs" />
+    <None Include="../IccMatrixProfile/Genuine/*.icc" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <PackageReference Include="TUnit" />
     <Using Include="TUnit.Core" />
     <Using Include="TUnit.Assertions" />
