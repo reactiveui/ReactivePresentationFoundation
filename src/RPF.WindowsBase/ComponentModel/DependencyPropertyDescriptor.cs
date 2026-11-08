@@ -709,21 +709,9 @@ public sealed class DependencyPropertyDescriptor : PropertyDescriptor
         var originalCount = attributes.Count;
         for (var index = 0; index < originalCount; index++)
         {
-            if (attributes[index] is AttributeProviderAttribute provider && Type.GetType(provider.TypeName!) is { } providerType)
+            if (attributes[index] is AttributeProviderAttribute provider)
             {
-                MemberInfo member = providerType;
-                if (!string.IsNullOrEmpty(provider.PropertyName))
-                {
-                    var members = providerType.GetMember(provider.PropertyName);
-                    if (members.Length == 0)
-                    {
-                        continue;
-                    }
-
-                    member = members[0];
-                }
-
-                attributes.AddRange(member.GetCustomAttributes<Attribute>(true));
+                attributes.AddRange(RPF.RuntimeTypeRegistry.GetAttributeProviderAttributes(provider.TypeName!, provider.PropertyName));
             }
         }
 
