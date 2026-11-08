@@ -3,7 +3,7 @@
 | Assembly | Missing types | Missing members |
 |---|---:|---:|
 | PresentationFramework | 154 | 2169 |
-| PresentationCore | 52 | 968 |
+| PresentationCore | 52 | 960 |
 | WindowsBase | 2 | 26 |
 | System.Xaml | 0 | 0 |
 
@@ -794,7 +794,7 @@ The ReachFramework `PrintTicket` prerequisite supports XML and its strongly type
 
 ## PresentationCore.dll
 
-Missing types: 52. Missing members (including on missing types): 968.
+Missing types: 52. Missing members (including on missing types): 960.
 
 ### System.IO.Packaging
 
@@ -865,7 +865,7 @@ Main-assembly neutral generated-resource directory enumeration is checked by the
 - `System.Windows.Media.Imaging.BitmapMetadata` (class) - 26 members
 - `System.Windows.Media.Imaging.BmpBitmapDecoder` (class) - 2 members
 - `System.Windows.Media.Imaging.BmpBitmapEncoder` (class) - 1 members
-- `System.Windows.Media.Imaging.CachedBitmap` (class) - 8 members
+- `System.Windows.Media.Imaging.CachedBitmap` (class) - 0 members (partial: initialized immutable encoded sources support tested snapshot, clone, freezing and dispatcher behavior; pixel format and color conversion, mutable source cache modes, download lifecycle and Windows RPF execution remain incomplete or unverified)
 - `System.Windows.Media.Imaging.ColorConvertedBitmap` (class) - 19 members
 - `System.Windows.Media.Imaging.CroppedBitmap` (class) - 15 members
 - `System.Windows.Media.Imaging.FormatConvertedBitmap` (class) - 19 members

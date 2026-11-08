@@ -15,6 +15,18 @@ public class BitmapSource : ImageSource
     /// <summary>Prevents replacing a snapshot after initialization.</summary>
     private bool _hasData;
 
+    /// <summary>The width in pixels.</summary>
+    private int _pixelWidth;
+
+    /// <summary>The height in pixels.</summary>
+    private int _pixelHeight;
+
+    /// <summary>The horizontal resolution.</summary>
+    private double _dpiX = DefaultDpi;
+
+    /// <summary>The vertical resolution.</summary>
+    private double _dpiY = DefaultDpi;
+
     /// <summary>Initializes a new instance of the <see cref="BitmapSource"/> class.</summary>
     /// <param name="encodedBytes">Encoded image data.</param>
     /// <param name="pixelWidth">Pixel width.</param>
@@ -31,10 +43,10 @@ public class BitmapSource : ImageSource
         }
 
         _encodedBytes = encodedBytes.ToArray();
-        PixelWidth = pixelWidth;
-        PixelHeight = pixelHeight;
-        DpiX = dpiX;
-        DpiY = dpiY;
+        _pixelWidth = pixelWidth;
+        _pixelHeight = pixelHeight;
+        _dpiX = dpiX;
+        _dpiY = dpiY;
         _hasData = true;
     }
 
@@ -58,7 +70,7 @@ public class BitmapSource : ImageSource
         get
         {
             ReadPreamble();
-            return PixelsToDIPs(DpiX, PixelWidth);
+            return PixelsToDIPs(_dpiX, _pixelWidth);
         }
     }
 
@@ -68,7 +80,7 @@ public class BitmapSource : ImageSource
         get
         {
             ReadPreamble();
-            return PixelsToDIPs(DpiY, PixelHeight);
+            return PixelsToDIPs(_dpiY, _pixelHeight);
         }
     }
 
@@ -83,16 +95,44 @@ public class BitmapSource : ImageSource
     }
 
     /// <summary>Gets the width in pixels.</summary>
-    public int PixelWidth { get; private set; }
+    public int PixelWidth
+    {
+        get
+        {
+            ReadPreamble();
+            return _pixelWidth;
+        }
+    }
 
     /// <summary>Gets the height in pixels.</summary>
-    public int PixelHeight { get; private set; }
+    public int PixelHeight
+    {
+        get
+        {
+            ReadPreamble();
+            return _pixelHeight;
+        }
+    }
 
     /// <summary>Gets the horizontal resolution.</summary>
-    public double DpiX { get; private set; } = 96;
+    public double DpiX
+    {
+        get
+        {
+            ReadPreamble();
+            return _dpiX;
+        }
+    }
 
     /// <summary>Gets the vertical resolution.</summary>
-    public double DpiY { get; private set; } = 96;
+    public double DpiY
+    {
+        get
+        {
+            ReadPreamble();
+            return _dpiY;
+        }
+    }
 
     /// <summary>Decodes a bitmap using the host's image decoder.</summary>
     /// <param name="encodedBytes">Encoded image data.</param>
@@ -105,6 +145,18 @@ public class BitmapSource : ImageSource
     {
         ReadPreamble();
         return (byte[])_encodedBytes.Clone();
+    }
+
+    /// <summary>Verifies that an immutable bitmap snapshot is available.</summary>
+    internal void VerifySnapshotInitialized()
+    {
+        ReadPreamble();
+        if (_hasData)
+        {
+            return;
+        }
+
+        throw new InvalidOperationException("The bitmap source has not been initialized.");
     }
 
     /// <inheritdoc/>
@@ -158,10 +210,10 @@ public class BitmapSource : ImageSource
     private void CopySnapshot(BitmapSource source)
     {
         _encodedBytes = source.GetEncodedBytes();
-        PixelWidth = source.PixelWidth;
-        PixelHeight = source.PixelHeight;
-        DpiX = source.DpiX;
-        DpiY = source.DpiY;
+        _pixelWidth = source._pixelWidth;
+        _pixelHeight = source._pixelHeight;
+        _dpiX = source._dpiX;
+        _dpiY = source._dpiY;
         _hasData = source._hasData;
     }
 }

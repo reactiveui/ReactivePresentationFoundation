@@ -1,0 +1,80 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+namespace System.Windows.Media.Imaging;
+
+/// <summary>Caches the encoded snapshot of an initialized bitmap source.</summary>
+public sealed class CachedBitmap : BitmapSource
+{
+    /// <summary>The original bitmap whose dispatcher access applies when cloning the cache.</summary>
+    private BitmapSource? _source;
+
+    /// <summary>Initializes a new instance of the <see cref="CachedBitmap"/> class.</summary>
+    /// <param name="source">The initialized bitmap to snapshot.</param>
+    /// <param name="createOptions">The requested creation options. Encoded snapshots retain the source data as supplied.</param>
+    /// <param name="cacheOption">The requested cache mode. Encoded snapshots are captured during construction.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="source"/> is null.</exception>
+    /// <exception cref="InvalidOperationException">The source bitmap has not been initialized or belongs to another thread.</exception>
+    public CachedBitmap(BitmapSource source, BitmapCreateOptions createOptions, BitmapCacheOption cacheOption)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        source.VerifySnapshotInitialized();
+        _ = createOptions;
+        _ = cacheOption;
+        _source = source;
+        InitializeFrom(source);
+    }
+
+    /// <summary>Initializes a new instance of the <see cref="CachedBitmap"/> class for cloning.</summary>
+    private CachedBitmap()
+    {
+    }
+
+    /// <summary>Copies the bitmap and its base values.</summary>
+    /// <returns>The unfrozen copy.</returns>
+    public new CachedBitmap Clone() => (CachedBitmap)base.Clone();
+
+    /// <summary>Copies the bitmap and its current values.</summary>
+    /// <returns>The unfrozen copy.</returns>
+    public new CachedBitmap CloneCurrentValue() => (CachedBitmap)base.CloneCurrentValue();
+
+    /// <inheritdoc/>
+    protected override Freezable CreateInstanceCore() => new CachedBitmap();
+
+    /// <inheritdoc/>
+    protected override void CloneCore(Freezable sourceFreezable)
+    {
+        base.CloneCore(sourceFreezable);
+        CopySource((CachedBitmap)sourceFreezable);
+    }
+
+    /// <inheritdoc/>
+    protected override void CloneCurrentValueCore(Freezable sourceFreezable)
+    {
+        base.CloneCurrentValueCore(sourceFreezable);
+        CopySource((CachedBitmap)sourceFreezable);
+    }
+
+    /// <inheritdoc/>
+    protected override void GetAsFrozenCore(Freezable sourceFreezable)
+    {
+        base.GetAsFrozenCore(sourceFreezable);
+        CopySource((CachedBitmap)sourceFreezable);
+    }
+
+    /// <inheritdoc/>
+    protected override void GetCurrentValueAsFrozenCore(Freezable sourceFreezable)
+    {
+        base.GetCurrentValueAsFrozenCore(sourceFreezable);
+        CopySource((CachedBitmap)sourceFreezable);
+    }
+
+    /// <summary>Retains the original bitmap after verifying its dispatcher access.</summary>
+    /// <param name="source">The bitmap cache being cloned.</param>
+    private void CopySource(CachedBitmap source)
+    {
+        BitmapSource? original = source._source;
+        original?.VerifyAccess();
+        _source = original;
+    }
+}
