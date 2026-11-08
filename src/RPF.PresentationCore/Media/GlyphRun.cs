@@ -4,6 +4,7 @@
 
 using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
+using System.Windows.Markup;
 using System.Windows.Media.Converters;
 
 namespace System.Windows.Media;
@@ -237,6 +238,38 @@ public class GlyphRun : ISupportInitialize
         {
             CheckInitializing();
             _isSideways = value;
+        }
+    }
+
+    /// <summary>Gets or sets the language of the glyph run.</summary>
+    public XmlLanguage Language
+    {
+        get
+        {
+            CheckInitialized();
+            return field;
+        }
+
+        set
+        {
+            CheckInitializing();
+            field = value;
+        }
+    }
+
+    /// <summary>Gets or sets the device font for which the glyph run is optimized.</summary>
+    public string DeviceFontName
+    {
+        get
+        {
+            CheckInitialized();
+            return field;
+        }
+
+        set
+        {
+            CheckInitializing();
+            field = value;
         }
     }
 
