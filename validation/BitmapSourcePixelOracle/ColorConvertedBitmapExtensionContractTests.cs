@@ -7,6 +7,7 @@ using System.Windows;
 using System.Windows.Markup;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using RPF.Media.Tests;
 
 namespace RPF.Wpf.Skia.Tests;
 
@@ -22,6 +23,9 @@ public sealed class ColorConvertedBitmapExtensionContractTests
 
     /// <summary>The registered bitmap part name.</summary>
     private const string ImagePartPath = "/nested/image.bmp";
+
+    /// <summary>The RGB profile fixture.</summary>
+    private const string SrgbName = "sRGB-v2-nano.icc";
 
     /// <summary>Checks the constructor grammar and missing markup services.</summary>
     /// <returns>The asynchronous assertions.</returns>
@@ -55,7 +59,7 @@ public sealed class ColorConvertedBitmapExtensionContractTests
         const int Width = 2;
         const int Stride = 8;
         const string ImageName = "image.bmp";
-        const string SourceName = "sRGB-v2-nano.icc";
+        const string SourceName = SrgbName;
         const string DestinationName = "AdobeCompat-v2.icc";
         string directory = Path.Combine(Path.GetTempPath(), $"rpf-color-extension-{Guid.NewGuid():N}");
         _ = Directory.CreateDirectory(directory);
@@ -181,6 +185,45 @@ public sealed class ColorConvertedBitmapExtensionContractTests
         }
     }
 
+    /// <summary>Loads HTTP profiles while keeping the image source local.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task HttpProfilesProduceConvertedBitmap()
+    {
+        const int Stride = 8;
+        const int ProfileRequests = 2;
+        byte[] profile = await File.ReadAllBytesAsync(Path.Combine(AppContext.BaseDirectory, SrgbName));
+        await using var server = new HttpColorContextContractTests.ProfileServer(profile);
+        string imagePath = Path.Combine(Path.GetTempPath(), $"rpf-http-color-{Guid.NewGuid():N}.bmp");
+        await File.WriteAllBytesAsync(imagePath, Convert.FromBase64String(Bmp));
+        try
+        {
+#if !WPF_ORACLE
+            ImageServices.Decoder = new SkiaImageDecoder();
+#endif
+            Uri profileUri = server.UriFor("profile");
+            var extension = new ColorConvertedBitmapExtension($"{new Uri(imagePath).AbsoluteUri} {profileUri.AbsoluteUri} {profileUri.AbsoluteUri}");
+            var service = new UriServices(new Uri(Path.GetTempPath()), true);
+            var bitmap = (ColorConvertedBitmap)extension.ProvideValue(service);
+            byte[] pixels = new byte[Stride];
+            bitmap.Source.CopyPixels(pixels, Stride, 0);
+            await Assert.That(Convert.ToHexString(pixels)).IsEqualTo("0000FFFF0000FFFF");
+            await Assert.That(bitmap.SourceColorContext.ProfileUri).IsEqualTo(profileUri);
+            await Assert.That(server.RequestCount).IsEqualTo(ProfileRequests);
+        }
+        finally
+        {
+            try
+            {
+                File.Delete(imagePath);
+            }
+            catch (IOException)
+            {
+                // WPF may retain the no-cache image stream until finalization.
+            }
+        }
+    }
+
     /// <summary>Falls back to the format-converted image for a CMYK/RGB mismatch.</summary>
     /// <param name="cmykSource">Whether the CMYK profile is the source profile.</param>
     /// <param name="cmykDestination">Whether the CMYK profile is the destination profile.</param>
@@ -199,7 +242,7 @@ public sealed class ColorConvertedBitmapExtensionContractTests
 #if !WPF_ORACLE
             ImageServices.Decoder = new SkiaImageDecoder();
 #endif
-            string rgb = new Uri(Path.Combine(AppContext.BaseDirectory, "sRGB-v2-nano.icc")).AbsoluteUri;
+            string rgb = new Uri(Path.Combine(AppContext.BaseDirectory, SrgbName)).AbsoluteUri;
             string cmyk = new Uri(Path.Combine(AppContext.BaseDirectory, "CGATS001Compat-synthetic-bidirectional.icc")).AbsoluteUri;
             string markup = $"{new Uri(imagePath).AbsoluteUri} {(cmykSource ? cmyk : rgb)} {(cmykDestination ? cmyk : rgb)}";
             var extension = new ColorConvertedBitmapExtension(markup);
@@ -240,7 +283,7 @@ public sealed class ColorConvertedBitmapExtensionContractTests
 
             var profile = package.CreatePart(new("/nested/profile.icc", UriKind.Relative), "application/octet-stream");
             using var profileStream = profile.GetStream(FileMode.Create, FileAccess.Write);
-            profileStream.Write(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "sRGB-v2-nano.icc")));
+            profileStream.Write(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, SrgbName)));
         }
 
         return new(output.ToArray());

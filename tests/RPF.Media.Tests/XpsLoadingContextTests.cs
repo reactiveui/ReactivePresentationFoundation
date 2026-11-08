@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 using System.IO;
 using System.IO.Packaging;
+using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using MS.Internal;
 
@@ -40,6 +41,23 @@ public sealed class XpsLoadingContextTests
             image.BeginInit();
             image.UriSource = Part(SecondPackage, ResourcePart);
             await Assert.That(image.EndInit).Throws<FileFormatException>();
+        }
+        finally
+        {
+            XpsLoadingContext.ActivePackageUri = previous;
+        }
+    }
+
+    /// <summary>Rejects an HTTP color profile outside the active XPS origin.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ColorContextRejectsHttpDuringXpsLoad()
+    {
+        var previous = XpsLoadingContext.ActivePackageUri;
+        try
+        {
+            XpsLoadingContext.ActivePackageUri = new(FirstPackage);
+            await Assert.That(static () => new ColorContext(new Uri(ExternalResource))).Throws<FileFormatException>();
         }
         finally
         {

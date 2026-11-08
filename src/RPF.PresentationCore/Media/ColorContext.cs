@@ -12,7 +12,7 @@ namespace System.Windows.Media;
 #nullable disable annotations
 
 /// <summary>Describes the color profile that colors are expressed in.</summary>
-public class ColorContext
+public partial class ColorContext
 {
     /// <summary>The location of the standard profile on a platform that has no system directory.</summary>
     private const string FallbackProfileUri = "file:///C:/Windows/System32/spool/drivers/color/sRGB%20Color%20Space%20Profile.icm";
@@ -138,7 +138,7 @@ public class ColorContext
     private static bool IsGrayPixelFormat(PixelFormat pixelFormat) => pixelFormat == PixelFormats.BlackWhite || pixelFormat == PixelFormats.Gray2 ||
         pixelFormat == PixelFormats.Gray4 || pixelFormat == PixelFormats.Gray8 || pixelFormat == PixelFormats.Gray32Float;
 
-    /// <summary>Loads a bounded snapshot from a file or registered package part.</summary>
+    /// <summary>Loads a bounded snapshot from a file, HTTP response or registered package part.</summary>
     /// <param name="uri">The absolute source URI.</param>
     /// <returns>The source bytes.</returns>
     private static byte[] LoadProfile(Uri uri)
@@ -148,9 +148,14 @@ public class ColorContext
             return LoadFileProfile(uri);
         }
 
+        if (uri.Scheme is "http" or "https")
+        {
+            return LoadHttpProfile(uri);
+        }
+
         if (!string.Equals(uri.Scheme, PackUriHelper.UriSchemePack, StringComparison.OrdinalIgnoreCase))
         {
-            throw new NotSupportedException("Color profiles support only filesystem URIs and PackageStore-backed pack part URIs.");
+            throw new NotSupportedException("Color profiles support filesystem, HTTP and PackageStore-backed pack part URIs.");
         }
 
         var package = PackageStore.GetPackage(PackUriHelper.GetPackageUri(uri))
