@@ -18,7 +18,7 @@ internal static class VisualInkBounds
     /// <summary>Measures the geometric subtree before the root clip and offset.</summary>
     /// <param name="visual">The source visual.</param>
     /// <returns>The inner-space bounds.</returns>
-    internal static Rect GetInnerBounds(Visual visual) => Measure(visual, true, false);
+    internal static Rect GetInnerBounds(Visual visual) => NormalizeBounds(Measure(visual, true, false));
 
     /// <summary>Measures geometric subtree bounds including the root clip and offset.</summary>
     /// <param name="visual">The source visual.</param>
@@ -108,8 +108,16 @@ internal static class VisualInkBounds
             bounds.Offset(visual.Bounds.X, visual.Bounds.Y);
         }
 
-        return bounds;
+        return NormalizeBounds(bounds);
     }
+
+    /// <summary>Reports unbounded ink when a subtree calculation produces an indeterminate bound.</summary>
+    /// <param name="bounds">The calculated rectangle.</param>
+    /// <returns>The normalized subtree bounds.</returns>
+    private static Rect NormalizeBounds(Rect bounds) =>
+        double.IsNaN(bounds.X) || double.IsNaN(bounds.Y) || double.IsNaN(bounds.Width) || double.IsNaN(bounds.Height)
+            ? new(double.NegativeInfinity, double.NegativeInfinity, double.PositiveInfinity, double.PositiveInfinity)
+            : bounds;
 
     /// <summary>Detects children whose command already applies drawing clips.</summary>
     /// <param name="commands">The local command stream.</param>

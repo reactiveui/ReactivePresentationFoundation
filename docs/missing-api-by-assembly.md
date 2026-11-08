@@ -851,7 +851,7 @@ Main-assembly neutral generated-resource directory enumeration is checked by the
 
 ### System.Windows.Media.Media3D
 
-The tested `Viewport3DVisual.Viewport` property defaults to `Rect.Empty` and accepts nonfinite values; RPF avoids rendering or hit testing undrawable rectangles. The visual and control have separate frozen default cameras, and tested control camera bindings retain their inheritance context. Windows RPF execution remains unverified.
+The tested `Viewport3DVisual.Viewport` property defaults to `Rect.Empty` and accepts nonfinite values; RPF avoids rendering or hit testing undrawable rectangles. The visual and control have separate frozen default cameras, and tested control camera bindings retain their inheritance context. `Viewport3DVisual.Offset` supports tested parent-space placement and nonfinite descendant-bounds normalization; hit-test filter visitation and Windows RPF execution remain incomplete or unverified.
 
 - `System.Windows.Media.Media3D.ContainerUIElement3D` (class) - 5 members
 - `System.Windows.Media.Media3D.GeneralTransform2DTo3D` (class) - 7 members
