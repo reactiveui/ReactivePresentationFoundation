@@ -78,8 +78,11 @@ public sealed partial class ColorConvertedBitmap
         int height = source.PixelHeight;
         byte[] sourceProfile = sourceContext.GetProfileBytes();
         byte[] destinationProfile = destinationContext.GetProfileBytes();
-        ValidateGraySourceProfile(source.Format, sourceProfile);
-        ValidateCmykLutProfiles(source.Format, sourceProfile, destinationProfile);
+
+        PixelFormat sourceFormat = GetValidationFormat(source);
+        ValidateGraySourceProfile(sourceFormat, sourceProfile);
+        ValidateCmykLutProfiles(sourceFormat, sourceProfile, destinationProfile);
+
         if (format != PixelFormats.Bgra32 && format != PixelFormats.Pbgra32)
         {
             throw new NotSupportedException(UnsupportedPixelFormatMessage);
@@ -93,6 +96,33 @@ public sealed partial class ColorConvertedBitmap
         }
 
         return BitmapSource.Create(width, height, source.DpiX, source.DpiY, format, null, converted, checked(width * Channels));
+    }
+
+    /// <summary>Gets the source channel model when it can be identified without decoding.</summary>
+    /// <param name="source">The bitmap being converted.</param>
+    /// <returns>The source format for profile validation.</returns>
+    private static PixelFormat GetValidationFormat(BitmapSource source)
+    {
+        return !((RPF.Presentation.IBgraBitmapPixels)source).HasBgra32Pixels && IsRgbPng(source.GetEncodedBytes())
+            ? PixelFormats.Bgra32
+            : source.Format;
+    }
+
+    /// <summary>Recognizes eight-bit RGB or RGBA PNG headers; the decoder validates the image data.</summary>
+    /// <param name="data">The encoded image data.</param>
+    /// <returns>Whether the header identifies eight-bit RGB or RGBA channels.</returns>
+    private static bool IsRgbPng(ReadOnlySpan<byte> data)
+    {
+        const int HeaderLength = 33;
+        const int BitDepthOffset = 24;
+        const int ColorTypeOffset = 25;
+        const int ChunkOffset = 8;
+        const byte EightBits = 8;
+        const byte Rgb = 2;
+        const byte Rgba = 6;
+        ReadOnlySpan<byte> signature = [137, 80, 78, 71, 13, 10, 26, 10];
+        return data.Length >= HeaderLength && data.StartsWith(signature) &&
+            data[ChunkOffset..].StartsWith("\0\0\0\rIHDR"u8) && data[BitDepthOffset] == EightBits && data[ColorTypeOffset] is Rgb or Rgba;
     }
 
     /// <summary>Rejects an RGB matrix profile on a supported single-channel grayscale source, as WIC does.</summary>
