@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+    <PublishDocumentationFile>false</PublishDocumentationFile>
+    <IsAotCompatible>true</IsAotCompatible>
+    <PublishAot>true</PublishAot>
+    <ILLinkTreatWarningsAsErrors>true</ILLinkTreatWarningsAsErrors>
+    <IlcTreatWarningsAsErrors>true</IlcTreatWarningsAsErrors>
+    <DefineConstants>$(DefineConstants);JPEG_DPI_AOT</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../src/RPF.Wpf.Skia/JpegResolutionReader.cs" Link="JpegResolutionReader.cs" />
+    <Compile Include="../../src/RPF.Wpf.Skia/ExifResolutionReader.cs" Link="ExifResolutionReader.cs" />
+    <Compile Include="../../src/RPF.Wpf.Skia/JpegDensityUnit.cs" Link="JpegDensityUnit.cs" />
+    <Compile Include="../../tests/RPF.Wpf.Skia.Tests/JpegDpiFixture.cs" Link="JpegDpiFixture.cs" />
+    <Compile Include="../../tests/RPF.Wpf.Skia.Tests/JpegDpiTests.cs" Link="JpegDpiTests.cs" />
+    <PackageReference Include="System.IO.Packaging" />
+    <PackageReference Include="TUnit" />
+    <Using Include="RPF.Wpf.Skia" />
+    <Using Include="TUnit.Core" />
+    <Using Include="TUnit.Assertions" />
+    <Using Include="TUnit.Assertions.Extensions" />
+  </ItemGroup>
+  <Import Project="../FileDialogs/AotSmoke/StrictAotAnalysis.targets" />
+</Project>
