@@ -450,12 +450,18 @@ public sealed partial class SkiaVisualRenderer
     private static void PushClip(SKCanvas canvas, ClipDrawCommand clip)
     {
         var clipBounds = clip.CurrentRect;
+        _ = canvas.Save();
+        if (clipBounds.IsEmpty)
+        {
+            canvas.ClipRect(SKRect.Empty);
+            return;
+        }
+
         var clipRect = new SKRect(
             (float)clipBounds.X,
             (float)clipBounds.Y,
             (float)(clipBounds.X + clipBounds.Width),
             (float)(clipBounds.Y + clipBounds.Height));
-        _ = canvas.Save();
         if (clip.Geometry is { } geometry &&
             (geometry.Transform?.Value.IsIdentity == false || geometry is not RectangleGeometry and not EllipseGeometry))
         {
@@ -582,7 +588,7 @@ public sealed partial class SkiaVisualRenderer
         try
         {
             canvas.Translate((float)visual.Bounds.X, (float)visual.Bounds.Y);
-            ApplyContainerVisualState(visual, canvas);
+            ApplyRetainedVisualState(visual, canvas);
             if (visual is UIElement { ClipToBounds: true } clipped)
             {
                 canvas.ClipRect(new(0, 0, (float)clipped.RenderSize.Width, (float)clipped.RenderSize.Height));

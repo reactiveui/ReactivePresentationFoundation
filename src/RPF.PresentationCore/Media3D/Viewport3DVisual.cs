@@ -60,6 +60,15 @@ public sealed class Viewport3DVisual : Visual
         }
     }
 
+    /// <summary>Gets or sets the local geometry clip.</summary>
+#nullable disable annotations
+    public Geometry Clip
+#nullable restore annotations
+    {
+        get => VisualClip!;
+        set => VisualClip = value;
+    }
+
     /// <summary>Gets or sets the two-dimensional viewport rectangle.</summary>
     public Rect Viewport
     {
@@ -133,7 +142,7 @@ public sealed class Viewport3DVisual : Visual
         }
     }
 
-    /// <summary>Gets the bounds of the viewport's clipped retained drawing surface.</summary>
+    /// <summary>Gets the local bounds of the viewport's retained drawing surface.</summary>
     public Rect DescendantBounds => ContentBounds;
 
     /// <summary>Gets the lazily owned scene source.</summary>

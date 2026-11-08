@@ -300,7 +300,7 @@ public static class VisualTreeHelper
     /// <returns>Whether clipping excludes the entire query.</returns>
     private static bool IsGeometryClipped(Visual visual, Geometry geometry)
     {
-        if (visual is ContainerVisual { Clip: { } clip } && clip.FillContainsWithDetail(geometry) == IntersectionDetail.Empty)
+        if (visual.VisualClip is { } clip && clip.FillContainsWithDetail(geometry) == IntersectionDetail.Empty)
         {
             return true;
         }
@@ -387,7 +387,7 @@ public static class VisualTreeHelper
     /// <returns>Whether the node and its descendants should be skipped.</returns>
     private static bool IsPointClipped(Visual visual, Point point)
     {
-        if (visual is ContainerVisual { Clip: { } clip } && !clip.FillContains(point))
+        if (visual.VisualClip is { } clip && !clip.FillContains(point))
         {
             return true;
         }

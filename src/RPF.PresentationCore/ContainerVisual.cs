@@ -52,8 +52,8 @@ public class ContainerVisual : Visual
     public Geometry Clip
 #nullable restore annotations
     {
-        get => ReadResource(field)!;
-        set => SetResource(ref field, value);
+        get => VisualClip!;
+        set => VisualClip = value;
     }
 
     /// <summary>Gets or sets the opacity multiplier applied to the subtree.</summary>
