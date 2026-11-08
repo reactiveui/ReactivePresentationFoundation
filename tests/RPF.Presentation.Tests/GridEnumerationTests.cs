@@ -68,7 +68,17 @@ public sealed class GridEnumerationTests
         grid.Measure(new(LayoutExtent, LayoutExtent));
         child.DuringArrange = () => grid.Children.Add(new LayoutElement(new(1, 1)));
 
-        await Assert.That(() => grid.Arrange(new(0, 0, LayoutExtent, LayoutExtent))).Throws<InvalidOperationException>();
+        await Assert.That(() =>
+        {
+            try
+            {
+                grid.Arrange(new(0, 0, LayoutExtent, LayoutExtent));
+            }
+            finally
+            {
+                child.DuringArrange = null;
+            }
+        }).Throws<InvalidOperationException>();
     }
 
     /// <summary>Provides configurable layout callbacks and desired size.</summary>

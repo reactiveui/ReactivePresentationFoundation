@@ -119,7 +119,17 @@ public sealed class StackPanelTraversalTests
         panel.Measure(new(LayoutExtent, LayoutExtent));
         child.DuringArrange = () => panel.Children.Add(new LayoutElement(new(MutationChildExtent, MutationChildExtent)));
 
-        await Assert.That(() => panel.Arrange(new(Origin, Origin, LayoutExtent, LayoutExtent))).Throws<InvalidOperationException>();
+        await Assert.That(() =>
+        {
+            try
+            {
+                panel.Arrange(new(Origin, Origin, LayoutExtent, LayoutExtent));
+            }
+            finally
+            {
+                child.DuringArrange = null;
+            }
+        }).Throws<InvalidOperationException>();
     }
 
     /// <summary>Verifies repeating unchanged layout retains its child results and callbacks.</summary>
