@@ -76,7 +76,7 @@ public sealed partial class TextFormatterTests
         await Assert.That(source.Calls).IsEqualTo(expectedCalls);
     }
 
-    /// <summary>Checks that larger line terminators remain outside the explicitly supported slice.</summary>
+    /// <summary>Checks that line terminators with an overflowing end index cannot populate the cache.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     public async Task EndOfLineWithUnsupportedLengthDoesNotPopulateCache()

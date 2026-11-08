@@ -41,10 +41,10 @@ internal sealed class PortableTextFormatter(TextFormattingMode formattingMode) :
             throw new NotSupportedException("Portable Display line formatting requires explicitly assigned nonzero anonymous composite family metrics.");
         }
 
-        var run = FetchTerminal(textSource, firstCharIndex, textRunCache);
+        var (run, length) = FetchTerminal(textSource, firstCharIndex, textRunCache);
         run.Properties?.PixelsPerDip = textSource.PixelsPerDip;
         var (height, baseline) = GetTerminalMetrics(family, properties.FontRenderingEmSize, textSource.PixelsPerDip, baselineRatio, spacingRatio);
-        return new TerminalTextLine(firstCharIndex, run, textSource.PixelsPerDip, height, baseline, GetTerminalParagraphWidth(paragraphWidth, textSource.PixelsPerDip));
+        return new TerminalTextLine(firstCharIndex, run, length, textSource.PixelsPerDip, height, baseline, GetTerminalParagraphWidth(paragraphWidth, textSource.PixelsPerDip));
     }
 
     /// <inheritdoc/>
@@ -73,7 +73,7 @@ internal sealed class PortableTextFormatter(TextFormattingMode formattingMode) :
             throw new NotSupportedException("Portable TextFormatter empty paragraph measurement requires default layout, positive finite font size and display scale.");
         }
 
-        var run = FetchTerminal(textSource, firstCharIndex, textRunCache);
+        var (run, _) = FetchTerminal(textSource, firstCharIndex, textRunCache);
         run.Properties?.PixelsPerDip = textSource.PixelsPerDip;
         return new(0, 0);
     }
@@ -83,7 +83,7 @@ internal sealed class PortableTextFormatter(TextFormattingMode formattingMode) :
     /// <param name="index">The source position.</param>
     /// <param name="textRunCache">The client-owned cache.</param>
     /// <returns>The accepted terminator.</returns>
-    private static TextEndOfLine FetchTerminal(TextSource textSource, int index, TextRunCache textRunCache)
+    private static (TextEndOfLine Run, int Length) FetchTerminal(TextSource textSource, int index, TextRunCache textRunCache)
     {
         var storage = textRunCache.Storage as TerminalTextRunCacheStorage;
         if (storage is null)
@@ -92,20 +92,21 @@ internal sealed class PortableTextFormatter(TextFormattingMode formattingMode) :
             textRunCache.Storage = storage;
         }
 
-        var run = storage.Get(index);
+        var (run, length) = storage.Get(index);
         if (run is null)
         {
             var fetchedRun = textSource.GetTextRun(index);
-            if (fetchedRun is not TextEndOfLine { Length: 1 } terminal)
+            if (fetchedRun is not TextEndOfLine terminal || terminal.Length > int.MaxValue - index)
             {
-                throw new NotSupportedException("Portable TextFormatter paragraph measurement supports only a single-character line or paragraph terminator.");
+                throw new NotSupportedException("Portable TextFormatter supports only line or paragraph terminators whose end source index fits in Int32.");
             }
 
             run = terminal;
             storage.Set(index, run);
+            length = storage.Get(index).Length;
         }
 
-        return run;
+        return (run, length);
     }
 
     /// <summary>Checks the paragraph layout covered by terminal-only measurement.</summary>

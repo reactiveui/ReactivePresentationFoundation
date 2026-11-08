@@ -191,13 +191,13 @@ public sealed partial class TextFormatterTests
         await Assert.That(source.RequestCount).IsEqualTo(0);
     }
 
-    /// <summary>Checks the explicitly bounded terminal length and paragraph indentation.</summary>
+    /// <summary>Checks the terminal end-index bound and unsupported paragraph layout.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     public async Task UnsupportedParagraphContentDoesNotProduceMetrics()
     {
         using var formatter = TextFormatter.Create();
-        await Assert.That(() => formatter.FormatMinMaxParagraphWidth(new TerminalSource(length: 2), 0, new ParagraphProperties())).Throws<NotSupportedException>();
+        await Assert.That(() => formatter.FormatMinMaxParagraphWidth(new TerminalSource(length: UnsupportedTerminalLength), 1, new ParagraphProperties())).Throws<NotSupportedException>();
         var source = new TerminalSource();
         await Assert.That(() => formatter.FormatMinMaxParagraphWidth(source, 0, new ParagraphProperties { Indentation = 1 })).Throws<NotSupportedException>();
         await Assert.That(() => formatter.FormatMinMaxParagraphWidth(source, 0, new ParagraphProperties { Marker = new MarkerProperties() })).Throws<NotSupportedException>();

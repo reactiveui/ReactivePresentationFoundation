@@ -4,11 +4,11 @@
 
 namespace System.Windows.Media.TextFormatting;
 
-/// <summary>Caches only the single-character line or paragraph terminators supported by portable measurement.</summary>
+/// <summary>Caches terminal runs in reference-coalesced intervals without allocating per character.</summary>
 internal sealed class TerminalTextRunCacheStorage : ITextRunCacheStorage
 {
-    /// <summary>The accepted runs indexed by their source position, independent of the source or formatter.</summary>
-    private readonly SortedDictionary<int, TextEndOfLine> _runs = [];
+    /// <summary>The ordered, disjoint retained intervals.</summary>
+    private readonly List<(int Start, int End, TextEndOfLine Run)> _spans = [];
 
     /// <inheritdoc/>
     public void Change(int textSourceCharacterIndex, int addition, int removal)
@@ -18,56 +18,94 @@ internal sealed class TerminalTextRunCacheStorage : ITextRunCacheStorage
             return;
         }
 
-        // WPF clears from the beginning of the containing span through the active range.
-        // Adjacent positions referencing the same run form a single span, even for terminators.
-        var start = textSourceCharacterIndex;
-        if (_runs.TryGetValue(start, out var run))
+        var position = Find(textSourceCharacterIndex);
+        if (position == _spans.Count)
         {
-            while (start > 0 && _runs.TryGetValue(start - 1, out var previous) && ReferenceEquals(previous, run))
-            {
-                start--;
-            }
+            return;
         }
 
-        List<int> removed = [];
-        foreach (var index in _runs.Keys)
-        {
-            if (index >= start)
-            {
-                removed.Add(index);
-            }
-        }
-
-        foreach (var index in removed)
-        {
-            _ = _runs.Remove(index);
-        }
+        _spans.RemoveRange(position, _spans.Count - position);
     }
 
-    /// <summary>Gets an accepted run at the requested position.</summary>
-    /// <param name="index">The source position.</param>
-    /// <returns>The cached terminator, or null.</returns>
-    internal TextEndOfLine? Get(int index) => _runs.GetValueOrDefault(index);
+    /// <summary>Gets the retained run and remaining interval length at a source position.</summary>
+    /// <param name="index">The requested source position.</param>
+    /// <returns>The run and remaining length, or an empty result.</returns>
+    internal (TextEndOfLine? Run, int Length) Get(int index)
+    {
+        var position = Find(index);
+        return position < _spans.Count && _spans[position].Start <= index
+            ? (_spans[position].Run, _spans[position].End - index)
+            : default;
+    }
 
-    /// <summary>Retains an accepted run after a successful source callback.</summary>
+    /// <summary>Retains a validated run, clearing the tail of the last overlapped interval.</summary>
     /// <param name="index">The source position.</param>
-    /// <param name="run">The validated single-character terminator.</param>
+    /// <param name="run">The validated terminator.</param>
     internal void Set(int index, TextEndOfLine run)
     {
-        // A reentrant source callback can populate this position before the outer fetch returns.
-        // As in WPF, discard the overlapped span's remaining positions before replacing the run.
-        if (_runs.TryGetValue(index, out var overlapped))
+        var end = index + run.Length;
+        var first = Find(index);
+        var last = Find(end - 1);
+        var removeEnd = last < _spans.Count && _spans[last].Start < end ? last + 1 : last;
+        if (first < _spans.Count && _spans[first].Start < index)
         {
-            for (var end = index; _runs.TryGetValue(end, out var current) && ReferenceEquals(current, overlapped); end++)
+            var prefix = _spans[first];
+            _spans[first] = (prefix.Start, index, prefix.Run);
+            first++;
+        }
+
+        if (removeEnd > first)
+        {
+            _spans.RemoveRange(first, removeEnd - first);
+        }
+
+        InsertCoalesced(first, index, end, run);
+    }
+
+    /// <summary>Joins reference-identical neighbors when inserting a retained interval.</summary>
+    /// <param name="first">The insertion position.</param>
+    /// <param name="index">The interval start.</param>
+    /// <param name="end">The interval end.</param>
+    /// <param name="run">The retained terminal.</param>
+    private void InsertCoalesced(int first, int index, int end, TextEndOfLine run)
+    {
+        if (first > 0 && _spans[first - 1].End == index && ReferenceEquals(_spans[first - 1].Run, run))
+        {
+            index = _spans[first - 1].Start;
+            first--;
+            _spans.RemoveAt(first);
+        }
+
+        if (first < _spans.Count && _spans[first].Start == end && ReferenceEquals(_spans[first].Run, run))
+        {
+            end = _spans[first].End;
+            _spans.RemoveAt(first);
+        }
+
+        _spans.Insert(first, (index, end, run));
+    }
+
+    /// <summary>Finds the first interval ending after the requested position.</summary>
+    /// <param name="index">The requested position.</param>
+    /// <returns>The interval position or the interval count.</returns>
+    private int Find(int index)
+    {
+        const int Half = 2;
+        var lower = 0;
+        var upper = _spans.Count;
+        while (lower < upper)
+        {
+            var middle = lower + ((upper - lower) / Half);
+            if (_spans[middle].End <= index)
             {
-                _ = _runs.Remove(end);
-                if (end == int.MaxValue)
-                {
-                    break;
-                }
+                lower = middle + 1;
+            }
+            else
+            {
+                upper = middle;
             }
         }
 
-        _runs[index] = run;
+        return lower;
     }
 }

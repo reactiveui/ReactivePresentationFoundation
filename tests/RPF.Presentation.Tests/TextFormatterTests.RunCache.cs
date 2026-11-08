@@ -28,8 +28,8 @@ public sealed partial class TextFormatterTests
     /// <summary>The expected callback count for four fetches.</summary>
     private const int FourCalls = 4;
 
-    /// <summary>The unsupported multi-character terminator length.</summary>
-    private const int UnsupportedTerminalLength = 2;
+    /// <summary>The terminator length that exceeds the supported end index.</summary>
+    private const int UnsupportedTerminalLength = int.MaxValue;
 
     /// <summary>The initial source display scale.</summary>
     private const double InitialScale = 2;
@@ -140,7 +140,7 @@ public sealed partial class TextFormatterTests
         source.Fetch = static () => throw new InvalidOperationException();
         await Assert.That(() => formatter.FormatMinMaxParagraphWidth(source, 0, paragraph, cache)).Throws<InvalidOperationException>();
         source.Fetch = static () => new TextEndOfParagraph(UnsupportedTerminalLength);
-        await Assert.That(() => formatter.FormatMinMaxParagraphWidth(source, 0, paragraph, cache)).Throws<NotSupportedException>();
+        await Assert.That(() => formatter.FormatMinMaxParagraphWidth(source, 1, paragraph, cache)).Throws<NotSupportedException>();
         source.Fetch = static () => new TextEndOfParagraph(1);
         _ = formatter.FormatMinMaxParagraphWidth(source, 0, paragraph, cache);
         _ = formatter.FormatMinMaxParagraphWidth(source, 0, paragraph, cache);
