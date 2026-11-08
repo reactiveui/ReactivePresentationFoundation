@@ -3,7 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 namespace System.Windows.Media.Imaging;
 
-/// <summary>Loads a first-frame bitmap snapshot from a local URI, registered package part or caller-owned stream.</summary>
+/// <summary>Loads a first-frame bitmap from a URI or caller-owned stream.</summary>
 public sealed partial class BitmapImage : BitmapSource, System.ComponentModel.ISupportInitialize
 {
     /// <summary>Stores initialization state or image data.</summary>
@@ -40,7 +40,7 @@ public sealed partial class BitmapImage : BitmapSource, System.ComponentModel.IS
         EndInit();
     }
 
-    /// <summary>Gets or sets the local source URI during initialization.</summary>
+    /// <summary>Gets or sets the source URI during initialization.</summary>
     public Uri? UriSource
     {
         get
@@ -74,7 +74,7 @@ public sealed partial class BitmapImage : BitmapSource, System.ComponentModel.IS
         }
     }
 
-    /// <summary>Gets or sets the cache option. All modes eagerly snapshot the input.</summary>
+    /// <summary>Gets or sets the cache option.</summary>
     public BitmapCacheOption CacheOption
     {
         get
@@ -118,6 +118,12 @@ public sealed partial class BitmapImage : BitmapSource, System.ComponentModel.IS
         if ((_streamSource is null) == (_uriSource is null))
         {
             throw new InvalidOperationException("Specify exactly one bitmap source.");
+        }
+
+        if (_streamSource is null && _uriSource is { IsAbsoluteUri: true } remote && remote.Scheme is "http" or "https")
+        {
+            BeginHttpDownload(remote);
+            return;
         }
 
         byte[] bytes;
@@ -226,6 +232,7 @@ public sealed partial class BitmapImage : BitmapSource, System.ComponentModel.IS
         _uriSource = source._uriSource;
         _streamSource = source._streamSource;
         _cacheOption = source._cacheOption;
+        CopyDownload(source);
     }
 
     /// <summary>Checks that initialization is active.</summary>

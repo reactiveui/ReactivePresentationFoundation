@@ -10,6 +10,7 @@
     <Compile Include="../../validation/BitmapSourcePixelOracle/PreservedPng16SourceContractTests.cs" Link="PreservedPng16SourceContractTests.cs" />
     <Compile Include="../../validation/BitmapSourcePixelOracle/ColorConvertedBitmapExtensionContractTests.cs" Link="ColorConvertedBitmapExtensionContractTests.cs" />
     <Compile Include="../../validation/BitmapSourcePixelOracle/BitmapDownloadContractTests.cs" Link="BitmapDownloadContractTests.cs" />
+    <Compile Include="../../validation/BitmapSourcePixelOracle/BitmapImageHttpContractTests.cs" Link="BitmapImageHttpContractTests.cs" />
     <Compile Include="../../validation/BitmapSourcePixelOracle/HttpColorContextContractTests.cs" Link="HttpColorContextContractTests.cs" />
     <Compile Include="../../samples/LayoutControlLab/LayoutProbeControl.cs;../../samples/LayoutControlLab/TemplateProbeControl.cs;../../samples/LayoutControlLab/LayoutSceneGeometry.cs" Link="LayoutControlLab/%(Filename)%(Extension)" />
     <Compile Include="../../samples/LayoutControlLab/IContentLayoutProbe.cs;../../samples/LayoutControlLab/ContentLayoutProbe.cs;../../samples/LayoutControlLab/UserLayoutProbe.cs" Link="LayoutControlLab/%(Filename)%(Extension)" />

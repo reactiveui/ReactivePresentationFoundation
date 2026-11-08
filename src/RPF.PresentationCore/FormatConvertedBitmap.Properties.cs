@@ -39,7 +39,19 @@ public sealed partial class FormatConvertedBitmap
     /// <summary>Stores an effective source change.</summary>
     /// <param name="owner">The bitmap.</param>
     /// <param name="args">The effective value change.</param>
-    private static void SourceChanged(DependencyObject owner, DependencyPropertyChangedEventArgs args) => ((FormatConvertedBitmap)owner)._source = (BitmapSource)args.NewValue;
+    private static void SourceChanged(DependencyObject owner, DependencyPropertyChangedEventArgs args)
+    {
+        var bitmap = (FormatConvertedBitmap)owner;
+        var source = (BitmapSource)args.NewValue;
+        if (ReferenceEquals(bitmap._source, source))
+        {
+            return;
+        }
+
+        bitmap._source = source;
+        bitmap._downloadLink ??= new(bitmap, static target => ((FormatConvertedBitmap)target).OnSourceDownloadCompleted());
+        bitmap._downloadLink.SetSource(source);
+    }
 
     /// <summary>Stores an effective destination format change.</summary>
     /// <param name="owner">The bitmap.</param>

@@ -20,6 +20,9 @@ public sealed partial class ColorConvertedBitmap : BitmapSource, System.Componen
     /// <summary>The effective source bitmap.</summary>
     private BitmapSource _source;
 
+    /// <summary>The weak link used to forward source download events.</summary>
+    private BitmapDownloadLink _downloadLink;
+
     /// <summary>The effective source color context.</summary>
     private ColorContext _sourceContext;
 
@@ -214,6 +217,34 @@ public sealed partial class ColorConvertedBitmap : BitmapSource, System.Componen
         _initializing = false;
         _initialized = true;
         FinalizeSnapshot(replace: true);
+    }
+
+    /// <summary>Refreshes the conversion after the source download completes.</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "SST1429", Justification = "WPF suppresses asynchronous reconversion failures and still forwards download completion.")]
+    private void OnSourceDownloadCompleted()
+    {
+        if (!_initialized || _source is null || _sourceContext is null || _destinationContext is null)
+        {
+            return;
+        }
+
+        bool rebuilt = false;
+        try
+        {
+            FinalizeSnapshot(replace: true);
+            rebuilt = true;
+        }
+        catch
+        {
+            // WPF preserves its previous image and still signals completion if reconversion fails.
+        }
+
+        if (rebuilt)
+        {
+            WritePostscript();
+        }
+
+        RaiseDownloadCompleted();
     }
 }
 
