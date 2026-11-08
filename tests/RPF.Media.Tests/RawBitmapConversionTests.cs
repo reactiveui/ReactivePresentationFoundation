@@ -54,7 +54,8 @@ public sealed class RawBitmapConversionTests
             _ => throw new ArgumentOutOfRangeException(nameof(name)),
         };
         var copy = (byte[])source.Clone();
-        var converted = RawBitmapConversion.ToBgra(copy, format);
+        const int Width = 2;
+        var converted = RawBitmapConversion.ToBgra(copy, format, Width);
         await Assert.That(converted.SequenceEqual(expected)).IsTrue();
         await Assert.That(copy.SequenceEqual(source)).IsTrue();
     }

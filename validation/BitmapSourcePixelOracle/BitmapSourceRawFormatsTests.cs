@@ -18,6 +18,7 @@ public sealed class BitmapSourceRawFormatsTests
     [Arguments("Bgr24", 3)]
     [Arguments("Rgb24", 3)]
     [Arguments("Bgr32", 4)]
+    [Arguments("Pbgra32", 4)]
     [Arguments("Gray8", 1)]
     public async Task NativePixelsPreserveFormatAndBytes(string name, int pixelBytes)
     {
@@ -58,6 +59,7 @@ public sealed class BitmapSourceRawFormatsTests
     [Arguments("Bgr24", 3)]
     [Arguments("Rgb24", 3)]
     [Arguments("Bgr32", 4)]
+    [Arguments("Pbgra32", 4)]
     [Arguments("Gray8", 1)]
     public async Task UnmanagedBuffersPreserveNativeBytes(string name, int pixelBytes)
     {
@@ -90,6 +92,7 @@ public sealed class BitmapSourceRawFormatsTests
         "Bgr24" => PixelFormats.Bgr24,
         "Rgb24" => PixelFormats.Rgb24,
         "Bgr32" => PixelFormats.Bgr32,
+        "Pbgra32" => PixelFormats.Pbgra32,
         "Gray8" => PixelFormats.Gray8,
         _ => throw new ArgumentOutOfRangeException(nameof(name)),
     };
