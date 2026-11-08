@@ -60,6 +60,14 @@ public partial class BitmapSource : ImageSource, RPF.Presentation.IBgraBitmapPix
         _dpiX = dpiX;
         _dpiY = dpiY;
         _hasData = true;
+        if (!BmpNativePixels.TryRead(encodedBytes, pixelWidth, pixelHeight, out var nativePixels))
+        {
+            return;
+        }
+
+        _bgraPixels = RawBitmapConversion.ToBgra(nativePixels, PixelFormats.Bgr24, pixelWidth);
+        _nativePixels = _bgraPixels;
+        _nativeFormat = PixelFormats.Bgr32;
     }
 
     /// <summary>Initializes a new instance of the <see cref="BitmapSource"/> class.</summary>
@@ -166,9 +174,9 @@ public partial class BitmapSource : ImageSource, RPF.Presentation.IBgraBitmapPix
     public byte[] GetEncodedBytes()
     {
         ReadPreamble();
-        return _bgraPixels is not null
-            ? BgraPngEncoder.Encode(_bgraPixels, _pixelWidth, _pixelHeight, _dpiX, _dpiY)
-            : (byte[])_encodedBytes.Clone();
+        return _encodedBytes.Length != 0 || _bgraPixels is null
+            ? (byte[])_encodedBytes.Clone()
+            : BgraPngEncoder.Encode(_bgraPixels, _pixelWidth, _pixelHeight, _dpiX, _dpiY);
     }
 
     /// <summary>Creates an internal immutable pixel snapshot for bitmap conversion.</summary>
@@ -210,6 +218,19 @@ public partial class BitmapSource : ImageSource, RPF.Presentation.IBgraBitmapPix
         }
 
         throw new InvalidOperationException("The bitmap source has not been initialized.");
+    }
+
+    /// <summary>Uses the file's supported native BMP pixels while retaining its display pixels.</summary>
+    internal void PreserveBmpNativeFormat()
+    {
+        WritePreamble();
+        if (!BmpNativePixels.TryRead(_encodedBytes, _pixelWidth, _pixelHeight, out var pixels))
+        {
+            return;
+        }
+
+        _nativePixels = pixels;
+        _nativeFormat = PixelFormats.Bgr24;
     }
 
     /// <inheritdoc/>
