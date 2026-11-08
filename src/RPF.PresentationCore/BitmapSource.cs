@@ -31,13 +31,13 @@ public class BitmapSource : ImageSource
     /// <param name="encodedBytes">Encoded image data.</param>
     /// <param name="pixelWidth">Pixel width.</param>
     /// <param name="pixelHeight">Pixel height.</param>
-    /// <param name="dpiX">Horizontal resolution.</param>
-    /// <param name="dpiY">Vertical resolution.</param>
+    /// <param name="dpiX">Horizontal resolution; zero represents an unspecified or zero density.</param>
+    /// <param name="dpiY">Vertical resolution; zero represents an unspecified or zero density.</param>
     public BitmapSource(ReadOnlySpan<byte> encodedBytes, int pixelWidth, int pixelHeight, double dpiX, double dpiY)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(pixelWidth);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(pixelHeight);
-        if (!double.IsFinite(dpiX) || dpiX <= 0 || !double.IsFinite(dpiY) || dpiY <= 0)
+        if (!double.IsFinite(dpiX) || dpiX < 0 || !double.IsFinite(dpiY) || dpiY < 0)
         {
             throw new ArgumentOutOfRangeException(nameof(dpiX));
         }
