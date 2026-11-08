@@ -4,7 +4,7 @@
 namespace RPF.Wpf.Skia;
 
 /// <summary>Decodes PNG, JPEG, BMP, and GIF snapshots. Animated images display their first frame.</summary>
-public sealed class SkiaImageDecoder : IImageDecoderWithOptions, IPngImageEncoder, IUnmanagedColorImageDecoder
+public sealed class SkiaImageDecoder : IImageFrameDecoder, IPngImageEncoder, IUnmanagedColorImageDecoder
 {
     /// <summary>The maximum encoded image payload size.</summary>
     private const int MaximumBytes = 32 * 1024 * 1024;
@@ -56,6 +56,48 @@ public sealed class SkiaImageDecoder : IImageDecoderWithOptions, IPngImageEncode
         width = info.Width;
         height = info.Height;
         return pixels;
+    }
+
+    /// <inheritdoc/>
+    public IReadOnlyList<System.Windows.Media.Imaging.BitmapSource> DecodeFrames(ReadOnlySpan<byte> encodedBytes, System.Windows.Media.Imaging.BitmapCreateOptions options)
+    {
+        ValidatePayload(encodedBytes);
+        using var source = new SKMemoryStream(encodedBytes.ToArray());
+        using var codec = SKCodec.Create(source, out var result);
+        if (result != SKCodecResult.Success)
+        {
+            throw new FormatException(HeaderDecodeError);
+        }
+
+        ValidateCodec(codec);
+        if (codec.EncodedFormat != SKEncodedImageFormat.Gif)
+        {
+            if (codec.FrameCount > 1)
+            {
+                throw new NotSupportedException("Multiple frames are currently supported only for GIF containers.");
+            }
+
+            var single = Decode(encodedBytes, options);
+            single.Freeze();
+            return [single];
+        }
+
+        if (!GifIndexedFrame.TryDecodeAll(encodedBytes, out var frames))
+        {
+            throw new FormatException(PixelDecodeError);
+        }
+
+        var (dpiX, dpiY) = BitmapResolutionReader.Read(encodedBytes, codec.EncodedFormat);
+        var snapshots = new System.Windows.Media.Imaging.BitmapSource[frames.Length];
+        for (int i = 0; i < frames.Length; i++)
+        {
+            var frame = frames[i];
+            var snapshot = System.Windows.Media.Imaging.BitmapSource.Create(frame.Width, frame.Height, dpiX, dpiY, PixelFormats.Indexed8, new(frame.Colors), frame.Pixels, frame.Width);
+            snapshot.Freeze();
+            snapshots[i] = snapshot;
+        }
+
+        return snapshots;
     }
 
     /// <inheritdoc/>
