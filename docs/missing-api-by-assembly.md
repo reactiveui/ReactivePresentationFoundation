@@ -3,7 +3,7 @@
 | Assembly | Missing types | Missing members |
 |---|---:|---:|
 | PresentationFramework | 154 | 2169 |
-| PresentationCore | 52 | 891 |
+| PresentationCore | 51 | 878 |
 | WindowsBase | 2 | 4 |
 | System.Xaml | 0 | 0 |
 
@@ -824,7 +824,7 @@ The ReachFramework `PrintTicket` prerequisite supports XML and its strongly type
 
 ## PresentationCore.dll
 
-Missing types: 52. Missing members (including on missing types): 891.
+Missing types: 51. Missing members (including on missing types): 878.
 
 ### System.IO.Packaging
 
@@ -888,7 +888,6 @@ Main-assembly neutral generated-resource directory enumeration is checked by the
 - `System.Windows.Media.Typeface` (class) - 0 members (partial: physical glyph resolution, face names and metrics support exactly matching traits in bounded single-face locations and simple composite maps; anonymous composite metrics use WPF's style-vector selection and defaults, while simulations, fallback, system fonts, named composite cases and broader behavior remain incomplete or unverified)
 
 ### System.Windows.Media.Imaging
-- `System.Windows.Media.Imaging.BitmapCodecInfo` (class) - 13 members
 - `System.Windows.Media.Imaging.BitmapDecoder` (class) - 18 members
 - `System.Windows.Media.Imaging.BitmapEncoder` (class) - 10 members
 - `System.Windows.Media.Imaging.BitmapFrame` (class) - 15 members
