@@ -33,18 +33,36 @@ public class EncryptedPackageEnvelope : IDisposable
     /// <summary>The backing compound file.</summary>
     private readonly CompoundFileContainer _container;
 
+    /// <summary>The rights metadata bound to the mapped transform instance.</summary>
+    private readonly RightsManagementInformation _rightsManagementInformation;
+
     /// <summary>Whether the envelope has been disposed.</summary>
     private bool _disposed;
 
     /// <summary>Initializes a new instance of the <see cref="EncryptedPackageEnvelope"/> class.</summary>
     /// <param name="container">The backing compound file.</param>
-    private EncryptedPackageEnvelope(CompoundFileContainer container) => _container = container;
+    /// <param name="transform">The mapped rights-management transform instance.</param>
+    private EncryptedPackageEnvelope(CompoundFileContainer container, EncryptedPackageDataSpaceReader.TransformDefinition transform)
+    {
+        _container = container;
+        _rightsManagementInformation = new(container, transform);
+    }
 
     /// <summary>Gets the access with which the envelope was opened.</summary>
     public FileAccess FileOpenAccess => GetContainer().OpenAccess;
 
     /// <summary>Gets the root storage for accessing the streams outside the encrypted package.</summary>
     public StorageInfo StorageInfo => GetContainer().Root;
+
+    /// <summary>Gets the rights-management metadata of the encrypted package.</summary>
+    public RightsManagementInformation RightsManagementInformation
+    {
+        get
+        {
+            _ = GetContainer();
+            return _rightsManagementInformation;
+        }
+    }
 
     /// <summary>Opens an existing envelope for exclusive read and write access.</summary>
     /// <param name="envelopeFileName">The path to the envelope.</param>
@@ -237,13 +255,18 @@ public class EncryptedPackageEnvelope : IDisposable
                 throw new FileFormatException(SR.PackageNotFound);
             }
 
-            var compression = ValidateTransformStack(probe.GetTransforms(EncryptedPackageName));
+            var transforms = probe.GetTransforms(EncryptedPackageName);
+            var compression = ValidateTransformStack(transforms);
+            var rightsTransform = Array.Find(transforms, static transform => string.Equals(
+                transform!.Identifier,
+                CompoundFileDataSpaces.RightsManagementTransformIdentifier,
+                StringComparison.OrdinalIgnoreCase))!;
             var root = LoadStorageTree(stream, probe, errorMessage, out var tables);
             var container = new CompoundFileContainer(tables, ownsStream: path is not null, readOnly, root, path, sharing)
             {
                 EnvelopeCompression = compression,
             };
-            return new(container);
+            return new(container, rightsTransform);
         }
         catch (Exception exception) when (ReferenceEquals(exception, input.CallbackFailure))
         {

@@ -87,7 +87,7 @@ internal static class EncryptedPackageDataSpaceReader
             {
                 var storage = transforms.OpenStorage(name)!;
                 using var stream = storage.OpenStream("\u0006Primary") ?? throw MissingPrimary();
-                references.SetTransform(name, ReadTransform(stream));
+                references.SetTransform(name, ReadTransform(stream) with { Label = name });
             }
         }
 
@@ -111,6 +111,32 @@ internal static class EncryptedPackageDataSpaceReader
 
         throw new ArgumentException(SR.TransformLabelUndefined);
     }
+
+    /// <summary>Reads the signed version fields checked by WPF's VersionPair constructor.</summary>
+    /// <param name="reader">The metadata reader.</param>
+    /// <returns>The major and minor version.</returns>
+    [SuppressMessage("Usage", "PSH1409", Justification = "WPF requires the localized VersionPair negative-component message and parameter name.")]
+    internal static (short Major, short Minor) ReadVersionPair(BinaryReader reader)
+    {
+        var major = reader.ReadInt16();
+        var minor = reader.ReadInt16();
+        if (major < 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(major), SR.VersionNumberComponentNegative);
+        }
+
+        if (minor < 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(minor), SR.VersionNumberComponentNegative);
+        }
+
+        return (major, minor);
+    }
+
+    /// <summary>Reads WPF's byte-length-prefixed padded UTF-16 string, including odd byte lengths.</summary>
+    /// <param name="reader">The metadata reader.</param>
+    /// <returns>The string.</returns>
+    internal static string ReadString(BinaryReader reader) => ReadString(reader, out _);
 
     /// <summary>Creates the WPF IStorage.OpenStream failure for a missing transform primary stream.</summary>
     /// <returns>The I/O exception containing the native structured-storage error.</returns>
@@ -193,6 +219,7 @@ internal static class EncryptedPackageDataSpaceReader
 
         var identifier = ReadString(reader);
         ReadExtension(reader, checked((int)(header - stream.Position)));
+        var instanceDataOffset = stream.Position;
         var remaining = checked((int)(stream.Length - stream.Position));
 
         // Opening leaves the version and license records inside the instance data uninterpreted.
@@ -204,7 +231,7 @@ internal static class EncryptedPackageDataSpaceReader
             remaining -= count;
         }
 
-        return new(type, identifier);
+        return new(type, identifier) { InstanceDataOffset = instanceDataOffset };
     }
 
     /// <summary>Reads the optional version stream before the map.</summary>
@@ -234,32 +261,6 @@ internal static class EncryptedPackageDataSpaceReader
 
         throw new FileFormatException(SR.Format(SR.ReaderVersionError, $"({minimum.Major},{minimum.Minor})", "(1,0)"));
     }
-
-    /// <summary>Reads the signed version fields checked by WPF's VersionPair constructor.</summary>
-    /// <param name="reader">The metadata reader.</param>
-    /// <returns>The major and minor version.</returns>
-    [SuppressMessage("Usage", "PSH1409", Justification = "WPF requires the localized VersionPair negative-component message and parameter name.")]
-    private static (short Major, short Minor) ReadVersionPair(BinaryReader reader)
-    {
-        var major = reader.ReadInt16();
-        var minor = reader.ReadInt16();
-        if (major < 0)
-        {
-            throw new ArgumentOutOfRangeException(nameof(major), SR.VersionNumberComponentNegative);
-        }
-
-        if (minor < 0)
-        {
-            throw new ArgumentOutOfRangeException(nameof(minor), SR.VersionNumberComponentNegative);
-        }
-
-        return (major, minor);
-    }
-
-    /// <summary>Reads WPF's byte-length-prefixed padded UTF-16 string, including odd byte lengths.</summary>
-    /// <param name="reader">The metadata reader.</param>
-    /// <returns>The string.</returns>
-    private static string ReadString(BinaryReader reader) => ReadString(reader, out _);
 
     /// <summary>Reads a padded string and reports its declared serialized size.</summary>
     /// <param name="reader">The metadata reader.</param>
@@ -509,5 +510,12 @@ internal static class EncryptedPackageDataSpaceReader
     /// <summary>Identifies one serialized data transform.</summary>
     /// <param name="Type">The serialized transform class type.</param>
     /// <param name="Identifier">The class identifier.</param>
-    internal sealed record TransformDefinition(int Type, string Identifier);
+    internal sealed record TransformDefinition(int Type, string Identifier)
+    {
+        /// <summary>Gets the storage label of this transform instance.</summary>
+        internal string Label { get; init; } = string.Empty;
+
+        /// <summary>Gets the offset immediately after the transform class header.</summary>
+        internal long InstanceDataOffset { get; init; }
+    }
 }
