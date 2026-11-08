@@ -9,6 +9,7 @@
     <DefineConstants>$(DefineConstants);WPF_ORACLE</DefineConstants>
   </PropertyGroup>
   <ItemGroup>
+    <ProjectReference Include="../BitmapComponentResources/BitmapComponentResources.csproj" />
     <EmbeddedResource Include="ApplicationBitmap.g.resources" LogicalName="BitmapSourcePixelOracle.g.resources" />
     <Compile Include="../../src/RPF.PresentationCore/BgraPngEncoder.cs" Link="BgraPngEncoder.cs" />
     <None Include="../IccMatrixProfile/Genuine/*.icc" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
