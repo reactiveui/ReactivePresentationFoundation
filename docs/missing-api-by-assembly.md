@@ -857,6 +857,8 @@ Main-assembly neutral generated-resource directory enumeration is checked by the
 
 ### System.Windows.Media.Media3D
 
+`Visual3D` ancestry queries cover self, tested 3D-to-2D parent chains, argument validation and dispatcher access. Mixed trees through the missing `Viewport2DVisual3D` and Windows RPF execution remain unverified.
+
 The tested `Viewport3DVisual.Viewport` property defaults to `Rect.Empty` and accepts nonfinite values; RPF avoids rendering or hit testing undrawable rectangles. The visual and control have separate frozen default cameras, and tested control camera bindings retain their inheritance context. `Viewport3DVisual.Offset` supports tested parent-space placement and nonfinite descendant-bounds normalization; hit-test filter visitation and Windows RPF execution remain incomplete or unverified.
 
 - `System.Windows.Media.Media3D.ContainerUIElement3D` (class) - 5 members

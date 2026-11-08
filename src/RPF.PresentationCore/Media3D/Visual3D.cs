@@ -122,42 +122,41 @@ public abstract class Visual3D : DependencyObject
         return null;
     }
 
-/// <summary>Determines whether this visual is an ancestor of the supplied node.</summary>
-    /// <param name="descendant">The descendant value.</param>
-    /// <returns>The computed value.</returns>
+    /// <summary>Determines whether this visual is an ancestor of the supplied visual, including itself.</summary>
+    /// <param name="descendant">The two-dimensional or three-dimensional visual to inspect.</param>
+    /// <returns>Whether the supplied visual's ancestry contains this visual.</returns>
+#nullable disable annotations
     public bool IsAncestorOf(DependencyObject descendant)
+#nullable restore annotations
     {
-        ArgumentNullException.ThrowIfNull(descendant);
-        VerifyAccess();
-        descendant.VerifyAccess();
-        for (var node = SceneTree.Parent(descendant); node is not null; node = SceneTree.Parent(node))
+        // WPF reports the argument name of its visual conversion helper.
+        ArgumentNullException.ThrowIfNull(descendant, "element");
+        if (descendant is not (Visual or Visual3D))
         {
-            if (ReferenceEquals(node, this))
-            {
-                return true;
-            }
+            throw new InvalidOperationException($"'{descendant.GetType()}' is not a Visual or Visual3D.");
         }
 
-        return false;
+        descendant.VerifyAccess();
+        VerifyAccess();
+        return HasVisualAncestor(descendant, this);
     }
 
-/// <summary>Determines whether this visual is a descendant of the supplied node.</summary>
-    /// <param name="ancestor">The ancestor value.</param>
-    /// <returns>The computed value.</returns>
+    /// <summary>Determines whether this visual descends from the supplied visual, including itself.</summary>
+    /// <param name="ancestor">The two-dimensional or three-dimensional visual to inspect.</param>
+    /// <returns>Whether this visual's ancestry contains the supplied visual.</returns>
+#nullable disable annotations
     public bool IsDescendantOf(DependencyObject ancestor)
+#nullable restore annotations
     {
         ArgumentNullException.ThrowIfNull(ancestor);
-        VerifyAccess();
-        ancestor.VerifyAccess();
-        for (var node = Parent3D; node is not null; node = SceneTree.Parent(node))
+        if (ancestor is not (Visual or Visual3D))
         {
-            if (ReferenceEquals(node, ancestor))
-            {
-                return true;
-            }
+            // WPF passes the visual type resource without formatting it for this method.
+            throw new ArgumentException("'{0}' is not a Visual or Visual3D.");
         }
 
-        return false;
+        ancestor.VerifyAccess();
+        return HasVisualAncestor(this, ancestor);
     }
 
 /// <summary>Creates the transform from this node into an ancestor's coordinates.</summary>
@@ -388,6 +387,23 @@ public abstract class Visual3D : DependencyObject
             rectangle.Y + halfHeight,
             0,
             1);
+    }
+
+    /// <summary>Tests whether the physical parent chain includes the supplied visual.</summary>
+    /// <param name="descendant">The visual where the walk starts.</param>
+    /// <param name="ancestor">The visual to find.</param>
+    /// <returns>Whether the ancestor is found.</returns>
+    private static bool HasVisualAncestor(DependencyObject descendant, DependencyObject ancestor)
+    {
+        for (DependencyObject? node = descendant; node is not null; node = SceneTree.Parent(node))
+        {
+            if (ReferenceEquals(node, ancestor))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
 /// <summary>Stores the OnModelChanged value.</summary>
