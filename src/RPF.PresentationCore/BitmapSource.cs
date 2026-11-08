@@ -200,6 +200,19 @@ public partial class BitmapSource : ImageSource, RPF.Presentation.IBgraBitmapPix
         return result;
     }
 
+    /// <summary>Creates an independently owned encoded and decoded bitmap snapshot.</summary>
+    /// <param name="encodedBytes">The original encoded data.</param>
+    /// <param name="decodedPixels">The native decoded pixel snapshot.</param>
+    /// <returns>The combined snapshot.</returns>
+    internal static BitmapSource CreateEncodedSnapshot(ReadOnlySpan<byte> encodedBytes, BitmapSource decodedPixels)
+    {
+        ArgumentNullException.ThrowIfNull(decodedPixels);
+        decodedPixels.VerifySnapshotInitialized();
+        BitmapSource result = decodedPixels.Clone();
+        result._encodedBytes = encodedBytes.ToArray();
+        return result;
+    }
+
     /// <summary>Copies the internal tightly packed pixel snapshot.</summary>
     /// <param name="destination">The destination pixel buffer.</param>
     void RPF.Presentation.IBgraBitmapPixels.CopyBgra32Pixels(Span<byte> destination)

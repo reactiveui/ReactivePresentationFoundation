@@ -66,7 +66,14 @@ public sealed class SkiaImageDecoder : IImageDecoder, IPngImageEncoder, IUnmanag
 
         using var bitmap = SKBitmap.Decode(codec) ?? throw new FormatException(PixelDecodeError);
         var (dpiX, dpiY) = BitmapResolutionReader.Read(encodedBytes, codec.EncodedFormat);
-        return new(encodedBytes, bitmap.Width, bitmap.Height, dpiX, dpiY);
+        var resultBitmap = new System.Windows.Media.Imaging.BitmapSource(encodedBytes, bitmap.Width, bitmap.Height, dpiX, dpiY);
+        if (GrayKeyPng.TryGetKey(encodedBytes, out int depth, out int key))
+        {
+            byte[] pixels = DecodeBgra32(encodedBytes, out _, out _);
+            return GrayKeyPng.Create(resultBitmap, encodedBytes, pixels, depth, key);
+        }
+
+        return resultBitmap;
     }
 
     /// <inheritdoc/>

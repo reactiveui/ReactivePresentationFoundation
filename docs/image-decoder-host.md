@@ -1,0 +1,5 @@
+# Image decoder host snapshots
+
+`RPF.Presentation.BitmapSourceHost.CreateEncodedSnapshot` is an RPF host extension. It combines the original encoded image bytes with an initialized `BitmapSource` containing the image's native decoded pixels and palette. The returned snapshot owns independent copies of both, so later changes to the input bytes or source do not change it. Decoder hosts must supply pixels and metadata that describe the encoded image.
+
+This API is specific to RPF and is not part of WPF. It lets a decoder retain native indexed samples and palettes while preserving the original image data for later encoding or serialization.

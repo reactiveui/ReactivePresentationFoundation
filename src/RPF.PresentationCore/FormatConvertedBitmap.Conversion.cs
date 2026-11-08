@@ -83,7 +83,7 @@ public sealed partial class FormatConvertedBitmap
     private static PixelFormat GetAutomaticSourceFormat(BitmapSource source)
     {
         var available = (RPF.Presentation.IBgraBitmapPixels)source;
-        if (available.HasBgra32Pixels && IsSupportedFormat(source.Format))
+        if (available.HasBgra32Pixels && IsSupportedSourceFormat(source.Format))
         {
             return source.Format;
         }
@@ -102,30 +102,42 @@ public sealed partial class FormatConvertedBitmap
     /// <returns>Whether the PNG source format is supported.</returns>
     private static bool TryGetPngFormat(ReadOnlySpan<byte> data, out PixelFormat format)
     {
-        const int HeaderLength = 26;
         const int BitDepthOffset = 24;
         const int ColorTypeOffset = 25;
         const byte EightBits = 8;
         const byte SixteenBits = 16;
         const byte Rgba = 6;
+        const byte GrayAlpha = 4;
         const byte Rgb = 2;
         const byte Gray = 0;
-        ReadOnlySpan<byte> signature = [137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 13, 73, 72, 68, 82];
         format = default;
-        if (data.Length < HeaderLength || !data.StartsWith(signature) || data[BitDepthOffset] is not (EightBits or SixteenBits))
+        if (!HasSupportedPngHeader(data))
         {
             return false;
         }
 
         byte colorType = data[ColorTypeOffset];
-        if (colorType == Rgba)
+        if (colorType is Rgba or GrayAlpha)
         {
             format = data[BitDepthOffset] == EightBits ? PixelFormats.Bgra32 : PixelFormats.Pbgra32;
             return true;
         }
 
-        return (colorType == Rgb || (colorType == Gray && data[BitDepthOffset] == EightBits)) &&
+        return colorType is Rgb or Gray &&
             TryGetPngTransparency(data, colorType == Gray, data[BitDepthOffset] == SixteenBits, out format);
+    }
+
+    /// <summary>Checks the PNG signature and supported channel depths.</summary>
+    /// <param name="data">The encoded PNG data.</param>
+    /// <returns>Whether the header is supported.</returns>
+    private static bool HasSupportedPngHeader(ReadOnlySpan<byte> data)
+    {
+        const int HeaderLength = 26;
+        const int BitDepthOffset = 24;
+        const byte EightBits = 8;
+        const byte SixteenBits = 16;
+        ReadOnlySpan<byte> signature = [137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 13, 73, 72, 68, 82];
+        return data.Length >= HeaderLength && data.StartsWith(signature) && data[BitDepthOffset] is EightBits or SixteenBits;
     }
 
     /// <summary>Finds transparency metadata before PNG image data.</summary>
@@ -139,7 +151,6 @@ public sealed partial class FormatConvertedBitmap
         const int FirstChunk = 8;
         const int ChunkOverhead = 12;
         const int TypeOffset = 4;
-        const int RgbTransparencySize = 6;
         format = default;
         for (int offset = FirstChunk; offset <= data.Length - ChunkOverhead;)
         {
@@ -153,19 +164,31 @@ public sealed partial class FormatConvertedBitmap
             if (type.SequenceEqual("tRNS"u8))
             {
                 format = wide ? PixelFormats.Pbgra32 : PixelFormats.Bgra32;
-                return !gray && length == RgbTransparencySize;
+                return IsSupportedPngKey(gray, wide, length);
             }
 
             if (type.SequenceEqual("IDAT"u8))
             {
                 format = gray ? PixelFormats.Gray8 : PixelFormats.Bgr32;
-                return true;
+                return !gray || !wide;
             }
 
             offset += (int)length + ChunkOverhead;
         }
 
         return false;
+    }
+
+    /// <summary>Checks the transparency key length for a supported source format.</summary>
+    /// <param name="gray">Whether the source is grayscale.</param>
+    /// <param name="wide">Whether samples use sixteen bits.</param>
+    /// <param name="length">The transparency chunk length.</param>
+    /// <returns>Whether the key format is supported.</returns>
+    private static bool IsSupportedPngKey(bool gray, bool wide, uint length)
+    {
+        const int RgbTransparencySize = 6;
+        const int GrayTransparencySize = 2;
+        return gray ? wide && length == GrayTransparencySize : length == RgbTransparencySize;
     }
 
     /// <summary>Checks whether an encoded PNG retains its native source format.</summary>
@@ -199,6 +222,11 @@ public sealed partial class FormatConvertedBitmap
     private static bool IsSupportedFormat(PixelFormat format) => format == PixelFormats.Bgra32 || format == PixelFormats.Pbgra32 ||
         format == PixelFormats.Bgr32 || format == PixelFormats.Bgr24 || format == PixelFormats.Rgb24 || format == PixelFormats.Gray8 ||
         RawBitmapConversion.IsPackedGray(format) || IsIndexedFormat(format);
+
+    /// <summary>Checks additional raw source formats with supported BGRA projection.</summary>
+    /// <param name="format">The source format.</param>
+    /// <returns>Whether conversion from this format is supported.</returns>
+    private static bool IsSupportedSourceFormat(PixelFormat format) => IsSupportedFormat(format) || RawBitmapConversion.IsWideRgb(format);
 
     /// <summary>Checks whether a destination uses palette indices.</summary>
     /// <param name="format">The destination pixel format.</param>
@@ -252,7 +280,7 @@ public sealed partial class FormatConvertedBitmap
         const int RedShift = 16;
         const int GreenShift = 8;
         bool reserveTransparency = alphaThreshold > 0 &&
-            (IsIndexedFormat(sourceFormat) || sourceFormat == PixelFormats.Bgra32 || sourceFormat == PixelFormats.Pbgra32);
+            (IsIndexedFormat(sourceFormat) || sourceFormat == PixelFormats.Bgra32 || sourceFormat == PixelFormats.Pbgra32 || sourceFormat == PixelFormats.Rgba64);
         int capacity = (1 << format.BitsPerPixel) - (reserveTransparency ? 1 : 0);
         var seen = new HashSet<int>();
         var colors = new List<Color>();
