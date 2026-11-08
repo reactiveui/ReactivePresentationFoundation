@@ -1,0 +1,92 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+// Public contract adapted from dotnet/wpf v10.0.13 under the .NET Foundation MIT license.
+using System.ComponentModel;
+using System.Diagnostics.CodeAnalysis;
+
+namespace System.Windows.Media.TextFormatting;
+
+#nullable disable annotations
+
+/// <summary>Provides text line formatting and paragraph measurement services.</summary>
+/// <remarks>
+/// The portable factory measures empty paragraphs consisting of a single-character paragraph
+/// terminator with default left-to-right layout, no indentation or marker, and a finite positive
+/// font size and display scale. Client-owned run caching, line formatting and other paragraph content throw
+/// <see cref="NotSupportedException"/> until their layout behavior is implemented.
+/// Applications can derive a formatter to provide additional layout behavior.
+/// Negative source indices in portable paragraph measurement throw <see cref="NotSupportedException"/>
+/// to avoid the unrecoverable native failure observed in WPF for that input.
+/// </remarks>
+[SuppressMessage("Design", "SST2300", Justification = "WPF exposes virtual no-op Dispose without a protected Dispose(bool) extension point.")]
+public abstract class TextFormatter : IDisposable
+{
+    /// <summary>Initializes a new instance of the <see cref="TextFormatter"/> class.</summary>
+    protected TextFormatter()
+    {
+    }
+
+    /// <summary>Creates a formatter using ideal text metrics.</summary>
+    /// <returns>A portable formatter.</returns>
+    public static TextFormatter Create() => Create(TextFormattingMode.Ideal);
+
+    /// <summary>Creates a formatter using the requested text metric mode.</summary>
+    /// <param name="textFormattingMode">The metric mode.</param>
+    /// <returns>A portable formatter.</returns>
+    public static TextFormatter Create(TextFormattingMode textFormattingMode)
+    {
+        if (textFormattingMode is not TextFormattingMode.Ideal and not TextFormattingMode.Display)
+        {
+            throw new InvalidEnumArgumentException(nameof(textFormattingMode), (int)textFormattingMode, typeof(TextFormattingMode));
+        }
+
+        return new PortableTextFormatter();
+    }
+
+    /// <summary>Releases resources owned by the formatter.</summary>
+    [SuppressMessage("Usage", "CA1816", Justification = "WPF requires a no-op base Dispose; resource ownership and finalization belong to derived formatters.")]
+    public virtual void Dispose()
+    {
+    }
+
+    /// <summary>Formats a line starting at the specified source index.</summary>
+    /// <param name="textSource">The text source.</param>
+    /// <param name="firstCharIndex">The first source index.</param>
+    /// <param name="paragraphWidth">The available paragraph width.</param>
+    /// <param name="paragraphProperties">The paragraph properties.</param>
+    /// <param name="previousLineBreak">The previous line's continuation state, or null.</param>
+    /// <returns>The formatted line.</returns>
+    public abstract TextLine FormatLine(TextSource textSource, int firstCharIndex, double paragraphWidth, TextParagraphProperties paragraphProperties, TextLineBreak previousLineBreak);
+
+    /// <summary>Formats a line using a client-owned run cache.</summary>
+    /// <param name="textSource">The text source.</param>
+    /// <param name="firstCharIndex">The first source index.</param>
+    /// <param name="paragraphWidth">The available paragraph width.</param>
+    /// <param name="paragraphProperties">The paragraph properties.</param>
+    /// <param name="previousLineBreak">The previous line's continuation state, or null.</param>
+    /// <param name="textRunCache">The client-owned run cache.</param>
+    /// <returns>The formatted line.</returns>
+    public abstract TextLine FormatLine(
+        TextSource textSource,
+        int firstCharIndex,
+        double paragraphWidth,
+        TextParagraphProperties paragraphProperties,
+        TextLineBreak previousLineBreak,
+        TextRunCache textRunCache);
+
+    /// <summary>Measures the smallest and largest paragraph widths.</summary>
+    /// <param name="textSource">The text source.</param>
+    /// <param name="firstCharIndex">The first source index.</param>
+    /// <param name="paragraphProperties">The paragraph properties.</param>
+    /// <returns>The paragraph width limits.</returns>
+    public abstract MinMaxParagraphWidth FormatMinMaxParagraphWidth(TextSource textSource, int firstCharIndex, TextParagraphProperties paragraphProperties);
+
+    /// <summary>Measures paragraph widths using a client-owned run cache.</summary>
+    /// <param name="textSource">The text source.</param>
+    /// <param name="firstCharIndex">The first source index.</param>
+    /// <param name="paragraphProperties">The paragraph properties.</param>
+    /// <param name="textRunCache">The client-owned run cache.</param>
+    /// <returns>The paragraph width limits.</returns>
+    public abstract MinMaxParagraphWidth FormatMinMaxParagraphWidth(TextSource textSource, int firstCharIndex, TextParagraphProperties paragraphProperties, TextRunCache textRunCache);
+}

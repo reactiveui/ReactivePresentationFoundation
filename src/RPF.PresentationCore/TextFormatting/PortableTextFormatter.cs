@@ -1,0 +1,107 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+
+namespace System.Windows.Media.TextFormatting;
+
+/// <summary>Provides the portable formatter entry points while layout support is incomplete.</summary>
+internal sealed class PortableTextFormatter : TextFormatter
+{
+    /// <inheritdoc/>
+    public override TextLine FormatLine(TextSource textSource, int firstCharIndex, double paragraphWidth, TextParagraphProperties paragraphProperties, TextLineBreak? previousLineBreak) =>
+        FormatLine(textSource, firstCharIndex, paragraphWidth, paragraphProperties, previousLineBreak, new());
+
+    /// <inheritdoc/>
+    public override TextLine FormatLine(
+        TextSource textSource,
+        int firstCharIndex,
+        double paragraphWidth,
+        TextParagraphProperties paragraphProperties,
+        TextLineBreak? previousLineBreak,
+        TextRunCache textRunCache)
+    {
+        ValidateArguments(textSource, paragraphWidth, paragraphProperties, textRunCache);
+        throw new NotSupportedException("Portable TextFormatter line layout is not implemented.");
+    }
+
+    /// <inheritdoc/>
+    public override MinMaxParagraphWidth FormatMinMaxParagraphWidth(TextSource textSource, int firstCharIndex, TextParagraphProperties paragraphProperties)
+    {
+        ValidateArguments(textSource, 0, paragraphProperties, new());
+        if (firstCharIndex < 0)
+        {
+            throw new NotSupportedException("Negative paragraph source indices can cause unrecoverable native WPF failures and are not supported.");
+        }
+
+        if (paragraphProperties.Indent != 0 || paragraphProperties.ParagraphIndent != 0
+            || paragraphProperties.TextMarkerProperties is not null)
+        {
+            throw new NotSupportedException("Portable TextFormatter paragraph indentation and markers are not implemented.");
+        }
+
+        if (!HasDefaultParagraphLayout(paragraphProperties)
+            || !IsPositiveFinite(paragraphProperties.DefaultTextRunProperties.FontRenderingEmSize)
+            || !IsPositiveFinite(textSource.PixelsPerDip))
+        {
+            throw new NotSupportedException("Portable TextFormatter empty paragraph measurement requires default layout, positive finite font size and display scale.");
+        }
+
+        var run = textSource.GetTextRun(firstCharIndex);
+        if (run is TextEndOfParagraph { Length: 1 })
+        {
+            return new(0, 0);
+        }
+
+        throw new NotSupportedException("Portable TextFormatter paragraph measurement supports only a single-character paragraph terminator.");
+    }
+
+    /// <inheritdoc/>
+    public override MinMaxParagraphWidth FormatMinMaxParagraphWidth(TextSource textSource, int firstCharIndex, TextParagraphProperties paragraphProperties, TextRunCache textRunCache)
+    {
+        ValidateArguments(textSource, 0, paragraphProperties, textRunCache);
+        throw new NotSupportedException("Portable TextFormatter client-owned paragraph run caching is not implemented.");
+    }
+
+    /// <summary>Checks the paragraph layout covered by terminal-only measurement.</summary>
+    /// <param name="properties">The paragraph settings.</param>
+    /// <returns>Whether the requested layout is supported.</returns>
+    private static bool HasDefaultParagraphLayout(TextParagraphProperties properties) =>
+        properties.FlowDirection == FlowDirection.LeftToRight
+        && properties.TextAlignment == TextAlignment.Left
+        && properties.TextWrapping == TextWrapping.Wrap
+        && properties.LineHeight == 0;
+
+    /// <summary>Checks whether a font size or display scale is usable.</summary>
+    /// <param name="value">The requested metric.</param>
+    /// <returns>Whether the metric is finite and positive.</returns>
+    private static bool IsPositiveFinite(double value) => double.IsFinite(value) && value > 0;
+
+    /// <summary>Checks the preconditions enforced by the WPF formatter.</summary>
+    /// <param name="textSource">The text source.</param>
+    /// <param name="paragraphWidth">The paragraph width.</param>
+    /// <param name="paragraphProperties">The paragraph properties.</param>
+    /// <param name="textRunCache">The run cache.</param>
+    private static void ValidateArguments(TextSource textSource, double paragraphWidth, TextParagraphProperties paragraphProperties, TextRunCache textRunCache)
+    {
+        const double MaximumWidth = 0x3FFFFFFE * (1.0 / 300);
+        const double MaximumEmMultiplier = 100;
+        ArgumentNullException.ThrowIfNull(textSource);
+        ArgumentNullException.ThrowIfNull(textRunCache);
+        ArgumentNullException.ThrowIfNull(paragraphProperties);
+        ArgumentNullException.ThrowIfNull(paragraphProperties.DefaultTextRunProperties, "paragraphProperties.DefaultTextRunProperties");
+        ArgumentNullException.ThrowIfNull(paragraphProperties.DefaultTextRunProperties.Typeface, "paragraphProperties.DefaultTextRunProperties.Typeface");
+        ArgumentOutOfRangeException.ThrowIfEqual(paragraphWidth, double.NaN);
+        ArgumentOutOfRangeException.ThrowIfNegative(paragraphWidth);
+        ArgumentOutOfRangeException.ThrowIfEqual(paragraphWidth, double.PositiveInfinity);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(paragraphWidth, MaximumWidth);
+        ArgumentOutOfRangeException.ThrowIfNegative(paragraphProperties.DefaultTextRunProperties.FontRenderingEmSize, "paragraphProperties.DefaultTextRunProperties.FontRenderingEmSize");
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(
+            paragraphProperties.DefaultTextRunProperties.FontRenderingEmSize,
+            MaximumWidth / MaximumEmMultiplier,
+            "paragraphProperties.DefaultTextRunProperties.FontRenderingEmSize");
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(paragraphProperties.Indent, MaximumWidth, "paragraphProperties.Indent");
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(paragraphProperties.LineHeight, MaximumWidth, "paragraphProperties.LineHeight");
+        ArgumentOutOfRangeException.ThrowIfNegative(paragraphProperties.DefaultIncrementalTab, "paragraphProperties.DefaultIncrementalTab");
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(paragraphProperties.DefaultIncrementalTab, MaximumWidth, "paragraphProperties.DefaultIncrementalTab");
+    }
+}
