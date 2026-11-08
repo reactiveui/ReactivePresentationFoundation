@@ -4,6 +4,7 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 using System.Runtime.CompilerServices;
+using System.Windows.Markup;
 
 namespace RPF;
 
@@ -20,6 +21,9 @@ public static class XamlSchemaMemberRegistry
 
     /// <summary>Retains registrations without independently rooting collectible types.</summary>
     private static readonly ConditionalWeakTable<Type, Registration> Types = new();
+
+    /// <summary>Retains the broader method metadata required by the CLR delegate binder.</summary>
+    private static readonly ConditionalWeakTable<Type, HandlerRegistration> HandlerTypes = new();
 
     /// <summary>Gets whether unrestricted schema member reflection is enabled.</summary>
     [FeatureSwitchDefinition("RPF.XamlSchemaMemberReflectionFallbackEnabled")]
@@ -39,6 +43,33 @@ public static class XamlSchemaMemberRegistry
         ArgumentNullException.ThrowIfNull(type);
         _ = Types.TryAdd(type, new(type));
     }
+
+    /// <summary>Preserves all methods on an exact CLR type used for XAML assignment handlers.</summary>
+    /// <param name="type">The CLR type declaring or inheriting assignment handlers.</param>
+    /// <remarks>This registration is separate from schema member registration because delegate binding requires inherited nonpublic method metadata.</remarks>
+    public static void RegisterHandlerType([DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.AllMethods)] Type type)
+    {
+        ArgumentNullException.ThrowIfNull(type);
+        _ = HandlerTypes.TryAdd(type, new(type));
+    }
+
+    /// <summary>Creates a markup extension handler using the CLR delegate binder.</summary>
+    /// <param name="type">The exact handler owner type.</param>
+    /// <param name="name">The handler method name.</param>
+    /// <returns>The bound handler.</returns>
+    internal static EventHandler<XamlSetMarkupExtensionEventArgs> CreateMarkupExtensionHandler(Type type, string name) =>
+        ReflectionFallbackEnabled
+            ? CreateMarkupExtensionHandlerWithReflection(type, name)
+            : (EventHandler<XamlSetMarkupExtensionEventArgs>)Delegate.CreateDelegate(typeof(EventHandler<XamlSetMarkupExtensionEventArgs>), GetRegisteredHandlerType(type), name);
+
+    /// <summary>Creates a type converter handler using the CLR delegate binder.</summary>
+    /// <param name="type">The exact handler owner type.</param>
+    /// <param name="name">The handler method name.</param>
+    /// <returns>The bound handler.</returns>
+    internal static EventHandler<XamlSetTypeConverterEventArgs> CreateTypeConverterHandler(Type type, string name) =>
+        ReflectionFallbackEnabled
+            ? CreateTypeConverterHandlerWithReflection(type, name)
+            : (EventHandler<XamlSetTypeConverterEventArgs>)Delegate.CreateDelegate(typeof(EventHandler<XamlSetTypeConverterEventArgs>), GetRegisteredHandlerType(type), name);
 
     /// <summary>Enumerates constructors with the schema's original flags.</summary>
     /// <param name="type">The inspected type.</param>
@@ -94,6 +125,30 @@ public static class XamlSchemaMemberRegistry
     internal static MethodInfo[] GetMethods(Type type, BindingFlags flags) => ReflectionFallbackEnabled
         ? GetMethodsWithReflection(type, flags)
         : GetRegisteredType(type).GetMethods(flags);
+
+    /// <summary>Retrieves preserved handler metadata for an exact registered type.</summary>
+    /// <param name="type">The handler owner type.</param>
+    /// <returns>The first registered handler type.</returns>
+    [return: DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.AllMethods)]
+    private static Type GetRegisteredHandlerType(Type type) => HandlerTypes.TryGetValue(type, out var registration)
+        ? registration.Type
+        : throw new InvalidOperationException($"Type '{type}' needs RPF.XamlSchemaMemberRegistry.RegisterHandlerType(typeof(T)) before registered-only XAML handler discovery.");
+
+    /// <summary>Uses unrestricted markup extension handler binding.</summary>
+    /// <param name="type">The handler owner type.</param>
+    /// <param name="name">The handler method name.</param>
+    /// <returns>The bound handler.</returns>
+    [RequiresUnreferencedCode("XAML assignment handler binding requires preserved methods.")]
+    private static EventHandler<XamlSetMarkupExtensionEventArgs> CreateMarkupExtensionHandlerWithReflection(Type type, string name) =>
+        (EventHandler<XamlSetMarkupExtensionEventArgs>)Delegate.CreateDelegate(typeof(EventHandler<XamlSetMarkupExtensionEventArgs>), type, name);
+
+    /// <summary>Uses unrestricted type converter handler binding.</summary>
+    /// <param name="type">The handler owner type.</param>
+    /// <param name="name">The handler method name.</param>
+    /// <returns>The bound handler.</returns>
+    [RequiresUnreferencedCode("XAML assignment handler binding requires preserved methods.")]
+    private static EventHandler<XamlSetTypeConverterEventArgs> CreateTypeConverterHandlerWithReflection(Type type, string name) =>
+        (EventHandler<XamlSetTypeConverterEventArgs>)Delegate.CreateDelegate(typeof(EventHandler<XamlSetTypeConverterEventArgs>), type, name);
 
     /// <summary>Gets an exact registered type with preserved metadata.</summary>
     /// <param name="type">The inspected type.</param>
@@ -151,6 +206,15 @@ public static class XamlSchemaMemberRegistry
     /// <returns>The matching methods.</returns>
     [RequiresUnreferencedCode("Schema member discovery requires preserved methods.")]
     private static MethodInfo[] GetMethodsWithReflection(Type type, BindingFlags flags) => type.GetMethods(flags);
+
+    /// <summary>Stores handler metadata with weak-key lifetime.</summary>
+    /// <param name="type">The exact registered handler owner.</param>
+    private sealed class HandlerRegistration([DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.AllMethods)] Type type)
+    {
+        /// <summary>Gets the preserved handler type.</summary>
+        [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.AllMethods)]
+        internal Type Type { get; } = type;
+    }
 
     /// <summary>Stores the annotated type with weak-key lifetime.</summary>
     /// <param name="type">The registered type.</param>

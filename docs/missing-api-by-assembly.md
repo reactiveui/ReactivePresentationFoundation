@@ -27,6 +27,21 @@ directly named dependency-property owners and value types. A strict Fedora publi
 emitted 417 analysis-error lines before this change and 415 with it applied; the two accessor-input diagnostics were
 absent, but the full publish still failed. The complete attribute path and dynamic type registration remain incomplete.
 
+Attached descriptor value-type attribute lookup now uses the same registered provider input. On a clean `e449740f5`
+Fedora snapshot, strict analysis emitted 415 errors before this change and 414 after rebuilding with it; the former
+attribute-input diagnostic was absent, but no dialog executable was produced. Runtime `AttributeProvider` type-name
+and member resolution and full Native AOT descriptor behavior remain incomplete.
+
+Registered-only attached attribute-provider expansion now accepts explicit exact name-to-type or known-missing
+registrations, preserving runtime first-member ordering and one-level imports. A strict Linux Native AOT registry
+fixture passes; dynamically supplied mappings still require registration and the full descriptor has not been
+verified under Native AOT. A Fedora dialog analysis on a clean `b026a1df6` snapshot reported 414 errors before and
+after this change and produced no executable.
+
+XAML assignment-handler types can now be registered explicitly for a registered-only Native AOT path. The Linux
+source-linked Native AOT fixture passes, while real-schema tests pass on Windows and Linux. A default Fedora dialog
+publish still reports 414 analysis errors and produces no executable; automatic handler registration remains incomplete.
+
 GTK open and save file-dialog directory and filename hints also use filesystem-aware parent traversal, retain hint precedence and allow a new save filename. Native X11 and headless Wayland tests cover initial and default directories and absolute and relative filenames; filesystem work remains synchronous and Windows Shell comparison is incomplete.
 
 GTK file dialogs resolve navigation roots through the filesystem and expose a supplemental tree without restricting initial folders, navigation or selection. A pending root probe presents a cancellable chooser, and its result is discarded after cancellation; an already-running filesystem call may remain blocked. X11 tests cover Escape and Return with a prefilled filename during the wait; Wayland keyboard delivery remains unverified. WPF 10.0.13 open/save probes and X11 and headless Wayland tests cover outside initial folders, navigation and selection; broader Shell namespace behavior remains incomplete.

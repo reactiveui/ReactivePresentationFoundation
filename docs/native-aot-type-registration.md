@@ -75,6 +75,13 @@ types and directly named property types. Applications must register types suppli
 not assume generated module initializers run before their own initializers. Converter registration records the input
 before invoking the provider, so a reentrant provider can resolve it even if registration later fails and is retried.
 
+For attached `AttributeProviderAttribute` expansion with reflection fallback disabled, register each exact `TypeName`
+with `RegisterAttributeProviderType(name, type)`, using the type WPF's `Type.GetType` call would resolve. Register a
+known unresolved name with `RegisterMissingAttributeProviderType(name)`. Unregistered names fail explicitly rather
+than being treated as missing. Registrations retain the type and public member metadata; mappings must be supplied
+for runtime or external names and do not parse or load assemblies. Later replacements do not change attributes already
+cached by a descriptor. The normal reflection-enabled path retains WPF's runtime name resolution.
+
 Serializer attribute discovery and construction have a separate, opt-in registered-only mode. Set the runtime
 feature switch `RPF.ValueSerializerReflectionFallbackEnabled` to `false` (and mark it `Trim="true"` in
 `RuntimeHostConfigurationOption` for Native AOT). Before a lookup, register the exact value type with

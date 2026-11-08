@@ -42,6 +42,17 @@ run after user module initializers, so code that resolves descriptors during mod
 its inputs explicitly first.
 The [generated accessor fixture](../DescriptorGeneratedAccessor/DescriptorGeneratedAccessor.csproj) checks a separate
 registrar, fieldless owner and value type against the real descriptor in registered-only managed execution.
+Attached value-type attribute lookup also uses the registered input, including for getter-only properties. The current
+provider's reflection type supplies the attributes. With reflection fallback disabled, register each exact
+`AttributeProviderAttribute.TypeName` using `RegisterAttributeProviderType(name, type)`, where `type` is the result
+WPF's `Type.GetType` would resolve from WindowsBase. Use `RegisterMissingAttributeProviderType(name)` only for a name
+known to resolve to null; an unregistered name throws and can be registered before retry. This explicit mapping is
+needed for dynamic or externally supplied names; it does not implement automatic assembly loading or type-name parsing.
+The type registration retains public member metadata and holds the type alive. WPF's first-member lookup order and
+one-level import are retained. Replacing a mapping affects later lookups but not already cached descriptor attributes.
+The [isolated Native AOT fixture](../AttributeProviderRegistryAot/README.md) checks this registry, not the complete
+descriptor. Managed tests also cover a custom `TypeDelegator` projection that fails once and is retried; its trimming
+and Native AOT behavior has not been verified.
 
 Reset and serialization convention discovery also requires `RegisterSpecialMethodInput(type)` for the exact owner
 or component type and `RegisterSpecialMethodLookup(reflectionType)` for the exact type returned by its current

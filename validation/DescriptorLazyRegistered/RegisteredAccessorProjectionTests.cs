@@ -41,6 +41,9 @@ public sealed class RegisteredAccessorProjectionTests
         RuntimeTypeRegistry.RegisterReflectionTypeInput(typeof(ProjectedOwner));
         RuntimeTypeRegistry.RegisterReflectionTypeInput(typeof(ProjectedValue));
         RuntimeTypeRegistry.RegisterPublicMethodLookup(typeof(ProjectedOwner));
+        TypeDescriptor.RegisterType<ProjectedOwner>();
+        TypeDescriptor.RegisterType<ProjectedValue>();
+        await Assert.That(new ProjectedOwner().Name).IsEqualTo("projected owner");
         var property = ProjectedOwner.ValueProperty;
         var projection = new MethodProjection(typeof(ProjectedOwner));
         var ownerProvider = new ProjectionProvider(TypeDescriptor.GetProvider(typeof(ProjectedOwner)), projection);
@@ -107,10 +110,13 @@ public sealed class RegisteredAccessorProjectionTests
     }
 
     /// <summary>An attached owner used for exact projection registration.</summary>
-    public static class ProjectedOwner
+    public sealed class ProjectedOwner
     {
         /// <summary>The attached identity.</summary>
         public static readonly DependencyProperty ValueProperty = DependencyProperty.RegisterAttached("Value", typeof(ProjectedValue), typeof(ProjectedOwner));
+
+        /// <summary>Gets a marker for the registered owner type.</summary>
+        public string Name => "projected owner";
 
         /// <summary>Gets the attached value.</summary>
         /// <param name="target">The target.</param>

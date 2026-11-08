@@ -499,10 +499,7 @@ public partial class XamlType
 
         return string.IsNullOrEmpty(attribute.XamlSetMarkupExtensionHandler) || UnderlyingType is null
             ? null
-            : (EventHandler<XamlSetMarkupExtensionEventArgs>)Delegate.CreateDelegate(
-                typeof(EventHandler<XamlSetMarkupExtensionEventArgs>),
-                UnderlyingType,
-                attribute.XamlSetMarkupExtensionHandler);
+            : RPF.XamlSchemaMemberRegistry.CreateMarkupExtensionHandler(UnderlyingType, attribute.XamlSetMarkupExtensionHandler);
     }
 
     /// <summary>Looks up the type converter assignment handler.</summary>
@@ -517,7 +514,7 @@ public partial class XamlType
 
         return string.IsNullOrEmpty(attribute.XamlSetTypeConverterHandler) || UnderlyingType is null
             ? null
-            : (EventHandler<XamlSetTypeConverterEventArgs>)Delegate.CreateDelegate(typeof(EventHandler<XamlSetTypeConverterEventArgs>), UnderlyingType, attribute.XamlSetTypeConverterHandler);
+            : RPF.XamlSchemaMemberRegistry.CreateTypeConverterHandler(UnderlyingType, attribute.XamlSetTypeConverterHandler);
     }
 
     /// <summary>Resolves the accessible.</summary>

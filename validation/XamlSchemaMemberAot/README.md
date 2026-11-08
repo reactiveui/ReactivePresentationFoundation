@@ -16,6 +16,15 @@ RPF.XamlSchemaMemberRegistry.Register(typeof(MyControl));
 
 Registration preserves public and nonpublic constructors, properties, events and methods. The schema retains its original reflection flags, accessibility checks and member ordering. A missing registration throws when lookup is required. The generator registers nameable types used by direct `GetXamlType(typeof(T))` calls, directly constructed or stable-local default-schema reader roots and their supported nested initializer owners, and directly constructed or stable-local reference roots assigned to writer settings. Its initializer runs only when this switch is disabled. Indirect lookups, runtime-selected or projected types, custom reader schemas and other graph values can require manual exact-type registration; a switch change after module initialization also requires explicit registration. Preserving this metadata can expose further trimming or Native AOT diagnostics in the preserved members. This switch is independent of the other XAML reflection switches.
 
+XAML assignment handlers declared through `XamlSetMarkupExtensionAttribute` or `XamlSetTypeConverterAttribute` require a separate registration for the exact queried CLR type:
+
+```csharp
+RPF.XamlSchemaMemberRegistry.RegisterHandlerType(typeof(MyControl));
+```
+
+This preserves all methods, including inherited nonpublic methods required by the CLR delegate binder, and can retain additional code. Register derived types separately when they are queried. Handler registration is not generated automatically; ordinary reflection-enabled lookup remains the default.
+The Linux Native AOT fixture covers registered handler binding, inherited handlers, binder errors and missing-registration retries. Windows and Linux managed tests cover the real schema and the default reflection fallback.
+
 The source-linked fixture checks generated and manual metadata registrations, constructor activation and filtering, and missing registrations under strict Linux Native AOT, using minimal reader, writer and schema contracts. The managed integration fixture uses the real schema, reader and writers, including constructor arguments, protected root members and positional XML arguments; the fallback fixture checks ordinary reflection. These focused checks do not establish complete XAML or folder-dialog Native AOT support.
 
 An incremental Fedora folder-dialog publish with this switch and the dependency-property field reflection switch disabled emitted 347 IL analysis-error lines and no longer reported the four schema member-enumeration diagnostics seen in the preceding 351-line incremental publish. Other diagnostics remain and no dialog executable was verified. Both runs used an overlaid source snapshot and retained managed build outputs.
@@ -23,3 +32,5 @@ An incremental Fedora folder-dialog publish with this switch and the dependency-
 A later incremental publish with reader enumeration routed through this registry failed with 417 IL analysis-error lines and no diagnostics for the three reader enumeration methods. The overlaid sources and retained build outputs differ from the earlier run, so the totals are not directly comparable. No dialog executable was verified.
 
 An incremental publish on that snapshot with constructor activation and writer lookups routed through the registry failed with 413 IL analysis-error lines; the four diagnostics in the invoker, authorized constructor binding and positional XML lookup were absent. Managed build outputs were retained and no dialog executable was verified.
+
+A strict Fedora dialog publish using a clean `22e05b49a` baseline and an incremental rebuild with handler registration emitted 414 analysis-error lines in each run. With the default reflection fallback enabled, the two handler diagnostics moved to the guarded fallback calls. Neither run produced a dialog executable; the real XAML schema handler path has not been verified in a complete Native AOT application.
