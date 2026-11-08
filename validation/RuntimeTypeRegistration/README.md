@@ -15,8 +15,13 @@ not execute the complete value serializer metadata and construction pipeline und
 The generator also registers public methods on nameable types declaring dependency-property identity fields. A focused
 test checks that the method metadata is available before the owner's static constructor runs and remains callable. The
 JIT fixture tests switching to registered-only lookup after module initialization. Provider-projected reflection types,
-owners not discoverable from fields, inaccessible or open types, and types needed before generated module initialization
+owners not discoverable from fields or direct registration calls, inaccessible or open types, and types needed before generated module initialization
 still require explicit registration. These linked fixtures do not exercise the full attached-descriptor pipeline.
+
+The focused `ReflectionTypeInputTests` check exact input identity, current provider projections and registration retry,
+including a provider that reenters during converter registration. The complete fixture passed 27 tests on Windows
+managed and under strict Fedora Linux Native AOT with the generator enabled. This is an isolated registry check and
+does not establish complete descriptor or dialog Native AOT support.
 
 ```powershell
 dotnet run --project validation/RuntimeTypeRegistration -c Release

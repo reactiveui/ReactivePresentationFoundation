@@ -16,6 +16,7 @@ public static class RuntimeTypeRegistration<
     /// <summary>Preserves TypeDescriptor conversion and public Parse methods for the specified type.</summary>
     public static void RegisterConverter()
     {
+        ReflectionTypeInputRegistry.Register(typeof(T));
         System.Xaml.XamlRegisteredConverter.RegisterFrameworkConverter<T>();
         RuntimeTypeRegistry.RegisterParsingType(typeof(T), static provider => provider.RegisterType<T>());
         RuntimeTypeRegistry.RegisterPropertyLookup(typeof(T));

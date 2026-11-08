@@ -33,6 +33,16 @@ provider-projected types must be registered separately. An extended-property sca
 dependency-property owners, so their projected reflection types need registrations too. Attribute and browsability
 discovery and the full descriptor pipeline remain incomplete for Native AOT.
 
+Attached getter and setter discovery additionally requires `RegisterReflectionTypeInput(type)` for the exact owner
+and, for setter discovery, the exact property value type. Converter registration includes this input registration.
+The generator registers discoverable owners and value types named directly in dependency-property registration calls;
+types supplied indirectly or at runtime need explicit registration. Owner and value providers are queried on each
+lookup, while the existing dependency-object reflection-type cache remains in use. Generated module initializers can
+run after user module initializers, so code that resolves descriptors during module initialization may need to register
+its inputs explicitly first.
+The [generated accessor fixture](../DescriptorGeneratedAccessor/DescriptorGeneratedAccessor.csproj) checks a separate
+registrar, fieldless owner and value type against the real descriptor in registered-only managed execution.
+
 Reset and serialization convention discovery also requires `RegisterSpecialMethodInput(type)` for the exact owner
 or component type and `RegisterSpecialMethodLookup(reflectionType)` for the exact type returned by its current
 provider. Generated registrations cover discoverable dependency-object types and dependency-property field owners;

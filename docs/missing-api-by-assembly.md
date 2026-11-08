@@ -22,6 +22,11 @@ the strict publish emitted 417 analysis-error lines and no longer reported the f
 The isolated registry fixture passes under Linux Native AOT, but the full folder-dialog publish still fails and native
 macOS execution remains unverified. Provider projections must be registered by exact type identity.
 
+Attached-accessor provider inputs can now be registered for Native AOT, including generated registrations for
+directly named dependency-property owners and value types. A strict Fedora publish on a `91564a5d5` source snapshot
+emitted 417 analysis-error lines before this change and 415 with it applied; the two accessor-input diagnostics were
+absent, but the full publish still failed. The complete attribute path and dynamic type registration remain incomplete.
+
 GTK open and save file-dialog directory and filename hints also use filesystem-aware parent traversal, retain hint precedence and allow a new save filename. Native X11 and headless Wayland tests cover initial and default directories and absolute and relative filenames; filesystem work remains synchronous and Windows Shell comparison is incomplete.
 
 GTK file dialogs resolve navigation roots through the filesystem and expose a supplemental tree without restricting initial folders, navigation or selection. A pending root probe presents a cancellable chooser, and its result is discarded after cancellation; an already-running filesystem call may remain blocked. X11 tests cover Escape and Return with a prefilled filename during the wait; Wayland keyboard delivery remains unverified. WPF 10.0.13 open/save probes and X11 and headless Wayland tests cover outside initial folders, navigation and selection; broader Shell namespace behavior remains incomplete.

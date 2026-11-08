@@ -120,6 +120,7 @@ public sealed class RegisteredSpecialMethodTests
         RuntimeTypeRegistry.RegisterInitializer(typeof(Target));
         RuntimeTypeRegistration<Target>.RegisterConverter();
         RuntimeTypeRegistry.RegisterPublicMethodLookup(typeof(AttachedOwner));
+        RuntimeTypeRegistry.RegisterReflectionTypeInput(typeof(AttachedOwner));
         RuntimeTypeRegistry.RegisterSpecialMethodInput(typeof(AttachedOwner));
         RuntimeTypeRegistry.RegisterSpecialMethodLookup(typeof(AttachedOwner));
         var target = new Target();
