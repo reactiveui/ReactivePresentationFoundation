@@ -138,7 +138,9 @@ public sealed partial class BitmapImage : BitmapSource, System.ComponentModel.IS
             bytes = File.ReadAllBytes(uri.IsAbsoluteUri ? uri.LocalPath : uri.OriginalString);
         }
 
-        InitializeFrom(Decode(bytes));
+        IImageDecoder decoder = ImageServices.Decoder;
+        BitmapSource decoded = decoder is IImageDecoderWithOptions withOptions ? withOptions.Decode(bytes, _createOptions) : decoder.Decode(bytes);
+        InitializeFrom(decoded);
         if ((_createOptions & BitmapCreateOptions.PreservePixelFormat) != 0)
         {
             PreserveBmpNativeFormat();
