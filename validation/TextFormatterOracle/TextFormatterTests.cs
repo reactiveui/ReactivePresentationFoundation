@@ -124,6 +124,97 @@ public sealed class TextFormatterTests
         await Assert.That(source.Requests.Count).IsEqualTo(AfterInvalidation);
     }
 
+    /// <summary>Run caches retain terminal runs across sources and formatting modes until overlapping edits.</summary>
+    /// <param name="changeIndex">The edit offset relative to the cached run.</param>
+    /// <param name="expectedCalls">Callbacks expected after editing.</param>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    [Arguments(-1, 0)]
+    [Arguments(0, 1)]
+    [Arguments(1, 1)]
+    [Arguments(2, 1)]
+    [Arguments(3, 1)]
+    [Arguments(4, 1)]
+    [Arguments(5, 1)]
+    [Arguments(6, 1)]
+    [Arguments(7, 1)]
+    [Arguments(8, 0)]
+    public async Task TerminalCacheAcrossSources(int changeIndex, int expectedCalls)
+    {
+        const int StartIndex = 7;
+        using var ideal = TextFormatter.Create(TextFormattingMode.Ideal);
+        using var display = TextFormatter.Create(TextFormattingMode.Display);
+        var first = new TerminalSource();
+        var second = new TerminalSource { ThrowOnRequest = true };
+        var cache = new TextRunCache();
+        var properties = new ParagraphProperties();
+        _ = ideal.FormatMinMaxParagraphWidth(first, StartIndex, properties, cache);
+        await Assert.That(first.Requests.Count).IsEqualTo(1);
+        _ = display.FormatMinMaxParagraphWidth(second, StartIndex, properties, cache);
+        await Assert.That(second.Requests.Count).IsEqualTo(0);
+        second.ThrowOnRequest = false;
+        cache.Change(changeIndex, 1, 1);
+        _ = display.FormatMinMaxParagraphWidth(second, StartIndex, properties, cache);
+        await Assert.That(second.Requests.Count).IsEqualTo(expectedCalls);
+        cache.Invalidate();
+        _ = ideal.FormatMinMaxParagraphWidth(second, StartIndex, properties, cache);
+        await Assert.That(second.Requests.Count).IsEqualTo(expectedCalls + 1);
+    }
+
+    /// <summary>Exceptions from the text source are propagated and do not cache a terminal run.</summary>
+    /// <param name="mode">The native formatting mode.</param>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    [Arguments(TextFormattingMode.Ideal)]
+    [Arguments(TextFormattingMode.Display)]
+    public async Task SourceFailureDoesNotCacheRun(TextFormattingMode mode)
+    {
+        const int AfterRecovery = 2;
+        using var formatter = TextFormatter.Create(mode);
+        var source = new TerminalSource { ThrowOnRequest = true };
+        var cache = new TextRunCache();
+        var properties = new ParagraphProperties();
+        await Assert.That(() => formatter.FormatMinMaxParagraphWidth(source, 0, properties, cache)).Throws<InvalidOperationException>();
+        await Assert.That(source.Requests.Count).IsEqualTo(1);
+        source.ThrowOnRequest = false;
+        var widths = formatter.FormatMinMaxParagraphWidth(source, 0, properties, cache);
+        await Assert.That(source.Requests.Count).IsEqualTo(AfterRecovery);
+        await Assert.That(widths.MinWidth).IsEqualTo(0.0);
+        await Assert.That(widths.MaxWidth).IsEqualTo(0.0);
+        _ = formatter.FormatMinMaxParagraphWidth(source, 0, properties, cache);
+        await Assert.That(source.Requests.Count).IsEqualTo(AfterRecovery);
+    }
+
+    /// <summary>Adjacent cached terminal runs expose reference-sensitive span coalescing.</summary>
+    /// <param name="shared">Whether adjacent callbacks return the same terminal object.</param>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task AdjacentTerminalCacheCoalescing(bool shared)
+    {
+        const int PrimedRequests = 2;
+        using var formatter = TextFormatter.Create();
+        var source = new TerminalSource { SharedTerminal = shared ? new TextEndOfParagraph(1) : null };
+        var cache = new TextRunCache();
+        var properties = new ParagraphProperties();
+        _ = formatter.FormatMinMaxParagraphWidth(source, 0, properties, cache);
+        _ = formatter.FormatMinMaxParagraphWidth(source, 1, properties, cache);
+        await Assert.That(source.Requests.Count).IsEqualTo(PrimedRequests);
+        cache.Change(1, 0, 0);
+        var throwing = new TerminalSource { ThrowOnRequest = true };
+        if (shared)
+        {
+            await Assert.That(() => formatter.FormatMinMaxParagraphWidth(throwing, 0, properties, cache)).Throws<InvalidOperationException>();
+            await Assert.That(throwing.Requests.Count).IsEqualTo(1);
+        }
+        else
+        {
+            _ = formatter.FormatMinMaxParagraphWidth(throwing, 0, properties, cache);
+            await Assert.That(throwing.Requests.Count).IsEqualTo(0);
+        }
+    }
+
     /// <summary>Validation rejects earlier null arguments before width and font validation or source callbacks.</summary>
     /// <param name="operation">Zero selects FormatLine; one selects the min/max overload.</param>
     /// <param name="stage">The last absent argument in validation order.</param>
@@ -236,10 +327,21 @@ public sealed class TextFormatterTests
         /// <summary>Gets source indices requested by WPF.</summary>
         internal List<int> Requests { get; } = [];
 
+        /// <summary>Gets or sets a value indicating whether source callbacks fail.</summary>
+        internal bool ThrowOnRequest { get; set; }
+
+        /// <summary>Gets or sets the terminal object reused across callbacks.</summary>
+        internal TextEndOfParagraph? SharedTerminal { get; set; }
+
         public override TextRun GetTextRun(int textSourceCharacterIndex)
         {
             Requests.Add(textSourceCharacterIndex);
-            return new TextEndOfParagraph(1);
+            if (ThrowOnRequest)
+            {
+                throw new InvalidOperationException("Controlled text source failure.");
+            }
+
+            return SharedTerminal ?? new TextEndOfParagraph(1);
         }
 
         public override TextSpan<CultureSpecificCharacterBufferRange> GetPrecedingText(int textSourceCharacterIndexLimit) =>

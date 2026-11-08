@@ -25,9 +25,13 @@ internal sealed class PortableTextFormatter : TextFormatter
     }
 
     /// <inheritdoc/>
-    public override MinMaxParagraphWidth FormatMinMaxParagraphWidth(TextSource textSource, int firstCharIndex, TextParagraphProperties paragraphProperties)
+    public override MinMaxParagraphWidth FormatMinMaxParagraphWidth(TextSource textSource, int firstCharIndex, TextParagraphProperties paragraphProperties) =>
+        FormatMinMaxParagraphWidth(textSource, firstCharIndex, paragraphProperties, new());
+
+    /// <inheritdoc/>
+    public override MinMaxParagraphWidth FormatMinMaxParagraphWidth(TextSource textSource, int firstCharIndex, TextParagraphProperties paragraphProperties, TextRunCache textRunCache)
     {
-        ValidateArguments(textSource, 0, paragraphProperties, new());
+        ValidateArguments(textSource, 0, paragraphProperties, textRunCache);
         if (firstCharIndex < 0)
         {
             throw new NotSupportedException("Negative paragraph source indices can cause unrecoverable native WPF failures and are not supported.");
@@ -46,20 +50,39 @@ internal sealed class PortableTextFormatter : TextFormatter
             throw new NotSupportedException("Portable TextFormatter empty paragraph measurement requires default layout, positive finite font size and display scale.");
         }
 
-        var run = textSource.GetTextRun(firstCharIndex);
-        if (run is TextEndOfParagraph { Length: 1 })
-        {
-            return new(0, 0);
-        }
-
-        throw new NotSupportedException("Portable TextFormatter paragraph measurement supports only a single-character paragraph terminator.");
+        var run = FetchTerminal(textSource, firstCharIndex, textRunCache);
+        run.Properties?.PixelsPerDip = textSource.PixelsPerDip;
+        return new(0, 0);
     }
 
-    /// <inheritdoc/>
-    public override MinMaxParagraphWidth FormatMinMaxParagraphWidth(TextSource textSource, int firstCharIndex, TextParagraphProperties paragraphProperties, TextRunCache textRunCache)
+    /// <summary>Retrieves only the terminators supported by portable paragraph measurement.</summary>
+    /// <param name="textSource">The requested source.</param>
+    /// <param name="index">The source position.</param>
+    /// <param name="textRunCache">The client-owned cache.</param>
+    /// <returns>The accepted terminator.</returns>
+    private static TextEndOfParagraph FetchTerminal(TextSource textSource, int index, TextRunCache textRunCache)
     {
-        ValidateArguments(textSource, 0, paragraphProperties, textRunCache);
-        throw new NotSupportedException("Portable TextFormatter client-owned paragraph run caching is not implemented.");
+        var storage = textRunCache.Storage as TerminalTextRunCacheStorage;
+        if (storage is null)
+        {
+            storage = new();
+            textRunCache.Storage = storage;
+        }
+
+        var run = storage.Get(index);
+        if (run is null)
+        {
+            var fetchedRun = textSource.GetTextRun(index);
+            if (fetchedRun is not TextEndOfParagraph { Length: 1 } terminal)
+            {
+                throw new NotSupportedException("Portable TextFormatter paragraph measurement supports only a single-character paragraph terminator.");
+            }
+
+            run = terminal;
+            storage.Set(index, run);
+        }
+
+        return run;
     }
 
     /// <summary>Checks the paragraph layout covered by terminal-only measurement.</summary>

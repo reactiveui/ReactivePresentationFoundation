@@ -7,7 +7,7 @@ using System.Windows.Media.TextFormatting;
 namespace RPF.Presentation.Tests;
 
 /// <summary>Checks formatter extensibility and the portable implementation's explicit limits.</summary>
-public sealed class TextFormatterTests
+public sealed partial class TextFormatterTests
 {
     /// <summary>The declared public instance method count.</summary>
     private const int InstanceMethodCount = 5;
@@ -65,7 +65,7 @@ public sealed class TextFormatterTests
         await Assert.That(exception!.ParamName).IsEqualTo("textFormattingMode");
     }
 
-    /// <summary>Checks that line formatting and client-owned caching report incomplete layout.</summary>
+    /// <summary>Checks that line formatting reports incomplete layout.</summary>
     /// <param name="mode">The metric mode.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
@@ -79,7 +79,6 @@ public sealed class TextFormatterTests
         var cache = new TextRunCache();
         await Assert.That(() => formatter.FormatLine(source, 0, ParagraphWidth, paragraph, null)).Throws<NotSupportedException>();
         await Assert.That(() => formatter.FormatLine(source, 0, ParagraphWidth, paragraph, null, cache)).Throws<NotSupportedException>();
-        await Assert.That(() => formatter.FormatMinMaxParagraphWidth(source, 0, paragraph, cache)).Throws<NotSupportedException>();
         await Assert.That(source.RequestCount).IsEqualTo(0);
     }
 

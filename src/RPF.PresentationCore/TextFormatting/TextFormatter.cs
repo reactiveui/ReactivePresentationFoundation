@@ -13,8 +13,9 @@ namespace System.Windows.Media.TextFormatting;
 /// <remarks>
 /// The portable factory measures empty paragraphs consisting of a single-character paragraph
 /// terminator with default left-to-right layout, no indentation or marker, and a finite positive
-/// font size and display scale. Client-owned run caching, line formatting and other paragraph content throw
-/// <see cref="NotSupportedException"/> until their layout behavior is implemented.
+/// font size and display scale. A client-owned run cache can retain those paragraph terminators for
+/// subsequent measurements. General run caching, line formatting and other paragraph content remain
+/// unsupported; formatting requests outside this limited measurement throw <see cref="NotSupportedException"/>.
 /// Applications can derive a formatter to provide additional layout behavior.
 /// Negative source indices in portable paragraph measurement throw <see cref="NotSupportedException"/>
 /// to avoid the unrecoverable native failure observed in WPF for that input.

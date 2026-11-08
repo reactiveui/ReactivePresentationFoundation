@@ -5,7 +5,7 @@
 namespace System.Windows.Media.TextFormatting;
 
 /// <summary>Manages cached text runs supplied to a text formatter.</summary>
-/// <remarks>Populating the cache requires text formatter support, which is not yet implemented.</remarks>
+/// <remarks>The portable formatter currently caches only single-character paragraph terminators for paragraph measurement.</remarks>
 public sealed class TextRunCache
 {
     /// <summary>Gets or sets the formatter-owned cache implementation.</summary>
