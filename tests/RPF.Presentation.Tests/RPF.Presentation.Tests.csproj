@@ -39,6 +39,8 @@
     <Compile Include="../../validation/Viewport3DVisualGeometryHitOracle/VisualTreeHelperRectangleFallbackTests.cs" Link="VisualTreeHelperRectangleFallbackTests.cs" />
     <Compile Include="../../validation/Viewport3DVisualGeometryHitOracle/VisualTreeHelperRectangleOverflowTests.cs" Link="VisualTreeHelperRectangleOverflowTests.cs" />
     <Compile Include="../../validation/Viewport3DVisualGeometryHitOracle/VisualTreeHelperNaNOffsetBoundsTests.cs" Link="VisualTreeHelperNaNOffsetBoundsTests.cs" />
+    <Compile Include="../../validation/Viewport3DVisualGeometryHitOracle/VisualTreeHelperFrozenClipRootTests.cs" Link="VisualTreeHelperFrozenClipRootTests.cs" />
+    <Compile Include="../../validation/Viewport3DVisualGeometryHitOracle/VisualTreeHelperClipIntersectionOverflowTests.cs" Link="VisualTreeHelperClipIntersectionOverflowTests.cs" />
     <Compile Include="../../validation/VisualTreeHelperOffsetOracle/EmptyVisualPrecomputeAccessProbeTests.cs" Link="EmptyVisualPrecomputeAccessProbeTests.cs" />
     <Compile Include="../../validation/VisualTreeHelperOffsetOracle/EmptyVisualPrecomputeOrderProbeTests.cs" Link="EmptyVisualPrecomputeOrderProbeTests.cs" />
     <Compile Include="../../validation/VisualTreeHelperOffsetOracle/EmptyVisualResourceProbeTests.cs" Link="EmptyVisualResourceProbeTests.cs" />

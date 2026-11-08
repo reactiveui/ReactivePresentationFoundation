@@ -481,7 +481,7 @@ public static class VisualTreeHelper
     /// <returns>Whether the bounds can be computed without invoking rendering or callbacks.</returns>
     private static bool TryGetRectangleHitTestBounds(Visual root, out Rect bounds)
     {
-        if (!TryGetLocalRectangleBounds(root, out var children, out bounds))
+        if (!TryGetLocalRectangleBounds(root, isRoot: true, out var children, out bounds, out var clipBounds))
         {
             return false;
         }
@@ -492,20 +492,21 @@ public static class VisualTreeHelper
         }
 
         HashSet<Visual> visited = [with(comparer: ReferenceEqualityComparer.Instance), root];
-        Stack<(VisualCollection Children, int Index, Rect Bounds, Vector Offset)> ancestors = new();
+        Stack<(VisualCollection Children, int Index, Rect Bounds, Vector Offset, Rect? ClipBounds)> ancestors = new();
         var index = 0;
         var offset = default(Vector);
         while (true)
         {
             if (GetNextDeclaredChild(children, ref index) is { } child)
             {
-                if (!visited.Add(child) || !TryGetLocalRectangleBounds(child, out var childChildren, out var childBounds))
+                if (!visited.Add(child) ||
+                    !TryGetLocalRectangleBounds(child, isRoot: false, out var childChildren, out var childBounds, out var childClipBounds))
                 {
                     return false;
                 }
 
-                ancestors.Push((children, index, bounds, offset));
-                (children, index, bounds, offset) = (childChildren, 0, childBounds, child.VisualOffset);
+                ancestors.Push((children, index, bounds, offset, clipBounds));
+                (children, index, bounds, offset, clipBounds) = (childChildren, 0, childBounds, child.VisualOffset, childClipBounds);
                 continue;
             }
 
@@ -514,13 +515,59 @@ public static class VisualTreeHelper
                 return true;
             }
 
-            if (!TryUnionTranslatedBounds(ref parent.Bounds, bounds, offset))
+            if (!TryUnionClippedChildBounds(ref parent.Bounds, bounds, offset, clipBounds))
             {
                 return false;
             }
 
-            (children, index, bounds, offset) = parent;
+            (children, index, bounds, offset, clipBounds) = parent;
         }
+    }
+
+    /// <summary>Recognizes child rectangle clips with stable local bounds.</summary>
+    /// <param name="clip">The visual clip, if present.</param>
+    /// <param name="isRoot">Whether the visual is the hit-test root.</param>
+    /// <param name="bounds">The finite clip bounds, or null for an unclipped child.</param>
+    /// <returns>Whether the child clip is supported.</returns>
+    private static bool TryGetRectangleClipBounds(Geometry? clip, bool isRoot, out Rect? bounds)
+    {
+        bounds = null;
+        if (clip is null)
+        {
+            return true;
+        }
+
+        // A query against the root must still test its actual clip.
+        if (isRoot || clip is not RectangleGeometry { IsFrozen: true } rectangle ||
+            rectangle.Transform is not (null or MatrixTransform { IsFrozen: true, Matrix.IsIdentity: true }))
+        {
+            return false;
+        }
+
+        var rect = rectangle.Rect;
+        bounds = rect;
+        return HasFiniteBounds(rect);
+    }
+
+    /// <summary>Applies the local clip before placing the child subtree in its parent.</summary>
+    /// <param name="parent">The parent bounds to update.</param>
+    /// <param name="child">The child-local subtree bounds.</param>
+    /// <param name="offset">The child offset from its parent.</param>
+    /// <param name="clipBounds">The finite clip bounds, if present.</param>
+    /// <returns>Whether clipping and placement produced supported bounds.</returns>
+    private static bool TryUnionClippedChildBounds(ref Rect parent, Rect child, Vector offset, Rect? clipBounds)
+    {
+        if (clipBounds is { } clip)
+        {
+            // WPF's normalized NaN bounds have NaN far edges, so Rect.Intersect also makes those empty.
+            child.Intersect(clip);
+            if (!child.IsEmpty && !HasFiniteBounds(child))
+            {
+                return false;
+            }
+        }
+
+        return TryUnionTranslatedBounds(ref parent, child, offset);
     }
 
     /// <summary>Advances past any empty slots to the next declared child.</summary>
@@ -581,14 +628,23 @@ public static class VisualTreeHelper
 
     /// <summary>Recognizes plain filled rectangles without reading their brushes or any virtual drawing methods.</summary>
     /// <param name="visual">The candidate node.</param>
+    /// <param name="isRoot">Whether the visual is the hit-test root.</param>
     /// <param name="children">The collection of declared children.</param>
     /// <param name="bounds">The union of the local rectangles.</param>
+    /// <param name="clipBounds">The finite clip bounds, if present.</param>
     /// <returns>Whether the node has supported bounds.</returns>
-    private static bool TryGetLocalRectangleBounds(Visual visual, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out VisualCollection? children, out Rect bounds)
+    private static bool TryGetLocalRectangleBounds(
+        Visual visual,
+        bool isRoot,
+        [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out VisualCollection? children,
+        out Rect bounds,
+        out Rect? clipBounds)
     {
         children = null;
         bounds = Rect.Empty;
-        if (GetKnownVisualCommands(visual) is not { } commands || visual.VisualClip is not null || visual.LocalTransform is not null)
+        clipBounds = null;
+        if (GetKnownVisualCommands(visual) is not { } commands || visual.LocalTransform is not null ||
+            !TryGetRectangleClipBounds(visual.VisualClip, isRoot, out clipBounds))
         {
             return false;
         }
