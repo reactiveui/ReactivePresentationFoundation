@@ -105,7 +105,7 @@ public sealed class ViewportSceneSource
         _owner.VerifyAccess();
         ValidateDeviceScale(dpiScaleX, dpiScaleY);
         var rectangle = _owner.Viewport;
-        if (rectangle.Width <= 0 || rectangle.Height <= 0 || _owner.Camera is null)
+        if (!Viewport3DVisual.HasDrawableArea(rectangle) || _owner.Camera is null)
         {
             return null;
         }

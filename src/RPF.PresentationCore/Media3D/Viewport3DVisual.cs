@@ -20,8 +20,7 @@ public sealed class Viewport3DVisual : Visual
         nameof(Viewport),
         typeof(Rect),
         typeof(Viewport3DVisual),
-        new(default(Rect)),
-        IsValidViewport);
+        new(Rect.Empty));
 
     /// <summary>Stores the children value.</summary>
     private Visual3DCollection? _children;
@@ -111,7 +110,13 @@ public sealed class Viewport3DVisual : Visual
         get
         {
             VerifyAccess();
-            return (_children?.Count ?? 0) == 0 || Camera is null ? default : Viewport;
+            var rectangle = Viewport;
+            if (!IsFiniteViewport(rectangle))
+            {
+                return Rect.Empty;
+            }
+
+            return (_children?.Count ?? 0) == 0 || Camera is null ? default : rectangle;
         }
     }
 
@@ -171,13 +176,18 @@ public sealed class Viewport3DVisual : Visual
         ArgumentNullException.ThrowIfNull(context);
         VerifyAccess();
         var rectangle = Viewport;
-        if (rectangle.Width <= 0 || rectangle.Height <= 0 || Camera is null || _opacity == 0)
+        if (!HasDrawableArea(rectangle) || Camera is null || _opacity == 0)
         {
             return;
         }
 
         context.DrawViewport(this, rectangle, _opacity);
     }
+
+    /// <summary>Checks whether the viewport can be used to render or pick scene geometry.</summary>
+    /// <param name="rectangle">The viewport rectangle.</param>
+    /// <returns>Whether the rectangle has positive finite dimensions and a finite position.</returns>
+    internal static bool HasDrawableArea(Rect rectangle) => rectangle.Width > 0 && rectangle.Height > 0 && IsFiniteViewport(rectangle);
 
     /// <summary>Stores the InvalidateScene value.</summary>
     internal void InvalidateScene()
@@ -205,7 +215,7 @@ public sealed class Viewport3DVisual : Visual
         {
             InvalidateCamera();
             var rectangle = (Rect)e.NewValue!;
-            if (rectangle.Width == 0 || rectangle.Height == 0)
+            if (!HasDrawableArea(rectangle))
             {
                 _scene?.RetireTarget();
             }
@@ -227,13 +237,11 @@ public sealed class Viewport3DVisual : Visual
         }
     }
 
-    /// <summary>Stores the IsValidViewport value.</summary>
-    /// <param name="value">The value to inspect.</param>
-    /// <returns>The computed value.</returns>
-    private static bool IsValidViewport(object? value) => value is Rect rectangle &&
-    double.IsFinite(rectangle.X) && double.IsFinite(rectangle.Y) &&
-    double.IsFinite(rectangle.Width) && double.IsFinite(rectangle.Height) &&
-    rectangle.Width >= 0 && rectangle.Height >= 0;
+    /// <summary>Checks whether all viewport coordinates are finite.</summary>
+    /// <param name="rectangle">The viewport rectangle.</param>
+    /// <returns>Whether the position and dimensions are finite.</returns>
+    private static bool IsFiniteViewport(Rect rectangle) => double.IsFinite(rectangle.X) && double.IsFinite(rectangle.Y) &&
+        double.IsFinite(rectangle.Width) && double.IsFinite(rectangle.Height);
 
     /// <summary>Stores the InvalidateCamera value.</summary>
     private void InvalidateCamera()

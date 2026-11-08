@@ -848,6 +848,9 @@ Main-assembly neutral generated-resource directory enumeration is checked by the
 - `System.Windows.Media.Imaging.WriteableBitmap` (class) - 20 members
 
 ### System.Windows.Media.Media3D
+
+The tested `Viewport3DVisual.Viewport` property defaults to `Rect.Empty` and accepts nonfinite values; RPF avoids rendering or hit testing undrawable rectangles. Default camera behavior and Windows RPF execution remain unverified or incomplete.
+
 - `System.Windows.Media.Media3D.ContainerUIElement3D` (class) - 5 members
 - `System.Windows.Media.Media3D.GeneralTransform2DTo3D` (class) - 7 members
 - `System.Windows.Media.Media3D.GeneralTransform3DTo2D` (class) - 8 members

@@ -82,7 +82,7 @@ internal static class SceneHitTester
     {
         ray = null!;
         var rectangle = viewport.Viewport;
-        if (rectangle.Width <= 0 || rectangle.Height <= 0 || !rectangle.Contains(point) || viewport.Camera is not { } camera)
+        if (!Viewport3DVisual.HasDrawableArea(rectangle) || !rectangle.Contains(point) || viewport.Camera is not { } camera)
         {
             return false;
         }
