@@ -35,6 +35,7 @@ public class InputBinding : Freezable, ICommandSource
     }
 
     /// <summary>Gets or sets the command.</summary>
+    [System.ComponentModel.TypeConverter("System.Windows.Input.CommandConverter, PresentationFramework, Version=4.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, Custom=null")]
     public ICommand Command
     {
         get => (ICommand)GetValue(CommandProperty)!;

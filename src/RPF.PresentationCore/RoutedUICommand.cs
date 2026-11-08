@@ -4,6 +4,7 @@
 namespace System.Windows.Input;
 
 /// <summary>Adds display text to a routed command.</summary>
+[System.ComponentModel.TypeConverter("System.Windows.Input.CommandConverter, PresentationFramework, Version=4.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, Custom=null")]
 public class RoutedUICommand : RoutedCommand
 {
     /// <summary>Initializes a new instance of the <see cref="RoutedUICommand"/> class.</summary>

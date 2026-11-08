@@ -47,6 +47,38 @@ public static class XamlStaticMemberRegistry
     internal static PropertyInfo? GetProperty(Type type, string name) =>
         ReflectionFallbackEnabled ? GetPropertyWithReflection(type, name) : FindProperty(GetRegisteredType(type), name);
 
+    /// <summary>Finds a static property on exactly the requested command owner.</summary>
+    /// <param name="type">The requested command owner.</param>
+    /// <param name="name">The command member name.</param>
+    /// <returns>The property, or null when absent.</returns>
+    internal static PropertyInfo? GetCommandProperty(Type type, string name) => ReflectionFallbackEnabled
+        ? GetCommandPropertyWithReflection(type, name)
+        : GetRegisteredType(type).GetProperty(name, BindingFlags.Public | BindingFlags.Static);
+
+    /// <summary>Finds a static field on exactly the requested command owner.</summary>
+    /// <param name="type">The requested command owner.</param>
+    /// <param name="name">The command member name.</param>
+    /// <returns>The field, or null when absent.</returns>
+    internal static FieldInfo? GetCommandField(Type type, string name) => ReflectionFallbackEnabled
+        ? GetCommandFieldWithReflection(type, name)
+        : GetRegisteredType(type).GetField(name, BindingFlags.Public | BindingFlags.Static);
+
+    /// <summary>Finds an exact command property using unrestricted metadata.</summary>
+    /// <param name="type">The requested command owner.</param>
+    /// <param name="name">The command member name.</param>
+    /// <returns>The property, or null when absent.</returns>
+    [RequiresUnreferencedCode("Command property lookup requires preserved public properties.")]
+    private static PropertyInfo? GetCommandPropertyWithReflection(Type type, string name) =>
+        type.GetProperty(name, BindingFlags.Public | BindingFlags.Static);
+
+    /// <summary>Finds an exact command field using unrestricted metadata.</summary>
+    /// <param name="type">The requested command owner.</param>
+    /// <param name="name">The command member name.</param>
+    /// <returns>The field, or null when absent.</returns>
+    [RequiresUnreferencedCode("Command field lookup requires preserved public fields.")]
+    private static FieldInfo? GetCommandFieldWithReflection(Type type, string name) =>
+        type.GetField(name, BindingFlags.Public | BindingFlags.Static);
+
     /// <summary>Finds the type carrying the required preserved metadata.</summary>
     /// <param name="type">The exact requested owner.</param>
     /// <returns>The registered owner.</returns>

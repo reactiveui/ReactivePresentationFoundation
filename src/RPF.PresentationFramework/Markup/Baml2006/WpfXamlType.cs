@@ -7,6 +7,7 @@ using System.Collections.Concurrent;
 using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
+using System.Windows.Input;
 using System.Xaml;
 using System.Xaml.Schema;
 
@@ -46,6 +47,21 @@ internal class WpfXamlType : XamlType, IXamlRegisteredConverter
     internal XamlMember FindBaseXamlMember(string name, bool isAttachable)
     {
         return isAttachable ? base.LookupAttachableMember(name) : base.LookupMember(name, true);
+    }
+
+    /// <summary>Supplies WPF's command converter for canonical command types.</summary>
+    /// <returns>The command converter or the ordinary type converter.</returns>
+    protected override XamlValueConverter<TypeConverter> LookupTypeConverter()
+    {
+        if (UnderlyingType == typeof(ICommand) || UnderlyingType == typeof(RoutedCommand) || UnderlyingType == typeof(RoutedUICommand))
+        {
+            return new WpfRuntimeFactoryConverter(typeof(CommandConverter), null, null, static () => new CommandConverter());
+        }
+
+        var converter = base.LookupTypeConverter();
+        return converter?.ConverterType == typeof(CommandConverter)
+            ? new WpfRuntimeFactoryConverter(converter.ConverterType, converter.TargetType, converter.Name, static () => new CommandConverter())
+            : converter;
     }
 
     /// <summary>Creates an invoker using a direct constructor for supported framework types.</summary>

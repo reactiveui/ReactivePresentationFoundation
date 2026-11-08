@@ -9,6 +9,7 @@
 
 using System.Reflection;
 using System.Windows.Documents;
+using System.Windows.Input;
 using System.Xaml;
 using System.Xaml.Schema;
 
@@ -152,7 +153,17 @@ internal class WpfXamlMember : XamlMember, System.Windows.Markup.IProvideValueTa
     /// <returns>The canonical line-height converter or the ordinary member converter.</returns>
     protected override XamlValueConverter<TypeConverter> LookupTypeConverter()
     {
+        if (HasCanonicalCommandDeclaration())
+        {
+            return new WpfRuntimeFactoryConverter(typeof(CommandConverter), null, null, static () => new CommandConverter());
+        }
+
         var converter = base.LookupTypeConverter();
+        if (converter?.ConverterType == typeof(CommandConverter))
+        {
+            return new WpfRuntimeFactoryConverter(converter.ConverterType, converter.TargetType, converter.Name, static () => new CommandConverter());
+        }
+
         if (!HasCanonicalLineHeightDeclaration())
         {
             return converter;
@@ -258,6 +269,11 @@ internal class WpfXamlMember : XamlMember, System.Windows.Markup.IProvideValueTa
     /// <returns>The member to use for content access.</returns>
     private WpfXamlMember CreateContentPropertyMember(PropertyInfo property)
         => new(DependencyProperty, property, DeclaringType.SchemaContext, _useV3RulesValue);
+
+    /// <summary>Identifies the framework command property without matching a hidden custom member.</summary>
+    /// <returns>Whether this is the canonical input-binding declaration.</returns>
+    private bool HasCanonicalCommandDeclaration() =>
+        DependencyProperty == InputBinding.CommandProperty && UnderlyingMember?.DeclaringType == typeof(InputBinding);
 
     /// <summary>Checks exact canonical member identity before restoring metadata removed by trimming.</summary>
     /// <returns>Whether this is a framework line-height declaration rather than a custom hidden member.</returns>
