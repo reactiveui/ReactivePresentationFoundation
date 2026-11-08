@@ -105,6 +105,11 @@ public sealed partial class SkiaVisualRenderer
     /// <param name="group">The retained group.</param>
     private static void ValidateDrawingGroup(DrawingGroup group)
     {
+        if (group.Children is { Count: 0 } && group.GuidelineSet is { } emptyGuidelines && HasDynamicGuidelines(emptyGuidelines))
+        {
+            return;
+        }
+
         var unsupported = group.GuidelineSet is { } guidelines && (guidelines.GuidelinesX.Count != 0 || guidelines.GuidelinesY.Count != 0);
         if (!unsupported)
         {
@@ -112,6 +117,24 @@ public sealed partial class SkiaVisualRenderer
         }
 
         throw new NotSupportedException("Drawing-image guidelines are not supported by this backend.");
+    }
+
+    /// <summary>Reads the retained internal WPF marker without reflective access.</summary>
+    /// <param name="guidelines">The guideline resource.</param>
+    /// <returns>Whether the resource retains dynamic guideline pairs.</returns>
+    private static bool HasDynamicGuidelines(GuidelineSet guidelines)
+    {
+        var values = guidelines.GetLocalValueEnumerator();
+        while (values.MoveNext())
+        {
+            var entry = values.Current;
+            if (entry.Property.OwnerType == typeof(GuidelineSet) && entry.Property.Name == "IsDynamic" && guidelines.GetValue(entry.Property) is true)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>Maps a prevalidated drawing's content bounds to its image destination.</summary>

@@ -11,7 +11,8 @@ namespace System.Windows.Media.TextFormatting;
 /// <param name="pixelsPerDip">The source display scale.</param>
 /// <param name="height">The family line spacing rounded to ideal resolution.</param>
 /// <param name="baseline">The family baseline rounded to ideal resolution.</param>
-internal sealed class TerminalTextLine(int firstIndex, TextEndOfParagraph terminal, double pixelsPerDip, double height, double baseline)
+/// <param name="paragraphWidth">The quantized paragraph width used for axis inversion.</param>
+internal sealed class TerminalTextLine(int firstIndex, TextEndOfParagraph terminal, double pixelsPerDip, double height, double baseline, double paragraphWidth)
     : TextLine(pixelsPerDip)
 {
     /// <inheritdoc/>
@@ -80,12 +81,26 @@ internal sealed class TerminalTextLine(int firstIndex, TextEndOfParagraph termin
     public override void Draw(DrawingContext drawingContext, Point origin, InvertAxes inversion)
     {
         ArgumentNullException.ThrowIfNull(drawingContext);
-        if (inversion != InvertAxes.None)
+        var guidelines = new GuidelineSet(null, [origin.Y + baseline, 0], true);
+        guidelines.Freeze();
+        var drawing = new DrawingGroup { GuidelineSet = guidelines };
+        if (inversion == InvertAxes.None)
         {
-            throw new NotSupportedException("Portable terminal line drawing does not support inverted axes.");
+            drawingContext.DrawDrawing(drawing);
+            return;
         }
 
-        drawingContext.DrawDrawing(new DrawingGroup());
+        var horizontal = (inversion & InvertAxes.Horizontal) != 0;
+        var vertical = (inversion & InvertAxes.Vertical) != 0;
+        drawingContext.PushTransform(new MatrixTransform(horizontal ? -1 : 1, 0, 0, vertical ? -1 : 1, horizontal ? paragraphWidth : 0, vertical ? height : 0));
+        try
+        {
+            drawingContext.DrawDrawing(drawing);
+        }
+        finally
+        {
+            drawingContext.Pop();
+        }
     }
 
     /// <inheritdoc/>
