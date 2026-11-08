@@ -68,6 +68,14 @@ public static class CoreCompatibilityPreferences
         return EnableMultiMonitorDisplayClipping;
     }
 
+    /// <summary>Reads the default ink-bounds preference and seals the preferences.</summary>
+    /// <returns>Whether glyph ink bounds include the compatibility inflation.</returns>
+    internal static bool GetIncludeAllInkInBoundingBox()
+    {
+        Seal();
+        return true;
+    }
+
     /// <summary>Seals the preferences so later changes are rejected.</summary>
     private static void Seal()
     {

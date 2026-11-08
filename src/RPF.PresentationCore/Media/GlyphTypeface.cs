@@ -395,6 +395,23 @@ public class GlyphTypeface : ISupportInitialize
     /// <returns>The raw naming records.</returns>
     internal OpenTypeFontNames ReadRawNames(int maximumDecodedCharacters) => Font.ReadNames(maximumDecodedCharacters);
 
+    /// <summary>Gets the scaled design metrics used to measure a glyph's ink bounds.</summary>
+    /// <param name="glyphIndex">The requested glyph index.</param>
+    /// <param name="renderingSize">The rendering em size.</param>
+    /// <returns>The horizontal and vertical glyph metrics.</returns>
+    internal (double Width, double Left, double Right, double Height, double Top, double Bottom, double Baseline) GetInkMetrics(ushort glyphIndex, double renderingSize)
+    {
+        var font = Font;
+        var metrics = font.Metrics;
+        var index = glyphIndex < metrics.GlyphCount ? glyphIndex : (ushort)0;
+        var vertical = GetVerticalGlyphMetrics(font, index);
+        var horizontal = GetHorizontalInkMetrics(font, index);
+        var scale = renderingSize / metrics.UnitsPerEm;
+        return (horizontal.Advance * scale, horizontal.Left * scale, horizontal.Right * scale,
+            vertical.Advance * scale, vertical.Top * scale, vertical.Bottom * scale,
+            -(vertical.Origin + vertical.Bottom - vertical.Advance) * scale);
+    }
+
     /// <inheritdoc />
     void ISupportInitialize.BeginInit()
     {
@@ -512,6 +529,27 @@ public class GlyphTypeface : ISupportInitialize
         }
 
         throw new ArgumentOutOfRangeException(nameof(glyphIndex), $"'{glyphIndex}' glyph index is not valid for the specified font.");
+    }
+
+    /// <summary>Gets horizontal ink metrics in design units.</summary>
+    /// <param name="font">The initialized font snapshot.</param>
+    /// <param name="glyphIndex">The validated glyph index.</param>
+    /// <returns>The advance and side bearings.</returns>
+    private (int Advance, int Left, int Right) GetHorizontalInkMetrics(OpenTypeFontData font, ushort glyphIndex)
+    {
+        if (font.ReadCffGlyphMetrics(glyphIndex) is { } cff)
+        {
+            var right = unchecked((short)(cff.Advance - cff.XMax));
+            var offsets = GetItalicBearingOffsets(font, glyphIndex, cff.Advance - cff.XMin - right, (cff.YMin, cff.YMax));
+            return (cff.Advance, cff.XMin + offsets.Left, right - offsets.Right);
+        }
+
+        var metrics = font.Metrics;
+        var width = font.ReadGlyphWidth(glyphIndex);
+        var italic = GetItalicBearingOffsets(font, glyphIndex, width);
+        var advance = metrics.GetAdvanceWidth(glyphIndex);
+        var bearing = metrics.GetLeftSideBearing(glyphIndex);
+        return (advance, bearing + italic.Left, advance - bearing - width - italic.Right);
     }
 
     /// <summary>Initializes the selected font face.</summary>

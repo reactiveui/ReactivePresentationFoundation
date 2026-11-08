@@ -55,6 +55,27 @@ public sealed class GlyphRunInitializationTests
         await Assert.That(run.AdvanceWidths.Count).IsEqualTo(2);
     }
 
+    /// <summary>An empty non-null offset list is rejected without terminating the process.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task EmptyOffsetsCanBeRepaired()
+    {
+        var fixture = new GlyphTypefaceContractTests.FontFixture();
+        var run = new GlyphRun(1);
+        var init = (ISupportInitialize)run;
+        init.BeginInit();
+        run.GlyphTypeface = new(fixture.Uri);
+        run.GlyphIndices = [1];
+        run.AdvanceWidths = [1];
+        run.FontRenderingEmSize = 10;
+        run.GlyphOffsets = [];
+        var error = await Assert.That(init.EndInit).ThrowsExactly<ArgumentException>();
+        await Assert.That(error!.ParamName).IsEqualTo("glyphOffsets");
+        run.GlyphOffsets = null!;
+        init.EndInit();
+        await Assert.That(run.GlyphOffsets).IsNull();
+    }
+
     /// <summary>The implemented reference-type properties retain WPF's oblivious nullability metadata.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
@@ -65,8 +86,10 @@ public sealed class GlyphRunInitializationTests
         var face = type.GetProperty(nameof(GlyphRun.GlyphTypeface))!;
         var indices = type.GetProperty(nameof(GlyphRun.GlyphIndices))!;
         var advances = type.GetProperty(nameof(GlyphRun.AdvanceWidths))!;
+        var offsets = type.GetProperty(nameof(GlyphRun.GlyphOffsets))!;
         await Assert.That(context.Create(face).ReadState).IsEqualTo(NullabilityState.Unknown);
         await Assert.That(context.Create(indices).ReadState).IsEqualTo(NullabilityState.Unknown);
         await Assert.That(context.Create(advances).ReadState).IsEqualTo(NullabilityState.Unknown);
+        await Assert.That(context.Create(offsets).ReadState).IsEqualTo(NullabilityState.Unknown);
     }
 }
