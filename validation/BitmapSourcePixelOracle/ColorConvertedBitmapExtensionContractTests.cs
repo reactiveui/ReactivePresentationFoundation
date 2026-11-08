@@ -41,6 +41,19 @@ public sealed class ColorConvertedBitmapExtensionContractTests
     /// <summary>The application page part.</summary>
     private const string ApplicationPage = "/page.xaml";
 
+#if WPF_ORACLE
+    /// <summary>Initializes a new instance of the <see cref="ColorConvertedBitmapExtensionContractTests"/> class.</summary>
+    public ColorConvertedBitmapExtensionContractTests()
+    {
+        if (Application.Current is not null)
+        {
+            return;
+        }
+
+        _ = new Application();
+    }
+#endif
+
     /// <summary>Checks the constructor grammar and missing markup services.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
@@ -337,6 +350,12 @@ public sealed class ColorConvertedBitmapExtensionContractTests
         bitmap.Source.CopyPixels(pixels, Stride, 0);
         await Assert.That(Convert.ToHexString(pixels)).IsEqualTo(RedPixels);
         await Assert.That(bitmap.SourceColorContext.ProfileUri).IsEqualTo(new(service.BaseUri, profile));
+        var decoder = BitmapDecoder.Create(new Uri(service.BaseUri, image), BitmapCreateOptions.IgnoreColorProfile | BitmapCreateOptions.IgnoreImageCache, BitmapCacheOption.None);
+        var frame = decoder.Frames[0];
+        var converted = new FormatConvertedBitmap(frame, PixelFormats.Bgra32, null, 0);
+        converted.CopyPixels(pixels, Stride, 0);
+        await Assert.That(ReferenceEquals(frame.Decoder, decoder)).IsTrue();
+        await Assert.That(Convert.ToHexString(pixels)).IsEqualTo(RedPixels);
     }
 
     /// <summary>Loads generated resources addressed through the entry assembly component URI.</summary>
