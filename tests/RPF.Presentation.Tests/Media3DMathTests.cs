@@ -25,6 +25,12 @@ public sealed class Media3DMathTests
     /// <summary>The exact invariant representation of the independently specified point.</summary>
     private const string InvariantPointRepresentation = "1.5,-2.25,3.125";
 
+    /// <summary>The invariant identity representation.</summary>
+    private const string IdentityRepresentation = "Identity";
+
+    /// <summary>The X coordinate projected by the positive W fixture.</summary>
+    private const double QuarterProjection = 0.25;
+
     /// <summary>The independently selected TinyVectorX fixture value.</summary>
     private const double TinyVectorX = 3e-300;
 
@@ -182,8 +188,74 @@ public sealed class Media3DMathTests
 
         await Assert.That(matrix.Transform(new Point3D(1, FixtureTwo, FixtureThree))).IsEqualTo(new(FixtureEight, FixtureTwo, FixtureThree));
 
-        await Assert.That(Matrix3D.Identity.ToString(System.Globalization.CultureInfo.InvariantCulture)).IsEqualTo("Identity");
-        await Assert.That(Quaternion.Identity.ToString(System.Globalization.CultureInfo.InvariantCulture)).IsEqualTo("Identity");
+        await Assert.That(Matrix3D.Identity.ToString(System.Globalization.CultureInfo.InvariantCulture)).IsEqualTo(IdentityRepresentation);
+        await Assert.That(Quaternion.Identity.ToString(System.Globalization.CultureInfo.InvariantCulture)).IsEqualTo(IdentityRepresentation);
+    }
+
+    /// <summary>Verifies WPF's cached identity state and its observable floating-point effects.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task MaterializedIdentityCachesOnlyWhenIdentityIsInspected()
+    {
+        var identity = Matrix3D.Identity;
+        var materialized = identity;
+        materialized.M12 = -0.0;
+        var copy = materialized;
+        var point = new Point3D(double.PositiveInfinity, 0, 0);
+        var vector = new Vector3D(double.PositiveInfinity, 0, 0);
+        var homogeneousPoint = new Point4D(double.PositiveInfinity, 0, 0, 1);
+
+        await Assert.That(materialized.IsAffine).IsTrue();
+        await Assert.That(double.IsPositiveInfinity(identity.Transform(point).X)).IsTrue();
+        await Assert.That(identity.Transform(point).Y).IsEqualTo(0);
+        await Assert.That(double.IsNaN(materialized.Transform(point).Y)).IsTrue();
+        await Assert.That(double.IsNaN(materialized.Transform(vector).Y)).IsTrue();
+        await Assert.That(double.IsNaN(materialized.Transform(homogeneousPoint).W)).IsTrue();
+        await Assert.That(identity.HasInverse).IsTrue();
+        await Assert.That(identity.GetHashCode()).IsEqualTo(0);
+        await Assert.That(materialized.GetHashCode()).IsEqualTo(0);
+
+        Point3D[] points = [point];
+        Vector3D[] vectors = [vector];
+        Point4D[] homogeneousPoints = [homogeneousPoint];
+        materialized.Transform(points);
+        materialized.Transform(vectors);
+        materialized.Transform(homogeneousPoints);
+        await Assert.That(double.IsNaN(points[0].Y)).IsTrue();
+        await Assert.That(double.IsNaN(vectors[0].Y)).IsTrue();
+        await Assert.That(double.IsNaN(homogeneousPoints[0].W)).IsTrue();
+
+        var isIdentity = materialized.IsIdentity;
+        await Assert.That(isIdentity).IsTrue();
+        await Assert.That(double.IsNegative(materialized.M12)).IsTrue();
+        materialized.Invert();
+        await Assert.That(double.IsNegative(materialized.M12)).IsTrue();
+        await Assert.That(materialized.Transform(point).Y).IsEqualTo(0);
+        await Assert.That(materialized.Transform(vector).Y).IsEqualTo(0);
+        await Assert.That(materialized.Transform(homogeneousPoint).W).IsEqualTo(1);
+        await Assert.That(double.IsNaN(copy.Transform(point).Y)).IsTrue();
+
+        materialized.M11 = 1;
+        await Assert.That(double.IsNegative(materialized.M12)).IsFalse();
+        await Assert.That(double.IsNaN(materialized.Transform(point).Y)).IsTrue();
+        materialized.SetIdentity();
+        await Assert.That(materialized.Transform(point).Y).IsEqualTo(0);
+
+        await Assert.That(copy.ToString(System.Globalization.CultureInfo.InvariantCulture)).IsEqualTo(IdentityRepresentation);
+        await Assert.That(copy.Transform(point).Y).IsEqualTo(0);
+
+        var formatted = identity;
+        formatted.M11 = 1;
+        await Assert.That(FormatValue(ref formatted)).IsEqualTo(IdentityRepresentation);
+        await Assert.That(formatted.Transform(point).Y).IsEqualTo(0);
+
+        var explicitIdentity = identity;
+        explicitIdentity.M11 = 1;
+        var infiniteMatrix = identity;
+        infiniteMatrix.M11 = double.PositiveInfinity;
+        var product = explicitIdentity * infiniteMatrix;
+        await Assert.That(double.IsNaN(product.M21)).IsTrue();
+        await Assert.That((identity * infiniteMatrix).M21).IsEqualTo(0);
     }
 
     /// <summary>Verifies empty bounds and inclusive edges remain distinct from zero size.</summary>
@@ -336,10 +408,10 @@ public sealed class Media3DMathTests
         await Close(QuarterTurnDegrees, Vector3D.AngleBetween(new(1, 0, 0), new(0, 1, 0)));
     }
 
-    /// <summary>Verifies point4 d preserves projection and point3 d uses documented affine contract.</summary>
+    /// <summary>Verifies projective points and homogeneous coordinates follow WPF behavior.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
-    public async Task Point4DPreservesProjectionAndPoint3DUsesDocumentedAffineContract()
+    public async Task Point3DProjectionDividesByHomogeneousCoordinate()
     {
         var projection = Matrix3D.Identity;
         projection.M34 = 1;
@@ -347,12 +419,31 @@ public sealed class Media3DMathTests
 
         await Assert.That(projection.Transform(new Point4D(FixtureTwo, FixtureFour, FixtureEight, 1))).IsEqualTo(new(FixtureTwo, FixtureFour, FixtureEight, FixtureEight));
 
-        await Assert.That(() => projection.Transform(new Point3D(FixtureTwo, FixtureFour, FixtureEight))).Throws<InvalidOperationException>();
+        await Assert.That(projection.Transform(new Point3D(FixtureTwo, FixtureFour, FixtureEight))).IsEqualTo(new(QuarterProjection, HalfInterpolation, 1));
 
-        Point3D[] points = [new(1, FixtureTwo, FixtureThree)];
+        Point3D[] points = [new(FixtureTwo, FixtureFour, FixtureEight), new(FixtureTwo, FixtureFour, -FixtureEight), new(1, 0, 0)];
 
-        await Assert.That(() => projection.Transform(points)).Throws<InvalidOperationException>();
-        await Assert.That(points[0]).IsEqualTo(new(1, FixtureTwo, FixtureThree));
+        projection.Transform(points);
+        await Assert.That(points[0]).IsEqualTo(new(QuarterProjection, HalfInterpolation, 1));
+        await Assert.That(points[1]).IsEqualTo(new(-QuarterProjection, -HalfInterpolation, 1));
+        await Assert.That(double.IsPositiveInfinity(points[2].X)).IsTrue();
+        await Assert.That(double.IsNaN(points[2].Y)).IsTrue();
+        await Assert.That(double.IsNaN(points[2].Z)).IsTrue();
+
+        var transform = new MatrixTransform3D(projection);
+        await Assert.That(transform.TryTransform(new(FixtureTwo, FixtureFour, -FixtureEight), out var result)).IsTrue();
+        await Assert.That(result).IsEqualTo(points[1]);
+        await Assert.That(transform.TryTransform(new(1, 0, 0), out var zeroWResult)).IsTrue();
+        await Assert.That(double.IsPositiveInfinity(zeroWResult.X)).IsTrue();
+        await Assert.That(double.IsNaN(zeroWResult.Y)).IsTrue();
+        await Assert.That(double.IsNaN(zeroWResult.Z)).IsTrue();
+
+        projection.Transform((Point3D[]?)null);
+        projection.Transform((Point4D[]?)null);
+        projection.Transform((Vector3D[]?)null);
+        transform.Transform((Point3D[]?)null);
+        transform.Transform((Point4D[]?)null);
+        transform.Transform((Vector3D[]?)null);
     }
 
     /// <summary>Verifies quaternion slerp uses degrees and shortest arc.</summary>
@@ -380,6 +471,13 @@ public sealed class Media3DMathTests
 
         await Close(QuarterTurnDegrees, same.Angle);
     }
+
+    /// <summary>Formats a value in place without boxing it.</summary>
+    /// <typeparam name="T">The value type.</typeparam>
+    /// <param name="value">The value to format.</param>
+    /// <returns>The formatted value.</returns>
+    private static string FormatValue<T>(ref T value)
+        where T : struct => value.ToString()!;
 
     /// <summary>Asserts that the independently computed values agree within the fixture tolerance.</summary>
     /// <param name="expected">The input expected.</param>

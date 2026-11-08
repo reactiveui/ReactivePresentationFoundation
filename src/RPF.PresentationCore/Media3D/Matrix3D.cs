@@ -163,7 +163,19 @@ public struct Matrix3D : IFormattable
     public readonly bool IsAffine => Media3DNumbers.Exact(M14, 0) && Media3DNumbers.Exact(M24, 0) && Media3DNumbers.Exact(M34, 0) && Media3DNumbers.Exact(M44, 1);
 
     /// <summary>Gets the IsIdentity component or mathematical property.</summary>
-    public readonly bool IsIdentity => IsIdentityRowOne() && IsIdentityRowTwo() && IsIdentityRowThree() && IsIdentityRowFour();
+    public bool IsIdentity
+    {
+        get
+        {
+            if (!_explicit)
+            {
+                return true;
+            }
+
+            _explicit = !(IsIdentityRowOne() && IsIdentityRowTwo() && IsIdentityRowThree() && IsIdentityRowFour());
+            return !_explicit;
+        }
+    }
 
     /// <summary>Gets or sets the M11 component or mathematical property.</summary>
     public double M11
@@ -353,12 +365,12 @@ public struct Matrix3D : IFormattable
     /// <returns>The operation result.</returns>
     public static Matrix3D Multiply(Matrix3D a, Matrix3D b)
     {
-        if (a.IsIdentity)
+        if (!a._explicit)
         {
             return b;
         }
 
-        return b.IsIdentity ? a : new(
+        return !b._explicit ? a : new(
         (a.M11 * b.M11) + (a.M12 * b.M21) + (a.M13 * b.M31) + (a.M14 * b.OffsetX),
         (a.M11 * b.M12) + (a.M12 * b.M22) + (a.M13 * b.M32) + (a.M14 * b.OffsetY),
         (a.M11 * b.M13) + (a.M12 * b.M23) + (a.M13 * b.M33) + (a.M14 * b.OffsetZ),
@@ -423,7 +435,7 @@ public struct Matrix3D : IFormattable
     "Design",
     "SST1482",
     Justification = "WPF defines mutable value structs with component hashes; preserve hash consistency with exact value equality.")]
-    public override readonly int GetHashCode() => IsIdentity ? 0 : M11.GetHashCode()
+    public override readonly int GetHashCode() => !_explicit ? 0 : M11.GetHashCode()
     ^ M12.GetHashCode()
     ^ M13.GetHashCode()
     ^ M14.GetHashCode()
@@ -496,29 +508,35 @@ public struct Matrix3D : IFormattable
 
     /// <summary>Formats this value using the specified numeric culture.</summary>
     /// <returns>The operation result.</returns>
-    public override readonly string ToString() => ToString(null);
+    public override string ToString() => ConvertToString(null, null);
 
     /// <summary>Formats this value using the specified numeric culture.</summary>
     /// <param name="provider">The provider value.</param>
     /// <returns>The operation result.</returns>
-    public readonly string ToString(IFormatProvider? provider) => ((IFormattable)this).ToString(null, provider);
+    public string ToString(IFormatProvider? provider) => ConvertToString(null, provider);
 
     /// <summary>Transforms a value using row-vector matrix composition.</summary>
     /// <param name="point">The point value.</param>
     /// <returns>The operation result.</returns>
     public readonly Point3D Transform(Point3D point)
     {
-        // Public reference XML explicitly documents this exception. Projective
-        // callers retain homogeneous coordinates through the Point4D overload.
-        if (!IsAffine)
+        if (!_explicit)
         {
-            throw new InvalidOperationException("A Point3D transform must be affine.");
+            return point;
         }
 
-        return IsIdentity ? point : new(
-        (point.X * M11) + (point.Y * M21) + (point.Z * M31) + OffsetX,
-        (point.X * M12) + (point.Y * M22) + (point.Z * M32) + OffsetY,
-        (point.X * M13) + (point.Y * M23) + (point.Z * M33) + OffsetZ);
+        var x = (point.X * M11) + (point.Y * M21) + (point.Z * M31) + OffsetX;
+        var y = (point.X * M12) + (point.Y * M22) + (point.Z * M32) + OffsetY;
+        var z = (point.X * M13) + (point.Y * M23) + (point.Z * M33) + OffsetZ;
+        if (!IsAffine)
+        {
+            var w = (point.X * M14) + (point.Y * M24) + (point.Z * M34) + M44;
+            x /= w;
+            y /= w;
+            z /= w;
+        }
+
+        return new(x, y, z);
     }
 
     /// <summary>Transforms a value using row-vector matrix composition.</summary>
@@ -526,7 +544,7 @@ public struct Matrix3D : IFormattable
     /// <returns>The operation result.</returns>
     public readonly Point4D Transform(Point4D point)
     {
-        return IsIdentity ? point : new(
+        return !_explicit ? point : new(
         (point.X * M11) + (point.Y * M21) + (point.Z * M31) + (point.W * OffsetX),
         (point.X * M12) + (point.Y * M22) + (point.Z * M32) + (point.W * OffsetY),
         (point.X * M13) + (point.Y * M23) + (point.Z * M33) + (point.W * OffsetZ),
@@ -538,7 +556,7 @@ public struct Matrix3D : IFormattable
     /// <returns>The operation result.</returns>
     public readonly Vector3D Transform(Vector3D vector)
     {
-        return IsIdentity ? vector : new(
+        return !_explicit ? vector : new(
         (vector.X * M11) + (vector.Y * M21) + (vector.Z * M31),
         (vector.X * M12) + (vector.Y * M22) + (vector.Z * M32),
         (vector.X * M13) + (vector.Y * M23) + (vector.Z * M33));
@@ -546,13 +564,11 @@ public struct Matrix3D : IFormattable
 
     /// <summary>Transforms a value using row-vector matrix composition.</summary>
     /// <param name="points">The points value.</param>
-    public readonly void Transform(Point3D[] points)
+    public readonly void Transform(Point3D[]? points)
     {
-        ArgumentNullException.ThrowIfNull(points);
-
-        if (!IsAffine)
+        if (points is null)
         {
-            throw new InvalidOperationException("A Point3D transform must be affine.");
+            return;
         }
 
         for (int i = 0; i < points.Length; i++)
@@ -563,9 +579,13 @@ public struct Matrix3D : IFormattable
 
     /// <summary>Transforms a value using row-vector matrix composition.</summary>
     /// <param name="points">The points value.</param>
-    public readonly void Transform(Point4D[] points)
+    public readonly void Transform(Point4D[]? points)
     {
-        ArgumentNullException.ThrowIfNull(points);
+        if (points is null)
+        {
+            return;
+        }
+
         for (int i = 0; i < points.Length; i++)
         {
             points[i] = Transform(points[i]);
@@ -574,9 +594,13 @@ public struct Matrix3D : IFormattable
 
     /// <summary>Transforms a value using row-vector matrix composition.</summary>
     /// <param name="vectors">The vectors value.</param>
-    public readonly void Transform(Vector3D[] vectors)
+    public readonly void Transform(Vector3D[]? vectors)
     {
-        ArgumentNullException.ThrowIfNull(vectors);
+        if (vectors is null)
+        {
+            return;
+        }
+
         for (int i = 0; i < vectors.Length; i++)
         {
             vectors[i] = Transform(vectors[i]);
@@ -975,6 +999,7 @@ public struct Matrix3D : IFormattable
             return;
         }
 
+        this = default;
         _m11 = 1;
         _m22 = 1;
         _m33 = 1;
@@ -986,9 +1011,15 @@ public struct Matrix3D : IFormattable
     /// <param name="format">The input format.</param>
     /// <param name="formatProvider">The input formatProvider.</param>
     /// <returns>The computed mathematical result.</returns>
-    readonly string IFormattable.ToString(
+    string IFormattable.ToString(
     string? format,
-    IFormatProvider? formatProvider) => IsIdentity ? "Identity" : Media3DText.Format(
+    IFormatProvider? formatProvider) => ConvertToString(format, formatProvider);
+
+    /// <summary>Formats the matrix and caches identity as WPF does.</summary>
+    /// <param name="format">The numeric format.</param>
+    /// <param name="formatProvider">The formatting provider.</param>
+    /// <returns>The formatted matrix.</returns>
+    private string ConvertToString(string? format, IFormatProvider? formatProvider) => IsIdentity ? "Identity" : Media3DText.Format(
     format,
     formatProvider,
     M11,
@@ -1015,8 +1046,9 @@ public struct Matrix3D : IFormattable
     {
         inverse = default;
 
-        if (IsIdentity)
+        if (!_explicit)
         {
+            inverse = this;
             return true;
         }
 

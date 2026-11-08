@@ -50,14 +50,7 @@ public abstract class Transform3D : GeneralTransform3D
     /// <inheritdoc/>
     public override bool TryTransform(Point3D inPoint, out Point3D result)
     {
-        var matrix = Value;
-        if (!matrix.IsAffine)
-        {
-            result = default;
-            return false;
-        }
-
-        result = matrix.Transform(inPoint);
+        result = Value.Transform(inPoint);
         return true;
     }
 
@@ -78,15 +71,15 @@ public abstract class Transform3D : GeneralTransform3D
 
     /// <summary>Transforms each point in place.</summary>
     /// <param name="points">The point array to transform in place.</param>
-    public void Transform(Point3D[] points) => Value.Transform(points);
+    public void Transform(Point3D[]? points) => Value.Transform(points);
 
     /// <summary>Transforms each homogeneous point in place.</summary>
     /// <param name="points">The point array to transform in place.</param>
-    public void Transform(Point4D[] points) => Value.Transform(points);
+    public void Transform(Point4D[]? points) => Value.Transform(points);
 
     /// <summary>Transforms each direction in place.</summary>
     /// <param name="vectors">The direction array to transform in place.</param>
-    public void Transform(Vector3D[] vectors) => Value.Transform(vectors);
+    public void Transform(Vector3D[]? vectors) => Value.Transform(vectors);
 
     /// <inheritdoc/>
     public override Rect3D TransformBounds(Rect3D rect) => SceneMath.TransformBounds(rect, Value);
