@@ -150,34 +150,109 @@ internal static class JpegThumbnailDecoder
     /// <param name="count">The number of entries.</param>
     private static void ValidateThumbnailRange(ReadOnlySpan<byte> tiff, bool littleEndian, int first, int count)
     {
-        bool hasCompression = false;
-        bool hasOffset = false;
-        bool hasLength = false;
-        uint compression = 0;
-        uint offset = 0;
-        uint length = 0;
-        for (int i = 0; i < count; i++)
+        var compression = FindThumbnailField(tiff, littleEndian, first, count, 0x0103);
+        if (compression.IsEmpty)
         {
-            var entry = tiff.Slice(first + (i * EntrySize), EntrySize);
-            ushort tag = Read16(entry, littleEndian);
-            ushort type = Read16(entry[EntryTypeOffset..], littleEndian);
-            if (Read32(entry[EntryCountOffset..], littleEndian) != 1)
-            {
-                continue;
-            }
-
-            hasCompression |= tag == 0x0103 && type == ShortType;
-            hasOffset |= tag == 0x0201 && type == LongType;
-            hasLength |= tag == 0x0202 && type == LongType;
-            ReadThumbnailEntry(entry, littleEndian, ref compression, ref offset, ref length);
+            return;
         }
 
-        if (!hasCompression || !hasOffset || !hasLength || length <= uint.MaxValue - offset)
+        ValidateScalarField(compression, littleEndian, ShortType, false);
+        var offsetField = FindThumbnailField(tiff, littleEndian, first, count, 0x0201);
+        if (offsetField.IsEmpty)
+        {
+            return;
+        }
+
+        ValidateScalarField(offsetField, littleEndian, LongType, true);
+        var lengthField = FindThumbnailField(tiff, littleEndian, first, count, 0x0202);
+        if (lengthField.IsEmpty)
+        {
+            return;
+        }
+
+        ValidateScalarField(lengthField, littleEndian, LongType, true);
+        if (Read16(offsetField[EntryTypeOffset..], littleEndian) != LongType ||
+            Read32(offsetField[EntryCountOffset..], littleEndian) != 1 || Read32(lengthField[EntryCountOffset..], littleEndian) != 1)
+        {
+            return;
+        }
+
+        uint offset = Read32(offsetField[EntryValueOffset..], littleEndian);
+        uint length = Read16(lengthField[EntryTypeOffset..], littleEndian) == ShortType
+            ? Read16(lengthField[EntryValueOffset..], littleEndian)
+            : Read32(lengthField[EntryValueOffset..], littleEndian);
+        if (length <= uint.MaxValue - offset)
         {
             return;
         }
 
         throw new OverflowException("The EXIF thumbnail data range overflows.");
+    }
+
+    /// <summary>Finds a readable TIFF thumbnail field, allowing a long offset to replace a short one.</summary>
+    /// <param name="tiff">The TIFF bytes.</param>
+    /// <param name="littleEndian">Whether the TIFF data is little endian.</param>
+    /// <param name="first">The first directory entry.</param>
+    /// <param name="count">The number of entries.</param>
+    /// <param name="tag">The field tag.</param>
+    /// <returns>The selected entry, or an empty span.</returns>
+    private static ReadOnlySpan<byte> FindThumbnailField(ReadOnlySpan<byte> tiff, bool littleEndian, int first, int count, ushort tag)
+    {
+        ReadOnlySpan<byte> fallback = default;
+        for (int i = 0; i < count; i++)
+        {
+            var entry = tiff.Slice(first + (i * EntrySize), EntrySize);
+            if (Read16(entry, littleEndian) != tag || !HasReadableFieldValue(tiff, entry, littleEndian))
+            {
+                continue;
+            }
+
+            if (tag == 0x0201 && Read16(entry[EntryTypeOffset..], littleEndian) == ShortType)
+            {
+                fallback = entry;
+                continue;
+            }
+
+            return entry;
+        }
+
+        return fallback;
+    }
+
+    /// <summary>Checks whether a recognized TIFF value fits inside the segment.</summary>
+    /// <param name="tiff">The TIFF bytes.</param>
+    /// <param name="entry">The directory entry.</param>
+    /// <param name="littleEndian">Whether the TIFF data is little endian.</param>
+    /// <returns>Whether the field can be read.</returns>
+    private static bool HasReadableFieldValue(ReadOnlySpan<byte> tiff, ReadOnlySpan<byte> entry, bool littleEndian)
+    {
+        ReadOnlySpan<byte> sizes = [0, 1, 1, ShortSize, LongSize, TiffHeaderSize, 1, 1, ShortSize, LongSize, TiffHeaderSize, LongSize, TiffHeaderSize];
+        ushort type = Read16(entry[EntryTypeOffset..], littleEndian);
+        if (type >= sizes.Length || sizes[type] == 0)
+        {
+            return false;
+        }
+
+        ulong bytes = (ulong)sizes[type] * Read32(entry[EntryCountOffset..], littleEndian);
+        uint offset = Read32(entry[EntryValueOffset..], littleEndian);
+        return bytes <= LongSize || (offset <= (uint)tiff.Length && bytes <= (ulong)((uint)tiff.Length - offset));
+    }
+
+    /// <summary>Validates the WPF scalar type and count for a thumbnail field.</summary>
+    /// <param name="entry">The TIFF directory entry.</param>
+    /// <param name="littleEndian">Whether the TIFF data is little endian.</param>
+    /// <param name="expectedType">The expected TIFF type.</param>
+    /// <param name="allowShort">Whether a short value is also accepted.</param>
+    private static void ValidateScalarField(ReadOnlySpan<byte> entry, bool littleEndian, ushort expectedType, bool allowShort)
+    {
+        ushort type = Read16(entry[EntryTypeOffset..], littleEndian);
+        uint count = Read32(entry[EntryCountOffset..], littleEndian);
+        if ((type == expectedType || (allowShort && type == ShortType)) && count <= 1)
+        {
+            return;
+        }
+
+        throw new FileFormatException("The EXIF thumbnail field has an invalid type or count.");
     }
 
     /// <summary>Scans a JPEG frame for the first EXIF thumbnail.</summary>
@@ -337,7 +412,9 @@ internal static class JpegThumbnailDecoder
         uint compression = 0;
         uint imageOffset = 0;
         uint imageLength = 0;
-        for (int entry = entries; entry < end; entry += EntrySize)
+
+        // WPF selects the first usable entry when a thumbnail tag is duplicated.
+        for (int entry = end - EntrySize; entry >= entries; entry -= EntrySize)
         {
             ReadThumbnailEntry(tiff.Slice(entry, EntrySize), littleEndian, ref compression, ref imageOffset, ref imageLength);
         }
@@ -373,11 +450,19 @@ internal static class JpegThumbnailDecoder
         }
         else if (tag == 0x0201 && type == LongType)
         {
-            imageOffset = Read32(item[EntryValueOffset..], littleEndian);
+            uint value = Read32(item[EntryValueOffset..], littleEndian);
+            if (value != 0)
+            {
+                imageOffset = value;
+            }
         }
         else if (tag == 0x0202 && type == LongType)
         {
-            imageLength = Read32(item[EntryValueOffset..], littleEndian);
+            uint value = Read32(item[EntryValueOffset..], littleEndian);
+            if (value != 0)
+            {
+                imageLength = value;
+            }
         }
     }
 
