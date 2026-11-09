@@ -2,6 +2,7 @@
   <Import Project="../../build/WpfAssemblyIdentity.props" />
   <PropertyGroup><OutputType>Exe</OutputType><IsPackable>false</IsPackable></PropertyGroup>
   <ItemGroup>
+    <Compile Include="../../validation/GlyphTypefaceOracle/GlyphRunCaretContractTests.cs" Link="GlyphRunCaretContractTests.cs" />
     <Compile Include="../RPF.Presentation.Tests/BitmapCodecInfoContractTests.cs" Link="BitmapCodecInfoContractTests.cs" />
     <Compile Include="../../validation/BitmapSourcePixelOracle/BitmapSourceRawContractTests.cs" Link="BitmapSourceRawContractTests.cs" />
     <Compile Include="../../validation/BitmapSourcePixelOracle/BitmapSourceRawFormatsTests.cs" Link="BitmapSourceRawFormatsTests.cs" />

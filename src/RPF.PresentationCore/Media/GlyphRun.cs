@@ -1,11 +1,15 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+// Caret hit testing adapted from dotnet/wpf v10.0.13 GlyphRun.cs:
+// Licensed to the .NET Foundation under one or more agreements.
+// The .NET Foundation licenses this file to you under the MIT license.
 
 using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
 using System.Windows.Markup;
 using System.Windows.Media.Converters;
+using System.Windows.Media.TextFormatting;
 
 namespace System.Windows.Media;
 
@@ -462,6 +466,164 @@ public class GlyphRun : ISupportInitialize
     /// <summary>Gets a value indicating whether the glyph run reads from left to right.</summary>
     private bool IsLeftToRight => (_bidiLevel & 1) == 0;
 
+    /// <summary>
+    /// Given a character hit, computes the offset from the leading edge of the glyph run
+    /// to the leading or trailing edge of a caret stop containing the character hit.
+    /// If the glyph run is not hit testable, the distance of 0.0 is returned.
+    /// </summary>
+    /// <param name="characterHit">Character hit to compute the distance to.</param>
+    /// <returns>The offset from the leading edge of the glyph run
+    /// to the leading or trailing edge of a caret stop containing the character hit.</returns>
+    /// <exception cref="System.ArgumentOutOfRangeException">
+    /// The input character hit is outside of the range specified by the glyph run Unicode string.
+    /// </exception>
+    public double GetDistanceFromCaretCharacterHit(CharacterHit characterHit)
+    {
+        CheckInitialized(); // This can only be called on fully initialized GlyphRun
+
+        var caretStops = GetCaretStopView();
+        if (characterHit.FirstCharacterIndex < 0 || characterHit.FirstCharacterIndex > GetTextCharacterCount())
+        {
+            throw new ArgumentOutOfRangeException(nameof(characterHit));
+        }
+
+        FindNearestCaretStop(characterHit.FirstCharacterIndex, caretStops, out var caretStopIndex, out var nextStopLength);
+        if (caretStopIndex == -1 || (nextStopLength == -1 && characterHit.TrailingLength != 0))
+        {
+            return 0.0;
+        }
+
+        return MeasureCaretCodePoint(characterHit.TrailingLength == 0 ? caretStopIndex : caretStopIndex + nextStopLength);
+    }
+
+    /// <summary>
+    /// Given an offset from the leading edge of the glyph run, computes the caret character hit
+    /// that contains the offset. The out bool IsInside parameter describes whether the character hit
+    /// is inside the glyph run. If the hit is outside the glyph run, the character hit represents
+    /// the closest caret character hit within the glyph run.
+    /// </summary>
+    /// <param name="distance">Distance to compute character hit for.</param>
+    /// <param name="isInside">isInside is set to true when the character hit
+    /// is inside the glyph run, and to false otherwise.</param>
+    /// <returns>The character hit that is closest to the input distance.</returns>
+    public CharacterHit GetCaretCharacterHitFromDistance(double distance, out bool isInside)
+    {
+        CheckInitialized();
+        var caretStops = GetCaretStopView();
+        var (firstIndex, firstAdvance, secondIndex, secondAdvance) = FindCaretStopsAroundDistance(distance, caretStops);
+        isInside = false;
+        if (firstIndex == -1 && secondIndex == -1)
+        {
+            return new(caretStops[caretStops.Count - 1] ? caretStops.Count - 1 : 0, 0);
+        }
+
+        if (firstIndex == -1)
+        {
+            return new(secondIndex, 0);
+        }
+
+        if (secondIndex == -1)
+        {
+            return new(firstIndex, caretStops.Count - 1 - firstIndex);
+        }
+
+        isInside = true;
+        return new(firstIndex, distance <= (firstAdvance + secondAdvance) * SidewaysAscentRatio ? 0 : secondIndex - firstIndex);
+    }
+
+    /// <summary>
+    /// Computes the next valid caret character hit in the logical direction.
+    /// If no further navigation is possible, the returned hit result is the same as input value.
+    /// </summary>
+    /// <param name="characterHit">The character hit to compute next hit value for.</param>
+    /// <returns>The next valid caret character hit in the logical direction, or
+    /// the input value if no further navigation is possible.</returns>
+    public CharacterHit GetNextCaretCharacterHit(CharacterHit characterHit)
+    {
+        CheckInitialized(); // This can only be called on fully initialized GlyphRun
+
+        var caretStops = GetCaretStopView();
+        if (characterHit.FirstCharacterIndex < 0 || characterHit.FirstCharacterIndex > GetTextCharacterCount())
+        {
+            throw new ArgumentOutOfRangeException(nameof(characterHit));
+        }
+
+        FindNearestCaretStop(
+            characterHit.FirstCharacterIndex,
+            caretStops,
+            out var caretStopIndex,
+            out var codePointsUntilNextStop);
+
+        // Not a hit testable run, or no next caret code point.
+        if (caretStopIndex == -1 || codePointsUntilNextStop == -1)
+        {
+            return characterHit;
+        }
+
+        // If we are at the leading edge, move to the trailing edge of the same code point.
+        if (characterHit.TrailingLength == 0)
+        {
+            return new(caretStopIndex, codePointsUntilNextStop);
+        }
+
+        // If the next caret stop is within the glyph run,
+        // move to the trailing edge of it.
+        FindNearestCaretStop(
+            caretStopIndex + codePointsUntilNextStop,
+            caretStops,
+            out var nextCaretStopIndex,
+            out var nextCodePointsUntilNextStop);
+
+        // See if the next caret stop is within the glyph run.
+        // If not, no navigation is possible.
+        return nextCodePointsUntilNextStop == -1 ? characterHit : new(nextCaretStopIndex, nextCodePointsUntilNextStop);
+    }
+
+    /// <summary>
+    /// Computes the previous valid caret character hit in the logical direction.
+    /// If no further navigation is possible, the returned hit result is the same as input value.
+    /// </summary>
+    /// <param name="characterHit">The character hit to compute previous hit value for.</param>
+    /// <returns>The previous valid caret character hit in the logical direction, or
+    /// the input value if no further navigation is possible.</returns>
+    public CharacterHit GetPreviousCaretCharacterHit(CharacterHit characterHit)
+    {
+        CheckInitialized(); // This can only be called on fully initialized GlyphRun
+
+        var caretStops = GetCaretStopView();
+        if (characterHit.FirstCharacterIndex < 0 || characterHit.FirstCharacterIndex > GetTextCharacterCount())
+        {
+            throw new ArgumentOutOfRangeException(nameof(characterHit));
+        }
+
+        FindNearestCaretStop(
+            characterHit.FirstCharacterIndex,
+            caretStops,
+            out var caretStopIndex,
+            out _);
+
+        if (caretStopIndex == -1)
+        {
+            return characterHit;
+        }
+
+        // If we are at the trailing edge, move to the leading edge of the same code point.
+        if (characterHit.TrailingLength != 0)
+        {
+            return new(caretStopIndex, 0);
+        }
+
+        // Find the previous caret stop.
+        FindNearestCaretStop(
+            caretStopIndex - 1,
+            caretStops,
+            out var previousCaretStopIndex,
+            out _);
+
+        // No previous hit, return the original one.
+        return previousCaretStopIndex == -1 || previousCaretStopIndex == caretStopIndex ? characterHit : new(previousCaretStopIndex, 0);
+    }
+
     /// <summary>Computes the glyph run's alignment bounds relative to its baseline origin.</summary>
     /// <returns>The alignment bounds.</returns>
     public Rect ComputeAlignmentBox()
@@ -503,6 +665,78 @@ public class GlyphRun : ISupportInitialize
         }
 
         return bounds;
+    }
+
+    /// <summary>Finds a stop at or before the character, falling forward when necessary.</summary>
+    /// <param name="characterIndex">The starting character position.</param>
+    /// <param name="caretStops">The current caret flags.</param>
+    /// <param name="caretStopIndex">The selected stop or minus one.</param>
+    /// <param name="codePointsUntilNextStop">The distance to the following stop or minus one.</param>
+    private static void FindNearestCaretStop(int characterIndex, CaretStopView caretStops, out int caretStopIndex, out int codePointsUntilNextStop)
+    {
+        caretStopIndex = -1;
+        codePointsUntilNextStop = -1;
+        if (characterIndex < 0 || characterIndex >= caretStops.Count)
+        {
+            return;
+        }
+
+        caretStopIndex = FindCaretStop(caretStops, characterIndex, -1);
+        if (caretStopIndex == -1)
+        {
+            caretStopIndex = FindCaretStop(caretStops, characterIndex + 1, 1);
+        }
+
+        if (caretStopIndex == -1)
+        {
+            return;
+        }
+
+        var next = FindCaretStop(caretStops, caretStopIndex + 1, 1);
+        codePointsUntilNextStop = next == -1 ? -1 : next - caretStopIndex;
+    }
+
+    /// <summary>Scans caret flags in a logical direction.</summary>
+    /// <param name="caretStops">The caret flags.</param>
+    /// <param name="start">The first index to inspect.</param>
+    /// <param name="step">The direction of the scan.</param>
+    /// <returns>The first valid stop or minus one.</returns>
+    private static int FindCaretStop(CaretStopView caretStops, int start, int step)
+    {
+        for (var i = start; step < 0 ? i >= 0 : i < caretStops.Count; i += step)
+        {
+            if (caretStops[i])
+            {
+                return i;
+            }
+        }
+
+        return -1;
+    }
+
+    /// <summary>Updates the left stop or identifies the first right stop.</summary>
+    /// <param name="isStop">Whether this position is a caret stop.</param>
+    /// <param name="index">The character index.</param>
+    /// <param name="distance">The requested distance.</param>
+    /// <param name="advance">The current advance.</param>
+    /// <param name="firstIndex">The last stop on the left.</param>
+    /// <param name="firstAdvance">Its corresponding advance.</param>
+    /// <returns>Whether this is the first right stop.</returns>
+    private static bool UpdateCaretStop(bool isStop, int index, double distance, double advance, ref int firstIndex, ref double firstAdvance)
+    {
+        if (!isStop)
+        {
+            return false;
+        }
+
+        if (!(advance <= distance))
+        {
+            return true;
+        }
+
+        firstIndex = index;
+        firstAdvance = advance;
+        return false;
     }
 
     /// <summary>Measures the current glyph data without consulting the constructor cache.</summary>
@@ -824,5 +1058,119 @@ public class GlyphRun : ISupportInitialize
         }
 
         throw new InvalidOperationException("The operation fails because the object is not fully initialized.");
+    }
+
+    /// <summary>Selects explicit caret flags before evaluating the default character count.</summary>
+    /// <returns>The current caret view.</returns>
+    private CaretStopView GetCaretStopView() => _caretStops is not null && _caretStops.Count != 0 ? new(_caretStops, 0) : new(null, GetTextCharacterCount());
+
+    /// <summary>Finds the caret stops that enclose an advance distance.</summary>
+    /// <param name="distance">The requested advance distance.</param>
+    /// <param name="caretStops">The current caret flags.</param>
+    /// <returns>The enclosing stop indices and their advances.</returns>
+    private (int FirstIndex, double FirstAdvance, int SecondIndex, double SecondAdvance) FindCaretStopsAroundDistance(double distance, CaretStopView caretStops)
+    {
+        var clusterMap = new ClusterMapView(_clusterMap, _clusterMap is null ? GetTextCharacterCount() : 0);
+        var firstIndex = -1;
+        var firstAdvance = 0.0;
+        var currentAdvance = 0.0;
+        var clusterStart = 0;
+        for (var i = 1; i < caretStops.Count; i++)
+        {
+            if (i < clusterMap.Count && clusterMap[i] == clusterMap[clusterStart])
+            {
+                continue;
+            }
+
+            var lastGlyph = i < clusterMap.Count ? clusterMap[i] : (ushort)AdvanceWidths.Count;
+            var clusterAdvance = SumCaretAdvances(clusterMap[clusterStart], lastGlyph) / (i - clusterStart);
+            for (var j = clusterStart; j < i; j++)
+            {
+                if (UpdateCaretStop(caretStops[j], j, distance, currentAdvance, ref firstIndex, ref firstAdvance))
+                {
+                    return (firstIndex, firstAdvance, j, currentAdvance);
+                }
+
+                currentAdvance += clusterAdvance;
+            }
+
+            clusterStart = i;
+        }
+
+        var secondIndex = caretStops[caretStops.Count - 1] && currentAdvance > distance ? caretStops.Count - 1 : -1;
+        return (firstIndex, firstAdvance, secondIndex, currentAdvance);
+    }
+
+    /// <summary>Sums the current advances for a cluster.</summary>
+    /// <param name="start">The first glyph index.</param>
+    /// <param name="end">The exclusive glyph index.</param>
+    /// <returns>The cluster advance.</returns>
+    private double SumCaretAdvances(int start, int end)
+    {
+        var advance = 0.0;
+        for (var i = start; i < end; i++)
+        {
+            advance += _advances[i];
+        }
+
+        return advance;
+    }
+
+    /// <summary>Measures a character position by dividing each glyph cluster evenly.</summary>
+    /// <param name="codePoint">The target character position.</param>
+    /// <returns>The distance from the leading edge.</returns>
+    private double MeasureCaretCodePoint(int codePoint)
+    {
+        var map = new ClusterMapView(_clusterMap, _clusterMap is null ? GetTextCharacterCount() : 0);
+        var start = 0;
+        var distance = 0.0;
+        for (var current = 1;; current++)
+        {
+            if (current < map.Count && map[current] == map[start])
+            {
+                continue;
+            }
+
+            var glyphEnd = current >= map.Count ? _advances.Count : map[current];
+            var width = SumCaretAdvances(map[start], glyphEnd);
+            if (codePoint < current || current >= map.Count)
+            {
+                return distance + (width * ((double)(codePoint - start) / (current - start)));
+            }
+
+            distance += width;
+            start = current;
+        }
+    }
+
+    /// <summary>Reads live caret flags with WPF's constant-space default.</summary>
+    /// <param name="stops">The optional caret flags.</param>
+    /// <param name="characterCount">The default character count.</param>
+    private readonly struct CaretStopView(IList<bool> stops, int characterCount)
+    {
+        /// <summary>The explicit flags selected when the view was created.</summary>
+        private readonly IList<bool> _stops = stops;
+
+        /// <summary>Gets the number of caret flags.</summary>
+        public int Count => _stops?.Count ?? (characterCount + 1);
+
+        /// <summary>Gets the flag at a caret position.</summary>
+        /// <param name="index">The caret position.</param>
+        /// <returns>The flag or the unconstrained default.</returns>
+        public bool this[int index] => _stops?[index] ?? true;
+    }
+
+    /// <summary>Reads live clusters with WPF's constant-space one-to-one default.</summary>
+    /// <param name="clusters">The optional cluster map.</param>
+    /// <param name="characterCount">The default character count.</param>
+    private readonly struct ClusterMapView(IList<ushort> clusters, int characterCount)
+    {
+        /// <summary>Gets the number of character mappings.</summary>
+        public int Count => clusters?.Count ?? characterCount;
+
+        /// <summary>Gets the first glyph mapped to a character.</summary>
+        /// <param name="index">The character position.</param>
+        /// <returns>The cluster glyph or the unchecked one-to-one default.</returns>
+        public ushort this[int index] => clusters is null ? (ushort)index : clusters[index];
     }
 }
