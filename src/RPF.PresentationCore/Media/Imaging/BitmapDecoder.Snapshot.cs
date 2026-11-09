@@ -18,6 +18,11 @@ public abstract partial class BitmapDecoder
     /// <returns>The initialized decoder.</returns>
     internal static BitmapDecoder CreateSnapshot(byte[] bytes, IImageFrameDecoder host, BitmapCreateOptions options, BitmapCacheOption cacheOption, Uri? sourceUri, bool originalWritable)
     {
+        if (cacheOption == BitmapCacheOption.OnLoad && host is IImageContainerOnLoadValidator validator)
+        {
+            validator.ValidateOnLoad(bytes);
+        }
+
         var container = new DecodedContainer(bytes, host, options, sourceUri, originalWritable);
         var result = new SnapshotBitmapDecoder(container);
         if ((options & BitmapCreateOptions.DelayCreation) == 0 || cacheOption == BitmapCacheOption.OnLoad)
