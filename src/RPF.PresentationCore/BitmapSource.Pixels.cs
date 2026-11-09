@@ -335,7 +335,7 @@ public partial class BitmapSource
     /// <param name="format">The native format.</param>
     /// <returns>Whether the native format has a supported storage layout.</returns>
     private static bool IsNativeRawFormat(PixelFormat format) => IsIndexed(format) || RawBitmapConversion.IsPackedGray(format) ||
-        RawBitmapConversion.IsWideRgb(format) || format == PixelFormats.Gray16;
+        RawBitmapConversion.IsWideRgb(format) || format == PixelFormats.Gray16 || format == PixelFormats.Bgr565;
 
     /// <summary>Reports whether a format stores palette indices.</summary>
     /// <param name="format">The native format.</param>

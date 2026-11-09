@@ -283,6 +283,12 @@ internal static class IcoFrameDecoder
     /// <returns>The top-down straight-alpha BGRA pixels.</returns>
     private static byte[] DecodePixels(ReadOnlySpan<byte> data, in Entry entry)
     {
+        ReadOnlySpan<byte> payload = data.Slice(entry.Offset, entry.Length);
+        if (IcoRgb555Decoder.IsRgb555(payload))
+        {
+            return IcoRgb555Decoder.Decode(payload, entry.Width, entry.Height, thumbnail: false);
+        }
+
         var single = new byte[SingleImageOffset + entry.Length];
         data[..HeaderSize].CopyTo(single);
         BinaryPrimitives.WriteUInt16LittleEndian(single.AsSpan(EntryCountOffset), 1);

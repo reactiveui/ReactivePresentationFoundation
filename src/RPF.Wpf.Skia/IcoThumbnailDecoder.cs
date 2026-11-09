@@ -75,6 +75,15 @@ internal static class IcoThumbnailDecoder
             return CopyPrimary(primary);
         }
 
+        if (IcoRgb555Decoder.IsRgb555(payload))
+        {
+            int stride = checked(primary.PixelWidth * sizeof(ushort));
+            byte[] rgbPixels = IcoRgb555Decoder.Decode(payload, primary.PixelWidth, primary.PixelHeight, thumbnail: true);
+            var thumbnail = BitmapSource.Create(primary.PixelWidth, primary.PixelHeight, ThumbnailDpi, ThumbnailDpi, PixelFormats.Bgr565, null, rgbPixels, stride);
+            thumbnail.Freeze();
+            return thumbnail;
+        }
+
         Layout layout = ReadLayout(payload, primary);
         if (layout.Depth == BgraDepth)
         {

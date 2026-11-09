@@ -147,4 +147,33 @@ public sealed class IcoDecoderSafetyTests
         BinaryPrimitives.WriteInt32LittleEndian(payload[DibHeightOffset..], DoubledHeight);
         await Assert.That(() => IcoFrameDecoder.DecodeFrames(bytes)).ThrowsExactly<NotSupportedException>();
     }
+
+    /// <summary>Rejects truncated or inconsistent RGB555 layouts before reading pixel rows.</summary>
+    /// <param name="scenario">The malformed layout.</param>
+    /// <returns>The asynchronous assertion.</returns>
+    [Test]
+    [Arguments(0)]
+    [Arguments(1)]
+    [Arguments(2)]
+    public async Task InvalidRgb555LayoutIsRejected(int scenario)
+    {
+        const int HeaderSize = 40;
+        const int WidthOffset = 4;
+        const int HeightOffset = 8;
+        const int PlanesOffset = 12;
+        const int DepthOffset = 14;
+        const int ColorsUsedOffset = 32;
+        const int Depth = 16;
+        const int CombinedHeight = 2;
+        const int PaletteScenario = 1;
+        const int PlanesScenario = 2;
+        byte[] payload = new byte[HeaderSize];
+        BinaryPrimitives.WriteUInt32LittleEndian(payload, HeaderSize);
+        BinaryPrimitives.WriteInt32LittleEndian(payload.AsSpan(WidthOffset), 1);
+        BinaryPrimitives.WriteInt32LittleEndian(payload.AsSpan(HeightOffset), CombinedHeight);
+        BinaryPrimitives.WriteUInt16LittleEndian(payload.AsSpan(PlanesOffset), (ushort)(scenario == PlanesScenario ? 0 : 1));
+        BinaryPrimitives.WriteUInt16LittleEndian(payload.AsSpan(DepthOffset), Depth);
+        BinaryPrimitives.WriteUInt32LittleEndian(payload.AsSpan(ColorsUsedOffset), scenario == PaletteScenario ? uint.MaxValue : 0);
+        await Assert.That(() => IcoRgb555Decoder.Decode(payload, 1, 1, thumbnail: false)).ThrowsExactly<FormatException>();
+    }
 }
