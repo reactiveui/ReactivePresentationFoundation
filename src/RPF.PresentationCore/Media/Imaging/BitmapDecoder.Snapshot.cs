@@ -41,6 +41,12 @@ public abstract partial class BitmapDecoder
         container.SetFrames(Array.AsReadOnly(frames));
     }
 
+    /// <summary>Decodes a frame thumbnail through an optional host capability.</summary>
+    /// <param name="frameIndex">The frame index in decoded order.</param>
+    /// <param name="frame">The immutable frame pixel snapshot.</param>
+    /// <returns>A frozen thumbnail, or null when no thumbnail is available.</returns>
+    internal BitmapSource? DecodeFrameThumbnail(int frameIndex, BitmapSource frame) => _container?.DecodeFrameThumbnail(frameIndex, frame);
+
     /// <summary>Requires a host that explicitly supports decoding the complete container.</summary>
     /// <returns>The registered frame decoder.</returns>
     private static IImageFrameDecoder GetFrameDecoder() => ImageServices.Decoder as IImageFrameDecoder ??
@@ -77,6 +83,26 @@ public abstract partial class BitmapDecoder
         /// <summary>Publishes the completed collection containing the original downloading frame.</summary>
         /// <param name="frames">The completed frame collection.</param>
         internal void SetFrames(ReadOnlyCollection<BitmapFrame> frames) => _frames = frames;
+
+        /// <summary>Decodes and validates an optional host-supplied thumbnail.</summary>
+        /// <param name="frameIndex">The frame index.</param>
+        /// <param name="frame">The immutable frame pixels.</param>
+        /// <returns>The frozen thumbnail, or null.</returns>
+        internal BitmapSource? DecodeFrameThumbnail(int frameIndex, BitmapSource frame)
+        {
+            if (host is not IImageFrameThumbnailDecoder thumbnailDecoder)
+            {
+                return null;
+            }
+
+            var thumbnail = thumbnailDecoder.DecodeFrameThumbnail(bytes, frameIndex, frame, options);
+            if (thumbnail?.IsFrozen == false)
+            {
+                throw new InvalidOperationException("The image thumbnail decoder must return an independently owned, frozen snapshot.");
+            }
+
+            return thumbnail;
+        }
 
         /// <summary>Reads the GIF global color table without substituting a frame-local palette.</summary>
         /// <returns>The global palette or null when the supported container has none.</returns>
@@ -156,7 +182,7 @@ public abstract partial class BitmapDecoder
                     throw new InvalidOperationException("The image frame decoder must return independently owned, frozen frame snapshots.");
                 }
 
-                var frame = BitmapFrame.CreateDecoded(snapshot, owner);
+                var frame = BitmapFrame.CreateDecoded(snapshot, owner, i);
                 frame.Freeze();
                 frames[i] = frame;
             }

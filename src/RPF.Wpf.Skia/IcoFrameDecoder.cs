@@ -87,6 +87,25 @@ internal static class IcoFrameDecoder
         return frames;
     }
 
+    /// <summary>Decodes the thumbnail for an entry in WPF frame order.</summary>
+    /// <param name="data">The encoded icon container.</param>
+    /// <param name="frameIndex">The frame index in decoded order.</param>
+    /// <param name="frame">The frozen decoded frame pixels.</param>
+    /// <returns>The frozen thumbnail.</returns>
+    internal static BitmapSource DecodeThumbnail(ReadOnlySpan<byte> data, int frameIndex, BitmapSource frame)
+    {
+        Entry[] entries = ReadEntries(data);
+        ValidateFrameOrdering(data, entries);
+        Array.Sort(entries, CompareEntries);
+        if ((uint)frameIndex >= (uint)entries.Length)
+        {
+            throw new ArgumentOutOfRangeException(nameof(frameIndex));
+        }
+
+        var entry = entries[frameIndex];
+        return IcoThumbnailDecoder.Decode(data.Slice(entry.Offset, entry.Length), frame);
+    }
+
     /// <summary>Rejects multi-entry layouts whose WPF frame ordering is not yet implemented.</summary>
     /// <param name="data">The encoded icon container.</param>
     /// <param name="entries">The validated entries.</param>
