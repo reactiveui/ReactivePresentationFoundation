@@ -2,6 +2,7 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Buffers.Binary;
+using System.IO;
 using System.Windows.Media.Imaging;
 
 namespace RPF.Wpf.Skia;
@@ -39,8 +40,8 @@ internal static class JpegThumbnailDecoder
     /// <summary>The TIFF marker identifying its format.</summary>
     private const int TiffMagic = 42;
 
-    /// <summary>The JPEG compression value in a TIFF entry.</summary>
-    private const int JpegCompression = 6;
+    /// <summary>The TIFF compression value that identifies uncompressed data.</summary>
+    private const int Uncompressed = 1;
 
     /// <summary>The number of bytes in a BGRA pixel.</summary>
     private const int BgraPixelSize = 4;
@@ -70,6 +71,115 @@ internal static class JpegThumbnailDecoder
     internal static BitmapSource? Decode(ReadOnlySpan<byte> bytes, int frameIndex) =>
         frameIndex != 0 || !IsJpeg(bytes) ? null : FindThumbnail(bytes);
 
+    /// <summary>Validates thumbnail metadata that WPF reads while loading a JPEG decoder.</summary>
+    /// <param name="bytes">The complete encoded image.</param>
+    internal static void ValidateOnLoad(ReadOnlySpan<byte> bytes)
+    {
+        if (!IsJpeg(bytes))
+        {
+            return;
+        }
+
+        int position = 2;
+        while (position < bytes.Length && TryReadMarker(bytes, ref position, out byte marker) && marker is not (0xda or 0xd9))
+        {
+            if (IsStandaloneMarker(marker))
+            {
+                continue;
+            }
+
+            if (!TryReadSegment(bytes, ref position, out ReadOnlySpan<byte> payload))
+            {
+                return;
+            }
+
+            if (marker == 0xe1 && payload.StartsWith("Exif\0\0"u8))
+            {
+                ValidateExif(payload[ExifIdentifierSize..]);
+            }
+        }
+    }
+
+    /// <summary>Validates the thumbnail directory and its unsigned data range.</summary>
+    /// <param name="tiff">The TIFF data following the EXIF identifier.</param>
+    private static void ValidateExif(ReadOnlySpan<byte> tiff)
+    {
+        if (tiff.Length < TiffHeaderSize)
+        {
+            return;
+        }
+
+        bool littleEndian = tiff[0] == (byte)'I' && tiff[1] == (byte)'I';
+        if (!HasValidTiffHeader(tiff, littleEndian) || !TryGetDirectory(tiff, Read32(tiff[LongSize..], littleEndian), littleEndian, out _, out int nextOffset))
+        {
+            return;
+        }
+
+        uint ifd1 = Read32(tiff[nextOffset..], littleEndian);
+        if (ifd1 == 0 || ifd1 >= (uint)tiff.Length)
+        {
+            return;
+        }
+
+        if (ifd1 > (uint)(tiff.Length - ShortSize))
+        {
+            throw new IOException("The EXIF thumbnail directory is incomplete.");
+        }
+
+        int first = (int)ifd1 + ShortSize;
+        int count = Read16(tiff[(int)ifd1..], littleEndian);
+        if (((long)count * EntrySize) > tiff.Length - first)
+        {
+            throw new ArgumentException("The EXIF thumbnail directory is incomplete.");
+        }
+
+        ValidateThumbnailRange(tiff, littleEndian, first, count);
+    }
+
+    /// <summary>Checks the TIFF byte order and signature.</summary>
+    /// <param name="tiff">The TIFF header.</param>
+    /// <param name="littleEndian">Whether the header is little endian.</param>
+    /// <returns>Whether the header is recognized.</returns>
+    private static bool HasValidTiffHeader(ReadOnlySpan<byte> tiff, bool littleEndian) =>
+        (littleEndian || (tiff[0] == (byte)'M' && tiff[1] == (byte)'M')) && Read16(tiff[ShortSize..], littleEndian) == TiffMagic;
+
+    /// <summary>Checks the thumbnail's declared range for unsigned overflow.</summary>
+    /// <param name="tiff">The TIFF bytes.</param>
+    /// <param name="littleEndian">Whether the TIFF data is little endian.</param>
+    /// <param name="first">The first directory entry.</param>
+    /// <param name="count">The number of entries.</param>
+    private static void ValidateThumbnailRange(ReadOnlySpan<byte> tiff, bool littleEndian, int first, int count)
+    {
+        bool hasCompression = false;
+        bool hasOffset = false;
+        bool hasLength = false;
+        uint compression = 0;
+        uint offset = 0;
+        uint length = 0;
+        for (int i = 0; i < count; i++)
+        {
+            var entry = tiff.Slice(first + (i * EntrySize), EntrySize);
+            ushort tag = Read16(entry, littleEndian);
+            ushort type = Read16(entry[EntryTypeOffset..], littleEndian);
+            if (Read32(entry[EntryCountOffset..], littleEndian) != 1)
+            {
+                continue;
+            }
+
+            hasCompression |= tag == 0x0103 && type == ShortType;
+            hasOffset |= tag == 0x0201 && type == LongType;
+            hasLength |= tag == 0x0202 && type == LongType;
+            ReadThumbnailEntry(entry, littleEndian, ref compression, ref offset, ref length);
+        }
+
+        if (!hasCompression || !hasOffset || !hasLength || length <= uint.MaxValue - offset)
+        {
+            return;
+        }
+
+        throw new OverflowException("The EXIF thumbnail data range overflows.");
+    }
+
     /// <summary>Scans a JPEG frame for the first EXIF thumbnail.</summary>
     /// <param name="bytes">The complete encoded image.</param>
     /// <returns>A decoded thumbnail, or null.</returns>
@@ -95,7 +205,11 @@ internal static class JpegThumbnailDecoder
 
             if (marker == 0xe1 && payload.StartsWith("Exif\0\0"u8))
             {
-                return DecodeExif(payload);
+                var thumbnail = DecodeExif(payload);
+                if (thumbnail is not null)
+                {
+                    return thumbnail;
+                }
             }
         }
 
@@ -228,7 +342,7 @@ internal static class JpegThumbnailDecoder
             ReadThumbnailEntry(tiff.Slice(entry, EntrySize), littleEndian, ref compression, ref imageOffset, ref imageLength);
         }
 
-        if (compression != JpegCompression || imageOffset > (uint)tiff.Length || imageLength == 0 || imageLength > (uint)tiff.Length - imageOffset)
+        if (compression == Uncompressed || imageOffset > (uint)tiff.Length || imageLength == 0 || imageLength > (uint)tiff.Length - imageOffset)
         {
             return false;
         }

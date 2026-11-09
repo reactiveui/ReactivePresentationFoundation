@@ -6,7 +6,7 @@ using System.Windows.Media.Imaging;
 namespace RPF.Wpf.Skia;
 
 /// <summary>Decodes PNG, JPEG, BMP, GIF and ICO snapshots. Animated images display their first frame.</summary>
-public sealed class SkiaImageDecoder : IImageFrameThumbnailDecoder, IPngImageEncoder, IUnmanagedColorImageDecoder
+public sealed class SkiaImageDecoder : IImageFrameThumbnailDecoder, IImageContainerOnLoadValidator, IPngImageEncoder, IUnmanagedColorImageDecoder
 {
     /// <summary>The maximum encoded image payload size.</summary>
     private const int MaximumBytes = 32 * 1024 * 1024;
@@ -28,6 +28,9 @@ public sealed class SkiaImageDecoder : IImageFrameThumbnailDecoder, IPngImageEnc
 
     /// <summary>The error for unreadable image pixels.</summary>
     private const string PixelDecodeError = "The bitmap pixels cannot be decoded.";
+
+    /// <inheritdoc/>
+    public void ValidateOnLoad(ReadOnlySpan<byte> encodedBytes) => JpegThumbnailDecoder.ValidateOnLoad(encodedBytes);
 
     /// <inheritdoc/>
     public byte[] DecodeBgra32(ReadOnlySpan<byte> encodedBytes, out int width, out int height)

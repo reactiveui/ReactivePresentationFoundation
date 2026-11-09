@@ -38,6 +38,12 @@ public sealed class JpegThumbnailContractTests
     [Arguments(8, false, false, true)]
     [Arguments(9, true, false, true)]
     [Arguments(10, false, false, true)]
+    [Arguments(8, true, false, true)]
+    [Arguments(10, true, false, true)]
+    [Arguments(11, false, false, true)]
+    [Arguments(11, true, false, true)]
+    [Arguments(12, false, false, true)]
+    [Arguments(12, true, false, true)]
     public async Task ExifThumbnailMatchesWpf(int scenario, bool bigEndian, bool onDemand, bool preserve)
     {
         const int Dpi = 96;
@@ -51,7 +57,7 @@ public sealed class JpegThumbnailContractTests
         const int ExtremeMetadata = 8;
         if (scenario >= ExtremeMetadata)
         {
-            await AssertExtremeMetadata(stream, options, scenario);
+            await AssertExtremeMetadata(stream, options, scenario, onDemand);
             return;
         }
 
@@ -79,23 +85,225 @@ public sealed class JpegThumbnailContractTests
         await Assert.That(Convert.ToHexString(pixel)).IsEqualTo("01FF00");
     }
 
-    /// <summary>Records the remaining WPF difference for extreme TIFF metadata values.</summary>
+    /// <summary>OnDemand does not reject the tested malformed thumbnail directories.</summary>
+    /// <param name="scenario">The malformed metadata case.</param>
+    /// <param name="bigEndian">Whether the TIFF data is big endian.</param>
+    /// <returns>The asynchronous assertion.</returns>
+    [Test]
+    [Arguments(8, false)]
+    [Arguments(10, false)]
+    [Arguments(12, true)]
+    public async Task OnDemandIgnoresMalformedThumbnailMetadata(int scenario, bool bigEndian)
+    {
+#if !WPF_ORACLE
+        ImageServices.Decoder = new SkiaImageDecoder();
+#endif
+        await using var stream = new MemoryStream(BuildJpeg(scenario, bigEndian));
+        var decoder = BitmapDecoder.Create(stream, BitmapCreateOptions.None, BitmapCacheOption.OnDemand);
+        await Assert.That(decoder.Frames[0].Thumbnail).IsNull();
+    }
+
+    /// <summary>DelayCreation does not defer OnLoad metadata validation.</summary>
+    /// <param name="scenario">The malformed metadata case.</param>
+    /// <returns>The asynchronous assertion.</returns>
+    [Test]
+    [Arguments(8)]
+    [Arguments(10)]
+    public async Task OnLoadValidatesEvenWhenCreationIsDelayed(int scenario)
+    {
+#if !WPF_ORACLE
+        ImageServices.Decoder = new SkiaImageDecoder();
+#endif
+        await using var stream = new MemoryStream(BuildJpeg(scenario, false));
+        await AssertExtremeMetadata(stream, BitmapCreateOptions.DelayCreation, scenario, false);
+    }
+
+    /// <summary>Range validation depends on the presence of the thumbnail fields.</summary>
+    /// <param name="scenario">The metadata case.</param>
+    /// <param name="throws">Whether the declared range overflows.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(13, false)]
+    [Arguments(14, true)]
+    [Arguments(15, false)]
+    public async Task OnLoadRequiresThumbnailFieldsForRangeValidation(int scenario, bool throws)
+    {
+#if !WPF_ORACLE
+        ImageServices.Decoder = new SkiaImageDecoder();
+#endif
+        await using var stream = new MemoryStream(BuildJpeg(scenario, false));
+        if (throws)
+        {
+            await Assert.That(() => BitmapDecoder.Create(stream, BitmapCreateOptions.None, BitmapCacheOption.OnLoad)).ThrowsExactly<OverflowException>();
+            return;
+        }
+
+        var decoder = BitmapDecoder.Create(stream, BitmapCreateOptions.None, BitmapCacheOption.OnLoad);
+        await Assert.That(decoder.Frames[0].Thumbnail).IsNull();
+    }
+
+    /// <summary>OnLoad validates every EXIF segment, even after a valid one.</summary>
+    /// <param name="malformedFirst">Whether the malformed segment comes first.</param>
+    /// <returns>The asynchronous assertion.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task OnLoadValidatesMultipleExifSegments(bool malformedFirst)
+    {
+        const int MalformedOffset = 8;
+        const int SegmentLengthOffset = 4;
+        const int SegmentMarkerOffset = 2;
+        const int MarkerSize = 2;
+        byte[] valid = BuildJpeg(0, false);
+        byte[] malformed = BuildJpeg(MalformedOffset, false);
+        byte[] first = malformedFirst ? malformed : valid;
+        byte[] second = malformedFirst ? valid : malformed;
+        int segmentLength = BinaryPrimitives.ReadUInt16BigEndian(second.AsSpan(SegmentLengthOffset)) + MarkerSize;
+        byte[] combined = new byte[first.Length + segmentLength];
+        first.AsSpan(0, MarkerSize).CopyTo(combined);
+        second.AsSpan(SegmentMarkerOffset, segmentLength).CopyTo(combined.AsSpan(MarkerSize));
+        first.AsSpan(MarkerSize).CopyTo(combined.AsSpan(MarkerSize + segmentLength));
+        await using var stream = new MemoryStream(combined);
+#if !WPF_ORACLE
+        ImageServices.Decoder = new SkiaImageDecoder();
+#endif
+        await Assert.That(() => BitmapDecoder.Create(stream, BitmapCreateOptions.PreservePixelFormat, BitmapCacheOption.OnLoad)).ThrowsExactly<OverflowException>();
+    }
+
+    /// <summary>Uses the first decodable thumbnail among multiple EXIF segments.</summary>
+    /// <param name="firstScenario">The first thumbnail metadata case.</param>
+    /// <param name="secondScenario">The second thumbnail metadata case.</param>
+    /// <param name="expectedWidth">The expected thumbnail width, or zero for no thumbnail.</param>
+    /// <param name="onDemand">Whether to use on-demand caching.</param>
+    /// <param name="bigEndian">Whether TIFF fields are big endian.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(0, 16, 1, false, false)]
+    [Arguments(16, 0, 3, false, true)]
+    [Arguments(1, 0, 1, false, true)]
+    [Arguments(5, 16, 3, false, false)]
+    [Arguments(1, 5, 0, false, false)]
+    [Arguments(8, 0, 1, true, false)]
+    [Arguments(0, 8, 1, true, true)]
+    [Arguments(16, 0, 3, true, false)]
+    public async Task FirstUsableExifThumbnailWins(int firstScenario, int secondScenario, int expectedWidth, bool onDemand, bool bigEndian)
+    {
+#if !WPF_ORACLE
+        ImageServices.Decoder = new SkiaImageDecoder();
+#endif
+        byte[] first = BuildSelectionJpeg(firstScenario, bigEndian);
+        byte[] second = BuildSelectionJpeg(secondScenario, bigEndian);
+        await using var stream = new MemoryStream(CombineExifSegments(first, second));
+        var decoder = BitmapDecoder.Create(stream, BitmapCreateOptions.None, onDemand ? BitmapCacheOption.OnDemand : BitmapCacheOption.OnLoad);
+        var thumbnail = decoder.Frames[0].Thumbnail;
+        if (expectedWidth == 0)
+        {
+            await Assert.That(thumbnail).IsNull();
+            return;
+        }
+
+        await Assert.That(thumbnail).IsNotNull();
+        await Assert.That(thumbnail!.PixelWidth).IsEqualTo(expectedWidth);
+        await Assert.That(thumbnail.IsFrozen).IsTrue();
+    }
+
+    /// <summary>WPF uses the embedded JPEG for the tested compression values except uncompressed data.</summary>
+    /// <param name="value">The TIFF compression value.</param>
+    /// <param name="missing">Whether the compression tag is absent.</param>
+    /// <param name="onDemand">Whether to use on-demand caching.</param>
+    /// <param name="bigEndian">Whether TIFF fields are big endian.</param>
+    /// <returns>The asynchronous assertion.</returns>
+    [Test]
+    [Arguments(0, false, false, false)]
+    [Arguments(1, false, false, true)]
+    [Arguments(2, false, true, true)]
+    [Arguments(6, false, false, false)]
+    [Arguments(7, false, false, true)]
+    [Arguments(255, false, true, false)]
+    [Arguments(65_535, false, false, false)]
+    [Arguments(0, true, false, true)]
+    public async Task CompressionValuesMatchWpf(int value, bool missing, bool onDemand, bool bigEndian)
+    {
+        const int CompressionEntryOffset = 28;
+        const ushort CompressionTag = 0x0103;
+        const ushort ShortType = 3;
+#if !WPF_ORACLE
+        ImageServices.Decoder = new SkiaImageDecoder();
+#endif
+        byte[] jpeg = BuildJpeg(0, bigEndian);
+        WriteEntry(jpeg.AsSpan(CompressionEntryOffset), missing ? (ushort)0 : CompressionTag, ShortType, (uint)value, bigEndian);
+        await using var stream = new MemoryStream(jpeg);
+        var decoder = BitmapDecoder.Create(stream, BitmapCreateOptions.None, onDemand ? BitmapCacheOption.OnDemand : BitmapCacheOption.OnLoad);
+        var thumbnail = decoder.Frames[0].Thumbnail;
+        if (value == 1 && !missing)
+        {
+            await Assert.That(thumbnail).IsNull();
+            return;
+        }
+
+        await Assert.That(thumbnail).IsNotNull();
+        await Assert.That(thumbnail!.PixelWidth).IsEqualTo(1);
+    }
+
+    /// <summary>Builds a fixture with either the green or the distinct red JPEG thumbnail.</summary>
+    /// <param name="scenario">The metadata case, with 16 selecting the red thumbnail.</param>
+    /// <param name="bigEndian">Whether TIFF fields are big endian.</param>
+    /// <returns>The JPEG fixture.</returns>
+    private static byte[] BuildSelectionJpeg(int scenario, bool bigEndian)
+    {
+        const int AlternateThumbnail = 16;
+        const int EmbeddedJpegOffset = 68;
+        byte[] jpeg = BuildJpeg(scenario == AlternateThumbnail ? 0 : scenario, bigEndian);
+        if (scenario == AlternateThumbnail)
+        {
+            byte[] red = File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "exif-primary.jpg"));
+            red.CopyTo(jpeg, EmbeddedJpegOffset);
+        }
+
+        return jpeg;
+    }
+
+    /// <summary>Prepends the first image's EXIF segment to the second image.</summary>
+    /// <param name="first">The image containing the earlier segment.</param>
+    /// <param name="second">The image containing the later segment.</param>
+    /// <returns>The combined image.</returns>
+    private static byte[] CombineExifSegments(byte[] first, byte[] second)
+    {
+        const int MarkerSize = 2;
+        const int SegmentLengthOffset = 4;
+        int segmentLength = BinaryPrimitives.ReadUInt16BigEndian(first.AsSpan(SegmentLengthOffset)) + MarkerSize;
+        byte[] combined = new byte[second.Length + segmentLength];
+        second.AsSpan(0, MarkerSize).CopyTo(combined);
+        first.AsSpan(MarkerSize, segmentLength).CopyTo(combined.AsSpan(MarkerSize));
+        second.AsSpan(MarkerSize).CopyTo(combined.AsSpan(MarkerSize + segmentLength));
+        return combined;
+    }
+
+    /// <summary>Checks creation-time validation of extreme TIFF metadata values.</summary>
     /// <param name="stream">The encoded JPEG stream.</param>
     /// <param name="options">The bitmap creation options.</param>
     /// <param name="scenario">The corruption scenario.</param>
+    /// <param name="onDemand">Whether metadata should be read on demand.</param>
     /// <returns>The asynchronous assertion.</returns>
-    private static async Task AssertExtremeMetadata(Stream stream, BitmapCreateOptions options, int scenario)
+    private static async Task AssertExtremeMetadata(Stream stream, BitmapCreateOptions options, int scenario, bool onDemand)
     {
         const int ExtremeMetadata = 8;
         const int HugeIfdOffset = 9;
+        const int MaximumRange = 11;
         await Assert.That(scenario).IsGreaterThanOrEqualTo(ExtremeMetadata);
+        if (scenario == MaximumRange || (onDemand && scenario != HugeIfdOffset))
+        {
+            var decoder = BitmapDecoder.Create(stream, options, onDemand ? BitmapCacheOption.OnDemand : BitmapCacheOption.OnLoad);
+            await Assert.That(decoder.Frames[0].Thumbnail).IsNull();
+            return;
+        }
+
         if (scenario == HugeIfdOffset)
         {
             await Assert.That(() => BitmapDecoder.Create(stream, options, BitmapCacheOption.OnLoad)).ThrowsExactly<OverflowException>();
             return;
         }
 
-#if WPF_ORACLE
         const int HugeEntryCount = 10;
         if (scenario == HugeEntryCount)
         {
@@ -105,10 +313,6 @@ public sealed class JpegThumbnailContractTests
         {
             await Assert.That(() => BitmapDecoder.Create(stream, options, BitmapCacheOption.OnLoad)).ThrowsExactly<OverflowException>();
         }
-#else
-        var malformed = BitmapDecoder.Create(stream, options, BitmapCacheOption.OnLoad);
-        await Assert.That(malformed.Frames[0].Thumbnail).IsNull();
-#endif
     }
 
     /// <summary>Builds an EXIF APP1 segment around a small JPEG fixture.</summary>
@@ -186,6 +390,8 @@ public sealed class JpegThumbnailContractTests
         const int HugeThumbnailOffset = 8;
         const int HugeIfdOffset = 9;
         const int HugeEntryCount = 10;
+        const int MaximumRange = 11;
+        const int OverflowRange = 12;
         const int Ifd0PointerOffset = 4;
         const int Ifd1CountOffset = 14;
         const int ThumbnailOffsetEntry = 28;
@@ -201,6 +407,51 @@ public sealed class JpegThumbnailContractTests
         else if (scenario == HugeEntryCount)
         {
             Write16(tiff.AsSpan(Ifd1CountOffset), ushort.MaxValue, bigEndian);
+        }
+        else if (scenario is MaximumRange or OverflowRange)
+        {
+            const int HeaderSize = 56;
+            uint length = (uint)(tiff.Length - HeaderSize);
+            uint offset = uint.MaxValue - length + (scenario == OverflowRange ? 1U : 0U);
+            WriteEntry(tiff.AsSpan(ThumbnailOffsetEntry), 0x0201, LongType, offset, bigEndian);
+        }
+        else
+        {
+            ApplyFieldCorruption(tiff, scenario, bigEndian);
+        }
+    }
+
+    /// <summary>Changes thumbnail field presence or compression for range-validation tests.</summary>
+    /// <param name="tiff">The TIFF payload.</param>
+    /// <param name="scenario">The metadata case.</param>
+    /// <param name="bigEndian">Whether TIFF integers are big endian.</param>
+    private static void ApplyFieldCorruption(byte[] tiff, int scenario, bool bigEndian)
+    {
+        const int MissingCompression = 13;
+        const int OtherCompression = 14;
+        const int MissingLength = 15;
+        const int CompressionEntry = 16;
+        const int ThumbnailOffsetEntry = 28;
+        const int LengthEntry = 40;
+        const ushort ShortType = 3;
+        const ushort LongType = 4;
+        if (scenario is not (MissingCompression or OtherCompression or MissingLength))
+        {
+            return;
+        }
+
+        WriteEntry(tiff.AsSpan(ThumbnailOffsetEntry), 0x0201, LongType, uint.MaxValue, bigEndian);
+        if (scenario == MissingCompression)
+        {
+            WriteEntry(tiff.AsSpan(CompressionEntry), 0, ShortType, 0, bigEndian);
+        }
+        else if (scenario == OtherCompression)
+        {
+            WriteEntry(tiff.AsSpan(CompressionEntry), 0x0103, ShortType, 1, bigEndian);
+        }
+        else
+        {
+            WriteEntry(tiff.AsSpan(LengthEntry), 0, LongType, 0, bigEndian);
         }
     }
 
