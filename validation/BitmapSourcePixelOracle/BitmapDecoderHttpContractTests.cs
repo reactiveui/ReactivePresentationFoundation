@@ -397,7 +397,10 @@ public sealed class BitmapDecoderHttpContractTests
             _ = decoder.Frames;
         }
 
-        var failure = await Task.Run(() => CapturePixelReadException(frame));
+        var result = new TaskCompletionSource<Exception?>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var worker = new Thread(() => result.SetResult(CapturePixelReadException(frame)));
+        worker.Start();
+        var failure = await result.Task;
         await Assert.That(failure).IsTypeOf<InvalidOperationException>();
     }
 

@@ -86,4 +86,35 @@ public sealed class GifMultiFrameContractTests
         await Assert.That(colors[1]).IsEqualTo(Color.FromArgb(0, byte.MaxValue, 0, 0));
         await Assert.That(colors[TransparentFrame]).IsEqualTo(Color.FromArgb(0, byte.MaxValue, 0, 0));
     }
+
+    /// <summary>Accepts a GIF ending after a complete image or extension without a trailer.</summary>
+    /// <param name="length">The number of bytes to retain.</param>
+    /// <param name="expectedCount">The number of complete frames.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(42, 1)]
+    [Arguments(50, 1)]
+    [Arguments(65, 2)]
+    [Arguments(73, 2)]
+    [Arguments(88, 3)]
+    public async Task MissingTrailerAfterCompleteBlockPreservesFrames(int length, int expectedCount)
+    {
+        const int HexCharsPerByte = 2;
+        byte[] bytes = Convert.FromBase64String(Gif)[..length];
+        await using var stream = new MemoryStream(bytes);
+#if !WPF_ORACLE
+        ImageServices.Decoder = new SkiaImageDecoder();
+#endif
+        var frames = BitmapDecoder.Create(stream, BitmapCreateOptions.None, BitmapCacheOption.OnLoad).Frames;
+        await Assert.That(frames.Count).IsEqualTo(expectedCount);
+        byte[] indices = new byte[expectedCount];
+        for (int i = 0; i < expectedCount; i++)
+        {
+            byte[] pixel = new byte[1];
+            frames[i].CopyPixels(pixel, 1, 0);
+            indices[i] = pixel[0];
+        }
+
+        await Assert.That(Convert.ToHexString(indices)).IsEqualTo("000100"[..(expectedCount * HexCharsPerByte)]);
+    }
 }

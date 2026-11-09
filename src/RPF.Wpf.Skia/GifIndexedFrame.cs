@@ -148,10 +148,10 @@ internal sealed class GifIndexedFrame
         return false;
     }
 
-    /// <summary>Decodes every image through the GIF trailer, preserving each raw frame rectangle.</summary>
+    /// <summary>Decodes complete images, preserving each raw frame rectangle.</summary>
     /// <param name="data">The encoded GIF data.</param>
     /// <param name="frames">The decoded frames, or an empty array on failure.</param>
-    /// <returns>Whether at least one frame and a complete trailer were decoded.</returns>
+    /// <returns>Whether at least one frame was decoded and the input ends at a block boundary.</returns>
     internal static bool TryDecodeAll(ReadOnlySpan<byte> data, out GifIndexedFrame[] frames)
     {
         frames = [];
@@ -170,12 +170,12 @@ internal sealed class GifIndexedFrame
         return ReadAllImages(data, offset, globalColors, out frames);
     }
 
-    /// <summary>Reads image and extension blocks until the trailer.</summary>
+    /// <summary>Reads image and extension blocks until the trailer or a block-aligned end of input.</summary>
     /// <param name="data">The encoded container.</param>
     /// <param name="offset">The first block position.</param>
     /// <param name="globalColors">The global palette.</param>
     /// <param name="frames">The decoded frames.</param>
-    /// <returns>Whether the complete container was decoded.</returns>
+    /// <returns>Whether all complete blocks were decoded.</returns>
     private static bool ReadAllImages(ReadOnlySpan<byte> data, int offset, Color[] globalColors, out GifIndexedFrame[] frames)
     {
         frames = [];
@@ -190,13 +190,7 @@ internal sealed class GifIndexedFrame
             offset++;
             if (marker == 0x3b)
             {
-                if (decoded.Count == 0)
-                {
-                    return false;
-                }
-
-                frames = decoded.ToArray();
-                return true;
+                break;
             }
 
             if (marker == 0x21)
@@ -219,7 +213,13 @@ internal sealed class GifIndexedFrame
             remainingPixels -= frame.Width * frame.Height;
         }
 
-        return false;
+        if (decoded.Count == 0)
+        {
+            return false;
+        }
+
+        frames = decoded.ToArray();
+        return true;
     }
 
     /// <summary>Gets the number of colors indicated by packed GIF fields.</summary>
