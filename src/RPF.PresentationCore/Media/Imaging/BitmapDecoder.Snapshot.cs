@@ -75,6 +75,9 @@ public abstract partial class BitmapDecoder
         /// <summary>Gets whether known container-level image and color context values are absent.</summary>
         internal bool HasKnownOptionalValues => HasNoContainerMetadata || bytes.AsSpan().StartsWith("GIF8"u8);
 
+        /// <summary>Gets whether the container has no decoder-level thumbnail.</summary>
+        internal bool HasNoDecoderThumbnail => HasKnownOptionalValues || (bytes.Length >= 2 && bytes[0] == 0xff && bytes[1] == 0xd8);
+
         /// <summary>Gets whether this container has no decoder-level metadata reader.</summary>
         internal bool HasNoContainerMetadata { get; } = bytes.AsSpan().StartsWith("BM"u8) ||
             bytes.AsSpan().StartsWith("\0\0\u0001\0"u8) ||

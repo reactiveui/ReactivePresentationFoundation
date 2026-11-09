@@ -153,7 +153,7 @@ public abstract partial class BitmapDecoder : DispatcherObject
     public virtual BitmapSource? Preview => GetContainer().HasKnownOptionalValues ? null : GetUnavailableValue<BitmapSource>(nameof(Preview));
 
     /// <summary>Gets the global thumbnail image.</summary>
-    public virtual BitmapSource? Thumbnail => GetContainer().HasKnownOptionalValues ? null : GetUnavailableValue<BitmapSource>(nameof(Thumbnail));
+    public virtual BitmapSource? Thumbnail => GetContainer().HasNoDecoderThumbnail ? null : GetUnavailableValue<BitmapSource>(nameof(Thumbnail));
 
     /// <summary>Creates a decoder from the remaining bytes of a caller-owned stream.</summary>
     /// <param name="bitmapStream">The readable encoded image stream, which remains open.</param>
