@@ -34,6 +34,9 @@ public class GlyphRun : ISupportInitialize
     /// <summary>The scaling factor used for WPF's ink-bounds inflation.</summary>
     private const double InkInflationDivisor = 7.0;
 
+    /// <summary>Whether the direct constructor enables ink caching.</summary>
+    private readonly bool _cacheInkBounds;
+
     /// <summary>The font face being initialized.</summary>
     private GlyphTypeface _typeface;
 
@@ -73,6 +76,18 @@ public class GlyphRun : ISupportInitialize
     /// <summary>Whether initialization has succeeded.</summary>
     private bool _initialized;
 
+    /// <summary>The first measured ink bounds, including an empty result.</summary>
+    private Rect? _inkBounds;
+
+    /// <summary>The baseline origin.</summary>
+    private Point _baselineOrigin;
+
+    /// <summary>The optional run language.</summary>
+    private XmlLanguage _language;
+
+    /// <summary>The optional device font name.</summary>
+    private string _deviceFontName;
+
     /// <summary>Initializes a new instance of the <see cref="GlyphRun"/> class.</summary>
     [SuppressMessage("Style", "SST2310", Justification = "WPF retains this obsolete constructor for compatibility.")]
     [Obsolete("Use the PixelsPerDip override", false)]
@@ -83,6 +98,99 @@ public class GlyphRun : ISupportInitialize
     /// <summary>Initializes a new instance of the <see cref="GlyphRun"/> class.</summary>
     /// <param name="pixelsPerDip">The display scale.</param>
     public GlyphRun(float pixelsPerDip) => _pixelsPerDip = pixelsPerDip;
+
+    /// <summary>Initializes a new instance of the <see cref="GlyphRun"/> class from caller-owned glyph and text lists.</summary>
+    /// <remarks>RPF currently uses a display scale of one for this legacy overload rather than querying system desktop DPI.</remarks>
+    /// <param name="glyphTypeface">The font face.</param>
+    /// <param name="bidiLevel">The bidirectional nesting level.</param>
+    /// <param name="isSideways">Whether the glyphs use sideways positioning.</param>
+    /// <param name="renderingEmSize">The rendering em size.</param>
+    /// <param name="glyphIndices">The glyph indices.</param>
+    /// <param name="baselineOrigin">The baseline origin.</param>
+    /// <param name="advanceWidths">The glyph advances.</param>
+    /// <param name="glyphOffsets">The optional glyph offsets.</param>
+    /// <param name="characters">The optional UTF-16 characters.</param>
+    /// <param name="deviceFontName">The optional device font name.</param>
+    /// <param name="clusterMap">The optional character-to-glyph cluster map.</param>
+    /// <param name="caretStops">The optional caret stops.</param>
+    /// <param name="language">The optional run language.</param>
+#pragma warning disable CS3021 // Preserve the WPF constructors' CLSCompliant metadata.
+    [CLSCompliant(false)]
+    [SuppressMessage("Style", "SST1472", Justification = "WPF exposes this exact thirteen-parameter constructor.")]
+    [SuppressMessage("Style", "SST2310", Justification = "WPF retains this obsolete constructor for compatibility.")]
+    [Obsolete("Use the PixelsPerDip override", false)]
+    public GlyphRun(
+        GlyphTypeface glyphTypeface,
+        int bidiLevel,
+        bool isSideways,
+        double renderingEmSize,
+        IList<ushort> glyphIndices,
+        Point baselineOrigin,
+        IList<double> advanceWidths,
+        IList<Point> glyphOffsets,
+        IList<char> characters,
+        string deviceFontName,
+        IList<ushort> clusterMap,
+        IList<bool> caretStops,
+        XmlLanguage language)
+        : this(glyphTypeface, bidiLevel, isSideways, renderingEmSize, 1, glyphIndices, baselineOrigin, advanceWidths, glyphOffsets, characters, deviceFontName, clusterMap, caretStops, language)
+    {
+    }
+
+    /// <summary>Initializes a new instance of the <see cref="GlyphRun"/> class from caller-owned glyph and text lists.</summary>
+    /// <param name="glyphTypeface">The font face.</param>
+    /// <param name="bidiLevel">The bidirectional nesting level.</param>
+    /// <param name="isSideways">Whether the glyphs use sideways positioning.</param>
+    /// <param name="renderingEmSize">The rendering em size.</param>
+    /// <param name="pixelsPerDip">The display scale.</param>
+    /// <param name="glyphIndices">The glyph indices.</param>
+    /// <param name="baselineOrigin">The baseline origin.</param>
+    /// <param name="advanceWidths">The glyph advances.</param>
+    /// <param name="glyphOffsets">The optional glyph offsets.</param>
+    /// <param name="characters">The optional UTF-16 characters.</param>
+    /// <param name="deviceFontName">The optional device font name.</param>
+    /// <param name="clusterMap">The optional character-to-glyph cluster map.</param>
+    /// <param name="caretStops">The optional caret stops.</param>
+    /// <param name="language">The optional run language.</param>
+    [CLSCompliant(false)]
+    [SuppressMessage("Style", "SST1472", Justification = "WPF exposes this exact fourteen-parameter constructor.")]
+    public GlyphRun(
+        GlyphTypeface glyphTypeface,
+        int bidiLevel,
+        bool isSideways,
+        double renderingEmSize,
+        float pixelsPerDip,
+        IList<ushort> glyphIndices,
+        Point baselineOrigin,
+        IList<double> advanceWidths,
+        IList<Point> glyphOffsets,
+        IList<char> characters,
+        string deviceFontName,
+        IList<ushort> clusterMap,
+        IList<bool> caretStops,
+        XmlLanguage language)
+    {
+        _typeface = glyphTypeface;
+        _bidiLevel = bidiLevel;
+        _isSideways = isSideways;
+        _renderingSize = renderingEmSize;
+        _pixelsPerDip = pixelsPerDip;
+        _indices = glyphIndices;
+        _baselineOrigin = baselineOrigin;
+        _advances = advanceWidths;
+        _offsets = glyphOffsets;
+        _characters = characters;
+        _deviceFontName = deviceFontName;
+        _clusterMap = clusterMap;
+        _caretStops = caretStops;
+        _language = language;
+        ValidateGlyphLists(advanceWidths, glyphOffsets);
+        ValidateTextLists();
+        ValidateOrientation();
+        _cacheInkBounds = true;
+        _initialized = true;
+    }
+#pragma warning restore CS3021
 
     /// <summary>Gets or sets the font face.</summary>
     public GlyphTypeface GlyphTypeface
@@ -277,13 +385,13 @@ public class GlyphRun : ISupportInitialize
         get
         {
             CheckInitialized();
-            return field;
+            return _baselineOrigin;
         }
 
         set
         {
             CheckInitializing();
-            field = value;
+            _baselineOrigin = value;
         }
     }
 
@@ -325,13 +433,13 @@ public class GlyphRun : ISupportInitialize
         get
         {
             CheckInitialized();
-            return field;
+            return _language;
         }
 
         set
         {
             CheckInitializing();
-            field = value;
+            _language = value;
         }
     }
 
@@ -341,13 +449,13 @@ public class GlyphRun : ISupportInitialize
         get
         {
             CheckInitialized();
-            return field;
+            return _deviceFontName;
         }
 
         set
         {
             CheckInitializing();
-            field = value;
+            _deviceFontName = value;
         }
     }
 
@@ -383,6 +491,24 @@ public class GlyphRun : ISupportInitialize
     public Rect ComputeInkBoundingBox()
     {
         CheckInitialized();
+        if (_inkBounds is { } cached)
+        {
+            return cached;
+        }
+
+        var bounds = MeasureInkBoundingBox();
+        if (_cacheInkBounds)
+        {
+            _inkBounds = bounds;
+        }
+
+        return bounds;
+    }
+
+    /// <summary>Measures the current glyph data without consulting the constructor cache.</summary>
+    /// <returns>The measured ink bounds.</returns>
+    private Rect MeasureInkBoundingBox()
+    {
         var indices = new ushort[_indices.Count];
         _indices.CopyTo(indices, 0);
         var count = GetStableInkGlyphCount();
@@ -506,11 +632,32 @@ public class GlyphRun : ISupportInitialize
         CheckInitializing();
         var advances = _advances is null ? null : new GlyphRunAdvanceWidths(_renderingSize, _advances);
         var offsets = _offsets is null ? null : new GlyphRunOffsets(_renderingSize, _offsets);
+        ValidateGlyphLists(advances, offsets);
+        _advances = advances;
+        _offsets = offsets;
+
+        // WPF leaves initialization before checking text and orientation.
+        _initializing = false;
+        ValidateTextLists();
+        ValidateOrientation();
+        _initialized = true;
+    }
+
+    /// <summary>Validates the required glyph data in WPF order.</summary>
+    /// <param name="advances">The advance list to validate.</param>
+    /// <param name="offsets">The offset list to validate.</param>
+    private void ValidateGlyphLists(IList<double> advances, IList<Point> offsets)
+    {
+        if (HasValidGlyphLists(advances, offsets))
+        {
+            return;
+        }
+
         ArgumentOutOfRangeException.ThrowIfEqual(_renderingSize, double.NaN, "renderingEmSize");
         ArgumentOutOfRangeException.ThrowIfNegative(_renderingSize, "renderingEmSize");
         ArgumentNullException.ThrowIfNull(_typeface, "glyphTypeface");
         ArgumentNullException.ThrowIfNull(_indices, GlyphIndicesParameter);
-        if (_indices.Count == 0)
+        if (_indices.Count is <= 0)
         {
             throw new ArgumentException(EmptyCollection, GlyphIndicesParameter);
         }
@@ -526,24 +673,37 @@ public class GlyphRun : ISupportInitialize
             throw new ArgumentException($"The number of elements in this collection should equal '{_indices.Count}'.", "advanceWidths");
         }
 
-        if (offsets is not null && offsets.Count != _indices.Count)
+        if (offsets is null || offsets.Count == _indices.Count)
         {
-            // WPF terminates the process for an empty non-null list; reject it instead.
-            throw new ArgumentException($"The number of elements in this collection should equal '{_indices.Count}'.", "glyphOffsets");
+            return;
         }
 
-        _advances = advances;
-        _offsets = offsets;
+        // WPF terminates the process for an empty non-null list; reject it instead.
+        throw new ArgumentException($"The number of elements in this collection should equal '{_indices.Count}'.", "glyphOffsets");
+    }
 
-        // WPF leaves initialization before checking the combination of direction and orientation.
-        _initializing = false;
-        ValidateTextLists();
-        if (_isSideways && !IsLeftToRight)
+    /// <summary>Evaluates WPF's short-circuit validation path before producing argument diagnostics.</summary>
+    /// <param name="advances">The advance list.</param>
+    /// <param name="offsets">The offset list.</param>
+    /// <returns>Whether the glyph lists meet the initial contract.</returns>
+    private bool HasValidGlyphLists(IList<double> advances, IList<Point> offsets) =>
+        _typeface is not null && _indices is not null && advances is not null && _renderingSize >= 0 &&
+        _indices.Count > 0 && _indices.Count <= ushort.MaxValue && advances.Count == _indices.Count && HasValidOffsets(offsets);
+
+    /// <summary>Evaluates the offset portion of WPF's short-circuit validation path.</summary>
+    /// <param name="offsets">The offset list.</param>
+    /// <returns>Whether offsets are absent or have one entry per glyph.</returns>
+    private bool HasValidOffsets(IList<Point> offsets) => offsets is null || (offsets.Count != 0 && offsets.Count == _indices.Count);
+
+    /// <summary>Rejects the unsupported combination of direction and orientation.</summary>
+    private void ValidateOrientation()
+    {
+        if (!_isSideways || IsLeftToRight)
         {
-            throw new ArgumentException("Sideways right to left text is not supported.");
+            return;
         }
 
-        _initialized = true;
+        throw new ArgumentException("Sideways right to left text is not supported.");
     }
 
     /// <summary>Validates the optional character, cluster and caret lists in WPF order.</summary>
