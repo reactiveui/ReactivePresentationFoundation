@@ -221,6 +221,50 @@ public sealed class GlyphRunGeometryContractTests
         await AssertBounds(group.Children[1].Bounds, nextLeft, top, width, height);
     }
 
+    /// <summary>Sideways glyphs reject sizes that become zero in the native outline engine.</summary>
+    /// <param name="size">A zero or float-underflowing rendering size.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(0D)]
+    [Arguments(double.Epsilon)]
+    public async Task SidewaysGeometryRejectsZeroAndUnderflowingSizes(double size)
+    {
+        var run = CreateRun([1], [1], sideways: true, renderingSize: size);
+        var error = await Assert.That(run.BuildGeometry).ThrowsExactly<ArgumentException>();
+        await Assert.That(error!.ParamName).IsNull();
+    }
+
+    /// <summary>At a nonzero origin tiny sideways outlines can collapse to the shared empty geometry.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task SidewaysTinyGeometryAtNonzeroOriginCanCollapse()
+    {
+        const double size = 1E-8;
+        const double originX = 31;
+        const double originY = -17;
+        var run = CreateRun([1], [1], sideways: true, origin: new(originX, originY), renderingSize: size);
+        var geometry = run.BuildGeometry();
+        await Assert.That(geometry).IsTypeOf<StreamGeometry>();
+        await Assert.That(geometry.Bounds.IsEmpty).IsTrue();
+        await Assert.That(geometry.IsFrozen).IsTrue();
+    }
+
+    /// <summary>Blank and out-of-range sideways glyphs produce the shared empty geometry.</summary>
+    /// <param name="glyph">An undrawn glyph index.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments((ushort)5)]
+    [Arguments(ushort.MaxValue)]
+    public async Task SidewaysGeometryReturnsEmptyForUndrawnGlyph(ushort glyph)
+    {
+        var run = CreateRun([glyph], [1], sideways: true);
+        var geometry = run.BuildGeometry();
+        await Assert.That(geometry).IsTypeOf<StreamGeometry>();
+        await Assert.That(geometry.Bounds.IsEmpty).IsTrue();
+        await Assert.That(geometry.IsFrozen).IsTrue();
+        await Assert.That(ReferenceEquals(geometry, run.BuildGeometry())).IsTrue();
+    }
+
     /// <summary>Each nonempty result is independent and reflects edits to exposed lists.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]

@@ -627,21 +627,16 @@ public class GlyphRun : ISupportInitialize
     /// <summary>Obtains the combined vector outlines of the glyphs at their baseline positions.</summary>
     /// <returns>A nonzero-fill geometry group, or <see cref="Geometry.Empty"/> when the run has no outlines.</returns>
     /// <remarks>
-    /// Sideways outlines are not yet supported. Glyph outlines retain the supported font-format limits of <see cref="GlyphTypeface.GetGlyphOutline"/>.
+    /// Glyph outlines retain the supported font-format limits of <see cref="GlyphTypeface.GetGlyphOutline"/>.
     /// Vector normalization approximates curves and uses finite coordinate precision. Nonempty source outlines that normalize to empty are unsupported,
     /// including degenerate or cancelling contours.
     /// </remarks>
     /// <exception cref="InvalidOperationException">The glyph run is not fully initialized.</exception>
-    /// <exception cref="NotSupportedException">The run is sideways or an outline is outside the supported subset.</exception>
+    /// <exception cref="NotSupportedException">An outline is outside the supported subset.</exception>
     public Geometry BuildGeometry()
     {
         const double relativeFlatteningTolerance = 0.01;
         CheckInitialized();
-        if (_isSideways)
-        {
-            throw new NotSupportedException("Sideways glyph-run outlines are not supported.");
-        }
-
         GeometryGroup accumulatedGeometry = null;
         var accumulatedAdvance = 0.0;
         for (var i = 0; i < _indices.Count; i++)
@@ -659,7 +654,23 @@ public class GlyphRun : ISupportInitialize
                 continue;
             }
 
-            geometry.Transform = new TranslateTransform(originX + _baselineOrigin.X, originY + _baselineOrigin.Y);
+            if (_isSideways)
+            {
+                var metrics = _typeface.GetInkMetrics(glyphIndex, _renderingSize);
+                var verticalOrigin = metrics.Height - metrics.Bottom - metrics.Baseline;
+                geometry.Transform = new MatrixTransform(
+                    0,
+                    -1,
+                    1,
+                    0,
+                    originX + _baselineOrigin.X + verticalOrigin,
+                    originY + _baselineOrigin.Y + (metrics.Width * SidewaysAscentRatio));
+            }
+            else
+            {
+                geometry.Transform = new TranslateTransform(originX + _baselineOrigin.X, originY + _baselineOrigin.Y);
+            }
+
             var outlinedGeometry = geometry.GetOutlinedPathGeometry(relativeFlatteningTolerance, ToleranceType.Relative);
             if (outlinedGeometry.IsEmpty())
             {

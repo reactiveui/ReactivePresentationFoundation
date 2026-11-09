@@ -19,24 +19,60 @@ public sealed class GlyphRunGeometryTests
     }
 
     /// <summary>Blank glyphs return the shared empty geometry.</summary>
+    /// <param name="sideways">Whether the glyphs use vertical font origins.</param>
     /// <returns>The asynchronous assertion.</returns>
     [Test]
-    public async Task EmptyOutlinesReturnGeometryEmpty()
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task EmptyOutlinesReturnGeometryEmpty(bool sideways)
     {
         const ushort blankGlyph = 5;
         var face = new GlyphTypeface(new GlyphTypefaceContractTests.FontFixture(ControlledTrueTypeFont.Create()).Uri);
-        var run = new GlyphRun(face, 0, false, ControlledTrueTypeFont.UnitsPerEm, 1, [0, blankGlyph], default, [1, 1], null!, null!, null!, null!, null!, null!);
+        var run = new GlyphRun(face, 0, sideways, ControlledTrueTypeFont.UnitsPerEm, 1, [0, blankGlyph], default, [1, 1], null!, null!, null!, null!, null!, null!);
         await Assert.That(run.BuildGeometry()).IsSameReferenceAs(Geometry.Empty);
     }
 
-    /// <summary>Sideways extraction reports its unsupported boundary explicitly.</summary>
+    /// <summary>Sideways outlines rotate around the nominal font origins and preserve run spacing.</summary>
     /// <returns>The asynchronous assertion.</returns>
     [Test]
-    public async Task SidewaysReportsItsBoundary()
+    public async Task PlacesSidewaysVectorOutlines()
     {
+        const double advance = 900;
+        const double secondAdvance = -200;
+        const double baselineX = 100;
+        const double baselineY = 200;
+        const double offsetX = 20;
+        const double offsetY = 30;
+        const double outlineLeft = 200;
+        const double outlineTop = -220;
+        const double outlineWidth = 600;
+        const double outlineHeight = 400;
+        const int visibleGlyphCount = 2;
         var face = new GlyphTypeface(new GlyphTypefaceContractTests.FontFixture(ControlledTrueTypeFont.Create()).Uri);
-        var run = new GlyphRun(face, 0, true, ControlledTrueTypeFont.UnitsPerEm, 1, [1], default, [1], null!, null!, null!, null!, null!, null!);
-        await Assert.That(run.BuildGeometry).ThrowsExactly<NotSupportedException>();
+        var run = new GlyphRun(
+            face,
+            0,
+            true,
+            ControlledTrueTypeFont.UnitsPerEm,
+            1,
+            [1, 0, 1],
+            new(baselineX, baselineY),
+            [advance, secondAdvance, 1],
+            [new(offsetX, offsetY), default, default],
+            null!,
+            null!,
+            null!,
+            null!,
+            null!);
+        var geometry = (GeometryGroup)run.BuildGeometry();
+
+        // The independent WPF oracle reports (2, -2.2, 6, 4) at an em size of 10.
+        var firstBounds = new Rect(outlineLeft + baselineX + offsetX, outlineTop + baselineY - offsetY, outlineWidth, outlineHeight);
+        var lastBounds = new Rect(outlineLeft + baselineX + advance + secondAdvance, outlineTop + baselineY, outlineWidth, outlineHeight);
+        await Assert.That(geometry.FillRule).IsEqualTo(FillRule.Nonzero);
+        await Assert.That(geometry.Children.Count).IsEqualTo(visibleGlyphCount);
+        await Assert.That(geometry.Children[0].Bounds).IsEqualTo(firstBounds);
+        await Assert.That(geometry.Children[1].Bounds).IsEqualTo(lastBounds);
     }
 
     /// <summary>Each upright glyph receives the accumulated advance, signed offset and baseline translation.</summary>
@@ -160,15 +196,18 @@ public sealed class GlyphRunGeometryTests
 
     /// <summary>Tiny positive outlines fail explicitly when vector normalization cannot retain them.</summary>
     /// <param name="glyph">The straight or curved fixture glyph.</param>
+    /// <param name="sideways">Whether the glyph is rotated.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    [Arguments((ushort)1)]
-    [Arguments((ushort)2)]
-    public async Task TinyOutlinesReportPrecisionBoundary(ushort glyph)
+    [Arguments((ushort)1, false)]
+    [Arguments((ushort)2, false)]
+    [Arguments((ushort)1, true)]
+    [Arguments((ushort)2, true)]
+    public async Task TinyOutlinesReportPrecisionBoundary(ushort glyph, bool sideways)
     {
         const double renderingSize = 1e-8;
         var face = new GlyphTypeface(new GlyphTypefaceContractTests.FontFixture(ControlledTrueTypeFont.Create()).Uri);
-        var run = new GlyphRun(face, 0, false, renderingSize, 1, [glyph], default, [1], null!, null!, null!, null!, null!, null!);
+        var run = new GlyphRun(face, 0, sideways, renderingSize, 1, [glyph], default, [1], null!, null!, null!, null!, null!, null!);
         await Assert.That(face.GetGlyphOutline(glyph, renderingSize, 0).IsEmpty()).IsFalse();
         await Assert.That(run.BuildGeometry).ThrowsExactly<NotSupportedException>();
     }
