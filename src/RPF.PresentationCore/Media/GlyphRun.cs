@@ -624,6 +624,55 @@ public class GlyphRun : ISupportInitialize
         return previousCaretStopIndex == -1 || previousCaretStopIndex == caretStopIndex ? characterHit : new(previousCaretStopIndex, 0);
     }
 
+    /// <summary>Obtains the combined vector outlines of the glyphs at their baseline positions.</summary>
+    /// <returns>A nonzero-fill geometry group, or <see cref="Geometry.Empty"/> when the run has no outlines.</returns>
+    /// <remarks>
+    /// Sideways outlines are not yet supported. Glyph outlines retain the supported font-format limits of <see cref="GlyphTypeface.GetGlyphOutline"/>.
+    /// Vector normalization approximates curves and uses finite coordinate precision. Nonempty source outlines that normalize to empty are unsupported,
+    /// including degenerate or cancelling contours.
+    /// </remarks>
+    /// <exception cref="InvalidOperationException">The glyph run is not fully initialized.</exception>
+    /// <exception cref="NotSupportedException">The run is sideways or an outline is outside the supported subset.</exception>
+    public Geometry BuildGeometry()
+    {
+        const double relativeFlatteningTolerance = 0.01;
+        CheckInitialized();
+        if (_isSideways)
+        {
+            throw new NotSupportedException("Sideways glyph-run outlines are not supported.");
+        }
+
+        GeometryGroup accumulatedGeometry = null;
+        var accumulatedAdvance = 0.0;
+        for (var i = 0; i < _indices.Count; i++)
+        {
+            var glyphIndex = _indices[i];
+            var originX = IsLeftToRight
+                ? accumulatedAdvance + GetGeometryGlyphOffset(i).X
+                : -accumulatedAdvance - ((_typeface.AdvanceWidths[glyphIndex] * _renderingSize) + GetGeometryGlyphOffset(i).X);
+            accumulatedAdvance += _advances[i];
+            var originY = -GetGeometryGlyphOffset(i).Y;
+
+            var geometry = _typeface.GetGlyphOutline(glyphIndex, _renderingSize, 0);
+            if (geometry.IsEmpty())
+            {
+                continue;
+            }
+
+            geometry.Transform = new TranslateTransform(originX + _baselineOrigin.X, originY + _baselineOrigin.Y);
+            var outlinedGeometry = geometry.GetOutlinedPathGeometry(relativeFlatteningTolerance, ToleranceType.Relative);
+            if (outlinedGeometry.IsEmpty())
+            {
+                throw new NotSupportedException("A nonempty glyph outline that normalizes to empty is not supported.");
+            }
+
+            accumulatedGeometry ??= new GeometryGroup { FillRule = FillRule.Nonzero };
+            accumulatedGeometry.Children.Add(outlinedGeometry);
+        }
+
+        return accumulatedGeometry?.IsEmpty() != false ? Geometry.Empty : accumulatedGeometry;
+    }
+
     /// <summary>Computes the glyph run's alignment bounds relative to its baseline origin.</summary>
     /// <returns>The alignment bounds.</returns>
     public Rect ComputeAlignmentBox()
@@ -738,6 +787,11 @@ public class GlyphRun : ISupportInitialize
         firstAdvance = advance;
         return false;
     }
+
+    /// <summary>Reads a live geometry offset, treating cleared retained lists as absent.</summary>
+    /// <param name="index">The glyph position.</param>
+    /// <returns>The current offset or the default origin.</returns>
+    private Point GetGeometryGlyphOffset(int index) => _offsets is { Count: > 0 } ? _offsets[index] : default;
 
     /// <summary>Measures the current glyph data without consulting the constructor cache.</summary>
     /// <returns>The measured ink bounds.</returns>
