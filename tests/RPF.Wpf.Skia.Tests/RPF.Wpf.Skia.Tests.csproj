@@ -21,6 +21,7 @@
     <Compile Include="../../validation/BitmapSourcePixelOracle/GifMultiFrameContractTests.cs" Link="GifMultiFrameContractTests.cs" />
     <Compile Include="../../validation/BitmapSourcePixelOracle/IcoFrameContractTests.cs" Link="IcoFrameContractTests.cs" />
     <Compile Include="../../validation/BitmapSourcePixelOracle/JpegThumbnailContractTests.cs" Link="JpegThumbnailContractTests.cs" />
+    <Compile Include="../../validation/BitmapSourcePixelOracle/JpegNestedIfdContractTests.cs" Link="JpegNestedIfdContractTests.cs" />
     <Compile Include="../../validation/BitmapSourcePixelOracle/BitmapFrameDecodedContractTests.cs" Link="BitmapFrameDecodedContractTests.cs" />
     <None Include="../../validation/BitmapSourcePixelOracle/GifFixtures/random16.gif" Link="random16.gif" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../validation/BitmapSourcePixelOracle/JpegFixtures/*.jpg" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
