@@ -245,6 +245,219 @@ public sealed class JpegThumbnailContractTests
         await Assert.That(thumbnail!.PixelWidth).IsEqualTo(1);
     }
 
+    /// <summary>OnLoad validates thumbnail TIFF field types and scalar counts.</summary>
+    /// <param name="field">The thumbnail field index: compression, offset, or length.</param>
+    /// <param name="type">The TIFF type.</param>
+    /// <param name="count">The TIFF element count.</param>
+    /// <param name="bigEndian">Whether TIFF fields are big endian.</param>
+    /// <returns>The asynchronous assertion.</returns>
+    [Test]
+    [Arguments(0, 1, 1, false)]
+    [Arguments(0, 4, 1, true)]
+    [Arguments(1, 1, 1, true)]
+    [Arguments(2, 5, 1, false)]
+    [Arguments(0, 3, 2, true)]
+    [Arguments(1, 4, 2, false)]
+    [Arguments(2, 4, 2, true)]
+    public async Task OnLoadRejectsInvalidThumbnailFieldTypesAndCounts(int field, ushort type, uint count, bool bigEndian)
+    {
+#if !WPF_ORACLE
+        ImageServices.Decoder = new SkiaImageDecoder();
+#endif
+        await using var stream = new MemoryStream(BuildTypedThumbnailJpeg(field, type, count, bigEndian));
+        await Assert.That(() => BitmapDecoder.Create(stream, BitmapCreateOptions.None, BitmapCacheOption.OnLoad)).ThrowsExactly<FileFormatException>();
+    }
+
+    /// <summary>OnDemand tolerates the tested invalid thumbnail field types and counts.</summary>
+    /// <param name="field">The thumbnail field index: compression, offset, or length.</param>
+    /// <param name="type">The TIFF type.</param>
+    /// <param name="count">The TIFF element count.</param>
+    /// <param name="hasThumbnail">Whether WPF exposes a thumbnail.</param>
+    /// <returns>The asynchronous assertion.</returns>
+    [Test]
+    [Arguments(0, 1, 1, true)]
+    [Arguments(1, 1, 1, false)]
+    [Arguments(2, 5, 1, false)]
+    [Arguments(0, 3, 2, true)]
+    [Arguments(1, 4, 2, false)]
+    [Arguments(2, 4, 2, false)]
+    public async Task OnDemandToleratesInvalidThumbnailFields(int field, ushort type, uint count, bool hasThumbnail)
+    {
+#if !WPF_ORACLE
+        ImageServices.Decoder = new SkiaImageDecoder();
+#endif
+        await using var stream = new MemoryStream(BuildTypedThumbnailJpeg(field, type, count, false));
+        var decoder = BitmapDecoder.Create(stream, BitmapCreateOptions.None, BitmapCacheOption.OnDemand);
+        await Assert.That(decoder.Frames[0].Thumbnail is not null).IsEqualTo(hasThumbnail);
+    }
+
+    /// <summary>OnLoad includes tested zero-count compression and short lengths in range validation.</summary>
+    /// <param name="field">The altered field index.</param>
+    /// <param name="bigEndian">Whether TIFF fields are big endian.</param>
+    /// <returns>The asynchronous assertion.</returns>
+    [Test]
+    [Arguments(0, false)]
+    [Arguments(0, true)]
+    [Arguments(2, false)]
+    public async Task OnLoadChecksRangeWithAlternateFieldShapes(int field, bool bigEndian)
+    {
+        const int OffsetValue = 48;
+        const int CompressionValue = 36;
+        const ushort ShortType = 3;
+#if !WPF_ORACLE
+        ImageServices.Decoder = new SkiaImageDecoder();
+#endif
+        byte[] jpeg = BuildTypedThumbnailJpeg(field, ShortType, field == 0 ? 0U : 1U, bigEndian);
+        Write32(jpeg.AsSpan(OffsetValue), uint.MaxValue, bigEndian);
+        if (field == 0)
+        {
+            Write32(jpeg.AsSpan(CompressionValue), 0, bigEndian);
+        }
+
+        await using var stream = new MemoryStream(jpeg);
+        await Assert.That(() => BitmapDecoder.Create(stream, BitmapCreateOptions.None, BitmapCacheOption.OnLoad)).ThrowsExactly<OverflowException>();
+    }
+
+    /// <summary>OnLoad validates fields in thumbnail lookup order when other fields are absent.</summary>
+    /// <param name="field">The invalid field index.</param>
+    /// <param name="missingField">The field index to remove.</param>
+    /// <param name="throws">Whether WPF rejects the invalid field.</param>
+    /// <returns>The asynchronous assertion.</returns>
+    [Test]
+    [Arguments(0, 1, true)]
+    [Arguments(1, 0, false)]
+    [Arguments(1, 2, true)]
+    [Arguments(2, 0, false)]
+    [Arguments(2, 1, false)]
+    public async Task OnLoadValidationDependsOnEarlierFields(int field, int missingField, bool throws)
+    {
+        const int FirstEntry = 28;
+        const int EntrySize = 12;
+#if !WPF_ORACLE
+        ImageServices.Decoder = new SkiaImageDecoder();
+#endif
+        byte[] jpeg = BuildTypedThumbnailJpeg(field, 1, 1, false);
+        Write16(jpeg.AsSpan(FirstEntry + (missingField * EntrySize)), 0, false);
+        await using var stream = new MemoryStream(jpeg);
+        if (throws)
+        {
+            await Assert.That(() => BitmapDecoder.Create(stream, BitmapCreateOptions.None, BitmapCacheOption.OnLoad)).ThrowsExactly<FileFormatException>();
+            return;
+        }
+
+        var decoder = BitmapDecoder.Create(stream, BitmapCreateOptions.None, BitmapCacheOption.OnLoad);
+        await Assert.That(decoder.Frames[0].Thumbnail).IsNull();
+    }
+
+    /// <summary>Duplicate offset entries follow WPF's tested selection and validation order.</summary>
+    /// <param name="firstType">The type of the first offset entry.</param>
+    /// <param name="throws">Whether the first entry causes a validation error.</param>
+    /// <returns>The asynchronous assertion.</returns>
+    [Test]
+    [Arguments(0, false)]
+    [Arguments(1, true)]
+    [Arguments(3, false)]
+    public async Task OnLoadHandlesDuplicateOffsetEntries(ushort firstType, bool throws)
+    {
+        const int MarkerLengthOffset = 4;
+        const int CountOffset = 26;
+        const int OffsetEntry = 40;
+        const int NewEntry = 64;
+        const int EntrySize = 12;
+        const int NewThumbnailOffset = 68;
+        const ushort EntryCount = 4;
+        const ushort OffsetTag = 0x0201;
+        const ushort LongType = 4;
+#if !WPF_ORACLE
+        ImageServices.Decoder = new SkiaImageDecoder();
+#endif
+        byte[] original = BuildJpeg(0, false);
+        byte[] jpeg = new byte[original.Length + EntrySize];
+        original.AsSpan(0, NewEntry).CopyTo(jpeg);
+        original.AsSpan(NewEntry).CopyTo(jpeg.AsSpan(NewEntry + EntrySize));
+        ushort length = BinaryPrimitives.ReadUInt16BigEndian(original.AsSpan(MarkerLengthOffset));
+        BinaryPrimitives.WriteUInt16BigEndian(jpeg.AsSpan(MarkerLengthOffset), (ushort)(length + EntrySize));
+        Write16(jpeg.AsSpan(CountOffset), EntryCount, false);
+        WriteEntry(jpeg.AsSpan(OffsetEntry), OffsetTag, firstType, NewThumbnailOffset, false);
+        WriteEntry(jpeg.AsSpan(NewEntry), OffsetTag, LongType, NewThumbnailOffset, false);
+        await using var stream = new MemoryStream(jpeg);
+        if (throws)
+        {
+            await Assert.That(() => BitmapDecoder.Create(stream, BitmapCreateOptions.None, BitmapCacheOption.OnLoad)).ThrowsExactly<FileFormatException>();
+            return;
+        }
+
+        var decoder = BitmapDecoder.Create(stream, BitmapCreateOptions.None, BitmapCacheOption.OnLoad);
+        await Assert.That(decoder.Frames[0].Thumbnail).IsNotNull();
+    }
+
+    /// <summary>WPF ignores thumbnail fields whose indirect arrays exceed the EXIF payload.</summary>
+    /// <param name="field">The thumbnail field index.</param>
+    /// <param name="hasThumbnail">Whether the remaining fields yield a thumbnail.</param>
+    /// <returns>The asynchronous assertion.</returns>
+    [Test]
+    [Arguments(0, true)]
+    [Arguments(1, false)]
+    [Arguments(2, false)]
+    public async Task OnLoadSkipsOutOfBoundsFieldArrays(int field, bool hasThumbnail)
+    {
+        const ushort ShortType = 3;
+        const ushort LongType = 4;
+#if !WPF_ORACLE
+        ImageServices.Decoder = new SkiaImageDecoder();
+#endif
+        byte[] jpeg = BuildTypedThumbnailJpeg(field, field == 0 ? ShortType : LongType, ushort.MaxValue, false);
+        await using var stream = new MemoryStream(jpeg);
+        var decoder = BitmapDecoder.Create(stream, BitmapCreateOptions.None, BitmapCacheOption.OnLoad);
+        await Assert.That(decoder.Frames[0].Thumbnail is not null).IsEqualTo(hasThumbnail);
+    }
+
+    /// <summary>A short offset counts as present for length validation; an unknown type does not.</summary>
+    /// <param name="offsetType">The offset field's TIFF type.</param>
+    /// <param name="throws">Whether the malformed length is validated.</param>
+    /// <returns>The asynchronous assertion.</returns>
+    [Test]
+    [Arguments(0, false)]
+    [Arguments(3, true)]
+    public async Task OnLoadDistinguishesUnknownAndShortOffsets(ushort offsetType, bool throws)
+    {
+        const int OffsetTypePosition = 42;
+        const int LengthField = 2;
+#if !WPF_ORACLE
+        ImageServices.Decoder = new SkiaImageDecoder();
+#endif
+        byte[] jpeg = BuildTypedThumbnailJpeg(LengthField, 1, 1, false);
+        Write16(jpeg.AsSpan(OffsetTypePosition), offsetType, false);
+        await using var stream = new MemoryStream(jpeg);
+        if (throws)
+        {
+            await Assert.That(() => BitmapDecoder.Create(stream, BitmapCreateOptions.None, BitmapCacheOption.OnLoad)).ThrowsExactly<FileFormatException>();
+            return;
+        }
+
+        var decoder = BitmapDecoder.Create(stream, BitmapCreateOptions.None, BitmapCacheOption.OnLoad);
+        await Assert.That(decoder.Frames[0].Thumbnail).IsNull();
+    }
+
+    /// <summary>Changes one thumbnail TIFF entry's type and count.</summary>
+    /// <param name="field">The index of the thumbnail field.</param>
+    /// <param name="type">The TIFF type.</param>
+    /// <param name="count">The TIFF count.</param>
+    /// <param name="bigEndian">Whether TIFF fields are big endian.</param>
+    /// <returns>The JPEG fixture.</returns>
+    private static byte[] BuildTypedThumbnailJpeg(int field, ushort type, uint count, bool bigEndian)
+    {
+        const int FirstEntry = 28;
+        const int EntrySize = 12;
+        const int TypeOffset = 2;
+        const int CountOffset = 4;
+        byte[] jpeg = BuildJpeg(0, bigEndian);
+        int entry = FirstEntry + (field * EntrySize);
+        Write16(jpeg.AsSpan(entry + TypeOffset), type, bigEndian);
+        Write32(jpeg.AsSpan(entry + CountOffset), count, bigEndian);
+        return jpeg;
+    }
+
     /// <summary>Builds a fixture with either the green or the distinct red JPEG thumbnail.</summary>
     /// <param name="scenario">The metadata case, with 16 selecting the red thumbnail.</param>
     /// <param name="bigEndian">Whether TIFF fields are big endian.</param>
