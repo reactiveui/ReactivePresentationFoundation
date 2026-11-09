@@ -15,6 +15,9 @@ internal static class IcoFrameDecoder
     /// <summary>The maximum number of entries in one container.</summary>
     private const int MaximumEntries = 4096;
 
+    /// <summary>Maximum frame count whose equal-size tie ordering is implemented.</summary>
+    private const int MaximumTestedTieEntries = 3;
+
     /// <summary>The maximum aggregate decoded frame area.</summary>
     private const int MaximumTotalPixels = 67_108_864;
 
@@ -59,6 +62,9 @@ internal static class IcoFrameDecoder
 
     /// <summary>The error for a malformed or unsupported icon.</summary>
     private const string InvalidIcon = "The icon directory or image data cannot be decoded.";
+
+    /// <summary>The error for an icon layout with unimplemented ordering.</summary>
+    private const string UnsupportedOrder = "WPF ordering for this multi-entry icon layout is not yet supported.";
 
     /// <summary>Checks the container signature without accepting cursor containers.</summary>
     /// <param name="data">The encoded container.</param>
@@ -111,22 +117,27 @@ internal static class IcoFrameDecoder
     /// <param name="entries">The validated entries.</param>
     private static void ValidateFrameOrdering(ReadOnlySpan<byte> data, Entry[] entries)
     {
-        if (entries.Length == 1)
+        if (entries.Length == 1 || SupportsUniformDibOrdering(data, entries))
         {
             return;
         }
 
         bool allSquare = true;
         bool allSingleRow = true;
+        HashSet<int>? areas = entries.Length > MaximumTestedTieEntries ? [] : null;
         foreach (var entry in entries)
         {
             if (!SupportsPngOrdering(data.Slice(entry.Offset, entry.Length), entry))
             {
-                throw new NotSupportedException("WPF ordering for this multi-entry icon layout is not yet supported.");
+                throw new NotSupportedException(UnsupportedOrder);
             }
 
             allSquare &= entry.Width == entry.Height;
             allSingleRow &= entry.Height == 1;
+            if (areas?.Add(entry.DirectoryWidth * entry.DirectoryHeight) == false)
+            {
+                throw new NotSupportedException(UnsupportedOrder);
+            }
         }
 
         if (allSquare || allSingleRow)
@@ -134,7 +145,69 @@ internal static class IcoFrameDecoder
             return;
         }
 
-        throw new NotSupportedException("WPF ordering for this multi-entry icon layout is not yet supported.");
+        throw new NotSupportedException(UnsupportedOrder);
+    }
+
+    /// <summary>Checks the tested equal-size, equal-depth uncompressed DIB ordering subset.</summary>
+    /// <param name="data">The encoded icon container.</param>
+    /// <param name="entries">The validated directory entries.</param>
+    /// <returns>Whether reverse directory order matches the tested WPF behavior.</returns>
+    private static bool SupportsUniformDibOrdering(ReadOnlySpan<byte> data, Entry[] entries)
+    {
+        const int DepthOffset = 14;
+        Entry first = entries[0];
+        if (entries.Length > MaximumTestedTieEntries || (first.Width != first.Height && first.Height != 1))
+        {
+            return false;
+        }
+
+        int depth = 0;
+        foreach (Entry entry in entries)
+        {
+            ReadOnlySpan<byte> payload = data.Slice(entry.Offset, entry.Length);
+            if (!HasMatchingDibLayout(payload, entry, first))
+            {
+                return false;
+            }
+
+            int currentDepth = BinaryPrimitives.ReadUInt16LittleEndian(payload[DepthOffset..]);
+            if (!IsSupportedUniformDepth(currentDepth) || (depth != 0 && currentDepth != depth))
+            {
+                return false;
+            }
+
+            depth = currentDepth;
+        }
+
+        return true;
+    }
+
+    /// <summary>Checks the DIB depths covered by ordering and decoding tests.</summary>
+    /// <param name="depth">The DIB bits per pixel.</param>
+    /// <returns>Whether the depth is supported.</returns>
+    private static bool IsSupportedUniformDepth(int depth)
+    {
+        const int Rgb555Depth = 16;
+        const int BgrDepth = 24;
+        const int BgraDepth = 32;
+        return depth is Rgb555Depth or BgrDepth or BgraDepth;
+    }
+
+    /// <summary>Checks the dimensions and basic header of a supported uncompressed DIB.</summary>
+    /// <param name="payload">The DIB bytes.</param>
+    /// <param name="entry">The current directory entry.</param>
+    /// <param name="first">The first directory entry.</param>
+    /// <returns>Whether the layout matches.</returns>
+    private static bool HasMatchingDibLayout(ReadOnlySpan<byte> payload, in Entry entry, in Entry first)
+    {
+        const int DibHeaderSize = 40;
+        const int PlanesOffset = 12;
+        const int CompressionOffset = 16;
+        return entry.Width == first.Width && entry.Height == first.Height && entry.Width == entry.DirectoryWidth &&
+            entry.Height == entry.DirectoryHeight && payload.Length >= DibHeaderSize &&
+            BinaryPrimitives.ReadUInt32LittleEndian(payload) == DibHeaderSize &&
+            BinaryPrimitives.ReadUInt16LittleEndian(payload[PlanesOffset..]) == 1 &&
+            BinaryPrimitives.ReadUInt32LittleEndian(payload[CompressionOffset..]) == 0;
     }
 
     /// <summary>Checks whether a PNG entry is in the tested ordering subset.</summary>

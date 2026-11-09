@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Buffers.Binary;
 using System.IO;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
@@ -149,6 +150,9 @@ public sealed class IcoFrameContractTests
     /// <summary>Expected red pixel in BGRA order.</summary>
     private const string RedPixel = "0000FFFF";
 
+    /// <summary>Expected green pixel in BGRA order.</summary>
+    private const string GreenPixel = "00FF00FF";
+
     /// <summary>ICO exposes straight BGRA regardless of source depth or PreservePixelFormat.</summary>
     /// <param name="kind">The DIB depth, zero for PNG, or negative for an all-zero-alpha DIB.</param>
     /// <param name="preserve">Whether to preserve native formats.</param>
@@ -213,8 +217,8 @@ public sealed class IcoFrameContractTests
         var options = preserve ? BitmapCreateOptions.PreservePixelFormat : BitmapCreateOptions.None;
         await using var stream = new MemoryStream(encoded);
         var decoder = BitmapDecoder.Create(stream, options, BitmapCacheOption.OnLoad);
-        string first = reverse ? RedPixel : "00FF00FF";
-        string second = reverse ? "00FF00FF" : RedPixel;
+        string first = reverse ? RedPixel : GreenPixel;
+        string second = reverse ? GreenPixel : RedPixel;
         await Assert.That(decoder.Frames.Count).IsEqualTo(LargeDimension);
         await Assert.That(ReferenceEquals(decoder.Frames, decoder.Frames)).IsTrue();
         await AssertFrame(decoder.Frames[0], 1, 1, first);
@@ -419,6 +423,164 @@ public sealed class IcoFrameContractTests
         await Assert.That(Convert.ToHexString(pixels)).IsEqualTo("000000001F000000");
     }
 
+    /// <summary>Checks all RGB555 channel values and both states of the unused high bit.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task Rgb555AllChannelsMatchWpf()
+    {
+        const int Values = 32;
+        const int Channels = 3;
+        const int HighBitCases = 2;
+        const int ChannelBits = 5;
+        const int RedShift = 11;
+        const int HighBit = 15;
+        const int MaskBytes = 24;
+        const int Width = Values * Channels * HighBitCases;
+        byte[] row = new byte[Width * sizeof(ushort)];
+        byte[] expectedFrame = new byte[Width * BytesPerPixel];
+        byte[] expectedThumbnail = new byte[row.Length];
+        for (int high = 0; high < HighBitCases; high++)
+        {
+            for (int channel = 0; channel < Channels; channel++)
+            {
+                for (int value = 0; value < Values; value++)
+                {
+                    int pixel = (((high * Channels) + channel) * Values) + value;
+                    ushort source = (ushort)((high << HighBit) | (value << (channel * ChannelBits)));
+                    BinaryPrimitives.WriteUInt16LittleEndian(row.AsSpan(pixel * sizeof(ushort)), source);
+                    expectedFrame[(pixel * BytesPerPixel) + channel] = (byte)((value << 3) | (value >> 2));
+                    expectedFrame[(pixel * BytesPerPixel) + AlphaChannelOffset] = byte.MaxValue;
+                    int expanded = channel == 1 ? (value << 1) | (value >> 4) : value;
+                    int shift = channel switch { 0 => 0, 1 => ChannelBits, _ => RedShift };
+                    BinaryPrimitives.WriteUInt16LittleEndian(expectedThumbnail.AsSpan(pixel * sizeof(ushort)), (ushort)(expanded << shift));
+                }
+            }
+        }
+
+        byte[] payload = Dib(Width, 1, Rgb555Depth, row, new byte[MaskBytes], []);
+        await using var stream = new MemoryStream(Icon([payload], [Width], [1], [Rgb555Depth]));
+        var frame = BitmapDecoder.Create(stream, BitmapCreateOptions.None, BitmapCacheOption.OnLoad).Frames[0];
+        var thumbnail = frame.Thumbnail;
+        await Assert.That(Pixels(frame)).IsEqualTo(Convert.ToHexString(expectedFrame));
+        await Assert.That(thumbnail).IsNotNull();
+        byte[] actualThumbnail = new byte[expectedThumbnail.Length];
+        thumbnail!.CopyPixels(actualThumbnail, actualThumbnail.Length, 0);
+        await Assert.That(Convert.ToHexString(actualThumbnail)).IsEqualTo(Convert.ToHexString(expectedThumbnail));
+    }
+
+    /// <summary>Equal-sized, equal-depth DIB entries use reverse directory order for up to three frames.</summary>
+    /// <param name="depth">The encoded DIB depth.</param>
+    /// <param name="reverse">Whether the directory is reversed.</param>
+    /// <param name="count">The number of entries.</param>
+    /// <param name="square">Whether the images are square instead of single-row.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(16, false, 2, false)]
+    [Arguments(16, true, 2, false)]
+    [Arguments(24, false, 2, false)]
+    [Arguments(24, true, 2, false)]
+    [Arguments(32, false, 2, false)]
+    [Arguments(32, true, 2, false)]
+    [Arguments(16, false, 3, false)]
+    [Arguments(16, true, 3, false)]
+    [Arguments(24, false, 3, false)]
+    [Arguments(24, true, 3, false)]
+    [Arguments(32, false, 3, false)]
+    [Arguments(32, true, 3, false)]
+    [Arguments(16, false, 3, true)]
+    [Arguments(24, true, 3, true)]
+    [Arguments(32, false, 3, true)]
+    public async Task UniformDibEntriesMatchWpf(int depth, bool reverse, int count, bool square)
+    {
+        ConfigureDecoder();
+        int width = square ? SmallDimension : LargeDimension;
+        int height = square ? SmallDimension : 1;
+        byte[][] allPayloads = [UniformDib(depth, 1, width, height), UniformDib(depth, SmallDimension, width, height), UniformDib(depth, LargeDimension, width, height)];
+        byte[][] payloads = allPayloads[..count];
+        if (reverse)
+        {
+            Array.Reverse(payloads);
+        }
+
+        int[] widths = new int[count];
+        int[] heights = new int[count];
+        ushort[] depths = new ushort[count];
+        Array.Fill(widths, width);
+        Array.Fill(heights, height);
+        Array.Fill(depths, (ushort)depth);
+        await using var stream = new MemoryStream(Icon(payloads, widths, heights, depths));
+        var decoder = BitmapDecoder.Create(stream, BitmapCreateOptions.None, BitmapCacheOption.OnLoad);
+        await Assert.That(decoder.Frames.Count).IsEqualTo(count);
+        for (int i = 0; i < count; i++)
+        {
+            int marker = reverse ? i + 1 : count - i;
+            var frame = decoder.Frames[i];
+            await Assert.That(Pixels(frame)[..CroppedHexOffset]).IsEqualTo($"{marker * BitsPerByte:X2}0000FF");
+            var thumbnail = frame.Thumbnail;
+            await Assert.That(thumbnail).IsNotNull();
+            int stride = (width * depth) / BitsPerByte;
+            byte[] pixels = new byte[stride * height];
+            thumbnail!.CopyPixels(pixels, stride, 0);
+            byte expected = (byte)(depth == Rgb555Depth ? marker : marker * BitsPerByte);
+            await Assert.That(pixels[0]).IsEqualTo(expected);
+        }
+    }
+
+    /// <summary>Four equal PNG entries use WPF's non-reversed tie order.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task FourEqualPngEntriesHaveContextDependentOrder()
+    {
+        ConfigureDecoder();
+        byte[] red = Convert.FromBase64String(RedPng);
+        byte[] green = Convert.FromBase64String(GreenPng);
+        byte[] encoded = Icon([red, green, red, green], [1, 1, 1, 1], [1, 1, 1, 1], [Bgra32Depth, Bgra32Depth, Bgra32Depth, Bgra32Depth]);
+        await using var stream = new MemoryStream(encoded);
+#if WPF_ORACLE
+        var frames = BitmapDecoder.Create(stream, BitmapCreateOptions.None, BitmapCacheOption.OnLoad).Frames;
+        await Assert.That(frames.Count).IsEqualTo(SmallSquarePixelCount);
+        await Assert.That(Pixels(frames[0])).IsEqualTo(GreenPixel);
+        await Assert.That(Pixels(frames[1])).IsEqualTo(RedPixel);
+        await Assert.That(Pixels(frames[SmallDimension])).IsEqualTo(GreenPixel);
+        await Assert.That(Pixels(frames[LargeDimension])).IsEqualTo(RedPixel);
+#else
+        await Assert.That(() => BitmapDecoder.Create(stream, BitmapCreateOptions.None, BitmapCacheOption.OnLoad)).ThrowsExactly<NotSupportedException>();
+#endif
+    }
+
+    /// <summary>Four equal DIB entries are outside the supported reverse-order subset.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task FourEqualDibEntriesHaveContextDependentOrder()
+    {
+        ConfigureDecoder();
+        const int Count = 4;
+        byte[][] payloads =
+        [
+            UniformDib(Bgra32Depth, 1, LargeDimension, 1),
+            UniformDib(Bgra32Depth, SmallDimension, LargeDimension, 1),
+            UniformDib(Bgra32Depth, LargeDimension, LargeDimension, 1),
+            UniformDib(Bgra32Depth, Count, LargeDimension, 1),
+        ];
+        int[] widths = new int[Count];
+        int[] heights = new int[Count];
+        ushort[] depths = new ushort[Count];
+        Array.Fill(widths, LargeDimension);
+        Array.Fill(heights, 1);
+        Array.Fill(depths, (ushort)Bgra32Depth);
+        await using var stream = new MemoryStream(Icon(payloads, widths, heights, depths));
+#if WPF_ORACLE
+        var frames = BitmapDecoder.Create(stream, BitmapCreateOptions.None, BitmapCacheOption.OnLoad).Frames;
+        await Assert.That(frames.Count).IsEqualTo(Count);
+        await Assert.That(Pixels(frames[0])[..CroppedHexOffset]).IsEqualTo("100000FF");
+        await Assert.That(Pixels(frames[1])[..CroppedHexOffset]).IsEqualTo("080000FF");
+        await Assert.That(Pixels(frames[SmallDimension])[..CroppedHexOffset]).IsEqualTo("200000FF");
+        await Assert.That(Pixels(frames[LargeDimension])[..CroppedHexOffset]).IsEqualTo("180000FF");
+#else
+        await Assert.That(() => BitmapDecoder.Create(stream, BitmapCreateOptions.None, BitmapCacheOption.OnLoad)).ThrowsExactly<NotSupportedException>();
+#endif
+    }
+
     /// <summary>Shares a decoded thumbnail across frame clones, including before first access.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
@@ -576,6 +738,34 @@ public sealed class IcoFrameContractTests
         };
         byte[] palette = kind is 1 or Indexed4Depth or Indexed8Depth ? Convert.FromHexString("0A141E6328323C4D") : [];
         return Dib(LargeDimension, 1, (ushort)Math.Abs(kind), pixels, Convert.FromHexString("40000000"), palette);
+    }
+
+    /// <summary>Builds a true-color DIB with a blue marker.</summary>
+    /// <param name="depth">The source depth.</param>
+    /// <param name="marker">The distinguishing marker.</param>
+    /// <param name="width">The image width.</param>
+    /// <param name="height">The image height.</param>
+    /// <returns>The encoded DIB.</returns>
+    private static byte[] UniformDib(int depth, int marker, int width, int height)
+    {
+        const int Alignment = 4;
+        int pixelBytes = depth / BitsPerByte;
+        int rowLength = ((width * pixelBytes) + Alignment - 1) & ~(Alignment - 1);
+        byte[] pixels = new byte[rowLength * height];
+        for (int y = 0; y < height; y++)
+        {
+            for (int x = 0; x < width; x++)
+            {
+                int offset = (y * rowLength) + (x * pixelBytes);
+                pixels[offset] = (byte)(depth == Rgb555Depth ? marker : marker * BitsPerByte);
+                if (depth == Bgra32Depth)
+                {
+                    pixels[offset + AlphaChannelOffset] = byte.MaxValue;
+                }
+            }
+        }
+
+        return Dib(width, height, (ushort)depth, pixels, new byte[Alignment * height], []);
     }
 
     /// <summary>Builds a DIB with the given pixel, mask, and palette data.</summary>
