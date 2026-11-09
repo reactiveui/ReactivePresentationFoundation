@@ -298,8 +298,29 @@ public sealed partial class TextFormatterTests
         /// <summary>Gets the selected wrapping.</summary>
         public TextWrapping Wrapping { get; init; } = TextWrapping.Wrap;
 
+        /// <summary>Gets the selected paragraph flow.</summary>
+        public FlowDirection Direction { get; init; } = FlowDirection.LeftToRight;
+
+        /// <summary>Gets whether collapse is always requested.</summary>
+        public bool Collapsible { get; init; }
+
+        /// <summary>Gets the paragraph decorations.</summary>
+        public TextDecorationCollection? Decorations { get; init; }
+
+        /// <summary>Gets the paragraph indentation.</summary>
+        public double ParagraphIndentation { get; init; }
+
         /// <inheritdoc/>
-        public override FlowDirection FlowDirection => FlowDirection.LeftToRight;
+        public override FlowDirection FlowDirection => Direction;
+
+        /// <inheritdoc/>
+        public override bool AlwaysCollapsible => Collapsible;
+
+        /// <inheritdoc/>
+        public override TextDecorationCollection TextDecorations => Decorations!;
+
+        /// <inheritdoc/>
+        public override double ParagraphIndent => ParagraphIndentation;
 
         /// <inheritdoc/>
         public override TextAlignment TextAlignment => Alignment;
@@ -345,6 +366,9 @@ public sealed partial class TextFormatterTests
         /// <summary>Gets the selected rendering size.</summary>
         public double Size { get; init; } = FontSize;
 
+        /// <summary>Gets the selected run decorations.</summary>
+        public TextDecorationCollection? Decorations { get; init; }
+
         /// <inheritdoc/>
         public override Typeface Typeface => Face;
 
@@ -355,7 +379,7 @@ public sealed partial class TextFormatterTests
         public override double FontHintingEmSize => FontSize;
 
         /// <inheritdoc/>
-        public override TextDecorationCollection TextDecorations => null!;
+        public override TextDecorationCollection TextDecorations => Decorations!;
 
         /// <inheritdoc/>
         public override Brush ForegroundBrush => Brushes.Black;

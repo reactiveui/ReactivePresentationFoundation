@@ -67,11 +67,11 @@ internal sealed class PortableTextFormatter(TextFormattingMode formattingMode) :
             throw new NotSupportedException("Portable TextFormatter paragraph indentation and markers are not implemented.");
         }
 
-        if (!HasDefaultParagraphLayout(paragraphProperties)
+        if (!HasSupportedTerminalParagraphLayout(paragraphProperties)
             || !IsPositiveFinite(paragraphProperties.DefaultTextRunProperties.FontRenderingEmSize)
             || !IsPositiveFinite(textSource.PixelsPerDip))
         {
-            throw new NotSupportedException("Portable TextFormatter empty paragraph measurement requires default layout, positive finite font size and display scale.");
+            throw new NotSupportedException("Portable terminal paragraph measurement requires left-to-right flow, left/right/center alignment, supported wrapping and positive finite metrics.");
         }
 
         var (run, _) = FetchTerminal(textSource, firstCharIndex, textRunCache);
@@ -110,13 +110,12 @@ internal sealed class PortableTextFormatter(TextFormattingMode formattingMode) :
         return (run, length);
     }
 
-    /// <summary>Checks the paragraph layout covered by terminal-only measurement.</summary>
+    /// <summary>Checks the layout covered by terminal-only paragraph measurement.</summary>
     /// <param name="properties">The paragraph settings.</param>
     /// <returns>Whether the requested layout is supported.</returns>
-    private static bool HasDefaultParagraphLayout(TextParagraphProperties properties) =>
+    private static bool HasSupportedTerminalParagraphLayout(TextParagraphProperties properties) =>
         properties.FlowDirection == FlowDirection.LeftToRight
-        && properties.TextAlignment == TextAlignment.Left
-        && properties.TextWrapping == TextWrapping.Wrap
+        && HasSupportedTerminalAlignmentAndWrapping(properties)
         && properties.LineHeight == 0;
 
     /// <summary>Checks the alignment and wrapping supported by terminal-only line formatting.</summary>
