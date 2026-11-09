@@ -77,6 +77,27 @@ public sealed partial class EnvelopeOracleTests
         await File.WriteAllTextAsync(Path.Combine(AppContext.BaseDirectory, $"codepage-write-{codePage}.txt"), report.ToString());
     }
 
+    /// <summary>Checks native string writes for additional codepages.</summary>
+    /// <param name="codePage">The existing property-set codepage.</param>
+    /// <returns>The asynchronous verification.</returns>
+    [Test]
+    [Arguments(437)]
+    [Arguments(850)]
+    [Arguments(936)]
+    [Arguments(949)]
+    [Arguments(950)]
+    [Arguments(1250)]
+    [Arguments(1253)]
+    [Arguments(1254)]
+    [Arguments(1255)]
+    [Arguments(1256)]
+    [Arguments(1257)]
+    [Arguments(1258)]
+    [Arguments(9_999)]
+    [Arguments(28_591)]
+    [Arguments(65_000)]
+    public Task AdditionalCodepageWriteBytes(int codePage) => CodepageWriteBytes(codePage);
+
     /// <summary>Verifies native non-Unicode codepage title bytes including the terminator.</summary>
     /// <param name="image">The serialized property set.</param>
     /// <param name="section">The section offset.</param>

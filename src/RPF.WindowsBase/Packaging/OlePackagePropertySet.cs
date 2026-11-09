@@ -400,6 +400,38 @@ internal sealed class OlePackagePropertySet
     /// <returns>The format exception.</returns>
     private static System.Runtime.InteropServices.COMException Invalid() => EncryptedPackageEnvelope.CreateStorageFailure(unchecked((int)0x800300FB));
 
+    /// <summary>Returns the exact non-Unicode code pages verified against the native oracle.</summary>
+    /// <returns>The verified code-page identifiers.</returns>
+    private static ReadOnlySpan<ushort> GetVerifiedStringWriteCodePages()
+    {
+        const ushort OemUnitedStatesCodePage = 437;
+        const ushort OemMultilingualCodePage = 850;
+        const ushort JapaneseCodePage = 932;
+        const ushort SimplifiedChineseCodePage = 936;
+        const ushort KoreanCodePage = 949;
+        const ushort TraditionalChineseCodePage = 950;
+        const ushort CentralEuropeanCodePage = 1250;
+        const ushort CyrillicCodePage = 1251;
+        const ushort WesternCodePage = 1252;
+        const ushort GreekCodePage = 1253;
+        const ushort TurkishCodePage = 1254;
+        const ushort HebrewCodePage = 1255;
+        const ushort ArabicCodePage = 1256;
+        const ushort BalticCodePage = 1257;
+        const ushort VietnameseCodePage = 1258;
+        const ushort UnregisteredCodePage = 9999;
+        const ushort Latin1CodePage = 28_591;
+        const ushort Utf7CodePage = 65_000;
+        const ushort Utf8CodePage = 65_001;
+
+        return
+        [
+            OemUnitedStatesCodePage, OemMultilingualCodePage, JapaneseCodePage, SimplifiedChineseCodePage, KoreanCodePage, TraditionalChineseCodePage, CentralEuropeanCodePage,
+            CyrillicCodePage, WesternCodePage, GreekCodePage, TurkishCodePage, HebrewCodePage,
+            ArabicCodePage, BalticCodePage, VietnameseCodePage, UnregisteredCodePage, Latin1CodePage, Utf7CodePage, Utf8CodePage,
+        ];
+    }
+
     /// <summary>Replaces only a verified typed payload, retaining any opaque bytes following its logical value.</summary>
     /// <param name="container">The owning storage.</param>
     /// <param name="id">The property identifier.</param>
@@ -458,21 +490,17 @@ internal sealed class OlePackagePropertySet
     private void ValidateWriteCodePage(bool stringWrite)
     {
         const uint codePagePropertyId = 1;
-        const ushort japaneseCodePage = 932;
-        const ushort cyrillicCodePage = 1251;
-        const ushort westernCodePage = 1252;
-        const ushort utf8CodePage = 65_001;
         const int minimumCodePageSize = sizeof(uint) + sizeof(ushort);
         if (_properties.TryGetValue(codePagePropertyId, out var codePage) && codePage.Length >= minimumCodePageSize &&
             BinaryPrimitives.ReadUInt32LittleEndian(codePage) == ShortVariant &&
             (!stringWrite || HasUnicodeCodePage ||
-                BinaryPrimitives.ReadUInt16LittleEndian(codePage.AsSpan(IntegerSize)) is japaneseCodePage or cyrillicCodePage or westernCodePage or utf8CodePage))
+                GetVerifiedStringWriteCodePages().Contains(BinaryPrimitives.ReadUInt16LittleEndian(codePage.AsSpan(IntegerSize)))))
         {
             return;
         }
 
         throw new NotSupportedException(
-            "Updating OLE property sets with a missing or malformed code page, or inserting strings with a code page other than 932, 1200, 1251, 1252 or 65001, is not supported.");
+            "Updating OLE property sets with a missing or malformed code page, or writing strings with an unverified code page, is not supported.");
     }
 
     /// <summary>Determines whether assigning a value would retain the current serialized payload.</summary>

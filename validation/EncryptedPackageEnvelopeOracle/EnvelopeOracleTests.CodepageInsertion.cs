@@ -12,6 +12,9 @@ namespace EncryptedPackageEnvelopeOracle;
 /// <summary>Observes native writes to existing CP932 property sets.</summary>
 public sealed partial class EnvelopeOracleTests
 {
+    /// <summary>The Windows Japanese codepage.</summary>
+    private const int JapaneseCodepage = 932;
+
     /// <summary>Records title and category creation and replacement inside an existing property set.</summary>
     /// <param name="document">Whether the document summary category is tested.</param>
     /// <param name="existing">Whether the property is already present.</param>
@@ -25,9 +28,40 @@ public sealed partial class EnvelopeOracleTests
     [Arguments(true, false, "é", "�")]
     [Arguments(true, true, "日本語", "日本語")]
     [Arguments(true, true, "é", "�")]
-    public async Task CodepageInsertionAndCategory(bool document, bool existing, string value, string expected)
+    public Task CodepageInsertionAndCategory(bool document, bool existing, string value, string expected) => VerifyInsertionAndCategory(JapaneseCodepage, document, existing, value, expected);
+
+    /// <summary>Checks insertion in both property sets for representative codepages.</summary>
+    /// <param name="codePage">The property-set codepage.</param>
+    /// <param name="document">Whether the document summary category is tested.</param>
+    /// <returns>The asynchronous verification.</returns>
+    [Test]
+    [Arguments(437, false)]
+    [Arguments(437, true)]
+    [Arguments(936, false)]
+    [Arguments(936, true)]
+    [Arguments(1250, false)]
+    [Arguments(1250, true)]
+    [Arguments(9_999, false)]
+    [Arguments(9_999, true)]
+    [Arguments(28_591, false)]
+    [Arguments(28_591, true)]
+    [Arguments(65_000, false)]
+    [Arguments(65_000, true)]
+    public async Task AdditionalCodepageInsertion(int codePage, bool document)
     {
-        const int codePage = 932;
+        await VerifyInsertionAndCategory(codePage, document, false, "日本語", "日本語");
+        await VerifyInsertionAndCategory(codePage, document, false, "é", "�");
+    }
+
+    /// <summary>Verifies a selected property write and preserved metadata.</summary>
+    /// <param name="codePage">The property-set codepage.</param>
+    /// <param name="document">Whether the document summary category is tested.</param>
+    /// <param name="existing">Whether the property already exists.</param>
+    /// <param name="value">The value to write.</param>
+    /// <param name="expected">The expected native readback.</param>
+    /// <returns>The asynchronous verification.</returns>
+    private static async Task VerifyInsertionAndCategory(int codePage, bool document, bool existing, string value, string expected)
+    {
         const uint unrelatedPropertyId = 100;
         const uint unsignedVariant = 19;
         var name = document ? "\u0005DocumentSummaryInformation" : "\u0005SummaryInformation";
@@ -75,7 +109,7 @@ public sealed partial class EnvelopeOracleTests
             await Assert.That(document ? reopened.PackageProperties.Category : reopened.PackageProperties.Title).IsEqualTo(expected);
         }
 
-        await VerifyInsertionImage(target, name, existing, value);
+        await VerifyInsertionImage(target, name, codePage, existing, value);
     }
 
     /// <summary>Seeds the compound property stream with independent bytes.</summary>
@@ -101,12 +135,12 @@ public sealed partial class EnvelopeOracleTests
     /// <summary>Checks serialized category/title bytes, codepage and opaque property.</summary>
     /// <param name="target">The saved envelope.</param>
     /// <param name="name">The property-set stream name.</param>
+    /// <param name="codePage">The expected property-set codepage.</param>
     /// <param name="existing">Whether the property existed before writing.</param>
     /// <param name="value">The written string.</param>
     /// <returns>The asynchronous verification.</returns>
-    private static async Task VerifyInsertionImage(Stream target, string name, bool existing, string value)
+    private static async Task VerifyInsertionImage(Stream target, string name, int codePage, bool existing, string value)
     {
-        const int codePage = 932;
         using var reopened = EncryptedPackageEnvelope.Open(target);
         await using var raw = reopened.StorageInfo.GetStreamInfo(name).GetStream(FileMode.Open, FileAccess.Read);
         await using var copy = new MemoryStream();
@@ -117,7 +151,7 @@ public sealed partial class EnvelopeOracleTests
         await VerifyWriteImage(image, section, count, codePage);
         await VerifyAnsiTitleImage(image, section, count, value);
         var label = value == "é" ? "accent" : "japanese";
-        var path = Path.Combine(AppContext.BaseDirectory, $"cp932-insertion-{(name.Contains("Document", StringComparison.Ordinal) ? "category" : "title")}-{existing}-{label}.txt");
+        var path = Path.Combine(AppContext.BaseDirectory, $"cp{codePage}-insertion-{(name.Contains("Document", StringComparison.Ordinal) ? "category" : "title")}-{existing}-{label}.txt");
         var report = string.Create(CultureInfo.InvariantCulture, $"sha256={Convert.ToHexString(SHA256.HashData(image))}\nraw={Convert.ToHexString(image)}\n");
         await File.WriteAllTextAsync(path, report);
     }
