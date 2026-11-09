@@ -15,6 +15,12 @@ namespace RPF.Wpf.Skia.Tests;
 #endif
 public sealed class JpegThumbnailContractTests
 {
+    /// <summary>The encoded primary JPEG fixture.</summary>
+    private const string PrimaryJpeg = "exif-primary.jpg";
+
+    /// <summary>The encoded thumbnail JPEG fixture.</summary>
+    private const string ThumbnailJpeg = "exif-thumb.jpg";
+
     /// <summary>Checks the frozen thumbnail, its format and caching, or null for invalid metadata.</summary>
     /// <param name="scenario">The EXIF metadata scenario.</param>
     /// <param name="bigEndian">Whether TIFF integers are big endian.</param>
@@ -391,6 +397,141 @@ public sealed class JpegThumbnailContractTests
         await Assert.That(decoder.Frames[0].Thumbnail).IsNotNull();
     }
 
+    /// <summary>The first usable duplicate offset determines the embedded JPEG.</summary>
+    /// <param name="firstRed">Whether the first offset points to the red image.</param>
+    /// <param name="onDemand">Whether to use on-demand caching.</param>
+    /// <returns>The asynchronous assertion.</returns>
+    [Test]
+    [Arguments(false, false)]
+    [Arguments(true, false)]
+    [Arguments(false, true)]
+    [Arguments(true, true)]
+    public async Task FirstDuplicateOffsetDeterminesThumbnail(bool firstRed, bool onDemand)
+    {
+        const int RedWidth = 3;
+#if !WPF_ORACLE
+        ImageServices.Decoder = new SkiaImageDecoder();
+#endif
+        await using var stream = new MemoryStream(BuildDuplicateThumbnailJpeg(firstRed));
+        var decoder = BitmapDecoder.Create(stream, BitmapCreateOptions.None, onDemand ? BitmapCacheOption.OnDemand : BitmapCacheOption.OnLoad);
+        await Assert.That(decoder.Frames[0].Thumbnail!.PixelWidth).IsEqualTo(firstRed ? RedWidth : 1);
+    }
+
+    /// <summary>The first usable compression tag controls thumbnail availability.</summary>
+    /// <param name="first">The first compression value.</param>
+    /// <param name="second">The second compression value.</param>
+    /// <param name="onDemand">Whether to use on-demand caching.</param>
+    /// <returns>The asynchronous assertion.</returns>
+    [Test]
+    [Arguments(6, 1, false)]
+    [Arguments(1, 6, false)]
+    [Arguments(6, 1, true)]
+    [Arguments(1, 6, true)]
+    [Arguments(0, 1, false)]
+    [Arguments(1, 0, false)]
+    [Arguments(0, 1, true)]
+    [Arguments(1, 0, true)]
+    public async Task FirstDuplicateCompressionDeterminesThumbnail(uint first, uint second, bool onDemand)
+    {
+        const int CompressionEntry = 28;
+        const int DuplicateEntry = 64;
+        const ushort CompressionTag = 0x0103;
+        const ushort ShortType = 3;
+#if !WPF_ORACLE
+        ImageServices.Decoder = new SkiaImageDecoder();
+#endif
+        byte[] jpeg = BuildDuplicateThumbnailJpeg(false);
+        WriteEntry(jpeg.AsSpan(CompressionEntry), CompressionTag, ShortType, first, false);
+        WriteEntry(jpeg.AsSpan(DuplicateEntry), CompressionTag, ShortType, second, false);
+        await using var stream = new MemoryStream(jpeg);
+        var decoder = BitmapDecoder.Create(stream, BitmapCreateOptions.None, onDemand ? BitmapCacheOption.OnDemand : BitmapCacheOption.OnLoad);
+        await Assert.That(decoder.Frames[0].Thumbnail is not null).IsEqualTo(first != 1);
+    }
+
+    /// <summary>A zero offset is skipped when another duplicate offset is usable.</summary>
+    /// <param name="firstZero">Whether the first offset is zero.</param>
+    /// <param name="onDemand">Whether to use on-demand caching.</param>
+    /// <returns>The asynchronous assertion.</returns>
+    [Test]
+    [Arguments(false, false)]
+    [Arguments(true, false)]
+    [Arguments(false, true)]
+    [Arguments(true, true)]
+    public async Task DuplicateZeroOffsetIsSkipped(bool firstZero, bool onDemand)
+    {
+        const int FirstValue = 48;
+        const int SecondValue = 72;
+        const int RedWidth = 3;
+#if !WPF_ORACLE
+        ImageServices.Decoder = new SkiaImageDecoder();
+#endif
+        byte[] jpeg = BuildDuplicateThumbnailJpeg(false);
+        Write32(jpeg.AsSpan(firstZero ? FirstValue : SecondValue), 0, false);
+        await using var stream = new MemoryStream(jpeg);
+        var decoder = BitmapDecoder.Create(stream, BitmapCreateOptions.None, onDemand ? BitmapCacheOption.OnDemand : BitmapCacheOption.OnLoad);
+        await Assert.That(decoder.Frames[0].Thumbnail!.PixelWidth).IsEqualTo(firstZero ? RedWidth : 1);
+    }
+
+    /// <summary>A zero thumbnail length is skipped when another duplicate length is usable.</summary>
+    /// <param name="firstZero">Whether the first length is zero.</param>
+    /// <param name="onDemand">Whether to use on-demand caching.</param>
+    /// <returns>The asynchronous assertion.</returns>
+    [Test]
+    [Arguments(false, false)]
+    [Arguments(true, false)]
+    [Arguments(false, true)]
+    [Arguments(true, true)]
+    public async Task DuplicateZeroLengthIsSkipped(bool firstZero, bool onDemand)
+    {
+        const int FirstEntry = 52;
+        const int SecondEntry = 64;
+        const ushort LengthTag = 0x0202;
+        const ushort LongType = 4;
+#if !WPF_ORACLE
+        ImageServices.Decoder = new SkiaImageDecoder();
+#endif
+        byte[] jpeg = BuildDuplicateThumbnailJpeg(false);
+        uint length = (uint)(await File.ReadAllBytesAsync(Path.Combine(AppContext.BaseDirectory, ThumbnailJpeg))).Length;
+        WriteEntry(jpeg.AsSpan(FirstEntry), LengthTag, LongType, firstZero ? 0 : length, false);
+        WriteEntry(jpeg.AsSpan(SecondEntry), LengthTag, LongType, firstZero ? length : 0, false);
+        await using var stream = new MemoryStream(jpeg);
+        var decoder = BitmapDecoder.Create(stream, BitmapCreateOptions.None, onDemand ? BitmapCacheOption.OnDemand : BitmapCacheOption.OnLoad);
+        await Assert.That(decoder.Frames[0].Thumbnail!.PixelWidth).IsEqualTo(1);
+    }
+
+    /// <summary>A nonzero out-of-range duplicate is not skipped in favor of a later value.</summary>
+    /// <param name="lengthField">Whether to duplicate the length rather than the offset.</param>
+    /// <param name="firstInvalid">Whether the first value is out of range.</param>
+    /// <param name="onDemand">Whether to use on-demand caching.</param>
+    /// <returns>The asynchronous assertion.</returns>
+    [Test]
+    [Arguments(false, true, false)]
+    [Arguments(false, false, true)]
+    [Arguments(true, true, true)]
+    [Arguments(true, false, false)]
+    public async Task DuplicateOutOfRangeValueIsNotSkipped(bool lengthField, bool firstInvalid, bool onDemand)
+    {
+        const int OffsetEntry = 40;
+        const int LengthEntry = 52;
+        const int DuplicateEntry = 64;
+        const ushort OffsetTag = 0x0201;
+        const ushort LengthTag = 0x0202;
+        const ushort LongType = 4;
+        const uint Invalid = 60_000;
+        const uint FirstOffset = 68;
+#if !WPF_ORACLE
+        ImageServices.Decoder = new SkiaImageDecoder();
+#endif
+        byte[] jpeg = BuildDuplicateThumbnailJpeg(false);
+        uint valid = lengthField ? (uint)(await File.ReadAllBytesAsync(Path.Combine(AppContext.BaseDirectory, ThumbnailJpeg))).Length : FirstOffset;
+        ushort tag = lengthField ? LengthTag : OffsetTag;
+        WriteEntry(jpeg.AsSpan(lengthField ? LengthEntry : OffsetEntry), tag, LongType, firstInvalid ? Invalid : valid, false);
+        WriteEntry(jpeg.AsSpan(DuplicateEntry), tag, LongType, firstInvalid ? valid : Invalid, false);
+        await using var stream = new MemoryStream(jpeg);
+        var decoder = BitmapDecoder.Create(stream, BitmapCreateOptions.None, onDemand ? BitmapCacheOption.OnDemand : BitmapCacheOption.OnLoad);
+        await Assert.That(decoder.Frames[0].Thumbnail is not null).IsEqualTo(!firstInvalid);
+    }
+
     /// <summary>WPF ignores thumbnail fields whose indirect arrays exceed the EXIF payload.</summary>
     /// <param name="field">The thumbnail field index.</param>
     /// <param name="hasThumbnail">Whether the remaining fields yield a thumbnail.</param>
@@ -439,6 +580,39 @@ public sealed class JpegThumbnailContractTests
         await Assert.That(decoder.Frames[0].Thumbnail).IsNull();
     }
 
+    /// <summary>Builds two distinct JPEG thumbnails addressed by duplicate offset tags.</summary>
+    /// <param name="firstRed">Whether to store the red thumbnail first.</param>
+    /// <returns>The JPEG fixture.</returns>
+    private static byte[] BuildDuplicateThumbnailJpeg(bool firstRed)
+    {
+        const int MarkerLengthOffset = 4;
+        const int CountOffset = 26;
+        const int OffsetEntry = 40;
+        const int NewEntry = 64;
+        const int EntrySize = 12;
+        const int EmbeddedJpegOffset = 68;
+        const int FirstTiffOffset = 68;
+        const ushort EntryCount = 4;
+        const ushort OffsetTag = 0x0201;
+        const ushort LongType = 4;
+        byte[] original = BuildJpeg(0, false);
+        byte[] red = File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, PrimaryJpeg));
+        byte[] green = File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, ThumbnailJpeg));
+        ushort length = BinaryPrimitives.ReadUInt16BigEndian(original.AsSpan(MarkerLengthOffset));
+        int endOfSegment = MarkerLengthOffset + length;
+        byte[] jpeg = new byte[original.Length + EntrySize + red.Length];
+        original.AsSpan(0, NewEntry).CopyTo(jpeg);
+        original.AsSpan(NewEntry, endOfSegment - NewEntry).CopyTo(jpeg.AsSpan(NewEntry + EntrySize));
+        original.AsSpan(endOfSegment).CopyTo(jpeg.AsSpan(endOfSegment + EntrySize + red.Length));
+        (firstRed ? red : green).CopyTo(jpeg, EmbeddedJpegOffset + EntrySize);
+        (firstRed ? green : red).CopyTo(jpeg, endOfSegment + EntrySize);
+        BinaryPrimitives.WriteUInt16BigEndian(jpeg.AsSpan(MarkerLengthOffset), (ushort)(length + EntrySize + red.Length));
+        Write16(jpeg.AsSpan(CountOffset), EntryCount, false);
+        WriteEntry(jpeg.AsSpan(OffsetEntry), OffsetTag, LongType, FirstTiffOffset, false);
+        WriteEntry(jpeg.AsSpan(NewEntry), OffsetTag, LongType, (uint)(FirstTiffOffset + red.Length), false);
+        return jpeg;
+    }
+
     /// <summary>Changes one thumbnail TIFF entry's type and count.</summary>
     /// <param name="field">The index of the thumbnail field.</param>
     /// <param name="type">The TIFF type.</param>
@@ -469,7 +643,7 @@ public sealed class JpegThumbnailContractTests
         byte[] jpeg = BuildJpeg(scenario == AlternateThumbnail ? 0 : scenario, bigEndian);
         if (scenario == AlternateThumbnail)
         {
-            byte[] red = File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "exif-primary.jpg"));
+            byte[] red = File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, PrimaryJpeg));
             red.CopyTo(jpeg, EmbeddedJpegOffset);
         }
 
@@ -556,7 +730,7 @@ public sealed class JpegThumbnailContractTests
         const ushort ShortType = 3;
         const ushort LongType = 4;
         const uint JpegCompression = 6;
-        byte[] jpeg = File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "exif-primary.jpg"));
+        byte[] jpeg = File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, PrimaryJpeg));
         if (scenario == NoExif)
         {
             return jpeg;
@@ -567,7 +741,7 @@ public sealed class JpegThumbnailContractTests
             return InsertJfif(jpeg);
         }
 
-        byte[] thumb = scenario == InvalidData ? Convert.FromHexString("01020304") : File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "exif-thumb.jpg"));
+        byte[] thumb = scenario == InvalidData ? Convert.FromHexString("01020304") : File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, ThumbnailJpeg));
         byte[] tiff = new byte[HeaderSize + thumb.Length];
         tiff[0] = (byte)(bigEndian ? 'M' : 'I');
         tiff[1] = tiff[0];

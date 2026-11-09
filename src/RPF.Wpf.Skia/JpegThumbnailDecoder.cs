@@ -412,7 +412,9 @@ internal static class JpegThumbnailDecoder
         uint compression = 0;
         uint imageOffset = 0;
         uint imageLength = 0;
-        for (int entry = entries; entry < end; entry += EntrySize)
+
+        // WPF selects the first usable entry when a thumbnail tag is duplicated.
+        for (int entry = end - EntrySize; entry >= entries; entry -= EntrySize)
         {
             ReadThumbnailEntry(tiff.Slice(entry, EntrySize), littleEndian, ref compression, ref imageOffset, ref imageLength);
         }
@@ -448,11 +450,19 @@ internal static class JpegThumbnailDecoder
         }
         else if (tag == 0x0201 && type == LongType)
         {
-            imageOffset = Read32(item[EntryValueOffset..], littleEndian);
+            uint value = Read32(item[EntryValueOffset..], littleEndian);
+            if (value != 0)
+            {
+                imageOffset = value;
+            }
         }
         else if (tag == 0x0202 && type == LongType)
         {
-            imageLength = Read32(item[EntryValueOffset..], littleEndian);
+            uint value = Read32(item[EntryValueOffset..], littleEndian);
+            if (value != 0)
+            {
+                imageLength = value;
+            }
         }
     }
 
