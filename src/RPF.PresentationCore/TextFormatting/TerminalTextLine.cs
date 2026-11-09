@@ -12,8 +12,8 @@ namespace System.Windows.Media.TextFormatting;
 /// <param name="pixelsPerDip">The source display scale.</param>
 /// <param name="height">The family line spacing rounded to ideal resolution.</param>
 /// <param name="baseline">The family baseline rounded to ideal resolution.</param>
-/// <param name="paragraphWidth">The quantized paragraph width used for axis inversion.</param>
-internal sealed class TerminalTextLine(int firstIndex, TextEndOfLine terminal, int length, double pixelsPerDip, double height, double baseline, double paragraphWidth)
+/// <param name="layout">The quantized drawing width and alignment offset.</param>
+internal sealed class TerminalTextLine(int firstIndex, TextEndOfLine terminal, int length, double pixelsPerDip, double height, double baseline, (double ParagraphWidth, double Start) layout)
     : TextLine(pixelsPerDip)
 {
     /// <summary>The source index parameter name used by native WPF.</summary>
@@ -38,7 +38,7 @@ internal sealed class TerminalTextLine(int firstIndex, TextEndOfLine terminal, i
     public override int NewlineLength => length;
 
     /// <inheritdoc/>
-    public override double Start => 0;
+    public override double Start => layout.Start;
 
     /// <inheritdoc/>
     public override double Width => 0;
@@ -96,7 +96,7 @@ internal sealed class TerminalTextLine(int firstIndex, TextEndOfLine terminal, i
 
         var horizontal = (inversion & InvertAxes.Horizontal) != 0;
         var vertical = (inversion & InvertAxes.Vertical) != 0;
-        drawingContext.PushTransform(new MatrixTransform(horizontal ? -1 : 1, 0, 0, vertical ? -1 : 1, horizontal ? paragraphWidth : 0, vertical ? height : 0));
+        drawingContext.PushTransform(new MatrixTransform(horizontal ? -1 : 1, 0, 0, vertical ? -1 : 1, horizontal ? layout.ParagraphWidth : 0, vertical ? height : 0));
         try
         {
             drawingContext.DrawDrawing(drawing);
@@ -120,7 +120,7 @@ internal sealed class TerminalTextLine(int firstIndex, TextEndOfLine terminal, i
     public override double GetDistanceFromCharacterHit(CharacterHit characterHit)
     {
         VerifyHit(characterHit);
-        return 0;
+        return layout.Start;
     }
 
     /// <inheritdoc/>
@@ -163,7 +163,7 @@ internal sealed class TerminalTextLine(int firstIndex, TextEndOfLine terminal, i
 
         VerifyHit(new(firstTextSourceCharacterIndex, 0));
         VerifyHit(new(unchecked(firstTextSourceCharacterIndex + textLength), 0));
-        return [new(new(0, 0, 0, height), FlowDirection.LeftToRight, null!)];
+        return [new(new(layout.Start, 0, 0, height), FlowDirection.LeftToRight, null!)];
     }
 
     /// <inheritdoc/>

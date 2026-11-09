@@ -30,7 +30,7 @@ internal sealed class PortableTextFormatter(TextFormattingMode formattingMode) :
             || !HasDefaultTerminalLineLayout(paragraphProperties)
             || !IsPositiveFinite(properties.FontRenderingEmSize) || !IsPositiveFinite(textSource.PixelsPerDip))
         {
-            throw new NotSupportedException("Portable line formatting supports only terminal paragraphs with default layout and positive finite metrics.");
+            throw new NotSupportedException("Portable terminal lines require left-to-right flow, left/right/center alignment, no indentation and positive finite metrics.");
         }
 
         var family = properties.Typeface.FontFamily;
@@ -44,7 +44,8 @@ internal sealed class PortableTextFormatter(TextFormattingMode formattingMode) :
         var (run, length) = FetchTerminal(textSource, firstCharIndex, textRunCache);
         run.Properties?.PixelsPerDip = textSource.PixelsPerDip;
         var (height, baseline) = GetTerminalMetrics(family, properties.FontRenderingEmSize, textSource.PixelsPerDip, baselineRatio, spacingRatio);
-        return new TerminalTextLine(firstCharIndex, run, length, textSource.PixelsPerDip, height, baseline, GetTerminalParagraphWidth(paragraphWidth, textSource.PixelsPerDip));
+        var layout = GetTerminalLayout(paragraphWidth, paragraphProperties.TextAlignment, textSource.PixelsPerDip);
+        return new TerminalTextLine(firstCharIndex, run, length, textSource.PixelsPerDip, height, baseline, layout);
     }
 
     /// <inheritdoc/>
@@ -118,15 +119,24 @@ internal sealed class PortableTextFormatter(TextFormattingMode formattingMode) :
         && properties.TextWrapping == TextWrapping.Wrap
         && properties.LineHeight == 0;
 
-    /// <summary>Checks the narrower line formatting layout supported by terminal lines.</summary>
+    /// <summary>Checks the alignment and wrapping supported by terminal-only line formatting.</summary>
     /// <param name="properties">The paragraph settings.</param>
-    /// <returns>Whether no additional line layout features are requested.</returns>
+    /// <returns>Whether the terminal line layout is supported.</returns>
     private static bool HasDefaultTerminalLineLayout(TextParagraphProperties properties) =>
-        HasDefaultParagraphLayout(properties)
+        properties.FlowDirection == FlowDirection.LeftToRight
+        && HasSupportedTerminalAlignmentAndWrapping(properties)
+        && properties.LineHeight == 0
         && properties.Indent == 0 && properties.ParagraphIndent == 0
         && properties.TextMarkerProperties is null && !properties.AlwaysCollapsible
         && properties.TextDecorations is not { Count: > 0 }
         && properties.DefaultTextRunProperties.TextDecorations is not { Count: > 0 };
+
+    /// <summary>Checks the supported SimpleTextLine alignment and wrapping values.</summary>
+    /// <param name="properties">The paragraph settings.</param>
+    /// <returns>Whether both enum values are supported.</returns>
+    private static bool HasSupportedTerminalAlignmentAndWrapping(TextParagraphProperties properties) =>
+        properties.TextAlignment is TextAlignment.Left or TextAlignment.Right or TextAlignment.Center
+        && properties.TextWrapping is TextWrapping.Wrap or TextWrapping.NoWrap or TextWrapping.WrapWithOverflow;
 
     /// <summary>Checks whether a font size or display scale is usable.</summary>
     /// <param name="value">The requested metric.</param>
@@ -162,15 +172,32 @@ internal sealed class PortableTextFormatter(TextFormattingMode formattingMode) :
         ArgumentOutOfRangeException.ThrowIfGreaterThan(paragraphProperties.DefaultIncrementalTab, MaximumWidth, "paragraphProperties.DefaultIncrementalTab");
     }
 
-    /// <summary>Quantizes paragraph width for the retained anti-inversion transform.</summary>
+    /// <summary>Quantizes alignment in ideal units before converting the drawing width and offset independently.</summary>
     /// <param name="paragraphWidth">The requested paragraph width.</param>
+    /// <param name="alignment">The requested alignment.</param>
     /// <param name="pixelsPerDip">The display scale.</param>
-    /// <returns>The quantized width.</returns>
-    private double GetTerminalParagraphWidth(double paragraphWidth, double pixelsPerDip)
+    /// <returns>The quantized drawing width and alignment offset.</returns>
+    private (double ParagraphWidth, double Start) GetTerminalLayout(double paragraphWidth, TextAlignment alignment, double pixelsPerDip)
     {
+        const double CenterFraction = 0.5;
         var idealWidth = paragraphWidth > 0 ? Math.Max(1, Math.Floor(paragraphWidth * IdealUnitsPerDip)) : 0;
-        var width = idealWidth * (1.0 / IdealUnitsPerDip);
-        return formattingMode == TextFormattingMode.Display && idealWidth > 0
+        var idealStart = alignment switch
+        {
+            TextAlignment.Right => idealWidth,
+            TextAlignment.Center => Math.Round(idealWidth * CenterFraction),
+            _ => 0,
+        };
+        return (GetTerminalCoordinate(idealWidth, pixelsPerDip), GetTerminalCoordinate(idealStart, pixelsPerDip));
+    }
+
+    /// <summary>Converts a paragraph width or alignment offset from ideal units to the selected metric mode.</summary>
+    /// <param name="idealCoordinate">The coordinate in ideal units.</param>
+    /// <param name="pixelsPerDip">The display scale.</param>
+    /// <returns>The quantized coordinate.</returns>
+    private double GetTerminalCoordinate(double idealCoordinate, double pixelsPerDip)
+    {
+        var width = idealCoordinate * (1.0 / IdealUnitsPerDip);
+        return formattingMode == TextFormattingMode.Display && idealCoordinate > 0
             ? Math.Max(1.0 / IdealUnitsPerDip, Math.Round(width * pixelsPerDip) / pixelsPerDip)
             : width;
     }

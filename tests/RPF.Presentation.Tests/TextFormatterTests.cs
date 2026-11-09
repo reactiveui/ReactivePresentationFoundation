@@ -292,11 +292,17 @@ public sealed partial class TextFormatterTests
         /// <summary>Gets the selected incremental tab width.</summary>
         public double Tab { get; init; } = FontSize;
 
+        /// <summary>Gets the selected alignment.</summary>
+        public TextAlignment Alignment { get; init; }
+
+        /// <summary>Gets the selected wrapping.</summary>
+        public TextWrapping Wrapping { get; init; } = TextWrapping.Wrap;
+
         /// <inheritdoc/>
         public override FlowDirection FlowDirection => FlowDirection.LeftToRight;
 
         /// <inheritdoc/>
-        public override TextAlignment TextAlignment => TextAlignment.Left;
+        public override TextAlignment TextAlignment => Alignment;
 
         /// <inheritdoc/>
         public override double LineHeight => Height;
@@ -308,7 +314,7 @@ public sealed partial class TextFormatterTests
         public override TextRunProperties DefaultTextRunProperties => Run;
 
         /// <inheritdoc/>
-        public override TextWrapping TextWrapping => TextWrapping.Wrap;
+        public override TextWrapping TextWrapping => Wrapping;
 
         /// <inheritdoc/>
         public override TextMarkerProperties TextMarkerProperties => Marker!;
