@@ -123,7 +123,9 @@ public sealed class SkiaImageDecoder : IImageFrameThumbnailDecoder, IPngImageEnc
     {
         ArgumentNullException.ThrowIfNull(frame);
         ValidatePayload(encodedBytes);
-        return IcoFrameDecoder.IsIco(encodedBytes) ? IcoFrameDecoder.DecodeThumbnail(encodedBytes, frameIndex, frame) : null;
+        return IcoFrameDecoder.IsIco(encodedBytes)
+            ? IcoFrameDecoder.DecodeThumbnail(encodedBytes, frameIndex, frame)
+            : JpegThumbnailDecoder.Decode(encodedBytes, frameIndex);
     }
 
     /// <inheritdoc/>

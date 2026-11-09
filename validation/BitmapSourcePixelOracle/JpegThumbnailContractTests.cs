@@ -1,0 +1,299 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+using System.Buffers.Binary;
+using System.IO;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+
+namespace RPF.Wpf.Skia.Tests;
+
+/// <summary>Checks embedded JPEG frame thumbnails against WPF.</summary>
+[NotInParallel]
+#if WPF_ORACLE
+[TUnit.Core.Executors.STAThreadExecutor]
+#endif
+public sealed class JpegThumbnailContractTests
+{
+    /// <summary>Checks the frozen thumbnail, its format and caching, or null for invalid metadata.</summary>
+    /// <param name="scenario">The EXIF metadata scenario.</param>
+    /// <param name="bigEndian">Whether TIFF integers are big endian.</param>
+    /// <param name="onDemand">Whether the stream is cached on demand.</param>
+    /// <param name="preserve">Whether to request native pixel preservation.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(0, false, false, true)]
+    [Arguments(0, false, true, true)]
+    [Arguments(0, true, false, true)]
+    [Arguments(0, true, true, true)]
+    [Arguments(0, false, false, false)]
+    [Arguments(0, true, true, false)]
+    [Arguments(1, false, false, true)]
+    [Arguments(2, false, false, true)]
+    [Arguments(3, false, false, true)]
+    [Arguments(4, false, false, true)]
+    [Arguments(5, false, false, true)]
+    [Arguments(6, false, false, true)]
+    [Arguments(7, false, false, true)]
+    [Arguments(8, false, false, true)]
+    [Arguments(9, true, false, true)]
+    [Arguments(10, false, false, true)]
+    public async Task ExifThumbnailMatchesWpf(int scenario, bool bigEndian, bool onDemand, bool preserve)
+    {
+        const int Dpi = 96;
+        const int ColorBytes = 3;
+#if !WPF_ORACLE
+        ImageServices.Decoder = new SkiaImageDecoder();
+#endif
+        byte[] bytes = BuildJpeg(scenario, bigEndian);
+        await using var stream = new MemoryStream(bytes);
+        var options = preserve ? BitmapCreateOptions.PreservePixelFormat : BitmapCreateOptions.None;
+        const int ExtremeMetadata = 8;
+        if (scenario >= ExtremeMetadata)
+        {
+            await AssertExtremeMetadata(stream, options, scenario);
+            return;
+        }
+
+        var decoder = BitmapDecoder.Create(stream, options, onDemand ? BitmapCacheOption.OnDemand : BitmapCacheOption.OnLoad);
+        var frame = decoder.Frames[0];
+        var thumbnail = frame.Thumbnail;
+        await Assert.That(decoder.Thumbnail).IsNull();
+        if (scenario != 0)
+        {
+            await Assert.That(thumbnail).IsNull();
+            return;
+        }
+
+        await Assert.That(thumbnail).IsNotNull();
+        await Assert.That(ReferenceEquals(thumbnail, frame.Thumbnail)).IsTrue();
+        await Assert.That(ReferenceEquals(thumbnail, ((BitmapFrame)frame.Clone()).Thumbnail)).IsTrue();
+        await Assert.That(thumbnail!.IsFrozen).IsTrue();
+        await Assert.That(thumbnail.Format).IsEqualTo(PixelFormats.Bgr24);
+        await Assert.That(thumbnail.PixelWidth).IsEqualTo(1);
+        await Assert.That(thumbnail.PixelHeight).IsEqualTo(1);
+        await Assert.That(thumbnail.DpiX).IsEqualTo(Dpi);
+        await Assert.That(thumbnail.DpiY).IsEqualTo(Dpi);
+        byte[] pixel = new byte[ColorBytes];
+        thumbnail.CopyPixels(pixel, pixel.Length, 0);
+        await Assert.That(Convert.ToHexString(pixel)).IsEqualTo("01FF00");
+    }
+
+    /// <summary>Records the remaining WPF difference for extreme TIFF metadata values.</summary>
+    /// <param name="stream">The encoded JPEG stream.</param>
+    /// <param name="options">The bitmap creation options.</param>
+    /// <param name="scenario">The corruption scenario.</param>
+    /// <returns>The asynchronous assertion.</returns>
+    private static async Task AssertExtremeMetadata(Stream stream, BitmapCreateOptions options, int scenario)
+    {
+        const int ExtremeMetadata = 8;
+        const int HugeIfdOffset = 9;
+        await Assert.That(scenario).IsGreaterThanOrEqualTo(ExtremeMetadata);
+        if (scenario == HugeIfdOffset)
+        {
+            await Assert.That(() => BitmapDecoder.Create(stream, options, BitmapCacheOption.OnLoad)).ThrowsExactly<OverflowException>();
+            return;
+        }
+
+#if WPF_ORACLE
+        const int HugeEntryCount = 10;
+        if (scenario == HugeEntryCount)
+        {
+            await Assert.That(() => BitmapDecoder.Create(stream, options, BitmapCacheOption.OnLoad)).ThrowsExactly<ArgumentException>();
+        }
+        else
+        {
+            await Assert.That(() => BitmapDecoder.Create(stream, options, BitmapCacheOption.OnLoad)).ThrowsExactly<OverflowException>();
+        }
+#else
+        var malformed = BitmapDecoder.Create(stream, options, BitmapCacheOption.OnLoad);
+        await Assert.That(malformed.Frames[0].Thumbnail).IsNull();
+#endif
+    }
+
+    /// <summary>Builds an EXIF APP1 segment around a small JPEG fixture.</summary>
+    /// <param name="scenario">The metadata scenario.</param>
+    /// <param name="bigEndian">Whether TIFF integers are big endian.</param>
+    /// <returns>The encoded JPEG.</returns>
+    private static byte[] BuildJpeg(int scenario, bool bigEndian)
+    {
+        const int NoExif = 6;
+        const int JfifRgb = 7;
+        const int InvalidData = 5;
+        const int EmptyLength = 1;
+        const int LongLength = 2;
+        const int InvalidOffset = 3;
+        const int InvalidCompression = 4;
+        const int HeaderSize = 56;
+        const int MaximumUShort = ushort.MaxValue;
+        const int TiffMagicOffset = 2;
+        const ushort TiffMagic = 42;
+        const int Ifd0PointerOffset = 4;
+        const int Ifd0Offset = 8;
+        const int Ifd1PointerOffset = 10;
+        const int Ifd1Offset = 14;
+        const int FirstEntryOffset = 16;
+        const int SecondEntryOffset = 28;
+        const int ThirdEntryOffset = 40;
+        const ushort EntryCount = 3;
+        const ushort ShortType = 3;
+        const ushort LongType = 4;
+        const uint JpegCompression = 6;
+        byte[] jpeg = File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "exif-primary.jpg"));
+        if (scenario == NoExif)
+        {
+            return jpeg;
+        }
+
+        if (scenario == JfifRgb)
+        {
+            return InsertJfif(jpeg);
+        }
+
+        byte[] thumb = scenario == InvalidData ? Convert.FromHexString("01020304") : File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "exif-thumb.jpg"));
+        byte[] tiff = new byte[HeaderSize + thumb.Length];
+        tiff[0] = (byte)(bigEndian ? 'M' : 'I');
+        tiff[1] = tiff[0];
+        Write16(tiff.AsSpan(TiffMagicOffset), TiffMagic, bigEndian);
+        Write32(tiff.AsSpan(Ifd0PointerOffset), Ifd0Offset, bigEndian);
+        Write32(tiff.AsSpan(Ifd1PointerOffset), Ifd1Offset, bigEndian);
+        Write16(tiff.AsSpan(Ifd1Offset), EntryCount, bigEndian);
+        WriteEntry(tiff.AsSpan(FirstEntryOffset), 0x0103, ShortType, scenario == InvalidCompression ? 1 : JpegCompression, bigEndian);
+        WriteEntry(tiff.AsSpan(SecondEntryOffset), 0x0201, LongType, (uint)(scenario == InvalidOffset ? MaximumUShort : HeaderSize), bigEndian);
+        uint length = (uint)thumb.Length;
+        if (scenario == EmptyLength)
+        {
+            length = 0;
+        }
+        else if (scenario == LongLength)
+        {
+            length = MaximumUShort;
+        }
+
+        WriteEntry(tiff.AsSpan(ThirdEntryOffset), 0x0202, LongType, length, bigEndian);
+        ApplyCorruption(tiff, scenario, bigEndian);
+        thumb.CopyTo(tiff, HeaderSize);
+
+        return InsertExif(jpeg, tiff);
+    }
+
+    /// <summary>Applies out-of-range TIFF offsets or entry counts for malformed metadata tests.</summary>
+    /// <param name="tiff">The TIFF payload.</param>
+    /// <param name="scenario">The requested corruption.</param>
+    /// <param name="bigEndian">Whether TIFF integers are big endian.</param>
+    private static void ApplyCorruption(byte[] tiff, int scenario, bool bigEndian)
+    {
+        const int HugeThumbnailOffset = 8;
+        const int HugeIfdOffset = 9;
+        const int HugeEntryCount = 10;
+        const int Ifd0PointerOffset = 4;
+        const int Ifd1CountOffset = 14;
+        const int ThumbnailOffsetEntry = 28;
+        const ushort LongType = 4;
+        if (scenario == HugeThumbnailOffset)
+        {
+            WriteEntry(tiff.AsSpan(ThumbnailOffsetEntry), 0x0201, LongType, uint.MaxValue, bigEndian);
+        }
+        else if (scenario == HugeIfdOffset)
+        {
+            Write32(tiff.AsSpan(Ifd0PointerOffset), uint.MaxValue, bigEndian);
+        }
+        else if (scenario == HugeEntryCount)
+        {
+            Write16(tiff.AsSpan(Ifd1CountOffset), ushort.MaxValue, bigEndian);
+        }
+    }
+
+    /// <summary>Inserts a JFIF segment containing an RGB thumbnail.</summary>
+    /// <param name="jpeg">The primary encoded JPEG.</param>
+    /// <returns>The encoded JPEG with the extra segment.</returns>
+    private static byte[] InsertJfif(byte[] jpeg)
+    {
+        byte[] segment = Convert.FromHexString("FFE000134A4649460001010000010001010100FF00");
+        byte[] result = new byte[jpeg.Length + segment.Length];
+        jpeg.AsSpan(0, sizeof(ushort)).CopyTo(result);
+        segment.CopyTo(result, sizeof(ushort));
+        jpeg.AsSpan(sizeof(ushort)).CopyTo(result.AsSpan(sizeof(ushort) + segment.Length));
+        return result;
+    }
+
+    /// <summary>Inserts TIFF metadata as the first JPEG EXIF segment.</summary>
+    /// <param name="jpeg">The primary encoded JPEG.</param>
+    /// <param name="tiff">The TIFF metadata payload.</param>
+    /// <returns>A JPEG with the EXIF segment.</returns>
+    private static byte[] InsertExif(byte[] jpeg, byte[] tiff)
+    {
+        const int AppHeaderSize = 10;
+        const int JpegMarkerSize = 2;
+        const int AppLengthOffset = 4;
+        const int AppLengthOverhead = 8;
+        const int ExifOffset = 6;
+        const int TiffOffset = 12;
+        byte[] result = new byte[jpeg.Length + AppHeaderSize + tiff.Length];
+        jpeg.AsSpan(0, JpegMarkerSize).CopyTo(result);
+        result[JpegMarkerSize] = 0xff;
+        result[JpegMarkerSize + 1] = 0xe1;
+        BinaryPrimitives.WriteUInt16BigEndian(result.AsSpan(AppLengthOffset), checked((ushort)(tiff.Length + AppLengthOverhead)));
+        "Exif\0\0"u8.CopyTo(result.AsSpan(ExifOffset));
+        tiff.CopyTo(result, TiffOffset);
+        jpeg.AsSpan(JpegMarkerSize).CopyTo(result.AsSpan(TiffOffset + tiff.Length));
+        return result;
+    }
+
+    /// <summary>Writes one TIFF entry with an inline scalar.</summary>
+    /// <param name="entry">The destination entry.</param>
+    /// <param name="tag">The tag number.</param>
+    /// <param name="type">The TIFF scalar type.</param>
+    /// <param name="value">The scalar value.</param>
+    /// <param name="bigEndian">Whether TIFF integers are big endian.</param>
+    private static void WriteEntry(Span<byte> entry, ushort tag, ushort type, uint value, bool bigEndian)
+    {
+        const int ValueOffset = 8;
+        const int TypeOffset = 2;
+        const int CountOffset = 4;
+        const int ShortType = 3;
+        Write16(entry, tag, bigEndian);
+        Write16(entry[TypeOffset..], type, bigEndian);
+        Write32(entry[CountOffset..], 1, bigEndian);
+        if (type == ShortType)
+        {
+            Write16(entry[ValueOffset..], (ushort)value, bigEndian);
+        }
+        else
+        {
+            Write32(entry[ValueOffset..], value, bigEndian);
+        }
+    }
+
+    /// <summary>Writes an unsigned short in TIFF byte order.</summary>
+    /// <param name="destination">The destination bytes.</param>
+    /// <param name="value">The value.</param>
+    /// <param name="bigEndian">Whether to use big endian.</param>
+    private static void Write16(Span<byte> destination, ushort value, bool bigEndian)
+    {
+        if (bigEndian)
+        {
+            BinaryPrimitives.WriteUInt16BigEndian(destination, value);
+        }
+        else
+        {
+            BinaryPrimitives.WriteUInt16LittleEndian(destination, value);
+        }
+    }
+
+    /// <summary>Writes an unsigned integer in TIFF byte order.</summary>
+    /// <param name="destination">The destination bytes.</param>
+    /// <param name="value">The value.</param>
+    /// <param name="bigEndian">Whether to use big endian.</param>
+    private static void Write32(Span<byte> destination, uint value, bool bigEndian)
+    {
+        if (bigEndian)
+        {
+            BinaryPrimitives.WriteUInt32BigEndian(destination, value);
+        }
+        else
+        {
+            BinaryPrimitives.WriteUInt32LittleEndian(destination, value);
+        }
+    }
+}

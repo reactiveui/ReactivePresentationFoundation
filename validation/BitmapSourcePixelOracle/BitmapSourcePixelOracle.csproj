@@ -15,6 +15,7 @@
     <Compile Include="../../tests/RPF.Presentation.Tests/BitmapCodecInfoContractTests.cs" Link="BitmapCodecInfoContractTests.cs" />
     <None Include="../IccMatrixProfile/Genuine/*.icc" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="GifFixtures/random16.gif" Link="random16.gif" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="JpegFixtures/*.jpg" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <PackageReference Include="TUnit" />
     <Using Include="TUnit.Core" />
     <Using Include="TUnit.Assertions" />

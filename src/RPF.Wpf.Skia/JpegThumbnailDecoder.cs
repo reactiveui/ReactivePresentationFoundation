@@ -1,0 +1,369 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+using System.Buffers.Binary;
+using System.Windows.Media.Imaging;
+
+namespace RPF.Wpf.Skia;
+
+/// <summary>Reads an embedded JPEG thumbnail from the EXIF IFD1 of a JPEG frame.</summary>
+internal static class JpegThumbnailDecoder
+{
+    /// <summary>The largest supported image dimension.</summary>
+    private const int MaximumDimension = 32_768;
+
+    /// <summary>The largest supported image area.</summary>
+    private const long MaximumPixels = 67_108_864;
+
+    /// <summary>The thumbnail resolution in dots per inch.</summary>
+    private const double ThumbnailDpi = 96;
+
+    /// <summary>The size of a TIFF directory entry.</summary>
+    private const int EntrySize = 12;
+
+    /// <summary>The number of bytes in the EXIF identifier.</summary>
+    private const int ExifIdentifierSize = 6;
+
+    /// <summary>The number of bytes in a TIFF header.</summary>
+    private const int TiffHeaderSize = 8;
+
+    /// <summary>The offset of an entry's type field.</summary>
+    private const int EntryTypeOffset = 2;
+
+    /// <summary>The offset of an entry's count field.</summary>
+    private const int EntryCountOffset = 4;
+
+    /// <summary>The offset of an entry's value field.</summary>
+    private const int EntryValueOffset = 8;
+
+    /// <summary>The TIFF marker identifying its format.</summary>
+    private const int TiffMagic = 42;
+
+    /// <summary>The JPEG compression value in a TIFF entry.</summary>
+    private const int JpegCompression = 6;
+
+    /// <summary>The number of bytes in a BGRA pixel.</summary>
+    private const int BgraPixelSize = 4;
+
+    /// <summary>The number of bytes in a BGR pixel.</summary>
+    private const int BgrPixelSize = 3;
+
+    /// <summary>The size of a two-byte encoded field.</summary>
+    private const int ShortSize = 2;
+
+    /// <summary>The size of a four-byte encoded field.</summary>
+    private const int LongSize = 4;
+
+    /// <summary>The TIFF type identifier for an unsigned short.</summary>
+    private const int ShortType = 3;
+
+    /// <summary>The TIFF type identifier for an unsigned long.</summary>
+    private const int LongType = 4;
+
+    /// <summary>The offset of the red channel within a pixel.</summary>
+    private const int RedOffset = 2;
+
+    /// <summary>Decodes the embedded thumbnail, if present and valid.</summary>
+    /// <param name="bytes">The complete encoded image.</param>
+    /// <param name="frameIndex">The requested frame index.</param>
+    /// <returns>A frozen Bgr24 thumbnail, or null.</returns>
+    internal static BitmapSource? Decode(ReadOnlySpan<byte> bytes, int frameIndex) =>
+        frameIndex != 0 || !IsJpeg(bytes) ? null : FindThumbnail(bytes);
+
+    /// <summary>Scans a JPEG frame for the first EXIF thumbnail.</summary>
+    /// <param name="bytes">The complete encoded image.</param>
+    /// <returns>A decoded thumbnail, or null.</returns>
+    private static BitmapSource? FindThumbnail(ReadOnlySpan<byte> bytes)
+    {
+        int position = 2;
+        while (position < bytes.Length)
+        {
+            if (!TryReadMarker(bytes, ref position, out byte marker) || marker is 0xda or 0xd9)
+            {
+                return null;
+            }
+
+            if (IsStandaloneMarker(marker))
+            {
+                continue;
+            }
+
+            if (!TryReadSegment(bytes, ref position, out ReadOnlySpan<byte> payload))
+            {
+                return null;
+            }
+
+            if (marker == 0xe1 && payload.StartsWith("Exif\0\0"u8))
+            {
+                return DecodeExif(payload);
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>Decodes the thumbnail contained in an EXIF segment.</summary>
+    /// <param name="payload">The EXIF segment payload.</param>
+    /// <returns>The decoded thumbnail, or null.</returns>
+    private static BitmapSource? DecodeExif(ReadOnlySpan<byte> payload) =>
+        TryGetThumbnail(payload[ExifIdentifierSize..], out int offset, out int size)
+            ? DecodePixels(payload.Slice(ExifIdentifierSize + offset, size))
+            : null;
+
+    /// <summary>Tests the JPEG start-of-image marker.</summary>
+    /// <param name="bytes">The encoded image.</param>
+    /// <returns>Whether the marker is present.</returns>
+    private static bool IsJpeg(ReadOnlySpan<byte> bytes) => bytes.Length >= 2 && bytes[0] == 0xff && bytes[1] == 0xd8;
+
+    /// <summary>Tests whether a JPEG marker has no segment payload.</summary>
+    /// <param name="marker">The marker byte.</param>
+    /// <returns>Whether the marker is standalone.</returns>
+    private static bool IsStandaloneMarker(byte marker) => marker is 0x01 or >= 0xd0 and <= 0xd8;
+
+    /// <summary>Reads a length-prefixed JPEG segment.</summary>
+    /// <param name="bytes">The encoded image.</param>
+    /// <param name="position">The position of the length, advanced past the segment.</param>
+    /// <param name="payload">Receives the segment payload.</param>
+    /// <returns>Whether the entire segment was available.</returns>
+    private static bool TryReadSegment(ReadOnlySpan<byte> bytes, ref int position, out ReadOnlySpan<byte> payload)
+    {
+        payload = default;
+        if (position > bytes.Length - ShortSize)
+        {
+            return false;
+        }
+
+        int length = BinaryPrimitives.ReadUInt16BigEndian(bytes[position..]);
+        if (length < ShortSize || length > bytes.Length - position)
+        {
+            return false;
+        }
+
+        payload = bytes.Slice(position + ShortSize, length - ShortSize);
+        position += length;
+        return true;
+    }
+
+    /// <summary>Reads a JPEG marker and skips its fill bytes.</summary>
+    /// <param name="bytes">The encoded image.</param>
+    /// <param name="position">The current position, advanced past the marker.</param>
+    /// <param name="marker">Receives the marker byte.</param>
+    /// <returns>Whether a complete marker was read.</returns>
+    private static bool TryReadMarker(ReadOnlySpan<byte> bytes, ref int position, out byte marker)
+    {
+        marker = 0;
+        if (bytes[position] != 0xff)
+        {
+            return false;
+        }
+
+        position++;
+        while (position < bytes.Length && bytes[position] == 0xff)
+        {
+            position++;
+        }
+
+        if (position >= bytes.Length)
+        {
+            return false;
+        }
+
+        marker = bytes[position];
+        position++;
+        return true;
+    }
+
+    /// <summary>Finds the JPEG interchange data in a bounded TIFF payload.</summary>
+    /// <param name="tiff">The TIFF header and data.</param>
+    /// <param name="offset">Receives the image offset relative to the TIFF header.</param>
+    /// <param name="size">Receives the image length.</param>
+    /// <returns>Whether a valid image range was found.</returns>
+    private static bool TryGetThumbnail(ReadOnlySpan<byte> tiff, out int offset, out int size)
+    {
+        offset = 0;
+        size = 0;
+        if (tiff.Length < TiffHeaderSize)
+        {
+            return false;
+        }
+
+        bool littleEndian = tiff[0] == (byte)'I' && tiff[1] == (byte)'I';
+        if ((!littleEndian && (tiff[0] != (byte)'M' || tiff[1] != (byte)'M')) || Read16(tiff[ShortSize..], littleEndian) != TiffMagic)
+        {
+            return false;
+        }
+
+        uint ifd0 = Read32(tiff[LongSize..], littleEndian);
+        if (!TryGetDirectory(tiff, ifd0, littleEndian, out _, out int nextOffset))
+        {
+            return false;
+        }
+
+        uint ifd1 = Read32(tiff[nextOffset..], littleEndian);
+        if (ifd1 == 0 || !TryGetDirectory(tiff, ifd1, littleEndian, out int entries, out int end))
+        {
+            return false;
+        }
+
+        return TryReadThumbnailEntries(tiff, littleEndian, entries, end, out offset, out size);
+    }
+
+    /// <summary>Reads and validates thumbnail fields in the second directory.</summary>
+    /// <param name="tiff">The TIFF header and data.</param>
+    /// <param name="littleEndian">Whether the data is little endian.</param>
+    /// <param name="entries">The first entry offset.</param>
+    /// <param name="end">The end of the entries.</param>
+    /// <param name="offset">Receives the image offset.</param>
+    /// <param name="size">Receives the image length.</param>
+    /// <returns>Whether a valid image range was found.</returns>
+    private static bool TryReadThumbnailEntries(ReadOnlySpan<byte> tiff, bool littleEndian, int entries, int end, out int offset, out int size)
+    {
+        offset = 0;
+        size = 0;
+        uint compression = 0;
+        uint imageOffset = 0;
+        uint imageLength = 0;
+        for (int entry = entries; entry < end; entry += EntrySize)
+        {
+            ReadThumbnailEntry(tiff.Slice(entry, EntrySize), littleEndian, ref compression, ref imageOffset, ref imageLength);
+        }
+
+        if (compression != JpegCompression || imageOffset > (uint)tiff.Length || imageLength == 0 || imageLength > (uint)tiff.Length - imageOffset)
+        {
+            return false;
+        }
+
+        offset = (int)imageOffset;
+        size = (int)imageLength;
+        return true;
+    }
+
+    /// <summary>Reads a recognized thumbnail field from a TIFF entry.</summary>
+    /// <param name="item">The directory entry.</param>
+    /// <param name="littleEndian">Whether the data is little endian.</param>
+    /// <param name="compression">The current compression value.</param>
+    /// <param name="imageOffset">The current image offset.</param>
+    /// <param name="imageLength">The current image length.</param>
+    private static void ReadThumbnailEntry(ReadOnlySpan<byte> item, bool littleEndian, ref uint compression, ref uint imageOffset, ref uint imageLength)
+    {
+        ushort tag = Read16(item, littleEndian);
+        ushort type = Read16(item[EntryTypeOffset..], littleEndian);
+        if (Read32(item[EntryCountOffset..], littleEndian) != 1)
+        {
+            return;
+        }
+
+        if (tag == 0x0103 && type == ShortType)
+        {
+            compression = Read16(item[EntryValueOffset..], littleEndian);
+        }
+        else if (tag == 0x0201 && type == LongType)
+        {
+            imageOffset = Read32(item[EntryValueOffset..], littleEndian);
+        }
+        else if (tag == 0x0202 && type == LongType)
+        {
+            imageLength = Read32(item[EntryValueOffset..], littleEndian);
+        }
+    }
+
+    /// <summary>Validates an IFD and returns its entry range and next-IFD field.</summary>
+    /// <param name="tiff">The TIFF header and data.</param>
+    /// <param name="offset">The directory offset relative to the TIFF header.</param>
+    /// <param name="littleEndian">Whether the TIFF data is little endian.</param>
+    /// <param name="entries">Receives the first entry offset.</param>
+    /// <param name="nextOffset">Receives the offset of the next-directory field.</param>
+    /// <returns>Whether the directory is fully contained in the payload.</returns>
+    private static bool TryGetDirectory(ReadOnlySpan<byte> tiff, uint offset, bool littleEndian, out int entries, out int nextOffset)
+    {
+        entries = 0;
+        nextOffset = 0;
+        if (offset > (uint)(tiff.Length - ShortSize))
+        {
+            return false;
+        }
+
+        int start = (int)offset;
+        int count = Read16(tiff[start..], littleEndian);
+        int first = start + ShortSize;
+        long end = first + ((long)count * EntrySize);
+        if (end > tiff.Length - LongSize)
+        {
+            return false;
+        }
+
+        entries = first;
+        nextOffset = (int)end;
+        return true;
+    }
+
+    /// <summary>Reads a TIFF unsigned short in the declared byte order.</summary>
+    /// <param name="bytes">The data to read.</param>
+    /// <param name="littleEndian">Whether the data is little endian.</param>
+    /// <returns>The decoded value.</returns>
+    private static ushort Read16(ReadOnlySpan<byte> bytes, bool littleEndian) => littleEndian
+        ? BinaryPrimitives.ReadUInt16LittleEndian(bytes)
+        : BinaryPrimitives.ReadUInt16BigEndian(bytes);
+
+    /// <summary>Reads a TIFF unsigned integer in the declared byte order.</summary>
+    /// <param name="bytes">The data to read.</param>
+    /// <param name="littleEndian">Whether the data is little endian.</param>
+    /// <returns>The decoded value.</returns>
+    private static uint Read32(ReadOnlySpan<byte> bytes, bool littleEndian) => littleEndian
+        ? BinaryPrimitives.ReadUInt32LittleEndian(bytes)
+        : BinaryPrimitives.ReadUInt32BigEndian(bytes);
+
+    /// <summary>Decodes bounded JPEG data into an independent Bgr24 snapshot.</summary>
+    /// <param name="jpeg">The embedded JPEG data.</param>
+    /// <returns>The decoded thumbnail, or null if the data is invalid.</returns>
+    private static BitmapSource? DecodePixels(ReadOnlySpan<byte> jpeg)
+    {
+        if (!IsJpeg(jpeg))
+        {
+            return null;
+        }
+
+        using var source = new SKMemoryStream(jpeg.ToArray());
+        using var codec = SKCodec.Create(source, out var result);
+        if (result != SKCodecResult.Success || codec.EncodedFormat != SKEncodedImageFormat.Jpeg)
+        {
+            return null;
+        }
+
+        int width = codec.Info.Width;
+        int height = codec.Info.Height;
+        if (!AreDimensionsValid(width, height))
+        {
+            return null;
+        }
+
+        var info = new SKImageInfo(width, height, SKColorType.Bgra8888, SKAlphaType.Unpremul);
+        var bgra = new byte[checked(width * height * BgraPixelSize)];
+        if (codec.GetPixels(info, bgra) != SKCodecResult.Success)
+        {
+            return null;
+        }
+
+        int stride = checked(width * BgrPixelSize);
+        var bgr = new byte[checked(stride * height)];
+        int sourceOffset = 0;
+        for (int targetOffset = 0; targetOffset < bgr.Length; targetOffset += BgrPixelSize)
+        {
+            bgr[targetOffset] = bgra[sourceOffset];
+            bgr[targetOffset + 1] = bgra[sourceOffset + 1];
+            bgr[targetOffset + RedOffset] = bgra[sourceOffset + RedOffset];
+            sourceOffset += BgraPixelSize;
+        }
+
+        var thumbnail = BitmapSource.Create(width, height, ThumbnailDpi, ThumbnailDpi, PixelFormats.Bgr24, null, bgr, stride);
+        thumbnail.Freeze();
+        return thumbnail;
+    }
+
+    /// <summary>Checks the bounds on decoded dimensions and area.</summary>
+    /// <param name="width">The image width.</param>
+    /// <param name="height">The image height.</param>
+    /// <returns>Whether the dimensions are supported.</returns>
+    private static bool AreDimensionsValid(int width, int height) =>
+        width is > 0 and <= MaximumDimension && height is > 0 and <= MaximumDimension && (long)width * height <= MaximumPixels;
+}
