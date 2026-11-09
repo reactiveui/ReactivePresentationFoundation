@@ -159,7 +159,7 @@ public abstract class Visual3D : DependencyObject
         return HasVisualAncestor(this, ancestor);
     }
 
-/// <summary>Creates the transform from this node into an ancestor's coordinates.</summary>
+/// <summary>Creates a frozen transform from this node into an ancestor's coordinates.</summary>
     /// <param name="ancestor">The ancestor value.</param>
     /// <returns>The computed value.</returns>
     public GeneralTransform3D TransformToAncestor(Visual3D ancestor)
@@ -172,7 +172,9 @@ public abstract class Visual3D : DependencyObject
         {
             if (ReferenceEquals(node, ancestor))
             {
-                return new MatrixTransform3D(matrix);
+                var result = new MatrixTransform3D(matrix);
+                result.Freeze();
+                return result;
             }
 
             if (node.Transform is { } transform)
@@ -234,7 +236,7 @@ public abstract class Visual3D : DependencyObject
         return result;
     }
 
-/// <summary>Creates the inverse transform into a descendant's coordinates.</summary>
+/// <summary>Creates a frozen inverse transform into a descendant's coordinates.</summary>
     /// <param name="descendant">The descendant value.</param>
     /// <returns>The computed value.</returns>
     public GeneralTransform3D? TransformToDescendant(Visual3D descendant)
@@ -242,7 +244,9 @@ public abstract class Visual3D : DependencyObject
         ArgumentNullException.ThrowIfNull(descendant);
         VerifyAccess();
         descendant.VerifyAccess();
-        return descendant.TransformToAncestor(this).Inverse;
+        var result = descendant.TransformToAncestor(this).Inverse;
+        result?.Freeze();
+        return result;
     }
 
     /// <summary>Maps homogeneous clip coordinates into the viewport rectangle.</summary>

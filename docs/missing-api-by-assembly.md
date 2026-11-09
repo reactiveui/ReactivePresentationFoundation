@@ -922,7 +922,7 @@ Main-assembly neutral generated-resource directory enumeration is checked by the
 
 ### System.Windows.Media.Media3D
 
-`Visual3D` ancestry queries cover self, tested 3D-to-2D parent chains, argument validation and dispatcher access. Mixed trees through the missing `Viewport2DVisual3D` and Windows RPF execution remain unverified.
+`Visual3D` ancestry queries cover self, tested 3D-to-2D parent chains, argument validation and dispatcher access. Tested 3D-to-3D ancestor and descendant transforms are frozen snapshots, with a null descendant transform for a singular inverse. Mixed trees through the missing `Viewport2DVisual3D` and Windows RPF execution remain unverified.
 
 Tested `Matrix3D` projective point transforms use homogeneous division, including zero and negative W, and the array overloads accept null. Tested identity caching, rematerialization, formatting, inversion and multiplication preserve WPF distinguished-identity behavior. `Transform3D.TryTransform` supports the tested projective cases; Windows RPF execution remains unverified.
 
