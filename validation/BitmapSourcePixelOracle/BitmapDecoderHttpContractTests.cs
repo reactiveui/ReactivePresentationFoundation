@@ -599,6 +599,46 @@ public sealed class BitmapDecoderHttpContractTests
         await Assert.That(sameFrame).IsTrue();
     }
 
+    /// <summary>Checks thumbnails on retained HTTP icon frames and pending clones.</summary>
+    /// <param name="delay">Whether decoder creation is delayed.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task HttpIconThumbnailSurvivesDownloadAndClone(bool delay)
+    {
+        await using var server = new ImageServer();
+#if !WPF_ORACLE
+        ImageServices.Decoder = new SkiaImageDecoder();
+#endif
+        var options = delay ? BitmapCreateOptions.DelayCreation : BitmapCreateOptions.None;
+        var decoder = BitmapDecoder.Create(server.UriFor("icon"), options, BitmapCacheOption.OnLoad);
+        var frame = decoder.Frames[0];
+        var clone = (BitmapFrame)frame.Clone();
+        bool initiallyEmpty = frame.Thumbnail is null && clone.Thumbnail is null;
+        bool completed = false;
+        var loop = new DispatcherFrame();
+        decoder.DownloadCompleted += (_, _) =>
+        {
+            completed = true;
+            loop.Continue = false;
+        };
+        decoder.DownloadFailed += (_, _) => loop.Continue = false;
+        server.Release();
+        Pump(loop);
+        var thumbnail = frame.Thumbnail;
+        var cloneThumbnail = clone.Thumbnail;
+        await Assert.That(initiallyEmpty).IsTrue();
+        await Assert.That(completed).IsTrue();
+        await Assert.That(thumbnail).IsNotNull();
+        await Assert.That(cloneThumbnail).IsNotNull();
+        await Assert.That(thumbnail!.IsFrozen).IsTrue();
+        await Assert.That(cloneThumbnail!.IsFrozen).IsTrue();
+        await Assert.That(ReferenceEquals(thumbnail, frame.Thumbnail)).IsTrue();
+        await Assert.That(ReferenceEquals(cloneThumbnail, clone.Thumbnail)).IsTrue();
+        await Assert.That(ReferenceEquals(thumbnail, cloneThumbnail)).IsFalse();
+    }
+
     /// <summary>Captures an exception from a pixel read on the current thread.</summary>
     /// <param name="frame">The frame to read.</param>
     /// <returns>The failure, or null when the read succeeded.</returns>
@@ -647,6 +687,9 @@ public sealed class BitmapDecoderHttpContractTests
 
         /// <summary>A three-frame GIF.</summary>
         private const string Gif = "R0lGODlhAgABAIAAAP8AAAAA/yH5BAQAAAAALAAAAAABAAEAAAICRAEAIfkECQAAAAAsAQAAAAEAAQAAAgJMAQAh+QQBAAAAACwAAAAAAQABAAACAkQBADs=";
+
+        /// <summary>A three-pixel 24-bit DIB icon with an AND mask.</summary>
+        private const string Icon = "AAABAAEAAwEAAAEAGAA4AAAAFgAAACgAAAADAAAAAgAAAAEAGAAAAAAADAAAAAAAAAAAAAAAAAAAAAAAAAAKFB4oMjxGUFoAAABAAAAA";
 
         /// <summary>The listener.</summary>
         private readonly TcpListener _listener = new(IPAddress.Loopback, 0);
@@ -745,6 +788,7 @@ public sealed class BitmapDecoderHttpContractTests
             {
                 "/image" => Convert.FromBase64String(Bmp),
                 "/gif" => Convert.FromBase64String(Gif),
+                "/icon" => Convert.FromBase64String(Icon),
                 "/invalid" => "invalid"u8.ToArray(),
                 _ => [],
             };

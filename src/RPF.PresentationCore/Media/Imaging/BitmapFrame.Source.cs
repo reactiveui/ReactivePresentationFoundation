@@ -23,6 +23,9 @@ public abstract partial class BitmapFrame
         /// <summary>The optional thumbnail, retained by identity.</summary>
         private BitmapSource? _thumbnail;
 
+        /// <summary>The shared lazy thumbnail for decoded-frame clones.</summary>
+        private FrameThumbnailState? _thumbnailState;
+
         /// <summary>The optional metadata associated with this frame.</summary>
         private BitmapMetadata? _metadata;
 
@@ -43,7 +46,8 @@ public abstract partial class BitmapFrame
         /// <param name="metadata">The optional metadata.</param>
         /// <param name="colorContexts">The optional color profiles.</param>
         /// <param name="decoder">The optional owning decoder.</param>
-        internal SourceBitmapFrame(BitmapSource source, BitmapSource? thumbnail, BitmapMetadata? metadata, ReadOnlyCollection<ColorContext>? colorContexts, BitmapDecoder? decoder)
+        /// <param name="frameIndex">The frame index in decoded order.</param>
+        internal SourceBitmapFrame(BitmapSource source, BitmapSource? thumbnail, BitmapMetadata? metadata, ReadOnlyCollection<ColorContext>? colorContexts, BitmapDecoder? decoder, int frameIndex = 0)
         {
             _source = source;
             _thumbnail = thumbnail;
@@ -52,6 +56,7 @@ public abstract partial class BitmapFrame
             _decoder = decoder;
             InitializeFrom(source);
             _pixels = SourcePixelState.Create(source);
+            _thumbnailState = decoder is null ? null : new(decoder, frameIndex, _pixels.Snapshot);
         }
 
         /// <inheritdoc/>
@@ -93,7 +98,7 @@ public abstract partial class BitmapFrame
             get
             {
                 ReadPreamble();
-                return _thumbnail;
+                return IsThumbnailUnavailable() ? null : _thumbnailState?.GetThumbnail() ?? _thumbnail;
             }
         }
 
@@ -170,6 +175,7 @@ public abstract partial class BitmapFrame
                 _pixels = SourcePixelState.Create(source);
                 _metadata = source.Metadata as BitmapMetadata;
                 _decoder = decoder;
+                _thumbnailState = new(decoder, 0, _pixels.Snapshot);
                 if (IsFrozen)
                 {
                     SetDeferredSnapshot(source);
@@ -235,6 +241,7 @@ public abstract partial class BitmapFrame
             _source = source._source;
             _pixels = source._pixels;
             _thumbnail = source._thumbnail;
+            _thumbnailState = source._thumbnailState;
             _colorContexts = source._colorContexts;
             _decoder = source._decoder;
             _metadata = _decoder is null ? source._metadata?.Clone() : source._metadata;
@@ -259,6 +266,42 @@ public abstract partial class BitmapFrame
         /// <summary>Returns the source while the snapshot lock is held.</summary>
         /// <returns>A bitmap accessible to the current thread.</returns>
         private BitmapSource ReadPixelSourceLocked() => _source.CheckAccess() ? _source : _pixels.Snapshot;
+
+        /// <summary>Checks whether a late-bound frame has no completed decoder yet.</summary>
+        /// <returns>Whether its thumbnail is unavailable.</returns>
+        private bool IsThumbnailUnavailable() => _decoder is LateBoundBitmapDecoder late && (late.IsDownloading || late.Decoder is null);
+
+        /// <summary>Shares a frozen decoded thumbnail across clones without retaining host state twice.</summary>
+        /// <param name="decoder">The decoder that owns the encoded container.</param>
+        /// <param name="frameIndex">The frame index in decoded order.</param>
+        /// <param name="frame">The frozen pixel snapshot supplied to the host.</param>
+        private sealed class FrameThumbnailState(BitmapDecoder decoder, int frameIndex, BitmapSource frame)
+        {
+            /// <summary>Serializes thumbnail initialization across frozen readers.</summary>
+            private readonly MediaFrameLock _gate = new();
+
+            /// <summary>Whether initialization has completed.</summary>
+            private bool _initialized;
+
+            /// <summary>The cached thumbnail, if present.</summary>
+            private BitmapSource? _thumbnail;
+
+            /// <summary>Gets the cached thumbnail, creating it at most once.</summary>
+            /// <returns>The frozen thumbnail, or null.</returns>
+            internal BitmapSource? GetThumbnail()
+            {
+                lock (_gate)
+                {
+                    if (!_initialized)
+                    {
+                        _thumbnail = decoder.DecodeFrameThumbnail(frameIndex, frame);
+                        _initialized = true;
+                    }
+
+                    return _thumbnail;
+                }
+            }
+        }
 
         /// <summary>Publishes independent frozen snapshots without freezing the retained bitmap.</summary>
         private sealed class SourcePixelState

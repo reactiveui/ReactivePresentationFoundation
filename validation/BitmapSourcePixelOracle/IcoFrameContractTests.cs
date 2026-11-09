@@ -307,7 +307,6 @@ public sealed class IcoFrameContractTests
         await Assert.That(frame.ColorContexts).IsNull();
     }
 
-#if WPF_ORACLE
     /// <summary>WPF thumbnails preserve native DIB formats, palettes and masked source pixels.</summary>
     /// <param name="kind">The original payload depth, or zero for PNG.</param>
     /// <returns>The asynchronous assertions.</returns>
@@ -320,6 +319,7 @@ public sealed class IcoFrameContractTests
     [Arguments(32)]
     public async Task NativeFrameThumbnailMatchesWpf(int kind)
     {
+        ConfigureDecoder();
         await using var stream = new MemoryStream(Icon([Payload(kind)], [LargeDimension], [1], [Bgra32Depth]));
         var frame = BitmapDecoder.Create(stream, BitmapCreateOptions.None, BitmapCacheOption.OnLoad).Frames[0];
         var thumbnail = frame.Thumbnail;
@@ -363,18 +363,42 @@ public sealed class IcoFrameContractTests
         }
 
         await Assert.That(Convert.ToHexString(pixels)).IsEqualTo(expected);
-        if (kind is 1 or Indexed4Depth or Indexed8Depth)
-        {
-            await Assert.That(thumbnail.Palette!.Colors.Count).IsEqualTo(SmallDimension);
-            await Assert.That(thumbnail.Palette.Colors[0]).IsEqualTo(Color.FromArgb(FirstPaletteAlpha, FirstPaletteRed, FirstPaletteGreen, FirstPaletteBlue));
-            await Assert.That(thumbnail.Palette.Colors[1]).IsEqualTo(Color.FromArgb(SecondPaletteAlpha, SecondPaletteRed, SecondPaletteGreen, SecondPaletteBlue));
-        }
-        else
-        {
-            await Assert.That(thumbnail.Palette).IsNull();
-        }
+        await AssertThumbnailPalette(thumbnail, kind);
     }
-#endif
+
+    /// <summary>Shares a decoded thumbnail across frame clones, including before first access.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ThumbnailIsSharedAcrossOrdinaryFrameClones()
+    {
+        ConfigureDecoder();
+        await using var stream = new MemoryStream(Icon([Payload(Bgr24Depth)], [LargeDimension], [1], [Bgr24Depth]));
+        var frame = BitmapDecoder.Create(stream, BitmapCreateOptions.None, BitmapCacheOption.OnLoad).Frames[0];
+        var before = (BitmapFrame)frame.Clone();
+        var first = before.Thumbnail;
+        var original = frame.Thumbnail;
+        var after = (BitmapFrame)frame.Clone();
+        var current = (BitmapFrame)frame.CloneCurrentValue();
+        await Assert.That(first).IsNotNull();
+        await Assert.That(ReferenceEquals(first, original)).IsTrue();
+        await Assert.That(ReferenceEquals(first, after.Thumbnail)).IsTrue();
+        await Assert.That(ReferenceEquals(first, current.Thumbnail)).IsTrue();
+    }
+
+    /// <summary>Allows frozen stream frames to lazily create a thumbnail from another thread.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task FrozenFrameThumbnailCanBeCreatedOnAnotherThread()
+    {
+        ConfigureDecoder();
+        await using var stream = new MemoryStream(Icon([Payload(Bgr24Depth)], [LargeDimension], [1], [Bgr24Depth]));
+        var frame = BitmapDecoder.Create(stream, BitmapCreateOptions.None, BitmapCacheOption.OnLoad).Frames[0];
+        var result = await Task.Run(() => frame.Thumbnail);
+        await Assert.That(result).IsNotNull();
+        await Assert.That(result!.IsFrozen).IsTrue();
+        await Assert.That(result.Format).IsEqualTo(PixelFormats.Bgr24);
+        await Assert.That(ReferenceEquals(result, frame.Thumbnail)).IsTrue();
+    }
 
     /// <summary>A single image uses its actual dimensions even if its directory advertises another size.</summary>
     /// <param name="png">Whether to use PNG instead of DIB.</param>
@@ -420,6 +444,23 @@ public sealed class IcoFrameContractTests
         await using var stream = new MemoryStream(Icon([payload], [Width], [1], [Bgra32Depth]));
         var frame = BitmapDecoder.Create(stream, BitmapCreateOptions.None, BitmapCacheOption.OnLoad).Frames[0];
         await AssertFrame(frame, Width, 1, Convert.ToHexString(pixels));
+    }
+
+    /// <summary>Checks native indexed palette entries or the lack of a true-color palette.</summary>
+    /// <param name="thumbnail">The decoded thumbnail.</param>
+    /// <param name="kind">The source depth.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    private static async Task AssertThumbnailPalette(BitmapSource thumbnail, int kind)
+    {
+        if (kind is not (1 or Indexed4Depth or Indexed8Depth))
+        {
+            await Assert.That(thumbnail.Palette).IsNull();
+            return;
+        }
+
+        await Assert.That(thumbnail.Palette!.Colors.Count).IsEqualTo(SmallDimension);
+        await Assert.That(thumbnail.Palette.Colors[0]).IsEqualTo(Color.FromArgb(FirstPaletteAlpha, FirstPaletteRed, FirstPaletteGreen, FirstPaletteBlue));
+        await Assert.That(thumbnail.Palette.Colors[1]).IsEqualTo(Color.FromArgb(SecondPaletteAlpha, SecondPaletteRed, SecondPaletteGreen, SecondPaletteBlue));
     }
 
     /// <summary>Configures the RPF image decoder when running outside WPF.</summary>

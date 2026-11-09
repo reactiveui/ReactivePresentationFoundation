@@ -6,7 +6,7 @@ using System.Windows.Media.Imaging;
 namespace RPF.Wpf.Skia;
 
 /// <summary>Decodes PNG, JPEG, BMP, GIF and ICO snapshots. Animated images display their first frame.</summary>
-public sealed class SkiaImageDecoder : IImageFrameDecoder, IPngImageEncoder, IUnmanagedColorImageDecoder
+public sealed class SkiaImageDecoder : IImageFrameThumbnailDecoder, IPngImageEncoder, IUnmanagedColorImageDecoder
 {
     /// <summary>The maximum encoded image payload size.</summary>
     private const int MaximumBytes = 32 * 1024 * 1024;
@@ -116,6 +116,14 @@ public sealed class SkiaImageDecoder : IImageFrameDecoder, IPngImageEncoder, IUn
         }
 
         return snapshots;
+    }
+
+    /// <inheritdoc/>
+    public BitmapSource? DecodeFrameThumbnail(ReadOnlySpan<byte> encodedBytes, int frameIndex, BitmapSource frame, BitmapCreateOptions options)
+    {
+        ArgumentNullException.ThrowIfNull(frame);
+        ValidatePayload(encodedBytes);
+        return IcoFrameDecoder.IsIco(encodedBytes) ? IcoFrameDecoder.DecodeThumbnail(encodedBytes, frameIndex, frame) : null;
     }
 
     /// <inheritdoc/>

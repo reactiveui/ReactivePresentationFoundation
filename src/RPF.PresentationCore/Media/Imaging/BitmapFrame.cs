@@ -123,8 +123,10 @@ public abstract partial class BitmapFrame : BitmapSource, IUriContext
     /// <summary>Associates a decoded pixel source with its owning decoder.</summary>
     /// <param name="source">The decoded pixel source.</param>
     /// <param name="decoder">The owning decoder.</param>
+    /// <param name="frameIndex">The frame index in decoded order.</param>
     /// <returns>The decoded frame.</returns>
-    internal static BitmapFrame CreateDecoded(BitmapSource source, BitmapDecoder decoder) => new SourceBitmapFrame(source, null, source.Metadata as BitmapMetadata, null, decoder);
+    internal static BitmapFrame CreateDecoded(BitmapSource source, BitmapDecoder decoder, int frameIndex = 0) =>
+        new SourceBitmapFrame(source, null, source.Metadata as BitmapMetadata, null, decoder, frameIndex);
 
     /// <summary>Creates a mutable one-pixel frame while the owning decoder downloads.</summary>
     /// <param name="decoder">The downloading decoder.</param>
