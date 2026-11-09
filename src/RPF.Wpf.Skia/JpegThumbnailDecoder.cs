@@ -40,8 +40,8 @@ internal static class JpegThumbnailDecoder
     /// <summary>The TIFF marker identifying its format.</summary>
     private const int TiffMagic = 42;
 
-    /// <summary>The JPEG compression value in a TIFF entry.</summary>
-    private const int JpegCompression = 6;
+    /// <summary>The TIFF compression value that identifies uncompressed data.</summary>
+    private const int Uncompressed = 1;
 
     /// <summary>The number of bytes in a BGRA pixel.</summary>
     private const int BgraPixelSize = 4;
@@ -205,7 +205,11 @@ internal static class JpegThumbnailDecoder
 
             if (marker == 0xe1 && payload.StartsWith("Exif\0\0"u8))
             {
-                return DecodeExif(payload);
+                var thumbnail = DecodeExif(payload);
+                if (thumbnail is not null)
+                {
+                    return thumbnail;
+                }
             }
         }
 
@@ -338,7 +342,7 @@ internal static class JpegThumbnailDecoder
             ReadThumbnailEntry(tiff.Slice(entry, EntrySize), littleEndian, ref compression, ref imageOffset, ref imageLength);
         }
 
-        if (compression != JpegCompression || imageOffset > (uint)tiff.Length || imageLength == 0 || imageLength > (uint)tiff.Length - imageOffset)
+        if (compression == Uncompressed || imageOffset > (uint)tiff.Length || imageLength == 0 || imageLength > (uint)tiff.Length - imageOffset)
         {
             return false;
         }
