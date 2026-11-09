@@ -22,6 +22,9 @@ public class GlyphRun : ISupportInitialize
     /// <summary>The glyph index parameter name.</summary>
     private const string GlyphIndicesParameter = "glyphIndices";
 
+    /// <summary>The cluster map parameter name.</summary>
+    private const string ClusterMapParameter = "clusterMap";
+
     /// <summary>The ratio of sideways ascent to the full character cell height.</summary>
     private const double SidewaysAscentRatio = 0.5;
 
@@ -42,6 +45,15 @@ public class GlyphRun : ISupportInitialize
 
     /// <summary>The optional glyph offsets.</summary>
     private IList<Point> _offsets;
+
+    /// <summary>The optional UTF-16 characters.</summary>
+    private IList<char> _characters;
+
+    /// <summary>The optional character-to-glyph cluster map.</summary>
+    private IList<ushort> _clusterMap;
+
+    /// <summary>The optional caret stop flags.</summary>
+    private IList<bool> _caretStops;
 
     /// <summary>The rendering size.</summary>
     private double _renderingSize;
@@ -160,6 +172,72 @@ public class GlyphRun : ISupportInitialize
         }
     }
 #pragma warning restore CS3021
+
+    /// <summary>Gets or sets the UTF-16 characters represented by the glyph run.</summary>
+#pragma warning disable CS3021 // Preserve the WPF members' CLSCompliant metadata.
+    [CLSCompliant(false)]
+    [TypeConverter(typeof(CharIListConverter))]
+    public IList<char> Characters
+    {
+        get
+        {
+            CheckInitialized();
+            return _characters;
+        }
+
+        set
+        {
+            CheckInitializing();
+            _characters = value;
+        }
+    }
+
+    /// <summary>Gets or sets the glyph index at which each character's cluster begins.</summary>
+    [CLSCompliant(false)]
+    [TypeConverter(typeof(UShortIListConverter))]
+    public IList<ushort> ClusterMap
+    {
+        get
+        {
+            CheckInitialized();
+            return _clusterMap;
+        }
+
+        set
+        {
+            CheckInitializing();
+            _clusterMap = value;
+        }
+    }
+
+    /// <summary>Gets or sets the legal caret positions in the glyph run.</summary>
+    [CLSCompliant(false)]
+    [TypeConverter(typeof(BoolIListConverter))]
+    public IList<bool> CaretStops
+    {
+        get
+        {
+            CheckInitialized();
+            return _caretStops;
+        }
+
+        set
+        {
+            CheckInitializing();
+            _caretStops = value;
+        }
+    }
+#pragma warning restore CS3021
+
+    /// <summary>Gets a value indicating whether the glyph run contains a legal caret position.</summary>
+    public bool IsHitTestable
+    {
+        get
+        {
+            CheckInitialized();
+            return HasCaretStop();
+        }
+    }
 
     /// <summary>Gets or sets the rendering em size.</summary>
     public double FontRenderingEmSize
@@ -459,12 +537,111 @@ public class GlyphRun : ISupportInitialize
 
         // WPF leaves initialization before checking the combination of direction and orientation.
         _initializing = false;
+        ValidateTextLists();
         if (_isSideways && !IsLeftToRight)
         {
             throw new ArgumentException("Sideways right to left text is not supported.");
         }
 
         _initialized = true;
+    }
+
+    /// <summary>Validates the optional character, cluster and caret lists in WPF order.</summary>
+    private void ValidateTextLists()
+    {
+        ValidateClusterMap();
+        if (_caretStops is null || _caretStops.Count == 0)
+        {
+            return;
+        }
+
+        var count = GetTextCharacterCount() + 1;
+        if (_caretStops.Count == count)
+        {
+            return;
+        }
+
+        throw new ArgumentException($"The number of elements in this collection should equal '{count}'.", "caretStops");
+    }
+
+    /// <summary>Reads the live caret list to determine whether hit testing is possible.</summary>
+    /// <returns>Whether any caret stop is available, or no caret constraints were supplied.</returns>
+    private bool HasCaretStop()
+    {
+        if (_caretStops is null || _caretStops.Count == 0)
+        {
+            return true;
+        }
+
+        foreach (var caret in _caretStops)
+        {
+            if (caret)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>Validates character-to-glyph mapping when characters are present.</summary>
+    private void ValidateClusterMap()
+    {
+        if (_characters is null || _characters.Count == 0)
+        {
+            return;
+        }
+
+        if (_clusterMap is null || _clusterMap.Count == 0)
+        {
+            if (_characters.Count != _indices.Count)
+            {
+                throw new ArgumentException($"The number of elements in this collection should equal '{_indices.Count}'.", ClusterMapParameter);
+            }
+
+            return;
+        }
+
+        if (_clusterMap.Count != _characters.Count)
+        {
+            throw new ArgumentException($"The number of elements in this collection should equal '{_characters.Count}'.", ClusterMapParameter);
+        }
+
+        ValidateClusterEntries();
+    }
+
+    /// <summary>Validates the origin, ordering and bounds of a populated cluster map.</summary>
+    private void ValidateClusterEntries()
+    {
+        if (_clusterMap[0] != 0)
+        {
+            throw new ArgumentException("The first element in the cluster map must equal zero.", ClusterMapParameter);
+        }
+
+        for (var i = 1; i < _clusterMap.Count; i++)
+        {
+            if (_clusterMap[i] < _clusterMap[i - 1])
+            {
+                throw new ArgumentException("A cluster map entry must be greater than or equal to a previous entry.", ClusterMapParameter);
+            }
+
+            if (_clusterMap[i] >= _indices.Count)
+            {
+                throw new ArgumentException("A cluster map entry must point to a valid glyph indices element.", ClusterMapParameter);
+            }
+        }
+    }
+
+    /// <summary>Gets the character count used to validate caret stops.</summary>
+    /// <returns>The count of the first populated character list, cluster map or glyph list.</returns>
+    private int GetTextCharacterCount()
+    {
+        if (_characters is not null && _characters.Count != 0)
+        {
+            return _characters.Count;
+        }
+
+        return _clusterMap is not null && _clusterMap.Count != 0 ? _clusterMap.Count : _indices.Count;
     }
 
     /// <summary>Checks that initialization is active.</summary>
