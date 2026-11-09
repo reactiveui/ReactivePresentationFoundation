@@ -41,6 +41,9 @@ public sealed class IcoFrameContractTests
     /// <summary>True-color depth without an alpha channel.</summary>
     private const int Bgr24Depth = 24;
 
+    /// <summary>Depth of an uncompressed RGB555 DIB.</summary>
+    private const int Rgb555Depth = 16;
+
     /// <summary>True-color depth with an alpha channel.</summary>
     private const int Bgra32Depth = 32;
 
@@ -308,7 +311,7 @@ public sealed class IcoFrameContractTests
     }
 
     /// <summary>WPF thumbnails preserve native DIB formats, palettes and masked source pixels.</summary>
-    /// <param name="kind">The original payload depth, or zero for PNG.</param>
+    /// <param name="kind">The original payload depth, zero for PNG, or negative for zero-alpha DIB.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     [Arguments(0)]
@@ -317,6 +320,7 @@ public sealed class IcoFrameContractTests
     [Arguments(8)]
     [Arguments(24)]
     [Arguments(32)]
+    [Arguments(-32)]
     public async Task NativeFrameThumbnailMatchesWpf(int kind)
     {
         ConfigureDecoder();
@@ -340,6 +344,7 @@ public sealed class IcoFrameContractTests
             Indexed4Depth => "0000",
             Indexed8Depth => "000000",
             Bgr24Depth => "0A141E00000046505A",
+            ZeroAlpha32Depth => MaskedColor,
             _ => StraightAlpha,
         };
         await Assert.That(thumbnail!.Format).IsEqualTo(format);
@@ -364,6 +369,54 @@ public sealed class IcoFrameContractTests
 
         await Assert.That(Convert.ToHexString(pixels)).IsEqualTo(expected);
         await AssertThumbnailPalette(thumbnail, kind);
+    }
+
+    /// <summary>Converts RGB555 DIB pixels to BGRA frames and BGR565 thumbnails with the AND mask.</summary>
+    /// <param name="width">The image width.</param>
+    /// <param name="source">The padded DIB pixel row.</param>
+    /// <param name="mask">The padded AND-mask row.</param>
+    /// <param name="expectedFrame">The WPF frame bytes.</param>
+    /// <param name="expectedThumbnail">The WPF thumbnail bytes.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(2, "007CE003", "00000000", "0000FFFF00FF00FF", "00F8E007")]
+    [Arguments(2, "007CE003", "40000000", "0000FFFF00000000", "00F80000")]
+    [Arguments(2, "007CE003", "80000000", "0000000000FF00FF", "0000E007")]
+    [Arguments(2, "00026000", "00000000", "008400FF001800FF", "2004C000")]
+    [Arguments(3, "1F00200000040000", "00000000", "FF0000FF000800FF000008FF", "1F0040000008")]
+    [Arguments(3, "1F00200000040000", "20000000", "FF0000FF000800FF00000000", "1F0040000000")]
+    [Arguments(3, "1F00200000040000", "40000000", "FF0000FF00000000000008FF", "1F0000000008")]
+    [Arguments(3, "1F00200000040000", "80000000", "00000000000800FF000008FF", "000040000008")]
+    public async Task Rgb555FrameAndThumbnailMatchWpf(int width, string source, string mask, string expectedFrame, string expectedThumbnail)
+    {
+        ConfigureDecoder();
+        byte[] payload = Dib(width, 1, Rgb555Depth, Convert.FromHexString(source), Convert.FromHexString(mask), []);
+        await using var stream = new MemoryStream(Icon([payload], [width], [1], [Rgb555Depth]));
+        var frame = BitmapDecoder.Create(stream, BitmapCreateOptions.None, BitmapCacheOption.OnLoad).Frames[0];
+        var thumbnail = frame.Thumbnail;
+        await Assert.That(Pixels(frame)).IsEqualTo(expectedFrame);
+        await Assert.That(thumbnail).IsNotNull();
+        await Assert.That(thumbnail!.Format).IsEqualTo(PixelFormats.Bgr565);
+        var pixels = new byte[width * sizeof(ushort)];
+        thumbnail.CopyPixels(pixels, pixels.Length, 0);
+        await Assert.That(Convert.ToHexString(pixels)).IsEqualTo(expectedThumbnail);
+    }
+
+    /// <summary>Checks bottom-up RGB555 rows and independently positioned mask rows.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task Rgb555RowsAndMasksMatchWpf()
+    {
+        ConfigureDecoder();
+        byte[] payload = Dib(SmallDimension, SmallDimension, Rgb555Depth, Convert.FromHexString("1F00E003007C0000"), Convert.FromHexString("4000000080000000"), []);
+        await using var stream = new MemoryStream(Icon([payload], [SmallDimension], [SmallDimension], [Rgb555Depth]));
+        var frame = BitmapDecoder.Create(stream, BitmapCreateOptions.None, BitmapCacheOption.OnLoad).Frames[0];
+        var thumbnail = frame.Thumbnail;
+        await Assert.That(Pixels(frame)).IsEqualTo("00000000000000FFFF0000FF00000000");
+        await Assert.That(thumbnail).IsNotNull();
+        byte[] pixels = new byte[SmallSquarePixelCount * sizeof(ushort)];
+        thumbnail!.CopyPixels(pixels, SmallDimension * sizeof(ushort), 0);
+        await Assert.That(Convert.ToHexString(pixels)).IsEqualTo("000000001F000000");
     }
 
     /// <summary>Shares a decoded thumbnail across frame clones, including before first access.</summary>

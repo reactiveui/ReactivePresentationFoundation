@@ -45,9 +45,9 @@ internal static class RawBitmapConversion
             return ExpandPremultiplied(pixels, width);
         }
 
-        if (IsWideRgb(format))
+        if (IsSpecialRgb(format))
         {
-            return ExpandRgb16(pixels, format == PixelFormats.Rgba64);
+            return ExpandSpecialRgb(pixels, format);
         }
 
         int size = format == PixelFormats.Bgr32 ? BgraSize : RgbSize;
@@ -256,5 +256,45 @@ internal static class RawBitmapConversion
         }
 
         return true;
+    }
+
+    /// <summary>Checks RGB formats that require special unpacking.</summary>
+    /// <param name="format">The source format.</param>
+    /// <returns>Whether special unpacking is needed.</returns>
+    private static bool IsSpecialRgb(PixelFormat format) => IsWideRgb(format) || format == PixelFormats.Bgr565;
+
+    /// <summary>Unpacks a supported special RGB format.</summary>
+    /// <param name="pixels">The source pixels.</param>
+    /// <param name="format">The source format.</param>
+    /// <returns>The expanded BGRA pixels.</returns>
+    private static byte[] ExpandSpecialRgb(byte[] pixels, PixelFormat format) => format == PixelFormats.Bgr565 ? ExpandBgr565(pixels) : ExpandRgb16(pixels, format == PixelFormats.Rgba64);
+
+    /// <summary>Expands little-endian BGR565 pixels to opaque BGRA.</summary>
+    /// <param name="pixels">The packed source pixels.</param>
+    /// <returns>The expanded BGRA pixels.</returns>
+    private static byte[] ExpandBgr565(byte[] pixels)
+    {
+        const int GreenShift = 5;
+        const int RedShift = 11;
+        const int FiveBitMask = 31;
+        const int SixBitMask = 63;
+        const int FiveBitLeft = 3;
+        const int FiveBitRight = 2;
+        const int SixBitLeft = 2;
+        const int SixBitRight = 4;
+        var result = new byte[checked((pixels.Length / sizeof(ushort)) * BgraSize)];
+        for (int source = 0, destination = 0; source < pixels.Length; source += sizeof(ushort), destination += BgraSize)
+        {
+            int value = pixels[source] | (pixels[source + 1] << 8);
+            int blue = value & FiveBitMask;
+            int green = (value >> GreenShift) & SixBitMask;
+            int red = (value >> RedShift) & FiveBitMask;
+            result[destination] = (byte)((blue << FiveBitLeft) | (blue >> FiveBitRight));
+            result[destination + 1] = (byte)((green << SixBitLeft) | (green >> SixBitRight));
+            result[destination + RedOffset] = (byte)((red << FiveBitLeft) | (red >> FiveBitRight));
+            result[destination + AlphaOffset] = byte.MaxValue;
+        }
+
+        return result;
     }
 }

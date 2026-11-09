@@ -254,6 +254,7 @@ public sealed class BitmapSourceRawFormatsTests
     [Arguments("Pbgra32", 4)]
     [Arguments("Gray8", 1)]
     [Arguments("Gray16", 2)]
+    [Arguments("Bgr565", 2)]
     [Arguments("Rgb48", 6)]
     [Arguments("Rgba64", 8)]
     public async Task NativePixelsPreserveFormatAndBytes(string name, int pixelBytes)
@@ -298,6 +299,7 @@ public sealed class BitmapSourceRawFormatsTests
     [Arguments("Pbgra32", 4)]
     [Arguments("Gray8", 1)]
     [Arguments("Gray16", 2)]
+    [Arguments("Bgr565", 2)]
     [Arguments("Rgb48", 6)]
     [Arguments("Rgba64", 8)]
     public async Task UnmanagedBuffersPreserveNativeBytes(string name, int pixelBytes)
@@ -321,6 +323,55 @@ public sealed class BitmapSourceRawFormatsTests
         {
             Marshal.FreeHGlobal(buffer);
         }
+    }
+
+    /// <summary>Checks BGR565 channel expansion through a format conversion.</summary>
+    /// <returns>The asynchronous assertion.</returns>
+    [Test]
+    public async Task Bgr565ProjectionMatchesWpf()
+    {
+        const int Width = 2;
+        const int Dpi = 96;
+        const int OutputStride = 8;
+        byte[] input = Convert.FromHexString("00F8E007");
+        var source = BitmapSource.Create(Width, 1, Dpi, Dpi, PixelFormats.Bgr565, null, input, input.Length);
+        var converted = new FormatConvertedBitmap(source, PixelFormats.Bgra32, null!, 0);
+        byte[] output = new byte[OutputStride];
+        converted.CopyPixels(output, output.Length, 0);
+        await Assert.That(Convert.ToHexString(output)).IsEqualTo("0000FFFF00FF00FF");
+    }
+
+    /// <summary>Checks every five-bit and six-bit channel value in BGR565 conversion.</summary>
+    /// <returns>The asynchronous assertion.</returns>
+    [Test]
+    public async Task Bgr565ChannelExpansionMatchesWpf()
+    {
+        const int Samples = 64;
+        const int Dpi = 96;
+        const int GreenShift = 5;
+        const int RedShift = 11;
+        const int FiveBitMask = 31;
+        const int OutputBytes = 4;
+        const int RedOffset = 2;
+        const int AlphaOffset = 3;
+        ushort[] input = new ushort[Samples];
+        byte[] expected = new byte[Samples * OutputBytes];
+        for (int value = 0; value < Samples; value++)
+        {
+            int five = value & FiveBitMask;
+            input[value] = (ushort)((five << RedShift) | (value << GreenShift) | five);
+            byte expandedFive = (byte)((five << 3) | (five >> 2));
+            expected[(value * OutputBytes) + 0] = expandedFive;
+            expected[(value * OutputBytes) + 1] = (byte)((value << 2) | (value >> 4));
+            expected[(value * OutputBytes) + RedOffset] = expandedFive;
+            expected[(value * OutputBytes) + AlphaOffset] = byte.MaxValue;
+        }
+
+        var source = BitmapSource.Create(Samples, 1, Dpi, Dpi, PixelFormats.Bgr565, null, input, Samples * sizeof(ushort));
+        var converted = new FormatConvertedBitmap(source, PixelFormats.Bgra32, null!, 0);
+        byte[] output = new byte[expected.Length];
+        converted.CopyPixels(output, output.Length, 0);
+        await Assert.That(output.SequenceEqual(expected)).IsTrue();
     }
 
     /// <summary>Checks WPF's sixteen-bit RGB projection and automatic indexed palettes.</summary>
@@ -364,6 +415,7 @@ public sealed class BitmapSourceRawFormatsTests
     private static PixelFormat Parse(string name) => name switch
     {
         "Bgr24" => PixelFormats.Bgr24,
+        "Bgr565" => PixelFormats.Bgr565,
         "Rgb24" => PixelFormats.Rgb24,
         "Bgr32" => PixelFormats.Bgr32,
         "Bgra32" => PixelFormats.Bgra32,
