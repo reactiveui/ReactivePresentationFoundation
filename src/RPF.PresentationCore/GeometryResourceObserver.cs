@@ -68,32 +68,37 @@ internal sealed class GeometryResourceObserver : IDisposable
         HashSet<Freezable> visited,
         HashSet<StreamGeometry> streams)
     {
-        if (!visited.Add(resource))
+        Stack<Freezable> pending = new();
+        pending.Push(resource);
+        while (pending.TryPop(out var current))
         {
-            return;
-        }
+            if (!visited.Add(current))
+            {
+                continue;
+            }
 
-        if (resource is StreamGeometry stream)
-        {
-            _ = streams.Add(stream);
-            return;
+            if (current is StreamGeometry stream)
+            {
+                _ = streams.Add(stream);
+            }
+            else
+            {
+                CollectDescendants(current, pending);
+            }
         }
-
-        CollectDescendants(resource, visited, streams);
     }
 
     /// <summary>Traverses child resources exposed by a compound geometry or drawing.</summary>
     /// <param name="resource">The current compound resource.</param>
-    /// <param name="visited">Resources already traversed.</param>
-    /// <param name="streams">Stream descendants.</param>
-    private static void CollectDescendants(Freezable resource, HashSet<Freezable> visited, HashSet<StreamGeometry> streams)
+    /// <param name="pending">Resources awaiting iterative traversal.</param>
+    private static void CollectDescendants(Freezable resource, Stack<Freezable> pending)
     {
-        if (CollectGeometry(resource, visited, streams))
+        if (CollectGeometry(resource, pending))
         {
             return;
         }
 
-        CollectPaint(resource, visited, streams);
+        CollectPaint(resource, pending);
     }
 
     /// <summary>Identifies roots whose child references can introduce a stream later.</summary>
@@ -106,7 +111,7 @@ internal sealed class GeometryResourceObserver : IDisposable
     /// <param name="resource">The possible container.</param>
     /// <returns>Whether it can contain geometry descendants.</returns>
     private static bool CanContainGeometry(Freezable resource) =>
-        resource is GeometryGroup or GeometryCollection or CombinedGeometry or DrawingGroup or DrawingCollection or GeometryDrawing;
+        resource is GeometryGroup or GeometryCollection or CombinedGeometry or DrawingGroup or DrawingCollection or GeometryDrawing or GlyphRunDrawing;
 
     /// <summary>Identifies paint and image graph containers.</summary>
     /// <param name="resource">The possible container.</param>
@@ -116,41 +121,46 @@ internal sealed class GeometryResourceObserver : IDisposable
 
     /// <summary>Traverses geometry and drawing containers.</summary>
     /// <param name="resource">The resource being visited.</param>
-    /// <param name="visited">Previously visited identities.</param>
-    /// <param name="streams">The collected stream resources.</param>
+    /// <param name="pending">Resources awaiting iterative traversal.</param>
     /// <returns>Whether a geometry container was handled.</returns>
-    private static bool CollectGeometry(Freezable resource, HashSet<Freezable> visited, HashSet<StreamGeometry> streams)
+    private static bool CollectGeometry(Freezable resource, Stack<Freezable> pending)
     {
         if (resource is GeometryGroup group)
         {
-            CollectOptional(group.Children, visited, streams);
+            CollectOptional(group.Children, pending);
             return true;
         }
 
         if (resource is GeometryCollection collection)
         {
-            CollectItems(collection, visited, streams);
+            CollectItems(collection, pending);
             return true;
         }
 
         if (resource is CombinedGeometry combined)
         {
-            CollectOptional(combined.Geometry1, visited, streams);
-            CollectOptional(combined.Geometry2, visited, streams);
+            CollectOptional(combined.Geometry1, pending);
+            CollectOptional(combined.Geometry2, pending);
             return true;
         }
 
         if (resource is DrawingGroup drawingGroup)
         {
-            CollectOptional(drawingGroup.ClipGeometry, visited, streams);
-            CollectOptional(drawingGroup.OpacityMask, visited, streams);
-            CollectOptional(drawingGroup.Children, visited, streams);
+            CollectOptional(drawingGroup.ClipGeometry, pending);
+            CollectOptional(drawingGroup.OpacityMask, pending);
+            CollectOptional(drawingGroup.Children, pending);
             return true;
         }
 
         if (resource is DrawingCollection drawings)
         {
-            CollectItems(drawings, visited, streams);
+            CollectItems(drawings, pending);
+            return true;
+        }
+
+        if (resource is GlyphRunDrawing glyphDrawing)
+        {
+            CollectOptional(glyphDrawing.ForegroundBrush, pending);
             return true;
         }
 
@@ -159,39 +169,38 @@ internal sealed class GeometryResourceObserver : IDisposable
             return false;
         }
 
-        CollectOptional(geometryDrawing.Geometry, visited, streams);
-        CollectOptional(geometryDrawing.Brush, visited, streams);
-        CollectOptional(geometryDrawing.Pen, visited, streams);
+        CollectOptional(geometryDrawing.Geometry, pending);
+        CollectOptional(geometryDrawing.Brush, pending);
+        CollectOptional(geometryDrawing.Pen, pending);
         return true;
     }
 
     /// <summary>Traverses paint and image containers.</summary>
     /// <param name="resource">The resource being visited.</param>
-    /// <param name="visited">Previously visited identities.</param>
-    /// <param name="streams">The collected stream resources.</param>
-    private static void CollectPaint(Freezable resource, HashSet<Freezable> visited, HashSet<StreamGeometry> streams)
+    /// <param name="pending">Resources awaiting iterative traversal.</param>
+    private static void CollectPaint(Freezable resource, Stack<Freezable> pending)
     {
         if (resource is Pen pen)
         {
-            CollectOptional(pen.Brush, visited, streams);
+            CollectOptional(pen.Brush, pending);
             return;
         }
 
         if (resource is DrawingBrush drawingBrush)
         {
-            CollectOptional(drawingBrush.Drawing, visited, streams);
+            CollectOptional(drawingBrush.Drawing, pending);
             return;
         }
 
         if (resource is DrawingImage drawingImage)
         {
-            CollectOptional(drawingImage.Drawing, visited, streams);
+            CollectOptional(drawingImage.Drawing, pending);
             return;
         }
 
         if (resource is ImageDrawing imageDrawing)
         {
-            CollectOptional(imageDrawing.ImageSource, visited, streams);
+            CollectOptional(imageDrawing.ImageSource, pending);
             return;
         }
 
@@ -200,38 +209,34 @@ internal sealed class GeometryResourceObserver : IDisposable
             return;
         }
 
-        CollectOptional(imageBrush.ImageSource, visited, streams);
+        CollectOptional(imageBrush.ImageSource, pending);
     }
 
     /// <summary>Collects an optional child resource.</summary>
     /// <param name="resource">The optional child.</param>
-    /// <param name="visited">Resources already traversed.</param>
-    /// <param name="streams">Stream descendants.</param>
+    /// <param name="pending">Resources awaiting iterative traversal.</param>
     private static void CollectOptional(
         Freezable? resource,
-        HashSet<Freezable> visited,
-        HashSet<StreamGeometry> streams)
+        Stack<Freezable> pending)
     {
         if (resource is null)
         {
             return;
         }
 
-        Collect(resource, visited, streams);
+        pending.Push(resource);
     }
 
     /// <summary>Visits each resource in a geometry or drawing collection.</summary>
     /// <param name="items">The child resources.</param>
-    /// <param name="visited">Resources already traversed.</param>
-    /// <param name="streams">Stream descendants.</param>
+    /// <param name="pending">Resources awaiting iterative traversal.</param>
     private static void CollectItems(
         IEnumerable<Freezable> items,
-        HashSet<Freezable> visited,
-        HashSet<StreamGeometry> streams)
+        Stack<Freezable> pending)
     {
         foreach (var item in items)
         {
-            Collect(item, visited, streams);
+            pending.Push(item);
         }
     }
 

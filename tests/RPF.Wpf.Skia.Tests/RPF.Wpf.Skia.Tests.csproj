@@ -1,6 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup><OutputType>Exe</OutputType><IsPackable>false</IsPackable></PropertyGroup>
   <ItemGroup>
+    <Compile Include="../../validation/OpenTypeGeometryOracle/Fixtures/ControlledTrueTypeFont*.cs" Link="FontFixtures/%(Filename)%(Extension)" />
+    <Compile Include="../../validation/OpenTypeGeometryOracle/Genuine/FixtureFileLifetime.cs" Link="FontFixtures/FixtureFileLifetime.cs" />
     <ProjectReference Include="../../validation/BitmapComponentResources/BitmapComponentResources.csproj" />
     <Compile Include="../../validation/BitmapSourcePixelOracle/BitmapComponentAssemblyContractTests.cs" Link="BitmapComponentAssemblyContractTests.cs" />
     <EmbeddedResource Include="../../validation/BitmapSourcePixelOracle/ApplicationBitmap.g.resources" LogicalName="RPF.Wpf.Skia.Tests.g.resources" />

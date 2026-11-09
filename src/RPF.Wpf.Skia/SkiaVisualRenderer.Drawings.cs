@@ -50,26 +50,7 @@ public sealed partial class SkiaVisualRenderer
 
         try
         {
-            if (drawing is DrawingGroup group)
-            {
-                ValidateDrawingGroup(group);
-                ValidateMaskBrush(group.OpacityMask, active);
-                if (group.Children is { } children)
-                {
-                    foreach (var child in children)
-                    {
-                        ValidateDrawingGraph(child, active);
-                    }
-                }
-            }
-            else if (drawing is ImageDrawing { ImageSource: DrawingImage { Drawing: { } nested } })
-            {
-                ValidateDrawingGraph(nested, active);
-            }
-            else if (!IsSupportedDrawingLeaf(drawing))
-            {
-                throw new NotSupportedException($"Drawing type '{drawing.GetType().FullName}' is not supported by this backend.");
-            }
+            ValidateDrawingNode(drawing, active);
         }
         finally
         {
@@ -77,7 +58,70 @@ public sealed partial class SkiaVisualRenderer
         }
     }
 
-    /// <summary>Checks vector mask references before any recursive bounds traversal.</summary>
+    /// <summary>Validates a drawing's resources with its identity already on the active path.</summary>
+    /// <param name="drawing">The retained drawing.</param>
+    /// <param name="active">The active recursion path.</param>
+    private static void ValidateDrawingNode(Drawing drawing, HashSet<Drawing> active)
+    {
+        if (drawing is DrawingGroup group)
+        {
+            ValidateDrawingGroupResources(group, active);
+        }
+        else if (drawing is ImageDrawing { ImageSource: DrawingImage { Drawing: { } nested } })
+        {
+            ValidateDrawingGraph(nested, active);
+        }
+        else if (drawing is GlyphRunDrawing glyph)
+        {
+            ValidateGlyphDrawing(glyph, active);
+        }
+        else if (drawing is GeometryDrawing geometry)
+        {
+            ValidateMaskBrush(geometry.Brush, active);
+            ValidateMaskBrush(geometry.Pen?.Brush, active);
+        }
+        else if (!IsSupportedDrawingLeaf(drawing))
+        {
+            throw new NotSupportedException($"Drawing type '{drawing.GetType().FullName}' is not supported by this backend.");
+        }
+    }
+
+    /// <summary>Validates group composition, vector mask references and child drawings.</summary>
+    /// <param name="group">The retained group.</param>
+    /// <param name="active">The active recursion path.</param>
+    private static void ValidateDrawingGroupResources(DrawingGroup group, HashSet<Drawing> active)
+    {
+        ValidateDrawingGroup(group);
+        ValidateMaskBrush(group.OpacityMask, active);
+        if (group.Children is not { } children)
+        {
+            return;
+        }
+
+        foreach (var child in children)
+        {
+            ValidateDrawingGraph(child, active);
+        }
+    }
+
+    /// <summary>Validates foreground references and resolves the supported glyph outline subset.</summary>
+    /// <param name="glyph">The retained glyph drawing.</param>
+    /// <param name="active">The active recursion path.</param>
+    private static void ValidateGlyphDrawing(GlyphRunDrawing glyph, HashSet<Drawing> active)
+    {
+        ValidateMaskBrush(glyph.ForegroundBrush, active);
+        if (glyph is not { GlyphRun: { } run, ForegroundBrush: not null })
+        {
+            return;
+        }
+
+        // Resolve outlines before painting any siblings. Unsupported font outlines
+        // fail explicitly rather than produce a partially painted drawing graph.
+        _ = run.BuildGeometry();
+    }
+
+    /// <summary>Checks retained vector brush references before recursive drawing bounds traversal.</summary>
+    /// <remarks>VisualBrush and BitmapCacheBrush visual targets are resolved during painting, so this validation does not guarantee atomic failure for those visual graphs.</remarks>
     /// <param name="brush">The mask brush.</param>
     /// <param name="active">The active drawing path.</param>
     private static void ValidateMaskBrush(Brush? brush, HashSet<Drawing> active)
@@ -185,6 +229,13 @@ public sealed partial class SkiaVisualRenderer
         if (drawing is GeometryDrawing { Geometry: { } shape } geometry)
         {
             DrawGeometry(canvas, new(geometry.Brush, geometry.Pen, shape));
+        }
+        else if (drawing is GlyphRunDrawing { GlyphRun: { } run, ForegroundBrush: { } foreground })
+        {
+            // This bounded path paints normalized font outlines, not WPF's hinted text
+            // rasterization. BuildGeometry retains its unsupported-outline boundaries and
+            // already includes the baseline origin; applying it again would shift the run.
+            DrawGeometry(canvas, new(foreground, null, run.BuildGeometry()));
         }
         else if (drawing is ImageDrawing { ImageSource: DrawingImage image } vector)
         {

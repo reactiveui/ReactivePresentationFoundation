@@ -63,6 +63,42 @@ public sealed class StreamGeometryResourceInvalidationTests
         await Assert.That(visual.ContentBounds.IsEmpty).IsTrue();
     }
 
+    /// <summary>Glyph foreground brush replacement rewires nested stream publication.</summary>
+    /// <param name="imagePath">Whether the drawing is retained through an image.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task GlyphForegroundReplacementRewiresStreamResources(bool imagePath)
+    {
+        var first = CreateSquare(InitialExtent);
+        var second = CreateSquare(ReplacementExtent);
+        GlyphRunDrawing glyph = new(new DrawingBrush(new GeometryDrawing(Brushes.Red, null, first)), null);
+        DrawingVisual visual = new();
+        using (var context = visual.RenderOpen())
+        {
+            if (imagePath)
+            {
+                context.DrawImage(new DrawingImage(glyph), new(0, 0, InitialExtent, InitialExtent));
+            }
+            else
+            {
+                context.DrawDrawing(glyph);
+            }
+        }
+
+        var invalidations = 0;
+        visual.Invalidated += (_, _) => invalidations++;
+        first.Clear();
+        await Assert.That(invalidations).IsEqualTo(1);
+        glyph.ForegroundBrush = new DrawingBrush(new GeometryDrawing(Brushes.Blue, null, second));
+        invalidations = 0;
+        first.Clear();
+        await Assert.That(invalidations).IsEqualTo(0);
+        second.Clear();
+        await Assert.That(invalidations).IsEqualTo(1);
+    }
+
     /// <summary>Path tracks its original stream even though rendering clones the geometry.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]

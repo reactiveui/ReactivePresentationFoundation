@@ -67,6 +67,15 @@ internal static class DrawingResourceGraph
             {
                 Visit(nested, active);
             }
+            else if (drawing is GlyphRunDrawing glyph)
+            {
+                VisitMask(glyph.ForegroundBrush, active);
+            }
+            else if (drawing is GeometryDrawing geometry)
+            {
+                VisitMask(geometry.Brush, active);
+                VisitMask(geometry.Pen?.Brush, active);
+            }
         }
         finally
         {

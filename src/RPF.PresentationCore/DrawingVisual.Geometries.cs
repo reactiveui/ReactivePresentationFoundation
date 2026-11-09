@@ -19,6 +19,10 @@ public partial class DrawingVisual
                 DrawingResourceGraph.Validate(resource.Drawing);
                 _ = geometries.Add(resource.Drawing);
             }
+            else if (command is ImageDrawCommand { ImageSource: DrawingImage image })
+            {
+                CollectRetainedDrawingImage(image, geometries);
+            }
             else if (command is RPF.Presentation.TransformDrawCommand { Transform: { } transform })
             {
                 transform.VerifyAccess();
@@ -53,6 +57,19 @@ public partial class DrawingVisual
         }
 
         return geometries;
+    }
+
+    /// <summary>Observes vector image content, including nested glyph foregrounds, without evaluating its drawing graph.</summary>
+    /// <param name="image">The retained vector image.</param>
+    /// <param name="resources">The distinct observed resources.</param>
+    private static void CollectRetainedDrawingImage(DrawingImage image, HashSet<Freezable> resources)
+    {
+        image.VerifyAccess();
+
+        // DrawImage retains its explicit destination without reading drawing bounds.
+        // Keep cycle and depth validation at playback, preserving that lazy failure order.
+        // GeometryResourceObserver uses an identity set to observe cyclic resource graphs safely.
+        _ = resources.Add(image);
     }
 
     /// <summary>Retains readable legacy resources without executing effect extension hooks.</summary>

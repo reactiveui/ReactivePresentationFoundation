@@ -149,6 +149,46 @@ public sealed class DrawingImageRenderingTests
         await Assert.That(canvas.SaveCount).IsEqualTo(saved);
     }
 
+    /// <summary>Checks deep acyclic images are observed iteratively and rejected only during playback.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task DeepImageRetentionDefersDepthFailureToPlayback()
+    {
+        const int retainedDepth = 16_384;
+        DrawingGroup firstOwner = new();
+        DrawingGroup secondOwner = new();
+        DrawingGroup[] chain = new DrawingGroup[retainedDepth];
+        for (var depth = 0; depth < chain.Length; depth++)
+        {
+            DrawingGroup node = new();
+            firstOwner.Children.Add(node);
+            secondOwner.Children.Add(node);
+            chain[depth] = node;
+        }
+
+        // Shared ownership leaves the nodes without a unique inheritance context.
+        // This isolates observer traversal from recursive inheritance-context propagation.
+        Drawing drawing = new GeometryDrawing(Brushes.Red, null, new RectangleGeometry(new(0, 0, ContentSize, ContentSize)));
+        for (var depth = chain.Length - 1; depth >= 0; depth--)
+        {
+            var parent = chain[depth];
+            parent.Children.Add(drawing);
+            drawing = parent;
+        }
+
+        var visual = Record(new(drawing), new(0, 0, ContentSize, ContentSize));
+        using var bitmap = new SKBitmap(SurfaceSize, SurfaceSize);
+        using var canvas = new SKCanvas(bitmap);
+        canvas.Clear(SKColors.White);
+        var saved = canvas.SaveCount;
+        var exception = await Assert.That(() => new SkiaVisualRenderer().Render(visual, canvas)).ThrowsExactly<NotSupportedException>();
+        await Assert.That(exception!.Message).IsEqualTo("Drawing resource graphs cannot exceed 128 nested drawings.");
+        await Assert.That(canvas.SaveCount).IsEqualTo(saved);
+        await Assert.That(Array.TrueForAll(bitmap.Pixels, static pixel => pixel == SKColors.White)).IsTrue();
+        GC.KeepAlive(firstOwner);
+        GC.KeepAlive(secondOwner);
+    }
+
     /// <summary>Records an image without requiring layout to evaluate drawing bounds.</summary>
     /// <param name="image">The image resource.</param>
     /// <param name="destination">The target rectangle.</param>

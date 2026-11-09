@@ -4,7 +4,7 @@
 namespace System.Windows.Media;
 
 /// <summary>Describes a glyph run painted with a foreground brush.</summary>
-/// <remarks>Supports retained resources and bounds. Glyph rendering is not yet supported by the Skia backend.</remarks>
+/// <remarks>The Skia backend paints the subset supported by <see cref="GlyphRun.BuildGeometry"/> as normalized outlines rather than hinted text.</remarks>
 public sealed class GlyphRunDrawing : Drawing
 {
     /// <summary>Identifies the GlyphRun dependency property.</summary>
