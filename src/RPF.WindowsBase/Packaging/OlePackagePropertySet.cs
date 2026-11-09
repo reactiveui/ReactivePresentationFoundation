@@ -458,6 +458,7 @@ internal sealed class OlePackagePropertySet
     private void ValidateWriteCodePage(bool stringWrite)
     {
         const uint codePagePropertyId = 1;
+        const ushort japaneseCodePage = 932;
         const ushort cyrillicCodePage = 1251;
         const ushort westernCodePage = 1252;
         const ushort utf8CodePage = 65_001;
@@ -465,13 +466,13 @@ internal sealed class OlePackagePropertySet
         if (_properties.TryGetValue(codePagePropertyId, out var codePage) && codePage.Length >= minimumCodePageSize &&
             BinaryPrimitives.ReadUInt32LittleEndian(codePage) == ShortVariant &&
             (!stringWrite || HasUnicodeCodePage ||
-                BinaryPrimitives.ReadUInt16LittleEndian(codePage.AsSpan(IntegerSize)) is cyrillicCodePage or westernCodePage or utf8CodePage))
+                BinaryPrimitives.ReadUInt16LittleEndian(codePage.AsSpan(IntegerSize)) is japaneseCodePage or cyrillicCodePage or westernCodePage or utf8CodePage))
         {
             return;
         }
 
         throw new NotSupportedException(
-            "Updating OLE property sets with a missing or malformed code page, or inserting strings with a code page other than 1200, 1251, 1252 or 65001, is not supported.");
+            "Updating OLE property sets with a missing or malformed code page, or inserting strings with a code page other than 932, 1200, 1251, 1252 or 65001, is not supported.");
     }
 
     /// <summary>Determines whether assigning a value would retain the current serialized payload.</summary>

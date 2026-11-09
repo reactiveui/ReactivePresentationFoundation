@@ -17,6 +17,7 @@ public sealed partial class EnvelopeOracleTests
     /// <param name="codePage">The input property-set codepage.</param>
     /// <returns>The asynchronous observation.</returns>
     [Test]
+    [Arguments(932)]
     [Arguments(1200)]
     [Arguments(1251)]
     [Arguments(65_001)]
@@ -24,7 +25,7 @@ public sealed partial class EnvelopeOracleTests
     {
         const string summary = "\u0005SummaryInformation";
         var report = new StringBuilder();
-        foreach (var value in new[] { "ASCII", "Привет", "replacement Ω", string.Empty, "é", "€", "A\0B", "A\uD800B" })
+        foreach (var value in new[] { "ASCII", "Привет", "replacement Ω", string.Empty, "é", "€", "A\0B", "A\uD800B", "日本語", "ｶﾅ", "😀" })
         {
             await using var target = new MemoryStream();
             target.Write(CreateOpenFixture(RootStream, [FirstTransform]));
@@ -63,12 +64,59 @@ public sealed partial class EnvelopeOracleTests
             _ = report.AppendLine(CultureInfo.InvariantCulture, $"input={inputHex} immediate={immediateHex} persisted={persistedHex}");
             _ = report.AppendLine(CultureInfo.InvariantCulture, $"image-sha256={Convert.ToHexString(SHA256.HashData(image))} raw={Convert.ToHexString(image)}");
             await VerifyWriteImage(image, section, count, codePage);
+            if (codePage != UnicodeCodepage)
+            {
+                await VerifyAnsiTitleImage(image, section, count, value);
+            }
+
             var expected = value switch { "é" or "€" => "\uFFFD", "A\0B" => "A", "A\uD800B" => "A\uFFFDB", _ => value };
             await Assert.That(immediate).IsEqualTo(expected);
             await Assert.That(persisted).IsEqualTo(expected);
         }
 
         await File.WriteAllTextAsync(Path.Combine(AppContext.BaseDirectory, $"codepage-write-{codePage}.txt"), report.ToString());
+    }
+
+    /// <summary>Verifies native non-Unicode codepage title bytes including the terminator.</summary>
+    /// <param name="image">The serialized property set.</param>
+    /// <param name="section">The section offset.</param>
+    /// <param name="count">The property count.</param>
+    /// <param name="value">The written title.</param>
+    /// <returns>The asynchronous verification.</returns>
+    private static async Task VerifyAnsiTitleImage(byte[] image, int section, int count, string value)
+    {
+        var expected = value switch
+        {
+            "ASCII" => "415343494900",
+            "Привет" => "D09FD180D0B8D0B2D0B5D18200",
+            "replacement Ω" => "7265706C6163656D656E7420CEA900",
+            "" => "00",
+            "é" => "E900",
+            "€" => "8000",
+            "A\0B" => "4100",
+            "A\uD800B" => "41EFBFBD4200",
+            "日本語" => "E697A5E69CACE8AA9E00",
+            "ｶﾅ" => "EFBDB6EFBE8500",
+            "😀" => "F09F988000",
+            _ => throw new ArgumentOutOfRangeException(nameof(value)),
+        };
+        var found = false;
+        for (var index = 0; index < count; index++)
+        {
+            var entry = section + EntrySize + (index * EntrySize);
+            if (BinaryPrimitives.ReadUInt32LittleEndian(image.AsSpan(entry)) != WideCharacterBytes)
+            {
+                continue;
+            }
+
+            found = true;
+            var offset = section + (int)BinaryPrimitives.ReadUInt32LittleEndian(image.AsSpan(entry + DwordSize));
+            var length = BinaryPrimitives.ReadInt32LittleEndian(image.AsSpan(offset + DwordSize));
+            await Assert.That(BinaryPrimitives.ReadInt32LittleEndian(image.AsSpan(offset))).IsEqualTo(AnsiVariant);
+            await Assert.That(Convert.ToHexString(image.AsSpan(offset + EntrySize, length))).IsEqualTo(expected);
+        }
+
+        await Assert.That(found).IsTrue();
     }
 
     /// <summary>Checks codepage and unrelated integer in the serialized property set.</summary>
