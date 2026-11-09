@@ -24,7 +24,7 @@ public sealed class GifMultiFramePipelineTests
         await Assert.That(second.GetPixel(0, 0)).IsEqualTo(SKColors.Blue);
     }
 
-    /// <summary>A complete-container request fails when a later trailer is missing, while the first frame remains readable.</summary>
+    /// <summary>Both first-frame and complete-container paths accept a missing trailer after complete images.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     public async Task IncompleteContainerDoesNotChangeFirstFrameDecoding()
@@ -33,7 +33,10 @@ public sealed class GifMultiFramePipelineTests
         var decoder = new SkiaImageDecoder();
         BitmapSource first = decoder.Decode(truncated);
         await Assert.That(first.PixelWidth).IsEqualTo(1);
-        await Assert.That(() => decoder.DecodeFrames(truncated, BitmapCreateOptions.None)).ThrowsExactly<FormatException>();
+        var frames = decoder.DecodeFrames(truncated, BitmapCreateOptions.None);
+        const int ExpectedCount = 3;
+        await Assert.That(frames.Count).IsEqualTo(ExpectedCount);
+        await Assert.That(frames[0].PixelWidth).IsEqualTo(first.PixelWidth);
     }
 
     /// <summary>A supported single-image container produces one frozen snapshot.</summary>
