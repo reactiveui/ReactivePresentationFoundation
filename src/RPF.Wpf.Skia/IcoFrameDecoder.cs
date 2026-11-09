@@ -79,7 +79,7 @@ internal static class IcoFrameDecoder
     {
         Entry[] entries = ReadEntries(data);
         ValidateFrameOrdering(data, entries);
-        Array.Sort(entries, CompareEntries);
+        SortEntries(data, entries);
         var frames = new BitmapSource[entries.Length];
         for (int i = 0; i < entries.Length; i++)
         {
@@ -102,7 +102,7 @@ internal static class IcoFrameDecoder
     {
         Entry[] entries = ReadEntries(data);
         ValidateFrameOrdering(data, entries);
-        Array.Sort(entries, CompareEntries);
+        SortEntries(data, entries);
         if ((uint)frameIndex >= (uint)entries.Length)
         {
             throw new ArgumentOutOfRangeException(nameof(frameIndex));
@@ -117,7 +117,7 @@ internal static class IcoFrameDecoder
     /// <param name="entries">The validated entries.</param>
     private static void ValidateFrameOrdering(ReadOnlySpan<byte> data, Entry[] entries)
     {
-        if (entries.Length == 1 || SupportsUniformDibOrdering(data, entries))
+        if (entries.Length == 1 || SupportsUniformOrdering(data, entries))
         {
             return;
         }
@@ -148,15 +148,22 @@ internal static class IcoFrameDecoder
         throw new NotSupportedException(UnsupportedOrder);
     }
 
+    /// <summary>Checks the supported uniform-key icon layouts.</summary>
+    /// <param name="data">The encoded icon.</param>
+    /// <param name="entries">The directory entries.</param>
+    /// <returns>Whether all entries share a supported ordering key.</returns>
+    private static bool SupportsUniformOrdering(ReadOnlySpan<byte> data, Entry[] entries) =>
+        SupportsUniformDibOrdering(data, entries) || SupportsUniformPngOrdering(data, entries);
+
     /// <summary>Checks the tested equal-size, equal-depth uncompressed DIB ordering subset.</summary>
     /// <param name="data">The encoded icon container.</param>
     /// <param name="entries">The validated directory entries.</param>
-    /// <returns>Whether reverse directory order matches the tested WPF behavior.</returns>
+    /// <returns>Whether the entries use the tested uniform-key ordering.</returns>
     private static bool SupportsUniformDibOrdering(ReadOnlySpan<byte> data, Entry[] entries)
     {
         const int DepthOffset = 14;
         Entry first = entries[0];
-        if (entries.Length > MaximumTestedTieEntries || (first.Width != first.Height && first.Height != 1))
+        if (first.Width != first.Height && first.Height != 1)
         {
             return false;
         }
@@ -166,6 +173,11 @@ internal static class IcoFrameDecoder
         {
             ReadOnlySpan<byte> payload = data.Slice(entry.Offset, entry.Length);
             if (!HasMatchingDibLayout(payload, entry, first))
+            {
+                return false;
+            }
+
+            if (!HasUniformDirectoryKey(data, entry, first, entries.Length))
             {
                 return false;
             }
@@ -182,6 +194,70 @@ internal static class IcoFrameDecoder
         return true;
     }
 
+    /// <summary>Checks equal-size PNG entries in the tested ordering subset.</summary>
+    /// <param name="data">The encoded icon.</param>
+    /// <param name="entries">The directory entries.</param>
+    /// <returns>Whether every frame has the same supported PNG ordering key.</returns>
+    private static bool SupportsUniformPngOrdering(ReadOnlySpan<byte> data, Entry[] entries)
+    {
+        Entry first = entries[0];
+        if (first.Width != first.Height && first.Height != 1)
+        {
+            return false;
+        }
+
+        foreach (Entry entry in entries)
+        {
+            if (entry.Width != first.Width || entry.Height != first.Height ||
+                !SupportsPngOrdering(data.Slice(entry.Offset, entry.Length), entry) ||
+                !HasUniformDirectoryKey(data, entry, first, entries.Length))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /// <summary>Checks tested directory metadata for larger groups of equal-size frames.</summary>
+    /// <param name="data">The encoded icon.</param>
+    /// <param name="entry">The current directory entry.</param>
+    /// <param name="first">The first directory entry.</param>
+    /// <param name="count">The number of frames.</param>
+    /// <returns>Whether directory metadata has a tested relationship.</returns>
+    private static bool HasUniformDirectoryKey(ReadOnlySpan<byte> data, in Entry entry, in Entry first, int count) =>
+        count <= MaximumTestedTieEntries || data.Slice(entry.DirectoryOffset, PayloadLengthOffset).SequenceEqual(data.Slice(first.DirectoryOffset, PayloadLengthOffset));
+
+    /// <summary>Orders tested uniform ties using WPF's observed halving-gap exchanges.</summary>
+    /// <param name="data">The encoded icon.</param>
+    /// <param name="entries">The directory entries to reorder.</param>
+    private static void SortEntries(ReadOnlySpan<byte> data, Entry[] entries)
+    {
+        const int GapDivisor = 2;
+        if (entries.Length <= 1)
+        {
+            return;
+        }
+
+        if (!SupportsUniformOrdering(data, entries))
+        {
+            Array.Sort(entries, CompareEntries);
+            return;
+        }
+
+        for (int gap = entries.Length / GapDivisor; gap > 0; gap /= GapDivisor)
+        {
+            for (int start = 0; start < gap; start++)
+            {
+                int last = start + (((entries.Length - 1 - start) / gap) * gap);
+                for (int left = start, right = last; left < right; left += gap, right -= gap)
+                {
+                    (entries[left], entries[right]) = (entries[right], entries[left]);
+                }
+            }
+        }
+    }
+
     /// <summary>Checks the DIB depths covered by ordering and decoding tests.</summary>
     /// <param name="depth">The DIB bits per pixel.</param>
     /// <returns>Whether the depth is supported.</returns>
@@ -190,7 +266,9 @@ internal static class IcoFrameDecoder
         const int Rgb555Depth = 16;
         const int BgrDepth = 24;
         const int BgraDepth = 32;
-        return depth is Rgb555Depth or BgrDepth or BgraDepth;
+        const int Indexed4Depth = 4;
+        const int Indexed8Depth = 8;
+        return depth is 1 or Indexed4Depth or Indexed8Depth or Rgb555Depth or BgrDepth or BgraDepth;
     }
 
     /// <summary>Checks the dimensions and basic header of a supported uncompressed DIB.</summary>

@@ -92,7 +92,7 @@ internal static class IcoThumbnailDecoder
         }
 
         BitmapPalette? palette = ReadPalette(payload, layout);
-        byte[] pixels = CopyNativeRows(payload, layout);
+        byte[] pixels = palette is null ? CopyNativeRows(payload, layout) : MapIndexedRows(payload, layout, palette);
         PixelFormat format = layout.Depth switch
         {
             1 => PixelFormats.Indexed1,
@@ -247,6 +247,77 @@ internal static class IcoThumbnailDecoder
         return new(colors);
     }
 
+    /// <summary>Maps decoded indexed colors to the palette as WPF's icon thumbnail converter does.</summary>
+    /// <param name="payload">The encoded DIB.</param>
+    /// <param name="layout">The validated image layout.</param>
+    /// <param name="palette">The native palette.</param>
+    /// <returns>Tightly packed top-down index rows.</returns>
+    private static byte[] MapIndexedRows(ReadOnlySpan<byte> payload, in Layout layout, BitmapPalette palette)
+    {
+        var colors = palette.Colors;
+        byte[] lookup = new byte[colors.Count];
+        for (int i = 0; i < lookup.Length; i++)
+        {
+            Color color = colors[i];
+            lookup[i] = FindNearestPaletteColor(colors, color.R, color.G, color.B);
+        }
+
+        byte black = FindNearestPaletteColor(colors, 0, 0, 0);
+        byte[] pixels = new byte[checked(layout.RowBytes * layout.Height)];
+        int indexMask = (1 << layout.Depth) - 1;
+        for (int y = 0; y < layout.Height; y++)
+        {
+            int sourceRow = layout.Height - y - 1;
+            ReadOnlySpan<byte> source = payload.Slice(layout.ImageOffset + (sourceRow * layout.ImageStride), layout.RowBytes);
+            ReadOnlySpan<byte> mask = payload.Slice(layout.MaskOffset + (sourceRow * layout.MaskStride), layout.MaskStride);
+            Span<byte> destination = pixels.AsSpan(y * layout.RowBytes, layout.RowBytes);
+            for (int x = 0; x < layout.Width; x++)
+            {
+                int bit = x * layout.Depth;
+                int shift = BitsPerByte - layout.Depth - (bit % BitsPerByte);
+                int sourceIndex = (source[bit / BitsPerByte] >> shift) & indexMask;
+                bool masked = (mask[x / BitsPerByte] & (0x80 >> (x % BitsPerByte))) != 0;
+                byte result = masked || sourceIndex >= lookup.Length ? black : lookup[sourceIndex];
+                destination[bit / BitsPerByte] |= (byte)(result << shift);
+            }
+        }
+
+        return pixels;
+    }
+
+    /// <summary>Finds WPF's nearest palette entry for an opaque, four-bit-quantized RGB value.</summary>
+    /// <param name="colors">The palette colors.</param>
+    /// <param name="red">The decoded red channel.</param>
+    /// <param name="green">The decoded green channel.</param>
+    /// <param name="blue">The decoded blue channel.</param>
+    /// <returns>The first closest palette index.</returns>
+    private static byte FindNearestPaletteColor(IList<Color> colors, int red, int green, int blue)
+    {
+        const int NibbleShift = 4;
+        const int NibbleScale = 17;
+        red = (red >> NibbleShift) * NibbleScale;
+        green = (green >> NibbleShift) * NibbleScale;
+        blue = (blue >> NibbleShift) * NibbleScale;
+        int best = 0;
+        int bestDistance = int.MaxValue;
+        for (int i = 0; i < colors.Count; i++)
+        {
+            Color color = colors[i];
+            int dr = red - color.R;
+            int dg = green - color.G;
+            int db = blue - color.B;
+            int da = byte.MaxValue - color.A;
+            int distance = (dr * dr) + (dg * dg) + (db * db) + (da * da);
+            if (distance < bestDistance)
+            {
+                bestDistance = distance;
+                best = i;
+            }
+        }
+
+        return (byte)best;
+    }
+
     /// <summary>Copies bottom-up padded DIB rows and clears the pixels selected by the AND mask.</summary>
     /// <param name="payload">The DIB image payload.</param>
     /// <param name="layout">The validated image layout.</param>
@@ -267,16 +338,7 @@ internal static class IcoThumbnailDecoder
                     continue;
                 }
 
-                if (layout.Depth == BgrDepth)
-                {
-                    destination.Slice(x * BgrBytes, BgrBytes).Clear();
-                }
-                else
-                {
-                    int bitOffset = x * layout.Depth;
-                    int shift = BitsPerByte - layout.Depth - (bitOffset % BitsPerByte);
-                    destination[bitOffset / BitsPerByte] &= (byte)~(((1 << layout.Depth) - 1) << shift);
-                }
+                destination.Slice(x * BgrBytes, BgrBytes).Clear();
             }
         }
 

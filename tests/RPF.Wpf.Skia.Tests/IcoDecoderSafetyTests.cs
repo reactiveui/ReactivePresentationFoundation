@@ -176,4 +176,38 @@ public sealed class IcoDecoderSafetyTests
         BinaryPrimitives.WriteUInt32LittleEndian(payload.AsSpan(ColorsUsedOffset), scenario == PaletteScenario ? uint.MaxValue : 0);
         await Assert.That(() => IcoRgb555Decoder.Decode(payload, 1, 1, thumbnail: false)).ThrowsExactly<FormatException>();
     }
+
+    /// <summary>Rejects larger equal-size groups with unverified directory metadata differences.</summary>
+    /// <returns>The asynchronous assertion.</returns>
+    [Test]
+    public async Task MixedDirectoryKeysInLargeTieAreRejected()
+    {
+        const int HeaderSize = 6;
+        const int EntrySize = 16;
+        const int Count = 4;
+        const int TypeOffset = 2;
+        const int CountOffset = 4;
+        const int DepthOffset = 6;
+        const int LengthOffset = 8;
+        const int PositionOffset = 12;
+        const int AlternateDepth = 24;
+        const int PngDepth = 32;
+        byte[] payload = Convert.FromBase64String(RedPng);
+        int payloadOffset = HeaderSize + (Count * EntrySize);
+        byte[] bytes = new byte[payloadOffset + payload.Length];
+        bytes[TypeOffset] = 1;
+        BinaryPrimitives.WriteUInt16LittleEndian(bytes.AsSpan(CountOffset), Count);
+        for (int i = 0; i < Count; i++)
+        {
+            var entry = bytes.AsSpan(HeaderSize + (i * EntrySize), EntrySize);
+            entry[0] = 1;
+            entry[1] = 1;
+            BinaryPrimitives.WriteUInt16LittleEndian(entry[DepthOffset..], (ushort)(i == 0 ? AlternateDepth : PngDepth));
+            BinaryPrimitives.WriteUInt32LittleEndian(entry[LengthOffset..], (uint)payload.Length);
+            BinaryPrimitives.WriteUInt32LittleEndian(entry[PositionOffset..], (uint)payloadOffset);
+        }
+
+        payload.CopyTo(bytes, payloadOffset);
+        await Assert.That(() => IcoFrameDecoder.DecodeFrames(bytes)).ThrowsExactly<NotSupportedException>();
+    }
 }
