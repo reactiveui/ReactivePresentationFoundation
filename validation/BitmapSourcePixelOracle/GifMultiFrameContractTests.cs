@@ -117,4 +117,60 @@ public sealed class GifMultiFrameContractTests
 
         await Assert.That(Convert.ToHexString(indices)).IsEqualTo("000100"[..(expectedCount * HexCharsPerByte)]);
     }
+
+    /// <summary>Incomplete image data leaves unfilled pixels at palette index zero.</summary>
+    /// <param name="length">The number of bytes retained from the fixture.</param>
+    /// <param name="expected">The expected frame indices.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(38, "00")]
+    [Arguments(39, "00")]
+    [Arguments(40, "00")]
+    [Arguments(41, "00")]
+    [Arguments(61, "0000")]
+    [Arguments(62, "0000")]
+    [Arguments(63, "0000")]
+    [Arguments(64, "0001")]
+    public async Task TruncatedImageDataKeepsAvailableFrames(int length, string expected)
+    {
+        byte[] bytes = Convert.FromBase64String(Gif)[..length];
+        await using var stream = new MemoryStream(bytes);
+#if !WPF_ORACLE
+        ImageServices.Decoder = new SkiaImageDecoder();
+#endif
+        var frames = BitmapDecoder.Create(stream, BitmapCreateOptions.None, BitmapCacheOption.OnLoad).Frames;
+        byte[] indices = new byte[frames.Count];
+        for (int i = 0; i < frames.Count; i++)
+        {
+            byte[] pixel = new byte[1];
+            frames[i].CopyPixels(pixel, 1, 0);
+            indices[i] = pixel[0];
+        }
+
+        await Assert.That(Convert.ToHexString(indices)).IsEqualTo(expected);
+    }
+
+    /// <summary>An early LZW end code preserves decoded pixels and initializes the remainder.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task EarlyEndCodeLeavesRemainingPixelsAtIndexZero()
+    {
+        const int WidthOffset = 32;
+        const int ImageDataOffset = 37;
+        const int CompleteFrameLength = 42;
+        const int Width = 2;
+        const int CompressedDataOffset = 2;
+        byte[] bytes = Convert.FromBase64String(Gif)[..CompleteFrameLength];
+        bytes[WidthOffset] = Width;
+        bytes[ImageDataOffset + CompressedDataOffset] = 0x4c;
+        await using var stream = new MemoryStream(bytes);
+#if !WPF_ORACLE
+        ImageServices.Decoder = new SkiaImageDecoder();
+#endif
+        var frame = BitmapDecoder.Create(stream, BitmapCreateOptions.None, BitmapCacheOption.OnLoad).Frames[0];
+        byte[] pixels = new byte[Width];
+        frame.CopyPixels(pixels, Width, 0);
+        await Assert.That(frame.PixelWidth).IsEqualTo(Width);
+        await Assert.That(Convert.ToHexString(pixels)).IsEqualTo("0100");
+    }
 }

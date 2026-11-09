@@ -108,10 +108,10 @@ internal sealed class GifIndexedFrame
     /// <summary>Gets the source palette, including transparent RGB components.</summary>
     internal Color[] Colors { get; }
 
-    /// <summary>Decodes a complete first image. Returns false for unsupported or malformed data.</summary>
+    /// <summary>Decodes the first image, including supported truncated image data.</summary>
     /// <param name="data">The encoded GIF data.</param>
     /// <param name="frame">The decoded frame, when successful.</param>
-    /// <returns>Whether a complete frame was decoded.</returns>
+    /// <returns>Whether a frame was decoded.</returns>
     internal static bool TryDecode(ReadOnlySpan<byte> data, out GifIndexedFrame? frame)
     {
         frame = null;
@@ -148,10 +148,10 @@ internal sealed class GifIndexedFrame
         return false;
     }
 
-    /// <summary>Decodes complete images, preserving each raw frame rectangle.</summary>
+    /// <summary>Decodes images, preserving each raw frame rectangle.</summary>
     /// <param name="data">The encoded GIF data.</param>
     /// <param name="frames">The decoded frames, or an empty array on failure.</param>
-    /// <returns>Whether at least one frame was decoded and the input ends at a block boundary.</returns>
+    /// <returns>Whether at least one frame was decoded.</returns>
     internal static bool TryDecodeAll(ReadOnlySpan<byte> data, out GifIndexedFrame[] frames)
     {
         frames = [];
@@ -399,18 +399,31 @@ internal sealed class GifIndexedFrame
         return false;
     }
 
-    /// <summary>Concatenates a terminated sequence of GIF data sub-blocks.</summary>
+    /// <summary>Concatenates complete GIF image data sub-blocks.</summary>
     /// <param name="data">The encoded GIF data.</param>
     /// <param name="offset">The current data position.</param>
     /// <param name="bytes">The concatenated block data.</param>
-    /// <returns>Whether the blocks were complete.</returns>
+    /// <returns>Whether the available blocks could be read.</returns>
     private static bool ReadBlocks(ReadOnlySpan<byte> data, ref int offset, out byte[] bytes)
     {
-        bytes = [];
         int start = offset;
-        if (!SkipBlocks(data, ref offset))
+        while (offset < data.Length)
         {
-            return false;
+            int count = data[offset];
+            offset++;
+            if (count == 0)
+            {
+                break;
+            }
+
+            if (count > data.Length - offset)
+            {
+                // WPF ignores an incomplete data sub-block, including its available bytes.
+                offset = data.Length;
+                break;
+            }
+
+            offset += count;
         }
 
         // Sub-block length bytes are removed before reading the continuous LZW bit stream.
@@ -421,6 +434,11 @@ internal sealed class GifIndexedFrame
             int count = data[start];
             start++;
             if (count == 0)
+            {
+                break;
+            }
+
+            if (count > offset - start)
             {
                 break;
             }
@@ -439,7 +457,7 @@ internal sealed class GifIndexedFrame
     /// <param name="minimumSize">The initial LZW code size.</param>
     /// <param name="output">The destination pixels.</param>
     /// <param name="colorCount">The palette length.</param>
-    /// <returns>Whether the data contained exactly the required pixels.</returns>
+    /// <returns>Whether the available codes were valid.</returns>
     private static bool DecodeLzw(ReadOnlySpan<byte> input, int minimumSize, Span<byte> output, int colorCount)
     {
         Span<short> prefix = stackalloc short[MaximumCode];
@@ -469,7 +487,7 @@ internal sealed class GifIndexedFrame
 
             if (code == end)
             {
-                return sawClear && written == output.Length;
+                return sawClear;
             }
 
             if (!IsValidCode(code, available, previous, sawClear))
@@ -489,12 +507,18 @@ internal sealed class GifIndexedFrame
             }
 
             WritePixels(stack, stackLength, output, ref written);
+            if (written == output.Length)
+            {
+                return true;
+            }
+
             AddDictionaryEntry(prefix, suffix, previous, first, ref available, ref codeSize);
 
             previous = current;
         }
 
-        return false;
+        // WPF leaves missing pixels at palette index zero when image data ends early.
+        return true;
     }
 
     /// <summary>Tests whether a code can be expanded using the current dictionary.</summary>
