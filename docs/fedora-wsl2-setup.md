@@ -1,24 +1,24 @@
 # Fedora 45 KDE testing on Windows
 
-Use PowerShell 7 on an x64 Windows machine with current WSL2 and hardware virtualization enabled. If WSL is missing, run `wsl --install --no-distribution` from an elevated terminal, restart Windows when requested, and then run this installer from an ordinary terminal. Do not install Ubuntu for these tests.
+Use the repository-pinned .NET SDK on an x64 Windows machine with current WSL2 and hardware virtualization enabled. If WSL is missing, run `wsl --install --no-distribution` from an elevated terminal, restart Windows when requested, and then run this installer from an ordinary terminal. Do not install Ubuntu for these tests.
 
-The [Windows installer](../validation/SetupWsl2.ps1) creates a new named distribution outside the checkout. It refuses existing names, existing installation directories, linked paths, invalid image hashes and output collisions. It does not unregister distributions, shut down other distributions, change the Windows default distribution or edit `.wslconfig`. A failed new installation remains available for diagnosis; the script never deletes it automatically.
+The [Windows installer](../tools/Wsl2/SetupWsl2.cs) creates a new named distribution outside the checkout. It refuses existing names, existing installation directories, linked paths, invalid image hashes and output collisions. It does not unregister distributions, shut down other distributions, change the Windows default distribution or edit `.wslconfig`. A failed new installation remains available for diagnosis; the tool never deletes it automatically.
 
 ## Create the reference environment
 
 From the repository root:
 
 ```powershell
-pwsh -File validation/SetupWsl2.ps1 -WhatIf
-pwsh -File validation/SetupWsl2.ps1 `
-  -DistroName RPF-Fedora45-Dev `
-  -InstallLocation D:\WSL\RPF-Fedora45-Dev `
-  -BundlePath D:\RpfImages\fedora45-kde-rpf.tar
+dotnet run tools/Wsl2/SetupWsl2.cs -- --what-if
+dotnet run tools/Wsl2/SetupWsl2.cs -- `
+  --distro-name RPF-Fedora45-Dev `
+  --install-location D:\WSL\RPF-Fedora45-Dev `
+  --bundle-path D:\RpfImages\fedora45-kde-rpf.tar
 ```
 
 The default installation location is `%LOCALAPPDATA%\RPF\WSL\RPF-Fedora45-Dev`. Keep the disk and optional reference bundle outside the repository. Provisioning downloads the full KDE environment and toolchain and requires several GiB of disk space and network traffic. Creating/exporting a reference image requires additional space for the tar archive.
 
-[profile.json](../validation/wsl2/profile.json) pins the official Fedora WSL 45 Beta 1.3 x64 base image by SHA-256 and the repository's .NET 11 RC3 SDK plus .NET 10.0.13 runtimes by SHA-512. The SDK matches the current `global.json`; this is not a claim that final Fedora 45 media were used. If a download mirror returns HTML or different bytes, setup fails before import. Download the same official image separately and pass `-ImagePath C:\Downloads\Fedora-WSL-Base-45_Beta-1.3.x86_64.wsl` to use a local verified copy.
+[profile.json](../validation/wsl2/profile.json) pins the official Fedora WSL 45 Beta 1.3 x64 base image by SHA-256 and the repository's .NET 11 RC3 SDK plus .NET 10.0.13 runtimes by SHA-512. The SDK matches the current `global.json`; this is not a claim that final Fedora 45 media were used. If a download mirror returns HTML or different bytes, setup fails before import. Download the same official image separately and pass `--image-path C:\Downloads\Fedora-WSL-Base-45_Beta-1.3.x86_64.wsl` to use a local verified copy.
 
 The original [reference/clone receipt](../validation/wsl2/validation.json) records the historical RC2 profile. RC2 bundles have a different profile hash: use their original repository revision for historical reproduction, or create a fresh RC3 reference bundle for the current revision. The profile consistency test prevents a repository SDK update from silently leaving new WSL installations on the previous SDK.
 
@@ -46,11 +46,11 @@ On each other Windows machine, use the same repository revision and profile:
 
 ```powershell
 $trustedManifestSha256 = 'REPLACE_WITH_THE_64_HEX_DIGEST_FROM_THE_REFERENCE_PUBLISHER'
-pwsh -File validation/SetupWsl2.ps1 -Action Import `
-  -DistroName RPF-Fedora45-Dev `
-  -InstallLocation D:\WSL\RPF-Fedora45-Dev `
-  -BundlePath D:\RpfImages\fedora45-kde-rpf.tar `
-  -ManifestSha256 $trustedManifestSha256
+dotnet run tools/Wsl2/SetupWsl2.cs -- --action Import `
+  --distro-name RPF-Fedora45-Dev `
+  --install-location D:\WSL\RPF-Fedora45-Dev `
+  --bundle-path D:\RpfImages\fedora45-kde-rpf.tar `
+  --manifest-sha256 $trustedManifestSha256
 ```
 
 Import verifies the trusted manifest digest, complete archive hash and profile before registering a distro. It then verifies the installed RPM inventory against the manifest and reruns the native environment probes. It does not run DNF upgrades or reinstall packages. Windows/WSL kernel versions, CPU and physical drivers remain host-dependent and should be recorded with test evidence.
@@ -77,7 +77,7 @@ The compatible external Servo engine and its reviewed licenses/provenance must b
 Recheck an installed environment without provisioning again:
 
 ```powershell
-pwsh -File validation/SetupWsl2.ps1 -Action Verify -DistroName RPF-Fedora45-Dev
+dotnet run tools/Wsl2/SetupWsl2.cs -- --action Verify --distro-name RPF-Fedora45-Dev
 ```
 
 The standalone installer safety tests use TUnit on both .NET targets:

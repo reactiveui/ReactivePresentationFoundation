@@ -24,6 +24,12 @@ cleanup, then propagates the first failure in Started, Finished, operation-abort
 timer-cleanup order. This best-effort guarantee deliberately differs from WPF's
 possible interruption after a throwing event handler.
 
+When `BeginInvoke(Action, DispatcherPriority)` rejects work after shutdown,
+RPF throws `InvalidOperationException` and sets its `Data` entry
+`RPF.Dispatcher.ShutdownRejected` to `true`. The marker lets RPF distinguish a
+queue rejection from an exception raised by an operation-posted hook; it is
+an observable RPF-specific exception detail.
+
 The [composed Yield/shutdown guide](dispatcher-yield-shutdown.md) and its
 [retained validation](validation/dispatcher-yield-shutdown-2026-10-17/README.md)
 record the current behavior and scoped Linux evidence. Earlier lifecycle records

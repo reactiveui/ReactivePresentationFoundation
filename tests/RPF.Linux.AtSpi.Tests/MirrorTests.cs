@@ -4,6 +4,7 @@
 using System.Windows.Automation.Peers;
 using RPF.Accessibility;
 using RPF.Accessibility.Mirror;
+using RPF.Presentation.Automation;
 
 namespace RPF.Linux.AtSpi.Tests;
 
@@ -187,5 +188,161 @@ public sealed class MirrorTests
         });
         await Assert.That(facts.Before).IsTrue();
         await Assert.That(facts.After).IsFalse();
+    }
+
+    /// <summary>Shutdown retires the mirror, and callbacks captured before retirement are harmless.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task ShutdownRetiresMirrorAndLateNotificationsDoNotThrow()
+    {
+        var ui = await UiThread.StartAsync();
+        MirrorFixture? fixture = null;
+        var stopped = false;
+        try
+        {
+            var backend = new NullBackend();
+            fixture = await ui.InvokeAsync(() => MirrorFixture.Create(backend));
+            var peer = await ui.InvokeAsync(() => fixture.Store.At(fixture.Find(AutomationControlType.Button)).Peer!);
+            await Assert.That(fixture.Mirror.Sink).IsSameReferenceAs(backend);
+
+            ui.Dispose();
+            stopped = true;
+
+            await Assert.That(fixture.Mirror.Sink).IsNull();
+            await Assert.That(() => fixture.Mirror.PeerInvalidated(peer, AutomationPeerInvalidation.Data)).ThrowsNothing();
+            await Assert.That(() => fixture.Mirror.RootsChanged()).ThrowsNothing();
+        }
+        finally
+        {
+            fixture?.Dispose();
+            if (!stopped)
+            {
+                ui.Dispose();
+            }
+        }
+    }
+
+    /// <summary>A callback captured before disposal cannot post to a stopped dispatcher.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task DisposedMirrorIgnoresLateNotificationsAfterShutdown()
+    {
+        var ui = await UiThread.StartAsync();
+        MirrorFixture? fixture = null;
+        var stopped = false;
+        try
+        {
+            fixture = await ui.InvokeAsync(static () => MirrorFixture.Create());
+            var peer = await ui.InvokeAsync(() => fixture.Store.At(fixture.Find(AutomationControlType.Button)).Peer!);
+            fixture.Dispose();
+            ui.Dispose();
+            stopped = true;
+
+            await Assert.That(() => fixture.Mirror.PeerInvalidated(peer, AutomationPeerInvalidation.Data)).ThrowsNothing();
+            await Assert.That(() => fixture.Mirror.RootsChanged()).ThrowsNothing();
+        }
+        finally
+        {
+            fixture?.Dispose();
+            if (!stopped)
+            {
+                ui.Dispose();
+            }
+        }
+    }
+
+    /// <summary>A peer owned by another dispatcher does not queue work on this mirror.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task ForeignDispatcherPeerDoesNotQueueInvalidation()
+    {
+        using var first = await UiThread.StartAsync();
+        using var second = await UiThread.StartAsync();
+        using var mirror = new TreeMirror(new NodeStore(null), first.Dispatcher, new EmptyRoots(), new AccessibilityOptions());
+        var foreign = await second.InvokeAsync(static () => new ButtonAutomationPeer(new Button()));
+        var posts = 0;
+        DispatcherHookEventHandler handler = (_, _) => Interlocked.Increment(ref posts);
+        first.Dispatcher.Hooks.OperationPosted += handler;
+        try
+        {
+            mirror.PeerInvalidated(foreign, AutomationPeerInvalidation.Data);
+            await Assert.That(Volatile.Read(ref posts)).IsEqualTo(0);
+        }
+        finally
+        {
+            first.Dispatcher.Hooks.OperationPosted -= handler;
+        }
+    }
+
+    /// <summary>A dispatcher hook failure is not mistaken for a shutdown rejection.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task PostingHookFailureDuringShutdownIsPropagated()
+    {
+        var ui = await UiThread.StartAsync();
+        MirrorFixture? fixture = null;
+        var stopped = false;
+        DispatcherHookEventHandler? handler = null;
+        try
+        {
+            fixture = await ui.InvokeAsync(static () => MirrorFixture.Create());
+            var peer = await ui.InvokeAsync(() => fixture.Store.At(fixture.Find(AutomationControlType.Button)).Peer!);
+            var expected = new InvalidOperationException("The dispatcher has shut down.");
+            handler = (_, _) =>
+            {
+                ui.Dispatcher.Hooks.OperationPosted -= handler;
+                ui.Dispose();
+                stopped = true;
+                throw expected;
+            };
+            ui.Dispatcher.Hooks.OperationPosted += handler;
+
+            var actual = await Assert.That(() => fixture.Mirror.PeerInvalidated(peer, AutomationPeerInvalidation.Data)).Throws<InvalidOperationException>();
+            await Assert.That(actual).IsSameReferenceAs(expected);
+        }
+        finally
+        {
+            ui.Dispatcher.Hooks.OperationPosted -= handler;
+            fixture?.Dispose();
+            if (!stopped)
+            {
+                ui.Dispose();
+            }
+        }
+    }
+
+    /// <summary>Supplies no peers to the foreign-dispatcher test.</summary>
+    private sealed class EmptyRoots : IPeerRootSource
+    {
+        /// <inheritdoc/>
+        public void CollectRoots(List<AutomationPeer> roots) { }
+    }
+
+    /// <summary>A backend that records no events while the mirror's lifetime is tested.</summary>
+    private sealed class NullBackend : IAccessibilityBackend
+    {
+        /// <inheritdoc/>
+        public void Attach(NodeStore store) { }
+
+        /// <inheritdoc/>
+        public object? CreateTag(uint id, bool isRoot) => null;
+
+        /// <inheritdoc/>
+        public void Changed(int slot, in AccessibleChangeSet changes, ref NodeData node) { }
+
+        /// <inheritdoc/>
+        public void ChildrenChanged(int parentSlot, bool added, int index, object? childTag) { }
+
+        /// <inheritdoc/>
+        public void FocusMoved(int slot) { }
+
+        /// <inheritdoc/>
+        public void WindowActivity(int slot, bool active) { }
+
+        /// <inheritdoc/>
+        public void WindowLifetime(int slot, bool created) { }
+
+        /// <inheritdoc/>
+        public void Announcement(int slot, string message, bool assertive) { }
     }
 }

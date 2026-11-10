@@ -71,6 +71,66 @@ public sealed class HttpColorContextContractTests
         await Assert.That(error!.InnerException).IsNull();
     }
 
+    /// <summary>Disposal leaves the listener alive until an already-started accept can observe cancellation.</summary>
+    /// <returns>The asynchronous assertion task.</returns>
+    [Test]
+    public async Task DisposalWaitsForTheAcceptLoop()
+    {
+        const int TimeoutSeconds = 15;
+        var enteringAccept = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var continueAccept = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var server = new ProfileServer([], async () =>
+        {
+            _ = enteringAccept.TrySetResult();
+            await continueAccept.Task;
+        });
+        Task? disposal = null;
+        try
+        {
+            await enteringAccept.Task.WaitAsync(TimeSpan.FromSeconds(TimeoutSeconds));
+            disposal = ((IAsyncDisposable)server).DisposeAsync().AsTask();
+            _ = continueAccept.TrySetResult();
+            await disposal.WaitAsync(TimeSpan.FromSeconds(TimeoutSeconds));
+            await Assert.That(disposal.IsCompletedSuccessfully).IsTrue();
+        }
+        finally
+        {
+            _ = continueAccept.TrySetResult();
+            if (disposal is null)
+            {
+                await ((IAsyncDisposable)server).DisposeAsync();
+            }
+        }
+    }
+
+    /// <summary>Disposal cancels a request that has not finished sending its headers.</summary>
+    /// <returns>The asynchronous assertion task.</returns>
+    [Test]
+    public async Task DisposalCancelsAnIncompleteRequest()
+    {
+        const int TimeoutSeconds = 15;
+        var accepted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var server = new ProfileServer([], clientAccepted: () => _ = accepted.TrySetResult());
+        Task? disposal = null;
+        try
+        {
+            using var client = new TcpClient();
+            await client.ConnectAsync(IPAddress.Loopback, server.UriFor(ProfilePath).Port);
+            await client.GetStream().WriteAsync("GET /profile HTTP/1.1\r\n"u8.ToArray());
+            await accepted.Task.WaitAsync(TimeSpan.FromSeconds(TimeoutSeconds));
+            disposal = ((IAsyncDisposable)server).DisposeAsync().AsTask();
+            await disposal.WaitAsync(TimeSpan.FromSeconds(TimeoutSeconds));
+            await Assert.That(disposal.IsCompletedSuccessfully).IsTrue();
+        }
+        finally
+        {
+            if (disposal is null)
+            {
+                await ((IAsyncDisposable)server).DisposeAsync();
+            }
+        }
+    }
+
     /// <summary>Checks WPF's canonical profile for an empty HTTP response.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
@@ -156,14 +216,24 @@ public sealed class HttpColorContextContractTests
         /// <summary>The response body.</summary>
         private readonly byte[] _profile;
 
+        /// <summary>Optional synchronization before accepting a request.</summary>
+        private readonly Func<Task>? _beforeAccept;
+
+        /// <summary>Optional notification after a client is accepted.</summary>
+        private readonly Action? _clientAccepted;
+
         /// <summary>The number of received requests.</summary>
         private int _requestCount;
 
         /// <summary>Initializes a new instance of the <see cref="ProfileServer"/> class.</summary>
         /// <param name="profile">The response body for a successful profile request.</param>
-        internal ProfileServer(byte[] profile)
+        /// <param name="beforeAccept">Optional synchronization before entering the accept call.</param>
+        /// <param name="clientAccepted">Optional notification after accepting a client.</param>
+        internal ProfileServer(byte[] profile, Func<Task>? beforeAccept = null, Action? clientAccepted = null)
         {
             _profile = profile;
+            _beforeAccept = beforeAccept;
+            _clientAccepted = clientAccepted;
             _listener = new(IPAddress.Loopback, 0);
             _listener.Start();
             _serverTask = Task.Run(ServeAsync);
@@ -181,7 +251,6 @@ public sealed class HttpColorContextContractTests
         async ValueTask IAsyncDisposable.DisposeAsync()
         {
             await _cancellation.CancelAsync();
-            _listener.Stop();
             try
             {
                 await _serverTask;
@@ -207,7 +276,13 @@ public sealed class HttpColorContextContractTests
             {
                 while (!_cancellation.IsCancellationRequested)
                 {
+                    if (_beforeAccept is not null)
+                    {
+                        await _beforeAccept();
+                    }
+
                     using TcpClient client = await _listener.AcceptTcpClientAsync(_cancellation.Token);
+                    _clientAccepted?.Invoke();
                     await RespondAsync(client, _cancellation.Token);
                 }
             }

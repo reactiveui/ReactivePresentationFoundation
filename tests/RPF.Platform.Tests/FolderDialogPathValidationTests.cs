@@ -65,19 +65,19 @@ public sealed class FolderDialogPathValidationTests
         }
     }
 
-    /// <summary>Higher priority existing directories avoid reading an unused fallback.</summary>
+    /// <summary>The default is validated before higher priority startup directories.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
-    public async Task UnusedMalformedDefaultIsNotAccessed()
+    public async Task MalformedDefaultIsRejectedBeforeInitialOrRememberedDirectory()
     {
         using var folders = new TestFolders();
         var history = new FolderDialogHistory();
         var invalid = Path.Combine(folders.Root, "\uD800");
-        await Assert.That(history.ChooseInitial(null, folders.Valid, invalid)).IsEqualTo(folders.Valid);
+        await Assert.That(() => history.ChooseInitial(null, folders.Valid, invalid)).Throws<IOException>();
 
         var client = Guid.NewGuid();
         history.Remember(client, [folders.Valid]);
-        await Assert.That(history.ChooseInitial(client, string.Empty, invalid)).IsEqualTo(folders.Valid);
+        await Assert.That(() => history.ChooseInitial(client, string.Empty, invalid)).Throws<IOException>();
     }
 
     /// <summary>Replacement characters and valid surrogate pairs remain valid directory names.</summary>

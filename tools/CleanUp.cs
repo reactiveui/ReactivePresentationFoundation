@@ -34,7 +34,7 @@ try
         }
         else if (args[i] == "--help")
         {
-            output.WriteLine("dotnet run CleanUp.cs -- [--root <repository>] [--apply] [--verbose]");
+            output.WriteLine("dotnet run tools/CleanUp.cs -- [--root <repository>] [--apply] [--verbose]");
             output.WriteLine("Default: dry-run. Close builds and applications before applying cleanup.");
             return 0;
         }

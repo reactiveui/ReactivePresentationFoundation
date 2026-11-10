@@ -14,8 +14,8 @@ The final applied pass removed **23,429 generated files / 41,523,368,036 bytes (
 ## Repeatable maintenance
 
 ```powershell
-dotnet run CleanUp.cs                   # preview
-dotnet run CleanUp.cs -- --apply        # apply while builds/apps are closed
+dotnet run tools/CleanUp.cs                   # preview
+dotnet run tools/CleanUp.cs -- --apply        # apply while builds/apps are closed
 dotnet run validation/RestoreHistory.cs -- <cohort>
 ```
 

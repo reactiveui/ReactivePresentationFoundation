@@ -1,2 +1,5 @@
+using System.IO;
 using System.Text.Json;
-File.WriteAllText(args[0], JsonSerializer.Serialize(Scenarios.Run(), new JsonSerializerOptions { WriteIndented = true }));
+
+string output = args.Length > 0 ? args[0] : Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "genuine.json"));
+File.WriteAllText(output, JsonSerializer.Serialize(Scenarios.Run(), new JsonSerializerOptions { WriteIndented = true }));

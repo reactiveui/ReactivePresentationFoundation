@@ -13,6 +13,35 @@ public sealed class RuntimeRegistrationAnalyzerScopingTests
     /// <summary>The repository-wide MSBuild targets file name.</summary>
     private const string BuildTargetsFile = "Directory.Build.targets";
 
+    /// <summary>The generator restores its own framework when a consumer selects a Windows target globally.</summary>
+    /// <param name="framework">The consumer target framework.</param>
+    /// <param name="cancellationToken">Cancellation of the restore.</param>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    [Arguments("net10.0-windows")]
+    [Arguments("net11.0-windows")]
+    public async Task GeneratorRestoreKeepsItsFramework(string framework, CancellationToken cancellationToken)
+    {
+        var root = SourceRoot();
+        var intermediate = Directory.CreateTempSubdirectory("rpf-generator-restore-").FullName;
+        try
+        {
+            var project = Path.Combine(root, "src", "RPF.Aot.Generators", "RPF.Aot.Generators.csproj");
+            var output = Path.EndsInDirectorySeparator(intermediate) ? intermediate : intermediate + Path.DirectorySeparatorChar;
+            await RunAsync(
+                root,
+                ["restore", project, $"-p:TargetFramework={framework}", $"-p:TargetFrameworks={framework}",
+                    $"-p:BaseIntermediateOutputPath={output}", $"-p:MSBuildProjectExtensionsPath={output}"],
+                cancellationToken);
+            using var assets = JsonDocument.Parse(await File.ReadAllTextAsync(Path.Combine(intermediate, "project.assets.json"), cancellationToken));
+            await Assert.That(assets.RootElement.GetProperty("targets").TryGetProperty("netstandard2.0", out _)).IsTrue();
+        }
+        finally
+        {
+            Directory.Delete(intermediate, recursive: true);
+        }
+    }
+
     /// <summary>Exactly one generator is selected according to the analyzer assets actually delivered by NuGet.</summary>
     /// <param name="packageMode">Whether the package is absent, included, excludes analyzers, or has no analyzer.</param>
     /// <param name="cancellationToken">Cancellation of the test run.</param>

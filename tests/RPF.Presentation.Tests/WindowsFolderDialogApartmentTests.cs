@@ -12,6 +12,9 @@ public sealed partial class WindowsFolderDialogApartmentTests
     /// <summary>The COM apartment-threaded initialization flag.</summary>
     private const uint ApartmentThreaded = 2;
 
+    /// <summary>The native type of the main single-threaded apartment.</summary>
+    private const int MainSingleThreadedApartment = 3;
+
     /// <summary>An existing apartment is retained and only successful initialization is balanced.</summary>
     /// <param name="apartmentState">The calling thread's apartment.</param>
     /// <param name="expectedBalance">Whether RPF must balance its initialization.</param>
@@ -28,10 +31,13 @@ public sealed partial class WindowsFolderDialogApartmentTests
             return;
         }
 
-        var completion = new TaskCompletionSource<(int Initialize, bool? Balance, Exception? Failure, int ApartmentResult, int Apartment)>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var completion = new TaskCompletionSource<
+            (int Initialize, int BeforeResult, int BeforeApartment, bool? Balance, Exception? Failure, int ApartmentResult, int Apartment)>(
+            TaskCreationOptions.RunContinuationsAsynchronously);
         var thread = new Thread(() =>
         {
             var initialized = NativeMethods.CoInitializeEx(0, apartmentState == ApartmentState.STA ? ApartmentThreaded : 0U);
+            var beforeResult = NativeMethods.CoGetApartmentType(out var beforeApartment, out _);
             bool? balance = null;
             Exception? failure = null;
             try
@@ -56,7 +62,7 @@ public sealed partial class WindowsFolderDialogApartmentTests
                     NativeMethods.CoUninitialize();
                 }
 
-                completion.SetResult((initialized, balance, failure, apartmentResult, apartment));
+                completion.SetResult((initialized, beforeResult, beforeApartment, balance, failure, apartmentResult, apartment));
             }
         });
         thread.SetApartmentState(apartmentState);
@@ -64,10 +70,13 @@ public sealed partial class WindowsFolderDialogApartmentTests
 
         var result = await completion.Task;
         await Assert.That(result.Initialize).IsGreaterThanOrEqualTo(0);
+        await Assert.That(result.BeforeResult).IsEqualTo(0);
+        await Assert.That(result.BeforeApartment == expectedApartment ||
+            (apartmentState == ApartmentState.STA && result.BeforeApartment == MainSingleThreadedApartment)).IsTrue();
         await Assert.That(result.Failure).IsNull();
         await Assert.That(result.Balance).IsEqualTo(expectedBalance);
         await Assert.That(result.ApartmentResult).IsEqualTo(0);
-        await Assert.That(result.Apartment).IsEqualTo(expectedApartment);
+        await Assert.That(result.Apartment).IsEqualTo(result.BeforeApartment);
     }
 
     /// <summary>Native COM apartment operations.</summary>

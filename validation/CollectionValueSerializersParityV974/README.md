@@ -12,7 +12,7 @@ dotnet build FocusedTests/FocusedTests.csproj -c Release -p:CandidateDir=/absolu
 dotnet run --project FocusedTests -c Release --no-build -- --coverage --coverage-output-format cobertura
 ```
 
-Use Genuine/Run-Windows.ps1 on genuine Windows .NET 10 WPF. Set COLLECTION_SERIALIZERS_GENUINE to that JSON for focused replay, and COLLECTION_SERIALIZERS_RECORDS for candidate observations. Missing genuine runtime execution leaves genuine runtime acceptance HOLD. Tests independently enforce behavior and preserve exact exception type identity, including strict punctuation errors, null serializer fallback, foreign culture, discovery, and mutable/frozen thread access.
+On genuine Windows .NET 10 WPF, run `dotnet run --project validation/CollectionValueSerializersParityV974/Genuine/Genuine.csproj -c Release` from the repository root. This writes `validation/CollectionValueSerializersParityV974/Genuine/genuine.json`; append `-- <output-path>` to select another path. Set COLLECTION_SERIALIZERS_GENUINE to that JSON for focused replay, and COLLECTION_SERIALIZERS_RECORDS for candidate observations. Missing genuine runtime execution leaves genuine runtime acceptance HOLD. Tests independently enforce behavior and preserve exact exception type identity, including strict punctuation errors, null serializer fallback, foreign culture, discovery, and mutable/frozen thread access.
 
 Metadata reuses the full V945 engine, including all declared public/protected members, parameters, attributes and effective nullability:
 

@@ -21,6 +21,19 @@ public sealed class DispatcherOperationShutdownTests
     /// <summary>Observes the own dispatcher's private timer registry without invoking equality.</summary>
     private static readonly FieldInfo TimersField = typeof(Dispatcher).GetField("_timers", BindingFlags.Instance | BindingFlags.NonPublic)!;
 
+    /// <summary>Rejected action posts retain their exception type and identify the shutdown rejection.</summary>
+    /// <returns>The assertions.</returns>
+    [Test]
+    public async Task ActionPostAfterShutdownHasMarkedInvalidOperationException()
+    {
+        var dispatcher = new Dispatcher();
+        dispatcher.InvokeShutdown();
+
+        var error = await Assert.That(() => dispatcher.BeginInvoke(static () => { }, DispatcherPriority.Background)).Throws<InvalidOperationException>();
+        await Assert.That(error!.GetType()).IsEqualTo(typeof(InvalidOperationException));
+        await Assert.That(error.Data["RPF.Dispatcher.ShutdownRejected"] is true).IsTrue();
+    }
+
     /// <summary>Every queue and timer is attempted after an abort handler fails outside the queue gate.</summary>
     /// <returns>The assertions.</returns>
     [Test]

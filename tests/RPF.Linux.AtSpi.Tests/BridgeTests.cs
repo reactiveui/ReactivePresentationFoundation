@@ -1,8 +1,12 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Windows.Automation;
 using System.Windows.Automation.Peers;
+using System.Windows.Automation.Provider;
+using System.Windows.Controls.Primitives;
 using RPF.Accessibility.Mirror;
+using RPF.Presentation.Automation;
 using TUnit.Core.Enums;
 using Tmds.DBus.Protocol;
 
@@ -20,6 +24,9 @@ public sealed class BridgeTests
 
     /// <summary>The number of controls in the test window.</summary>
     private const int ControlCount = 2;
+
+    /// <summary>The time allowed for an automation click to reach the UI thread.</summary>
+    private const int ClickTimeoutSeconds = 2;
 
     /// <summary>An offset inside the second word of the text box.</summary>
     private const int WordOffset = 7;
@@ -74,6 +81,68 @@ public sealed class BridgeTests
 
         var entryPath = controls[1];
         await Assert.That(await TextAtOffsetAsync(client, target, entryPath, WordOffset)).IsEqualTo("world. ");
+    }
+
+    /// <summary>A failed registry attachment unregisters the mirror created during startup.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [RunOn(OS.Linux)]
+    public async Task FailedRegistryAttachmentUnregistersMirror()
+    {
+        using var daemon = await PrivateDaemon.StartAsync();
+        using var ui = await UiThread.StartAsync();
+        var parts = await ui.InvokeAsync(static () => new Parts());
+        var options = new AtSpiBridgeOptions { BusAddress = daemon.Address };
+        await Assert.That(AutomationPeerObservers.HasObservers).IsFalse();
+
+        await Assert.That(async () => await AtSpiBridge.StartAsync(new FixedRoots(parts.Window), ui.Dispatcher, options, CancellationToken.None))
+            .Throws<DBusErrorReplyException>();
+
+        await Assert.That(AutomationPeerObservers.HasObservers).IsFalse();
+    }
+
+    /// <summary>An enabled button can be invoked even when its window is not visible.</summary>
+    /// <param name="visibility">The containing window's visibility.</param>
+    /// <param name="repeat">Whether to use a repeat button.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments(Visibility.Hidden, false)]
+    [Arguments(Visibility.Collapsed, false)]
+    [Arguments(Visibility.Hidden, true)]
+    [Arguments(Visibility.Collapsed, true)]
+    public async Task InvokeEnabledButtonInInvisibleWindowRaisesClick(Visibility visibility, bool repeat)
+    {
+        using var ui = await UiThread.StartAsync();
+        var clicked = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        await ui.InvokeAsync(() =>
+        {
+            ButtonBase button = repeat ? new RepeatButton() : new Button();
+            _ = new Window { Content = button, Visibility = visibility };
+            button.Click += (_, _) => clicked.TrySetResult();
+            IInvokeProvider provider = repeat ? new RepeatButtonAutomationPeer((RepeatButton)button) : new ButtonAutomationPeer((Button)button);
+            provider.Invoke();
+        });
+
+        await clicked.Task.WaitAsync(TimeSpan.FromSeconds(ClickTimeoutSeconds));
+        await Assert.That(clicked.Task.IsCompletedSuccessfully).IsTrue();
+    }
+
+    /// <summary>A disabled button rejects automation invocation.</summary>
+    /// <param name="repeat">Whether to use a repeat button.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task InvokeDisabledButtonThrows(bool repeat)
+    {
+        using var ui = await UiThread.StartAsync();
+        await Assert.That(async () => await ui.InvokeAsync(() =>
+        {
+            ButtonBase button = repeat ? new RepeatButton() : new Button();
+            button.IsEnabled = false;
+            IInvokeProvider provider = repeat ? new RepeatButtonAutomationPeer((RepeatButton)button) : new ButtonAutomationPeer((Button)button);
+            provider.Invoke();
+        })).Throws<ElementNotEnabledException>();
     }
 
     /// <summary>Routing and answering a request allocates nothing on the thread that serves it.</summary>

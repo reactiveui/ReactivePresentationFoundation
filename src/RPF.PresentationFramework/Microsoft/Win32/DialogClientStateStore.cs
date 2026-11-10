@@ -6,7 +6,6 @@ using System.Runtime.InteropServices;
 using System.Security;
 using System.Security.Cryptography;
 using System.Text;
-using Microsoft.Win32.SafeHandles;
 
 namespace Microsoft.Win32;
 
@@ -22,11 +21,8 @@ internal sealed partial class DialogClientStateStore
     /// <summary>Darwin read-only open flags: nonblocking, no controlling terminal, close on exec.</summary>
     private const int DarwinReadFlags = 0x4 | 0x20000 | 0x1000000;
 
-    /// <summary>Linux fcntl command to duplicate a descriptor with close-on-exec.</summary>
-    private const int LinuxDuplicateCloseOnExec = 1030;
-
-    /// <summary>Darwin fcntl command to duplicate a descriptor with close-on-exec.</summary>
-    private const int DarwinDuplicateCloseOnExec = 67;
+    /// <summary>Unix error number for an interrupted system call.</summary>
+    private const int InterruptedSystemCall = 4;
 
     /// <summary>Permissions for created directories.</summary>
     private const UnixFileMode PrivateDirectory = UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute;
@@ -233,39 +229,52 @@ internal sealed partial class DialogClientStateStore
     /// <returns>Whether the exception can be handled as a cache miss.</returns>
     private static bool IsStorageException(Exception ex) => ex is IOException or UnauthorizedAccessException or SecurityException or ArgumentException or NotSupportedException;
 
-    /// <summary>Opens history without waiting for a FIFO writer on supported Unix platforms.</summary>
+    /// <summary>Reads history without waiting for a FIFO writer on supported Unix platforms.</summary>
     /// <param name="path">The history pathname.</param>
-    /// <returns>The open stream, or null when the native open fails.</returns>
-    private static FileStream? OpenHistory(string path)
+    /// <param name="isCancelled">Checks whether the requesting dialog has closed.</param>
+    /// <returns>The remembered directory, or null if it cannot be read immediately.</returns>
+    private static unsafe string? ReadUnixHistory(string path, Func<bool>? isCancelled)
     {
-        if (!OperatingSystem.IsLinux() && !OperatingSystem.IsMacOS())
-        {
-            return new(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
-        }
-
-        var darwin = OperatingSystem.IsMacOS();
-        var descriptor = NativeMethods.Open(path, darwin ? DarwinReadFlags : LinuxReadFlags);
-        if (descriptor == 0)
-        {
-            // SafeFileHandle treats zero as invalid even though it is a valid Unix descriptor.
-            descriptor = NativeMethods.Duplicate(0, darwin ? DarwinDuplicateCloseOnExec : LinuxDuplicateCloseOnExec, 1);
-            _ = NativeMethods.Close(0);
-        }
-
+        var descriptor = NativeMethods.Open(path, OperatingSystem.IsMacOS() ? DarwinReadFlags : LinuxReadFlags);
         if (descriptor < 0)
         {
             return null;
         }
 
-        var handle = new SafeFileHandle((nint)descriptor, ownsHandle: true);
         try
         {
-            return new(handle, FileAccess.Read);
+            var bytes = new byte[MaximumBytes + 1];
+            var count = 0;
+            fixed (byte* buffer = bytes)
+            {
+                while (count < bytes.Length && isCancelled?.Invoke() != true)
+                {
+                    // FileStream on .NET 11 waits for readiness after EAGAIN, even for O_NONBLOCK.
+                    var read = NativeMethods.Read(descriptor, buffer + count, (nuint)(bytes.Length - count));
+                    if (read < 0)
+                    {
+                        if (Marshal.GetLastPInvokeError() == InterruptedSystemCall)
+                        {
+                            continue;
+                        }
+
+                        return null;
+                    }
+
+                    if (read == 0)
+                    {
+                        break;
+                    }
+
+                    count += (int)read;
+                }
+            }
+
+            return DecodeHistory(bytes, count, isCancelled);
         }
-        catch
+        finally
         {
-            handle.Dispose();
-            throw;
+            _ = NativeMethods.Close(descriptor);
         }
     }
 
@@ -288,6 +297,16 @@ internal sealed partial class DialogClientStateStore
             count += read;
         }
 
+        return DecodeHistory(bytes, count, isCancelled);
+    }
+
+    /// <summary>Decodes a complete bounded history value.</summary>
+    /// <param name="bytes">The bytes read from storage.</param>
+    /// <param name="count">The number of bytes read.</param>
+    /// <param name="isCancelled">Checks whether the requesting dialog has closed.</param>
+    /// <returns>The remembered directory, if valid and still needed.</returns>
+    private static string? DecodeHistory(byte[] bytes, int count, Func<bool>? isCancelled)
+    {
         if (isCancelled?.Invoke() == true || count == 0 || count > MaximumBytes)
         {
             return null;
@@ -403,8 +422,13 @@ internal sealed partial class DialogClientStateStore
                 return null;
             }
 
-            using var stream = _openRead is null ? OpenHistory(path) : _openRead(path);
-            return stream is null ? null : ReadStream(stream, isCancelled);
+            if (_openRead is null && (OperatingSystem.IsLinux() || OperatingSystem.IsMacOS()))
+            {
+                return ReadUnixHistory(path, isCancelled);
+            }
+
+            using var stream = _openRead is null ? new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete) : _openRead(path);
+            return ReadStream(stream, isCancelled);
         }
         catch (Exception ex) when (IsStorageException(ex))
         {
@@ -501,14 +525,14 @@ internal sealed partial class DialogClientStateStore
         [LibraryImport("libc", EntryPoint = "open", StringMarshalling = StringMarshalling.Utf8, SetLastError = true)]
         internal static partial int Open(string path, int flags);
 
-        /// <summary>Duplicates a descriptor with close-on-exec.</summary>
-        /// <param name="descriptor">The descriptor to duplicate.</param>
-        /// <param name="command">The platform's duplication command.</param>
-        /// <param name="minimum">The smallest permitted result descriptor.</param>
-        /// <returns>The new descriptor, or -1 on failure.</returns>
+        /// <summary>Reads bytes from a Unix descriptor.</summary>
+        /// <param name="descriptor">The descriptor to read.</param>
+        /// <param name="buffer">The destination buffer.</param>
+        /// <param name="length">The buffer length.</param>
+        /// <returns>The number of bytes read, or -1 on failure.</returns>
         [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
-        [LibraryImport("libc", EntryPoint = "fcntl", SetLastError = true)]
-        internal static partial int Duplicate(int descriptor, int command, int minimum);
+        [LibraryImport("libc", EntryPoint = "read", SetLastError = true)]
+        internal static unsafe partial nint Read(int descriptor, byte* buffer, nuint length);
 
         /// <summary>Closes a descriptor.</summary>
         /// <param name="descriptor">The descriptor to close.</param>

@@ -378,7 +378,9 @@ public sealed partial class Dispatcher
         var operation = new DispatcherOperation(this, action, priority, useUnhandledException);
         if (!PostOperation(operation, dueTimestamp, cancellationToken))
         {
-            throw new InvalidOperationException(ShutdownMessage);
+            var exception = new InvalidOperationException(ShutdownMessage);
+            exception.Data[DispatcherShutdownMarker.DataKey] = true;
+            throw exception;
         }
 
         return operation;

@@ -3,7 +3,7 @@
 | Assembly | Missing types | Missing members |
 |---|---:|---:|
 | PresentationFramework | 153 | 2163 |
-| PresentationCore | 51 | 788 |
+| PresentationCore | 54 | 788 |
 | WindowsBase | 2 | 4 |
 | System.Xaml | 0 | 0 |
 
@@ -829,7 +829,7 @@ The ReachFramework `PrintTicket` prerequisite supports XML and its strongly type
 
 ## PresentationCore.dll
 
-Missing types: 51. Missing members (including on missing types): 788.
+Missing types: 54. Missing members (including on missing types): 788.
 
 ### System.IO.Packaging
 

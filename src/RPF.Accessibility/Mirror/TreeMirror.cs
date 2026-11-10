@@ -58,7 +58,7 @@ internal sealed class TreeMirror : IAutomationPeerObserver, IDisposable
     private UiRequests? _requests;
 
     /// <summary>Whether the mirror has been disposed, after which no event is sent.</summary>
-    private bool _disposed;
+    private volatile bool _disposed;
 
     /// <summary>The registration with the peer notifications.</summary>
     private IDisposable? _registration;
@@ -111,14 +111,27 @@ internal sealed class TreeMirror : IAutomationPeerObserver, IDisposable
     /// <inheritdoc/>
     public void Dispose()
     {
-        _disposed = true;
-        Interlocked.Exchange(ref _registration, null)?.Dispose();
+        IDisposable? registration;
+        lock (_queueLock)
+        {
+            if (_disposed)
+            {
+                return;
+            }
+
+            _disposed = true;
+            _dispatcher.ShutdownStarted -= OnDispatcherShutdown;
+            registration = _registration;
+            _registration = null;
+        }
+
+        registration?.Dispose();
     }
 
     /// <inheritdoc/>
     public void PeerInvalidated(AutomationPeer peer, AutomationPeerInvalidation invalidation)
     {
-        if (_ignoreInvalidations)
+        if (_disposed || !ReferenceEquals(peer.Dispatcher, _dispatcher) || _ignoreInvalidations)
         {
             return;
         }
@@ -148,6 +161,11 @@ internal sealed class TreeMirror : IAutomationPeerObserver, IDisposable
     {
         lock (_queueLock)
         {
+            if (_disposed)
+            {
+                return;
+            }
+
             _rootsDirty = true;
         }
 
@@ -191,7 +209,14 @@ internal sealed class TreeMirror : IAutomationPeerObserver, IDisposable
         }
 
         UpdateActiveWindow();
-        Volatile.Write(ref _registration, AutomationPeerObservers.Register(this));
+        lock (_queueLock)
+        {
+            if (!_disposed && !_dispatcher.HasShutdownStarted)
+            {
+                _dispatcher.ShutdownStarted += OnDispatcherShutdown;
+                _registration = AutomationPeerObservers.Register(this);
+            }
+        }
     }
 
     /// <summary>Applies every queued refresh. It runs on the UI thread, normally from the dispatcher.</summary>
@@ -234,7 +259,29 @@ internal sealed class TreeMirror : IAutomationPeerObserver, IDisposable
     /// <param name="peer">The peer.</param>
     /// <param name="invalidation">How much of the tree below it may have changed.</param>
     private void InvalidateOnUiThread(AutomationPeer peer, AutomationPeerInvalidation invalidation) =>
-        _ = _dispatcher.BeginInvoke(() => PeerInvalidated(peer, invalidation), DispatcherPriority.Background);
+        _ = TryPost(() => PeerInvalidated(peer, invalidation));
+
+    /// <summary>Retires the observer before its dispatcher stops accepting callbacks.</summary>
+    /// <param name="sender">The dispatcher.</param>
+    /// <param name="args">The shutdown event arguments.</param>
+    private void OnDispatcherShutdown(object? sender, EventArgs args) => Dispose();
+
+    /// <summary>Posts work unless shutdown has already completed.</summary>
+    /// <param name="action">The work to run on the dispatcher.</param>
+    /// <returns>Whether the dispatcher accepted the work.</returns>
+    private bool TryPost(Action action)
+    {
+        try
+        {
+            _ = _dispatcher.BeginInvoke(action, DispatcherPriority.Background);
+            return true;
+        }
+        catch (InvalidOperationException exception) when (_dispatcher.HasShutdownFinished && exception.Data[DispatcherShutdownMarker.DataKey] is true)
+        {
+            // Shutdown can finish between the disposed check and queue admission.
+            return false;
+        }
+    }
 
     /// <summary>Gets the screen position of a node's left and top edges.</summary>
     /// <param name="slot">The slot.</param>
@@ -277,7 +324,7 @@ internal sealed class TreeMirror : IAutomationPeerObserver, IDisposable
     {
         lock (_queueLock)
         {
-            if (_scheduled)
+            if (_disposed || _scheduled)
             {
                 return;
             }
@@ -285,7 +332,15 @@ internal sealed class TreeMirror : IAutomationPeerObserver, IDisposable
             _scheduled = true;
         }
 
-        _ = _dispatcher.BeginInvoke(_process, DispatcherPriority.Background);
+        if (TryPost(_process))
+        {
+            return;
+        }
+
+        lock (_queueLock)
+        {
+            _scheduled = false;
+        }
     }
 
     /// <summary>Applies the refresh a node owes.</summary>

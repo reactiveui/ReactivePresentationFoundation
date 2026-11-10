@@ -94,7 +94,8 @@ private void SnapshotBuildInputs()
 {
     var inputs = Path.Combine(output, "build-inputs");
     Directory.CreateDirectory(inputs);
-    foreach (var name in new[] { "capture.ps1", "Program.cs", "BitmapWindowsCapture.csproj", "Directory.Build.props", "Directory.Build.targets", "global.json" }) File.Copy(Path.Combine(capture, name), Path.Combine(inputs, name));
+    File.Copy(Path.Combine(root, "tools", "BitmapWindowsCaptureV558", "Capture.cs"), Path.Combine(inputs, "Capture.cs"));
+    foreach (var name in new[] { "Program.cs", "BitmapWindowsCapture.csproj", "Directory.Build.props", "Directory.Build.targets", "global.json" }) File.Copy(Path.Combine(capture, name), Path.Combine(inputs, name));
     File.Copy(Path.Combine(root, "validation", "BitmapSizeOptionsParityV552", "GenuineCaller", "Calls.cs"), Path.Combine(inputs, "Calls.cs"));
     var localInputs = Path.Combine(inputs, "local-runner");
     Directory.CreateDirectory(localInputs);

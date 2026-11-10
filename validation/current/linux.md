@@ -25,7 +25,7 @@ Validated on 2026-10-24 using actual current-source execution on Fedora KDE unde
 | Native media / decoder / viewport | 2 / 13 / 46 per TFM, no skips. Independently generated finite video-only AVI and actual H.264/AAC fixtures. |
 | Clipboard | 1 passed per TFM, no skips, final rebuilt helper and framework binaries; NET11 process-status API fixed without suppressions. |
 | Cleanup / restore safety | 22 passed / 2 explicit Windows-only lock skips, 24 total, latest Cobertura cleanup recognition and preservation regressions; 8.227s. |
-| Strict file utility build | `dotnet build CleanUp.cs -c Release` passed against latest cleanup source; no analyzer suppression. |
+| Strict file utility build | `dotnet build tools/CleanUp.cs -c Release` passed against latest cleanup source; no analyzer suppression. |
 | Final serialized desktop smoke delta | Both portable application TFMs five checks each, no skips; final assembly-level DesktopSession isolation, unchanged assertions. |
 | Core Native AOT | Canonical CI publication and actual ELF execution51 per TFM, no skips; runtime reports dynamic code unsupported. |
 | Browser Native AOT | Strict publication and actual engine TUnit probe1 per TFM, no skips; red-frame rendering, Unicode/NUL scripting and retained owned-frame access after native session/runtime destruction. |

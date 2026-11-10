@@ -34,13 +34,15 @@ public sealed class BitmapFrameDecodedContractTests
         var frame = BitmapFrame.Create(image);
         frame.Freeze();
         bool sourceFrozen = image.IsFrozen;
-        var result = await Task.Run(() =>
+        var ownerThread = Environment.CurrentManagedThreadId;
+        var result = await RunOnSeparateThread(() =>
         {
             byte[] pixels = new byte[1];
             frame.CopyPixels(pixels, 1, 0);
             var clone = (BitmapFrame)frame.Clone();
-            return (pixels, frame.PixelWidth, frame.Format, clone.IsFrozen);
+            return (pixels, frame.PixelWidth, frame.Format, clone.IsFrozen, threadId: Environment.CurrentManagedThreadId);
         });
+        await Assert.That(result.threadId).IsNotEqualTo(ownerThread);
         await Assert.That(sourceFrozen).IsFalse();
         await Assert.That(Convert.ToHexString(result.pixels)).IsEqualTo("00");
         await Assert.That(result.PixelWidth).IsEqualTo(1);
@@ -58,7 +60,8 @@ public sealed class BitmapFrameDecodedContractTests
 #endif
         await using var stream = new MemoryStream(Convert.FromBase64String(Gif));
         var frame = BitmapDecoder.Create(stream, BitmapCreateOptions.None, BitmapCacheOption.OnLoad).Frames[0];
-        var result = await Task.Run(() =>
+        var ownerThread = Environment.CurrentManagedThreadId;
+        var result = await RunOnSeparateThread(() =>
         {
             byte[] pixels = new byte[1];
             frame.CopyPixels(pixels, 1, 0);
@@ -84,8 +87,9 @@ public sealed class BitmapFrameDecodedContractTests
                 cloneError = exception;
             }
 
-            return (pixels, width, format, downloadError, cloneError);
+            return (pixels, width, format, downloadError, cloneError, threadId: Environment.CurrentManagedThreadId);
         });
+        await Assert.That(result.threadId).IsNotEqualTo(ownerThread);
         await Assert.That(Convert.ToHexString(result.pixels)).IsEqualTo("00");
         await Assert.That(result.width).IsEqualTo(1);
         await Assert.That(result.format).IsEqualTo(PixelFormats.Indexed8);
@@ -133,5 +137,30 @@ public sealed class BitmapFrameDecodedContractTests
         await Assert.That(cloneFrozen).IsFalse();
         await Assert.That(cloneOwner).IsTrue();
         await Assert.That(streamOpen).IsTrue();
+    }
+
+    /// <summary>Runs an action on a thread distinct from the decoder owner.</summary>
+    /// <typeparam name="T">The action's result type.</typeparam>
+    /// <param name="action">The action to execute.</param>
+    /// <returns>The action's result or exception.</returns>
+    private static Task<T> RunOnSeparateThread<T>(Func<T> action)
+    {
+        var completion = new TaskCompletionSource<T>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var worker = new Thread(() =>
+        {
+            try
+            {
+                completion.SetResult(action());
+            }
+            catch (Exception exception)
+            {
+                completion.SetException(exception);
+            }
+        });
+#if WPF_ORACLE
+        worker.SetApartmentState(ApartmentState.STA);
+#endif
+        worker.Start();
+        return completion.Task;
     }
 }

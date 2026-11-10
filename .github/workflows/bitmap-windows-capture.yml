@@ -18,7 +18,8 @@ jobs:
           dotnet-version: 10.0.x
       - name: Capture available genuine WPF corpus and receipt
         shell: pwsh
-        run: ./validation/BitmapWindowsCaptureV558/capture.ps1 -OutputDirectory artifacts/genuine-wpf/BitmapSizeOptionsV558
+        working-directory: tools/BitmapWindowsCaptureV558
+        run: dotnet run --file Capture.cs -- ../../artifacts/genuine-wpf/BitmapSizeOptionsV558
       - name: Retain corpus, identities and HOLD diagnostics
         if: always()
         uses: actions/upload-artifact@v7

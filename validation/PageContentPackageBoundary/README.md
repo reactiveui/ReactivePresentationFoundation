@@ -7,10 +7,12 @@ for all 14 ordinary cases and four switch-cache cases. Cache cases make a
 second load with a new package after flipping the switch and require the first
 observed behavior to remain in effect.
 
-```powershell
-./validation/PageContentPackageBoundary/Run.ps1 -Implementation Genuine
-./validation/PageContentPackageBoundary/Run.ps1 -Implementation Portable
+```sh
+dotnet run tools/RunIsolatedValidation.cs -- boundary Genuine
+dotnet run tools/RunIsolatedValidation.cs -- boundary Portable
 ```
+
+Pass `--no-build` after the implementation to reuse the existing build output.
 
 On Linux, run `bash validation/PageContentPackageBoundary/Run.sh`. Set
 `RPF_PAGE_BOUNDARY_DLL` to use an already built test assembly, or

@@ -18,14 +18,14 @@ public sealed class CleanupSafetyTests
     internal static string FindRepositoryRoot()
     {
         var configuredRoot = Environment.GetEnvironmentVariable("CLEANUP_SOURCE_ROOT");
-        if (!string.IsNullOrWhiteSpace(configuredRoot) && File.Exists(Path.Combine(configuredRoot, "CleanUp.cs")))
+        if (!string.IsNullOrWhiteSpace(configuredRoot) && File.Exists(Path.Combine(configuredRoot, "tools", "CleanUp.cs")))
         {
             return Path.GetFullPath(configuredRoot);
         }
 
         for (var directory = new DirectoryInfo(AppContext.BaseDirectory); directory is not null; directory = directory.Parent)
         {
-            if (File.Exists(Path.Combine(directory.FullName, "CleanUp.cs")))
+            if (File.Exists(Path.Combine(directory.FullName, "tools", "CleanUp.cs")))
             {
                 return directory.FullName;
             }
@@ -237,7 +237,7 @@ public sealed class CleanupSafetyTests
             var toolDir = Path.Combine(Path.GetTempPath(), $"cleanup-safety-tool-{Guid.NewGuid():N}");
             Directory.CreateDirectory(toolDir);
             var source = Path.Combine(toolDir, "CleanUp.cs");
-            File.Copy(Path.Combine(sourceRoot, "CleanUp.cs"), source);
+            File.Copy(Path.Combine(sourceRoot, "tools", "CleanUp.cs"), source);
             var build = await Run(DotnetExecutable, toolDir, "build", source, "--output", toolDir, "--verbosity", "quiet", $"-p:TargetFramework={ToolTargetFramework}");
             if (build.ExitCode != 0)
             {

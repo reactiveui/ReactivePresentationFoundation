@@ -90,12 +90,13 @@ public sealed class AtSpiBridge : IDisposable
         }
 
         var bus = await OwnedBus.ConnectAsync(address, cancellationToken).ConfigureAwait(false);
+        TreeMirror? mirror = null;
         try
         {
             var protocol = bus.ProtocolConnection;
             AtSpiBackend backend = new(protocol);
             var store = new NodeStore(backend);
-            var mirror = new TreeMirror(store, dispatcher, roots, options);
+            mirror = new(store, dispatcher, roots, options);
             var name = options.ApplicationName ?? System.Reflection.Assembly.GetEntryAssembly()?.GetName().Name ?? "RPF";
             await dispatcher.InvokeAsync(() => mirror.Start(name), DispatcherPriority.Normal, cancellationToken);
             AtSpiRequestHandler handler = new(mirror);
@@ -105,6 +106,7 @@ public sealed class AtSpiBridge : IDisposable
         }
         catch
         {
+            mirror?.Dispose();
             bus.Dispose();
             throw;
         }

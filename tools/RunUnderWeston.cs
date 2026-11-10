@@ -5,6 +5,7 @@
 
 // Runs a command under a private headless Weston compositor so Wayland clients have a display on CI runners.
 // Usage: dotnet run tools/RunUnderWeston.cs -- <command> [arguments...]
+#:include WestonCapabilities.cs
 using System.Diagnostics;
 
 return await RPF.Tools.RunUnderWeston.Execute(args);
@@ -42,7 +43,8 @@ namespace RPF.Tools
 
             var runtimeDirectory = Path.Combine(Path.GetTempPath(), $"rpf-weston-{Guid.NewGuid():N}");
             _ = Directory.CreateDirectory(runtimeDirectory);
-            using var compositor = StartCompositor(runtimeDirectory);
+            var fakeSeat = await HasFakeSeat();
+            using var compositor = StartCompositor(runtimeDirectory, fakeSeat);
             try
             {
                 await WaitForSocket(compositor, Path.Combine(runtimeDirectory, SocketName));
@@ -62,15 +64,36 @@ namespace RPF.Tools
 
         /// <summary>Starts Weston with the headless backend.</summary>
         /// <param name="runtimeDirectory">The private runtime directory.</param>
+        /// <param name="fakeSeat">Whether Weston supports a fake input seat.</param>
         /// <returns>The compositor process.</returns>
-        private static Process StartCompositor(string runtimeDirectory)
+        private static Process StartCompositor(string runtimeDirectory, bool fakeSeat)
         {
             var start = new ProcessStartInfo("weston") { UseShellExecute = false };
             start.ArgumentList.Add("--backend=headless");
+            if (fakeSeat)
+            {
+                start.ArgumentList.Add("--fake-seat");
+            }
+
             start.ArgumentList.Add($"--socket={SocketName}");
             start.ArgumentList.Add("--idle-time=0");
             start.Environment[RuntimeDirectoryVariable] = runtimeDirectory;
             return Process.Start(start) ?? throw new InvalidOperationException("Could not start weston.");
+        }
+
+        /// <summary>Checks whether the installed Weston exposes its fake-seat option.</summary>
+        /// <returns>Whether Weston can create a seat for clipboard and input-dependent tests.</returns>
+        private static async Task<bool> HasFakeSeat()
+        {
+            var start = new ProcessStartInfo("weston") { UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true };
+            start.ArgumentList.Add("--help");
+            using var process = Process.Start(start) ?? throw new InvalidOperationException("Could not start weston.");
+            var output = process.StandardOutput.ReadToEndAsync();
+            var error = process.StandardError.ReadToEndAsync();
+            await process.WaitForExitAsync();
+            var outputText = await output;
+            var errorText = await error;
+            return process.ExitCode == 0 && (WestonCapabilities.SupportsFakeSeat(outputText) || WestonCapabilities.SupportsFakeSeat(errorText));
         }
 
         /// <summary>Waits until the compositor has created its socket.</summary>

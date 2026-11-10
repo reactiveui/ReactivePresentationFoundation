@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 # Licensed under the MIT license; see LICENSE in the repository root.
-# Fresh-image provisioning, invoked by SetupWsl2.ps1 after importing pinned media.
+# Fresh-image provisioning, invoked by tools/Wsl2/SetupWsl2.cs after importing pinned media.
 set -euo pipefail
 script_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 profile=$script_dir/wsl2/profile.json

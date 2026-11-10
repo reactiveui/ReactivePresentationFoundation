@@ -107,11 +107,6 @@ public partial class ButtonBase : ContentControl
     internal void PerformAutomationClick()
     {
         VerifyAccess();
-        if (!CanActivate())
-        {
-            return;
-        }
-
         OnClick();
     }
 

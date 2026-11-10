@@ -60,6 +60,9 @@ namespace RPF.Tools
         /// <summary>The reusable control application used by compatibility smoke tests.</summary>
         private const string CompatibilityApp = "RPF_COMPATIBILITY_APP";
 
+        /// <summary>The SDK-switch sample project.</summary>
+        private const string WpfSdkSwitchProject = "samples/WpfSdkSwitch/WpfSdkSwitch.csproj";
+
         /// <summary>The portable SDK backend argument.</summary>
         private const string PortableBackend = "-p:RPFBackend=Portable";
 
@@ -603,11 +606,11 @@ namespace RPF.Tools
             var build = new List<string>
             {
                 BuildCommand,
-                "samples/WpfSdkSwitch/WpfSdkSwitch.csproj",
+                WpfSdkSwitchProject,
                 "-c",
                 ReleaseConfiguration,
                 $"-p:RPFTestProbeSource={probe}",
-                $"-p:RPFTestProbeProject={Full("samples/WpfSdkSwitch/WpfSdkSwitch.csproj")}",
+                $"-p:RPFTestProbeProject={Full(WpfSdkSwitchProject)}",
                 $"-p:OutputPath={output}{Path.DirectorySeparatorChar}",
                 DisableBuildServers
             };
@@ -834,7 +837,7 @@ namespace RPF.Tools
         private async Task VerifySamples()
         {
             await Run(DotNet, ["run", ProjectOption, "samples/ReactiveFrame", "-c", ReleaseConfiguration, DisableBuildServers, "--", Full("artifacts/reactive-frame.png")]);
-            await Run(DotNet, [BuildCommand, "samples/WpfSdkSwitch/WpfSdkSwitch.csproj", "-c", ReleaseConfiguration, DisableBuildServers]);
+            await Run(DotNet, [BuildCommand, WpfSdkSwitchProject, "-c", ReleaseConfiguration, DisableBuildServers]);
             await VerifyBinaryContracts();
             await VerifyGuideLibrary();
             await SmokeFrameworks(true);
