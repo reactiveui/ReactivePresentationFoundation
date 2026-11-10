@@ -458,3 +458,8 @@ FodyWeavers.xsd
 /.zprofile
 /.zshrc
 TestResults/
+validation/**/*.html
+validation/**/*.json
+validation/**/*.xml
+validation/**/*.png
+validation/**/*.txt
