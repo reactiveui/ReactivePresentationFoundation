@@ -11,7 +11,7 @@ The parity target is WPF 11.0.0. The entries and totals below were generated fro
 
 A bounded comparison found no public top-level type-name changes in these four assemblies between WPF 10.0.13 and 11.0.0. It does not cover the full metadata or behavior needed for parity; see [the baseline observations](../validation/Wpf11Baseline/README.md).
 
-WPF 11 reference assemblies use binary version `11.0.0.0`, but RPF's WPF assembly identity is still `10.0.0.0`. Forwarders and the pinned `System.Windows.Extensions` runtime ownership also require a coordinated migration before WPF 11 binary compatibility can be claimed.
+WPF 11 reference assemblies use binary version `11.0.0.0`, but RPF's WPF assembly identity is still `10.0.0.0`. Forwarders and the pinned `System.Windows.Extensions` runtime ownership also require a coordinated migration before WPF 11 binary compatibility can be claimed. A [bounded servicing audit](../validation/Wpf11ExtensionsServicingAudit/README.md) compares original signed 10.0.13 and 11.0.0 inputs; it does not establish package closure or approve changing the pinned owner.
 
 ## PresentationFramework.dll
 
@@ -19,7 +19,9 @@ Missing types: 13. Missing members (including on missing types): 117.
 
 The `IProvideCustomContentState` interface is available, but navigation journaling does not yet invoke it.
 
-The portable `Calendar` and `DatePicker` controls do not yet provide default visual templates: a dashboard probe observed zero-height controls. A WPF 11.0.0 comparison displayed the corresponding controls. Default calendar presentation, template parts, selection and popup behavior remain incomplete and must be implemented and verified before claiming parity for these controls.
+Eight public managed `OpenFolderDialog` cases covering names, options, reset and snapshots match WPF 11.0.0 on Windows and pass on RPF on Windows and Fedora 45 (using the available .NET 11 release-candidate runtime). They do not exercise a native chooser or establish complete dialog behavior; see [the focused fixture](../validation/OpenFolderManagedContract/README.md).
+
+The portable `Calendar` and `DatePicker` controls do not yet provide default visual templates: a dashboard probe observed zero-height controls. A WPF 11.0.0 comparison displayed the corresponding controls. Default calendar presentation, template parts, selection and popup behavior remain incomplete and must be implemented and verified before claiming parity for these controls. A [reverted prototype](../validation/CalendarPresentation/Investigation.md) exposed an initial template value mismatch caused by eager default-style resolution.
 
 GTK preserves a typed folder-name intent across tested delayed startup notifications, including while acceptance validation is pending, provided the entry, folder, meaningful selection and tree intent remain unchanged. Tests cover edits, selection and navigation invalidation and the delayed startup scenario on X11 and headless Weston Wayland. A gated GTK 3 test also covers an invalid startup file followed by a later visit to the same path as a directory. Its busy-cursor and mount-wide request-count witnesses are GTK implementation-specific and do not identify individual requests. Headless Wayland has no physical input seat. Changed-hint selection precedence and native Shell timing remain unverified.
 
