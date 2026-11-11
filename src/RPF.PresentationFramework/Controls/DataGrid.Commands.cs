@@ -54,7 +54,7 @@ public partial class DataGrid
     public ObservableCollection<ValidationRule> RowValidationRules => _rowValidationRules ??= [];
 
     /// <summary>Gets a value indicating whether the grid scrolls its own content.</summary>
-    protected virtual bool HandlesScrolling => true;
+    protected internal override bool HandlesScrolling => true;
 
     /// <summary>Determines whether the current cell can enter edit mode.</summary>
     /// <param name="e">The command data.</param>

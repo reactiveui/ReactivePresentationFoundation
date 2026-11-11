@@ -155,6 +155,7 @@ public partial class ScrollViewer
         SetValue(ComputedVerticalScrollBarVisibilityPropertyKey, vertical ? Visibility.Visible : Visibility.Collapsed);
         SetValue(HorizontalOffsetPropertyKey, Math.Clamp(_pendingHorizontalOffset ?? HorizontalOffset, 0, ScrollableWidth));
         SetValue(VerticalOffsetPropertyKey, Math.Clamp(_pendingVerticalOffset ?? VerticalOffset, 0, ScrollableHeight));
+        NotifyScrollMetrics();
     }
 
     /// <summary>Positions the content subtree inside the viewport.</summary>

@@ -148,6 +148,8 @@ public partial class ScrollViewer : ContentControl
         ScrollableHeightProperty = ScrollableHeightPropertyKey.DependencyProperty;
         ComputedHorizontalScrollBarVisibilityProperty = ComputedHorizontalScrollBarVisibilityPropertyKey.DependencyProperty;
         ComputedVerticalScrollBarVisibilityProperty = ComputedVerticalScrollBarVisibilityPropertyKey.DependencyProperty;
+        ContentHorizontalOffsetProperty = ContentHorizontalOffsetPropertyKey.DependencyProperty;
+        ContentVerticalOffsetProperty = ContentVerticalOffsetPropertyKey.DependencyProperty;
     }
 
     /// <summary>Initializes a new instance of the <see cref="ScrollViewer"/> class.</summary>
