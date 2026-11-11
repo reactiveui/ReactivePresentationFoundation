@@ -7,7 +7,7 @@ namespace System.Windows.Controls.Primitives;
 
 /// <summary>Coordinates retained menu containers and exclusive submenu selection.</summary>
 [SuppressMessage("Style", "SST1496", Justification = "The WPF public contract defines MenuBase as an abstract base without abstract members.")]
-public abstract class MenuBase : ItemsControl
+public abstract partial class MenuBase : ItemsControl
 {
     /// <summary>Stores interaction independently from the visual ancestry of popup children.</summary>
     private readonly MenuNavigation _navigation;

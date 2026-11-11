@@ -113,6 +113,7 @@ public partial class MenuItem : HeaderedItemsControl
     static MenuItem()
     {
         IsHighlightedProperty = IsHighlightedPropertyKey.DependencyProperty;
+        IsPressedProperty = _isPressedKey.DependencyProperty;
         FocusableProperty.OverrideMetadata(typeof(MenuItem), new FrameworkPropertyMetadata(true));
         InitializeCommandMetadata();
     }
@@ -319,6 +320,7 @@ public partial class MenuItem : HeaderedItemsControl
     {
         base.OnPointerPressed(position);
         _pointerHeld = CanActivate && Contains(position);
+        SetPressed(_pointerHeld);
         if (!_pointerHeld)
         {
             return;
@@ -339,6 +341,7 @@ public partial class MenuItem : HeaderedItemsControl
         base.OnPointerReleased(position);
         var held = _pointerHeld;
         _pointerHeld = false;
+        SetPressed(false);
         if (!held || !Contains(position) || !Items.IsEmpty)
         {
             return;
@@ -351,6 +354,7 @@ public partial class MenuItem : HeaderedItemsControl
     protected override void OnPointerCanceled()
     {
         _pointerHeld = false;
+        SetPressed(false);
         base.OnPointerCanceled();
     }
 

@@ -4,7 +4,7 @@
 namespace System.Windows.Controls;
 
 /// <summary>Presents explanatory content in an independent transient desktop surface.</summary>
-public class ToolTip : ContentControl
+public partial class ToolTip : ContentControl
 {
     /// <summary>Identifies whether explanatory content is presented.</summary>
     public static readonly DependencyProperty IsOpenProperty = Primitives.Popup.IsOpenProperty.AddOwner(
@@ -61,7 +61,7 @@ public class ToolTip : ContentControl
     /// <summary>Initializes a new instance of the <see cref="ToolTip"/> class.</summary>
     public ToolTip()
     {
-        _popup.Opened += (_, _) => RaiseEvent(new(OpenedEvent));
+        _popup.Opened += (_, _) => OnOpened(new(OpenedEvent));
         _popup.Closed += HandlePopupClosed;
     }
 
@@ -207,6 +207,6 @@ public class ToolTip : ContentControl
             _synchronizing = false;
         }
 
-        RaiseEvent(new(ClosedEvent));
+        OnClosed(new(ClosedEvent));
     }
 }

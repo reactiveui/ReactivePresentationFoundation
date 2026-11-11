@@ -679,7 +679,7 @@ public partial class ComboBox : Primitives.Selector
 
             (_dropDown ??= new(this)).Open();
             _isDropDownPresented = true;
-            DropDownOpened?.Invoke(this, EventArgs.Empty);
+            OnDropDownOpened(EventArgs.Empty);
             return;
         }
 
@@ -690,7 +690,7 @@ public partial class ComboBox : Primitives.Selector
 
         _isDropDownPresented = false;
         _dropDown?.Close();
-        DropDownClosed?.Invoke(this, EventArgs.Empty);
+        OnDropDownClosed(EventArgs.Empty);
     }
 
     /// <summary>Commits keyboard movement within the item collection.</summary>

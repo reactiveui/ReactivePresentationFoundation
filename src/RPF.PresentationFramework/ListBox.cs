@@ -7,7 +7,7 @@ using System.Runtime.ExceptionServices;
 namespace System.Windows.Controls;
 
 /// <summary>Displays selectable item containers with single, multiple, or extended selection.</summary>
-public class ListBox : Primitives.Selector
+public partial class ListBox : Primitives.Selector
 {
     /// <summary>Identifies the selection gesture mode.</summary>
     public static readonly DependencyProperty SelectionModeProperty = DependencyProperty.Register(

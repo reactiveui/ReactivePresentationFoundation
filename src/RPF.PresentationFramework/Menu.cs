@@ -4,7 +4,7 @@
 namespace System.Windows.Controls;
 
 /// <summary>Displays a horizontal desktop menu with retained nested submenu containers.</summary>
-public class Menu : Primitives.MenuBase
+public partial class Menu : Primitives.MenuBase
 {
     /// <summary>Initializes a new instance of the <see cref="Menu"/> class.</summary>
     public Menu() => ItemPresentation.Orientation = Orientation.Horizontal;

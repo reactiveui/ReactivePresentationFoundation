@@ -4,7 +4,7 @@
 namespace System.Windows.Controls.Primitives;
 
 /// <summary>Presents a child in an independent owned desktop surface.</summary>
-public class Popup : FrameworkElement
+public partial class Popup : FrameworkElement
 {
     /// <summary>Identifies the visual presented in the transient surface.</summary>
     public static readonly DependencyProperty ChildProperty = DependencyProperty.Register(nameof(Child), typeof(UIElement), typeof(Popup));
@@ -296,7 +296,7 @@ public class Popup : FrameworkElement
             return;
         }
 
-        Opened?.Invoke(this, EventArgs.Empty);
+        OnOpened(EventArgs.Empty);
     }
 
     /// <summary>Validates the independent child's visual ownership.</summary>
@@ -512,7 +512,7 @@ public class Popup : FrameworkElement
             return;
         }
 
-        Closed?.Invoke(this, EventArgs.Empty);
+        OnClosed(EventArgs.Empty);
     }
 
     /// <summary>Synchronizes the property after a native close or owner shutdown.</summary>

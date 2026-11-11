@@ -292,6 +292,11 @@ public partial class ButtonBase : ContentControl
     protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
     {
         base.OnPropertyChanged(e);
+        if (e.Property == IsPressedProperty)
+        {
+            OnIsPressedChanged(e);
+        }
+
         if ((e.Property == IsEnabledProperty && !IsEnabled) ||
             (e.Property == VisibilityProperty && Visibility != Visibility.Visible) || e.Property == ClickModeProperty)
         {
