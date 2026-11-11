@@ -2,7 +2,7 @@
 
 ## Goal
 
-Reach full WPF 10.0.13 public API parity in RPF, working on Windows, Linux and macOS.
+Reach full WPF 11.0.0 public API parity in RPF, working on Windows, Linux and macOS.
 
 ## Work tracking
 

@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 
 namespace System.Windows;
@@ -8,10 +9,11 @@ namespace System.Windows;
 #nullable disable annotations
 
 /// <summary>Provides weak handler subscriptions to a public event selected by name.</summary>
+/// <remarks>The source type's public events are preserved for name-based lookup when trimming or publishing Native AOT.</remarks>
 /// <typeparam name="TEventSource">The declared type exposing the event.</typeparam>
 /// <typeparam name="TEventArgs">The event arguments received by handlers.</typeparam>
 [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "RCS1225:Make class sealed", Justification = "The canonical WPF generic manager is nonsealed and exposes only a private constructor.")]
-public class WeakEventManager<TEventSource, TEventArgs> : WeakEventManager
+public class WeakEventManager<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicEvents)] TEventSource, TEventArgs> : WeakEventManager
     where TEventArgs : EventArgs
 {
     /// <summary>The public event selected from the declared source type.</summary>

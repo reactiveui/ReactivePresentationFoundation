@@ -3,9 +3,9 @@ using System.Reflection;
 // Usage: MissingApiInventory <rpfAssemblyPath> <wpfAssemblyFileName>
 // Lists the public top-level WPF types that RPF does not define, with each type's member count.
 // Reference directories come from RPF_WPF_REF_DIR and RPF_FX_REF_DIR when set, otherwise from the
-// Windows 10.0.13 reference packs.
-var wpfDir = Environment.GetEnvironmentVariable("RPF_WPF_REF_DIR") ?? @"C:\Program Files\dotnet\packs\Microsoft.WindowsDesktop.App.Ref\10.0.13\ref\net10.0";
-var fxDir = Environment.GetEnvironmentVariable("RPF_FX_REF_DIR") ?? @"C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\10.0.13\ref\net10.0";
+// Windows 11.0.0 reference packs.
+var wpfDir = Environment.GetEnvironmentVariable("RPF_WPF_REF_DIR") ?? @"C:\Program Files\dotnet\packs\Microsoft.WindowsDesktop.App.Ref\11.0.0\ref\net11.0";
+var fxDir = Environment.GetEnvironmentVariable("RPF_FX_REF_DIR") ?? @"C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\11.0.0\ref\net11.0";
 const BindingFlags flags = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly;
 
 static string Ty(Type t) => t.IsGenericType && !t.IsGenericTypeDefinition

@@ -12,7 +12,8 @@
           <Button Content="Relative bindings" Style="{StaticResource Action}" Click="OpenRelativeSources" Margin="0,0,8,0" />
           <Button Content="Layout lab" Style="{StaticResource Action}" Click="OpenLayoutLab" Margin="0,0,8,0" />
           <Button Content="Browser laboratory" Style="{StaticResource Action}" Click="OpenBrowser" Margin="0,0,8,0" />
-          <Button Content="Inspection gallery" Style="{StaticResource Action}" Click="OpenInspectionGallery" />
+          <Button Content="Inspection gallery" Style="{StaticResource Action}" Click="OpenInspectionGallery" Margin="0,0,8,0" />
+          <Button Content="Maintenance planner" Style="{StaticResource Action}" Click="OpenMaintenancePlanner" />
         </WrapPanel>
         <c:StreamStatus x:Name="LiveStreamStatus" Margin="0,12,0,12" />
         <StackPanel Orientation="Horizontal">

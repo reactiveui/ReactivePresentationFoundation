@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.ComponentModel;
 using System.IO;
 using System.Runtime.ExceptionServices;
 using Microsoft.Win32;
@@ -10,6 +11,12 @@ namespace RPF.Platform;
 /// <summary>Validates a detached folder selection on bounded filesystem workers.</summary>
 internal sealed class FolderDialogAcceptanceProbe : IDisposable
 {
+    /// <summary>Unix error code for a missing path component.</summary>
+    private const int NoSuchFileOrDirectory = 2;
+
+    /// <summary>Unix error code for a non-directory path component.</summary>
+    private const int NotADirectory = 20;
+
     /// <summary>Protects result delivery and closure.</summary>
     private readonly Lock _gate = new();
 
@@ -112,7 +119,17 @@ internal sealed class FolderDialogAcceptanceProbe : IDisposable
             (valid, names) = resolve(IsClosed);
             if (valid && !IsClosed())
             {
-                resolveLinks(names, dereferenceLinks, IsClosed);
+                try
+                {
+                    resolveLinks(names, dereferenceLinks, IsClosed);
+                }
+                catch (IOException exception) when (dereferenceLinks && exception.InnerException is Win32Exception { NativeErrorCode: NoSuchFileOrDirectory or NotADirectory })
+                {
+                    // Unix realpath reports ENOENT or ENOTDIR if a selected link loses its directory target.
+                    valid = false;
+                    names = [];
+                }
+
                 if (dereferenceLinks && !ValidateResolvedSelection(names))
                 {
                     valid = false;

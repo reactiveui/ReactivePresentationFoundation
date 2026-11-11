@@ -38,3 +38,18 @@ Native AOT support for the complete dialog or platform assembly.
 On 11 November 2026 the expanded fixture passed 76 tests on Windows and Fedora
 45 for both .NET 10 and .NET 11, and in .NET 11 Native AOT executables on Windows
 x64 and Linux x64. These runs did not execute a native Cocoa panel.
+
+The shared acceptance probe also invalidates the complete selection when Unix
+link dereferencing reports `ENOENT` or `ENOTDIR`. Controlled Linux tests remove
+the target's parent, or replace it with a regular file, after the production
+resolver reads link metadata and before it calls `realpath`; the tests verify
+native error codes 2 and 20 respectively. Synthetic tests cover partially
+resolved selections and require unrelated errors, errors during initial
+selection capture, and errors with dereferencing disabled to propagate.
+These are Unix filesystem race checks, not a WPF 11.0.0 Shell timing oracle;
+native Cocoa execution remains unverified.
+
+The expanded 85-test fixture passes on Windows (.NET 11: 83 passed, two
+Unix-only cases skipped) and Fedora 45 (.NET 10 and .NET 11: all 85 passed).
+The strict source-linked Linux x64 Native AOT executable also passes all 85
+tests under .NET 11.0.0-rc.3.26522.148; this does not verify the full dialog.
