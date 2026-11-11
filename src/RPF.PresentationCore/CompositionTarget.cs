@@ -39,13 +39,13 @@ public abstract class CompositionTarget : Threading.DispatcherObject, IDisposabl
     }
 
     /// <summary>Gets or sets the root visual rendered by this target.</summary>
-    public Visual? RootVisual { get; set; }
+    public virtual Visual? RootVisual { get; set; }
 
     /// <summary>Gets the matrix that maps device coordinates to logical coordinates.</summary>
-    public Matrix TransformFromDevice { get; internal set; } = Matrix.Identity;
+    public virtual Matrix TransformFromDevice { get; internal set; } = Matrix.Identity;
 
     /// <summary>Gets the matrix that maps logical coordinates to device coordinates.</summary>
-    public Matrix TransformToDevice { get; internal set; } = Matrix.Identity;
+    public virtual Matrix TransformToDevice { get; internal set; } = Matrix.Identity;
 
     /// <summary>Releases the target and stops rendering notifications.</summary>
     public virtual void Dispose()

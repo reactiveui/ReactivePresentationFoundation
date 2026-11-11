@@ -45,10 +45,10 @@ public abstract class PresentationSource : Threading.DispatcherObject
     public CompositionTarget? CompositionTarget => GetCompositionTargetCore();
 
     /// <summary>Gets whether this source has been removed.</summary>
-    public bool IsDisposed { get; private set; }
+    public virtual bool IsDisposed { get; private set; }
 
     /// <summary>Gets or sets the root visual presented by this source.</summary>
-    public Visual? RootVisual
+    public virtual Visual? RootVisual
     {
         get => _rootVisual;
         set
