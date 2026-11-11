@@ -34,6 +34,13 @@ internal static class SerializerCatalogRegistration
         catalog.Register(Identity(serializerDescriptor), overwrite, setValue => WriteMetadata(serializerDescriptor, setValue));
     }
 
+    /// <summary>Rewrites a persisted registration in place, keeping its original identity.</summary>
+    /// <param name="catalog">The catalog to update.</param>
+    /// <param name="registrationKey">The original registration identity.</param>
+    /// <param name="serializerDescriptor">The descriptor supplying refreshed metadata.</param>
+    internal static void Overwrite(ISerializerCatalog catalog, string registrationKey, SerializerDescriptor serializerDescriptor) =>
+        catalog.Register(registrationKey, true, setValue => WriteMetadata(serializerDescriptor, setValue));
+
     /// <summary>Removes a descriptor using its current identity without exporting unrelated metadata.</summary>
     /// <param name="catalog">The catalog to update.</param>
     /// <param name="serializerDescriptor">The descriptor identifying the registration.</param>

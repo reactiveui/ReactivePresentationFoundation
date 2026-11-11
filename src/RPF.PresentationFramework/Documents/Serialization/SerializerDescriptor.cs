@@ -1,11 +1,18 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Globalization;
+using System.IO;
+using System.Reflection;
+
 namespace System.Windows.Documents.Serialization;
 
 /// <summary>Describes the metadata and assembly identity of a document serializer.</summary>
 public sealed class SerializerDescriptor
 {
+    /// <summary>The persisted assembly path value name.</summary>
+    private const string AssemblyPathValue = "assemblyPath";
+
     /// <summary>Initializes a new instance of the <see cref="SerializerDescriptor"/> class.</summary>
     /// <param name="factory">The validated serializer factory.</param>
     [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage(
@@ -25,6 +32,25 @@ public sealed class SerializerDescriptor
         AssemblyVersion = factoryType.Assembly.GetName().Version!;
         FactoryInterfaceName = factoryType.FullName!;
         WinFXVersion = typeof(Button).Assembly.GetName().Version!;
+        IsLoadable = true;
+    }
+
+    /// <summary>Initializes a new instance of the <see cref="SerializerDescriptor"/> class from persisted metadata.</summary>
+    /// <param name="entry">The persisted registration whose values are all nonempty.</param>
+    /// <param name="isLoadable">Whether the persisted versions match the running framework and plug-in assembly.</param>
+    /// <param name="localized">A factory supplying current-language metadata, or null to keep the persisted text.</param>
+    private SerializerDescriptor(SerializerCatalogEntry entry, bool isLoadable, ISerializerFactory? localized)
+    {
+        DisplayName = localized?.DisplayName ?? entry["displayName"];
+        ManufacturerName = localized?.ManufacturerName ?? entry["manufacturerName"];
+        ManufacturerWebsite = localized?.ManufacturerWebsite ?? new(entry["manufacturerWebsite"]);
+        DefaultFileExtension = localized?.DefaultFileExtension ?? entry["defaultFileExtension"];
+        AssemblyName = entry["assemblyName"];
+        AssemblyPath = entry[AssemblyPathValue];
+        FactoryInterfaceName = entry["factoryInterfaceName"];
+        AssemblyVersion = new(entry["assemblyVersion"]);
+        WinFXVersion = new(entry["winFXVersion"]);
+        IsLoadable = isLoadable;
     }
 
     /// <summary>Gets the serializer display name.</summary>
@@ -55,7 +81,7 @@ public sealed class SerializerDescriptor
     public Version WinFXVersion { get; }
 
     /// <summary>Gets a value indicating whether the serializer can be loaded.</summary>
-    public bool IsLoadable => true;
+    public bool IsLoadable { get; }
 
     /// <summary>Creates a descriptor from an instantiated serializer factory.</summary>
     /// <param name="factoryInstance">The serializer factory.</param>
@@ -100,4 +126,87 @@ public sealed class SerializerDescriptor
     /// <inheritdoc/>
     public override int GetHashCode() =>
         $"{DisplayName}/{AssemblyName}/{AssemblyPath}/{FactoryInterfaceName}/{AssemblyVersion}/{WinFXVersion}".GetHashCode();
+
+    /// <summary>Hydrates a descriptor from a persisted registration without activating its factory unless the UI language changed.</summary>
+    /// <param name="entry">The persisted registration.</param>
+    /// <param name="catalog">The catalog updated when localized metadata is refreshed.</param>
+    /// <returns>The descriptor, or null when a required value is empty.</returns>
+    internal static SerializerDescriptor? FromCatalogEntry(SerializerCatalogEntry entry, ISerializerCatalog catalog)
+    {
+        foreach (var name in SerializerCatalogEntry.ValueNames)
+        {
+            if (entry[name].Length == 0)
+            {
+                return null;
+            }
+        }
+
+        var localized = entry["uiLanguage"] == CultureInfo.CurrentUICulture.Name
+            ? null
+            : TryCreateFactory(entry[AssemblyPathValue], entry["factoryInterfaceName"]);
+        var descriptor = new SerializerDescriptor(entry, IsCurrent(entry), localized);
+        if (localized is not null)
+        {
+            SerializerCatalogRegistration.Overwrite(catalog, entry.Key, descriptor);
+        }
+
+        return descriptor;
+    }
+
+    /// <summary>Loads the plug-in assembly and instantiates its factory.</summary>
+    /// <returns>The factory, or null when the type is missing or is not a serializer factory.</returns>
+    /// <exception cref="FileNotFoundException">The assembly file is missing.</exception>
+    internal ISerializerFactory? CreateSerializerFactory() => CreateFactory(AssemblyPath, FactoryInterfaceName);
+
+    /// <summary>Checks the persisted versions against the running framework and the plug-in assembly identity without loading it.</summary>
+    /// <param name="entry">The persisted registration.</param>
+    /// <returns>True when the plug-in can be loaded by this framework version.</returns>
+    private static bool IsCurrent(SerializerCatalogEntry entry)
+    {
+        if (!Version.TryParse(entry["winFXVersion"], out var winFx) || winFx != typeof(Button).Assembly.GetName().Version)
+        {
+            return false;
+        }
+
+        try
+        {
+            return Version.TryParse(entry["assemblyVersion"], out var assembly) &&
+                System.Reflection.AssemblyName.GetAssemblyName(entry[AssemblyPathValue]).Version == assembly;
+        }
+        catch (Exception ex) when (ex is IOException or BadImageFormatException or ArgumentException or UnauthorizedAccessException)
+        {
+            return false;
+        }
+    }
+
+    /// <summary>Creates a factory for metadata refresh, treating an unloadable plug-in as unavailable.</summary>
+    /// <param name="assemblyPath">The plug-in assembly path.</param>
+    /// <param name="factoryName">The factory type name.</param>
+    /// <returns>The factory, or null when it cannot be created.</returns>
+    private static ISerializerFactory? TryCreateFactory(string assemblyPath, string factoryName)
+    {
+        try
+        {
+            return CreateFactory(assemblyPath, factoryName);
+        }
+        catch (Exception ex) when (ex is IOException or BadImageFormatException or MissingMethodException or ArgumentException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>Loads a plug-in assembly and instantiates the named factory.</summary>
+    /// <param name="assemblyPath">The plug-in assembly path.</param>
+    /// <param name="factoryName">The factory type name.</param>
+    /// <returns>The factory, or null when the type is missing or is not a serializer factory.</returns>
+    [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage(
+        "Trimming",
+        "IL2026",
+        Justification = "WPF plug-in serializers are discovered by name at run time, so the factory type must be preserved by the plug-in's host; the load fails cleanly when it is trimmed.")]
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Security", "SES1402", Justification = "The WPF contract loads the registered plug-in from its persisted path; " +
+        "the registry or catalog is the trust boundary.")]
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "SST2486", Justification = "WPF loads registered serializers with LoadFrom " +
+        "because only the path, not a full display name, is persisted.")]
+    private static ISerializerFactory? CreateFactory(string assemblyPath, string factoryName) =>
+        Assembly.LoadFrom(assemblyPath).CreateInstance(factoryName) as ISerializerFactory;
 }

@@ -327,6 +327,7 @@ public partial class CollectionViewSource : DependencyObject, ISupportInitialize
         {
             ICollectionView existing => existing,
             ICollectionViewFactory factory => factory.CreateView(),
+            IBindingList bindingList => new BindingListCollectionView(bindingList),
             IList list => new ListCollectionView(list),
             IEnumerable enumerable => new CollectionView(enumerable),
             _ => null,
