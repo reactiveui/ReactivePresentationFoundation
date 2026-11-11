@@ -12,6 +12,16 @@ public static class ImageServices
     /// <summary>The optional encoder registered by the rendering host.</summary>
     private static IPngImageEncoder? _pngEncoder;
 
+    /// <summary>The optional visual rasterizer registered by the rendering host.</summary>
+    private static IVisualRasterizer? _visualRasterizer;
+
+    /// <summary>Gets or sets the optional host visual rasterizer.</summary>
+    public static IVisualRasterizer? VisualRasterizer
+    {
+        get => Volatile.Read(ref _visualRasterizer);
+        set => Volatile.Write(ref _visualRasterizer, value);
+    }
+
     /// <summary>Gets or sets the optional host PNG encoder.</summary>
     public static IPngImageEncoder? PngEncoder
     {

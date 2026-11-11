@@ -29,6 +29,7 @@ internal static class PlatformWpfBootstrap
         var imageDecoder = new SkiaImageDecoder();
         System.Windows.Media.ImageServices.Decoder = imageDecoder;
         System.Windows.Media.ImageServices.PngEncoder = imageDecoder;
+        System.Windows.Media.ImageServices.VisualRasterizer = new SkiaVisualRasterizer();
         Clipboard.Backend = new PlatformClipboardBackend(backend);
         RPF.Presentation.PresentationRuntime.HostFactory = new RustPresentationHostFactory(backend);
     }
