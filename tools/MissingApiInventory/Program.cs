@@ -1,5 +1,14 @@
 using System.Reflection;
 
+// Usage: MissingApiInventory --members <rpfDir> <wpfRefDir> <fxRefDir> [assembly.dll ...]
+// Compares kind, base type, interfaces and visible members of every public WPF type, including
+// nested and forwarded types, with the RPF assembly of the same name.
+if (args is ["--members", ..])
+{
+    return MemberDiff.Run(args);
+}
+
+
 // Usage: MissingApiInventory <rpfAssemblyPath> <wpfAssemblyFileName>
 // Lists the public top-level WPF types that RPF does not define, with each type's member count.
 // Reference directories come from RPF_WPF_REF_DIR and RPF_FX_REF_DIR when set, otherwise from the
@@ -51,3 +60,5 @@ foreach (var wt in wpfTypesAsm.GetTypes().Where(t => t.IsPublic && !t.IsNested).
     var kind = wt.IsInterface ? "interface" : wt.IsEnum ? "enum" : wt.IsValueType ? "struct" : wt.BaseType == typeof(MulticastDelegate) || wt.BaseType?.FullName == "System.MulticastDelegate" ? "delegate" : "class";
     Console.WriteLine($"MISSING|{wt.FullName}|{kind}|{Members(wt).Count}");
 }
+
+return 0;
