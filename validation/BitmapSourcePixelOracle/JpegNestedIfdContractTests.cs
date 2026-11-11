@@ -225,22 +225,158 @@ public sealed class JpegNestedIfdContractTests
         await Assert.That(() => BitmapDecoder.Create(stream, BitmapCreateOptions.None, BitmapCacheOption.OnLoad)).ThrowsExactly<ArgumentException>();
     }
 
-#if !WPF_ORACLE
-    /// <summary>A cyclic nested IFD does not recurse indefinitely.</summary>
+    /// <summary>Malformed selected nested fields are validated even when other thumbnail fields are absent.</summary>
+    /// <param name="tag">The nested field tag.</param>
+    /// <param name="missing">The field to remove.</param>
+    /// <param name="bigEndian">Whether TIFF values are big endian.</param>
     /// <returns>The asynchronous assertion.</returns>
     [Test]
-    public async Task CyclicNestedDirectoryTerminates()
+    [Arguments(0x0103, 0x0201, false)]
+    [Arguments(0x0103, 0x0202, true)]
+    [Arguments(0x0201, 0x0103, false)]
+    [Arguments(0x0201, 0x0202, true)]
+    [Arguments(0x0202, 0x0103, true)]
+    [Arguments(0x0202, 0x0201, false)]
+    public async Task MalformedNestedFieldIsCheckedWhenAnotherFieldIsMissing(ushort tag, ushort missing, bool bigEndian)
+    {
+        const int IfdCount = 26;
+        const int FirstEntry = 28;
+        const int EntrySize = 12;
+#if !WPF_ORACLE
+        ImageServices.Decoder = new SkiaImageDecoder();
+#endif
+        byte[] jpeg = BuildJpeg(tag, 1, ushort.MaxValue, bigEndian);
+        int count = bigEndian ? BinaryPrimitives.ReadUInt16BigEndian(jpeg.AsSpan(IfdCount)) : BinaryPrimitives.ReadUInt16LittleEndian(jpeg.AsSpan(IfdCount));
+        for (int i = 0; i < count; i++)
+        {
+            int entry = FirstEntry + (i * EntrySize);
+            ushort current = bigEndian ? BinaryPrimitives.ReadUInt16BigEndian(jpeg.AsSpan(entry)) : BinaryPrimitives.ReadUInt16LittleEndian(jpeg.AsSpan(entry));
+            if (current == missing)
+            {
+                Write16(jpeg.AsSpan(entry), 0, bigEndian);
+            }
+        }
+
+        await using var stream = new MemoryStream(jpeg);
+        await Assert.That(() => BitmapDecoder.Create(stream, BitmapCreateOptions.None, BitmapCacheOption.OnLoad)).ThrowsExactly<ArgumentException>();
+    }
+
+    /// <summary>Checks the order in which nested sibling failures are reported.</summary>
+    /// <param name="malformedFirst">Whether the malformed directory comes first.</param>
+    /// <param name="bigEndian">Whether TIFF values are big endian.</param>
+    /// <param name="reversedTags">Whether the directory entries are in descending tag order.</param>
+    /// <returns>The asynchronous assertion.</returns>
+    [Test]
+    [Arguments(true, false, false)]
+    [Arguments(false, false, false)]
+    [Arguments(true, true, false)]
+    [Arguments(false, true, false)]
+    [Arguments(true, false, true)]
+    [Arguments(false, false, true)]
+    [Arguments(true, true, true)]
+    [Arguments(false, true, true)]
+    public async Task NestedSiblingFailuresFollowTagOrder(bool malformedFirst, bool bigEndian, bool reversedTags)
+    {
+        const int TiffStart = 12;
+        const int ChildEntry = 162;
+        const int EntrySize = 12;
+        const uint MalformedOffset = 220;
+        const uint OtherOffset = 260;
+        const ushort IfdType = 13;
+        const ushort DirectoryEntries = 2;
+        const int First = TiffStart + ChildEntry;
+        const int Second = First + EntrySize;
+        const ushort FirstTag = 0xc002;
+        const ushort SecondTag = 0xc003;
+#if !WPF_ORACLE
+        ImageServices.Decoder = new SkiaImageDecoder();
+#endif
+        byte[] jpeg = BuildJpeg(0xc001, 1, DirectoryEntries, bigEndian);
+        ushort firstTag = reversedTags ? SecondTag : FirstTag;
+        ushort secondTag = reversedTags ? FirstTag : SecondTag;
+        WriteEntry(jpeg.AsSpan(First), firstTag, IfdType, malformedFirst ? 1U : DirectoryEntries, malformedFirst ? MalformedOffset : OtherOffset, bigEndian);
+        WriteEntry(jpeg.AsSpan(Second), secondTag, IfdType, malformedFirst ? DirectoryEntries : 1U, malformedFirst ? OtherOffset : MalformedOffset, bigEndian);
+        Write16(jpeg.AsSpan(TiffStart + (int)MalformedOffset), ushort.MaxValue, bigEndian);
+        await using var stream = new MemoryStream(jpeg);
+        if (malformedFirst != reversedTags)
+        {
+            await Assert.That(() => BitmapDecoder.Create(stream, BitmapCreateOptions.None, BitmapCacheOption.OnLoad)).ThrowsExactly<ArgumentException>();
+            return;
+        }
+
+        await Assert.That(() => BitmapDecoder.Create(stream, BitmapCreateOptions.None, BitmapCacheOption.OnLoad)).ThrowsExactly<FileFormatException>();
+    }
+
+    /// <summary>Distinct sibling fields may refer to the same child directory.</summary>
+    /// <param name="bigEndian">Whether TIFF values are big endian.</param>
+    /// <returns>The asynchronous assertion.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task SharedNestedDirectoryIsAllowed(bool bigEndian)
+    {
+        const int TiffStart = 12;
+        const int ChildEntry = 162;
+        const int EntrySize = 12;
+        const int Grandchild = 220;
+        const ushort IfdType = 13;
+        const ushort DirectoryEntries = 2;
+#if !WPF_ORACLE
+        ImageServices.Decoder = new SkiaImageDecoder();
+#endif
+        byte[] jpeg = BuildJpeg(0xc001, 1, DirectoryEntries, bigEndian);
+        WriteEntry(jpeg.AsSpan(TiffStart + ChildEntry), 0xc002, IfdType, 1, Grandchild, bigEndian);
+        WriteEntry(jpeg.AsSpan(TiffStart + ChildEntry + EntrySize), 0xc003, IfdType, 1, Grandchild, bigEndian);
+        await using var stream = new MemoryStream(jpeg);
+        var decoder = BitmapDecoder.Create(stream, BitmapCreateOptions.None, BitmapCacheOption.OnLoad);
+        await Assert.That(decoder.Frames[0].Thumbnail).IsNotNull();
+    }
+
+    /// <summary>Malformed selected nested metadata is checked before invalid other scalar fields.</summary>
+    /// <param name="tag">The nested field tag.</param>
+    /// <param name="badTypePosition">The invalid scalar type position.</param>
+    /// <returns>The asynchronous assertion.</returns>
+    [Test]
+    [Arguments(0x0201, 30)]
+    [Arguments(0x0202, 30)]
+    [Arguments(0x0202, 42)]
+    public async Task SelectedNestedFailurePrecedesOtherScalarFailure(ushort tag, int badTypePosition)
+    {
+#if !WPF_ORACLE
+        ImageServices.Decoder = new SkiaImageDecoder();
+#endif
+        byte[] jpeg = BuildJpeg(tag, 1, ushort.MaxValue, false);
+        Write16(jpeg.AsSpan(badTypePosition), 1, false);
+        await using var stream = new MemoryStream(jpeg);
+        await Assert.That(() => BitmapDecoder.Create(stream, BitmapCreateOptions.None, BitmapCacheOption.OnLoad)).ThrowsExactly<ArgumentException>();
+    }
+
+#if !WPF_ORACLE
+    /// <summary>A cyclic nested IFD fails without recursing indefinitely.</summary>
+    /// <param name="mutual">Whether two directories refer to each other.</param>
+    /// <returns>The asynchronous assertion.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task CyclicNestedDirectoryTerminates(bool mutual)
     {
         const int TiffStart = 12;
         const int ChildOffset = 160;
         const int ChildEntry = 162;
+        const int Grandchild = 220;
+        const int GrandchildEntry = 222;
         const ushort IfdType = 13;
         ImageServices.Decoder = new SkiaImageDecoder();
         byte[] jpeg = BuildJpeg(0xc001, 1, 1, false);
-        WriteEntry(jpeg.AsSpan(TiffStart + ChildEntry), 0xc002, IfdType, 1, ChildOffset, false);
+        WriteEntry(jpeg.AsSpan(TiffStart + ChildEntry), 0xc002, IfdType, 1, mutual ? (uint)Grandchild : ChildOffset, false);
+        if (mutual)
+        {
+            Write16(jpeg.AsSpan(TiffStart + Grandchild), 1, false);
+            WriteEntry(jpeg.AsSpan(TiffStart + GrandchildEntry), 0xc003, IfdType, 1, ChildOffset, false);
+        }
+
         await using var stream = new MemoryStream(jpeg);
-        var decoder = BitmapDecoder.Create(stream, BitmapCreateOptions.None, BitmapCacheOption.OnLoad);
-        await Assert.That(decoder.Frames[0].Thumbnail).IsNotNull();
+        await Assert.That(() => BitmapDecoder.Create(stream, BitmapCreateOptions.None, BitmapCacheOption.OnLoad)).ThrowsExactly<FileFormatException>();
     }
 #endif
 

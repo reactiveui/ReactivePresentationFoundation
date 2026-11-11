@@ -152,31 +152,29 @@ internal static class JpegThumbnailDecoder
     private static void ValidateThumbnailRange(ReadOnlySpan<byte> tiff, bool littleEndian, int first, int count)
     {
         var compression = FindThumbnailField(tiff, littleEndian, first, count, 0x0103);
+        var offsetField = FindThumbnailField(tiff, littleEndian, first, count, 0x0201);
+        var lengthField = FindThumbnailField(tiff, littleEndian, first, count, 0x0202);
+        ValidateSelectedNested(tiff, compression, littleEndian);
+        ValidateSelectedNested(tiff, offsetField, littleEndian);
+        ValidateSelectedNested(tiff, lengthField, littleEndian);
         if (compression.IsEmpty)
         {
             return;
         }
 
-        var offsetField = FindThumbnailField(tiff, littleEndian, first, count, 0x0201);
-        if (ShouldDeferNestedCompression(compression, offsetField, littleEndian))
-        {
-            return;
-        }
-
-        ValidateScalarField(tiff, compression, littleEndian, ShortType, false);
+        ValidateScalarField(compression, littleEndian, ShortType, false);
         if (offsetField.IsEmpty)
         {
             return;
         }
 
-        ValidateScalarField(tiff, offsetField, littleEndian, LongType, true);
-        var lengthField = FindThumbnailField(tiff, littleEndian, first, count, 0x0202);
+        ValidateScalarField(offsetField, littleEndian, LongType, true);
         if (lengthField.IsEmpty)
         {
             return;
         }
 
-        ValidateScalarField(tiff, lengthField, littleEndian, LongType, true);
+        ValidateScalarField(lengthField, littleEndian, LongType, true);
         if (Read16(offsetField[EntryTypeOffset..], littleEndian) != LongType ||
             Read32(offsetField[EntryCountOffset..], littleEndian) != 1 || Read32(lengthField[EntryCountOffset..], littleEndian) != 1)
         {
@@ -195,15 +193,19 @@ internal static class JpegThumbnailDecoder
         throw new OverflowException("The EXIF thumbnail data range overflows.");
     }
 
-    /// <summary>Checks whether a nested compression field is deferred without an offset.</summary>
-    /// <param name="compression">The compression field.</param>
-    /// <param name="offset">The offset field.</param>
+    /// <summary>Validates a selected nested field before checking thumbnail scalar types.</summary>
+    /// <param name="tiff">The TIFF payload.</param>
+    /// <param name="entry">The selected field, if any.</param>
     /// <param name="littleEndian">Whether fields are little endian.</param>
-    /// <returns>Whether the field should be deferred.</returns>
-    private static bool ShouldDeferNestedCompression(ReadOnlySpan<byte> compression, ReadOnlySpan<byte> offset, bool littleEndian)
+    private static void ValidateSelectedNested(ReadOnlySpan<byte> tiff, ReadOnlySpan<byte> entry, bool littleEndian)
     {
         const ushort IfdType = 13;
-        return offset.IsEmpty && Read16(compression[EntryTypeOffset..], littleEndian) == IfdType;
+        if (entry.IsEmpty || Read16(entry[EntryTypeOffset..], littleEndian) != IfdType)
+        {
+            return;
+        }
+
+        ExifNestedIfdValidator.ValidateEntry(tiff, entry, littleEndian);
     }
 
     /// <summary>Finds a readable TIFF thumbnail field, allowing a long offset to replace a short one.</summary>
@@ -262,20 +264,13 @@ internal static class JpegThumbnailDecoder
     }
 
     /// <summary>Validates the WPF scalar type and count for a thumbnail field.</summary>
-    /// <param name="tiff">The TIFF payload.</param>
     /// <param name="entry">The TIFF directory entry.</param>
     /// <param name="littleEndian">Whether the TIFF data is little endian.</param>
     /// <param name="expectedType">The expected TIFF type.</param>
     /// <param name="allowShort">Whether a short value is also accepted.</param>
-    private static void ValidateScalarField(ReadOnlySpan<byte> tiff, ReadOnlySpan<byte> entry, bool littleEndian, ushort expectedType, bool allowShort)
+    private static void ValidateScalarField(ReadOnlySpan<byte> entry, bool littleEndian, ushort expectedType, bool allowShort)
     {
         ushort type = Read16(entry[EntryTypeOffset..], littleEndian);
-        const ushort IfdType = 13;
-        if (type == IfdType)
-        {
-            ExifNestedIfdValidator.ValidateEntry(tiff, entry, littleEndian);
-        }
-
         uint count = Read32(entry[EntryCountOffset..], littleEndian);
         if ((type == expectedType || (allowShort && type == ShortType)) && count <= 1)
         {

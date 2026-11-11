@@ -92,24 +92,36 @@ internal static class ExifNestedIfdValidator
             throw new FileFormatException("The nested EXIF directory field has an invalid count.");
         }
 
-        var pending = new Stack<uint>();
-        var visited = new HashSet<uint>();
+        var pending = new Stack<(int[] Entries, int Next, uint Offset)>();
+        var active = new HashSet<uint>();
+        var complete = new HashSet<uint>();
         uint root = Read32(entry[ValueOffset..], littleEndian);
-        pending.Push(root);
-        _ = visited.Add(root);
-        while (pending.TryPop(out uint offset))
+        _ = active.Add(root);
+        pending.Push(ReadDirectory(tiff, root, littleEndian));
+        while (pending.TryPop(out var directory))
         {
-            ReadDirectory(tiff, offset, littleEndian, pending, visited);
+            if (directory.Next >= directory.Entries.Length)
+            {
+                _ = active.Remove(directory.Offset);
+                _ = complete.Add(directory.Offset);
+                continue;
+            }
+
+            var item = tiff.Slice(directory.Entries[directory.Next], EntrySize);
+            pending.Push((directory.Entries, directory.Next + 1, directory.Offset));
+            if (Read16(item[TypeOffset..], littleEndian) == IfdType && TryGetChild(tiff, item, littleEndian, out uint child))
+            {
+                PushChild(tiff, child, littleEndian, pending, active, complete);
+            }
         }
     }
 
-    /// <summary>Reads one nested directory and queues readable child directories.</summary>
+    /// <summary>Reads the bounds of one nested directory.</summary>
     /// <param name="tiff">The TIFF bytes.</param>
     /// <param name="offset">The directory offset.</param>
     /// <param name="littleEndian">Whether fields are little endian.</param>
-    /// <param name="pending">The pending directory offsets.</param>
-    /// <param name="visited">The offsets already queued.</param>
-    private static void ReadDirectory(ReadOnlySpan<byte> tiff, uint offset, bool littleEndian, Stack<uint> pending, HashSet<uint> visited)
+    /// <returns>The entry offsets in tag order, the next index, and the directory offset.</returns>
+    private static (int[] Entries, int Next, uint Offset) ReadDirectory(ReadOnlySpan<byte> tiff, uint offset, bool littleEndian)
     {
         const int CountSize = 2;
         int position = (int)offset;
@@ -120,29 +132,54 @@ internal static class ExifNestedIfdValidator
             throw new ArgumentException("The nested EXIF directory is incomplete.");
         }
 
+        var entries = new (ushort Tag, int Position)[count];
         for (int i = 0; i < count; i++)
         {
-            var entry = tiff.Slice(first + (i * EntrySize), EntrySize);
-            if (Read16(entry[TypeOffset..], littleEndian) == IfdType)
-            {
-                QueueEntry(tiff, entry, littleEndian, pending, visited);
-            }
+            int entry = first + (i * EntrySize);
+            entries[i] = (Read16(tiff[entry..], littleEndian), entry);
         }
+
+        Array.Sort(entries);
+        return (Array.ConvertAll(entries, static entry => entry.Position), 0, offset);
     }
 
-    /// <summary>Queues a readable nested entry.</summary>
+    /// <summary>Adds a child directory unless it was already validated.</summary>
+    /// <param name="tiff">The TIFF bytes.</param>
+    /// <param name="offset">The child directory offset.</param>
+    /// <param name="littleEndian">Whether fields are little endian.</param>
+    /// <param name="pending">The pending directory frames.</param>
+    /// <param name="active">The active ancestor offsets.</param>
+    /// <param name="complete">The fully validated offsets.</param>
+    private static void PushChild(ReadOnlySpan<byte> tiff, uint offset, bool littleEndian, Stack<(int[] Entries, int Next, uint Offset)> pending, HashSet<uint> active, HashSet<uint> complete)
+    {
+        if (active.Contains(offset))
+        {
+            throw new FileFormatException("The nested EXIF directories contain a cycle.");
+        }
+
+        if (complete.Contains(offset))
+        {
+            return;
+        }
+
+        _ = active.Add(offset);
+        pending.Push(ReadDirectory(tiff, offset, littleEndian));
+    }
+
+    /// <summary>Gets a readable nested entry's directory offset.</summary>
     /// <param name="tiff">The TIFF bytes.</param>
     /// <param name="entry">The directory entry.</param>
     /// <param name="littleEndian">Whether fields are little endian.</param>
-    /// <param name="pending">The pending directory offsets.</param>
-    /// <param name="visited">The offsets already queued.</param>
-    private static void QueueEntry(ReadOnlySpan<byte> tiff, ReadOnlySpan<byte> entry, bool littleEndian, Stack<uint> pending, HashSet<uint> visited)
+    /// <param name="offset">The nested directory offset.</param>
+    /// <returns>Whether a readable nested directory was found.</returns>
+    private static bool TryGetChild(ReadOnlySpan<byte> tiff, ReadOnlySpan<byte> entry, bool littleEndian, out uint offset)
     {
+        offset = 0;
         CheckCountOverflow(entry, littleEndian);
         uint count = Read32(entry[CountOffset..], littleEndian);
         if (count == 0 || !IsReadable(tiff, entry, littleEndian))
         {
-            return;
+            return false;
         }
 
         if (count != 1)
@@ -150,13 +187,8 @@ internal static class ExifNestedIfdValidator
             throw new FileFormatException("The nested EXIF directory field has an invalid count.");
         }
 
-        uint offset = Read32(entry[ValueOffset..], littleEndian);
-        if (!visited.Add(offset))
-        {
-            return;
-        }
-
-        pending.Push(offset);
+        offset = Read32(entry[ValueOffset..], littleEndian);
+        return true;
     }
 
     /// <summary>Checks the observed big-endian count overflow.</summary>
