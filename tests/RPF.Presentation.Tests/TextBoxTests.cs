@@ -56,6 +56,9 @@ public sealed class TextBoxTests
     /// <summary>The default bottom content inset from the one-pixel border and three-pixel padding.</summary>
     private const double DefaultContentBottom = 4;
 
+    /// <summary>The clip command precedes the selection opacity push and the selection rectangle.</summary>
+    private const int OpacityAndSelectionOffset = 2;
+
     /// <summary>The expected number of lines produced by the wrapping fixture.</summary>
     private const int WrappedLineCount = 2;
 
@@ -351,7 +354,7 @@ public sealed class TextBoxTests
 
         var clipIndex = FindCommandIndex<ClipDrawCommand>(drawing.Commands);
         var popIndex = FindCommandIndex<PopDrawCommand>(drawing.Commands);
-        var selectionIndex = clipIndex + 1;
+        var selectionIndex = clipIndex + OpacityAndSelectionOffset;
         var clip = (ClipDrawCommand)drawing.Commands[clipIndex];
         var selection = (RectangleDrawCommand)drawing.Commands[selectionIndex];
         await Assert.That(clip.Rect).IsEqualTo(new(

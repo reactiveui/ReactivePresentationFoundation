@@ -39,10 +39,10 @@ public partial class RichTextBox
     private ulong _richRenderInvocation;
 
     /// <summary>Gets the horizontal scrolling offset.</summary>
-    public double HorizontalOffset => _horizontalOffset;
+    internal override double HorizontalOffsetCore => _horizontalOffset;
 
     /// <summary>Gets the vertical scrolling offset.</summary>
-    public double VerticalOffset => _verticalOffset;
+    internal override double VerticalOffsetCore => _verticalOffset;
 
     /// <summary>Gets or sets a value indicating whether the border and default background are drawn; hosting document viewers turn them off.</summary>
     internal bool IsChromeVisible { get; set; } = true;
@@ -84,7 +84,7 @@ public partial class RichTextBox
 
     /// <summary>Scrolls the document to a horizontal offset.</summary>
     /// <param name = "offset">The nonnegative finite offset.</param>
-    public void ScrollToHorizontalOffset(double offset)
+    internal override void ScrollToHorizontalOffsetCore(double offset)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(offset);
         if (!double.IsFinite(offset))
@@ -99,7 +99,7 @@ public partial class RichTextBox
 
     /// <summary>Scrolls the document to a vertical offset.</summary>
     /// <param name = "offset">The nonnegative offset.</param>
-    public void ScrollToVerticalOffset(double offset)
+    internal override void ScrollToVerticalOffsetCore(double offset)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(offset);
         if (!double.IsFinite(offset))

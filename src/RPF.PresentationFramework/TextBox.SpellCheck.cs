@@ -8,12 +8,6 @@ namespace System.Windows.Controls;
 /// <summary>Spell-check surface of the plain text box.</summary>
 public partial class TextBox
 {
-    /// <summary>The lazily created spell-check settings.</summary>
-    private SpellCheck? _spellCheck;
-
-    /// <summary>Gets the spell-check settings of the text box.</summary>
-    public SpellCheck SpellCheck => _spellCheck ??= new(this);
-
     /// <summary>Gets the spelling error at a character index.</summary>
     /// <param name="charIndex">The zero-based character index.</param>
     /// <returns>Always null because RPF has no native spell-check engine.</returns>

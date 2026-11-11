@@ -16,9 +16,6 @@ public partial class TextBox : Primitives.TextBoxBase
         typeof(TextBox),
         new FrameworkPropertyMetadata(string.Empty, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault) { DefaultUpdateSourceTrigger = Data.UpdateSourceTrigger.LostFocus });
 
-    /// <summary>Identifies whether return inserts a new line.</summary>
-    public static readonly DependencyProperty AcceptsReturnProperty = DependencyProperty.Register(nameof(AcceptsReturn), typeof(bool), typeof(TextBox), new(false));
-
     /// <summary>Identifies the maximum user-entered text length.</summary>
     public static readonly DependencyProperty MaxLengthProperty = DependencyProperty.Register(nameof(MaxLength), typeof(int), typeof(TextBox), new(0));
 
@@ -40,9 +37,6 @@ public partial class TextBox : Primitives.TextBoxBase
 
     /// <summary>Defines the line height relative to the font size.</summary>
     private const double LineHeightRatio = 1.4;
-
-    /// <summary>Stores the selection highlight brush.</summary>
-    private static readonly Brush SelectionBrush = RPF.Presentation.FrozenBrushes.Create(Color.Parse("#6E4682E6"));
 
     /// <summary>Builds visual lines while retaining source offsets for editing.</summary>
     private readonly TextBoxLineLayout _lineLayout = new();
@@ -74,9 +68,6 @@ public partial class TextBox : Primitives.TextBoxBase
 
     /// <summary>Gets or sets the text.</summary>
     public string Text { get => (string)GetValue(TextProperty) ?? string.Empty; set => SetValue(TextProperty, value); }
-
-    /// <summary>Gets or sets whether return inserts a new line.</summary>
-    public bool AcceptsReturn { get => (bool?)GetValue(AcceptsReturnProperty) ?? false; set => SetValue(AcceptsReturnProperty, value); }
 
     /// <summary>Gets or sets the casing of manually entered characters; programmatic edits retain their case.</summary>
     public CharacterCasing CharacterCasing { get => (CharacterCasing)GetValue(CharacterCasingProperty)!; set => SetValue(CharacterCasingProperty, value); }
@@ -133,18 +124,6 @@ public partial class TextBox : Primitives.TextBoxBase
         InvalidateVisual();
     }
 
-    /// <summary>Selects all text.</summary>
-    public void SelectAll() => Select(0, Text.Length);
-
-    /// <summary>Appends text to the end.</summary>
-    /// <param name="text">The appended text.</param>
-    public void AppendText(string text)
-    {
-        ArgumentNullException.ThrowIfNull(text);
-        Select(Text.Length, 0);
-        ReplaceSelection(text, false);
-    }
-
     /// <summary>Removes all text.</summary>
     public void Clear()
     {
@@ -169,9 +148,10 @@ public partial class TextBox : Primitives.TextBoxBase
             width = Math.Max(width, WidthOf(Text.AsSpan(line.Start, line.Length)));
         }
 
+        var visibleLines = Math.Min(Math.Max(_lineLayout.Lines.Count, MinLines), MaxLines);
         return new(
             width + Padding.Left + Padding.Right + BorderThickness.Left + BorderThickness.Right,
-            (_lineLayout.Lines.Count * LineHeight) + Padding.Top + Padding.Bottom + BorderThickness.Top + BorderThickness.Bottom);
+            (visibleLines * LineHeight) + Padding.Top + Padding.Bottom + BorderThickness.Top + BorderThickness.Bottom);
     }
 
     /// <summary>Records that input can use the arranged viewport width.</summary>
@@ -203,16 +183,19 @@ public partial class TextBox : Primitives.TextBoxBase
             var line = Text.AsSpan(visualLine.Start, visualLine.Length);
             var start = Math.Clamp(SelectionStart - visualLine.Start, 0, line.Length);
             var end = Math.Clamp(SelectionStart + SelectionLength - visualLine.Start, 0, line.Length);
-            var y = top + (row * LineHeight);
+            var y = top - VerticalOffset + (row * LineHeight);
+            var x = left - HorizontalOffset + AlignmentOffset(WidthOf(line));
             if (end > start)
             {
-                drawingContext.DrawRectangle(SelectionBrush, null, new(left + WidthOf(line[..start]), y, WidthOf(line[start..end]), LineHeight));
+                drawingContext.PushOpacity(SelectionOpacity);
+                drawingContext.DrawRectangle(SelectionBrush, null, new(x + WidthOf(line[..start]), y, WidthOf(line[start..end]), LineHeight));
+                drawingContext.Pop();
             }
 
-            drawingContext.DrawText(line.ToString(), Foreground, FontSize, new(left, y));
+            drawingContext.DrawText(line.ToString(), Foreground, FontSize, new(x, y));
             if (IsKeyboardFocused && IsCaretOnLine(lineIndex))
             {
-                drawingContext.DrawRectangle(Foreground, null, new(left + WidthOf(line[..(_caret - visualLine.Start)]), y, 1, LineHeight));
+                drawingContext.DrawRectangle(CaretBrush ?? Foreground, null, new(x + WidthOf(line[..(_caret - visualLine.Start)]), y, 1, LineHeight));
             }
 
             row++;
@@ -258,10 +241,8 @@ public partial class TextBox : Primitives.TextBoxBase
         base.OnKeyDown(e);
         var shift = (e.Modifiers & System.Windows.Input.ModifierKeys.Shift) != 0;
         var control = (e.Modifiers & System.Windows.Input.ModifierKeys.Control) != 0;
-        if (e.Key == System.Windows.Input.Key.A && control)
+        if (control && HandleShortcutKey(e))
         {
-            SelectAll();
-            e.Handled = true;
             return;
         }
 
@@ -292,28 +273,9 @@ public partial class TextBox : Primitives.TextBoxBase
     {
         base.OnPointerPressed(position);
         _ = Focus();
-        var top = BorderThickness.Top + Padding.Top;
-        var left = BorderThickness.Left + Padding.Left;
-        _lineLayout.Update(Text, TextWrapping, InputLayoutWidth(), FontSize);
-        var row = Math.Clamp((int)((position.Y - top) / LineHeight), 0, _lineLayout.Lines.Count - 1);
-        var visualLine = _lineLayout.Lines[row];
-        var line = Text.AsSpan(visualLine.Start, visualLine.Length);
-        var column = 0;
-        foreach (var boundary in System.Globalization.StringInfo.ParseCombiningCharacters(line.ToString()))
-        {
-            if (WidthOf(line[..boundary]) <= position.X - left)
-            {
-                column = boundary;
-            }
-        }
-
-        if (position.X - left >= WidthOf(line))
-        {
-            column = line.Length;
-        }
-
-        Select(visualLine.Start + column, 0);
-        _caretHasUpstreamAffinity = column == visualLine.Length && !visualLine.EndsParagraph;
+        var index = IndexFromPoint(position, true, out var upstream);
+        Select(index, 0);
+        _caretHasUpstreamAffinity = upstream;
         InvalidateVisual();
     }
 
@@ -325,6 +287,13 @@ public partial class TextBox : Primitives.TextBoxBase
         if (e.Property != TextProperty)
         {
             return;
+        }
+
+        if (!_isApplyingEdit)
+        {
+            _undoStates.Clear();
+            _redoStates.Clear();
+            _typingCaret = -1;
         }
 
         _anchor = Boundary(Math.Min(_anchor, Text.Length), false);
@@ -634,24 +603,51 @@ public partial class TextBox : Primitives.TextBoxBase
 
         if (userInput && MaxLength > 0)
         {
-            var available = Math.Max(0, MaxLength - Text.Length + length);
-            if (value.Length > available)
-            {
-                var end = 0;
-                foreach (var boundary in System.Globalization.StringInfo.ParseCombiningCharacters(value))
-                {
-                    if (boundary <= available)
-                    {
-                        end = boundary;
-                    }
-                }
-
-                value = value[..end];
-            }
+            value = LimitToMaxLength(value, length);
         }
 
         var updated = string.Concat(Text.AsSpan(0, start), value, Text.AsSpan(start + length));
-        SetCurrentValue(TextProperty, updated);
+        var typing = false;
+        if (!string.Equals(updated, Text, StringComparison.Ordinal))
+        {
+            typing = userInput && value.Length > 0 && length == 0;
+            RecordUndo(typing);
+            _isApplyingEdit = true;
+            try
+            {
+                SetCurrentValue(TextProperty, updated);
+            }
+            finally
+            {
+                _isApplyingEdit = false;
+            }
+        }
+
         MoveCaret(Boundary(start + value.Length, true), false);
+        _typingCaret = typing ? _caret : -1;
+    }
+
+    /// <summary>Trims input so the text stays within <see cref="MaxLength"/>.</summary>
+    /// <param name="value">The replacement text.</param>
+    /// <param name="replacedLength">The length of the replaced selection.</param>
+    /// <returns>The permitted prefix of the replacement text.</returns>
+    private string LimitToMaxLength(string value, int replacedLength)
+    {
+        var available = Math.Max(0, MaxLength - Text.Length + replacedLength);
+        if (value.Length <= available)
+        {
+            return value;
+        }
+
+        var end = 0;
+        foreach (var boundary in System.Globalization.StringInfo.ParseCombiningCharacters(value))
+        {
+            if (boundary <= available)
+            {
+                end = boundary;
+            }
+        }
+
+        return value[..end];
     }
 }

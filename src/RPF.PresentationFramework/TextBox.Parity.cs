@@ -1,0 +1,508 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+using System.Windows.Documents;
+using System.Windows.Input;
+using System.Windows.Markup;
+#nullable disable annotations
+
+namespace System.Windows.Controls;
+
+/// <summary>Line, scroll, undo and clipboard members of the plain text box.</summary>
+public partial class TextBox
+{
+    /// <summary>Identifies the maximum number of visible lines.</summary>
+    public static readonly DependencyProperty MaxLinesProperty = DependencyProperty.Register(
+        nameof(MaxLines),
+        typeof(int),
+        typeof(TextBox),
+        new FrameworkPropertyMetadata(int.MaxValue, FrameworkPropertyMetadataOptions.AffectsMeasure),
+        static value => value is int lines && lines >= 1);
+
+    /// <summary>Identifies the minimum number of visible lines.</summary>
+    public static readonly DependencyProperty MinLinesProperty = DependencyProperty.Register(
+        nameof(MinLines),
+        typeof(int),
+        typeof(TextBox),
+        new FrameworkPropertyMetadata(1, FrameworkPropertyMetadataOptions.AffectsMeasure),
+        static value => value is int lines && lines >= 1);
+
+    /// <summary>Identifies the horizontal alignment of the text.</summary>
+    public static readonly DependencyProperty TextAlignmentProperty = Block.TextAlignmentProperty.AddOwner(typeof(TextBox));
+
+    /// <summary>Identifies the decorations applied to the text.</summary>
+    public static readonly DependencyProperty TextDecorationsProperty = Inline.TextDecorationsProperty.AddOwner(typeof(TextBox));
+
+    /// <summary>Divides free space for centered text.</summary>
+    private const double CenterDivisor = 2;
+
+    /// <summary>Stores the states that Undo restores.</summary>
+    private readonly List<EditState> _undoStates = [];
+
+    /// <summary>Stores the states that Redo restores.</summary>
+    private readonly List<EditState> _redoStates = [];
+
+    /// <summary>Stores the caret after the latest merged typing edit, or -1.</summary>
+    private int _typingCaret = -1;
+
+    /// <summary>Tracks whether an edit is applying to the text.</summary>
+    private bool _isApplyingEdit;
+
+    /// <summary>Gets the number of visual lines.</summary>
+    public int LineCount => UpdateLines().Count;
+
+    /// <summary>Gets or sets the maximum number of visible lines.</summary>
+    public int MaxLines
+    {
+        get => (int)GetValue(MaxLinesProperty);
+        set => SetValue(MaxLinesProperty, value);
+    }
+
+    /// <summary>Gets or sets the minimum number of visible lines.</summary>
+    public int MinLines
+    {
+        get => (int)GetValue(MinLinesProperty);
+        set => SetValue(MinLinesProperty, value);
+    }
+
+    /// <summary>Gets or sets the horizontal alignment of the text.</summary>
+    public TextAlignment TextAlignment
+    {
+        get => (TextAlignment)GetValue(TextAlignmentProperty);
+        set => SetValue(TextAlignmentProperty, value);
+    }
+
+    /// <summary>Gets or sets the decorations applied to the text.</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Usage", "SST2305:Collection properties should be read-only", Justification = "Exact WPF public API exposes a settable TextDecorations.")]
+    public TextDecorationCollection TextDecorations
+    {
+        get => (TextDecorationCollection)GetValue(TextDecorationsProperty);
+        set => SetValue(TextDecorationsProperty, value);
+    }
+
+    /// <inheritdoc/>
+    internal override bool CanUndoCore => _undoStates.Count > 0;
+
+    /// <inheritdoc/>
+    internal override bool CanRedoCore => _redoStates.Count > 0;
+
+    /// <inheritdoc/>
+    internal override Size ExtentSize
+    {
+        get
+        {
+            var lines = UpdateLines();
+            var width = 0.0;
+            foreach (var line in lines)
+            {
+                width = Math.Max(width, WidthOf(Text.AsSpan(line.Start, line.Length)));
+            }
+
+            return new(width, lines.Count * LineHeight);
+        }
+    }
+
+    /// <inheritdoc/>
+    internal override Size ViewportSize => new(
+        Math.Max(0, RenderSize.Width - BorderThickness.Left - BorderThickness.Right - Padding.Left - Padding.Right),
+        Math.Max(0, RenderSize.Height - BorderThickness.Top - BorderThickness.Bottom - Padding.Top - Padding.Bottom));
+
+    /// <inheritdoc/>
+    internal override double ScrollLineHeight => LineHeight;
+
+    /// <summary>Gets the character index of the first character of a line.</summary>
+    /// <param name="lineIndex">The zero-based line index.</param>
+    /// <returns>The character index.</returns>
+    public int GetCharacterIndexFromLineIndex(int lineIndex)
+    {
+        var lines = UpdateLines();
+        ArgumentOutOfRangeException.ThrowIfNegative(lineIndex);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(lineIndex, lines.Count);
+        return lines[lineIndex].Start;
+    }
+
+    /// <summary>Gets the character index closest to a point.</summary>
+    /// <param name="point">The point relative to the control.</param>
+    /// <param name="snapToText">Whether points outside the text map to the nearest character.</param>
+    /// <returns>The character index, or -1 when the point is outside the text and snapping is off.</returns>
+    public int GetCharacterIndexFromPoint(Point point, bool snapToText) => IndexFromPoint(point, snapToText, out _);
+
+    /// <summary>Gets the index of the first visible line.</summary>
+    /// <returns>The line index, or -1 before the control is arranged.</returns>
+    public int GetFirstVisibleLineIndex() =>
+        _hasArranged ? Math.Clamp((int)(VerticalOffset / LineHeight), 0, UpdateLines().Count - 1) : -1;
+
+    /// <summary>Gets the index of the last visible line.</summary>
+    /// <returns>The line index, or -1 before the control is arranged.</returns>
+    public int GetLastVisibleLineIndex()
+    {
+        var last = (int)Math.Ceiling((VerticalOffset + ViewportSize.Height) / LineHeight) - 1;
+        return _hasArranged ? Math.Clamp(last, GetFirstVisibleLineIndex(), UpdateLines().Count - 1) : -1;
+    }
+
+    /// <summary>Gets the line that contains a character.</summary>
+    /// <param name="charIndex">The zero-based character index.</param>
+    /// <returns>The zero-based line index.</returns>
+    public int GetLineIndexFromCharacterIndex(int charIndex)
+    {
+        ValidateCharacterIndex(charIndex);
+        return LineOfCharacter(UpdateLines(), charIndex);
+    }
+
+    /// <summary>Gets the length of a line, including its line break.</summary>
+    /// <param name="lineIndex">The zero-based line index.</param>
+    /// <returns>The number of characters.</returns>
+    public int GetLineLength(int lineIndex)
+    {
+        var lines = UpdateLines();
+        ValidateLineIndex(lines, lineIndex);
+        return LineSpanEnd(lines, lineIndex) - lines[lineIndex].Start;
+    }
+
+    /// <summary>Gets the text of a line, including its line break.</summary>
+    /// <param name="lineIndex">The zero-based line index.</param>
+    /// <returns>The line text.</returns>
+    public string GetLineText(int lineIndex)
+    {
+        var lines = UpdateLines();
+        ValidateLineIndex(lines, lineIndex);
+        var start = lines[lineIndex].Start;
+        return Text[start..LineSpanEnd(lines, lineIndex)];
+    }
+
+    /// <summary>Gets the rectangle of the leading edge of a character.</summary>
+    /// <param name="charIndex">The zero-based character index.</param>
+    /// <returns>The rectangle relative to the control.</returns>
+    public Rect GetRectFromCharacterIndex(int charIndex) => GetRectFromCharacterIndex(charIndex, false);
+
+    /// <summary>Gets the rectangle of an edge of a character.</summary>
+    /// <param name="charIndex">The zero-based character index.</param>
+    /// <param name="trailingEdge">Whether to use the trailing edge.</param>
+    /// <returns>The rectangle relative to the control.</returns>
+    public Rect GetRectFromCharacterIndex(int charIndex, bool trailingEdge)
+    {
+        ValidateCharacterIndex(charIndex);
+        var lines = UpdateLines();
+        var index = trailingEdge && charIndex < Text.Length ? Boundary(charIndex + 1, true) : charIndex;
+        var row = LineOfCharacter(lines, charIndex);
+        var visualLine = lines[row];
+        var line = Text.AsSpan(visualLine.Start, visualLine.Length);
+        var column = Math.Clamp(index - visualLine.Start, 0, line.Length);
+        var x = BorderThickness.Left + Padding.Left - HorizontalOffset + AlignmentOffset(WidthOf(line)) + WidthOf(line[..column]);
+        var y = BorderThickness.Top + Padding.Top - VerticalOffset + (row * LineHeight);
+        return new(x, y, 0, LineHeight);
+    }
+
+    /// <summary>Scrolls a line to the top of the viewport.</summary>
+    /// <param name="lineIndex">The zero-based line index.</param>
+    public void ScrollToLine(int lineIndex)
+    {
+        ValidateLineIndex(UpdateLines(), lineIndex);
+        ScrollToVerticalOffset(lineIndex * LineHeight);
+    }
+
+    /// <summary>Determines whether the text should be serialized.</summary>
+    /// <param name="manager">The serialization manager.</param>
+    /// <returns>Whether the text should be serialized.</returns>
+    public bool ShouldSerializeText(XamlDesignerSerializationManager manager) => manager is not null && manager.XmlWriter is null;
+
+    /// <inheritdoc/>
+    internal override void SelectAllCore() => Select(0, Text.Length);
+
+    /// <inheritdoc/>
+    internal override void AppendTextCore(string text)
+    {
+        Select(Text.Length, 0);
+        ReplaceSelection(text, false);
+    }
+
+    /// <inheritdoc/>
+    internal override void CopyCore()
+    {
+        if (SelectionLength == 0)
+        {
+            return;
+        }
+
+        Clipboard.SetText(SelectedText);
+    }
+
+    /// <inheritdoc/>
+    internal override void CutCore()
+    {
+        if (IsReadOnly || SelectionLength == 0)
+        {
+            return;
+        }
+
+        CopyCore();
+        ReplaceSelection(string.Empty, true);
+    }
+
+    /// <inheritdoc/>
+    internal override void PasteCore()
+    {
+        if (IsReadOnly || !Clipboard.ContainsText())
+        {
+            return;
+        }
+
+        var text = Clipboard.GetText();
+        if (!AcceptsReturn)
+        {
+            text = text.Replace("\r", string.Empty, StringComparison.Ordinal).Replace("\n", string.Empty, StringComparison.Ordinal);
+        }
+
+        if (text.Length == 0)
+        {
+            return;
+        }
+
+        ReplaceSelection(text, true);
+    }
+
+    /// <inheritdoc/>
+    internal override bool UndoCore()
+    {
+        if (_undoStates.Count == 0)
+        {
+            return false;
+        }
+
+        var state = _undoStates[^1];
+        _undoStates.RemoveAt(_undoStates.Count - 1);
+        _redoStates.Add(new(Text, _anchor, _caret));
+        Restore(state);
+        return true;
+    }
+
+    /// <inheritdoc/>
+    internal override bool RedoCore()
+    {
+        if (_redoStates.Count == 0)
+        {
+            return false;
+        }
+
+        var state = _redoStates[^1];
+        _redoStates.RemoveAt(_redoStates.Count - 1);
+        _undoStates.Add(new(Text, _anchor, _caret));
+        Restore(state);
+        return true;
+    }
+
+    /// <inheritdoc/>
+    internal override void CloseUndoUnit() => _typingCaret = -1;
+
+    /// <summary>Finds the line that contains a character.</summary>
+    /// <param name="lines">The visual lines.</param>
+    /// <param name="charIndex">The character index.</param>
+    /// <returns>The line index.</returns>
+    private static int LineOfCharacter(IReadOnlyList<TextBoxVisualLine> lines, int charIndex)
+    {
+        for (var i = 0; i < lines.Count - 1; i++)
+        {
+            if (charIndex < lines[i + 1].Start)
+            {
+                return i;
+            }
+        }
+
+        return lines.Count - 1;
+    }
+
+    /// <summary>Checks a line index.</summary>
+    /// <param name="lines">The visual lines.</param>
+    /// <param name="lineIndex">The index to check.</param>
+    private static void ValidateLineIndex(IReadOnlyList<TextBoxVisualLine> lines, int lineIndex)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(lineIndex);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(lineIndex, lines.Count);
+    }
+
+    /// <summary>Handles clipboard and undo shortcuts.</summary>
+    /// <param name="e">The key event.</param>
+    /// <returns>Whether the key was handled.</returns>
+    private bool HandleShortcutKey(KeyEventArgs e)
+    {
+        var action = e.Key switch
+        {
+            Key.A => SelectAll,
+            Key.C => Copy,
+            Key.X => Cut,
+            Key.V => Paste,
+            Key.Z => () => _ = Undo(),
+            Key.Y => () => _ = Redo(),
+            _ => (Action)null,
+        };
+        if (action is null)
+        {
+            return false;
+        }
+
+        action();
+
+        e.Handled = true;
+        return true;
+    }
+
+    /// <summary>Rebuilds the visual lines for the current width.</summary>
+    /// <returns>The visual lines.</returns>
+    private IReadOnlyList<TextBoxVisualLine> UpdateLines()
+    {
+        _lineLayout.Update(Text, TextWrapping, InputLayoutWidth(), FontSize);
+        return _lineLayout.Lines;
+    }
+
+    /// <summary>Gets the offset that aligns a line within the viewport.</summary>
+    /// <param name="lineWidth">The measured line width.</param>
+    /// <returns>The horizontal offset.</returns>
+    private double AlignmentOffset(double lineWidth)
+    {
+        var free = Math.Max(0, ViewportSize.Width - lineWidth);
+        return TextAlignment switch
+        {
+            TextAlignment.Right => free,
+            TextAlignment.Center => free / CenterDivisor,
+            _ => 0,
+        };
+    }
+
+    /// <summary>Gets the character index at a point.</summary>
+    /// <param name="position">The point relative to the control.</param>
+    /// <param name="snapToText">Whether points outside the text map to the nearest character.</param>
+    /// <param name="upstream">Whether the caret belongs to the preceding soft-wrapped line.</param>
+    /// <returns>The character index, or -1.</returns>
+    private int IndexFromPoint(Point position, bool snapToText, out bool upstream)
+    {
+        upstream = false;
+        var lines = UpdateLines();
+        var rawRow = (int)Math.Floor((position.Y - (BorderThickness.Top + Padding.Top - VerticalOffset)) / LineHeight);
+        if (!snapToText && (rawRow < 0 || rawRow >= lines.Count))
+        {
+            return -1;
+        }
+
+        var visualLine = lines[Math.Clamp(rawRow, 0, lines.Count - 1)];
+        var line = Text.AsSpan(visualLine.Start, visualLine.Length);
+        var lineWidth = WidthOf(line);
+        var x = position.X - (BorderThickness.Left + Padding.Left - HorizontalOffset + AlignmentOffset(lineWidth));
+        if (!snapToText && (x < 0 || x > lineWidth))
+        {
+            return -1;
+        }
+
+        var column = ColumnAt(line, x, lineWidth);
+        upstream = column == visualLine.Length && !visualLine.EndsParagraph;
+        return visualLine.Start + column;
+    }
+
+    /// <summary>Gets the cluster boundary nearest to the left of a horizontal position.</summary>
+    /// <param name="line">The line text.</param>
+    /// <param name="x">The position relative to the line start.</param>
+    /// <param name="lineWidth">The measured line width.</param>
+    /// <returns>The column within the line.</returns>
+    private int ColumnAt(ReadOnlySpan<char> line, double x, double lineWidth)
+    {
+        if (x >= lineWidth)
+        {
+            return line.Length;
+        }
+
+        var column = 0;
+        foreach (var boundary in System.Globalization.StringInfo.ParseCombiningCharacters(line.ToString()))
+        {
+            if (WidthOf(line[..boundary]) <= x)
+            {
+                column = boundary;
+            }
+        }
+
+        return column;
+    }
+
+    /// <summary>Gets the end of a line including its line break.</summary>
+    /// <param name="lines">The visual lines.</param>
+    /// <param name="lineIndex">The line index.</param>
+    /// <returns>The exclusive end offset.</returns>
+    private int LineSpanEnd(IReadOnlyList<TextBoxVisualLine> lines, int lineIndex) =>
+        lineIndex + 1 < lines.Count ? lines[lineIndex + 1].Start : Text.Length;
+
+    /// <summary>Checks a character index.</summary>
+    /// <param name="charIndex">The index to check.</param>
+    private void ValidateCharacterIndex(int charIndex)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(charIndex);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(charIndex, Text.Length);
+    }
+
+    /// <summary>Records the current state before an edit.</summary>
+    /// <param name="mergeable">Whether the edit can merge into the preceding typing unit.</param>
+    private void RecordUndo(bool mergeable)
+    {
+        if (!CanRecordUndo(mergeable))
+        {
+            return;
+        }
+
+        _undoStates.Add(new(Text, _anchor, _caret));
+        _redoStates.Clear();
+        if (UndoLimit <= 0 || _undoStates.Count <= UndoLimit)
+        {
+            return;
+        }
+
+        _undoStates.RemoveAt(0);
+    }
+
+    /// <summary>Determines whether an edit starts a new undo unit.</summary>
+    /// <param name="mergeable">Whether the edit can merge into the preceding typing unit.</param>
+    /// <returns>Whether a state must be recorded.</returns>
+    private bool CanRecordUndo(bool mergeable)
+    {
+        if (!IsUndoEnabled || UndoLimit == 0)
+        {
+            return false;
+        }
+
+        if (!IsInChangeBlock)
+        {
+            return !mergeable || _caret != _typingCaret;
+        }
+
+        if (ChangeBlockRecordedUndo)
+        {
+            return false;
+        }
+
+        ChangeBlockRecordedUndo = true;
+        return true;
+    }
+
+    /// <summary>Restores a recorded state.</summary>
+    /// <param name="state">The state to restore.</param>
+    private void Restore(EditState state)
+    {
+        _typingCaret = -1;
+        _isApplyingEdit = true;
+        try
+        {
+            SetCurrentValue(TextProperty, state.Text);
+        }
+        finally
+        {
+            _isApplyingEdit = false;
+        }
+
+        _anchor = Boundary(Math.Min(state.Anchor, Text.Length), false);
+        _caret = Boundary(Math.Min(state.Caret, Text.Length), false);
+        OnSelectionChanged(new());
+        InvalidateVisual();
+    }
+
+    /// <summary>Captures the text and selection of an edit state.</summary>
+    /// <param name="Text">The text.</param>
+    /// <param name="Anchor">The selection anchor.</param>
+    /// <param name="Caret">The caret.</param>
+    private readonly record struct EditState(string Text, int Anchor, int Caret);
+}

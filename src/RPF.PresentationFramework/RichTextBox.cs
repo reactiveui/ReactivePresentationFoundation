@@ -8,9 +8,6 @@ namespace System.Windows.Controls;
 [Markup.ContentProperty(nameof(Document))]
 public partial class RichTextBox : Primitives.TextBoxBase
 {
-    /// <summary>Identifies whether return inserts a new paragraph.</summary>
-    public static readonly DependencyProperty AcceptsReturnProperty = DependencyProperty.Register(nameof(AcceptsReturn), typeof(bool), typeof(RichTextBox), new(true));
-
     /// <summary>Identifies whether hosted document elements accept interaction.</summary>
     public static readonly DependencyProperty IsDocumentEnabledProperty = DependencyProperty.Register(nameof(IsDocumentEnabled), typeof(bool), typeof(RichTextBox), new(false));
 
@@ -54,7 +51,11 @@ public partial class RichTextBox : Primitives.TextBoxBase
     private bool _implicitDocument;
 
     /// <summary>Initializes text chrome defaults.</summary>
-    static RichTextBox() => DefaultControlStyle.Register(typeof(RichTextBox), Brushes.Black, Brushes.White);
+    static RichTextBox()
+    {
+        AcceptsReturnProperty.OverrideMetadata(typeof(RichTextBox), new FrameworkPropertyMetadata(true));
+        DefaultControlStyle.Register(typeof(RichTextBox), Brushes.Black, Brushes.White);
+    }
 
     /// <summary>Initializes a new instance of the <see cref="RichTextBox"/> class.</summary>
     public RichTextBox()
@@ -134,17 +135,14 @@ public partial class RichTextBox : Primitives.TextBoxBase
         }
     }
 
-    /// <summary>Gets or sets whether return inserts a paragraph delimiter.</summary>
-    public bool AcceptsReturn { get => (bool?)GetValue(AcceptsReturnProperty) ?? true; set => SetValue(AcceptsReturnProperty, value); }
-
     /// <summary>Gets or sets whether hosted document elements accept interaction.</summary>
     public bool IsDocumentEnabled { get => (bool?)GetValue(IsDocumentEnabledProperty) ?? false; set => SetValue(IsDocumentEnabledProperty, value); }
 
     /// <summary>Gets whether a document edit can be undone.</summary>
-    public bool CanUndo => _undo.Count > 0;
+    internal override bool CanUndoCore => _undo.Count > 0;
 
     /// <summary>Gets whether an undone document edit can be restored.</summary>
-    public bool CanRedo => _redo.Count > 0;
+    internal override bool CanRedoCore => _redo.Count > 0;
 
     /// <summary>Gets the plain-text document representation.</summary>
     internal string Text
@@ -176,91 +174,6 @@ public partial class RichTextBox : Primitives.TextBoxBase
             return new object[] { _document }.GetEnumerator();
         }
     }
-
-    /// <summary>Selects the entire document.</summary>
-    public void SelectAll()
-    {
-        Selection.TypingFormatting.Clear();
-        _anchor = 0;
-        _caret = Text.Length;
-        _movingSelection = true;
-        try
-        {
-            Selection.Select(Document.ContentStart, Document.ContentEnd);
-        }
-        finally
-        {
-            _movingSelection = false;
-        }
-
-        InvalidateVisual();
-    }
-
-    /// <summary>Appends unformatted text at the end of the document.</summary>
-    /// <param name="text">The appended text.</param>
-    public void AppendText(string text)
-    {
-        ArgumentNullException.ThrowIfNull(text);
-        SelectOffsets(Text.Length, 0);
-        ReplaceSelection(text);
-    }
-
-    /// <summary>Copies selected text and formatted representations to the clipboard.</summary>
-    public void Copy()
-    {
-        if (SelectedLength == 0)
-        {
-            return;
-        }
-
-        Clipboard.SetDataObject(Documents.RichDocumentFormats.CopySelection(Selection));
-    }
-
-    /// <summary>Copies and removes selected text when editing is enabled.</summary>
-    public void Cut()
-    {
-        if (IsReadOnly || SelectedLength == 0)
-        {
-            return;
-        }
-
-        Copy();
-        ReplaceSelection(string.Empty);
-    }
-
-    /// <summary>Inserts the most expressive supported clipboard representation.</summary>
-    public void Paste()
-    {
-        if (IsReadOnly)
-        {
-            return;
-        }
-
-        var data = Clipboard.GetDataObject();
-        if (data is null)
-        {
-            return;
-        }
-
-        if (data.GetDataPresent(DataFormats.XamlPackage, false) || data.GetDataPresent(DataFormats.Xaml, false)
-            || data.GetDataPresent(DataFormats.Rtf, false) || data.GetDataPresent(DataFormats.Html, false)
-            || data.GetDataPresent(DataFormats.Bitmap, false))
-        {
-            PasteFormatted(data);
-        }
-        else if (Clipboard.ContainsText())
-        {
-            ReplaceSelection(FilterInput(Clipboard.GetText()));
-        }
-    }
-
-    /// <summary>Restores the preceding formatted document snapshot.</summary>
-    /// <returns>Whether an edit was undone.</returns>
-    public bool Undo() => RestoreHistory(_undo, _redo);
-
-    /// <summary>Restores the next formatted document snapshot.</summary>
-    /// <returns>Whether an edit was restored.</returns>
-    public bool Redo() => RestoreHistory(_redo, _undo);
 
     /// <summary>Removes all recorded edits.</summary>
     public void ClearUndo()
@@ -295,6 +208,90 @@ public partial class RichTextBox : Primitives.TextBoxBase
 
         return paragraph.Inlines.Count > 1 || paragraph.Inlines[0] is not Documents.Run run || run.Text.Length > 0;
     }
+
+    /// <summary>Selects the entire document.</summary>
+    internal override void SelectAllCore()
+    {
+        Selection.TypingFormatting.Clear();
+        _anchor = 0;
+        _caret = Text.Length;
+        _movingSelection = true;
+        try
+        {
+            Selection.Select(Document.ContentStart, Document.ContentEnd);
+        }
+        finally
+        {
+            _movingSelection = false;
+        }
+
+        InvalidateVisual();
+    }
+
+    /// <summary>Appends unformatted text at the end of the document.</summary>
+    /// <param name="text">The appended text.</param>
+    internal override void AppendTextCore(string text)
+    {
+        SelectOffsets(Text.Length, 0);
+        ReplaceSelection(text);
+    }
+
+    /// <summary>Copies selected text and formatted representations to the clipboard.</summary>
+    internal override void CopyCore()
+    {
+        if (SelectedLength == 0)
+        {
+            return;
+        }
+
+        Clipboard.SetDataObject(Documents.RichDocumentFormats.CopySelection(Selection));
+    }
+
+    /// <summary>Copies and removes selected text when editing is enabled.</summary>
+    internal override void CutCore()
+    {
+        if (IsReadOnly || SelectedLength == 0)
+        {
+            return;
+        }
+
+        CopyCore();
+        ReplaceSelection(string.Empty);
+    }
+
+    /// <summary>Inserts the most expressive supported clipboard representation.</summary>
+    internal override void PasteCore()
+    {
+        if (IsReadOnly)
+        {
+            return;
+        }
+
+        var data = Clipboard.GetDataObject();
+        if (data is null)
+        {
+            return;
+        }
+
+        if (data.GetDataPresent(DataFormats.XamlPackage, false) || data.GetDataPresent(DataFormats.Xaml, false)
+            || data.GetDataPresent(DataFormats.Rtf, false) || data.GetDataPresent(DataFormats.Html, false)
+            || data.GetDataPresent(DataFormats.Bitmap, false))
+        {
+            PasteFormatted(data);
+        }
+        else if (Clipboard.ContainsText())
+        {
+            ReplaceSelection(FilterInput(Clipboard.GetText()));
+        }
+    }
+
+    /// <summary>Restores the preceding formatted document snapshot.</summary>
+    /// <returns>Whether an edit was undone.</returns>
+    internal override bool UndoCore() => RestoreHistory(_undo, _redo);
+
+    /// <summary>Restores the next formatted document snapshot.</summary>
+    /// <returns>Whether an edit was restored.</returns>
+    internal override bool RedoCore() => RestoreHistory(_redo, _undo);
 
     /// <summary>Selects a range without splitting a text element.</summary>
     /// <param name="start">The first offset.</param>
