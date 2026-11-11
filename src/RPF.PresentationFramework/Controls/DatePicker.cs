@@ -47,6 +47,12 @@ public partial class DatePicker
     /// <summary>Gets the unavailable date ranges.</summary>
     public CalendarBlackoutDatesCollection BlackoutDates => _calendar.BlackoutDates;
 
+    /// <summary>Gets the calendar used by the drop-down.</summary>
+    internal Calendar CalendarPart => _calendar;
+
+    /// <summary>Gets the text box part, when the template has been applied.</summary>
+    internal Primitives.DatePickerTextBox? TextBoxPart => _textBox;
+
     /// <inheritdoc/>
     public override void OnApplyTemplate()
     {
@@ -86,8 +92,7 @@ public partial class DatePicker
     protected virtual void OnSelectedDateChanged(SelectionChangedEventArgs e) => RaiseEvent(e);
 
     /// <inheritdoc/>
-    [SuppressMessage("Style", "SST1181", Justification = "Preserves the canonical control override pending dedicated automation peers.")]
-    protected override AutomationPeer? OnCreateAutomationPeer() => base.OnCreateAutomationPeer();
+    protected override AutomationPeer? OnCreateAutomationPeer() => new DatePickerAutomationPeer(this);
 
     /// <summary>Provides the OnDatePropertyChanged operation or state.</summary>
     /// <param name="owner">The owner value.</param>

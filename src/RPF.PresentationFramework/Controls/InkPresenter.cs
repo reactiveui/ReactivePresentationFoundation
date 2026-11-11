@@ -2,6 +2,7 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 // Portions adapted from .NET WPF, licensed to the .NET Foundation under the MIT license.
+using System.Windows.Automation.Peers;
 using System.Windows.Ink;
 using System.Windows.Media;
 
@@ -57,6 +58,9 @@ public class InkPresenter : Decorator
         ArgumentNullException.ThrowIfNull(visual);
         _ = _attachedVisuals.Remove(visual);
     }
+
+    /// <inheritdoc/>
+    protected override AutomationPeer OnCreateAutomationPeer() => new InkPresenterAutomationPeer(this);
 
     /// <summary>Draws the strokes.</summary>
     /// <param name="drawingContext">The drawing context.</param>

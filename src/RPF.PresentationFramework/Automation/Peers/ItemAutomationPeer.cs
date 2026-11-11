@@ -119,6 +119,10 @@ public abstract class ItemAutomationPeer : AutomationPeer, IVirtualizedItemProvi
         return UIElementAutomationPeer.CreatePeerForElement(wrapper) ?? (wrapper is FrameworkElement element ? new FrameworkElementAutomationPeer(element) : null);
     }
 
+    /// <summary>Gets a value that indicates whether the item is still in the items control.</summary>
+    /// <returns>True when the owner still lists the item.</returns>
+    internal virtual bool IsItemInAutomationTree() => Item is { } item && ItemsControlAutomationPeer.Owner is ItemsControl owner && owner.Items.Contains(item);
+
     /// <summary>Throws <see cref="ElementNotAvailableException"/> unless the item is still in the items control.</summary>
     internal void ThrowElementNotAvailableException()
     {
@@ -288,8 +292,4 @@ public abstract class ItemAutomationPeer : AutomationPeer, IVirtualizedItemProvi
         ThrowElementNotAvailableException();
         return fallback;
     }
-
-    /// <summary>Gets a value that indicates whether the item is still in the items control.</summary>
-    /// <returns>True when the owner still lists the item.</returns>
-    private bool IsItemInAutomationTree() => Item is { } item && ItemsControlAutomationPeer.Owner is ItemsControl owner && owner.Items.Contains(item);
 }

@@ -77,11 +77,11 @@ public partial class Calendar
         }
 
         OnSelectedDatesChanged(new CalendarSelectionChangedEventArgs(SelectedDatesChangedEvent, removed, added));
+        (UIElementAutomationPeer.FromElement(this) as CalendarAutomationPeer)?.RaiseSelectionEvents(removed, added);
     }
 
     /// <inheritdoc/>
-    [SuppressMessage("Style", "SST1181", Justification = "Preserves the canonical control override pending dedicated automation peers.")]
-    protected override AutomationPeer? OnCreateAutomationPeer() => base.OnCreateAutomationPeer();
+    protected override AutomationPeer? OnCreateAutomationPeer() => new CalendarAutomationPeer(this);
 
     /// <summary>Raises the display date event.</summary>
     /// <param name="e">The e value.</param>

@@ -2,6 +2,8 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Windows.Automation.Peers;
+
 namespace System.Windows.Controls;
 
 /// <summary>Forms the root of the visual subtree generated for a collection view group.</summary>
@@ -162,6 +164,9 @@ public class GroupItem : ContentControl
         _items.Arrange(new(Padding.Left, Padding.Top + headerHeight, width, Math.Max(0, height - headerHeight)));
         return finalSize;
     }
+
+    /// <inheritdoc/>
+    protected override AutomationPeer OnCreateAutomationPeer() => new GroupItemAutomationPeer(this);
 
     /// <inheritdoc/>
     protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
