@@ -6,6 +6,24 @@
 | PresentationCore | 21 | 90 |
 | WindowsBase | 2 | 0 |
 | System.Xaml | 0 | 0 |
+| UIAutomationTypes | 29 | 218 |
+| UIAutomationProvider | 1 | 10 |
+| UIAutomationClient | 52 | 442 |
+| ReachFramework | 45 | 341 |
+| System.Printing | 40 | 486 |
+| System.Windows.Controls.Ribbon | 105 | 1944 |
+| PresentationFramework.Aero | 8 | 115 |
+| PresentationFramework.Aero2 | 8 | 115 |
+| PresentationFramework.AeroLite | 5 | 53 |
+| PresentationFramework.Classic | 5 | 57 |
+| PresentationFramework.Luna | 7 | 111 |
+| PresentationFramework.Royale | 7 | 102 |
+| UIAutomationClientSideProviders | assembly not provided | - |
+| PresentationUI | assembly not provided | - |
+| WindowsFormsIntegration | assembly not provided | - |
+| System.Windows.Presentation | assembly not provided | - |
+
+The rows below `System.Xaml` and the sections from `UIAutomationTypes.dll` onward come from a member-level comparison with the WPF 11.0.0 reference assemblies on 11 November 2026. It covers nested and forwarded types, kind, base type, public interfaces and public and protected members. To repeat it, build the RPF assemblies and run `dotnet run --project tools/MissingApiInventory -- --members <rpfDir> <wpfRefDir> <fxRefDir> [assembly.dll ...]`, where the reference directories are the `ref/net11.0` folders of `Microsoft.WindowsDesktop.App.Ref` and `Microsoft.NETCore.App.Ref` 11.0.0. The first four rows still count only missing top-level types; their declared-shape differences are listed in their own section.
 
 The parity target is WPF 11.0.0. The entries and totals below were generated from WPF 10.0.13 reference assemblies and retained for incomplete implementations; they have not yet been fully rebaselined against WPF 11.0.0. Member gaps on other types RPF already defines are not listed here. Entries remain until implementation and platform verification are complete; a partially implemented entry is marked below.
 
@@ -792,3 +810,480 @@ Generic weak-event registration preserves public event metadata for name-based l
 Missing types: 0. Missing members (including on missing types): 0.
 
 
+
+## UIAutomationTypes.dll
+
+Missing types: 29. Missing members (including on missing types): 218.
+
+- `System.Windows.Automation.ActiveTextPositionChangedEventArgs` (class) - 2 members
+- `System.Windows.Automation.AutomationEventHandler` (delegate) - 4 members
+- `System.Windows.Automation.AutomationPattern` (class) - 1 members
+- `System.Windows.Automation.AutomationPropertyChangedEventArgs` (class) - 4 members
+- `System.Windows.Automation.AutomationPropertyChangedEventHandler` (delegate) - 4 members
+- `System.Windows.Automation.AutomationTextAttribute` (class) - 1 members
+- `System.Windows.Automation.ControlType` (class) - 44 members
+- `System.Windows.Automation.DockPatternIdentifiers` (class) - 2 members
+- `System.Windows.Automation.GridItemPatternIdentifiers` (class) - 6 members
+- `System.Windows.Automation.GridPatternIdentifiers` (class) - 3 members
+- `System.Windows.Automation.InvokePatternIdentifiers` (class) - 2 members
+- `System.Windows.Automation.ItemContainerPatternIdentifiers` (class) - 1 members
+- `System.Windows.Automation.MultipleViewPatternIdentifiers` (class) - 3 members
+- `System.Windows.Automation.NoClickablePointException` (class) - 5 members
+- `System.Windows.Automation.NotificationEventArgs` (class) - 5 members
+- `System.Windows.Automation.ProxyAssemblyNotLoadedException` (class) - 5 members
+- `System.Windows.Automation.ScrollItemPatternIdentifiers` (class) - 1 members
+- `System.Windows.Automation.ScrollPatternIdentifiers` (class) - 8 members
+- `System.Windows.Automation.SelectionPatternIdentifiers` (class) - 5 members
+- `System.Windows.Automation.StructureChangedEventArgs` (class) - 3 members
+- `System.Windows.Automation.StructureChangedEventHandler` (delegate) - 4 members
+- `System.Windows.Automation.SynchronizedInputPatternIdentifiers` (class) - 4 members
+- `System.Windows.Automation.TableItemPatternIdentifiers` (class) - 3 members
+- `System.Windows.Automation.TablePatternIdentifiers` (class) - 4 members
+- `System.Windows.Automation.TextPatternIdentifiers` (class) - 35 members
+- `System.Windows.Automation.TransformPatternIdentifiers` (class) - 4 members
+- `System.Windows.Automation.VirtualizedItemPatternIdentifiers` (class) - 1 members
+- `System.Windows.Automation.WindowClosedEventArgs` (class) - 2 members
+- `System.Windows.Automation.WindowPatternIdentifiers` (class) - 9 members
+
+Declared-shape differences on types RPF already defines:
+
+- `System.Windows.Automation.AutomationElementIdentifiers` - member: `F static readonly System.Object NotSupported ~public`
+- `System.Windows.Automation.AutomationElementIdentifiers` - member: `F static readonly System.Windows.Automation.AutomationEvent ActiveTextPositionChangedEvent ~public`
+- `System.Windows.Automation.AutomationElementIdentifiers` - member: `F static readonly System.Windows.Automation.AutomationEvent LayoutInvalidatedEvent ~public`
+- `System.Windows.Automation.AutomationElementIdentifiers` - member: `F static readonly System.Windows.Automation.AutomationEvent NotificationEvent ~public`
+- `System.Windows.Automation.AutomationElementIdentifiers` - member: `F static readonly System.Windows.Automation.AutomationProperty ControllerForProperty ~public`
+- `System.Windows.Automation.AutomationElementIdentifiers` - member: `F static readonly System.Windows.Automation.AutomationProperty HeadingLevelProperty ~public`
+- `System.Windows.Automation.AutomationElementIdentifiers` - member: `F static readonly System.Windows.Automation.AutomationProperty IsDialogProperty ~public`
+- `System.Windows.Automation.AutomationElementIdentifiers` - member: `F static readonly System.Windows.Automation.AutomationProperty IsDockPatternAvailableProperty ~public`
+- `System.Windows.Automation.AutomationElementIdentifiers` - member: `F static readonly System.Windows.Automation.AutomationProperty IsExpandCollapsePatternAvailableProperty ~public`
+- `System.Windows.Automation.AutomationElementIdentifiers` - member: `F static readonly System.Windows.Automation.AutomationProperty IsGridItemPatternAvailableProperty ~public`
+- `System.Windows.Automation.AutomationElementIdentifiers` - member: `F static readonly System.Windows.Automation.AutomationProperty IsGridPatternAvailableProperty ~public`
+- `System.Windows.Automation.AutomationElementIdentifiers` - member: `F static readonly System.Windows.Automation.AutomationProperty IsInvokePatternAvailableProperty ~public`
+- `System.Windows.Automation.AutomationElementIdentifiers` - member: `F static readonly System.Windows.Automation.AutomationProperty IsItemContainerPatternAvailableProperty ~public`
+- `System.Windows.Automation.AutomationElementIdentifiers` - member: `F static readonly System.Windows.Automation.AutomationProperty IsMultipleViewPatternAvailableProperty ~public`
+- `System.Windows.Automation.AutomationElementIdentifiers` - member: `F static readonly System.Windows.Automation.AutomationProperty IsRangeValuePatternAvailableProperty ~public`
+- `System.Windows.Automation.AutomationElementIdentifiers` - member: `F static readonly System.Windows.Automation.AutomationProperty IsScrollItemPatternAvailableProperty ~public`
+- `System.Windows.Automation.AutomationElementIdentifiers` - member: `F static readonly System.Windows.Automation.AutomationProperty IsScrollPatternAvailableProperty ~public`
+- `System.Windows.Automation.AutomationElementIdentifiers` - member: `F static readonly System.Windows.Automation.AutomationProperty IsSelectionItemPatternAvailableProperty ~public`
+- `System.Windows.Automation.AutomationElementIdentifiers` - member: `F static readonly System.Windows.Automation.AutomationProperty IsSelectionPatternAvailableProperty ~public`
+- `System.Windows.Automation.AutomationElementIdentifiers` - member: `F static readonly System.Windows.Automation.AutomationProperty IsSynchronizedInputPatternAvailableProperty ~public`
+- `System.Windows.Automation.AutomationElementIdentifiers` - member: `F static readonly System.Windows.Automation.AutomationProperty IsTableItemPatternAvailableProperty ~public`
+- `System.Windows.Automation.AutomationElementIdentifiers` - member: `F static readonly System.Windows.Automation.AutomationProperty IsTablePatternAvailableProperty ~public`
+- `System.Windows.Automation.AutomationElementIdentifiers` - member: `F static readonly System.Windows.Automation.AutomationProperty IsTextPatternAvailableProperty ~public`
+- `System.Windows.Automation.AutomationElementIdentifiers` - member: `F static readonly System.Windows.Automation.AutomationProperty IsTogglePatternAvailableProperty ~public`
+- `System.Windows.Automation.AutomationElementIdentifiers` - member: `F static readonly System.Windows.Automation.AutomationProperty IsTransformPatternAvailableProperty ~public`
+- `System.Windows.Automation.AutomationElementIdentifiers` - member: `F static readonly System.Windows.Automation.AutomationProperty IsValuePatternAvailableProperty ~public`
+- `System.Windows.Automation.AutomationElementIdentifiers` - member: `F static readonly System.Windows.Automation.AutomationProperty IsVirtualizedItemPatternAvailableProperty ~public`
+- `System.Windows.Automation.AutomationElementIdentifiers` - member: `F static readonly System.Windows.Automation.AutomationProperty IsWindowPatternAvailableProperty ~public`
+- `System.Windows.Automation.AutomationElementIdentifiers` - member: `F static readonly System.Windows.Automation.AutomationProperty LiveSettingProperty ~public`
+- `System.Windows.Automation.AutomationElementIdentifiers` - member: `F static readonly System.Windows.Automation.AutomationProperty PositionInSetProperty ~public`
+- `System.Windows.Automation.AutomationElementIdentifiers` - member: `F static readonly System.Windows.Automation.AutomationProperty RuntimeIdProperty ~public`
+- `System.Windows.Automation.AutomationElementIdentifiers` - member: `F static readonly System.Windows.Automation.AutomationProperty SizeOfSetProperty ~public`
+- `System.Windows.Automation.AutomationEvent` - interface: `System.IComparable`
+- `System.Windows.Automation.AutomationIdentifier` - interface: `System.IComparable`
+- `System.Windows.Automation.AutomationProperty` - interface: `System.IComparable`
+- `System.Windows.Automation.ElementNotAvailableException` - member: `C .ctor(System.Exception) ~public`
+- `System.Windows.Automation.ElementNotAvailableException` - member: `C .ctor(System.Runtime.Serialization.SerializationInfo,System.Runtime.Serialization.StreamingContext) ~protected`
+- `System.Windows.Automation.ElementNotEnabledException` - member: `C .ctor(System.Runtime.Serialization.SerializationInfo,System.Runtime.Serialization.StreamingContext) ~protected`
+- `System.Windows.Automation.ExpandCollapsePatternIdentifiers` - member: `F static readonly System.Windows.Automation.AutomationPattern Pattern ~public`
+- `System.Windows.Automation.RangeValuePatternIdentifiers` - member: `F static readonly System.Windows.Automation.AutomationPattern Pattern ~public`
+- `System.Windows.Automation.SelectionItemPatternIdentifiers` - member: `F static readonly System.Windows.Automation.AutomationEvent ElementAddedToSelectionEvent ~public`
+- `System.Windows.Automation.SelectionItemPatternIdentifiers` - member: `F static readonly System.Windows.Automation.AutomationEvent ElementRemovedFromSelectionEvent ~public`
+- `System.Windows.Automation.SelectionItemPatternIdentifiers` - member: `F static readonly System.Windows.Automation.AutomationEvent ElementSelectedEvent ~public`
+- `System.Windows.Automation.SelectionItemPatternIdentifiers` - member: `F static readonly System.Windows.Automation.AutomationPattern Pattern ~public`
+- `System.Windows.Automation.TogglePatternIdentifiers` - member: `F static readonly System.Windows.Automation.AutomationPattern Pattern ~public`
+- `System.Windows.Automation.ValuePatternIdentifiers` - member: `F static readonly System.Windows.Automation.AutomationPattern Pattern ~public`
+
+## UIAutomationProvider.dll
+
+Missing types: 1. Missing members (including on missing types): 10.
+
+- `System.Windows.Automation.Provider.AutomationInteropProvider` (class) - 10 members
+
+## UIAutomationClient.dll
+
+Missing types: 52. Missing members (including on missing types): 442.
+
+- `System.Windows.Automation.AndCondition` (class) - 2 members
+- `System.Windows.Automation.Automation` (class) - 16 members
+- `System.Windows.Automation.AutomationElement` (class) - 95 members
+- `System.Windows.Automation.AutomationElement+AutomationElementInformation` (struct) - 24 members
+- `System.Windows.Automation.AutomationElementCollection` (class) - 7 members
+- `System.Windows.Automation.AutomationFocusChangedEventArgs` (class) - 3 members
+- `System.Windows.Automation.AutomationFocusChangedEventHandler` (delegate) - 4 members
+- `System.Windows.Automation.BasePattern` (class) - 1 members
+- `System.Windows.Automation.CacheRequest` (class) - 14 members
+- `System.Windows.Automation.ClientSettings` (class) - 2 members
+- `System.Windows.Automation.Condition` (class) - 2 members
+- `System.Windows.Automation.DockPattern` (class) - 5 members
+- `System.Windows.Automation.DockPattern+DockPatternInformation` (struct) - 1 members
+- `System.Windows.Automation.ExpandCollapsePattern` (class) - 6 members
+- `System.Windows.Automation.ExpandCollapsePattern+ExpandCollapsePatternInformation` (struct) - 1 members
+- `System.Windows.Automation.GridItemPattern` (class) - 8 members
+- `System.Windows.Automation.GridItemPattern+GridItemPatternInformation` (struct) - 5 members
+- `System.Windows.Automation.GridPattern` (class) - 6 members
+- `System.Windows.Automation.GridPattern+GridPatternInformation` (struct) - 2 members
+- `System.Windows.Automation.InvokePattern` (class) - 3 members
+- `System.Windows.Automation.ItemContainerPattern` (class) - 2 members
+- `System.Windows.Automation.MultipleViewPattern` (class) - 7 members
+- `System.Windows.Automation.MultipleViewPattern+MultipleViewPatternInformation` (struct) - 2 members
+- `System.Windows.Automation.NotCondition` (class) - 2 members
+- `System.Windows.Automation.OrCondition` (class) - 2 members
+- `System.Windows.Automation.PropertyCondition` (class) - 5 members
+- `System.Windows.Automation.RangeValuePattern` (class) - 10 members
+- `System.Windows.Automation.RangeValuePattern+RangeValuePatternInformation` (struct) - 6 members
+- `System.Windows.Automation.ScrollItemPattern` (class) - 2 members
+- `System.Windows.Automation.ScrollPattern` (class) - 14 members
+- `System.Windows.Automation.ScrollPattern+ScrollPatternInformation` (struct) - 6 members
+- `System.Windows.Automation.SelectionItemPattern` (class) - 11 members
+- `System.Windows.Automation.SelectionItemPattern+SelectionItemPatternInformation` (struct) - 2 members
+- `System.Windows.Automation.SelectionPattern` (class) - 7 members
+- `System.Windows.Automation.SelectionPattern+SelectionPatternInformation` (struct) - 3 members
+- `System.Windows.Automation.SynchronizedInputPattern` (class) - 6 members
+- `System.Windows.Automation.TableItemPattern` (class) - 5 members
+- `System.Windows.Automation.TableItemPattern+TableItemPatternInformation` (struct) - 7 members
+- `System.Windows.Automation.TablePattern` (class) - 6 members
+- `System.Windows.Automation.TablePattern+TablePatternInformation` (struct) - 5 members
+- `System.Windows.Automation.Text.TextPatternRange` (class) - 19 members
+- `System.Windows.Automation.TextPattern` (class) - 41 members
+- `System.Windows.Automation.TogglePattern` (class) - 5 members
+- `System.Windows.Automation.TogglePattern+TogglePatternInformation` (struct) - 1 members
+- `System.Windows.Automation.TransformPattern` (class) - 9 members
+- `System.Windows.Automation.TransformPattern+TransformPatternInformation` (struct) - 3 members
+- `System.Windows.Automation.TreeWalker` (class) - 17 members
+- `System.Windows.Automation.ValuePattern` (class) - 6 members
+- `System.Windows.Automation.ValuePattern+ValuePatternInformation` (struct) - 2 members
+- `System.Windows.Automation.VirtualizedItemPattern` (class) - 2 members
+- `System.Windows.Automation.WindowPattern` (class) - 14 members
+- `System.Windows.Automation.WindowPattern+WindowPatternInformation` (struct) - 6 members
+
+## ReachFramework.dll
+
+Missing types: 45. Missing members (including on missing types): 341.
+
+- `System.Printing.Interop.PrintTicketConverter` (class) - 7 members
+- `System.Printing.PageImageableArea` (class) - 5 members
+- `System.Printing.PageScalingFactorRange` (class) - 3 members
+- `System.Printing.PrintCapabilities` (class) - 23 members
+- `System.Printing.PrintCommitAttributesException` (class) - 10 members
+- `System.Printing.PrintJobException` (class) - 12 members
+- `System.Printing.PrintQueueException` (class) - 9 members
+- `System.Printing.PrintServerException` (class) - 8 members
+- `System.Printing.PrintSystemException` (class) - 8 members
+- `System.Printing.PrintingCanceledException` (class) - 8 members
+- `System.Printing.PrintingNotSupportedException` (class) - 5 members
+- `System.Printing.ValidationResult` (struct) - 6 members
+- `System.Windows.Xps.Packaging.IDocumentStructureProvider` (interface) - 1 members
+- `System.Windows.Xps.Packaging.IStoryFragmentProvider` (interface) - 1 members
+- `System.Windows.Xps.Packaging.IXpsFixedDocumentReader` (interface) - 11 members
+- `System.Windows.Xps.Packaging.IXpsFixedDocumentSequenceReader` (interface) - 5 members
+- `System.Windows.Xps.Packaging.IXpsFixedDocumentSequenceWriter` (interface) - 5 members
+- `System.Windows.Xps.Packaging.IXpsFixedDocumentWriter` (interface) - 6 members
+- `System.Windows.Xps.Packaging.IXpsFixedPageReader` (interface) - 15 members
+- `System.Windows.Xps.Packaging.IXpsFixedPageWriter` (interface) - 15 members
+- `System.Windows.Xps.Packaging.XpsColorContext` (class) - 0 members
+- `System.Windows.Xps.Packaging.XpsDigitalSignature` (class) - 14 members
+- `System.Windows.Xps.Packaging.XpsDocument` (class) - 23 members
+- `System.Windows.Xps.Packaging.XpsFont` (class) - 4 members
+- `System.Windows.Xps.Packaging.XpsImage` (class) - 0 members
+- `System.Windows.Xps.Packaging.XpsPartBase` (class) - 2 members
+- `System.Windows.Xps.Packaging.XpsResource` (class) - 3 members
+- `System.Windows.Xps.Packaging.XpsResourceDictionary` (class) - 0 members
+- `System.Windows.Xps.Packaging.XpsSignatureDefinition` (class) - 17 members
+- `System.Windows.Xps.Packaging.XpsStructure` (class) - 0 members
+- `System.Windows.Xps.Packaging.XpsThumbnail` (class) - 0 members
+- `System.Windows.Xps.Serialization.BasePackagingPolicy` (class) - 26 members
+- `System.Windows.Xps.Serialization.ColorTypeConverter` (class) - 7 members
+- `System.Windows.Xps.Serialization.FontTypeConverter` (class) - 6 members
+- `System.Windows.Xps.Serialization.ImageSourceTypeConverter` (class) - 6 members
+- `System.Windows.Xps.Serialization.PackageSerializationManager` (class) - 2 members
+- `System.Windows.Xps.Serialization.XpsPackagingPolicy` (class) - 28 members
+- `System.Windows.Xps.Serialization.XpsSerializationManager` (class) - 8 members
+- `System.Windows.Xps.Serialization.XpsSerializationManagerAsync` (class) - 5 members
+- `System.Windows.Xps.Serialization.XpsSerializationPrintTicketRequiredEventArgs` (class) - 5 members
+- `System.Windows.Xps.Serialization.XpsSerializationPrintTicketRequiredEventHandler` (delegate) - 4 members
+- `System.Windows.Xps.Serialization.XpsSerializerFactory` (class) - 6 members
+- `System.Windows.Xps.XpsException` (class) - 4 members
+- `System.Windows.Xps.XpsPackagingException` (class) - 4 members
+- `System.Windows.Xps.XpsSerializationException` (class) - 4 members
+
+## System.Printing.dll
+
+Missing types: 40. Missing members (including on missing types): 486.
+
+- `System.Printing.IndexedProperties.PrintBooleanProperty` (class) - 6 members
+- `System.Printing.IndexedProperties.PrintByteArrayProperty` (class) - 6 members
+- `System.Printing.IndexedProperties.PrintDateTimeProperty` (class) - 6 members
+- `System.Printing.IndexedProperties.PrintDriverProperty` (class) - 6 members
+- `System.Printing.IndexedProperties.PrintInt32Property` (class) - 6 members
+- `System.Printing.IndexedProperties.PrintJobPriorityProperty` (class) - 6 members
+- `System.Printing.IndexedProperties.PrintJobStatusProperty` (class) - 6 members
+- `System.Printing.IndexedProperties.PrintPortProperty` (class) - 6 members
+- `System.Printing.IndexedProperties.PrintProcessorProperty` (class) - 6 members
+- `System.Printing.IndexedProperties.PrintProperty` (class) - 13 members
+- `System.Printing.IndexedProperties.PrintPropertyDictionary` (class) - 9 members
+- `System.Printing.IndexedProperties.PrintQueueAttributeProperty` (class) - 6 members
+- `System.Printing.IndexedProperties.PrintQueueProperty` (class) - 6 members
+- `System.Printing.IndexedProperties.PrintQueueStatusProperty` (class) - 6 members
+- `System.Printing.IndexedProperties.PrintServerLoggingProperty` (class) - 6 members
+- `System.Printing.IndexedProperties.PrintServerProperty` (class) - 6 members
+- `System.Printing.IndexedProperties.PrintStreamProperty` (class) - 6 members
+- `System.Printing.IndexedProperties.PrintStringProperty` (class) - 6 members
+- `System.Printing.IndexedProperties.PrintSystemTypeProperty` (class) - 6 members
+- `System.Printing.IndexedProperties.PrintThreadPriorityProperty` (class) - 6 members
+- `System.Printing.IndexedProperties.PrintTicketProperty` (class) - 6 members
+- `System.Printing.LocalPrintServer` (class) - 15 members
+- `System.Printing.PrintDocumentImageableArea` (class) - 6 members
+- `System.Printing.PrintDriver` (class) - 3 members
+- `System.Printing.PrintFilter` (class) - 1 members
+- `System.Printing.PrintJobInfoCollection` (class) - 5 members
+- `System.Printing.PrintJobSettings` (class) - 4 members
+- `System.Printing.PrintPort` (class) - 3 members
+- `System.Printing.PrintProcessor` (class) - 3 members
+- `System.Printing.PrintQueue` (class) - 111 members
+- `System.Printing.PrintQueueCollection` (class) - 8 members
+- `System.Printing.PrintQueueStream` (class) - 21 members
+- `System.Printing.PrintQueueStringProperty` (class) - 5 members
+- `System.Printing.PrintServer` (class) - 49 members
+- `System.Printing.PrintSystemJobInfo` (class) - 39 members
+- `System.Printing.PrintSystemObject` (class) - 15 members
+- `System.Printing.PrintSystemObjects` (class) - 3 members
+- `System.Windows.Xps.VisualsToXpsDocument` (class) - 10 members
+- `System.Windows.Xps.XpsDocumentWriter` (class) - 45 members
+- `System.Windows.Xps.XpsWriterException` (class) - 4 members
+
+## System.Windows.Controls.Ribbon.dll
+
+Missing types: 105. Missing members (including on missing types): 1944.
+
+- `Microsoft.Windows.Input.IPreviewCommand` (interface) - 2 members
+- `Microsoft.Windows.Input.IPreviewCommandSource` (interface) - 1 members
+- `System.Windows.Automation.Peers.RibbonApplicationMenuAutomationPeer` (class) - 2 members
+- `System.Windows.Automation.Peers.RibbonAutomationPeer` (class) - 11 members
+- `System.Windows.Automation.Peers.RibbonButtonAutomationPeer` (class) - 5 members
+- `System.Windows.Automation.Peers.RibbonCheckBoxAutomationPeer` (class) - 5 members
+- `System.Windows.Automation.Peers.RibbonComboBoxAutomationPeer` (class) - 7 members
+- `System.Windows.Automation.Peers.RibbonContextMenuAutomationPeer` (class) - 5 members
+- `System.Windows.Automation.Peers.RibbonContextualTabGroupAutomationPeer` (class) - 3 members
+- `System.Windows.Automation.Peers.RibbonContextualTabGroupDataAutomationPeer` (class) - 5 members
+- `System.Windows.Automation.Peers.RibbonContextualTabGroupItemsControlAutomationPeer` (class) - 3 members
+- `System.Windows.Automation.Peers.RibbonControlAutomationPeer` (class) - 2 members
+- `System.Windows.Automation.Peers.RibbonControlDataAutomationPeer` (class) - 4 members
+- `System.Windows.Automation.Peers.RibbonControlGroupAutomationPeer` (class) - 4 members
+- `System.Windows.Automation.Peers.RibbonGalleryAutomationPeer` (class) - 7 members
+- `System.Windows.Automation.Peers.RibbonGalleryCategoryAutomationPeer` (class) - 6 members
+- `System.Windows.Automation.Peers.RibbonGalleryCategoryDataAutomationPeer` (class) - 4 members
+- `System.Windows.Automation.Peers.RibbonGalleryItemAutomationPeer` (class) - 5 members
+- `System.Windows.Automation.Peers.RibbonGalleryItemDataAutomationPeer` (class) - 5 members
+- `System.Windows.Automation.Peers.RibbonGroupAutomationPeer` (class) - 6 members
+- `System.Windows.Automation.Peers.RibbonGroupDataAutomationPeer` (class) - 4 members
+- `System.Windows.Automation.Peers.RibbonGroupHeaderAutomationPeer` (class) - 5 members
+- `System.Windows.Automation.Peers.RibbonMenuButtonAutomationPeer` (class) - 9 members
+- `System.Windows.Automation.Peers.RibbonMenuItemAutomationPeer` (class) - 6 members
+- `System.Windows.Automation.Peers.RibbonMenuItemDataAutomationPeer` (class) - 4 members
+- `System.Windows.Automation.Peers.RibbonQuickAccessToolBarAutomationPeer` (class) - 9 members
+- `System.Windows.Automation.Peers.RibbonRadioButtonAutomationPeer` (class) - 5 members
+- `System.Windows.Automation.Peers.RibbonSeparatorAutomationPeer` (class) - 3 members
+- `System.Windows.Automation.Peers.RibbonSplitButtonAutomationPeer` (class) - 3 members
+- `System.Windows.Automation.Peers.RibbonTabAutomationPeer` (class) - 5 members
+- `System.Windows.Automation.Peers.RibbonTabDataAutomationPeer` (class) - 4 members
+- `System.Windows.Automation.Peers.RibbonTabHeaderAutomationPeer` (class) - 2 members
+- `System.Windows.Automation.Peers.RibbonTabHeaderDataAutomationPeer` (class) - 5 members
+- `System.Windows.Automation.Peers.RibbonTabHeaderItemsControlAutomationPeer` (class) - 2 members
+- `System.Windows.Automation.Peers.RibbonTextBoxAutomationPeer` (class) - 7 members
+- `System.Windows.Automation.Peers.RibbonTitleAutomationPeer` (class) - 5 members
+- `System.Windows.Automation.Peers.RibbonToggleButtonAutomationPeer` (class) - 5 members
+- `System.Windows.Automation.Peers.RibbonToolTipAutomationPeer` (class) - 3 members
+- `System.Windows.Automation.Peers.RibbonTwoLineTextAutomationPeer` (class) - 5 members
+- `System.Windows.Controls.ActivatingKeyTipEventArgs` (class) - 14 members
+- `System.Windows.Controls.ActivatingKeyTipEventHandler` (delegate) - 4 members
+- `System.Windows.Controls.KeyTipControl` (class) - 4 members
+- `System.Windows.Controls.KeyTipService` (class) - 19 members
+- `System.Windows.Controls.Ribbon.Primitives.IProvideStarLayoutInfo` (interface) - 2 members
+- `System.Windows.Controls.Ribbon.Primitives.IProvideStarLayoutInfoBase` (interface) - 2 members
+- `System.Windows.Controls.Ribbon.Primitives.ISupportStarLayout` (interface) - 3 members
+- `System.Windows.Controls.Ribbon.Primitives.RibbonContextualTabGroupsPanel` (class) - 7 members
+- `System.Windows.Controls.Ribbon.Primitives.RibbonGalleryCategoriesPanel` (class) - 32 members
+- `System.Windows.Controls.Ribbon.Primitives.RibbonGalleryItemsPanel` (class) - 3 members
+- `System.Windows.Controls.Ribbon.Primitives.RibbonGroupItemsPanel` (class) - 7 members
+- `System.Windows.Controls.Ribbon.Primitives.RibbonGroupsPanel` (class) - 6 members
+- `System.Windows.Controls.Ribbon.Primitives.RibbonMenuItemsPanel` (class) - 7 members
+- `System.Windows.Controls.Ribbon.Primitives.RibbonQuickAccessToolBarOverflowPanel` (class) - 3 members
+- `System.Windows.Controls.Ribbon.Primitives.RibbonQuickAccessToolBarPanel` (class) - 4 members
+- `System.Windows.Controls.Ribbon.Primitives.RibbonScrollButtonVisibilityConverter` (class) - 3 members
+- `System.Windows.Controls.Ribbon.Primitives.RibbonTabHeadersPanel` (class) - 34 members
+- `System.Windows.Controls.Ribbon.Primitives.RibbonTabsPanel` (class) - 30 members
+- `System.Windows.Controls.Ribbon.Primitives.RibbonTitlePanel` (class) - 5 members
+- `System.Windows.Controls.Ribbon.Primitives.RibbonWindowSmallIconConverter` (class) - 3 members
+- `System.Windows.Controls.Ribbon.Primitives.StarLayoutInfo` (class) - 13 members
+- `System.Windows.Controls.Ribbon.Ribbon` (class) - 91 members
+- `System.Windows.Controls.Ribbon.RibbonApplicationMenu` (class) - 26 members
+- `System.Windows.Controls.Ribbon.RibbonApplicationMenuItem` (class) - 10 members
+- `System.Windows.Controls.Ribbon.RibbonApplicationSplitMenuItem` (class) - 10 members
+- `System.Windows.Controls.Ribbon.RibbonButton` (class) - 80 members
+- `System.Windows.Controls.Ribbon.RibbonCheckBox` (class) - 83 members
+- `System.Windows.Controls.Ribbon.RibbonComboBox` (class) - 41 members
+- `System.Windows.Controls.Ribbon.RibbonCommands` (class) - 6 members
+- `System.Windows.Controls.Ribbon.RibbonContentPresenter` (class) - 10 members
+- `System.Windows.Controls.Ribbon.RibbonContextMenu` (class) - 10 members
+- `System.Windows.Controls.Ribbon.RibbonContextualTabGroup` (class) - 19 members
+- `System.Windows.Controls.Ribbon.RibbonContextualTabGroupItemsControl` (class) - 9 members
+- `System.Windows.Controls.Ribbon.RibbonControl` (class) - 11 members
+- `System.Windows.Controls.Ribbon.RibbonControlGroup` (class) - 12 members
+- `System.Windows.Controls.Ribbon.RibbonControlService` (class) - 80 members
+- `System.Windows.Controls.Ribbon.RibbonControlSizeDefinition` (class) - 20 members
+- `System.Windows.Controls.Ribbon.RibbonControlSizeDefinitionCollection` (class) - 2 members
+- `System.Windows.Controls.Ribbon.RibbonDismissPopupEventArgs` (class) - 4 members
+- `System.Windows.Controls.Ribbon.RibbonDismissPopupEventHandler` (delegate) - 4 members
+- `System.Windows.Controls.Ribbon.RibbonFilterMenuButton` (class) - 4 members
+- `System.Windows.Controls.Ribbon.RibbonGallery` (class) - 131 members
+- `System.Windows.Controls.Ribbon.RibbonGalleryCategory` (class) - 25 members
+- `System.Windows.Controls.Ribbon.RibbonGalleryItem` (class) - 66 members
+- `System.Windows.Controls.Ribbon.RibbonGroup` (class) - 66 members
+- `System.Windows.Controls.Ribbon.RibbonGroupSizeDefinition` (class) - 5 members
+- `System.Windows.Controls.Ribbon.RibbonGroupSizeDefinitionBase` (class) - 4 members
+- `System.Windows.Controls.Ribbon.RibbonGroupSizeDefinitionBaseCollection` (class) - 2 members
+- `System.Windows.Controls.Ribbon.RibbonGroupTemplateSizeDefinition` (class) - 5 members
+- `System.Windows.Controls.Ribbon.RibbonMenuButton` (class) - 103 members
+- `System.Windows.Controls.Ribbon.RibbonMenuItem` (class) - 85 members
+- `System.Windows.Controls.Ribbon.RibbonQuickAccessToolBar` (class) - 26 members
+- `System.Windows.Controls.Ribbon.RibbonQuickAccessToolBarCloneEventArgs` (class) - 5 members
+- `System.Windows.Controls.Ribbon.RibbonQuickAccessToolBarCloneEventHandler` (delegate) - 4 members
+- `System.Windows.Controls.Ribbon.RibbonRadioButton` (class) - 86 members
+- `System.Windows.Controls.Ribbon.RibbonSeparator` (class) - 8 members
+- `System.Windows.Controls.Ribbon.RibbonSplitButton` (class) - 54 members
+- `System.Windows.Controls.Ribbon.RibbonSplitMenuItem` (class) - 30 members
+- `System.Windows.Controls.Ribbon.RibbonTab` (class) - 35 members
+- `System.Windows.Controls.Ribbon.RibbonTabHeader` (class) - 35 members
+- `System.Windows.Controls.Ribbon.RibbonTabHeaderItemsControl` (class) - 6 members
+- `System.Windows.Controls.Ribbon.RibbonTextBox` (class) - 84 members
+- `System.Windows.Controls.Ribbon.RibbonToggleButton` (class) - 86 members
+- `System.Windows.Controls.Ribbon.RibbonToolTip` (class) - 28 members
+- `System.Windows.Controls.Ribbon.RibbonTwoLineText` (class) - 43 members
+- `System.Windows.Controls.Ribbon.RibbonWindow` (class) - 2 members
+
+## PresentationFramework.Aero.dll
+
+Missing types: 8. Missing members (including on missing types): 115.
+
+- `Microsoft.Windows.Themes.BulletChrome` (class) - 21 members
+- `Microsoft.Windows.Themes.ButtonChrome` (class) - 22 members
+- `Microsoft.Windows.Themes.DataGridHeaderBorder` (class) - 28 members
+- `Microsoft.Windows.Themes.ListBoxChrome` (class) - 19 members
+- `Microsoft.Windows.Themes.PlatformCulture` (class) - 1 members
+- `Microsoft.Windows.Themes.ProgressBarHighlightConverter` (class) - 3 members
+- `Microsoft.Windows.Themes.ScrollChrome` (class) - 13 members
+- `Microsoft.Windows.Themes.SystemDropShadowChrome` (class) - 8 members
+
+## PresentationFramework.Aero2.dll
+
+Missing types: 8. Missing members (including on missing types): 115.
+
+- `Microsoft.Windows.Themes.BulletChrome` (class) - 21 members
+- `Microsoft.Windows.Themes.ButtonChrome` (class) - 22 members
+- `Microsoft.Windows.Themes.DataGridHeaderBorder` (class) - 28 members
+- `Microsoft.Windows.Themes.ListBoxChrome` (class) - 19 members
+- `Microsoft.Windows.Themes.PlatformCulture` (class) - 1 members
+- `Microsoft.Windows.Themes.ProgressBarHighlightConverter` (class) - 3 members
+- `Microsoft.Windows.Themes.ScrollChrome` (class) - 13 members
+- `Microsoft.Windows.Themes.SystemDropShadowChrome` (class) - 8 members
+
+## PresentationFramework.AeroLite.dll
+
+Missing types: 5. Missing members (including on missing types): 53.
+
+- `Microsoft.Windows.Themes.DataGridHeaderBorder` (class) - 28 members
+- `Microsoft.Windows.Themes.PlatformCulture` (class) - 1 members
+- `Microsoft.Windows.Themes.ProgressBarBrushConverter` (class) - 3 members
+- `Microsoft.Windows.Themes.ScrollChrome` (class) - 13 members
+- `Microsoft.Windows.Themes.SystemDropShadowChrome` (class) - 8 members
+
+## PresentationFramework.Classic.dll
+
+Missing types: 5. Missing members (including on missing types): 57.
+
+- `Microsoft.Windows.Themes.ClassicBorderDecorator` (class) - 17 members
+- `Microsoft.Windows.Themes.DataGridHeaderBorder` (class) - 28 members
+- `Microsoft.Windows.Themes.PlatformCulture` (class) - 1 members
+- `Microsoft.Windows.Themes.ProgressBarBrushConverter` (class) - 3 members
+- `Microsoft.Windows.Themes.SystemDropShadowChrome` (class) - 8 members
+
+## PresentationFramework.Luna.dll
+
+Missing types: 7. Missing members (including on missing types): 111.
+
+- `Microsoft.Windows.Themes.BulletChrome` (class) - 24 members
+- `Microsoft.Windows.Themes.ButtonChrome` (class) - 22 members
+- `Microsoft.Windows.Themes.DataGridHeaderBorder` (class) - 31 members
+- `Microsoft.Windows.Themes.PlatformCulture` (class) - 1 members
+- `Microsoft.Windows.Themes.ProgressBarBrushConverter` (class) - 3 members
+- `Microsoft.Windows.Themes.ScrollChrome` (class) - 22 members
+- `Microsoft.Windows.Themes.SystemDropShadowChrome` (class) - 8 members
+
+## PresentationFramework.Royale.dll
+
+Missing types: 7. Missing members (including on missing types): 102.
+
+- `Microsoft.Windows.Themes.BulletChrome` (class) - 24 members
+- `Microsoft.Windows.Themes.ButtonChrome` (class) - 19 members
+- `Microsoft.Windows.Themes.DataGridHeaderBorder` (class) - 28 members
+- `Microsoft.Windows.Themes.PlatformCulture` (class) - 1 members
+- `Microsoft.Windows.Themes.ProgressBarBrushConverter` (class) - 3 members
+- `Microsoft.Windows.Themes.ScrollChrome` (class) - 19 members
+- `Microsoft.Windows.Themes.SystemDropShadowChrome` (class) - 8 members
+
+## Assemblies not provided
+
+RPF has no assembly for `UIAutomationClientSideProviders`, `PresentationUI`, `WindowsFormsIntegration` or `System.Windows.Presentation`. A WPF project that uses a public type from one of them does not compile against RPF.
+
+## Declared-shape differences in the core assemblies
+
+These types exist in RPF but differ from the WPF 11.0.0 reference declaration. Each remains until the declaration matches and tests pass.
+
+- PresentationCore: `System.Windows.DataObject` - interface: `System.Runtime.InteropServices.ComTypes.IDataObject`
+- PresentationCore: `System.Windows.Media.Imaging.BitmapSource` - kind: `expected abstract class, found class`
+- PresentationCore: `System.Windows.Media.Visual` - member: `P System.Windows.DependencyObject VisualParent[] get ~protected`
+- PresentationFramework: `System.Windows.Automation.Peers.ItemsControlAutomationPeer` - kind: `expected abstract class, found class`
+- PresentationFramework: `System.Windows.Automation.Peers.ItemsControlAutomationPeer` - modifier: `C .ctor(System.Windows.Controls.ItemsControl) ~protected`
+- PresentationFramework: `System.Windows.Automation.Peers.ItemsControlAutomationPeer` - modifier: `M System.Windows.Automation.Peers.ItemAutomationPeer CreateItemAutomationPeer(System.Object) ~protected abstract`
+- PresentationFramework: `System.Windows.Automation.Peers.PasswordBoxAutomationPeer` - base: `expected System.Windows.Automation.Peers.TextAutomationPeer, found System.Windows.Automation.Peers.FrameworkElementAutomationPeer`
+- PresentationFramework: `System.Windows.Automation.Peers.PasswordBoxAutomationPeer` - interface: `System.Windows.Automation.Provider.IValueProvider`
+- PresentationFramework: `System.Windows.Automation.Peers.RangeBaseAutomationPeer` - kind: `expected class, found abstract class`
+- PresentationFramework: `System.Windows.Automation.Peers.RangeBaseAutomationPeer` - modifier: `C .ctor(System.Windows.Controls.Primitives.RangeBase) ~public`
+- PresentationFramework: `System.Windows.Automation.Peers.ScrollViewerAutomationPeer` - interface: `System.Windows.Automation.Provider.IScrollProvider`
+- PresentationFramework: `System.Windows.Automation.Peers.TreeViewItemAutomationPeer` - interface: `System.Windows.Automation.Provider.IScrollItemProvider`
+- PresentationFramework: `System.Windows.Controls.FlowDocumentPageViewer` - member: `P System.Windows.Documents.TextSelection Selection[] get ~public`
+- PresentationFramework: `System.Windows.Controls.FlowDocumentScrollViewer` - interface: `System.IServiceProvider`
+- PresentationFramework: `System.Windows.Controls.GroupItem` - interface: `System.Windows.Controls.Primitives.IHierarchicalVirtualizationAndScrollInfo`
+- PresentationFramework: `System.Windows.Controls.Image` - modifier: `P System.Uri BaseUri[] get ~protected`
+- PresentationFramework: `System.Windows.Controls.Image` - modifier: `P System.Uri BaseUri[] set ~protected`
+- PresentationFramework: `System.Windows.Controls.ItemContainerGenerator` - interface: `System.Windows.IWeakEventListener`
+- PresentationFramework: `System.Windows.Controls.Primitives.ButtonBase` - kind: `expected abstract class, found class`
+- PresentationFramework: `System.Windows.Controls.Primitives.ButtonBase` - modifier: `C .ctor() ~protected`
+- PresentationFramework: `System.Windows.Controls.Primitives.DocumentPageView` - modifier: `M System.Void Dispose() ~protected`
+- PresentationFramework: `System.Windows.Controls.Primitives.DocumentPageView` - modifier: `P System.Boolean IsDisposed[] get ~protected`
+- PresentationFramework: `System.Windows.Controls.Primitives.TextBoxBase` - kind: `expected abstract class, found class`
+- PresentationFramework: `System.Windows.Controls.PrintDialog` - member: `P System.Printing.PrintQueue PrintQueue[] get ~public`
+- PresentationFramework: `System.Windows.Controls.PrintDialog` - member: `P System.Printing.PrintQueue PrintQueue[] set ~public`
+- PresentationFramework: `System.Windows.Controls.ScrollContentPresenter` - kind: `expected sealed class, found class`
+- PresentationFramework: `System.Windows.Controls.TextBlock` - interface: `System.IServiceProvider`
+- PresentationFramework: `System.Windows.Controls.TreeViewItem` - interface: `System.Windows.Controls.Primitives.IHierarchicalVirtualizationAndScrollInfo`
+- PresentationFramework: `System.Windows.Data.CollectionContainer` - modifier: `E System.Collections.Specialized.NotifyCollectionChangedEventHandler CollectionChanged ~protected`
+- PresentationFramework: `System.Windows.Data.CollectionContainer` - modifier: `M System.Boolean ReceiveWeakEvent(System.Type,System.Object,System.EventArgs) ~protected virtual`
+- PresentationFramework: `System.Windows.Data.CompositeCollection` - modifier: `E System.Collections.Specialized.NotifyCollectionChangedEventHandler CollectionChanged ~protected`
+- PresentationFramework: `System.Windows.Data.XmlDataProvider` - member: `P System.Uri BaseUri[] get ~protected`
+- PresentationFramework: `System.Windows.Data.XmlDataProvider` - member: `P System.Uri BaseUri[] set ~protected`
+- PresentationFramework: `System.Windows.Diagnostics.ResourceDictionaryDiagnostics` - member: `M static System.Collections.Generic.IEnumerable`1<System.Windows.ResourceDictionary> GetResourceDictionariesForSource(System.Uri) ~public`
+- PresentationFramework: `System.Windows.Documents.ListItemCollection` - kind: `expected class, found sealed class`
+- PresentationFramework: `System.Windows.TriggerBase` - kind: `expected abstract class, found class`
+- PresentationFramework: `System.Windows.TriggerBase` - base: `expected System.Windows.DependencyObject, found System.Object`
+
+## Type forwards
+
+WPF forwards these types from the listed assembly. RPF defines each type elsewhere but the listed RPF assembly does not forward it, so source builds are unaffected while assemblies compiled against WPF cannot bind to them.
+
+- WindowsBase: 46 types
+- System.Xaml: 2 types
+- PresentationCore: 3 types
+- PresentationFramework: 6 types
+- UIAutomationProvider: 3 types

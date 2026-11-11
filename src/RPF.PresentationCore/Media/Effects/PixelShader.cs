@@ -26,10 +26,10 @@ public sealed class PixelShader : Animatable
         new(null));
 
     /// <summary>Stores the handlers for the invalid-shader event.</summary>
-    private EventHandler _invalidPixelShaderEncountered;
+    private static EventHandler _invalidPixelShaderEncountered;
 
     /// <summary>Occurs when the shader bytecode cannot be used.</summary>
-    public event EventHandler InvalidPixelShaderEncountered
+    public static event EventHandler InvalidPixelShaderEncountered
     {
         add => _invalidPixelShaderEncountered += value;
         remove => _invalidPixelShaderEncountered -= value;

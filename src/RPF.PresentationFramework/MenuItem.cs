@@ -144,7 +144,7 @@ public partial class MenuItem : HeaderedItemsControl
     public bool StaysOpenOnClick { get => (bool)GetValue(StaysOpenOnClickProperty)!; set => SetValue(StaysOpenOnClickProperty, value); }
 
     /// <summary>Gets whether menu interaction highlights this item.</summary>
-    public bool IsHighlighted => (bool)GetValue(IsHighlightedProperty)!;
+    public bool IsHighlighted { get => (bool)GetValue(IsHighlightedProperty)!; protected set => SetValue(IsHighlightedPropertyKey, value); }
 
     /// <inheritdoc/>
     internal override bool PresentsItemsInline => false;

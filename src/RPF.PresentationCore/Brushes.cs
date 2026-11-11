@@ -4,10 +4,15 @@
 namespace System.Windows.Media;
 
 /// <summary>Provides shared immutable solid-color paint resources.</summary>
-public static partial class Brushes
+public sealed partial class Brushes
 {
     /// <summary>Caches one dispatcher-independent frozen brush for each shared sRGB color value.</summary>
     private static readonly Collections.Concurrent.ConcurrentDictionary<Color, SolidColorBrush> NamedBrushes = new();
+
+    /// <summary>Initializes a new instance of the <see cref="Brushes"/> class.</summary>
+    private Brushes()
+    {
+    }
 
     /// <summary>Gets the shared frozen transparent brush.</summary>
     public static SolidColorBrush Transparent => GetFrozenNamed(Colors.Transparent);

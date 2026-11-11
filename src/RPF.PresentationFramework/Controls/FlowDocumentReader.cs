@@ -15,7 +15,7 @@ namespace System.Windows.Controls;
 /// <remarks>
 /// The two-page mode shows one page at a time, and the find toolbar, text selection highlighting options and printing are not available on this platform.
 /// </remarks>
-public class FlowDocumentReader : Control
+public partial class FlowDocumentReader : Control
 {
     /// <summary>Identifies the <see cref="Document"/> property.</summary>
     public static readonly DependencyProperty DocumentProperty = DependencyProperty.Register(

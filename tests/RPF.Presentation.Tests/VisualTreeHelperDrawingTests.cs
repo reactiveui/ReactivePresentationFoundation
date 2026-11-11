@@ -18,7 +18,7 @@ public sealed class VisualTreeHelperDrawingTests
         await Assert.That(static () => VisualTreeHelper.GetDrawing(null!)).Throws<ArgumentNullException>();
         await Assert.That(VisualTreeHelper.GetDrawing(new DrawingVisual())).IsNull();
         await Assert.That(VisualTreeHelper.GetDrawing(new UIElement())).IsNull();
-        await Assert.That(VisualTreeHelper.GetDrawing(new())).IsNull();
+        await Assert.That(VisualTreeHelper.GetDrawing(new ContainerVisual())).IsNull();
         var visual = new DrawingVisual();
         using var context = visual.RenderOpen();
         context.Close();

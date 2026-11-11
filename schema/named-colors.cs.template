@@ -279,7 +279,7 @@ public sealed partial class Colors
     public static Color YellowGreen => Color.FromArgb(255, 154, 205, 50);
 }
 
-public static partial class Brushes
+public sealed partial class Brushes
 {
     /// <summary>Gets the named AliceBlue value.</summary>
     public static SolidColorBrush AliceBlue => GetFrozenNamed(Colors.AliceBlue);

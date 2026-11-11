@@ -40,6 +40,7 @@ internal static class MemberDiff
         using var refContext = new MetadataLoadContext(new PathAssemblyResolver(wpf.Concat(wpfFx)));
         using var rpfContext = new MetadataLoadContext(new PathAssemblyResolver(rpf.Concat(wpfOnly).Concat(fxOnly)));
 
+        var others = new Lazy<List<Assembly>>(() => [.. rpf.Concat(fxOnly).Concat(wpfOnly.Where(p => !IsWpfOwned(p))).Select(p => TryLoad(rpfContext, p)).OfType<Assembly>()]);
         var total = 0;
         foreach (var name in names)
         {
@@ -53,11 +54,19 @@ internal static class MemberDiff
             }
 
             var rpfAssembly = rpfContext.LoadFromAssemblyPath(rpfPath);
+            var forwards = ExportedTypes(rpfAssembly).Where(t => t.Assembly != rpfAssembly).ToDictionary(t => t.FullName!, StringComparer.Ordinal);
             var types = 0;
             var members = 0;
             foreach (var wpfType in ExportedTypes(wpfAssembly).OrderBy(t => t.FullName, StringComparer.Ordinal))
             {
-                var differences = Compare(wpfType, Resolve(rpfAssembly, wpfType.FullName!));
+                var rpfType = Resolve(rpfAssembly, wpfType.FullName!) ?? forwards.GetValueOrDefault(wpfType.FullName!);
+                var elsewhere = rpfType is null ? others.Value.Select(a => Resolve(a, wpfType.FullName!)).FirstOrDefault(t => t is not null) : null;
+                var differences = Compare(wpfType, rpfType ?? elsewhere);
+                if (elsewhere is not null)
+                {
+                    differences.Insert(0, $"FORWARD|defined in {elsewhere.Assembly.GetName().Name} but not forwarded from {Path.GetFileNameWithoutExtension(name)}");
+                }
+
                 if (differences.Count == 0)
                 {
                     continue;
@@ -76,6 +85,27 @@ internal static class MemberDiff
         }
 
         return total == 0 ? 0 : 1;
+    }
+
+    private static bool IsWpfOwned(string path)
+    {
+        var name = Path.GetFileNameWithoutExtension(path);
+        return name is "WindowsBase" or "ReachFramework" or "WindowsFormsIntegration"
+            || name.StartsWith("Presentation", StringComparison.Ordinal)
+            || name.StartsWith("UIAutomation", StringComparison.Ordinal)
+            || name is "System.Xaml" or "System.Printing" or "System.Windows.Controls.Ribbon" or "System.Windows.Input.Manipulations" or "System.Windows.Presentation";
+    }
+
+    private static Assembly? TryLoad(MetadataLoadContext context, string path)
+    {
+        try
+        {
+            return context.LoadFromAssemblyPath(path);
+        }
+        catch (Exception exception) when (exception is BadImageFormatException or FileLoadException)
+        {
+            return null;
+        }
     }
 
     private static IEnumerable<Type> ExportedTypes(Assembly assembly)
@@ -128,7 +158,7 @@ internal static class MemberDiff
         }
 
         var rpfInterfaces = new HashSet<string>(rpfType.GetInterfaces().Select(Name), StringComparer.Ordinal);
-        foreach (var missing in wpfType.GetInterfaces().Select(Name).Where(i => !rpfInterfaces.Contains(i)).Order(StringComparer.Ordinal))
+        foreach (var missing in wpfType.GetInterfaces().Where(IsVisible).Select(Name).Where(i => !rpfInterfaces.Contains(i)).Order(StringComparer.Ordinal))
         {
             differences.Add($"INTERFACE|{missing}");
         }
@@ -170,7 +200,7 @@ internal static class MemberDiff
         var first = true;
         for (var current = type; current is not null; current = inherited ? current.BaseType : null)
         {
-            AddDeclared(set, current, first);
+            AddDeclared(set, current, first, inherited);
             first = false;
         }
 
@@ -178,14 +208,14 @@ internal static class MemberDiff
         {
             foreach (var contract in type.GetInterfaces())
             {
-                AddDeclared(set, contract, includeConstructors: false);
+                AddDeclared(set, contract, includeConstructors: false, candidate: true);
             }
         }
 
         return set;
     }
 
-    private static void AddDeclared(HashSet<string> set, Type type, bool includeConstructors)
+    private static void AddDeclared(HashSet<string> set, Type type, bool includeConstructors, bool candidate)
     {
         foreach (var method in type.GetMethods(Declared))
         {
@@ -194,12 +224,16 @@ internal static class MemberDiff
                 continue;
             }
 
-            set.Add($"M {Signature(method)} ~{Access(method)}{Virtuality(method)}");
-
-            // An override satisfies the same source contract as the slot it overrides.
-            if (method.IsVirtual && !method.Attributes.HasFlag(MethodAttributes.NewSlot))
+            // An override is satisfied by any overridable or overriding slot in the RPF hierarchy.
+            var isOverride = method.IsVirtual && !method.Attributes.HasFlag(MethodAttributes.NewSlot) && !type.IsInterface;
+            if (!isOverride)
             {
-                set.Add($"M {Signature(method)} ~{Access(method)}");
+                set.Add($"M {Signature(method)} ~{Access(method)}{Virtuality(method)}");
+            }
+
+            if (isOverride || (candidate && method.IsVirtual))
+            {
+                set.Add($"M {Signature(method)} ~{Access(method)} override");
             }
         }
 

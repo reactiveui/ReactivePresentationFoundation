@@ -4,7 +4,8 @@
 namespace System.Windows.Media;
 
 /// <summary>Provides visual behavior.</summary>
-public partial class Visual : DependencyObject
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "SST1496", Justification = "WPF declares Visual abstract with only virtual members.")]
+public abstract partial class Visual : DependencyObject
 {
     /// <summary>Stores the children.</summary>
     private readonly List<Visual> _children = [];

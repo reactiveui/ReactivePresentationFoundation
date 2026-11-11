@@ -11,9 +11,6 @@ namespace System.Windows.Media;
     Justification = "WPF CompositionTarget exposes a virtual Dispose() without a finalizer, so no Dispose(bool) overload exists to preserve.")]
 public abstract class CompositionTarget : Threading.DispatcherObject, IDisposable
 {
-    /// <summary>Stores the subscribers that run before each frame renders.</summary>
-    private EventHandler? _rendering;
-
     /// <summary>Stores whether the target has been disposed.</summary>
     private bool _disposed;
 
@@ -22,20 +19,11 @@ public abstract class CompositionTarget : Threading.DispatcherObject, IDisposabl
     {
     }
 
-    /// <summary>Occurs before each frame renders.</summary>
-    public event EventHandler Rendering
+    /// <summary>Occurs on the calling thread's dispatcher before each frame renders.</summary>
+    public static event EventHandler Rendering
     {
-        add
-        {
-            VerifyAccess();
-            _rendering += value;
-        }
-
-        remove
-        {
-            VerifyAccess();
-            _rendering -= value;
-        }
+        add => RenderingScheduler.Current.Add(value);
+        remove => RenderingScheduler.Current.Remove(value);
     }
 
     /// <summary>Gets or sets the root visual rendered by this target.</summary>
@@ -56,11 +44,6 @@ public abstract class CompositionTarget : Threading.DispatcherObject, IDisposabl
         }
 
         _disposed = true;
-        _rendering = null;
         GC.SuppressFinalize(this);
     }
-
-    /// <summary>Raises the rendering notification for a frame.</summary>
-    /// <param name="renderingTime">The estimated time at which the frame renders.</param>
-    internal void RaiseRendering(TimeSpan renderingTime) => _rendering?.Invoke(this, new RenderingEventArgs(renderingTime));
 }

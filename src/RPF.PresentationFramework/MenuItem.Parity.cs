@@ -99,7 +99,7 @@ public partial class MenuItem
     }
 
     /// <summary>Gets whether the item is pressed.</summary>
-    public bool IsPressed => (bool)GetValue(IsPressedProperty);
+    public bool IsPressed { get => (bool)GetValue(IsPressedProperty); protected set => SetValue(_isPressedKey, value); }
 
     /// <summary>Gets whether popup animation is suspended.</summary>
     public bool IsSuspendingPopupAnimation => (bool)GetValue(IsSuspendingPopupAnimationProperty);

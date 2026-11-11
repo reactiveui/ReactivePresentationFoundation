@@ -159,6 +159,14 @@ public sealed partial class BitmapImage : BitmapSource, System.ComponentModel.IS
         WritePostscript();
     }
 
+    /// <summary>Creates a modifiable copy of this image, making deep copies of its values.</summary>
+    /// <returns>The modifiable copy.</returns>
+    public new BitmapImage Clone() => (BitmapImage)base.Clone();
+
+    /// <summary>Creates a modifiable copy of this image from its current values.</summary>
+    /// <returns>The modifiable copy.</returns>
+    public new BitmapImage CloneCurrentValue() => (BitmapImage)base.CloneCurrentValue();
+
     /// <inheritdoc/>
     internal override bool CanSerializeImage()
     {

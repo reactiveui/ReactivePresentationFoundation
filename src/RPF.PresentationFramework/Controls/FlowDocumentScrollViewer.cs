@@ -12,7 +12,7 @@ namespace System.Windows.Controls;
 
 /// <summary>Displays a flow document in a continuously scrolling view.</summary>
 /// <remarks>The tool bar, text selection highlighting options, the find toolbar and printing are not available on this platform.</remarks>
-public class FlowDocumentScrollViewer : Control
+public partial class FlowDocumentScrollViewer : Control
 {
     /// <summary>Identifies the <see cref="Document"/> property.</summary>
     public static readonly DependencyProperty DocumentProperty = DependencyProperty.Register(

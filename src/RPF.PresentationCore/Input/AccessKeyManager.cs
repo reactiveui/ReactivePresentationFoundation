@@ -10,7 +10,8 @@ using System.Windows.Media;
 namespace System.Windows.Input;
 
 /// <summary>Registers access keys for input elements and raises the access-key event when a key is processed.</summary>
-public static class AccessKeyManager
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "SST2451", Justification = "WPF declares AccessKeyManager as a sealed class with no accessible constructor, not as a static class.")]
+public sealed class AccessKeyManager
 {
     /// <summary>Identifies the routed event raised when an access key is pressed.</summary>
     public static readonly RoutedEvent AccessKeyPressedEvent = EventManager.RegisterRoutedEvent(
@@ -24,6 +25,11 @@ public static class AccessKeyManager
 
     /// <summary>Synchronizes access to the registrations.</summary>
     private static readonly Lock SyncRoot = new();
+
+    /// <summary>Initializes a new instance of the <see cref="AccessKeyManager"/> class.</summary>
+    private AccessKeyManager()
+    {
+    }
 
     /// <summary>Adds a handler for the access-key event of an element.</summary>
     /// <param name="element">The element to observe.</param>

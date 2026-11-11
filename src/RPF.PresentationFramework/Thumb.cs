@@ -63,7 +63,7 @@ public class Thumb : Control
     public event DragCompletedEventHandler DragCompleted { add => AddHandler(DragCompletedEvent, value); remove => RemoveHandler(DragCompletedEvent, value); }
 
     /// <summary>Gets whether a pointer drag is active.</summary>
-    public bool IsDragging => (bool)GetValue(IsDraggingProperty)!;
+    public bool IsDragging { get => (bool)GetValue(IsDraggingProperty)!; protected set => SetValue(IsDraggingPropertyKey, value); }
 
     /// <summary>Cancels the active drag and reports canceled completion.</summary>
     public void CancelDrag()

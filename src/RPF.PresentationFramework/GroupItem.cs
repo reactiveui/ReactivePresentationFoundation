@@ -7,7 +7,7 @@ using System.Windows.Automation.Peers;
 namespace System.Windows.Controls;
 
 /// <summary>Forms the root of the visual subtree generated for a collection view group.</summary>
-public class GroupItem : ContentControl
+public partial class GroupItem : ContentControl
 {
     /// <summary>Stores the composed header presenter.</summary>
     private readonly ContentPresenter _header = new();

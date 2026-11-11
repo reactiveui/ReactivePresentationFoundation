@@ -20,5 +20,5 @@ public abstract partial class Panel
 
     /// <summary>Gets whether the children collection needs to be serialized.</summary>
     /// <returns><see langword="true"/> when the panel has children and is not an items host.</returns>
-    protected internal bool ShouldSerializeChildren() => !IsItemsHost && Children.Count > 0;
+    public bool ShouldSerializeChildren() => !IsItemsHost && Children.Count > 0;
 }

@@ -33,37 +33,20 @@ following reference paths. No Microsoft implementation assembly was executed.
 | WPF 11.0.0 | `C:/Program Files/dotnet/packs/Microsoft.WindowsDesktop.App.Ref/11.0.0/ref/net11.0` |
 | .NET 11.0.0 | `C:/Program Files/dotnet/packs/Microsoft.NETCore.App.Ref/11.0.0/ref/net11.0` |
 
-To repeat the top-level type comparison on the same host, in PowerShell 7:
+To repeat a comparison, use the member mode of the inventory
+tool. Its first directory is the candidate and its second is the WPF baseline,
+so passing the 10.0.13 reference directory as the candidate reports every type
+and member of 11.0.0 that 10.0.13 lacks:
 
-```powershell
-Add-Type -Path "$env:LOCALAPPDATA/dotnetup/dotnet/sdk/10.0.403/System.Reflection.MetadataLoadContext.dll"
-function Get-ReferenceTypes($desktop, $core, $name) {
-    $paths = [string[]]@((Get-ChildItem $desktop -Filter *.dll).FullName + (Get-ChildItem $core -Filter *.dll).FullName)
-    $context = [System.Reflection.MetadataLoadContext]::new([System.Reflection.PathAssemblyResolver]::new($paths))
-    try {
-        $assembly = $context.LoadFromAssemblyPath((Join-Path $desktop "$name.dll"))
-        $names = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
-        foreach ($type in $assembly.GetTypes()) {
-            if ($type.IsPublic -and -not $type.IsNested) { [void]$names.Add($type.FullName) }
-        }
-        return ,$names
-    } finally { $context.Dispose() }
-}
-$desktop10 = "$env:USERPROFILE/.nuget/packages/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0"
-$core10 = 'C:/Program Files/dotnet/packs/Microsoft.NETCore.App.Ref/10.0.14/ref/net10.0'
-$desktop11 = 'C:/Program Files/dotnet/packs/Microsoft.WindowsDesktop.App.Ref/11.0.0/ref/net11.0'
-$core11 = 'C:/Program Files/dotnet/packs/Microsoft.NETCore.App.Ref/11.0.0/ref/net11.0'
-foreach ($name in @('WindowsBase', 'System.Xaml', 'PresentationCore', 'PresentationFramework')) {
-    $old = Get-ReferenceTypes $desktop10 $core10 $name
-    $new = Get-ReferenceTypes $desktop11 $core11 $name
-    "${name}: $($old.Count) -> $($new.Count); added=$(@($new | Where-Object { -not $old.Contains($_) }).Count); removed=$(@($old | Where-Object { -not $new.Contains($_) }).Count)"
-    if ($name -eq 'PresentationFramework') {
-        if (-not $old.Remove('System.Windows.FrameworkElement')) { throw 'Negative control type was absent.' }
-        $missing = @($new | Where-Object { -not $old.Contains($_) })
-        if ($missing.Count -ne 1 -or $missing[0] -ne 'System.Windows.FrameworkElement') { throw 'Negative control failed.' }
-    }
-}
+```bash
+dotnet run --project tools/MissingApiInventory -- --members <wpf-10.0.13-ref-dir> <wpf-11.0.0-ref-dir> <netcore-11.0.0-ref-dir>
 ```
+
+The same mode with a directory of built RPF assemblies as the candidate lists
+RPF's remaining type, base, interface and member differences from WPF 11.0.0.
+The original type-set comparison was run on a Windows host with an equivalent
+`MetadataLoadContext` script and a negative control that removed
+`System.Windows.FrameworkElement` from the 10.0.13 set.
 
 The WPF reference DLL SHA-256 values, 10.0.13 followed by 11.0.0, were:
 

@@ -44,11 +44,51 @@ public partial class Grid
     /// <summary>The lazily created column definitions.</summary>
     private ColumnDefinitionCollection? _columnDefinitions;
 
-    /// <summary>Gets the row definitions.</summary>
-    public RowDefinitionCollection RowDefinitions => _rowDefinitions ??= new(this);
+    /// <summary>Gets or sets the row definitions. Setting moves the supplied definitions into this grid.</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "SST2305", Justification = "WPF 11 declares a public setter on the Grid definition collections.")]
+    public RowDefinitionCollection RowDefinitions
+    {
+        get => _rowDefinitions ??= new(this);
+        set
+        {
+            var target = RowDefinitions;
+            if (ReferenceEquals(value, target))
+            {
+                return;
+            }
 
-    /// <summary>Gets the column definitions.</summary>
-    public ColumnDefinitionCollection ColumnDefinitions => _columnDefinitions ??= new(this);
+            RowDefinition[] moved = value is null ? [] : [.. value];
+            value?.Clear();
+            target.Clear();
+            foreach (var definition in moved)
+            {
+                target.Add(definition);
+            }
+        }
+    }
+
+    /// <summary>Gets or sets the column definitions. Setting moves the supplied definitions into this grid.</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "SST2305", Justification = "WPF 11 declares a public setter on the Grid definition collections.")]
+    public ColumnDefinitionCollection ColumnDefinitions
+    {
+        get => _columnDefinitions ??= new(this);
+        set
+        {
+            var target = ColumnDefinitions;
+            if (ReferenceEquals(value, target))
+            {
+                return;
+            }
+
+            ColumnDefinition[] moved = value is null ? [] : [.. value];
+            value?.Clear();
+            target.Clear();
+            foreach (var definition in moved)
+            {
+                target.Add(definition);
+            }
+        }
+    }
 
     /// <summary>Gets the attached Row value.</summary>
     /// <param name="element">The target element.</param>

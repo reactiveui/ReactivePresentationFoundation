@@ -36,20 +36,20 @@ public class TextComposition : Threading.DispatcherObject
     /// <summary>Gets whether the composition completes automatically.</summary>
     public TextCompositionAutoComplete AutoComplete { get; }
 
-    /// <summary>Gets or sets the text of the composition in progress.</summary>
-    public string CompositionText { get; set; }
+    /// <summary>Gets the text of the composition in progress.</summary>
+    public string CompositionText { get; protected set; }
 
-    /// <summary>Gets or sets the text that the control produces.</summary>
-    public string ControlText { get; set; }
+    /// <summary>Gets the text that the control produces.</summary>
+    public string ControlText { get; protected set; }
 
-    /// <summary>Gets or sets the text of the composition in progress as the system reports it.</summary>
-    public string SystemCompositionText { get; set; }
+    /// <summary>Gets the text of the composition in progress as the system reports it.</summary>
+    public string SystemCompositionText { get; protected set; }
 
-    /// <summary>Gets or sets the text that the system produces.</summary>
-    public string SystemText { get; set; }
+    /// <summary>Gets the text that the system produces.</summary>
+    public string SystemText { get; protected set; }
 
-    /// <summary>Gets or sets the text that the composition produces.</summary>
-    public string Text { get; set; }
+    /// <summary>Gets the text that the composition produces.</summary>
+    public string Text { get; protected set; }
 
     /// <summary>Gets the input manager that owns the composition.</summary>
     internal InputManager InputManager { get; }

@@ -218,7 +218,7 @@ public sealed class Viewport3DVisual : Visual
     /// <summary>Gets a two-dimensional result when projected scene geometry is intersected.</summary>
     /// <param name="point">The point to transform.</param>
     /// <returns>The computed value.</returns>
-    public PointHitTestResult? HitTest(Point point)
+    public HitTestResult? HitTest(Point point)
     {
         var result = VisualTreeHelper.HitTest(this, point);
         return result is null ? null : new PointHitTestResult(this, point);

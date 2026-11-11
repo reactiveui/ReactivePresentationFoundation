@@ -23,7 +23,7 @@ public partial class ComboBox
     }
 
     /// <summary>Gets whether the selection box is drawn highlighted.</summary>
-    protected internal bool IsSelectionBoxHighlighted => IsKeyboardFocusWithin && !IsDropDownOpen;
+    public bool IsSelectionBoxHighlighted => IsKeyboardFocusWithin && !IsDropDownOpen;
 
     /// <summary>Raises the <see cref="DropDownOpened"/> event.</summary>
     /// <param name="e">The event data.</param>
