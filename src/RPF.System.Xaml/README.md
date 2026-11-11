@@ -14,6 +14,8 @@ Add `<PackageReference Include="RPF.System.Xaml" Version="YOUR_ARTIFACT_VERSION"
 
 This package is not Microsoft's full System.Xaml implementation. The first-party XML XAML compiler is delivered inside RPF.Sdk; compiled resource loading is handled separately by RPF.Baml.
 
+Private-access type lookup uses assembly reflection by default for WPF compatibility. Trimming can remove types or members required by that lookup. For registered-only lookup, set the `RPF.XamlPrivateAccessReflectionFallbackEnabled` runtime host configuration option to `false` at publish time with `Trim="true"`, and register each exact private-access type using `RPF.XamlPrivateAccessTypeRegistry.Register`. Registration preserves type identity only; applications must separately preserve the private constructors, methods and properties they invoke. Registered-only lookup does not support forwarded types or noncanonical generic type names, and collectible types must remain alive while in use. This option alone does not establish full XAML writer Native AOT support.
+
 ## Consumer documentation
 
 - [ValueSerializer base conversion contracts](https://github.com/ChrisPulman/ReactivePresentationFoundation/blob/main/docs/guides/value-serializer-base-contracts.md)

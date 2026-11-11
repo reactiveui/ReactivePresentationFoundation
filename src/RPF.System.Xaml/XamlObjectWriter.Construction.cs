@@ -1185,7 +1185,7 @@ public partial class XamlObjectWriter
         Justification = "RPF distributes the pinned official Windows implementation on every platform; this XamlAccessLevel getter only returns its stored type name.")]
     private Type GetFactoryPrivateAccessType(Assembly accessAssembly) =>
         _settings.AccessLevel.PrivateAccessToTypeName is { } typeName
-            ? accessAssembly.GetType(typeName, throwOnError: true)
+            ? RPF.XamlPrivateAccessTypeRegistry.Resolve(accessAssembly, typeName)
             : null;
 
     /// <summary>Resolves the optional owner of a factory method using the current namespaces.</summary>
