@@ -54,7 +54,7 @@ public sealed partial class BitmapImage : BitmapSource, System.ComponentModel.IS
         set
         {
             VerifyInitializing();
-            _uriSource = value;
+            SetValue(UriSourceProperty, value);
             WritePostscript();
         }
     }
@@ -71,7 +71,7 @@ public sealed partial class BitmapImage : BitmapSource, System.ComponentModel.IS
         set
         {
             VerifyInitializing();
-            _streamSource = value;
+            SetValue(StreamSourceProperty, value);
             WritePostscript();
         }
     }
@@ -88,7 +88,7 @@ public sealed partial class BitmapImage : BitmapSource, System.ComponentModel.IS
         set
         {
             VerifyInitializing();
-            _cacheOption = value;
+            SetValue(CacheOptionProperty, value);
             WritePostscript();
         }
     }
@@ -147,18 +147,12 @@ public sealed partial class BitmapImage : BitmapSource, System.ComponentModel.IS
         }
         else
         {
-            var uri = _uriSource!;
+            var uri = ResolveAgainstBase(_uriSource!);
             bytes = ReadUriBytes(uri, _xpsOrigin);
         }
 
         IImageDecoder decoder = ImageServices.Decoder;
-        BitmapSource decoded = decoder is IImageDecoderWithOptions withOptions ? withOptions.Decode(bytes, _createOptions) : decoder.Decode(bytes);
-        InitializeFrom(decoded);
-        if ((_createOptions & BitmapCreateOptions.PreservePixelFormat) != 0)
-        {
-            PreserveBmpNativeFormat();
-        }
-
+        InitializeDecoded(decoder is IImageDecoderWithOptions withOptions ? withOptions.Decode(bytes, _createOptions) : decoder.Decode(bytes));
         _streamSource = null;
         _initializing = false;
         _initialized = true;
