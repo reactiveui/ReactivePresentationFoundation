@@ -59,6 +59,9 @@ public class ComboBoxAutomationPeer : SelectorAutomationPeer, IValueProvider, IE
     }
 
     /// <inheritdoc/>
+    protected override ItemAutomationPeer? CreateItemAutomationPeer(object item) => new ListBoxItemAutomationPeer(item, this);
+
+    /// <inheritdoc/>
     protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.ComboBox;
 
     /// <inheritdoc/>

@@ -152,6 +152,9 @@ public class TabControl : Primitives.Selector
     /// <inheritdoc/>
     internal override bool RestoresDefaultItemPresentation => false;
 
+    /// <summary>Gets the host that presents the selected tab's content.</summary>
+    internal ContentPresenter SelectedContentPresenter => _content;
+
     /// <inheritdoc/>
     internal override int RelativeSourceIndexFromContainer(UIElement container) => _containers?.IndexFromContainer(container) ?? -1;
 

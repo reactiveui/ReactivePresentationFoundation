@@ -14,8 +14,14 @@ public class ListBoxItemWrapperAutomationPeer : FrameworkElementAutomationPeer
     }
 
     /// <inheritdoc/>
+    internal override bool NameIsContentText => true;
+
+    /// <inheritdoc/>
     protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.ListItem;
 
     /// <inheritdoc/>
     protected override string GetClassNameCore() => nameof(ListBoxItem);
+
+    /// <inheritdoc/>
+    protected override string GetNameCore() => base.GetNameCore() is { Length: > 0 } name ? name : AutomationText.FromContent(((ListBoxItem)Owner).Content);
 }

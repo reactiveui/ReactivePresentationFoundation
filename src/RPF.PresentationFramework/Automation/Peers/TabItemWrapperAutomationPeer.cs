@@ -12,4 +12,16 @@ public class TabItemWrapperAutomationPeer : FrameworkElementAutomationPeer
         : base(owner)
     {
     }
+
+    /// <inheritdoc/>
+    internal override bool NameIsContentText => true;
+
+    /// <inheritdoc/>
+    protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.TabItem;
+
+    /// <inheritdoc/>
+    protected override string GetClassNameCore() => nameof(TabItem);
+
+    /// <inheritdoc/>
+    protected override string GetNameCore() => base.GetNameCore() is { Length: > 0 } name ? name : AutomationText.FromContent(((TabItem)Owner).Header);
 }

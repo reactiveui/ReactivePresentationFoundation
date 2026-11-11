@@ -2,7 +2,7 @@
 
 | Assembly | Missing types | Missing members |
 |---|---:|---:|
-| PresentationFramework | 140 | 2093 |
+| PresentationFramework | 136 | 2052 |
 | PresentationCore | 54 | 788 |
 | WindowsBase | 2 | 4 |
 | System.Xaml | 0 | 0 |
@@ -681,12 +681,8 @@ The Skia host decodes tested single-entry ICO PNG and 1/4/8/16/24/32-bit DIB fra
 - `System.Windows.Automation.Peers.IViewAutomationPeer` (interface) - 6 members
 - `System.Windows.Automation.Peers.InkCanvasAutomationPeer` (class) - 3 members
 - `System.Windows.Automation.Peers.InkPresenterAutomationPeer` (class) - 3 members
-- `System.Windows.Automation.Peers.ItemAutomationPeer` (class) - 30 members
-- `System.Windows.Automation.Peers.ListBoxItemAutomationPeer` (class) - 4 members
 - `System.Windows.Automation.Peers.ListViewAutomationPeer` (class) - 7 members
 - `System.Windows.Automation.Peers.NavigationWindowAutomationPeer` (class) - 2 members
-- `System.Windows.Automation.Peers.SelectorItemAutomationPeer` (class) - 2 members
-- `System.Windows.Automation.Peers.TabItemAutomationPeer` (class) - 5 members
 - `System.Windows.Automation.Peers.TreeViewDataItemAutomationPeer` (class) - 5 members
 
 ### System.Windows.Baml2006

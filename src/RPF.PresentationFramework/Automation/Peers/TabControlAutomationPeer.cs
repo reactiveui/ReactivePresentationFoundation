@@ -17,6 +17,12 @@ public class TabControlAutomationPeer : SelectorAutomationPeer
     public override bool IsSelectionRequired => true;
 
     /// <inheritdoc/>
+    protected override ItemAutomationPeer? CreateItemAutomationPeer(object item) => new TabItemAutomationPeer(item, this);
+
+    /// <inheritdoc/>
+    protected override Point GetClickablePointCore() => new(double.NaN, double.NaN);
+
+    /// <inheritdoc/>
     protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Tab;
 
     /// <inheritdoc/>

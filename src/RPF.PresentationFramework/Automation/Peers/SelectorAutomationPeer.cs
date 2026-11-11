@@ -29,13 +29,17 @@ public abstract class SelectorAutomationPeer : ItemsControlAutomationPeer, ISele
     public IRawElementProviderSimple[] GetSelection()
     {
         var selected = new List<IRawElementProviderSimple>();
-        var children = GetChildren();
-        for (var index = 0; index < children.Count; index++)
+        var owner = (Selector)Owner;
+        if (owner is ListBox listBox)
         {
-            if (children[index] is ISelectionItemProvider { IsSelected: true } && ProviderFromPeer(children[index]) is { } provider)
+            for (var index = 0; index < listBox.SelectedItems.Count; index++)
             {
-                selected.Add(provider);
+                AddSelected(listBox.SelectedItems[index], selected);
             }
+        }
+        else
+        {
+            AddSelected(owner.SelectedItem, selected);
         }
 
         return [.. selected];
@@ -44,4 +48,17 @@ public abstract class SelectorAutomationPeer : ItemsControlAutomationPeer, ISele
     /// <summary>Gets the class name, which each concrete selector peer supplies.</summary>
     /// <returns>The class name.</returns>
     protected abstract override string GetClassNameCore();
+
+    /// <summary>Adds the provider of a selected item's peer.</summary>
+    /// <param name="item">The selected item.</param>
+    /// <param name="selected">The providers found.</param>
+    private void AddSelected(object? item, List<IRawElementProviderSimple> selected)
+    {
+        if (item is null || FindOrCreateItemAutomationPeer(item) is not SelectorItemAutomationPeer peer || ProviderFromPeer(peer) is not { } provider)
+        {
+            return;
+        }
+
+        selected.Add(provider);
+    }
 }

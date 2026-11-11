@@ -109,7 +109,7 @@ public partial class TabItem : HeaderedContentControl
 
     /// <summary>Creates the automation peer for this tab item.</summary>
     /// <returns>The peer.</returns>
-    protected override Automation.Peers.AutomationPeer? OnCreateAutomationPeer() => new Automation.Peers.TabItemContainerAutomationPeer(this);
+    protected override Automation.Peers.AutomationPeer? OnCreateAutomationPeer() => new Automation.Peers.TabItemWrapperAutomationPeer(this);
 
     /// <summary>Refreshes the owner's presentation after content changes.</summary>
     /// <param name="oldContent">The previous content.</param>

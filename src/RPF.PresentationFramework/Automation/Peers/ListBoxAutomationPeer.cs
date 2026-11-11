@@ -17,6 +17,9 @@ public class ListBoxAutomationPeer : SelectorAutomationPeer
     public override bool CanSelectMultiple => ((ListBox)Owner).SelectionMode != SelectionMode.Single;
 
     /// <inheritdoc/>
+    protected override ItemAutomationPeer? CreateItemAutomationPeer(object item) => new ListBoxItemAutomationPeer(item, this);
+
+    /// <inheritdoc/>
     protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.List;
 
     /// <inheritdoc/>
