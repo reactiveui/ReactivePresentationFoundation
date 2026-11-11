@@ -41,6 +41,11 @@ public class ListViewAutomationPeer : ListBoxAutomationPeer
     public override object? GetPattern(PatternInterface patternInterface) =>
         _viewAutomationPeer?.GetPattern(patternInterface) ?? base.GetPattern(patternInterface);
 
+    /// <summary>Gets the provider that represents a peer.</summary>
+    /// <param name="peer">The peer.</param>
+    /// <returns>The provider.</returns>
+    internal Provider.IRawElementProviderSimple? Wrap(AutomationPeer peer) => ProviderFromPeer(peer);
+
     /// <inheritdoc/>
     protected override ItemAutomationPeer? CreateItemAutomationPeer(object item) =>
         _viewAutomationPeer is null ? base.CreateItemAutomationPeer(item) : _viewAutomationPeer.CreateItemAutomationPeer(item);

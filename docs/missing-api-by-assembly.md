@@ -2,7 +2,7 @@
 
 | Assembly | Missing types | Missing members |
 |---|---:|---:|
-| PresentationFramework | 132 | 2024 |
+| PresentationFramework | 123 | 1906 |
 | PresentationCore | 54 | 788 |
 | WindowsBase | 2 | 4 |
 | System.Xaml | 0 | 0 |
@@ -672,11 +672,6 @@ The Skia host decodes tested single-entry ICO PNG and 1/4/8/16/24/32-bit DIB fra
 - `System.Windows.Automation.Peers.FlowDocumentReaderAutomationPeer` (class) - 4 members
 - `System.Windows.Automation.Peers.FlowDocumentScrollViewerAutomationPeer` (class) - 5 members
 - `System.Windows.Automation.Peers.FrameAutomationPeer` (class) - 3 members
-- `System.Windows.Automation.Peers.GridViewAutomationPeer` (class) - 1 members
-- `System.Windows.Automation.Peers.GridViewCellAutomationPeer` (class) - 4 members
-- `System.Windows.Automation.Peers.GridViewColumnHeaderAutomationPeer` (class) - 5 members
-- `System.Windows.Automation.Peers.GridViewHeaderRowPresenterAutomationPeer` (class) - 5 members
-- `System.Windows.Automation.Peers.GridViewItemAutomationPeer` (class) - 4 members
 - `System.Windows.Automation.Peers.GroupItemAutomationPeer` (class) - 10 members
 - `System.Windows.Automation.Peers.InkCanvasAutomationPeer` (class) - 3 members
 - `System.Windows.Automation.Peers.InkPresenterAutomationPeer` (class) - 3 members
@@ -720,12 +715,9 @@ The Skia host decodes tested single-entry ICO PNG and 1/4/8/16/24/32-bit DIB fra
 - `System.Windows.Controls.FlowDocumentReader` (class) - 67 members
 - `System.Windows.Controls.FlowDocumentScrollViewer` (class) - 49 members
 - `System.Windows.Controls.Frame` (class) - 44 members
-- `System.Windows.Controls.GridView` (class) - 31 members
-- `System.Windows.Controls.GridViewColumn` (class) - 22 members
-- `System.Windows.Controls.GridViewColumnCollection` (class) - 7 members
-- `System.Windows.Controls.GridViewColumnHeader` (class) - 17 members
-- `System.Windows.Controls.GridViewHeaderRowPresenter` (class) - 22 members
-- `System.Windows.Controls.GridViewRowPresenter` (class) - 6 members
+- `System.Windows.Controls.GridView` (class) - 2 members
+- `System.Windows.Controls.GridViewColumnHeader` (class) - 9 members
+- `System.Windows.Controls.GridViewHeaderRowPresenter` (class) - 2 members
 - `System.Windows.Controls.InkCanvas` (class) - 93 members
 - `System.Windows.Controls.InkCanvasGestureEventArgs` (class) - 5 members
 - `System.Windows.Controls.InkCanvasGestureEventHandler` (delegate) - 4 members
@@ -756,7 +748,6 @@ The Skia host decodes tested single-entry ICO PNG and 1/4/8/16/24/32-bit DIB fra
 - `System.Windows.Controls.Primitives.DataGridRowsPresenter` (class) - 5 members
 - `System.Windows.Controls.Primitives.DocumentPageView` (class) - 20 members
 - `System.Windows.Controls.Primitives.DocumentViewerBase` (class) - 46 members
-- `System.Windows.Controls.Primitives.GridViewRowPresenterBase` (class) - 7 members
 - `System.Windows.Controls.Primitives.MultiSelector` (class) - 8 members
 
 ### System.Windows.Data
