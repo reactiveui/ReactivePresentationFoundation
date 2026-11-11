@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Diagnostics;
+
 namespace RPF.Media.Native.Tests;
 
 /// <summary>Requires real native libraries and an independently generated finite video-only fixture.</summary>
@@ -117,7 +119,8 @@ public sealed class MediaBackpressureTests
         var path = Environment.GetEnvironmentVariable("RPF_MEDIA_VIDEO_FIXTURE");
         if (string.IsNullOrEmpty(path) || !Path.IsPathFullyQualified(path) || !File.Exists(path))
         {
-            throw new InvalidOperationException("Set RPF_MEDIA_VIDEO_FIXTURE to an existing independently generated finite video-only file.");
+            Skip.Test("Set RPF_MEDIA_VIDEO_FIXTURE to an existing independently generated finite video-only file.");
+            throw new UnreachableException();
         }
 
         return new(

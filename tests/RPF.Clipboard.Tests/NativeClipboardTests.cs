@@ -19,8 +19,13 @@ public sealed class NativeClipboardTests
     [Test]
     public async Task NativeClipboardTransfersAllFormatsBetweenProcesses(CancellationToken cancellationToken)
     {
-        var probe = Environment.GetEnvironmentVariable("RPF_CLIPBOARD_PROBE_PATH")
-            ?? throw new InvalidOperationException("Run dotnet run tools/Build.cs -- clipboard first.");
+        var probe = Environment.GetEnvironmentVariable("RPF_CLIPBOARD_PROBE_PATH");
+        if (string.IsNullOrEmpty(probe))
+        {
+            Skip.Test("Run dotnet run tools/Build.cs -- clipboard first.");
+            return;
+        }
+
         var transferId = Guid.NewGuid().ToString("N");
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         timeout.CancelAfter(TimeSpan.FromSeconds(HandshakeTimeoutSeconds));
