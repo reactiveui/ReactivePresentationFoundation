@@ -43,7 +43,7 @@ public partial class DataGrid
     /// <summary>Handles a change of the auto-generate setting.</summary>
     /// <param name="d">The grid.</param>
     /// <param name="e">The change.</param>
-    private static void OnAutoGenerateColumnsChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) => ((DataGrid)d).InvalidateMeasure();
+    private static void OnAutoGenerateColumnsChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) => ((DataGrid)d).OnAutoGenerateColumnsChanged((bool)e.NewValue!);
 
     /// <summary>Limits the selection when the selection mode changes.</summary>
     /// <param name="d">The grid.</param>

@@ -45,6 +45,7 @@ public partial class DataGrid : MultiSelector
         NewItemMarginProperty = NewItemMarginPropertyKey.DependencyProperty;
         NonFrozenColumnsViewportHorizontalOffsetProperty = NonFrozenColumnsViewportHorizontalOffsetPropertyKey.DependencyProperty;
         RowHeaderActualWidthProperty = RowHeaderActualWidthPropertyKey.DependencyProperty;
+        RegisterCommands();
     }
 
     /// <summary>Initializes a new instance of the <see cref="DataGrid"/> class.</summary>
@@ -65,7 +66,7 @@ public partial class DataGrid : MultiSelector
     internal bool RowHeaderVisible => (HeadersVisibility & DataGridHeadersVisibility.Row) != 0;
 
     /// <summary>Gets a value indicating whether rows paint their own selection background.</summary>
-    internal bool PaintsRowSelection => SelectionUnit != DataGridSelectionUnit.Cell;
+    internal bool PaintsRowSelection => SelectionUnit == DataGridSelectionUnit.FullRow;
 
     /// <summary>Gets the realized row of an item.</summary>
     /// <param name="item">The data item.</param>
@@ -91,6 +92,7 @@ public partial class DataGrid : MultiSelector
         }
 
         _headers.SetColumns(_visibleColumns);
+        RefreshSelectedCells();
         var args = e ?? new NotifyCollectionChangedEventArgs(NotifyCollectionChangedAction.Reset);
         for (var i = 0; i < Items.Count; i++)
         {
@@ -149,6 +151,7 @@ public partial class DataGrid : MultiSelector
             return;
         }
 
+        CurrentItem = item;
         var extended = SelectionMode == DataGridSelectionMode.Extended;
         if (extended && (modifiers & ModifierKeys.Control) != 0)
         {
@@ -165,10 +168,6 @@ public partial class DataGrid : MultiSelector
             _anchorIndex = index;
         }
     }
-
-    /// <summary>Selects a row when its header is clicked.</summary>
-    /// <param name="row">The row whose header was clicked.</param>
-    internal void SelectRowFromHeader(DataGridRow row) => ActivateRow(row, Keyboard.Modifiers);
 
     /// <summary>Reflects a change of a row's selection flag in the selection.</summary>
     /// <param name="row">The row.</param>
@@ -270,6 +269,7 @@ public partial class DataGrid : MultiSelector
     {
         if (element is DataGridRow row)
         {
+            ForgetEditing(row);
             OnUnloadingRow(new(row));
             row.ClearRow();
         }
@@ -318,10 +318,16 @@ public partial class DataGrid : MultiSelector
     /// <summary>Computes the details visibility of a row from the grid mode.</summary>
     /// <param name="row">The row.</param>
     /// <returns>The visibility of the details.</returns>
-    private Visibility GetRowDetailsVisibility(DataGridRow row) => RowDetailsVisibilityMode switch
+    private Visibility GetRowDetailsVisibility(DataGridRow row) =>
+        row.Item is { } item && _detailsByItem.TryGetValue(item, out var overridden) ? overridden : GetModeDetailsVisibility(row.IsSelected);
+
+    /// <summary>Computes the details visibility that <see cref="RowDetailsVisibilityMode"/> gives a row.</summary>
+    /// <param name="selected">Whether the row is selected.</param>
+    /// <returns>The visibility of the details.</returns>
+    private Visibility GetModeDetailsVisibility(bool selected) => RowDetailsVisibilityMode switch
     {
         DataGridRowDetailsVisibilityMode.Visible => Visibility.Visible,
-        DataGridRowDetailsVisibilityMode.VisibleWhenSelected when row.IsSelected => Visibility.Visible,
+        DataGridRowDetailsVisibilityMode.VisibleWhenSelected when selected => Visibility.Visible,
         _ => Visibility.Collapsed,
     };
 

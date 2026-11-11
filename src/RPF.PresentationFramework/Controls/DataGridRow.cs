@@ -218,6 +218,14 @@ public class DataGridRow : Control
     /// <returns>The cell, or null when not realized.</returns>
     internal DataGridCell? TryGetCell(DataGridColumn column) => _cells.TryGetCell(column);
 
+    /// <summary>Gets the element that hosts the row details, or the row when no details are shown.</summary>
+    /// <returns>The details element.</returns>
+    internal FrameworkElement GetDetailsElement() => (FrameworkElement?)_details ?? this;
+
+    /// <summary>Sets whether the row is being edited.</summary>
+    /// <param name="isEditing">True while the row is being edited.</param>
+    internal void SetEditing(bool isEditing) => IsEditing = isEditing;
+
     /// <summary>Selects this row only, as a click on its header does.</summary>
     internal void SelectFromHeader() => Owner?.SelectRowFromHeader(this);
 

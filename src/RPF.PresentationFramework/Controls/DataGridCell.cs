@@ -187,7 +187,7 @@ public class DataGridCell : ContentControl
     {
         base.OnPointerPressed(position);
         var row = DataGridRow.GetRowContainingElement(this);
-        row?.Owner?.ActivateRow(row, Input.Keyboard.Modifiers);
+        row?.Owner?.ActivateCell(this, row, Input.Keyboard.Modifiers);
     }
 
     /// <summary>Raises <see cref="Selected"/>.</summary>
