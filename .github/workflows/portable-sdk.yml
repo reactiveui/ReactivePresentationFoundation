@@ -32,7 +32,7 @@ jobs:
       - uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json
-          dotnet-version: 10.0.x
+          dotnet-version: 11.0.x
       - name: Publish core TUnit tests as a native executable
         run: dotnet publish tests/RPF.Core.Tests/RPF.Core.Tests.csproj -c Release -f ${{ matrix.framework }} -r linux-x64 -p:PublishAot=true -p:CppCompilerAndLinker=gcc -p:PublishDocumentationFile=false -o artifacts/core-aot/${{ matrix.framework }}
       - name: Execute native core tests
@@ -48,7 +48,7 @@ jobs:
       - uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json
-          dotnet-version: 10.0.x
+          dotnet-version: 11.0.x
       - run: dotnet run tools/Build.cs -- pack
       - run: dotnet run tools/InspectPackages.cs
       - uses: actions/upload-artifact@v7
@@ -78,7 +78,7 @@ jobs:
       - uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json
-          dotnet-version: 10.0.x
+          dotnet-version: 11.0.x
       - name: Reclaim unused SDK storage for desktop verification
         if: runner.os == 'Linux'
         run: dotnet run tools/CleanHostedRunner.cs
