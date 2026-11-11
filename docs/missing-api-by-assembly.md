@@ -3,7 +3,7 @@
 | Assembly | Missing types | Missing members |
 |---|---:|---:|
 | PresentationFramework | 22 | 214 |
-| PresentationCore | 54 | 788 |
+| PresentationCore | 48 | 659 |
 | WindowsBase | 2 | 4 |
 | System.Xaml | 0 | 0 |
 
@@ -697,7 +697,7 @@ The ReachFramework `PrintTicket` prerequisite supports XML and its strongly type
 
 ## PresentationCore.dll
 
-Missing types: 50. Missing members (including on missing types): 663.
+Missing types: 44. Missing members (including on missing types): 534.
 
 ### System.IO.Packaging
 
@@ -706,18 +706,6 @@ Missing types: 50. Missing members (including on missing types): 663.
 
 ### System.Windows.Automation.Peers
 - `System.Windows.Automation.Peers.UIElement3DAutomationPeer` (class) - 33 members
-
-### System.Windows.Input
-- `System.Windows.Input.Stylus` (class) - 84 members
-
-### System.Windows.Input.StylusPlugIns
-- `System.Windows.Input.StylusPlugIns.DynamicRenderer` (class) - 18 members
-- `System.Windows.Input.StylusPlugIns.RawStylusInput` (class) - 6 members
-- `System.Windows.Input.StylusPlugIns.StylusPlugIn` (class) - 17 members
-- `System.Windows.Input.StylusPlugIns.StylusPlugInCollection` (class) - 4 members
-
-### System.Windows.Input.StylusWisp
-- `System.Windows.Input.StylusWisp.WispTabletDeviceCollection` (class) - 0 members
 
 ### System.Windows.Interop
 - `System.Windows.Interop.D3DImage` (class) - 26 members
