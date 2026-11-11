@@ -82,7 +82,13 @@ public abstract partial class DrawingContext : DispatcherObject, IDisposable
             return;
         }
 
-        Recorder.RecordText(formattedText, origin);
+        if (formattedText.IsPlain)
+        {
+            Recorder.RecordText(formattedText, origin);
+            return;
+        }
+
+        formattedText.DrawPieces(this, origin);
     }
 
     /// <summary>Closes the context during explicit disposal.</summary>
