@@ -79,9 +79,11 @@ For folder selection, `ValidateNames` is forwarded to the Windows Shell, but GTK
 Cocoa currently does not use `OpenFolderDialog.AddToRecent` to control the system recent-items list. AppKit's [`noteNewRecentDocumentURL`](https://developer.apple.com/documentation/appkit/nsdocumentcontroller/notenewrecentdocumenturl(_:)) instead updates an application's Open Recent menu, whose commands require an application open-file handler; it is not an established replacement for WPF's system recent-item behavior. Apple's [shared recent-document list API](https://developer.apple.com/documentation/coreservices/1444471-lssharedfilelistinsertitemurl) is deprecated. A native macOS investigation must establish a supported mechanism, folder handling, and any automatic panel side effects before this option can be considered complete.
 
 GTK prepares its process launch identity in the background. After acceptance it pumps the modal dispatcher for up to
-250 ms while that work completes, then registers recent folders on the GTK thread before the dialog returns. Ordinary
-nested acceptances are settled in order, with a limit of 64 pending paths; larger batches use an immediate registration.
-Ordering if registration itself reenters during a capacity flush remains unverified.
+250 ms while that work completes, then registers recent folders on the GTK thread before the dialog returns. Nested
+acceptances are settled in order, including when registration reenters during a capacity flush. The pending queue is
+limited to 64 paths; an overflowing acceptance is snapshotted in its active call and settled synchronously. Reentrant
+calls can retain additional snapshots on their call stacks. Managed tests cover this ordering and cancellation; native
+capacity-flush reentrancy remains unverified.
 On timeout, failure or capacity pressure the GTK program-name fallback can still omit a managed entry assembly or host
 arguments. A completed registration is never rewritten when identity arrives later. Dispatcher callbacks can extend
 the elapsed wait, and GTK's existing delayed disk flush still requires dispatcher pumping. Controlled tests cover

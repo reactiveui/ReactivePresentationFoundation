@@ -39,6 +39,9 @@ internal sealed class GtkRecentLaunchCommit
     /// <summary>The identity attempt whose fallback decision is cached.</summary>
     private long _attempt;
 
+    /// <summary>An overflow acceptance owned by its active <see cref="Begin"/> call.</summary>
+    private Ticket? _reservation;
+
     /// <summary>Initializes a new instance of the <see cref="GtkRecentLaunchCommit"/> class.</summary>
     /// <param name="preparation">The nonblocking identity reader.</param>
     /// <param name="register">Registers a selection once on the GTK thread.</param>
@@ -57,23 +60,37 @@ internal sealed class GtkRecentLaunchCommit
     internal Ticket Begin(string[] names, Func<bool> isCancelled)
     {
         VerifyAccess();
-        Poll();
+        CompleteReservation();
+        RemoveCancelled();
+        var state = _preparation.GetState();
+        if (_attempt != state.Attempt)
+        {
+            _attempt = state.Attempt;
+            _fallback = false;
+        }
+
         if (names.Length == 0 || isCancelled())
         {
+            Poll();
             return new([], isCancelled, 0, _attempt) { IsCompleted = true, IsCommitted = names.Length == 0 && !isCancelled() };
         }
 
+        var ticket = new Ticket((string[])names.Clone(), isCancelled, _time.GetTimestamp(), _attempt);
         if (names.Length > MaximumPendingFolders - _pendingFolders)
         {
-            _fallback = true;
-            Drain(_pending.Last?.Value);
-        }
+            _reservation = ticket;
+            try
+            {
+                CompleteReservation();
+            }
+            finally
+            {
+                if (ReferenceEquals(_reservation, ticket))
+                {
+                    _reservation = null;
+                }
+            }
 
-        var ticket = new Ticket((string[])names.Clone(), isCancelled, _time.GetTimestamp(), _attempt);
-        if (names.Length > MaximumPendingFolders)
-        {
-            ticket.IsCompleted = true;
-            Complete(ticket, _preparation.GetState().Prefix);
             return ticket;
         }
 
@@ -104,6 +121,31 @@ internal sealed class GtkRecentLaunchCommit
         _pendingFolders -= ticket.Names.Length;
         ticket.Node = null;
         ticket.IsCompleted = true;
+    }
+
+    /// <summary>Settles an active overflow acceptance before a reentrant acceptance can overtake it.</summary>
+    private void CompleteReservation()
+    {
+        var reservation = _reservation;
+        if (reservation is null)
+        {
+            return;
+        }
+
+        _fallback = true;
+        if (_pending.Last is { } boundary)
+        {
+            Drain(boundary.Value);
+        }
+
+        if (!ReferenceEquals(_reservation, reservation))
+        {
+            return;
+        }
+
+        _reservation = null;
+        reservation.IsCompleted = true;
+        Complete(reservation, _preparation.GetState().Prefix);
     }
 
     /// <summary>Settles eligible tickets in order, refreshing identity after each callback.</summary>

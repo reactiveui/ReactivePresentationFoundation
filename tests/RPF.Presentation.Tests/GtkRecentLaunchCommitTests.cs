@@ -27,6 +27,9 @@ public sealed class GtkRecentLaunchCommitTests
     /// <summary>The expected ordered fallback and successful retry.</summary>
     private const string RetryWrites = "/first:fallback,/second:/app";
 
+    /// <summary>The expected order of three accepted selections.</summary>
+    private const string OrderedWrites = "/first,/second,/third";
+
     /// <summary>A modal poll uses identity completed after acceptance, on the original owner thread.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
@@ -133,7 +136,7 @@ public sealed class GtkRecentLaunchCommitTests
             bothCommitted = first.IsCommitted && second.IsCommitted;
         });
         await Assert.That(bothCommitted).IsTrue();
-        await Assert.That(string.Join(',', writes)).IsEqualTo("/first,/second,/third");
+        await Assert.That(string.Join(',', writes)).IsEqualTo(OrderedWrites);
     }
 
     /// <summary>Owner cancellation and a modal unwind remove pending work before identity completion.</summary>
@@ -194,6 +197,233 @@ public sealed class GtkRecentLaunchCommitTests
         await Assert.That(writes[0]).IsEqualTo("/0");
         await Assert.That(writes[GtkRecentLaunchCommit.MaximumPendingFolders]).IsEqualTo("/overflow");
         await Assert.That(writes[^1]).IsEqualTo("/large");
+    }
+
+    /// <summary>A nested acceptance cannot overtake the acceptance that triggered a capacity flush.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task CapacityFlushPreservesReentrantAcceptanceOrder()
+    {
+        var writes = new List<string>();
+        var overflow = new[] { Second };
+        Run(time =>
+        {
+            var preparation = new GtkRecentLaunchPreparation(static () => ["/app"], static _ => { });
+            preparation.Start();
+            GtkRecentLaunchCommit? commit = null;
+            commit = new(
+                preparation,
+                (names, prefix) =>
+                {
+                    writes.Add(names[0]);
+                    if (names[0] != First)
+                    {
+                        return;
+                    }
+
+                    overflow[0] = "/changed";
+                    _ = commit!.Begin([Third], static () => false);
+                },
+                time);
+            var full = new string[GtkRecentLaunchCommit.MaximumPendingFolders];
+            Array.Fill(full, First);
+            _ = commit.Begin(full, static () => false);
+            _ = commit.Begin(overflow, static () => false);
+        });
+        await Assert.That(string.Join(',', writes)).IsEqualTo(OrderedWrites);
+    }
+
+    /// <summary>An already-ready selection cannot be overtaken during a later acceptance.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task ReadyAcceptancePreservesReentrantOrder()
+    {
+        var writes = new List<string>();
+        Run(time =>
+        {
+            Action? read = null;
+            var preparation = new GtkRecentLaunchPreparation(static () => ["/app"], work => read = work);
+            preparation.Start();
+            GtkRecentLaunchCommit? commit = null;
+            commit = new(
+                preparation,
+                (names, prefix) =>
+                {
+                    writes.Add(names[0]);
+                    if (names[0] != First)
+                    {
+                        return;
+                    }
+
+                    _ = commit!.Begin([Third], static () => false);
+                },
+                time);
+            _ = commit.Begin([First], static () => false);
+            read!();
+            _ = commit.Begin([Second], static () => false);
+        });
+        await Assert.That(string.Join(',', writes)).IsEqualTo(OrderedWrites);
+    }
+
+    /// <summary>A cancelled capacity reservation is not registered when a callback reenters.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task CancelledCapacityReservationDoesNotRegister()
+    {
+        var writes = new List<string>();
+        var cancelled = false;
+        var committed = true;
+        Run(time =>
+        {
+            var preparation = new GtkRecentLaunchPreparation(static () => ["/app"], static _ => { });
+            preparation.Start();
+            GtkRecentLaunchCommit? commit = null;
+            commit = new(
+                preparation,
+                (names, prefix) =>
+                {
+                    writes.Add(names[0]);
+                    if (names[0] != First)
+                    {
+                        return;
+                    }
+
+                    cancelled = true;
+                    _ = commit!.Begin([Third], static () => false);
+                },
+                time);
+            var full = new string[GtkRecentLaunchCommit.MaximumPendingFolders];
+            Array.Fill(full, First);
+            _ = commit.Begin(full, static () => false);
+            var reservation = commit.Begin([Second], () => cancelled);
+            committed = reservation.IsCommitted;
+        });
+        await Assert.That(committed).IsFalse();
+        await Assert.That(string.Join(',', writes)).IsEqualTo("/first,/third");
+    }
+
+    /// <summary>Reentrant capacity settlement drains all older selections before the reserved selection.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task CapacityReservationFollowsAllOlderSelections()
+    {
+        const string Fourth = "/fourth";
+        const int Batches = 2;
+        var writes = new List<string>();
+        Run(time =>
+        {
+            var preparation = new GtkRecentLaunchPreparation(static () => ["/app"], static _ => { });
+            preparation.Start();
+            GtkRecentLaunchCommit? commit = null;
+            commit = new(
+                preparation,
+                (names, prefix) =>
+                {
+                    writes.Add(names[0]);
+                    if (names[0] != First)
+                    {
+                        return;
+                    }
+
+                    _ = commit!.Begin([Fourth], static () => false);
+                },
+                time);
+            var first = new string[GtkRecentLaunchCommit.MaximumPendingFolders / Batches];
+            var second = new string[first.Length];
+            Array.Fill(first, First);
+            Array.Fill(second, Second);
+            _ = commit.Begin(first, static () => false);
+            _ = commit.Begin(second, static () => false);
+            _ = commit.Begin([Third], static () => false);
+        });
+        await Assert.That(string.Join(',', writes)).IsEqualTo("/first,/second,/third,/fourth");
+    }
+
+    /// <summary>A failed capacity flush releases its reservation before another acceptance.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task FailedCapacityFlushReleasesReservation()
+    {
+        var writes = new List<string>();
+        Exception? failure = null;
+        Run(time =>
+        {
+            var preparation = new GtkRecentLaunchPreparation(static () => ["/app"], static _ => { });
+            preparation.Start();
+            var commit = new GtkRecentLaunchCommit(
+                preparation,
+                (names, prefix) =>
+                {
+                    writes.Add(names[0]);
+                    if (names[0] != First)
+                    {
+                        return;
+                    }
+
+                    throw new InvalidOperationException("registration failed");
+                },
+                time);
+            var full = new string[GtkRecentLaunchCommit.MaximumPendingFolders];
+            Array.Fill(full, First);
+            _ = commit.Begin(full, static () => false);
+            try
+            {
+                _ = commit.Begin([Second], static () => false);
+            }
+            catch (InvalidOperationException exception)
+            {
+                failure = exception;
+            }
+
+            _ = commit.Begin([Third], static () => false);
+        });
+        await Assert.That(failure).IsNotNull();
+        await Assert.That(string.Join(',', writes)).IsEqualTo("/first,/third");
+    }
+
+    /// <summary>A reader started from registration resets the previous attempt's fallback.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task RegistrationCanStartAnotherIdentityAttempt()
+    {
+        var writes = new List<string>();
+        var retryPending = false;
+        Run(time =>
+        {
+            Action? read = null;
+            var attempts = 0;
+            var preparation = new GtkRecentLaunchPreparation(
+                () =>
+                {
+                    attempts++;
+                    return attempts == 1 ? null : ["/app"];
+                },
+                work => read = work);
+            preparation.Start();
+            var commit = new GtkRecentLaunchCommit(
+                preparation,
+                (names, prefix) =>
+                {
+                    writes.Add($"{names[0]}:{prefix?[0] ?? Fallback}");
+                    if (names[0] != First)
+                    {
+                        return;
+                    }
+
+                    read!();
+                    preparation.Start();
+                },
+                time);
+            _ = commit.Begin([First], static () => false);
+            time.Advance(GtkRecentLaunchCommit.IdentityWait);
+            commit.Poll();
+            var retry = commit.Begin([Second], static () => false);
+            retryPending = !retry.IsCompleted;
+            read!();
+            commit.Poll();
+        });
+        await Assert.That(retryPending).IsTrue();
+        await Assert.That(string.Join(',', writes)).IsEqualTo(RetryWrites);
     }
 
     /// <summary>A failed identity read immediately settles every active acceptance with fallback.</summary>
