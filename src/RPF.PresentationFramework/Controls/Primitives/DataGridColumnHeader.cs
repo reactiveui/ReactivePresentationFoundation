@@ -119,6 +119,9 @@ public class DataGridColumnHeader : ButtonBase
     }
 
     /// <inheritdoc/>
+    protected override Automation.Peers.AutomationPeer? OnCreateAutomationPeer() => new Automation.Peers.DataGridColumnHeaderAutomationPeer(this);
+
+    /// <inheritdoc/>
     protected override Size MeasureOverride(Size constraint)
     {
         var column = Column;

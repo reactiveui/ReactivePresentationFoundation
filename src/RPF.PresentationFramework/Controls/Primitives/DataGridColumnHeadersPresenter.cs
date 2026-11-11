@@ -36,7 +36,10 @@ public class DataGridColumnHeadersPresenter : ItemsControl
     }
 
     /// <inheritdoc/>
-    protected override bool IsItemItsOwnContainerOverride(object item) => item is DataGridColumnHeader;
+    protected override bool IsItemItsOwnContainerOverride(object item) => item is DataGridRow;
+
+    /// <inheritdoc/>
+    protected override Automation.Peers.AutomationPeer? OnCreateAutomationPeer() => new Automation.Peers.DataGridColumnHeadersPresenterAutomationPeer(this);
 
     /// <inheritdoc/>
     protected override DependencyObject GetContainerForItemOverride() => new DataGridColumnHeader();

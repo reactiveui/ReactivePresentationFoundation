@@ -62,6 +62,9 @@ public partial class DataGrid : MultiSelector
     /// <summary>Gets the visible columns in display order.</summary>
     internal IReadOnlyList<DataGridColumn> VisibleColumns => _visibleColumns;
 
+    /// <summary>Gets the presenter of the column headers.</summary>
+    internal DataGridColumnHeadersPresenter ColumnHeadersPresenter => _headers;
+
     /// <summary>Gets a value indicating whether rows show a header.</summary>
     internal bool RowHeaderVisible => (HeadersVisibility & DataGridHeadersVisibility.Row) != 0;
 
@@ -236,6 +239,9 @@ public partial class DataGrid : MultiSelector
 
     /// <inheritdoc/>
     protected override bool IsItemItsOwnContainerOverride(object item) => item is DataGridRow;
+
+    /// <inheritdoc/>
+    protected override Automation.Peers.AutomationPeer? OnCreateAutomationPeer() => new Automation.Peers.DataGridAutomationPeer(this);
 
     /// <inheritdoc/>
     protected override DependencyObject GetContainerForItemOverride() => new DataGridRow();

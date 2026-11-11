@@ -174,6 +174,12 @@ public class DataGridRow : Control
     /// <summary>Gets the presenter of the cells.</summary>
     internal DataGridCellsPresenter CellsPresenter => _cells;
 
+    /// <summary>Gets the header element, or null when row headers are hidden.</summary>
+    internal DataGridRowHeader? RowHeaderElement => _rowHeader;
+
+    /// <summary>Gets the details element, or null when the details are hidden.</summary>
+    internal DataGridDetailsPresenter? DetailsElement => _details;
+
     /// <summary>Gets the row that contains an element.</summary>
     /// <param name="element">The element to start from.</param>
     /// <returns>The containing row, or null.</returns>
@@ -273,6 +279,9 @@ public class DataGridRow : Control
         ApplyDetailsParts(template);
         InvalidateMeasure();
     }
+
+    /// <inheritdoc/>
+    protected override Automation.Peers.AutomationPeer? OnCreateAutomationPeer() => new Automation.Peers.DataGridRowAutomationPeer(this);
 
     /// <inheritdoc/>
     protected override Size MeasureOverride(Size constraint)

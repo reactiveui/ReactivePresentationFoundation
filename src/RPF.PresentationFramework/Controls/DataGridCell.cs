@@ -136,6 +136,9 @@ public class DataGridCell : ContentControl
     }
 
     /// <inheritdoc/>
+    protected override Automation.Peers.AutomationPeer? OnCreateAutomationPeer() => new Automation.Peers.DataGridCellAutomationPeer(this);
+
+    /// <inheritdoc/>
     protected override Size MeasureOverride(Size constraint)
     {
         var column = Column;

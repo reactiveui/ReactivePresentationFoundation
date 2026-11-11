@@ -52,6 +52,9 @@ public class DataGridRowHeader : ButtonBase
     }
 
     /// <inheritdoc/>
+    protected override Automation.Peers.AutomationPeer? OnCreateAutomationPeer() => new Automation.Peers.DataGridRowHeaderAutomationPeer(this);
+
+    /// <inheritdoc/>
     protected override void OnClick()
     {
         base.OnClick();

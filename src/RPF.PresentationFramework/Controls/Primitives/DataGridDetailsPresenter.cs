@@ -5,4 +5,8 @@
 namespace System.Windows.Controls.Primitives;
 
 /// <summary>Presents the details of a <see cref="DataGridRow"/> below its cells.</summary>
-public class DataGridDetailsPresenter : ContentPresenter;
+public class DataGridDetailsPresenter : ContentPresenter
+{
+    /// <inheritdoc/>
+    protected override Automation.Peers.AutomationPeer? OnCreateAutomationPeer() => new Automation.Peers.DataGridDetailsPresenterAutomationPeer(this);
+}

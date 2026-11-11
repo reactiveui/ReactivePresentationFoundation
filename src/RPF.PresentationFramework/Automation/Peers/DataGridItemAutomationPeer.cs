@@ -1,0 +1,232 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+
+using System.ComponentModel;
+using System.Runtime.InteropServices;
+using System.Windows.Automation.Provider;
+using System.Windows.Controls;
+
+namespace System.Windows.Automation.Peers;
+
+/// <summary>
+/// Exposes a data item (a row) of a <see cref="DataGrid"/> to automation clients.
+/// <see cref="IItemContainerProvider.FindItemByProperty"/> only supports a property id of 0, which returns the next cell.
+/// </summary>
+public sealed class DataGridItemAutomationPeer : ItemAutomationPeer, IInvokeProvider, IScrollItemProvider, ISelectionItemProvider, ISelectionProvider, IItemContainerProvider
+{
+    /// <summary>Stores the peers of the cells by column.</summary>
+    private readonly Dictionary<DataGridColumn, DataGridCellItemAutomationPeer> _cellPeers = [];
+
+    /// <summary>Stores the peer of the grid.</summary>
+    private readonly DataGridAutomationPeer _dataGridPeer;
+
+    /// <summary>Initializes a new instance of the <see cref="DataGridItemAutomationPeer"/> class.</summary>
+    /// <param name="item">The data item.</param>
+    /// <param name="dataGridPeer">The peer of the grid.</param>
+    public DataGridItemAutomationPeer(object item, DataGridAutomationPeer dataGridPeer)
+        : base(item, dataGridPeer)
+    {
+        ArgumentNullException.ThrowIfNull(dataGridPeer);
+        _dataGridPeer = dataGridPeer;
+    }
+
+    /// <inheritdoc/>
+    bool ISelectionItemProvider.IsSelected => Item is { } item && OwningDataGrid.SelectedItems.Contains(item);
+
+    /// <inheritdoc/>
+    IRawElementProviderSimple ISelectionItemProvider.SelectionContainer => ProviderFromPeer(_dataGridPeer)!;
+
+    /// <inheritdoc/>
+    bool ISelectionProvider.CanSelectMultiple => OwningDataGrid.SelectionMode == DataGridSelectionMode.Extended;
+
+    /// <inheritdoc/>
+    bool ISelectionProvider.IsSelectionRequired => false;
+
+    /// <summary>Gets the peer of the row header, or null when it is hidden or the row is not realized.</summary>
+    internal AutomationPeer? RowHeaderAutomationPeer => GetWrapperPeer() is DataGridRowAutomationPeer row ? row.RowHeaderAutomationPeer : null;
+
+    /// <summary>Gets the grid.</summary>
+    private DataGrid OwningDataGrid => (DataGrid)_dataGridPeer.Owner;
+
+    /// <summary>Gets a value indicating whether whole rows can be selected.</summary>
+    private bool IsRowSelectionUnit => OwningDataGrid.SelectionUnit is DataGridSelectionUnit.FullRow or DataGridSelectionUnit.CellOrRowHeader;
+
+    /// <inheritdoc/>
+    public override object? GetPattern(PatternInterface patternInterface) => patternInterface switch
+    {
+        PatternInterface.Invoke when !OwningDataGrid.IsReadOnly => this,
+        PatternInterface.ScrollItem or PatternInterface.Selection or PatternInterface.ItemContainer => this,
+        PatternInterface.SelectionItem when IsRowSelectionUnit => this,
+        _ => base.GetPattern(patternInterface),
+    };
+
+    /// <inheritdoc/>
+    IRawElementProviderSimple? IItemContainerProvider.FindItemByProperty(IRawElementProviderSimple? startAfter, int propertyId, object? value)
+    {
+        if (propertyId != 0)
+        {
+            throw new ArgumentException("The property is not supported for finding cells.", nameof(propertyId));
+        }
+
+        var columns = OwningDataGrid.Columns;
+        var start = 0;
+        if (startAfter is not null)
+        {
+            if (PeerFromProvider(startAfter) is not DataGridCellItemAutomationPeer previous)
+            {
+                throw new InvalidOperationException("The start item is not a cell.");
+            }
+
+            start = columns.IndexOf(previous.Column) + 1;
+        }
+
+        return (start == 0 && startAfter is not null) || start >= columns.Count ? null : ProviderFromPeer(GetOrCreateCellItemPeer(columns[start]));
+    }
+
+    /// <inheritdoc/>
+    void IInvokeProvider.Invoke()
+    {
+        EnsureEnabled();
+        if (Item is not { } item)
+        {
+            throw new ElementNotAvailableException();
+        }
+
+        var grid = OwningDataGrid;
+        var success = false;
+        if (((IEditableCollectionView)grid.Items).CurrentEditItem == item)
+        {
+            success = grid.CommitEdit();
+        }
+        else if (grid.Columns.Count > 0)
+        {
+            grid.SetCellSelected(new(item, grid.Columns[0]), true, false);
+            success = grid.BeginEdit();
+        }
+
+        DataGridCellItemAutomationPeer.ThrowIfFailed(success, "The row could not be edited.");
+    }
+
+    /// <inheritdoc/>
+    void IScrollItemProvider.ScrollIntoView()
+    {
+        if (Item is not { } item)
+        {
+            return;
+        }
+
+        OwningDataGrid.ScrollIntoView(item);
+    }
+
+    /// <inheritdoc/>
+    void ISelectionItemProvider.Select()
+    {
+        EnsureRowSelection();
+        OwningDataGrid.SelectedItem = Item;
+    }
+
+    /// <inheritdoc/>
+    void ISelectionItemProvider.AddToSelection()
+    {
+        EnsureRowSelection();
+        var grid = OwningDataGrid;
+        if (Item is not { } item || grid.SelectedItems.Contains(item))
+        {
+            return;
+        }
+
+        if (grid.SelectionMode == DataGridSelectionMode.Single && grid.SelectedItems.Count > 0)
+        {
+            throw new InvalidOperationException("The grid does not allow more than one selected row.");
+        }
+
+        if (!grid.Items.Contains(item))
+        {
+            return;
+        }
+
+        _ = grid.SelectedItems.Add(item);
+    }
+
+    /// <inheritdoc/>
+    void ISelectionItemProvider.RemoveFromSelection()
+    {
+        EnsureRowSelection();
+        if (Item is not { } item || !OwningDataGrid.SelectedItems.Contains(item))
+        {
+            return;
+        }
+
+        OwningDataGrid.SelectedItems.Remove(item);
+    }
+
+    /// <inheritdoc/>
+    IRawElementProviderSimple[] ISelectionProvider.GetSelection()
+    {
+        var grid = OwningDataGrid;
+        var selected = new List<IRawElementProviderSimple>();
+        foreach (var info in grid.SelectedCells)
+        {
+            if (Equals(info.Item, Item) && info.Column is { } column && ProviderFromPeer(GetOrCreateCellItemPeer(column)) is { } provider)
+            {
+                selected.Add(provider);
+            }
+        }
+
+        return [.. selected];
+    }
+
+    /// <summary>Gets the peer of the cell in a column, creating it when needed.</summary>
+    /// <param name="column">The column.</param>
+    /// <returns>The cell peer.</returns>
+    internal DataGridCellItemAutomationPeer GetOrCreateCellItemPeer(DataGridColumn column)
+    {
+        ref var peer = ref CollectionsMarshal.GetValueRefOrAddDefault(_cellPeers, column, out _);
+        return peer ??= new(Item!, column) { OwningItemPeer = this };
+    }
+
+    /// <inheritdoc/>
+    protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.DataItem;
+
+    /// <inheritdoc/>
+    protected override string GetClassNameCore() => GetWrapperPeer()?.GetClassName() ?? nameof(DataGridRow);
+
+    /// <inheritdoc/>
+    protected override List<AutomationPeer> GetChildrenCore()
+    {
+        var children = new List<AutomationPeer>(OwningDataGrid.Columns.Count);
+        foreach (var column in OwningDataGrid.Columns)
+        {
+            children.Add(GetOrCreateCellItemPeer(column));
+        }
+
+        return children;
+    }
+
+    /// <inheritdoc/>
+    protected override AutomationPeer? GetPeerFromPointCore(Point point) =>
+        !IsOffscreen() && RowHeaderAutomationPeer?.GetPeerFromPoint(point) is { } found ? found : base.GetPeerFromPointCore(point);
+
+    /// <summary>Throws when the grid is disabled.</summary>
+    private void EnsureEnabled()
+    {
+        if (_dataGridPeer.IsEnabled())
+        {
+            return;
+        }
+
+        throw new ElementNotEnabledException();
+    }
+
+    /// <summary>Throws when rows cannot be selected, then when the grid is disabled.</summary>
+    private void EnsureRowSelection()
+    {
+        if (!IsRowSelectionUnit)
+        {
+            throw new InvalidOperationException("A row cannot be selected when cells are selected.");
+        }
+
+        EnsureEnabled();
+    }
+}

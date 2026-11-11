@@ -200,6 +200,23 @@ public partial class DataGrid
         PickCells(picked);
     }
 
+    /// <summary>Selects or unselects a single cell for automation clients.</summary>
+    /// <param name="info">The cell.</param>
+    /// <param name="selected">True to select the cell; false to unselect it.</param>
+    /// <param name="additive">True to keep the other selected cells.</param>
+    internal void SetCellSelected(DataGridCellInfo info, bool selected, bool additive)
+    {
+        var picked = additive ? new List<DataGridCellInfo>(_selectedCells) : [];
+        _ = picked.Remove(info);
+        if (selected)
+        {
+            picked.Add(info);
+            CurrentCell = info;
+        }
+
+        PickCells(picked);
+    }
+
     /// <summary>Selects a row when its header is clicked.</summary>
     /// <param name="row">The row whose header was clicked.</param>
     internal void SelectRowFromHeader(DataGridRow row)
