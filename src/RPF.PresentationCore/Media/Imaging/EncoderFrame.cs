@@ -1,0 +1,78 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+namespace System.Windows.Media.Imaging;
+
+/// <summary>Holds the straight-alpha BGRA pixels of a frame being encoded.</summary>
+internal sealed class EncoderFrame
+{
+    /// <summary>The number of bytes per BGRA pixel.</summary>
+    internal const int BytesPerPixel = 4;
+
+    /// <summary>Initializes a new instance of the <see cref="EncoderFrame"/> class.</summary>
+    /// <param name="width">The width in pixels.</param>
+    /// <param name="height">The height in pixels.</param>
+    /// <param name="dpi">The horizontal and vertical resolution.</param>
+    /// <param name="pixels">The tightly packed BGRA pixels.</param>
+    internal EncoderFrame(int width, int height, (double X, double Y) dpi, byte[] pixels)
+    {
+        Width = width;
+        Height = height;
+        DpiX = dpi.X;
+        DpiY = dpi.Y;
+        Pixels = pixels;
+    }
+
+    /// <summary>Gets the width in pixels.</summary>
+    internal int Width { get; }
+
+    /// <summary>Gets the height in pixels.</summary>
+    internal int Height { get; }
+
+    /// <summary>Gets the horizontal resolution.</summary>
+    internal double DpiX { get; }
+
+    /// <summary>Gets the vertical resolution.</summary>
+    internal double DpiY { get; }
+
+    /// <summary>Gets the tightly packed BGRA pixels.</summary>
+    internal byte[] Pixels { get; }
+
+    /// <summary>Gets a value indicating whether every pixel is fully opaque.</summary>
+    internal bool IsOpaque
+    {
+        get
+        {
+            for (var i = BytesPerPixel - 1; i < Pixels.Length; i += BytesPerPixel)
+            {
+                if (Pixels[i] != byte.MaxValue)
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+    }
+
+    /// <summary>Rejects more than one frame for single-image containers.</summary>
+    /// <param name="frames">The frames.</param>
+    /// <returns>The only frame.</returns>
+    internal static EncoderFrame RequireSingle(IReadOnlyList<EncoderFrame> frames) =>
+        frames.Count == 1 ? frames[0] : throw new NotSupportedException("The container supports only one frame.");
+
+    /// <summary>Reads a frame as straight-alpha BGRA.</summary>
+    /// <param name="frame">The source frame.</param>
+    /// <returns>The extracted pixels.</returns>
+    internal static EncoderFrame From(BitmapSource frame)
+    {
+        var native = ((RPF.Presentation.IBgraBitmapPixels)frame).HasBgra32Pixels && frame.Format == PixelFormats.Bgra32;
+        BitmapSource source = native ? frame : new FormatConvertedBitmap(frame, PixelFormats.Bgra32, null, 0);
+        var width = source.PixelWidth;
+        var height = source.PixelHeight;
+        var stride = checked(width * BytesPerPixel);
+        var pixels = new byte[checked(stride * height)];
+        source.CopyPixels(pixels, stride, 0);
+        return new(width, height, (source.DpiX, source.DpiY), pixels);
+    }
+}

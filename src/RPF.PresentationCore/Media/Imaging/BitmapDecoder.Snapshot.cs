@@ -18,19 +18,61 @@ public abstract partial class BitmapDecoder
     /// <returns>The initialized decoder.</returns>
     internal static BitmapDecoder CreateSnapshot(byte[] bytes, IImageFrameDecoder host, BitmapCreateOptions options, BitmapCacheOption cacheOption, Uri? sourceUri, bool originalWritable)
     {
-        if (cacheOption == BitmapCacheOption.OnLoad && host is IImageContainerOnLoadValidator validator)
-        {
-            validator.ValidateOnLoad(bytes);
-        }
-
+        ValidateOnLoad(bytes, host, cacheOption);
         var container = new DecodedContainer(bytes, host, options, sourceUri, originalWritable);
-        var result = new SnapshotBitmapDecoder(container);
-        if ((options & BitmapCreateOptions.DelayCreation) == 0 || cacheOption == BitmapCacheOption.OnLoad)
+        var result = CreateDecoder(container);
+        result.Initialize(options, cacheOption);
+        return result;
+    }
+
+    /// <summary>Reads and validates a container for a format-specific decoder constructor.</summary>
+    /// <param name="stream">The encoded source, which remains open.</param>
+    /// <param name="expected">The container format the decoder requires.</param>
+    /// <param name="options">The bitmap creation options.</param>
+    /// <param name="cacheOption">The requested cache option.</param>
+    /// <returns>The owned container.</returns>
+    internal static DecodedContainer OpenContainer(Stream stream, BitmapContainerFormat expected, BitmapCreateOptions options, BitmapCacheOption cacheOption)
+    {
+        ArgumentNullException.ThrowIfNull(stream);
+        var host = GetFrameDecoder();
+        return Open(ReadEncodedBytes(stream), expected, host, options, cacheOption, null, stream.CanWrite);
+    }
+
+    /// <summary>Reads and validates a container from a file or package URI for a format-specific decoder constructor.</summary>
+    /// <param name="uri">The encoded source URI.</param>
+    /// <param name="expected">The container format the decoder requires.</param>
+    /// <param name="options">The bitmap creation options.</param>
+    /// <param name="cacheOption">The requested cache option.</param>
+    /// <returns>The owned container.</returns>
+    internal static DecodedContainer OpenContainer(Uri uri, BitmapContainerFormat expected, BitmapCreateOptions options, BitmapCacheOption cacheOption)
+    {
+        ArgumentNullException.ThrowIfNull(uri);
+        if (!uri.IsAbsoluteUri || (!uri.IsFile && !string.Equals(uri.Scheme, System.IO.Packaging.PackUriHelper.UriSchemePack, StringComparison.OrdinalIgnoreCase)))
         {
-            _ = result.Frames;
+            throw new NotSupportedException("Format-specific decoders support only absolute file and pack URIs.");
         }
 
-        return result;
+        if (!MS.Internal.XpsLoadingContext.IsUriAllowedInCurrentContext(uri))
+        {
+            throw new FileFormatException("The bitmap URI references a resource outside the originating XPS package.");
+        }
+
+        var host = GetFrameDecoder();
+        var bytes = BitmapImage.ReadUriBytes(uri, MS.Internal.XpsLoadingContext.ActivePackageUri, ReadEncodedBytes);
+        return Open(bytes, expected, host, options, cacheOption, uri, false);
+    }
+
+    /// <summary>Decodes frames immediately unless creation is delayed.</summary>
+    /// <param name="options">The bitmap creation options.</param>
+    /// <param name="cacheOption">The requested cache option.</param>
+    internal void Initialize(BitmapCreateOptions options, BitmapCacheOption cacheOption)
+    {
+        if ((options & BitmapCreateOptions.DelayCreation) != 0 && cacheOption != BitmapCacheOption.OnLoad)
+        {
+            return;
+        }
+
+        _ = Frames;
     }
 
     /// <summary>Retains the first downloading frame when the real container becomes available.</summary>
@@ -52,6 +94,62 @@ public abstract partial class BitmapDecoder
     /// <returns>A frozen thumbnail, or null when no thumbnail is available.</returns>
     internal BitmapSource? DecodeFrameThumbnail(int frameIndex, BitmapSource frame) => _container?.DecodeFrameThumbnail(frameIndex, frame);
 
+    /// <summary>Validates the container signature and cache-time content.</summary>
+    /// <param name="bytes">The encoded bytes.</param>
+    /// <param name="expected">The required format.</param>
+    /// <param name="host">The frame decoder.</param>
+    /// <param name="options">The creation options.</param>
+    /// <param name="cacheOption">The cache option.</param>
+    /// <param name="sourceUri">The optional source URI.</param>
+    /// <param name="originalWritable">Whether the original stream was writable.</param>
+    /// <returns>The owned container.</returns>
+    private static DecodedContainer Open(
+        byte[] bytes,
+        BitmapContainerFormat expected,
+        IImageFrameDecoder host,
+        BitmapCreateOptions options,
+        BitmapCacheOption cacheOption,
+        Uri? sourceUri,
+        bool originalWritable)
+    {
+        if (BitmapContainers.Detect(bytes) != expected)
+        {
+            throw new FileFormatException("The image data does not match the format of the decoder.");
+        }
+
+        ValidateOnLoad(bytes, host, cacheOption);
+        return new(bytes, host, options, sourceUri, originalWritable);
+    }
+
+    /// <summary>Runs the optional host validation required by the OnLoad cache option.</summary>
+    /// <param name="bytes">The encoded bytes.</param>
+    /// <param name="host">The frame decoder.</param>
+    /// <param name="cacheOption">The cache option.</param>
+    private static void ValidateOnLoad(byte[] bytes, IImageFrameDecoder host, BitmapCacheOption cacheOption)
+    {
+        if (cacheOption != BitmapCacheOption.OnLoad || host is not IImageContainerOnLoadValidator validator)
+        {
+            return;
+        }
+
+        validator.ValidateOnLoad(bytes);
+    }
+
+    /// <summary>Creates the decoder type that matches the container format.</summary>
+    /// <param name="container">The owned container.</param>
+    /// <returns>The format-specific decoder.</returns>
+    private static BitmapDecoder CreateDecoder(DecodedContainer container) => container.Format switch
+    {
+        BitmapContainerFormat.Bmp => new BmpBitmapDecoder(container),
+        BitmapContainerFormat.Gif => new GifBitmapDecoder(container),
+        BitmapContainerFormat.Icon => new IconBitmapDecoder(container),
+        BitmapContainerFormat.Jpeg => new JpegBitmapDecoder(container),
+        BitmapContainerFormat.Png => new PngBitmapDecoder(container),
+        BitmapContainerFormat.Tiff => new TiffBitmapDecoder(container),
+        BitmapContainerFormat.Wmp => new WmpBitmapDecoder(container),
+        _ => new SnapshotBitmapDecoder(container),
+    };
+
     /// <summary>Requires a host that explicitly supports decoding the complete container.</summary>
     /// <returns>The registered frame decoder.</returns>
     private static IImageFrameDecoder GetFrameDecoder() => ImageServices.Decoder as IImageFrameDecoder ??
@@ -63,13 +161,19 @@ public abstract partial class BitmapDecoder
     /// <param name="options">The creation options.</param>
     /// <param name="sourceUri">The optional source file URI.</param>
     /// <param name="originalWritable">Whether the original stream was writable.</param>
-    private sealed class DecodedContainer(byte[] bytes, IImageFrameDecoder host, BitmapCreateOptions options, Uri? sourceUri, bool originalWritable)
+    internal sealed class DecodedContainer(byte[] bytes, IImageFrameDecoder host, BitmapCreateOptions options, Uri? sourceUri, bool originalWritable)
     {
         /// <summary>The completed frame collection.</summary>
         private ReadOnlyCollection<BitmapFrame>? _frames;
 
         /// <summary>The cached global palette, when present.</summary>
         private BitmapPalette? _palette;
+
+        /// <summary>Gets the detected container format.</summary>
+        internal BitmapContainerFormat Format { get; } = BitmapContainers.Detect(bytes);
+
+        /// <summary>Gets the codec information of the detected format, or null when the format is unknown.</summary>
+        internal BitmapCodecInfo? CodecInfo => Format == BitmapContainerFormat.Unknown ? null : field ??= new BuiltInBitmapCodecInfo(Format, false);
 
         /// <summary>Gets the source file URI.</summary>
         internal Uri? SourceUri { get; } = sourceUri;

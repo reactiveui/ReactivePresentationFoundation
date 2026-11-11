@@ -13,8 +13,8 @@ namespace System.Windows.Media.Imaging;
 /// <see cref="IImageFrameDecoder"/>. Returned frames are frozen, independently owned snapshots.
 /// All cache options retain independent pixel snapshots; DelayCreation defers frame decoding.
 /// HTTP and HTTPS URIs produce an asynchronous late-bound decoder. WPF source-stream lifetime rules,
-/// URI decoder caching and format-specific decoder runtime types are not implemented.
-/// Container metadata, codec information, color contexts, global palettes, previews and thumbnails
+/// and URI decoder caching are not implemented.
+/// Container metadata, color contexts, global palettes, previews and thumbnails
 /// require host capabilities that are not yet available and report <see cref="NotSupportedException"/>.
 /// </remarks>
 public abstract partial class BitmapDecoder : DispatcherObject
@@ -48,14 +48,14 @@ public abstract partial class BitmapDecoder : DispatcherObject
         _isLateBound = true;
     }
 
+    /// <summary>Initializes a new instance of the <see cref="BitmapDecoder"/> class backed by an independently owned container.</summary>
+    /// <param name="container">The container state.</param>
+    internal BitmapDecoder(DecodedContainer container) => _container = container;
+
     /// <summary>Initializes a new instance of the <see cref="BitmapDecoder"/> class.</summary>
     protected BitmapDecoder()
     {
     }
-
-    /// <summary>Initializes a new instance of the <see cref="BitmapDecoder"/> class backed by an independently owned container.</summary>
-    /// <param name="container">The container state.</param>
-    private BitmapDecoder(DecodedContainer container) => _container = container;
 
     /// <summary>Finalizes an instance of the <see cref="BitmapDecoder"/> class.</summary>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "PSH1002", Justification = "WPF exposes a protected finalizer; this implementation has no unmanaged state to release.")]
@@ -112,7 +112,7 @@ public abstract partial class BitmapDecoder : DispatcherObject
     }
 
     /// <summary>Gets information identifying the container codec.</summary>
-    public virtual BitmapCodecInfo CodecInfo => GetUnavailableValue<BitmapCodecInfo>(nameof(CodecInfo));
+    public virtual BitmapCodecInfo CodecInfo => GetContainer().CodecInfo ?? GetUnavailableValue<BitmapCodecInfo>(nameof(CodecInfo));
 
     /// <summary>Gets the color contexts embedded in the container.</summary>
     public virtual ReadOnlyCollection<ColorContext>? ColorContexts => GetContainer().HasKnownOptionalValues ? null : GetUnavailableValue<ReadOnlyCollection<ColorContext>>(nameof(ColorContexts));
