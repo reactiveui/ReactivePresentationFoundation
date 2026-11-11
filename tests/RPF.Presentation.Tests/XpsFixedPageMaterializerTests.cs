@@ -245,17 +245,17 @@ public sealed class XpsFixedPageMaterializerTests
         await Assert.That(calls).IsEqualTo(0);
     }
 
-    /// <summary>Unimplemented Glyphs cannot silently materialize an unrelated type.</summary>
+    /// <summary>Glyphs materializes as a Glyphs element.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
-    public async Task UnknownGlyphsTypeCannotMaterialize()
+    public async Task GlyphsMaterializesAsGlyphsElement()
     {
         using var fixture = new Fixture($"<FixedPage xmlns='{FixedNamespace}' Width='100' Height='200' xml:lang='en-US'>" +
             "<Glyphs FontUri='font.odttf' FontRenderingEmSize='12' OriginX='0' OriginY='0'/></FixedPage>");
         fixture.AddRequiredFont("font.odttf");
-        var failure = CaptureException(() => fixture.Load());
-        await Assert.That(failure?.ToString()).Contains("Cannot create unknown type");
-        await Assert.That(failure?.ToString()).Contains("Glyphs");
+        var page = fixture.Load();
+        await Assert.That(page.Children.Count).IsEqualTo(1);
+        await Assert.That(page.Children[0].GetType().Name).IsEqualTo("Glyphs");
     }
 
     /// <summary>Schema-valid text cannot construct an arbitrary markup extension.</summary>
@@ -297,22 +297,6 @@ public sealed class XpsFixedPageMaterializerTests
         }
 
         return count;
-    }
-
-    /// <summary>Captures a failure from an operation.</summary>
-    /// <param name="action">The action.</param>
-    /// <returns>The exception, or null.</returns>
-    private static Exception? CaptureException(Action action)
-    {
-        try
-        {
-            action();
-            return null;
-        }
-        catch (Exception exception)
-        {
-            return exception;
-        }
     }
 
 #endif

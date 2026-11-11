@@ -53,15 +53,125 @@ public sealed class ContentLocator : ContentLocatorBase, IXmlSerializable
         return true;
     }
 
-    /// <summary>Reads the locator from XML, which is not supported yet.</summary>
-    /// <param name="reader">The reader.</param>
-    /// <exception cref="NotSupportedException">Always thrown.</exception>
-    public void ReadXml(XmlReader reader) =>
-        throw new NotSupportedException("Reading content locators from XML is not supported yet.");
+    /// <summary>Reads the parts of the locator from XML.</summary>
+    /// <param name="reader">The reader, positioned on the locator element.</param>
+    public void ReadXml(XmlReader reader)
+    {
+        ArgumentNullException.ThrowIfNull(reader);
+        AnnotationXml.CheckForNonNamespaceAttribute(reader, AnnotationXml.LocatorElement);
+        if (!reader.IsEmptyElement)
+        {
+            _ = reader.Read();
+            while (!(reader.LocalName == AnnotationXml.LocatorElement && reader.NodeType == XmlNodeType.EndElement))
+            {
+                if (reader.NodeType != XmlNodeType.Element)
+                {
+                    throw new XmlException($"Invalid content in element '{AnnotationXml.LocatorElement}'.");
+                }
 
-    /// <summary>Writes the locator to XML, which is not supported yet.</summary>
+                Parts.Add(ReadPart(reader));
+                _ = reader.Read();
+            }
+        }
+
+        _ = reader.Read();
+    }
+
+    /// <summary>Writes the parts of the locator to XML, one element per part.</summary>
     /// <param name="writer">The writer.</param>
-    /// <exception cref="NotSupportedException">Always thrown.</exception>
-    public void WriteXml(XmlWriter writer) =>
-        throw new NotSupportedException("Writing content locators to XML is not supported yet.");
+    public void WriteXml(XmlWriter writer)
+    {
+        ArgumentNullException.ThrowIfNull(writer);
+        AnnotationXml.DeclareNamespaces(writer, true);
+        foreach (var part in Parts)
+        {
+            var prefix = writer.LookupPrefix(part.PartType.Namespace);
+            if (string.IsNullOrEmpty(prefix))
+            {
+                prefix = "tmp";
+            }
+
+            writer.WriteStartElement(prefix, part.PartType.Name, part.PartType.Namespace);
+            foreach (var pair in part.NameValuePairs)
+            {
+                writer.WriteStartElement(AnnotationXml.ItemElement, AnnotationXml.CoreNamespace);
+                writer.WriteAttributeString(AnnotationXml.NameAttribute, pair.Key);
+                writer.WriteAttributeString(AnnotationXml.ValueAttribute, pair.Value);
+                writer.WriteEndElement();
+            }
+
+            writer.WriteEndElement();
+        }
+    }
+
+    /// <summary>Reads one part element and its items, leaving the reader on the end of the part.</summary>
+    /// <param name="reader">The reader, positioned on the part element.</param>
+    /// <returns>The part.</returns>
+    private static ContentLocatorPart ReadPart(XmlReader reader)
+    {
+        var part = new ContentLocatorPart(new(reader.LocalName, reader.NamespaceURI));
+        if (reader.IsEmptyElement)
+        {
+            return part;
+        }
+
+        AnnotationXml.CheckForNonNamespaceAttribute(reader, part.PartType.Name);
+        _ = reader.Read();
+        while (!(reader.NodeType == XmlNodeType.EndElement && reader.LocalName == part.PartType.Name))
+        {
+            if (reader.LocalName != AnnotationXml.ItemElement || reader.NamespaceURI != AnnotationXml.CoreNamespace)
+            {
+                throw new XmlException($"Invalid content in element '{part.PartType.Name}'.");
+            }
+
+            ReadItem(reader, part);
+        }
+
+        return part;
+    }
+
+    /// <summary>Reads one item element into a part.</summary>
+    /// <param name="reader">The reader, positioned on the item element.</param>
+    /// <param name="part">The part that receives the name-value pair.</param>
+    private static void ReadItem(XmlReader reader, ContentLocatorPart part)
+    {
+        string? name = null;
+        string? value = null;
+        while (reader.MoveToNextAttribute())
+        {
+            if (reader.LocalName == AnnotationXml.NameAttribute)
+            {
+                name = reader.Value;
+            }
+            else if (reader.LocalName == AnnotationXml.ValueAttribute)
+            {
+                value = reader.Value;
+            }
+            else if (!AnnotationXml.IsNamespaceDeclaration(reader))
+            {
+                throw new XmlException($"Unexpected attribute '{reader.LocalName}' on element '{AnnotationXml.ItemElement}'.");
+            }
+        }
+
+        if (name is null || value is null)
+        {
+            throw new XmlException($"A required attribute is missing on element '{AnnotationXml.ItemElement}'.");
+        }
+
+        _ = reader.MoveToContent();
+        part.NameValuePairs.Add(name, value);
+        var isEmpty = reader.IsEmptyElement;
+        _ = reader.Read();
+        if (isEmpty)
+        {
+            return;
+        }
+
+        if (reader.NodeType != XmlNodeType.EndElement || reader.LocalName != AnnotationXml.ItemElement)
+        {
+            throw new XmlException($"Invalid content in element '{AnnotationXml.ItemElement}'.");
+        }
+
+        _ = reader.Read();
+    }
 }

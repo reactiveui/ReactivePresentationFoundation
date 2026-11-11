@@ -47,7 +47,7 @@ public sealed class AnnotationResource : IXmlSerializable, INotifyPropertyChange
     public Collection<XmlElement> Contents { get; } = new();
 
     /// <summary>Gets the identifier of the resource.</summary>
-    public Guid Id { get; }
+    public Guid Id { get; private set; }
 
     /// <summary>Gets or sets the name of the resource.</summary>
     public string? Name
@@ -69,15 +69,97 @@ public sealed class AnnotationResource : IXmlSerializable, INotifyPropertyChange
     /// <returns>Null.</returns>
     public XmlSchema? GetSchema() => null;
 
-    /// <summary>Reads the resource from XML, which is not supported yet.</summary>
-    /// <param name="reader">The reader.</param>
-    /// <exception cref="NotSupportedException">Always thrown.</exception>
-    public void ReadXml(XmlReader reader) =>
-        throw new NotSupportedException("Reading annotation resources from XML is not supported yet.");
+    /// <summary>Reads the resource from XML.</summary>
+    /// <param name="reader">The reader, positioned on the resource element.</param>
+    public void ReadXml(XmlReader reader)
+    {
+        ArgumentNullException.ThrowIfNull(reader);
+        var document = new XmlDocument();
+        ReadAttributes(reader);
+        if (!reader.IsEmptyElement)
+        {
+            _ = reader.Read();
+            while (!(reader.LocalName == AnnotationXml.ResourceElement && reader.NodeType == XmlNodeType.EndElement))
+            {
+                if (reader.LocalName == AnnotationXml.LocatorGroupElement)
+                {
+                    ContentLocators.Add(AnnotationXml.ReadElement<ContentLocatorGroup>(reader));
+                }
+                else if (reader.LocalName == AnnotationXml.LocatorElement)
+                {
+                    ContentLocators.Add(AnnotationXml.ReadElement<ContentLocator>(reader));
+                }
+                else if (reader.NodeType == XmlNodeType.Element)
+                {
+                    Contents.Add((XmlElement)document.ReadNode(reader)!);
+                }
+                else
+                {
+                    throw new XmlException($"Invalid content in element '{AnnotationXml.ResourceElement}'.");
+                }
+            }
+        }
 
-    /// <summary>Writes the resource to XML, which is not supported yet.</summary>
+        _ = reader.Read();
+    }
+
+    /// <summary>Writes the resource to XML.</summary>
     /// <param name="writer">The writer.</param>
-    /// <exception cref="NotSupportedException">Always thrown.</exception>
-    public void WriteXml(XmlWriter writer) =>
-        throw new NotSupportedException("Writing annotation resources to XML is not supported yet.");
+    public void WriteXml(XmlWriter writer)
+    {
+        ArgumentNullException.ThrowIfNull(writer);
+        AnnotationXml.DeclareNamespaces(writer, false);
+        writer.WriteAttributeString(AnnotationXml.IdAttribute, XmlConvert.ToString(Id));
+        if (_name is not null)
+        {
+            writer.WriteAttributeString(AnnotationXml.NameAttribute, _name);
+        }
+
+        foreach (var locator in ContentLocators)
+        {
+            if (locator is ContentLocatorGroup group)
+            {
+                AnnotationXml.WriteElement(writer, AnnotationXml.LocatorGroupElement, group);
+            }
+            else if (locator is ContentLocator single)
+            {
+                AnnotationXml.WriteElement(writer, AnnotationXml.LocatorElement, single);
+            }
+        }
+
+        foreach (var content in Contents)
+        {
+            content?.WriteTo(writer);
+        }
+    }
+
+    /// <summary>Reads the attributes of the resource element.</summary>
+    /// <param name="reader">The reader, positioned on the resource element.</param>
+    private void ReadAttributes(XmlReader reader)
+    {
+        var id = Guid.Empty;
+        while (reader.MoveToNextAttribute())
+        {
+            if (reader.LocalName == AnnotationXml.IdAttribute)
+            {
+                id = XmlConvert.ToGuid(reader.Value);
+            }
+            else if (reader.LocalName == AnnotationXml.NameAttribute)
+            {
+                _name = reader.Value;
+            }
+            else if (!AnnotationXml.IsNamespaceDeclaration(reader))
+            {
+                throw new XmlException($"Unexpected attribute '{reader.LocalName}' on element '{AnnotationXml.ResourceElement}'.");
+            }
+        }
+
+        if (id == Guid.Empty)
+        {
+            throw new XmlException($"The required attribute '{AnnotationXml.IdAttribute}' is missing on element '{AnnotationXml.ResourceElement}'.");
+        }
+
+        Id = id;
+        _ = reader.MoveToContent();
+    }
 }

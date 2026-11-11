@@ -31,15 +31,38 @@ public sealed class ContentLocatorGroup : ContentLocatorBase, IXmlSerializable
     /// <returns>Null.</returns>
     public XmlSchema? GetSchema() => null;
 
-    /// <summary>Reads the group from XML, which is not supported yet.</summary>
-    /// <param name="reader">The reader.</param>
-    /// <exception cref="NotSupportedException">Always thrown.</exception>
-    public void ReadXml(XmlReader reader) =>
-        throw new NotSupportedException("Reading content locator groups from XML is not supported yet.");
+    /// <summary>Reads the locators of the group from XML.</summary>
+    /// <param name="reader">The reader, positioned on the group element.</param>
+    public void ReadXml(XmlReader reader)
+    {
+        ArgumentNullException.ThrowIfNull(reader);
+        AnnotationXml.CheckForNonNamespaceAttribute(reader, AnnotationXml.LocatorGroupElement);
+        if (!reader.IsEmptyElement)
+        {
+            _ = reader.Read();
+            while (!(reader.LocalName == AnnotationXml.LocatorGroupElement && reader.NodeType == XmlNodeType.EndElement))
+            {
+                if (reader.LocalName != AnnotationXml.LocatorElement)
+                {
+                    throw new XmlException($"Invalid content in element '{AnnotationXml.LocatorGroupElement}'.");
+                }
 
-    /// <summary>Writes the group to XML, which is not supported yet.</summary>
+                Locators.Add(AnnotationXml.ReadElement<ContentLocator>(reader));
+            }
+        }
+
+        _ = reader.Read();
+    }
+
+    /// <summary>Writes the locators of the group to XML.</summary>
     /// <param name="writer">The writer.</param>
-    /// <exception cref="NotSupportedException">Always thrown.</exception>
-    public void WriteXml(XmlWriter writer) =>
-        throw new NotSupportedException("Writing content locator groups to XML is not supported yet.");
+    public void WriteXml(XmlWriter writer)
+    {
+        ArgumentNullException.ThrowIfNull(writer);
+        AnnotationXml.DeclareNamespaces(writer, false);
+        foreach (var locator in Locators)
+        {
+            AnnotationXml.WriteElement(writer, AnnotationXml.LocatorElement, locator);
+        }
+    }
 }
