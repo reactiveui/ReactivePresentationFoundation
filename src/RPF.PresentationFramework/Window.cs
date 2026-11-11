@@ -95,25 +95,6 @@ public partial class Window : ContentControl
         set => SetOwner(value);
     }
 
-    /// <summary>Gets or sets the title.</summary>
-    public string Title { get; set; } = string.Empty;
-
-    /// <summary>Gets or sets the topmost.</summary>
-    public bool Topmost
-    {
-        get => field;
-        set
-        {
-            field = value;
-            if (_host is null)
-            {
-                return;
-            }
-
-            _host.Topmost = value;
-        }
-    }
-
     /// <summary>Gets the native host.</summary>
     public object? NativeHost => _host;
 
@@ -387,7 +368,7 @@ public partial class Window : ContentControl
         _closingInProgress = true;
         try
         {
-            Closing?.Invoke(this, closing);
+            OnClosing(closing);
             return force || !closing.Cancel;
         }
         finally
@@ -517,6 +498,9 @@ public partial class Window : ContentControl
                 NotifySourceInitialized();
                 notifyingSource = false;
                 SetPresentationConnected(true);
+                notifyingSource = true;
+                NotifyContentRendered();
+                notifyingSource = false;
             }
 
             _host?.Invalidate();

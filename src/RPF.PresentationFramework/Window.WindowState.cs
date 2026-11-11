@@ -11,7 +11,7 @@ public partial class Window
         nameof(WindowState),
         typeof(WindowState),
         typeof(Window),
-        new(WindowState.Normal));
+        new FrameworkPropertyMetadata(WindowState.Normal, static (d, _) => ((Window)d).OnStateChanged(EventArgs.Empty)));
 
     /// <summary>Gets or sets whether the window is minimized, maximized or restored.</summary>
     public WindowState WindowState

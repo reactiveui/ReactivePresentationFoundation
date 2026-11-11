@@ -180,6 +180,13 @@ public partial class Visual : DependencyObject
         OnVisualParentChanged();
     }
 
+    /// <summary>Called when the set of visual children changes.</summary>
+    /// <param name="visualAdded">The child that was added, or null.</param>
+    /// <param name="visualRemoved">The child that was removed, or null.</param>
+    protected internal virtual void OnVisualChildrenChanged(DependencyObject? visualAdded, DependencyObject? visualRemoved)
+    {
+    }
+
     /// <summary>Tests a local point against this visual's content bounds.</summary>
     /// <param name="hitTestParameters">The local point parameters.</param>
     /// <returns>The local hit, or null when the point misses the content.</returns>

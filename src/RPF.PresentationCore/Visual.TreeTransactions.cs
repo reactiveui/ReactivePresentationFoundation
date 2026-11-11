@@ -133,6 +133,7 @@ public partial class Visual
         try
         {
             OnVisualChildrenChanged();
+            OnVisualChildrenChanged(parent is null ? null : child, parent is null ? child : null);
         }
         catch (Exception exception)
         {
