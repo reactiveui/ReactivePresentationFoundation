@@ -4,7 +4,7 @@
 namespace System.Windows.Controls;
 
 /// <summary>Edits a numeric range value with the keyboard and pointer.</summary>
-public class Slider : Primitives.RangeBase
+public partial class Slider : Primitives.RangeBase
 {
     /// <summary>Identifies the slider axis.</summary>
     public static readonly DependencyProperty OrientationProperty = DependencyProperty.Register(nameof(Orientation), typeof(Orientation), typeof(Slider), new(Orientation.Horizontal));
@@ -55,6 +55,7 @@ public class Slider : Primitives.RangeBase
         SmallChangeProperty.OverrideMetadata(typeof(Slider), new FrameworkPropertyMetadata(1.0));
         FocusableProperty.OverrideMetadata(typeof(Slider), new FrameworkPropertyMetadata(true));
         BackgroundProperty.OverrideMetadata(typeof(Slider), new FrameworkPropertyMetadata(DefaultTrack));
+        RegisterCommands();
     }
 
     /// <summary>Gets or sets the slider axis.</summary>
