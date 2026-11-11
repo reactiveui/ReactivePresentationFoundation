@@ -7,7 +7,7 @@ using RPF.Presentation.Automation;
 namespace System.Windows.Automation.Peers;
 
 /// <summary>Exposes a <see cref="TextBox"/> to automation clients.</summary>
-public class TextBoxAutomationPeer : FrameworkElementAutomationPeer, IValueProvider, IAutomationTextCaretProvider
+public class TextBoxAutomationPeer : TextAutomationPeer, IValueProvider, IAutomationTextCaretProvider
 {
     /// <summary>Initializes a new instance of the <see cref="TextBoxAutomationPeer"/> class.</summary>
     /// <param name="owner">The text box.</param>
