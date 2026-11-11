@@ -465,7 +465,9 @@ internal sealed partial class GtkFileDialog : IDisposable
 
         if (_model is OpenFolderDialog && _addToRecent)
         {
-            GtkRecentFolders.AddAccepted(names);
+            RestoreHiddenPreference();
+            NativeMethods.Hide(_dialog);
+            return GtkRecentFolders.AddAccepted(names, _ownerLifetime) && !IsCancelled;
         }
 
         return !IsCancelled;

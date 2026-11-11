@@ -86,7 +86,12 @@ public sealed partial class FileDialogNativeTests
     private static string InitialFile(Guid client)
     {
         using var backend = CreateBackend(new OpenFileDialog { ClientGuid = client, AddToRecent = false });
-        return (string)InvokeBackend(backend, "ChooseDirectory")!;
+        if (!(bool)InvokeBackend(backend, "WaitForFileInitialSelection")!)
+        {
+            throw new InvalidOperationException("The file chooser closed before its initial directory was resolved.");
+        }
+
+        return (string)Backend.GetField("_fileInitialDirectory", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(backend)!;
     }
 
     /// <summary>Updates the isolated state through a separate store instance.</summary>

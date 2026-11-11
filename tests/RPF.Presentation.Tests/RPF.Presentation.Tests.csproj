@@ -10,6 +10,7 @@
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkRecentLaunchSuffixMode.cs" Link="GtkRecentLaunchSuffixMode.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkApplicationLaunchPrefix.cs" Link="GtkApplicationLaunchPrefix.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkRecentLaunchPreparation.cs" Link="GtkRecentLaunchPreparation.cs" />
+    <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkRecentLaunchCommit.cs" Link="GtkRecentLaunchCommit.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFolderRootProbe.cs" Link="GtkFolderRootProbe.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFolderInitialDirectoryProbe.cs" Link="GtkFolderInitialDirectoryProbe.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFileInitialSelection*.cs" Link="%(Filename)%(Extension)" />

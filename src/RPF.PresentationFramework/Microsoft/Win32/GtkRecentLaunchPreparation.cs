@@ -89,10 +89,15 @@ internal sealed class GtkRecentLaunchPreparation
     /// <summary>Gets a completed launch prefix without waiting for filesystem work.</summary>
     /// <returns>A copy of the prefix, or null when unavailable.</returns>
     internal string[]? TryGet()
+        => GetState().Prefix;
+
+    /// <summary>Reads identity and worker state together so completion cannot look like failure.</summary>
+    /// <returns>A copied prefix and whether its reader is still pending.</returns>
+    internal (string[]? Prefix, bool IsPending) GetState()
     {
         lock (_gate)
         {
-            return _prefix is null ? null : (string[])_prefix.Clone();
+            return (_prefix is null ? null : (string[])_prefix.Clone(), _running);
         }
     }
 

@@ -14,6 +14,9 @@ internal static class GtkRecentFolders
     /// <summary>Prepares optional launch metadata independently of the GTK thread.</summary>
     private static readonly GtkRecentLaunchPreparation LaunchPreparation = new(GtkRecentLaunchPreparation.ReadCurrent);
 
+    /// <summary>Orders active acceptance transactions on GTK's single owner dispatcher.</summary>
+    private static GtkRecentLaunchCommit? _launchCommit;
+
     /// <summary>The GTK recent-manager changed callback signature.</summary>
     /// <param name="manager">The emitting manager.</param>
     /// <param name="data">The callback data.</param>
@@ -33,10 +36,41 @@ internal static class GtkRecentFolders
         LaunchPreparation.Start();
     }
 
-    /// <summary>Records accepted local folders without changing GTK's global settings.</summary>
+    /// <summary>Settles launch identity before returning from the accepted modal call.</summary>
     /// <param name="names">The accepted absolute paths.</param>
+    /// <param name="lifetime">The owner lifetime that cancels the responsive wait.</param>
+    /// <returns>Whether the accepted result survived owner closure and shutdown.</returns>
     /// <remarks>Call on the GTK owner thread after the application accepts the selection.</remarks>
-    internal static void AddAccepted(string[] names)
+    internal static bool AddAccepted(string[] names, GtkDialogOwnerLifetime lifetime)
+    {
+        var dispatcher = Dispatcher.CurrentDispatcher;
+        if (lifetime.IsCancelled || dispatcher.HasShutdownStarted)
+        {
+            return false;
+        }
+
+        var commit = _launchCommit ??= new GtkRecentLaunchCommit(LaunchPreparation, RegisterAccepted);
+        var ticket = commit.Begin(names, () => lifetime.IsCancelled || dispatcher.HasShutdownStarted);
+        try
+        {
+            return GtkDialogLoop.WaitUntil(
+                () =>
+                {
+                    commit.Poll();
+                    return ticket.IsCompleted;
+                },
+                lifetime) && ticket.IsCommitted;
+        }
+        finally
+        {
+            commit.Cancel(ticket);
+        }
+    }
+
+    /// <summary>Records a selection once using its settled launch identity.</summary>
+    /// <param name="names">The accepted absolute paths.</param>
+    /// <param name="prefix">The discovered launch prefix, or the final fallback.</param>
+    private static void RegisterAccepted(string[] names, string[]? prefix)
     {
         try
         {
@@ -64,7 +98,7 @@ internal static class GtkRecentFolders
                 return;
             }
 
-            var command = GtkRecentLaunchCommand.ForBookmark(program, LaunchPreparation.TryGet());
+            var command = GtkRecentLaunchCommand.ForBookmark(program, prefix);
             nint mime = 0;
             nint appName = 0;
             nint appExec = 0;

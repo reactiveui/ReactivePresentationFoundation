@@ -28,8 +28,16 @@ public sealed partial class FileDialogNativeTests
         var originalReader = reader.GetValue(preparation);
         var originalPrefix = prefix.GetValue(preparation);
         var get = type.GetMethod("TryGet", BindingFlags.Instance | BindingFlags.NonPublic)!;
+        var scheduler = type.GetField("_schedule", BindingFlags.Instance | BindingFlags.NonPublic)!;
+        var originalScheduler = scheduler.GetValue(preparation);
+        Task? completedBeforeReturn = null;
         try
         {
+            var file = Path.Combine(dataDirectory, "recently-used.xbel");
+            completedBeforeReturn = ExerciseCompletedRecentIdentity(root.FullName, file, preparation, reader, scheduler, prefix, get);
+
+            scheduler.SetValue(preparation, originalScheduler);
+            prefix.SetValue(preparation, null);
             reader.SetValue(preparation, (Func<string[]?>)(() =>
             {
                 entered.Set();
@@ -40,7 +48,6 @@ public sealed partial class FileDialogNativeTests
             var selected = Directory.CreateDirectory(Path.Combine(root.FullName, "selected")).FullName;
             var result = SelectFolderForPersistence(root.FullName, selected, addToRecent: true, veto: false);
             var identityStarted = entered.Wait(TimeSpan.FromSeconds(TimeoutSeconds));
-            var file = Path.Combine(dataDirectory, "recently-used.xbel");
             var beforeBookmarks = ObservePersistedBookmarks(file);
             var uri = new Uri(selected).AbsoluteUri;
             var beforeCompletion = ReadRecentLaunchCommand(file, uri);
@@ -51,6 +58,7 @@ public sealed partial class FileDialogNativeTests
             var afterCompletion = ReadRecentLaunchCommand(file, uri);
 
             await Assert.That(result.Result).IsTrue();
+            await completedBeforeReturn;
             await Assert.That(result.Selected).IsEqualTo(selected);
             await Assert.That(identityStarted).IsTrue();
             await Assert.That(identityCompleted).IsTrue();
@@ -65,8 +73,48 @@ public sealed partial class FileDialogNativeTests
         {
             release.Set();
             RestoreRecentIdentity(preparation, originalReader, originalPrefix);
+            scheduler.SetValue(preparation, originalScheduler);
             root.Delete(recursive: true);
         }
+    }
+
+    /// <summary>Releases a controlled identity reader during the accepted modal wait.</summary>
+    /// <param name="root">The owned test directory.</param>
+    /// <param name="file">The recent bookmark file.</param>
+    /// <param name="preparation">The shared identity preparation.</param>
+    /// <param name="reader">The identity reader field.</param>
+    /// <param name="scheduler">The identity scheduler field.</param>
+    /// <param name="prefix">The cached prefix field.</param>
+    /// <param name="get">The prefix accessor.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    private static Task ExerciseCompletedRecentIdentity(string root, string file, object preparation, FieldInfo reader, FieldInfo scheduler, FieldInfo prefix, MethodInfo get)
+    {
+        Action? pending = null;
+        reader.SetValue(preparation, (Func<string[]?>)(static () => ["/usr/bin/dotnet", "/tmp/rpf-recent-test-entry.dll"]));
+        scheduler.SetValue(preparation, (Action<Action>)(work => pending = work));
+        prefix.SetValue(preparation, null);
+        var fast = Directory.CreateDirectory(Path.Combine(root, "fast")).FullName;
+        var result = SelectFolderForPersistence(root, fast, addToRecent: true, veto: false, () =>
+            _ = Dispatcher.CurrentDispatcher.BeginInvoke((Action)(() => pending!())));
+        var readyAtReturn = get.Invoke(preparation, null) is not null;
+        _ = ObservePersistedBookmarks(file);
+        var command = ReadRecentLaunchCommand(file, new Uri(fast).AbsoluteUri);
+        return VerifyCompletedRecentIdentity(result, fast, readyAtReturn, command);
+    }
+
+    /// <summary>Checks a controlled identity completion posted after acceptance and before modal return.</summary>
+    /// <param name="result">The accepted dialog result.</param>
+    /// <param name="selected">The selected path.</param>
+    /// <param name="readyAtReturn">Whether the posted completion ran before ShowDialog returned.</param>
+    /// <param name="command">The persisted launch command.</param>
+    /// <returns>The assertion task.</returns>
+    private static async Task VerifyCompletedRecentIdentity((bool? Result, string Selected, int Vetoes) result, string selected, bool readyAtReturn, string? command)
+    {
+        await Assert.That(result.Result).IsTrue();
+        await Assert.That(result.Selected).IsEqualTo(selected);
+        await Assert.That(readyAtReturn).IsTrue();
+        await Assert.That(command).IsNotNull();
+        await Assert.That(command!).Contains("/tmp/rpf-recent-test-entry.dll");
     }
 
     /// <summary>Waits for the test reader and restores the process-local preparation state.</summary>

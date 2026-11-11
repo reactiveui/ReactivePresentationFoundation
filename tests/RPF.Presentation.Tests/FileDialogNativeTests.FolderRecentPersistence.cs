@@ -164,13 +164,15 @@ public sealed partial class FileDialogNativeTests
     /// <param name="path">The child folder to select.</param>
     /// <param name="addToRecent">Whether history is enabled for this dialog.</param>
     /// <param name="veto">Whether the acceptance handler vetoes the selection.</param>
+    /// <param name="onAccepted">An optional acceptance-time scheduling hook for controlled race tests.</param>
     /// <returns>The dialog result, returned selection, and number of vetoes.</returns>
-    private static (bool? Result, string Selected, int Vetoes) SelectFolderForPersistence(string root, string path, bool addToRecent, bool veto)
+    private static (bool? Result, string Selected, int Vetoes) SelectFolderForPersistence(string root, string path, bool addToRecent, bool veto, Action? onAccepted = null)
     {
         var dialog = new OpenFolderDialog { InitialDirectory = root, AddToRecent = addToRecent };
         var vetoes = 0;
         dialog.FolderOk += (_, args) =>
         {
+            onAccepted?.Invoke();
             if (addToRecent && Environment.GetEnvironmentVariable(RecentIdentityTestVariable) == "1")
             {
                 WaitForRecentLaunchIdentity();

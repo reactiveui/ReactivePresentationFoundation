@@ -78,11 +78,13 @@ For folder selection, `ValidateNames` is forwarded to the Windows Shell, but GTK
 
 Cocoa currently does not use `OpenFolderDialog.AddToRecent` to control the system recent-items list. AppKit's [`noteNewRecentDocumentURL`](https://developer.apple.com/documentation/appkit/nsdocumentcontroller/notenewrecentdocumenturl(_:)) instead updates an application's Open Recent menu, whose commands require an application open-file handler; it is not an established replacement for WPF's system recent-item behavior. Apple's [shared recent-document list API](https://developer.apple.com/documentation/coreservices/1444471-lssharedfilelistinsertitemurl) is deprecated. A native macOS investigation must establish a supported mechanism, folder handling, and any automatic panel side effects before this option can be considered complete.
 
-GTK prepares its process launch identity in the background. If a folder is accepted before that work completes, its
-recent-item command uses the GTK program-name fallback and is not updated later; this can omit a managed entry assembly
-or host arguments. A controlled isolated X11 test exercises this timing. Registration currently occurs on the GTK
-thread before the dialog returns, so postponing it would also change behavior when the application stops pumping its
-dispatcher immediately after the dialog.
+GTK prepares its process launch identity in the background. After acceptance it pumps the modal dispatcher for up to
+250 ms while that work completes, then registers recent folders on the GTK thread before the dialog returns. Nested
+acceptances are settled in order, with a limit of 64 pending paths; larger batches use an immediate registration.
+On timeout, failure or capacity pressure the GTK program-name fallback can still omit a managed entry assembly or host
+arguments. A completed registration is never rewritten when identity arrives later. Dispatcher callbacks can extend
+the elapsed wait, and GTK's existing delayed disk flush still requires dispatcher pumping. Controlled tests cover
+identity completion and fallback on isolated X11; Wayland and macOS have not been verified for this change.
 
 `RPF.Presentation.ICancellableFolderDialogService` is an additive optional service capability. It receives a token that is cancelled when the managed owner commits to closing, after any `Closing` veto; ownerless dialogs receive a non-cancellable token. Existing `IFolderDialogService` implementations remain supported. Cocoa uses the token to end its nested panel frame, avoid retries and queued history writes after closure, and return false even when `FolderOk` accepted just before closing the owner. An already-running history write can still finish after closure. A vetoed selection still restores the prior name. Portable tests cover the managed cancellation and history paths. Native Cocoa panel dismissal, callback ordering and owner closure during the blocking validation alert remain unverified.
 

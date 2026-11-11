@@ -372,7 +372,7 @@ public sealed partial class FileDialogNativeTests
     private static string InitialFolder(OpenFolderDialog dialog)
     {
         using var backend = CreateBackend(dialog);
-        return (string)InvokeBackend(backend, "ChooseDirectory")!;
+        return (string)InvokeBackend(backend, "ChooseFolderDirectory")!;
     }
 
     /// <summary>Observes rootless and root-only choosers without navigating them.</summary>

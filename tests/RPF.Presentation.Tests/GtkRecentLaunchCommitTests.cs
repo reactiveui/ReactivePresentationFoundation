@@ -1,0 +1,327 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+using System.IO;
+using Microsoft.Win32;
+
+namespace RPF.Presentation.Tests;
+
+/// <summary>Checks bounded, ordered recent-history settlement without filesystem or native timing.</summary>
+public sealed class GtkRecentLaunchCommitTests
+{
+    /// <summary>The oldest accepted path.</summary>
+    private const string First = "/first";
+
+    /// <summary>The next accepted path.</summary>
+    private const string Second = "/second";
+
+    /// <summary>The reentrant accepted path.</summary>
+    private const string Third = "/third";
+
+    /// <summary>A single accepted test path.</summary>
+    private const string Folder = "/folder";
+
+    /// <summary>A modal poll uses identity completed after acceptance, on the original owner thread.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task CompletionBeforeDeadlineRegistersOnceOnOwner()
+    {
+        var writes = new List<string>();
+        var threads = new List<int>();
+        var ownerThread = 0;
+        var pendingBeforeRead = false;
+        var committed = false;
+        Run(time =>
+        {
+            ownerThread = Environment.CurrentManagedThreadId;
+            Action? read = null;
+            var preparation = new GtkRecentLaunchPreparation(static () => ["/usr/bin/dotnet", "/app.dll"], work => read = work);
+            preparation.Start();
+            var commit = new GtkRecentLaunchCommit(
+                preparation,
+                (names, prefix) =>
+                {
+                    writes.Add($"{names[0]}:{prefix![1]}");
+                    threads.Add(Environment.CurrentManagedThreadId);
+                },
+                time);
+            var names = new[] { Folder };
+            var ticket = commit.Begin(names, static () => false);
+            pendingBeforeRead = !ticket.IsCompleted && writes.Count == 0;
+            names[0] = "/changed";
+            read!();
+            commit.Poll();
+            commit.Poll();
+            commit.Cancel(ticket);
+            committed = ticket.IsCommitted;
+        });
+        await Assert.That(pendingBeforeRead).IsTrue();
+        await Assert.That(committed).IsTrue();
+        await Assert.That(string.Join(',', writes)).IsEqualTo("/folder:/app.dll");
+        await Assert.That(threads.Count).IsEqualTo(1);
+        await Assert.That(threads[0]).IsEqualTo(ownerThread);
+    }
+
+    /// <summary>A stalled reader settles once at the deadline and never rewrites that registration.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task TimeoutUsesFallbackWithoutLateRewrite()
+    {
+        var writes = new List<string>();
+        var pendingBeforeDeadline = false;
+        var settledAtDeadline = false;
+        Run(time =>
+        {
+            Action? read = null;
+            var preparation = new GtkRecentLaunchPreparation(static () => ["/app"], work => read = work);
+            preparation.Start();
+            var commit = new GtkRecentLaunchCommit(preparation, (names, prefix) => writes.Add($"{names[0]}:{prefix?[0] ?? "fallback"}"), time);
+            var ticket = commit.Begin([First], static () => false);
+            time.Advance(GtkRecentLaunchCommit.IdentityWait - TimeSpan.FromTicks(1));
+            commit.Poll();
+            pendingBeforeDeadline = !ticket.IsCompleted;
+            time.Advance(TimeSpan.FromTicks(1));
+            commit.Poll();
+            settledAtDeadline = ticket.IsCommitted;
+            _ = commit.Begin([Second], static () => false);
+            read!();
+            commit.Poll();
+            _ = commit.Begin([Third], static () => false);
+        });
+        await Assert.That(pendingBeforeDeadline).IsTrue();
+        await Assert.That(settledAtDeadline).IsTrue();
+        await Assert.That(string.Join(',', writes)).IsEqualTo("/first:fallback,/second:fallback,/third:/app");
+    }
+
+    /// <summary>Nested acceptances settle in acceptance order and each path is recorded only once.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task ReentrantAcceptancesPreserveFifoOrder()
+    {
+        var writes = new List<string>();
+        var bothCommitted = false;
+        Run(time =>
+        {
+            Action? read = null;
+            var preparation = new GtkRecentLaunchPreparation(static () => ["/app"], work => read = work);
+            preparation.Start();
+            GtkRecentLaunchCommit? commit = null;
+            commit = new(
+                preparation,
+                (names, prefix) =>
+                {
+                    writes.Add(names[0]);
+                    if (names[0] != First)
+                    {
+                        return;
+                    }
+
+                    _ = commit!.Begin([Third], static () => false);
+                },
+                time);
+            var first = commit.Begin([First], static () => false);
+            var second = commit.Begin([Second], static () => false);
+            read!();
+            commit.Poll();
+            commit.Poll();
+            bothCommitted = first.IsCommitted && second.IsCommitted;
+        });
+        await Assert.That(bothCommitted).IsTrue();
+        await Assert.That(string.Join(',', writes)).IsEqualTo("/first,/second,/third");
+    }
+
+    /// <summary>Owner cancellation and a modal unwind remove pending work before identity completion.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task CancelledAndUnwoundCallsLeaveNoDelayedWrites()
+    {
+        var writes = new List<string>();
+        var cancelled = false;
+        var completedWithoutCommit = false;
+        Run(time =>
+        {
+            Action? read = null;
+            var preparation = new GtkRecentLaunchPreparation(static () => ["/app"], work => read = work);
+            preparation.Start();
+            var commit = new GtkRecentLaunchCommit(preparation, (names, _) => writes.Add(names[0]), time);
+            var first = commit.Begin(["/cancelled"], () => cancelled);
+            var second = commit.Begin(["/unwound"], static () => false);
+            commit.Cancel(second);
+            cancelled = true;
+            commit.Poll();
+            read!();
+            commit.Poll();
+            completedWithoutCommit = first.IsCompleted && !first.IsCommitted && second.IsCompleted && !second.IsCommitted;
+        });
+        await Assert.That(completedWithoutCommit).IsTrue();
+        await Assert.That(writes.Count).IsEqualTo(0);
+    }
+
+    /// <summary>Capacity exhaustion flushes older work in order and handles oversized batches immediately.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task CapacityUsesFallbackWithoutDroppingFolders()
+    {
+        const int ExtraFolders = 2;
+        var writes = new List<string>();
+        var settled = false;
+        Run(time =>
+        {
+            var preparation = new GtkRecentLaunchPreparation(static () => ["/app"], static _ => { });
+            preparation.Start();
+            var commit = new GtkRecentLaunchCommit(preparation, (names, _) => writes.AddRange(names), time);
+            var names = new string[GtkRecentLaunchCommit.MaximumPendingFolders];
+            for (var index = 0; index < names.Length; index++)
+            {
+                names[index] = $"/{index}";
+            }
+
+            var first = commit.Begin(names, static () => false);
+            var second = commit.Begin(["/overflow"], static () => false);
+            var largeNames = new string[GtkRecentLaunchCommit.MaximumPendingFolders + 1];
+            Array.Fill(largeNames, "/large");
+            var large = commit.Begin(largeNames, static () => false);
+            settled = first.IsCommitted && second.IsCommitted && large.IsCommitted;
+        });
+        await Assert.That(settled).IsTrue();
+        await Assert.That(writes.Count).IsEqualTo((GtkRecentLaunchCommit.MaximumPendingFolders * ExtraFolders) + ExtraFolders);
+        await Assert.That(writes[0]).IsEqualTo("/0");
+        await Assert.That(writes[GtkRecentLaunchCommit.MaximumPendingFolders]).IsEqualTo("/overflow");
+        await Assert.That(writes[^1]).IsEqualTo("/large");
+    }
+
+    /// <summary>A failed identity read immediately settles every active acceptance with fallback.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task FailedIdentityDoesNotWaitForDeadline()
+    {
+        var fallback = false;
+        var settled = false;
+        Run(time =>
+        {
+            Action? read = null;
+            var preparation = new GtkRecentLaunchPreparation(static () => throw new IOException(), work => read = work);
+            preparation.Start();
+            var commit = new GtkRecentLaunchCommit(preparation, (_, prefix) => fallback = prefix is null, time);
+            var ticket = commit.Begin([Folder], static () => false);
+            read!();
+            commit.Poll();
+            settled = ticket.IsCommitted;
+        });
+        await Assert.That(fallback).IsTrue();
+        await Assert.That(settled).IsTrue();
+    }
+
+    /// <summary>One registration failure cannot strand another active modal acceptance.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task RegistrationFailureStillSettlesRemainingTickets()
+    {
+        var writes = new List<string>();
+        Exception? failure = null;
+        var secondCommitted = false;
+        Run(time =>
+        {
+            Action? read = null;
+            var preparation = new GtkRecentLaunchPreparation(static () => ["/app"], work => read = work);
+            preparation.Start();
+            var commit = new GtkRecentLaunchCommit(
+                preparation,
+                (names, _) =>
+                {
+                    writes.Add(names[0]);
+                    if (names[0] != First)
+                    {
+                        return;
+                    }
+
+                    throw new InvalidOperationException("registration failed");
+                },
+                time);
+            _ = commit.Begin([First], static () => false);
+            var second = commit.Begin([Second], static () => false);
+            read!();
+            try
+            {
+                commit.Poll();
+            }
+            catch (InvalidOperationException exception)
+            {
+                failure = exception;
+            }
+
+            commit.Poll();
+            secondCommitted = second.IsCommitted;
+        });
+        await Assert.That(failure).IsNotNull();
+        await Assert.That(secondCommitted).IsTrue();
+        await Assert.That(string.Join(',', writes)).IsEqualTo("/first,/second");
+    }
+
+    /// <summary>A different dispatcher thread is rejected before history can be registered.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task OtherDispatcherThreadCannotRegisterHistory()
+    {
+        GtkRecentLaunchCommit? commit = null;
+        var writes = 0;
+        var owner = new Thread(() =>
+        {
+            var preparation = new GtkRecentLaunchPreparation(static () => ["/app"]);
+            commit = new(preparation, (_, _) => writes++);
+        });
+        owner.Start();
+        owner.Join();
+        await Assert.That(() => commit!.Begin([Folder], static () => false)).Throws<InvalidOperationException>();
+        await Assert.That(writes).IsEqualTo(0);
+    }
+
+    /// <summary>Shutdown cancellation detaches every outstanding ticket before a late completion.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task ShutdownLeavesNoDelayedRegistration()
+    {
+        var writes = 0;
+        var stopped = false;
+        var settledWithoutCommit = false;
+        Run(time =>
+        {
+            Action? read = null;
+            var preparation = new GtkRecentLaunchPreparation(static () => ["/app"], work => read = work);
+            preparation.Start();
+            var commit = new GtkRecentLaunchCommit(preparation, (_, _) => writes++, time);
+            var first = commit.Begin([First], () => stopped);
+            var second = commit.Begin([Second], () => stopped);
+            stopped = true;
+            commit.Poll();
+            read!();
+            commit.Poll();
+            var afterShutdown = commit.Begin([Third], () => stopped);
+            settledWithoutCommit = first.IsCompleted && second.IsCompleted && afterShutdown.IsCompleted &&
+                !first.IsCommitted && !second.IsCommitted && !afterShutdown.IsCommitted;
+        });
+        await Assert.That(settledWithoutCommit).IsTrue();
+        await Assert.That(writes).IsEqualTo(0);
+    }
+
+    /// <summary>Runs an owner-thread scenario with a manually advanced monotonic clock.</summary>
+    /// <param name="scenario">The synchronous acceptance scenario.</param>
+    private static void Run(Action<ManualTime> scenario) => scenario(new());
+
+    /// <summary>Advances only when a test explicitly reaches a timing boundary.</summary>
+    private sealed class ManualTime : TimeProvider
+    {
+        /// <summary>The current monotonic timestamp.</summary>
+        private long _ticks;
+
+        /// <inheritdoc/>
+        public override long TimestampFrequency => TimeSpan.TicksPerSecond;
+
+        /// <inheritdoc/>
+        public override long GetTimestamp() => _ticks;
+
+        /// <summary>Moves the monotonic clock forward.</summary>
+        /// <param name="elapsed">The elapsed virtual duration.</param>
+        internal void Advance(TimeSpan elapsed) => _ticks += elapsed.Ticks;
+    }
+}
