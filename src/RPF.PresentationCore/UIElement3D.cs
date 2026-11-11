@@ -433,7 +433,17 @@ public abstract partial class UIElement3D : Visual3D, IInputElement
         }
 
         SetState(UIElement.IsFocusedPropertyKey, focused);
-        RaiseEvent(new(focused ? GotFocusEvent : LostFocusEvent));
+        RoutedEventArgs args = new(focused ? GotFocusEvent : LostFocusEvent);
+        if (focused)
+        {
+            OnGotFocus(args);
+        }
+        else
+        {
+            OnLostFocus(args);
+        }
+
+        RaiseEvent(args);
     }
 
     /// <inheritdoc/>

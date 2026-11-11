@@ -6,7 +6,7 @@ using System.Windows.Automation.Provider;
 namespace System.Windows.Automation.Peers;
 
 /// <summary>Exposes a <see cref="TreeViewItem"/> to automation clients.</summary>
-public class TreeViewItemAutomationPeer : FrameworkElementAutomationPeer, IExpandCollapseProvider, ISelectionItemProvider
+public class TreeViewItemAutomationPeer : ItemsControlAutomationPeer, IExpandCollapseProvider, ISelectionItemProvider
 {
     /// <summary>Initializes a new instance of the <see cref="TreeViewItemAutomationPeer"/> class.</summary>
     /// <param name="owner">The tree view item.</param>

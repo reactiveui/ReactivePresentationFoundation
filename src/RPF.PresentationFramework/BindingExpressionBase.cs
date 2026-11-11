@@ -43,12 +43,14 @@ public abstract class BindingExpressionBase : Expression, IWeakEventListener, ID
     /// <param name="target">The target element.</param>
     /// <param name="property">The target dependency property, or null for the CLR-property extension.</param>
     /// <param name="binding">The retained binding definition.</param>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "SST2403", Justification = "The registry stores only a weak reference and never reads the expression during construction.")]
     internal BindingExpressionBase(DependencyObject target, DependencyProperty? property, BindingBase binding)
         : base(target)
     {
         binding.SealDefinition();
         TargetProperty = property;
         ParentBindingBase = binding;
+        BindingCommitRegistry.Register(this);
     }
 
     /// <summary>Gets the definition that created this expression.</summary>

@@ -12,7 +12,7 @@ namespace System.Windows.Data;
 /// <summary>Supplies common target-value policies and markup attachment for binding definitions.</summary>
 [Markup.MarkupExtensionReturnType(typeof(object))]
 [Localizability(LocalizationCategory.None, Modifiability = Modifiability.Unmodifiable, Readability = Readability.Unreadable)]
-public abstract class BindingBase : Markup.MarkupExtension, IXamlBindingMarkup
+public abstract partial class BindingBase : Markup.MarkupExtension, IXamlBindingMarkup
 {
     /// <summary>Whether this definition has begun creating an expression.</summary>
     private bool _isSealed;

@@ -42,6 +42,9 @@ public class InkCanvasGestureEventArgs : RoutedEventArgs
     public bool Cancel { get; set; }
 
     /// <summary>Gets the strokes that make up the gesture.</summary>
+    public StrokeCollection Strokes => _strokes;
+
+    /// <summary>Gets the strokes that make up the gesture.</summary>
     /// <returns>The gesture strokes.</returns>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1024", Justification = "Preserves the canonical WPF method signature.")]
     public StrokeCollection GetStrokes() => _strokes;

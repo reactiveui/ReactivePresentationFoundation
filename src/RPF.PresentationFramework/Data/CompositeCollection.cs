@@ -144,7 +144,14 @@ public class CompositeCollection : IList, INotifyCollectionChanged, ICollectionV
 
     IEnumerator IEnumerable.GetEnumerator() => _items.GetEnumerator();
 
-    bool IWeakEventListener.ReceiveWeakEvent(Type managerType, object sender, EventArgs e)
+    bool IWeakEventListener.ReceiveWeakEvent(Type managerType, object sender, EventArgs e) => ReceiveWeakEvent(managerType, sender, e);
+
+    /// <summary>Handles a change notification from a contained collection container.</summary>
+    /// <param name="managerType">The event manager type.</param>
+    /// <param name="sender">The notifying container.</param>
+    /// <param name="e">The event data.</param>
+    /// <returns>Whether the event was handled.</returns>
+    protected virtual bool ReceiveWeakEvent(Type managerType, object sender, EventArgs e)
     {
         if (e is not NotifyCollectionChangedEventArgs args)
         {

@@ -24,4 +24,13 @@ public abstract partial class DrawingContext
     /// <param name="opacity">The base composition opacity.</param>
     /// <param name="opacityAnimations">The optional opacity clock.</param>
     public abstract void PushOpacity(double opacity, AnimationClock opacityAnimations);
+
+    /// <summary>Pushes a set of guidelines that snap drawing to device pixels.</summary>
+    /// <param name="guidelines">The guidelines.</param>
+    public abstract void PushGuidelineSet(GuidelineSet guidelines);
+
+    /// <summary>Draws a glyph run with a brush.</summary>
+    /// <param name="foregroundBrush">The brush that fills the glyphs.</param>
+    /// <param name="glyphRun">The glyph run to draw.</param>
+    public abstract void DrawGlyphRun(Brush foregroundBrush, GlyphRun glyphRun);
 }

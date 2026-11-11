@@ -12,8 +12,20 @@ public class TriggerBase : IStyleSealable
     /// <summary>Rejects edits after the owning style has been sealed.</summary>
     private bool _sealed;
 
+    /// <summary>Stores the actions run when the trigger becomes active.</summary>
+    private TriggerActionCollection? _enterActions;
+
+    /// <summary>Stores the actions run when the trigger becomes inactive.</summary>
+    private TriggerActionCollection? _exitActions;
+
     /// <summary>Gets the setters applied when the conditions match.</summary>
     public SetterBaseCollection Setters { get; } = [];
+
+    /// <summary>Gets the actions to run when the trigger becomes active.</summary>
+    public TriggerActionCollection EnterActions => _enterActions ??= [];
+
+    /// <summary>Gets the actions to run when the trigger becomes inactive.</summary>
+    public TriggerActionCollection ExitActions => _exitActions ??= [];
 
     /// <summary>Rejects structural changes during or after sealing.</summary>
     internal void CheckMutable()

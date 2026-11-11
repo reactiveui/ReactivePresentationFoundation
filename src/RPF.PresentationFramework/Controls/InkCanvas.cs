@@ -14,8 +14,8 @@ namespace System.Windows.Controls;
 
 /// <summary>A control that receives and displays ink strokes.</summary>
 /// <remarks>
-/// Strokes are collected from the mouse; stylus and touch plug-ins (<c>DynamicRenderer</c>) are not available, so the
-/// protected <c>DynamicRenderer</c> property is not provided. Because the mouse has no inverted tip, the
+/// Strokes are collected from the mouse; stylus and touch plug-ins are not driven by the canvas, so the
+/// protected <c>DynamicRenderer</c> property is stored only. Because the mouse has no inverted tip, the
 /// <see cref="ActiveEditingMode"/> always follows <see cref="EditingMode"/>.
 /// </remarks>
 public partial class InkCanvas : FrameworkElement, IAddChild

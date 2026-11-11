@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Diagnostics.CodeAnalysis;
+using System.Windows.Media.Effects;
 using RPF.Presentation;
 
 namespace System.Windows.Media.Media3D;
@@ -58,6 +60,28 @@ public sealed class Viewport3DVisual : Visual
             VerifyAccess();
             return _children ??= new(this);
         }
+    }
+
+    /// <summary>Gets or sets the retired bitmap effect.</summary>
+    [SuppressMessage("Design", "SST2310", Justification = "The pinned WPF v10.0.13 Viewport3DVisual contract requires this obsolete property.")]
+    [Obsolete("BitmapEffects are deprecated and no longer function. Consider using Effects where appropriate instead.")]
+#nullable disable annotations
+    public BitmapEffect BitmapEffect
+#nullable restore annotations
+    {
+        get => VisualBitmapEffect;
+        set => VisualBitmapEffect = value;
+    }
+
+    /// <summary>Gets or sets the retired bitmap effect input.</summary>
+    [SuppressMessage("Design", "SST2310", Justification = "The pinned WPF v10.0.13 Viewport3DVisual contract requires this obsolete property.")]
+    [Obsolete("BitmapEffects are deprecated and no longer function. Consider using Effects where appropriate instead.")]
+#nullable disable annotations
+    public BitmapEffectInput BitmapEffectInput
+#nullable restore annotations
+    {
+        get => VisualBitmapEffectInput;
+        set => VisualBitmapEffectInput = value;
     }
 
     /// <summary>Gets or sets the local geometry clip.</summary>

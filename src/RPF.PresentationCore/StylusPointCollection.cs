@@ -69,6 +69,26 @@ public class StylusPointCollection : Collection<StylusPoint>
     /// <summary>Gets the description every point in this collection follows.</summary>
     public StylusPointDescription Description { get; }
 
+    /// <summary>Converts the collection to an array of points.</summary>
+    /// <param name="stylusPoints">The collection to convert.</param>
+    /// <returns>The points, or null when the collection is null.</returns>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Usage", "CA2225", Justification = "WPF declares this explicit operator without a named alternate.")]
+    public static explicit operator Point[](StylusPointCollection stylusPoints)
+    {
+        if (stylusPoints is null)
+        {
+            return null;
+        }
+
+        var points = new Point[stylusPoints.Count];
+        for (var i = 0; i < points.Length; i++)
+        {
+            points[i] = new(stylusPoints[i].X, stylusPoints[i].Y);
+        }
+
+        return points;
+    }
+
     /// <summary>Appends every point from another collection that follows a compatible description.</summary>
     /// <param name="stylusPoints">The points to append.</param>
     public void Add(StylusPointCollection stylusPoints)

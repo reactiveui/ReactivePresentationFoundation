@@ -10,7 +10,7 @@ namespace System.Windows.Media.Media3D;
     "StyleSharp",
     "SST1496",
     Justification = "Verified WPF reference metadata declares Visual3D abstract with virtual child hooks and no abstract members.")]
-public abstract class Visual3D : DependencyObject
+public abstract partial class Visual3D : DependencyObject
 {
 /// <summary>Identifies the transform dependency property.</summary>
     public static readonly DependencyProperty TransformProperty = DependencyProperty.Register(

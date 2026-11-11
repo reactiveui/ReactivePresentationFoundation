@@ -8,6 +8,25 @@ namespace System.Windows;
 /// <summary>Traverses the logical ownership supplied by framework elements.</summary>
 public static class LogicalTreeHelper
 {
+    /// <summary>Brings the element or content element into view.</summary>
+    /// <param name="current">The element or content element to bring into view.</param>
+    public static void BringIntoView(DependencyObject current)
+    {
+        ArgumentNullException.ThrowIfNull(current);
+        if (current is FrameworkElement element)
+        {
+            element.BringIntoView();
+        }
+        else if (current is FrameworkContentElement content)
+        {
+            content.BringIntoView();
+        }
+        else
+        {
+            throw new ArgumentException("The node must be a FrameworkElement or FrameworkContentElement.", nameof(current));
+        }
+    }
+
     /// <summary>Finds the first named node in root-first, depth-first logical order.</summary>
     /// <param name="logicalTreeNode">The starting node.</param>
     /// <param name="elementName">The name to match.</param>

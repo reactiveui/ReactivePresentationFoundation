@@ -221,6 +221,27 @@ public class DrawingAttributes : INotifyPropertyChanged
         }
     }
 
+    /// <summary>Determines whether two attribute sets are equal.</summary>
+    /// <param name="first">The first attributes.</param>
+    /// <param name="second">The second attributes.</param>
+    /// <returns>Whether both are null, the same instance or have equal values.</returns>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "SST2464", Justification = "WPF declares value equality operators on this mutable class.")]
+    public static bool operator ==(DrawingAttributes first, DrawingAttributes second)
+    {
+        if (ReferenceEquals(first, second))
+        {
+            return true;
+        }
+
+        return first is not null && second is not null && first.Equals(second);
+    }
+
+    /// <summary>Determines whether two attribute sets differ.</summary>
+    /// <param name="first">The first attributes.</param>
+    /// <param name="second">The second attributes.</param>
+    /// <returns>Whether the attributes differ.</returns>
+    public static bool operator !=(DrawingAttributes first, DrawingAttributes second) => !Equals(first, second);
+
     /// <summary>Creates a copy of these attributes, including their custom property data.</summary>
     /// <returns>The copy.</returns>
     public virtual DrawingAttributes Clone()
