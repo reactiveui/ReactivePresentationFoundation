@@ -262,6 +262,10 @@ public static class FocusManager
         {
             content.UpdateLogicalFocused(focused);
         }
+        else if (element is UIElement3D visual3D)
+        {
+            visual3D.UpdateLogicalFocused(focused);
+        }
     }
 
     /// <summary>Checks remembered-target ancestry and keyboard eligibility.</summary>
@@ -321,9 +325,12 @@ public static class FocusManager
     /// <summary>Reads content ownership first, then framework logical or visual ancestry.</summary>
     /// <param name="element">The current object.</param>
     /// <returns>The next ancestor, or null.</returns>
-    private static DependencyObject? GetParent(DependencyObject element) => element is ContentElement content
-        ? ContentOperations.GetParent(content) ?? Media.Visual.GetParentContext(element)
-        : Media.Visual.GetParentContext(element);
+    private static DependencyObject? GetParent(DependencyObject element) => element switch
+    {
+        ContentElement content => ContentOperations.GetParent(content) ?? Media.Visual.GetParentContext(element),
+        UIElement3D visual3D => visual3D.GetUIParentCore(),
+        _ => Media.Visual.GetParentContext(element),
+    };
 
     /// <summary>Adds one attached routed-event handler to a supported input element.</summary>
     /// <param name="element">The target object.</param>

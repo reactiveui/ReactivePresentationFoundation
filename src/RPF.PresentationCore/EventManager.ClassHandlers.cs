@@ -30,7 +30,7 @@ public static partial class EventManager
         ArgumentNullException.ThrowIfNull(classType);
         ArgumentNullException.ThrowIfNull(routedEvent);
         ArgumentNullException.ThrowIfNull(handler);
-        if (!typeof(UIElement).IsAssignableFrom(classType) && !typeof(ContentElement).IsAssignableFrom(classType))
+        if (!typeof(UIElement).IsAssignableFrom(classType) && !typeof(ContentElement).IsAssignableFrom(classType) && !typeof(UIElement3D).IsAssignableFrom(classType))
         {
             throw new ArgumentException("The class must derive from UIElement or ContentElement.", nameof(classType));
         }

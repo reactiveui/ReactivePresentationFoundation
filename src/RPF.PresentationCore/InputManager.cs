@@ -131,6 +131,12 @@ public sealed class InputManager : Threading.DispatcherObject
             return;
         }
 
+        if (input.Device?.Target is UIElement3D element3D)
+        {
+            element3D.RaiseEvent(input);
+            return;
+        }
+
         (input.Device?.Target as ContentElement)?.RaiseEvent(input);
     }
 

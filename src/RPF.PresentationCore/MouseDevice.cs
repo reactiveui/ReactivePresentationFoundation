@@ -225,6 +225,10 @@ public abstract class MouseDevice : InputDevice
         {
             content.SetMouseCaptured(captured);
         }
+        else if (element is UIElement3D visual3D)
+        {
+            visual3D.SetMouseCaptured(captured);
+        }
     }
 
     /// <summary>Maps a mouse button to its slot in the button state storage.</summary>
@@ -277,6 +281,12 @@ public abstract class MouseDevice : InputDevice
         if (element is UIElement target)
         {
             target.RaiseEvent(args);
+            return;
+        }
+
+        if (element is UIElement3D target3D)
+        {
+            target3D.RaiseEvent(args);
             return;
         }
 

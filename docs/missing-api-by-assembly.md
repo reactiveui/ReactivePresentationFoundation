@@ -3,7 +3,7 @@
 | Assembly | Missing types | Missing members |
 |---|---:|---:|
 | PresentationFramework | 22 | 214 |
-| PresentationCore | 45 | 593 |
+| PresentationCore | 39 | 205 |
 | WindowsBase | 2 | 4 |
 | System.Xaml | 0 | 0 |
 
@@ -697,15 +697,13 @@ The ReachFramework `PrintTicket` prerequisite supports XML and its strongly type
 
 ## PresentationCore.dll
 
-Missing types: 41. Missing members (including on missing types): 468.
+Missing types: 35. Missing members (including on missing types): 80.
 
 ### System.IO.Packaging
 
 ### System.Windows
-- `System.Windows.UIElement3D` (class) - 325 members
 
 ### System.Windows.Automation.Peers
-- `System.Windows.Automation.Peers.UIElement3DAutomationPeer` (class) - 33 members
 
 ### System.Windows.Media
 
@@ -773,7 +771,7 @@ Main-assembly neutral generated-resource directory enumeration is checked by the
 
 ### System.Windows.Media.Media3D
 
-`Visual3D` ancestry queries cover self, tested 3D-to-2D parent chains, argument validation and dispatcher access. Tested 3D-to-3D ancestor and descendant transforms are frozen snapshots, with a null descendant transform for a singular inverse. Mixed trees through the missing `Viewport2DVisual3D` and Windows RPF execution remain unverified.
+`Visual3D` ancestry queries cover self, tested 3D-to-2D parent chains, argument validation and dispatcher access. Tested 3D-to-3D ancestor and descendant transforms are frozen snapshots, with a null descendant transform for a singular inverse. Windows RPF execution remains unverified.
 
 Tested `Matrix3D` projective point transforms use homogeneous division, including zero and negative W, and the array overloads accept null. Tested identity caching, rematerialization, formatting, inversion and multiplication preserve WPF distinguished-identity behavior. `Transform3D.TryTransform` supports the tested projective cases; Windows RPF execution remains unverified.
 
@@ -781,11 +779,7 @@ The tested `Viewport3DVisual.Viewport` property defaults to `Rect.Empty` and acc
 
 Tested viewport opacity masks compose with viewport opacity and local clips, and relative gradients use projected mesh bounds before clipping. The retained mask is exposed through protected `VisualOpacityMask` and `VisualTreeHelper.GetOpacityMask`, including tested brush mutation and dispatcher access. Detached visual-brush and bitmap-cache target graphs do not automatically observe visual invalidation. Mask sizing for invalid cameras and drawing-context masks around the RPF `DrawVisual` extension remains incomplete; Windows RPF execution remains unverified.
 
-- `System.Windows.Media.Media3D.ContainerUIElement3D` (class) - 5 members
-- `System.Windows.Media.Media3D.GeneralTransform2DTo3D` (class) - 7 members
 - `System.Windows.Media.Media3D.GeneralTransform3DTo2D` (class) - 0 members (partial: point projection, depth-clipped bounds, frozen snapshots and ordinary 3D-to-2D ancestor transforms are covered for tested cameras, including the default camera and `Viewport3DVisual.Transform`; mixed 2D/3D ancestry and Windows RPF execution remain incomplete or unverified)
-- `System.Windows.Media.Media3D.ModelUIElement3D` (class) - 4 members
-- `System.Windows.Media.Media3D.Viewport2DVisual3D` (class) - 14 members
 
 ### System.Windows.Media.TextFormatting
 - `System.Windows.Media.TextFormatting.IndexedGlyphRun` (class) - 0 members (partial: the internal constructor and three read-only properties match tested WPF value and reference behavior; Windows RPF execution remains unverified, and public production of instances depends on the missing text formatter)

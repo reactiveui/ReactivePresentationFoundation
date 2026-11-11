@@ -17,6 +17,13 @@ public class InputMethod : DispatcherObject
         typeof(InputMethod),
         new(null));
 
+    /// <summary>Identifies the attached property that enables the input method.</summary>
+    public static readonly DependencyProperty IsInputMethodEnabledProperty = DependencyProperty.RegisterAttached(
+        "IsInputMethodEnabled",
+        typeof(bool),
+        typeof(InputMethod),
+        new(true));
+
     /// <summary>Initializes a new instance of the <see cref="InputMethod"/> class.</summary>
     internal InputMethod()
     {
@@ -39,5 +46,24 @@ public class InputMethod : DispatcherObject
     {
         ArgumentNullException.ThrowIfNull(target);
         target.SetValue(InputScopeProperty, value);
+    }
+
+    /// <summary>Gets whether the input method is enabled for an element.</summary>
+    /// <param name="target">The element.</param>
+    /// <returns>Whether the input method is enabled.</returns>
+    [AttachedPropertyBrowsableForType(typeof(DependencyObject))]
+    public static bool GetIsInputMethodEnabled(DependencyObject target)
+    {
+        ArgumentNullException.ThrowIfNull(target);
+        return (bool)target.GetValue(IsInputMethodEnabledProperty);
+    }
+
+    /// <summary>Sets whether the input method is enabled for an element.</summary>
+    /// <param name="target">The element.</param>
+    /// <param name="value">Whether the input method is enabled.</param>
+    public static void SetIsInputMethodEnabled(DependencyObject target, bool value)
+    {
+        ArgumentNullException.ThrowIfNull(target);
+        target.SetValue(IsInputMethodEnabledProperty, value);
     }
 }

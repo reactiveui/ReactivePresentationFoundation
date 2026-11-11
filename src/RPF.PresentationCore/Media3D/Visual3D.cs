@@ -334,7 +334,16 @@ public abstract class Visual3D : DependencyObject
 
 /// <summary>Stores the NotifyParentChanged value.</summary>
     /// <param name="previous">The previous value.</param>
-    internal void NotifyParentChanged(DependencyObject? previous) => OnVisualParentChanged(previous);
+    internal void NotifyParentChanged(DependencyObject? previous)
+    {
+        OnVisualParentChanged(previous);
+        NotifyDescendantsAncestorChanged();
+    }
+
+    /// <summary>Notifies derived classes that an ancestor changed.</summary>
+    internal virtual void OnAncestorChanged()
+    {
+    }
 
 /// <summary>Notifies derived classes when child ownership changes.</summary>
     /// <param name="visualAdded">The visual added value.</param>
@@ -424,5 +433,16 @@ public abstract class Visual3D : DependencyObject
         _modelSubscription?.Dispose();
         _modelSubscription = WeakSceneSubscription.Create(model, this, static visual => visual.OnModelChanged());
         InvalidateScene();
+    }
+
+    /// <summary>Notifies every descendant that its ancestry changed.</summary>
+    private void NotifyDescendantsAncestorChanged()
+    {
+        for (var i = 0; i < ChildCount; i++)
+        {
+            var child = ChildAt(i);
+            child.OnAncestorChanged();
+            child.NotifyDescendantsAncestorChanged();
+        }
     }
 }

@@ -34,7 +34,7 @@ internal readonly record struct RoutedEventRouteEntry
     {
         var route = new List<RoutedEventRouteEntry>();
         var visited = new HashSet<DependencyObject>(ReferenceEqualityComparer.Instance);
-        for (DependencyObject? current = source; current is ContentElement or UIElement;)
+        for (DependencyObject? current = source; current is ContentElement or UIElement or UIElement3D;)
         {
             current.VerifyAccess();
             if (!visited.Add(current))
@@ -42,7 +42,12 @@ internal readonly record struct RoutedEventRouteEntry
                 throw new InvalidOperationException("The routed event parent chain contains a cycle.");
             }
 
-            route.Add(current is UIElement visual ? visual.CaptureRouteEntry(routedEvent) : ((ContentElement)current).CaptureRouteEntry(routedEvent));
+            route.Add(current switch
+            {
+                UIElement visual => visual.CaptureRouteEntry(routedEvent),
+                UIElement3D visual3D => visual3D.CaptureRouteEntry(routedEvent),
+                _ => ((ContentElement)current).CaptureRouteEntry(routedEvent),
+            });
             if (routedEvent?.RoutingStrategy == RoutingStrategy.Direct)
             {
                 break;
@@ -91,14 +96,14 @@ internal readonly record struct RoutedEventRouteEntry
     /// <returns>The next input element, or null.</returns>
     private static DependencyObject? GetNextRouteElement(DependencyObject current, RoutedEvent? routedEvent)
     {
-        if (IsLogicalFocusEvent(routedEvent))
-        {
-            return GetLogicalFocusParent(current);
-        }
-
-        return current is ContentElement content
-            ? ContentOperations.GetParent(content) ?? content.GetRoutedEventParent()
-            : ((UIElement)current).VisualParent as UIElement;
+        return IsLogicalFocusEvent(routedEvent)
+            ? GetLogicalFocusParent(current)
+            : current switch
+            {
+                ContentElement content => ContentOperations.GetParent(content) ?? content.GetRoutedEventParent(),
+                UIElement3D visual3D => visual3D.GetUIParentCore(),
+                _ => ((UIElement)current).VisualParent as UIElement,
+            };
     }
 
     /// <summary>Checks whether an event follows logical-first focus ancestry.</summary>
@@ -112,11 +117,14 @@ internal readonly record struct RoutedEventRouteEntry
     /// <returns>The next supported route target, or null.</returns>
     private static DependencyObject? GetLogicalFocusParent(DependencyObject current)
     {
-        DependencyObject? parent = current is ContentElement content
-            ? ContentOperations.GetParent(content) ?? Media.Visual.GetParentContext(current) ?? content.GetRoutedEventParent()
-            : Media.Visual.GetParentContext(current);
+        DependencyObject? parent = current switch
+        {
+            ContentElement content => ContentOperations.GetParent(content) ?? Media.Visual.GetParentContext(current) ?? content.GetRoutedEventParent(),
+            UIElement3D visual3D => visual3D.GetUIParentCore(),
+            _ => Media.Visual.GetParentContext(current),
+        };
         var visited = new HashSet<DependencyObject>(ReferenceEqualityComparer.Instance);
-        while (parent is not null && parent is not ContentElement and not UIElement)
+        while (parent is not null && parent is not ContentElement and not UIElement and not UIElement3D)
         {
             if (!visited.Add(parent))
             {

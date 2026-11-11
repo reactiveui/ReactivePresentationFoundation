@@ -55,7 +55,7 @@ public sealed class CommandManager
     /// <summary>Installs routing hooks through the existing class-handler mechanism.</summary>
     static CommandManager()
     {
-        foreach (var type in new[] { typeof(UIElement), typeof(ContentElement) })
+        foreach (var type in new[] { typeof(UIElement), typeof(ContentElement), typeof(UIElement3D) })
         {
             EventManager.RegisterClassHandler(type, PreviewCanExecuteEvent, new CanExecuteRoutedEventHandler(OnCanExecute));
             EventManager.RegisterClassHandler(type, CanExecuteEvent, new CanExecuteRoutedEventHandler(OnCanExecute));
@@ -65,6 +65,7 @@ public sealed class CommandManager
 
         EventManager.RegisterClassHandler(typeof(UIElement), UIElement.KeyDownEvent, new KeyEventHandler(OnKeyDown));
         EventManager.RegisterClassHandler(typeof(ContentElement), ContentElement.KeyDownEvent, new KeyEventHandler(OnKeyDown));
+        EventManager.RegisterClassHandler(typeof(UIElement3D), UIElement3D.KeyDownEvent, new KeyEventHandler(OnKeyDown));
     }
 
     /// <summary>Initializes a new instance of the <see cref="CommandManager"/> class.</summary>
@@ -309,7 +310,12 @@ public sealed class CommandManager
     /// <returns>The stable binding snapshot.</returns>
     private static List<InputBinding> CaptureInputBindings(object sender)
     {
-        var instanceBindings = sender is UIElement visual ? visual.CaptureInputBindings() : ((ContentElement)sender).CaptureInputBindings();
+        var instanceBindings = sender switch
+        {
+            UIElement visual => visual.CaptureInputBindings(),
+            UIElement3D visual3D => visual3D.CaptureInputBindings(),
+            _ => ((ContentElement)sender).CaptureInputBindings(),
+        };
         var result = new List<InputBinding>(instanceBindings.Length);
         AddInputBindingsInMatchOrder(result, instanceBindings);
         lock (ClassBindingLock)
@@ -342,7 +348,13 @@ public sealed class CommandManager
     /// <returns>The stable binding snapshot.</returns>
     private static List<CommandBinding> CaptureCommandBindings(object sender)
     {
-        var result = new List<CommandBinding>(sender is UIElement visual ? visual.CaptureCommandBindings() : ((ContentElement)sender).CaptureCommandBindings());
+        var instanceBindings = sender switch
+        {
+            UIElement visual => visual.CaptureCommandBindings(),
+            UIElement3D visual3D => visual3D.CaptureCommandBindings(),
+            _ => ((ContentElement)sender).CaptureCommandBindings(),
+        };
+        var result = new List<CommandBinding>(instanceBindings);
         lock (ClassBindingLock)
         {
             for (var type = sender.GetType(); type is not null; type = type.BaseType)

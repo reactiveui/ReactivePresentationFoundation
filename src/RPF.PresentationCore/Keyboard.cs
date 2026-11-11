@@ -177,6 +177,11 @@ public static class Keyboard
             return false;
         }
 
+        if (element is UIElement3D element3D && !TryGetVisual3DHost(element3D, true, out visual))
+        {
+            return false;
+        }
+
         for (var current = visual; current is not null; current = current.VisualParent)
         {
             current.VerifyAccess();
@@ -198,6 +203,12 @@ public static class Keyboard
         {
             _ = TryGetContentVisual(content, false, out var visual);
             return visual;
+        }
+
+        if (element is UIElement3D element3D)
+        {
+            _ = TryGetVisual3DHost(element3D, false, out var host);
+            return host;
         }
 
         var result = element as UIElement;
@@ -266,7 +277,12 @@ public static class Keyboard
         var visited = new HashSet<DependencyObject>(ReferenceEqualityComparer.Instance);
         while (current is not null && visited.Add(current))
         {
-            current = current is ContentElement content ? ContentOperations.GetParent(content) : (current as Media.Visual)?.VisualParent;
+            current = current switch
+            {
+                ContentElement content => ContentOperations.GetParent(content),
+                Media.Media3D.Visual3D visual3D => visual3D.Parent3D,
+                _ => (current as Media.Visual)?.VisualParent,
+            };
             if (current is IInputElement candidate && CanFocus(candidate))
             {
                 return candidate;
@@ -281,7 +297,7 @@ public static class Keyboard
     /// <returns>Whether the target can enter a focus transition.</returns>
     private static bool ValidateFocusTarget(IInputElement? element)
     {
-        if (element is not null and not UIElement and not ContentElement)
+        if (element is not null and not UIElement and not ContentElement and not UIElement3D)
         {
             throw new ArgumentException("Keyboard focus requires a UIElement or ContentElement.", nameof(element));
         }
@@ -393,6 +409,30 @@ public static class Keyboard
         current?.VerifyAccess();
         visual = current as UIElement;
         return current is null or UIElement;
+    }
+
+    /// <summary>Walks a three-dimensional prefix to the two-dimensional host visual.</summary>
+    /// <param name="element">The three-dimensional element.</param>
+    /// <param name="checkEligibility">Whether disabled and hidden ancestors exclude focus.</param>
+    /// <param name="visual">The first two-dimensional visual parent, when present.</param>
+    /// <returns>Whether the prefix is eligible.</returns>
+    private static bool TryGetVisual3DHost(UIElement3D element, bool checkEligibility, out Media.Visual? visual)
+    {
+        visual = null;
+        DependencyObject? current = element;
+        while (current is Media.Media3D.Visual3D visual3D)
+        {
+            current.VerifyAccess();
+            if (checkEligibility && visual3D is UIElement3D { IsEnabled: false } or UIElement3D { Visibility: not Visibility.Visible })
+            {
+                return false;
+            }
+
+            current = visual3D.Parent3D;
+        }
+
+        visual = current as Media.Visual;
+        return true;
     }
 
     /// <summary>Checks whether an ancestor remains removed within an active cleanup scope.</summary>
@@ -526,6 +566,10 @@ public static class Keyboard
             if (element is ContentElement content)
             {
                 content.UpdateKeyboardFocused();
+            }
+            else if (element is UIElement3D element3D)
+            {
+                element3D.UpdateKeyboardFocused();
             }
             else
             {
