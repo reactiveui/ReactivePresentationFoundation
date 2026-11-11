@@ -16,8 +16,13 @@ public sealed class WpfApplicationTests
     {
         const int shutdownTimeoutSeconds = 30;
         const int expectedExitCode = 17;
-        var app = Environment.GetEnvironmentVariable("RPF_SMOKE_APP")
-            ?? throw new InvalidOperationException("Build the SDK fixture using dotnet run tools/Build.cs -- smoke first.");
+        var app = Environment.GetEnvironmentVariable("RPF_SMOKE_APP");
+        if (string.IsNullOrEmpty(app))
+        {
+            Skip.Test("Build the SDK fixture using dotnet run tools/Build.cs -- smoke first.");
+            return;
+        }
+
         var directory = Environment.GetEnvironmentVariable("RPF_SMOKE_OUTPUT")
             ?? Path.GetDirectoryName(app) ?? throw new InvalidOperationException("An absolute application path is required.");
         _ = Directory.CreateDirectory(directory);
