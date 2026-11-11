@@ -158,6 +158,9 @@ public partial class ResourceDictionary : IDictionary, IDictionary<object, objec
         internal set => SetReadOnly(value, [with(comparer: ReferenceEqualityComparer.Instance)]);
     }
 
+    /// <summary>Gets or sets a value indicating whether the source was produced by a <see cref="ThemeDictionaryExtension"/>.</summary>
+    internal bool IsSourcedFromThemeDictionary { get; set; }
+
     /// <summary>Gets a resolved resource or sets a local entry.</summary>
     /// <param name="key">The resource key.</param>
     /// <returns>The resolved resource.</returns>
