@@ -37,7 +37,7 @@ Missing types: 13. Missing members (including on missing types): 117.
 
 The `IProvideCustomContentState` interface is available, but navigation journaling does not yet invoke it.
 
-Eleven managed `OpenFolderDialog` cases covering names, options, reset, snapshots and event behavior match WPF 11.0.0 on Windows and pass on RPF on Windows and Fedora 45 (using the available .NET 11 release-candidate runtime). They do not exercise a native chooser or establish complete dialog behavior; see [the focused fixture](../validation/OpenFolderManagedContract/README.md).
+Eleven managed `OpenFolderDialog` cases covering names, options, reset, snapshots and event behavior match WPF 11.0.0 on Windows and pass against a fresh RPF source build on Windows and Fedora 45 (using copied portable binaries and the available .NET 11 release-candidate runtime). They do not exercise a native chooser or establish complete dialog behavior; see [the focused fixture](../validation/OpenFolderManagedContract/README.md).
 
 Custom `ShaderEffect` cloning has an additive exact-type constructor registry; managed clone tests pass on Windows and Fedora 45, and a source-linked native registry fixture passes on both platforms. Full-framework Native AOT publication still fails in generated XAML metadata paths. See [the focused verification](../validation/ShaderEffectAot/Verification.md).
 
