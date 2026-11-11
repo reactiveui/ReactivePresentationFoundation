@@ -59,6 +59,127 @@ public static class VisualTreeHelper
         return reference.VisualClip;
     }
 
+    /// <summary>Gets the bitmap effect input retained by a visual.</summary>
+    /// <param name="reference">The visual to read.</param>
+    /// <returns>The retained input, or null.</returns>
+#nullable disable annotations
+    [Obsolete("BitmapEffects are deprecated and no longer function. Consider using Effects where appropriate instead.")]
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "SST2310", Justification = "The pinned WPF VisualTreeHelper contract requires this obsolete method.")]
+    public static Effects.BitmapEffectInput GetBitmapEffectInput(Visual reference)
+#nullable restore annotations
+    {
+        ArgumentNullException.ThrowIfNull(reference);
+        return reference.VisualBitmapEffectInput;
+    }
+
+    /// <summary>Gets the bitmap effect retained by a visual.</summary>
+    /// <param name="reference">The visual to read.</param>
+    /// <returns>The retained effect, or null.</returns>
+#nullable disable annotations
+    [Obsolete("BitmapEffects are deprecated and no longer function. Consider using Effects where appropriate instead.")]
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "SST2310", Justification = "The pinned WPF VisualTreeHelper contract requires this obsolete method.")]
+    public static Effects.BitmapEffect GetBitmapEffect(Visual reference)
+#nullable restore annotations
+    {
+        ArgumentNullException.ThrowIfNull(reference);
+        return reference.VisualBitmapEffect;
+    }
+
+    /// <summary>Gets the bitmap cache mode retained by a visual.</summary>
+    /// <param name="reference">The visual to read.</param>
+    /// <returns>The retained cache mode, or null.</returns>
+#nullable disable annotations
+    public static CacheMode GetCacheMode(Visual reference)
+#nullable restore annotations
+    {
+        ArgumentNullException.ThrowIfNull(reference);
+        return reference.VisualCacheMode;
+    }
+
+    /// <summary>Gets the DPI scale of the visual's root.</summary>
+    /// <param name="visual">The visual to read.</param>
+    /// <returns>The root DPI scale, or the default scale when none was set.</returns>
+    public static DpiScale GetDpi(Visual visual)
+    {
+        ArgumentNullException.ThrowIfNull(visual);
+        visual.VerifyAccess();
+        var current = visual;
+        while (GetParent(current) is Visual parent)
+        {
+            current = parent;
+        }
+
+        return current.RootDpi;
+    }
+
+    /// <summary>Sets the DPI scale of a root visual.</summary>
+    /// <param name="visual">The root visual.</param>
+    /// <param name="dpiInfo">The DPI scale to apply.</param>
+    public static void SetRootDpi(Visual visual, DpiScale dpiInfo)
+    {
+        ArgumentNullException.ThrowIfNull(visual);
+        visual.VerifyAccess();
+        var old = visual.RootDpi;
+        visual.RootDpi = dpiInfo;
+        if (old.Equals(dpiInfo))
+        {
+            return;
+        }
+
+        visual.RaiseDpiChanged(old, dpiInfo);
+    }
+
+    /// <summary>Gets the edge mode retained by a visual.</summary>
+    /// <param name="reference">The visual to read.</param>
+    /// <returns>The edge mode.</returns>
+    public static EdgeMode GetEdgeMode(Visual reference)
+    {
+        ArgumentNullException.ThrowIfNull(reference);
+        return reference.VisualEdgeMode;
+    }
+
+    /// <summary>Gets the effect retained by a visual.</summary>
+    /// <param name="reference">The visual to read.</param>
+    /// <returns>The retained effect, or null.</returns>
+#nullable disable annotations
+    public static Effects.Effect GetEffect(Visual reference)
+#nullable restore annotations
+    {
+        ArgumentNullException.ThrowIfNull(reference);
+        return reference.VisualEffect;
+    }
+
+    /// <summary>Gets the opacity retained by a visual.</summary>
+    /// <param name="reference">The visual to read.</param>
+    /// <returns>The opacity.</returns>
+    public static double GetOpacity(Visual reference)
+    {
+        ArgumentNullException.ThrowIfNull(reference);
+        return reference.VisualOpacity;
+    }
+
+    /// <summary>Gets the horizontal snapping guidelines retained by a visual.</summary>
+    /// <param name="reference">The visual to read.</param>
+    /// <returns>The guidelines, or null.</returns>
+#nullable disable annotations
+    public static DoubleCollection GetXSnappingGuidelines(Visual reference)
+#nullable restore annotations
+    {
+        ArgumentNullException.ThrowIfNull(reference);
+        return reference.VisualXSnappingGuidelines;
+    }
+
+    /// <summary>Gets the vertical snapping guidelines retained by a visual.</summary>
+    /// <param name="reference">The visual to read.</param>
+    /// <returns>The guidelines, or null.</returns>
+#nullable disable annotations
+    public static DoubleCollection GetYSnappingGuidelines(Visual reference)
+#nullable restore annotations
+    {
+        ArgumentNullException.ThrowIfNull(reference);
+        return reference.VisualYSnappingGuidelines;
+    }
+
     /// <summary>Gets a visual's model bounds in the visual's local coordinate space.</summary>
     /// <param name="reference">The reference value.</param>
     /// <returns>The computed value.</returns>

@@ -237,11 +237,11 @@ public abstract class DocumentViewerBase : Control, IAddChild, IServiceProvider
     protected override AutomationPeer? OnCreateAutomationPeer() => new DocumentViewerBaseAutomationPeer(this);
 
     /// <summary>Called when the display resolution changes.</summary>
-    /// <param name="oldDpiScaleInfo">The previous scale.</param>
-    /// <param name="newDpiScaleInfo">The new scale.</param>
-    protected virtual void OnDpiChanged(DpiScale oldDpiScaleInfo, DpiScale newDpiScaleInfo)
+    /// <param name="oldDpi">The previous scale.</param>
+    /// <param name="newDpi">The new scale.</param>
+    protected override void OnDpiChanged(DpiScale oldDpi, DpiScale newDpi)
     {
-        (_document as FlowDocument)?.SetDpi(newDpiScaleInfo);
+        (_document as FlowDocument)?.SetDpi(newDpi);
     }
 
     /// <summary>Rebuilds the page view collection.</summary>

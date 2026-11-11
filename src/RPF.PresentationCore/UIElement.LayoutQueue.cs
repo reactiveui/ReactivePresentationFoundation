@@ -305,6 +305,9 @@ public partial class UIElement
         /// <summary>Arrangement requests, with newest requests at the head like native layout.</summary>
         private readonly LinkedList<UIElement> _arranges = new();
 
+        /// <summary>The elements with LayoutUpdated subscribers, held weakly.</summary>
+        private readonly List<WeakReference<UIElement>> _layoutUpdatedElements = [];
+
         /// <summary>Pending notifications in insertion order, without retaining detached elements.</summary>
         private List<WeakReference<SizeChangedInfo>>? _sizeChanges;
 
@@ -427,6 +430,10 @@ public partial class UIElement
             CancelIfEmpty();
         }
 
+        /// <summary>Registers an element that has LayoutUpdated subscribers.</summary>
+        /// <param name="element">The subscribing element.</param>
+        internal void AddLayoutUpdated(UIElement element) => _layoutUpdatedElements.Add(new(element));
+
         /// <summary>Drains all local measurements before each highest-ancestor arrangement.</summary>
         internal void Update()
         {
@@ -444,6 +451,7 @@ public partial class UIElement
             try
             {
                 Drain(ref currentElement);
+                RaiseLayoutUpdated();
             }
             catch
             {
@@ -559,6 +567,25 @@ public partial class UIElement
             _recoveryPriority ??= current is null
                 ? Threading.DispatcherPriority.ApplicationIdle
                 : pendingPriority ?? Threading.DispatcherPriority.ApplicationIdle;
+        }
+
+        /// <summary>Raises LayoutUpdated on every live subscribed element after layout settles.</summary>
+        private void RaiseLayoutUpdated()
+        {
+            if (HasLayoutRequests || _layoutUpdatedElements.Count == 0)
+            {
+                return;
+            }
+
+            _ = _layoutUpdatedElements.RemoveAll(static weak => !weak.TryGetTarget(out var element) || !element.HasLayoutUpdatedHandlers);
+            var snapshot = _layoutUpdatedElements.ToArray();
+            for (var i = 0; i < snapshot.Length; i++)
+            {
+                if (snapshot[i].TryGetTarget(out var element))
+                {
+                    element.RaiseLayoutUpdated();
+                }
+            }
         }
 
         /// <summary>Settles layout before each size notification until work is done or the drain must yield.</summary>

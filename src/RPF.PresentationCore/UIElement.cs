@@ -3,13 +3,14 @@
 // See the LICENSE file in the project root for full license information.
 using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
+using System.Windows.Media.Animation;
 using RPF.Presentation.Automation;
 
 namespace System.Windows;
 
 /// <summary>Provides u i element behavior.</summary>
 [Markup.UidProperty("Uid")]
-public partial class UIElement : Media.Visual, IInputElement
+public partial class UIElement : Media.Visual, IInputElement, IAnimatable
 {
     /// <summary>Identifies whether this element can be a drag-and-drop target.</summary>
 #nullable disable annotations
@@ -181,6 +182,24 @@ public partial class UIElement : Media.Visual, IInputElement
         IsMouseCapturedProperty = IsMouseCapturedPropertyKey.DependencyProperty;
         IsMouseCaptureWithinProperty = IsMouseCaptureWithinPropertyKey.DependencyProperty;
         PreviewTextInputEvent = Input.TextCompositionManager.PreviewTextInputEvent.AddOwner(typeof(UIElement));
+        IsStylusDirectlyOverPropertyKey = DependencyProperty.RegisterReadOnly(nameof(IsStylusDirectlyOver), typeof(bool), typeof(UIElement), new(false, IsStylusDirectlyOver_Changed));
+        IsStylusDirectlyOverProperty = IsStylusDirectlyOverPropertyKey.DependencyProperty;
+        IsStylusCapturedPropertyKey = DependencyProperty.RegisterReadOnly(nameof(IsStylusCaptured), typeof(bool), typeof(UIElement), new(false, IsStylusCaptured_Changed));
+        IsStylusCapturedProperty = IsStylusCapturedPropertyKey.DependencyProperty;
+        IsStylusCaptureWithinPropertyKey = DependencyProperty.RegisterReadOnly(nameof(IsStylusCaptureWithin), typeof(bool), typeof(UIElement), new(false, IsStylusCaptureWithin_Changed));
+        IsStylusCaptureWithinProperty = IsStylusCaptureWithinPropertyKey.DependencyProperty;
+        IsStylusOverPropertyKey = DependencyProperty.RegisterReadOnly(nameof(IsStylusOver), typeof(bool), typeof(UIElement), new(false));
+        IsStylusOverProperty = IsStylusOverPropertyKey.DependencyProperty;
+        AreAnyTouchesDirectlyOverPropertyKey = DependencyProperty.RegisterReadOnly(nameof(AreAnyTouchesDirectlyOver), typeof(bool), typeof(UIElement), new(false));
+        AreAnyTouchesDirectlyOverProperty = AreAnyTouchesDirectlyOverPropertyKey.DependencyProperty;
+        AreAnyTouchesOverPropertyKey = DependencyProperty.RegisterReadOnly(nameof(AreAnyTouchesOver), typeof(bool), typeof(UIElement), new(false));
+        AreAnyTouchesOverProperty = AreAnyTouchesOverPropertyKey.DependencyProperty;
+        AreAnyTouchesCapturedPropertyKey = DependencyProperty.RegisterReadOnly(nameof(AreAnyTouchesCaptured), typeof(bool), typeof(UIElement), new(false));
+        AreAnyTouchesCapturedProperty = AreAnyTouchesCapturedPropertyKey.DependencyProperty;
+        AreAnyTouchesCapturedWithinPropertyKey = DependencyProperty.RegisterReadOnly(nameof(AreAnyTouchesCapturedWithin), typeof(bool), typeof(UIElement), new(false));
+        AreAnyTouchesCapturedWithinProperty = AreAnyTouchesCapturedWithinPropertyKey.DependencyProperty;
+        RegisterStylusTouchClassHandlers();
+        RegisterManipulationClassHandlers();
     }
 
     /// <summary>Initializes a new instance of the <see cref="UIElement"/> class.</summary>
@@ -868,16 +887,11 @@ public partial class UIElement : Media.Visual, IInputElement
     protected virtual void ArrangeLayoutCore(Rect finalRect)
     {
         Bounds = finalRect;
-        var finalSize = new Size(Math.Max(0, finalRect.Width), Math.Max(0, finalRect.Height));
         _renderSizeAssignedDuringArrange = false;
         IsResolvingLayoutBounds = true;
         try
         {
-            ArrangeCore(finalSize);
-            if (!_renderSizeAssignedDuringArrange)
-            {
-                RenderSize = finalSize;
-            }
+            ArrangeCore(finalRect);
         }
         finally
         {
@@ -891,6 +905,20 @@ public partial class UIElement : Media.Visual, IInputElement
     /// <param name = "availableSize">The availableSize value.</param>
     /// <returns>The operation result.</returns>
     protected virtual Size MeasureCore(Size availableSize) => new();
+
+    /// <summary>Defines the template for arranging the element and its content within the allocated rectangle.</summary>
+    /// <param name="finalRect">The allocated layout rectangle.</param>
+    protected virtual void ArrangeCore(Rect finalRect)
+    {
+        var finalSize = new Size(Math.Max(0, finalRect.Width), Math.Max(0, finalRect.Height));
+        ArrangeCore(finalSize);
+        if (_renderSizeAssignedDuringArrange)
+        {
+            return;
+        }
+
+        RenderSize = finalSize;
+    }
 
     /// <summary>Performs the arrange core operation.</summary>
     /// <param name = "finalSize">The finalSize value.</param>

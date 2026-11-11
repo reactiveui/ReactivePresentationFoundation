@@ -380,9 +380,9 @@ public class FlowDocumentReader : Control
     }
 
     /// <summary>Called when the display resolution changes.</summary>
-    /// <param name="oldDpiScaleInfo">The previous scale.</param>
-    /// <param name="newDpiScaleInfo">The new scale.</param>
-    protected virtual void OnDpiChanged(DpiScale oldDpiScaleInfo, DpiScale newDpiScaleInfo) => Document?.SetDpi(newDpiScaleInfo);
+    /// <param name="oldDpi">The previous scale.</param>
+    /// <param name="newDpi">The new scale.</param>
+    protected override void OnDpiChanged(DpiScale oldDpi, DpiScale newDpi) => Document?.SetDpi(newDpi);
 
     /// <inheritdoc/>
     protected override void OnKeyDown(KeyEventArgs e)

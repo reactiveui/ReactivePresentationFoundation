@@ -168,7 +168,7 @@ public class DocumentPageView : FrameworkElement, IServiceProvider, IDisposable
     /// <summary>Invoked when the display resolution changes.</summary>
     /// <param name="oldDpi">The previous scale.</param>
     /// <param name="newDpi">The new scale.</param>
-    protected virtual void OnDpiChanged(DpiScale oldDpi, DpiScale newDpi)
+    protected override void OnDpiChanged(DpiScale oldDpi, DpiScale newDpi)
     {
         DisconnectPage();
         InvalidateMeasure();

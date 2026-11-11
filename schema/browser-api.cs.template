@@ -245,7 +245,7 @@ namespace System.Windows.Interop
         /// <summary>Raises a notification that the display scale changed.</summary>
         /// <param name="oldDpi">The display scale before the transition.</param>
         /// <param name="newDpi">The display scale after the transition.</param>
-        protected virtual void OnDpiChanged(DpiScale oldDpi, DpiScale newDpi) => DpiChanged?.Invoke(this, RPF.Presentation.DpiEventFactory.Create(oldDpi, newDpi, DpiChangedEvent));
+        protected override void OnDpiChanged(DpiScale oldDpi, DpiScale newDpi) => DpiChanged?.Invoke(this, RPF.Presentation.DpiEventFactory.Create(oldDpi, newDpi, DpiChangedEvent));
         /// <summary>Registers a nested keyboard input sink with the host.</summary>
         /// <param name="sink">The keyboard input sink to register.</param>
         /// <returns>The site associated with the registered sink.</returns>
