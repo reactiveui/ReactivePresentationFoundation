@@ -2,7 +2,7 @@
 
 | Assembly | Missing types | Missing members |
 |---|---:|---:|
-| PresentationFramework | 143 | 2115 |
+| PresentationFramework | 140 | 2093 |
 | PresentationCore | 54 | 788 |
 | WindowsBase | 2 | 4 |
 | System.Xaml | 0 | 0 |
@@ -740,7 +740,6 @@ The Skia host decodes tested single-entry ICO PNG and 1/4/8/16/24/32-bit DIB fra
 - `System.Windows.Controls.InkCanvasStrokeCollectedEventArgs` (class) - 3 members
 - `System.Windows.Controls.InkCanvasStrokeCollectedEventHandler` (delegate) - 4 members
 - `System.Windows.Controls.InkPresenter` (class) - 11 members
-- `System.Windows.Controls.ItemContainerGenerator` (class) - 10 members
 - `System.Windows.Controls.ListView` (class) - 9 members
 - `System.Windows.Controls.Page` (class) - 32 members
 - `System.Windows.Controls.PrintDialog` (class) - 15 members
@@ -766,8 +765,6 @@ The Skia host decodes tested single-entry ICO PNG and 1/4/8/16/24/32-bit DIB fra
 - `System.Windows.Controls.Primitives.DocumentPageView` (class) - 20 members
 - `System.Windows.Controls.Primitives.DocumentViewerBase` (class) - 46 members
 - `System.Windows.Controls.Primitives.GridViewRowPresenterBase` (class) - 7 members
-- `System.Windows.Controls.Primitives.IItemContainerGenerator` (interface) - 10 members
-- `System.Windows.Controls.Primitives.IRecyclingItemContainerGenerator` (interface) - 1 members
 - `System.Windows.Controls.Primitives.MultiSelector` (class) - 8 members
 
 ### System.Windows.Data

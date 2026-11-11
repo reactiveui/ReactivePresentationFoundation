@@ -285,6 +285,7 @@ public partial class ItemsControl : Control, Markup.IAddChild
             throw;
         }
 
+        _generator?.MarkGenerated();
         NotifyRelativeSourceContextChanged();
     }
 
@@ -522,6 +523,7 @@ public partial class ItemsControl : Control, Markup.IAddChild
 
         try
         {
+            _generator?.NotifyItemsChanged(e);
             OnItemsChanged(e);
         }
         catch (Exception exception)

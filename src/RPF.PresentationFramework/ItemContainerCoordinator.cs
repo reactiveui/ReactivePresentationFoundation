@@ -137,6 +137,41 @@ internal sealed class ItemContainerCoordinator
         return null;
     }
 
+    /// <summary>Finds the item a committed container represents.</summary>
+    /// <param name="container">The visual container.</param>
+    /// <param name="item">The represented item.</param>
+    /// <returns>Whether the container is committed.</returns>
+    internal bool TryGetItem(UIElement container, out object? item)
+    {
+        foreach (var entry in _entries)
+        {
+            if (ReferenceEquals(entry.Container, container))
+            {
+                item = entry.Item;
+                return true;
+            }
+        }
+
+        item = null;
+        return false;
+    }
+
+    /// <summary>Finds the first committed container representing an item.</summary>
+    /// <param name="item">The item.</param>
+    /// <returns>The container, or null when the item is not realized.</returns>
+    internal UIElement? ContainerFromItem(object? item)
+    {
+        foreach (var entry in _entries)
+        {
+            if (Equals(entry.Item, item))
+            {
+                return entry.Container;
+            }
+        }
+
+        return null;
+    }
+
     /// <summary>Snapshots realized containers in their current flat source occurrence positions.</summary>
     /// <returns>The source-indexed retained containers, including unrealized positions.</returns>
     internal UIElement?[] SnapshotContainers()
