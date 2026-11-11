@@ -35,6 +35,13 @@ public sealed class FixedPage : FrameworkElement, Markup.IAddChild, Markup.IUriC
         typeof(FixedPage),
         new FrameworkPropertyMetadata(double.NaN, FrameworkPropertyMetadataOptions.AffectsParentArrange));
 
+    /// <summary>Identifies the attached NavigateUri property.</summary>
+    public static readonly DependencyProperty NavigateUriProperty = DependencyProperty.RegisterAttached(
+        "NavigateUri",
+        typeof(Uri),
+        typeof(FixedPage),
+        new FrameworkPropertyMetadata(null));
+
     /// <summary>Identifies the background brush.</summary>
     public static readonly DependencyProperty BackgroundProperty = Panel.BackgroundProperty.AddOwner(
         typeof(FixedPage),
@@ -162,6 +169,24 @@ public sealed class FixedPage : FrameworkElement, Markup.IAddChild, Markup.IUriC
     {
         ArgumentNullException.ThrowIfNull(element);
         element.SetValue(BottomProperty, value);
+    }
+
+    /// <summary>Gets the attached NavigateUri value.</summary>
+    /// <param name="element">The target element.</param>
+    /// <returns>The navigation destination, or null.</returns>
+    public static Uri? GetNavigateUri(UIElement element)
+    {
+        ArgumentNullException.ThrowIfNull(element);
+        return (Uri?)element.GetValue(NavigateUriProperty);
+    }
+
+    /// <summary>Sets the attached NavigateUri value.</summary>
+    /// <param name="element">The target element.</param>
+    /// <param name="uri">The navigation destination.</param>
+    public static void SetNavigateUri(UIElement element, Uri? uri)
+    {
+        ArgumentNullException.ThrowIfNull(element);
+        element.SetValue(NavigateUriProperty, uri);
     }
 
     /// <inheritdoc/>

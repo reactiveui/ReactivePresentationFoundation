@@ -79,22 +79,7 @@ public partial class Hyperlink : Span
 #nullable restore annotations
 
     /// <summary>Requests navigation through the application's handler.</summary>
-    public void DoClick()
-    {
-        if (NavigateUri is not { } uri)
-        {
-            return;
-        }
-
-        var args = new RequestNavigateEventArgs(uri, TargetName);
-        RaiseEvent(args);
-        if (args.Handled)
-        {
-            return;
-        }
-
-        _ = Navigation.NavigationService.GetNavigationService(this)?.Navigate(uri);
-    }
+    public void DoClick() => OnClick();
 
     /// <summary>Copies navigation metadata and subscriptions to an editor snapshot.</summary>
     /// <param name = "target">The snapshot hyperlink.</param>
@@ -107,6 +92,7 @@ public partial class Hyperlink : Span
         }
 
         CopyInstanceHandlersTo(RequestNavigateEvent, target);
+        CopyInstanceHandlersTo(ClickEvent, target);
     }
 
     /// <inheritdoc/>

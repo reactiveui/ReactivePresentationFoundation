@@ -2,6 +2,7 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Collections;
+using System.Windows.Automation.Peers;
 using System.Windows.Markup;
 
 namespace System.Windows.Documents;
@@ -106,6 +107,9 @@ public class FixedDocument : FrameworkContentElement, IDocumentPaginatorSource, 
     /// <summary>Publishes pagination notifications after appending a page.</summary>
     /// <param name="index">The appended index.</param>
     internal void OnPageContentAppended(int index) => Paginator.PageAppended(index);
+
+    /// <inheritdoc/>
+    protected override AutomationPeer? OnCreateAutomationPeer() => new DocumentAutomationPeer(this);
 
     /// <summary>Commits a deferred markup page when it finishes initialization.</summary>
     /// <param name="sender">The page content.</param>

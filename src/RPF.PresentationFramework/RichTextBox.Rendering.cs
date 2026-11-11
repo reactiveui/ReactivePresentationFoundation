@@ -44,6 +44,9 @@ public partial class RichTextBox
     /// <summary>Gets the vertical scrolling offset.</summary>
     public double VerticalOffset => _verticalOffset;
 
+    /// <summary>Gets or sets a value indicating whether the border and default background are drawn; hosting document viewers turn them off.</summary>
+    internal bool IsChromeVisible { get; set; } = true;
+
     /// <summary>Gets the bounds of a shaped cluster or insertion position.</summary>
     /// <param name = "offset">The UTF-16 offset.</param>
     /// <returns>The control-relative bounds.</returns>
@@ -186,7 +189,7 @@ public partial class RichTextBox
     {
         ArgumentNullException.ThrowIfNull(drawingContext);
         var invocation = ++_richRenderInvocation;
-        drawingContext.DrawRectangle(Background ?? Brushes.White, new(RichBorderBrush, 1), new(0, 0, Bounds.Width, Bounds.Height));
+        DrawRichBackground(drawingContext);
         if (invocation != _richRenderInvocation)
         {
             return;
@@ -368,6 +371,20 @@ public partial class RichTextBox
     {
         _verticalOffset = VerticalScrollBarVisibility == ScrollBarVisibility.Disabled ? 0 : Math.Clamp(_verticalOffset, 0, MaximumVerticalOffset(layout));
         _horizontalOffset = HorizontalScrollBarVisibility == ScrollBarVisibility.Disabled ? 0 : Math.Clamp(_horizontalOffset, 0, MaximumHorizontalOffset(layout));
+    }
+
+    /// <summary>Draws the border and background, or only the background of a chrome-less host.</summary>
+    /// <param name = "drawingContext">The drawing context.</param>
+    private void DrawRichBackground(DrawingContext drawingContext)
+    {
+        var chrome = IsChromeVisible;
+        var fill = chrome ? Background ?? Brushes.White : Background;
+        if (fill is null)
+        {
+            return;
+        }
+
+        drawingContext.DrawRectangle(fill, chrome ? new(RichBorderBrush, 1) : null, new(0, 0, Bounds.Width, Bounds.Height));
     }
 
     /// <summary>Draws the active insertion caret.</summary>

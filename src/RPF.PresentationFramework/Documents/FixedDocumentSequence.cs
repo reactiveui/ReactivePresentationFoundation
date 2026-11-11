@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 using System.Collections;
 using System.Collections.Specialized;
+using System.Windows.Automation.Peers;
 using System.Windows.Markup;
 
 namespace System.Windows.Documents;
@@ -112,6 +113,9 @@ public class FixedDocumentSequence : FrameworkContentElement, IDocumentPaginator
         throw new ArgumentException("FixedDocumentSequence does not accept text content.");
     }
 
+    /// <inheritdoc/>
+    protected override AutomationPeer? OnCreateAutomationPeer() => new DocumentAutomationPeer(this);
+
     /// <summary>Commits a reference when its markup initialization completes.</summary>
     /// <param name="sender">The reference.</param>
     /// <param name="e">The event data.</param>
@@ -138,7 +142,7 @@ public class FixedDocumentSequence : FrameworkContentElement, IDocumentPaginator
         Paginator.ReferenceAppended(reference);
     }
 
-    /// <summary>Publishes initialization and copies the first page language.</summary>
+    /// <summary>Attaches the reference to the logical tree and publishes its pages.</summary>
     /// <param name="sender">The sequence.</param>
     /// <param name="e">The event data.</param>
     private void OnSequenceInitialized(object? sender, EventArgs e)

@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Collections;
 using System.Collections.Generic;
 using System.Windows.Automation.Peers;
 
@@ -42,6 +43,9 @@ public class Table : Block
 
     /// <summary>Gets the content of the table, which is its row groups.</summary>
     internal override IEnumerable<TextElement> Children => RowGroups;
+
+    /// <inheritdoc/>
+    protected internal override IEnumerator LogicalChildren => RowGroups.GetEnumerator();
 
     /// <summary>Signals that the table is about to be initialized.</summary>
     public override void BeginInit()

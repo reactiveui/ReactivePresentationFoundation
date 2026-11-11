@@ -64,6 +64,7 @@ public partial class ContentElement
         IsMouseDirectlyOverProperty = UIElement.IsMouseDirectlyOverProperty.AddOwner(typeof(ContentElement));
         IsMouseOverProperty = UIElement.IsMouseOverProperty.AddOwner(typeof(ContentElement));
         IsMouseCapturedProperty = UIElement.IsMouseCapturedProperty.AddOwner(typeof(ContentElement));
+        RegisterInputClassHandlers();
     }
 
     /// <summary>Occurs when a physical key is pressed.</summary>
