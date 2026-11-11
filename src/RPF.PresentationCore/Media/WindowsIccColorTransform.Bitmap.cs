@@ -3,10 +3,12 @@
 // See the LICENSE file in the project root for full license information.
 using System.ComponentModel;
 using System.Runtime.InteropServices;
+using System.Runtime.Versioning;
 
 namespace System.Windows.Media;
 
 /// <summary>Provides the Windows bitmap color-management path.</summary>
+[SupportedOSPlatform("windows")]
 internal static unsafe partial class WindowsIccColorTransform
 {
     /// <summary>Converts straight BGRA pixels between two ICC profiles.</summary>

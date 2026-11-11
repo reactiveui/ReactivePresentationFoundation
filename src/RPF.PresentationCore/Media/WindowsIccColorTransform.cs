@@ -4,11 +4,13 @@
 using System.ComponentModel;
 using System.IO;
 using System.Runtime.InteropServices;
+using System.Runtime.Versioning;
 using Microsoft.Win32.SafeHandles;
 
 namespace System.Windows.Media;
 
 /// <summary>Converts three-channel ICC colors using the Windows color management system.</summary>
+[SupportedOSPlatform("windows")]
 internal static unsafe partial class WindowsIccColorTransform
 {
     /// <summary>The Windows identifier for the sRGB color space.</summary>

@@ -3,10 +3,12 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Runtime.InteropServices;
+using System.Runtime.Versioning;
 
 namespace System.IO.Packaging;
 
 /// <summary>Provides the Windows system code page for native-compatible OLE strings.</summary>
+[SupportedOSPlatform("windows")]
 internal static partial class NativeMethods
 {
     /// <summary>Obtains the Windows system ANSI code page without loading rights-management services.</summary>
