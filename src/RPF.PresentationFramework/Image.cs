@@ -6,7 +6,7 @@ using RPF.Presentation;
 namespace System.Windows.Controls;
 
 /// <summary>Displays a bitmap with optional aspect preserving scaling.</summary>
-public class Image : FrameworkElement
+public partial class Image : FrameworkElement
 {
     /// <summary>Identifies the source property.</summary>
     public static readonly DependencyProperty SourceProperty = DependencyProperty.Register(nameof(Source), typeof(ImageSource), typeof(Image));

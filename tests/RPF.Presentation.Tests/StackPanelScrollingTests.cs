@@ -38,8 +38,8 @@ public sealed class StackPanelScrollingTests
 
         await Assert.That(panel.ExtentHeight).IsEqualTo(ExtentTotal);
         await Assert.That(panel.ViewportHeight).IsEqualTo(ViewHeight);
-        await Assert.That(panel.HasLogicalOrientation).IsTrue();
-        await Assert.That(panel.LogicalOrientation).IsEqualTo(Orientation.Vertical);
+        await Assert.That(panel.HasLogicalOrientationPublic).IsTrue();
+        await Assert.That(panel.LogicalOrientationPublic).IsEqualTo(Orientation.Vertical);
 
         panel.LineDown();
         await Assert.That(panel.VerticalOffset).IsEqualTo(LineStep);

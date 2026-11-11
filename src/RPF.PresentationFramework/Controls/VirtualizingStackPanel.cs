@@ -99,6 +99,12 @@ public class VirtualizingStackPanel : VirtualizingPanel, IScrollInfo
         set => _metrics.ScrollOwner = value;
     }
 
+    /// <inheritdoc/>
+    protected internal override bool HasLogicalOrientation => true;
+
+    /// <inheritdoc/>
+    protected internal override Orientation LogicalOrientation => Orientation;
+
     /// <summary>Gets that the panel scrolls and virtualizes hierarchical content.</summary>
     protected override bool CanHierarchicallyScrollAndVirtualizeCore => true;
 

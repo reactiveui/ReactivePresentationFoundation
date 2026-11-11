@@ -4,7 +4,7 @@
 namespace System.Windows.Controls;
 
 /// <summary>Presents content supplied directly or by a control template owner.</summary>
-public class ContentPresenter : ContentControl
+public partial class ContentPresenter : ContentControl
 {
     /// <summary>Stores whether the content follows its template owner.</summary>
     private bool _usesOwnerContent;

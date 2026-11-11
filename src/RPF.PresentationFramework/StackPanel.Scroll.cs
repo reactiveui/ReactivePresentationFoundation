@@ -62,14 +62,8 @@ public partial class StackPanel
     /// <summary>Gets the width of the scrollable content.</summary>
     public double ExtentWidth => _extent.Width;
 
-    /// <summary>Gets a value indicating whether the panel has a logical orientation.</summary>
-    public bool HasLogicalOrientation => true;
-
     /// <summary>Gets the horizontal offset of the viewport into the content.</summary>
     public double HorizontalOffset => _offset.X;
-
-    /// <summary>Gets the stacking orientation.</summary>
-    public Orientation LogicalOrientation => Orientation;
 
     /// <summary>Gets or sets the scroll viewer that owns the panel.</summary>
     public ScrollViewer ScrollOwner { get => _scrollOwner!; set => _scrollOwner = value; }

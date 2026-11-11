@@ -4,7 +4,7 @@
 namespace System.Windows.Controls;
 
 /// <summary>Displays descriptive content.</summary>
-public class Label : ContentControl
+public partial class Label : ContentControl
 {
     /// <summary>Initializes the default label text brush.</summary>
     static Label()

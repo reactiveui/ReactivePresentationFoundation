@@ -320,6 +320,7 @@ public partial class ContentControl : Control, Markup.IAddChild
 
         var version = ContentPresentationVersion;
         base.OnPropertyChanged(e);
+        NotifyContentParity(e);
         if (e.Property == ContentTemplateSelectorProperty)
         {
             OnContentTemplateSelectorChanged((DataTemplateSelector?)e.OldValue, (DataTemplateSelector?)e.NewValue);

@@ -4,7 +4,7 @@
 namespace System.Windows.Controls;
 
 /// <summary>Provides button behavior.</summary>
-public class Button : Primitives.ButtonBase
+public partial class Button : Primitives.ButtonBase
 {
     /// <summary>Initializes the default text and button face brushes.</summary>
     static Button()

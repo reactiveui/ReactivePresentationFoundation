@@ -211,18 +211,19 @@ public partial class UIElement
         mouse.RecordPointer(this, position);
         mouse.SetButtonState(button, pressed ? MouseButtonState.Pressed : MouseButtonState.Released);
         var timestamp = Environment.TickCount;
-        var preview = CreateButtonArgs(mouse, timestamp, button, pressed ? Input.Mouse.PreviewMouseDownEvent : Input.Mouse.PreviewMouseUpEvent, false);
+        var clickCount = Input.MouseClickTracker.Register(button, position, timestamp, pressed);
+        var preview = CreateButtonArgs(mouse, timestamp, button, pressed ? Input.Mouse.PreviewMouseDownEvent : Input.Mouse.PreviewMouseUpEvent, false, clickCount);
         RaiseEvent(preview);
         var handled = preview.Handled;
         var previewButton = PreviewButtonEvent(button, pressed);
         if (previewButton is not null)
         {
-            var previewButtonArgs = CreateButtonArgs(mouse, timestamp, button, previewButton, handled);
+            var previewButtonArgs = CreateButtonArgs(mouse, timestamp, button, previewButton, handled, clickCount);
             RaiseEvent(previewButtonArgs);
             handled = previewButtonArgs.Handled;
         }
 
-        var bubble = CreateButtonArgs(mouse, timestamp, button, pressed ? Input.Mouse.MouseDownEvent : Input.Mouse.MouseUpEvent, handled);
+        var bubble = CreateButtonArgs(mouse, timestamp, button, pressed ? Input.Mouse.MouseDownEvent : Input.Mouse.MouseUpEvent, handled, clickCount);
         RaiseEvent(bubble);
         handled = bubble.Handled;
         var bubbleButton = BubbleButtonEvent(button, pressed);
@@ -231,7 +232,7 @@ public partial class UIElement
             return;
         }
 
-        RaiseEvent(CreateButtonArgs(mouse, timestamp, button, bubbleButton, handled));
+        RaiseEvent(CreateButtonArgs(mouse, timestamp, button, bubbleButton, handled, clickCount));
     }
 
     /// <summary>Raises the mouse move events for a pointer motion over this element.</summary>
@@ -370,15 +371,16 @@ public partial class UIElement
     /// <param name="button">The button that changed.</param>
     /// <param name="routedEvent">The routed event for this stage.</param>
     /// <param name="handled">Whether an earlier stage handled the transition.</param>
+    /// <param name="clickCount">The consecutive click count of the transition.</param>
     /// <returns>The event data for the stage.</returns>
-    private static MouseButtonEventArgs CreateButtonArgs(MouseDevice mouse, int timestamp, MouseButton button, RoutedEvent routedEvent, bool handled)
+    private static MouseButtonEventArgs CreateButtonArgs(MouseDevice mouse, int timestamp, MouseButton button, RoutedEvent routedEvent, bool handled, int clickCount)
     {
         var args = new MouseButtonEventArgs(mouse, timestamp, button)
         {
             RoutedEvent = routedEvent,
             Handled = handled,
         };
-        args.ClickCount = 1;
+        args.ClickCount = clickCount;
         return args;
     }
 

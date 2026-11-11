@@ -146,7 +146,7 @@ public partial class TabItem : HeaderedContentControl
     /// <summary>Refreshes the owner's presentation after a content template changes.</summary>
     /// <param name="oldContentTemplate">The previous template.</param>
     /// <param name="newContentTemplate">The new template.</param>
-    protected virtual void OnContentTemplateChanged(DataTemplate? oldContentTemplate, DataTemplate? newContentTemplate) => Owner?.RefreshSelectedContent();
+    protected override void OnContentTemplateChanged(DataTemplate? oldContentTemplate, DataTemplate? newContentTemplate) => Owner?.RefreshSelectedContent();
 
     /// <summary>Refreshes the owner's presentation after a content selector changes.</summary>
     /// <param name="oldContentTemplateSelector">The previous selector.</param>
