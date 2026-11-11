@@ -83,6 +83,7 @@ public sealed partial class NavigationService
         if (args.Cancel || _stopRequested)
         {
             NavigationStopped?.Invoke(element, new(uri, content, extraData, null, element, true));
+            Application.ForwardNavigationStopped(element, new(uri, content, extraData, null, element, true));
             return false;
         }
 
@@ -114,6 +115,7 @@ public sealed partial class NavigationService
         var state = mode == NavigationMode.Refresh ? null : (_content as IProvideCustomContentState)?.GetContentState();
         var args = new NavigatingCancelEventArgs(uri, content, target?.CustomContentState, state, mode, extraData, element);
         Navigating?.Invoke(element, args);
+        Application.ForwardNavigating(element, args);
         return args;
     }
 
@@ -128,6 +130,7 @@ public sealed partial class NavigationService
         }
 
         FragmentNavigation?.Invoke(_host.Element, new(relative.OriginalString[1..], _host.Element));
+        Application.ForwardFragmentNavigation(_host.Element, new(relative.OriginalString[1..], _host.Element));
         return true;
     }
 
@@ -163,12 +166,14 @@ public sealed partial class NavigationService
         _host.OnSourceChanged(uri);
         var completed = new NavigationEventArgs(uri, content, extraData, null, element, true);
         Navigated?.Invoke(element, completed);
+        Application.ForwardNavigated(element, completed);
         if (mode == NavigationMode.New && content is PageFunctionBase pageFunction)
         {
             pageFunction.CallStart();
         }
 
         LoadCompleted?.Invoke(element, completed);
+        Application.ForwardLoadCompleted(element, completed);
     }
 
     /// <summary>Moves the leaving content between the history stacks.</summary>
@@ -242,6 +247,7 @@ public sealed partial class NavigationService
         {
             var failure = new NavigationFailedEventArgs(uri, extraData, element, null, null, exception);
             NavigationFailed?.Invoke(element, failure);
+            Application.ForwardNavigationFailed(element, failure);
             if (!failure.Handled)
             {
                 throw;
@@ -266,6 +272,7 @@ public sealed partial class NavigationService
 
         using var stream = File.OpenRead(resolved.LocalPath);
         NavigationProgress?.Invoke(_host.Element, new(uri, stream.Length, stream.Length, _host.Element));
+        Application.ForwardNavigationProgress(_host.Element, new(uri, stream.Length, stream.Length, _host.Element));
         return Markup.XamlReader.Load(stream);
     }
 }

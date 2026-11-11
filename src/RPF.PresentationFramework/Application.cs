@@ -59,6 +59,8 @@ public partial class Application : Threading.DispatcherObject
 
         if (CurrentOrNull is null)
         {
+            Dispatcher.UnhandledException += OnDispatcherUnhandledException;
+
             // RPF publishes applications after construction. Reserve the original queue
             // sequence now, but keep startup ineligible during derived construction.
             _startupOperation = Dispatcher.BeginInvoke(StartupCallback, Threading.DispatcherPriority.Inactive);

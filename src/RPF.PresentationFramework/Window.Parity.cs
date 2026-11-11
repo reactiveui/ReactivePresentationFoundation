@@ -452,6 +452,7 @@ public partial class Window
         }
 
         SetValue(_isActiveKey, active);
+        Application.CurrentOrNull?.NotifyWindowActivation(active);
         if (active)
         {
             OnActivated(EventArgs.Empty);
