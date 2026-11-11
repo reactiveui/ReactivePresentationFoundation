@@ -187,7 +187,7 @@ public abstract class ShaderEffect : Effect
 
     /// <summary>Creates a new effect of the same type for the freezable infrastructure.</summary>
     /// <returns>A new effect of the same type.</returns>
-    protected override Freezable CreateInstanceCore() => (Freezable)Activator.CreateInstance(GetType(), nonPublic: true);
+    protected override Freezable CreateInstanceCore() => RPF.ShaderEffectTypeRegistry.Create(GetType());
 
     /// <summary>Copies the frozen properties of another effect of the same type.</summary>
     /// <param name="sourceFreezable">The effect to copy from.</param>

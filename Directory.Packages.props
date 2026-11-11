@@ -30,7 +30,10 @@
     <PackageVersion Include="System.Configuration.ConfigurationManager" Version="11.0.0" />
     <PackageVersion Include="System.IO.Packaging" Version="11.0.0" />
     <PackageVersion Include="System.Reflection.MetadataLoadContext" Version="11.0.0" />
-    <PackageVersion Include="System.Windows.Extensions" Version="[11.0.0]" />
+    <!-- These two projects consume the reviewed 10.0.13 implementation as a
+         private build input. The WPF 11 ownership migration is tracked separately. -->
+    <PackageVersion Include="System.Windows.Extensions" Version="[10.0.13]" Condition="'$(MSBuildProjectName)' == 'RPF.System.Xaml' or '$(MSBuildProjectName)' == 'RPF.WindowsBase'" />
+    <PackageVersion Include="System.Windows.Extensions" Version="[11.0.0]" Condition="'$(MSBuildProjectName)' != 'RPF.System.Xaml' and '$(MSBuildProjectName)' != 'RPF.WindowsBase'" />
     <PackageVersion Include="Clipper2" Version="2.0.0" />
     <PackageVersion Include="SkiaSharp" Version="4.155.0" />
     <PackageVersion Include="SkiaSharp.HarfBuzz" Version="4.155.0" />

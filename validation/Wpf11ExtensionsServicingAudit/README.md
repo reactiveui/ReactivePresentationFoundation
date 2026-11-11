@@ -83,8 +83,9 @@ Fedora's stable net11 launch initially failed because only
 --fx-version 11.0.0-rc.3.26522.148` run passed the same three tests; that is preview
 runtime evidence, not stable .NET 11 Linux acceptance. No macOS host was used.
 
-The current production target `RPFVerifyOfficialExtensionsInput` correctly
-rejects the central11/pinned10 mismatch before compilation: it reports MSB3954
-for the absent `11.0.0/system.windows.extensions.10.0.13.nupkg`. This guard is
-preserved. A coordinated switch remains incomplete until the remaining servicing
-and genuine product/package closure evidence is produced.
+The production target `RPFVerifyOfficialExtensionsInput` retains its 10.0.13
+archive and DLL hash checks. The two owner projects now restore that reviewed
+private build input through central package management; other projects retain
+the central 11.0.0 version. This is not an Extensions 11 migration. A coordinated
+switch remains incomplete until the remaining servicing and genuine product
+and package closure evidence is produced.

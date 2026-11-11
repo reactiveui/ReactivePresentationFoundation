@@ -9,6 +9,44 @@ public sealed class MaintenanceScheduleTests
     /// <summary>The number of independently reserved available dates.</summary>
     private const int InitialReservationCount = 4;
 
+    /// <summary>Navigation skips reserved days and the entire inclusive production outage.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task NextFreeDaySkipsReservationsAndOutage()
+    {
+        var schedule = new MaintenanceSchedule();
+        var beforeOutage = schedule.BlackoutStart.AddDays(-1);
+        await Assert.That(schedule.Reserve(beforeOutage)).IsTrue();
+        await Assert.That(schedule.FindNextFreeDay(beforeOutage)).IsEqualTo(schedule.BlackoutEnd.AddDays(1));
+        await Assert.That(schedule.FindNextFreeDay(schedule.Start.AddDays(-1))).IsEqualTo(schedule.Start);
+        await Assert.That(schedule.FindNextFreeDay(schedule.End.AddDays(1))).IsNull();
+        await Assert.That(schedule.Cancel(beforeOutage)).IsTrue();
+        await Assert.That(schedule.FindNextFreeDay(beforeOutage)).IsEqualTo(beforeOutage);
+    }
+
+    /// <summary>Capacity reaches zero without wrapping and cancellation restores the released slot.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task ExhaustedScheduleHasNoFreeDayUntilCancellation()
+    {
+        var schedule = new MaintenanceSchedule();
+        const int AvailableDays = 27;
+        await Assert.That(schedule.RemainingSlots).IsEqualTo(AvailableDays);
+        while (schedule.FindNextFreeDay(schedule.Start) is DateOnly date)
+        {
+            await Assert.That(schedule.Reserve(date)).IsTrue();
+        }
+
+        await Assert.That(schedule.RemainingSlots).IsEqualTo(0);
+        await Assert.That(schedule.Reservations.Count).IsEqualTo(AvailableDays);
+        await Assert.That(schedule.FindNextFreeDay(schedule.Start)).IsNull();
+        await Assert.That(schedule.Cancel(schedule.End)).IsTrue();
+        await Assert.That(schedule.RemainingSlots).IsEqualTo(1);
+        await Assert.That(schedule.FindNextFreeDay(schedule.Start)).IsEqualTo(schedule.End);
+        await Assert.That(schedule.Reserve(schedule.End)).IsTrue();
+        await Assert.That(schedule.FindNextFreeDay(schedule.End)).IsNull();
+    }
+
     /// <summary>Dates outside the planning month and inclusive outage cannot be reserved.</summary>
     /// <returns>The assertion task.</returns>
     [Test]

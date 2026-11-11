@@ -8,6 +8,8 @@ public sealed class MaintenancePlannerWindow : Window
     private readonly MaintenanceSchedule _schedule = new();
     private readonly ListBox _days = new();
     private readonly ListBox _reservations = new();
+    private readonly Button _next = new() { Content = new TextBlock { Text = "Next free day", Foreground = Brushes.Black }, Margin = new Thickness(0, 8, 8, 8), Padding = new Thickness(8) };
+    private readonly Button _cancel = new() { Content = new TextBlock { Text = "Cancel highlighted reservation", Foreground = Brushes.Black }, Margin = new Thickness(0, 8, 0, 8), Padding = new Thickness(8) };
     private readonly TextBlock _status = new() { Foreground = Brushes.Black, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 8, 0, 0) };
     private readonly Button _reserve = new() { Content = new TextBlock { Text = "Reserve selected day", Foreground = Brushes.Black }, Margin = new Thickness(0, 8, 8, 8), Padding = new Thickness(8) };
 
@@ -39,12 +41,14 @@ public sealed class MaintenancePlannerWindow : Window
         var actions = new WrapPanel();
         _reserve.Click += ReserveSelected;
         actions.Children.Add(_reserve);
-        var cancel = new Button { Content = new TextBlock { Text = "Cancel highlighted reservation", Foreground = Brushes.Black }, Margin = new Thickness(0, 8, 0, 8), Padding = new Thickness(8) };
-        cancel.Click += CancelSelected;
-        actions.Children.Add(cancel);
+        _next.Click += SelectNextFreeDay;
+        actions.Children.Add(_next);
+        _cancel.Click += CancelSelected;
+        actions.Children.Add(_cancel);
         panel.Children.Add(actions);
         panel.Children.Add(new TextBlock { Text = "Reserved days (one maintenance slot per day):", Foreground = Brushes.Black });
         panel.Children.Add(new ScrollViewer { Height = 130, Content = _reservations, VerticalScrollBarVisibility = ScrollBarVisibility.Auto });
+        _reservations.SelectionChanged += ReservationSelectionChanged;
         panel.Children.Add(_status);
         Content = new ScrollViewer { Content = panel, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
         _days.SelectedIndex = 0;
@@ -53,11 +57,25 @@ public sealed class MaintenancePlannerWindow : Window
 
     private void DaySelectionChanged(object sender, SelectionChangedEventArgs e) => RefreshSelection();
 
+    private void ReservationSelectionChanged(object sender, SelectionChangedEventArgs e) => RefreshSelection();
+
+    private void SelectNextFreeDay(object sender, RoutedEventArgs e)
+    {
+        var selected = (_days.SelectedItem as ListBoxItem)?.Tag as DateOnly?;
+        if (_schedule.FindNextFreeDay(selected?.AddDays(1) ?? _schedule.Start) is DateOnly date)
+        {
+            _days.SelectedIndex = date.DayNumber - _schedule.Start.DayNumber;
+            (_days.SelectedItem as ListBoxItem)?.BringIntoView();
+        }
+    }
+
     private void RefreshSelection()
     {
         var selected = (_days.SelectedItem as ListBoxItem)?.Tag as DateOnly?;
         _reserve.IsEnabled = selected.HasValue && _schedule.IsAvailable(selected.Value) && !_schedule.Reservations.Contains(selected.Value);
-        _status.Text = selected.HasValue ? $"Selected {selected.Value.ToString("D", CultureInfo.CurrentCulture)}. {_schedule.Reservations.Count} reservation(s)." : "Choose a day to reserve.";
+        _next.IsEnabled = _schedule.FindNextFreeDay(selected?.AddDays(1) ?? _schedule.Start).HasValue;
+        _cancel.IsEnabled = _reservations.SelectedItem is ListBoxItem;
+        _status.Text = (selected.HasValue ? $"Selected {selected.Value.ToString("D", CultureInfo.CurrentCulture)}. " : "Choose a day to reserve. ") + $"{_schedule.Reservations.Count} reservation(s); {_schedule.RemainingSlots} free slot(s).";
     }
 
     private void ReserveSelected(object sender, RoutedEventArgs e)
@@ -69,7 +87,6 @@ public sealed class MaintenancePlannerWindow : Window
 
         RefreshReservations();
         RefreshSelection();
-        _status.Text = "Maintenance reserved. Select another day or cancel a highlighted reservation.";
     }
 
     private void CancelSelected(object sender, RoutedEventArgs e)
@@ -78,7 +95,6 @@ public sealed class MaintenancePlannerWindow : Window
         {
             RefreshReservations();
             RefreshSelection();
-            _status.Text = "Reservation cancelled. The day is available again.";
         }
     }
 

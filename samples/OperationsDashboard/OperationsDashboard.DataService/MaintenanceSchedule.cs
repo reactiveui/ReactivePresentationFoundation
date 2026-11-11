@@ -20,6 +20,25 @@ public sealed class MaintenanceSchedule
     /// <summary>Gets an ordered snapshot of reserved dates.</summary>
     public IReadOnlyList<DateOnly> Reservations => [.. _reservations];
 
+    /// <summary>Gets the number of available daily slots that are not reserved.</summary>
+    public int RemainingSlots => End.DayNumber - Start.DayNumber + 1 - (BlackoutEnd.DayNumber - BlackoutStart.DayNumber + 1) - _reservations.Count;
+
+    /// <summary>Finds the first unreserved available day on or after a candidate, without wrapping.</summary>
+    /// <param name="from">The inclusive starting day; dates before the month start are clamped.</param>
+    /// <returns>The next free day, or null when no later slot remains.</returns>
+    public DateOnly? FindNextFreeDay(DateOnly from)
+    {
+        for (var date = from < Start ? Start : from; date <= End; date = date.AddDays(1))
+        {
+            if (IsAvailable(date) && !_reservations.Contains(date))
+            {
+                return date;
+            }
+        }
+
+        return null;
+    }
+
     /// <summary>Determines whether a date belongs to the planning period and avoids the outage.</summary>
     /// <param name="date">The candidate date.</param>
     /// <returns>Whether this date can be selected for maintenance.</returns>
