@@ -17,7 +17,7 @@ jobs:
         with:
           dotnet-version: 11.0.x
       - name: Capture available genuine WPF corpus and receipt
-        shell: pwsh
+        shell: bash
         working-directory: tools/BitmapWindowsCaptureV558
         run: dotnet run --file Capture.cs -- ../../artifacts/genuine-wpf/BitmapSizeOptionsV558
       - name: Retain corpus, identities and HOLD diagnostics
@@ -29,4 +29,5 @@ jobs:
           if-no-files-found: error
           retention-days: 14
       - if: always()
-        run: Get-Content artifacts/genuine-wpf/BitmapSizeOptionsV558/receipt.json >> $env:GITHUB_STEP_SUMMARY
+        shell: bash
+        run: cat artifacts/genuine-wpf/BitmapSizeOptionsV558/receipt.json >> "$GITHUB_STEP_SUMMARY"

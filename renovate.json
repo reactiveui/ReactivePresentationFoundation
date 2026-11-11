@@ -2,5 +2,14 @@
     "$schema": "https://docs.renovatebot.com/renovate-schema.json",
     "extends": [
         "config:recommended"
+    ],
+    "packageRules": [
+        {
+            "description": "System.Windows.Extensions is a hash-pinned, reviewed build input (build/SystemWindowsExtensions.Official.targets). Its version, hashes and third-party provenance must be migrated together by hand.",
+            "matchPackageNames": [
+                "System.Windows.Extensions"
+            ],
+            "enabled": false
+        }
     ]
 }
