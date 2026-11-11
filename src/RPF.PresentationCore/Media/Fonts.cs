@@ -16,7 +16,7 @@ namespace System.Windows.Media;
 
 /// <summary>Provides font family enumeration.</summary>
 /// <remarks>Enumeration currently supports a bounded subset of single-face TrueType and OpenType files.</remarks>
-public static class Fonts
+public static partial class Fonts
 {
     /// <summary>The SFNT signature for a standalone TrueType font.</summary>
     private const uint TrueTypeSignature = 0x00010000;

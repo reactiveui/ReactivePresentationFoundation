@@ -276,6 +276,11 @@ internal sealed class OpenTypeFontData
         _cffFont.Value?.ReadGlyphGeometry(glyphId, renderingEmSize, italicSimulation)
         ?? OpenTypeGlyphGeometry.Read(_bytes, glyphId, renderingEmSize, GlyphGeometryReadLimits, GlyphGeometryExpansionLimits, _directoryOffset, italicSimulation);
 
+    /// <summary>Creates a TrueType subset of the selected face.</summary>
+    /// <param name="glyphs">The glyph indices to keep.</param>
+    /// <returns>The subset font file.</returns>
+    internal byte[] ComputeSubset(IEnumerable<ushort> glyphs) => TrueTypeSubsetter.Compute(_bytes, _directoryOffset, glyphs);
+
     /// <summary>Reads the embedding flags from the selected OS/2 table.</summary>
     /// <param name="bytes">The complete font bytes.</param>
     /// <param name="table">The validated OS/2 range, if present.</param>

@@ -330,6 +330,39 @@ public class GlyphTypeface : ISupportInitialize
         return _source!.OpenRead();
     }
 
+    /// <summary>Creates a font file containing only the specified glyphs and the glyphs they compose.</summary>
+    /// <param name="glyphs">The glyph indices to keep.</param>
+    /// <returns>The binary image of the subset font.</returns>
+    /// <exception cref="InvalidOperationException">The glyph typeface is uninitialized.</exception>
+    /// <exception cref="ArgumentNullException"><paramref name="glyphs"/> is null.</exception>
+    /// <exception cref="ArgumentException"><paramref name="glyphs"/> is empty or has more than 65535 elements.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">A glyph index is not in the face.</exception>
+    /// <exception cref="NotSupportedException">The face does not use TrueType outlines.</exception>
+    /// <exception cref="InvalidDataException">The font tables are malformed.</exception>
+    /// <remarks>
+    /// Glyph indices are preserved and trailing unused glyphs are removed. The subset keeps the tables needed to render
+    /// the retained outlines, so character maps and names are omitted.
+    /// </remarks>
+#pragma warning disable CS3021 // Preserve WPF's CLSCompliant(false) metadata on this public method.
+    [CLSCompliant(false)]
+    public byte[] ComputeSubset(ICollection<ushort> glyphs)
+    {
+        var font = Font;
+        ArgumentNullException.ThrowIfNull(glyphs);
+        if (glyphs.Count == 0)
+        {
+            throw new ArgumentException("The collection must contain at least one element.", nameof(glyphs));
+        }
+
+        if (glyphs.Count > ushort.MaxValue)
+        {
+            throw new ArgumentException("The collection must contain no more than 65535 elements.", nameof(glyphs));
+        }
+
+        return font.ComputeSubset(glyphs);
+    }
+#pragma warning restore CS3021
+
     /// <summary>Gets the unhinted outline of a glyph at the specified rendering size.</summary>
     /// <param name="glyphIndex">The glyph index. An index outside the face maps to glyph zero.</param>
     /// <param name="renderingEmSize">The rendering size of one em in device-independent units.</param>
