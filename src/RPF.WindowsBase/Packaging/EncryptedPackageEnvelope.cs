@@ -6,6 +6,7 @@ using System.Buffers;
 using System.Buffers.Binary;
 using System.Diagnostics.CodeAnalysis;
 using System.Runtime.InteropServices;
+using System.Security.RightsManagement;
 using MS.Internal.WindowsBase;
 
 namespace System.IO.Packaging;
@@ -150,6 +151,62 @@ public class EncryptedPackageEnvelope : IDisposable
         return OpenEnvelope(envelopeStream, readOnly, path: null, FileShare.None);
     }
 
+    /// <summary>Creates a new rights-managed envelope in a file.</summary>
+    /// <param name="envelopeFileName">The path of the envelope to create.</param>
+    /// <param name="publishLicense">The publish license.</param>
+    /// <param name="cryptoProvider">The crypto provider.</param>
+    /// <returns>The created envelope.</returns>
+    /// <exception cref="PlatformNotSupportedException">Creating an envelope needs the Windows Rights Management service, which RPF does not implement.</exception>
+    public static EncryptedPackageEnvelope Create(string envelopeFileName, PublishLicense publishLicense, CryptoProvider cryptoProvider)
+    {
+        ArgumentNullException.ThrowIfNull(envelopeFileName);
+        ArgumentException.ThrowIfNullOrEmpty(envelopeFileName, nameof(Path));
+        return CreateUnsupported(publishLicense, cryptoProvider);
+    }
+
+    /// <summary>Creates a new rights-managed envelope in a stream.</summary>
+    /// <param name="envelopeStream">The writable, seekable stream that receives the envelope.</param>
+    /// <param name="publishLicense">The publish license.</param>
+    /// <param name="cryptoProvider">The crypto provider.</param>
+    /// <returns>The created envelope.</returns>
+    /// <exception cref="PlatformNotSupportedException">Creating an envelope needs the Windows Rights Management service, which RPF does not implement.</exception>
+    public static EncryptedPackageEnvelope Create(Stream envelopeStream, PublishLicense publishLicense, CryptoProvider cryptoProvider)
+    {
+        ArgumentNullException.ThrowIfNull(envelopeStream);
+        ValidateSeekable(envelopeStream);
+        return CreateUnsupported(publishLicense, cryptoProvider);
+    }
+
+    /// <summary>Creates a rights-managed envelope in a file around an existing package.</summary>
+    /// <param name="envelopeFileName">The path of the envelope to create.</param>
+    /// <param name="packageStream">The stream containing the package to protect.</param>
+    /// <param name="publishLicense">The publish license.</param>
+    /// <param name="cryptoProvider">The crypto provider.</param>
+    /// <returns>The created envelope.</returns>
+    /// <exception cref="PlatformNotSupportedException">Creating an envelope needs the Windows Rights Management service, which RPF does not implement.</exception>
+    public static EncryptedPackageEnvelope CreateFromPackage(string envelopeFileName, Stream packageStream, PublishLicense publishLicense, CryptoProvider cryptoProvider)
+    {
+        ArgumentNullException.ThrowIfNull(envelopeFileName);
+        ArgumentException.ThrowIfNullOrEmpty(envelopeFileName, nameof(Path));
+        ArgumentNullException.ThrowIfNull(packageStream);
+        return CreateUnsupported(publishLicense, cryptoProvider);
+    }
+
+    /// <summary>Creates a rights-managed envelope in a stream around an existing package.</summary>
+    /// <param name="envelopeStream">The writable, seekable stream that receives the envelope.</param>
+    /// <param name="packageStream">The stream containing the package to protect.</param>
+    /// <param name="publishLicense">The publish license.</param>
+    /// <param name="cryptoProvider">The crypto provider.</param>
+    /// <returns>The created envelope.</returns>
+    /// <exception cref="PlatformNotSupportedException">Creating an envelope needs the Windows Rights Management service, which RPF does not implement.</exception>
+    public static EncryptedPackageEnvelope CreateFromPackage(Stream envelopeStream, Stream packageStream, PublishLicense publishLicense, CryptoProvider cryptoProvider)
+    {
+        ArgumentNullException.ThrowIfNull(envelopeStream);
+        ArgumentNullException.ThrowIfNull(packageStream);
+        ValidateSeekable(envelopeStream);
+        return CreateUnsupported(publishLicense, cryptoProvider);
+    }
+
     /// <summary>Determines whether a file contains the encrypted-package root stream.</summary>
     /// <param name="fileName">The file to inspect.</param>
     /// <returns>Whether the file is a compound file with an encrypted-package stream.</returns>
@@ -283,6 +340,18 @@ public class EncryptedPackageEnvelope : IDisposable
         }
 
         throw new ArgumentException(CompoundFileMessages.CanNotCreateStorageRootOnNonReadableStream);
+    }
+
+    /// <summary>Validates the license arguments and reports that envelope creation is unavailable.</summary>
+    /// <param name="publishLicense">The publish license.</param>
+    /// <param name="cryptoProvider">The crypto provider.</param>
+    /// <returns>Never returns.</returns>
+    /// <exception cref="PlatformNotSupportedException">Always thrown after argument validation.</exception>
+    private static EncryptedPackageEnvelope CreateUnsupported(PublishLicense publishLicense, CryptoProvider cryptoProvider)
+    {
+        ArgumentNullException.ThrowIfNull(publishLicense);
+        ArgumentNullException.ThrowIfNull(cryptoProvider);
+        throw new PlatformNotSupportedException("Creating an encrypted package envelope needs the Windows Rights Management service, which RPF does not implement.");
     }
 
     /// <summary>Validates that structured storage can seek in the input.</summary>
