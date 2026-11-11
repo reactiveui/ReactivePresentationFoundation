@@ -164,6 +164,25 @@ public sealed partial class FileDialogNativeTests
 
         return Environment.GetEnvironmentVariable("RPF_ROOT_WATCH_FOCUSED_TESTS") == "1"
             ? VerifyFocusedRootWatch()
+            : ExecuteStartupRaceScenarios();
+    }
+
+    /// <summary>Runs focused startup race scenarios or the remaining native scenarios.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    private static Task ExecuteStartupRaceScenarios()
+    {
+        if (Environment.GetEnvironmentVariable("RPF_FOLDER_STARTUP_FUSE_FAILURE_TESTS") == "1")
+        {
+            return VerifyFailedStartupThenVisitInitialFolder();
+        }
+
+        if (Environment.GetEnvironmentVariable("RPF_FOLDER_STARTUP_FUSE_TESTS") == "1")
+        {
+            return VerifyStartupEditWhileFolderRequestPending();
+        }
+
+        return Environment.GetEnvironmentVariable("RPF_FOLDER_DELAYED_STARTUP_SIGNAL_TESTS") == "1"
+            ? VerifyDelayedStartupFolderSignal()
             : ExecuteRootProbeOrFolderScenarios();
     }
 
@@ -171,11 +190,6 @@ public sealed partial class FileDialogNativeTests
     /// <returns>The asynchronous assertions.</returns>
     private static Task ExecuteRootProbeOrFolderScenarios()
     {
-        if (Environment.GetEnvironmentVariable("RPF_FOLDER_STARTUP_FUSE_FAILURE_TESTS") == "1")
-        {
-            return VerifyFailedStartupThenVisitInitialFolder();
-        }
-
         if (Environment.GetEnvironmentVariable("RPF_FOLDER_STARTUP_NAME_TESTS") == "1")
         {
             return VerifyStartupNameScenarios();

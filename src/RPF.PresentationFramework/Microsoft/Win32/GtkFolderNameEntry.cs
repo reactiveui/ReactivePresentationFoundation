@@ -74,6 +74,9 @@ internal sealed class GtkFolderNameEntry
     /// <summary>The last folder reported by GTK.</summary>
     private string? _currentFolder;
 
+    /// <summary>The owned GFile identifying the outstanding initial folder request.</summary>
+    private nint _initialFolderFile;
+
     /// <summary>Whether a native selection change is caused by editing the entry.</summary>
     private bool _clearingSelection;
 
@@ -154,6 +157,19 @@ internal sealed class GtkFolderNameEntry
 
     /// <summary>Gets or sets the callback that restores the tree after a failed request.</summary>
     internal Action? TreeNavigationRetired { get; set; }
+
+    /// <summary>Requests the initial folder and retains its native request identity.</summary>
+    /// <param name="folder">The resolved initial folder.</param>
+    internal void RequestInitialFolder(string folder)
+    {
+        _initialFolderFile = NativeMethods.CreateFolderFile(folder);
+        if (NativeMethods.SetCurrentFolderFile(_chooser, _initialFolderFile, 0) != 0)
+        {
+            return;
+        }
+
+        ReleaseInitialFolderFile();
+    }
 
     /// <summary>Applies a changed startup hint without overwriting a reentrant edit.</summary>
     /// <param name="name">The validated startup hint.</param>
@@ -264,6 +280,7 @@ internal sealed class GtkFolderNameEntry
         NativeMethods.Disconnect(chooser, _selectionSignal);
         NativeMethods.Disconnect(_entry, _entrySignal);
         NativeMethods.Disconnect(chooser, _folderSignal);
+        ReleaseInitialFolderFile();
         GC.KeepAlive(_selectionChanged);
         GC.KeepAlive(_entryChanged);
         GC.KeepAlive(_folderChanged);
@@ -881,17 +898,57 @@ internal sealed class GtkFolderNameEntry
         }
     }
 
+    /// <summary>Identifies and consumes a successful completion of the startup request.</summary>
+    /// <returns>Whether the current folder came from the original request.</returns>
+    private bool ObserveInitialFolder()
+    {
+        if (_initialFolderFile == 0)
+        {
+            return false;
+        }
+
+        // GTK 3 stores the requested GFile itself on success. A fallback or a later
+        // request for the same path uses a different object. Hold our reference so
+        // the address cannot be reused if the original request fails or is cancelled.
+        var current = NativeMethods.GetCurrentFolderFile(_chooser);
+        if (current == 0)
+        {
+            return false;
+        }
+
+        var isInitialFolder = current == _initialFolderFile;
+        UnsafeNativeMethods.Unref(current);
+        if (isInitialFolder)
+        {
+            ReleaseInitialFolderFile();
+        }
+
+        return isInitialFolder;
+    }
+
+    /// <summary>Releases the retained native request identity.</summary>
+    private void ReleaseInitialFolderFile()
+    {
+        if (_initialFolderFile == 0)
+        {
+            return;
+        }
+
+        var file = _initialFolderFile;
+        _initialFolderFile = 0;
+        UnsafeNativeMethods.Unref(file);
+    }
+
     /// <summary>Replaces stale name state when the chooser has navigated.</summary>
     /// <param name="folder">The newly observed folder, if known.</param>
     private void UpdateFolder(string? folder)
     {
+        var initialFolder = ObserveInitialFolder();
         if (folder is null || FolderDialogNameSyntax.SameUnixFolder(folder, _currentFolder))
         {
             return;
         }
 
-        var preserveEdit = _useEntry && ((!_initialNameApplied && _entryEditRevision != 0) ||
-            (_entryEditRevision != _treeNavigationEditRevision && FolderDialogNameSyntax.SameUnixFolder(folder, _treeNavigationTarget)));
         var previous = _currentFolder;
         RememberFolderChange(folder);
         _nativeSelectionPresent = false;
@@ -902,7 +959,7 @@ internal sealed class GtkFolderNameEntry
 
         var name = Path.GetFileName(FolderDialogNameSyntax.TrimTrailingSeparators(folder));
         _lastSelected = null;
-        if (preserveEdit)
+        if (ShouldPreserveEntry(folder, initialFolder))
         {
             return;
         }
@@ -911,6 +968,14 @@ internal sealed class GtkFolderNameEntry
         _initialPreviewReplaced = true;
         SetEntryText(name.Length == 0 ? folder : name);
     }
+
+    /// <summary>Checks whether the incoming folder change should retain the entry text.</summary>
+    /// <param name="folder">The newly observed folder.</param>
+    /// <param name="initialFolder">Whether the original startup request completed.</param>
+    /// <returns>Whether the entry still owns the selection intent.</returns>
+    private bool ShouldPreserveEntry(string folder, bool initialFolder) =>
+        _useEntry && (initialFolder || (!_initialNameApplied && _entryEditRevision != 0) ||
+            (_entryEditRevision != _treeNavigationEditRevision && FolderDialogNameSyntax.SameUnixFolder(folder, _treeNavigationTarget)));
 
     /// <summary>Records a native child selection in the displayed entry.</summary>
     /// <param name="selected">The selected child paths.</param>

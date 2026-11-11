@@ -720,7 +720,7 @@ internal sealed partial class GtkFileDialog : IDisposable
         _folderInitialDirectoryApplying = true;
         try
         {
-            _ = NativeMethods.CurrentFolder(_dialog, directory);
+            _folderNameEntry!.RequestInitialFolder(directory);
             return !IsCancelled && _dialog != 0;
         }
         finally

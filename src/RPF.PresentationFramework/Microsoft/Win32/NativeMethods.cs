@@ -176,6 +176,29 @@ internal static partial class NativeMethods
     [LibraryImport(Gtk, EntryPoint = "gtk_file_chooser_get_current_folder")]
     internal static partial nint GetCurrentFolder(nint dialog);
 
+    /// <summary>Creates an owned GFile for a local path.</summary>
+    /// <param name="path">The local path.</param>
+    /// <returns>The owned GFile.</returns>
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    [LibraryImport("libgio-2.0.so.0", EntryPoint = "g_file_new_for_path", StringMarshalling = StringMarshalling.Utf8)]
+    internal static partial nint CreateFolderFile(string path);
+
+    /// <summary>Requests a folder using an existing GFile.</summary>
+    /// <param name="dialog">The native chooser.</param>
+    /// <param name="folder">The requested GFile.</param>
+    /// <param name="error">An optional GError output pointer.</param>
+    /// <returns>Nonzero when GTK starts the request.</returns>
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    [LibraryImport(Gtk, EntryPoint = "gtk_file_chooser_set_current_folder_file")]
+    internal static partial int SetCurrentFolderFile(nint dialog, nint folder, nint error);
+
+    /// <summary>Gets an owned reference to the chooser's current GFile.</summary>
+    /// <param name="dialog">The native chooser.</param>
+    /// <returns>The referenced GFile, or zero when there is no current folder.</returns>
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    [LibraryImport(Gtk, EntryPoint = "gtk_file_chooser_get_current_folder_file")]
+    internal static partial nint GetCurrentFolderFile(nint dialog);
+
     /// <summary>Calls gtk_file_chooser_set_filename.</summary>
     /// <param name="dialog">The native dialog argument.</param>
     /// <param name="filename">The native filename argument.</param>
