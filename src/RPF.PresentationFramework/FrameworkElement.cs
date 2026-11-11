@@ -772,6 +772,7 @@ public partial class FrameworkElement : UIElement
         }
 
         RefreshResources();
+        OnStyleChanged((e.OldValue as Style)!, (e.NewValue as Style)!);
     }
 
     /// <summary>Performs the on visual parent changed operation.</summary>

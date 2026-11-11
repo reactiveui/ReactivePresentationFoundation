@@ -305,6 +305,7 @@ public sealed partial class BindingExpression
         {
             _source.SetValue(value);
             _criticalSourceSetterFailure = false;
+            Binding.NotifyDataTransfer(ParentBindingBase, Target, TargetProperty, source: true);
             return true;
         }
         catch (Exception exception) when (!IsCriticalException(exception))
@@ -660,6 +661,7 @@ public sealed partial class BindingExpression
         _lastTransferredTargetValue = value;
         _hasTransferredTargetValue = true;
         _hasCompletedTargetTransfer = true;
+        Binding.NotifyDataTransfer(ParentBindingBase, Target, TargetProperty, source: false);
         if (ValidatePublishedTarget(request, sourceValue))
         {
             UpdateValidationError(null);

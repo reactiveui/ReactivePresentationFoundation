@@ -51,6 +51,7 @@ public partial class FrameworkElement
                 try
                 {
                     element.RaiseEvent(new(UnloadedEvent) { Source = element });
+                    RaiseOnContentDescendants(element, UnloadedEvent);
                 }
                 catch (Exception exception)
                 {
@@ -76,6 +77,7 @@ public partial class FrameworkElement
                 try
                 {
                     element.RaiseEvent(new(LoadedEvent) { Source = element });
+                    RaiseOnContentDescendants(element, LoadedEvent);
                 }
                 catch (Exception exception)
                 {

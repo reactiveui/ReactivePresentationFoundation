@@ -17,6 +17,27 @@ public class Binding : BindingBase
     /// <summary>Marks a transfer that leaves the receiving property unchanged.</summary>
     public static readonly object DoNothing = new();
 
+    /// <summary>Identifies the routed event raised when a binding transfers a value to its target.</summary>
+    public static readonly RoutedEvent TargetUpdatedEvent = EventManager.RegisterRoutedEvent(
+        "TargetUpdated",
+        RoutingStrategy.Bubble,
+        typeof(EventHandler<DataTransferEventArgs>),
+        typeof(Binding));
+
+    /// <summary>Identifies the routed event raised when a binding transfers a value to its source.</summary>
+    public static readonly RoutedEvent SourceUpdatedEvent = EventManager.RegisterRoutedEvent(
+        "SourceUpdated",
+        RoutingStrategy.Bubble,
+        typeof(EventHandler<DataTransferEventArgs>),
+        typeof(Binding));
+
+    /// <summary>Identifies the attached XML namespace manager property.</summary>
+    public static readonly DependencyProperty XmlNamespaceManagerProperty = DependencyProperty.RegisterAttached(
+        "XmlNamespaceManager",
+        typeof(System.Xml.XmlNamespaceManager),
+        typeof(Binding),
+        new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.Inherits));
+
     /// <summary>Initializes a new instance of the <see cref="Binding"/> class.</summary>
     public Binding()
         : this(string.Empty)
@@ -208,15 +229,199 @@ public class Binding : BindingBase
     /// <summary>Gets or sets an application callback that converts source-update exceptions into error content.</summary>
     public UpdateSourceExceptionFilterCallback? UpdateSourceExceptionFilter { get; set; }
 
+    /// <summary>Gets or sets whether TargetUpdated is raised when a value is transferred to the target.</summary>
+    public bool NotifyOnTargetUpdated
+    {
+        get;
+        set
+        {
+            CheckSealed();
+            field = value;
+        }
+    }
+
+    /// <summary>Gets or sets whether SourceUpdated is raised when a value is transferred to the source.</summary>
+    public bool NotifyOnSourceUpdated
+    {
+        get;
+        set
+        {
+            CheckSealed();
+            field = value;
+        }
+    }
+
+    /// <summary>Gets or sets whether the source is read on a background thread.</summary>
+    public bool IsAsync
+    {
+        get;
+        set
+        {
+            CheckSealed();
+            field = value;
+        }
+    }
+
+    /// <summary>Gets or sets the value used by an asynchronous data source.</summary>
+    public object? AsyncState
+    {
+        get;
+        set
+        {
+            CheckSealed();
+            field = value;
+        }
+    }
+
+    /// <summary>Gets or sets the XPath query used against an XML source.</summary>
+    public string? XPath
+    {
+        get;
+        set
+        {
+            CheckSealed();
+            field = value;
+        }
+    }
+
+    /// <summary>Adds a handler for the SourceUpdated attached event.</summary>
+    /// <param name="element">The element to attach the handler to.</param>
+    /// <param name="handler">The handler.</param>
+    public static void AddSourceUpdatedHandler(DependencyObject element, EventHandler<DataTransferEventArgs> handler) =>
+        AddTransferHandler(element, SourceUpdatedEvent, handler);
+
+    /// <summary>Removes a handler for the SourceUpdated attached event.</summary>
+    /// <param name="element">The element to detach the handler from.</param>
+    /// <param name="handler">The handler.</param>
+    public static void RemoveSourceUpdatedHandler(DependencyObject element, EventHandler<DataTransferEventArgs> handler) =>
+        RemoveTransferHandler(element, SourceUpdatedEvent, handler);
+
+    /// <summary>Adds a handler for the TargetUpdated attached event.</summary>
+    /// <param name="element">The element to attach the handler to.</param>
+    /// <param name="handler">The handler.</param>
+    public static void AddTargetUpdatedHandler(DependencyObject element, EventHandler<DataTransferEventArgs> handler) =>
+        AddTransferHandler(element, TargetUpdatedEvent, handler);
+
+    /// <summary>Removes a handler for the TargetUpdated attached event.</summary>
+    /// <param name="element">The element to detach the handler from.</param>
+    /// <param name="handler">The handler.</param>
+    public static void RemoveTargetUpdatedHandler(DependencyObject element, EventHandler<DataTransferEventArgs> handler) =>
+        RemoveTransferHandler(element, TargetUpdatedEvent, handler);
+
+    /// <summary>Gets the XML namespace manager for an element.</summary>
+    /// <param name="target">The element.</param>
+    /// <returns>The namespace manager.</returns>
+    public static System.Xml.XmlNamespaceManager? GetXmlNamespaceManager(DependencyObject target)
+    {
+        ArgumentNullException.ThrowIfNull(target);
+        return (System.Xml.XmlNamespaceManager?)target.GetValue(XmlNamespaceManagerProperty);
+    }
+
+    /// <summary>Sets the XML namespace manager for an element.</summary>
+    /// <param name="target">The element.</param>
+    /// <param name="value">The namespace manager.</param>
+    public static void SetXmlNamespaceManager(DependencyObject target, System.Xml.XmlNamespaceManager? value)
+    {
+        ArgumentNullException.ThrowIfNull(target);
+        target.SetValue(XmlNamespaceManagerProperty, value);
+    }
+
+    /// <summary>Reports whether Path participates in serialization.</summary>
+    /// <returns>Whether Path is set to a non-empty value.</returns>
+    public bool ShouldSerializePath() => !string.IsNullOrEmpty(Path.Path);
+
+    /// <summary>Reports whether Source participates in serialization.</summary>
+    /// <returns>Whether an explicit source object is set.</returns>
+    public bool ShouldSerializeSource() => Source is not null;
+
     /// <summary>Reports whether one or more validation rules participate in serialization.</summary>
     /// <returns>Whether the rule collection is nonempty.</returns>
     public bool ShouldSerializeValidationRules() => ValidationRules.Count != 0;
+
+    /// <summary>Raises a SourceUpdated or TargetUpdated event on the binding target when notification is enabled.</summary>
+    /// <param name="definition">The binding definition.</param>
+    /// <param name="target">The binding target.</param>
+    /// <param name="property">The target property.</param>
+    /// <param name="source">Whether the source was updated; otherwise the target.</param>
+    internal static void NotifyDataTransfer(BindingBase definition, DependencyObject target, DependencyProperty? property, bool source)
+    {
+        if (definition is not Binding { NotifyOnSourceUpdated: var onSource, NotifyOnTargetUpdated: var onTarget } || !(source ? onSource : onTarget) || property is null)
+        {
+            return;
+        }
+
+        DataTransferEventArgs args = new(target, property) { RoutedEvent = source ? SourceUpdatedEvent : TargetUpdatedEvent };
+        if (target is UIElement element)
+        {
+            element.RaiseEvent(args);
+        }
+        else if (target is ContentElement content)
+        {
+            content.RaiseEvent(args);
+        }
+        else if (target is UIElement3D element3D)
+        {
+            element3D.RaiseEvent(args);
+        }
+    }
 
     /// <inheritdoc/>
     internal override BindingExpression CreateExpression(FrameworkElement target, DependencyProperty property, bool template)
     {
         SealDefinition();
         return new(target, property, this, template);
+    }
+
+    /// <summary>Adds a routed handler to a supported element type.</summary>
+    /// <param name="element">The element.</param>
+    /// <param name="routedEvent">The routed event.</param>
+    /// <param name="handler">The handler.</param>
+    private static void AddTransferHandler(DependencyObject element, RoutedEvent routedEvent, EventHandler<DataTransferEventArgs> handler)
+    {
+        ArgumentNullException.ThrowIfNull(element);
+        ArgumentNullException.ThrowIfNull(handler);
+        if (element is UIElement uiElement)
+        {
+            uiElement.AddHandler(routedEvent, handler);
+        }
+        else if (element is ContentElement content)
+        {
+            content.AddHandler(routedEvent, handler);
+        }
+        else if (element is UIElement3D element3D)
+        {
+            element3D.AddHandler(routedEvent, handler);
+        }
+        else
+        {
+            throw new ArgumentException("The element must be a UIElement, ContentElement or UIElement3D.", nameof(element));
+        }
+    }
+
+    /// <summary>Removes a routed handler from a supported element type.</summary>
+    /// <param name="element">The element.</param>
+    /// <param name="routedEvent">The routed event.</param>
+    /// <param name="handler">The handler.</param>
+    private static void RemoveTransferHandler(DependencyObject element, RoutedEvent routedEvent, EventHandler<DataTransferEventArgs> handler)
+    {
+        ArgumentNullException.ThrowIfNull(element);
+        ArgumentNullException.ThrowIfNull(handler);
+        if (element is UIElement uiElement)
+        {
+            uiElement.RemoveHandler(routedEvent, handler);
+        }
+        else if (element is ContentElement content)
+        {
+            content.RemoveHandler(routedEvent, handler);
+        }
+        else if (element is UIElement3D element3D)
+        {
+            element3D.RemoveHandler(routedEvent, handler);
+        }
+        else
+        {
+            throw new ArgumentException("The element must be a UIElement, ContentElement or UIElement3D.", nameof(element));
+        }
     }
 
     /// <summary>Preserves WPF's eager null rejection while exposing the public collection contract.</summary>

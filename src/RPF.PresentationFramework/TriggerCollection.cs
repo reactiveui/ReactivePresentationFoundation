@@ -12,6 +12,9 @@ namespace System.Windows;
 [Localizability(LocalizationCategory.None, Readability = Readability.Unreadable)]
 public sealed class TriggerCollection : Collection<TriggerBase>, IStyleSealable
 {
+    /// <summary>Stores whether the collection belongs to an element and accepts only event triggers.</summary>
+    private readonly bool _elementOwned;
+
     /// <summary>Stores immutable graph state.</summary>
     private bool _sealed;
 
@@ -23,6 +26,14 @@ public sealed class TriggerCollection : Collection<TriggerBase>, IStyleSealable
     /// <summary>Initializes a new instance of the <see cref="TriggerCollection"/> class.</summary>
     /// <param name="owner">The style definition owner.</param>
     internal TriggerCollection(Style owner) => _ = owner;
+
+    /// <summary>Initializes a new instance of the <see cref="TriggerCollection"/> class for an element's own triggers.</summary>
+    /// <param name="owner">The element declaring the triggers.</param>
+    internal TriggerCollection(FrameworkElement owner)
+    {
+        ArgumentNullException.ThrowIfNull(owner);
+        _elementOwned = true;
+    }
 
     /// <summary>Gets a value indicating whether the collection is sealed.</summary>
     public bool IsSealed => _sealed;
@@ -73,7 +84,16 @@ public sealed class TriggerCollection : Collection<TriggerBase>, IStyleSealable
 
     /// <summary>Rejects a null trigger.</summary>
     /// <param name="triggerBase">The trigger being inserted or replaced.</param>
-    private static void ValidateTrigger(TriggerBase triggerBase) => ArgumentNullException.ThrowIfNull(triggerBase);
+    private void ValidateTrigger(TriggerBase triggerBase)
+    {
+        ArgumentNullException.ThrowIfNull(triggerBase);
+        if (!_elementOwned || triggerBase is EventTrigger)
+        {
+            return;
+        }
+
+        throw new InvalidOperationException("Only EventTrigger objects are supported on an element's Triggers collection.");
+    }
 
     /// <summary>Rejects immutable edits.</summary>
     private void CheckMutable()
