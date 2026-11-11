@@ -742,6 +742,85 @@ public sealed class GtkFolderAcceptanceSessionTests
         }
     }
 
+    /// <summary>Harmless startup notifications retain an affirmative response for an unchanged typed name.</summary>
+    /// <param name="reportFolder">Whether a late notification reports the current folder instead of an empty selection.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task UnchangedTypedIntentRetainsResponseAcrossStartupNotification(bool reportFolder)
+    {
+        var folder = Directory.CreateTempSubdirectory("rpf-acceptance-startup-");
+        try
+        {
+            var entry = new GtkFolderNameEntry { Folder = folder.FullName, Text = "hint", ResolvedName = folder.FullName, EntryIntent = (0, 0, 0) };
+            List<string> selected = [];
+            using var session = new GtkFolderAcceptanceSession(0, entry, () => selected, false);
+            await Assert.That(session.FilterResponse(Accept)).IsFalse();
+            await Assert.That(WaitUntilReady(session)).IsTrue();
+            entry.Revision++;
+            selected = reportFolder ? [folder.FullName] : [];
+            await Assert.That(session.CompleteResponse()).IsEqualTo(Accept);
+            await Assert.That(session.AcceptedSelection).IsEquivalentTo(new[] { folder.FullName });
+        }
+        finally
+        {
+            folder.Delete(recursive: true);
+        }
+    }
+
+    /// <summary>Edits, meaningful selection, tree navigation and changed raw state still discard older acceptance.</summary>
+    /// <param name="change">The independently changed intent or native observation.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments("edit")]
+    [Arguments("selection")]
+    [Arguments("tree")]
+    [Arguments("native")]
+    [Arguments("child")]
+    [Arguments("text")]
+    [Arguments("folder")]
+    public async Task ChangedTypedIntentDiscardsResponse(string change)
+    {
+        var folder = Directory.CreateTempSubdirectory("rpf-acceptance-intent-");
+        try
+        {
+            var entry = new GtkFolderNameEntry { Folder = folder.FullName, Text = "hint", ResolvedName = folder.FullName, EntryIntent = (0, 0, 0) };
+            List<string> selected = [];
+            using var session = new GtkFolderAcceptanceSession(0, entry, () => selected, false);
+            await Assert.That(session.FilterResponse(Accept)).IsFalse();
+            await Assert.That(WaitUntilReady(session)).IsTrue();
+            entry.Revision++;
+            entry.EntryIntent = change switch
+            {
+                "edit" => (1, 0, 0),
+                "selection" => (0, 1, 0),
+                "tree" => (0, 0, 1),
+                "native" => null,
+                _ => (0, 0, 0),
+            };
+            if (change == "child")
+            {
+                selected = [Path.Combine(folder.FullName, "child")];
+            }
+            else if (change == "text")
+            {
+                entry.Text = "new hint";
+            }
+            else if (change == "folder")
+            {
+                entry.Folder = Path.Combine(folder.FullName, "other");
+            }
+
+            await Assert.That(session.CompleteResponse()).IsNull();
+            await Assert.That(session.AcceptedSelection).IsNull();
+        }
+        finally
+        {
+            folder.Delete(recursive: true);
+        }
+    }
+
     /// <summary>Waits until the session's current worker has published a result.</summary>
     /// <param name="session">The session under test.</param>
     /// <returns>Whether the worker completed in time.</returns>

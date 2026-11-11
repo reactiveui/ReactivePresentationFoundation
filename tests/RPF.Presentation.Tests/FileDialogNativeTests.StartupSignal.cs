@@ -159,6 +159,9 @@ public sealed partial class FileDialogNativeTests
         /// <summary>The current automation phase.</summary>
         private int _stage;
 
+        /// <summary>The entry revision immediately after the acceptance click.</summary>
+        private long _submittedRevision;
+
         /// <summary>The blocked native handler identifier.</summary>
         private nuint _folderSignal;
 
@@ -240,6 +243,16 @@ public sealed partial class FileDialogNativeTests
             var state = Backend.GetField("_folderNameEntry", InstanceFlags)!.GetValue(backend)!;
             var type = state.GetType();
             var observed = (string?)type.GetField("_currentFolder", InstanceFlags)!.GetValue(state);
+            if (tick == MaximumTicks - 1)
+            {
+                var useEntry = type.GetField("_useEntry", InstanceFlags)!.GetValue(state);
+                var initialFile = type.GetField("_initialFolderFile", InstanceFlags)!.GetValue(state);
+                throw new TimeoutException(
+                    $"Startup signal stage={_stage}; mode={mode}; replay={replay}; observed={observed}; native={CurrentFolder(window)}; " +
+                    $"entry={EntryText(FindFolderNameEntry(window))}; useEntry={useEntry}; initialFile={initialFile}; " +
+                    $"revision={Revision(state, type)}; submittedRevision={_submittedRevision}.");
+            }
+
             if (_stage == 0)
             {
                 _ = NativeMethods.SetCurrentFolder(window, first);
@@ -384,6 +397,7 @@ public sealed partial class FileDialogNativeTests
 
             _stage = Submitted;
             ClickFolderSelect(window);
+            _submittedRevision = Revision(state, type);
         }
     }
 }

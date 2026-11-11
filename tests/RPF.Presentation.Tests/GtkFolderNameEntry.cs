@@ -10,6 +10,9 @@ internal sealed class GtkFolderNameEntry
     /// <summary>Gets or sets the simulated callback revision.</summary>
     internal long Revision { get; set; }
 
+    /// <summary>Gets or sets the simulated typed-entry intent identity.</summary>
+    internal (long Edit, long Selection, long Tree)? EntryIntent { get; set; }
+
     /// <summary>Gets the simulated tree navigation generation.</summary>
     internal long TreeNavigationGeneration => TreeNavigation?.Generation ?? 0;
 
@@ -45,6 +48,10 @@ internal sealed class GtkFolderNameEntry
 
     /// <summary>Gets or sets a simulated reconciled result.</summary>
     internal string? ResolvedName { get; set; }
+
+    /// <summary>Captures the intent identity of a typed entry, when one owns the selection.</summary>
+    /// <returns>The simulated identity, or null for native selection.</returns>
+    internal (long Edit, long Selection, long Tree)? CaptureEntryIntent() => EntryIntent;
 
     /// <summary>Gets a pending simulated tree request.</summary>
     /// <returns>The request before simulated commit.</returns>

@@ -42,18 +42,6 @@ public sealed partial class MainWindow : System.Windows.Window, IObserver<Teleme
     }
     public void OnCompleted() { }
     public void OnError(Exception error) => _ = Dispatcher.BeginInvoke((Action)(() => Title = "Nexus Operations · " + error.Message));
-    public void OpenLiveViews()
-    {
-        if (_views.Count != 0) return;
-        foreach (var window in new System.Windows.Window[] { new FleetWindow(), new AlertsWindow(), new ResourcesWindow() })
-        {
-            window.DataContext = ViewModel;
-            window.Owner = this;
-            window.Closed += AuxiliaryClosed;
-            _views.Add(window);
-            window.Show();
-        }
-    }
     private void AuxiliaryClosed(object? sender, EventArgs e) { if (sender is System.Windows.Window window) _views.Remove(window); }
     private void WindowLoaded(object sender, System.Windows.RoutedEventArgs e)
     {
@@ -135,6 +123,7 @@ public sealed partial class MainWindow : System.Windows.Window, IObserver<Teleme
     {
         if (Interlocked.Exchange(ref _closed, 1) != 0) return;
         _subscription?.Dispose(); _service?.Dispose();
+        LiveStreamStatus.StopHeartbeatPreview();
         foreach (var view in _views.ToArray()) view.Close();
         _views.Clear();
         GC.SuppressFinalize(this);

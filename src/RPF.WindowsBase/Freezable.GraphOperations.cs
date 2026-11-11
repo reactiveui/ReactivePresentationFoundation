@@ -556,6 +556,14 @@ public abstract partial class Freezable
                 return false;
             }
 
+            // Storyboard's explicit Target is a live object reference in native WPF,
+            // including on frozen timeline snapshots. Other object properties retain
+            // the ordinary dispatcher-affinity and recursive-freeze checks below.
+            if (selected.GetMetadata(node.GetType()).RetainsLiveReference)
+            {
+                return true;
+            }
+
             if (property.PropertyType.IsValueType)
             {
                 return true;

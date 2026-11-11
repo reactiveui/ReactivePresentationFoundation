@@ -63,6 +63,9 @@ internal sealed class GtkFolderAcceptanceSession(
     /// <summary>The native selected paths captured before validation.</summary>
     private string[] _capturedNames = [];
 
+    /// <summary>The typed-name intent that may survive harmless startup notifications.</summary>
+    private (long Edit, long Selection, long Tree)? _capturedEntryIntent;
+
     /// <summary>Gets the validated selection after completion, or null for invalid input.</summary>
     internal string[]? AcceptedSelection { get; private set; }
 
@@ -215,6 +218,7 @@ internal sealed class GtkFolderAcceptanceSession(
             pending.Dispose();
             _pending = null;
             _treeReplay = null;
+            _capturedEntryIntent = null;
             return null;
         }
 
@@ -226,6 +230,7 @@ internal sealed class GtkFolderAcceptanceSession(
         pending.Dispose();
         _pending = null;
         _treeReplay = null;
+        _capturedEntryIntent = null;
         AcceptedSelection = acceptedNames.Length == 0 ? null : acceptedNames;
         return FolderAccept;
     }
@@ -262,6 +267,7 @@ internal sealed class GtkFolderAcceptanceSession(
         _revision = revision;
         _capturedState = state;
         _capturedNames = names;
+        _capturedEntryIntent = entry.CaptureEntryIntent();
         _pending = new(selection, dereferenceLinks);
     }
 
@@ -274,6 +280,7 @@ internal sealed class GtkFolderAcceptanceSession(
     /// <param name="revision">The captured general entry revision.</param>
     /// <returns>Whether the original response still owns the observed state.</returns>
     private bool RevisionMatches(long revision) => revision == entry.Revision ||
+        (_capturedEntryIntent is { } intent && entry.CaptureEntryIntent() == intent) ||
         (_treeReplay is { } replay && entry.TreeNavigationIsCurrent(replay.Generation, replay.Edit, replay.Selection) && entry.TreeNavigationCommitted());
 
     /// <summary>Accepts equivalent empty and current-folder GTK selection notifications during a tree replay.</summary>
@@ -283,6 +290,7 @@ internal sealed class GtkFolderAcceptanceSession(
     /// <returns>Whether both selections are compatible.</returns>
     private bool ReplaySelectionMatches(string[] captured, List<string> current, string? folder) =>
         captured.SequenceEqual(current, StringComparer.Ordinal) ||
+        (_capturedEntryIntent is not null && IsFolderPlaceholder(captured, folder) && IsFolderPlaceholder(current, folder)) ||
         (_treeReplay is not null && IsTreeFolderSelection(captured, folder) && IsTreeFolderSelection(current, folder));
 
     /// <summary>Checks ordinary and tree-replay selection compatibility during capture.</summary>
@@ -329,6 +337,7 @@ internal sealed class GtkFolderAcceptanceSession(
         _pending = null;
         pending?.Dispose();
         _treeReplay = null;
+        _capturedEntryIntent = null;
         var treeWait = _treeWait;
         _treeWait = null;
         treeWait?.Dispose();

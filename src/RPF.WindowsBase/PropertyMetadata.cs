@@ -15,6 +15,9 @@ public class PropertyMetadata
     /// <summary>Distinguishes an explicit default from a value inherited during merge.</summary>
     private bool _isDefaultValueModified;
 
+    /// <summary>Identifies trusted properties that retain a live reference across a frozen timeline snapshot.</summary>
+    private bool _retainsLiveReference;
+
     /// <summary>Initializes a new instance of the <see cref="PropertyMetadata"/> class.</summary>
     public PropertyMetadata()
     {
@@ -118,8 +121,15 @@ public class PropertyMetadata
     /// <summary>Gets whether a caller explicitly supplied the default value.</summary>
     internal bool IsDefaultValueModified => _isDefaultValueModified;
 
+    /// <summary>Gets whether immutable publication preserves this reference without freezing its target.</summary>
+    internal bool RetainsLiveReference => _retainsLiveReference;
+
     /// <summary>Gets whether this metadata has been applied and made immutable.</summary>
     protected bool IsSealed { get; private set; }
+
+    /// <summary>Creates metadata for framework properties whose contract retains a live target.</summary>
+    /// <returns>The unsealed live-reference metadata.</returns>
+    internal static PropertyMetadata CreateLiveReference() => new() { _retainsLiveReference = true };
 
     /// <summary>Creates metadata whose public default remains a frozen prototype.</summary>
     /// <param name="frozenPrototype">The immutable prototype cloned for mutable owners.</param>
@@ -222,6 +232,7 @@ public class PropertyMetadata
 
         PropertyChangedCallback = baseMetadata.PropertyChangedCallback + PropertyChangedCallback;
         CoerceValueCallback ??= baseMetadata.CoerceValueCallback;
+        _retainsLiveReference |= baseMetadata._retainsLiveReference;
     }
 
     /// <summary>Runs before sealing, after an override occupies its metadata slot.</summary>

@@ -92,6 +92,38 @@ internal static class DashboardApplicationProbe
                 $"windows={window.LiveViews.Count + 1}",
                 $"shared-data={window.LiveViews.All(view => ReferenceEquals(view.DataContext, model))}",
             };
+            var initialLiveViews = window.LiveViews.ToArray();
+            window.OpenLiveViews();
+            values.Add($"live-views-idempotent={window.LiveViews.SequenceEqual(initialLiveViews)}");
+            var removedLiveView = initialLiveViews[0];
+            removedLiveView.Close();
+            window.OpenLiveViews();
+            values.Add($"live-view-reopened={window.LiveViews.Count == initialLiveViews.Length && !window.LiveViews.Contains(removedLiveView) && initialLiveViews.Skip(1).All(window.LiveViews.Contains)}");
+            foreach (var liveView in window.LiveViews.ToArray())
+            {
+                var status = Descendants(liveView).OfType<OperationsDashboard.Controls.StreamStatus>().Single();
+                var previewButton = (System.Windows.Controls.Primitives.ButtonBase)status.FindName("HeartbeatButton");
+                previewButton.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, previewButton));
+                liveView.Close();
+                values.Add($"heartbeat-{liveView.GetType().Name}-cleanup={Equals(previewButton.Content, "Preview heartbeat")}");
+            }
+            window.OpenLiveViews();
+            foreach (var liveView in window.LiveViews.ToArray()) liveView.Close();
+            var layoutLauncher = Descendants(window).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Layout lab"));
+            layoutLauncher.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, layoutLauncher));
+            var auxiliaryView = window.LiveViews.Single();
+            window.OpenLiveViews();
+            values.Add($"live-views-with-auxiliary={window.LiveViews.Count == initialLiveViews.Length + 1 && window.LiveViews.Contains(auxiliaryView)}");
+            auxiliaryView.Close();
+            var streamStatus = Descendants(window).OfType<OperationsDashboard.Controls.StreamStatus>().Single();
+            var heartbeatButton = (System.Windows.Controls.Primitives.ButtonBase)streamStatus.FindName("HeartbeatButton");
+            var heartbeatMarker = (System.Windows.UIElement)streamStatus.FindName("HeartbeatIndicator");
+            var heartbeat = (System.Windows.Media.Animation.Storyboard)streamStatus.Resources["HeartbeatPreviewStoryboard"];
+            heartbeatButton.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, heartbeatButton));
+            heartbeat.SeekAlignedToLastTick(streamStatus, TimeSpan.FromMilliseconds(400), System.Windows.Media.Animation.TimeSeekOrigin.BeginTime);
+            values.Add($"heartbeat-storyboard={Math.Abs(heartbeatMarker.Opacity - 0.65) < 0.000001 && Equals(heartbeatButton.Content, "Stop heartbeat")}");
+            heartbeatButton.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, heartbeatButton));
+            values.Add($"heartbeat-stop={Equals(heartbeatButton.Content, "Preview heartbeat")}");
             model.Paused = true;
             var sequence = model.LastSequence;
             model.ApplyFrame(new OperationsDashboard.DataService.TelemetryGenerator().CreateFrame(sequence + 1, model.Sensors.Count));
@@ -166,8 +198,12 @@ internal static class DashboardApplicationProbe
             DashboardRichTextProbe.Run(window, values);
             foreach (var view in window.LiveViews.Prepend(window)) view.UpdateLayout();
             values.Add($"layout={window.LiveViews.All(view => view.ActualWidth > 0 && view.ActualHeight > 0)}");
-            System.IO.File.WriteAllLines(path, values);
+            heartbeatButton.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, heartbeatButton));
             window.Close();
+            values.Add($"heartbeat-owner-cleanup={Equals(heartbeatButton.Content, "Preview heartbeat")}");
+            window.OpenLiveViews();
+            values.Add($"live-views-after-dispose={window.LiveViews.Count == 0}");
+            System.IO.File.WriteAllLines(path, values);
         }
         catch (Exception error)
         {

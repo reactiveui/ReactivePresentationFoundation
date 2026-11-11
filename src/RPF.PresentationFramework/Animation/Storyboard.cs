@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Globalization;
 using System.Runtime.CompilerServices;
 
 namespace System.Windows.Media.Animation;
@@ -14,7 +15,7 @@ public class Storyboard : ParallelTimeline
     public static readonly DependencyProperty TargetNameProperty = DependencyProperty.RegisterAttached("TargetName", typeof(string), typeof(Storyboard));
 
     /// <summary>Identifies the attached object an animation targets.</summary>
-    public static readonly DependencyProperty TargetProperty = DependencyProperty.RegisterAttached("Target", typeof(DependencyObject), typeof(Storyboard));
+    public static readonly DependencyProperty TargetProperty = DependencyProperty.RegisterAttached("Target", typeof(DependencyObject), typeof(Storyboard), PropertyMetadata.CreateLiveReference());
 
     /// <summary>Identifies the attached property path an animation targets.</summary>
     public static readonly DependencyProperty TargetPropertyProperty = DependencyProperty.RegisterAttached(nameof(TargetProperty), typeof(PropertyPath), typeof(Storyboard));
@@ -374,12 +375,21 @@ public class Storyboard : ParallelTimeline
     /// <returns>The property, or null when none resolves.</returns>
     private static DependencyProperty? ResolveProperty(Timeline timeline, DependencyObject target)
     {
-        if (GetTargetProperty(timeline)?.Path is not { Length: > 0 } path)
+        var propertyPath = GetTargetProperty(timeline);
+        if (propertyPath?.Path is not { Length: > 0 } path)
         {
             return null;
         }
 
         var name = path.Trim('(', ')');
+        if (path.Length != name.Length &&
+            int.TryParse(name, NumberStyles.None, CultureInfo.InvariantCulture, out var index))
+        {
+            return index < propertyPath.PathParameters.Count && propertyPath.PathParameters[index] is DependencyProperty parameter
+                ? parameter
+                : throw new InvalidOperationException("The animation accessor must resolve to a dependency property.");
+        }
+
         var dot = name.LastIndexOf('.');
         return DependencyProperty.FromName(dot < 0 ? name : name[(dot + 1)..], target.GetType());
     }

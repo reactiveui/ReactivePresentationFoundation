@@ -158,6 +158,11 @@ internal sealed class GtkFolderNameEntry
     /// <summary>Gets or sets the callback that restores the tree after a failed request.</summary>
     internal Action? TreeNavigationRetired { get; set; }
 
+    /// <summary>Captures the user intent behind an overriding typed name.</summary>
+    /// <returns>The edit, meaningful-selection and tree generations, or null when native selection owns the entry.</returns>
+    internal (long Edit, long Selection, long Tree)? CaptureEntryIntent() =>
+        _useEntry ? (_entryEditRevision, _meaningfulSelectionRevision, _treeNavigationGeneration) : null;
+
     /// <summary>Requests the initial folder and retains its native request identity.</summary>
     /// <param name="folder">The resolved initial folder.</param>
     internal void RequestInitialFolder(string folder)
