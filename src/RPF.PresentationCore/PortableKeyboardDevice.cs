@@ -6,26 +6,12 @@ namespace System.Windows.Input;
 /// <summary>Exposes the managed keyboard state through the WPF device contract.</summary>
 internal sealed class PortableKeyboardDevice : KeyboardDevice
 {
-    /// <inheritdoc/>
-    public override IInputElement? Target => FocusedElement;
-
-    /// <inheritdoc/>
-    public override IInputElement? FocusedElement
+    /// <summary>Initializes a new instance of the <see cref="PortableKeyboardDevice"/> class.</summary>
+    internal PortableKeyboardDevice()
+        : base(InputManager.Current)
     {
-        get
-        {
-            VerifyAccess();
-            return Keyboard.FocusedElement;
-        }
     }
 
     /// <inheritdoc/>
-    public override ModifierKeys Modifiers
-    {
-        get
-        {
-            VerifyAccess();
-            return Keyboard.Modifiers;
-        }
-    }
+    protected override KeyStates GetKeyStatesFromSystem(Key key) => Keyboard.GetTrackedKeyStates(key);
 }

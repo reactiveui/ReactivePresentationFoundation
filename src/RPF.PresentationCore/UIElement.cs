@@ -1085,6 +1085,7 @@ public partial class UIElement : Media.Visual, IInputElement, IAnimatable
         }
 
         Input.Keyboard.UpdateModifiers(keyEvent.Modifiers);
+        Input.Keyboard.RecordKey(keyEvent);
         Input.Keyboard.NotifyKeyboardInput();
     }
 

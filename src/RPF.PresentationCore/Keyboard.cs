@@ -4,7 +4,7 @@
 namespace System.Windows.Input;
 
 /// <summary>Tracks keyboard focus on the current UI thread.</summary>
-public static class Keyboard
+public static partial class Keyboard
 {
     /// <summary>Identifies the attached keyboard press event.</summary>
 #nullable disable annotations

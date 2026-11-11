@@ -25,7 +25,7 @@ public sealed class StylusDevice : InputDevice
     }
 
     /// <summary>Gets the presentation source that receives this device's input, when it has one.</summary>
-    public PresentationSource ActiveSource => null;
+    public override PresentationSource ActiveSource => null;
 
     /// <summary>Gets the element that captured this stylus, which is none while no stylus input is active.</summary>
     public IInputElement Captured => null;

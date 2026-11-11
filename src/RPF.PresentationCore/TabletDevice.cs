@@ -29,7 +29,7 @@ public sealed class TabletDevice : InputDevice
     }
 
     /// <summary>Gets the presentation source that receives this device's input, when it has one.</summary>
-    public PresentationSource ActiveSource => null;
+    public override PresentationSource ActiveSource => null;
 
     /// <summary>Gets the device identifier.</summary>
     public int Id { get; }

@@ -44,6 +44,13 @@ public sealed class KeyboardNavigation
         new FrameworkPropertyMetadata(KeyboardNavigationMode.Continue),
         IsNavigationMode);
 
+    /// <summary>Identifies whether Enter is accepted as an activation key by an element.</summary>
+    public static readonly DependencyProperty AcceptsReturnProperty = DependencyProperty.RegisterAttached(
+        "AcceptsReturn",
+        typeof(bool),
+        typeof(KeyboardNavigation),
+        new FrameworkPropertyMetadata(false));
+
     /// <summary>Identifies the inherited visibility of mnemonic underline cues.</summary>
     internal static readonly DependencyProperty ShowKeyboardCuesProperty = DependencyProperty.RegisterAttached(
         "ShowKeyboardCues",
@@ -130,6 +137,24 @@ public sealed class KeyboardNavigation
     /// <param name="element">The container.</param>
     /// <param name="mode">The navigation mode.</param>
     public static void SetDirectionalNavigation(DependencyObject element, KeyboardNavigationMode mode) => SetMode(element, DirectionalNavigationProperty, mode);
+
+    /// <summary>Gets whether an element accepts Enter.</summary>
+    /// <param name="element">The element.</param>
+    /// <returns>Whether Enter is accepted.</returns>
+    public static bool GetAcceptsReturn(DependencyObject element)
+    {
+        ArgumentNullException.ThrowIfNull(element);
+        return (bool)element.GetValue(AcceptsReturnProperty);
+    }
+
+    /// <summary>Sets whether an element accepts Enter.</summary>
+    /// <param name="element">The element.</param>
+    /// <param name="value">Whether Enter is accepted.</param>
+    public static void SetAcceptsReturn(DependencyObject element, bool value)
+    {
+        ArgumentNullException.ThrowIfNull(element);
+        element.SetValue(AcceptsReturnProperty, value);
+    }
 
     /// <summary>Moves focus from a framework input element.</summary>
     /// <param name="source">The element that initiated navigation.</param>

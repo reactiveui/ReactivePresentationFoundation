@@ -22,9 +22,12 @@ public abstract class TouchDevice : InputDevice, IManipulator
     /// <summary>Stores the element that most recently received the device's input.</summary>
     private IInputElement _target;
 
+    /// <summary>Stores the presentation source assigned by the derived device.</summary>
+    private PresentationSource _activeSource;
+
     /// <summary>Initializes a new instance of the <see cref="TouchDevice"/> class.</summary>
     /// <param name="id">The device identifier.</param>
-    internal TouchDevice(int id)
+    protected TouchDevice(int id)
     {
         Id = id;
     }
@@ -39,10 +42,15 @@ public abstract class TouchDevice : InputDevice, IManipulator
     public event EventHandler Updated;
 
     /// <summary>Gets the presentation source that presents the element under the contact.</summary>
-    public PresentationSource ActiveSource
+    public override PresentationSource ActiveSource
     {
         get
         {
+            if (_activeSource is not null)
+            {
+                return _activeSource;
+            }
+
             var visual = _target as Visual;
             return visual is null ? null : PresentationSource.FromVisual(visual);
         }
@@ -84,6 +92,7 @@ public abstract class TouchDevice : InputDevice, IManipulator
 
         _captured = captureMode == CaptureMode.None ? null : element;
         _captureMode = captureMode;
+        OnCapture(element, captureMode);
         return true;
     }
 
@@ -103,22 +112,6 @@ public abstract class TouchDevice : InputDevice, IManipulator
         // Contact state is updated as the platform reports it, so there is nothing further to read.
     }
 
-    /// <summary>Gets the contact position for the manipulation system.</summary>
-    /// <param name="relativeTo">The element to measure against.</param>
-    /// <returns>The position relative to the element.</returns>
-    Point IManipulator.GetPosition(IInputElement relativeTo) =>
-        GetTouchPoint(relativeTo)?.Position ?? throw new InvalidOperationException("The touch device has no current contact.");
-
-    /// <summary>Notifies the device that a manipulation has ended; touch contacts end on their own, so nothing is changed here.</summary>
-    /// <param name="cancel">Whether the manipulation was cancelled.</param>
-    void IManipulator.ManipulationEnded(bool cancel)
-    {
-        // Contact lifetime is owned by the platform, so ending a manipulation does not change the device.
-    }
-
-    /// <summary>Gets the identifier used by the manipulation system.</summary>
-    int IManipulator.Id => Id;
-
     /// <summary>Raises the activated notification.</summary>
     internal void RaiseActivated() => Activated?.Invoke(this, EventArgs.Empty);
 
@@ -135,6 +128,99 @@ public abstract class TouchDevice : InputDevice, IManipulator
         _directlyOver = element;
         _target = element;
     }
+
+    /// <summary>Activates the device so that it reports contact.</summary>
+    /// <exception cref="InvalidOperationException">The device is already active.</exception>
+    protected void Activate()
+    {
+        VerifyAccess();
+        if (IsActive)
+        {
+            throw new InvalidOperationException("The touch device is already active.");
+        }
+
+        IsActive = true;
+        RaiseActivated();
+    }
+
+    /// <summary>Deactivates the device and releases its capture.</summary>
+    /// <exception cref="InvalidOperationException">The device is not active.</exception>
+    protected void Deactivate()
+    {
+        VerifyAccess();
+        if (!IsActive)
+        {
+            throw new InvalidOperationException("The touch device is not active.");
+        }
+
+        _captured = null;
+        _captureMode = CaptureMode.None;
+        _directlyOver = null;
+        _target = null;
+        IsActive = false;
+        RaiseDeactivated();
+    }
+
+    /// <summary>Called when the capture changes.</summary>
+    /// <param name="element">The new capture element.</param>
+    /// <param name="captureMode">The new capture mode.</param>
+    protected virtual void OnCapture(IInputElement element, CaptureMode captureMode)
+    {
+    }
+
+    /// <summary>Called when a manipulation that uses this device starts.</summary>
+    protected virtual void OnManipulationStarted()
+    {
+    }
+
+    /// <summary>Called when a manipulation that uses this device ends.</summary>
+    /// <param name="cancel">Whether the manipulation was cancelled.</param>
+    protected virtual void OnManipulationEnded(bool cancel)
+    {
+    }
+
+    /// <summary>Reports that the contact went down.</summary>
+    /// <returns>Whether the report was accepted, which requires an active device.</returns>
+    protected bool ReportDown()
+    {
+        VerifyAccess();
+        if (!IsActive)
+        {
+            return false;
+        }
+
+        RaiseUpdated();
+        return true;
+    }
+
+    /// <summary>Reports that the contact moved.</summary>
+    /// <returns>Whether the report was accepted, which requires an active device.</returns>
+    protected bool ReportMove() => ReportDown();
+
+    /// <summary>Reports that the contact went up.</summary>
+    /// <returns>Whether the report was accepted, which requires an active device.</returns>
+    protected bool ReportUp() => ReportMove();
+
+    /// <summary>Assigns the presentation source that receives the device's input.</summary>
+    /// <param name="activeSource">The presentation source.</param>
+    protected void SetActiveSource(PresentationSource activeSource)
+    {
+        VerifyAccess();
+        _activeSource = activeSource;
+    }
+
+    /// <summary>Gets the contact position for the manipulation system.</summary>
+    /// <param name="relativeTo">The element to measure against.</param>
+    /// <returns>The position relative to the element.</returns>
+    Point IManipulator.GetPosition(IInputElement relativeTo) =>
+        GetTouchPoint(relativeTo)?.Position ?? throw new InvalidOperationException("The touch device has no current contact.");
+
+    /// <summary>Notifies the device that a manipulation has ended; touch contacts end on their own, so nothing is changed here.</summary>
+    /// <param name="cancel">Whether the manipulation was cancelled.</param>
+    void IManipulator.ManipulationEnded(bool cancel) => OnManipulationEnded(cancel);
+
+    /// <summary>Gets the identifier used by the manipulation system.</summary>
+    int IManipulator.Id => Id;
 }
 
 #nullable restore annotations

@@ -13,4 +13,7 @@ public abstract class InputDevice : Threading.DispatcherObject
 
     /// <summary>Gets the input element currently targeted by this device.</summary>
     public abstract IInputElement? Target { get; }
+
+    /// <summary>Gets the presentation source that is currently receiving this device's input.</summary>
+    public abstract PresentationSource? ActiveSource { get; }
 }

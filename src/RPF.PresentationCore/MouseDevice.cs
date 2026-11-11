@@ -30,7 +30,7 @@ public abstract class MouseDevice : InputDevice
     }
 
     /// <summary>Gets the presentation source that presents the element under the pointer.</summary>
-    public PresentationSource ActiveSource
+    public override PresentationSource ActiveSource
     {
         get
         {

@@ -4,7 +4,7 @@
 namespace System.Windows.Input;
 
 /// <summary>Provides the primary mouse device and routed event identifiers for mouse input.</summary>
-public static class Mouse
+public static partial class Mouse
 {
     /// <summary>The number of wheel units that correspond to one line of scrolling.</summary>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "SST2311", Justification = "Preserves the canonical WPF literal constant for the wheel delta.")]

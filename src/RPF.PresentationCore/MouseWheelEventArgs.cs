@@ -4,14 +4,30 @@
 namespace System.Windows.Input;
 
 /// <summary>Describes wheel input and its root-local pointer position.</summary>
-/// <param name="delta">The wheel delta, with 120 units per detent.</param>
-public class MouseWheelEventArgs(int delta) : RoutedEventArgs
+public class MouseWheelEventArgs : MouseEventArgs
 {
     /// <summary>Stores the root-local pointer position.</summary>
     private Point _position;
 
+    /// <summary>Initializes a new instance of the <see cref="MouseWheelEventArgs"/> class.</summary>
+    /// <param name="mouse">The mouse that produced the input.</param>
+    /// <param name="timestamp">The platform input timestamp.</param>
+    /// <param name="delta">The wheel delta, with 120 units per detent.</param>
+    public MouseWheelEventArgs(MouseDevice mouse, int timestamp, int delta)
+        : base(mouse, timestamp)
+    {
+        Delta = delta;
+    }
+
+    /// <summary>Initializes a new instance of the <see cref="MouseWheelEventArgs"/> class for the primary mouse.</summary>
+    /// <param name="delta">The wheel delta, with 120 units per detent.</param>
+    public MouseWheelEventArgs(int delta)
+        : this(Mouse.PrimaryDevice, Environment.TickCount, delta)
+    {
+    }
+
     /// <summary>Gets the wheel delta.</summary>
-    public int Delta { get; } = delta;
+    public int Delta { get; }
 
     /// <summary>Gets whether this packet scrolls horizontally.</summary>
     public bool IsHorizontal { get; private set; }
@@ -37,5 +53,19 @@ public class MouseWheelEventArgs(int delta) : RoutedEventArgs
     {
         _position = position;
         IsHorizontal = horizontal;
+    }
+
+    /// <summary>Invokes a <see cref="MouseWheelEventHandler"/> with this event data.</summary>
+    /// <param name="genericHandler">The handler to invoke.</param>
+    /// <param name="genericTarget">The target of the event.</param>
+    protected override void InvokeEventHandler(Delegate genericHandler, object genericTarget)
+    {
+        if (genericHandler is MouseWheelEventHandler handler)
+        {
+            handler(genericTarget, this);
+            return;
+        }
+
+        base.InvokeEventHandler(genericHandler, genericTarget);
     }
 }

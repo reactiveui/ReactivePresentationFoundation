@@ -7,7 +7,7 @@ namespace System.Windows.Input;
 
 #nullable disable annotations
 
-/// <summary>Provides input-method attached-property storage. Native input-method services are not yet implemented.</summary>
+/// <summary>Provides input-method attached properties and state. Native input-method services are not available, so state is stored only.</summary>
 public class InputMethod : DispatcherObject
 {
     /// <summary>Identifies the input scope attached property.</summary>
@@ -24,10 +24,98 @@ public class InputMethod : DispatcherObject
         typeof(InputMethod),
         new(true));
 
+    /// <summary>Identifies the attached property that suspends the input method.</summary>
+    public static readonly DependencyProperty IsInputMethodSuspendedProperty = DependencyProperty.RegisterAttached(
+        "IsInputMethodSuspended",
+        typeof(bool),
+        typeof(InputMethod),
+        new(false));
+
+    /// <summary>Identifies the attached property that holds the preferred IME state.</summary>
+    public static readonly DependencyProperty PreferredImeStateProperty = DependencyProperty.RegisterAttached(
+        "PreferredImeState",
+        typeof(InputMethodState),
+        typeof(InputMethod),
+        new(InputMethodState.DoNotCare));
+
+    /// <summary>Identifies the attached property that holds the preferred IME conversion mode.</summary>
+    public static readonly DependencyProperty PreferredImeConversionModeProperty = DependencyProperty.RegisterAttached(
+        "PreferredImeConversionMode",
+        typeof(ImeConversionModeValues),
+        typeof(InputMethod),
+        new(ImeConversionModeValues.DoNotCare));
+
+    /// <summary>Identifies the attached property that holds the preferred IME sentence mode.</summary>
+    public static readonly DependencyProperty PreferredImeSentenceModeProperty = DependencyProperty.RegisterAttached(
+        "PreferredImeSentenceMode",
+        typeof(ImeSentenceModeValues),
+        typeof(InputMethod),
+        new(ImeSentenceModeValues.DoNotCare));
+
+    /// <summary>Stores the input method of each UI thread.</summary>
+    [ThreadStatic]
+    private static InputMethod _current;
+
     /// <summary>Initializes a new instance of the <see cref="InputMethod"/> class.</summary>
     internal InputMethod()
     {
     }
+
+    /// <summary>Occurs when an input-method state changes.</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "RCS1159:Use EventHandler<T>", Justification = "Matches the WPF public API.")]
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "SST2304:Use EventHandler<T>", Justification = "Matches the WPF public API.")]
+    public event InputMethodStateChangedEventHandler StateChanged;
+
+    /// <summary>Gets the input method of the current thread.</summary>
+    public static InputMethod Current => _current ??= new();
+
+    /// <summary>Gets or sets the IME state.</summary>
+    public InputMethodState ImeState
+    {
+        get;
+        set => Update(ref field, value, InputMethodStateType.ImeState);
+    } = InputMethodState.DoNotCare;
+
+    /// <summary>Gets or sets the microphone state.</summary>
+    public InputMethodState MicrophoneState
+    {
+        get;
+        set => Update(ref field, value, InputMethodStateType.MicrophoneState);
+    } = InputMethodState.DoNotCare;
+
+    /// <summary>Gets or sets the handwriting state.</summary>
+    public InputMethodState HandwritingState
+    {
+        get;
+        set => Update(ref field, value, InputMethodStateType.HandwritingState);
+    } = InputMethodState.DoNotCare;
+
+    /// <summary>Gets or sets the speech mode.</summary>
+    public SpeechMode SpeechMode
+    {
+        get;
+        set => Update(ref field, value, InputMethodStateType.SpeechMode);
+    } = SpeechMode.Indeterminate;
+
+    /// <summary>Gets or sets the IME conversion mode.</summary>
+    public ImeConversionModeValues ImeConversionMode
+    {
+        get;
+        set => Update(ref field, value, InputMethodStateType.ImeConversionModeValues);
+    } = ImeConversionModeValues.DoNotCare;
+
+    /// <summary>Gets or sets the IME sentence mode.</summary>
+    public ImeSentenceModeValues ImeSentenceMode
+    {
+        get;
+        set => Update(ref field, value, InputMethodStateType.ImeSentenceModeValues);
+    } = ImeSentenceModeValues.DoNotCare;
+
+    /// <summary>Gets whether a configuration UI can be shown.</summary>
+    public bool CanShowConfigurationUI => false;
+
+    /// <summary>Gets whether a register-word UI can be shown.</summary>
+    public bool CanShowRegisterWordUI => false;
 
     /// <summary>Gets the suggested input scope for a dependency object.</summary>
     /// <param name="target">The input scope owner.</param>
@@ -65,5 +153,133 @@ public class InputMethod : DispatcherObject
     {
         ArgumentNullException.ThrowIfNull(target);
         target.SetValue(IsInputMethodEnabledProperty, value);
+    }
+
+    /// <summary>Gets whether the input method is suspended for an element.</summary>
+    /// <param name="target">The element.</param>
+    /// <returns>Whether the input method is suspended.</returns>
+    [AttachedPropertyBrowsableForType(typeof(DependencyObject))]
+    public static bool GetIsInputMethodSuspended(DependencyObject target)
+    {
+        ArgumentNullException.ThrowIfNull(target);
+        return (bool)target.GetValue(IsInputMethodSuspendedProperty);
+    }
+
+    /// <summary>Sets whether the input method is suspended for an element.</summary>
+    /// <param name="target">The element.</param>
+    /// <param name="value">Whether the input method is suspended.</param>
+    public static void SetIsInputMethodSuspended(DependencyObject target, bool value)
+    {
+        ArgumentNullException.ThrowIfNull(target);
+        target.SetValue(IsInputMethodSuspendedProperty, value);
+    }
+
+    /// <summary>Gets the preferred IME state for an element.</summary>
+    /// <param name="target">The element.</param>
+    /// <returns>The preferred state.</returns>
+    [AttachedPropertyBrowsableForType(typeof(DependencyObject))]
+    public static InputMethodState GetPreferredImeState(DependencyObject target)
+    {
+        ArgumentNullException.ThrowIfNull(target);
+        return (InputMethodState)target.GetValue(PreferredImeStateProperty);
+    }
+
+    /// <summary>Sets the preferred IME state for an element.</summary>
+    /// <param name="target">The element.</param>
+    /// <param name="value">The preferred state.</param>
+    public static void SetPreferredImeState(DependencyObject target, InputMethodState value)
+    {
+        ArgumentNullException.ThrowIfNull(target);
+        target.SetValue(PreferredImeStateProperty, value);
+    }
+
+    /// <summary>Gets the preferred IME conversion mode for an element.</summary>
+    /// <param name="target">The element.</param>
+    /// <returns>The preferred conversion mode.</returns>
+    [AttachedPropertyBrowsableForType(typeof(DependencyObject))]
+    public static ImeConversionModeValues GetPreferredImeConversionMode(DependencyObject target)
+    {
+        ArgumentNullException.ThrowIfNull(target);
+        return (ImeConversionModeValues)target.GetValue(PreferredImeConversionModeProperty);
+    }
+
+    /// <summary>Sets the preferred IME conversion mode for an element.</summary>
+    /// <param name="target">The element.</param>
+    /// <param name="value">The preferred conversion mode.</param>
+    public static void SetPreferredImeConversionMode(DependencyObject target, ImeConversionModeValues value)
+    {
+        ArgumentNullException.ThrowIfNull(target);
+        target.SetValue(PreferredImeConversionModeProperty, value);
+    }
+
+    /// <summary>Gets the preferred IME sentence mode for an element.</summary>
+    /// <param name="target">The element.</param>
+    /// <returns>The preferred sentence mode.</returns>
+    [AttachedPropertyBrowsableForType(typeof(DependencyObject))]
+    public static ImeSentenceModeValues GetPreferredImeSentenceMode(DependencyObject target)
+    {
+        ArgumentNullException.ThrowIfNull(target);
+        return (ImeSentenceModeValues)target.GetValue(PreferredImeSentenceModeProperty);
+    }
+
+    /// <summary>Sets the preferred IME sentence mode for an element.</summary>
+    /// <param name="target">The element.</param>
+    /// <param name="value">The preferred sentence mode.</param>
+    public static void SetPreferredImeSentenceMode(DependencyObject target, ImeSentenceModeValues value)
+    {
+        ArgumentNullException.ThrowIfNull(target);
+        target.SetValue(PreferredImeSentenceModeProperty, value);
+    }
+
+    /// <summary>Shows the input-method configuration UI; unavailable on this platform.</summary>
+    public void ShowConfigureUI()
+    {
+        // No native input-method configuration UI exists on this platform.
+    }
+
+    /// <summary>Shows the input-method configuration UI for an element; unavailable on this platform.</summary>
+    /// <param name="element">The owner element.</param>
+    public void ShowConfigureUI(UIElement element)
+    {
+        // No native input-method configuration UI exists on this platform.
+    }
+
+    /// <summary>Shows the register-word UI; unavailable on this platform.</summary>
+    public void ShowRegisterWordUI()
+    {
+        // No native register-word UI exists on this platform.
+    }
+
+    /// <summary>Shows the register-word UI with a registration string; unavailable on this platform.</summary>
+    /// <param name="registeredText">The text to register.</param>
+    public void ShowRegisterWordUI(string registeredText)
+    {
+        // No native register-word UI exists on this platform.
+    }
+
+    /// <summary>Shows the register-word UI for an element; unavailable on this platform.</summary>
+    /// <param name="element">The owner element.</param>
+    /// <param name="registeredText">The text to register.</param>
+    public void ShowRegisterWordUI(UIElement element, string registeredText)
+    {
+        // No native register-word UI exists on this platform.
+    }
+
+    /// <summary>Stores a new value and raises <see cref="StateChanged"/> when it differs.</summary>
+    /// <typeparam name="T">The value type.</typeparam>
+    /// <param name="field">The backing field.</param>
+    /// <param name="value">The new value.</param>
+    /// <param name="type">The state kind.</param>
+    private void Update<T>(ref T field, T value, InputMethodStateType type)
+        where T : struct, Enum
+    {
+        VerifyAccess();
+        if (EqualityComparer<T>.Default.Equals(field, value))
+        {
+            return;
+        }
+
+        field = value;
+        StateChanged?.Invoke(this, new(type));
     }
 }
