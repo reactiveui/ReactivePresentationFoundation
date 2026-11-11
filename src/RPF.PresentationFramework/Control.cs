@@ -279,11 +279,23 @@ public partial class Control : FrameworkElement
         InvalidateRenderOnly();
     }
 
+    /// <summary>Called when the <see cref="Template"/> property changes.</summary>
+    /// <param name="oldTemplate">The previous template.</param>
+    /// <param name="newTemplate">The new template.</param>
+    protected virtual void OnTemplateChanged(ControlTemplate? oldTemplate, ControlTemplate? newTemplate)
+    {
+    }
+
     /// <summary>Seals canonical template definitions when they become a control's effective template.</summary>
     /// <param name="owner">The control receiving the definition.</param>
     /// <param name="args">The effective template change.</param>
     private static void OnTemplateChanged(DependencyObject owner, DependencyPropertyChangedEventArgs args)
     {
+        if (owner is Control control)
+        {
+            control.OnTemplateChanged(args.OldValue as ControlTemplate, args.NewValue as ControlTemplate);
+        }
+
         if (args.NewValue is not ControlTemplate template || (template.Factory is not null && !template.HasCompiledFactory))
         {
             return;

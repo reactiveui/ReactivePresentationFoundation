@@ -355,19 +355,7 @@ public class DataGridRow : Control
     /// <summary>Called when the control template changes.</summary>
     /// <param name="oldTemplate">The previous template.</param>
     /// <param name="newTemplate">The new template.</param>
-    protected virtual void OnTemplateChanged(ControlTemplate? oldTemplate, ControlTemplate? newTemplate) => InvalidateMeasure();
-
-    /// <inheritdoc/>
-    protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
-    {
-        base.OnPropertyChanged(e);
-        if (e.Property != TemplateProperty)
-        {
-            return;
-        }
-
-        OnTemplateChanged((ControlTemplate?)e.OldValue, (ControlTemplate?)e.NewValue);
-    }
+    protected override void OnTemplateChanged(ControlTemplate? oldTemplate, ControlTemplate? newTemplate) => InvalidateMeasure();
 
     /// <summary>Raises <see cref="Selected"/>.</summary>
     /// <param name="e">The event data.</param>

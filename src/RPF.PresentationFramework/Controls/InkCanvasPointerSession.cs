@@ -1,0 +1,35 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+namespace System.Windows.Controls;
+
+/// <summary>The state of one pointer interaction on an <see cref="InkCanvas"/>.</summary>
+internal sealed class InkCanvasPointerSession
+{
+    /// <summary>Initializes a new instance of the <see cref="InkCanvasPointerSession"/> class.</summary>
+    /// <param name="kind">The kind of interaction.</param>
+    /// <param name="start">The point where the interaction began.</param>
+    internal InkCanvasPointerSession(InkCanvasPointerKind kind, Point start)
+    {
+        Kind = kind;
+        Points = [start];
+    }
+
+    /// <summary>Gets the kind of interaction.</summary>
+    internal InkCanvasPointerKind Kind { get; }
+
+    /// <summary>Gets the points visited so far.</summary>
+    internal List<Point> Points { get; }
+
+    /// <summary>Gets the point where the interaction began.</summary>
+    internal Point Start => Points[0];
+
+    /// <summary>Gets the most recent point.</summary>
+    internal Point Current => Points[^1];
+
+    /// <summary>Gets the selection bounds when the interaction began.</summary>
+    internal Rect OriginalBounds { get; init; }
+
+    /// <summary>Gets the selection handle being dragged.</summary>
+    internal InkCanvasSelectionHitResult Handle { get; init; }
+}
