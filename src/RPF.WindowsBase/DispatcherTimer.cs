@@ -155,7 +155,7 @@ public class DispatcherTimer
         }
 
         _next = now + Interval.Ticks;
-        var operation = new DispatcherOperation(_dispatcher, _tickAction, _priority, useUnhandledException: true);
+        var operation = new DispatcherOperation(_dispatcher, _tickAction, _priority, useUnhandledException: true, observeFailure: true);
         _pending = operation;
         _ = _dispatcher.PostOperation(operation);
     }

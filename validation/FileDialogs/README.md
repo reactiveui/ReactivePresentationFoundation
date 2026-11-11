@@ -14,6 +14,8 @@ other native scenarios.
 
 `GtkFolderSnapshotSchedulerTests` includes a cross-dialog saturation test: two blocked reads retain the shared worker slots after their dialogs close, queued reads from closed dialogs are removed, and live work resumes when a slot becomes available. The rooted-tree native scenario also exercises GTK responsiveness while a snapshot is blocked. If both reads in a lane remain blocked indefinitely, later reads in that lane wait; the other lane can continue for different paths.
 
+The focused folder-failure scenario injects both a handled dispatcher timer exception and a captured GTK callback failure. Timer-owned operations observe their private faulted tasks while retaining dispatcher exception routing; a separate WindowsBase regression checks task finalization. The focused GTK scenario passes with unobserved task exceptions treated as failures.
+
 The scheduler tests also cover a delivery callback throwing with work still queued, invalidation before a queued read starts, and a forgotten path recreated after its old work was dequeued. A fresh read may incorporate earlier invalidations, but work belonging to a forgotten subtree must remain stale.
 
 On Windows, `CommonDialogNonInteractiveTests.ShowDialogRejectsNonInteractiveProcess` can be enabled with `RPF_TEST_NONINTERACTIVE_WINDOW_STATION=1`. It creates a separate window station in a time-limited child process and verifies that .NET reports the child as noninteractive before checking the dialog overloads. The host must permit window-station creation; access denied is reported as a test failure rather than counted as a noninteractive result. The local validation host denied creation with Win32 error 5, so this native case remains unverified there.

@@ -18,6 +18,9 @@ public partial class DispatcherOperation
     /// <summary>Determines whether callback failures also reach the dispatcher exception route.</summary>
     private readonly bool _useUnhandledException;
 
+    /// <summary>Whether this operation owns a private task that no caller can observe.</summary>
+    private readonly bool _observeFailure;
+
     /// <summary>Stores the original completion source or its lazy subscription carrier.</summary>
     private object _completion;
 
@@ -44,8 +47,9 @@ public partial class DispatcherOperation
     /// <param name="action">The callback.</param>
     /// <param name="priority">The priority.</param>
     /// <param name="useUnhandledException">Whether failures reach the dispatcher exception route.</param>
-    internal DispatcherOperation(Dispatcher dispatcher, Action action, DispatcherPriority priority, bool useUnhandledException)
-        : this(dispatcher, action, priority, useUnhandledException, new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously))
+    /// <param name="observeFailure">Whether to observe failures on an internally owned task.</param>
+    internal DispatcherOperation(Dispatcher dispatcher, Action action, DispatcherPriority priority, bool useUnhandledException, bool observeFailure = false)
+        : this(dispatcher, action, priority, useUnhandledException, new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously), observeFailure)
     {
     }
 
@@ -55,12 +59,14 @@ public partial class DispatcherOperation
     /// <param name="priority">The queue priority.</param>
     /// <param name="useUnhandledException">Whether callback failures use the legacy exception route.</param>
     /// <param name="completion">The operation's completion source.</param>
-    internal DispatcherOperation(Dispatcher dispatcher, Delegate callback, DispatcherPriority priority, bool useUnhandledException, object completion)
+    /// <param name="observeFailure">Whether to observe failures on an internally owned task.</param>
+    internal DispatcherOperation(Dispatcher dispatcher, Delegate callback, DispatcherPriority priority, bool useUnhandledException, object completion, bool observeFailure = false)
     {
         Dispatcher = dispatcher;
         Volatile.Write(ref _action, callback);
         _priority = (int)priority;
         _useUnhandledException = useUnhandledException;
+        _observeFailure = observeFailure;
         _completion = completion;
     }
 
@@ -291,7 +297,7 @@ public partial class DispatcherOperation
         }
         else
         {
-            CompleteException(failure);
+            CompleteFailure(failure);
         }
 
         var notificationFailure = _useUnhandledException ? failure : null;
@@ -348,6 +354,20 @@ public partial class DispatcherOperation
         }
 
         System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(failure).Throw();
+    }
+
+    /// <summary>Completes a failure and observes internally owned tasks without changing their outcome.</summary>
+    /// <param name="exception">The callback failure.</param>
+    private void CompleteFailure(Exception exception)
+    {
+        CompleteException(exception);
+        if (!_observeFailure)
+        {
+            return;
+        }
+
+        // Timer operations have no task consumer; the dispatcher still routes the original failure.
+        _ = CompletionTask.Exception;
     }
 
     /// <summary>Claims cancellation while preserving the supplied token without storing it on every operation.</summary>

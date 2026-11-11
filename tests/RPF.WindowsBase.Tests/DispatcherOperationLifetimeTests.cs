@@ -187,6 +187,16 @@ public sealed class DispatcherOperationLifetimeTests
         await Assert.That(operation.Task.IsCanceled).IsTrue();
     }
 
+    /// <summary>Collects callback targets after their allocation method has returned.</summary>
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "PSH1021", Justification = "Forced collection verifies callback lifetime while operations and dispatcher queues remain live.")]
+    internal static void CollectCallbacks()
+    {
+        GC.Collect(GC.MaxGeneration, GCCollectionMode.Forced, true, true);
+        GC.WaitForPendingFinalizers();
+        GC.Collect(GC.MaxGeneration, GCCollectionMode.Forced, true, true);
+    }
+
     /// <summary>Creates and cancels an inactive operation outside the collecting method's local lifetimes.</summary>
     /// <param name="dispatcher">The live dispatcher retaining the operation entry.</param>
     /// <returns>The retained operation and a weak callback target.</returns>
@@ -227,16 +237,6 @@ public sealed class DispatcherOperationLifetimeTests
         var operation = dispatcher.InvokeAsync(target.Invoke);
         dispatcher.Pump();
         return (operation, new(target), target.Calls);
-    }
-
-    /// <summary>Collects callback targets after their allocation method has returned.</summary>
-    [MethodImpl(MethodImplOptions.NoInlining)]
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "PSH1021", Justification = "Forced collection verifies callback lifetime while operations and dispatcher queues remain live.")]
-    private static void CollectCallbacks()
-    {
-        GC.Collect(GC.MaxGeneration, GCCollectionMode.Forced, true, true);
-        GC.WaitForPendingFinalizers();
-        GC.Collect(GC.MaxGeneration, GCCollectionMode.Forced, true, true);
     }
 
     /// <summary>Reads queue occupancy to distinguish callback release from operation dequeue.</summary>
