@@ -7,7 +7,7 @@ namespace System.Windows.Data;
 
 /// <summary>Describes an ordered set of source bindings combined into one target value.</summary>
 [Markup.ContentProperty(nameof(Bindings))]
-public class MultiBinding : BindingBase, Markup.IAddChild
+public partial class MultiBinding : BindingBase, Markup.IAddChild
 {
     /// <summary>The canonical invalid-child diagnostic.</summary>
     private const string InvalidChildMessage = "MultiBinding accepts only single-source Binding children.";
