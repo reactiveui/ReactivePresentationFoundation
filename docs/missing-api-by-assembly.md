@@ -2,7 +2,7 @@
 
 | Assembly | Missing types | Missing members |
 |---|---:|---:|
-| PresentationFramework | 145 | 2126 |
+| PresentationFramework | 144 | 2125 |
 | PresentationCore | 54 | 788 |
 | WindowsBase | 2 | 4 |
 | System.Xaml | 0 | 0 |
@@ -774,7 +774,6 @@ The Skia host decodes tested single-entry ICO PNG and 1/4/8/16/24/32-bit DIB fra
 - `System.Windows.Data.BindingListCollectionView` (class) - 50 members
 
 ### System.Windows.Diagnostics
-- `System.Windows.Diagnostics.BindingDiagnostics` (class) - 1 members
 - `System.Windows.Diagnostics.ResourceDictionaryDiagnostics` (class) - 10 members
 
 ### System.Windows.Documents
