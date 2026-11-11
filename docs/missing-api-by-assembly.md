@@ -2,7 +2,7 @@
 
 | Assembly | Missing types | Missing members |
 |---|---:|---:|
-| PresentationFramework | 153 | 2163 |
+| PresentationFramework | 149 | 2150 |
 | PresentationCore | 54 | 788 |
 | WindowsBase | 2 | 4 |
 | System.Xaml | 0 | 0 |
@@ -640,10 +640,6 @@ The Skia host decodes tested single-entry ICO PNG and 1/4/8/16/24/32-bit DIB fra
 
 - `System.Windows.ColorConvertedBitmapExtension` (class) - 3 members (partial: space-delimited markup, URI-context validation, local-file loading, the FormatConvertedBitmap intermediate and Bgra32 profile conversion work through direct use and runtime XAML. Registered package image and profile parts support absolute and relative pack URIs through direct use and runtime XAML, with XPS origin containment for bitmap URIs including external files. Entry-assembly content and generated resources and referenced-assembly generated resources resolve through tested `;component` paths, including version qualifiers and weak-name tokens; strong-name, resource-manager cache collisions and additional URI forms remain incomplete or unverified. File and registered package profiles now match tested WPF empty, malformed, truncated and trailing-byte behavior; application content and resources use the same reader. ColorContext checks that the ICC tag table fits within the declared profile length, while preserving WPF acceptance of the tested invalid tag payload ranges; broader profile validation remains incomplete or unverified. HTTP color-profile loading supports synchronous snapshots, redirects and tested error and ICC-length behavior; HTTP images load asynchronously and update the tested conversion chain. HTTPS and broader streaming and failure behavior remain unverified. The WPF FileFormatException fallback handles structurally identified four-channel CMYK lut16 profiles; other profile mismatches, the WPF bitmap-frame source shape, compiled XAML and strict Native AOT remain incomplete or unverified. Color conversion retains the limitations described above.)
 - `System.Windows.MessageBox` (class) - 12 members
-- `System.Windows.TemplateBindingExpression` (class) - 1 members
-- `System.Windows.TemplateBindingExpressionConverter` (class) - 3 members
-- `System.Windows.TemplateBindingExtension` (class) - 6 members
-- `System.Windows.TemplateBindingExtensionConverter` (class) - 3 members
 - `System.Windows.ThemeDictionaryExtension` (class) - 4 members
 
 ### System.Windows.Annotations

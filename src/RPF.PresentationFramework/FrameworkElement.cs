@@ -590,9 +590,8 @@ public partial class FrameworkElement : UIElement
         }
 
         VerifyAccess();
-        if (value is ResourceReferenceExpression)
+        if (TrySetMarkupExpression(dp, value))
         {
-            SetResourceReferenceValue(dp, value);
             return;
         }
 

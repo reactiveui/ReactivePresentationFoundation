@@ -214,6 +214,27 @@ public partial class FrameworkElement
         }
     }
 
+    /// <summary>Routes a resource or template-binding expression to its owning layer.</summary>
+    /// <param name="property">The dependency property.</param>
+    /// <param name="value">The proposed value.</param>
+    /// <returns>Whether the value was an expression handled here.</returns>
+    private bool TrySetMarkupExpression(DependencyProperty property, object? value)
+    {
+        if (value is ResourceReferenceExpression)
+        {
+            SetResourceReferenceValue(property, value);
+            return true;
+        }
+
+        if (value is not TemplateBindingExpression templateBinding)
+        {
+            return false;
+        }
+
+        _ = SetTemplateBinding(property, templateBinding.TemplateBindingExtension.CreateBinding(), true);
+        return true;
+    }
+
     /// <summary>Recognizes a generic markup consumer's already installed expression before value validation.</summary>
     /// <param name="property">The consumer's target property.</param>
     /// <param name="value">The supplied markup value.</param>
