@@ -32,10 +32,10 @@
     <PackageVersion Include="System.Reflection.MetadataLoadContext" Version="11.0.0" />
     <PackageVersion Include="System.Windows.Extensions" Version="[11.0.0]" />
     <PackageVersion Include="Clipper2" Version="2.0.0" />
-    <PackageVersion Include="SkiaSharp" Version="4.155.0" />
-    <PackageVersion Include="SkiaSharp.HarfBuzz" Version="4.155.0" />
-    <PackageVersion Include="HarfBuzzSharp.NativeAssets.Linux" Version="14.4.0" />
-    <PackageVersion Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="4.155.0" />
+    <PackageVersion Include="SkiaSharp" Version="4.156.0" />
+    <PackageVersion Include="SkiaSharp.HarfBuzz" Version="4.156.0" />
+    <PackageVersion Include="HarfBuzzSharp.NativeAssets.Linux" Version="14.4.0.100" />
+    <PackageVersion Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="4.156.0" />
     <PackageVersion Include="Microsoft.Testing.Extensions.CodeCoverage" Version="18.12.0" />
     <PackageVersion Include="System.Formats.Nrbf" Version="11.0.0" />
     <PackageVersion Include="UserWidgets" Version="1.0.0-preview.0" />
