@@ -1,0 +1,451 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+
+using System.Collections.ObjectModel;
+using System.Collections.Specialized;
+using System.Diagnostics.CodeAnalysis;
+using System.Windows.Controls.Primitives;
+using System.Windows.Input;
+
+namespace System.Windows.Controls;
+
+/// <summary>Displays the items of a data source in rows and columns.</summary>
+/// <remarks>
+/// RPF has no XAML default theme, so the grid composes its column headers and <see cref="DataGridRow"/> containers in code.
+/// Rows and columns are always fully realized: there is no scrolling, virtualization or column resizing and reordering by dragging.
+/// </remarks>
+public partial class DataGrid : MultiSelector
+{
+    /// <summary>Stores the default minimum column width.</summary>
+    private const double DefaultMinColumnWidth = 20.0;
+
+    /// <summary>Stores the default width of the row headers.</summary>
+    private const double DefaultRowHeaderWidth = 16.0;
+
+    /// <summary>Stores the columns.</summary>
+    private readonly DataGridColumnCollection _columns;
+
+    /// <summary>Stores the presenter of the column headers.</summary>
+    private readonly DataGridColumnHeadersPresenter _headers = new();
+
+    /// <summary>Stores the visible columns in display order.</summary>
+    private readonly List<DataGridColumn> _visibleColumns = [];
+
+    /// <summary>Stores whether row selection flags are being synchronized from the selection.</summary>
+    private bool _syncingRows;
+
+    /// <summary>Stores the index of the row that starts a range selection.</summary>
+    private int _anchorIndex = -1;
+
+    /// <summary>Initializes static members of the <see cref="DataGrid"/> class.</summary>
+    static DataGrid()
+    {
+        CellsPanelHorizontalOffsetProperty = CellsPanelHorizontalOffsetPropertyKey.DependencyProperty;
+        NewItemMarginProperty = NewItemMarginPropertyKey.DependencyProperty;
+        NonFrozenColumnsViewportHorizontalOffsetProperty = NonFrozenColumnsViewportHorizontalOffsetPropertyKey.DependencyProperty;
+        RowHeaderActualWidthProperty = RowHeaderActualWidthPropertyKey.DependencyProperty;
+    }
+
+    /// <summary>Initializes a new instance of the <see cref="DataGrid"/> class.</summary>
+    [SuppressMessage("Usage", "SST2403", Justification = "The collection only stores the owner reference during construction.")]
+    public DataGrid()
+    {
+        _columns = new(this);
+        AddChildVisual(_headers);
+    }
+
+    /// <summary>Gets the columns of the grid.</summary>
+    public ObservableCollection<DataGridColumn> Columns => _columns;
+
+    /// <summary>Gets the visible columns in display order.</summary>
+    internal IReadOnlyList<DataGridColumn> VisibleColumns => _visibleColumns;
+
+    /// <summary>Gets a value indicating whether rows show a header.</summary>
+    internal bool RowHeaderVisible => (HeadersVisibility & DataGridHeadersVisibility.Row) != 0;
+
+    /// <summary>Gets a value indicating whether rows paint their own selection background.</summary>
+    internal bool PaintsRowSelection => SelectionUnit != DataGridSelectionUnit.Cell;
+
+    /// <summary>Gets the realized row of an item.</summary>
+    /// <param name="item">The data item.</param>
+    /// <returns>The row, or null when it is not realized.</returns>
+    internal DataGridRow? RowFromItem(object? item) => item is null ? null : ItemContainerGenerator.ContainerFromItem(item) as DataGridRow;
+
+    /// <summary>Gets the realized row at an index.</summary>
+    /// <param name="index">The item index.</param>
+    /// <returns>The row, or null when it is not realized.</returns>
+    internal DataGridRow? RowAt(int index) => ItemContainerGenerator.ContainerFromIndex(index) as DataGridRow;
+
+    /// <summary>Rebuilds the visible column list and updates every row.</summary>
+    /// <param name="e">The change that caused the rebuild, or null for a reset.</param>
+    internal void RefreshColumns(NotifyCollectionChangedEventArgs? e = null)
+    {
+        _visibleColumns.Clear();
+        foreach (var column in _columns)
+        {
+            if (column.Visibility == Visibility.Visible)
+            {
+                InsertByDisplayIndex(column);
+            }
+        }
+
+        _headers.SetColumns(_visibleColumns);
+        var args = e ?? new NotifyCollectionChangedEventArgs(NotifyCollectionChangedAction.Reset);
+        for (var i = 0; i < Items.Count; i++)
+        {
+            RowAt(i)?.NotifyColumnsChanged(_columns, args);
+        }
+
+        InvalidateMeasure();
+    }
+
+    /// <summary>Refreshes the column headers after a visual property of a column changed.</summary>
+    internal void RefreshVisuals()
+    {
+        _headers.RefreshHeaders();
+        InvalidateMeasure();
+    }
+
+    /// <summary>Recomputes the layout after a column changed its width.</summary>
+    internal void InvalidateColumnWidths()
+    {
+        _headers.InvalidateMeasure();
+        InvalidateMeasure();
+        for (var i = 0; i < Items.Count; i++)
+        {
+            RowAt(i)?.CellsPresenter.InvalidateMeasure();
+        }
+    }
+
+    /// <summary>Updates the visuals of a column after one of its properties changed.</summary>
+    /// <param name="column">The changed column.</param>
+    /// <param name="propertyName">The name of the changed property.</param>
+    internal void NotifyColumnPropertyChanged(DataGridColumn column, string propertyName)
+    {
+        _headers.RefreshHeaders();
+        for (var i = 0; i < Items.Count; i++)
+        {
+            if (RowAt(i)?.TryGetCell(column)?.Content is FrameworkElement element)
+            {
+                column.InvokeRefreshCellContent(element, propertyName);
+            }
+        }
+    }
+
+    /// <summary>Applies a change of the column collection.</summary>
+    /// <param name="e">The change description.</param>
+    internal void ColumnsChanged(NotifyCollectionChangedEventArgs e) => RefreshColumns(e);
+
+    /// <summary>Selects a row as a pointer or header click does.</summary>
+    /// <param name="row">The clicked row.</param>
+    /// <param name="modifiers">The active modifier keys.</param>
+    internal void ActivateRow(DataGridRow row, ModifierKeys modifiers)
+    {
+        var index = row.GetIndex();
+        var item = row.Item;
+        if (item is null || index < 0)
+        {
+            return;
+        }
+
+        var extended = SelectionMode == DataGridSelectionMode.Extended;
+        if (extended && (modifiers & ModifierKeys.Control) != 0)
+        {
+            ChangeSelectedItems(SelectedItems.Contains(item) ? null : [item], SelectedItems.Contains(item) ? [item] : null);
+            _anchorIndex = index;
+        }
+        else if (extended && (modifiers & ModifierKeys.Shift) != 0 && _anchorIndex >= 0)
+        {
+            SelectRange(_anchorIndex, index);
+        }
+        else
+        {
+            ReplaceSelection(item);
+            _anchorIndex = index;
+        }
+    }
+
+    /// <summary>Selects a row when its header is clicked.</summary>
+    /// <param name="row">The row whose header was clicked.</param>
+    internal void SelectRowFromHeader(DataGridRow row) => ActivateRow(row, Keyboard.Modifiers);
+
+    /// <summary>Reflects a change of a row's selection flag in the selection.</summary>
+    /// <param name="row">The row.</param>
+    /// <param name="selected">Whether the row is selected.</param>
+    internal void RowSelectionChanged(DataGridRow row, bool selected)
+    {
+        if (_syncingRows || row.Item is not { } item)
+        {
+            return;
+        }
+
+        ChangeSelectedItems(selected ? [item] : null, selected ? null : [item]);
+    }
+
+    /// <inheritdoc/>
+    internal override void OnSelectedItemsChangedInternal(List<object> added, List<object> removed)
+    {
+        _syncingRows = true;
+        try
+        {
+            SetRowsSelected(removed, false);
+            SetRowsSelected(added, true);
+        }
+        finally
+        {
+            _syncingRows = false;
+        }
+    }
+
+    /// <inheritdoc/>
+    internal override Size MeasureControlContent(Size availableSize)
+    {
+        if (Template is not null)
+        {
+            return base.MeasureControlContent(availableSize);
+        }
+
+        var corner = UpdateRowHeaderWidth();
+        AllocateStarColumns(availableSize.Width - corner);
+        var headerSize = default(Size);
+        if ((HeadersVisibility & DataGridHeadersVisibility.Column) != 0)
+        {
+            _headers.Measure(new(Math.Max(0, availableSize.Width - corner), ColumnHeaderHeight));
+            headerSize = _headers.DesiredSize;
+        }
+
+        var rows = MeasureItemPresentation(new(availableSize.Width, Math.Max(0, availableSize.Height - headerSize.Height)));
+        return new(Math.Max(corner + headerSize.Width, rows.Width), headerSize.Height + rows.Height);
+    }
+
+    /// <inheritdoc/>
+    internal override Size ArrangeControlContent(Size finalSize)
+    {
+        if (Template is not null)
+        {
+            return base.ArrangeControlContent(finalSize);
+        }
+
+        var corner = RowHeaderActualWidth;
+        var showColumnHeaders = (HeadersVisibility & DataGridHeadersVisibility.Column) != 0;
+        var headerHeight = showColumnHeaders ? Math.Min(finalSize.Height, _headers.DesiredSize.Height) : 0;
+        _headers.Arrange(showColumnHeaders ? new Rect(corner, 0, Math.Max(0, finalSize.Width - corner), headerHeight) : default);
+        ItemPresentation.Arrange(new(0, headerHeight, finalSize.Width, Math.Max(0, finalSize.Height - headerHeight)));
+        return finalSize;
+    }
+
+    /// <inheritdoc/>
+    protected override bool IsItemItsOwnContainerOverride(object item) => item is DataGridRow;
+
+    /// <inheritdoc/>
+    protected override DependencyObject GetContainerForItemOverride() => new DataGridRow();
+
+    /// <inheritdoc/>
+    protected override void PrepareContainerForItemOverride(DependencyObject element, object item)
+    {
+        base.PrepareContainerForItemOverride(element, item);
+        if (element is not DataGridRow row)
+        {
+            return;
+        }
+
+        row.PrepareRow(this, item);
+        _syncingRows = true;
+        try
+        {
+            row.IsSelected = SelectedItems.Contains(item);
+        }
+        finally
+        {
+            _syncingRows = false;
+        }
+
+        ApplyRowSettings(row);
+        OnLoadingRow(new(row));
+    }
+
+    /// <inheritdoc/>
+    protected override void ClearContainerForItemOverride(DependencyObject element, object item)
+    {
+        if (element is DataGridRow row)
+        {
+            OnUnloadingRow(new(row));
+            row.ClearRow();
+        }
+
+        base.ClearContainerForItemOverride(element, item);
+    }
+
+    /// <inheritdoc/>
+    protected override void OnItemsChanged(NotifyCollectionChangedEventArgs e)
+    {
+        base.OnItemsChanged(e);
+        InvalidateMeasure();
+    }
+
+    /// <summary>Called when the control template changes.</summary>
+    /// <param name="oldTemplate">The previous template.</param>
+    /// <param name="newTemplate">The new template.</param>
+    protected virtual void OnTemplateChanged(ControlTemplate? oldTemplate, ControlTemplate? newTemplate) => InvalidateMeasure();
+
+    /// <inheritdoc/>
+    protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
+    {
+        base.OnPropertyChanged(e);
+        if (e.Property != TemplateProperty)
+        {
+            return;
+        }
+
+        OnTemplateChanged((ControlTemplate?)e.OldValue, (ControlTemplate?)e.NewValue);
+    }
+
+    /// <summary>Applies the grid-level row settings to a row.</summary>
+    /// <param name="row">The row.</param>
+    private void ApplyRowSettings(DataGridRow row)
+    {
+        var index = row.GetIndex();
+        var alternate = index >= 0 && (index & 1) == 1 && AlternatingRowBackground is not null;
+        row.Background = alternate ? AlternatingRowBackground : RowBackground;
+        row.Style = RowStyle ?? RowStyleSelector?.SelectStyle(row.Item, row);
+        row.MinHeight = MinRowHeight;
+        row.Height = RowHeight;
+        row.DetailsVisibility = GetRowDetailsVisibility(row);
+        row.RefreshHeader();
+    }
+
+    /// <summary>Computes the details visibility of a row from the grid mode.</summary>
+    /// <param name="row">The row.</param>
+    /// <returns>The visibility of the details.</returns>
+    private Visibility GetRowDetailsVisibility(DataGridRow row) => RowDetailsVisibilityMode switch
+    {
+        DataGridRowDetailsVisibilityMode.Visible => Visibility.Visible,
+        DataGridRowDetailsVisibilityMode.VisibleWhenSelected when row.IsSelected => Visibility.Visible,
+        _ => Visibility.Collapsed,
+    };
+
+    /// <summary>Updates the row header width and returns the width that the column headers must skip.</summary>
+    /// <returns>The row header width.</returns>
+    private double UpdateRowHeaderWidth()
+    {
+        var configured = double.IsNaN(RowHeaderWidth) ? DefaultRowHeaderWidth : RowHeaderWidth;
+        var width = RowHeaderVisible ? configured : 0;
+        if (Math.Abs(width - RowHeaderActualWidth) <= double.Epsilon)
+        {
+            return width;
+        }
+
+        RowHeaderActualWidth = width;
+        return width;
+    }
+
+    /// <summary>Shares the width that remains after the fixed columns between the star columns.</summary>
+    /// <param name="width">The width available to the columns.</param>
+    private void AllocateStarColumns(double width)
+    {
+        if (double.IsInfinity(width))
+        {
+            return;
+        }
+
+        var used = 0.0;
+        var stars = 0.0;
+        foreach (var column in _visibleColumns)
+        {
+            if (column.Width.IsStar)
+            {
+                stars += column.Width.Value;
+            }
+            else
+            {
+                used += column.ActualWidth;
+            }
+        }
+
+        if (stars <= 0)
+        {
+            return;
+        }
+
+        var remaining = Math.Max(0, width - used);
+        foreach (var column in _visibleColumns)
+        {
+            if (column.Width.IsStar)
+            {
+                column.SetActualWidth(remaining * column.Width.Value / stars);
+            }
+        }
+    }
+
+    /// <summary>Inserts a column into the visible list ordered by display index, then by position.</summary>
+    /// <param name="column">The column to insert.</param>
+    private void InsertByDisplayIndex(DataGridColumn column)
+    {
+        var order = column.DisplayIndex;
+        var position = _visibleColumns.Count;
+        while (position > 0 && order >= 0 && _visibleColumns[position - 1].DisplayIndex > order)
+        {
+            position--;
+        }
+
+        _visibleColumns.Insert(position, column);
+    }
+
+    /// <summary>Sets the selection flag of the realized rows of some items.</summary>
+    /// <param name="items">The items.</param>
+    /// <param name="selected">The flag value.</param>
+    private void SetRowsSelected(List<object> items, bool selected)
+    {
+        foreach (var item in items)
+        {
+            if (RowFromItem(item) is { } row)
+            {
+                row.IsSelected = selected;
+                row.DetailsVisibility = GetRowDetailsVisibility(row);
+            }
+        }
+    }
+
+    /// <summary>Makes an item the only selected item.</summary>
+    /// <param name="item">The item to select.</param>
+    private void ReplaceSelection(object item)
+    {
+        var others = new List<object>();
+        foreach (var selected in GetSelectionSnapshot())
+        {
+            if (!Equals(selected, item))
+            {
+                others.Add(selected);
+            }
+        }
+
+        ChangeSelectedItems(SelectedItems.Contains(item) ? null : [item], others);
+    }
+
+    /// <summary>Selects the items between two indices.</summary>
+    /// <param name="from">The first index.</param>
+    /// <param name="to">The second index.</param>
+    private void SelectRange(int from, int to)
+    {
+        var start = Math.Min(from, to);
+        var end = Math.Max(from, to);
+        var range = new List<object>();
+        var rest = new List<object>(GetSelectionSnapshot());
+        for (var i = start; i <= end; i++)
+        {
+            var item = Items[i];
+            if (item is null)
+            {
+                continue;
+            }
+
+            if (!rest.Remove(item))
+            {
+                range.Add(item);
+            }
+        }
+
+        ChangeSelectedItems(range, rest);
+    }
+}
