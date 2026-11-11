@@ -2,7 +2,7 @@
 
 | Assembly | Missing types | Missing members |
 |---|---:|---:|
-| PresentationFramework | 144 | 2125 |
+| PresentationFramework | 143 | 2115 |
 | PresentationCore | 54 | 788 |
 | WindowsBase | 2 | 4 |
 | System.Xaml | 0 | 0 |
@@ -773,8 +773,6 @@ The Skia host decodes tested single-entry ICO PNG and 1/4/8/16/24/32-bit DIB fra
 ### System.Windows.Data
 - `System.Windows.Data.BindingListCollectionView` (class) - 50 members
 
-### System.Windows.Diagnostics
-- `System.Windows.Diagnostics.ResourceDictionaryDiagnostics` (class) - 10 members
 
 ### System.Windows.Documents
 - `System.Windows.Documents.DocumentReference` (class) - 5 members (partial: inline attachment, registered package-backed FixedDocument, filesystem XAML and basic HTTP XAML Source loading, unsupported loose-stream diagnostics, URI context, logical ownership and the application inheritance boundary are implemented; restrictive and normal dictionaries support registered package, loose filesystem and HTTP(S) XAML sources, including nested sources subject to package boundaries, with application converter initialization timing and external package BAML rejection; restrictive parsing blocks implicitly allowed MediaElement types by default, with trusted types able to override the filter and the WPF navigation-type switch allowing opt-out, while other navigation-type implementations and restrictive URI filtering remain incomplete; registered package streams open before converter selection and are disposed even on conversion failure, with disposal exceptions propagated (unlike WPF); application-resource BAML decoding and HTML/XBAP conversion remain incomplete; HTTPS runtime is unverified and WPF HTTP authentication, cookies, user agent and zone-based default credentials remain incomplete; other transports, BAML and glyph resources remain)
