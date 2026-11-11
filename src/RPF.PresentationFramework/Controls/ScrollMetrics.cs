@@ -16,7 +16,7 @@ internal sealed class ScrollMetrics
     internal const double WheelItems = 3;
 
     /// <summary>The rounding tolerance for offsets.</summary>
-    private const double Tolerance = 1.53e-06;
+    internal const double Tolerance = 1.53e-06;
 
     /// <summary>Gets or sets whether the owner scrolls horizontally.</summary>
     internal bool CanHorizontallyScroll { get; set; }
