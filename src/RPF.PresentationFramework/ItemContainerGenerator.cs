@@ -7,7 +7,7 @@ using System.Windows.Controls.Primitives;
 namespace System.Windows.Controls;
 
 /// <summary>Maps items to the containers an <see cref="ItemsControl"/> generates for them.</summary>
-public sealed class ItemContainerGenerator : IRecyclingItemContainerGenerator
+public sealed partial class ItemContainerGenerator : IRecyclingItemContainerGenerator
 {
     /// <summary>The owning control.</summary>
     private readonly ItemsControl _owner;
@@ -172,7 +172,7 @@ public sealed class ItemContainerGenerator : IRecyclingItemContainerGenerator
         }
 
         _status = status;
-        StatusChanged?.Invoke(this, EventArgs.Empty);
+        RaiseStatusChanged();
     }
 
     /// <summary>Starts a generation scope.</summary>

@@ -75,6 +75,14 @@ public class ItemsPresenter : FrameworkElement
     /// <param name="host">The owner's generated item host.</param>
     internal void DetachItemHost(FrameworkElement host) => RemoveChildVisual(host);
 
+    /// <summary>Called when the items panel template of the presenter changes.</summary>
+    /// <param name="oldTemplate">The previous template.</param>
+    /// <param name="newTemplate">The new template.</param>
+    protected virtual void OnTemplateChanged(ItemsPanelTemplate oldTemplate, ItemsPanelTemplate newTemplate)
+    {
+        // The host is supplied by the owner, so there is no presenter-specific work.
+    }
+
     /// <inheritdoc/>
     protected override Size MeasureCore(Size availableSize)
     {

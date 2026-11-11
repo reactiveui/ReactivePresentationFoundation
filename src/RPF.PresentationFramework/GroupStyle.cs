@@ -5,7 +5,7 @@
 namespace System.Windows.Controls;
 
 /// <summary>Describes the presentation of a collection view group.</summary>
-public class GroupStyle : INotifyPropertyChanged
+public partial class GroupStyle : INotifyPropertyChanged
 {
     /// <summary>Occurs when a presentation property changes.</summary>
     [SuppressMessage("Design", "CA1070", Justification = "The canonical WPF contract exposes a protected virtual PropertyChanged event.")]
