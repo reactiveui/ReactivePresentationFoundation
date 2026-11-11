@@ -24,6 +24,9 @@ public sealed class GtkRecentLaunchCommitTests
     /// <summary>The label used when launch identity is unavailable.</summary>
     private const string Fallback = "fallback";
 
+    /// <summary>The expected ordered fallback and successful retry.</summary>
+    private const string RetryWrites = "/first:fallback,/second:/app";
+
     /// <summary>A modal poll uses identity completed after acceptance, on the original owner thread.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
@@ -245,7 +248,7 @@ public sealed class GtkRecentLaunchCommitTests
             commit.Poll();
         });
         await Assert.That(retryPending).IsTrue();
-        await Assert.That(string.Join(',', writes)).IsEqualTo("/first:fallback,/second:/app");
+        await Assert.That(string.Join(',', writes)).IsEqualTo(RetryWrites);
     }
 
     /// <summary>A new reader gets a bounded wait after a timed-out reader later fails.</summary>
@@ -279,7 +282,192 @@ public sealed class GtkRecentLaunchCommitTests
             commit.Poll();
         });
         await Assert.That(retryPending).IsTrue();
-        await Assert.That(string.Join(',', writes)).IsEqualTo("/first:fallback,/second:/app");
+        await Assert.That(string.Join(',', writes)).IsEqualTo(RetryWrites);
+    }
+
+    /// <summary>A nested retry keeps its own deadline when an older acceptance expires.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task NestedRetryDoesNotInheritOlderDeadline()
+    {
+        var writes = new List<string>();
+        var olderCompleted = false;
+        var retryPending = false;
+        Run(time =>
+        {
+            Action? read = null;
+            var attempts = 0;
+            var preparation = new GtkRecentLaunchPreparation(
+                () =>
+                {
+                    attempts++;
+                    return attempts == 1 ? null : ["/app"];
+                },
+                work => read = work);
+            preparation.Start();
+            var commit = new GtkRecentLaunchCommit(preparation, (names, prefix) => writes.Add($"{names[0]}:{prefix?[0] ?? Fallback}"), time);
+            var older = commit.Begin([First], static () => false);
+            time.Advance(GtkRecentLaunchCommit.IdentityWait - TimeSpan.FromTicks(1));
+            read!();
+            preparation.Start();
+            var retry = commit.Begin([Second], static () => false);
+            time.Advance(TimeSpan.FromTicks(1));
+            commit.Poll();
+            olderCompleted = older.IsCommitted;
+            retryPending = !retry.IsCompleted;
+            read!();
+            commit.Poll();
+        });
+        await Assert.That(olderCompleted).IsTrue();
+        await Assert.That(retryPending).IsTrue();
+        await Assert.That(string.Join(',', writes)).IsEqualTo(RetryWrites);
+    }
+
+    /// <summary>An identity completed during older registration is used by the waiting retry.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task RetryIdentityCompletesDuringOlderRegistration()
+    {
+        var writes = new List<string>();
+        Run(time =>
+        {
+            Action? read = null;
+            var attempts = 0;
+            var preparation = new GtkRecentLaunchPreparation(
+                () =>
+                {
+                    attempts++;
+                    return attempts == 1 ? null : ["/app"];
+                },
+                work => read = work);
+            preparation.Start();
+            var commit = new GtkRecentLaunchCommit(
+                preparation,
+                (names, prefix) =>
+                {
+                    writes.Add($"{names[0]}:{prefix?[0] ?? Fallback}");
+                    if (names[0] != First)
+                    {
+                        return;
+                    }
+
+                    time.Advance(GtkRecentLaunchCommit.IdentityWait);
+                    read!();
+                },
+                time);
+            _ = commit.Begin([First], static () => false);
+            time.Advance(GtkRecentLaunchCommit.IdentityWait - TimeSpan.FromTicks(1));
+            read!();
+            preparation.Start();
+            _ = commit.Begin([Second], static () => false);
+            time.Advance(TimeSpan.FromTicks(1));
+            commit.Poll();
+        });
+        await Assert.That(string.Join(',', writes)).IsEqualTo(RetryWrites);
+    }
+
+    /// <summary>A reentrant new attempt cannot inherit an older callback's identity snapshot.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task ReentrantAttemptUsesCurrentIdentity()
+    {
+        const int SuccessfulAttempt = 3;
+        var writes = new List<string>();
+        Run(time =>
+        {
+            Action? read = null;
+            var attempts = 0;
+            var preparation = new GtkRecentLaunchPreparation(
+                () =>
+                {
+                    attempts++;
+                    return attempts < SuccessfulAttempt ? null : ["/app"];
+                },
+                work => read = work);
+            preparation.Start();
+            GtkRecentLaunchCommit? commit = null;
+            commit = new(
+                preparation,
+                (names, prefix) =>
+                {
+                    writes.Add($"{names[0]}:{prefix?[0] ?? Fallback}");
+                    if (names[0] != First)
+                    {
+                        return;
+                    }
+
+                    read!();
+                    preparation.Start();
+                    _ = commit!.Begin([Third], static () => false);
+                },
+                time);
+            _ = commit.Begin([First], static () => false);
+            time.Advance(GtkRecentLaunchCommit.IdentityWait - TimeSpan.FromTicks(1));
+            read!();
+            preparation.Start();
+            _ = commit.Begin([Second], static () => false);
+            time.Advance(TimeSpan.FromTicks(1));
+            commit.Poll();
+            read!();
+            commit.Poll();
+        });
+        await Assert.That(string.Join(',', writes)).IsEqualTo("/first:fallback,/second:/app,/third:/app");
+    }
+
+    /// <summary>A failed older registration leaves the newer retry available for settlement.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task OlderRegistrationFailureDoesNotDiscardRetry()
+    {
+        Exception? failure = null;
+        var retryCommitted = false;
+        var writes = new List<string>();
+        Run(time =>
+        {
+            Action? read = null;
+            var attempts = 0;
+            var preparation = new GtkRecentLaunchPreparation(
+                () =>
+                {
+                    attempts++;
+                    return attempts == 1 ? null : ["/app"];
+                },
+                work => read = work);
+            preparation.Start();
+            var commit = new GtkRecentLaunchCommit(
+                preparation,
+                (names, prefix) =>
+                {
+                    if (names[0] == First)
+                    {
+                        throw new InvalidOperationException("older registration failed");
+                    }
+
+                    writes.Add($"{names[0]}:{prefix?[0] ?? Fallback}");
+                },
+                time);
+            _ = commit.Begin([First], static () => false);
+            time.Advance(GtkRecentLaunchCommit.IdentityWait - TimeSpan.FromTicks(1));
+            read!();
+            preparation.Start();
+            var retry = commit.Begin([Second], static () => false);
+            time.Advance(TimeSpan.FromTicks(1));
+            try
+            {
+                commit.Poll();
+            }
+            catch (InvalidOperationException exception)
+            {
+                failure = exception;
+            }
+
+            read!();
+            commit.Poll();
+            retryCommitted = retry.IsCommitted;
+        });
+        await Assert.That(failure).IsNotNull();
+        await Assert.That(retryCommitted).IsTrue();
+        await Assert.That(string.Join(',', writes)).IsEqualTo("/second:/app");
     }
 
     /// <summary>One registration failure cannot strand another active modal acceptance.</summary>

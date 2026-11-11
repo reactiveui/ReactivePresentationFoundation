@@ -33,9 +33,6 @@ internal sealed class GtkRecentLaunchCommit
     /// <summary>The number of retained paths.</summary>
     private int _pendingFolders;
 
-    /// <summary>The first outstanding acceptance timestamp.</summary>
-    private long _started;
-
     /// <summary>Stops further waits after this reader exceeded the time or capacity bound.</summary>
     private bool _fallback;
 
@@ -63,26 +60,21 @@ internal sealed class GtkRecentLaunchCommit
         Poll();
         if (names.Length == 0 || isCancelled())
         {
-            return new([], isCancelled) { IsCompleted = true, IsCommitted = names.Length == 0 && !isCancelled() };
+            return new([], isCancelled, 0, _attempt) { IsCompleted = true, IsCommitted = names.Length == 0 && !isCancelled() };
         }
 
         if (names.Length > MaximumPendingFolders - _pendingFolders)
         {
             _fallback = true;
-            Flush(null);
+            Drain(_pending.Last?.Value);
         }
 
-        var ticket = new Ticket((string[])names.Clone(), isCancelled);
+        var ticket = new Ticket((string[])names.Clone(), isCancelled, _time.GetTimestamp(), _attempt);
         if (names.Length > MaximumPendingFolders)
         {
             ticket.IsCompleted = true;
             Complete(ticket, _preparation.GetState().Prefix);
             return ticket;
-        }
-
-        if (_pending.Count == 0)
-        {
-            _started = _time.GetTimestamp();
         }
 
         ticket.Node = _pending.AddLast(ticket);
@@ -95,37 +87,7 @@ internal sealed class GtkRecentLaunchCommit
     internal void Poll()
     {
         VerifyAccess();
-        var node = _pending.First;
-        while (node is not null)
-        {
-            var next = node.Next;
-            if (node.Value.IsCancelled())
-            {
-                Cancel(node.Value);
-            }
-
-            node = next;
-        }
-
-        var state = _preparation.GetState();
-        if (_attempt != state.Attempt)
-        {
-            _attempt = state.Attempt;
-            _fallback = false;
-        }
-
-        if (_pending.Count == 0)
-        {
-            return;
-        }
-
-        if (state.Prefix is null && state.IsPending && !_fallback && _time.GetElapsedTime(_started) < IdentityWait)
-        {
-            return;
-        }
-
-        _fallback |= state.Prefix is null;
-        Flush(state.Prefix);
+        Drain(null);
     }
 
     /// <summary>Detaches a cancelled or unwinding modal call without leaving delayed writes.</summary>
@@ -144,18 +106,16 @@ internal sealed class GtkRecentLaunchCommit
         ticket.IsCompleted = true;
     }
 
-    /// <summary>Registers each live selection once, detaching it before any native reentry.</summary>
-    /// <param name="prefix">The completed identity or the final fallback decision.</param>
-    private void Flush(string[]? prefix)
+    /// <summary>Settles eligible tickets in order, refreshing identity after each callback.</summary>
+    /// <param name="boundary">The last ticket to settle immediately for a capacity fallback, or null for normal polling.</param>
+    private void Drain(Ticket? boundary)
     {
         ExceptionDispatchInfo? failure = null;
-        while (_pending.First is { } node)
+        while (TryTakeEligible(boundary, out var ticket, out var prefix))
         {
-            var ticket = node.Value;
-            Cancel(ticket);
             try
             {
-                Complete(ticket, prefix);
+                Complete(ticket!, prefix);
             }
             catch (Exception exception)
             {
@@ -164,6 +124,83 @@ internal sealed class GtkRecentLaunchCommit
         }
 
         failure?.Throw();
+    }
+
+    /// <summary>Detaches the next eligible ticket using the latest identity state.</summary>
+    /// <param name="boundary">The optional capacity-flush boundary.</param>
+    /// <param name="ticket">The detached ticket.</param>
+    /// <param name="prefix">The identity to use for its registration.</param>
+    /// <returns>Whether a ticket is ready.</returns>
+    private bool TryTakeEligible(Ticket? boundary, out Ticket? ticket, out string[]? prefix)
+    {
+        RemoveCancelled();
+        var state = _preparation.GetState();
+        if (_attempt != state.Attempt)
+        {
+            _attempt = state.Attempt;
+            _fallback = false;
+        }
+
+        ticket = _pending.First?.Value;
+        prefix = state.Prefix;
+        if (ticket is null || (boundary is not null && boundary.Node is null))
+        {
+            return false;
+        }
+
+        if (boundary is not null)
+        {
+            prefix = null;
+        }
+        else if (!CanSettle(ticket, state))
+        {
+            return false;
+        }
+
+        Cancel(ticket);
+        return true;
+    }
+
+    /// <summary>Checks the head deadline without timing out a newer reader.</summary>
+    /// <param name="ticket">The oldest pending acceptance.</param>
+    /// <param name="state">The current reader state.</param>
+    /// <returns>Whether the ticket can be registered now.</returns>
+    private bool CanSettle(Ticket ticket, (string[]? Prefix, bool IsPending, long Attempt) state)
+    {
+        if (state.Prefix is not null || _fallback)
+        {
+            return true;
+        }
+
+        if (!state.IsPending)
+        {
+            _fallback = true;
+            return true;
+        }
+
+        if (_time.GetElapsedTime(ticket.Started) < IdentityWait)
+        {
+            return false;
+        }
+
+        _fallback = ticket.Attempt == state.Attempt;
+        return true;
+    }
+
+    /// <summary>Removes cancelled tickets before checking capacity or selecting a head.</summary>
+    private void RemoveCancelled()
+    {
+        var node = _pending.First;
+        while (node is not null)
+        {
+            var next = node.Next;
+            if (node.Value.IsCancelled())
+            {
+                Cancel(node.Value);
+            }
+
+            node = next;
+        }
     }
 
     /// <summary>Attempts one live registration without retaining it for a later rewrite.</summary>
@@ -194,13 +231,21 @@ internal sealed class GtkRecentLaunchCommit
     /// <summary>Tracks one active modal call without retaining it after completion.</summary>
     /// <param name="names">A snapshot of the accepted paths.</param>
     /// <param name="isCancelled">The owner's cancellation check.</param>
-    internal sealed class Ticket(string[] names, Func<bool> isCancelled)
+    /// <param name="started">The acceptance timestamp.</param>
+    /// <param name="attempt">The identity attempt at acceptance.</param>
+    internal sealed class Ticket(string[] names, Func<bool> isCancelled, long started, long attempt)
     {
         /// <summary>Gets the accepted paths.</summary>
         internal string[] Names { get; } = names;
 
         /// <summary>Gets the cancellation check.</summary>
         internal Func<bool> IsCancelled { get; } = isCancelled;
+
+        /// <summary>Gets the acceptance timestamp.</summary>
+        internal long Started { get; } = started;
+
+        /// <summary>Gets the identity attempt at acceptance.</summary>
+        internal long Attempt { get; } = attempt;
 
         /// <summary>Gets or sets this ticket's pending queue node.</summary>
         internal LinkedListNode<Ticket>? Node { get; set; }
