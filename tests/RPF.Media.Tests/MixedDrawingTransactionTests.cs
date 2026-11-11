@@ -178,7 +178,7 @@ public sealed class MixedDrawingTransactionTests
             var formatted = new FormattedText("formatted", CultureInfo.InvariantCulture, FlowDirection.LeftToRight, new("fixture"), FontSize, sources.Brush);
             drawing.DrawText(formatted, default);
             drawing.DrawImage(new RgbaBitmapSource(ImageExtent, ImageExtent, [byte.MaxValue, 0, 0, byte.MaxValue]), Rectangle);
-            drawing.DrawVisual(new());
+            drawing.DrawVisual(new ContainerVisual());
             var published = SnapshotCommands(drawing);
             drawing.Close();
             CheckReplayIdentity(visual, published);

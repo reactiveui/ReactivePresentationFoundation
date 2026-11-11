@@ -7,7 +7,8 @@
 namespace System.Windows;
 
 /// <summary>Defines setters applied while a trigger is active.</summary>
-public class TriggerBase : IStyleSealable
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "SST1496", Justification = "WPF declares this class abstract with only virtual members.")]
+public abstract class TriggerBase : DependencyObject, IStyleSealable
 {
     /// <summary>Rejects edits after the owning style has been sealed.</summary>
     private bool _sealed;
@@ -17,6 +18,11 @@ public class TriggerBase : IStyleSealable
 
     /// <summary>Stores the actions run when the trigger becomes inactive.</summary>
     private TriggerActionCollection? _exitActions;
+
+    /// <summary>Initializes a new instance of the <see cref="TriggerBase"/> class.</summary>
+    internal TriggerBase()
+    {
+    }
 
     /// <summary>Gets the setters applied when the conditions match.</summary>
     public SetterBaseCollection Setters { get; } = [];
@@ -67,5 +73,6 @@ public class TriggerBase : IStyleSealable
         SealAfterSetters();
         PrepareChildren(context);
         _sealed = true;
+        DetachFromDispatcher();
     }
 }

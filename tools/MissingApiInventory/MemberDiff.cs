@@ -96,6 +96,37 @@ internal static class MemberDiff
             || name is "System.Xaml" or "System.Printing" or "System.Windows.Controls.Ribbon" or "System.Windows.Input.Manipulations" or "System.Windows.Presentation";
     }
 
+    /// <summary>
+    /// Usage: MissingApiInventory --dump &lt;wpfRefDir&gt; &lt;fxRefDir&gt; &lt;assembly.dll&gt; [typeNameFilter].
+    /// Prints the kind, base type, interfaces and declared members of each matching public reference type.
+    /// </summary>
+    public static int Dump(string[] args)
+    {
+        if (args.Length < 4)
+        {
+            Console.Error.WriteLine("Usage: MissingApiInventory --dump <wpfRefDir> <fxRefDir> <assembly.dll> [typeNameFilter]");
+            return 2;
+        }
+
+        var wpfDir = Path.GetFullPath(args[1]);
+        var wpf = Directory.GetFiles(wpfDir, "*.dll");
+        var fx = Directory.GetFiles(Path.GetFullPath(args[2]), "*.dll").Where(p => !wpf.Any(w => Path.GetFileName(w) == Path.GetFileName(p)));
+        var filter = args.Length > 4 ? args[4] : string.Empty;
+        using var context = new MetadataLoadContext(new PathAssemblyResolver(wpf.Concat(fx)));
+        var assembly = context.LoadFromAssemblyPath(Path.Combine(wpfDir, args[3]));
+        foreach (var type in ExportedTypes(assembly).Where(t => t.FullName!.Contains(filter, StringComparison.Ordinal)).OrderBy(t => t.FullName, StringComparer.Ordinal))
+        {
+            var interfaces = string.Join(", ", type.GetInterfaces().Where(IsVisible).Select(Name).Order(StringComparer.Ordinal));
+            Console.WriteLine($"{Modifiers(type)}{Kind(type)} {type.FullName} : {Name(type.BaseType)} [{interfaces}]");
+            foreach (var member in Members(type, inherited: false).Order(StringComparer.Ordinal))
+            {
+                Console.WriteLine("  " + member);
+            }
+        }
+
+        return 0;
+    }
+
     private static Assembly? TryLoad(MetadataLoadContext context, string path)
     {
         try

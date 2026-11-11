@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Windows.Automation.Peers;
+using System.Windows.Automation.Provider;
 using System.Windows.Controls.Primitives;
 using System.Windows.Documents;
 using System.Windows.Input;
@@ -256,6 +258,53 @@ public class WpfContractParityTests
         await Assert.That(new ComboBox().IsSelectionBoxHighlighted).IsFalse();
         await Assert.That(new StackPanel().ShouldSerializeChildren()).IsFalse();
         await Assert.That(typeof(IQueryAmbient).IsAssignableFrom(typeof(Application))).IsTrue();
+    }
+
+    /// <summary>Verifies framework types carry the abstract, sealed and base declarations WPF uses.</summary>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public async Task FrameworkTypeShapesMatchWpf()
+    {
+        await Assert.That(typeof(ButtonBase).IsAbstract).IsTrue();
+        await Assert.That(typeof(TextBoxBase).IsAbstract).IsTrue();
+        await Assert.That(typeof(TriggerBase).IsAbstract).IsTrue();
+        await Assert.That(typeof(TriggerBase).BaseType).IsEqualTo(typeof(DependencyObject));
+        await Assert.That(typeof(ScrollContentPresenter).IsSealed).IsTrue();
+        await Assert.That(typeof(ListItemCollection).IsSealed).IsFalse();
+        await Assert.That(typeof(PasswordBoxAutomationPeer).BaseType).IsEqualTo(typeof(TextAutomationPeer));
+    }
+
+    /// <summary>Verifies a sealed style's triggers can be read from another thread.</summary>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public async Task SealedTriggersDetachFromTheirDispatcher()
+    {
+        var trigger = new Trigger { Property = UIElement.IsEnabledProperty, Value = false };
+        var style = new Style(typeof(Button));
+        style.Triggers.Add(trigger);
+        style.Seal();
+
+        var property = await Task.Run(() => trigger.Property);
+        await Assert.That(property).IsSameReferenceAs(UIElement.IsEnabledProperty);
+        await Assert.That(trigger.Dispatcher).IsNull();
+    }
+
+    /// <summary>Verifies the password peer sets but never reveals the password, and range peers are constructible.</summary>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public async Task PasswordAndRangePeersExposeWpfPatterns()
+    {
+        var box = new PasswordBox();
+        var peer = new PasswordBoxAutomationPeer(box);
+        var provider = (IValueProvider)peer;
+        provider.SetValue("secret");
+        var range = new RangeBaseAutomationPeer(new Slider());
+
+        await Assert.That(box.Password).IsEqualTo("secret");
+        await Assert.That(provider.IsReadOnly).IsFalse();
+        await Assert.That(() => provider.Value).Throws<InvalidOperationException>();
+        await Assert.That(peer.GetPattern(PatternInterface.Value)).IsSameReferenceAs(peer);
+        await Assert.That(range.GetPattern(PatternInterface.RangeValue)).IsSameReferenceAs(range);
     }
 
     /// <summary>Exposes the protected dragging setter.</summary>

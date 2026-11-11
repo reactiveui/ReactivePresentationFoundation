@@ -13,7 +13,7 @@ namespace System.Windows.Controls;
 /// <see cref="ScrollViewer"/> does not yet read scroll information from its presenter, so offsets are driven through the
 /// <see cref="IScrollInfo"/> members.
 /// </remarks>
-public class ScrollContentPresenter : ContentPresenter, IScrollInfo
+public sealed class ScrollContentPresenter : ContentPresenter, IScrollInfo
 {
     /// <summary>Identifies the <see cref="CanContentScroll"/> dependency property.</summary>
     public static readonly DependencyProperty CanContentScrollProperty = ScrollViewer.CanContentScrollProperty.AddOwner(

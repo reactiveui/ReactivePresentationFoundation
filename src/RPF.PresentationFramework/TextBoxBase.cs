@@ -4,7 +4,8 @@
 namespace System.Windows.Controls.Primitives;
 
 /// <summary>Provides common editable-text control properties.</summary>
-public partial class TextBoxBase : Control
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "SST1496", Justification = "WPF declares this class abstract with only virtual members.")]
+public abstract partial class TextBoxBase : Control
 {
     /// <summary>Identifies the read-only state.</summary>
     public static readonly DependencyProperty IsReadOnlyProperty = DependencyProperty.Register(nameof(IsReadOnly), typeof(bool), typeof(TextBoxBase), new(false));

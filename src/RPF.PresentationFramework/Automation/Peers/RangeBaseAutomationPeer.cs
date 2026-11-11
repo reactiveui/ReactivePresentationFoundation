@@ -7,11 +7,11 @@ using System.Windows.Controls.Primitives;
 namespace System.Windows.Automation.Peers;
 
 /// <summary>Provides the range-value behavior shared by sliders and progress bars.</summary>
-public abstract class RangeBaseAutomationPeer : FrameworkElementAutomationPeer, IRangeValueProvider
+public class RangeBaseAutomationPeer : FrameworkElementAutomationPeer, IRangeValueProvider
 {
     /// <summary>Initializes a new instance of the <see cref="RangeBaseAutomationPeer"/> class.</summary>
     /// <param name="owner">The range control.</param>
-    protected RangeBaseAutomationPeer(RangeBase owner)
+    public RangeBaseAutomationPeer(RangeBase owner)
         : base(owner)
     {
     }
@@ -53,8 +53,4 @@ public abstract class RangeBaseAutomationPeer : FrameworkElementAutomationPeer, 
 
         range.Value = value;
     }
-
-    /// <summary>Gets the class name, which each concrete range peer supplies.</summary>
-    /// <returns>The class name.</returns>
-    protected abstract override string GetClassNameCore();
 }

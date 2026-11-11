@@ -6,7 +6,8 @@ using System.Windows.Input;
 namespace System.Windows.Controls.Primitives;
 
 /// <summary>Provides pointer and keyboard activation for button controls.</summary>
-public partial class ButtonBase : ContentControl
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "SST1496", Justification = "WPF declares this class abstract with only virtual members.")]
+public abstract partial class ButtonBase : ContentControl
 {
     /// <summary>Stores the click event.</summary>
     public static readonly RoutedEvent ClickEvent = EventManager.RegisterRoutedEvent(
@@ -66,7 +67,7 @@ public partial class ButtonBase : ContentControl
     }
 
     /// <summary>Initializes a new instance of the <see cref="ButtonBase"/> class.</summary>
-    public ButtonBase() => Unloaded += OnUnloaded;
+    protected ButtonBase() => Unloaded += OnUnloaded;
 
     /// <summary>Gets or sets when the button raises its click event.</summary>
     public ClickMode ClickMode { get => (ClickMode)GetValue(ClickModeProperty)!; set => SetValue(ClickModeProperty, value); }

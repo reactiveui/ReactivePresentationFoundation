@@ -155,7 +155,7 @@ public sealed class FrameworkTemplateFoundationTests
         outer.Seal();
         await Assert.That(inner.IsSealed).IsTrue();
         await Assert.That(inner.VisualTree.IsSealed).IsTrue();
-        await Assert.That(CaptureFailure(() => inner.Triggers.Add(new()))).IsTypeOf<InvalidOperationException>();
+        await Assert.That(CaptureFailure(() => inner.Triggers.Add(new Trigger()))).IsTypeOf<InvalidOperationException>();
         await Assert.That(CaptureFailure(() => inner.Resources["late"] = new())).IsTypeOf<InvalidOperationException>();
     }
 

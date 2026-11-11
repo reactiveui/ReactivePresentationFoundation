@@ -8,6 +8,13 @@ if (args is ["--members", ..])
     return MemberDiff.Run(args);
 }
 
+// Usage: MissingApiInventory --dump <wpfRefDir> <fxRefDir> <assembly.dll> [typeNameFilter]
+// Prints the declarations of matching public reference types, for use when implementing a missing type.
+if (args is ["--dump", ..])
+{
+    return MemberDiff.Dump(args);
+}
+
 
 // Usage: MissingApiInventory <rpfAssemblyPath> <wpfAssemblyFileName>
 // Lists the public top-level WPF types that RPF does not define, with each type's member count.

@@ -49,13 +49,20 @@ public partial class Image : IUriContext
         remove => RemoveHandler(ImageFailedEvent, value);
     }
 
-    /// <summary>Gets or sets the base URI used to resolve relative image sources.</summary>
-    public Uri BaseUri { get; set; }
-
     /// <summary>Gets or sets whether the image may only scale up, only scale down, or both.</summary>
     public StretchDirection StretchDirection
     {
         get => (StretchDirection)GetValue(StretchDirectionProperty);
         set => SetValue(StretchDirectionProperty, value);
     }
+
+    /// <inheritdoc/>
+    Uri IUriContext.BaseUri
+    {
+        get => BaseUri;
+        set => BaseUri = value;
+    }
+
+    /// <summary>Gets or sets the base URI used to resolve relative image sources.</summary>
+    protected virtual Uri BaseUri { get; set; }
 }

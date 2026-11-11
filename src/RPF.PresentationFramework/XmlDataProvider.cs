@@ -119,7 +119,7 @@ public class XmlDataProvider : DataSourceProvider, IUriContext
     }
 
     /// <summary>Gets or sets the base URI that the XAML parser provides.</summary>
-    private Uri BaseUri
+    protected virtual Uri BaseUri
     {
         get => _baseUri;
         set => _baseUri = value;

@@ -6,7 +6,7 @@ namespace System.Windows.Documents;
 #nullable disable annotations
 
 /// <summary>Holds the list items of a list.</summary>
-public sealed class ListItemCollection : TextElementCollection<ListItem>
+public class ListItemCollection : TextElementCollection<ListItem>
 {
     /// <summary>Initializes a new instance of the <see cref="ListItemCollection"/> class for a list.</summary>
     /// <param name="owner">The list that owns the collection.</param>
