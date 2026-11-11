@@ -55,7 +55,7 @@ public class StatusBar : ItemsControl
     /// <param name="container">The item container.</param>
     /// <param name="item">The item.</param>
     /// <returns>True when the container style should be applied.</returns>
-    protected virtual bool ShouldApplyItemContainerStyle(DependencyObject container, object item) => true;
+    protected override bool ShouldApplyItemContainerStyle(DependencyObject container, object item) => true;
 
     /// <summary>Prepares an item container using the status bar presentation.</summary>
     /// <param name="element">The item container.</param>

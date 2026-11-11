@@ -26,6 +26,7 @@ public partial class ItemsControl
     static ItemsControl()
     {
         HasItemsProperty = HasItemsPropertyKey.DependencyProperty;
+        AlternationIndexProperty = AlternationIndexPropertyKey.DependencyProperty;
         IsGroupingProperty = IsGroupingPropertyKey.DependencyProperty;
     }
 

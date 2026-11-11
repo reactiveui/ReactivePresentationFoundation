@@ -367,6 +367,7 @@ public partial class ItemsControl : Control, Markup.IAddChild
     protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
     {
         base.OnPropertyChanged(e);
+        RaiseParityChanged(e);
         if (e.Property == GroupStyleSelectorProperty)
         {
             InvalidateGroupPresentation();
@@ -406,6 +407,7 @@ public partial class ItemsControl : Control, Markup.IAddChild
     /// <param name="item">The represented item.</param>
     protected virtual void PrepareContainerForItemOverride(DependencyObject element, object item)
     {
+        ApplyContainerPresentation(element, item);
         if (ReferenceEquals(element, item) || element is not ContentControl content)
         {
             return;
