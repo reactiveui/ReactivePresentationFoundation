@@ -8,6 +8,7 @@ using System.Xml;
 namespace System.Windows.Annotations.Storage;
 
 /// <summary>Stores annotations as XML in a stream.</summary>
+[SuppressMessage("Design", "SST1901", Justification = "The inherited protected SyncRoot is the WPF synchronization object; the type is sealed so no outside code can derive.")]
 public sealed class XmlStreamStore : AnnotationStore
 {
     /// <summary>The namespace of the XAML presentation schema, which the store always recognizes.</summary>
@@ -90,9 +91,6 @@ public sealed class XmlStreamStore : AnnotationStore
 
     /// <summary>Gets the namespaces found in the stream that the store ignored.</summary>
     public IList<Uri> IgnoredNamespaces => _ignoredNamespaces;
-
-    /// <summary>Gets the lock used for synchronization.</summary>
-    private Lock SyncRoot { get; } = new();
 
     /// <summary>Gets the namespaces that are compatible with a well-known namespace.</summary>
     /// <param name="name">The namespace.</param>

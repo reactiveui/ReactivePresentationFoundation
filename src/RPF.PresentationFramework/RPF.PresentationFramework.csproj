@@ -17,6 +17,9 @@
     <Compile Include="../RPF.Platform/DarwinFinderVisibility.cs" Link="Microsoft/Win32/DarwinFinderVisibility.cs" />
     <Compile Include="../RPF.Platform/UnixFolderSnapshotIdentity.cs" Link="Microsoft/Win32/UnixFolderSnapshotIdentity.cs" />
     <Compile Include="../RPF.Platform/UnixFolderSnapshotIdentity.Entries.cs" Link="Microsoft/Win32/UnixFolderSnapshotIdentity.Entries.cs" />
+    <Compile Include="../RPF.Baml/BamlKnownTypes.cs" Link="Baml2006/BamlKnownTypes.cs" />
+    <Compile Include="../RPF.Baml/BamlKnownProperties.cs" Link="Baml2006/BamlKnownProperties.cs" />
+    <Compile Include="../RPF.Baml/BamlRecordType.cs" Link="Baml2006/BamlRecordType.cs" />
     <Using Include="System.ComponentModel" />
     <Using Include="System.Diagnostics.CodeAnalysis" />
     <Using Include="System.Collections.ObjectModel" />

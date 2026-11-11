@@ -9,7 +9,7 @@ namespace System.Windows.Annotations.Storage;
 public abstract class AnnotationStore : IDisposable
 {
     /// <summary>The object used to synchronize access to the store.</summary>
-    private readonly Lock _lock = new();
+    private readonly object _lock = new();
 
     /// <summary>Whether the store has been disposed.</summary>
     private bool _disposed;
@@ -47,6 +47,9 @@ public abstract class AnnotationStore : IDisposable
 
     /// <summary>Gets a value indicating whether the store has been disposed.</summary>
     protected bool IsDisposed => _disposed;
+
+    /// <summary>Gets the object used to synchronize access to the store.</summary>
+    protected object SyncRoot => _lock;
 
     /// <summary>Adds an annotation to the store.</summary>
     /// <param name="newAnnotation">The annotation to add.</param>
