@@ -21,6 +21,9 @@ public sealed class GtkRecentLaunchCommitTests
     /// <summary>A single accepted test path.</summary>
     private const string Folder = "/folder";
 
+    /// <summary>The label used when launch identity is unavailable.</summary>
+    private const string Fallback = "fallback";
+
     /// <summary>A modal poll uses identity completed after acceptance, on the original owner thread.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
@@ -75,7 +78,7 @@ public sealed class GtkRecentLaunchCommitTests
             Action? read = null;
             var preparation = new GtkRecentLaunchPreparation(static () => ["/app"], work => read = work);
             preparation.Start();
-            var commit = new GtkRecentLaunchCommit(preparation, (names, prefix) => writes.Add($"{names[0]}:{prefix?[0] ?? "fallback"}"), time);
+            var commit = new GtkRecentLaunchCommit(preparation, (names, prefix) => writes.Add($"{names[0]}:{prefix?[0] ?? Fallback}"), time);
             var ticket = commit.Begin([First], static () => false);
             time.Advance(GtkRecentLaunchCommit.IdentityWait - TimeSpan.FromTicks(1));
             commit.Poll();
@@ -210,6 +213,73 @@ public sealed class GtkRecentLaunchCommitTests
         });
         await Assert.That(fallback).IsTrue();
         await Assert.That(settled).IsTrue();
+    }
+
+    /// <summary>A later identity retry gets its own bounded wait after an earlier read failed.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task RetryAfterFailedIdentityCanCompleteBeforeFallback()
+    {
+        var writes = new List<string>();
+        var retryPending = false;
+        Run(time =>
+        {
+            Action? read = null;
+            var attempts = 0;
+            var preparation = new GtkRecentLaunchPreparation(
+                () =>
+                {
+                    attempts++;
+                    return attempts == 1 ? null : ["/app"];
+                },
+                work => read = work);
+            preparation.Start();
+            var commit = new GtkRecentLaunchCommit(preparation, (names, prefix) => writes.Add($"{names[0]}:{prefix?[0] ?? Fallback}"), time);
+            _ = commit.Begin([First], static () => false);
+            read!();
+            commit.Poll();
+            preparation.Start();
+            var retry = commit.Begin([Second], static () => false);
+            retryPending = !retry.IsCompleted;
+            read!();
+            commit.Poll();
+        });
+        await Assert.That(retryPending).IsTrue();
+        await Assert.That(string.Join(',', writes)).IsEqualTo("/first:fallback,/second:/app");
+    }
+
+    /// <summary>A new reader gets a bounded wait after a timed-out reader later fails.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task RetryAfterTimedOutIdentityCanCompleteBeforeFallback()
+    {
+        var writes = new List<string>();
+        var retryPending = false;
+        Run(time =>
+        {
+            Action? read = null;
+            var attempts = 0;
+            var preparation = new GtkRecentLaunchPreparation(
+                () =>
+                {
+                    attempts++;
+                    return attempts == 1 ? null : ["/app"];
+                },
+                work => read = work);
+            preparation.Start();
+            var commit = new GtkRecentLaunchCommit(preparation, (names, prefix) => writes.Add($"{names[0]}:{prefix?[0] ?? Fallback}"), time);
+            _ = commit.Begin([First], static () => false);
+            time.Advance(GtkRecentLaunchCommit.IdentityWait);
+            commit.Poll();
+            read!();
+            preparation.Start();
+            var retry = commit.Begin([Second], static () => false);
+            retryPending = !retry.IsCompleted;
+            read!();
+            commit.Poll();
+        });
+        await Assert.That(retryPending).IsTrue();
+        await Assert.That(string.Join(',', writes)).IsEqualTo("/first:fallback,/second:/app");
     }
 
     /// <summary>One registration failure cannot strand another active modal acceptance.</summary>

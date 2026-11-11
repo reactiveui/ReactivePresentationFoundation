@@ -25,6 +25,9 @@ internal sealed class GtkRecentLaunchPreparation
     /// <summary>Whether an identity reader is pending or running.</summary>
     private bool _running;
 
+    /// <summary>Identifies each distinct reader attempt for bounded retry waits.</summary>
+    private long _attempt;
+
     /// <summary>Initializes a new instance of the <see cref="GtkRecentLaunchPreparation"/> class.</summary>
     /// <param name="read">The potentially blocking identity reader.</param>
     /// <param name="schedule">An optional scheduler for deterministic tests.</param>
@@ -71,6 +74,7 @@ internal sealed class GtkRecentLaunchPreparation
             }
 
             _running = true;
+            _attempt++;
         }
 
         try
@@ -92,12 +96,12 @@ internal sealed class GtkRecentLaunchPreparation
         => GetState().Prefix;
 
     /// <summary>Reads identity and worker state together so completion cannot look like failure.</summary>
-    /// <returns>A copied prefix and whether its reader is still pending.</returns>
-    internal (string[]? Prefix, bool IsPending) GetState()
+    /// <returns>A copied prefix, pending state and reader attempt identifier.</returns>
+    internal (string[]? Prefix, bool IsPending, long Attempt) GetState()
     {
         lock (_gate)
         {
-            return (_prefix is null ? null : (string[])_prefix.Clone(), _running);
+            return (_prefix is null ? null : (string[])_prefix.Clone(), _running, _attempt);
         }
     }
 

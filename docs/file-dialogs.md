@@ -85,6 +85,8 @@ On timeout, failure or capacity pressure the GTK program-name fallback can still
 arguments. A completed registration is never rewritten when identity arrives later. Dispatcher callbacks can extend
 the elapsed wait, and GTK's existing delayed disk flush still requires dispatcher pumping. Controlled tests cover
 identity completion and fallback on isolated X11; Wayland and macOS have not been verified for this change.
+A later identity read started after a failed or completed attempt gets a fresh bounded wait; repeated acceptances
+while the same reader remains stalled do not repeatedly wait.
 
 `RPF.Presentation.ICancellableFolderDialogService` is an additive optional service capability. It receives a token that is cancelled when the managed owner commits to closing, after any `Closing` veto; ownerless dialogs receive a non-cancellable token. Existing `IFolderDialogService` implementations remain supported. Cocoa uses the token to end its nested panel frame, avoid retries and queued history writes after closure, and return false even when `FolderOk` accepted just before closing the owner. An already-running history write can still finish after closure. A vetoed selection still restores the prior name. Portable tests cover the managed cancellation and history paths. Native Cocoa panel dismissal, callback ordering and owner closure during the blocking validation alert remain unverified.
 

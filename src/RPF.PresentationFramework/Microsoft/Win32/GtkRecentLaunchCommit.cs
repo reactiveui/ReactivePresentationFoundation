@@ -39,6 +39,9 @@ internal sealed class GtkRecentLaunchCommit
     /// <summary>Stops further waits after this reader exceeded the time or capacity bound.</summary>
     private bool _fallback;
 
+    /// <summary>The identity attempt whose fallback decision is cached.</summary>
+    private long _attempt;
+
     /// <summary>Initializes a new instance of the <see cref="GtkRecentLaunchCommit"/> class.</summary>
     /// <param name="preparation">The nonblocking identity reader.</param>
     /// <param name="register">Registers a selection once on the GTK thread.</param>
@@ -104,12 +107,18 @@ internal sealed class GtkRecentLaunchCommit
             node = next;
         }
 
+        var state = _preparation.GetState();
+        if (_attempt != state.Attempt)
+        {
+            _attempt = state.Attempt;
+            _fallback = false;
+        }
+
         if (_pending.Count == 0)
         {
             return;
         }
 
-        var state = _preparation.GetState();
         if (state.Prefix is null && state.IsPending && !_fallback && _time.GetElapsedTime(_started) < IdentityWait)
         {
             return;
