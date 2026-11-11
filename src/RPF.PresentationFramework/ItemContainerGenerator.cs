@@ -146,6 +146,9 @@ public sealed class ItemContainerGenerator : IRecyclingItemContainerGenerator
     /// <summary>Marks the containers as generated.</summary>
     internal void MarkGenerated() => SetStatus(GeneratorStatus.ContainersGenerated);
 
+    /// <summary>Discards the prepared state of realized containers so they are prepared again.</summary>
+    internal void Refresh() => _owner.InvalidateItemContainers();
+
     /// <summary>Validates a release range.</summary>
     /// <param name="position">The first position.</param>
     /// <param name="count">The count.</param>

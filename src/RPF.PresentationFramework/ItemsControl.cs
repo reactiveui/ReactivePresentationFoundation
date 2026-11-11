@@ -253,6 +253,13 @@ public partial class ItemsControl : Control, Markup.IAddChild
     /// <returns>Whether the host contains this control's item containers.</returns>
     internal virtual bool IsRelativeSourceHost(DependencyObject host) => ReferenceEquals(host, _itemsHost);
 
+    /// <summary>Marks realized containers as needing preparation again.</summary>
+    internal void InvalidateItemContainers()
+    {
+        _presentationDirty = true;
+        InvalidateItems();
+    }
+
     /// <summary>Realizes retained containers independently of whether an owning header uses an explicit template.</summary>
     internal void RefreshItemContainers()
     {

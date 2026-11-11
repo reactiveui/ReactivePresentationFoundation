@@ -2,7 +2,7 @@
 
 | Assembly | Missing types | Missing members |
 |---|---:|---:|
-| PresentationFramework | 136 | 2052 |
+| PresentationFramework | 132 | 2024 |
 | PresentationCore | 54 | 788 |
 | WindowsBase | 2 | 4 |
 | System.Xaml | 0 | 0 |
@@ -678,10 +678,8 @@ The Skia host decodes tested single-entry ICO PNG and 1/4/8/16/24/32-bit DIB fra
 - `System.Windows.Automation.Peers.GridViewHeaderRowPresenterAutomationPeer` (class) - 5 members
 - `System.Windows.Automation.Peers.GridViewItemAutomationPeer` (class) - 4 members
 - `System.Windows.Automation.Peers.GroupItemAutomationPeer` (class) - 10 members
-- `System.Windows.Automation.Peers.IViewAutomationPeer` (interface) - 6 members
 - `System.Windows.Automation.Peers.InkCanvasAutomationPeer` (class) - 3 members
 - `System.Windows.Automation.Peers.InkPresenterAutomationPeer` (class) - 3 members
-- `System.Windows.Automation.Peers.ListViewAutomationPeer` (class) - 7 members
 - `System.Windows.Automation.Peers.NavigationWindowAutomationPeer` (class) - 2 members
 - `System.Windows.Automation.Peers.TreeViewDataItemAutomationPeer` (class) - 5 members
 
@@ -736,7 +734,6 @@ The Skia host decodes tested single-entry ICO PNG and 1/4/8/16/24/32-bit DIB fra
 - `System.Windows.Controls.InkCanvasStrokeCollectedEventArgs` (class) - 3 members
 - `System.Windows.Controls.InkCanvasStrokeCollectedEventHandler` (delegate) - 4 members
 - `System.Windows.Controls.InkPresenter` (class) - 11 members
-- `System.Windows.Controls.ListView` (class) - 9 members
 - `System.Windows.Controls.Page` (class) - 32 members
 - `System.Windows.Controls.PrintDialog` (class) - 15 members
 - `System.Windows.Controls.ScrollContentPresenter` (class) - 34 members
@@ -746,7 +743,6 @@ The Skia host decodes tested single-entry ICO PNG and 1/4/8/16/24/32-bit DIB fra
 - `System.Windows.Controls.SpellCheck` (class) - 10 members
 - `System.Windows.Controls.SpellingError` (class) - 3 members
 - `System.Windows.Controls.StickyNoteControl` (class) - 31 members
-- `System.Windows.Controls.ViewBase` (class) - 6 members
 - `System.Windows.Controls.VirtualizingPanel` (class) - 36 members
 - `System.Windows.Controls.VirtualizingStackPanel` (class) - 45 members
 
