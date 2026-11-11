@@ -3,8 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 namespace System.Windows;
 
-/// <summary>Describes the keyboard, mouse and routed-event input contract.</summary>
-/// <remarks>This is a partial interface; the stylus members are pending.</remarks>
+/// <summary>Describes the keyboard, mouse, stylus and routed-event input contract.</summary>
 public interface IInputElement
 {
 #nullable disable annotations
@@ -138,6 +137,125 @@ public interface IInputElement
     [global::System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "RCS1159", Justification = "Preserves the WPF input event delegate contract.")]
     event Input.MouseEventHandler LostMouseCapture;
 
+    /// <summary>Occurs before a stylus touches the digitizer over this element.</summary>
+    [global::System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "SST2304", Justification = "Preserves the WPF input event delegate contract.")]
+    [global::System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "RCS1159", Justification = "Preserves the WPF input event delegate contract.")]
+    event Input.StylusDownEventHandler PreviewStylusDown;
+
+    /// <summary>Occurs when a stylus touches the digitizer over this element.</summary>
+    [global::System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "SST2304", Justification = "Preserves the WPF input event delegate contract.")]
+    [global::System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "RCS1159", Justification = "Preserves the WPF input event delegate contract.")]
+    event Input.StylusDownEventHandler StylusDown;
+
+    /// <summary>Occurs before a stylus leaves the digitizer over this element.</summary>
+    [global::System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "SST2304", Justification = "Preserves the WPF input event delegate contract.")]
+    [global::System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "RCS1159", Justification = "Preserves the WPF input event delegate contract.")]
+    event Input.StylusEventHandler PreviewStylusUp;
+
+    /// <summary>Occurs when a stylus leaves the digitizer over this element.</summary>
+    [global::System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "SST2304", Justification = "Preserves the WPF input event delegate contract.")]
+    [global::System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "RCS1159", Justification = "Preserves the WPF input event delegate contract.")]
+    event Input.StylusEventHandler StylusUp;
+
+    /// <summary>Occurs before a stylus moves over this element.</summary>
+    [global::System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "SST2304", Justification = "Preserves the WPF input event delegate contract.")]
+    [global::System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "RCS1159", Justification = "Preserves the WPF input event delegate contract.")]
+    event Input.StylusEventHandler PreviewStylusMove;
+
+    /// <summary>Occurs when a stylus moves over this element.</summary>
+    [global::System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "SST2304", Justification = "Preserves the WPF input event delegate contract.")]
+    [global::System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "RCS1159", Justification = "Preserves the WPF input event delegate contract.")]
+    event Input.StylusEventHandler StylusMove;
+
+    /// <summary>Occurs before a stylus moves in the air over this element.</summary>
+    [global::System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "SST2304", Justification = "Preserves the WPF input event delegate contract.")]
+    [global::System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "RCS1159", Justification = "Preserves the WPF input event delegate contract.")]
+    event Input.StylusEventHandler PreviewStylusInAirMove;
+
+    /// <summary>Occurs when a stylus moves in the air over this element.</summary>
+    [global::System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "SST2304", Justification = "Preserves the WPF input event delegate contract.")]
+    [global::System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "RCS1159", Justification = "Preserves the WPF input event delegate contract.")]
+    event Input.StylusEventHandler StylusInAirMove;
+
+    /// <summary>Occurs when a stylus enters this element's bounds.</summary>
+    [global::System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "SST2304", Justification = "Preserves the WPF input event delegate contract.")]
+    [global::System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "RCS1159", Justification = "Preserves the WPF input event delegate contract.")]
+    event Input.StylusEventHandler StylusEnter;
+
+    /// <summary>Occurs when a stylus leaves this element's bounds.</summary>
+    [global::System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "SST2304", Justification = "Preserves the WPF input event delegate contract.")]
+    [global::System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "RCS1159", Justification = "Preserves the WPF input event delegate contract.")]
+    event Input.StylusEventHandler StylusLeave;
+
+    /// <summary>Occurs before a stylus comes into range over this element.</summary>
+    [global::System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "SST2304", Justification = "Preserves the WPF input event delegate contract.")]
+    [global::System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "RCS1159", Justification = "Preserves the WPF input event delegate contract.")]
+    event Input.StylusEventHandler PreviewStylusInRange;
+
+    /// <summary>Occurs when a stylus comes into range over this element.</summary>
+    [global::System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "SST2304", Justification = "Preserves the WPF input event delegate contract.")]
+    [global::System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "RCS1159", Justification = "Preserves the WPF input event delegate contract.")]
+    event Input.StylusEventHandler StylusInRange;
+
+    /// <summary>Occurs before a stylus moves out of range over this element.</summary>
+    [global::System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "SST2304", Justification = "Preserves the WPF input event delegate contract.")]
+    [global::System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "RCS1159", Justification = "Preserves the WPF input event delegate contract.")]
+    event Input.StylusEventHandler PreviewStylusOutOfRange;
+
+    /// <summary>Occurs when a stylus moves out of range over this element.</summary>
+    [global::System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "SST2304", Justification = "Preserves the WPF input event delegate contract.")]
+    [global::System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "RCS1159", Justification = "Preserves the WPF input event delegate contract.")]
+    event Input.StylusEventHandler StylusOutOfRange;
+
+    /// <summary>Occurs before a stylus system gesture over this element.</summary>
+    [global::System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "SST2304", Justification = "Preserves the WPF input event delegate contract.")]
+    [global::System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "RCS1159", Justification = "Preserves the WPF input event delegate contract.")]
+    event Input.StylusSystemGestureEventHandler PreviewStylusSystemGesture;
+
+    /// <summary>Occurs when a stylus system gesture occurs over this element.</summary>
+    [global::System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "SST2304", Justification = "Preserves the WPF input event delegate contract.")]
+    [global::System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "RCS1159", Justification = "Preserves the WPF input event delegate contract.")]
+    event Input.StylusSystemGestureEventHandler StylusSystemGesture;
+
+    /// <summary>Occurs when this element gains stylus capture.</summary>
+    [global::System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "SST2304", Justification = "Preserves the WPF input event delegate contract.")]
+    [global::System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "RCS1159", Justification = "Preserves the WPF input event delegate contract.")]
+    event Input.StylusEventHandler GotStylusCapture;
+
+    /// <summary>Occurs when this element loses stylus capture.</summary>
+    [global::System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "SST2304", Justification = "Preserves the WPF input event delegate contract.")]
+    [global::System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "RCS1159", Justification = "Preserves the WPF input event delegate contract.")]
+    event Input.StylusEventHandler LostStylusCapture;
+
+    /// <summary>Occurs when a stylus button is pressed over this element.</summary>
+    [global::System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "SST2304", Justification = "Preserves the WPF input event delegate contract.")]
+    [global::System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "RCS1159", Justification = "Preserves the WPF input event delegate contract.")]
+    event Input.StylusButtonEventHandler StylusButtonDown;
+
+    /// <summary>Occurs when a stylus button is released over this element.</summary>
+    [global::System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "SST2304", Justification = "Preserves the WPF input event delegate contract.")]
+    [global::System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "RCS1159", Justification = "Preserves the WPF input event delegate contract.")]
+    event Input.StylusButtonEventHandler StylusButtonUp;
+
+    /// <summary>Occurs before a stylus button is pressed over this element.</summary>
+    [global::System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "SST2304", Justification = "Preserves the WPF input event delegate contract.")]
+    [global::System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "RCS1159", Justification = "Preserves the WPF input event delegate contract.")]
+    event Input.StylusButtonEventHandler PreviewStylusButtonDown;
+
+    /// <summary>Occurs before a stylus button is released over this element.</summary>
+    [global::System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "SST2304", Justification = "Preserves the WPF input event delegate contract.")]
+    [global::System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "RCS1159", Justification = "Preserves the WPF input event delegate contract.")]
+    event Input.StylusButtonEventHandler PreviewStylusButtonUp;
+
+    /// <summary>Gets whether the stylus is over this element or one of its descendants.</summary>
+    bool IsStylusOver { get; }
+
+    /// <summary>Gets whether the stylus is directly over this element.</summary>
+    bool IsStylusDirectlyOver { get; }
+
+    /// <summary>Gets whether this element has captured the stylus.</summary>
+    bool IsStylusCaptured { get; }
+
     /// <summary>Gets whether this element is enabled.</summary>
     bool IsEnabled { get; }
 
@@ -169,6 +287,13 @@ public interface IInputElement
 
     /// <summary>Releases any mouse capture.</summary>
     void ReleaseMouseCapture();
+
+    /// <summary>Captures the stylus to this element.</summary>
+    /// <returns>Whether the capture was applied.</returns>
+    bool CaptureStylus();
+
+    /// <summary>Releases any stylus capture.</summary>
+    void ReleaseStylusCapture();
 
     /// <summary>Adds a typed routed-event handler.</summary>
     /// <param name="routedEvent">The event identity.</param>

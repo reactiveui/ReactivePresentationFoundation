@@ -24,12 +24,4 @@ public partial class ContentElement
     protected virtual void OnMouseLeftButtonUp(Input.MouseButtonEventArgs e)
     {
     }
-
-    /// <summary>Routes the input events of a content element to its overridable handlers.</summary>
-    private static void RegisterInputClassHandlers()
-    {
-        EventManager.RegisterClassHandler(typeof(ContentElement), KeyDownEvent, new Input.KeyEventHandler(static (sender, e) => ((ContentElement)sender).OnKeyDown(e)));
-        EventManager.RegisterClassHandler(typeof(ContentElement), MouseLeftButtonDownEvent, new Input.MouseButtonEventHandler(static (sender, e) => ((ContentElement)sender).OnMouseLeftButtonDown(e)));
-        EventManager.RegisterClassHandler(typeof(ContentElement), MouseLeftButtonUpEvent, new Input.MouseButtonEventHandler(static (sender, e) => ((ContentElement)sender).OnMouseLeftButtonUp(e)));
-    }
 }

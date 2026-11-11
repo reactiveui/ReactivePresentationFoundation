@@ -12,7 +12,7 @@ public partial class ContentElement
         nameof(Focusable),
         typeof(bool),
         typeof(ContentElement),
-        new(false, static (_, _) => Input.Keyboard.ScheduleFocusReevaluation()));
+        new(false, static (owner, args) => ((ContentElement)owner).OnFocusableChanged(args)));
 
     /// <summary>Identifies whether this content accepts interaction.</summary>
     public static readonly DependencyProperty IsEnabledProperty = UIElement.IsEnabledProperty.AddOwner(
@@ -64,6 +64,16 @@ public partial class ContentElement
         IsMouseDirectlyOverProperty = UIElement.IsMouseDirectlyOverProperty.AddOwner(typeof(ContentElement));
         IsMouseOverProperty = UIElement.IsMouseOverProperty.AddOwner(typeof(ContentElement));
         IsMouseCapturedProperty = UIElement.IsMouseCapturedProperty.AddOwner(typeof(ContentElement));
+        IsMouseCaptureWithinProperty = UIElement.IsMouseCaptureWithinProperty.AddOwner(typeof(ContentElement));
+        IsStylusOverProperty = UIElement.IsStylusOverProperty.AddOwner(typeof(ContentElement));
+        AreAnyTouchesDirectlyOverProperty = UIElement.AreAnyTouchesDirectlyOverProperty.AddOwner(typeof(ContentElement));
+        AreAnyTouchesOverProperty = UIElement.AreAnyTouchesOverProperty.AddOwner(typeof(ContentElement));
+        AreAnyTouchesCapturedProperty = UIElement.AreAnyTouchesCapturedProperty.AddOwner(typeof(ContentElement));
+        AreAnyTouchesCapturedWithinProperty = UIElement.AreAnyTouchesCapturedWithinProperty.AddOwner(typeof(ContentElement));
+        IsStylusDirectlyOverProperty = UIElement.IsStylusDirectlyOverProperty.AddOwner(typeof(ContentElement));
+        IsStylusCapturedProperty = UIElement.IsStylusCapturedProperty.AddOwner(typeof(ContentElement));
+        IsStylusCaptureWithinProperty = UIElement.IsStylusCaptureWithinProperty.AddOwner(typeof(ContentElement));
+        RegisterStateChangeCallbacks();
         RegisterInputClassHandlers();
     }
 
@@ -74,6 +84,15 @@ public partial class ContentElement
     {
         add => AddHandler(KeyDownEvent, value);
         remove => RemoveHandler(KeyDownEvent, value);
+    }
+
+    /// <summary>Occurs when the Focusable value changes.</summary>
+    [global::System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "SST2304", Justification = "WPF exposes DependencyPropertyChangedEventHandler with struct event arguments.")]
+    [global::System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "RCS1159", Justification = "WPF exposes DependencyPropertyChangedEventHandler with struct event arguments.")]
+    public event DependencyPropertyChangedEventHandler FocusableChanged
+    {
+        add => _focusableChangedHandlers += value;
+        remove => _focusableChangedHandlers -= value;
     }
 
     /// <summary>Occurs when a physical key is released.</summary>
@@ -214,5 +233,13 @@ public partial class ContentElement
 
         SetDerivedReadOnlyBoolean(UIElement.IsFocusedPropertyKey, _ => focused);
         RaiseEvent(new(focused ? GotFocusEvent : LostFocusEvent));
+    }
+
+    /// <summary>Raises the Focusable change notification and schedules focus re-evaluation.</summary>
+    /// <param name="args">The committed change.</param>
+    private void OnFocusableChanged(DependencyPropertyChangedEventArgs args)
+    {
+        _focusableChangedHandlers?.Invoke(this, args);
+        Input.Keyboard.ScheduleFocusReevaluation();
     }
 }
