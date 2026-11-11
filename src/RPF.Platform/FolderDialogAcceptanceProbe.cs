@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.IO;
 using System.Runtime.ExceptionServices;
 using Microsoft.Win32;
 
@@ -112,6 +113,11 @@ internal sealed class FolderDialogAcceptanceProbe : IDisposable
             if (valid && !IsClosed())
             {
                 resolveLinks(names, dereferenceLinks, IsClosed);
+                if (dereferenceLinks && !ValidateResolvedSelection(names))
+                {
+                    valid = false;
+                    names = [];
+                }
             }
         }
         catch (Exception exception)
@@ -129,5 +135,21 @@ internal sealed class FolderDialogAcceptanceProbe : IDisposable
                 _ready = true;
             }
         }
+    }
+
+    /// <summary>Rechecks resolved targets before publishing a complete selection.</summary>
+    /// <param name="names">The resolved paths.</param>
+    /// <returns>Whether every target still exists and validation remains observed.</returns>
+    private bool ValidateResolvedSelection(string[] names)
+    {
+        foreach (var name in names)
+        {
+            if (IsClosed() || !Directory.Exists(name))
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 }

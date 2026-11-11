@@ -17,6 +17,10 @@ The `IProvideCustomContentState` interface is available, but navigation journali
 
 GTK preserves a typed folder-name intent across tested delayed startup notifications, including while acceptance validation is pending, provided the entry, folder, meaningful selection and tree intent remain unchanged. Tests cover edits, selection and navigation invalidation and the delayed startup scenario on X11 and headless Weston Wayland. A gated GTK 3 test also covers an invalid startup file followed by a later visit to the same path as a directory. Its busy-cursor and mount-wide request-count witnesses are GTK implementation-specific and do not identify individual requests. Headless Wayland has no physical input seat. Changed-hint selection precedence and native Shell timing remain unverified.
 
+Cocoa's shared folder acceptance worker now rechecks dereferenced directory targets before publishing a selection; a missing target invalidates the selection. Windows and Fedora managed and source-linked Native AOT tests cover this conservative behavior, but native Cocoa execution and equivalent WPF Shell race timing remain unverified. A target may still change after the recheck, and undereferenced selections retain their existing behavior.
+
+The BAML deferred-content reader explicitly selects the System.Xaml node writer where the WPF markup writer is also in scope. The existing BAML suite passes on Windows and Fedora; this compile correction does not complete BAML behavior.
+
 Storyboard clock snapshots retain tested explicit target references, including cloned mutable Freezable targets, and resolve tested single dependency-property path parameters. Focused tests compare these cases with Windows WPF 10.0.14 and run on Windows and Fedora 45; broader property paths, animation behavior and Native AOT remain incomplete or unverified.
 
 A WPF 10.0.13 local-folder probe showed that opening a child after editing the folder entry replaces the edit with the child's name. GTK tests observe the same result after a native folder request on X11 and headless Wayland; they do not simulate physical input. See `validation/FolderEditNavigationOracle` for the WPF probe.

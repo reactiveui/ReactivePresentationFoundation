@@ -17,6 +17,9 @@
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/UnixFileSystemPath.cs" Link="Production/UnixFileSystemPath.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFileSystemPath.cs" Link="Production/GtkFileSystemPath.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/FolderDialogNameSyntax.cs" Link="Production/FolderDialogNameSyntax.cs" />
+    <Compile Include="../../src/RPF.Platform/FolderDialogAcceptanceProbe.cs" Link="Production/FolderDialogAcceptanceProbe.cs" />
+    <Compile Include="../../src/RPF.Platform/FolderDialogSelection.cs" Link="Production/FolderDialogSelection.cs" />
+    <Compile Include="../../tests/RPF.Platform.Tests/FolderDialogAcceptanceRaceTests.cs" Link="FolderDialogAcceptanceRaceTests.cs" />
     <Compile Include="../../tests/RPF.Presentation.Tests/GtkFolderNameEntry.cs" Link="GtkFolderNameEntry.cs" />
     <Compile Include="../../tests/RPF.Presentation.Tests/GtkFolderAcceptanceTreeNavigationTests*.cs" Link="%(Filename)%(Extension)" />
     <Compile Include="../../tests/RPF.Presentation.Tests/GtkFolderAcceptanceSessionTests.cs" Link="GtkFolderAcceptanceSessionTests.cs" />

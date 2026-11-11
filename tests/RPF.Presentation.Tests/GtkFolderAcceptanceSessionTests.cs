@@ -761,7 +761,9 @@ public sealed class GtkFolderAcceptanceSessionTests
             entry.Revision++;
             selected = reportFolder ? [folder.FullName] : [];
             await Assert.That(session.CompleteResponse()).IsEqualTo(Accept);
-            await Assert.That(session.AcceptedSelection).IsEquivalentTo(new[] { folder.FullName });
+            await Assert.That(session.AcceptedSelection).IsNotNull();
+            await Assert.That(session.AcceptedSelection!.Length).IsEqualTo(1);
+            await Assert.That(session.AcceptedSelection[0]).IsEqualTo(folder.FullName);
         }
         finally
         {

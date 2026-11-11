@@ -5,6 +5,7 @@ using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Xaml;
 using System.Xaml.Schema;
+using XamlWriter = System.Xaml.XamlWriter;
 
 namespace RPF.Baml;
 

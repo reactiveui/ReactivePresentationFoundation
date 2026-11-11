@@ -33,6 +33,8 @@ The main dashboard uses nested StackPanels; the interaction lab uses explicit gr
 
 ## Interaction lab
 
+**Inspection gallery** opens an owned offline image viewer with three deterministic synthetic scenes: a thermal survey, optical alignment grid and network signal map. Previous/next wrap through the scenes. Fit frame preserves aspect ratio, Fill frame crops to the demonstration frame, Actual pixels restores a 480 × 270 device-independent image at 1×, and Zoom cycles through 1×–3× with scrolling. Images are generated as opaque BGRA32 rasters; no camera, network connection or external files are needed. These are synthetic examples, not measurements of real equipment.
+
 Use **Interaction lab** in the main dashboard to open the same scene as the standalone [DesktopControlLab](../DesktopControlLab). The dashboard project links that sample's `MainWindow*.cs`, `InteractionWindow.xaml.cs` and `InteractionWindow.xaml`; both SDK variants use those shared sources. The lab is an owned window and closes with the dashboard. It opens only from the launcher, so normal dashboard startup and the four-window benchmark scene retain their existing window set.
 
 The shared lab now includes **Lab → Run** nested commands and **View → Show activity**, a checkable action that keeps its submenu open. `MainWindow.Menu.cs` is picked up by the existing source wildcard. See the [shared menu description and scoped raster/measurement runner](../DesktopControlLab/README.md#shared-desktop-menu); the recorded standalone software rasters and Microsoft shared-source compile are distinct from a new full dashboard execution.

@@ -4,6 +4,7 @@
 
 using System.Reflection;
 using System.Xaml;
+using XamlWriter = System.Xaml.XamlWriter;
 
 namespace RPF.Baml;
 

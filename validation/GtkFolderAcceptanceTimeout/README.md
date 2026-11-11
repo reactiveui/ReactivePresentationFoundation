@@ -6,4 +6,35 @@ Run the managed tests with `dotnet test validation/GtkFolderAcceptanceTimeout/Gt
 
 For managed coverage, pass the absolute path to `instrumentation.runsettings` using the test executable's `--coverage-settings` option; it includes the source-linked test assembly in the report.
 
-The focused suite passed 63 tests on Windows and Linux managed runtimes and in a strict Linux x64 Native AOT publish. Native macOS behavior was not verified.
+An earlier focused suite passed 63 tests on Windows and Linux managed runtimes and in a strict Linux x64 Native AOT publish. Native macOS behavior was not verified.
+
+## Shared acceptance race validation
+
+This TUnit fixture links the production GTK acceptance session and the shared
+folder acceptance probe. It exercises detached validation without opening native
+GTK or Cocoa panels. Both .NET 10 and .NET 11 can be selected with the
+`TargetFramework` and `TargetFrameworks` MSBuild properties.
+
+The shared-probe race tests delete a resolved directory before publication and
+require the entire selection to become invalid. This is conservative Unix picker
+race hardening, consistent with the GTK acceptance probe's existing recheck.
+Cocoa calls this shared probe and retries invalid selections. The tests also
+require existing directories to remain valid and unrelated link-resolution
+exceptions to propagate unchanged.
+
+These tests do not establish WPF Shell timing parity or native Cocoa behavior.
+Deleting a directory in WPF's `FolderOk` callback occurs after the Shell's
+validation and does not reproduce deletion during link resolution. No such
+deterministic native comparison was performed. Filesystem changes after the
+final recheck remain possible; undereferenced selections retain their existing
+validation behavior. Permission changes can make `Directory.Exists` return
+false and therefore invalidate a resolved selection.
+
+The fixture enables strict trim and Native AOT analysis. Keep assertions free of
+reflection-based structural comparison so the same tests can compile as native
+executables. Native fixture success proves only this source-linked scope, not
+Native AOT support for the complete dialog or platform assembly.
+
+On 11 November 2026 the expanded fixture passed 76 tests on Windows and Fedora
+45 for both .NET 10 and .NET 11, and in .NET 11 Native AOT executables on Windows
+x64 and Linux x64. These runs did not execute a native Cocoa panel.
