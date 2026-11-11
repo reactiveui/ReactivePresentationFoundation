@@ -6,6 +6,11 @@ namespace System.Windows.Controls;
 /// <summary>Routes markup content through the existing content property and virtual hooks.</summary>
 public partial class ContentControl
 {
+    /// <summary>Gets whether the content should be serialized rather than re-created from a source.</summary>
+    /// <returns><see langword="true"/> when content is present.</returns>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    public virtual bool ShouldSerializeContent() => Content is not null;
+
     /// <summary>Adds one content object or clears the current content with null.</summary>
     /// <param name="value">The content object, or null to clear content.</param>
 #nullable disable annotations

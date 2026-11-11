@@ -86,7 +86,14 @@ public partial class Hyperlink : Span
             return;
         }
 
-        RaiseEvent(new RequestNavigateEventArgs(uri, TargetName));
+        var args = new RequestNavigateEventArgs(uri, TargetName);
+        RaiseEvent(args);
+        if (args.Handled)
+        {
+            return;
+        }
+
+        _ = Navigation.NavigationService.GetNavigationService(this)?.Navigate(uri);
     }
 
     /// <summary>Copies navigation metadata and subscriptions to an editor snapshot.</summary>

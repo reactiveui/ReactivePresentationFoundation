@@ -173,35 +173,6 @@ namespace System.Windows.Navigation
     /// <param name="e">The navigation request, which can be canceled.</param>
     public delegate void NavigatingCancelEventHandler(object sender, NavigatingCancelEventArgs e);
 
-    /// <summary>Describes a navigation that may be canceled.</summary>
-    public class NavigatingCancelEventArgs : System.ComponentModel.CancelEventArgs
-    {
-        /// <summary>Initializes data for a navigation request.</summary>
-        /// <param name="uri">The requested destination, if it has a URI.</param>
-        /// <param name="mode">The navigation history operation.</param>
-        /// <param name="navigator">The object performing the navigation.</param>
-        internal NavigatingCancelEventArgs(Uri? uri, NavigationMode mode, object navigator)
-        { Uri = uri; NavigationMode = mode; Navigator = navigator; }
-        /// <summary>Gets the requested destination URI, when one is available.</summary>
-        public Uri? Uri { get; }
-        /// <summary>Gets the content associated with the request, when available.</summary>
-        public object? Content { get; }
-        /// <summary>Gets additional data associated with the request, when available.</summary>
-        public object? ExtraData { get; }
-        /// <summary>Gets the history operation being performed.</summary>
-        public NavigationMode NavigationMode { get; }
-        /// <summary>Gets the object performing the navigation.</summary>
-        public object Navigator { get; }
-        /// <summary>Gets whether the navigation was initiated by this navigator.</summary>
-        public bool IsNavigationInitiator => true;
-        /// <summary>Gets the request associated with the navigation, when available.</summary>
-        public System.Net.WebRequest? WebRequest => null;
-        /// <summary>Gets or sets the history state to save for the current content.</summary>
-        public CustomContentState? ContentStateToSave { get; set; }
-        /// <summary>Gets the history state targeted by the request, when available.</summary>
-        public CustomContentState? TargetContentState => null;
-    }
-
 #nullable disable
     /// <summary>Provides application-defined state for a navigation history entry.</summary>
     public interface IProvideCustomContentState
@@ -225,12 +196,6 @@ namespace System.Windows.Navigation
         public abstract void Replay(NavigationService navigationService, NavigationMode mode);
     }
 
-    /// <summary>Identifies the navigation service referenced by custom history state.</summary>
-    public sealed class NavigationService
-    {
-        /// <summary>Initializes the navigation service identity.</summary>
-        internal NavigationService() { }
-    }
 }
 
 namespace System.Windows.Interop

@@ -248,6 +248,10 @@ public partial class Window : ContentControl
     /// <param name="e">The event data.</param>
     protected virtual void OnSourceInitialized(EventArgs e) => SourceInitialized?.Invoke(this, e);
 
+    /// <summary>Raises the <see cref="Closed"/> event.</summary>
+    /// <param name="e">The event data.</param>
+    protected virtual void OnClosed(EventArgs e) => Closed?.Invoke(this, e);
+
     /// <summary>Creates the automation peer for this window.</summary>
     /// <returns>The peer.</returns>
     protected override Automation.Peers.AutomationPeer? OnCreateAutomationPeer() => new Automation.Peers.WindowAutomationPeer(this);
@@ -354,7 +358,7 @@ public partial class Window : ContentControl
             if (!_closedNotificationAttempted)
             {
                 _closedNotificationAttempted = true;
-                CaptureCleanup(() => Closed?.Invoke(this, EventArgs.Empty), ref failure);
+                CaptureCleanup(() => OnClosed(EventArgs.Empty), ref failure);
             }
 
             CaptureCleanup(() => application?.UnregisterWindow(this), ref failure);
