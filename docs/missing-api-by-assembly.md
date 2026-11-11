@@ -2,7 +2,7 @@
 
 | Assembly | Missing types | Missing members |
 |---|---:|---:|
-| PresentationFramework | 123 | 1906 |
+| PresentationFramework | 117 | 1824 |
 | PresentationCore | 54 | 788 |
 | WindowsBase | 2 | 4 |
 | System.Xaml | 0 | 0 |
@@ -651,7 +651,6 @@ The Skia host decodes tested single-entry ICO PNG and 1/4/8/16/24/32-bit DIB fra
 
 ### System.Windows.Automation.Peers
 - `System.Windows.Automation.Peers.CalendarAutomationPeer` (class) - 6 members
-- `System.Windows.Automation.Peers.ContextMenuAutomationPeer` (class) - 4 members
 - `System.Windows.Automation.Peers.DataGridAutomationPeer` (class) - 6 members
 - `System.Windows.Automation.Peers.DataGridCellAutomationPeer` (class) - 3 members
 - `System.Windows.Automation.Peers.DataGridCellItemAutomationPeer` (class) - 31 members
@@ -682,8 +681,6 @@ The Skia host decodes tested single-entry ICO PNG and 1/4/8/16/24/32-bit DIB fra
 - `System.Windows.Baml2006.Baml2006Reader` (class) - 12 members
 
 ### System.Windows.Controls
-- `System.Windows.Controls.ContextMenu` (class) - 32 members
-- `System.Windows.Controls.ContextMenuService` (class) - 33 members
 - `System.Windows.Controls.DataGrid` (class) - 200 members
 - `System.Windows.Controls.DataGridAutoGeneratingColumnEventArgs` (class) - 6 members
 - `System.Windows.Controls.DataGridBeginningEditEventArgs` (class) - 5 members
@@ -715,9 +712,6 @@ The Skia host decodes tested single-entry ICO PNG and 1/4/8/16/24/32-bit DIB fra
 - `System.Windows.Controls.FlowDocumentReader` (class) - 67 members
 - `System.Windows.Controls.FlowDocumentScrollViewer` (class) - 49 members
 - `System.Windows.Controls.Frame` (class) - 44 members
-- `System.Windows.Controls.GridView` (class) - 2 members
-- `System.Windows.Controls.GridViewColumnHeader` (class) - 9 members
-- `System.Windows.Controls.GridViewHeaderRowPresenter` (class) - 2 members
 - `System.Windows.Controls.InkCanvas` (class) - 93 members
 - `System.Windows.Controls.InkCanvasGestureEventArgs` (class) - 5 members
 - `System.Windows.Controls.InkCanvasGestureEventHandler` (delegate) - 4 members

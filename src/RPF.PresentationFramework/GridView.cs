@@ -10,7 +10,7 @@ namespace System.Windows.Controls;
 /// <summary>Represents a view mode that displays data items in columns for a <see cref="ListView"/>.</summary>
 /// <remarks>
 /// A <see cref="GridViewHeaderRowPresenter"/> is displayed above the rows, and every row is a <see cref="GridViewRowPresenter"/> that shares the column widths.
-/// The column header context menu is not available because RPF has no <c>ContextMenu</c> type.
+/// The column header context menu is shared by every column header through <see cref="ColumnHeaderContextMenu"/>.
 /// </remarks>
 [ContentProperty(nameof(Columns))]
 [StyleTypedProperty(Property = nameof(ColumnHeaderContainerStyle), StyleTargetType = typeof(GridViewColumnHeader))]
@@ -58,6 +58,13 @@ public class GridView : ViewBase, IAddChild
         typeof(GridView),
         new(true, static (d, e) => ((GridView)d).Forward(GridViewHeaderRowPresenter.AllowsColumnReorderProperty, e.NewValue)));
 
+    /// <summary>Identifies the <see cref="ColumnHeaderContextMenu"/> dependency property.</summary>
+    public static readonly DependencyProperty ColumnHeaderContextMenuProperty = DependencyProperty.Register(
+        nameof(ColumnHeaderContextMenu),
+        typeof(ContextMenu),
+        typeof(GridView),
+        new(null, static (d, e) => ((GridView)d).Forward(GridViewHeaderRowPresenter.ColumnHeaderContextMenuProperty, e.NewValue)));
+
     /// <summary>Identifies the <see cref="ColumnHeaderToolTip"/> dependency property.</summary>
     public static readonly DependencyProperty ColumnHeaderToolTipProperty = DependencyProperty.Register(
         nameof(ColumnHeaderToolTip),
@@ -101,6 +108,9 @@ public class GridView : ViewBase, IAddChild
 
     /// <summary>Gets or sets a value indicating whether columns can be reordered by dragging a header.</summary>
     public bool AllowsColumnReorder { get => (bool)GetValue(AllowsColumnReorderProperty)!; set => SetValue(AllowsColumnReorderProperty, value); }
+
+    /// <summary>Gets or sets the context menu of the column headers.</summary>
+    public ContextMenu? ColumnHeaderContextMenu { get => (ContextMenu?)GetValue(ColumnHeaderContextMenuProperty); set => SetValue(ColumnHeaderContextMenuProperty, value); }
 
     /// <summary>Gets or sets the content of the tooltip of the column headers.</summary>
     public object? ColumnHeaderToolTip { get => GetValue(ColumnHeaderToolTipProperty); set => SetValue(ColumnHeaderToolTipProperty, value); }
@@ -167,6 +177,7 @@ public class GridView : ViewBase, IAddChild
             ColumnHeaderTemplateSelector = ColumnHeaderTemplateSelector,
             ColumnHeaderStringFormat = ColumnHeaderStringFormat,
             AllowsColumnReorder = AllowsColumnReorder,
+            ColumnHeaderContextMenu = ColumnHeaderContextMenu,
             ColumnHeaderToolTip = ColumnHeaderToolTip,
         };
         HeaderRowPresenter = presenter;

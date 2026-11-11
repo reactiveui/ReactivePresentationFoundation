@@ -179,6 +179,7 @@ internal sealed class MenuNavigation(ItemsControl owner)
                 }
             }
 
+            (Owner as ContextMenu)?.CloseFromNavigation();
             failure?.Throw();
         }
         finally

@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Diagnostics.CodeAnalysis;
 using System.Windows.Automation.Peers;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
@@ -11,7 +12,7 @@ namespace System.Windows.Controls;
 /// <summary>Represents the header of a <see cref="GridViewColumn"/>.</summary>
 /// <remarks>
 /// A normal header hosts a gripper at its right edge that resizes the column; a double click on the gripper returns the column to automatic width.
-/// Dragging a header to reorder columns, the floating header and the mouse, access-key and focus overrides of the WPF header are not implemented.
+/// Dragging a header to reorder columns and the floating header of the WPF header are not implemented.
 /// </remarks>
 public class GridViewColumnHeader : ButtonBase
 {
@@ -130,6 +131,66 @@ public class GridViewColumnHeader : ButtonBase
     }
 
     /// <inheritdoc/>
+    [SuppressMessage("Maintainability", "SST1181", Justification = "WPF 10.0 declares this protected internal override on GridViewColumnHeader, so the public surface must keep it.")]
+    protected internal override void OnRenderSizeChanged(SizeChangedInfo sizeInfo) => base.OnRenderSizeChanged(sizeInfo);
+
+    /// <inheritdoc/>
+    protected internal override bool ShouldSerializeProperty(DependencyProperty dp) => !IsInternalGenerated && base.ShouldSerializeProperty(dp);
+
+    /// <inheritdoc/>
+    protected override void OnMouseLeftButtonDown(MouseButtonEventArgs e)
+    {
+        base.OnMouseLeftButtonDown(e);
+        e.Handled = false;
+        _ = ClickMode == ClickMode.Hover && e.ButtonState == MouseButtonState.Pressed && CaptureMouse();
+    }
+
+    /// <inheritdoc/>
+    protected override void OnMouseLeftButtonUp(MouseButtonEventArgs e)
+    {
+        base.OnMouseLeftButtonUp(e);
+        e.Handled = false;
+        ReleaseHoverCapture();
+    }
+
+    /// <inheritdoc/>
+    protected override void OnMouseMove(MouseEventArgs e)
+    {
+        base.OnMouseMove(e);
+        if (ClickMode != ClickMode.Hover && IsMouseCaptured && e.LeftButton == MouseButtonState.Pressed)
+        {
+            IsPressed = true;
+        }
+
+        e.Handled = false;
+    }
+
+    /// <inheritdoc/>
+    protected override void OnMouseEnter(MouseEventArgs e)
+    {
+        base.OnMouseEnter(e);
+        e.Handled = ClickMode == ClickMode.Hover;
+    }
+
+    /// <inheritdoc/>
+    protected override void OnMouseLeave(MouseEventArgs e)
+    {
+        base.OnMouseLeave(e);
+        e.Handled = ClickMode == ClickMode.Hover;
+    }
+
+    /// <inheritdoc/>
+    protected override void OnLostKeyboardFocus(KeyboardFocusChangedEventArgs e)
+    {
+        base.OnLostKeyboardFocus(e);
+        ReleaseHoverCapture();
+    }
+
+    /// <inheritdoc/>
+    [SuppressMessage("Maintainability", "SST1181", Justification = "WPF 10.0 declares this protected override on GridViewColumnHeader, so the public surface must keep it.")]
+    protected override void OnAccessKey(AccessKeyEventArgs e) => base.OnAccessKey(e);
+
+    /// <inheritdoc/>
     protected override void OnClick()
     {
         if (SuppressClickEvent)
@@ -142,6 +203,17 @@ public class GridViewColumnHeader : ButtonBase
 
     /// <inheritdoc/>
     protected override AutomationPeer? OnCreateAutomationPeer() => new GridViewColumnHeaderAutomationPeer(this);
+
+    /// <summary>Releases the capture taken by a hover-mode press.</summary>
+    private void ReleaseHoverCapture()
+    {
+        if (ClickMode != ClickMode.Hover || !IsMouseCaptured)
+        {
+            return;
+        }
+
+        ReleaseMouseCapture();
+    }
 
     /// <summary>Creates or removes the gripper to match the role.</summary>
     private void EnsureGripper()

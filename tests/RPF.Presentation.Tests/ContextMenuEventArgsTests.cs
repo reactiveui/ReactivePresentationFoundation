@@ -21,8 +21,9 @@ public sealed class ContextMenuEventArgsTests
         await Assert.That(type.IsSealed).IsTrue();
         await Assert.That(type.GetProperty(nameof(ContextMenuEventArgs.CursorLeft))!.SetMethod).IsNull();
         await Assert.That(type.GetProperty(nameof(ContextMenuEventArgs.CursorTop))!.SetMethod).IsNull();
-        var args = (ContextMenuEventArgs)Activator.CreateInstance(type, BindingFlags.NonPublic | BindingFlags.Instance, null, [CursorLeft, CursorTop], null)!;
+        var args = (ContextMenuEventArgs)Activator.CreateInstance(type, BindingFlags.NonPublic | BindingFlags.Instance, null, [new object(), true, CursorLeft, CursorTop], null)!;
         await Assert.That(args.CursorLeft).IsEqualTo(CursorLeft);
         await Assert.That(args.CursorTop).IsEqualTo(CursorTop);
+        await Assert.That(args.RoutedEvent).IsEqualTo(ContextMenuService.ContextMenuOpeningEvent);
     }
 }

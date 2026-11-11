@@ -39,6 +39,11 @@ public class GridViewHeaderRowPresenter : GridViewRowPresenterBase
         typeof(GridViewHeaderRowPresenter),
         new FrameworkPropertyMetadata(true));
 
+    /// <summary>Identifies the <see cref="ColumnHeaderContextMenu"/> dependency property.</summary>
+    public static readonly DependencyProperty ColumnHeaderContextMenuProperty = GridView.ColumnHeaderContextMenuProperty.AddOwner(
+        typeof(GridViewHeaderRowPresenter),
+        new FrameworkPropertyMetadata(null, static (d, _) => ((GridViewHeaderRowPresenter)d).UpdateGeneratedHeaders()));
+
     /// <summary>Identifies the <see cref="ColumnHeaderToolTip"/> dependency property.</summary>
     public static readonly DependencyProperty ColumnHeaderToolTipProperty = GridView.ColumnHeaderToolTipProperty.AddOwner(
         typeof(GridViewHeaderRowPresenter),
@@ -71,6 +76,9 @@ public class GridViewHeaderRowPresenter : GridViewRowPresenterBase
 
     /// <summary>Gets or sets a value indicating whether columns can be reordered.</summary>
     public bool AllowsColumnReorder { get => (bool)GetValue(AllowsColumnReorderProperty)!; set => SetValue(AllowsColumnReorderProperty, value); }
+
+    /// <summary>Gets or sets the context menu of generated column headers.</summary>
+    public ContextMenu? ColumnHeaderContextMenu { get => (ContextMenu?)GetValue(ColumnHeaderContextMenuProperty); set => SetValue(ColumnHeaderContextMenuProperty, value); }
 
     /// <summary>Gets or sets the tooltip of generated column headers.</summary>
     public object? ColumnHeaderToolTip { get => GetValue(ColumnHeaderToolTipProperty); set => SetValue(ColumnHeaderToolTipProperty, value); }
@@ -226,6 +234,7 @@ public class GridViewHeaderRowPresenter : GridViewRowPresenterBase
         header.UpdateProperty(ContentControl.ContentTemplateProperty, column.HeaderTemplate ?? ColumnHeaderTemplate);
         header.UpdateProperty(ContentControl.ContentTemplateSelectorProperty, column.HeaderTemplateSelector ?? ColumnHeaderTemplateSelector);
         header.UpdateProperty(ContentControl.ContentStringFormatProperty, column.HeaderStringFormat ?? ColumnHeaderStringFormat);
+        header.UpdateProperty(ContextMenuProperty, ColumnHeaderContextMenu);
         header.UpdateProperty(ToolTipProperty, ColumnHeaderToolTip);
     }
 
