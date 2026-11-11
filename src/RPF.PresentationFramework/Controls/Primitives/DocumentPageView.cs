@@ -101,10 +101,13 @@ public class DocumentPageView : FrameworkElement, IServiceProvider, IDisposable
         GC.SuppressFinalize(this);
     }
 
+    /// <inheritdoc/>
+    object? IServiceProvider.GetService(Type serviceType) => GetService(serviceType);
+
     /// <summary>Gets the service of a type from the paginator.</summary>
     /// <param name="serviceType">The service type.</param>
     /// <returns>The service, or null when it is not available.</returns>
-    object? IServiceProvider.GetService(Type serviceType)
+    protected object? GetService(Type serviceType)
     {
         ArgumentNullException.ThrowIfNull(serviceType);
         return serviceType == typeof(DocumentPageView) ? this : (_paginator as IServiceProvider)?.GetService(serviceType);

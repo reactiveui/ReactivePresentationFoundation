@@ -128,6 +128,9 @@ public class FlowDocumentReader : Control
     /// <summary>Identifies the <see cref="CanGoToNextPage"/> property.</summary>
     public static readonly DependencyProperty CanGoToNextPageProperty;
 
+    /// <summary>The command that switches the viewing mode.</summary>
+    public static readonly RoutedUICommand SwitchViewingModeCommand;
+
     /// <summary>Identifies the <see cref="CanIncreaseZoom"/> property.</summary>
     public static readonly DependencyProperty CanIncreaseZoomProperty;
 
@@ -197,9 +200,6 @@ public class FlowDocumentReader : Control
 
     /// <summary>Initializes a new instance of the <see cref="FlowDocumentReader"/> class.</summary>
     public FlowDocumentReader() => UpdateActiveViewer();
-
-    /// <summary>Gets the command that switches the viewing mode.</summary>
-    public static RoutedUICommand SwitchViewingModeCommand { get; }
 
     /// <summary>Gets or sets the displayed document.</summary>
     public FlowDocument? Document { get => (FlowDocument?)GetValue(DocumentProperty); set => SetValue(DocumentProperty, value); }

@@ -458,6 +458,18 @@ public partial class UIElement3D
     {
     }
 
+    /// <summary>Invoked when this element receives logical focus.</summary>
+    /// <param name="e">The event data.</param>
+    protected virtual void OnGotFocus(RoutedEventArgs e)
+    {
+    }
+
+    /// <summary>Invoked when this element loses logical focus.</summary>
+    /// <param name="e">The event data.</param>
+    protected virtual void OnLostFocus(RoutedEventArgs e)
+    {
+    }
+
     /// <summary>Routes the input events of a three-dimensional element to its overridable handlers.</summary>
     private static void RegisterInputClassHandlers()
     {
