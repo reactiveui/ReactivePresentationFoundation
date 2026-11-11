@@ -47,7 +47,7 @@ public sealed class DataObjectConstructorParityTests
     [Test]
     public async Task NullDataTakesPrecedenceOverInvalidFormat()
     {
-        var nullBoth = Capture(static () => _ = new DataObject(null!, null!));
+        var nullBoth = Capture(static () => _ = new DataObject((string)null!, null!));
         var nullBothWithConversion = Capture(static () => _ = new DataObject(null!, null!, false));
         var emptyAndNull = Capture(static () => _ = new DataObject(string.Empty, null!, true));
         var nullFormat = Capture(static () => _ = new DataObject(null!, Payload, false));

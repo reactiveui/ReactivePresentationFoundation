@@ -4,7 +4,7 @@
 namespace System.Windows;
 
 /// <summary>Reads and writes the operating system clipboard.</summary>
-public static class Clipboard
+public static partial class Clipboard
 {
     /// <summary>Stores the installed OS transport.</summary>
     private static IClipboardBackend? _backend;

@@ -4,7 +4,7 @@
 namespace System.Windows;
 
 /// <summary>Names the portable clipboard representations.</summary>
-public static class DataFormats
+public static partial class DataFormats
 {
     /// <summary>Plain text format.</summary>
     public static readonly string Text = "Text";
