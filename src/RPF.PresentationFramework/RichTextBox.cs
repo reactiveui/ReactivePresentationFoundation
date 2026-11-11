@@ -337,6 +337,9 @@ public partial class RichTextBox : Primitives.TextBoxBase
         InvalidateVisual();
     }
 
+    /// <inheritdoc/>
+    protected override Automation.Peers.AutomationPeer OnCreateAutomationPeer() => new Automation.Peers.RichTextBoxAutomationPeer(this);
+
     /// <summary>Invalidates inherited document layout when editor formatting changes.</summary>
     /// <param name="e">The changed editor property.</param>
     protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
