@@ -1,0 +1,46 @@
+using System.Reflection;
+using OperationsDashboard.App;
+
+namespace RPF.Presentation.Tests;
+
+/// <summary>Verifies the dashboard folder chooser's shared dialog configuration.</summary>
+public sealed class FolderDialogDemoTests
+{
+    /// <summary>The laboratory applies all options and displays accepted selections.</summary>
+    [Test]
+    public async Task CreatesConfiguredDialogAndReportsSelection()
+    {
+        var client = Guid.NewGuid();
+        var options = new FolderDialogOptions("Choose", "initial", "default", "root", "name", "place", client,
+            true, false, false, true, false, false);
+        var dialog = FolderDialogDemo.Create(options);
+        await Assert.That(dialog.Title).IsEqualTo("Choose");
+        await Assert.That(dialog.InitialDirectory).IsEqualTo("initial");
+        await Assert.That(dialog.DefaultDirectory).IsEqualTo("default");
+        await Assert.That(dialog.RootDirectory).IsEqualTo("root");
+        await Assert.That(dialog.FolderName).IsEqualTo("name");
+        await Assert.That(dialog.CustomPlaces[0].Path).IsEqualTo("place");
+        await Assert.That(dialog.ClientGuid).IsEqualTo(client);
+        await Assert.That(dialog.Multiselect).IsTrue();
+        await Assert.That(dialog.AddToRecent).IsFalse();
+        await Assert.That(dialog.DereferenceLinks).IsFalse();
+        await Assert.That(dialog.ShowHiddenItems).IsTrue();
+        await Assert.That(dialog.ValidateNames).IsFalse();
+        await Assert.That(FolderDialogDemo.Describe(true, dialog)).IsEqualTo("Selected folders:" + Environment.NewLine + "name");
+        await Assert.That(FolderDialogDemo.Describe(false, dialog)).IsEqualTo("Selection cancelled.");
+    }
+
+    /// <summary>The opt-in veto rejects a tentative choice and preserves the prior name.</summary>
+    [Test]
+    public async Task RejectSelectionVetoesAndRestoresPreviousName()
+    {
+        var options = new FolderDialogOptions("", "", "", "", "previous", "", null,
+            false, true, true, false, true, true);
+        var dialog = FolderDialogDemo.Create(options);
+        var accept = dialog.GetType().GetMethod("TryAccept", BindingFlags.Instance | BindingFlags.NonPublic)!;
+        var accepted = (bool)accept.Invoke(dialog, [new[] { "candidate" }])!;
+        await Assert.That(accepted).IsFalse();
+        await Assert.That(dialog.FolderName).IsEqualTo("previous");
+        await Assert.That(dialog.CustomPlaces.Count).IsEqualTo(0);
+    }
+}

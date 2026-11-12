@@ -1,0 +1,79 @@
+namespace OperationsDashboard.App;
+
+/// <summary>Lets an operator exercise common folder chooser options.</summary>
+public sealed class FolderDialogWindow : Window
+{
+    private readonly TextBox _title = new() { Text = "Choose a folder" };
+    private readonly TextBox _initial = new();
+    private readonly TextBox _fallback = new();
+    private readonly TextBox _root = new();
+    private readonly TextBox _name = new();
+    private readonly TextBox _place = new();
+    private readonly TextBox _client = new();
+    private readonly CheckBox _multiple = new() { Content = "Allow multiple folders" };
+    private readonly CheckBox _recent = new() { Content = "Add to recent", IsChecked = true };
+    private readonly CheckBox _links = new() { Content = "Follow links", IsChecked = true };
+    private readonly CheckBox _hidden = new() { Content = "Show hidden items" };
+    private readonly CheckBox _validate = new() { Content = "Validate names", IsChecked = true };
+    private readonly CheckBox _reject = new() { Content = "Reject selection in FolderOk" };
+    private readonly TextBlock _result = new() { Text = "No folder selected.", TextWrapping = TextWrapping.Wrap, Foreground = Brushes.Black };
+
+    /// <summary>Initializes the folder chooser laboratory.</summary>
+    public FolderDialogWindow()
+    {
+        Title = "Nexus Operations · folder chooser";
+        Width = 720;
+        Height = 780;
+        Background = Brushes.WhiteSmoke;
+        var panel = new StackPanel { Margin = new Thickness(16) };
+        panel.Children.Add(new TextBlock { Text = "Folder chooser", FontSize = 22, Foreground = Brushes.Black });
+        AddField(panel, "Dialog title", _title);
+        AddField(panel, "Initial directory", _initial);
+        AddField(panel, "Default directory", _fallback);
+        AddField(panel, "Root directory hint", _root);
+        AddField(panel, "Initial folder name", _name);
+        AddField(panel, "Custom place", _place);
+        AddField(panel, "Client GUID (optional)", _client);
+        var options = new WrapPanel { Margin = new Thickness(0, 8, 0, 8) };
+        foreach (var option in new[] { _multiple, _recent, _links, _hidden, _validate, _reject })
+        {
+            option.Foreground = Brushes.Black;
+            option.Margin = new Thickness(0, 0, 12, 6);
+            options.Children.Add(option);
+        }
+
+        panel.Children.Add(options);
+        var choose = new Button { Content = "Choose folder", Padding = new Thickness(8), HorizontalAlignment = HorizontalAlignment.Left };
+        choose.Click += Choose;
+        panel.Children.Add(choose);
+        panel.Children.Add(_result);
+        Content = new ScrollViewer { Content = panel, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
+    }
+
+    private static void AddField(Panel panel, string label, TextBox field)
+    {
+        panel.Children.Add(new TextBlock { Text = label, Foreground = Brushes.Black, Margin = new Thickness(0, 8, 0, 2) });
+        panel.Children.Add(field);
+    }
+
+    private void Choose(object sender, RoutedEventArgs e)
+    {
+        Guid? client = null;
+        if (!string.IsNullOrWhiteSpace(_client.Text))
+        {
+            if (!Guid.TryParse(_client.Text, out var parsed))
+            {
+                _result.Text = "Enter a valid client GUID or leave it empty.";
+                return;
+            }
+
+            client = parsed;
+        }
+
+        var options = new FolderDialogOptions(_title.Text, _initial.Text, _fallback.Text, _root.Text, _name.Text, _place.Text,
+            client, _multiple.IsChecked == true, _recent.IsChecked == true, _links.IsChecked == true,
+            _hidden.IsChecked == true, _validate.IsChecked == true, _reject.IsChecked == true);
+        var dialog = FolderDialogDemo.Create(options);
+        _result.Text = FolderDialogDemo.Describe(dialog.ShowDialog(this), dialog);
+    }
+}

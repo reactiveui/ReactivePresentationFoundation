@@ -15,6 +15,8 @@ Both UI projects include `.csproj.before` files whose only difference is `Micros
 
 ## Workloads and controls
 
+**Folder chooser** opens an opt-in laboratory for `OpenFolderDialog`. Set the title, directory hints, initial name, custom place and optional client GUID, then choose single or multiple selection and the recent, link, hidden-item and validation options. The `FolderOk` veto switch rejects selections; cancel the modal chooser and clear the switch to accept a selection on the next attempt. Accepted paths or cancellation appear in the lab. Native chooser behavior varies by platform; consult [file dialog limitations](../../docs/file-dialogs.md). The chooser is opened only when requested and is not part of the benchmark scene.
+
 The live interface has search, alert filtering, two-way operator-name editing, pause/resume, a thermal policy slider, alert acknowledgement, progress visualization, styles, a button ControlTemplate, an ItemsControl DataTemplate, and a bounded event history. The twelve controls are BrandHeader, StreamStatus, ThroughputCard, LoadCard, TemperatureCard, AlarmCard, FleetToolbar, SensorTile, FleetList, AssetDetails, EventHistory, and OperatorPanel.
 
 `TelemetryGenerator.CreateFrame(sequence, sensorCount)` produces deterministic values and synthetic timestamps separated by 50 milliseconds; `CreateBatch` prepares replay workloads. Sensor counts and seeds are explicit. `DashboardViewModel.ApplyFrame` updates existing observable models. `MainWindow` coalesces pending live frames to keep the UI dispatcher bounded and exposes `CoalescedFrames`. Closing the owner disposes the feed and closes all auxiliary windows.

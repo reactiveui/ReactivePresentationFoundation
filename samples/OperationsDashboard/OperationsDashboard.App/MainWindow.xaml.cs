@@ -50,6 +50,14 @@ public sealed partial class MainWindow : System.Windows.Window, IObserver<Teleme
     }
 
     private void OpenViews(object sender, System.Windows.RoutedEventArgs e) => OpenLiveViews();
+    private void OpenFolderChooser(object sender, System.Windows.RoutedEventArgs e)
+    {
+        var window = new FolderDialogWindow { Owner = this };
+        window.Closed += AuxiliaryClosed;
+        _views.Add(window);
+        window.Show();
+    }
+
     private void OpenCatalog(object sender, System.Windows.RoutedEventArgs e)
     {
         var window = new ControlCatalogWindow { DataContext = ViewModel, Owner = this };
