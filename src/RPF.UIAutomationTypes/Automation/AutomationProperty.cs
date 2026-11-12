@@ -26,9 +26,18 @@ public class AutomationProperty : AutomationIdentifier
     /// <returns>The property, or null when no property has the identifier.</returns>
     public static AutomationProperty LookupById(int id)
     {
+        var found = Find(id);
+        return found is null && AutomationIdentifierInitializer.EnsureInitialized() ? Find(id)! : found!;
+    }
+
+    /// <summary>Finds a registered identifier without triggering registration.</summary>
+    /// <param name="id">The numeric identifier.</param>
+    /// <returns>The identifier, or null when none is registered.</returns>
+    private static AutomationProperty? Find(int id)
+    {
         lock (Registry)
         {
-            return Registry.TryGetValue(id, out var automationProperty) ? automationProperty : null!;
+            return Registry.TryGetValue(id, out var automationProperty) ? automationProperty : null;
         }
     }
 }

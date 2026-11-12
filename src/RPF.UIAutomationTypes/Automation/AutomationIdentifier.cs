@@ -4,7 +4,7 @@
 namespace System.Windows.Automation;
 
 /// <summary>Identifies an automation property or event by a numeric identifier and a programmatic name.</summary>
-public class AutomationIdentifier
+public class AutomationIdentifier : IComparable
 {
     /// <summary>Stores the numeric identifier.</summary>
     private readonly int _id;

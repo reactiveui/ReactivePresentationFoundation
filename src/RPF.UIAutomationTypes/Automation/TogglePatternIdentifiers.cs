@@ -3,9 +3,12 @@
 // See the LICENSE file in the project root for full license information.
 namespace System.Windows.Automation;
 
-/// <summary>Provides the property identifiers of the Toggle control pattern.</summary>
+/// <summary>Provides the identifiers of the toggle control pattern.</summary>
 public static class TogglePatternIdentifiers
 {
+    /// <summary>Identifies the toggle control pattern.</summary>
+    public static readonly AutomationPattern Pattern = new(10_015, "TogglePatternIdentifiers.Pattern");
+
     /// <summary>Identifies the toggle state property.</summary>
-    public static readonly AutomationProperty ToggleStateProperty = new(30_086, nameof(ToggleStateProperty));
+    public static readonly AutomationProperty ToggleStateProperty = new(30_086, "TogglePatternIdentifiers.ToggleStateProperty");
 }

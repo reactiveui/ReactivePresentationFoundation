@@ -6,8 +6,8 @@
 | PresentationCore | 21 | 90 |
 | WindowsBase | 2 | 0 |
 | System.Xaml | 0 | 0 |
-| UIAutomationTypes | 29 | 218 |
-| UIAutomationProvider | 1 | 10 |
+| UIAutomationTypes | 1 | 0 |
+| UIAutomationProvider | 1 | 0 |
 | UIAutomationClient | 52 | 442 |
 | ReachFramework | 45 | 341 |
 | System.Printing | 40 | 486 |
@@ -820,92 +820,17 @@ Missing types: 0. Missing members (including on missing types): 0.
 
 ## UIAutomationTypes.dll
 
-Missing types: 29. Missing members (including on missing types): 218.
+Missing types: 1. Missing members (including on missing types): 0.
 
-- `System.Windows.Automation.ActiveTextPositionChangedEventArgs` (class) - 2 members
-- `System.Windows.Automation.AutomationEventHandler` (delegate) - 4 members
-- `System.Windows.Automation.AutomationPattern` (class) - 1 members
-- `System.Windows.Automation.AutomationPropertyChangedEventArgs` (class) - 4 members
-- `System.Windows.Automation.AutomationPropertyChangedEventHandler` (delegate) - 4 members
-- `System.Windows.Automation.AutomationTextAttribute` (class) - 1 members
-- `System.Windows.Automation.ControlType` (class) - 44 members
-- `System.Windows.Automation.DockPatternIdentifiers` (class) - 2 members
-- `System.Windows.Automation.GridItemPatternIdentifiers` (class) - 6 members
-- `System.Windows.Automation.GridPatternIdentifiers` (class) - 3 members
-- `System.Windows.Automation.InvokePatternIdentifiers` (class) - 2 members
-- `System.Windows.Automation.ItemContainerPatternIdentifiers` (class) - 1 members
-- `System.Windows.Automation.MultipleViewPatternIdentifiers` (class) - 3 members
-- `System.Windows.Automation.NoClickablePointException` (class) - 5 members
-- `System.Windows.Automation.NotificationEventArgs` (class) - 5 members
-- `System.Windows.Automation.ProxyAssemblyNotLoadedException` (class) - 5 members
-- `System.Windows.Automation.ScrollItemPatternIdentifiers` (class) - 1 members
-- `System.Windows.Automation.ScrollPatternIdentifiers` (class) - 8 members
-- `System.Windows.Automation.SelectionPatternIdentifiers` (class) - 5 members
-- `System.Windows.Automation.StructureChangedEventArgs` (class) - 3 members
-- `System.Windows.Automation.StructureChangedEventHandler` (delegate) - 4 members
-- `System.Windows.Automation.SynchronizedInputPatternIdentifiers` (class) - 4 members
-- `System.Windows.Automation.TableItemPatternIdentifiers` (class) - 3 members
-- `System.Windows.Automation.TablePatternIdentifiers` (class) - 4 members
-- `System.Windows.Automation.TextPatternIdentifiers` (class) - 35 members
-- `System.Windows.Automation.TransformPatternIdentifiers` (class) - 4 members
-- `System.Windows.Automation.VirtualizedItemPatternIdentifiers` (class) - 1 members
-- `System.Windows.Automation.WindowClosedEventArgs` (class) - 2 members
-- `System.Windows.Automation.WindowPatternIdentifiers` (class) - 9 members
+Identifier numeric values and programmatic names follow the UI Automation identifier tables and WPF's `Class.Field` naming. They were written without access to a Windows host; compare them with WPF on Windows before removing the entry below.
 
-Declared-shape differences on types RPF already defines:
-
-- `System.Windows.Automation.AutomationElementIdentifiers` - member: `F static readonly System.Object NotSupported ~public`
-- `System.Windows.Automation.AutomationElementIdentifiers` - member: `F static readonly System.Windows.Automation.AutomationEvent ActiveTextPositionChangedEvent ~public`
-- `System.Windows.Automation.AutomationElementIdentifiers` - member: `F static readonly System.Windows.Automation.AutomationEvent LayoutInvalidatedEvent ~public`
-- `System.Windows.Automation.AutomationElementIdentifiers` - member: `F static readonly System.Windows.Automation.AutomationEvent NotificationEvent ~public`
-- `System.Windows.Automation.AutomationElementIdentifiers` - member: `F static readonly System.Windows.Automation.AutomationProperty ControllerForProperty ~public`
-- `System.Windows.Automation.AutomationElementIdentifiers` - member: `F static readonly System.Windows.Automation.AutomationProperty HeadingLevelProperty ~public`
-- `System.Windows.Automation.AutomationElementIdentifiers` - member: `F static readonly System.Windows.Automation.AutomationProperty IsDialogProperty ~public`
-- `System.Windows.Automation.AutomationElementIdentifiers` - member: `F static readonly System.Windows.Automation.AutomationProperty IsDockPatternAvailableProperty ~public`
-- `System.Windows.Automation.AutomationElementIdentifiers` - member: `F static readonly System.Windows.Automation.AutomationProperty IsExpandCollapsePatternAvailableProperty ~public`
-- `System.Windows.Automation.AutomationElementIdentifiers` - member: `F static readonly System.Windows.Automation.AutomationProperty IsGridItemPatternAvailableProperty ~public`
-- `System.Windows.Automation.AutomationElementIdentifiers` - member: `F static readonly System.Windows.Automation.AutomationProperty IsGridPatternAvailableProperty ~public`
-- `System.Windows.Automation.AutomationElementIdentifiers` - member: `F static readonly System.Windows.Automation.AutomationProperty IsInvokePatternAvailableProperty ~public`
-- `System.Windows.Automation.AutomationElementIdentifiers` - member: `F static readonly System.Windows.Automation.AutomationProperty IsItemContainerPatternAvailableProperty ~public`
-- `System.Windows.Automation.AutomationElementIdentifiers` - member: `F static readonly System.Windows.Automation.AutomationProperty IsMultipleViewPatternAvailableProperty ~public`
-- `System.Windows.Automation.AutomationElementIdentifiers` - member: `F static readonly System.Windows.Automation.AutomationProperty IsRangeValuePatternAvailableProperty ~public`
-- `System.Windows.Automation.AutomationElementIdentifiers` - member: `F static readonly System.Windows.Automation.AutomationProperty IsScrollItemPatternAvailableProperty ~public`
-- `System.Windows.Automation.AutomationElementIdentifiers` - member: `F static readonly System.Windows.Automation.AutomationProperty IsScrollPatternAvailableProperty ~public`
-- `System.Windows.Automation.AutomationElementIdentifiers` - member: `F static readonly System.Windows.Automation.AutomationProperty IsSelectionItemPatternAvailableProperty ~public`
-- `System.Windows.Automation.AutomationElementIdentifiers` - member: `F static readonly System.Windows.Automation.AutomationProperty IsSelectionPatternAvailableProperty ~public`
-- `System.Windows.Automation.AutomationElementIdentifiers` - member: `F static readonly System.Windows.Automation.AutomationProperty IsSynchronizedInputPatternAvailableProperty ~public`
-- `System.Windows.Automation.AutomationElementIdentifiers` - member: `F static readonly System.Windows.Automation.AutomationProperty IsTableItemPatternAvailableProperty ~public`
-- `System.Windows.Automation.AutomationElementIdentifiers` - member: `F static readonly System.Windows.Automation.AutomationProperty IsTablePatternAvailableProperty ~public`
-- `System.Windows.Automation.AutomationElementIdentifiers` - member: `F static readonly System.Windows.Automation.AutomationProperty IsTextPatternAvailableProperty ~public`
-- `System.Windows.Automation.AutomationElementIdentifiers` - member: `F static readonly System.Windows.Automation.AutomationProperty IsTogglePatternAvailableProperty ~public`
-- `System.Windows.Automation.AutomationElementIdentifiers` - member: `F static readonly System.Windows.Automation.AutomationProperty IsTransformPatternAvailableProperty ~public`
-- `System.Windows.Automation.AutomationElementIdentifiers` - member: `F static readonly System.Windows.Automation.AutomationProperty IsValuePatternAvailableProperty ~public`
-- `System.Windows.Automation.AutomationElementIdentifiers` - member: `F static readonly System.Windows.Automation.AutomationProperty IsVirtualizedItemPatternAvailableProperty ~public`
-- `System.Windows.Automation.AutomationElementIdentifiers` - member: `F static readonly System.Windows.Automation.AutomationProperty IsWindowPatternAvailableProperty ~public`
-- `System.Windows.Automation.AutomationElementIdentifiers` - member: `F static readonly System.Windows.Automation.AutomationProperty LiveSettingProperty ~public`
-- `System.Windows.Automation.AutomationElementIdentifiers` - member: `F static readonly System.Windows.Automation.AutomationProperty PositionInSetProperty ~public`
-- `System.Windows.Automation.AutomationElementIdentifiers` - member: `F static readonly System.Windows.Automation.AutomationProperty RuntimeIdProperty ~public`
-- `System.Windows.Automation.AutomationElementIdentifiers` - member: `F static readonly System.Windows.Automation.AutomationProperty SizeOfSetProperty ~public`
-- `System.Windows.Automation.AutomationEvent` - interface: `System.IComparable`
-- `System.Windows.Automation.AutomationIdentifier` - interface: `System.IComparable`
-- `System.Windows.Automation.AutomationProperty` - interface: `System.IComparable`
-- `System.Windows.Automation.ElementNotAvailableException` - member: `C .ctor(System.Exception) ~public`
-- `System.Windows.Automation.ElementNotAvailableException` - member: `C .ctor(System.Runtime.Serialization.SerializationInfo,System.Runtime.Serialization.StreamingContext) ~protected`
-- `System.Windows.Automation.ElementNotEnabledException` - member: `C .ctor(System.Runtime.Serialization.SerializationInfo,System.Runtime.Serialization.StreamingContext) ~protected`
-- `System.Windows.Automation.ExpandCollapsePatternIdentifiers` - member: `F static readonly System.Windows.Automation.AutomationPattern Pattern ~public`
-- `System.Windows.Automation.RangeValuePatternIdentifiers` - member: `F static readonly System.Windows.Automation.AutomationPattern Pattern ~public`
-- `System.Windows.Automation.SelectionItemPatternIdentifiers` - member: `F static readonly System.Windows.Automation.AutomationEvent ElementAddedToSelectionEvent ~public`
-- `System.Windows.Automation.SelectionItemPatternIdentifiers` - member: `F static readonly System.Windows.Automation.AutomationEvent ElementRemovedFromSelectionEvent ~public`
-- `System.Windows.Automation.SelectionItemPatternIdentifiers` - member: `F static readonly System.Windows.Automation.AutomationEvent ElementSelectedEvent ~public`
-- `System.Windows.Automation.SelectionItemPatternIdentifiers` - member: `F static readonly System.Windows.Automation.AutomationPattern Pattern ~public`
-- `System.Windows.Automation.TogglePatternIdentifiers` - member: `F static readonly System.Windows.Automation.AutomationPattern Pattern ~public`
-- `System.Windows.Automation.ValuePatternIdentifiers` - member: `F static readonly System.Windows.Automation.AutomationPattern Pattern ~public`
+- `System.Windows.Automation.ControlType` (class) - 0 members (partial: the thirty-nine control types, lookup, localized English descriptions and required and never-supported pattern sets are available. The pattern sets are unverified against WPF, `GetRequiredProperties` returns an empty array for every type, and descriptions are not localized)
 
 ## UIAutomationProvider.dll
 
-Missing types: 1. Missing members (including on missing types): 10.
+Missing types: 1. Missing members (including on missing types): 0.
 
-- `System.Windows.Automation.Provider.AutomationInteropProvider` (class) - 10 members
+- `System.Windows.Automation.Provider.AutomationInteropProvider` (class) - 0 members (partial: constants, argument validation and event forwarding to an internal platform sink are available. No platform accessibility bridge installs a sink yet, so `ClientsAreListening` is always false, events are dropped, `HostProviderFromHandle` returns null and `ReturnRawElementProvider` returns zero)
 
 ## UIAutomationClient.dll
 
@@ -1278,4 +1203,3 @@ WPF forwards these types from the listed assembly. RPF defines each type elsewhe
 - System.Xaml: 2 types
 - PresentationCore: 3 types
 - PresentationFramework: 6 types
-- UIAutomationProvider: 3 types
