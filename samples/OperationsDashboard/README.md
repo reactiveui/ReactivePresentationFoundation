@@ -36,6 +36,8 @@ To test multiple selection, set `RPF_FOLDER_LAB_MULTI_ROOT` to a directory conta
 
 For the final-row toggle scenario, set `RPF_FOLDER_LAB_TOGGLE_ROOT` to a directory containing `First` and run `FolderLabReportsToggledFinalRow`. Select `First`, toggle it with Ctrl+Space on Windows, and choose **Select Folder**; the test checks that the returned path is `First`. The test reports the application result; it does not independently inspect the native Windows selection state.
 
+To check the cleared-name variant, set `RPF_FOLDER_LAB_CLEARED_ROOT` to a directory containing `First` and run `FolderLabReportsClearedFinalRow`. Select and toggle `First`, clear the native folder-name field, then choose **Select Folder**. The test expects the current directory and does not independently inspect the native Windows selection state.
+
 The live interface has search, alert filtering, two-way operator-name editing, pause/resume, a thermal policy slider, alert acknowledgement, progress visualization, styles, a button ControlTemplate, an ItemsControl DataTemplate, and a bounded event history. The twelve controls are BrandHeader, StreamStatus, ThroughputCard, LoadCard, TemperatureCard, AlarmCard, FleetToolbar, SensorTile, FleetList, AssetDetails, EventHistory, and OperatorPanel.
 
 `TelemetryGenerator.CreateFrame(sequence, sensorCount)` produces deterministic values and synthetic timestamps separated by 50 milliseconds; `CreateBatch` prepares replay workloads. Sensor counts and seeds are explicit. `DashboardViewModel.ApplyFrame` updates existing observable models. `MainWindow` coalesces pending live frames to keep the UI dispatcher bounded and exposes `CoalescedFrames`. Closing the owner disposes the feed and closes all auxiliary windows.

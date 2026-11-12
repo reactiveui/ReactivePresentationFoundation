@@ -114,7 +114,11 @@ seat tests for the retained selection, veto, cancellation and independent histor
 the raw GTK row selection becomes empty while the folder-name entry retains the last child; Select accepts that
 retained name, with veto, cancellation and history verified on X11 and native Wayland. Windows WPF/RPF examples
 show the retained-name result after Ctrl+Space, without an independently verified raw empty Shell selection. See
-[empty-selection verification](../validation/FileDialogs/EmptySelectionVerification.md). Arbitrary mouse/keyboard
+[empty-selection verification](../validation/FileDialogs/EmptySelectionVerification.md). Clearing the retained name
+with focused Ctrl+A/Backspace after the raw row count reaches zero instead accepts the current browse directory,
+with acceptance, veto, cancellation and history verified on X11 and native Wayland. The Windows WPF/RPF example
+shows that current-folder result after Ctrl+Space and clearing, without an independently proven raw empty Shell
+selection; see [cleared-name verification](../validation/FileDialogs/ClearedNameVerification.md). Arbitrary mouse/keyboard
 routes, native macOS and full-framework Native AOT remain unverified. See
 [composition verification](../validation/FileDialogs/CompositionVerification.md) and
 [file-list input verification](../validation/FileDialogs/FileListInputVerification.md), including the

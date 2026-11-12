@@ -62,3 +62,6 @@ covered. These managed cases do not enter GTK; native coverage was not collected
 
 Other empty-selection/edit combinations, arbitrary input routes, native macOS and full-framework Native AOT remain
 unverified. This batch demonstrates no framework mismatch and makes no full-dialog parity claim.
+
+A later [cleared-name scenario](ClearedNameVerification.md) exercises focused keyboard clearing after this raw empty
+selection and verifies current-folder acceptance; it does not change the retained-name result characterized here.

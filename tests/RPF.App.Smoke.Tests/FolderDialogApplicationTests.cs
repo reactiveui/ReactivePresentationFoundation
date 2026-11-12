@@ -14,11 +14,23 @@ public sealed class FolderDialogApplicationTests
     /// <summary>The probe's launcher witness.</summary>
     private const string LauncherWitness = "launcher=True";
 
+    /// <summary>The probe's accepted-result witness.</summary>
+    private const string AcceptedWitness = "native-cancel=False";
+
+    /// <summary>The probe's selected-folder result marker.</summary>
+    private const string ResultMarker = "result=Selected folders:";
+
+    /// <summary>The first test folder name.</summary>
+    private const string FirstFolder = "First";
+
     /// <summary>The optional interactive multiple-selection directory.</summary>
     private const string MultiRootVariable = "RPF_FOLDER_LAB_MULTI_ROOT";
 
     /// <summary>The optional directory for the final-row toggle scenario.</summary>
     private const string ToggleRootVariable = "RPF_FOLDER_LAB_TOGGLE_ROOT";
+
+    /// <summary>The optional directory for the cleared final-row scenario.</summary>
+    private const string ClearedRootVariable = "RPF_FOLDER_LAB_CLEARED_ROOT";
 
     /// <summary>Opens the lab and checks the result after cancelling its native chooser.</summary>
     /// <param name="cancellationToken">Cancellation of the test run.</param>
@@ -53,14 +65,14 @@ public sealed class FolderDialogApplicationTests
             return;
         }
 
-        var first = Path.Combine(root, "First");
+        var first = Path.Combine(root, FirstFolder);
         var second = Path.Combine(root, "Second");
         await Assert.That(Directory.Exists(first)).IsTrue();
         await Assert.That(Directory.Exists(second)).IsTrue();
         var contents = await RunFolderLabAsync(application, root, cancellationToken);
         await Assert.That(contents).Contains(LauncherWitness);
-        await Assert.That(contents).Contains("native-cancel=False");
-        var marker = $"result=Selected folders:{Environment.NewLine}";
+        await Assert.That(contents).Contains(AcceptedWitness);
+        var marker = $"{ResultMarker}{Environment.NewLine}";
         await Assert.That(contents).Contains(marker);
         var selected = contents[(contents.IndexOf(marker, StringComparison.Ordinal) + marker.Length)..]
             .Split(["\r\n", "\n"], StringSplitOptions.RemoveEmptyEntries);
@@ -81,16 +93,41 @@ public sealed class FolderDialogApplicationTests
             return;
         }
 
-        var first = Path.Combine(root, "First");
+        var first = Path.Combine(root, FirstFolder);
         await Assert.That(Directory.Exists(first)).IsTrue();
         var contents = await RunFolderLabAsync(application, root, cancellationToken);
         await Assert.That(contents).Contains(LauncherWitness);
-        await Assert.That(contents).Contains("native-cancel=False");
-        var marker = $"result=Selected folders:{Environment.NewLine}";
+        await Assert.That(contents).Contains(AcceptedWitness);
+        var marker = $"{ResultMarker}{Environment.NewLine}";
         await Assert.That(contents).Contains(marker);
         var selected = contents[(contents.IndexOf(marker, StringComparison.Ordinal) + marker.Length)..]
             .Split(["\r\n", "\n"], StringSplitOptions.RemoveEmptyEntries);
         await Assert.That(selected).IsEquivalentTo([first]);
+    }
+
+    /// <summary>Reports the current folder after clearing the name following a final-row toggle.</summary>
+    /// <param name="cancellationToken">Cancellation of the test run.</param>
+    /// <returns>The asynchronous assertion task.</returns>
+    [Test]
+    public async Task FolderLabReportsClearedFinalRow(CancellationToken cancellationToken)
+    {
+        var application = Environment.GetEnvironmentVariable(ApplicationVariable);
+        var root = Environment.GetEnvironmentVariable(ClearedRootVariable);
+        if (application is null || root is null)
+        {
+            Skip.Test("Set RPF_FOLDER_LAB_APP and RPF_FOLDER_LAB_CLEARED_ROOT for interactive native selection.");
+            return;
+        }
+
+        await Assert.That(Directory.Exists(Path.Combine(root, FirstFolder))).IsTrue();
+        var contents = await RunFolderLabAsync(application, root, cancellationToken);
+        await Assert.That(contents).Contains(LauncherWitness);
+        await Assert.That(contents).Contains(AcceptedWitness);
+        var marker = $"{ResultMarker}{Environment.NewLine}";
+        await Assert.That(contents).Contains(marker);
+        var selected = contents[(contents.IndexOf(marker, StringComparison.Ordinal) + marker.Length)..]
+            .Split(["\r\n", "\n"], StringSplitOptions.RemoveEmptyEntries);
+        await Assert.That(selected).IsEquivalentTo([root]);
     }
 
     /// <summary>Runs the probe under a bounded child process and returns its report.</summary>

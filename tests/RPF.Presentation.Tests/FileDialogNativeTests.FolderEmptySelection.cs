@@ -90,6 +90,9 @@ public sealed partial class FileDialogNativeTests
         /// <summary>Whether cancellation replaces explicit selection.</summary>
         private readonly bool _cancel;
 
+        /// <summary>Whether keyboard input clears the retained name before submission.</summary>
+        private readonly bool _clearName;
+
         /// <summary>The current gesture stage.</summary>
         private int _stage;
 
@@ -100,12 +103,14 @@ public sealed partial class FileDialogNativeTests
         /// <param name="parent">The browse directory.</param>
         /// <param name="child">The child to toggle.</param>
         /// <param name="option">The transaction options.</param>
-        internal EmptySelectionDriver(string parent, string child, (bool Record, bool Veto, bool Cancel) option)
+        /// <param name="clearName">Whether to clear the retained name through keyboard input.</param>
+        internal EmptySelectionDriver(string parent, string child, (bool Record, bool Veto, bool Cancel) option, bool clearName = false)
         {
             _parent = parent;
             _child = child;
             _veto = option.Veto;
             _cancel = option.Cancel;
+            _clearName = clearName;
             Dialog = new() { InitialDirectory = parent, FolderName = "previous", Multiselect = true, AddToRecent = option.Record };
             Dialog.FolderOk += OnFolderOk;
         }
@@ -124,6 +129,12 @@ public sealed partial class FileDialogNativeTests
 
         /// <summary>Gets whether the raw GTK selection became empty.</summary>
         internal bool EmptyObserved { get; private set; }
+
+        /// <summary>Gets whether the focused entry received all clearing key transitions.</summary>
+        internal bool ClearInput { get; private set; }
+
+        /// <summary>Gets whether the edited empty entry and raw empty list were witnessed.</summary>
+        internal bool ClearObserved { get; private set; }
 
         /// <summary>Gets the visible name retained after deselection.</summary>
         internal string? EmptyEntry { get; private set; }
@@ -173,10 +184,17 @@ public sealed partial class FileDialogNativeTests
         /// <param name="tick">The current automation tick.</param>
         private void AdvanceGesture(nint window, int tick)
         {
+            const int submittedStage = 4;
             var tree = FindMultipleFileList(window);
             if (_stage == 0)
             {
                 StartSelection(window, tree);
+                return;
+            }
+
+            if (_stage == submittedStage && _clearName && !ClearObserved)
+            {
+                SubmitClearedEntry(window, tree);
                 return;
             }
 
@@ -236,6 +254,29 @@ public sealed partial class FileDialogNativeTests
             EmptyObserved = Events == 0;
             EmptyNativeNames = [.. SelectedNames(window)];
             EmptyEntry = Marshal.PtrToStringUTF8((nint)Call("GetEntryText", entry)!);
+            if (_clearName)
+            {
+                NativeMethods.EscapeGrabFocus(entry);
+                ClearInput = (nint)Call("GetStartupFocus", window)! == entry && SendEntryClearKeys(window);
+                return;
+            }
+
+            SubmitMultipleSelection(window, _cancel);
+        }
+
+        /// <summary>Submits only after native keyboard editing has produced an empty entry and list.</summary>
+        /// <param name="window">The chooser.</param>
+        /// <param name="tree">The native list.</param>
+        private void SubmitClearedEntry(nint window, nint tree)
+        {
+            var entry = FindFolderNameEntry(window);
+            if (entry == 0 || tree == 0 || NativeMethods.CountSelectedTreeRows(NativeMethods.TreeSelection(tree)) != 0 ||
+                Marshal.PtrToStringUTF8((nint)Call("GetEntryText", entry)!) is not { Length: 0 })
+            {
+                return;
+            }
+
+            ClearObserved = Events == 0 && ClearInput;
             SubmitMultipleSelection(window, _cancel);
         }
 

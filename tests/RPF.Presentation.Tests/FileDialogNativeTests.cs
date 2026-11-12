@@ -234,6 +234,13 @@ public sealed partial class FileDialogNativeTests
     /// <returns>The asynchronous assertions.</returns>
     private static Task ExecuteFolderStartupScenarios()
     {
+        if (Environment.GetEnvironmentVariable("RPF_FOLDER_CLEARED_NAME_TESTS") == "1")
+        {
+            var dataDirectory = Environment.GetEnvironmentVariable(DataHomeVariable)!;
+            SeedFolderRecentPersistence(dataDirectory);
+            return VerifyFolderClearedName(dataDirectory);
+        }
+
         if (Environment.GetEnvironmentVariable("RPF_FOLDER_EMPTY_SELECTION_TESTS") == "1")
         {
             var dataDirectory = Environment.GetEnvironmentVariable(DataHomeVariable)!;
