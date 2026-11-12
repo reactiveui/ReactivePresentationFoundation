@@ -4,7 +4,7 @@
 namespace System.Windows.Controls;
 
 /// <summary>Displays a selectable header and an expandable hierarchy of child items.</summary>
-public class TreeViewItem : HeaderedItemsControl
+public partial class TreeViewItem : HeaderedItemsControl
 {
     /// <summary>Identifies whether child items are expanded.</summary>
     public static readonly DependencyProperty IsExpandedProperty = DependencyProperty.Register(nameof(IsExpanded), typeof(bool), typeof(TreeViewItem), new(false));

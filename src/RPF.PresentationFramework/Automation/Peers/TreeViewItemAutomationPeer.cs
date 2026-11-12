@@ -6,7 +6,7 @@ using System.Windows.Automation.Provider;
 namespace System.Windows.Automation.Peers;
 
 /// <summary>Exposes a <see cref="TreeViewItem"/> to automation clients.</summary>
-public class TreeViewItemAutomationPeer : ItemsControlAutomationPeer, IExpandCollapseProvider, ISelectionItemProvider
+public class TreeViewItemAutomationPeer : ItemsControlAutomationPeer, IExpandCollapseProvider, ISelectionItemProvider, IScrollItemProvider
 {
     /// <summary>Initializes a new instance of the <see cref="TreeViewItemAutomationPeer"/> class.</summary>
     /// <param name="owner">The tree view item.</param>
@@ -57,7 +57,7 @@ public class TreeViewItemAutomationPeer : ItemsControlAutomationPeer, IExpandCol
     public override object? GetPattern(PatternInterface patternInterface) => patternInterface switch
     {
         PatternInterface.ExpandCollapse when !((TreeViewItem)Owner).Items.IsEmpty => this,
-        PatternInterface.SelectionItem => this,
+        PatternInterface.SelectionItem or PatternInterface.ScrollItem => this,
         _ => base.GetPattern(patternInterface),
     };
 
@@ -75,6 +75,9 @@ public class TreeViewItemAutomationPeer : ItemsControlAutomationPeer, IExpandCol
 
     /// <inheritdoc/>
     public void Select() => SetSelected(true);
+
+    /// <inheritdoc/>
+    void IScrollItemProvider.ScrollIntoView() => ((TreeViewItem)Owner).BringIntoView();
 
     /// <inheritdoc/>
     protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.TreeItem;

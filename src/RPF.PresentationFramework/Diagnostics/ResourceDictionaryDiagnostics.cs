@@ -138,9 +138,9 @@ public static class ResourceDictionaryDiagnostics
     /// <summary>Gets the dictionaries loaded from the given source.</summary>
     /// <param name="uri">The dictionary source.</param>
     /// <returns>The matching dictionaries; empty when diagnostics are disabled.</returns>
-    public static IEnumerable<ResourceDictionaryInfo> GetResourceDictionariesForSource(Uri uri)
+    public static IEnumerable<ResourceDictionary> GetResourceDictionariesForSource(Uri uri)
     {
-        List<ResourceDictionaryInfo> matches = [];
+        List<ResourceDictionary> matches = [];
         if (!BindingDiagnostics.IsEnabled || uri is null)
         {
             return matches;
@@ -152,7 +152,7 @@ public static class ResourceDictionaryDiagnostics
             {
                 if (info.SourceUri == uri)
                 {
-                    matches.Add(info);
+                    matches.Add(info.ResourceDictionary);
                 }
             }
 
@@ -160,7 +160,7 @@ public static class ResourceDictionaryDiagnostics
             {
                 if (info.SourceUri == uri)
                 {
-                    matches.Add(info);
+                    matches.Add(info.ResourceDictionary);
                 }
             }
         }

@@ -12,7 +12,7 @@ namespace System.Windows.Controls;
 
 /// <summary>Displays a flow document one page at a time.</summary>
 /// <remarks>Text selection, the find toolbar and printing are not available on this platform.</remarks>
-public class FlowDocumentPageViewer : DocumentViewerBase
+public partial class FlowDocumentPageViewer : DocumentViewerBase
 {
     /// <summary>Identifies the <see cref="Zoom"/> property.</summary>
     public static readonly DependencyProperty ZoomProperty = DependencyProperty.Register(

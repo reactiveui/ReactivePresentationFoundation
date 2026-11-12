@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Windows.Automation;
 using System.Windows.Automation.Peers;
 using System.Windows.Automation.Provider;
 using System.Windows.Controls.Primitives;
@@ -27,6 +28,9 @@ public class WpfContractParityTests
 
     /// <summary>The number of blocks the section holds after markup children are added.</summary>
     private const int ExpectedBlockCount = 2;
+
+    /// <summary>The view size reported when all content is visible.</summary>
+    private const double FullViewSize = 100;
 
     /// <summary>Verifies the static rendering event delivers frames on the subscribing dispatcher and stops when unsubscribed.</summary>
     /// <returns>A task representing the asynchronous test.</returns>
@@ -305,6 +309,77 @@ public class WpfContractParityTests
         await Assert.That(() => provider.Value).Throws<InvalidOperationException>();
         await Assert.That(peer.GetPattern(PatternInterface.Value)).IsSameReferenceAs(peer);
         await Assert.That(range.GetPattern(PatternInterface.RangeValue)).IsSameReferenceAs(range);
+    }
+
+    /// <summary>Verifies the scroll viewer peer reports scroll state and rejects scrolling content that cannot scroll.</summary>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public async Task ScrollPeersExposeScrollPatterns()
+    {
+        var peer = new ScrollViewerAutomationPeer(new ScrollViewer());
+        var provider = (IScrollProvider)peer;
+        var itemPeer = new TreeViewItemAutomationPeer(new TreeViewItem());
+        ((IScrollItemProvider)itemPeer).ScrollIntoView();
+        provider.Scroll(ScrollAmount.NoAmount, ScrollAmount.NoAmount);
+        provider.SetScrollPercent(ScrollPatternIdentifiers.NoScroll, ScrollPatternIdentifiers.NoScroll);
+
+        await Assert.That(peer.GetPattern(PatternInterface.Scroll)).IsSameReferenceAs(peer);
+        await Assert.That(itemPeer.GetPattern(PatternInterface.ScrollItem)).IsSameReferenceAs(itemPeer);
+        await Assert.That(provider.HorizontallyScrollable).IsFalse();
+        await Assert.That(provider.VerticallyScrollable).IsFalse();
+        await Assert.That(provider.HorizontalScrollPercent).IsEqualTo(ScrollPatternIdentifiers.NoScroll);
+        await Assert.That(provider.VerticalViewSize).IsEqualTo(FullViewSize);
+        await Assert.That(() => provider.Scroll(ScrollAmount.SmallIncrement, ScrollAmount.NoAmount)).Throws<InvalidOperationException>();
+        await Assert.That(() => provider.SetScrollPercent(ScrollPatternIdentifiers.NoScroll, 1)).Throws<InvalidOperationException>();
+    }
+
+    /// <summary>Verifies hierarchy containers keep the sizes and constraints a virtualizing panel gives them.</summary>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public async Task HierarchyContainersKeepVirtualizationInfo()
+    {
+        var constraints = new HierarchicalVirtualizationConstraints(new(1), VirtualizationCacheLengthUnit.Page, new(0, 0, 1, 1));
+        foreach (IHierarchicalVirtualizationAndScrollInfo info in new IHierarchicalVirtualizationAndScrollInfo[] { new TreeViewItem(), new GroupItem() })
+        {
+            info.Constraints = constraints;
+            info.MustDisableVirtualization = true;
+            info.InBackgroundLayout = true;
+
+            await Assert.That(info.Constraints).IsEqualTo(constraints);
+            await Assert.That(info.MustDisableVirtualization).IsTrue();
+            await Assert.That(info.InBackgroundLayout).IsTrue();
+            await Assert.That(info.ItemsHost).IsNotNull();
+            await Assert.That(info.HeaderDesiredSizes.PixelSize).IsEqualTo(default(Size));
+        }
+    }
+
+    /// <summary>Verifies the text service providers, the generator's weak event listener and the page viewer selection.</summary>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public async Task ServiceAndListenerInterfacesAreImplemented()
+    {
+        var list = new ListBox();
+        var changes = 0;
+        list.ItemContainerGenerator.ItemsChanged += (_, _) => changes++;
+        var listener = (IWeakEventListener)list.ItemContainerGenerator;
+        var change = new System.Collections.Specialized.NotifyCollectionChangedEventArgs(System.Collections.Specialized.NotifyCollectionChangedAction.Reset);
+        var handled = listener.ReceiveWeakEvent(typeof(System.Collections.Specialized.CollectionChangedEventManager), list, change);
+        var ignored = listener.ReceiveWeakEvent(typeof(object), list, change);
+        var viewer = new FlowDocumentPageViewer();
+        var emptySelection = viewer.Selection;
+        viewer.Document = new FlowDocument();
+        IEnumerable<ResourceDictionary> dictionaries = System.Windows.Diagnostics.ResourceDictionaryDiagnostics.GetResourceDictionariesForSource(new("a.xaml", UriKind.Relative));
+
+        await Assert.That(handled).IsTrue();
+        await Assert.That(ignored).IsFalse();
+        await Assert.That(changes).IsEqualTo(1);
+        await Assert.That(((IServiceProvider)new TextBlock()).GetService(typeof(object))).IsNull();
+        await Assert.That(((IServiceProvider)new FlowDocumentScrollViewer()).GetService(typeof(object))).IsNull();
+        await Assert.That(static () => ((IServiceProvider)new TextBlock()).GetService(null!)).Throws<ArgumentNullException>();
+        await Assert.That(emptySelection).IsNull();
+        await Assert.That(viewer.Selection).IsNotNull();
+        await Assert.That(viewer.Selection).IsSameReferenceAs(viewer.Selection);
+        await Assert.That(dictionaries.GetEnumerator().MoveNext()).IsFalse();
     }
 
     /// <summary>Exposes the protected dragging setter.</summary>

@@ -1178,22 +1178,14 @@ These types exist in RPF but differ from the WPF 11.0.0 reference declaration. E
 - PresentationFramework: `System.Windows.Automation.Peers.ItemsControlAutomationPeer` - kind: `expected abstract class, found class`
 - PresentationFramework: `System.Windows.Automation.Peers.ItemsControlAutomationPeer` - modifier: `C .ctor(System.Windows.Controls.ItemsControl) ~protected`
 - PresentationFramework: `System.Windows.Automation.Peers.ItemsControlAutomationPeer` - modifier: `M System.Windows.Automation.Peers.ItemAutomationPeer CreateItemAutomationPeer(System.Object) ~protected abstract`
-- PresentationFramework: `System.Windows.Automation.Peers.ScrollViewerAutomationPeer` - interface: `System.Windows.Automation.Provider.IScrollProvider`
-- PresentationFramework: `System.Windows.Automation.Peers.TreeViewItemAutomationPeer` - interface: `System.Windows.Automation.Provider.IScrollItemProvider`
-- PresentationFramework: `System.Windows.Controls.FlowDocumentPageViewer` - member: `P System.Windows.Documents.TextSelection Selection[] get ~public`
-- PresentationFramework: `System.Windows.Controls.FlowDocumentScrollViewer` - interface: `System.IServiceProvider`
-- PresentationFramework: `System.Windows.Controls.GroupItem` - interface: `System.Windows.Controls.Primitives.IHierarchicalVirtualizationAndScrollInfo`
-- PresentationFramework: `System.Windows.Controls.ItemContainerGenerator` - interface: `System.Windows.IWeakEventListener`
+- PresentationFramework: `System.Windows.Controls.FlowDocumentPageViewer` - partial: `Selection` returns a selection that code can read and change; it is not drawn and pointer input does not change it
 - PresentationFramework: `System.Windows.Controls.Primitives.DocumentPageView` - modifier: `M System.Void Dispose() ~protected`
 - PresentationFramework: `System.Windows.Controls.Primitives.DocumentPageView` - modifier: `P System.Boolean IsDisposed[] get ~protected`
 - PresentationFramework: `System.Windows.Controls.PrintDialog` - member: `P System.Printing.PrintQueue PrintQueue[] get ~public`
 - PresentationFramework: `System.Windows.Controls.PrintDialog` - member: `P System.Printing.PrintQueue PrintQueue[] set ~public`
-- PresentationFramework: `System.Windows.Controls.TextBlock` - interface: `System.IServiceProvider`
-- PresentationFramework: `System.Windows.Controls.TreeViewItem` - interface: `System.Windows.Controls.Primitives.IHierarchicalVirtualizationAndScrollInfo`
 - PresentationFramework: `System.Windows.Data.CollectionContainer` - modifier: `E System.Collections.Specialized.NotifyCollectionChangedEventHandler CollectionChanged ~protected`
 - PresentationFramework: `System.Windows.Data.CollectionContainer` - modifier: `M System.Boolean ReceiveWeakEvent(System.Type,System.Object,System.EventArgs) ~protected virtual`
 - PresentationFramework: `System.Windows.Data.CompositeCollection` - modifier: `E System.Collections.Specialized.NotifyCollectionChangedEventHandler CollectionChanged ~protected`
-- PresentationFramework: `System.Windows.Diagnostics.ResourceDictionaryDiagnostics` - member: `M static System.Collections.Generic.IEnumerable`1<System.Windows.ResourceDictionary> GetResourceDictionariesForSource(System.Uri) ~public`
 
 ## Type forwards
 
