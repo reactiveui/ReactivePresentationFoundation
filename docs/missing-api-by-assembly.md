@@ -37,6 +37,8 @@ Missing types: 13. Missing members (including on missing types): 117.
 
 The `IProvideCustomContentState` interface is available, but navigation journaling does not yet invoke it.
 
+The portable SDK now generates a synchronous STA process entry point while waiting for asynchronous shutdown. An executable entry-point test passes on Windows and Fedora 45; with a freshly built compiler and locally packaged framework, the Windows dashboard opened and cancelled a real Shell folder picker. This does not establish full dialog parity or verify the packaged framework against the current source.
+
 Eleven managed `OpenFolderDialog` cases covering names, options, reset, snapshots and event behavior match WPF 11.0.0 on Windows and pass against a fresh RPF source build on Windows and Fedora 45 (using copied portable binaries and the available .NET 11 release-candidate runtime). They do not exercise a native chooser or establish complete dialog behavior; see [the focused fixture](../validation/OpenFolderManagedContract/README.md).
 
 GTK folder recent-item registration waits responsively for launch identity for up to 250 ms before using its fallback. A later identity attempt gets a fresh wait, while repeated acceptances during one stalled attempt do not. Controlled native X11 tests cover completion during the wait and a stalled reader; deterministic coordinator tests pass on Windows and Fedora 45. The fallback can still omit host arguments, and Wayland, macOS and full Native AOT remain unverified for this change; see [dialog limitations](file-dialogs.md).
