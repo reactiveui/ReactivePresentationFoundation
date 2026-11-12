@@ -8,6 +8,10 @@
   </PropertyGroup>
   <Import Project="../../build/WpfAssemblyIdentity.props" />
   <ItemGroup>
+    <!-- Types and members that need PresentationFramework or System.Printing build only in the second-stage project. -->
+    <Compile Remove="Framework/**" />
+    <ProjectReference Include="../RPF.PresentationCore/RPF.PresentationCore.csproj" />
+    <ProjectReference Include="../RPF.WindowsBase/RPF.WindowsBase.csproj" />
     <None Include="DOTNET-WPF-LICENSE.txt" Pack="true" PackagePath="licenses/" />
     <None Include="NOTICE.txt" Pack="true" PackagePath="licenses/" />
   </ItemGroup>

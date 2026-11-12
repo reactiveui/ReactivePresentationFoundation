@@ -12,6 +12,8 @@ internal static class SkeletonGenerator
 {
     private const BindingFlags Declared = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly;
 
+    private const char AtSign = (char)64;
+
     private const string Header = "// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.\n// Chris Pulman and contributors licenses this file to you under the MIT license.\n// See the LICENSE file in the project root for full license information.\n";
 
     private static readonly Dictionary<string, string> Keywords = new(StringComparer.Ordinal)
@@ -244,7 +246,9 @@ internal static class SkeletonGenerator
             return rank != 0 ? rank : string.CompareOrdinal(left, right);
         }
 
-        private static string Escape(string name) => ReservedWords.Contains(name) ? "@" + name : name;
+        private static string Escape(string name) =>
+            name.StartsWith("A_", StringComparison.Ordinal) && int.TryParse(name.AsSpan(2), NumberStyles.None, CultureInfo.InvariantCulture, out var position) ? "argument" + position.ToString(CultureInfo.InvariantCulture)
+            : ReservedWords.Contains(name) ? "@" + name : name;
 
         private static string SimpleName(Type type)
         {
@@ -352,8 +356,15 @@ internal static class SkeletonGenerator
         private string Parameters(MethodBase method, bool namesOnly = false)
         {
             var parts = new List<string>();
+            var objectEquals = method is MethodInfo { Name: "Equals", IsVirtual: true } && method.GetParameters() is [{ ParameterType.FullName: "System.Object" }];
             foreach (var parameter in method.GetParameters())
             {
+                if (objectEquals)
+                {
+                    parts.Add(namesOnly ? "obj" : "object obj");
+                    continue;
+                }
+
                 var modifier = parameter.IsOut ? "out " : parameter.ParameterType.IsByRef ? (parameter.IsIn ? "in " : "ref ") : string.Empty;
                 if (namesOnly)
                 {
@@ -407,7 +418,7 @@ internal static class SkeletonGenerator
                 text.Append(indent).Append("/// <summary>Represents the method that handles ").Append(Words(name)).Append(" notifications.</summary>\n");
                 foreach (var parameter in invoke.GetParameters())
                 {
-                    text.Append(indent).Append("/// <param name=\"").Append(parameter.Name).Append("\">The ").Append(Words(parameter.Name!)).Append(".</param>\n");
+                    text.Append(indent).Append("/// <param name=\"").Append(Escape(parameter.Name!).TrimStart(AtSign)).Append("\">The ").Append(Words(Escape(parameter.Name!).TrimStart(AtSign))).Append(".</param>\n");
                 }
 
                 if (invoke.ReturnType.FullName != "System.Void")
@@ -428,7 +439,7 @@ internal static class SkeletonGenerator
             var outerScope = _scope;
             _scope = type;
             var members = new TypeModel(this, type);
-            var readOnlyStruct = type.IsValueType && type.GetProperties(Declared).All(p => !Visible(p.SetMethod) || p.SetMethod!.IsStatic) && type.GetFields(Declared).All(f => f.IsStatic || f.IsInitOnly || f.IsPrivate);
+            var readOnlyStruct = type.IsValueType && type.GetProperties(Declared).All(p => !Visible(p.SetMethod) || p.SetMethod!.IsStatic) && type.GetFields(Declared).All(f => f.IsStatic || f.IsInitOnly || f.IsPrivate || f.IsAssembly);
             var kind = type.IsInterface ? "interface" : type.IsValueType ? (readOnlyStruct ? "readonly struct" : "struct") : "class";
             var modifiers = type.IsInterface || type.IsValueType ? string.Empty : type.IsAbstract && type.IsSealed ? "static " : type.IsAbstract ? "abstract " : type.IsSealed ? "sealed " : string.Empty;
             var bases = new List<string>();
@@ -503,7 +514,7 @@ internal static class SkeletonGenerator
                 yield return ("CA1046", "Design", "WPF declares equality operators on this reference type.");
             }
 
-            if (type is { IsAbstract: true, IsSealed: false, IsInterface: false } && !methods.Any(m => m.IsAbstract) && !type.GetProperties(Declared).Any(p => (p.GetMethod ?? p.SetMethod)!.IsAbstract) && !empty)
+            if (type is { IsAbstract: true, IsSealed: false, IsInterface: false } && !methods.Any(m => m.IsAbstract) && !type.GetProperties(Declared).Any(p => Visible(p.GetMethod ?? p.SetMethod) && (p.GetMethod ?? p.SetMethod)!.IsAbstract) && !empty)
             {
                 yield return ("SST1496", "Style", "WPF declares this class abstract without abstract members.");
             }
@@ -524,7 +535,7 @@ internal static class SkeletonGenerator
                 yield return ("RCS1159", "Design", "WPF declares these events with their own delegate types.");
             }
 
-            if (type.GetProperties(Declared).Any(p => p.SetMethod is { IsPublic: true } && p.PropertyType.FullName != "System.String" && p.PropertyType.GetInterfaces().Any(i => i.FullName == "System.Collections.IEnumerable")))
+            if (type.GetProperties(Declared).Any(p => p.SetMethod is { IsPublic: true } && Visible(p.GetMethod ?? p.SetMethod) && p.PropertyType.FullName != "System.String" && p.PropertyType.GetInterfaces().Any(i => i.FullName == "System.Collections.IEnumerable")))
             {
                 yield return ("SST2305", "Design", "WPF declares these collection properties with public setters.");
             }
@@ -532,6 +543,48 @@ internal static class SkeletonGenerator
             if (methods.Count(m => !m.IsStatic && m.Name.StartsWith("On", StringComparison.Ordinal) && m.GetParameters().Length == 1 && Derives(m.GetParameters()[0].ParameterType, "System.Windows.RoutedEventArgs")) > 1)
             {
                 yield return ("SST2318", "Design", "Each method raises the routed event carried by its own event data.");
+            }
+
+            if (type.IsValueType && methods.Any(m => m.Name == "Equals") && !type.GetInterfaces().Any(i => i.Name.StartsWith("IEquatable", StringComparison.Ordinal)))
+            {
+                yield return ("CA1066", "Design", "WPF declares this structure without IEquatable.");
+            }
+
+            if (type.GetInterfaces().Any(i => i.FullName == "System.IDisposable") && type.BaseType?.GetInterfaces().Any(i => i.FullName == "System.IDisposable") != true
+                && !methods.Any(m => m.Name == "Dispose" && m.GetParameters().Length == 1) && type is { IsSealed: false, IsValueType: false })
+            {
+                yield return ("SST2300", "Design", "WPF declares Dispose() without a Dispose(bool) overload on this type.");
+            }
+
+            if (type.GetProperties(Declared).Any(p => (Visible(p.GetMethod) || Visible(p.SetMethod)) && p.PropertyType.ToString().Contains("System.DateTime", StringComparison.Ordinal) && !p.PropertyType.ToString().Contains("DateTimeOffset", StringComparison.Ordinal)))
+            {
+                yield return ("SST2016", "Design", "WPF declares these members as DateTime.");
+            }
+
+            if (methods.Concat<MethodBase>(type.GetConstructors(Declared)).Any(m => Visible(m) && m.GetParameters().Any(p => p.Name is "guid" or "int" or "integer" or "long" or "string" or "single" or "double" or "float" or "char" or "ptr" or "pointer" or "uint" or "ulong" or "short" or "ushort" or "object")))
+            {
+                yield return ("CA1720", "Naming", "WPF declares these parameter names.");
+            }
+
+            if (methods.Any(m => m.Name.EndsWith("Async", StringComparison.Ordinal) && !m.ReturnType.FullName!.StartsWith("System.Threading.Tasks.", StringComparison.Ordinal)))
+            {
+                yield return ("RCS1047", "Naming", "WPF declares these event-based asynchronous members with the Async suffix.");
+                yield return ("SST1321", "Naming", "WPF declares these event-based asynchronous members with the Async suffix.");
+            }
+
+            if (methods.Any(m => m.Name is "op_Implicit" or "op_Explicit"))
+            {
+                yield return ("CA2225", "Usage", "WPF declares these conversion operators without named alternates.");
+            }
+
+            if (methods.Any(m => m.IsVirtual && m.Name is "Resume" or "Stop" or "End" or "Error" or "Next" or "Option" or "Get" or "Set"))
+            {
+                yield return ("CA1716", "Naming", "WPF declares these member names.");
+            }
+
+            if (methods.Concat<MethodBase>(type.GetConstructors(Declared)).Any(m => Visible(m) && m.GetParameters().Length > 7))
+            {
+                yield return ("SST1472", "Design", "WPF declares these parameter lists.");
             }
 
             var name = SimpleName(type);
@@ -751,7 +804,19 @@ internal static class SkeletonGenerator
                 text.Append(indent).Append("/// <summary>Initializes a new instance of the <see cref=\"").Append(_name).Append("\"/> ").Append(type.IsValueType ? "struct" : "class").Append(".</summary>\n");
                 foreach (var parameter in constructor.GetParameters())
                 {
-                    text.Append(indent).Append("/// <param name=\"").Append(parameter.Name).Append("\">The ").Append(Words(parameter.Name!)).Append(".</param>\n");
+                    text.Append(indent).Append("/// <param name=\"").Append(Escape(parameter.Name!).TrimStart(AtSign)).Append("\">The ").Append(Words(Escape(parameter.Name!).TrimStart(AtSign))).Append(".</param>\n");
+                }
+
+                var serialization = constructor.GetParameters() is [{ ParameterType.FullName: "System.Runtime.Serialization.SerializationInfo" }, { ParameterType.FullName: "System.Runtime.Serialization.StreamingContext" }];
+                if (serialization)
+                {
+                    owner._usings.Add("System.Diagnostics.CodeAnalysis");
+                    text.Append(indent).Append("[SuppressMessage(\"Style\", \"SST1426\", Justification = \"Compiler obsolete warnings require pragma suppression to preserve the canonical serialization signature.\")]\n")
+                        .Append(indent).Append("[SuppressMessage(\"Style\", \"SST1489\", Justification = \"The protected constructor is required by the canonical public and protected contract.\")]\n")
+                        .Append("#pragma warning disable SYSLIB0051 // Preserve the canonical protected serialization constructor.\n")
+                        .Append(indent).Append(Access(constructor)).Append(' ').Append(_name).Append('(').Append(owner.Parameters(constructor)).Append(")\n")
+                        .Append(indent).Append("    : base(").Append(owner.Parameters(constructor, namesOnly: true)).Append(")\n#pragma warning restore SYSLIB0051\n").Append(indent).Append("{\n").Append(indent).Append("}\n");
+                    return text.ToString();
                 }
 
                 text.Append(indent).Append(Access(constructor)).Append(' ').Append(_name).Append('(').Append(owner.Parameters(constructor)).Append(")\n");
@@ -768,7 +833,7 @@ internal static class SkeletonGenerator
                             ?? constructor.GetParameters().FirstOrDefault(p => !passed.Contains(p.Name!) && (p.ParameterType.ToString() == baseParameter.ParameterType.ToString() || Derives(p.ParameterType, baseParameter.ParameterType.FullName ?? string.Empty)));
                         if (match is null)
                         {
-                            arguments.Add("default!");
+                            arguments.Add($"default({owner.Name(baseParameter.ParameterType)})!");
                             continue;
                         }
 
@@ -802,7 +867,7 @@ internal static class SkeletonGenerator
                 var handler = owner.Name(@event.EventHandlerType!);
                 var modifiers = Modifiers(add);
                 var text = new StringBuilder();
-                text.Append(indent).Append("/// <summary>Occurs when the ").Append(Words(@event.Name)).Append(" event is raised.</summary>\n");
+                text.Append(indent).Append("/// <summary>Occurs when the ").Append(Words(Stem(@event.Name, "Event"))).Append(" event is raised.</summary>\n");
                 if (add.IsAbstract || type.IsInterface)
                 {
                     return text.Append(indent).Append(type.IsInterface ? string.Empty : Access(add) + " ").Append(modifiers).Append("event ").Append(handler).Append(' ').Append(@event.Name).Append(";\n").ToString();
@@ -816,7 +881,7 @@ internal static class SkeletonGenerator
                 else
                 {
                     var field = "_" + char.ToLowerInvariant(@event.Name[0]) + @event.Name[1..];
-                    storage.Add($"/// <summary>Stores the subscribers of the {Words(@event.Name)} event.</summary>\n{indent}private {(add.IsStatic ? "static " : string.Empty)}{handler} {field};\n");
+                    storage.Add($"/// <summary>Stores the subscribers of the {Words(Stem(@event.Name, "Event"))} event.</summary>\n{indent}private {(add.IsStatic ? "static " : string.Empty)}{handler} {field};\n");
                     text.Append(indent).Append("    add => ").Append(field).Append(" += value;\n").Append(indent).Append("    remove => ").Append(field).Append(" -= value;\n");
                 }
 
@@ -843,7 +908,7 @@ internal static class SkeletonGenerator
 
                 if (method.IsVirtual && !newSlot)
                 {
-                    return method.IsFinal ? "sealed override " : "override ";
+                    return method.IsFinal && !type.IsSealed ? "sealed override " : "override ";
                 }
 
                 if (method.IsVirtual && !method.IsFinal)
@@ -867,7 +932,7 @@ internal static class SkeletonGenerator
                 var index = property.GetIndexParameters();
                 foreach (var parameter in index)
                 {
-                    text.Append(indent).Append("/// <param name=\"").Append(parameter.Name).Append("\">The ").Append(Words(parameter.Name!)).Append(".</param>\n");
+                    text.Append(indent).Append("/// <param name=\"").Append(Escape(parameter.Name!).TrimStart(AtSign)).Append("\">The ").Append(Words(Escape(parameter.Name!).TrimStart(AtSign))).Append(".</param>\n");
                 }
 
                 var declaration = index.Length > 0 ? "this[" + string.Join(", ", index.Select(p => owner.Name(p.ParameterType) + " " + Escape(p.Name!))) + "]" : property.Name;
@@ -937,7 +1002,7 @@ internal static class SkeletonGenerator
                 }
 
                 var initializer = setter is null && !type.IsValueType && !property.PropertyType.IsValueType && !property.PropertyType.IsAbstract && !property.PropertyType.IsInterface && property.PropertyType.FullName != "System.String"
-                    && property.PropertyType.GetConstructor(Type.EmptyTypes) is not null ? " = new();" : string.Empty;
+                    && property.PropertyType.GetConstructor(Type.EmptyTypes) is not null && property.PropertyType.GetInterfaces().Any(i => i.FullName == "System.Collections.IEnumerable") ? " = new();" : string.Empty;
                 return text.Append(" { ").Append(getter is null ? string.Empty : "get; ").Append(setter is null ? string.Empty : SetAccess() + "set; ").Append('}').Append(initializer).Append('\n').ToString();
             }
 
@@ -968,9 +1033,10 @@ internal static class SkeletonGenerator
                     text.Append(indent).Append("/// <typeparam name=\"").Append(argument.Name).Append("\">The ").Append(Words(argument.Name)).Append(" type.</typeparam>\n");
                 }
 
+                var objectEquals = method is { Name: "Equals", IsVirtual: true } && parameters is [{ ParameterType.FullName: "System.Object" }];
                 foreach (var parameter in parameters)
                 {
-                    text.Append(indent).Append("/// <param name=\"").Append(parameter.Name).Append("\">The ").Append(Words(parameter.Name!)).Append(".</param>\n");
+                    text.Append(indent).Append("/// <param name=\"").Append(objectEquals ? "obj" : Escape(parameter.Name!).TrimStart(AtSign)).Append("\">The ").Append(objectEquals ? "object to compare" : Words(parameter.Name!)).Append(".</param>\n");
                 }
 
                 if (returnsValue)
@@ -1016,7 +1082,48 @@ internal static class SkeletonGenerator
                     return text.Append(";\n").ToString();
                 }
 
-                return text.Append(" => ").Append(Body(method, fields, events, modifiers)).Append(";\n").ToString();
+                var expression = Body(method, fields, events, modifiers);
+                if (type.GetMethods(Declared).Count(m => m.Name == method.Name) > 1)
+                {
+                    var signature = string.Join(", ", parameters.Select(p => SimpleName(p.ParameterType.IsByRef ? p.ParameterType.GetElementType()! : p.ParameterType)));
+                    signature = signature.Length > 70 ? parameters.Length.ToString(CultureInfo.InvariantCulture) + " parameters" : signature;
+                    expression = expression.Replace($"{_name}.{method.Name} is not implemented", $"{_name}.{method.Name}({signature}) is not implemented", StringComparison.Ordinal);
+                }
+
+                if (method.Name == "GetObjectData" && modifiers.Contains("override", StringComparison.Ordinal) && parameters.Length == 2)
+                {
+                    owner._usings.Add("System.Diagnostics.CodeAnalysis");
+                    var attributes = $"{indent}[SuppressMessage(\"Style\", \"SST1426\", Justification = \"Compiler obsolete warnings require pragma suppression to preserve the canonical serialization signature.\")]\n{indent}[SuppressMessage(\"Style\", \"SST1489\", Justification = \"The override is required by the canonical public contract.\")]\n#pragma warning disable CS0672 // The canonical override does not declare an Obsolete attribute.\n";
+                    var declaration = text.ToString();
+                    var start = declaration.LastIndexOf(indent + prefix, StringComparison.Ordinal);
+                    return declaration[..start] + attributes + declaration[start..] + $"\n#pragma warning restore CS0672\n{indent}{{\n#pragma warning disable SYSLIB0051 // Preserve the canonical serialization contract without adding public attributes.\n{indent}    base.GetObjectData({owner.Parameters(method, namesOnly: true)});\n#pragma warning restore SYSLIB0051\n{indent}}}\n";
+                }
+
+                if (method.Name == "Dispose" && parameters.Length == 0 && !method.IsStatic && method.ReturnType.FullName == "System.Void")
+                {
+                    var disposing = type.GetMethods(Declared).Any(m => m.Name == "Dispose" && m.GetParameters().Length == 1) || FindDisposeBool();
+                    return text.Append('\n').Append(indent).Append("{\n").Append(disposing ? indent + "    Dispose(true);\n" : string.Empty).Append(type.IsSealed ? string.Empty : indent + "    GC.SuppressFinalize(this);\n").Append(indent).Append("}\n").ToString();
+                }
+
+                if (method.Name == "Dispose" && parameters.Length == 1 && parameters[0].ParameterType.FullName == "System.Boolean" && !modifiers.Contains("override", StringComparison.Ordinal))
+                {
+                    return text.Append('\n').Append(indent).Append("{\n").Append(indent).Append("}\n").ToString();
+                }
+
+                return text.Append(" => ").Append(expression).Append(";\n").ToString();
+            }
+
+            private bool FindDisposeBool()
+            {
+                for (var current = type.BaseType; current is not null; current = current.BaseType)
+                {
+                    if (current.GetMethods(Declared).Any(m => m.Name == "Dispose" && Visible(m) && m.GetParameters() is [{ ParameterType.FullName: "System.Boolean" }]))
+                    {
+                        return true;
+                    }
+                }
+
+                return false;
             }
 
             private static string Summary(MethodInfo method)
@@ -1153,6 +1260,13 @@ internal static class SkeletonGenerator
 
                     foreach (var method in contract.GetMethods().Where(m => !m.IsSpecialName))
                     {
+                        if (contract.FullName == "System.IDisposable" && FindPublic(method) is null)
+                        {
+                            var disposing = type.GetMethods(Declared).Any(m => m.Name == "Dispose" && m.GetParameters().Length == 1) || FindDisposeBool();
+                            yield return $"{indent}/// <inheritdoc/>\n{indent}void IDisposable.Dispose()\n{indent}{{\n{(disposing ? indent + "    Dispose(true);\n" : string.Empty)}{(type.IsSealed ? string.Empty : indent + "    GC.SuppressFinalize(this);\n")}{indent}}}\n";
+                            continue;
+                        }
+
                         var match = FindPublic(method);
                         if (match is not null && match.ReturnType.ToString() == method.ReturnType.ToString())
                         {
