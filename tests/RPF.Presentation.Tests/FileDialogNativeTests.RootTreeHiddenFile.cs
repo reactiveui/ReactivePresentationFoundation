@@ -214,18 +214,14 @@ public sealed partial class FileDialogNativeTests
     /// <summary>Native selection and ownership helpers for comparing chooser contents.</summary>
     private static partial class NativeMethods
     {
-        /// <summary>Clears the chooser's selection.</summary>
-        /// <param name="chooser">The chooser.</param>
-        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
-        [LibraryImport("libgtk-3.so.0", EntryPoint = "gtk_file_chooser_unselect_all")]
-        internal static partial void HiddenFileUnselectAll(nint chooser);
+        /// <summary>Clears the embedded chooser's selection.</summary>
+        /// <param name="chooser">The chooser or its window.</param>
+        internal static void HiddenFileUnselectAll(nint chooser) => HiddenFileUnselectAllCore(FileChooser(chooser));
 
-        /// <summary>Gets an owned list of owned selected filenames.</summary>
-        /// <param name="chooser">The chooser.</param>
-        /// <returns>A GSList of allocated filename strings.</returns>
-        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
-        [LibraryImport("libgtk-3.so.0", EntryPoint = "gtk_file_chooser_get_filenames")]
-        internal static partial nint HiddenFileGetFilenames(nint chooser);
+        /// <summary>Reads the embedded chooser's selected paths.</summary>
+        /// <param name="chooser">The chooser or its window.</param>
+        /// <returns>The owned filename list.</returns>
+        internal static nint HiddenFileGetFilenames(nint chooser) => HiddenFileGetFilenamesCore(FileChooser(chooser));
 
         /// <summary>Releases one GLib allocation.</summary>
         /// <param name="value">The allocated pointer.</param>

@@ -92,14 +92,16 @@ arguments. A completed registration is never rewritten when identity arrives lat
 the elapsed wait, and GTK's existing delayed disk flush still requires dispatcher pumping. Controlled tests cover
 identity completion and fallback on isolated X11; Wayland and macOS have not been verified for this change.
 
-GTK's stock `GTK_RESPONSE_ACCEPT` (`-3`) can itself register the selected folder before RPF handles the response.
-On GTK 3.24.52, a programmatically emitted stock response produced two registrations with `AddToRecent=true`, and one
-even when `AddToRecent=false` or `FolderOk` vetoed acceptance, after the GLib callback was pumped. The normal RPF Select
-button and X11 Return from RPF's folder-name entry used the custom response and honored those settings in the tested
-cases. Return from GTK's file list and native location entry, and other GTK input routes, remain unverified. GTK's
-[dialog response handler](https://github.com/GNOME/gtk/blob/3.24.52/gtk/gtkfilechooserdialog.c) and
-[recent-manager implementation](https://github.com/GNOME/gtk/blob/3.24.52/gtk/gtkrecentmanager.c) explain the stock
-response and asynchronous registration paths; this observation does not establish a supported per-dialog remedy.
+GTK folder selection now composes a `GtkDialog` with a `GtkFileChooserWidget`, so RPF owns response validation instead
+of running after GTK's [file-chooser dialog response handler](https://github.com/GNOME/gtk/blob/3.24.52/gtk/gtkfilechooserdialog.c).
+The embedded chooser's `file-activated` signal enters the same acceptance transaction as Select. This prevents the
+previously observed stock `GTK_RESPONSE_ACCEPT` (`-3`) history write before `AddToRecent` and `FolderOk` were applied.
+Fedora X11 tests cover Select, real Return in RPF's name entry and GTK's location entry, a synthetic stock response,
+synthetic `file-activated`, and cancellation with recent history enabled, disabled or vetoed. The location-entry case
+starts with a different selected child and verifies that only the edited target is returned and recorded. Existing
+X11 navigation, row activation, hidden preference and owner/cancellation scenarios also pass; private KWin Wayland
+tests cover the rooted tree and nested capacity registration. Physical file-list Return, arbitrary mouse/keyboard
+routes, native macOS and full-framework Native AOT remain unverified. See [the composition verification](../validation/FileDialogs/CompositionVerification.md).
 A later identity read started after a failed or completed attempt gets a fresh bounded wait; repeated acceptances
 while the same reader remains stalled do not repeatedly wait.
 When a nested acceptance starts a new attempt, an older selection keeps its original deadline without forcing the

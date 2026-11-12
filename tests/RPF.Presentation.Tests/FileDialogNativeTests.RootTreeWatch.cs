@@ -110,7 +110,7 @@ public sealed partial class FileDialogNativeTests
         var read = typeof(WatchSetupGate).GetMethod(nameof(WatchSetupGate.Read), BindingFlags.Instance | BindingFlags.Public)!;
         var reader = Delegate.CreateDelegate(readerType, gate, read);
         Func<string, FileSystemWatcher> factory = gate.Create;
-        var tree = (IDisposable)Activator.CreateInstance(treeType, BindingFlags.Instance | BindingFlags.NonPublic, null, [window, root, false, reader, null, factory], null)!;
+        var tree = (IDisposable)Activator.CreateInstance(treeType, BindingFlags.Instance | BindingFlags.NonPublic, null, [FileChooser(window), root, false, reader, null, factory], null)!;
         try
         {
             var widget = (nint)treeType.GetProperty("Widget", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(tree)!;

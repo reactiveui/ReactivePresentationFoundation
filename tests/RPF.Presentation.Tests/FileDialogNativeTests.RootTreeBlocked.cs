@@ -91,7 +91,7 @@ public sealed partial class FileDialogNativeTests
         var readerType = framework.GetType("Microsoft.Win32.GtkFolderSnapshotReader", throwOnError: true)!;
         var readMethod = typeof(BlockedTreeGateReader).GetMethod(nameof(BlockedTreeGateReader.Read), BindingFlags.Instance | BindingFlags.Public)!;
         var injectedReader = Delegate.CreateDelegate(readerType, reader, readMethod);
-        var tree = (IDisposable)Activator.CreateInstance(treeType, BindingFlags.Instance | BindingFlags.NonPublic, null, [window, root, false, injectedReader], null)!;
+        var tree = (IDisposable)Activator.CreateInstance(treeType, BindingFlags.Instance | BindingFlags.NonPublic, null, [FileChooser(window), root, false, injectedReader], null)!;
         var widget = (nint)treeType.GetProperty("Widget", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(tree)!;
         var treeView = FindRootTree(widget);
         if (treeView == 0)

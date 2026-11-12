@@ -21,14 +21,14 @@ XDG and display setup. It does not exercise cancellation of the flush boundary t
 registration flips a controlled cancellation predicate for the final batch while real outer and nested choosers run.
 It checks that older live registrations precede the overflow, and that cancelled paths are absent from the XBEL file.
 It does not simulate native owner closure. `RPF_FOLDER_RECENT_RESPONSE_TESTS=1` checks the Select button and XTest
-Return in RPF's folder-name entry with recent history enabled, disabled and vetoed. Run each case in a separate X11
-process with fresh isolated XDG directories. The stock-response investigation and its limitations are described in
+Return in RPF's folder-name entry and GTK's location entry, synthetic stock acceptance and file activation, and
+cancellation with recent history enabled, disabled and vetoed. The location case first selects a different child.
+Run each case in a separate X11 process with fresh isolated XDG directories. The composition change and its limits are described in
 [dialog limitations](../../docs/file-dialogs.md).
 
-The stock-response observation used a diagnostic variant of the response fixture that selected the same folder and
-called `gtk_dialog_response` with `GTK_RESPONSE_ACCEPT`, then pumped the GLib context until the recent-manager callback
-completed. It is a characterization of GTK's stock path, not an expected RPF contract. The checked-in response fixture
-exercises the Select button and RPF folder-name Return rather than asserting that unwanted stock behavior.
+The earlier stock-response diagnostic characterized a history leak before composition. The checked-in response fixture
+now asserts that a synthetic stock response honors recent-history policy and `FolderOk`; it does not preserve the leak
+as an expected contract. See [composition verification](CompositionVerification.md) for the build, regression and input scope.
 
 `GtkFolderSnapshotSchedulerTests` includes a cross-dialog saturation test: two blocked reads retain the shared worker slots after their dialogs close, queued reads from closed dialogs are removed, and live work resumes when a slot becomes available. The rooted-tree native scenario also exercises GTK responsiveness while a snapshot is blocked. If both reads in a lane remain blocked indefinitely, later reads in that lane wait; the other lane can continue for different paths.
 

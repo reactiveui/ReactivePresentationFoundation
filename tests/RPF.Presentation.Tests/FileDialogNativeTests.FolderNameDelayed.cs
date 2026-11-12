@@ -78,7 +78,7 @@ public sealed partial class FileDialogNativeTests
             currentFolder.SetValue(nameEntry, oldFolder);
             if (select)
             {
-                _ = selectionChanged.Invoke(nameEntry, [window, (nint)0]);
+                _ = selectionChanged.Invoke(nameEntry, [FileChooser(window), (nint)0]);
             }
             else
             {
@@ -91,7 +91,7 @@ public sealed partial class FileDialogNativeTests
                 currentFolder.SetValue(nameEntry, oldFolder);
             }
 
-            _ = folderChanged.Invoke(nameEntry, [window, (nint)0]);
+            _ = folderChanged.Invoke(nameEntry, [FileChooser(window), (nint)0]);
             after = EntryText(entry);
             submitted = true;
             ClickFolderSelect(window);

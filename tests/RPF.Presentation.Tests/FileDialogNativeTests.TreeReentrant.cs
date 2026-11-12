@@ -62,7 +62,7 @@ public sealed partial class FileDialogNativeTests
 
             ran = true;
             var treeType = typeof(FileDialog).Assembly.GetType("Microsoft.Win32.GtkFolderRootTree", throwOnError: true)!;
-            using var tree = (IDisposable)Activator.CreateInstance(treeType, BindingFlags.Instance | BindingFlags.NonPublic, null, [window, root, false, null], null)!;
+            using var tree = (IDisposable)Activator.CreateInstance(treeType, BindingFlags.Instance | BindingFlags.NonPublic, null, [FileChooser(window), root, false, null], null)!;
             var selection = (nint)treeType.GetField("_selection", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(tree)!;
             var guard = treeType.GetField("_synchronizing", BindingFlags.Instance | BindingFlags.NonPublic)!;
             var restore = treeType.GetMethod("RestoreCurrentFolderSelection", BindingFlags.Instance | BindingFlags.NonPublic)!.CreateDelegate<Action>(tree);

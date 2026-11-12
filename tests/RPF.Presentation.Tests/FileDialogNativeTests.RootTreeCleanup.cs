@@ -53,7 +53,7 @@ public sealed partial class FileDialogNativeTests
                 if (tree is null)
                 {
                     var treeType = typeof(FileDialog).Assembly.GetType("Microsoft.Win32.GtkFolderRootTree", throwOnError: true)!;
-                    tree = (IDisposable)Activator.CreateInstance(treeType, BindingFlags.Instance | BindingFlags.NonPublic, null, [window, root, false, null], null)!;
+                    tree = (IDisposable)Activator.CreateInstance(treeType, BindingFlags.Instance | BindingFlags.NonPublic, null, [FileChooser(window), root, false, null], null)!;
                     pump = treeType.GetMethod("ThrowIfFailed", BindingFlags.Instance | BindingFlags.NonPublic)!;
                     _ = treeType.GetMethod("RetireWatchers", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(tree, [new ThrowingCleanup(expected)]);
                 }
@@ -144,7 +144,7 @@ public sealed partial class FileDialogNativeTests
         var assembly = typeof(FileDialog).Assembly;
         var treeType = assembly.GetType("Microsoft.Win32.GtkFolderRootTree", throwOnError: true)!;
         var monitorType = assembly.GetType("Microsoft.Win32.GtkFolderRootMonitor", throwOnError: true)!;
-        var tree = (IDisposable)Activator.CreateInstance(treeType, BindingFlags.Instance | BindingFlags.NonPublic, null, [window, root, false, null], null)!;
+        var tree = (IDisposable)Activator.CreateInstance(treeType, BindingFlags.Instance | BindingFlags.NonPublic, null, [FileChooser(window), root, false, null], null)!;
         try
         {
             var monitorField = treeType.GetField("_monitor", BindingFlags.Instance | BindingFlags.NonPublic)!;

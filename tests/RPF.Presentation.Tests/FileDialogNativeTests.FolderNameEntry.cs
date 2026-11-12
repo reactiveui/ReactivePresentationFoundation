@@ -703,12 +703,10 @@ public sealed partial class FileDialogNativeTests
     /// <summary>Declares GTK widget inspection operations.</summary>
     private static partial class NativeMethods
     {
-        /// <summary>Gets the chooser's extra widget.</summary>
-        /// <param name="chooser">The chooser.</param>
-        /// <returns>The extra widget.</returns>
-        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
-        [LibraryImport("libgtk-3.so.0", EntryPoint = "gtk_file_chooser_get_extra_widget")]
-        internal static partial nint ExtraWidget(nint chooser);
+        /// <summary>Gets the extra widget from an embedded chooser.</summary>
+        /// <param name="chooser">The chooser or its top-level window.</param>
+        /// <returns>The borrowed extra widget.</returns>
+        internal static nint ExtraWidget(nint chooser) => ExtraWidgetCore(FileChooser(chooser));
 
         /// <summary>Gets the GTK entry type.</summary>
         /// <returns>The entry type.</returns>

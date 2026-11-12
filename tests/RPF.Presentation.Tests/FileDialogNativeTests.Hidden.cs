@@ -237,19 +237,15 @@ public sealed partial class FileDialogNativeTests
         [LibraryImport("libgobject-2.0.so.0", EntryPoint = "g_object_unref")]
         internal static partial void HiddenSettingsUnref(nint settings);
 
-        /// <summary>Reads the chooser visibility.</summary>
-        /// <param name="chooser">The GTK chooser.</param>
+        /// <summary>Reads hidden visibility from the embedded chooser.</summary>
+        /// <param name="chooser">The chooser or its window.</param>
         /// <returns>Nonzero when hidden entries are shown.</returns>
-        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
-        [LibraryImport("libgtk-3.so.0", EntryPoint = "gtk_file_chooser_get_show_hidden")]
-        internal static partial int HiddenChooserGet(nint chooser);
+        internal static int HiddenChooserGet(nint chooser) => HiddenChooserGetCore(FileChooser(chooser));
 
-        /// <summary>Sets the chooser's hidden-file visibility.</summary>
-        /// <param name="chooser">The GTK chooser.</param>
-        /// <param name="visible">Nonzero to show hidden files.</param>
-        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
-        [LibraryImport("libgtk-3.so.0", EntryPoint = "gtk_file_chooser_set_show_hidden")]
-        internal static partial void HiddenChooserSet(nint chooser, int visible);
+        /// <summary>Changes hidden visibility in the embedded chooser.</summary>
+        /// <param name="chooser">The chooser or its window.</param>
+        /// <param name="visible">Nonzero to show hidden entries.</param>
+        internal static void HiddenChooserSet(nint chooser, int visible) => HiddenChooserSetCore(FileChooser(chooser), visible);
 
         /// <summary>Gets the GTK file chooser widget type.</summary>
         /// <returns>The GTK type identifier.</returns>

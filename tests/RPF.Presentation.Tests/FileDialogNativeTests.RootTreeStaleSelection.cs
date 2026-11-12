@@ -111,7 +111,7 @@ public sealed partial class FileDialogNativeTests
                     return;
                 }
 
-                _ = folderChanged.Invoke(state, [window, (nint)0]);
+                _ = folderChanged.Invoke(state, [FileChooser(window), (nint)0]);
             },
             () => previousSelection.GetValue(state) is List<string> selected ? [.. selected] : [],
             window => CaptureOldTreeSelection(capture, state, window, oldChild)),
@@ -131,7 +131,7 @@ public sealed partial class FileDialogNativeTests
     private static string[] CaptureOldTreeSelection(MethodInfo capture, object state, nint window, string oldChild)
     {
         var paths = new List<string> { oldChild };
-        var resolver = (Func<Func<bool>, List<string>>?)capture.Invoke(state, [window, paths, (Func<List<string>>)(() => new(paths)), (Func<bool>)(static () => true), null, false]);
+        var resolver = (Func<Func<bool>, List<string>>?)capture.Invoke(state, [FileChooser(window), paths, (Func<List<string>>)(() => new(paths)), (Func<bool>)(static () => true), null, false]);
         return resolver is null ? [] : [.. resolver(static () => false)];
     }
 

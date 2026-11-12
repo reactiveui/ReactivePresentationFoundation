@@ -139,7 +139,7 @@ public sealed partial class FileDialogNativeTests
             FolderAtSubmit = CurrentFolder(window);
             if (duplicate)
             {
-                NativeMethods.EmitTestSignal(window, SelectionChangedSignal);
+                NativeMethods.EmitTestSignal(FileChooser(window), SelectionChangedSignal);
             }
 
             _submitTick = tick;

@@ -498,7 +498,7 @@ public sealed partial class FileDialogNativeTests
                 return;
             }
 
-            _ = Call("SetFileName", window, file);
+            _ = Call(SetFileNameMethod, window, file);
             var filter = (nint)Call("GetFilter", window)!;
             Require(FilterMatches(filter, "UPPER.TXT"), "WPF case-insensitive filter failed.");
             Require(FilterMatches(filter, "data.csv"), "Second semicolon pattern failed.");
@@ -633,7 +633,7 @@ public sealed partial class FileDialogNativeTests
         {
             var native = (nint)Backend.GetField("_dialog", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(backend)!;
             _ = Backend.GetProperty("FileNames", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(backend);
-            _ = Call("SetFileName", native, file);
+            _ = Call(SetFileNameMethod, native, file);
             var result = Drive(() => (bool)InvokeBackend(backend, "Show")!, static (window, _, tick) => RespondWhenLoaded(window, tick));
             Require(result, "Direct native chooser did not accept.");
             _ = Backend.GetProperty("FileNames", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(backend);
@@ -793,7 +793,24 @@ public sealed partial class FileDialogNativeTests
     /// <param name="name">The declaration name.</param>
     /// <param name="arguments">The native arguments.</param>
     /// <returns>The native result.</returns>
-    private static object? Call(string name, params object[] arguments) => Abi.GetMethod(name, BindingFlags.Static | BindingFlags.NonPublic)!.Invoke(null, arguments);
+    private static object? Call(string name, params object[] arguments)
+    {
+        if (name is SetFileNameMethod or "GetFileNames" or "GetCurrentFolder" or "CurrentFolder" or "GetFilter" or "SetFilter" or "CurrentName" or "UnselectAllFolders")
+        {
+            arguments[0] = FileChooser((nint)arguments[0]);
+        }
+
+        return Abi.GetMethod(name, BindingFlags.Static | BindingFlags.NonPublic)!.Invoke(null, arguments);
+    }
+
+    /// <summary>Finds the chooser inside either a composed dialog or a stock file dialog.</summary>
+    /// <param name="window">The chooser or its top-level window.</param>
+    /// <returns>The borrowed chooser widget.</returns>
+    private static nint FileChooser(nint window)
+    {
+        var chooser = FindHiddenChooser(window);
+        return chooser != 0 ? chooser : window;
+    }
 
     /// <summary>Invokes a backend operation while preserving any original exception.</summary>
     /// <param name="backend">The real backend.</param>
@@ -876,13 +893,11 @@ public sealed partial class FileDialogNativeTests
         [LibraryImport("libc.so.6", EntryPoint = "rmdir")]
         internal static partial int RemoveDirectory(nint path);
 
-        /// <summary>Changes the GTK chooser's current folder.</summary>
-        /// <param name="chooser">The GTK chooser.</param>
-        /// <param name="folder">The managed UTF-8 folder path.</param>
+        /// <summary>Changes the embedded chooser's current folder.</summary>
+        /// <param name="chooser">The chooser or its window.</param>
+        /// <param name="folder">The requested path.</param>
         /// <returns>Nonzero on success.</returns>
-        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
-        [LibraryImport("libgtk-3.so.0", EntryPoint = "gtk_file_chooser_set_current_folder", StringMarshalling = StringMarshalling.Utf8)]
-        internal static partial int SetCurrentFolder(nint chooser, string folder);
+        internal static int SetCurrentFolder(nint chooser, string folder) => SetCurrentFolderCore(FileChooser(chooser), folder);
 
         /// <summary>Calls gtk_dialog_response.</summary>
         /// <param name="dialog">The native dialog argument.</param>
@@ -891,18 +906,14 @@ public sealed partial class FileDialogNativeTests
         [LibraryImport("libgtk-3.so.0", EntryPoint = "gtk_dialog_response")]
         internal static partial void Respond(nint dialog, int response);
 
-        /// <summary>Calls gtk_file_chooser_select_all.</summary>
-        /// <param name="dialog">The native dialog argument.</param>
-        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
-        [LibraryImport("libgtk-3.so.0", EntryPoint = "gtk_file_chooser_select_all")]
-        internal static partial void SelectAll(nint dialog);
+        /// <summary>Selects all rows in the embedded chooser.</summary>
+        /// <param name="dialog">The chooser or its window.</param>
+        internal static void SelectAll(nint dialog) => SelectAllCore(FileChooser(dialog));
 
-        /// <summary>Calls gtk_file_chooser_list_filters.</summary>
-        /// <param name="dialog">The native dialog argument.</param>
-        /// <returns>The native result.</returns>
-        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
-        [LibraryImport("libgtk-3.so.0", EntryPoint = "gtk_file_chooser_list_filters")]
-        internal static partial nint Filters(nint dialog);
+        /// <summary>Lists the embedded chooser's filters.</summary>
+        /// <param name="dialog">The chooser or its window.</param>
+        /// <returns>The owned filter list.</returns>
+        internal static nint Filters(nint dialog) => FiltersCore(FileChooser(dialog));
 
         /// <summary>Calls gtk_window_list_toplevels.</summary>
         /// <returns>The native result.</returns>

@@ -19,7 +19,7 @@ internal sealed partial class GtkFileDialog : IDisposable
     /// <summary>The affirmative chooser response.</summary>
     private const int Accept = -3;
 
-    /// <summary>A custom response that GTK's folder chooser does not intercept.</summary>
+    /// <summary>The affirmative response owned by the composed folder dialog.</summary>
     private const int FolderAccept = 1;
 
     /// <summary>The chooser cancellation response.</summary>
@@ -100,6 +100,9 @@ internal sealed partial class GtkFileDialog : IDisposable
 
     /// <summary>Keeps the close-request handler alive for the whole chooser lifetime.</summary>
     private readonly DeleteHandler _deleteHandler;
+
+    /// <summary>Keeps folder activation connected until the chooser is destroyed.</summary>
+    private readonly FileActivatedHandler _fileActivatedHandler;
 
     /// <summary>The exported Wayland owner retained while the chooser is alive.</summary>
     private readonly GtkDialogParent? _parent;
@@ -196,6 +199,9 @@ internal sealed partial class GtkFileDialog : IDisposable
     [SuppressMessage("Reliability", "SST2317", Justification = "The chooser is disposed on its GTK owner thread; finalizer-thread destruction is unsafe.")]
     private nint _dialog;
 
+    /// <summary>The chooser widget, distinct from the folder dialog's response owner.</summary>
+    private nint _chooser;
+
     /// <summary>Initializes a new instance of the <see cref="GtkFileDialog"/> class.</summary>
     /// <param name="model">The managed options.</param>
     internal GtkFileDialog(CommonItemDialog model)
@@ -272,6 +278,7 @@ internal sealed partial class GtkFileDialog : IDisposable
         _hiddenPreferenceHandler = OnHiddenPreferenceChanged;
         _rootExists = rootExists;
         _deleteHandler = OnDelete;
+        _fileActivatedHandler = OnFolderFileActivated;
         _ownerLifetime = new(model.DialogOwner);
         try
         {
@@ -289,13 +296,7 @@ internal sealed partial class GtkFileDialog : IDisposable
             }
 
             var saving = model is SaveFileDialog || (model is OpenFileDialog { CheckFileExists: false, Multiselect: false });
-            var action = saving ? 1 : 0;
-            if (model is OpenFolderDialog)
-            {
-                action = SelectFolderAction;
-            }
-
-            _dialog = NativeMethods.CreateFileDialog(model.Title, 0, action, 0);
+            CreateChooser(model, saving);
             _ = NativeMethods.Connect(_dialog, "delete-event", Marshal.GetFunctionPointerForDelegate(_deleteHandler), 0, 0, 0);
             Configure(saving, initialDirectoryResolver, readRememberedDirectory);
             ConnectHiddenVisibilityObserver();
@@ -314,6 +315,12 @@ internal sealed partial class GtkFileDialog : IDisposable
     /// <returns>Whether the file matches.</returns>
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
     private delegate int FilterHandler(nint info, nint data);
+
+    /// <summary>Handles activation from the embedded file chooser.</summary>
+    /// <param name="chooser">The emitting chooser.</param>
+    /// <param name="data">The callback data.</param>
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+    private delegate void FileActivatedHandler(nint chooser, nint data);
 
     /// <summary>Handles a native close request.</summary>
     /// <param name="dialog">The chooser.</param>
@@ -341,7 +348,7 @@ internal sealed partial class GtkFileDialog : IDisposable
     internal bool IsCancelled => _ownerLifetime.IsCancelled;
 
     /// <summary>Gets the selected one-based filter index.</summary>
-    internal int FilterIndex => _filters.Count == 0 ? ((FileDialog)_model).FilterIndex : _filters.IndexOf(NativeMethods.GetFilter(_dialog)) + 1;
+    internal int FilterIndex => _filters.Count == 0 ? ((FileDialog)_model).FilterIndex : _filters.IndexOf(NativeMethods.GetFilter(_chooser)) + 1;
 
     /// <summary>Gets the selected local paths and releases the native list and strings.</summary>
     internal string[] FileNames
@@ -380,13 +387,15 @@ internal sealed partial class GtkFileDialog : IDisposable
 
         try
         {
-            _folderNameEntry?.Disconnect(_dialog);
+            _folderNameEntry?.Disconnect(_chooser);
             _folderRootTree?.Dispose();
             RestoreHiddenPreference();
             NativeMethods.Destroy(_dialog);
             _dialog = 0;
+            _chooser = 0;
             GC.KeepAlive(_handlers);
             GC.KeepAlive(_deleteHandler);
+            GC.KeepAlive(_fileActivatedHandler);
             GC.KeepAlive(_hiddenVisibilityHandler);
         }
         finally
@@ -531,6 +540,38 @@ internal sealed partial class GtkFileDialog : IDisposable
         }
     }
 
+    /// <summary>Creates a chooser with folder responses owned entirely by RPF.</summary>
+    /// <param name="model">The managed dialog.</param>
+    /// <param name="saving">Whether the file dialog uses save behavior.</param>
+    private void CreateChooser(CommonItemDialog model, bool saving)
+    {
+        if (model is not OpenFolderDialog)
+        {
+            _dialog = NativeMethods.CreateFileDialog(model.Title, 0, saving ? 1 : 0, 0);
+            _chooser = _dialog;
+            return;
+        }
+
+        _dialog = NativeMethods.CreateFolderDialog();
+        _chooser = NativeMethods.CreateFolderChooser(SelectFolderAction);
+        NativeMethods.SetWindowTitle(_dialog, model.Title);
+        NativeMethods.PackBox(NativeMethods.GetDialogContent(_dialog), _chooser, 1, 1, 0);
+        _ = NativeMethods.Connect(_chooser, "file-activated", Marshal.GetFunctionPointerForDelegate(_fileActivatedHandler), 0, 0, 0);
+    }
+
+    /// <summary>Routes folder activation through RPF validation without GTK dialog side effects.</summary>
+    /// <param name="chooser">The emitting chooser.</param>
+    /// <param name="data">The callback data.</param>
+    private void OnFolderFileActivated(nint chooser, nint data)
+    {
+        if (_dialog == 0 || chooser != _chooser || IsCancelled)
+        {
+            return;
+        }
+
+        NativeMethods.Respond(_dialog, FolderAccept);
+    }
+
     /// <summary>Persists accepted history while keeping the dispatcher responsive.</summary>
     /// <param name="names">The accepted item paths.</param>
     /// <returns>Whether persistence completed before owner closure or shutdown.</returns>
@@ -580,7 +621,7 @@ internal sealed partial class GtkFileDialog : IDisposable
         _restoringHiddenVisibility = true;
         try
         {
-            NativeMethods.ShowHidden(_dialog, showHidden ? 1 : 0);
+            NativeMethods.ShowHidden(_chooser, showHidden ? 1 : 0);
         }
         finally
         {
@@ -669,8 +710,8 @@ internal sealed partial class GtkFileDialog : IDisposable
             return;
         }
 
-        _observedHiddenVisibility = NativeMethods.GetShowHidden(_dialog) != 0;
-        _ = NativeMethods.Connect(_dialog, "notify::show-hidden", Marshal.GetFunctionPointerForDelegate(_hiddenVisibilityHandler), 0, 0, 0);
+        _observedHiddenVisibility = NativeMethods.GetShowHidden(_chooser) != 0;
+        _ = NativeMethods.Connect(_chooser, "notify::show-hidden", Marshal.GetFunctionPointerForDelegate(_hiddenVisibilityHandler), 0, 0, 0);
         ConnectHiddenPreferenceObserver();
     }
 
@@ -756,7 +797,7 @@ internal sealed partial class GtkFileDialog : IDisposable
             return Cancel;
         }
 
-        using var acceptance = _folderNameEntry is null ? null : new GtkFolderAcceptanceSession(_dialog, _folderNameEntry, GetSelectedNames, _dereferenceLinks);
+        using var acceptance = _folderNameEntry is null ? null : new GtkFolderAcceptanceSession(_chooser, _folderNameEntry, GetSelectedNames, _dereferenceLinks);
         var response = GtkDialogLoop.Run(
             _dialog,
             CheckCallbacks,
@@ -793,7 +834,7 @@ internal sealed partial class GtkFileDialog : IDisposable
             return;
         }
 
-        var tree = new GtkFolderRootTree(_dialog, root, NativeMethods.GetShowHidden(_dialog) != 0);
+        var tree = new GtkFolderRootTree(_chooser, root, NativeMethods.GetShowHidden(_chooser) != 0);
         try
         {
             if (_folderNameEntry is { } entry)
@@ -804,7 +845,7 @@ internal sealed partial class GtkFileDialog : IDisposable
             }
             else
             {
-                NativeMethods.SetExtraWidget(_dialog, tree.Widget);
+                NativeMethods.SetExtraWidget(_chooser, tree.Widget);
             }
 
             _folderRootTree = tree;
@@ -833,7 +874,7 @@ internal sealed partial class GtkFileDialog : IDisposable
     private List<string> GetSelectedNames()
     {
         var result = new List<string>();
-        var list = NativeMethods.GetFileNames(_dialog);
+        var list = NativeMethods.GetFileNames(_chooser);
         try
         {
             for (var node = list; node != 0; node = Marshal.ReadIntPtr(node, IntPtr.Size))
@@ -893,11 +934,11 @@ internal sealed partial class GtkFileDialog : IDisposable
         _ = NativeMethods.AddButton(_dialog, acceptLabel, acceptResponse);
         NativeMethods.DefaultResponse(_dialog, acceptResponse);
         NativeMethods.Modal(_dialog, 1);
-        NativeMethods.LocalOnly(_dialog, 1);
-        NativeMethods.Multiple(_dialog, _model is OpenFileDialog { Multiselect: true } or OpenFolderDialog { Multiselect: true } ? 1 : 0);
+        NativeMethods.LocalOnly(_chooser, 1);
+        NativeMethods.Multiple(_chooser, _model is OpenFileDialog { Multiselect: true } or OpenFolderDialog { Multiselect: true } ? 1 : 0);
         if (_model.ShowHiddenItems)
         {
-            NativeMethods.ShowHidden(_dialog, 1);
+            NativeMethods.ShowHidden(_chooser, 1);
         }
 
         if (_model is OpenFolderDialog folderDialog)
@@ -944,7 +985,7 @@ internal sealed partial class GtkFileDialog : IDisposable
             initialDirectoryResolver,
             readHistory,
             currentDirectoryError);
-        _folderNameEntry = new(_dialog, name, dialog.Multiselect);
+        _folderNameEntry = new(_chooser, name, dialog.Multiselect);
     }
 
     /// <summary>Selects an existing initial, remembered or default folder hint.</summary>
@@ -1240,7 +1281,7 @@ internal sealed partial class GtkFileDialog : IDisposable
                 return false;
             }
 
-            _ = NativeMethods.AddShortcut(_dialog, path, 0);
+            _ = NativeMethods.AddShortcut(_chooser, path, 0);
         }
 
         return !FolderPlacesClosed();
@@ -1271,14 +1312,14 @@ internal sealed partial class GtkFileDialog : IDisposable
             };
             _handlers.Add(handler);
             NativeMethods.FilterCustom(filter, DisplayNameFlag, Marshal.GetFunctionPointerForDelegate(handler), 0, 0);
-            NativeMethods.AddFilter(_dialog, filter);
+            NativeMethods.AddFilter(_chooser, filter);
             _filters.Add(filter);
         }
 
         if (_filters.Count != 0)
         {
             var index = Math.Clamp(model.FilterIndex - 1L, 0, _filters.Count - 1);
-            NativeMethods.SetFilter(_dialog, _filters[(int)index]);
+            NativeMethods.SetFilter(_chooser, _filters[(int)index]);
         }
     }
 

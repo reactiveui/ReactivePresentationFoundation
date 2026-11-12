@@ -62,7 +62,8 @@ public sealed partial class FileDialogNativeTests
         var snapshotReader = Delegate.CreateDelegate(snapshotType, operations, read);
         var identityReader = Delegate.CreateDelegate(identityReaderType, operations, identity);
         Func<string, FileSystemWatcher> factory = static path => new(path);
-        var tree = (IDisposable)Activator.CreateInstance(treeType, BindingFlags.Instance | BindingFlags.NonPublic, null, [window, root, false, snapshotReader, identityReader, factory], null)!;
+        var chooser = FileChooser(window);
+        var tree = (IDisposable)Activator.CreateInstance(treeType, BindingFlags.Instance | BindingFlags.NonPublic, null, [chooser, root, false, snapshotReader, identityReader, factory], null)!;
         try
         {
             foreach (var field in new[] { "_folderRescanAt", "_linkRescanAt", "_identitySweepAt" })

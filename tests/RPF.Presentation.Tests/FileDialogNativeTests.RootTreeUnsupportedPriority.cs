@@ -50,7 +50,8 @@ public sealed partial class FileDialogNativeTests
             .MakeGenericMethod(identityType, statusType);
         var identityReader = Delegate.CreateDelegate(identityReaderType, identityMethod);
         Func<string, FileSystemWatcher> factory = watcher.Create;
-        var tree = (IDisposable)Activator.CreateInstance(treeType, BindingFlags.Instance | BindingFlags.NonPublic, null, [window, root, false, snapshotReader, identityReader, factory], null)!;
+        var chooser = FileChooser(window);
+        var tree = (IDisposable)Activator.CreateInstance(treeType, BindingFlags.Instance | BindingFlags.NonPublic, null, [chooser, root, false, snapshotReader, identityReader, factory], null)!;
         try
         {
             // Suppress the independent periodic content sweep so only identity fallback initiates the gated reads.

@@ -60,7 +60,8 @@ public sealed partial class FileDialogNativeTests
         var identity = typeof(FileDialogNativeTests).GetMethod(nameof(UnsupportedPriorityIdentity), BindingFlags.Static | BindingFlags.NonPublic)!.MakeGenericMethod(identityType, statusType);
         var identityReader = Delegate.CreateDelegate(identityReaderType, identity);
         Func<string, FileSystemWatcher> factory = static path => new(path);
-        var tree = (IDisposable)Activator.CreateInstance(treeType, BindingFlags.Instance | BindingFlags.NonPublic, null, [window, root, false, snapshotReader, identityReader, factory], null)!;
+        var chooser = FileChooser(window);
+        var tree = (IDisposable)Activator.CreateInstance(treeType, BindingFlags.Instance | BindingFlags.NonPublic, null, [chooser, root, false, snapshotReader, identityReader, factory], null)!;
         try
         {
             treeType.GetField("_folderRescanAt", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(tree, long.MaxValue);

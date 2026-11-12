@@ -89,7 +89,7 @@ internal sealed partial class GtkFileDialog
         {
             if (_fileInitialDirectory.Length != 0)
             {
-                _ = NativeMethods.CurrentFolder(_dialog, _fileInitialDirectory);
+                _ = NativeMethods.CurrentFolder(_chooser, _fileInitialDirectory);
                 if (FileStartupClosed())
                 {
                     return false;
@@ -115,17 +115,17 @@ internal sealed partial class GtkFileDialog
 
         if (_fileInitialSaving)
         {
-            _ = NativeMethods.CurrentFolder(_dialog, Path.GetDirectoryName(path)!);
+            _ = NativeMethods.CurrentFolder(_chooser, Path.GetDirectoryName(path)!);
             if (FileStartupClosed())
             {
                 return false;
             }
 
-            NativeMethods.CurrentName(_dialog, Path.GetFileName(path));
+            NativeMethods.CurrentName(_chooser, Path.GetFileName(path));
         }
         else
         {
-            _ = NativeMethods.SetFileName(_dialog, path);
+            _ = NativeMethods.SetFileName(_chooser, path);
         }
 
         return !FileStartupClosed();
@@ -143,7 +143,7 @@ internal sealed partial class GtkFileDialog
         _fileCustomPlacesWaited = false;
         if (_fileInitialDirectory.Length != 0)
         {
-            _ = NativeMethods.CurrentFolder(_dialog, _fileInitialDirectory);
+            _ = NativeMethods.CurrentFolder(_chooser, _fileInitialDirectory);
             if (FileStartupClosed())
             {
                 return false;

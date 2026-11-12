@@ -314,6 +314,7 @@ public sealed partial class FileDialogNativeTests
         /// <param name="type">The entry state type.</param>
         private void BlockAndRelease(nint window, object state, Type type)
         {
+            window = FileChooser(window);
             if (!mode.BlockSignal)
             {
                 _naturalObserver = ObserveNaturalFolder;
@@ -383,7 +384,7 @@ public sealed partial class FileDialogNativeTests
             if (mode.BlockSignal && replay)
             {
                 Unblock();
-                NativeMethods.EmitTestSignal(window, FolderChangedSignal);
+                NativeMethods.EmitTestSignal(FileChooser(window), FolderChangedSignal);
                 CallbackDelivered = Revision(state, type) > revision;
             }
 

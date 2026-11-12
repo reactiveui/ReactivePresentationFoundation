@@ -261,13 +261,13 @@ public sealed partial class FileDialogNativeTests
                 Func<List<string>> readStaleSelection = () => callbackState.DuringClear ? new(SelectedNames(window)) : [old];
                 var result = manualClear
                     ? Call(EntrySetterName, FindFolderNameEntry(window), edited)
-                    : capture.Invoke(state, [window, new List<string> { old }, readStaleSelection, (Func<bool>)(static () => true), null, false]);
+                    : capture.Invoke(state, [FileChooser(window), new List<string> { old }, readStaleSelection, (Func<bool>)(static () => true), null, false]);
                 superseded = result is null;
                 first = result is Func<Func<bool>, List<string>> resolver ? [.. resolver(static () => false)] : [];
                 callbackState.Failure?.Throw();
                 nativeSelection = SelectedNames(window);
                 entryText = EntryText(FindFolderNameEntry(window));
-                retry = [.. (List<string>)resolve.Invoke(state, [window, new List<string>(nativeSelection)])!];
+                retry = [.. (List<string>)resolve.Invoke(state, [FileChooser(window), new List<string>(nativeSelection)])!];
             }
             finally
             {
@@ -309,6 +309,7 @@ public sealed partial class FileDialogNativeTests
     /// <param name="early">Whether the backend handler was reordered.</param>
     private static void DisconnectOrderedTestSignals(nint window, nuint signal, nuint originalSignal, nuint replaySignal, bool early)
     {
+        window = FileChooser(window);
         DisconnectEntrySignal(window, signal);
         if (!early)
         {
@@ -328,6 +329,7 @@ public sealed partial class FileDialogNativeTests
     private static (nuint Signal, nuint OriginalSignal, Delegate OriginalCallback, nuint ReplaySignal)
         ConnectOrderedTestSignals(nint window, object state, FolderEntryChanged callback, bool early)
     {
+        window = FileChooser(window);
         var type = state.GetType();
         var originalSignal = (nuint)type.GetField("_selectionSignal", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(state)!;
         var originalCallback = (Delegate)type.GetField("_selectionChanged", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(state)!;
@@ -380,12 +382,12 @@ public sealed partial class FileDialogNativeTests
                 currentFolder.SetValue(state, old);
                 Func<List<string>> readSelection = () => new(SelectedNames(window));
                 Func<bool> isCurrent = () => !supersede || selection?.Selected != true;
-                var result = capture.Invoke(state, [window, new List<string> { old }, readSelection, isCurrent, null, false]);
+                var result = capture.Invoke(state, [FileChooser(window), new List<string> { old }, readSelection, isCurrent, null, false]);
                 superseded = result is null;
                 captured = true;
                 selection.Failure?.Throw();
                 nativeSelection = SelectedNames(window);
-                retry = [.. (List<string>)resolve.Invoke(state, [window, new List<string>(nativeSelection)])!];
+                retry = [.. (List<string>)resolve.Invoke(state, [FileChooser(window), new List<string>(nativeSelection)])!];
             }
             finally
             {
@@ -435,7 +437,7 @@ public sealed partial class FileDialogNativeTests
                 _ = update.Invoke(entryState, [new List<string> { selected }]);
                 edit.Failure?.Throw();
                 observedText = EntryText(entry);
-                observedSelection = [.. (List<string>)resolve.Invoke(entryState, [window, new List<string> { selected }])!];
+                observedSelection = [.. (List<string>)resolve.Invoke(entryState, [FileChooser(window), new List<string> { selected }])!];
             }
             finally
             {
@@ -604,9 +606,9 @@ public sealed partial class FileDialogNativeTests
                 lastSelected.SetValue(entryState, new List<string> { hint });
             }
 
-            names = [.. (List<string>)resolve.Invoke(entryState, [window, selection])!];
-            _ = folderChanged.Invoke(entryState, [window, (nint)0]);
-            retry = [.. (List<string>)resolve.Invoke(entryState, [window, new List<string> { folder }])!];
+            names = [.. (List<string>)resolve.Invoke(entryState, [FileChooser(window), selection])!];
+            _ = folderChanged.Invoke(entryState, [FileChooser(window), (nint)0]);
+            retry = [.. (List<string>)resolve.Invoke(entryState, [FileChooser(window), new List<string> { folder }])!];
             NativeMethods.Respond(window, Cancel);
         });
         return (names ?? throw new InvalidOperationException("The pending navigation probe did not resolve a selection."), retry!);
@@ -765,7 +767,7 @@ public sealed partial class FileDialogNativeTests
         public OtherChooserProbe(string folder)
         {
             _backend = CreateBackend(new OpenFolderDialog { InitialDirectory = folder, AddToRecent = false });
-            _chooser = (nint)Backend.GetField("_dialog", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(_backend)!;
+            _chooser = FileChooser((nint)Backend.GetField("_dialog", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(_backend)!);
             State = Backend.GetField(FolderNameEntryField, BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(_backend)!;
         }
 

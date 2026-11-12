@@ -137,12 +137,10 @@ public sealed partial class FileDialogNativeTests
     /// <summary>Native functions used to inspect custom places.</summary>
     private static partial class NativeMethods
     {
-        /// <summary>Lists custom shortcut folder names.</summary>
-        /// <param name="chooser">The GTK file chooser.</param>
-        /// <returns>An owned singly linked list of owned strings.</returns>
-        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
-        [LibraryImport("libgtk-3.so.0", EntryPoint = "gtk_file_chooser_list_shortcut_folders")]
-        internal static partial nint ShortcutFolders(nint chooser);
+        /// <summary>Lists shortcuts from the embedded chooser.</summary>
+        /// <param name="chooser">The chooser or its window.</param>
+        /// <returns>The owned shortcut list.</returns>
+        internal static nint ShortcutFolders(nint chooser) => ShortcutFoldersCore(FileChooser(chooser));
 
         /// <summary>Gets effective widget sensitivity, including its ancestors.</summary>
         /// <param name="widget">The GTK widget.</param>
