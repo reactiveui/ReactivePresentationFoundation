@@ -105,6 +105,11 @@ public sealed partial class FileDialogNativeTests
     /// <returns>Whether both XTest requests were accepted.</returns>
     private static bool SendChooserKey(nint window, nuint symbol, bool? pressed = null, bool focusChooser = true)
     {
+        if (Environment.GetEnvironmentVariable("RPF_NESTED_WESTON_PID") is not null)
+        {
+            return SendNestedWestonKey(window, symbol, pressed, focusChooser);
+        }
+
         var gdkWindow = NativeMethods.EscapeGdkWindow(window);
         if (gdkWindow == 0)
         {

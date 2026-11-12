@@ -42,6 +42,9 @@ Native input here means server-injected XTest keyboard and mouse events delivere
 mean physical hardware, nor arbitrary keyboard/mouse sequences, multi-selection, touch, native macOS or complete
 dialog parity. Full-framework Native AOT was not verified. The inventory entry remains partial.
 
+Subsequent [multi-selection and nested Wayland-seat verification](MultiselectVerification.md) covers keyboard range
+and select-all transactions; it does not expand this earlier run into physical hardware or arbitrary input coverage.
+
 Two exploratory native runs failed before the final pass. The first lacked detailed stage diagnostics; the second
 proved all keyboard cases completed and identified that the mouse helper returned before injection because a null
 GTK column did not provide usable row geometry. The helper now uses `list_name_column`, validates geometry and native

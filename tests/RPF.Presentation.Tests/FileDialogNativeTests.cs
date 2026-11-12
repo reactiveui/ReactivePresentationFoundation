@@ -234,6 +234,13 @@ public sealed partial class FileDialogNativeTests
     /// <returns>The asynchronous assertions.</returns>
     private static Task ExecuteFolderStartupScenarios()
     {
+        if (Environment.GetEnvironmentVariable("RPF_FOLDER_FILE_LIST_MULTISELECT_TESTS") == "1")
+        {
+            var dataDirectory = Environment.GetEnvironmentVariable(DataHomeVariable)!;
+            SeedFolderRecentPersistence(dataDirectory);
+            return VerifyFolderFileListMultiselect(dataDirectory);
+        }
+
         if (Environment.GetEnvironmentVariable("RPF_FOLDER_FILE_LIST_INPUT_TESTS") == "1")
         {
             var dataDirectory = Environment.GetEnvironmentVariable(DataHomeVariable)!;
