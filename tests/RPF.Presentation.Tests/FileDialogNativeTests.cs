@@ -234,6 +234,13 @@ public sealed partial class FileDialogNativeTests
     /// <returns>The asynchronous assertions.</returns>
     private static Task ExecuteFolderStartupScenarios()
     {
+        if (Environment.GetEnvironmentVariable("RPF_FOLDER_MOUSE_MULTISELECT_TESTS") == "1")
+        {
+            var dataDirectory = Environment.GetEnvironmentVariable(DataHomeVariable)!;
+            SeedFolderRecentPersistence(dataDirectory);
+            return VerifyFolderMouseMultiselect(dataDirectory);
+        }
+
         if (Environment.GetEnvironmentVariable("RPF_FOLDER_FILE_LIST_MULTISELECT_TESTS") == "1")
         {
             var dataDirectory = Environment.GetEnvironmentVariable(DataHomeVariable)!;
@@ -248,6 +255,13 @@ public sealed partial class FileDialogNativeTests
             return VerifyFolderFileListInput(dataDirectory);
         }
 
+        return ExecuteFolderPersistenceScenarios();
+    }
+
+    /// <summary>Runs folder history, startup and selection scenarios.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    private static Task ExecuteFolderPersistenceScenarios()
+    {
         if (Environment.GetEnvironmentVariable("RPF_FOLDER_RECENT_RESPONSE_TESTS") == "1")
         {
             var dataDirectory = Environment.GetEnvironmentVariable(DataHomeVariable)!;

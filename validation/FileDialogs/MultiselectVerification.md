@@ -79,3 +79,6 @@ run at their result path; their diagnoses are recorded above rather than counted
 Mtpunittestmcp inspected the Windows managed Cobertura report: `OpenFolderDialog` has 22/61 executable lines and
 15/40 branches covered. These managed cases do not enter GTK. The native runs did not collect coverage, so no native
 or patch-coverage claim is made. macOS, full framework Native AOT and complete dialog parity remain unverified.
+
+Subsequent [mouse multi-selection verification](MouseMultiselectVerification.md) covers Ctrl-click and Shift-click
+on X11 and the same private nested Weston Wayland seat, with its own pointer-delivery witnesses and limits.

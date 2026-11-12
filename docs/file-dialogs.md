@@ -106,11 +106,13 @@ by Select, veto and recent-history checks. Windows WPF and the RPF-hosted Shell 
 behavior. Further native keyboard tests cover two-row range and select-all multi-selection with acceptance, veto,
 cancellation and independent recent-item checks on X11 and through a private nested Weston Wayland seat. The nested
 seat receives server-injected XTest keys through its X11 host and delivers native Wayland keyboard events to GTK;
-it does not test physical hardware or an ordinary KDE seat. Arbitrary mouse/keyboard routes, multi-selection mouse
-gestures, native macOS and full-framework Native AOT remain unverified. See
+it does not test physical hardware or an ordinary KDE seat. X11 and nested Weston Wayland pointer tests also cover
+Ctrl-click discontiguous selection and Shift-click range selection, including acceptance, veto, cancellation and history. Arbitrary
+mouse/keyboard routes, native macOS and full-framework Native AOT remain unverified. See
 [composition verification](../validation/FileDialogs/CompositionVerification.md) and
 [file-list input verification](../validation/FileDialogs/FileListInputVerification.md), including the
-[multi-selection and Wayland verification](../validation/FileDialogs/MultiselectVerification.md).
+[multi-selection and Wayland verification](../validation/FileDialogs/MultiselectVerification.md) and
+[mouse multi-selection verification](../validation/FileDialogs/MouseMultiselectVerification.md).
 A later identity read started after a failed or completed attempt gets a fresh bounded wait; repeated acceptances
 while the same reader remains stalled do not repeatedly wait.
 When a nested acceptance starts a new attempt, an older selection keeps its original deadline without forcing the
