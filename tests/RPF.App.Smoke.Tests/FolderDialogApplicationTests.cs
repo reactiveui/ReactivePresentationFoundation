@@ -5,15 +5,18 @@
 namespace RPF.App.Smoke.Tests;
 
 /// <summary>Checks the dashboard folder lab with a real native chooser.</summary>
+[NotInParallel]
 public sealed class FolderDialogApplicationTests
 {
+    /// <summary>The optional interactive multiple-selection directory.</summary>
+    private const string MultiRootVariable = "RPF_FOLDER_LAB_MULTI_ROOT";
+
     /// <summary>Opens the lab and checks the result after cancelling its native chooser.</summary>
     /// <param name="cancellationToken">Cancellation of the test run.</param>
     /// <returns>The asynchronous assertion task.</returns>
     [Test]
     public async Task FolderLabReportsNativeCancellation(CancellationToken cancellationToken)
     {
-        const int TimeoutSeconds = 90;
         var application = Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_APP");
         if (application is null)
         {
@@ -21,6 +24,48 @@ public sealed class FolderDialogApplicationTests
             return;
         }
 
+        var contents = await RunFolderLabAsync(application, null, cancellationToken);
+        await Assert.That(contents).Contains("launcher=True");
+        await Assert.That(contents).Contains("native-cancel=True");
+        await Assert.That(!OperatingSystem.IsLinux() || contents.Contains("gtk-native-seen=True", StringComparison.Ordinal)).IsTrue();
+    }
+
+    /// <summary>Verifies both folders selected in the native chooser reach the laboratory.</summary>
+    /// <param name="cancellationToken">Cancellation of the test run.</param>
+    /// <returns>The asynchronous assertion task.</returns>
+    [Test]
+    public async Task FolderLabReportsNativeMultipleSelection(CancellationToken cancellationToken)
+    {
+        var application = Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_APP");
+        var root = Environment.GetEnvironmentVariable(MultiRootVariable);
+        if (application is null || root is null)
+        {
+            Skip.Test("Set RPF_FOLDER_LAB_APP and RPF_FOLDER_LAB_MULTI_ROOT for interactive native selection.");
+            return;
+        }
+
+        var first = Path.Combine(root, "First");
+        var second = Path.Combine(root, "Second");
+        await Assert.That(Directory.Exists(first)).IsTrue();
+        await Assert.That(Directory.Exists(second)).IsTrue();
+        var contents = await RunFolderLabAsync(application, root, cancellationToken);
+        await Assert.That(contents).Contains("launcher=True");
+        await Assert.That(contents).Contains("native-cancel=False");
+        var marker = $"result=Selected folders:{Environment.NewLine}";
+        await Assert.That(contents).Contains(marker);
+        var selected = contents[(contents.IndexOf(marker, StringComparison.Ordinal) + marker.Length)..]
+            .Split(["\r\n", "\n"], StringSplitOptions.RemoveEmptyEntries);
+        await Assert.That(selected).IsEquivalentTo([first, second]);
+    }
+
+    /// <summary>Runs the probe under a bounded child process and returns its report.</summary>
+    /// <param name="application">The dashboard application path.</param>
+    /// <param name="multiRoot">The optional multiple-selection directory.</param>
+    /// <param name="cancellationToken">Cancellation of the test run.</param>
+    /// <returns>The probe's report.</returns>
+    private static async Task<string> RunFolderLabAsync(string application, string? multiRoot, CancellationToken cancellationToken)
+    {
+        const int TimeoutSeconds = 90;
         var directory = Environment.GetEnvironmentVariable("RPF_SMOKE_OUTPUT") ?? Path.GetTempPath();
         _ = Directory.CreateDirectory(directory);
         var report = Path.Combine(directory, $"folder-lab-{Guid.NewGuid():N}.txt");
@@ -30,6 +75,15 @@ public sealed class FolderDialogApplicationTests
         };
         process.StartInfo.ArgumentList.Add(application);
         process.StartInfo.Environment["RPF_FOLDER_LAB_REPORT"] = report;
+        if (multiRoot is not null)
+        {
+            process.StartInfo.Environment[MultiRootVariable] = multiRoot;
+        }
+        else
+        {
+            _ = process.StartInfo.Environment.Remove(MultiRootVariable);
+        }
+
         _ = process.Start();
         var stdout = process.StandardOutput.ReadToEndAsync(cancellationToken);
         var stderr = process.StandardError.ReadToEndAsync(cancellationToken);
@@ -51,9 +105,6 @@ public sealed class FolderDialogApplicationTests
         var diagnostics = await stdout + await stderr;
         await Assert.That(process.ExitCode).IsEqualTo(0).Because(diagnostics);
         await Assert.That(File.Exists(report)).IsTrue().Because(diagnostics);
-        var contents = await File.ReadAllTextAsync(report, cancellationToken);
-        await Assert.That(contents).Contains("launcher=True").Because(diagnostics);
-        await Assert.That(contents).Contains("native-cancel=True").Because(diagnostics);
-        await Assert.That(!OperatingSystem.IsLinux() || contents.Contains("gtk-native-seen=True", StringComparison.Ordinal)).IsTrue().Because(diagnostics);
+        return await File.ReadAllTextAsync(report, cancellationToken);
     }
 }

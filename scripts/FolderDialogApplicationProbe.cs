@@ -46,11 +46,17 @@ internal static partial class FolderDialogApplicationProbe
             var choose = controls.OfType<ButtonBase>().Single(b => Equals(b.Content, "Choose folder"));
             var recent = controls.OfType<CheckBox>().Single(c => Equals(c.Content, "Add to recent"));
             recent.IsChecked = false;
+            var multiRoot = Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_MULTI_ROOT");
+            if (multiRoot is not null)
+            {
+                controls.OfType<CheckBox>().Single(c => Equals(c.Content, "Allow multiple folders")).IsChecked = true;
+                controls.OfType<TextBox>().ElementAt(1).Text = multiRoot;
+            }
             var apartment = OperatingSystem.IsWindows() ? Thread.CurrentThread.GetApartmentState().ToString() : "not-windows";
             var handle = new System.Windows.Interop.WindowInteropHelper(lab).Handle;
             var diagnostics = $"launcher=True{Environment.NewLine}apartment={apartment}{Environment.NewLine}owner-hwnd={handle}{Environment.NewLine}chooser-starting=True{Environment.NewLine}";
             Write(diagnostics);
-            if (OperatingSystem.IsLinux())
+            if (OperatingSystem.IsLinux() && multiRoot is null)
             {
                 _cancel = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(100) };
                 _cancel.Tick += CancelGtk;
@@ -60,8 +66,8 @@ internal static partial class FolderDialogApplicationProbe
             choose.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, choose));
             _cancel?.Stop();
             var result = Descendants(lab).OfType<TextBlock>().Select(t => t.Text)
-                .SingleOrDefault(t => t == "Selection cancelled.");
-            Write($"{diagnostics}native-cancel={result == "Selection cancelled."}{Environment.NewLine}gtk-native-seen={_gtkNativeSeen}{Environment.NewLine}");
+                .SingleOrDefault(t => t == "Selection cancelled." || t.StartsWith("Selected folders:", StringComparison.Ordinal));
+            Write($"{diagnostics}native-cancel={result == "Selection cancelled."}{Environment.NewLine}gtk-native-seen={_gtkNativeSeen}{Environment.NewLine}result={result}{Environment.NewLine}");
         }
         catch (Exception error)
         {
