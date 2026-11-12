@@ -1,5 +1,8 @@
 # RPF organisation migration and context-free restart handover
 
+This is a historical handover. The obsolete `tools/GitHubCleanup.cs` and
+`tools/GitHubCommit.cs` utilities mentioned below have since been removed.
+
 | Checkpoint item | Value |
 | --- | --- |
 | Handover date | 20 October 2026 |
