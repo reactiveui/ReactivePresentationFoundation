@@ -30,6 +30,12 @@ The earlier stock-response diagnostic characterized a history leak before compos
 now asserts that a synthetic stock response honors recent-history policy and `FolderOk`; it does not preserve the leak
 as an expected contract. See [composition verification](CompositionVerification.md) for the build, regression and input scope.
 
+`RPF_FOLDER_FILE_LIST_INPUT_TESTS=1` checks native file-list navigation through XTest Return and contiguous XTest
+double-click events on the focused GTK list. It checks the selected child before input, navigation without early
+`FolderOk`, then explicit acceptance or veto and recent-history counts. Run it in a separate X11 process with the
+same isolated XDG setup below. See [file-list input verification](FileListInputVerification.md) for the exact input,
+Windows WPF comparison, example-application checks and limitations; XTest input is not physical hardware input.
+
 `GtkFolderSnapshotSchedulerTests` includes a cross-dialog saturation test: two blocked reads retain the shared worker slots after their dialogs close, queued reads from closed dialogs are removed, and live work resumes when a slot becomes available. The rooted-tree native scenario also exercises GTK responsiveness while a snapshot is blocked. If both reads in a lane remain blocked indefinitely, later reads in that lane wait; the other lane can continue for different paths.
 
 The focused folder-failure scenario injects both a handled dispatcher timer exception and a captured GTK callback failure. Timer-owned operations observe their private faulted tasks while retaining dispatcher exception routing; a separate WindowsBase regression checks task finalization. The focused GTK scenario passes with unobserved task exceptions treated as failures.

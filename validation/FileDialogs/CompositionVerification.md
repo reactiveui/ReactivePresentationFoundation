@@ -56,3 +56,7 @@ branches. It covers zero GTK lines because the managed Windows cases do not ente
 is made. A raw composition probe mapped at 681 by 318 under Xvfb; that minimum-size observation does not establish
 visual or accessibility parity. Arbitrary keyboard/mouse paths, physical file-list Return, full framework Native AOT,
 and native macOS remain unverified. The inventory entry remains partial.
+
+The later [file-list input verification](FileListInputVerification.md) exercises XTest Return and double-click
+navigation on the native file list. It narrows the input limitation above for those server-injected X11 paths;
+it does not establish physical hardware, arbitrary input, multi-selection or Wayland file-list behavior.
