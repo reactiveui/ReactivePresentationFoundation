@@ -11,11 +11,26 @@ dotnet run --project samples/OperationsDashboard/OperationsDashboard.App -f net1
 dotnet run --project samples/OperationsDashboard/OperationsDashboard.App -f net10.0-windows -p:RPFBackend=WindowsWpf
 ```
 
+NuGet treats a package version as immutable. If a local RPF package is rebuilt with the same version, a previously restored copy can be used instead of the new package. This can cause missing types such as `Storyboard` even when the current package contains them. `NUGET_PACKAGES` overrides the cache location in `samples/NuGet.Config`, so check that variable as well as the configured cache. To verify the current local feed on Linux, use a new cache and matching output directory without deleting any existing cache:
+
+```bash
+rpf_cache=$(mktemp -d "${TMPDIR:-/tmp}/rpf-dashboard-packages-XXXXXX")
+rpf_output=$(mktemp -d "${TMPDIR:-/tmp}/rpf-dashboard-build-XXXXXX")
+rpf_version=$(dotnet msbuild src/RPF.Core/RPF.Core.csproj -nologo -getProperty:RPFPackageVersion)
+NUGET_PACKAGES="$rpf_cache" dotnet build samples/OperationsDashboard/OperationsDashboard.App/OperationsDashboard.App.csproj \
+  -f net11.0 -p:RPFBackend=Portable "-p:MinVerVersionOverride=$rpf_version" \
+  --artifacts-path "$rpf_output" -m:1 -p:BuildInParallel=false -p:UseSharedCompilation=false
+```
+
+Run this from the repository root after preparing the local verification packages; the generated `samples/global.json` must select the same packed SDK version. Use the same isolated cache for restore and build, and do not use `--no-restore` after changing the package version or cache.
+
 Both UI projects include `.csproj.before` files whose only difference is `Microsoft.NET.Sdk` instead of `RPF.Sdk`. Build those baseline projects with `RPFBackend=WindowsWpf` to select the Windows framework matrix. No backend-specific application or control implementation is used. The optional benchmark probe is injected through `RPFAdvancedProbeSource`; it is separate instrumentation for software rendering.
 
 ## Workloads and controls
 
 **Folder chooser** opens an opt-in laboratory for `OpenFolderDialog`. Set the title, directory hints, initial name, custom place and optional client GUID, then choose single or multiple selection and the recent, link, hidden-item and validation options. The `FolderOk` veto switch rejects selections; cancel the modal chooser and clear the switch to accept a selection on the next attempt. Accepted paths or cancellation appear in the lab. Native chooser behavior varies by platform; consult [file dialog limitations](../../docs/file-dialogs.md). The chooser is opened only when requested and is not part of the benchmark scene.
+
+For an isolated folder-lab smoke test, build the portable dashboard with `-p:RPFApplicationProbeSource=<absolute-path-to-scripts/FolderDialogApplicationProbe.cs> -p:AllowUnsafeBlocks=true`, set `RPF_FOLDER_LAB_APP` to the resulting application DLL, and run `FolderDialogApplicationTests` from `tests/RPF.App.Smoke.Tests`. The probe opens the lab and checks that cancelling its native chooser updates the displayed result. On Linux it sends a synthetic GTK cancel response; on Windows an interactive desktop operator must cancel the chooser. The test times out and terminates its child process if the chooser does not complete. For the headless Fedora session, GTK must use the same Wayland display as the RPF owner: run the test through `validation/RunLinuxSession.sh` with `GDK_BACKEND=wayland`. This smoke check does not exercise physical input or establish complete dialog parity.
 
 The live interface has search, alert filtering, two-way operator-name editing, pause/resume, a thermal policy slider, alert acknowledgement, progress visualization, styles, a button ControlTemplate, an ItemsControl DataTemplate, and a bounded event history. The twelve controls are BrandHeader, StreamStatus, ThroughputCard, LoadCard, TemperatureCard, AlarmCard, FleetToolbar, SensorTile, FleetList, AssetDetails, EventHistory, and OperatorPanel.
 

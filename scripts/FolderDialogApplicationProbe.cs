@@ -1,0 +1,132 @@
+// Test-only dashboard probe. The native chooser is still created by the application.
+using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Threading;
+
+namespace OperationsDashboard.App;
+
+internal static partial class FolderDialogApplicationProbe
+{
+    private static DispatcherTimer? _startup;
+    private static DispatcherTimer? _cancel;
+    private static int _startupTicks;
+    private static int _ticks;
+    private static bool _gtkNativeSeen;
+
+    [ModuleInitializer]
+    internal static void Initialize()
+    {
+        if (Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_REPORT") is null) return;
+        _startup = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(100) };
+        _startup.Tick += Start;
+        _startup.Start();
+    }
+
+    private static void Start(object? sender, EventArgs e)
+    {
+        if (++_startupTicks > 200)
+        {
+            _startup!.Stop();
+            Write("Dashboard main window did not become ready.");
+            Application.Current?.Shutdown();
+            return;
+        }
+
+        if (Application.Current?.MainWindow is not MainWindow main || !main.IsLoaded) return;
+        _startup!.Stop();
+        try
+        {
+            var launcher = Descendants(main).OfType<ButtonBase>().Single(b => Equals(b.Content, "Folder chooser"));
+            launcher.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, launcher));
+            var lab = main.LiveViews.OfType<FolderDialogWindow>().Single();
+            var controls = Descendants(lab).ToArray();
+            var choose = controls.OfType<ButtonBase>().Single(b => Equals(b.Content, "Choose folder"));
+            var recent = controls.OfType<CheckBox>().Single(c => Equals(c.Content, "Add to recent"));
+            recent.IsChecked = false;
+            var apartment = OperatingSystem.IsWindows() ? Thread.CurrentThread.GetApartmentState().ToString() : "not-windows";
+            var handle = new System.Windows.Interop.WindowInteropHelper(lab).Handle;
+            var diagnostics = $"launcher=True{Environment.NewLine}apartment={apartment}{Environment.NewLine}owner-hwnd={handle}{Environment.NewLine}chooser-starting=True{Environment.NewLine}";
+            Write(diagnostics);
+            if (OperatingSystem.IsLinux())
+            {
+                _cancel = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(100) };
+                _cancel.Tick += CancelGtk;
+                _cancel.Start();
+            }
+
+            choose.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, choose));
+            _cancel?.Stop();
+            var result = Descendants(lab).OfType<TextBlock>().Select(t => t.Text)
+                .SingleOrDefault(t => t == "Selection cancelled.");
+            Write($"{diagnostics}native-cancel={result == "Selection cancelled."}{Environment.NewLine}gtk-native-seen={_gtkNativeSeen}{Environment.NewLine}");
+        }
+        catch (Exception error)
+        {
+            Write(error.ToString());
+        }
+        finally
+        {
+            Application.Current.Shutdown();
+        }
+    }
+
+    private static void CancelGtk(object? sender, EventArgs e)
+    {
+        if (++_ticks > 200) throw new TimeoutException("GTK chooser did not appear.");
+        var windows = NativeMethods.GtkWindows();
+        try
+        {
+            for (var node = windows; node != 0; node = Marshal.ReadIntPtr(node, IntPtr.Size))
+            {
+                var window = Marshal.ReadIntPtr(node);
+                if (NativeMethods.GtkVisible(window) != 0 &&
+                    string.Equals(Marshal.PtrToStringUTF8(NativeMethods.GtkTitle(window)), "Choose a folder", StringComparison.Ordinal))
+                {
+                    _gtkNativeSeen = true;
+                    _cancel!.Stop();
+                    NativeMethods.GtkRespond(window, -6);
+                    return;
+                }
+            }
+        }
+        finally { NativeMethods.FreeList(windows); }
+    }
+
+    private static IEnumerable<DependencyObject> Descendants(DependencyObject item)
+    {
+        yield return item;
+        IEnumerable<DependencyObject> children = item switch
+        {
+            Panel panel => panel.Children.Cast<DependencyObject>(),
+            Decorator { Child: { } child } => [child],
+            ContentControl { Content: DependencyObject child } => [child],
+            _ => [],
+        };
+        foreach (var child in children)
+        foreach (var descendant in Descendants(child)) yield return descendant;
+    }
+
+    private static void Write(string text) => File.WriteAllText(Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_REPORT")!, text);
+
+    private static partial class NativeMethods
+    {
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libgtk-3.so.0", EntryPoint = "gtk_window_list_toplevels")]
+        internal static partial nint GtkWindows();
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libgtk-3.so.0", EntryPoint = "gtk_widget_get_visible")]
+        internal static partial int GtkVisible(nint widget);
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libgtk-3.so.0", EntryPoint = "gtk_window_get_title")]
+        internal static partial nint GtkTitle(nint window);
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libgtk-3.so.0", EntryPoint = "gtk_dialog_response")]
+        internal static partial void GtkRespond(nint dialog, int response);
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libglib-2.0.so.0", EntryPoint = "g_list_free")]
+        internal static partial void FreeList(nint list);
+    }
+}
