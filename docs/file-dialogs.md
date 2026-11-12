@@ -107,7 +107,11 @@ behavior. Further native keyboard tests cover two-row range and select-all multi
 cancellation and independent recent-item checks on X11 and through a private nested Weston Wayland seat. The nested
 seat receives server-injected XTest keys through its X11 host and delivers native Wayland keyboard events to GTK;
 it does not test physical hardware or an ordinary KDE seat. X11 and nested Weston Wayland pointer tests also cover
-Ctrl-click discontiguous selection and Shift-click range selection, including acceptance, veto, cancellation and history. Arbitrary
+Ctrl-click discontiguous selection and Shift-click range selection, including acceptance, veto, cancellation and history.
+Ctrl-click deselection of either endpoint from a proven two-row selection also has focused X11 and native Wayland
+seat tests for the retained selection, veto, cancellation and independent history; see
+[deselection verification](../validation/FileDialogs/DeselectionVerification.md). Removing the last selected row
+to an empty selection and arbitrary
 mouse/keyboard routes, native macOS and full-framework Native AOT remain unverified. See
 [composition verification](../validation/FileDialogs/CompositionVerification.md) and
 [file-list input verification](../validation/FileDialogs/FileListInputVerification.md), including the

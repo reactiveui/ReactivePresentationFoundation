@@ -45,6 +45,10 @@ the eight-presentation scenario, Wayland-seat scope, example checks and limitati
 explicit acceptance, veto or cancellation. It checks exact result and recent-history membership; see
 [mouse multi-selection verification](MouseMultiselectVerification.md) for the tested input and remaining limits.
 
+`RPF_FOLDER_CTRL_DESELECT_TESTS=1` proves a native two-row selection and Ctrl-clicks either endpoint off before
+accepting, vetoing or cancelling. It verifies exact retained-path snapshots and absence of removed paths in history.
+Run it in a separate isolated X11 or nested Weston process; see [deselection verification](DeselectionVerification.md).
+
 `GtkFolderSnapshotSchedulerTests` includes a cross-dialog saturation test: two blocked reads retain the shared worker slots after their dialogs close, queued reads from closed dialogs are removed, and live work resumes when a slot becomes available. The rooted-tree native scenario also exercises GTK responsiveness while a snapshot is blocked. If both reads in a lane remain blocked indefinitely, later reads in that lane wait; the other lane can continue for different paths.
 
 The focused folder-failure scenario injects both a handled dispatcher timer exception and a captured GTK callback failure. Timer-owned operations observe their private faulted tasks while retaining dispatcher exception routing; a separate WindowsBase regression checks task finalization. The focused GTK scenario passes with unobserved task exceptions treated as failures.

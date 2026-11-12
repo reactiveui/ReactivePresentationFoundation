@@ -71,5 +71,8 @@ test infrastructure, not a demonstrated product defect.
 
 Mtpunittestmcp inspected the Windows managed Cobertura report: `OpenFolderDialog` has 22/61 executable lines and
 15/40 branches covered. These cases do not enter GTK. The native run collected no coverage, so no native patch
-coverage is claimed. This server-injected input is not physical hardware. Other gestures, Ctrl-click deselection,
+coverage is claimed. This server-injected input is not physical hardware. Other gestures, last-row deselection,
 touch, ordinary KDE input, native macOS and full-framework Native AOT remain unverified.
+
+Subsequent [Ctrl-click deselection verification](DeselectionVerification.md) covers removal of either endpoint
+from a two-row selection; last-row removal and other toggle sequences remain open.
