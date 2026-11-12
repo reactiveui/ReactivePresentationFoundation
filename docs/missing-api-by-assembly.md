@@ -8,19 +8,19 @@
 | System.Xaml | 0 | 0 |
 | UIAutomationTypes | 1 | 0 |
 | UIAutomationProvider | 1 | 0 |
-| UIAutomationClient | 52 | 442 |
+| UIAutomationClient | 0 missing, 52 declared only | 0 missing, 442 declared only |
 | ReachFramework | 45 | 341 |
 | System.Printing | 40 | 486 |
-| System.Windows.Controls.Ribbon | 105 | 1944 |
-| PresentationFramework.Aero | 8 | 115 |
-| PresentationFramework.Aero2 | 8 | 115 |
-| PresentationFramework.AeroLite | 5 | 53 |
-| PresentationFramework.Classic | 5 | 57 |
-| PresentationFramework.Luna | 7 | 111 |
-| PresentationFramework.Royale | 7 | 102 |
+| System.Windows.Controls.Ribbon | 0 missing, 105 declared only | 0 missing, 1944 declared only |
+| PresentationFramework.Aero | 0 missing, 8 declared only | 0 missing, 115 declared only |
+| PresentationFramework.Aero2 | 0 missing, 8 declared only | 0 missing, 115 declared only |
+| PresentationFramework.AeroLite | 0 missing, 5 declared only | 0 missing, 53 declared only |
+| PresentationFramework.Classic | 0 missing, 5 declared only | 0 missing, 57 declared only |
+| PresentationFramework.Luna | 0 missing, 7 declared only | 0 missing, 111 declared only |
+| PresentationFramework.Royale | 0 missing, 7 declared only | 0 missing, 102 declared only |
 | UIAutomationClientSideProviders | assembly not provided | - |
 | PresentationUI | assembly not provided | - |
-| WindowsFormsIntegration | assembly not provided | - |
+| WindowsFormsIntegration | out of scope | - |
 | System.Windows.Presentation | assembly not provided | - |
 
 The rows below `System.Xaml` and the sections from `UIAutomationTypes.dll` onward come from a member-level comparison with the WPF 11.0.0 reference assemblies on 11 November 2026. It covers nested and forwarded types, kind, base type, public interfaces and public and protected members. To repeat it, build the RPF assemblies and run `dotnet run --project tools/MissingApiInventory -- --members <rpfDir> <wpfRefDir> <fxRefDir> [assembly.dll ...]`, where the reference directories are the `ref/net11.0` folders of `Microsoft.WindowsDesktop.App.Ref` and `Microsoft.NETCore.App.Ref` 11.0.0. The first four rows still count only missing top-level types; their declared-shape differences are listed in their own section.
@@ -834,60 +834,62 @@ Missing types: 1. Missing members (including on missing types): 0.
 
 ## UIAutomationClient.dll
 
-Missing types: 52. Missing members (including on missing types): 442.
+Missing types: 0. Missing members: 0. Declared but not yet implemented: 52 types, 442 members.
 
-- `System.Windows.Automation.AndCondition` (class) - 2 members
-- `System.Windows.Automation.Automation` (class) - 16 members
-- `System.Windows.Automation.AutomationElement` (class) - 95 members
-- `System.Windows.Automation.AutomationElement+AutomationElementInformation` (struct) - 24 members
-- `System.Windows.Automation.AutomationElementCollection` (class) - 7 members
-- `System.Windows.Automation.AutomationFocusChangedEventArgs` (class) - 3 members
-- `System.Windows.Automation.AutomationFocusChangedEventHandler` (delegate) - 4 members
-- `System.Windows.Automation.BasePattern` (class) - 1 members
-- `System.Windows.Automation.CacheRequest` (class) - 14 members
-- `System.Windows.Automation.ClientSettings` (class) - 2 members
-- `System.Windows.Automation.Condition` (class) - 2 members
-- `System.Windows.Automation.DockPattern` (class) - 5 members
-- `System.Windows.Automation.DockPattern+DockPatternInformation` (struct) - 1 members
-- `System.Windows.Automation.ExpandCollapsePattern` (class) - 6 members
-- `System.Windows.Automation.ExpandCollapsePattern+ExpandCollapsePatternInformation` (struct) - 1 members
-- `System.Windows.Automation.GridItemPattern` (class) - 8 members
-- `System.Windows.Automation.GridItemPattern+GridItemPatternInformation` (struct) - 5 members
-- `System.Windows.Automation.GridPattern` (class) - 6 members
-- `System.Windows.Automation.GridPattern+GridPatternInformation` (struct) - 2 members
-- `System.Windows.Automation.InvokePattern` (class) - 3 members
-- `System.Windows.Automation.ItemContainerPattern` (class) - 2 members
-- `System.Windows.Automation.MultipleViewPattern` (class) - 7 members
-- `System.Windows.Automation.MultipleViewPattern+MultipleViewPatternInformation` (struct) - 2 members
-- `System.Windows.Automation.NotCondition` (class) - 2 members
-- `System.Windows.Automation.OrCondition` (class) - 2 members
-- `System.Windows.Automation.PropertyCondition` (class) - 5 members
-- `System.Windows.Automation.RangeValuePattern` (class) - 10 members
-- `System.Windows.Automation.RangeValuePattern+RangeValuePatternInformation` (struct) - 6 members
-- `System.Windows.Automation.ScrollItemPattern` (class) - 2 members
-- `System.Windows.Automation.ScrollPattern` (class) - 14 members
-- `System.Windows.Automation.ScrollPattern+ScrollPatternInformation` (struct) - 6 members
-- `System.Windows.Automation.SelectionItemPattern` (class) - 11 members
-- `System.Windows.Automation.SelectionItemPattern+SelectionItemPatternInformation` (struct) - 2 members
-- `System.Windows.Automation.SelectionPattern` (class) - 7 members
-- `System.Windows.Automation.SelectionPattern+SelectionPatternInformation` (struct) - 3 members
-- `System.Windows.Automation.SynchronizedInputPattern` (class) - 6 members
-- `System.Windows.Automation.TableItemPattern` (class) - 5 members
-- `System.Windows.Automation.TableItemPattern+TableItemPatternInformation` (struct) - 7 members
-- `System.Windows.Automation.TablePattern` (class) - 6 members
-- `System.Windows.Automation.TablePattern+TablePatternInformation` (struct) - 5 members
-- `System.Windows.Automation.Text.TextPatternRange` (class) - 19 members
-- `System.Windows.Automation.TextPattern` (class) - 41 members
-- `System.Windows.Automation.TogglePattern` (class) - 5 members
-- `System.Windows.Automation.TogglePattern+TogglePatternInformation` (struct) - 1 members
-- `System.Windows.Automation.TransformPattern` (class) - 9 members
-- `System.Windows.Automation.TransformPattern+TransformPatternInformation` (struct) - 3 members
-- `System.Windows.Automation.TreeWalker` (class) - 17 members
-- `System.Windows.Automation.ValuePattern` (class) - 6 members
-- `System.Windows.Automation.ValuePattern+ValuePatternInformation` (struct) - 2 members
-- `System.Windows.Automation.VirtualizedItemPattern` (class) - 2 members
-- `System.Windows.Automation.WindowPattern` (class) - 14 members
-- `System.Windows.Automation.WindowPattern+WindowPatternInformation` (struct) - 6 members
+Every type and member below is now declared with the WPF 11.0.0 shape: dependency properties, routed events, attached accessors, constructors and automation peers are wired, generated by `tools/MissingApiInventory --skeleton`. Dependency properties still carry default metadata, and members whose behavior cannot be derived from metadata throw `NotSupportedException`. An entry stays here until its behavior is ported and tested.
+
+- `System.Windows.Automation.AndCondition` (class) - 2 members (partial: declared; behavior not implemented)
+- `System.Windows.Automation.Automation` (class) - 16 members (partial: declared; behavior not implemented)
+- `System.Windows.Automation.AutomationElement` (class) - 95 members (partial: declared; behavior not implemented)
+- `System.Windows.Automation.AutomationElement+AutomationElementInformation` (struct) - 24 members (partial: declared; behavior not implemented)
+- `System.Windows.Automation.AutomationElementCollection` (class) - 7 members (partial: declared; behavior not implemented)
+- `System.Windows.Automation.AutomationFocusChangedEventArgs` (class) - 3 members (partial: declared; behavior not implemented)
+- `System.Windows.Automation.AutomationFocusChangedEventHandler` (delegate) - 4 members (partial: declared; behavior not implemented)
+- `System.Windows.Automation.BasePattern` (class) - 1 members (partial: declared; behavior not implemented)
+- `System.Windows.Automation.CacheRequest` (class) - 14 members (partial: declared; behavior not implemented)
+- `System.Windows.Automation.ClientSettings` (class) - 2 members (partial: declared; behavior not implemented)
+- `System.Windows.Automation.Condition` (class) - 2 members (partial: declared; behavior not implemented)
+- `System.Windows.Automation.DockPattern` (class) - 5 members (partial: declared; behavior not implemented)
+- `System.Windows.Automation.DockPattern+DockPatternInformation` (struct) - 1 members (partial: declared; behavior not implemented)
+- `System.Windows.Automation.ExpandCollapsePattern` (class) - 6 members (partial: declared; behavior not implemented)
+- `System.Windows.Automation.ExpandCollapsePattern+ExpandCollapsePatternInformation` (struct) - 1 members (partial: declared; behavior not implemented)
+- `System.Windows.Automation.GridItemPattern` (class) - 8 members (partial: declared; behavior not implemented)
+- `System.Windows.Automation.GridItemPattern+GridItemPatternInformation` (struct) - 5 members (partial: declared; behavior not implemented)
+- `System.Windows.Automation.GridPattern` (class) - 6 members (partial: declared; behavior not implemented)
+- `System.Windows.Automation.GridPattern+GridPatternInformation` (struct) - 2 members (partial: declared; behavior not implemented)
+- `System.Windows.Automation.InvokePattern` (class) - 3 members (partial: declared; behavior not implemented)
+- `System.Windows.Automation.ItemContainerPattern` (class) - 2 members (partial: declared; behavior not implemented)
+- `System.Windows.Automation.MultipleViewPattern` (class) - 7 members (partial: declared; behavior not implemented)
+- `System.Windows.Automation.MultipleViewPattern+MultipleViewPatternInformation` (struct) - 2 members (partial: declared; behavior not implemented)
+- `System.Windows.Automation.NotCondition` (class) - 2 members (partial: declared; behavior not implemented)
+- `System.Windows.Automation.OrCondition` (class) - 2 members (partial: declared; behavior not implemented)
+- `System.Windows.Automation.PropertyCondition` (class) - 5 members (partial: declared; behavior not implemented)
+- `System.Windows.Automation.RangeValuePattern` (class) - 10 members (partial: declared; behavior not implemented)
+- `System.Windows.Automation.RangeValuePattern+RangeValuePatternInformation` (struct) - 6 members (partial: declared; behavior not implemented)
+- `System.Windows.Automation.ScrollItemPattern` (class) - 2 members (partial: declared; behavior not implemented)
+- `System.Windows.Automation.ScrollPattern` (class) - 14 members (partial: declared; behavior not implemented)
+- `System.Windows.Automation.ScrollPattern+ScrollPatternInformation` (struct) - 6 members (partial: declared; behavior not implemented)
+- `System.Windows.Automation.SelectionItemPattern` (class) - 11 members (partial: declared; behavior not implemented)
+- `System.Windows.Automation.SelectionItemPattern+SelectionItemPatternInformation` (struct) - 2 members (partial: declared; behavior not implemented)
+- `System.Windows.Automation.SelectionPattern` (class) - 7 members (partial: declared; behavior not implemented)
+- `System.Windows.Automation.SelectionPattern+SelectionPatternInformation` (struct) - 3 members (partial: declared; behavior not implemented)
+- `System.Windows.Automation.SynchronizedInputPattern` (class) - 6 members (partial: declared; behavior not implemented)
+- `System.Windows.Automation.TableItemPattern` (class) - 5 members (partial: declared; behavior not implemented)
+- `System.Windows.Automation.TableItemPattern+TableItemPatternInformation` (struct) - 7 members (partial: declared; behavior not implemented)
+- `System.Windows.Automation.TablePattern` (class) - 6 members (partial: declared; behavior not implemented)
+- `System.Windows.Automation.TablePattern+TablePatternInformation` (struct) - 5 members (partial: declared; behavior not implemented)
+- `System.Windows.Automation.Text.TextPatternRange` (class) - 19 members (partial: declared; behavior not implemented)
+- `System.Windows.Automation.TextPattern` (class) - 41 members (partial: declared; behavior not implemented)
+- `System.Windows.Automation.TogglePattern` (class) - 5 members (partial: declared; behavior not implemented)
+- `System.Windows.Automation.TogglePattern+TogglePatternInformation` (struct) - 1 members (partial: declared; behavior not implemented)
+- `System.Windows.Automation.TransformPattern` (class) - 9 members (partial: declared; behavior not implemented)
+- `System.Windows.Automation.TransformPattern+TransformPatternInformation` (struct) - 3 members (partial: declared; behavior not implemented)
+- `System.Windows.Automation.TreeWalker` (class) - 17 members (partial: declared; behavior not implemented)
+- `System.Windows.Automation.ValuePattern` (class) - 6 members (partial: declared; behavior not implemented)
+- `System.Windows.Automation.ValuePattern+ValuePatternInformation` (struct) - 2 members (partial: declared; behavior not implemented)
+- `System.Windows.Automation.VirtualizedItemPattern` (class) - 2 members (partial: declared; behavior not implemented)
+- `System.Windows.Automation.WindowPattern` (class) - 14 members (partial: declared; behavior not implemented)
+- `System.Windows.Automation.WindowPattern+WindowPatternInformation` (struct) - 6 members (partial: declared; behavior not implemented)
 
 ## ReachFramework.dll
 
@@ -986,187 +988,203 @@ Missing types: 40. Missing members (including on missing types): 486.
 
 ## System.Windows.Controls.Ribbon.dll
 
-Missing types: 105. Missing members (including on missing types): 1944.
+Missing types: 0. Missing members: 0. Declared but not yet implemented: 105 types, 1944 members.
 
-- `Microsoft.Windows.Input.IPreviewCommand` (interface) - 2 members
-- `Microsoft.Windows.Input.IPreviewCommandSource` (interface) - 1 members
-- `System.Windows.Automation.Peers.RibbonApplicationMenuAutomationPeer` (class) - 2 members
-- `System.Windows.Automation.Peers.RibbonAutomationPeer` (class) - 11 members
-- `System.Windows.Automation.Peers.RibbonButtonAutomationPeer` (class) - 5 members
-- `System.Windows.Automation.Peers.RibbonCheckBoxAutomationPeer` (class) - 5 members
-- `System.Windows.Automation.Peers.RibbonComboBoxAutomationPeer` (class) - 7 members
-- `System.Windows.Automation.Peers.RibbonContextMenuAutomationPeer` (class) - 5 members
-- `System.Windows.Automation.Peers.RibbonContextualTabGroupAutomationPeer` (class) - 3 members
-- `System.Windows.Automation.Peers.RibbonContextualTabGroupDataAutomationPeer` (class) - 5 members
-- `System.Windows.Automation.Peers.RibbonContextualTabGroupItemsControlAutomationPeer` (class) - 3 members
-- `System.Windows.Automation.Peers.RibbonControlAutomationPeer` (class) - 2 members
-- `System.Windows.Automation.Peers.RibbonControlDataAutomationPeer` (class) - 4 members
-- `System.Windows.Automation.Peers.RibbonControlGroupAutomationPeer` (class) - 4 members
-- `System.Windows.Automation.Peers.RibbonGalleryAutomationPeer` (class) - 7 members
-- `System.Windows.Automation.Peers.RibbonGalleryCategoryAutomationPeer` (class) - 6 members
-- `System.Windows.Automation.Peers.RibbonGalleryCategoryDataAutomationPeer` (class) - 4 members
-- `System.Windows.Automation.Peers.RibbonGalleryItemAutomationPeer` (class) - 5 members
-- `System.Windows.Automation.Peers.RibbonGalleryItemDataAutomationPeer` (class) - 5 members
-- `System.Windows.Automation.Peers.RibbonGroupAutomationPeer` (class) - 6 members
-- `System.Windows.Automation.Peers.RibbonGroupDataAutomationPeer` (class) - 4 members
-- `System.Windows.Automation.Peers.RibbonGroupHeaderAutomationPeer` (class) - 5 members
-- `System.Windows.Automation.Peers.RibbonMenuButtonAutomationPeer` (class) - 9 members
-- `System.Windows.Automation.Peers.RibbonMenuItemAutomationPeer` (class) - 6 members
-- `System.Windows.Automation.Peers.RibbonMenuItemDataAutomationPeer` (class) - 4 members
-- `System.Windows.Automation.Peers.RibbonQuickAccessToolBarAutomationPeer` (class) - 9 members
-- `System.Windows.Automation.Peers.RibbonRadioButtonAutomationPeer` (class) - 5 members
-- `System.Windows.Automation.Peers.RibbonSeparatorAutomationPeer` (class) - 3 members
-- `System.Windows.Automation.Peers.RibbonSplitButtonAutomationPeer` (class) - 3 members
-- `System.Windows.Automation.Peers.RibbonTabAutomationPeer` (class) - 5 members
-- `System.Windows.Automation.Peers.RibbonTabDataAutomationPeer` (class) - 4 members
-- `System.Windows.Automation.Peers.RibbonTabHeaderAutomationPeer` (class) - 2 members
-- `System.Windows.Automation.Peers.RibbonTabHeaderDataAutomationPeer` (class) - 5 members
-- `System.Windows.Automation.Peers.RibbonTabHeaderItemsControlAutomationPeer` (class) - 2 members
-- `System.Windows.Automation.Peers.RibbonTextBoxAutomationPeer` (class) - 7 members
-- `System.Windows.Automation.Peers.RibbonTitleAutomationPeer` (class) - 5 members
-- `System.Windows.Automation.Peers.RibbonToggleButtonAutomationPeer` (class) - 5 members
-- `System.Windows.Automation.Peers.RibbonToolTipAutomationPeer` (class) - 3 members
-- `System.Windows.Automation.Peers.RibbonTwoLineTextAutomationPeer` (class) - 5 members
-- `System.Windows.Controls.ActivatingKeyTipEventArgs` (class) - 14 members
-- `System.Windows.Controls.ActivatingKeyTipEventHandler` (delegate) - 4 members
-- `System.Windows.Controls.KeyTipControl` (class) - 4 members
-- `System.Windows.Controls.KeyTipService` (class) - 19 members
-- `System.Windows.Controls.Ribbon.Primitives.IProvideStarLayoutInfo` (interface) - 2 members
-- `System.Windows.Controls.Ribbon.Primitives.IProvideStarLayoutInfoBase` (interface) - 2 members
-- `System.Windows.Controls.Ribbon.Primitives.ISupportStarLayout` (interface) - 3 members
-- `System.Windows.Controls.Ribbon.Primitives.RibbonContextualTabGroupsPanel` (class) - 7 members
-- `System.Windows.Controls.Ribbon.Primitives.RibbonGalleryCategoriesPanel` (class) - 32 members
-- `System.Windows.Controls.Ribbon.Primitives.RibbonGalleryItemsPanel` (class) - 3 members
-- `System.Windows.Controls.Ribbon.Primitives.RibbonGroupItemsPanel` (class) - 7 members
-- `System.Windows.Controls.Ribbon.Primitives.RibbonGroupsPanel` (class) - 6 members
-- `System.Windows.Controls.Ribbon.Primitives.RibbonMenuItemsPanel` (class) - 7 members
-- `System.Windows.Controls.Ribbon.Primitives.RibbonQuickAccessToolBarOverflowPanel` (class) - 3 members
-- `System.Windows.Controls.Ribbon.Primitives.RibbonQuickAccessToolBarPanel` (class) - 4 members
-- `System.Windows.Controls.Ribbon.Primitives.RibbonScrollButtonVisibilityConverter` (class) - 3 members
-- `System.Windows.Controls.Ribbon.Primitives.RibbonTabHeadersPanel` (class) - 34 members
-- `System.Windows.Controls.Ribbon.Primitives.RibbonTabsPanel` (class) - 30 members
-- `System.Windows.Controls.Ribbon.Primitives.RibbonTitlePanel` (class) - 5 members
-- `System.Windows.Controls.Ribbon.Primitives.RibbonWindowSmallIconConverter` (class) - 3 members
-- `System.Windows.Controls.Ribbon.Primitives.StarLayoutInfo` (class) - 13 members
-- `System.Windows.Controls.Ribbon.Ribbon` (class) - 91 members
-- `System.Windows.Controls.Ribbon.RibbonApplicationMenu` (class) - 26 members
-- `System.Windows.Controls.Ribbon.RibbonApplicationMenuItem` (class) - 10 members
-- `System.Windows.Controls.Ribbon.RibbonApplicationSplitMenuItem` (class) - 10 members
-- `System.Windows.Controls.Ribbon.RibbonButton` (class) - 80 members
-- `System.Windows.Controls.Ribbon.RibbonCheckBox` (class) - 83 members
-- `System.Windows.Controls.Ribbon.RibbonComboBox` (class) - 41 members
-- `System.Windows.Controls.Ribbon.RibbonCommands` (class) - 6 members
-- `System.Windows.Controls.Ribbon.RibbonContentPresenter` (class) - 10 members
-- `System.Windows.Controls.Ribbon.RibbonContextMenu` (class) - 10 members
-- `System.Windows.Controls.Ribbon.RibbonContextualTabGroup` (class) - 19 members
-- `System.Windows.Controls.Ribbon.RibbonContextualTabGroupItemsControl` (class) - 9 members
-- `System.Windows.Controls.Ribbon.RibbonControl` (class) - 11 members
-- `System.Windows.Controls.Ribbon.RibbonControlGroup` (class) - 12 members
-- `System.Windows.Controls.Ribbon.RibbonControlService` (class) - 80 members
-- `System.Windows.Controls.Ribbon.RibbonControlSizeDefinition` (class) - 20 members
-- `System.Windows.Controls.Ribbon.RibbonControlSizeDefinitionCollection` (class) - 2 members
-- `System.Windows.Controls.Ribbon.RibbonDismissPopupEventArgs` (class) - 4 members
-- `System.Windows.Controls.Ribbon.RibbonDismissPopupEventHandler` (delegate) - 4 members
-- `System.Windows.Controls.Ribbon.RibbonFilterMenuButton` (class) - 4 members
-- `System.Windows.Controls.Ribbon.RibbonGallery` (class) - 131 members
-- `System.Windows.Controls.Ribbon.RibbonGalleryCategory` (class) - 25 members
-- `System.Windows.Controls.Ribbon.RibbonGalleryItem` (class) - 66 members
-- `System.Windows.Controls.Ribbon.RibbonGroup` (class) - 66 members
-- `System.Windows.Controls.Ribbon.RibbonGroupSizeDefinition` (class) - 5 members
-- `System.Windows.Controls.Ribbon.RibbonGroupSizeDefinitionBase` (class) - 4 members
-- `System.Windows.Controls.Ribbon.RibbonGroupSizeDefinitionBaseCollection` (class) - 2 members
-- `System.Windows.Controls.Ribbon.RibbonGroupTemplateSizeDefinition` (class) - 5 members
-- `System.Windows.Controls.Ribbon.RibbonMenuButton` (class) - 103 members
-- `System.Windows.Controls.Ribbon.RibbonMenuItem` (class) - 85 members
-- `System.Windows.Controls.Ribbon.RibbonQuickAccessToolBar` (class) - 26 members
-- `System.Windows.Controls.Ribbon.RibbonQuickAccessToolBarCloneEventArgs` (class) - 5 members
-- `System.Windows.Controls.Ribbon.RibbonQuickAccessToolBarCloneEventHandler` (delegate) - 4 members
-- `System.Windows.Controls.Ribbon.RibbonRadioButton` (class) - 86 members
-- `System.Windows.Controls.Ribbon.RibbonSeparator` (class) - 8 members
-- `System.Windows.Controls.Ribbon.RibbonSplitButton` (class) - 54 members
-- `System.Windows.Controls.Ribbon.RibbonSplitMenuItem` (class) - 30 members
-- `System.Windows.Controls.Ribbon.RibbonTab` (class) - 35 members
-- `System.Windows.Controls.Ribbon.RibbonTabHeader` (class) - 35 members
-- `System.Windows.Controls.Ribbon.RibbonTabHeaderItemsControl` (class) - 6 members
-- `System.Windows.Controls.Ribbon.RibbonTextBox` (class) - 84 members
-- `System.Windows.Controls.Ribbon.RibbonToggleButton` (class) - 86 members
-- `System.Windows.Controls.Ribbon.RibbonToolTip` (class) - 28 members
-- `System.Windows.Controls.Ribbon.RibbonTwoLineText` (class) - 43 members
-- `System.Windows.Controls.Ribbon.RibbonWindow` (class) - 2 members
+Every type and member below is now declared with the WPF 11.0.0 shape: dependency properties, routed events, attached accessors, constructors and automation peers are wired, generated by `tools/MissingApiInventory --skeleton`. Dependency properties still carry default metadata, and members whose behavior cannot be derived from metadata throw `NotSupportedException`. An entry stays here until its behavior is ported and tested.
+
+- `Microsoft.Windows.Input.IPreviewCommand` (interface) - 2 members (partial: declared; behavior not implemented)
+- `Microsoft.Windows.Input.IPreviewCommandSource` (interface) - 1 members (partial: declared; behavior not implemented)
+- `System.Windows.Automation.Peers.RibbonApplicationMenuAutomationPeer` (class) - 2 members (partial: declared; behavior not implemented)
+- `System.Windows.Automation.Peers.RibbonAutomationPeer` (class) - 11 members (partial: declared; behavior not implemented)
+- `System.Windows.Automation.Peers.RibbonButtonAutomationPeer` (class) - 5 members (partial: declared; behavior not implemented)
+- `System.Windows.Automation.Peers.RibbonCheckBoxAutomationPeer` (class) - 5 members (partial: declared; behavior not implemented)
+- `System.Windows.Automation.Peers.RibbonComboBoxAutomationPeer` (class) - 7 members (partial: declared; behavior not implemented)
+- `System.Windows.Automation.Peers.RibbonContextMenuAutomationPeer` (class) - 5 members (partial: declared; behavior not implemented)
+- `System.Windows.Automation.Peers.RibbonContextualTabGroupAutomationPeer` (class) - 3 members (partial: declared; behavior not implemented)
+- `System.Windows.Automation.Peers.RibbonContextualTabGroupDataAutomationPeer` (class) - 5 members (partial: declared; behavior not implemented)
+- `System.Windows.Automation.Peers.RibbonContextualTabGroupItemsControlAutomationPeer` (class) - 3 members (partial: declared; behavior not implemented)
+- `System.Windows.Automation.Peers.RibbonControlAutomationPeer` (class) - 2 members (partial: declared; behavior not implemented)
+- `System.Windows.Automation.Peers.RibbonControlDataAutomationPeer` (class) - 4 members (partial: declared; behavior not implemented)
+- `System.Windows.Automation.Peers.RibbonControlGroupAutomationPeer` (class) - 4 members (partial: declared; behavior not implemented)
+- `System.Windows.Automation.Peers.RibbonGalleryAutomationPeer` (class) - 7 members (partial: declared; behavior not implemented)
+- `System.Windows.Automation.Peers.RibbonGalleryCategoryAutomationPeer` (class) - 6 members (partial: declared; behavior not implemented)
+- `System.Windows.Automation.Peers.RibbonGalleryCategoryDataAutomationPeer` (class) - 4 members (partial: declared; behavior not implemented)
+- `System.Windows.Automation.Peers.RibbonGalleryItemAutomationPeer` (class) - 5 members (partial: declared; behavior not implemented)
+- `System.Windows.Automation.Peers.RibbonGalleryItemDataAutomationPeer` (class) - 5 members (partial: declared; behavior not implemented)
+- `System.Windows.Automation.Peers.RibbonGroupAutomationPeer` (class) - 6 members (partial: declared; behavior not implemented)
+- `System.Windows.Automation.Peers.RibbonGroupDataAutomationPeer` (class) - 4 members (partial: declared; behavior not implemented)
+- `System.Windows.Automation.Peers.RibbonGroupHeaderAutomationPeer` (class) - 5 members (partial: declared; behavior not implemented)
+- `System.Windows.Automation.Peers.RibbonMenuButtonAutomationPeer` (class) - 9 members (partial: declared; behavior not implemented)
+- `System.Windows.Automation.Peers.RibbonMenuItemAutomationPeer` (class) - 6 members (partial: declared; behavior not implemented)
+- `System.Windows.Automation.Peers.RibbonMenuItemDataAutomationPeer` (class) - 4 members (partial: declared; behavior not implemented)
+- `System.Windows.Automation.Peers.RibbonQuickAccessToolBarAutomationPeer` (class) - 9 members (partial: declared; behavior not implemented)
+- `System.Windows.Automation.Peers.RibbonRadioButtonAutomationPeer` (class) - 5 members (partial: declared; behavior not implemented)
+- `System.Windows.Automation.Peers.RibbonSeparatorAutomationPeer` (class) - 3 members (partial: declared; behavior not implemented)
+- `System.Windows.Automation.Peers.RibbonSplitButtonAutomationPeer` (class) - 3 members (partial: declared; behavior not implemented)
+- `System.Windows.Automation.Peers.RibbonTabAutomationPeer` (class) - 5 members (partial: declared; behavior not implemented)
+- `System.Windows.Automation.Peers.RibbonTabDataAutomationPeer` (class) - 4 members (partial: declared; behavior not implemented)
+- `System.Windows.Automation.Peers.RibbonTabHeaderAutomationPeer` (class) - 2 members (partial: declared; behavior not implemented)
+- `System.Windows.Automation.Peers.RibbonTabHeaderDataAutomationPeer` (class) - 5 members (partial: declared; behavior not implemented)
+- `System.Windows.Automation.Peers.RibbonTabHeaderItemsControlAutomationPeer` (class) - 2 members (partial: declared; behavior not implemented)
+- `System.Windows.Automation.Peers.RibbonTextBoxAutomationPeer` (class) - 7 members (partial: declared; behavior not implemented)
+- `System.Windows.Automation.Peers.RibbonTitleAutomationPeer` (class) - 5 members (partial: declared; behavior not implemented)
+- `System.Windows.Automation.Peers.RibbonToggleButtonAutomationPeer` (class) - 5 members (partial: declared; behavior not implemented)
+- `System.Windows.Automation.Peers.RibbonToolTipAutomationPeer` (class) - 3 members (partial: declared; behavior not implemented)
+- `System.Windows.Automation.Peers.RibbonTwoLineTextAutomationPeer` (class) - 5 members (partial: declared; behavior not implemented)
+- `System.Windows.Controls.ActivatingKeyTipEventArgs` (class) - 14 members (partial: declared; behavior not implemented)
+- `System.Windows.Controls.ActivatingKeyTipEventHandler` (delegate) - 4 members (partial: declared; behavior not implemented)
+- `System.Windows.Controls.KeyTipControl` (class) - 4 members (partial: declared; behavior not implemented)
+- `System.Windows.Controls.KeyTipService` (class) - 19 members (partial: declared; behavior not implemented)
+- `System.Windows.Controls.Ribbon.Primitives.IProvideStarLayoutInfo` (interface) - 2 members (partial: declared; behavior not implemented)
+- `System.Windows.Controls.Ribbon.Primitives.IProvideStarLayoutInfoBase` (interface) - 2 members (partial: declared; behavior not implemented)
+- `System.Windows.Controls.Ribbon.Primitives.ISupportStarLayout` (interface) - 3 members (partial: declared; behavior not implemented)
+- `System.Windows.Controls.Ribbon.Primitives.RibbonContextualTabGroupsPanel` (class) - 7 members (partial: declared; behavior not implemented)
+- `System.Windows.Controls.Ribbon.Primitives.RibbonGalleryCategoriesPanel` (class) - 32 members (partial: declared; behavior not implemented)
+- `System.Windows.Controls.Ribbon.Primitives.RibbonGalleryItemsPanel` (class) - 3 members (partial: declared; behavior not implemented)
+- `System.Windows.Controls.Ribbon.Primitives.RibbonGroupItemsPanel` (class) - 7 members (partial: declared; behavior not implemented)
+- `System.Windows.Controls.Ribbon.Primitives.RibbonGroupsPanel` (class) - 6 members (partial: declared; behavior not implemented)
+- `System.Windows.Controls.Ribbon.Primitives.RibbonMenuItemsPanel` (class) - 7 members (partial: declared; behavior not implemented)
+- `System.Windows.Controls.Ribbon.Primitives.RibbonQuickAccessToolBarOverflowPanel` (class) - 3 members (partial: declared; behavior not implemented)
+- `System.Windows.Controls.Ribbon.Primitives.RibbonQuickAccessToolBarPanel` (class) - 4 members (partial: declared; behavior not implemented)
+- `System.Windows.Controls.Ribbon.Primitives.RibbonScrollButtonVisibilityConverter` (class) - 3 members (partial: declared; behavior not implemented)
+- `System.Windows.Controls.Ribbon.Primitives.RibbonTabHeadersPanel` (class) - 34 members (partial: declared; behavior not implemented)
+- `System.Windows.Controls.Ribbon.Primitives.RibbonTabsPanel` (class) - 30 members (partial: declared; behavior not implemented)
+- `System.Windows.Controls.Ribbon.Primitives.RibbonTitlePanel` (class) - 5 members (partial: declared; behavior not implemented)
+- `System.Windows.Controls.Ribbon.Primitives.RibbonWindowSmallIconConverter` (class) - 3 members (partial: declared; behavior not implemented)
+- `System.Windows.Controls.Ribbon.Primitives.StarLayoutInfo` (class) - 13 members (partial: declared; behavior not implemented)
+- `System.Windows.Controls.Ribbon.Ribbon` (class) - 91 members (partial: declared; behavior not implemented)
+- `System.Windows.Controls.Ribbon.RibbonApplicationMenu` (class) - 26 members (partial: declared; behavior not implemented)
+- `System.Windows.Controls.Ribbon.RibbonApplicationMenuItem` (class) - 10 members (partial: declared; behavior not implemented)
+- `System.Windows.Controls.Ribbon.RibbonApplicationSplitMenuItem` (class) - 10 members (partial: declared; behavior not implemented)
+- `System.Windows.Controls.Ribbon.RibbonButton` (class) - 80 members (partial: declared; behavior not implemented)
+- `System.Windows.Controls.Ribbon.RibbonCheckBox` (class) - 83 members (partial: declared; behavior not implemented)
+- `System.Windows.Controls.Ribbon.RibbonComboBox` (class) - 41 members (partial: declared; behavior not implemented)
+- `System.Windows.Controls.Ribbon.RibbonCommands` (class) - 6 members (partial: declared; behavior not implemented)
+- `System.Windows.Controls.Ribbon.RibbonContentPresenter` (class) - 10 members (partial: declared; behavior not implemented)
+- `System.Windows.Controls.Ribbon.RibbonContextMenu` (class) - 10 members (partial: declared; behavior not implemented)
+- `System.Windows.Controls.Ribbon.RibbonContextualTabGroup` (class) - 19 members (partial: declared; behavior not implemented)
+- `System.Windows.Controls.Ribbon.RibbonContextualTabGroupItemsControl` (class) - 9 members (partial: declared; behavior not implemented)
+- `System.Windows.Controls.Ribbon.RibbonControl` (class) - 11 members (partial: declared; behavior not implemented)
+- `System.Windows.Controls.Ribbon.RibbonControlGroup` (class) - 12 members (partial: declared; behavior not implemented)
+- `System.Windows.Controls.Ribbon.RibbonControlService` (class) - 80 members (partial: declared; behavior not implemented)
+- `System.Windows.Controls.Ribbon.RibbonControlSizeDefinition` (class) - 20 members (partial: declared; behavior not implemented)
+- `System.Windows.Controls.Ribbon.RibbonControlSizeDefinitionCollection` (class) - 2 members (partial: declared; behavior not implemented)
+- `System.Windows.Controls.Ribbon.RibbonDismissPopupEventArgs` (class) - 4 members (partial: declared; behavior not implemented)
+- `System.Windows.Controls.Ribbon.RibbonDismissPopupEventHandler` (delegate) - 4 members (partial: declared; behavior not implemented)
+- `System.Windows.Controls.Ribbon.RibbonFilterMenuButton` (class) - 4 members (partial: declared; behavior not implemented)
+- `System.Windows.Controls.Ribbon.RibbonGallery` (class) - 131 members (partial: declared; behavior not implemented)
+- `System.Windows.Controls.Ribbon.RibbonGalleryCategory` (class) - 25 members (partial: declared; behavior not implemented)
+- `System.Windows.Controls.Ribbon.RibbonGalleryItem` (class) - 66 members (partial: declared; behavior not implemented)
+- `System.Windows.Controls.Ribbon.RibbonGroup` (class) - 66 members (partial: declared; behavior not implemented)
+- `System.Windows.Controls.Ribbon.RibbonGroupSizeDefinition` (class) - 5 members (partial: declared; behavior not implemented)
+- `System.Windows.Controls.Ribbon.RibbonGroupSizeDefinitionBase` (class) - 4 members (partial: declared; behavior not implemented)
+- `System.Windows.Controls.Ribbon.RibbonGroupSizeDefinitionBaseCollection` (class) - 2 members (partial: declared; behavior not implemented)
+- `System.Windows.Controls.Ribbon.RibbonGroupTemplateSizeDefinition` (class) - 5 members (partial: declared; behavior not implemented)
+- `System.Windows.Controls.Ribbon.RibbonMenuButton` (class) - 103 members (partial: declared; behavior not implemented)
+- `System.Windows.Controls.Ribbon.RibbonMenuItem` (class) - 85 members (partial: declared; behavior not implemented)
+- `System.Windows.Controls.Ribbon.RibbonQuickAccessToolBar` (class) - 26 members (partial: declared; behavior not implemented)
+- `System.Windows.Controls.Ribbon.RibbonQuickAccessToolBarCloneEventArgs` (class) - 5 members (partial: declared; behavior not implemented)
+- `System.Windows.Controls.Ribbon.RibbonQuickAccessToolBarCloneEventHandler` (delegate) - 4 members (partial: declared; behavior not implemented)
+- `System.Windows.Controls.Ribbon.RibbonRadioButton` (class) - 86 members (partial: declared; behavior not implemented)
+- `System.Windows.Controls.Ribbon.RibbonSeparator` (class) - 8 members (partial: declared; behavior not implemented)
+- `System.Windows.Controls.Ribbon.RibbonSplitButton` (class) - 54 members (partial: declared; behavior not implemented)
+- `System.Windows.Controls.Ribbon.RibbonSplitMenuItem` (class) - 30 members (partial: declared; behavior not implemented)
+- `System.Windows.Controls.Ribbon.RibbonTab` (class) - 35 members (partial: declared; behavior not implemented)
+- `System.Windows.Controls.Ribbon.RibbonTabHeader` (class) - 35 members (partial: declared; behavior not implemented)
+- `System.Windows.Controls.Ribbon.RibbonTabHeaderItemsControl` (class) - 6 members (partial: declared; behavior not implemented)
+- `System.Windows.Controls.Ribbon.RibbonTextBox` (class) - 84 members (partial: declared; behavior not implemented)
+- `System.Windows.Controls.Ribbon.RibbonToggleButton` (class) - 86 members (partial: declared; behavior not implemented)
+- `System.Windows.Controls.Ribbon.RibbonToolTip` (class) - 28 members (partial: declared; behavior not implemented)
+- `System.Windows.Controls.Ribbon.RibbonTwoLineText` (class) - 43 members (partial: declared; behavior not implemented)
+- `System.Windows.Controls.Ribbon.RibbonWindow` (class) - 2 members (partial: declared; behavior not implemented)
 
 ## PresentationFramework.Aero.dll
 
-Missing types: 8. Missing members (including on missing types): 115.
+Missing types: 0. Missing members: 0. Declared but not yet implemented: 8 types, 115 members.
 
-- `Microsoft.Windows.Themes.BulletChrome` (class) - 21 members
-- `Microsoft.Windows.Themes.ButtonChrome` (class) - 22 members
-- `Microsoft.Windows.Themes.DataGridHeaderBorder` (class) - 28 members
-- `Microsoft.Windows.Themes.ListBoxChrome` (class) - 19 members
-- `Microsoft.Windows.Themes.PlatformCulture` (class) - 1 members
-- `Microsoft.Windows.Themes.ProgressBarHighlightConverter` (class) - 3 members
-- `Microsoft.Windows.Themes.ScrollChrome` (class) - 13 members
-- `Microsoft.Windows.Themes.SystemDropShadowChrome` (class) - 8 members
+Every type and member below is now declared with the WPF 11.0.0 shape: dependency properties, routed events, attached accessors, constructors and automation peers are wired, generated by `tools/MissingApiInventory --skeleton`. Dependency properties still carry default metadata, and members whose behavior cannot be derived from metadata throw `NotSupportedException`. An entry stays here until its behavior is ported and tested.
+
+- `Microsoft.Windows.Themes.BulletChrome` (class) - 21 members (partial: declared; behavior not implemented)
+- `Microsoft.Windows.Themes.ButtonChrome` (class) - 22 members (partial: declared; behavior not implemented)
+- `Microsoft.Windows.Themes.DataGridHeaderBorder` (class) - 28 members (partial: declared; behavior not implemented)
+- `Microsoft.Windows.Themes.ListBoxChrome` (class) - 19 members (partial: declared; behavior not implemented)
+- `Microsoft.Windows.Themes.PlatformCulture` (class) - 1 members (partial: declared; behavior not implemented)
+- `Microsoft.Windows.Themes.ProgressBarHighlightConverter` (class) - 3 members (partial: declared; behavior not implemented)
+- `Microsoft.Windows.Themes.ScrollChrome` (class) - 13 members (partial: declared; behavior not implemented)
+- `Microsoft.Windows.Themes.SystemDropShadowChrome` (class) - 8 members (partial: declared; behavior not implemented)
 
 ## PresentationFramework.Aero2.dll
 
-Missing types: 8. Missing members (including on missing types): 115.
+Missing types: 0. Missing members: 0. Declared but not yet implemented: 8 types, 115 members.
 
-- `Microsoft.Windows.Themes.BulletChrome` (class) - 21 members
-- `Microsoft.Windows.Themes.ButtonChrome` (class) - 22 members
-- `Microsoft.Windows.Themes.DataGridHeaderBorder` (class) - 28 members
-- `Microsoft.Windows.Themes.ListBoxChrome` (class) - 19 members
-- `Microsoft.Windows.Themes.PlatformCulture` (class) - 1 members
-- `Microsoft.Windows.Themes.ProgressBarHighlightConverter` (class) - 3 members
-- `Microsoft.Windows.Themes.ScrollChrome` (class) - 13 members
-- `Microsoft.Windows.Themes.SystemDropShadowChrome` (class) - 8 members
+Every type and member below is now declared with the WPF 11.0.0 shape: dependency properties, routed events, attached accessors, constructors and automation peers are wired, generated by `tools/MissingApiInventory --skeleton`. Dependency properties still carry default metadata, and members whose behavior cannot be derived from metadata throw `NotSupportedException`. An entry stays here until its behavior is ported and tested.
+
+- `Microsoft.Windows.Themes.BulletChrome` (class) - 21 members (partial: declared; behavior not implemented)
+- `Microsoft.Windows.Themes.ButtonChrome` (class) - 22 members (partial: declared; behavior not implemented)
+- `Microsoft.Windows.Themes.DataGridHeaderBorder` (class) - 28 members (partial: declared; behavior not implemented)
+- `Microsoft.Windows.Themes.ListBoxChrome` (class) - 19 members (partial: declared; behavior not implemented)
+- `Microsoft.Windows.Themes.PlatformCulture` (class) - 1 members (partial: declared; behavior not implemented)
+- `Microsoft.Windows.Themes.ProgressBarHighlightConverter` (class) - 3 members (partial: declared; behavior not implemented)
+- `Microsoft.Windows.Themes.ScrollChrome` (class) - 13 members (partial: declared; behavior not implemented)
+- `Microsoft.Windows.Themes.SystemDropShadowChrome` (class) - 8 members (partial: declared; behavior not implemented)
 
 ## PresentationFramework.AeroLite.dll
 
-Missing types: 5. Missing members (including on missing types): 53.
+Missing types: 0. Missing members: 0. Declared but not yet implemented: 5 types, 53 members.
 
-- `Microsoft.Windows.Themes.DataGridHeaderBorder` (class) - 28 members
-- `Microsoft.Windows.Themes.PlatformCulture` (class) - 1 members
-- `Microsoft.Windows.Themes.ProgressBarBrushConverter` (class) - 3 members
-- `Microsoft.Windows.Themes.ScrollChrome` (class) - 13 members
-- `Microsoft.Windows.Themes.SystemDropShadowChrome` (class) - 8 members
+Every type and member below is now declared with the WPF 11.0.0 shape: dependency properties, routed events, attached accessors, constructors and automation peers are wired, generated by `tools/MissingApiInventory --skeleton`. Dependency properties still carry default metadata, and members whose behavior cannot be derived from metadata throw `NotSupportedException`. An entry stays here until its behavior is ported and tested.
+
+- `Microsoft.Windows.Themes.DataGridHeaderBorder` (class) - 28 members (partial: declared; behavior not implemented)
+- `Microsoft.Windows.Themes.PlatformCulture` (class) - 1 members (partial: declared; behavior not implemented)
+- `Microsoft.Windows.Themes.ProgressBarBrushConverter` (class) - 3 members (partial: declared; behavior not implemented)
+- `Microsoft.Windows.Themes.ScrollChrome` (class) - 13 members (partial: declared; behavior not implemented)
+- `Microsoft.Windows.Themes.SystemDropShadowChrome` (class) - 8 members (partial: declared; behavior not implemented)
 
 ## PresentationFramework.Classic.dll
 
-Missing types: 5. Missing members (including on missing types): 57.
+Missing types: 0. Missing members: 0. Declared but not yet implemented: 5 types, 57 members.
 
-- `Microsoft.Windows.Themes.ClassicBorderDecorator` (class) - 17 members
-- `Microsoft.Windows.Themes.DataGridHeaderBorder` (class) - 28 members
-- `Microsoft.Windows.Themes.PlatformCulture` (class) - 1 members
-- `Microsoft.Windows.Themes.ProgressBarBrushConverter` (class) - 3 members
-- `Microsoft.Windows.Themes.SystemDropShadowChrome` (class) - 8 members
+Every type and member below is now declared with the WPF 11.0.0 shape: dependency properties, routed events, attached accessors, constructors and automation peers are wired, generated by `tools/MissingApiInventory --skeleton`. Dependency properties still carry default metadata, and members whose behavior cannot be derived from metadata throw `NotSupportedException`. An entry stays here until its behavior is ported and tested.
+
+- `Microsoft.Windows.Themes.ClassicBorderDecorator` (class) - 17 members (partial: declared; behavior not implemented)
+- `Microsoft.Windows.Themes.DataGridHeaderBorder` (class) - 28 members (partial: declared; behavior not implemented)
+- `Microsoft.Windows.Themes.PlatformCulture` (class) - 1 members (partial: declared; behavior not implemented)
+- `Microsoft.Windows.Themes.ProgressBarBrushConverter` (class) - 3 members (partial: declared; behavior not implemented)
+- `Microsoft.Windows.Themes.SystemDropShadowChrome` (class) - 8 members (partial: declared; behavior not implemented)
 
 ## PresentationFramework.Luna.dll
 
-Missing types: 7. Missing members (including on missing types): 111.
+Missing types: 0. Missing members: 0. Declared but not yet implemented: 7 types, 111 members.
 
-- `Microsoft.Windows.Themes.BulletChrome` (class) - 24 members
-- `Microsoft.Windows.Themes.ButtonChrome` (class) - 22 members
-- `Microsoft.Windows.Themes.DataGridHeaderBorder` (class) - 31 members
-- `Microsoft.Windows.Themes.PlatformCulture` (class) - 1 members
-- `Microsoft.Windows.Themes.ProgressBarBrushConverter` (class) - 3 members
-- `Microsoft.Windows.Themes.ScrollChrome` (class) - 22 members
-- `Microsoft.Windows.Themes.SystemDropShadowChrome` (class) - 8 members
+Every type and member below is now declared with the WPF 11.0.0 shape: dependency properties, routed events, attached accessors, constructors and automation peers are wired, generated by `tools/MissingApiInventory --skeleton`. Dependency properties still carry default metadata, and members whose behavior cannot be derived from metadata throw `NotSupportedException`. An entry stays here until its behavior is ported and tested.
+
+- `Microsoft.Windows.Themes.BulletChrome` (class) - 24 members (partial: declared; behavior not implemented)
+- `Microsoft.Windows.Themes.ButtonChrome` (class) - 22 members (partial: declared; behavior not implemented)
+- `Microsoft.Windows.Themes.DataGridHeaderBorder` (class) - 31 members (partial: declared; behavior not implemented)
+- `Microsoft.Windows.Themes.PlatformCulture` (class) - 1 members (partial: declared; behavior not implemented)
+- `Microsoft.Windows.Themes.ProgressBarBrushConverter` (class) - 3 members (partial: declared; behavior not implemented)
+- `Microsoft.Windows.Themes.ScrollChrome` (class) - 22 members (partial: declared; behavior not implemented)
+- `Microsoft.Windows.Themes.SystemDropShadowChrome` (class) - 8 members (partial: declared; behavior not implemented)
 
 ## PresentationFramework.Royale.dll
 
-Missing types: 7. Missing members (including on missing types): 102.
+Missing types: 0. Missing members: 0. Declared but not yet implemented: 7 types, 102 members.
 
-- `Microsoft.Windows.Themes.BulletChrome` (class) - 24 members
-- `Microsoft.Windows.Themes.ButtonChrome` (class) - 19 members
-- `Microsoft.Windows.Themes.DataGridHeaderBorder` (class) - 28 members
-- `Microsoft.Windows.Themes.PlatformCulture` (class) - 1 members
-- `Microsoft.Windows.Themes.ProgressBarBrushConverter` (class) - 3 members
-- `Microsoft.Windows.Themes.ScrollChrome` (class) - 19 members
-- `Microsoft.Windows.Themes.SystemDropShadowChrome` (class) - 8 members
+Every type and member below is now declared with the WPF 11.0.0 shape: dependency properties, routed events, attached accessors, constructors and automation peers are wired, generated by `tools/MissingApiInventory --skeleton`. Dependency properties still carry default metadata, and members whose behavior cannot be derived from metadata throw `NotSupportedException`. An entry stays here until its behavior is ported and tested.
+
+- `Microsoft.Windows.Themes.BulletChrome` (class) - 24 members (partial: declared; behavior not implemented)
+- `Microsoft.Windows.Themes.ButtonChrome` (class) - 19 members (partial: declared; behavior not implemented)
+- `Microsoft.Windows.Themes.DataGridHeaderBorder` (class) - 28 members (partial: declared; behavior not implemented)
+- `Microsoft.Windows.Themes.PlatformCulture` (class) - 1 members (partial: declared; behavior not implemented)
+- `Microsoft.Windows.Themes.ProgressBarBrushConverter` (class) - 3 members (partial: declared; behavior not implemented)
+- `Microsoft.Windows.Themes.ScrollChrome` (class) - 19 members (partial: declared; behavior not implemented)
+- `Microsoft.Windows.Themes.SystemDropShadowChrome` (class) - 8 members (partial: declared; behavior not implemented)
 
 ## Assemblies not provided
 
-RPF has no assembly for `UIAutomationClientSideProviders`, `PresentationUI`, `WindowsFormsIntegration` or `System.Windows.Presentation`. A WPF project that uses a public type from one of them does not compile against RPF.
+RPF has no assembly yet for `UIAutomationClientSideProviders`, `PresentationUI` or `System.Windows.Presentation`. A WPF project that uses a public type from one of them does not compile against RPF.
+
+`WindowsFormsIntegration` is out of scope: RPF targets pure WPF applications and does not host Windows Forms content.
 
 ## Declared-shape differences in the core assemblies
 

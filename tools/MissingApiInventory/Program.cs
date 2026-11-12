@@ -15,6 +15,13 @@ if (args is ["--dump", ..])
     return MemberDiff.Dump(args);
 }
 
+// Usage: MissingApiInventory --skeleton <rpfDir> <wpfRefDir> <fxRefDir> <assembly.dll> <outputDir> [typeNameFilter]
+// Writes C# declarations for the public reference types that the RPF assemblies do not define.
+if (args is ["--skeleton", ..])
+{
+    return SkeletonGenerator.Run(args);
+}
+
 
 // Usage: MissingApiInventory <rpfAssemblyPath> <wpfAssemblyFileName>
 // Lists the public top-level WPF types that RPF does not define, with each type's member count.
