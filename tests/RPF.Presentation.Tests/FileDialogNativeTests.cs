@@ -244,6 +244,13 @@ public sealed partial class FileDialogNativeTests
             return VerifyPlaceShutdown();
         }
 
+        if (Environment.GetEnvironmentVariable("RPF_FOLDER_RECENT_CAPACITY_TESTS") == "1")
+        {
+            var dataDirectory = Environment.GetEnvironmentVariable(DataHomeVariable)!;
+            SeedFolderRecentPersistence(dataDirectory);
+            return VerifyFolderRecentCapacityReentrancy(dataDirectory);
+        }
+
         if (Environment.GetEnvironmentVariable("RPF_FOLDER_RECENT_RACE_TESTS") == "1")
         {
             var dataDirectory = Environment.GetEnvironmentVariable(DataHomeVariable)!;

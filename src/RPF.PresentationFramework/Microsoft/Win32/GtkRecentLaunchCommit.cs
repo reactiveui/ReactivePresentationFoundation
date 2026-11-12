@@ -39,6 +39,9 @@ internal sealed class GtkRecentLaunchCommit
     /// <summary>The identity attempt whose fallback decision is cached.</summary>
     private long _attempt;
 
+    /// <summary>The latest acceptance order identifier.</summary>
+    private long _sequence;
+
     /// <summary>An overflow acceptance owned by its active <see cref="Begin"/> call.</summary>
     private Ticket? _reservation;
 
@@ -72,10 +75,11 @@ internal sealed class GtkRecentLaunchCommit
         if (names.Length == 0 || isCancelled())
         {
             Poll();
-            return new([], isCancelled, 0, _attempt) { IsCompleted = true, IsCommitted = names.Length == 0 && !isCancelled() };
+            return new([], isCancelled, 0, _attempt, 0) { IsCompleted = true, IsCommitted = names.Length == 0 && !isCancelled() };
         }
 
-        var ticket = new Ticket((string[])names.Clone(), isCancelled, _time.GetTimestamp(), _attempt);
+        _sequence = unchecked(_sequence + 1);
+        var ticket = new Ticket((string[])names.Clone(), isCancelled, _time.GetTimestamp(), _attempt, _sequence);
         if (names.Length > MaximumPendingFolders - _pendingFolders)
         {
             _reservation = ticket;
@@ -185,7 +189,9 @@ internal sealed class GtkRecentLaunchCommit
 
         ticket = _pending.First?.Value;
         prefix = state.Prefix;
-        if (ticket is null || (boundary is not null && boundary.Node is null))
+
+        // Compare relative order across wraparound; live tickets cannot span half the sequence space.
+        if (ticket is null || (boundary is not null && unchecked(ticket.Sequence - boundary.Sequence) > 0))
         {
             return false;
         }
@@ -275,7 +281,8 @@ internal sealed class GtkRecentLaunchCommit
     /// <param name="isCancelled">The owner's cancellation check.</param>
     /// <param name="started">The acceptance timestamp.</param>
     /// <param name="attempt">The identity attempt at acceptance.</param>
-    internal sealed class Ticket(string[] names, Func<bool> isCancelled, long started, long attempt)
+    /// <param name="sequence">The acceptance order identifier.</param>
+    internal sealed class Ticket(string[] names, Func<bool> isCancelled, long started, long attempt, long sequence)
     {
         /// <summary>Gets the accepted paths.</summary>
         internal string[] Names { get; } = names;
@@ -288,6 +295,9 @@ internal sealed class GtkRecentLaunchCommit
 
         /// <summary>Gets the identity attempt at acceptance.</summary>
         internal long Attempt { get; } = attempt;
+
+        /// <summary>Gets the acceptance order identifier.</summary>
+        internal long Sequence { get; } = sequence;
 
         /// <summary>Gets or sets this ticket's pending queue node.</summary>
         internal LinkedListNode<Ticket>? Node { get; set; }

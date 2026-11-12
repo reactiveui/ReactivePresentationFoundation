@@ -12,6 +12,11 @@ including that a late completion does not rewrite the entry. Run it in a fresh t
 directories and X11 setup below; the test changes a private reader for that process and must not be combined with the
 other native scenarios.
 
+The `RPF_FOLDER_RECENT_CAPACITY_TESTS=1` scenario injects a controlled full pending queue and stalled identity reader,
+then accepts outer and nested real GTK choosers during the capacity flush. It exercises the production recent-item
+registration and checks callback order and persisted bookmarks. Run it in a separate process with the same isolated
+XDG and display setup. It does not exercise cancellation of the flush boundary through native input.
+
 `GtkFolderSnapshotSchedulerTests` includes a cross-dialog saturation test: two blocked reads retain the shared worker slots after their dialogs close, queued reads from closed dialogs are removed, and live work resumes when a slot becomes available. The rooted-tree native scenario also exercises GTK responsiveness while a snapshot is blocked. If both reads in a lane remain blocked indefinitely, later reads in that lane wait; the other lane can continue for different paths.
 
 The focused folder-failure scenario injects both a handled dispatcher timer exception and a captured GTK callback failure. Timer-owned operations observe their private faulted tasks while retaining dispatcher exception routing; a separate WindowsBase regression checks task finalization. The focused GTK scenario passes with unobserved task exceptions treated as failures.

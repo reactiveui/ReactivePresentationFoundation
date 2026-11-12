@@ -82,8 +82,9 @@ GTK prepares its process launch identity in the background. After acceptance it 
 250 ms while that work completes, then registers recent folders on the GTK thread before the dialog returns. Nested
 acceptances are settled in order, including when registration reenters during a capacity flush. The pending queue is
 limited to 64 paths; an overflowing acceptance is snapshotted in its active call and settled synchronously. Reentrant
-calls can retain additional snapshots on their call stacks. Managed tests cover this ordering and cancellation; native
-capacity-flush reentrancy remains unverified.
+calls can retain additional snapshots on their call stacks. A controlled X11 test seeds a full queue, then accepts
+real outer and nested GTK choosers during registration and checks order and persisted entries. Managed tests also cover
+the cancellation of the flush boundary; that cancellation case and native Wayland and macOS behavior remain unverified.
 On timeout, failure or capacity pressure the GTK program-name fallback can still omit a managed entry assembly or host
 arguments. A completed registration is never rewritten when identity arrives later. Dispatcher callbacks can extend
 the elapsed wait, and GTK's existing delayed disk flush still requires dispatcher pumping. Controlled tests cover

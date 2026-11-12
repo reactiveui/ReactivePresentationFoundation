@@ -339,6 +339,89 @@ public sealed class GtkRecentLaunchCommitTests
         await Assert.That(string.Join(',', writes)).IsEqualTo("/first,/second,/third,/fourth");
     }
 
+    /// <summary>Cancellation of the flush boundary does not let the reservation overtake older live selections.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task CancelledCapacityBoundaryDoesNotSkipOlderSelections()
+    {
+        const string Fourth = "/fourth";
+        const int Parts = 3;
+        var writes = new List<string>();
+        var cancelled = false;
+        var cancelledCommitted = true;
+        Run(time =>
+        {
+            var preparation = new GtkRecentLaunchPreparation(static () => ["/app"], static _ => { });
+            preparation.Start();
+            var commit = new GtkRecentLaunchCommit(
+                preparation,
+                (names, prefix) =>
+                {
+                    writes.Add(names[0]);
+                    cancelled |= names[0] == First;
+                },
+                time);
+            const int Size = GtkRecentLaunchCommit.MaximumPendingFolders / Parts;
+            var first = new string[Size];
+            var second = new string[Size];
+            var boundary = new string[GtkRecentLaunchCommit.MaximumPendingFolders - Size - Size];
+            Array.Fill(first, First);
+            Array.Fill(second, Second);
+            Array.Fill(boundary, Third);
+            _ = commit.Begin(first, static () => false);
+            _ = commit.Begin(second, static () => false);
+            var removed = commit.Begin(boundary, () => cancelled);
+            _ = commit.Begin([Fourth], static () => false);
+            cancelledCommitted = removed.IsCommitted;
+        });
+        await Assert.That(cancelledCommitted).IsFalse();
+        await Assert.That(string.Join(',', writes)).IsEqualTo("/first,/second,/fourth");
+    }
+
+    /// <summary>A reentrant acceptance follows all live selections when the capacity boundary is cancelled.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task CancelledCapacityBoundaryPreservesReentrantOrder()
+    {
+        const string Fourth = "/fourth";
+        const string Fifth = "/fifth";
+        const int Parts = 3;
+        const int Size = GtkRecentLaunchCommit.MaximumPendingFolders / Parts;
+        var writes = new List<string>();
+        var cancelled = false;
+        Run(time =>
+        {
+            var preparation = new GtkRecentLaunchPreparation(static () => ["/app"], static _ => { });
+            preparation.Start();
+            GtkRecentLaunchCommit? commit = null;
+            commit = new(
+                preparation,
+                (names, prefix) =>
+                {
+                    writes.Add(names[0]);
+                    if (names[0] != First)
+                    {
+                        return;
+                    }
+
+                    cancelled = true;
+                    _ = commit!.Begin([Fifth], static () => false);
+                },
+                time);
+            var first = new string[Size];
+            var second = new string[Size];
+            var boundary = new string[GtkRecentLaunchCommit.MaximumPendingFolders - Size - Size];
+            Array.Fill(first, First);
+            Array.Fill(second, Second);
+            Array.Fill(boundary, Third);
+            _ = commit.Begin(first, static () => false);
+            _ = commit.Begin(second, static () => false);
+            _ = commit.Begin(boundary, () => cancelled);
+            _ = commit.Begin([Fourth], static () => false);
+        });
+        await Assert.That(string.Join(',', writes)).IsEqualTo("/first,/second,/fourth,/fifth");
+    }
+
     /// <summary>A failed capacity flush releases its reservation before another acceptance.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
