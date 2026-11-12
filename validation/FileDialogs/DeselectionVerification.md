@@ -58,5 +58,5 @@ Receipts: `C:/Temp/rpf-deselection-build.log`, `C:/Temp/rpf-deselection-x11-resu
 
 Mtpunittestmcp inspected Windows managed coverage: `OpenFolderDialog` has 22/61 lines and 15/40 branches covered.
 These managed cases do not enter GTK. Native coverage was not collected, so no native patch-coverage claim is made.
-Removing the last selected row to an empty native selection, other toggle sequences, touch, native macOS and
-full-framework Native AOT remain unverified.
+Final-row removal now has [separate raw empty-selection verification](EmptySelectionVerification.md). Other toggle
+sequences, touch, native macOS and full-framework Native AOT remain unverified.

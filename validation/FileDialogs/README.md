@@ -49,6 +49,10 @@ explicit acceptance, veto or cancellation. It checks exact result and recent-his
 accepting, vetoing or cancelling. It verifies exact retained-path snapshots and absence of removed paths in history.
 Run it in a separate isolated X11 or nested Weston process; see [deselection verification](DeselectionVerification.md).
 
+`RPF_FOLDER_EMPTY_SELECTION_TESTS=1` Ctrl-clicks the last selected row off and independently proves zero raw GTK
+selected rows, then checks the retained name, explicit acceptance, veto, cancellation and recent history. Run it
+in a separate isolated X11 or nested Weston process; see [empty-selection verification](EmptySelectionVerification.md).
+
 `GtkFolderSnapshotSchedulerTests` includes a cross-dialog saturation test: two blocked reads retain the shared worker slots after their dialogs close, queued reads from closed dialogs are removed, and live work resumes when a slot becomes available. The rooted-tree native scenario also exercises GTK responsiveness while a snapshot is blocked. If both reads in a lane remain blocked indefinitely, later reads in that lane wait; the other lane can continue for different paths.
 
 The focused folder-failure scenario injects both a handled dispatcher timer exception and a captured GTK callback failure. Timer-owned operations observe their private faulted tasks while retaining dispatcher exception routing; a separate WindowsBase regression checks task finalization. The focused GTK scenario passes with unobserved task exceptions treated as failures.

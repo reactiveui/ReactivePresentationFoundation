@@ -110,9 +110,12 @@ it does not test physical hardware or an ordinary KDE seat. X11 and nested Westo
 Ctrl-click discontiguous selection and Shift-click range selection, including acceptance, veto, cancellation and history.
 Ctrl-click deselection of either endpoint from a proven two-row selection also has focused X11 and native Wayland
 seat tests for the retained selection, veto, cancellation and independent history; see
-[deselection verification](../validation/FileDialogs/DeselectionVerification.md). Removing the last selected row
-to an empty selection and arbitrary
-mouse/keyboard routes, native macOS and full-framework Native AOT remain unverified. See
+[deselection verification](../validation/FileDialogs/DeselectionVerification.md). A final-row Ctrl-click test proves
+the raw GTK row selection becomes empty while the folder-name entry retains the last child; Select accepts that
+retained name, with veto, cancellation and history verified on X11 and native Wayland. Windows WPF/RPF examples
+show the retained-name result after Ctrl+Space, without an independently verified raw empty Shell selection. See
+[empty-selection verification](../validation/FileDialogs/EmptySelectionVerification.md). Arbitrary mouse/keyboard
+routes, native macOS and full-framework Native AOT remain unverified. See
 [composition verification](../validation/FileDialogs/CompositionVerification.md) and
 [file-list input verification](../validation/FileDialogs/FileListInputVerification.md), including the
 [multi-selection and Wayland verification](../validation/FileDialogs/MultiselectVerification.md) and
