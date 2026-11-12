@@ -17,6 +17,19 @@ then accepts outer and nested real GTK choosers during the capacity flush. It ex
 registration and checks callback order and persisted bookmarks. Run it in a separate process with the same isolated
 XDG and display setup. It does not exercise cancellation of the flush boundary through native input.
 
+`RPF_FOLDER_RECENT_CANCELLED_CAPACITY_TESTS=1` runs the corresponding case with three seeded batches; the first
+registration flips a controlled cancellation predicate for the final batch while real outer and nested choosers run.
+It checks that older live registrations precede the overflow, and that cancelled paths are absent from the XBEL file.
+It does not simulate native owner closure. `RPF_FOLDER_RECENT_RESPONSE_TESTS=1` checks the Select button and XTest
+Return in RPF's folder-name entry with recent history enabled, disabled and vetoed. Run each case in a separate X11
+process with fresh isolated XDG directories. The stock-response investigation and its limitations are described in
+[dialog limitations](../../docs/file-dialogs.md).
+
+The stock-response observation used a diagnostic variant of the response fixture that selected the same folder and
+called `gtk_dialog_response` with `GTK_RESPONSE_ACCEPT`, then pumped the GLib context until the recent-manager callback
+completed. It is a characterization of GTK's stock path, not an expected RPF contract. The checked-in response fixture
+exercises the Select button and RPF folder-name Return rather than asserting that unwanted stock behavior.
+
 `GtkFolderSnapshotSchedulerTests` includes a cross-dialog saturation test: two blocked reads retain the shared worker slots after their dialogs close, queued reads from closed dialogs are removed, and live work resumes when a slot becomes available. The rooted-tree native scenario also exercises GTK responsiveness while a snapshot is blocked. If both reads in a lane remain blocked indefinitely, later reads in that lane wait; the other lane can continue for different paths.
 
 The focused folder-failure scenario injects both a handled dispatcher timer exception and a captured GTK callback failure. Timer-owned operations observe their private faulted tasks while retaining dispatcher exception routing; a separate WindowsBase regression checks task finalization. The focused GTK scenario passes with unobserved task exceptions treated as failures.

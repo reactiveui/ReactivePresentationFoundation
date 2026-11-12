@@ -83,12 +83,23 @@ GTK prepares its process launch identity in the background. After acceptance it 
 acceptances are settled in order, including when registration reenters during a capacity flush. The pending queue is
 limited to 64 paths; an overflowing acceptance is snapshotted in its active call and settled synchronously. Reentrant
 calls can retain additional snapshots on their call stacks. A controlled X11 test seeds a full queue, then accepts
-real outer and nested GTK choosers during registration and checks order and persisted entries. Managed tests also cover
-the cancellation of the flush boundary; that cancellation case and native Wayland and macOS behavior remain unverified.
+real outer and nested GTK choosers during registration and checks order and persisted entries. A second X11 case
+cancels the seeded boundary using a controlled predicate while real outer and nested choosers are open; it checks that
+older live selections precede the reservation and cancelled folders are absent from recent history. Native owner-close
+cancellation and native Wayland and macOS behavior remain unverified.
 On timeout, failure or capacity pressure the GTK program-name fallback can still omit a managed entry assembly or host
 arguments. A completed registration is never rewritten when identity arrives later. Dispatcher callbacks can extend
 the elapsed wait, and GTK's existing delayed disk flush still requires dispatcher pumping. Controlled tests cover
 identity completion and fallback on isolated X11; Wayland and macOS have not been verified for this change.
+
+GTK's stock `GTK_RESPONSE_ACCEPT` (`-3`) can itself register the selected folder before RPF handles the response.
+On GTK 3.24.52, a programmatically emitted stock response produced two registrations with `AddToRecent=true`, and one
+even when `AddToRecent=false` or `FolderOk` vetoed acceptance, after the GLib callback was pumped. The normal RPF Select
+button and X11 Return from RPF's folder-name entry used the custom response and honored those settings in the tested
+cases. Return from GTK's file list and native location entry, and other GTK input routes, remain unverified. GTK's
+[dialog response handler](https://github.com/GNOME/gtk/blob/3.24.52/gtk/gtkfilechooserdialog.c) and
+[recent-manager implementation](https://github.com/GNOME/gtk/blob/3.24.52/gtk/gtkrecentmanager.c) explain the stock
+response and asynchronous registration paths; this observation does not establish a supported per-dialog remedy.
 A later identity read started after a failed or completed attempt gets a fresh bounded wait; repeated acceptances
 while the same reader remains stalled do not repeatedly wait.
 When a nested acceptance starts a new attempt, an older selection keeps its original deadline without forcing the

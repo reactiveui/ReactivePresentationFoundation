@@ -234,6 +234,13 @@ public sealed partial class FileDialogNativeTests
     /// <returns>The asynchronous assertions.</returns>
     private static Task ExecuteFolderStartupScenarios()
     {
+        if (Environment.GetEnvironmentVariable("RPF_FOLDER_RECENT_RESPONSE_TESTS") == "1")
+        {
+            var dataDirectory = Environment.GetEnvironmentVariable(DataHomeVariable)!;
+            SeedFolderRecentPersistence(dataDirectory);
+            return VerifyFolderRecentResponses(dataDirectory);
+        }
+
         if (Environment.GetEnvironmentVariable("RPF_GTK_PLACE_MUTATION_TESTS") == "1")
         {
             return VerifyPlaceMutation();
@@ -242,6 +249,13 @@ public sealed partial class FileDialogNativeTests
         if (Environment.GetEnvironmentVariable("RPF_GTK_PLACE_SHUTDOWN_TESTS") == "1")
         {
             return VerifyPlaceShutdown();
+        }
+
+        if (Environment.GetEnvironmentVariable("RPF_FOLDER_RECENT_CANCELLED_CAPACITY_TESTS") == "1")
+        {
+            var dataDirectory = Environment.GetEnvironmentVariable(DataHomeVariable)!;
+            SeedFolderRecentPersistence(dataDirectory);
+            return VerifyFolderRecentCapacityReentrancy(dataDirectory, cancelBoundary: true);
         }
 
         if (Environment.GetEnvironmentVariable("RPF_FOLDER_RECENT_CAPACITY_TESTS") == "1")

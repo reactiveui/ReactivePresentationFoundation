@@ -14,8 +14,9 @@ public sealed partial class FileDialogNativeTests
 {
     /// <summary>Accepts nested native choosers while a full pending history queue is flushing.</summary>
     /// <param name="dataDirectory">The isolated recent-history directory.</param>
+    /// <param name="cancelBoundary">Whether the first callback cancels the synthetic flush boundary.</param>
     /// <returns>The asynchronous assertions.</returns>
-    private static async Task VerifyFolderRecentCapacityReentrancy(string dataDirectory)
+    private static async Task VerifyFolderRecentCapacityReentrancy(string dataDirectory, bool cancelBoundary = false)
     {
         var root = Directory.CreateTempSubdirectory("rpf-recent-capacity-");
         var recent = typeof(OpenFolderDialog).Assembly.GetType("Microsoft.Win32.GtkRecentFolders", throwOnError: true)!;
@@ -23,9 +24,9 @@ public sealed partial class FileDialogNativeTests
         var original = field.GetValue(null);
         try
         {
-            var scenario = new RecentCapacityScenario(root.FullName, recent);
+            var scenario = new RecentCapacityScenario(root.FullName, recent, cancelBoundary);
             field.SetValue(null, scenario.Coordinator);
-            var pendingBeforeAcceptance = !scenario.SeedCompleted;
+            var pendingBeforeAcceptance = !scenario.SeedCompleted && !scenario.OlderCompleted && !scenario.BoundaryCompleted;
             var outer = AcceptRecentCapacityOverflow(root.FullName, scenario.Outer);
             var file = Path.Combine(dataDirectory, "recently-used.xbel");
             var bookmarks = ObservePersistedBookmarks(file);
@@ -41,16 +42,28 @@ public sealed partial class FileDialogNativeTests
             await Assert.That(scenario.Nested.Selected).IsEqualTo(scenario.Inner);
             await Assert.That(scenario.SeedCompleted).IsTrue();
             await Assert.That(scenario.SeedCommitted).IsTrue();
+            await Assert.That(scenario.OlderCompleted).IsTrue();
+            await Assert.That(scenario.OlderCommitted).IsTrue();
+            await Assert.That(scenario.BoundaryCompleted).IsTrue();
+            await Assert.That(scenario.BoundaryCommitted).IsEqualTo(!cancelBoundary);
             await Assert.That(string.Join('\n', scenario.Registered)).IsEqualTo(string.Join('\n', scenario.Expected));
             await Assert.That(scenario.OnOwnerThread).IsTrue();
             await Assert.That(scenario.UsedFallback).IsTrue();
             await Assert.That(afterCompletion).IsEqualTo(beforeCompletion);
             await Assert.That(BookmarkCount(bookmarks, new Uri(dataDirectory).AbsoluteUri)).IsEqualTo(1);
+            await Assert.That(bookmarks.Length).IsEqualTo(scenario.Expected.Length + 1);
             foreach (var path in scenario.Expected)
             {
                 var uri = new Uri(path).AbsoluteUri;
                 await Assert.That(BookmarkCount(bookmarks, uri)).IsEqualTo(1);
                 await Assert.That(RecentApplicationCount(file, uri)).IsEqualTo("1");
+            }
+
+            foreach (var path in scenario.Cancelled)
+            {
+                var uri = new Uri(path).AbsoluteUri;
+                await Assert.That(BookmarkCount(bookmarks, uri)).IsEqualTo(0);
+                await Assert.That(RecentApplicationCount(file, uri)).IsNull();
             }
         }
         finally
@@ -128,11 +141,23 @@ public sealed partial class FileDialogNativeTests
         /// <summary>The reflection flags used for the internal coordinator contract.</summary>
         private const BindingFlags InternalInstance = BindingFlags.Instance | BindingFlags.NonPublic;
 
+        /// <summary>The internal ticket completion property.</summary>
+        private const string CompletedProperty = "IsCompleted";
+
+        /// <summary>The internal ticket registration property.</summary>
+        private const string CommittedProperty = "IsCommitted";
+
         /// <summary>The owning GTK thread.</summary>
         private readonly Thread _thread = Thread.CurrentThread;
 
         /// <summary>The first pending ticket.</summary>
         private readonly object _seed;
+
+        /// <summary>The older live ticket that must precede the overflow reservation.</summary>
+        private readonly object _older;
+
+        /// <summary>The final pending ticket at the capacity-flush boundary.</summary>
+        private readonly object _boundary;
 
         /// <summary>The coordinator poll operation.</summary>
         private readonly Action _poll;
@@ -143,7 +168,8 @@ public sealed partial class FileDialogNativeTests
         /// <summary>Initializes a new instance of the <see cref="RecentCapacityScenario"/> class.</summary>
         /// <param name="root">The owned directory containing all selected folders.</param>
         /// <param name="recent">The production recent-folder registrar.</param>
-        internal RecentCapacityScenario(string root, Type recent)
+        /// <param name="cancelBoundary">Whether the first registration cancels the synthetic final batch.</param>
+        internal RecentCapacityScenario(string root, Type recent, bool cancelBoundary)
         {
             var assembly = recent.Assembly;
             var preparationType = assembly.GetType("Microsoft.Win32.GtkRecentLaunchPreparation", throwOnError: true)!;
@@ -165,7 +191,15 @@ public sealed partial class FileDialogNativeTests
 
             Outer = Directory.CreateDirectory(Path.Combine(root, "outer")).FullName;
             Inner = Directory.CreateDirectory(Path.Combine(root, "inner")).FullName;
-            Expected = [.. names, Outer, Inner];
+            const int Parts = 3;
+            var batchSize = capacity / Parts;
+            var olderEnd = batchSize + batchSize;
+            var first = cancelBoundary ? names[..batchSize] : names;
+            var older = cancelBoundary ? names[batchSize..olderEnd] : [];
+            var boundary = cancelBoundary ? names[olderEnd..] : [];
+            var cancelled = false;
+            Expected = [.. first, .. older, Outer, Inner];
+            Cancelled = boundary;
             Coordinator = Activator.CreateInstance(
                 coordinatorType,
                 InternalInstance,
@@ -181,11 +215,16 @@ public sealed partial class FileDialogNativeTests
                         return;
                     }
 
+                    // This predicate cancellation is synthetic; both chooser acceptances and XBEL writes are native.
+                    cancelled = cancelBoundary;
                     Nested = SelectFolderForPersistence(root, Inner, addToRecent: true, veto: false);
                 }), new FrozenRecentClock()],
                 null)!;
             _poll = coordinatorType.GetMethod("Poll", InternalInstance)!.CreateDelegate<Action>(Coordinator);
-            _seed = coordinatorType.GetMethod("Begin", InternalInstance)!.Invoke(Coordinator, [names, (Func<bool>)(static () => false)])!;
+            var begin = coordinatorType.GetMethod("Begin", InternalInstance)!;
+            _seed = begin.Invoke(Coordinator, [first, (Func<bool>)(static () => false)])!;
+            _older = cancelBoundary ? begin.Invoke(Coordinator, [older, (Func<bool>)(static () => false)])! : _seed;
+            _boundary = cancelBoundary ? begin.Invoke(Coordinator, [boundary, (Func<bool>)(() => cancelled)])! : _seed;
         }
 
         /// <summary>Gets the coordinator injected only for this native scenario.</summary>
@@ -200,6 +239,9 @@ public sealed partial class FileDialogNativeTests
         /// <summary>Gets the full expected registration order.</summary>
         internal string[] Expected { get; }
 
+        /// <summary>Gets the synthetic cancelled boundary paths that must never be persisted.</summary>
+        internal string[] Cancelled { get; }
+
         /// <summary>Gets the observed production registration order.</summary>
         internal List<string> Registered { get; } = [];
 
@@ -213,10 +255,22 @@ public sealed partial class FileDialogNativeTests
         internal bool UsedFallback { get; private set; } = true;
 
         /// <summary>Gets a value indicating whether the full pending batch completed.</summary>
-        internal bool SeedCompleted => (bool)_seed.GetType().GetProperty("IsCompleted", InternalInstance)!.GetValue(_seed)!;
+        internal bool SeedCompleted => (bool)_seed.GetType().GetProperty(CompletedProperty, InternalInstance)!.GetValue(_seed)!;
 
         /// <summary>Gets a value indicating whether the full pending batch committed.</summary>
-        internal bool SeedCommitted => (bool)_seed.GetType().GetProperty("IsCommitted", InternalInstance)!.GetValue(_seed)!;
+        internal bool SeedCommitted => (bool)_seed.GetType().GetProperty(CommittedProperty, InternalInstance)!.GetValue(_seed)!;
+
+        /// <summary>Gets whether the older live selection has settled.</summary>
+        internal bool OlderCompleted => (bool)_older.GetType().GetProperty(CompletedProperty, InternalInstance)!.GetValue(_older)!;
+
+        /// <summary>Gets whether the older live selection was registered.</summary>
+        internal bool OlderCommitted => (bool)_older.GetType().GetProperty(CommittedProperty, InternalInstance)!.GetValue(_older)!;
+
+        /// <summary>Gets whether the synthetic boundary selection has settled.</summary>
+        internal bool BoundaryCompleted => (bool)_boundary.GetType().GetProperty(CompletedProperty, InternalInstance)!.GetValue(_boundary)!;
+
+        /// <summary>Gets whether the synthetic boundary selection was registered.</summary>
+        internal bool BoundaryCommitted => (bool)_boundary.GetType().GetProperty(CommittedProperty, InternalInstance)!.GetValue(_boundary)!;
 
         /// <summary>Publishes late identity and polls again to detect duplicate registration.</summary>
         internal void CompleteIdentity()
