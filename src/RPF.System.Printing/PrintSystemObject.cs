@@ -17,9 +17,6 @@ public abstract class PrintSystemObject : IDisposable
     /// <summary>Stores the named properties; null when the object was created uninitialized or is disposed.</summary>
     private PrintPropertyDictionary _properties;
 
-    /// <summary>Stores the name of the object.</summary>
-    private string _name;
-
     /// <summary>Initializes a new instance of the <see cref="PrintSystemObject"/> class with its base properties.</summary>
     protected PrintSystemObject()
         : this(PrintSystemObjectLoadMode.LoadInitialized)
@@ -42,11 +39,7 @@ public abstract class PrintSystemObject : IDisposable
     ~PrintSystemObject() => Dispose(false);
 
     /// <summary>Gets the name of the object.</summary>
-    public virtual string Name
-    {
-        get => _name;
-        internal set => _name = value;
-    }
+    public virtual string Name { get; internal set; }
 
     /// <summary>Gets the object this object belongs to; null unless a derived class has one.</summary>
     public virtual PrintSystemObject Parent => null;
@@ -84,7 +77,7 @@ public abstract class PrintSystemObject : IDisposable
     {
         // WPF fails with a null reference when an uninitialized object has no collection; RPF creates it.
         _properties ??= [];
-        _properties.Add(new PrintStringProperty(nameof(Name)) { ValueChanged = value => _name = (string)value });
+        _properties.Add(new PrintStringProperty(nameof(Name)) { ValueChanged = value => Name = (string)value });
     }
 
     /// <summary>Releases the property collection and marks the object disposed.</summary>

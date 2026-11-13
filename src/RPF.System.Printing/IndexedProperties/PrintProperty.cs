@@ -76,6 +76,12 @@ public abstract class PrintProperty : IDeserializationCallback, IDisposable
         Value = value;
 
         // An unchanged value leaves the setter early; the property still counts as supplied.
+        MarkSupplied();
+    }
+
+    /// <summary>Marks the property as supplied by the print system and unchanged by the caller, whatever its value is.</summary>
+    internal void MarkSupplied()
+    {
         IsInternallyInitialized = false;
         IsInitialized = true;
         IsDirty = false;

@@ -12,6 +12,9 @@ namespace System.Printing.IndexedProperties;
 [SuppressMessage("Usage", "CA2225", Justification = "WPF declares these conversion operators without named alternates.")]
 public sealed class PrintServerProperty : PrintProperty
 {
+    /// <summary>Stores the value of the attribute.</summary>
+    private PrintServer _value;
+
     /// <summary>Initializes a new instance of the <see cref="PrintServerProperty"/> class without a value.</summary>
     /// <param name="attributeName">The name of the attribute.</param>
     public PrintServerProperty(string attributeName)
@@ -27,15 +30,48 @@ public sealed class PrintServerProperty : PrintProperty
         Value = attributeValue;
 
     /// <summary>Gets or sets the value of the attribute.</summary>
-    /// <remarks>Only the print system assigns the print server, so setting the value fails with <see cref="InvalidOperationException"/>.</remarks>
+    /// <remarks>
+    /// Only the print system assigns the print server, so setting the value from code fails with <see cref="InvalidOperationException"/>.
+    /// As in WPF only an instance of exactly <see cref="PrintServer"/> is stored; an instance of a derived type is ignored.
+    /// </remarks>
     public override object Value
     {
-        get => null;
-        set => throw new InvalidOperationException("The print server of a property is assigned by the print system.");
+        get => _value;
+        set
+        {
+            if (!IsInternallyInitialized)
+            {
+                throw new InvalidOperationException("The print server of a property is assigned by the print system.");
+            }
+
+            if (value?.GetType() != typeof(PrintServer))
+            {
+                return;
+            }
+
+            _value = (PrintServer)value;
+            OnValueStored(value);
+        }
     }
 
     /// <summary>Converts a property to its value.</summary>
     /// <param name="attribRef">The property to read.</param>
     /// <returns>The value of the property.</returns>
     public static implicit operator PrintServer(PrintServerProperty attribRef) => (PrintServer)attribRef.Value;
+
+    /// <inheritdoc/>
+    protected override void InternalDispose(bool disposing)
+    {
+        if (IsDisposed)
+        {
+            return;
+        }
+
+        if (disposing)
+        {
+            _value = default;
+        }
+
+        base.InternalDispose(disposing);
+    }
 }
