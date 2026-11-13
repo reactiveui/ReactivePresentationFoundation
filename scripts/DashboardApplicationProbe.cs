@@ -94,6 +94,15 @@ internal static class DashboardApplicationProbe
                 return;
             }
 
+            if (Environment.GetEnvironmentVariable("RPF_DASHBOARD_PROBE_PHASE") == "multi-binding")
+            {
+                var bindingValues = new List<string>();
+                await RunMultiBindingAsync(window, bindingValues);
+                window.Close();
+                System.IO.File.WriteAllLines(path, bindingValues);
+                return;
+            }
+
             var model = window.ViewModel;
             var values = new List<string>
             {
@@ -257,5 +266,19 @@ internal static class DashboardApplicationProbe
         values.Add($"binding-validation-receipt={status.Text}");
         validationWindow.Close();
         values.Add($"binding-validation-close={!window.LiveViews.Contains(validationWindow)}");
+    }
+
+    private static async Task RunMultiBindingAsync(MainWindow window, List<string> values)
+    {
+        var launcher = Descendants(window).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "MultiBinding"));
+        launcher.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, launcher));
+        var bindingWindow = window.LiveViews.OfType<MultiBindingParitySample.MainWindow>().Single();
+        values.Add($"multi-binding-open={ReferenceEquals(bindingWindow.Owner, window)}");
+        await bindingWindow.RunFullScenarioAsync();
+        var status = (System.Windows.Controls.TextBlock)bindingWindow.FindName("FullScenarioStatus");
+        values.Add($"multi-binding-scenario={status.Text.StartsWith("RPF_MULTI_BINDING_RECEIPT PASS", StringComparison.Ordinal)}");
+        values.Add($"multi-binding-receipt={status.Text}");
+        bindingWindow.Close();
+        values.Add($"multi-binding-close={!window.LiveViews.Contains(bindingWindow)}");
     }
 }

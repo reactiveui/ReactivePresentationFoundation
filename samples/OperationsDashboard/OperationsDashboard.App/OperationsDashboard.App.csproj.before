@@ -28,6 +28,8 @@
     <Page Include="../../CollectionViewWorkspaceSample/*.xaml" Exclude="../../CollectionViewWorkspaceSample/App.xaml;../../CollectionViewWorkspaceSample/MainWindow.xaml" Link="CollectionViews/%(Filename)%(Extension)" />
     <Compile Include="../../BindingValidationParitySample/*.cs" Exclude="../../BindingValidationParitySample/App.xaml.cs" Link="BindingValidation/%(Filename)%(Extension)" />
     <Page Include="../../BindingValidationParitySample/*.xaml" Exclude="../../BindingValidationParitySample/App.xaml;../../BindingValidationParitySample/MainWindow.xaml" Link="BindingValidation/%(Filename)%(Extension)" />
+    <Compile Include="../../MultiBindingParitySample/*.cs" Exclude="../../MultiBindingParitySample/App.xaml.cs" Link="MultiBinding/%(Filename)%(Extension)" />
+    <Page Include="../../MultiBindingParitySample/*.xaml" Exclude="../../MultiBindingParitySample/App.xaml;../../MultiBindingParitySample/MainWindow.xaml" Link="MultiBinding/%(Filename)%(Extension)" />
   </ItemGroup>
   <ItemGroup>
     <Using Include="System.Globalization" />

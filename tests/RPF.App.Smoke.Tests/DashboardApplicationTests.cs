@@ -20,6 +20,13 @@ public sealed class DashboardApplicationTests
     public Task PublishedDashboardExercisesBindingValidation(CancellationToken cancellationToken) =>
         RunDashboard("binding-validation", cancellationToken);
 
+    /// <summary>Checks the MultiBinding workspace in a separate bounded application run.</summary>
+    /// <param name="cancellationToken">Cancellation of the test run.</param>
+    /// <returns>The asynchronous assertion task.</returns>
+    [Test]
+    public Task PublishedDashboardExercisesMultiBinding(CancellationToken cancellationToken) =>
+        RunDashboard("multi-binding", cancellationToken);
+
     /// <summary>Starts the application and checks one selected probe phase.</summary>
     /// <param name="phase">The optional focused probe phase.</param>
     /// <param name="cancellationToken">Cancellation of the test run.</param>
@@ -72,9 +79,26 @@ public sealed class DashboardApplicationTests
         await Assert.That(process.ExitCode).IsEqualTo(0).Because(diagnostics);
         await Assert.That(File.Exists(report)).IsTrue().Because(diagnostics);
         var contents = await File.ReadAllTextAsync(report, cancellationToken);
+        await VerifyPhase(phase, contents, diagnostics);
+    }
+
+    /// <summary>Checks the receipt for the selected probe phase.</summary>
+    /// <param name="phase">The optional focused probe phase.</param>
+    /// <param name="contents">The application receipt.</param>
+    /// <param name="diagnostics">The application process output.</param>
+    /// <returns>The asynchronous assertion task.</returns>
+    private static async Task VerifyPhase(string? phase, string contents, string diagnostics)
+    {
         if (phase == "binding-validation")
         {
             foreach (var expected in new[] { "binding-validation-open=True", "binding-validation-scenario=True", "binding-validation-close=True" })
+            {
+                await Assert.That(contents).Contains(expected).Because(diagnostics);
+            }
+        }
+        else if (phase == "multi-binding")
+        {
+            foreach (var expected in new[] { "multi-binding-open=True", "multi-binding-scenario=True", "multi-binding-close=True" })
             {
                 await Assert.That(contents).Contains(expected).Because(diagnostics);
             }

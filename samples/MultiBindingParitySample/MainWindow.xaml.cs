@@ -88,7 +88,7 @@ public partial class MainWindow : Window
 
     /// <summary>Runs both workspaces and writes the visible, console and optional file receipt.</summary>
     /// <returns>The asynchronous operation.</returns>
-    private async Task RunFullScenarioAsync()
+    internal async Task RunFullScenarioAsync()
     {
         if (_running)
         {
