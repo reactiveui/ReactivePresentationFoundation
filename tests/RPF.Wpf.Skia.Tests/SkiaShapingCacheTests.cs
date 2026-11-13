@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using RPF.FontOracle;
+
 namespace RPF.Wpf.Skia.Tests;
 
 /// <summary>Checks managed shaping reuse against independent native shaping.</summary>
@@ -74,6 +76,188 @@ public sealed class SkiaShapingCacheTests
 
     /// <summary>Defines cluster policy isolation.</summary>
     private const int ClusterConfiguration = 5;
+
+    /// <summary>Defines a second controlled font design scale.</summary>
+    private const int AlternateUnitsPerEm = 2048;
+
+    /// <summary>Verifies pooled shapers retain exact native results across different runs and font sizes.</summary>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public async Task PooledShaperMatchesIndependentNativeRuns()
+    {
+        var creations = 0;
+        using var pool = new SkiaShaperPool(1, face =>
+        {
+            _ = Interlocked.Increment(ref creations);
+            return new(face);
+        });
+        using var normal = new SKFont(SkiaFontProvider.Default, FontSize);
+        using var larger = new SKFont(SkiaFontProvider.Default, LargerFontSize);
+        foreach (var font in new[] { normal, larger })
+        {
+            foreach (var text in new[] { "office ffi", "e\u0301 A\u0308", "\u05E9\u05DC\u05D5\u05DD", "A\U0001F600B" })
+            {
+                using var nativeBuffer = CreateBuffer(text);
+                using var native = new SkiaSharp.HarfBuzz.SKShaper(font.Typeface);
+                var expected = native.Shape(nativeBuffer, font);
+                using var buffer = CreateBuffer(text);
+                var actual = pool.Shape(buffer, font, true);
+                await AssertResult(expected, actual, font);
+                await Assert.That(pool.RetainedCount).IsEqualTo(1);
+            }
+        }
+
+        await Assert.That(creations).IsEqualTo(1);
+
+        using var transientPool = new SkiaShaperPool(1);
+        using var source = SkiaFontProvider.Default.OpenStream(out var faceIndex);
+        using var transientFace = SKTypeface.FromStream(source, faceIndex);
+        using var transientFont = new SKFont(transientFace, FontSize);
+        using var transient = CreateBuffer(OfficeText);
+        _ = transientPool.Shape(transient, transientFont, false);
+        await Assert.That(transientPool.RetainedCount).IsEqualTo(0);
+    }
+
+    /// <summary>Verifies simultaneous calls use bounded, independently leased native shapers.</summary>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public async Task PooledShapersRemainBoundedUnderConcurrentCalls()
+    {
+        using var pool = new SkiaShaperPool(TransientReloadCount);
+        var tasks = new Task[ConcurrentCount];
+        for (var index = 0; index < tasks.Length; index++)
+        {
+            var taskIndex = index;
+            tasks[index] = Task.Run(async () =>
+            {
+                using var font = new SKFont(SkiaFontProvider.Default, (taskIndex & 1) == 0 ? FontSize : LargerFontSize);
+                var text = $"office {taskIndex} e\u0301";
+                using var baselineBuffer = CreateBuffer(text);
+                using var native = new SkiaSharp.HarfBuzz.SKShaper(font.Typeface);
+                var expected = native.Shape(baselineBuffer, font);
+                using var buffer = CreateBuffer(text);
+                var actual = pool.Shape(buffer, font, true);
+                await AssertResult(expected, actual, font);
+            });
+        }
+
+        await Task.WhenAll(tasks);
+        await Assert.That(pool.RetainedCount).IsLessThanOrEqualTo(TransientReloadCount);
+    }
+
+    /// <summary>Verifies disposing the pool releases idle shapers and rejects further leases.</summary>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public async Task DisposedShaperPoolReleasesAndRejectsLeases()
+    {
+        var pool = new SkiaShaperPool(1);
+        using var font = new SKFont(SkiaFontProvider.Default, FontSize);
+        using var buffer = CreateBuffer(OfficeText);
+        _ = pool.Shape(buffer, font, true);
+        pool.Dispose();
+        pool.Dispose();
+        await Assert.That(pool.RetainedCount).IsEqualTo(0);
+        using var next = CreateBuffer(OfficeText);
+        await Assert.That(() => pool.Shape(next, font, true)).Throws<ObjectDisposedException>();
+    }
+
+    /// <summary>Verifies disposal during an outstanding lease does not retain or share its shaper.</summary>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public async Task DisposingPoolDuringOutstandingLeaseDiscardsTheReturn()
+    {
+        const int WaitSeconds = 10;
+        using var entered = new ManualResetEventSlim();
+        using var release = new ManualResetEventSlim();
+        var creations = 0;
+        using var pool = new SkiaShaperPool(1, face =>
+        {
+            var shaper = new SkiaSharp.HarfBuzz.SKShaper(face);
+            if (Interlocked.Increment(ref creations) == 1)
+            {
+                entered.Set();
+                release.Wait();
+            }
+
+            return shaper;
+        });
+        var first = Task.Run(() =>
+        {
+            using var font = new SKFont(SkiaFontProvider.Default, FontSize);
+            using var buffer = CreateBuffer(OfficeText);
+            return pool.Shape(buffer, font, true);
+        });
+        try
+        {
+            await Assert.That(entered.Wait(TimeSpan.FromSeconds(WaitSeconds))).IsTrue();
+            using var font = new SKFont(SkiaFontProvider.Default, FontSize);
+            using var buffer = CreateBuffer(CombiningText);
+            _ = pool.Shape(buffer, font, true);
+            await Assert.That(creations).IsEqualTo(TransientReloadCount);
+            pool.Dispose();
+        }
+        finally
+        {
+            release.Set();
+        }
+
+        _ = await first;
+        await Assert.That(pool.RetainedCount).IsEqualTo(0);
+        using var nextFont = new SKFont(SkiaFontProvider.Default, FontSize);
+        using var nextBuffer = CreateBuffer(OfficeText);
+        await Assert.That(() => pool.Shape(nextBuffer, nextFont, true)).Throws<ObjectDisposedException>();
+    }
+
+    /// <summary>Verifies the retention limit applies across distinct face identities.</summary>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public async Task PooledShapersBoundDistinctFaces()
+    {
+        using var source = SkiaFontProvider.Default.OpenStream(out var faceIndex);
+        using var otherFace = SKTypeface.FromStream(source, faceIndex);
+        using var original = new SKFont(SkiaFontProvider.Default, FontSize);
+        using var other = new SKFont(otherFace, FontSize);
+        using var pool = new SkiaShaperPool(1);
+        foreach (var font in new[] { original, other, original })
+        {
+            using var expectedBuffer = CreateBuffer(CombiningText);
+            using var native = new SkiaSharp.HarfBuzz.SKShaper(font.Typeface);
+            var expected = native.Shape(expectedBuffer, font);
+            using var actualBuffer = CreateBuffer(CombiningText);
+            var actual = pool.Shape(actualBuffer, font, true);
+            await AssertResult(expected, actual, font);
+            await Assert.That(pool.RetainedCount).IsEqualTo(1);
+        }
+    }
+
+    /// <summary>Verifies alternating pooled faces retain their distinct native advances.</summary>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public async Task PooledShapersKeepDifferentFacesSeparate()
+    {
+        using var firstData = SKData.CreateCopy(ControlledTrueTypeFont.Create());
+        using var secondData = SKData.CreateCopy(ControlledTrueTypeFont.Create(unitsPerEm: AlternateUnitsPerEm));
+        using var firstFace = SKTypeface.FromData(firstData);
+        using var secondFace = SKTypeface.FromData(secondData);
+        using var first = new SKFont(firstFace, FontSize);
+        using var second = new SKFont(secondFace, FontSize);
+        using var pool = new SkiaShaperPool(TransientReloadCount);
+        using var firstBuffer = CreateBuffer("ABC");
+        using var secondBuffer = CreateBuffer("ABC");
+        using var firstNative = new SkiaSharp.HarfBuzz.SKShaper(firstFace);
+        using var secondNative = new SkiaSharp.HarfBuzz.SKShaper(secondFace);
+        var firstExpected = firstNative.Shape(firstBuffer, first);
+        var secondExpected = secondNative.Shape(secondBuffer, second);
+        await Assert.That(firstExpected.Width).IsNotEqualTo(secondExpected.Width);
+        foreach (var font in new[] { first, second, first, second })
+        {
+            using var buffer = CreateBuffer("ABC");
+            var actual = pool.Shape(buffer, font, true);
+            await AssertResult(ReferenceEquals(font, first) ? firstExpected : secondExpected, actual, font);
+        }
+
+        await Assert.That(pool.RetainedCount).IsEqualTo(TransientReloadCount);
+    }
 
     /// <summary>Verifies that reused glyphs preserve native positions and raster output.</summary>
     /// <param name="text">The Unicode run to shape.</param>

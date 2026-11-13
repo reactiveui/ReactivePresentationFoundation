@@ -24,6 +24,12 @@ internal sealed class SkiaShapingCache
     /// <summary>Accounts for both coordinates in every positioned point.</summary>
     private const int PointCoordinates = 2;
 
+    /// <summary>Bounds process-lifetime native shapers retained across cache misses.</summary>
+    private const int ShaperCapacity = 16;
+
+    /// <summary>Reuses exclusive shapers only for process-lifetime faces.</summary>
+    private static readonly SkiaShaperPool Shapers = new(ShaperCapacity);
+
     /// <summary>Serializes only managed cache access.</summary>
     private readonly FontCacheLock _gate = new();
 
@@ -73,7 +79,7 @@ internal sealed class SkiaShapingCache
     {
         if (!canCache || text.Length > MaximumTextLength)
         {
-            return ShapeNative(buffer, font);
+            return Shapers.Shape(buffer, font, canCache);
         }
 
         // Capture properties before HarfBuzz changes the buffer from text to glyphs.
@@ -106,15 +112,11 @@ internal sealed class SkiaShapingCache
             buffer.InvisibleGlyph);
     }
 
-    /// <summary>Owns and releases the native shaper on a cache miss.</summary>
+    /// <summary>Uses an exclusive pooled native shaper on a cache miss.</summary>
     /// <param name="buffer">The configured native buffer.</param>
     /// <param name="font">The call's native font.</param>
     /// <returns>The managed glyph result.</returns>
-    private static SkiaSharp.HarfBuzz.SKShaper.Result ShapeNative(HarfBuzzSharp.Buffer buffer, SKFont font)
-    {
-        using var shaper = new SkiaSharp.HarfBuzz.SKShaper(font.Typeface);
-        return shaper.Shape(buffer, font);
-    }
+    private static SkiaSharp.HarfBuzz.SKShaper.Result ShapeNative(HarfBuzzSharp.Buffer buffer, SKFont font) => Shapers.Shape(buffer, font, true);
 
     /// <summary>Shapes a miss and excludes unexpectedly expanded glyph results.</summary>
     /// <param name="key">The pre-shape configuration.</param>
