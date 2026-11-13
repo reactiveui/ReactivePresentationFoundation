@@ -14,11 +14,10 @@ namespace System.Windows.Xps.Packaging;
 /// <summary>Adds the members that depend on PresentationFramework and System.Printing types.</summary>
 public partial class XpsDocument
 {
-    /// <summary>Performs the create xps document writer operation.</summary>
-    /// <param name="xpsDocument">The xps document.</param>
-    /// <returns>The xps document writer.</returns>
-    public static XpsDocumentWriter CreateXpsDocumentWriter(XpsDocument xpsDocument) =>
-        throw new NotSupportedException("XpsDocument.CreateXpsDocumentWriter is not implemented by RPF yet.");
+    /// <summary>Creates a writer that writes documents, pages and visuals into an XPS document.</summary>
+    /// <param name="xpsDocument">The document, which is open for writing.</param>
+    /// <returns>The writer.</returns>
+    public static XpsDocumentWriter CreateXpsDocumentWriter(XpsDocument xpsDocument) => new(xpsDocument);
 
     /// <summary>Loads the fixed document sequence of the package for display or pagination.</summary>
     /// <returns>The fixed document sequence, or null when the package has none.</returns>
@@ -64,4 +63,8 @@ public partial class XpsDocument
             XpsLoadingContext.ActivePackageUri = previous;
         }
     }
+
+    /// <summary>Loads the fixed document sequence of the package.</summary>
+    /// <returns>The sequence, or null when the package has none.</returns>
+    internal partial object LoadFixedDocumentSequence() => GetFixedDocumentSequence();
 }

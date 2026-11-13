@@ -16,7 +16,6 @@ namespace System.Windows.Xps.Packaging;
 /// <summary>Represents an XPS document package: a fixed document sequence with its documents, pages and resources.</summary>
 /// <remarks>The package format is the Open Packaging Conventions over a ZIP archive, so documents are read and written on every platform.</remarks>
 [SuppressMessage("Style", "SST1419", Justification = "The second part builds only in the framework-dependent project.")]
-[SuppressMessage("Style", "RCS1043", Justification = "The second part builds only in the framework-dependent project.")]
 [SuppressMessage("Design", "CA1024", Justification = "WPF declares these members as methods.")]
 public partial class XpsDocument : XpsPartBase, INode, IDisposable
 {
@@ -253,6 +252,10 @@ public partial class XpsDocument : XpsPartBase, INode, IDisposable
         Dispose(true);
         GC.SuppressFinalize(this);
     }
+
+    /// <summary>Loads the fixed document sequence of the package for System.Printing, which compiles before the document types are known here.</summary>
+    /// <returns>The <c>FixedDocumentSequence</c>, or null when the package has none. Each stage of the assembly implements this in a file of its own.</returns>
+    internal partial object LoadFixedDocumentSequence();
 
     /// <summary>Collects the parts and relationships a signature over the document content covers.</summary>
     /// <param name="dependents">Receives the parts to sign.</param>
