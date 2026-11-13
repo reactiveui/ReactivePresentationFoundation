@@ -384,6 +384,111 @@ public sealed class FrameworkElementLifecycleTests
         }
     }
 
+    /// <summary>Routes deferred lifetime failures while observing the framework-owned operation task.</summary>
+    /// <param name="load">Whether the queued transition loads instead of unloading.</param>
+    /// <param name="handled">Whether the dispatcher handles the failure.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(false, false)]
+    [Arguments(false, true)]
+    [Arguments(true, false)]
+    [Arguments(true, true)]
+    public async Task DeferredLifetimeFailureIsRoutedWithoutAnUnobservedTask(bool load, bool handled)
+    {
+        var expected = new InvalidOperationException("deferred lifetime failure");
+        var result = RunFailingDeferredLifetime(load, handled, expected);
+        var observed = TaskFailureObservation.IsObserved(result.Task);
+        var failure = result.Task.Exception?.InnerException;
+        await Assert.That(failure).IsSameReferenceAs(expected);
+        await Assert.That(observed).IsTrue();
+        await Assert.That(result.Routed).IsEqualTo(1);
+        await Assert.That(result.Propagated).IsSameReferenceAs(handled ? null : expected);
+        await Assert.That(result.RouteCompleted).IsTrue();
+    }
+
+    /// <summary>Runs a failed queued transition without consuming its task.</summary>
+    /// <param name="load">Whether the transition loads the branch.</param>
+    /// <param name="handled">Whether the dispatcher handles the failure.</param>
+    /// <param name="expected">The exception raised by the branch handler.</param>
+    /// <returns>The task, routing count, propagation and committed route state.</returns>
+    private static (Task Task, int Routed, Exception? Propagated, bool RouteCompleted) RunFailingDeferredLifetime(bool load, bool handled, Exception expected)
+    {
+        var leaf = new Button();
+        var branch = new StackPanel();
+        _ = branch.Children.Add(leaf);
+        var root = new StackPanel();
+        if (!load)
+        {
+            _ = root.Children.Add(branch);
+        }
+
+        var window = new Window { Content = root };
+        var dispatcher = window.Dispatcher;
+        var routed = 0;
+        var routeCompleted = false;
+        Exception? propagated = null;
+        Task? task = null;
+        DispatcherUnhandledExceptionEventHandler handler = (_, args) =>
+        {
+            if (!ReferenceEquals(args.Exception, expected))
+            {
+                return;
+            }
+
+            routed++;
+            args.Handled = handled;
+        };
+        dispatcher.UnhandledException += handler;
+        try
+        {
+            WithHosts(() =>
+            {
+                window.Show();
+                if (load)
+                {
+                    branch.Loaded += (_, _) => routeCompleted = branch.IsLoaded && leaf.IsLoaded;
+                    leaf.Loaded += (_, _) => throw expected;
+                    _ = root.Children.Add(branch);
+                }
+                else
+                {
+                    branch.Unloaded += (_, _) => throw expected;
+                    leaf.Unloaded += (_, _) => routeCompleted = !branch.IsLoaded && !leaf.IsLoaded;
+                    root.Children.Remove(branch);
+                }
+
+                var field = typeof(FrameworkElement).GetField(load ? "_pendingLoad" : "_pendingUnload", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!;
+                var operation = (DispatcherOperation)field.GetValue(branch)!;
+                task = operation.Task;
+                propagated = PumpDeferredFailure(dispatcher);
+                window.Close();
+                dispatcher.Pump();
+            });
+        }
+        finally
+        {
+            dispatcher.UnhandledException -= handler;
+        }
+
+        return (task!, routed, propagated, routeCompleted);
+    }
+
+    /// <summary>Captures the synchronous propagation of a deferred dispatcher failure.</summary>
+    /// <param name="dispatcher">The dispatcher containing the deferred transition.</param>
+    /// <returns>The propagated failure, or null when handled.</returns>
+    private static InvalidOperationException? PumpDeferredFailure(Dispatcher dispatcher)
+    {
+        try
+        {
+            dispatcher.Pump();
+            return null;
+        }
+        catch (InvalidOperationException exception)
+        {
+            return exception;
+        }
+    }
+
     /// <summary>Cancels a test close request.</summary>
     /// <param name="sender">The window.</param>
     /// <param name="args">The close request.</param>

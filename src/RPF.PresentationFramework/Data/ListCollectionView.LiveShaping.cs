@@ -928,7 +928,7 @@ public partial class ListCollectionView : ICollectionViewLiveShaping
         _liveRestoreTicket = ticket;
         try
         {
-            var operation = Dispatcher.BeginInvoke(ticket.Invoke, DispatcherPriority.DataBind);
+            var operation = Dispatcher.Schedule(ticket.Invoke, DispatcherPriority.DataBind, Dispatcher.Timestamp, observeFailure: true);
             if (!ReferenceEquals(_liveRestoreTicket, ticket))
             {
                 _ = operation.Abort();

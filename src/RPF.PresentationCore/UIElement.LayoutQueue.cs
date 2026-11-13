@@ -734,7 +734,7 @@ public partial class UIElement
             }
 
             var priority = _recoveryPriority ?? GetPendingPriority();
-            _scheduled = dispatcher.BeginInvoke(PostedUpdate, priority);
+            _scheduled = dispatcher.Schedule(PostedUpdate, priority, dispatcher.Timestamp, observeFailure: true);
         }
 
         /// <summary>Gets ordinary render scheduling or the bounded loop's background yield priority.</summary>

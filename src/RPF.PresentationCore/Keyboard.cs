@@ -224,7 +224,8 @@ public static partial class Keyboard
             return;
         }
 
-        _focusReevaluationOperation = current.Dispatcher.BeginInvoke(ReevaluateFocusEligibility, Threading.DispatcherPriority.Input);
+        var dispatcher = current.Dispatcher;
+        _focusReevaluationOperation = dispatcher.Schedule(ReevaluateFocusEligibility, Threading.DispatcherPriority.Input, dispatcher.Timestamp, observeFailure: true);
     }
 
     /// <summary>Immediately releases focus invalidated by a committed parent change.</summary>

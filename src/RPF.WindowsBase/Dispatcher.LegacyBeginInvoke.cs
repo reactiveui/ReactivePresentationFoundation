@@ -46,6 +46,13 @@ public sealed partial class Dispatcher
 #nullable restore annotations
         => BeginLegacyDelegate(priority, method, args is null ? [arg, null] : [arg, .. args]);
 
+    /// <summary>Queues a framework-owned legacy delegate while observing its private completion task.</summary>
+    /// <param name="priority">The queue priority.</param>
+    /// <param name="method">The parameterless delegate to invoke.</param>
+    /// <returns>The queued or aborted legacy operation.</returns>
+    internal DispatcherOperation BeginInvokeOwned(DispatcherPriority priority, Delegate method)
+        => BeginLegacyDelegate(priority, method, null, observeFailure: true);
+
     /// <summary>Uses WPF's direct paths for common callbacks before the general delegate fallback.</summary>
     /// <param name="method">The captured delegate.</param>
     /// <param name="args">The complete argument list.</param>
@@ -79,12 +86,13 @@ public sealed partial class Dispatcher
     /// <param name="priority">The queue priority.</param>
     /// <param name="method">The delegate to invoke.</param>
     /// <param name="args">The complete argument list, or null for no arguments.</param>
+    /// <param name="observeFailure">Whether the framework owns the completion task and must observe its failure.</param>
     /// <returns>The queued operation, including an aborted operation after shutdown.</returns>
-    private DispatcherDelegateOperation BeginLegacyDelegate(DispatcherPriority priority, Delegate method, object?[]? args)
+    private DispatcherDelegateOperation BeginLegacyDelegate(DispatcherPriority priority, Delegate method, object?[]? args, bool observeFailure = false)
     {
         ValidatePriority(priority, nameof(priority));
         ArgumentNullException.ThrowIfNull(method);
-        var operation = new DispatcherDelegateOperation(this, () => InvokeLegacyCallback(method, args), priority);
+        var operation = new DispatcherDelegateOperation(this, () => InvokeLegacyCallback(method, args), priority, observeFailure);
         _ = PostOperation(operation);
         return operation;
     }

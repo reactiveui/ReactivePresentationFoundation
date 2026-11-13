@@ -181,7 +181,7 @@ public partial class FrameworkElement
 
             if (!_isLoaded || _pendingUnload is not null)
             {
-                _pendingLoad ??= Dispatcher.BeginInvoke(CompleteLoad, Threading.DispatcherPriority.Loaded);
+                _pendingLoad ??= Dispatcher.Schedule(CompleteLoad, Threading.DispatcherPriority.Loaded, Dispatcher.Timestamp, observeFailure: true);
             }
         }
     }
@@ -222,7 +222,7 @@ public partial class FrameworkElement
 
         var snapshot = new List<FrameworkElement>();
         ComposedStatics.CapturePendingUnloadSnapshot(this, snapshot);
-        _pendingUnload = Dispatcher.BeginInvoke(CompleteUnload, Threading.DispatcherPriority.Loaded);
+        _pendingUnload = Dispatcher.Schedule(CompleteUnload, Threading.DispatcherPriority.Loaded, Dispatcher.Timestamp, observeFailure: true);
         _pendingUnloadSnapshot = snapshot;
         _pendingUnloadVersion = unchecked(_pendingUnloadVersion + 1);
         _pendingUnloadShutdown = CreatePendingUnloadShutdown(new(this), _pendingUnloadVersion);

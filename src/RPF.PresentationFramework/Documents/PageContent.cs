@@ -135,7 +135,7 @@ public sealed partial class PageContent : FrameworkElement, IAddChild, IUriConte
 
         var request = new PageRequest(_child, baseUri, source);
         _request = request;
-        request.Operation = Dispatcher.BeginInvoke(DispatcherPriority.Normal, new Action(() => DispatchRequest(request)));
+        request.Operation = Dispatcher.BeginInvokeOwned(DispatcherPriority.Normal, new Action(() => DispatchRequest(request)));
     }
 
     /// <summary>Cancels the outstanding page-root request, if any.</summary>

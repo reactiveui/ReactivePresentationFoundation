@@ -268,7 +268,7 @@ public partial class CollectionView
 
         try
         {
-            var operation = Dispatcher.BeginInvoke(() => ProcessInvoke(ticket), DispatcherPriority.ContextIdle);
+            var operation = Dispatcher.Schedule(() => ProcessInvoke(ticket), DispatcherPriority.ContextIdle, Dispatcher.Timestamp, observeFailure: true);
             var retainOperation = false;
             lock (_changeLogLock)
             {
