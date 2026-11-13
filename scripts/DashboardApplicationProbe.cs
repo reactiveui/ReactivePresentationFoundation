@@ -140,6 +140,15 @@ internal static class DashboardApplicationProbe
                 return;
             }
 
+            if (Environment.GetEnvironmentVariable("RPF_DASHBOARD_PROBE_PHASE") == "trigger-states")
+            {
+                var triggerValues = new List<string>();
+                RunTriggerStates(window, triggerValues);
+                window.Close();
+                System.IO.File.WriteAllLines(path, triggerValues);
+                return;
+            }
+
             var model = window.ViewModel;
             var values = new List<string>
             {
@@ -307,6 +316,22 @@ internal static class DashboardApplicationProbe
         values.Add($"binding-validation-receipt={status.Text}");
         validationWindow.Close();
         values.Add($"binding-validation-close={!window.LiveViews.Contains(validationWindow)}");
+    }
+
+    private static void RunTriggerStates(MainWindow window, List<string> values)
+    {
+        var launcher = Descendants(window).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Trigger states"));
+        launcher.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, launcher));
+        var triggerWindow = window.LiveViews.OfType<TriggerStateParitySample.MainWindow>().Single();
+        values.Add($"trigger-states-open={ReferenceEquals(triggerWindow.Owner, window)}");
+        values.Add($"trigger-states-contrast={HasReadableText(triggerWindow, "Run full scenario")}");
+        var run = Descendants(triggerWindow).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Run full scenario"));
+        run.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, run));
+        var status = (System.Windows.Controls.TextBlock)triggerWindow.FindName("ResultStatus");
+        values.Add($"trigger-states-scenario={status.Text.Contains(": PASS | stage=6 | state=replaced-acknowledged | style=True | bindings=True | template=True", StringComparison.Ordinal)}");
+        values.Add($"trigger-states-receipt={status.Text}");
+        triggerWindow.Close();
+        values.Add($"trigger-states-close={!window.LiveViews.Contains(triggerWindow)}");
     }
 
     private static void RunRoutedCommands(MainWindow window, List<string> values)

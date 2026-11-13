@@ -34,6 +34,13 @@ public sealed class DashboardApplicationTests
     public Task PublishedDashboardExercisesRoutedCommands(CancellationToken cancellationToken) =>
         RunDashboard("routed-commands", cancellationToken);
 
+    /// <summary>Checks style and template trigger transitions in a separate application run.</summary>
+    /// <param name="cancellationToken">Cancellation of the test run.</param>
+    /// <returns>The asynchronous assertion task.</returns>
+    [Test]
+    public Task PublishedDashboardExercisesTriggerStates(CancellationToken cancellationToken) =>
+        RunDashboard("trigger-states", cancellationToken);
+
     /// <summary>Starts the application and checks one selected probe phase.</summary>
     /// <param name="phase">The optional focused probe phase.</param>
     /// <param name="cancellationToken">Cancellation of the test run.</param>
@@ -61,6 +68,7 @@ public sealed class DashboardApplicationTests
         _ = process.StartInfo.Environment.Remove("RPF_DASHBOARD_PROBE_PHASE");
         _ = process.StartInfo.Environment.Remove("RPF_ROUTED_COMMAND_SCENARIO");
         _ = process.StartInfo.Environment.Remove("RPF_ROUTED_COMMAND_RECEIPT_PATH");
+        _ = process.StartInfo.Environment.Remove("RPF_TRIGGER_PARITY_SCENARIO");
         if (phase is not null)
         {
             process.StartInfo.Environment["RPF_DASHBOARD_PROBE_PHASE"] = phase;
@@ -115,6 +123,13 @@ public sealed class DashboardApplicationTests
         else if (phase == "routed-commands")
         {
             foreach (var expected in new[] { "routed-commands-open=True", "routed-commands-contrast=True", "routed-commands-scenario=True", "routed-commands-close=True" })
+            {
+                await Assert.That(contents).Contains(expected).Because(diagnostics);
+            }
+        }
+        else if (phase == "trigger-states")
+        {
+            foreach (var expected in new[] { "trigger-states-open=True", "trigger-states-contrast=True", "trigger-states-scenario=True", "trigger-states-close=True" })
             {
                 await Assert.That(contents).Contains(expected).Because(diagnostics);
             }

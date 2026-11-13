@@ -4,6 +4,8 @@ A shared-source infrastructure dashboard composed from twelve custom UserControl
 
 The **Routed commands** workspace exercises command routing, can-execute checks, preview handlers and isolation across two composed controls. Its full scenario reports the results in the window. The dashboard smoke tests open the workspace, run the scenario, check its text contrast and verify that closing it removes the owned window.
 
+The **Trigger states** workspace exercises inherited styles, property and data triggers, precedence, binding-root replacement, two-way bindings and named template targets. Its full scenario checks each transition and displays the result; the dashboard smoke test also checks ownership, readable text and closure.
+
 ## Run
 
 From the repository root, after building the local RPF verification packages:
