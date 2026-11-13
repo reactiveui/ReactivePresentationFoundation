@@ -1,36 +1,71 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+// Adapted from dotnet/wpf v11.0.0, src/Microsoft.DotNet.Wpf/src/System.Printing/CPP/src/PrintSystemAttributeValue.cpp.
 using System.Diagnostics.CodeAnalysis;
 
 namespace System.Printing.IndexedProperties;
 
 #nullable disable annotations
 
-/// <summary>Represents the print port property.</summary>
+/// <summary>Represents a named print system attribute whose value is a print port.</summary>
 [SuppressMessage("Usage", "CA2225", Justification = "WPF declares these conversion operators without named alternates.")]
 public sealed class PrintPortProperty : PrintProperty
 {
-    /// <summary>Initializes a new instance of the <see cref="PrintPortProperty"/> class.</summary>
-    /// <param name="attributeName">The attribute name.</param>
+    /// <summary>Stores the value of the attribute.</summary>
+    private PrintPort _value;
+
+    /// <summary>Initializes a new instance of the <see cref="PrintPortProperty"/> class without a value.</summary>
+    /// <param name="attributeName">The name of the attribute.</param>
     public PrintPortProperty(string attributeName)
         : base(attributeName)
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="PrintPortProperty"/> class.</summary>
-    /// <param name="attributeName">The attribute name.</param>
-    /// <param name="attributeValue">The attribute value.</param>
+    /// <summary>Initializes a new instance of the <see cref="PrintPortProperty"/> class with a value.</summary>
+    /// <param name="attributeName">The name of the attribute.</param>
+    /// <param name="attributeValue">The value of the attribute, assigned through <see cref="Value"/>.</param>
     public PrintPortProperty(string attributeName, object attributeValue)
-        : base(attributeName)
+        : base(attributeName) =>
+        Value = attributeValue;
+
+    /// <summary>Gets or sets the value of the attribute.</summary>
+    /// <remarks>Only an instance of exactly this value type is stored; any other value is ignored.</remarks>
+    public override object Value
     {
+        get => _value;
+        set
+        {
+            ArgumentNullException.ThrowIfNull(value);
+
+            // WPF stores an instance of exactly this type; an instance of a derived type is ignored.
+            if (value.GetType() != typeof(PrintPort))
+            {
+                return;
+            }
+
+            _value = (PrintPort)value;
+        }
     }
 
-    /// <summary>Gets or sets the value.</summary>
-    public override object Value { get; set; }
+    /// <summary>Converts a property to its value.</summary>
+    /// <param name="attribRef">The property to read.</param>
+    /// <returns>The value of the property.</returns>
+    public static implicit operator PrintPort(PrintPortProperty attribRef) => (PrintPort)attribRef.Value;
 
-    /// <summary>Performs the op  implicit operation.</summary>
-    /// <param name="attribRef">The attrib ref.</param>
-    /// <returns>The print port.</returns>
-    public static implicit operator PrintPort(PrintPortProperty attribRef) => throw new NotSupportedException("PrintPortProperty.op_Implicit is not implemented by RPF yet.");
+    /// <inheritdoc/>
+    protected override void InternalDispose(bool disposing)
+    {
+        if (IsDisposed)
+        {
+            return;
+        }
+
+        if (disposing)
+        {
+            _value = default;
+        }
+
+        base.InternalDispose(disposing);
+    }
 }
