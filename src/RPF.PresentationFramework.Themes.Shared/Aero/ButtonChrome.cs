@@ -130,6 +130,10 @@ public sealed class ButtonChrome : Decorator
     /// <summary>Stores the pen created for the current border brush.</summary>
     private Pen _borderPen;
 
+    /// <summary>Initializes static members of the <see cref="ButtonChrome"/> class.</summary>
+    static ButtonChrome() =>
+        IsEnabledProperty.OverrideMetadata(typeof(ButtonChrome), new FrameworkPropertyMetadata(true, FrameworkPropertyMetadataOptions.AffectsRender));
+
     /// <summary>Gets or sets the brush that fills the button.</summary>
     public Brush Background
     {
