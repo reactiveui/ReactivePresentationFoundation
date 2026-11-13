@@ -125,6 +125,11 @@ public sealed class DashboardApplicationTests
             {
                 await Assert.That(contents).Contains($"{phase}-{aspect}=True").Because(diagnostics);
             }
+
+            if (phase == "trigger-states")
+            {
+                await Assert.That(contents).Contains("trigger-states-template-contrast=True").Because(diagnostics);
+            }
         }
     }
 

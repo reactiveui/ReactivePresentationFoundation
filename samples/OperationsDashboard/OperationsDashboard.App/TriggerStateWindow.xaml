@@ -54,6 +54,7 @@
     <Style x:Key="TemplateActionStyle" TargetType="Button">
       <Setter Property="Background" Value="#2B6CB0" />
       <Setter Property="Foreground" Value="White" />
+      <Setter Property="ContentTemplate"><Setter.Value><DataTemplate><TextBlock Text="{Binding}" Foreground="White" /></DataTemplate></Setter.Value></Setter>
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="Button">
@@ -64,7 +65,7 @@
                     BorderBrush="#1A365D"
                     BorderThickness="2"
                     Opacity="1">
-              <ContentPresenter Content="{TemplateBinding Content}" />
+              <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" />
             </Border>
             <ControlTemplate.Triggers>
               <Trigger Property="IsEnabled" Value="False">

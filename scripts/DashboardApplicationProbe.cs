@@ -108,6 +108,14 @@ internal static class DashboardApplicationProbe
             brush.Color.R < 110 && brush.Color.G < 110 && brush.Color.B < 110);
     }
 
+    private static bool HasLightText(System.Windows.Window window, string caption)
+    {
+        window.UpdateLayout();
+        return VisualDescendants(window).OfType<System.Windows.Controls.TextBlock>().Any(item => item.Text == caption &&
+            item.Foreground is System.Windows.Media.SolidColorBrush brush &&
+            brush.Color.R > 160 && brush.Color.G > 160 && brush.Color.B > 160);
+    }
+
     private static async Task RunAsync(MainWindow window)
     {
         var path = Environment.GetEnvironmentVariable("RPF_SMOKE_REPORT") ?? throw new InvalidOperationException("Missing report path.");
@@ -356,6 +364,7 @@ internal static class DashboardApplicationProbe
         var triggerWindow = window.LiveViews.OfType<TriggerStateParitySample.MainWindow>().Single();
         values.Add($"trigger-states-open={ReferenceEquals(triggerWindow.Owner, window)}");
         values.Add($"trigger-states-contrast={HasReadableText(triggerWindow, "Run full scenario")}");
+        values.Add($"trigger-states-template-contrast={HasLightText(triggerWindow, "Templated action surface")}");
         var run = Descendants(triggerWindow).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Run full scenario"));
         run.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, run));
         var status = (System.Windows.Controls.TextBlock)triggerWindow.FindName("ResultStatus");
