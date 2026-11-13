@@ -23,6 +23,7 @@
     <Compile Include="../../DesktopControlLab/MainWindow*.cs;../../DesktopControlLab/InteractionWindow.xaml.cs" Link="InteractionLab/%(Filename)%(Extension)" />
     <Compile Include="../../DesktopControlLab/MediaViewportLabWindow*.cs" Link="MediaViewportLab/%(Filename)%(Extension)" />
     <Page Include="../../DesktopControlLab/InteractionWindow.xaml" Link="InteractionLab/InteractionWindow.xaml" />
+    <Compile Include="../../RuntimeXamlSample/MainWindow.xaml.cs;../../RuntimeXamlSample/RuntimeXamlAdapter.cs" Link="RuntimeXamlLab/%(Filename)%(Extension)" />
   </ItemGroup>
   <ItemGroup>
     <Using Include="System.Globalization" />

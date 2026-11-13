@@ -748,7 +748,7 @@ public partial class FrameworkElement : UIElement
 
         if (e.IsValueChange)
         {
-            InvalidatePropertyLayout(e.Property);
+            InvalidatePropertyLayout(e);
         }
 
         if (e.Property.GetMetadata(GetType()) is FrameworkPropertyMetadata { Inherits: true })
@@ -835,13 +835,14 @@ public partial class FrameworkElement : UIElement
     }
 
     /// <summary>Updates layout validity for a changed property.</summary>
-    /// <param name="property">The changed dependency property.</param>
-    private void InvalidatePropertyLayout(DependencyProperty property)
+    /// <param name="change">The effective dependency property change.</param>
+    private void InvalidatePropertyLayout(DependencyPropertyChangedEventArgs change)
     {
+        var property = change.Property;
         var metadata = property.GetMetadata(GetType()) as FrameworkPropertyMetadata;
         InvalidateParentLayout(metadata);
 
-        if (NeedsPropertyMeasure(property, metadata))
+        if (NeedsPropertyMeasure(property, metadata) && ShouldInvalidatePropertyMeasure(change))
         {
             InvalidateMeasureForLayoutChange();
         }

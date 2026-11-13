@@ -17,6 +17,9 @@ public partial class TextBlock
     /// <summary>Stores the distance from the text block top to its last measured line's baseline.</summary>
     private double _measuredBaselineOffset;
 
+    /// <summary>Tracks publication of an automatically measured baseline.</summary>
+    private bool _publishingMeasuredBaseline;
+
     /// <summary>Identifies parent measurement while embedded children publish automatic baselines.</summary>
     private int _inlineMeasurementDepth;
 
@@ -54,6 +57,13 @@ public partial class TextBlock
         var value = ReadLocalValue(BaselineOffsetProperty);
         return !ReferenceEquals(value, DependencyProperty.UnsetValue) && !double.IsNaN((double)value);
     }
+
+    /// <summary>Excludes automatic baseline publication from measurement invalidation.</summary>
+    /// <param name="change">The effective property change.</param>
+    /// <returns>Whether measurement should be invalidated.</returns>
+    internal override bool ShouldInvalidatePropertyMeasure(DependencyPropertyChangedEventArgs change) =>
+        !_publishingMeasuredBaseline || !ReferenceEquals(change.Property, BaselineOffsetProperty) ||
+        change.NewValue is not double value || BitConverter.DoubleToInt64Bits(value) != BitConverter.DoubleToInt64Bits(_measuredBaselineOffset);
 
     /// <summary>Measures again when baseline publication callbacks replace the source content.</summary>
     /// <param name="availableSize">The original full parent constraint.</param>
@@ -95,6 +105,15 @@ public partial class TextBlock
         }
 
         _measuredBaselineOffset = baseline;
-        CoerceValue(BaselineOffsetProperty);
+        var wasPublishing = _publishingMeasuredBaseline;
+        _publishingMeasuredBaseline = true;
+        try
+        {
+            CoerceValue(BaselineOffsetProperty);
+        }
+        finally
+        {
+            _publishingMeasuredBaseline = wasPublishing;
+        }
     }
 }

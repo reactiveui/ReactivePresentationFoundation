@@ -54,6 +54,12 @@ Interactive use materializes up to six fleet rows. `DashboardViewModel(sensorCou
 
 The main dashboard uses nested StackPanels; the interaction lab uses explicit grid columns for its resizable panes. Fleet rows are materialized ItemsControl children: virtualization, scrolling, DataGrid, charts, and docking are not claimed. The history uses a bounded text list rather than a chart. Large row stress cases can exceed the viewport and are workloads for measurement, not a production navigation design. Native screenshots and portable screenshots must be inspected separately: software rendering comparison does not measure desktop presentation latency.
 
+## Runtime XAML
+
+**Runtime XAML** opens an owned window that parses a WPF-namespace visual tree, saves an unattached copy and reparses it. The two graphs appear side by side with a comparison status and the serialized XAML. Use **Round trip again** to repeat the operation, **Reload source** to restore the original graph, and either runtime button to exercise its routed click event. The native WPF and portable backends use their respective runtime XAML APIs through a shared adapter. The scenario does not demonstrate resources, templates, event attributes, deferred dictionaries or BAML loading; see the [runtime XAML sample](../RuntimeXamlSample/README.md) for its existing validation scope.
+
+The dashboard smoke probe checks ownership, initial and repeated round trips, the routed button and closure. It passes on Windows WPF, Windows portable RPF and Fedora 45 WSL in an isolated graphical session. The portable runs used a mixed local verification output, not a newly packaged SDK; the Fedora run used a release-candidate .NET 11 runtime. These checks do not establish full visual or platform parity.
+
 ## Interaction lab
 
 **Inspection gallery** opens an owned offline image viewer with three deterministic synthetic scenes: a thermal survey, optical alignment grid and network signal map. Previous/next wrap through the scenes. Fit frame preserves aspect ratio, Fill frame crops to the demonstration frame, Actual pixels restores a 480 × 270 device-independent image at 1×, and Zoom cycles through 1×–3× with scrolling. Images are generated as opaque BGRA32 rasters; no camera, network connection or external files are needed. These are synthetic examples, not measurements of real equipment.
