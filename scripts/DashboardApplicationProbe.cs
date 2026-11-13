@@ -80,6 +80,25 @@ internal static class DashboardApplicationProbe
         }
     }
 
+    private static IEnumerable<System.Windows.DependencyObject> VisualDescendants(System.Windows.DependencyObject element)
+    {
+        yield return element;
+        var count = System.Windows.Media.VisualTreeHelper.GetChildrenCount(element);
+        for (var index = 0; index < count; index++)
+        {
+            foreach (var child in VisualDescendants(System.Windows.Media.VisualTreeHelper.GetChild(element, index))) yield return child;
+        }
+    }
+
+    private static bool HasReadableText(System.Windows.Window window, params string[] captions)
+    {
+        window.UpdateLayout();
+        var text = VisualDescendants(window).OfType<System.Windows.Controls.TextBlock>().ToArray();
+        return captions.All(caption => text.Any(item => item.Text == caption &&
+            item.Foreground is System.Windows.Media.SolidColorBrush brush &&
+            brush.Color.R < 110 && brush.Color.G < 110 && brush.Color.B < 110));
+    }
+
     private static async Task RunAsync(MainWindow window)
     {
         var path = Environment.GetEnvironmentVariable("RPF_SMOKE_REPORT") ?? throw new InvalidOperationException("Missing report path.");
@@ -150,6 +169,7 @@ internal static class DashboardApplicationProbe
             collectionLauncher.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, collectionLauncher));
             var collectionWindow = window.LiveViews.OfType<CollectionViewWorkspaceSample.MainWindow>().Single();
             values.Add($"collection-view-open={ReferenceEquals(collectionWindow.Owner, window)}");
+            values.Add($"collection-view-contrast={HasReadableText(collectionWindow, "Run full collection-view scenario")}");
             await collectionWindow.RunFullScenarioAsync();
             var collectionStatus = (System.Windows.Controls.TextBlock)collectionWindow.FindName("FullScenarioStatus");
             values.Add($"collection-view-scenario={collectionStatus.Text.StartsWith("RPF_COLLECTION_VIEW_RECEIPT PASS", StringComparison.Ordinal)}");
@@ -259,6 +279,7 @@ internal static class DashboardApplicationProbe
         launcher.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, launcher));
         var validationWindow = window.LiveViews.OfType<BindingValidationParitySample.MainWindow>().Single();
         values.Add($"binding-validation-open={ReferenceEquals(validationWindow.Owner, window)}");
+        values.Add($"binding-validation-contrast={HasReadableText(validationWindow, "Run full scenario")}");
         var run = Descendants(validationWindow).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Run full scenario"));
         run.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, run));
         var status = (System.Windows.Controls.TextBlock)validationWindow.FindName("ResultStatus");
@@ -274,6 +295,7 @@ internal static class DashboardApplicationProbe
         launcher.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, launcher));
         var bindingWindow = window.LiveViews.OfType<MultiBindingParitySample.MainWindow>().Single();
         values.Add($"multi-binding-open={ReferenceEquals(bindingWindow.Owner, window)}");
+        values.Add($"multi-binding-contrast={HasReadableText(bindingWindow, "Run full MultiBinding scenario", "Live name summaries", "Lovelace, Ada")}");
         await bindingWindow.RunFullScenarioAsync();
         var status = (System.Windows.Controls.TextBlock)bindingWindow.FindName("FullScenarioStatus");
         values.Add($"multi-binding-scenario={status.Text.StartsWith("RPF_MULTI_BINDING_RECEIPT PASS", StringComparison.Ordinal)}");

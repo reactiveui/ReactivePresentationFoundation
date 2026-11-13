@@ -3,6 +3,12 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:local="clr-namespace:MultiBindingParitySample"
         Title="MultiBinding Parity Workspace" Width="1060" Height="1040" Background="#EDF2F7">
+  <Window.Resources>
+    <Style TargetType="TextBlock"><Setter Property="Foreground" Value="#1A202C" /></Style>
+    <Style TargetType="Button">
+      <Setter Property="ContentTemplate"><Setter.Value><DataTemplate><TextBlock Text="{Binding}" Foreground="#1A202C" /></DataTemplate></Setter.Value></Setter>
+    </Style>
+  </Window.Resources>
   <ScrollViewer VerticalScrollBarVisibility="Auto">
     <StackPanel Margin="18">
       <TextBlock Text="Compose names with MultiBinding" FontSize="28" Foreground="#1A365D" />

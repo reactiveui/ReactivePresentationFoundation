@@ -6,6 +6,10 @@
         Width="1320"
         Height="900">
   <Window.Resources>
+    <Style TargetType="TextBlock"><Setter Property="Foreground" Value="#1A202C" /></Style>
+    <Style TargetType="Button">
+      <Setter Property="ContentTemplate"><Setter.Value><DataTemplate><TextBlock Text="{Binding}" Foreground="#1A202C" /></DataTemplate></Setter.Value></Setter>
+    </Style>
     <local:IntegerTextConverter x:Key="IntegerTextConverter" />
     <Binding x:Key="AgeValidationBinding"
              Path="Age"

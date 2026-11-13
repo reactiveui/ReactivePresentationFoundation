@@ -91,14 +91,14 @@ public sealed class DashboardApplicationTests
     {
         if (phase == "binding-validation")
         {
-            foreach (var expected in new[] { "binding-validation-open=True", "binding-validation-scenario=True", "binding-validation-close=True" })
+            foreach (var expected in new[] { "binding-validation-open=True", "binding-validation-contrast=True", "binding-validation-scenario=True", "binding-validation-close=True" })
             {
                 await Assert.That(contents).Contains(expected).Because(diagnostics);
             }
         }
         else if (phase == "multi-binding")
         {
-            foreach (var expected in new[] { "multi-binding-open=True", "multi-binding-scenario=True", "multi-binding-close=True" })
+            foreach (var expected in new[] { "multi-binding-open=True", "multi-binding-contrast=True", "multi-binding-scenario=True", "multi-binding-close=True" })
             {
                 await Assert.That(contents).Contains(expected).Because(diagnostics);
             }
@@ -119,7 +119,7 @@ public sealed class DashboardApplicationTests
         {
             "live-updates=True", "windows=4", "shared-data=True", "pause=True", "operator=True", "filter=True",
             "runtime-xaml-open=True", "runtime-xaml-repeat=True", "runtime-xaml-event=True", "runtime-xaml-close=True",
-            "collection-view-open=True", "collection-view-scenario=True", "collection-view-close=True",
+            "collection-view-open=True", "collection-view-contrast=True", "collection-view-scenario=True", "collection-view-close=True",
             "alarms=True", "acknowledge=True", "layout=True", "catalog-editor=True", "catalog-slider=True", "catalog-pause=True", "catalog-control=True",
             "catalog-radio=True", "catalog-collapse=True", "catalog-header=True", "catalog-headered-template=True", "catalog-scroll=True",
             "catalog-listbox-selection=True", "catalog-multilist-selection=True", "catalog-listbox-live-items=True", "catalog-tabs-selection=True", "catalog-separator=True",

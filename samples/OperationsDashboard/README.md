@@ -64,6 +64,8 @@ The dashboard smoke probe opens the workspace, invokes the scenario, checks its 
 
 **MultiBinding** opens two independent name workspaces with converter-backed and formatted bindings, named elements, item templates, fallback values and expression refresh, clear and reapply operations. **Run full MultiBinding scenario** checks both workspaces and their isolation and displays the detailed receipt. The dashboard smoke test runs the scenario in a separately bounded application process and verifies ownership and closure. See the [source sample](../MultiBindingParitySample/README.md) for its supported binding behavior and remaining limitations.
 
+The collection, validation and MultiBinding workspaces provide dark text for their light surfaces, including button and item templates. The smoke probe checks representative rendered labels and button captions on each backend.
+
 ## Runtime XAML
 
 **Runtime XAML** opens an owned window that parses a WPF-namespace visual tree, saves an unattached copy and reparses it. The two graphs appear side by side with a comparison status and the serialized XAML. Use **Round trip again** to repeat the operation, **Reload source** to restore the original graph, and either runtime button to exercise its routed click event. The native WPF and portable backends use their respective runtime XAML APIs through a shared adapter. The scenario does not demonstrate resources, templates, event attributes, deferred dictionaries or BAML loading; see the [runtime XAML sample](../RuntimeXamlSample/README.md) for its existing validation scope.

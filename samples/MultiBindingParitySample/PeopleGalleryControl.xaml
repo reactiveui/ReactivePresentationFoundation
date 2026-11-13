@@ -5,7 +5,7 @@
   <UserControl.Resources>
     <local:NameConverter x:Key="GalleryNameConverter" />
     <DataTemplate x:Key="PersonTemplate">
-      <TextBlock Margin="4">
+      <TextBlock Margin="4" Foreground="#1A202C">
         <TextBlock.Text>
           <MultiBinding Mode="OneWay" Converter="{StaticResource GalleryNameConverter}" ConverterParameter="FormatLastFirst">
             <Binding Path="FirstName" /><Binding Path="LastName" />
