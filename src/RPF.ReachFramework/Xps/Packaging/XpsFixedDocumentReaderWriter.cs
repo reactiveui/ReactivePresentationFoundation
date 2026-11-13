@@ -120,6 +120,16 @@ internal sealed class XpsFixedDocumentReaderWriter : XpsPartBase, IXpsFixedDocum
         }
     }
 
+    /// <summary>Gets the writer of the document markup, for a caller that writes the root element itself. The document still adds the page references.</summary>
+    internal XmlWriter XmlWriter
+    {
+        get
+        {
+            _editor.WritesRootElement = false;
+            return _editor.XmlWriter;
+        }
+    }
+
     /// <inheritdoc/>
     public IXpsFixedPageWriter AddFixedPage()
     {

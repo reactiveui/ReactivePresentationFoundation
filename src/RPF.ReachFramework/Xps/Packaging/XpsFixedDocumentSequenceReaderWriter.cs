@@ -83,6 +83,16 @@ internal sealed class XpsFixedDocumentSequenceReaderWriter : XpsPartBase, IXpsFi
     /// <inheritdoc/>
     public XpsThumbnail Thumbnail => _thumbnail ??= CurrentXpsManager.EnsureThumbnail(this, _part);
 
+    /// <summary>Gets the writer of the sequence markup, for a caller that writes the root element itself. The sequence still adds the document references.</summary>
+    internal XmlWriter XmlWriter
+    {
+        get
+        {
+            _editor.WritesRootElement = false;
+            return _editor.XmlWriter;
+        }
+    }
+
     /// <inheritdoc/>
     public IXpsFixedDocumentWriter AddFixedDocument()
     {

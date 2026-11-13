@@ -21,6 +21,9 @@ internal static class XpsMessages
     /// <summary>A read-only package was modified.</summary>
     internal const string CannotModifyReadOnlyContainer = "Cannot modify read-only container.";
 
+    /// <summary>Parts were flushed while a page or a resource was still open.</summary>
+    internal const string DependentsNotCommitted = "Not all opened dependents were committed.";
+
     /// <summary>The document was used after it was closed.</summary>
     internal const string DocumentWasClosed = "XPS document was closed.";
 

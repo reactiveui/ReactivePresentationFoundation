@@ -56,6 +56,12 @@ internal sealed class XpsFixedPageReaderWriter : XpsPartBase, IXpsFixedPageReade
     [SuppressMessage("Usage", "CA2213", Justification = "The caller owns the part and commits it; as in WPF it stays open when its parent is committed.")]
     private XpsStructure _storyFragment;
 
+    /// <summary>Stores the markup of the page content a serializer writes before the page is put together.</summary>
+    private XpsMarkupBuffer _pageBuffer;
+
+    /// <summary>Stores the markup of the page resources a serializer writes before the page is put together.</summary>
+    private XpsMarkupBuffer _resourceBuffer;
+
     /// <summary>Initializes a new instance of the <see cref="XpsFixedPageReaderWriter"/> class.</summary>
     /// <param name="xpsManager">The manager of the package.</param>
     /// <param name="parent">The document the page belongs to.</param>
@@ -164,6 +170,12 @@ internal sealed class XpsFixedPageReaderWriter : XpsPartBase, IXpsFixedPageReade
 
     /// <summary>Gets the document the page belongs to.</summary>
     internal XpsFixedDocumentReaderWriter Parent { get; private set; }
+
+    /// <summary>Gets the writer of the page content, which <see cref="PrepareCommit"/> places after the page resources.</summary>
+    internal XmlWriter PageXmlWriter => (_pageBuffer ??= new()).Writer;
+
+    /// <summary>Gets the writer of the entries of the page resource dictionary.</summary>
+    internal XmlWriter ResourceDictionaryXmlWriter => (_resourceBuffer ??= new()).Writer;
 
     /// <inheritdoc/>
     public XpsResource AddResource(Type resourceType, Uri resourceUri)
@@ -340,6 +352,10 @@ internal sealed class XpsFixedPageReaderWriter : XpsPartBase, IXpsFixedPageReade
         _editor = null;
         _part = null;
         Parent = null;
+        _pageBuffer?.Dispose();
+        _pageBuffer = null;
+        _resourceBuffer?.Dispose();
+        _resourceBuffer = null;
     }
 
     /// <inheritdoc/>
@@ -353,6 +369,43 @@ internal sealed class XpsFixedPageReaderWriter : XpsPartBase, IXpsFixedPageReade
 
     /// <inheritdoc/>
     internal override void CommitInternal() => Commit();
+
+    /// <summary>Relates the page to another part, unless the page is already related to it.</summary>
+    /// <param name="targetUri">The name of the other part.</param>
+    /// <param name="relationshipName">The relationship type.</param>
+    internal void AddRelationship(Uri targetUri, string relationshipName)
+    {
+        // A package that is streamed out cannot be read back to look for the relationship.
+        if (!CurrentXpsManager.Streaming)
+        {
+            foreach (var relationship in _part.GetRelationships())
+            {
+                if (PackUriHelper.ResolvePartUri(Uri, relationship.TargetUri) == targetUri)
+                {
+                    return;
+                }
+            }
+        }
+
+        _ = _part.CreateRelationship(new(XpsManager.MakeRelativePath(Uri, targetUri), UriKind.Relative), TargetMode.Internal, relationshipName);
+    }
+
+    /// <summary>Writes the buffered resources and content into the page markup, inside the root element the caller has started.</summary>
+    internal void PrepareCommit()
+    {
+        var writer = XmlWriter;
+        if (_resourceBuffer?.GetMarkup() is { Length: > 0 } resources)
+        {
+            writer.WriteRaw($"<{XpsNames.PageResources}><{XpsNames.ResourceDictionary}>{resources}</{XpsNames.ResourceDictionary}></{XpsNames.PageResources}>");
+        }
+
+        if (_pageBuffer?.GetMarkup() is not { Length: > 0 } content)
+        {
+            return;
+        }
+
+        writer.WriteRaw(content);
+    }
 
     /// <summary>Adds the page and everything it depends on to the parts and relationships of a signature.</summary>
     /// <param name="dependents">The parts to sign.</param>

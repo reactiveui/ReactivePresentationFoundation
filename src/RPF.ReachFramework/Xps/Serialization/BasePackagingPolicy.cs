@@ -1,7 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
-using System.Collections.Generic;
+// Adapted from dotnet/wpf v11.0.0, src/Microsoft.DotNet.Wpf/src/ReachFramework/Serialization/manager/XpsPackagingPolicy.cs.
 using System.Diagnostics.CodeAnalysis;
 using System.Printing;
 using System.Xml;
@@ -10,108 +10,108 @@ namespace System.Windows.Xps.Serialization;
 
 #nullable disable annotations
 
-/// <summary>Represents the base packaging policy.</summary>
+/// <summary>
+/// Describes where a serializer writes the parts of a document. A serializer acquires the writer or stream of a part, writes to it and
+/// releases it; a policy decides what an acquired part is and when it is committed.
+/// </summary>
 [SuppressMessage("Design", "SST2300", Justification = "WPF declares Dispose() without a Dispose(bool) overload on this type.")]
 public abstract class BasePackagingPolicy : IDisposable
 {
-    /// <summary>Gets the current fixed document uri.</summary>
+    /// <summary>Gets the part name of the document that is being written.</summary>
     public abstract Uri CurrentFixedDocumentUri { get; }
 
-    /// <summary>Gets the current fixed page uri.</summary>
+    /// <summary>Gets the part name of the page that is being written.</summary>
     public abstract Uri CurrentFixedPageUri { get; }
 
-    /// <summary>Performs the acquire resource stream for xps color context operation.</summary>
-    /// <param name="resourceId">The resource id.</param>
-    /// <returns>The xps resource stream.</returns>
+    /// <summary>Acquires the stream of a color profile of the current page.</summary>
+    /// <param name="resourceId">The identifier of the profile.</param>
+    /// <returns>The stream and part name of the profile.</returns>
     public abstract XpsResourceStream AcquireResourceStreamForXpsColorContext(string resourceId);
 
-    /// <summary>Performs the acquire resource stream for xps font operation.</summary>
-    /// <returns>The xps resource stream.</returns>
+    /// <summary>Acquires the stream of the one font of the current page.</summary>
+    /// <returns>The stream and part name of the font.</returns>
     public abstract XpsResourceStream AcquireResourceStreamForXpsFont();
 
-    /// <summary>Performs the acquire resource stream for xps font operation.</summary>
-    /// <param name="resourceId">The resource id.</param>
-    /// <returns>The xps resource stream.</returns>
+    /// <summary>Acquires the stream of a named font of the current page.</summary>
+    /// <param name="resourceId">The name that identifies the font.</param>
+    /// <returns>The stream and part name of the font.</returns>
     public abstract XpsResourceStream AcquireResourceStreamForXpsFont(string resourceId);
 
-    /// <summary>Performs the acquire resource stream for xps image operation.</summary>
-    /// <param name="resourceId">The resource id.</param>
-    /// <returns>The xps resource stream.</returns>
+    /// <summary>Acquires the stream of an image of the current page.</summary>
+    /// <param name="resourceId">The content type of the image.</param>
+    /// <returns>The stream and part name of the image.</returns>
     public abstract XpsResourceStream AcquireResourceStreamForXpsImage(string resourceId);
 
-    /// <summary>Performs the acquire resource stream for xps resource dictionary operation.</summary>
-    /// <param name="resourceId">The resource id.</param>
-    /// <returns>The xps resource stream.</returns>
+    /// <summary>Acquires the stream of a resource dictionary part of the current page.</summary>
+    /// <param name="resourceId">The identifier of the dictionary.</param>
+    /// <returns>The stream and part name of the dictionary.</returns>
     public abstract XpsResourceStream AcquireResourceStreamForXpsResourceDictionary(string resourceId);
 
-    /// <summary>Performs the acquire stream for link targets operation.</summary>
-    /// <returns>The i list.</returns>
+    /// <summary>Gets the list that collects the names of the link targets on the current page.</summary>
+    /// <returns>The list of names.</returns>
     public abstract IList<string> AcquireStreamForLinkTargets();
 
-    /// <summary>Performs the acquire xml writer for fixed document operation.</summary>
-    /// <returns>The xml writer.</returns>
+    /// <summary>Acquires the writer of the markup of a document.</summary>
+    /// <returns>The writer.</returns>
     public abstract XmlWriter AcquireXmlWriterForFixedDocument();
 
-    /// <summary>Performs the acquire xml writer for fixed document sequence operation.</summary>
-    /// <returns>The xml writer.</returns>
+    /// <summary>Acquires the writer of the markup of a document sequence.</summary>
+    /// <returns>The writer.</returns>
     public abstract XmlWriter AcquireXmlWriterForFixedDocumentSequence();
 
-    /// <summary>Performs the acquire xml writer for fixed page operation.</summary>
-    /// <returns>The xml writer.</returns>
+    /// <summary>Acquires the writer of the markup of a page.</summary>
+    /// <returns>The writer.</returns>
     public abstract XmlWriter AcquireXmlWriterForFixedPage();
 
-    /// <summary>Performs the acquire xml writer for page operation.</summary>
-    /// <returns>The xml writer.</returns>
+    /// <summary>Gets the writer that collects the content of the current page.</summary>
+    /// <returns>The writer.</returns>
     public abstract XmlWriter AcquireXmlWriterForPage();
 
-    /// <summary>Performs the acquire xml writer for resource dictionary operation.</summary>
-    /// <returns>The xml writer.</returns>
+    /// <summary>Gets the writer that collects the resource dictionary entries of the current page.</summary>
+    /// <returns>The writer.</returns>
     public abstract XmlWriter AcquireXmlWriterForResourceDictionary();
 
-    /// <summary>Performs the persist print ticket operation.</summary>
+    /// <summary>Sets the print ticket of the part that is being written.</summary>
     /// <param name="printTicket">The print ticket.</param>
     public abstract void PersistPrintTicket(PrintTicket printTicket);
 
-    /// <summary>Performs the pre commit current page operation.</summary>
+    /// <summary>Writes the collected resources and content of the current page into its markup.</summary>
     public abstract void PreCommitCurrentPage();
 
-    /// <summary>Performs the relate resource to current page operation.</summary>
-    /// <param name="targetUri">The target uri.</param>
-    /// <param name="relationshipName">The relationship name.</param>
+    /// <summary>Relates the current page to a part it uses.</summary>
+    /// <param name="targetUri">The name of the part.</param>
+    /// <param name="relationshipName">The relationship type.</param>
     public abstract void RelateResourceToCurrentPage(Uri targetUri, string relationshipName);
 
-    /// <summary>Performs the relate restricted font to current document operation.</summary>
-    /// <param name="targetUri">The target uri.</param>
+    /// <summary>Marks a font as restricted for the current document.</summary>
+    /// <param name="targetUri">The name of the font part.</param>
     public abstract void RelateRestrictedFontToCurrentDocument(Uri targetUri);
 
-    /// <summary>Performs the release resource stream for xps color context operation.</summary>
+    /// <summary>Releases the stream of the color profile.</summary>
     public abstract void ReleaseResourceStreamForXpsColorContext();
 
-    /// <summary>Performs the release resource stream for xps font operation.</summary>
+    /// <summary>Releases the stream of the one font of the current page.</summary>
     public abstract void ReleaseResourceStreamForXpsFont();
 
-    /// <summary>Performs the release resource stream for xps font operation.</summary>
-    /// <param name="resourceId">The resource id.</param>
+    /// <summary>Releases the stream of a named font.</summary>
+    /// <param name="resourceId">The name that identifies the font.</param>
     public abstract void ReleaseResourceStreamForXpsFont(string resourceId);
 
-    /// <summary>Performs the release resource stream for xps image operation.</summary>
+    /// <summary>Releases the stream of the image.</summary>
     public abstract void ReleaseResourceStreamForXpsImage();
 
-    /// <summary>Performs the release resource stream for xps resource dictionary operation.</summary>
+    /// <summary>Releases the stream of the resource dictionary part.</summary>
     public abstract void ReleaseResourceStreamForXpsResourceDictionary();
 
-    /// <summary>Performs the release xml writer for fixed document operation.</summary>
+    /// <summary>Releases the writer of the document markup.</summary>
     public abstract void ReleaseXmlWriterForFixedDocument();
 
-    /// <summary>Performs the release xml writer for fixed document sequence operation.</summary>
+    /// <summary>Releases the writer of the sequence markup.</summary>
     public abstract void ReleaseXmlWriterForFixedDocumentSequence();
 
-    /// <summary>Performs the release xml writer for fixed page operation.</summary>
+    /// <summary>Releases the writer of the page markup.</summary>
     public abstract void ReleaseXmlWriterForFixedPage();
 
     /// <inheritdoc/>
-    void IDisposable.Dispose()
-    {
-        GC.SuppressFinalize(this);
-    }
+    void IDisposable.Dispose() => GC.SuppressFinalize(this);
 }
