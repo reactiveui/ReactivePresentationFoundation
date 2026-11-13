@@ -58,7 +58,7 @@ The main dashboard uses nested StackPanels; the interaction lab uses explicit gr
 
 **Runtime XAML** opens an owned window that parses a WPF-namespace visual tree, saves an unattached copy and reparses it. The two graphs appear side by side with a comparison status and the serialized XAML. Use **Round trip again** to repeat the operation, **Reload source** to restore the original graph, and either runtime button to exercise its routed click event. The native WPF and portable backends use their respective runtime XAML APIs through a shared adapter. The scenario does not demonstrate resources, templates, event attributes, deferred dictionaries or BAML loading; see the [runtime XAML sample](../RuntimeXamlSample/README.md) for its existing validation scope.
 
-The dashboard smoke probe checks ownership, initial and repeated round trips, the routed button and closure. It passes on Windows WPF, Windows portable RPF and Fedora 45 WSL in an isolated graphical session. The portable runs used a mixed local verification output, not a newly packaged SDK; the Fedora run used a release-candidate .NET 11 runtime. These checks do not establish full visual or platform parity.
+The dashboard smoke probe checks ownership, initial and repeated round trips, the routed button and closure. It passes on Windows WPF, Windows portable RPF and Fedora 45 WSL in an isolated graphical session. The portable dashboard was built on Windows from a freshly packed local SDK feed and a new package cache; the same output passed on Fedora after its runtime configuration was adjusted for the installed .NET 11 release candidate. These checks do not establish full visual or platform parity.
 
 ## Interaction lab
 
