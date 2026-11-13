@@ -2,6 +2,7 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.ComponentModel;
+using System.IO;
 
 namespace System.Printing.Spooling;
 
@@ -57,6 +58,13 @@ internal sealed class MemoryPrintQueue : IPrintSpoolerQueue
 
     /// <inheritdoc/>
     public void ControlJob(int jobIdentifier, PrintJobCommand command) => _state.Jobs.Control(jobIdentifier, command);
+
+    /// <inheritdoc/>
+    public MemoryStream GetPrintCapabilities(Stream? printTicket) => _state.GetPrintCapabilities(printTicket);
+
+    /// <inheritdoc/>
+    public MemoryStream MergeAndValidatePrintTicket(Stream basePrintTicket, Stream? deltaPrintTicket, PrintTicketScope scope, out ConflictStatus conflictStatus) =>
+        _state.MergeAndValidatePrintTicket(basePrintTicket, deltaPrintTicket, scope, out conflictStatus);
 
     /// <inheritdoc/>
     public bool Delete()

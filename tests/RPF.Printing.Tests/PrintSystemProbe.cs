@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 using System.Printing;
 using System.Printing.Spooling;
+using System.Printing.Spooling.Schema;
 
 namespace RPF.Printing.Tests;
 
@@ -27,14 +28,19 @@ internal static class PrintSystemProbe
     /// <summary>Gets a copy of the ports of the queues the tests install.</summary>
     internal static string[] Ports => [.. PortNames];
 
-    /// <summary>Creates a print system of its own, so that tests do not see the queues of each other.</summary>
+    /// <summary>Creates a print system of its own, so that tests do not see the queues of each other. Its printers default to A4 media.</summary>
     /// <returns>The print system.</returns>
-    internal static MemoryPrintSpooler CreateSpooler() => new(Machine);
+    internal static MemoryPrintSpooler CreateSpooler() => new(Machine, null, PrintDeviceDescription.CreateGeneric(true));
+
+    /// <summary>Creates a print system of its own whose printers are described by the caller.</summary>
+    /// <param name="device">What the printers can do.</param>
+    /// <returns>The print system.</returns>
+    internal static MemoryPrintSpooler CreateSpooler(PrintDeviceDescription device) => new(Machine, null, device);
 
     /// <summary>Creates a print system of its own whose clock stands still.</summary>
     /// <param name="now">The time the clock shows.</param>
     /// <returns>The print system.</returns>
-    internal static MemoryPrintSpooler CreateSpooler(DateTimeOffset now) => new(Machine, new FixedClock(now));
+    internal static MemoryPrintSpooler CreateSpooler(DateTimeOffset now) => new(Machine, new FixedClock(now), PrintDeviceDescription.CreateGeneric(true));
 
     /// <summary>Opens the print server of a print system.</summary>
     /// <param name="spooler">The print system.</param>

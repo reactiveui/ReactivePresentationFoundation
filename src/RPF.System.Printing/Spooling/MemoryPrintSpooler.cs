@@ -2,6 +2,8 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.ComponentModel;
+using System.Globalization;
+using System.Printing.Spooling.Schema;
 
 namespace System.Printing.Spooling;
 
@@ -38,10 +40,12 @@ internal sealed class MemoryPrintSpooler : IPrintSpooler
     /// <summary>Initializes a new instance of the <see cref="MemoryPrintSpooler"/> class.</summary>
     /// <param name="machineName">The name of the machine the local server is named after.</param>
     /// <param name="clock">The clock that stamps print jobs; null for the system clock.</param>
-    internal MemoryPrintSpooler(string machineName, TimeProvider? clock = null)
+    /// <param name="device">What the printers of the queues can do; null for a generic printer whose default media size follows the region of the user.</param>
+    internal MemoryPrintSpooler(string machineName, TimeProvider? clock = null, PrintDeviceDescription? device = null)
     {
         LocalServerName = PrintQueuePath.Prefix + machineName;
         Clock = clock ?? TimeProvider.System;
+        Device = device ?? PrintDeviceDescription.CreateGeneric(RegionInfo.CurrentRegion.IsMetric);
     }
 
     /// <inheritdoc/>
@@ -74,6 +78,9 @@ internal sealed class MemoryPrintSpooler : IPrintSpooler
 
     /// <summary>Gets the clock that stamps print jobs.</summary>
     internal TimeProvider Clock { get; }
+
+    /// <summary>Gets what the printers of the queues can do.</summary>
+    internal PrintDeviceDescription Device { get; }
 
     /// <inheritdoc/>
     public IPrintSpoolerServer OpenServer(string? name, PrintSystemDesiredAccess access)

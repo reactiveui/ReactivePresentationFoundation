@@ -2,6 +2,9 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.ComponentModel;
+using System.IO;
+using System.Printing.Spooling.Schema;
+using System.Xml;
 
 namespace System.Printing.Spooling;
 
@@ -122,6 +125,43 @@ internal sealed class MemoryPrintQueueState
         return _jobs.Start(name, ticket, priority);
     }
 
+    /// <summary>Describes what the printer of the queue can do.</summary>
+    /// <param name="printTicket">The markup of the print ticket the capabilities are reported for; may be null.</param>
+    /// <returns>The markup of the print capabilities.</returns>
+    /// <exception cref="Win32Exception">The queue was removed, or the print ticket is not well formed.</exception>
+    internal MemoryStream GetPrintCapabilities(Stream? printTicket)
+    {
+        VerifyExists();
+        try
+        {
+            return PrintCapabilitiesMarkup.Write(_spooler.Device, printTicket);
+        }
+        catch (XmlException)
+        {
+            throw new Win32Exception(PrintSpoolerError.InvalidParameter);
+        }
+    }
+
+    /// <summary>Merges a print ticket with changes and fits the result to the printer of the queue.</summary>
+    /// <param name="basePrintTicket">The markup of the print ticket to start from.</param>
+    /// <param name="deltaPrintTicket">The markup of the print ticket whose settings win; may be null.</param>
+    /// <param name="scope">The level the result is for.</param>
+    /// <param name="conflictStatus">Whether a setting the printer cannot do was replaced.</param>
+    /// <returns>The markup of the resulting print ticket.</returns>
+    /// <exception cref="Win32Exception">The queue was removed, or a print ticket is not well formed.</exception>
+    internal MemoryStream MergeAndValidatePrintTicket(Stream basePrintTicket, Stream? deltaPrintTicket, PrintTicketScope scope, out ConflictStatus conflictStatus)
+    {
+        VerifyExists();
+        try
+        {
+            return PrintTicketValidator.MergeAndValidate(_spooler.Device, basePrintTicket, deltaPrintTicket, scope, out conflictStatus);
+        }
+        catch (XmlException)
+        {
+            throw new Win32Exception(PrintSpoolerError.InvalidParameter);
+        }
+    }
+
     /// <summary>Removes the queue from its spooler.</summary>
     /// <returns>True when the queue was removed.</returns>
     internal bool Delete() => _spooler.RemoveQueue(this);
@@ -191,13 +231,21 @@ internal sealed class MemoryPrintQueueState
             : throw new Win32Exception(PrintSpoolerError.InvalidParameter);
     }
 
-    /// <summary>Reads a print ticket: the user defaults fall back to the queue defaults, and those to an empty ticket.</summary>
+    /// <summary>Reads a print ticket: the user defaults fall back to the queue defaults, and those to the defaults of the printer.</summary>
     /// <param name="name">The name of the ticket setting.</param>
     /// <returns>A copy of the ticket.</returns>
     private PrintTicket ReadTicket(string name)
     {
         var ticket = (PrintTicket?)_values[name] ?? (PrintTicket?)_values[PrintQueueValueNames.DefaultPrintTicket];
-        return ticket?.Clone() ?? new PrintTicket();
+        if (ticket is not null)
+        {
+            return ticket.Clone();
+        }
+
+        // A queue nobody configured prints with the defaults of its printer.
+        using var empty = new PrintTicket().GetXmlStream();
+        using var defaults = PrintTicketValidator.MergeAndValidate(_spooler.Device, empty, null, PrintTicketScope.JobScope, out _);
+        return new(defaults);
     }
 
     /// <summary>Stores a setting. The caller holds the lock of the spooler, or the queue is not yet visible.</summary>

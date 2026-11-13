@@ -369,11 +369,11 @@ public sealed class PrintQueueTests
         queue.Commit();
         installed.Refresh();
 
-        await Assert.That(defaultCopies).IsNull();
+        await Assert.That(defaultCopies).IsEqualTo(1);
         await Assert.That(settingsTicket).IsSameReferenceAs(userTicket);
         await Assert.That(queue.CurrentJobSettings).IsSameReferenceAs(settings);
         await Assert.That(userCopies).IsEqualTo(Copies);
-        await Assert.That(untouchedDefault).IsNull();
+        await Assert.That(untouchedDefault).IsEqualTo(1);
         await Assert.That(installed.DefaultPrintTicket.CopyCount).IsEqualTo(MoreCopies);
         await Assert.That(installed.UserPrintTicket.CopyCount).IsEqualTo(Copies);
     }

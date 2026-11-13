@@ -2,6 +2,7 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.ComponentModel;
+using System.IO;
 
 namespace System.Printing.Spooling;
 
@@ -49,6 +50,19 @@ internal interface IPrintSpoolerQueue : IDisposable
     /// <param name="command">What to do.</param>
     /// <exception cref="Win32Exception">The queue has no such job, or the caller may not control it.</exception>
     void ControlJob(int jobIdentifier, PrintJobCommand command);
+
+    /// <summary>Describes what the printer of the queue can do, as the markup of print capabilities.</summary>
+    /// <param name="printTicket">The markup of the print ticket the capabilities are reported for; null for the defaults of the queue.</param>
+    /// <returns>The markup, positioned at its start.</returns>
+    MemoryStream GetPrintCapabilities(Stream? printTicket);
+
+    /// <summary>Merges a print ticket with changes and fits the result to what the printer of the queue can do.</summary>
+    /// <param name="basePrintTicket">The markup of the print ticket to start from.</param>
+    /// <param name="deltaPrintTicket">The markup of the print ticket whose settings win; may be null.</param>
+    /// <param name="scope">The level the result is for.</param>
+    /// <param name="conflictStatus">Whether a setting the printer cannot do was replaced.</param>
+    /// <returns>The markup of the resulting print ticket, positioned at its start.</returns>
+    MemoryStream MergeAndValidatePrintTicket(Stream basePrintTicket, Stream? deltaPrintTicket, PrintTicketScope scope, out ConflictStatus conflictStatus);
 
     /// <summary>Removes the queue from its server.</summary>
     /// <returns>True when the queue was removed.</returns>
