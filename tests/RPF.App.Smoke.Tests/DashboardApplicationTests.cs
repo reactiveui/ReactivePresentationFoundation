@@ -48,6 +48,20 @@ public sealed class DashboardApplicationTests
     public Task PublishedDashboardExercisesSelectorComposition(CancellationToken cancellationToken) =>
         RunDashboard("selector-composition", cancellationToken);
 
+    /// <summary>Checks template selection and reusable composed controls.</summary>
+    /// <param name="cancellationToken">Cancellation of the test run.</param>
+    /// <returns>The asynchronous assertion task.</returns>
+    [Test]
+    public Task PublishedDashboardExercisesTemplateSelectors(CancellationToken cancellationToken) =>
+        RunDashboard("template-selectors", cancellationToken);
+
+    /// <summary>Checks compiled bindings and their native WPF equivalents.</summary>
+    /// <param name="cancellationToken">Cancellation of the test run.</param>
+    /// <returns>The asynchronous assertion task.</returns>
+    [Test]
+    public Task PublishedDashboardExercisesCompiledBindings(CancellationToken cancellationToken) =>
+        RunDashboard("compiled-bindings", cancellationToken);
+
     /// <summary>Starts the application and checks one selected probe phase.</summary>
     /// <param name="phase">The optional focused probe phase.</param>
     /// <param name="cancellationToken">Cancellation of the test run.</param>
@@ -78,6 +92,7 @@ public sealed class DashboardApplicationTests
         _ = process.StartInfo.Environment.Remove("RPF_TRIGGER_PARITY_SCENARIO");
         _ = process.StartInfo.Environment.Remove("RPF_SELECTOR_SCENARIO");
         _ = process.StartInfo.Environment.Remove("RPF_SELECTOR_RECEIPT_PATH");
+        _ = process.StartInfo.Environment.Remove("RPF_TEMPLATE_SELECTOR_SCENARIO");
         if (phase is not null)
         {
             process.StartInfo.Environment["RPF_DASHBOARD_PROBE_PHASE"] = phase;

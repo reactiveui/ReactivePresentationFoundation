@@ -35,6 +35,11 @@
     <Compile Include="../../SelectorCompositionSample/*.cs" Exclude="../../SelectorCompositionSample/App.xaml.cs" Link="SelectorComposition/%(Filename)%(Extension)" />
     <Page Include="../../SelectorCompositionSample/*.xaml" Exclude="../../SelectorCompositionSample/App.xaml;../../SelectorCompositionSample/MainWindow.xaml" Link="SelectorComposition/%(Filename)%(Extension)" />
     <Compile Include="../../TriggerStateParitySample/MainWindow.xaml.cs" Link="TriggerState/MainWindow.xaml.cs" />
+    <Compile Include="../../HeaderedTemplateVisualSample/*.cs" Exclude="../../HeaderedTemplateVisualSample/App.xaml.cs" Link="HeaderedTemplates/%(Filename)%(Extension)" />
+    <Page Include="../../HeaderedTemplateVisualSample/*.xaml" Exclude="../../HeaderedTemplateVisualSample/App.xaml;../../HeaderedTemplateVisualSample/MainWindow.xaml" Link="HeaderedTemplates/%(Filename)%(Extension)" />
+    <Compile Include="../../CompiledBindingsSample/MainWindow.xaml.cs;../../CompiledBindingsSample/Workspace.cs" Link="CompiledBindings/%(Filename)%(Extension)" />
+    <Page Include="../../CompiledBindingsSample/MainWindow.xaml" Link="CompiledBindings/MainWindow.xaml" Condition="'$(RPFBackend)' != 'WindowsWpf'" />
+    <Page Remove="CompiledBindingsWindow.WindowsWpf.xaml" Condition="'$(RPFBackend)' != 'WindowsWpf'" />
   </ItemGroup>
   <ItemGroup>
     <Using Include="System.Globalization" />

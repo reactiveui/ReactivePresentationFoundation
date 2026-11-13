@@ -9,9 +9,6 @@ public partial class HeaderedView : System.Windows.Controls.UserControl
     /// <summary>The number of items in the deterministic scenario.</summary>
     private const int ItemCount = 3;
 
-    /// <summary>The minimum number of state-specific views expected after replacement.</summary>
-    private const int ReplacedViewMinimum = 2;
-
     /// <summary>The initial critical progress.</summary>
     private const double CriticalProgress = 92;
 
@@ -100,6 +97,16 @@ public partial class HeaderedView : System.Windows.Controls.UserControl
         UpdateReceipt("Reset mixed queue");
     }
 
+    /// <summary>Runs the complete scenario from a known baseline.</summary>
+    /// <param name="sender">The invoking button.</param>
+    /// <param name="args">The routed click event.</param>
+    private void RunFullScenarioClick(object sender, System.Windows.RoutedEventArgs args)
+    {
+        ApplySelector(_selector);
+        ResetItems();
+        RunFullScenario();
+    }
+
     /// <summary>Runs the automatic parity scenario after the initial visual tree is loaded.</summary>
     /// <param name="sender">The loaded view.</param>
     /// <param name="args">The routed event.</param>
@@ -170,36 +177,129 @@ public partial class HeaderedView : System.Windows.Controls.UserControl
     /// <summary>Exercises move, replace, selector replacement, reset, and composed selection paths.</summary>
     private void RunFullScenario()
     {
-        var pass = ObserveNormalTemplates();
+        var initial = _items.ToArray();
+        var pass = ObserveHosts(initial, reversed: false, observeComboFace: true);
         _items.Move(0, _items.Count - 1);
         SelectionQueue.SelectedIndex = 0;
         QueueChoice.SelectedIndex = 0;
         SelectedPreview.Content = _items[0];
-        UpdateLayout();
-        pass &= ObserveNormalTemplates();
+        QueueItem[] moved = [initial[1], initial[2], initial[0]];
+        pass &= ObserveHosts(moved, reversed: false, observeComboFace: true);
 
         ReplaceRoutineItem();
-        UpdateLayout();
-        pass &= CountViews<CriticalQueueItemView>() >= ReplacedViewMinimum && CountViews<RoutineQueueItemView>() == 0;
+        var replacement = _items[0];
+        SelectionQueue.SelectedIndex = 0;
+        QueueChoice.SelectedIndex = 0;
+        SelectedPreview.Content = replacement;
+        QueueItem[] replaced = [replacement, initial[2], initial[0]];
+        pass &= !ReferenceEquals(replacement, initial[1]) && replacement.State == QueueState.Critical &&
+            replacement.Title == "Retest Windows and Linux" && replacement.Owner == "Dee" &&
+            replacement.Progress == ReplacementProgress;
+        pass &= ObserveHosts(replaced, reversed: false, observeComboFace: true);
 
         ApplySelector(_alternateSelector);
-        UpdateLayout();
-        pass &= CountViews<RoutineQueueItemView>() >= ReplacedViewMinimum && CountViews<CompletedQueueItemView>() >= 1;
+        pass &= ObserveHosts(replaced, reversed: true, observeComboFace: false);
 
         ApplySelector(_selector);
         ResetItems();
-        UpdateLayout();
-        pass &= ObserveNormalTemplates();
+        var reset = _items.ToArray();
+        pass &= reset.Length == ItemCount && !ReferenceEquals(reset[0], initial[0]) &&
+            !ReferenceEquals(reset[1], initial[1]) && !ReferenceEquals(reset[2], initial[2]) &&
+            reset[0].Title == initial[0].Title && reset[1].Title == initial[1].Title && reset[2].Title == initial[2].Title;
+        pass &= ObserveHosts(reset, reversed: false, observeComboFace: true);
         UpdateReceipt(pass ? "Full move, replace, selector swap, reset, and composed-host scenario" : "Full scenario mismatch", pass);
     }
 
-    /// <summary>Checks that all three reusable views are realized by the normal selector.</summary>
-    /// <returns>Whether the expected views are present.</returns>
-    private bool ObserveNormalTemplates()
+    /// <summary>Checks each realized item host and the selected presentations against the expected identities.</summary>
+    /// <param name="expected">Items in their expected order.</param>
+    /// <param name="reversed">Whether the alternate selector is active.</param>
+    /// <param name="observeComboFace">Whether to check the combo's closed selection face.</param>
+    /// <returns>Whether every observed host presents the expected data and view.</returns>
+    private bool ObserveHosts(QueueItem[] expected, bool reversed, bool observeComboFace)
     {
         UpdateLayout();
-        return _items.Count == ItemCount && CountViews<CriticalQueueItemView>() >= 1 &&
-            CountViews<RoutineQueueItemView>() >= 1 && CountViews<CompletedQueueItemView>() >= 1;
+        if (expected.Length != ItemCount || _items.Count != expected.Length ||
+            Queue.Items.Count != expected.Length || SelectionQueue.Items.Count != expected.Length ||
+            QueueChoice.Items.Count != expected.Length)
+        {
+            return false;
+        }
+
+        for (var index = 0; index < expected.Length; index++)
+        {
+            if (!ReferenceEquals(_items[index], expected[index]) ||
+                !ReferenceEquals(Queue.Items[index], expected[index]) ||
+                !ReferenceEquals(SelectionQueue.Items[index], expected[index]) ||
+                !ReferenceEquals(QueueChoice.Items[index], expected[index]) ||
+                !ObserveItem(Queue.ItemContainerGenerator.ContainerFromIndex(index), expected[index], reversed) ||
+                !ObserveItem(SelectionQueue.ItemContainerGenerator.ContainerFromIndex(index), expected[index], reversed))
+            {
+                return false;
+            }
+        }
+
+        return ReferenceEquals(SelectionQueue.SelectedItem, expected[0]) &&
+            ReferenceEquals(QueueChoice.SelectedItem, expected[0]) &&
+            ReferenceEquals(SelectedPreview.Content, expected[0]) &&
+            ObserveItem(SelectedPreview, expected[0], reversed) &&
+            (!observeComboFace || ObserveItem(QueueChoice, expected[0], reversed));
+    }
+
+    /// <summary>Finds the expected state-specific view and its bound title and owner beneath a host.</summary>
+    /// <param name="root">A realized item container or selected presentation.</param>
+    /// <param name="item">The expected model instance.</param>
+    /// <param name="reversed">Whether critical and routine views are exchanged.</param>
+    /// <returns>Whether the expected view and bound content are present.</returns>
+    private static bool ObserveItem(System.Windows.DependencyObject? root, QueueItem item, bool reversed)
+    {
+        if (root is null)
+        {
+            return false;
+        }
+
+        var matchesView = item.State switch
+        {
+            QueueState.Critical => reversed ? root is RoutineQueueItemView : root is CriticalQueueItemView,
+            QueueState.Routine => reversed ? root is CriticalQueueItemView : root is RoutineQueueItemView,
+            QueueState.Completed => root is CompletedQueueItemView,
+            _ => false,
+        };
+        if (matchesView && root is System.Windows.FrameworkElement element && ReferenceEquals(element.DataContext, item))
+        {
+            return ContainsText(root, item.Title) && ContainsText(root, item.Owner);
+        }
+
+        for (var index = 0; index < System.Windows.Media.VisualTreeHelper.GetChildrenCount(root); index++)
+        {
+            if (ObserveItem(System.Windows.Media.VisualTreeHelper.GetChild(root, index), item, reversed))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>Finds a text block whose rendered text matches an expected value.</summary>
+    /// <param name="root">The visual subtree to inspect.</param>
+    /// <param name="text">The expected text.</param>
+    /// <returns>Whether a matching text block was found.</returns>
+    private static bool ContainsText(System.Windows.DependencyObject root, string text)
+    {
+        if (root is System.Windows.Controls.TextBlock block && block.Text == text)
+        {
+            return true;
+        }
+
+        for (var index = 0; index < System.Windows.Media.VisualTreeHelper.GetChildrenCount(root); index++)
+        {
+            if (ContainsText(System.Windows.Media.VisualTreeHelper.GetChild(root, index), text))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>Counts reusable view instances in this sample's visual tree.</summary>

@@ -38,7 +38,8 @@
       <Button Content="Move first" Click="MoveFirst" Margin="0,0,8,0" />
       <Button Content="Replace routine" Click="ReplaceRoutine" Margin="0,0,8,0" />
       <Button Content="Swap selector" Click="SwapSelector" Margin="0,0,8,0" />
-      <Button Content="Reset" Click="ResetQueue" />
+      <Button Content="Reset" Click="ResetQueue" Margin="0,0,8,0" />
+      <Button Content="Run full template scenario" Click="RunFullScenarioClick" />
     </StackPanel>
     <TextBlock x:Name="Status" Text="Waiting for layout" Margin="0,12,0,0" />
   </StackPanel>

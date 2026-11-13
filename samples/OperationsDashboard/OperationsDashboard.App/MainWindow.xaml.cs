@@ -107,6 +107,17 @@ public sealed partial class MainWindow : System.Windows.Window, IObserver<Teleme
         window.Show();
     }
 
+    /// <summary>Opens the compiled-binding sample and its native WPF equivalent.</summary>
+    /// <param name="sender">The launcher button.</param>
+    /// <param name="e">The click event.</param>
+    private void OpenCompiledBindings(object sender, System.Windows.RoutedEventArgs e)
+    {
+        var window = new CompiledBindingsSample.MainWindow { Owner = this };
+        window.Closed += AuxiliaryClosed;
+        _views.Add(window);
+        window.Show();
+    }
+
     /// <summary>Opens the MultiBinding composition laboratory.</summary>
     /// <param name="sender">The launcher button.</param>
     /// <param name="e">The click event.</param>
@@ -146,6 +157,17 @@ public sealed partial class MainWindow : System.Windows.Window, IObserver<Teleme
     private void OpenSelectorComposition(object sender, System.Windows.RoutedEventArgs e)
     {
         var window = new SelectorCompositionSample.MainWindow { Owner = this };
+        window.Closed += AuxiliaryClosed;
+        _views.Add(window);
+        window.Show();
+    }
+
+    /// <summary>Opens the shared template selector laboratory.</summary>
+    /// <param name="sender">The launcher button.</param>
+    /// <param name="e">The click event.</param>
+    private void OpenTemplateSelectors(object sender, System.Windows.RoutedEventArgs e)
+    {
+        var window = new HeaderedTemplateVisualSample.MainWindow { Owner = this };
         window.Closed += AuxiliaryClosed;
         _views.Add(window);
         window.Show();

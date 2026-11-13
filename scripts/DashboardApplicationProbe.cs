@@ -166,6 +166,24 @@ internal static class DashboardApplicationProbe
                 return;
             }
 
+            if (Environment.GetEnvironmentVariable("RPF_DASHBOARD_PROBE_PHASE") == "template-selectors")
+            {
+                var templateValues = new List<string>();
+                RunTemplateSelectors(window, templateValues);
+                window.Close();
+                System.IO.File.WriteAllLines(path, templateValues);
+                return;
+            }
+
+            if (Environment.GetEnvironmentVariable("RPF_DASHBOARD_PROBE_PHASE") == "compiled-bindings")
+            {
+                var compiledValues = new List<string>();
+                RunCompiledBindings(window, compiledValues);
+                window.Close();
+                System.IO.File.WriteAllLines(path, compiledValues);
+                return;
+            }
+
             var model = window.ViewModel;
             var values = new List<string>
             {
@@ -333,6 +351,64 @@ internal static class DashboardApplicationProbe
         values.Add($"binding-validation-receipt={status.Text}");
         validationWindow.Close();
         values.Add($"binding-validation-close={!window.LiveViews.Contains(validationWindow)}");
+    }
+
+    private static void RunCompiledBindings(MainWindow window, List<string> values)
+    {
+        var launcher = Descendants(window).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Compiled bindings"));
+        launcher.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, launcher));
+        var bindingWindow = window.LiveViews.OfType<CompiledBindingsSample.MainWindow>().Single();
+        values.Add($"compiled-bindings-open={ReferenceEquals(bindingWindow.Owner, window)}");
+        values.Add($"compiled-bindings-contrast={HasReadableText(bindingWindow, "Replace the nested address")}");
+        var model = (CompiledBindingsSample.Workspace)bindingWindow.DataContext;
+        var deferred = (System.Windows.Controls.TextBox)bindingWindow.FindName("NameLostFocusEditor");
+        var immediate = (System.Windows.Controls.TextBox)bindingWindow.FindName("NameImmediateEditor");
+        var greeting = (System.Windows.Controls.TextBlock)bindingWindow.FindName("GreetingText");
+        var city = (System.Windows.Controls.TextBlock)bindingWindow.FindName("CityText");
+        var session = (System.Windows.Controls.TextBlock)bindingWindow.FindName("SessionText");
+        var run = (System.Windows.Documents.Run)bindingWindow.FindName("BoundNameRun");
+        var accent = (System.Windows.Controls.Border)bindingWindow.FindName("AccentBorder");
+        var people = (System.Windows.Controls.ItemsControl)bindingWindow.FindName("PeopleList");
+        var description = (System.Windows.Controls.TextBlock)bindingWindow.FindName("BackendDescription");
+        var expression = System.Windows.Data.BindingOperations.GetBindingExpressionBase(deferred, System.Windows.Controls.TextBox.TextProperty);
+        var typed = expression?.GetType().Name.StartsWith("CompiledBindingExpression", StringComparison.Ordinal) == true;
+        var correctBackend = typed == description.Text.StartsWith("RPF portable:", StringComparison.Ordinal);
+        var initial = model.Name == "Ada" && greeting.Text == "Hello, Ada" && city.Text == "London" && run.Text == "Ada" && people.Items.Count == 2;
+        var initialSession = session.Text;
+        deferred.SetCurrentValue(System.Windows.Controls.TextBox.TextProperty, "Deferred");
+        var waited = model.Name == "Ada" && greeting.Text == "Hello, Ada";
+        expression!.UpdateSource();
+        var committed = model.Name == "Deferred" && greeting.Text == "Hello, Deferred";
+        immediate.SetCurrentValue(System.Windows.Controls.TextBox.TextProperty, "Grace");
+        var updated = model.Name == "Grace" && greeting.Text == "Hello, Grace" && run.Text == "Grace" && session.Text == initialSession;
+        var address = (System.Windows.Controls.Primitives.ButtonBase)bindingWindow.FindName("ReplaceAddressButton");
+        address.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, address));
+        var replacedAddress = city.Text == "Cambridge" && accent.Background is System.Windows.Media.SolidColorBrush brush && brush.Color == System.Windows.Media.Colors.LightSkyBlue;
+        var replaceRoot = (System.Windows.Controls.Primitives.ButtonBase)bindingWindow.FindName("ReplaceWorkspaceButton");
+        replaceRoot.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, replaceRoot));
+        var newModel = (CompiledBindingsSample.Workspace)bindingWindow.DataContext;
+        var replacedRoot = !ReferenceEquals(model, newModel) && greeting.Text == "Hello, Another workspace" && city.Text == "No city" && run.Text == "Another workspace";
+        values.Add($"compiled-bindings-scenario={correctBackend && initial && waited && committed && updated && replacedAddress && replacedRoot}");
+        values.Add($"compiled-bindings-detail=typed:{typed} initial:{initial} deferred:{waited}/{committed} immediate:{updated} address:{replacedAddress} root:{replacedRoot}");
+        bindingWindow.Close();
+        values.Add($"compiled-bindings-close={!window.LiveViews.Contains(bindingWindow)}");
+    }
+
+    private static void RunTemplateSelectors(MainWindow window, List<string> values)
+    {
+        var launcher = Descendants(window).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Template selectors"));
+        launcher.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, launcher));
+        var templateWindow = window.LiveViews.OfType<HeaderedTemplateVisualSample.MainWindow>().Single();
+        values.Add($"template-selectors-open={ReferenceEquals(templateWindow.Owner, window)}");
+        values.Add($"template-selectors-contrast={HasReadableText(templateWindow, "Run full template scenario")}");
+        var view = Descendants(templateWindow).OfType<HeaderedTemplateVisualSample.HeaderedView>().Single();
+        var run = Descendants(view).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Run full template scenario"));
+        run.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, run));
+        var status = (System.Windows.Controls.TextBlock)view.FindName("Status");
+        values.Add($"template-selectors-scenario={status.Text.StartsWith("Full move, replace, selector swap, reset, and composed-host scenario: PASS | items=3", StringComparison.Ordinal)}");
+        values.Add($"template-selectors-receipt={status.Text}");
+        templateWindow.Close();
+        values.Add($"template-selectors-close={!window.LiveViews.Contains(templateWindow)}");
     }
 
     private static async Task RunSelectorCompositionAsync(MainWindow window, List<string> values)
