@@ -38,8 +38,7 @@ public partial class PrintQueue
     /// <summary>Performs the create xps document writer operation.</summary>
     /// <param name="printQueue">The print queue.</param>
     /// <returns>The xps document writer.</returns>
-    public static XpsDocumentWriter CreateXpsDocumentWriter(PrintQueue printQueue) =>
-        throw new NotSupportedException("PrintQueue.CreateXpsDocumentWriter(PrintQueue) is not implemented by RPF yet.");
+    public static XpsDocumentWriter CreateXpsDocumentWriter(PrintQueue printQueue) => new(printQueue);
 
     /// <summary>Performs the create xps document writer operation.</summary>
     /// <param name="jobDescription">The job description.</param>

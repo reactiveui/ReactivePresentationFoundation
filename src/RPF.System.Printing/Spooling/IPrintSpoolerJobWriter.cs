@@ -21,9 +21,10 @@ internal interface IPrintSpoolerJobWriter : IDisposable
     /// <param name="count">The number of bytes, counted from the bytes handed over before.</param>
     void Commit(int count);
 
-    /// <summary>Tells the queue that a part of the document was written.</summary>
-    /// <param name="action">The part that was written.</param>
-    void ReportProgress(PackagingAction action);
+    /// <summary>Tells the queue that parts of the document were written.</summary>
+    /// <param name="action">The kind of part that was written.</param>
+    /// <param name="count">The number of parts of that kind.</param>
+    void ReportProgress(PackagingAction action, int count);
 
     /// <summary>Ends the job; the queue prints it.</summary>
     void End();

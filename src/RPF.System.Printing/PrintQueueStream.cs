@@ -201,7 +201,7 @@ public class PrintQueueStream : Stream
 
         try
         {
-            Writer.ReportProgress(e.Action);
+            Writer.ReportProgress(e.Action, e.NumberCompleted);
         }
         catch (Win32Exception failure)
         {

@@ -37,7 +37,7 @@ internal sealed class MemoryPrintJobWriter : IPrintSpoolerJobWriter
     public void Commit(int count) => _jobs.Commit(_job, count);
 
     /// <inheritdoc/>
-    public void ReportProgress(PackagingAction action) => _jobs.ReportProgress(_job, action);
+    public void ReportProgress(PackagingAction action, int count) => _jobs.ReportProgress(_job, action, count);
 
     /// <inheritdoc/>
     public void End()

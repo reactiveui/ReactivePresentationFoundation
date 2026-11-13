@@ -207,7 +207,7 @@ public class VisualsToXpsDocument : SerializerWriterCollator
         _visualCount++;
         if (_state == CollatorState.Uninitialized)
         {
-            _manager = _writer.CreateBatchManager(isAsync, _userState);
+            _manager = _writer.CreateBatchManager(isAsync, _userState, _documentSequencePrintTicket);
             _manager.XpsSerializationPrintTicketRequired += ForwardUserPrintTicket;
             _state = isAsync ? CollatorState.Async : CollatorState.Sync;
         }

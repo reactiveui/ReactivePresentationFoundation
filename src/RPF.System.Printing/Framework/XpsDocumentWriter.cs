@@ -31,9 +31,8 @@ public class XpsDocumentWriter : SerializerWriter
     /// <summary>The number of print ticket levels and of progress levels, including the level of nothing.</summary>
     private const int LevelCount = 4;
 
-    /// <summary>The document that is written to.</summary>
-    [SuppressMessage("Usage", "CA2213", Justification = "The caller owns the document and closes it; as in WPF the writer only writes into it.")]
-    private readonly XpsDocument _document;
+    /// <summary>The place the writer writes to: an XPS document or a print queue.</summary>
+    private readonly IXpsWriterDestination _destination;
 
     /// <summary>For each print ticket level the position of the next part a print ticket is asked for.</summary>
     private readonly int[] _printTicketSequences = NewSequences();
@@ -82,7 +81,15 @@ public class XpsDocumentWriter : SerializerWriter
     internal XpsDocumentWriter(XpsDocument document)
     {
         ArgumentNullException.ThrowIfNull(document);
-        _document = document;
+        _destination = new XpsDocumentDestination(document);
+    }
+
+    /// <summary>Initializes a new instance of the <see cref="XpsDocumentWriter"/> class that prints to a print queue: every write is a print job.</summary>
+    /// <param name="printQueue">The print queue.</param>
+    internal XpsDocumentWriter(PrintQueue printQueue)
+    {
+        ArgumentNullException.ThrowIfNull(printQueue);
+        _destination = new PrintQueueDestination(printQueue);
     }
 
     /// <summary>Occurs when a write is canceled because printing was canceled.</summary>
@@ -128,6 +135,9 @@ public class XpsDocumentWriter : SerializerWriter
         /// <summary>The background write was canceled.</summary>
         Cancelled,
     }
+
+    /// <summary>Gets the identifier of the print job of the last write; zero for a writer that writes into a document.</summary>
+    internal int JobIdentifier => _destination.JobIdentifier;
 
     /// <summary>Cancels the background write.</summary>
     /// <exception cref="XpsWriterException">A batch is open, nothing was written, or the write was already canceled.</exception>
@@ -460,11 +470,12 @@ public class XpsDocumentWriter : SerializerWriter
     /// <summary>Creates the manager that serializes a batch of visuals for a collator and connects it to the events of the writer.</summary>
     /// <param name="isAsync">Whether the batch is written in the background.</param>
     /// <param name="userState">The state the events report, or null to keep the current one.</param>
+    /// <param name="jobPrintTicket">The print ticket of the whole batch, which a print queue starts its job with; may be null.</param>
     /// <returns>The manager.</returns>
-    internal XpsSerializationManager CreateBatchManager(bool isAsync, object userState)
+    internal XpsSerializationManager CreateBatchManager(bool isAsync, object userState, PrintTicket jobPrintTicket)
     {
         _userState = userState ?? _userState;
-        return CreateManager(true, isAsync);
+        return CreateManager(true, isAsync, jobPrintTicket);
     }
 
     /// <summary>Ends the batch of a collator, after which the writer accepts nothing more.</summary>
@@ -472,7 +483,14 @@ public class XpsDocumentWriter : SerializerWriter
     internal void EndBatch(XpsSerializationManager manager)
     {
         _state = WriterState.Done;
-        (manager as IDisposable)?.Dispose();
+        try
+        {
+            (manager as IDisposable)?.Dispose();
+        }
+        finally
+        {
+            _destination.EndWrite(false);
+        }
     }
 
     /// <summary>Reports that printing was canceled, when a handler listens.</summary>
@@ -503,14 +521,13 @@ public class XpsDocumentWriter : SerializerWriter
         return sequences[level]++;
     }
 
-    /// <summary>Passes an XPS file on unchanged, which needs a print queue to pass it to.</summary>
+    /// <summary>Tells whether an XPS file has a fixed document sequence.</summary>
     /// <param name="documentPath">The path of the XPS file.</param>
-    /// <exception cref="XpsWriterException">The file has no fixed document sequence.</exception>
-    /// <exception cref="NotSupportedException">The file is valid; the writer writes into a document and cannot pass it on.</exception>
-    private static void PassOn(string documentPath)
+    /// <returns>True when the file can be printed.</returns>
+    private static bool HasSequence(string documentPath)
     {
         using var source = new XpsDocument(documentPath, FileAccess.Read);
-        throw source.LoadFixedDocumentSequence() is null ? new XpsWriterException(XpsWriterMessages.InvalidXps) : new NotSupportedException();
+        return source.LoadFixedDocumentSequence() is not null;
     }
 
     /// <summary>Opens an XPS file for reading. The caller owns the document and closes it when the copy has ended.</summary>
@@ -546,7 +563,7 @@ public class XpsDocumentWriter : SerializerWriter
             throw new XpsWriterException(_state == WriterState.Batch ? XpsWriterMessages.BatchMode : XpsWriterMessages.DoneWriting);
         }
 
-        _manager = CreateManager(false, isAsync);
+        _manager = CreateManager(false, isAsync, printTicket);
         _writeLevel = level;
         _userPrintTicket = printTicket;
         if (requestsPrintTickets)
@@ -554,9 +571,11 @@ public class XpsDocumentWriter : SerializerWriter
             _manager.XpsSerializationPrintTicketRequired += _sourceSequence is null ? ForwardUserPrintTicket : CloneSourcePrintTicket;
         }
 
+        var isWritten = false;
         try
         {
             _manager.SaveAsXaml(serializedObject);
+            isWritten = true;
         }
         catch (PrintingCanceledException canceled)
         {
@@ -565,9 +584,32 @@ public class XpsDocumentWriter : SerializerWriter
         finally
         {
             _state = WriterState.Done;
-            if (!isAsync)
+            if (!isAsync || !isWritten)
             {
-                DisposeManager();
+                // A background write that started ends when its completion is reported.
+                EndWrite(!isWritten);
+            }
+        }
+    }
+
+    /// <summary>Releases the manager of a write that has ended and ends the write at the destination.</summary>
+    /// <param name="abort">True when the write failed or was canceled; a print queue then cancels the job.</param>
+    private void EndWrite(bool abort)
+    {
+        try
+        {
+            DisposeManager();
+        }
+        finally
+        {
+            try
+            {
+                _destination.EndWrite(abort);
+            }
+            catch (PrintingCanceledException canceled)
+            {
+                // A print queue notices the cancellation when the last data of the job reaches it.
+                OnWritingCanceled(this, canceled);
             }
         }
     }
@@ -575,21 +617,33 @@ public class XpsDocumentWriter : SerializerWriter
     /// <summary>Creates a manager that writes into the document and reports its progress and its completion through the writer.</summary>
     /// <param name="isBatch">Whether the manager writes a batch of visuals.</param>
     /// <param name="isAsync">Whether the manager writes in the background.</param>
+    /// <param name="jobPrintTicket">The print ticket of the whole write, which a print queue starts its job with; may be null.</param>
     /// <returns>The manager.</returns>
-    private XpsSerializationManager CreateManager(bool isBatch, bool isAsync)
+    private XpsSerializationManager CreateManager(bool isBatch, bool isAsync, PrintTicket jobPrintTicket)
     {
-        var policy = new XpsPackagingPolicy(_document);
-        if (!isAsync)
+        var manager = _destination.CreateManager(isBatch, isAsync, jobPrintTicket);
+        manager.XpsSerializationProgressChanged += ForwardProgressChanged;
+        if (manager is XpsSerializationManagerAsync background)
         {
-            var manager = new XpsSerializationManager(policy, isBatch);
-            manager.XpsSerializationProgressChanged += ForwardProgressChanged;
-            return manager;
+            background.XpsSerializationCompleted += ForwardWriteCompleted;
         }
 
-        var background = new XpsSerializationManagerAsync(policy, isBatch);
-        background.XpsSerializationCompleted += ForwardWriteCompleted;
-        background.XpsSerializationProgressChanged += ForwardProgressChanged;
-        return background;
+        return manager;
+    }
+
+    /// <summary>Hands an XPS file to the destination as it is, which only a print queue can take.</summary>
+    /// <param name="documentPath">The path of the XPS file.</param>
+    /// <exception cref="XpsWriterException">The file has no fixed document sequence.</exception>
+    /// <exception cref="NotSupportedException">The writer writes into a document and cannot pass a file on.</exception>
+    private void PassOn(string documentPath)
+    {
+        if (!HasSequence(documentPath))
+        {
+            throw new XpsWriterException(XpsWriterMessages.InvalidXps);
+        }
+
+        _destination.PassOn(documentPath);
+        _state = WriterState.Done;
     }
 
     /// <summary>Releases the manager of a write that has ended.</summary>
@@ -673,8 +727,15 @@ public class XpsDocumentWriter : SerializerWriter
     /// <param name="e">The outcome.</param>
     private void ForwardWriteCompleted(object sender, XpsSerializationCompletedEventArgs e)
     {
-        DisposeManager();
-        CloseSource();
+        try
+        {
+            EndWrite(e.Cancelled || e.Error is not null);
+        }
+        finally
+        {
+            CloseSource();
+        }
+
         raise_WritingCompleted(this, new(e.Cancelled || e.Error is PrintingCanceledException, _userState, e.Error));
     }
 }

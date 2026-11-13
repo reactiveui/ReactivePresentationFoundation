@@ -14,7 +14,7 @@ namespace System.Printing;
 
 /// <summary>Represents a print job: its place and status in a print queue and the commands that control it.</summary>
 [SuppressMessage("Design", "SST2016", Justification = "WPF declares these members as DateTime.")]
-public class PrintSystemJobInfo : PrintSystemObject
+public partial class PrintSystemJobInfo : PrintSystemObject
 {
     /// <summary>The resource key of the failure to create a print job or its information.</summary>
     internal const string CreateFailure = "PrintSystemException.PrintSystemJobInfo.Create";
@@ -127,22 +127,15 @@ public class PrintSystemJobInfo : PrintSystemObject
     {
         try
         {
-            if (!fastCopy)
+            if (fastCopy)
             {
-                // The document is written again by an XpsDocumentWriter for the queue, which does not exist yet.
-                throw new NotSupportedException("Printing an XPS document file without fast copy is not implemented by RPF yet.");
+                CopyDocumentFile(documentPath, printTicket);
+                Populate();
+                return;
             }
 
-            if (!printQueue.IsXpsDevice)
-            {
-                throw new NotSupportedException();
-            }
-
-            using var stream = new PrintQueueStream(printQueue, _jobName, false, printTicket, true);
-            CopyFileToPrinter(documentPath, stream);
-            LoadNumber(PrintJobValueNames.JobIdentifier, stream.JobIdentifier);
-            stream.Close();
-            Populate();
+            PrintDocumentFile(documentPath, printTicket);
+            PopulateIfQueued();
         }
         catch (Win32Exception failure)
         {
@@ -521,6 +514,42 @@ public class PrintSystemJobInfo : PrintSystemObject
         while ((read = file.Read(buffer, 0, buffer.Length)) > 0)
         {
             printStream.Write(buffer, 0, read);
+        }
+    }
+
+    /// <summary>Prints an XPS document file page by page, which lets the queue report progress and convert the pages for its printer.</summary>
+    /// <param name="documentPath">The path of the XPS document.</param>
+    /// <param name="printTicket">The print ticket of the job; may be null.</param>
+    private partial void PrintDocumentFile(string documentPath, PrintTicket printTicket);
+
+    /// <summary>Copies an XPS document file to the printer as it is, as a new job.</summary>
+    /// <param name="documentPath">The path of the XPS document.</param>
+    /// <param name="printTicket">The print ticket of the job; may be null.</param>
+    /// <exception cref="NotSupportedException">The queue does not take XPS documents.</exception>
+    private void CopyDocumentFile(string documentPath, PrintTicket printTicket)
+    {
+        if (!_hostingPrintQueue.IsXpsDevice)
+        {
+            throw new NotSupportedException();
+        }
+
+        using var stream = new PrintQueueStream(_hostingPrintQueue, _jobName, false, printTicket, true);
+        CopyFileToPrinter(documentPath, stream);
+        LoadNumber(PrintJobValueNames.JobIdentifier, stream.JobIdentifier);
+        stream.Close();
+    }
+
+    /// <summary>Reads the values of the job from the print system, unless the job already left its queue because it finished printing.</summary>
+    /// <exception cref="Win32Exception">The print system refused for another reason than a missing job.</exception>
+    private void PopulateIfQueued()
+    {
+        try
+        {
+            Populate();
+        }
+        catch (Win32Exception failure) when (failure.NativeErrorCode == PrintSpoolerError.InvalidParameter)
+        {
+            // As in WPF a job that is already gone keeps the values it has.
         }
     }
 

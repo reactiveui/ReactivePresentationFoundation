@@ -12,8 +12,9 @@
   <ItemGroup>
     <!-- System.Printing and PresentationFramework need each other. PresentationFramework compiles against the first-stage
          assembly built by RPF.System.Printing; this project compiles the same sources again, with the Framework folder,
-         against PresentationFramework. Both stages share one assembly identity, and this one replaces the first at run time. -->
-    <Compile Include="../RPF.System.Printing/**/*.cs" Exclude="../RPF.System.Printing/bin/**;../RPF.System.Printing/obj/**" LinkBase="" />
+         against PresentationFramework, and leaves out the FirstStage folder, which holds the first-stage parts of partial types.
+         Both stages share one assembly identity, and this one replaces the first at run time. -->
+    <Compile Include="../RPF.System.Printing/**/*.cs" Exclude="../RPF.System.Printing/bin/**;../RPF.System.Printing/obj/**;../RPF.System.Printing/FirstStage/**" LinkBase="" />
     <ProjectReference Include="../RPF.PresentationFramework/RPF.PresentationFramework.csproj" />
     <ProjectReference Include="../RPF.ReachFramework/RPF.ReachFramework.csproj" />
   </ItemGroup>

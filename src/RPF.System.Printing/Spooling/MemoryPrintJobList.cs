@@ -143,15 +143,16 @@ internal sealed class MemoryPrintJobList
                 return true;
             });
 
-    /// <summary>Counts a finished page of a job.</summary>
+    /// <summary>Counts the finished pages of a job.</summary>
     /// <param name="job">The job.</param>
-    /// <param name="action">The part of the document that was written.</param>
-    internal void ReportProgress(MemoryPrintJob job, PackagingAction action) =>
+    /// <param name="action">The kind of part of the document that was written.</param>
+    /// <param name="count">The number of parts of that kind.</param>
+    internal void ReportProgress(MemoryPrintJob job, PackagingAction action, int count) =>
         _ = _spooler.Locked(
-            (Job: job, Action: action),
+            (Job: job, Action: action, Count: count),
             static state =>
             {
-                state.Job.Pages += state.Action == PackagingAction.FixedPageCompleted ? 1 : 0;
+                state.Job.Pages += state.Action == PackagingAction.FixedPageCompleted ? state.Count : 0;
                 return true;
             });
 
