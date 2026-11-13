@@ -63,6 +63,7 @@
     <Project Path="tests/RPF.Platform.Windows.Tests/RPF.Platform.Windows.Tests.csproj" />
     <Project Path="tests/RPF.Linux.AtSpi.Tests/RPF.Linux.AtSpi.Tests.csproj" />
     <Project Path="tests/RPF.WindowsBase.Tests/RPF.WindowsBase.Tests.csproj" />
+    <Project Path="tests/RPF.Themes.Tests/RPF.Themes.Tests.csproj" />
     <Project Path="tests/RPF.Media.Tests/RPF.Media.Tests.csproj" />
     <Project Path="tests/RPF.Wpf.Compatibility.Tests/RPF.Wpf.Compatibility.Tests.csproj" />
     <Project Path="tests/RPF.Wpf.Skia.Tests/RPF.Wpf.Skia.Tests.csproj" />
