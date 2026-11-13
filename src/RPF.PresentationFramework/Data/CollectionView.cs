@@ -358,6 +358,11 @@ public partial class CollectionView : DispatcherObject, ICollectionView, INotify
     /// <summary>Immediately recreates the projection.</summary>
     public virtual void Refresh()
     {
+        if (this is IEditableCollectionView { IsAddingNew: true } or IEditableCollectionView { IsEditingItem: true })
+        {
+            throw new InvalidOperationException("Refresh is not allowed during an AddNew or EditItem transaction.");
+        }
+
         VerifyAccess();
         VerifyRefreshNotDeferred();
         RefreshOverride();

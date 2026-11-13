@@ -60,6 +60,12 @@ The main dashboard uses nested StackPanels; the interaction lab uses explicit gr
 
 The dashboard smoke probe checks ownership, initial and repeated round trips, the routed button and closure. It passes on Windows WPF, Windows portable RPF and Fedora 45 WSL in an isolated graphical session. The portable dashboard was built on Windows from a freshly packed local SDK feed and a new package cache; the same output passed on Fedora after its runtime configuration was adjusted for the installed .NET 11 release candidate. These checks do not establish full visual or platform parity.
 
+## Collection views
+
+**Collection views** opens an owned workspace for filtering, sorting, current-item synchronization, bound source replacement, grouping and editable transactions. **Run full collection-view scenario** exercises the workspaces and displays a detailed receipt, including add, edit, cancel and refresh behavior. The shared sources are also used by the [standalone validation](../../validation/CollectionViewWorkspaceSample/README.md), which describes the remaining grouped-presentation and live-shaping limits.
+
+The dashboard smoke probe opens the workspace, runs its complete receipt and checks closure. It passes on Windows WPF, Windows portable RPF and Fedora 45 WSL in an isolated graphical session. The portable output was built on Windows from a local package feed and run on Fedora with its runtime configuration adjusted to the installed .NET 11 release candidate. The probe does not establish physical input or visual parity.
+
 ## Interaction lab
 
 **Inspection gallery** opens an owned offline image viewer with three deterministic synthetic scenes: a thermal survey, optical alignment grid and network signal map. Previous/next wrap through the scenes. Fit frame preserves aspect ratio, Fill frame crops to the demonstration frame, Actual pixels restores a 480 × 270 device-independent image at 1×, and Zoom cycles through 1×–3× with scrolling. Images are generated as opaque BGRA32 rasters; no camera, network connection or external files are needed. These are synthetic examples, not measurements of real equipment.

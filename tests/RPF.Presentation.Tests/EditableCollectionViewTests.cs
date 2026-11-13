@@ -2,6 +2,7 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Collections;
+using System.Collections.Specialized;
 
 namespace RPF.Presentation.Tests;
 
@@ -158,6 +159,32 @@ public sealed class EditableCollectionViewTests
         await Assert.That(editable.IsAddingNew).IsFalse();
         await Assert.That(source[1]).IsSameReferenceAs(supplied);
         await Assert.That(list.Items[1]).IsSameReferenceAs(supplied);
+    }
+
+    /// <summary>Refreshing an item collection rejects active add and edit transactions without changing them.</summary>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public async Task ItemCollectionRefreshRejectsActiveTransactions()
+    {
+        var row = new EditableRow("existing", 1);
+        var list = new ListBox { ItemsSource = new ObservableCollection<EditableRow> { row } };
+        var editable = (IEditableCollectionView)list.Items;
+        var pending = editable.AddNew();
+        var notifications = 0;
+        ((INotifyCollectionChanged)list.Items).CollectionChanged += (_, _) => notifications++;
+        await Assert.That(() => list.Items.Refresh()).Throws<InvalidOperationException>();
+        await Assert.That(notifications).IsEqualTo(0);
+        await Assert.That(editable.IsAddingNew).IsTrue();
+        await Assert.That(editable.CurrentAddItem).IsSameReferenceAs(pending);
+        editable.CancelNew();
+        editable.EditItem(row);
+        notifications = 0;
+        await Assert.That(() => list.Items.Refresh()).Throws<InvalidOperationException>();
+        await Assert.That(notifications).IsEqualTo(0);
+        await Assert.That(editable.IsEditingItem).IsTrue();
+        await Assert.That(editable.CurrentEditItem).IsSameReferenceAs(row);
+        editable.CancelEdit();
+        list.Items.Refresh();
     }
 
     /// <summary>Capability discovery follows WPF generic type inference and ignores a misleading IList Add index.</summary>

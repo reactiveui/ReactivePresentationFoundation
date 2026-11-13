@@ -65,6 +65,7 @@ public sealed class DashboardApplicationTests
         {
             "live-updates=True", "windows=4", "shared-data=True", "pause=True", "operator=True", "filter=True",
             "runtime-xaml-open=True", "runtime-xaml-repeat=True", "runtime-xaml-event=True", "runtime-xaml-close=True",
+            "collection-view-open=True", "collection-view-scenario=True", "collection-view-close=True",
             "alarms=True", "acknowledge=True", "layout=True", "catalog-editor=True", "catalog-slider=True", "catalog-pause=True", "catalog-control=True",
             "catalog-radio=True", "catalog-collapse=True", "catalog-header=True", "catalog-headered-template=True", "catalog-scroll=True",
             "catalog-listbox-selection=True", "catalog-multilist-selection=True", "catalog-listbox-live-items=True", "catalog-tabs-selection=True", "catalog-separator=True",

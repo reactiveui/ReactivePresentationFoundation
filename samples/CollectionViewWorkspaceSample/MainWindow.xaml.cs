@@ -96,7 +96,7 @@ public partial class MainWindow : Window
 
     /// <summary>Runs both semantic scenarios and proves their state remains isolated.</summary>
     /// <returns>The asynchronous operation.</returns>
-    private async Task RunFullScenarioAsync()
+    internal async Task RunFullScenarioAsync()
     {
         if (_running)
         {

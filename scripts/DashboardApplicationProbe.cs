@@ -38,7 +38,7 @@ internal static class DashboardApplicationProbe
     {
         if (Environment.GetEnvironmentVariable("RPF_SMOKE_REQUIRE_POINTER") != "1")
         {
-            _ = window.Dispatcher.BeginInvoke((Action)(() => Run(window)));
+            _ = window.Dispatcher.BeginInvoke((Action)(() => { _ = RunAsync(window); }));
             return;
         }
 
@@ -48,7 +48,7 @@ internal static class DashboardApplicationProbe
         _activationHandler = (_, _) =>
         {
             RemoveActivationHandler();
-            _ = window.Dispatcher.BeginInvoke((Action)(() => Run(window)));
+            _ = window.Dispatcher.BeginInvoke((Action)(() => { _ = RunAsync(window); }));
         };
         _activationButton.Click += _activationHandler;
     }
@@ -80,7 +80,7 @@ internal static class DashboardApplicationProbe
         }
     }
 
-    private static void Run(MainWindow window)
+    private static async Task RunAsync(MainWindow window)
     {
         var path = Environment.GetEnvironmentVariable("RPF_SMOKE_REPORT") ?? throw new InvalidOperationException("Missing report path.");
         try
@@ -128,6 +128,16 @@ internal static class DashboardApplicationProbe
             values.Add($"runtime-xaml-event={runtimeStatus.Text.Contains("Activations: 1", StringComparison.Ordinal)}");
             runtimeWindow.Close();
             values.Add($"runtime-xaml-close={!window.LiveViews.Contains(runtimeWindow)}");
+            var collectionLauncher = Descendants(window).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Collection views"));
+            collectionLauncher.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, collectionLauncher));
+            var collectionWindow = window.LiveViews.OfType<CollectionViewWorkspaceSample.MainWindow>().Single();
+            values.Add($"collection-view-open={ReferenceEquals(collectionWindow.Owner, window)}");
+            await collectionWindow.RunFullScenarioAsync();
+            var collectionStatus = (System.Windows.Controls.TextBlock)collectionWindow.FindName("FullScenarioStatus");
+            values.Add($"collection-view-scenario={collectionStatus.Text.StartsWith("RPF_COLLECTION_VIEW_RECEIPT PASS", StringComparison.Ordinal)}");
+            values.Add($"collection-view-receipt={collectionStatus.Text}");
+            collectionWindow.Close();
+            values.Add($"collection-view-close={!window.LiveViews.Contains(collectionWindow)}");
             var streamStatus = Descendants(window).OfType<OperationsDashboard.Controls.StreamStatus>().Single();
             var heartbeatButton = (System.Windows.Controls.Primitives.ButtonBase)streamStatus.FindName("HeartbeatButton");
             var heartbeatMarker = (System.Windows.UIElement)streamStatus.FindName("HeartbeatIndicator");
