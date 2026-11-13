@@ -54,6 +54,12 @@ Interactive use materializes up to six fleet rows. `DashboardViewModel(sensorCou
 
 The main dashboard uses nested StackPanels; the interaction lab uses explicit grid columns for its resizable panes. Fleet rows are materialized ItemsControl children: virtualization, scrolling, DataGrid, charts, and docking are not claimed. The history uses a bounded text list rather than a chart. Large row stress cases can exceed the viewport and are workloads for measurement, not a production navigation design. Native screenshots and portable screenshots must be inspected separately: software rendering comparison does not measure desktop presentation latency.
 
+## Binding validation
+
+**Binding validation** opens an owned workspace for custom validation rules, `IDataErrorInfo`, `INotifyDataErrorInfo`, exception filtering, routed validation events, and a two-field `BindingGroup` transaction. **Run full scenario** checks invalid input, accepted boundaries, error recovery, rollback, and commit, and displays a detailed receipt. Closing the dashboard also closes this workspace. The [source sample](../BindingValidationParitySample/README.md) describes the individual scenarios and remaining binding and validation limitations.
+
+The dashboard smoke probe opens the workspace, invokes the scenario, checks its full PASS receipt and verifies that closing the workspace removes it from the dashboard's tracked windows. The scenario passed in native Windows WPF, Windows portable RPF and a Fedora 45 WSL graphical session. A Windows portable run also exceeded the smoke test's 30-second timeout while opening the workspace; that intermittent delay needs investigation. The Fedora run used Windows-built output with its runtime selection adjusted for the installed .NET 11 release candidate. This check does not establish physical keyboard input or complete validation parity.
+
 ## Runtime XAML
 
 **Runtime XAML** opens an owned window that parses a WPF-namespace visual tree, saves an unattached copy and reparses it. The two graphs appear side by side with a comparison status and the serialized XAML. Use **Round trip again** to repeat the operation, **Reload source** to restore the original graph, and either runtime button to exercise its routed click event. The native WPF and portable backends use their respective runtime XAML APIs through a shared adapter. The scenario does not demonstrate resources, templates, event attributes, deferred dictionaries or BAML loading; see the [runtime XAML sample](../RuntimeXamlSample/README.md) for its existing validation scope.

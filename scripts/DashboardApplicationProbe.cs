@@ -138,6 +138,17 @@ internal static class DashboardApplicationProbe
             values.Add($"collection-view-receipt={collectionStatus.Text}");
             collectionWindow.Close();
             values.Add($"collection-view-close={!window.LiveViews.Contains(collectionWindow)}");
+            var validationLauncher = Descendants(window).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Binding validation"));
+            validationLauncher.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, validationLauncher));
+            var validationWindow = window.LiveViews.OfType<BindingValidationParitySample.MainWindow>().Single();
+            values.Add($"binding-validation-open={ReferenceEquals(validationWindow.Owner, window)}");
+            var validationRun = Descendants(validationWindow).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Run full scenario"));
+            validationRun.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, validationRun));
+            var validationStatus = (System.Windows.Controls.TextBlock)validationWindow.FindName("ResultStatus");
+            values.Add($"binding-validation-scenario={validationStatus.Text.StartsWith("PASS | xaml-object=True", StringComparison.Ordinal)}");
+            values.Add($"binding-validation-receipt={validationStatus.Text}");
+            validationWindow.Close();
+            values.Add($"binding-validation-close={!window.LiveViews.Contains(validationWindow)}");
             var streamStatus = Descendants(window).OfType<OperationsDashboard.Controls.StreamStatus>().Single();
             var heartbeatButton = (System.Windows.Controls.Primitives.ButtonBase)streamStatus.FindName("HeartbeatButton");
             var heartbeatMarker = (System.Windows.UIElement)streamStatus.FindName("HeartbeatIndicator");
