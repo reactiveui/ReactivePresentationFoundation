@@ -35,7 +35,16 @@ public sealed class PrintStreamProperty : PrintProperty
     public override object Value
     {
         get => _value;
-        set => _value = (Stream)value;
+        set
+        {
+            if (ReferenceEquals(_value, value))
+            {
+                return;
+            }
+
+            _value = (Stream)value;
+            OnValueStored(value);
+        }
     }
 
     /// <summary>Converts a property to its value.</summary>

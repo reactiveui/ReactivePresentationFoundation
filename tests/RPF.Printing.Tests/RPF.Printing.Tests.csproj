@@ -1,4 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <!-- The tests carry the WPF assembly identity so that System.Printing can show them its internal print system objects. -->
+  <Import Project="../../build/WpfAssemblyIdentity.props" />
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <IsPackable>false</IsPackable>

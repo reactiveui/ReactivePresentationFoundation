@@ -7,19 +7,19 @@ namespace System.Printing;
 
 #nullable disable annotations
 
-/// <summary>Represents the print system objects.</summary>
+/// <summary>The base class of the collections of print system objects.</summary>
 [SuppressMessage("Style", "SST1496", Justification = "WPF declares this class abstract without abstract members.")]
 public abstract class PrintSystemObjects : IDisposable
 {
-    /// <summary>Performs the dispose operation.</summary>
+    /// <summary>Releases the collection.</summary>
     public void Dispose()
     {
         Dispose(true);
         GC.SuppressFinalize(this);
     }
 
-    /// <summary>Performs the dispose operation.</summary>
-    /// <param name="argument0">The a 0.</param>
+    /// <summary>Releases the collection; the base class holds nothing.</summary>
+    /// <param name="argument0">True when called from <see cref="Dispose()"/>.</param>
     protected virtual void Dispose(bool argument0)
     {
     }

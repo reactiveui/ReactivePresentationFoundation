@@ -44,7 +44,13 @@ public sealed class PrintProcessorProperty : PrintProperty
                 return;
             }
 
+            if (ReferenceEquals(_value, value))
+            {
+                return;
+            }
+
             _value = (PrintProcessor)value;
+            OnValueStored(value);
         }
     }
 

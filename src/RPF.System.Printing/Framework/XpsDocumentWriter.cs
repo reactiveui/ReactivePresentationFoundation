@@ -454,7 +454,7 @@ public class XpsDocumentWriter : SerializerWriter
             return;
         }
 
-        throw new InvalidOperationException(XpsWriterMessages.WrongThread);
+        throw new InvalidOperationException(PrintSystemThreadAffinity.WrongThread);
     }
 
     /// <summary>Creates the manager that serializes a batch of visuals for a collator and connects it to the events of the writer.</summary>

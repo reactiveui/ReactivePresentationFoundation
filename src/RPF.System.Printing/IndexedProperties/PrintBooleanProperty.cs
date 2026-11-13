@@ -41,7 +41,14 @@ public sealed class PrintBooleanProperty : PrintProperty
                 return;
             }
 
-            _value = (bool)value;
+            var stored = (bool)value;
+            if (_value == stored)
+            {
+                return;
+            }
+
+            _value = stored;
+            OnValueStored(value);
         }
     }
 

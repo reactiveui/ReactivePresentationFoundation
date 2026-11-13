@@ -41,7 +41,13 @@ public sealed class PrintSystemTypeProperty : PrintProperty
                 return;
             }
 
+            if (ReferenceEquals(_value, value))
+            {
+                return;
+            }
+
             _value = (Type)value;
+            OnValueStored(value);
         }
     }
 

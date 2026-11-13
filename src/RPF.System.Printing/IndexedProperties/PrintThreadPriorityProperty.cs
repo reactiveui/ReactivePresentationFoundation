@@ -42,7 +42,14 @@ public sealed class PrintThreadPriorityProperty : PrintProperty
                 return;
             }
 
-            _value = (ThreadPriority)value;
+            var stored = (ThreadPriority)value;
+            if (_value == stored)
+            {
+                return;
+            }
+
+            _value = stored;
+            OnValueStored(value);
         }
     }
 

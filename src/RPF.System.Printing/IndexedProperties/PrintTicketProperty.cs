@@ -44,7 +44,13 @@ public sealed class PrintTicketProperty : PrintProperty
                 return;
             }
 
+            if (ReferenceEquals(_value, value))
+            {
+                return;
+            }
+
             _value = (PrintTicket)value;
+            OnValueStored(value);
         }
     }
 

@@ -44,7 +44,13 @@ public sealed class PrintDriverProperty : PrintProperty
                 return;
             }
 
+            if (ReferenceEquals(_value, value))
+            {
+                return;
+            }
+
             _value = (PrintDriver)value;
+            OnValueStored(value);
         }
     }
 

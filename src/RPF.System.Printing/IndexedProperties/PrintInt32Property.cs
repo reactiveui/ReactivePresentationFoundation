@@ -41,7 +41,14 @@ public sealed class PrintInt32Property : PrintProperty
                 return;
             }
 
-            _value = (int)value;
+            var stored = (int)value;
+            if (_value == stored)
+            {
+                return;
+            }
+
+            _value = stored;
+            OnValueStored(value);
         }
     }
 

@@ -44,7 +44,13 @@ public sealed class PrintQueueProperty : PrintProperty
                 return;
             }
 
+            if (ReferenceEquals(_value, value))
+            {
+                return;
+            }
+
             _value = (PrintQueue)value;
+            OnValueStored(value);
         }
     }
 

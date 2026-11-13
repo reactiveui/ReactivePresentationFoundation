@@ -42,7 +42,15 @@ public sealed class PrintByteArrayProperty : PrintProperty
                 return;
             }
 
+            if (ReferenceEquals(_value, value))
+            {
+                return;
+            }
+
             _value = (byte[])value;
+
+            // WPF reports a byte array to the owner only when the print system supplied it.
+            OnValueStored(value, IsInternallyInitialized);
         }
     }
 

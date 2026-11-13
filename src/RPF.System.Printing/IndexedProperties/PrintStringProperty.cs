@@ -41,7 +41,14 @@ public sealed class PrintStringProperty : PrintProperty
                 return;
             }
 
-            _value = (string)value;
+            var stored = (string)value;
+            if (string.Equals(_value, stored, StringComparison.Ordinal))
+            {
+                return;
+            }
+
+            _value = stored;
+            OnValueStored(value);
         }
     }
 

@@ -44,7 +44,13 @@ public sealed class PrintPortProperty : PrintProperty
                 return;
             }
 
+            if (ReferenceEquals(_value, value))
+            {
+                return;
+            }
+
             _value = (PrintPort)value;
+            OnValueStored(value);
         }
     }
 

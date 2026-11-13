@@ -41,7 +41,14 @@ public sealed class PrintServerLoggingProperty : PrintProperty
                 return;
             }
 
-            _value = (PrintServerEventLoggingTypes)value;
+            var stored = (PrintServerEventLoggingTypes)value;
+            if (_value == stored)
+            {
+                return;
+            }
+
+            _value = stored;
+            OnValueStored(value);
         }
     }
 

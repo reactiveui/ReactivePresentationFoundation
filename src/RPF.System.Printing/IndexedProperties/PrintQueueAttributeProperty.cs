@@ -42,7 +42,13 @@ public sealed class PrintQueueAttributeProperty : PrintProperty
                 return;
             }
 
+            if (_value == typed)
+            {
+                return;
+            }
+
             _value = typed;
+            OnValueStored(value);
         }
     }
 

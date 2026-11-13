@@ -27,9 +27,6 @@ internal static class XpsWriterMessages
     /// <summary>A package to copy has no fixed document sequence. WPF has no text for this failure.</summary>
     internal const string InvalidXps = "The XPS document has no fixed document sequence.";
 
-    /// <summary>A writer was used from a thread other than the one that first used it.</summary>
-    internal const string WrongThread = "The calling thread cannot access this object because a different thread owns it.";
-
     /// <summary>A cancellation was asked for before anything was written.</summary>
     internal const string WriteNotCalled = "Must call Write before calling cancel.";
 
