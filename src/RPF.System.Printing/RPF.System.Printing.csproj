@@ -8,8 +8,12 @@
     <GenerateWpfApi>false</GenerateWpfApi>
   </PropertyGroup>
   <Import Project="../../build/WpfAssemblyIdentity.props" />
+  <PropertyGroup>
+    <RPFCompleteAssemblyProject>$(MSBuildThisFileDirectory)../RPF.System.Printing.Full/RPF.System.Printing.Full.csproj</RPFCompleteAssemblyProject>
+  </PropertyGroup>
+  <Import Project="../../build/CompletePrintingAssembly.targets" />
   <ItemGroup>
-    <!-- Types and members that need PresentationFramework build only in the second-stage project. -->
+    <!-- Types and members that need PresentationFramework build only in the second-stage project, RPF.System.Printing.Full. -->
     <Compile Remove="Framework/**" />
     <ProjectReference Include="../RPF.ReachFramework/RPF.ReachFramework.csproj" />
     <None Include="DOTNET-WPF-LICENSE.txt" Pack="true" PackagePath="licenses/" />

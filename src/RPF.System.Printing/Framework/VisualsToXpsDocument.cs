@@ -13,6 +13,8 @@ namespace System.Windows.Xps;
 /// <summary>Represents the visuals to xps document.</summary>
 [SuppressMessage("Naming", "RCS1047", Justification = "WPF declares these event-based asynchronous members with the Async suffix.")]
 [SuppressMessage("Naming", "SST1321", Justification = "WPF declares these event-based asynchronous members with the Async suffix.")]
+[SuppressMessage("Naming", "CA1725", Justification = "WPF declares these parameter names, which differ from the names in SerializerWriterCollator.")]
+[SuppressMessage("Naming", "SST1318", Justification = "WPF declares these parameter names, which differ from the names in SerializerWriterCollator.")]
 public class VisualsToXpsDocument : SerializerWriterCollator
 {
     /// <summary>Initializes a new instance of the <see cref="VisualsToXpsDocument"/> class.</summary>

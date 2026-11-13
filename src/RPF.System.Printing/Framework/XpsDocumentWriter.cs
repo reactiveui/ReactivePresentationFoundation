@@ -16,6 +16,9 @@ namespace System.Windows.Xps;
 [SuppressMessage("Design", "RCS1159", Justification = "WPF declares these events with their own delegate types.")]
 [SuppressMessage("Naming", "RCS1047", Justification = "WPF declares these event-based asynchronous members with the Async suffix.")]
 [SuppressMessage("Naming", "SST1321", Justification = "WPF declares these event-based asynchronous members with the Async suffix.")]
+[SuppressMessage("Naming", "CA1725", Justification = "WPF declares these parameter names, which differ from the names in SerializerWriter.")]
+[SuppressMessage("Naming", "SST1318", Justification = "WPF declares these parameter names, which differ from the names in SerializerWriter.")]
+[SuppressMessage("Naming", "CA1707", Justification = "WPF declares the public raise_ members with these names.")]
 public class XpsDocumentWriter : SerializerWriter
 {
     /// <summary>Stores the subscribers of the writing cancelled event.</summary>

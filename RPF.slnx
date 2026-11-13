@@ -47,7 +47,9 @@
     <Project Path="src/RPF.UIAutomationClient/RPF.UIAutomationClient.csproj" />
     <Project Path="src/RPF.UIAutomationProvider/RPF.UIAutomationProvider.csproj" />
     <Project Path="src/RPF.ReachFramework/RPF.ReachFramework.csproj" />
+    <Project Path="src/RPF.ReachFramework.Full/RPF.ReachFramework.Full.csproj" />
     <Project Path="src/RPF.System.Printing/RPF.System.Printing.csproj" />
+    <Project Path="src/RPF.System.Printing.Full/RPF.System.Printing.Full.csproj" />
     <Project Path="src/RPF.Input.Manipulations/RPF.Input.Manipulations.csproj" />
     <Project Path="src/RPF.Reactive/RPF.Reactive.csproj" />
     <Project Path="src/RPF.Rendering.Skia/RPF.Rendering.Skia.csproj" />
@@ -63,6 +65,7 @@
     <Project Path="tests/RPF.Platform.Windows.Tests/RPF.Platform.Windows.Tests.csproj" />
     <Project Path="tests/RPF.Linux.AtSpi.Tests/RPF.Linux.AtSpi.Tests.csproj" />
     <Project Path="tests/RPF.WindowsBase.Tests/RPF.WindowsBase.Tests.csproj" />
+    <Project Path="tests/RPF.Printing.Tests/RPF.Printing.Tests.csproj" />
     <Project Path="tests/RPF.Themes.Tests/RPF.Themes.Tests.csproj" />
     <Project Path="tests/RPF.Media.Tests/RPF.Media.Tests.csproj" />
     <Project Path="tests/RPF.Wpf.Compatibility.Tests/RPF.Wpf.Compatibility.Tests.csproj" />

@@ -2,9 +2,11 @@
 
 Portable definitions of fourteen enumerations and the singular/plural print-system property-change payloads, owned by the canonical `System.Printing` assembly. Thirteen enums use the `System.Printing` namespace; `XpsDocumentNotificationLevel` uses `System.Windows.Xps`. The payloads preserve the caller-supplied property name or `StringCollection` by reference and expose WPF's `IDisposable` shape without owning native resources. Printing, event production, print queues, print jobs, spooler access, XPS document notifications, and operating-system integration remain outside this package's implemented scope.
 
+The package ships the complete `System.Printing` assembly, which `src/RPF.System.Printing.Full` builds. `src/RPF.System.Printing` builds a first-stage assembly of the same identity for PresentationFramework to compile against; it leaves out the sources in `Framework/`, which need PresentationFramework. The complete assembly loads PresentationFramework for those members at run time.
+
 RPF is a development preview. Package availability through a release artifact, package feed, or `RPF.Sdk` profile depends on the selected release. Package and SDK delivery require verification of the final package selection policy.
 
-The physical assembly identity is `System.Printing, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35`. Public signing preserves compatibility identity; it does not provide a Microsoft signature or Microsoft provenance. The declarations require no presentation project or native dependencies.
+The physical assembly identity is `System.Printing, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35`. Public signing preserves compatibility identity; it does not provide a Microsoft signature or Microsoft provenance. The first-stage declarations require no presentation project or native dependencies.
 
 The [plural property-change payload guide](../../docs/print-system-object-properties-changed-event-args.md) documents `PrintSystemObjectPropertiesChangedEventArgs` reference identity, mutation visibility, disposal shape, and producer boundary. Its [dated validation dossier](../../docs/validation/print-system-object-properties-changed-event-args-2026-10-19/README.md) records the WPF 10.0.13 authorities, retained technical results, package evidence, and exact-current integration guard.
 

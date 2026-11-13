@@ -10,9 +10,9 @@ namespace System.Windows.Controls;
 
 /// <summary>Provides a standard print dialog and printing entry points.</summary>
 /// <remarks>
-/// RPF has no print spooler, so <see cref="ShowDialog"/> never shows UI and returns false, the print queue is always null,
-/// and <see cref="PrintVisual"/> / <see cref="PrintDocument"/> validate their arguments and complete without output.
-/// All page-range settings behave as in WPF.
+/// RPF has no print spooler yet, so <see cref="ShowDialog"/> never shows UI and returns false, <see cref="PrintQueue"/> is
+/// null until a queue is assigned, and <see cref="PrintVisual"/> / <see cref="PrintDocument"/> validate their arguments
+/// and complete without output. All page-range settings behave as in WPF.
 /// </remarks>
 public class PrintDialog
 {
@@ -53,6 +53,10 @@ public class PrintDialog
 
     /// <summary>Gets or sets the maximum page number the user can select.</summary>
     public uint MaxPage { get; set; } = DefaultMaxPage;
+
+    /// <summary>Gets or sets the print queue the dialog prints to.</summary>
+    /// <remarks>WPF acquires the default queue of the local print server on first access. RPF returns null until a queue is assigned.</remarks>
+    public PrintQueue? PrintQueue { get; set; }
 
     /// <summary>Gets or sets the print ticket; a default ticket is created on first access.</summary>
     public PrintTicket PrintTicket

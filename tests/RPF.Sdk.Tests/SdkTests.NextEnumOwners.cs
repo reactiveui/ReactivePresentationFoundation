@@ -42,7 +42,7 @@ public sealed partial class SdkTests
         {
             string id = $"RPF.{owner}";
             var packages = SelectOwnerEntries(versions, id, false);
-            var references = SelectOwnerEntries(projects, id, true);
+            var references = SelectOwnerEntries(projects, SourceProject(owner), true);
 
             await Assert.That(packages.Count).IsEqualTo(source ? 0 : 1);
             await Assert.That(references.Count).IsEqualTo(source ? 1 : 0);
@@ -51,6 +51,9 @@ public sealed partial class SdkTests
                 await Assert.That(packages[0]).IsEqualTo(central ? $"{id}||1.2.3" : $"{id}|1.2.3|");
             }
         }
+
+        await Assert.That(SelectOwnerEntries(projects, "RPF.ReachFramework", true).Count).IsEqualTo(0);
+        await Assert.That(SelectOwnerEntries(projects, "RPF.System.Printing", true).Count).IsEqualTo(0);
     }
 
     /// <summary>Excludes every new owner outside portable WPF, including native design-time evaluation.</summary>
@@ -69,6 +72,11 @@ public sealed partial class SdkTests
             await Assert.That(result.Output).DoesNotContain($"RPF.{owner}");
         }
     }
+
+    /// <summary>Names the project a source checkout references for an owner.</summary>
+    /// <param name="owner">The canonical assembly name of the owner.</param>
+    /// <returns>The project name; the printing owners use the projects that build the complete assemblies.</returns>
+    private static string SourceProject(string owner) => owner is "ReachFramework" or "System.Printing" ? $"RPF.{owner}.Full" : $"RPF.{owner}";
 
     /// <summary>Selects package reports or project paths for one canonical owner.</summary>
     /// <param name="entries">The evaluated reference entries.</param>

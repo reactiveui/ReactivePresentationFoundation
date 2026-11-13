@@ -9,7 +9,9 @@
   <ItemGroup>
     <PackageReference Include="AngleSharp" />
     <ProjectReference Include="../RPF.PresentationCore/RPF.PresentationCore.csproj" />
+    <!-- These are the first-stage printing assemblies. The complete ones are built by RPF.ReachFramework.Full and RPF.System.Printing.Full. -->
     <ProjectReference Include="../RPF.ReachFramework/RPF.ReachFramework.csproj" />
+    <ProjectReference Include="../RPF.System.Printing/RPF.System.Printing.csproj" />
     <Compile Remove="Clipboard.cs;DataFormats.cs;DataObject.cs;IDataObject.cs;TextDataFormat.cs;IClipboardBackend.cs" />
     <Compile Include="../RPF.Platform/FolderDialogHistoryCommit.cs" Link="Microsoft/Win32/FolderDialogHistoryCommit.cs" />
     <Compile Include="../RPF.Platform/UnixFolderDialogRootEntries.cs" Link="Microsoft/Win32/UnixFolderDialogRootEntries.cs" />

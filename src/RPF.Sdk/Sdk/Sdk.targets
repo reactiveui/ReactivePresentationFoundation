@@ -192,13 +192,23 @@
     <PackageReference Remove="RPF.UIAutomationProvider" />
     <ProjectReference Include="$(MSBuildThisFileDirectory)../../RPF.UIAutomationProvider/RPF.UIAutomationProvider.csproj" />
   </ItemGroup>
-  <ItemGroup Condition="'$(RPFPortableWpf)' == 'true' and '$(RPFVersion)' == 'RPF_SOURCE_VERSION' and Exists('$(MSBuildThisFileDirectory)../../RPF.ReachFramework/RPF.ReachFramework.csproj')">
+  <!-- The printing package IDs ship the complete assemblies. In a source checkout those are built by the .Full projects,
+       while PresentationFramework compiles against first-stage assemblies of the same identities. An application gets
+       the complete projects and must not also be handed the first-stage ones. -->
+  <Target Name="RPFSdkPreferCompletePrintingAssemblies" DependsOnTargets="IncludeTransitiveProjectReferences" BeforeTargets="AssignProjectConfiguration"
+          Condition="'$(RPFPortableWpf)' == 'true' and '$(RPFVersion)' == 'RPF_SOURCE_VERSION'">
+    <ItemGroup>
+      <ProjectReference Remove="@(ProjectReference)" Condition="'@(ProjectReference->AnyHaveMetadataValue('Filename', 'RPF.ReachFramework.Full'))' == 'true' and '%(ProjectReference.Filename)' == 'RPF.ReachFramework'" />
+      <ProjectReference Remove="@(ProjectReference)" Condition="'@(ProjectReference->AnyHaveMetadataValue('Filename', 'RPF.System.Printing.Full'))' == 'true' and '%(ProjectReference.Filename)' == 'RPF.System.Printing'" />
+    </ItemGroup>
+  </Target>
+  <ItemGroup Condition="'$(RPFPortableWpf)' == 'true' and '$(RPFVersion)' == 'RPF_SOURCE_VERSION' and Exists('$(MSBuildThisFileDirectory)../../RPF.ReachFramework.Full/RPF.ReachFramework.Full.csproj')">
     <PackageReference Remove="RPF.ReachFramework" />
-    <ProjectReference Include="$(MSBuildThisFileDirectory)../../RPF.ReachFramework/RPF.ReachFramework.csproj" />
+    <ProjectReference Include="$(MSBuildThisFileDirectory)../../RPF.ReachFramework.Full/RPF.ReachFramework.Full.csproj" />
   </ItemGroup>
-  <ItemGroup Condition="'$(RPFPortableWpf)' == 'true' and '$(RPFVersion)' == 'RPF_SOURCE_VERSION' and Exists('$(MSBuildThisFileDirectory)../../RPF.System.Printing/RPF.System.Printing.csproj')">
+  <ItemGroup Condition="'$(RPFPortableWpf)' == 'true' and '$(RPFVersion)' == 'RPF_SOURCE_VERSION' and Exists('$(MSBuildThisFileDirectory)../../RPF.System.Printing.Full/RPF.System.Printing.Full.csproj')">
     <PackageReference Remove="RPF.System.Printing" />
-    <ProjectReference Include="$(MSBuildThisFileDirectory)../../RPF.System.Printing/RPF.System.Printing.csproj" />
+    <ProjectReference Include="$(MSBuildThisFileDirectory)../../RPF.System.Printing.Full/RPF.System.Printing.Full.csproj" />
   </ItemGroup>
   <ItemGroup Condition="'$(RPFPortableWpf)' == 'true' and '$(RPFVersion)' == 'RPF_SOURCE_VERSION' and Exists('$(MSBuildThisFileDirectory)../../RPF.PresentationFramework.Aero/RPF.PresentationFramework.Aero.csproj')">
     <PackageReference Remove="RPF.PresentationFramework.Aero" />
