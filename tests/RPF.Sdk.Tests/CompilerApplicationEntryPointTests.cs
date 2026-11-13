@@ -72,9 +72,16 @@ public sealed class CompilerApplicationEntryPointTests
             var stderr = process.StandardError.ReadToEndAsync(cancellationToken);
             using var deadline = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
             deadline.CancelAfter(TimeSpan.FromSeconds(TimeoutSeconds));
+#if NET11_0_OR_GREATER
+            ProcessExitStatus status;
+#endif
             try
             {
+#if NET11_0_OR_GREATER
+                status = await process.WaitForExitStatusAsync(deadline.Token);
+#else
                 await process.WaitForExitAsync(deadline.Token);
+#endif
             }
             finally
             {
@@ -86,7 +93,14 @@ public sealed class CompilerApplicationEntryPointTests
             }
 
             var text = await stdout;
-            await Assert.That(process.ExitCode).IsEqualTo(ExpectedExitCode).Because(await stderr);
+            var error = await stderr;
+#if NET11_0_OR_GREATER
+            await Assert.That(status.Canceled).IsFalse().Because(error);
+            await Assert.That(status.Signal).IsNull().Because(error);
+            await Assert.That(status.ExitCode).IsEqualTo(ExpectedExitCode).Because(error);
+#else
+            await Assert.That(process.ExitCode).IsEqualTo(ExpectedExitCode).Because(error);
+#endif
             await Assert.That(text).Contains("entry=Main;sta=True");
             if (OperatingSystem.IsWindows())
             {

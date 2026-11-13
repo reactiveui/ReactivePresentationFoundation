@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.ComponentModel;
 using System.IO;
 using Microsoft.Win32;
 
@@ -258,7 +259,7 @@ public sealed partial class FileDialogNativeTests
         /// <summary>Snapshots the tentative public selection before optionally rejecting it.</summary>
         /// <param name="sender">The dialog.</param>
         /// <param name="args">The cancellable acceptance event.</param>
-        private void OnFolderOk(object? sender, System.ComponentModel.CancelEventArgs args)
+        private void OnFolderOk(object? sender, CancelEventArgs args)
         {
             Events++;
             Observed = Dialog.FolderNames;

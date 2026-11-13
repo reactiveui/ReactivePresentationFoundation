@@ -1,3 +1,6 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
 using System.Reflection;
 using OperationsDashboard.App;
 
@@ -7,12 +10,12 @@ namespace RPF.Presentation.Tests;
 public sealed class FolderDialogDemoTests
 {
     /// <summary>The laboratory applies all options and displays accepted selections.</summary>
+    /// <returns>The asynchronous assertions.</returns>
     [Test]
     public async Task CreatesConfiguredDialogAndReportsSelection()
     {
         var client = Guid.NewGuid();
-        var options = new FolderDialogOptions("Choose", "initial", "default", "root", "name", "place", client,
-            true, false, false, true, false, false);
+        var options = new FolderDialogOptions("Choose", "initial", "default", "root", "name", "place", client, true, false, false, true, false, false);
         var dialog = FolderDialogDemo.Create(options);
         await Assert.That(dialog.Title).IsEqualTo("Choose");
         await Assert.That(dialog.InitialDirectory).IsEqualTo("initial");
@@ -26,16 +29,16 @@ public sealed class FolderDialogDemoTests
         await Assert.That(dialog.DereferenceLinks).IsFalse();
         await Assert.That(dialog.ShowHiddenItems).IsTrue();
         await Assert.That(dialog.ValidateNames).IsFalse();
-        await Assert.That(FolderDialogDemo.Describe(true, dialog)).IsEqualTo("Selected folders:" + Environment.NewLine + "name");
+        await Assert.That(FolderDialogDemo.Describe(true, dialog)).IsEqualTo($"Selected folders:{Environment.NewLine}name");
         await Assert.That(FolderDialogDemo.Describe(false, dialog)).IsEqualTo("Selection cancelled.");
     }
 
     /// <summary>The opt-in veto rejects a tentative choice and preserves the prior name.</summary>
+    /// <returns>The asynchronous assertions.</returns>
     [Test]
     public async Task RejectSelectionVetoesAndRestoresPreviousName()
     {
-        var options = new FolderDialogOptions("", "", "", "", "previous", "", null,
-            false, true, true, false, true, true);
+        var options = new FolderDialogOptions(string.Empty, string.Empty, string.Empty, string.Empty, "previous", string.Empty, null, false, true, true, false, true, true);
         var dialog = FolderDialogDemo.Create(options);
         var accept = dialog.GetType().GetMethod("TryAccept", BindingFlags.Instance | BindingFlags.NonPublic)!;
         var accepted = (bool)accept.Invoke(dialog, [new[] { "candidate" }])!;

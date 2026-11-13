@@ -1,3 +1,6 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
 using Microsoft.Win32;
 
 namespace OperationsDashboard.App;
@@ -6,6 +9,8 @@ namespace OperationsDashboard.App;
 internal static class FolderDialogDemo
 {
     /// <summary>Applies the laboratory options to a fresh dialog.</summary>
+    /// <param name="options">The selected dialog options.</param>
+    /// <returns>The configured dialog.</returns>
     internal static OpenFolderDialog Create(FolderDialogOptions options)
     {
         var dialog = new OpenFolderDialog
@@ -24,35 +29,22 @@ internal static class FolderDialogDemo
         };
         if (!string.IsNullOrWhiteSpace(options.CustomPlace))
         {
-            dialog.CustomPlaces.Add(new FileDialogCustomPlace(options.CustomPlace));
+            dialog.CustomPlaces.Add(new(options.CustomPlace));
         }
 
         if (options.RejectSelection)
         {
-            dialog.FolderOk += (_, e) => e.Cancel = true;
+            dialog.FolderOk += static (_, e) => e.Cancel = true;
         }
 
         return dialog;
     }
 
     /// <summary>Formats the result without treating cancellation as an accepted selection.</summary>
+    /// <param name="result">The dialog result.</param>
+    /// <param name="dialog">The dialog containing the selected folders.</param>
+    /// <returns>A description of the result.</returns>
     internal static string Describe(bool? result, OpenFolderDialog dialog) => result == true
-        ? "Selected folders:" + Environment.NewLine + string.Join(Environment.NewLine, dialog.FolderNames)
+        ? $"Selected folders:{Environment.NewLine}{string.Join(Environment.NewLine, dialog.FolderNames)}"
         : "Selection cancelled.";
 }
-
-/// <summary>Options exposed by the folder chooser laboratory.</summary>
-internal sealed record FolderDialogOptions(
-    string Title,
-    string InitialDirectory,
-    string DefaultDirectory,
-    string RootDirectory,
-    string FolderName,
-    string CustomPlace,
-    Guid? ClientGuid,
-    bool Multiselect,
-    bool AddToRecent,
-    bool DereferenceLinks,
-    bool ShowHiddenItems,
-    bool ValidateNames,
-    bool RejectSelection);
