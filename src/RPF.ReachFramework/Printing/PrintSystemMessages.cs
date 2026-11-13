@@ -63,6 +63,16 @@ internal static class PrintSystemMessages
         ["PrintSystemException.PrintQueue.Pause"] = "An exception occurred while the queue was paused. Win32 error: {0}",
         ["PrintSystemException.PrintQueue.Resume"] = "An exception occurred while the queue was resumed. Win32 error: {0}",
         ["PrintSystemException.PrintQueue.XpsDeviceQuery"] = "An exception occurred while querying the identity of the device.",
+        ["PrintSystemException.PrintJob.PopulateJobProperties"] = "An exception occurred while populating the object. Win32 error: {0}",
+        ["PrintSystemException.PrintQueueStream.Flush"] = "An exception occurred while trying to flush the print queue stream. Win32 error: {0}",
+        ["PrintSystemException.PrintQueueStream.Write"] = "An exception occurred while trying to write to the print queue stream. Win32 error: {0}",
+        ["PrintSystemException.PrintSystemAttributeValueDictionary.IsReadOnly"] = "The collection is read-only.",
+        ["PrintSystemException.PrintSystemJobInfo.AddJob"] = "An exception occurred while adding a job. Win32 error: {0}",
+        ["PrintSystemException.PrintSystemJobInfo.Create"] = "An exception occurred while creating print job information. Check inner exception for details.",
+        ["PrintSystemException.PrintSystemJobInfo.Deleted"] = "The print job was deleted.",
+        ["PrintSystemException.PrintSystemJobInfo.Generic"] = "An exception occurred while setting the print job. Win32 error: {0}",
+        ["PrintSystemException.PrintSystemJobInfo.Refresh"] = "An exception occurred while refreshing print job information. Win32 error: {0}",
+        ["PrintSystemException.PrintSystemJobInfo.XpsDocumentEvent"] = "An exception occurred while calling XpsDocumentEvent.",
     }.ToFrozenDictionary(StringComparer.Ordinal);
 
     /// <summary>The descriptions of the Win32 codes the print system reports most often, used where the OS cannot format them.</summary>

@@ -37,7 +37,12 @@ internal sealed class MemoryPrintSpooler : IPrintSpooler
 
     /// <summary>Initializes a new instance of the <see cref="MemoryPrintSpooler"/> class.</summary>
     /// <param name="machineName">The name of the machine the local server is named after.</param>
-    internal MemoryPrintSpooler(string machineName) => LocalServerName = PrintQueuePath.Prefix + machineName;
+    /// <param name="clock">The clock that stamps print jobs; null for the system clock.</param>
+    internal MemoryPrintSpooler(string machineName, TimeProvider? clock = null)
+    {
+        LocalServerName = PrintQueuePath.Prefix + machineName;
+        Clock = clock ?? TimeProvider.System;
+    }
 
     /// <inheritdoc/>
     public string LocalServerName { get; }
@@ -66,6 +71,9 @@ internal sealed class MemoryPrintSpooler : IPrintSpooler
             }
         }
     }
+
+    /// <summary>Gets the clock that stamps print jobs.</summary>
+    internal TimeProvider Clock { get; }
 
     /// <inheritdoc/>
     public IPrintSpoolerServer OpenServer(string? name, PrintSystemDesiredAccess access)

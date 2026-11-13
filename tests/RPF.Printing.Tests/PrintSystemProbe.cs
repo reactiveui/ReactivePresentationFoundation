@@ -31,6 +31,11 @@ internal static class PrintSystemProbe
     /// <returns>The print system.</returns>
     internal static MemoryPrintSpooler CreateSpooler() => new(Machine);
 
+    /// <summary>Creates a print system of its own whose clock stands still.</summary>
+    /// <param name="now">The time the clock shows.</param>
+    /// <returns>The print system.</returns>
+    internal static MemoryPrintSpooler CreateSpooler(DateTimeOffset now) => new(Machine, new FixedClock(now));
+
     /// <summary>Opens the print server of a print system.</summary>
     /// <param name="spooler">The print system.</param>
     /// <param name="access">The access to open the server with.</param>
@@ -80,5 +85,13 @@ internal static class PrintSystemProbe
         thread.Start();
         thread.Join();
         return rejected;
+    }
+
+    /// <summary>A clock that stands still.</summary>
+    /// <param name="now">The time the clock shows.</param>
+    private sealed class FixedClock(DateTimeOffset now) : TimeProvider
+    {
+        /// <inheritdoc/>
+        public override DateTimeOffset GetUtcNow() => now;
     }
 }

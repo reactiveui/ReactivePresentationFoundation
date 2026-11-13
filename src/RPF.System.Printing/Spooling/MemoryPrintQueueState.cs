@@ -24,6 +24,9 @@ internal sealed class MemoryPrintQueueState
     /// <summary>The settings of the queue, by name.</summary>
     private readonly Dictionary<string, object?> _values = CreateValues();
 
+    /// <summary>The print jobs of the queue.</summary>
+    private readonly MemoryPrintJobList _jobs;
+
     /// <summary>Stores the status of the queue.</summary>
     private PrintQueueStatus _status;
 
@@ -35,6 +38,7 @@ internal sealed class MemoryPrintQueueState
     internal MemoryPrintQueueState(MemoryPrintSpooler spooler, string name, IReadOnlyDictionary<string, object?> values)
     {
         _spooler = spooler;
+        _jobs = new(spooler);
         Name = name;
         foreach (var (key, value) in values)
         {
@@ -47,6 +51,9 @@ internal sealed class MemoryPrintQueueState
 
     /// <summary>Gets or sets a value indicating whether the queue was removed from the spooler.</summary>
     internal bool IsDeleted { get; set; }
+
+    /// <summary>Gets the print jobs of the queue.</summary>
+    internal MemoryPrintJobList Jobs => _jobs;
 
     /// <summary>Reads a setting.</summary>
     /// <param name="name">The name of the setting.</param>
@@ -86,14 +93,34 @@ internal sealed class MemoryPrintQueueState
             static state =>
             {
                 state.State.VerifyExists();
-                state.State._status = state.Command switch
+                if (state.Command == PrintQueueCommand.Purge)
                 {
-                    PrintQueueCommand.Pause => state.State._status | PrintQueueStatus.Paused,
-                    PrintQueueCommand.Resume => state.State._status & ~PrintQueueStatus.Paused,
-                    _ => state.State._status,
-                };
+                    state.State._jobs.Purge();
+                    return true;
+                }
+
+                state.State._status = state.Command == PrintQueueCommand.Pause
+                    ? state.State._status | PrintQueueStatus.Paused
+                    : state.State._status & ~PrintQueueStatus.Paused;
                 return true;
             });
+
+    /// <summary>Starts a print job with the priority the queue gives new jobs.</summary>
+    /// <param name="name">The name of the job.</param>
+    /// <param name="ticket">The print ticket of the job.</param>
+    /// <returns>The writer of the job.</returns>
+    /// <exception cref="Win32Exception">The queue was removed.</exception>
+    internal MemoryPrintJobWriter StartJob(string name, PrintTicket? ticket)
+    {
+        var priority = _spooler.Locked(
+            this,
+            static state =>
+            {
+                state.VerifyExists();
+                return state._values[PrintQueueValueNames.DefaultPriority] is int value and > 0 ? (PrintJobPriority)value : PrintJobPriority.Default;
+            });
+        return _jobs.Start(name, ticket, priority);
+    }
 
     /// <summary>Removes the queue from its spooler.</summary>
     /// <returns>True when the queue was removed.</returns>
@@ -156,7 +183,7 @@ internal sealed class MemoryPrintQueueState
 
         if (string.Equals(name, PrintQueueValueNames.NumberOfJobs, StringComparison.Ordinal))
         {
-            return 0;
+            return _jobs.Count;
         }
 
         return string.Equals(name, PrintQueueValueNames.Description, StringComparison.Ordinal)

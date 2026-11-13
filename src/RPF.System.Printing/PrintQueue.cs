@@ -656,9 +656,16 @@ public partial class PrintQueue : PrintSystemObject
         set => StoreTicket(nameof(UserPrintTicket), ref _userPrintTicket, ref _userTicketSnapshot, value);
     }
 
+    /// <summary>Gets or sets a value indicating whether the print job in progress was canceled, for the stream of the job, which may write from another thread.</summary>
+    internal bool IsPrintingCancelled
+    {
+        get => Volatile.Read(ref _printingIsCancelled);
+        set => Volatile.Write(ref _printingIsCancelled, value);
+    }
+
     /// <summary>Gets the open queue.</summary>
     /// <exception cref="ObjectDisposedException">The queue is disposed.</exception>
-    private IPrintSpoolerQueue Queue => _queue ?? throw new ObjectDisposedException(nameof(PrintQueue));
+    internal IPrintSpoolerQueue Queue => _queue ?? throw new ObjectDisposedException(nameof(PrintQueue));
 
     /// <summary>Writes the changed properties to the print system.</summary>
     /// <exception cref="InvalidOperationException">Another thread owns the queue.</exception>

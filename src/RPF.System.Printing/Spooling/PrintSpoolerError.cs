@@ -12,6 +12,9 @@ internal static class PrintSpoolerError
     /// <summary>The spooler cannot do this.</summary>
     internal const int NotSupported = 50;
 
+    /// <summary>The print job was canceled while it was written.</summary>
+    internal const int PrintCancelled = 63;
+
     /// <summary>A value is not usable.</summary>
     internal const int InvalidParameter = 87;
 

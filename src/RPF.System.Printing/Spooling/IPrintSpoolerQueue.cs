@@ -26,6 +26,30 @@ internal interface IPrintSpoolerQueue : IDisposable
     /// <param name="command">What to do.</param>
     void Control(PrintQueueCommand command);
 
+    /// <summary>Starts a print job.</summary>
+    /// <param name="name">The name of the job.</param>
+    /// <param name="ticket">The print ticket of the job; null for the defaults of the queue.</param>
+    /// <param name="fastCopy">True when the document is copied to the printer as it is.</param>
+    /// <returns>The job, ready to be written.</returns>
+    IPrintSpoolerJobWriter StartJob(string name, PrintTicket? ticket, bool fastCopy);
+
+    /// <summary>Lists the jobs of the queue in the order they print.</summary>
+    /// <returns>The identifiers of the jobs.</returns>
+    IReadOnlyList<int> GetJobIdentifiers();
+
+    /// <summary>Reads a value of a job.</summary>
+    /// <param name="jobIdentifier">The identifier of the job.</param>
+    /// <param name="name">The name of the value, one of <see cref="PrintJobValueNames"/>.</param>
+    /// <returns>The value, of the type <see cref="PrintJobValueNames"/> documents.</returns>
+    /// <exception cref="Win32Exception">The queue has no such job; the code is <see cref="PrintSpoolerError.InvalidParameter"/>.</exception>
+    object? GetJobValue(int jobIdentifier, string name);
+
+    /// <summary>Pauses, resumes, cancels or restarts a job.</summary>
+    /// <param name="jobIdentifier">The identifier of the job.</param>
+    /// <param name="command">What to do.</param>
+    /// <exception cref="Win32Exception">The queue has no such job, or the caller may not control it.</exception>
+    void ControlJob(int jobIdentifier, PrintJobCommand command);
+
     /// <summary>Removes the queue from its server.</summary>
     /// <returns>True when the queue was removed.</returns>
     bool Delete();

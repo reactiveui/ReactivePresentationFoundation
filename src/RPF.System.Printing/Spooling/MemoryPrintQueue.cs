@@ -47,6 +47,18 @@ internal sealed class MemoryPrintQueue : IPrintSpoolerQueue
     }
 
     /// <inheritdoc/>
+    public IPrintSpoolerJobWriter StartJob(string name, PrintTicket? ticket, bool fastCopy) => _state.StartJob(name, ticket);
+
+    /// <inheritdoc/>
+    public IReadOnlyList<int> GetJobIdentifiers() => _state.Jobs.GetIdentifiers();
+
+    /// <inheritdoc/>
+    public object? GetJobValue(int jobIdentifier, string name) => _state.Jobs.GetValue(jobIdentifier, name);
+
+    /// <inheritdoc/>
+    public void ControlJob(int jobIdentifier, PrintJobCommand command) => _state.Jobs.Control(jobIdentifier, command);
+
+    /// <inheritdoc/>
     public bool Delete()
     {
         VerifyAdminister();
