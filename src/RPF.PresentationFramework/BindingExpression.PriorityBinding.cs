@@ -279,7 +279,9 @@ public sealed partial class BindingExpression
         var targetType = TargetProperty?.PropertyType ?? GetClrProperty().PropertyType;
         if (_priorityOwner is null)
         {
-            return ParentBinding.ResolveTargetValue(value, targetType, ParentBinding.ConverterCulture, TargetProperty, Target, EffectiveTargetNullValue);
+            return ReferenceEquals(value, DependencyProperty.UnsetValue) && TargetProperty is not null
+                ? ResolveSourceOnlyActivationValue()
+                : ParentBinding.ResolveTargetValue(value, targetType, ParentBinding.ConverterCulture, TargetProperty, Target, EffectiveTargetNullValue);
         }
 
         if (ReferenceEquals(value, Binding.DoNothing))

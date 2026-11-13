@@ -84,7 +84,7 @@ public sealed partial class BindingExpression
     /// <summary>Checks whether a target proposal may update its source before publication.</summary>
     /// <returns>Whether source-only proposal processing is active.</returns>
     private bool CanPrepareSourceOnlyTargetProposal() =>
-        _mode == BindingMode.OneWayToSource && _trigger == UpdateSourceTrigger.PropertyChanged &&
+        _mode == BindingMode.OneWayToSource && UsesImmediateSourceUpdate &&
         !IsDetached && !_transferringTarget && (!_updating || _sourceOnlyActivationScope is not null) && IsPriorityActive &&
         !(BindingGroup is not null && ParentBinding.UpdateSourceTrigger == UpdateSourceTrigger.Default);
 

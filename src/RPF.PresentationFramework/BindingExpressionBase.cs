@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 using System.Collections.ObjectModel;
 using System.Windows.Controls;
+using System.Windows.Threading;
 
 namespace System.Windows.Data;
 
@@ -35,6 +36,9 @@ public abstract class BindingExpressionBase : Expression, IWeakEventListener, ID
 
     /// <summary>Prevents source activation during a reentrant replacement conversion.</summary>
     private bool _initializingTargetNullValue;
+
+    /// <summary>Debounces property-change source updates on the target's dispatcher.</summary>
+    private DispatcherTimer? _sourceUpdateTimer;
 
     /// <summary>Stores the converted replacement for this expression.</summary>
     private object? _effectiveTargetNullValue = DependencyProperty.UnsetValue;
@@ -123,6 +127,7 @@ public abstract class BindingExpressionBase : Expression, IWeakEventListener, ID
     public virtual void UpdateSource()
     {
         VerifyAttached();
+        CancelDelayedSourceUpdate();
     }
 
     /// <summary>Runs target-side validation without writing the proposed value to the source.</summary>
@@ -145,6 +150,34 @@ public abstract class BindingExpressionBase : Expression, IWeakEventListener, ID
         Dispose(true);
         GC.SuppressFinalize(this);
     }
+
+    /// <summary>Restarts the quiet period for an automatic property-change source update.</summary>
+    /// <param name="writesSource">Whether the effective binding mode writes its source.</param>
+    /// <param name="trigger">The effective source-update trigger.</param>
+    /// <returns>Whether the update was deferred.</returns>
+    internal bool DeferSourceUpdate(bool writesSource, UpdateSourceTrigger trigger)
+    {
+        if (!writesSource || trigger != UpdateSourceTrigger.PropertyChanged || ParentBindingBase.Delay <= 0)
+        {
+            return false;
+        }
+
+        if (_sourceUpdateTimer is null)
+        {
+            _sourceUpdateTimer = new(DispatcherPriority.Background, Target.Dispatcher)
+            {
+                Interval = TimeSpan.FromMilliseconds(ParentBindingBase.Delay),
+            };
+            _sourceUpdateTimer.Tick += DelayedSourceUpdate;
+        }
+
+        _sourceUpdateTimer.Stop();
+        _sourceUpdateTimer.Start();
+        return true;
+    }
+
+    /// <summary>Cancels an automatic update when explicit work or retirement supersedes it.</summary>
+    internal void CancelDelayedSourceUpdate() => _sourceUpdateTimer?.Stop();
 
     /// <summary>Determines the effective replacement before activating the source.</summary>
     /// <param name="declaredValue">The declaration inherited from the binding hierarchy.</param>
@@ -346,6 +379,7 @@ public abstract class BindingExpressionBase : Expression, IWeakEventListener, ID
             return;
         }
 
+        CancelDelayedSourceUpdate();
         ClearValidationErrors();
         if (ReferenceEquals(RootBindingExpression, this))
         {
@@ -406,6 +440,20 @@ public abstract class BindingExpressionBase : Expression, IWeakEventListener, ID
         }
 
         return false;
+    }
+
+    /// <summary>Commits the latest dirty proposal once, on the target's dispatcher.</summary>
+    /// <param name="sender">The elapsed timer.</param>
+    /// <param name="args">The timer event arguments.</param>
+    private void DelayedSourceUpdate(object? sender, EventArgs args)
+    {
+        CancelDelayedSourceUpdate();
+        if (IsDetached || !IsDirtyCore)
+        {
+            return;
+        }
+
+        UpdateSource();
     }
 
     /// <summary>Synchronizes the desired validation set without allowing reentrant callbacks to publish stale errors.</summary>

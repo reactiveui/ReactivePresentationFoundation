@@ -301,6 +301,13 @@ public sealed partial class BindingExpression : BindingExpressionBase
     /// <summary>Gets processes binding property synchronization.</summary>
     private bool WritesSource => _mode is BindingMode.TwoWay or BindingMode.OneWayToSource;
 
+    /// <summary>Gets whether property changes can write immediately rather than waiting for a delay.</summary>
+    private bool UsesImmediateSourceUpdate => _trigger == UpdateSourceTrigger.PropertyChanged && ParentBinding.Delay == 0;
+
+    /// <summary>Gets whether ordinary target edits are governed by property-change updates.</summary>
+    private bool UpdatesSourceAutomatically => _trigger == UpdateSourceTrigger.PropertyChanged &&
+        !(BindingGroup is not null && ParentBinding.UpdateSourceTrigger == UpdateSourceTrigger.Default);
+
     /// <summary>Gets whether source-to-target state stays dynamically observed.</summary>
     private bool IsDynamicBinding => _mode is BindingMode.OneWay or BindingMode.TwoWay;
 
@@ -572,8 +579,7 @@ public sealed partial class BindingExpression : BindingExpressionBase
         _hasSourceOnlyActivationValue = false;
         _needsValidation = true;
         _isDirty = true;
-        if (_trigger != UpdateSourceTrigger.PropertyChanged ||
-            (BindingGroup is not null && ParentBinding.UpdateSourceTrigger == UpdateSourceTrigger.Default))
+        if (!UpdatesSourceAutomatically || DeferSourceUpdate(WritesSource, _trigger))
         {
             return;
         }
@@ -813,7 +819,7 @@ public sealed partial class BindingExpression : BindingExpressionBase
     /// <returns>Whether a proposal may update the source before target storage.</returns>
     private bool CanAcceptInitialTargetProposal() =>
         _readingInitialSource && _initialSourceNotified && !_source.IsReadingSourceNotification &&
-        _mode == BindingMode.TwoWay && _trigger == UpdateSourceTrigger.PropertyChanged &&
+        _mode == BindingMode.TwoWay && UsesImmediateSourceUpdate &&
         _priorityOwner is null && !IsDetached && !_updating &&
         !(BindingGroup is not null && ParentBinding.UpdateSourceTrigger == UpdateSourceTrigger.Default);
 
@@ -930,6 +936,7 @@ public sealed partial class BindingExpression : BindingExpressionBase
     /// <summary>Releases the already claimed expression resources while preserving the first error.</summary>
     private void ReleaseBindingResources()
     {
+        CancelDelayedSourceUpdate();
         _sourceTransferPending = false;
         _localBaseValue = null;
         var targetSubscription = _targetSubscription;

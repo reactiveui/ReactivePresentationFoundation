@@ -344,7 +344,7 @@ public sealed class MultiBindingExpression : BindingExpressionBase
                 var value = values[index];
                 if (!ReferenceEquals(value, Binding.DoNothing))
                 {
-                    value = _children[index].ConvertBack(value);
+                    value = _children[index].PrepareSourceValue(value);
                     if (ReferenceEquals(value, DependencyProperty.UnsetValue) || IsDetached)
                     {
                         return false;
@@ -858,6 +858,19 @@ public sealed class MultiBindingExpression : BindingExpressionBase
             return ConvertSourceValue(value, culture);
         }
 
+        /// <summary>Applies an explicitly automatic child update before the parent's conversion and commit.</summary>
+        /// <param name="value">The raw proposal returned by the aggregate converter.</param>
+        /// <returns>The separately converted parent-commit value.</returns>
+        internal object? PrepareSourceValue(object? value)
+        {
+            if (_writesSource && _binding.UpdateSourceTrigger == UpdateSourceTrigger.PropertyChanged)
+            {
+                value = UpdateAutomaticSourceProposal(value);
+            }
+
+            return ConvertBack(value);
+        }
+
         /// <summary>Writes one already converted result to the resolved child source.</summary>
         /// <param name="value">The source value.</param>
         internal void SetSourceValue(object? value) => _source.SetValue(value);
@@ -921,6 +934,29 @@ public sealed class MultiBindingExpression : BindingExpressionBase
             }
 
             return mode is BindingMode.TwoWay or BindingMode.OneWayToSource;
+        }
+
+        /// <summary>Writes an explicit automatic child proposal and retransfers any setter normalization.</summary>
+        /// <param name="value">The raw child proposal.</param>
+        /// <returns>The accepted raw value for the parent's separate conversion.</returns>
+        private object? UpdateAutomaticSourceProposal(object? value)
+        {
+            var automaticValue = ConvertBack(value);
+            if (_parent.IsDetached || ReferenceEquals(automaticValue, Binding.DoNothing) ||
+                ReferenceEquals(automaticValue, DependencyProperty.UnsetValue))
+            {
+                return value;
+            }
+
+            SetSourceValue(automaticValue);
+            if (_binding.Mode == BindingMode.OneWayToSource)
+            {
+                return value;
+            }
+
+            _source.Refresh();
+            var acceptedValue = GetValue();
+            return ReferenceEquals(acceptedValue, Binding.DoNothing) ? value : acceptedValue;
         }
 
         /// <summary>Converts and normalizes a child source proposal.</summary>
@@ -1020,6 +1056,11 @@ public sealed class MultiBindingExpression : BindingExpressionBase
 
             expression._isDirty = true;
             if (expression._trigger != UpdateSourceTrigger.PropertyChanged)
+            {
+                return;
+            }
+
+            if (expression.DeferSourceUpdate(expression.WritesSource, expression._trigger))
             {
                 return;
             }
