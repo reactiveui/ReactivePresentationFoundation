@@ -20,6 +20,12 @@ namespace System.Windows.Xps.Packaging;
 [SuppressMessage("Design", "CA1024", Justification = "WPF declares these members as methods.")]
 public partial class XpsDocument : XpsPartBase, INode, IDisposable
 {
+    /// <summary>The source of the relationships of the package itself.</summary>
+    internal static readonly Uri PackageRootUri = new("/", UriKind.Relative);
+
+    /// <summary>Stores the signatures over the document content, once they have been read.</summary>
+    private List<XpsDigitalSignature> _signatures;
+
     /// <summary>Stores the thumbnail of the package.</summary>
     [SuppressMessage("Usage", "CA2213", Justification = "The caller owns the part and commits it; as in WPF it stays open when its parent is committed.")]
     private XpsThumbnail _thumbnail;
@@ -127,8 +133,15 @@ public partial class XpsDocument : XpsPartBase, INode, IDisposable
         }
     }
 
-    /// <summary>Gets the signatures.</summary>
-    public ReadOnlyCollection<XpsDigitalSignature> Signatures { get; }
+    /// <summary>Gets the digital signatures that cover the whole content of the document.</summary>
+    public ReadOnlyCollection<XpsDigitalSignature> Signatures
+    {
+        get
+        {
+            CheckDisposed();
+            return new(EnsureSignatures());
+        }
+    }
 
     /// <summary>Gets or sets the thumbnail image of the package.</summary>
     public XpsThumbnail Thumbnail
@@ -178,36 +191,50 @@ public partial class XpsDocument : XpsPartBase, INode, IDisposable
     /// <summary>Closes the document. A package the document opened by path is flushed and closed; a package the caller supplied is flushed.</summary>
     public void Close() => Dispose(true);
 
-    /// <summary>Performs the remove signature operation.</summary>
-    /// <param name="signature">The signature.</param>
-    public void RemoveSignature(XpsDigitalSignature signature) => throw new NotSupportedException("XpsDocument.RemoveSignature is not implemented by RPF yet.");
+    /// <summary>Removes a signature from the package.</summary>
+    /// <param name="signature">The signature to remove.</param>
+    /// <exception cref="ArgumentException">The signature has no package signature part. WPF fails with a null reference here.</exception>
+    public void RemoveSignature(XpsDigitalSignature signature)
+    {
+        CheckDisposed();
+        ArgumentNullException.ThrowIfNull(signature);
+        if (signature.PackageSignature?.SignaturePart is not { } signaturePart)
+        {
+            throw new ArgumentException("The signature has no package signature part.", nameof(signature));
+        }
 
-    /// <summary>Performs the sign digitally operation.</summary>
-    /// <param name="certificate">The certificate.</param>
-    /// <param name="embedCertificate">The embed certificate.</param>
-    /// <param name="restrictions">The restrictions.</param>
-    /// <returns>The xps digital signature.</returns>
+        new PackageDigitalSignatureManager(CurrentXpsManager.OpenPackage()).RemoveSignature(signaturePart.Uri);
+        _signatures = null;
+    }
+
+    /// <summary>Signs the content of the document.</summary>
+    /// <param name="certificate">The certificate of the signer, with its private key.</param>
+    /// <param name="embedCertificate">Whether the certificate is stored in the package.</param>
+    /// <param name="restrictions">The later changes to the package that break the signature.</param>
+    /// <returns>The new signature.</returns>
+    /// <exception cref="InvalidOperationException">The document uses markup compatibility and may not be signed.</exception>
     public XpsDigitalSignature SignDigitally(X509Certificate certificate, bool embedCertificate, XpsDigSigPartAlteringRestrictions restrictions) =>
-        throw new NotSupportedException("XpsDocument.SignDigitally(X509Certificate, Boolean, XpsDigSigPartAlteringRestrictions) is not implemented by RPF yet.");
+        Sign(certificate, embedCertificate, restrictions, null, true);
 
-    /// <summary>Performs the sign digitally operation.</summary>
-    /// <param name="certificate">The certificate.</param>
-    /// <param name="embedCertificate">The embed certificate.</param>
-    /// <param name="restrictions">The restrictions.</param>
-    /// <param name="id">The id.</param>
-    /// <returns>The xps digital signature.</returns>
+    /// <summary>Signs the content of the document with a signature that carries an identifier.</summary>
+    /// <param name="certificate">The certificate of the signer, with its private key.</param>
+    /// <param name="embedCertificate">Whether the certificate is stored in the package.</param>
+    /// <param name="restrictions">The later changes to the package that break the signature.</param>
+    /// <param name="id">The identifier of the signature, which matches the spot identifier of a signature definition.</param>
+    /// <returns>The new signature.</returns>
+    /// <exception cref="InvalidOperationException">The document uses markup compatibility and may not be signed.</exception>
     public XpsDigitalSignature SignDigitally(X509Certificate certificate, bool embedCertificate, XpsDigSigPartAlteringRestrictions restrictions, Guid id) =>
-        throw new NotSupportedException("XpsDocument.SignDigitally(X509Certificate, Boolean, XpsDigSigPartAlteringRestrictions, Guid) is not implemented by RPF yet.");
+        Sign(certificate, embedCertificate, restrictions, XmlConvert.EncodeName(id.ToString()), true);
 
-    /// <summary>Performs the sign digitally operation.</summary>
-    /// <param name="certificate">The certificate.</param>
-    /// <param name="embedCertificate">The embed certificate.</param>
-    /// <param name="restrictions">The restrictions.</param>
-    /// <param name="id">The id.</param>
-    /// <param name="testIsSignable">The test is signable.</param>
-    /// <returns>The xps digital signature.</returns>
+    /// <summary>Signs the content of the document with a signature that carries an identifier, optionally without checking the signing policy.</summary>
+    /// <param name="certificate">The certificate of the signer, with its private key.</param>
+    /// <param name="embedCertificate">Whether the certificate is stored in the package.</param>
+    /// <param name="restrictions">The later changes to the package that break the signature.</param>
+    /// <param name="id">The identifier of the signature, which matches the spot identifier of a signature definition.</param>
+    /// <param name="testIsSignable">Whether signing fails for a document that uses markup compatibility.</param>
+    /// <returns>The new signature.</returns>
     public XpsDigitalSignature SignDigitally(X509Certificate certificate, bool embedCertificate, XpsDigSigPartAlteringRestrictions restrictions, Guid id, bool testIsSignable) =>
-        throw new NotSupportedException("XpsDocument.SignDigitally(5 parameters) is not implemented by RPF yet.");
+        Sign(certificate, embedCertificate, restrictions, XmlConvert.EncodeName(id.ToString()), testIsSignable);
 
     /// <inheritdoc/>
     void INode.Flush()
@@ -225,6 +252,42 @@ public partial class XpsDocument : XpsPartBase, INode, IDisposable
     {
         Dispose(true);
         GC.SuppressFinalize(this);
+    }
+
+    /// <summary>Collects the parts and relationships a signature over the document content covers.</summary>
+    /// <param name="dependents">Receives the parts to sign.</param>
+    /// <param name="selectors">Receives the relationships to sign.</param>
+    /// <param name="restrictions">The later changes to the package that break the signature.</param>
+    internal void CollectSelfAndDependents(Dictionary<Uri, Uri> dependents, List<PackageRelationshipSelector> selectors, XpsDigSigPartAlteringRestrictions restrictions)
+    {
+        var manager = CurrentXpsManager;
+        (FixedDocumentSequenceReader as XpsFixedDocumentSequenceReaderWriter)?.CollectSelfAndDependents(dependents, selectors);
+        if (Thumbnail is { } thumbnail)
+        {
+            dependents[thumbnail.Uri] = thumbnail.Uri;
+        }
+
+        selectors.Add(new(PackageRootUri, PackageRelationshipSelectorType.Type, XpsNames.StartingPartRelationship));
+        selectors.Add(new(PackageRootUri, PackageRelationshipSelectorType.Type, XpsNames.ThumbnailRelationship));
+        if ((restrictions & XpsDigSigPartAlteringRestrictions.SignatureOrigin) != 0)
+        {
+            selectors.Add(new(manager.GetSignatureOriginUri(), PackageRelationshipSelectorType.Type, XpsNames.DigitalSignatureRelationship));
+        }
+
+        if ((restrictions & XpsDigSigPartAlteringRestrictions.CoreMetadata) == 0)
+        {
+            return;
+        }
+
+        // The core properties part is written when the package is flushed.
+        manager.OpenPackage().Flush();
+        selectors.Add(new(PackageRootUri, PackageRelationshipSelectorType.Type, XpsNames.CorePropertiesRelationship));
+        if (manager.GetDocumentPropertiesPart() is not { } properties)
+        {
+            return;
+        }
+
+        dependents[properties.Uri] = properties.Uri;
     }
 
     /// <inheritdoc/>
@@ -250,6 +313,7 @@ public partial class XpsDocument : XpsPartBase, INode, IDisposable
         if (disposing)
         {
             _thumbnail = null;
+            _signatures = null;
             CurrentXpsManager.Close();
             CommitInternal();
         }
@@ -301,6 +365,53 @@ public partial class XpsDocument : XpsPartBase, INode, IDisposable
         {
             return true;
         }
+    }
+
+    /// <summary>Reads the package signatures that cover the whole document content once.</summary>
+    /// <returns>The signatures.</returns>
+    private List<XpsDigitalSignature> EnsureSignatures()
+    {
+        if (_signatures is not null)
+        {
+            return _signatures;
+        }
+
+        _signatures = [];
+        foreach (var packageSignature in new PackageDigitalSignatureManager(CurrentXpsManager.OpenPackage()).Signatures)
+        {
+            var signature = new XpsDigitalSignature(packageSignature, this);
+            if (signature.SignedDocumentSequence is not null)
+            {
+                _signatures.Add(signature);
+            }
+        }
+
+        return _signatures;
+    }
+
+    /// <summary>Signs the content of the document.</summary>
+    /// <param name="certificate">The certificate of the signer, with its private key.</param>
+    /// <param name="embedCertificate">Whether the certificate is stored in the package.</param>
+    /// <param name="restrictions">The later changes to the package that break the signature.</param>
+    /// <param name="signatureId">The encoded identifier of the signature, or null.</param>
+    /// <param name="testIsSignable">Whether signing fails for a document that uses markup compatibility.</param>
+    /// <returns>The new signature.</returns>
+    private XpsDigitalSignature Sign(X509Certificate certificate, bool embedCertificate, XpsDigSigPartAlteringRestrictions restrictions, string signatureId, bool testIsSignable)
+    {
+        CheckDisposed();
+        ArgumentNullException.ThrowIfNull(certificate);
+        if (testIsSignable && !IsSignable)
+        {
+            throw new InvalidOperationException(XpsMessages.SigningDoesNotMeetPolicy);
+        }
+
+        var signatures = EnsureSignatures();
+        var dependents = new Dictionary<Uri, Uri>();
+        var selectors = new List<PackageRelationshipSelector>();
+        CollectSelfAndDependents(dependents, selectors, restrictions);
+        var signature = new XpsDigitalSignature(CurrentXpsManager.Sign(dependents.Keys, certificate, embedCertificate, selectors, signatureId), this);
+        signatures.Add(signature);
+        return signature;
     }
 
     /// <summary>Fails when the document has been closed.</summary>

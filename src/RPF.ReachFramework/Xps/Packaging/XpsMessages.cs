@@ -36,6 +36,9 @@ internal static class XpsMessages
     /// <summary>A document has several document structures.</summary>
     internal const string MoreThanOneDocStructure = "FixedDocument has more than one related document structure.";
 
+    /// <summary>The package has several core properties parts.</summary>
+    internal const string MoreThanOneMetaDataParts = "Container has more than one Core Properties relationship.";
+
     /// <summary>A part has several print tickets.</summary>
     internal const string MoreThanOnePrintTicketPart = "PackagePart has more than one Print Ticket relationship.";
 

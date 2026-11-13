@@ -8,6 +8,7 @@ using System.IO;
 using System.IO.Packaging;
 using System.Printing;
 using System.Runtime.InteropServices;
+using System.Security.Cryptography.X509Certificates;
 
 namespace System.Windows.Xps.Packaging;
 
@@ -314,6 +315,39 @@ internal sealed class XpsManager : IDisposable
         var part = GenerateUniquePart(XpsNames.SignatureDefinitionsContentType);
         _ = documentPart.CreateRelationship(part.Uri, TargetMode.Internal, XpsNames.SignatureDefinitionsRelationship);
         return part;
+    }
+
+    /// <summary>Finds the core properties part of the package.</summary>
+    /// <returns>The core properties part, or null.</returns>
+    internal PackagePart? GetDocumentPropertiesPart()
+    {
+        var package = OpenPackage();
+        return ResolveSingle(package, package.GetRelationshipsByType(XpsNames.CorePropertiesRelationship), XpsMessages.MoreThanOneMetaDataParts);
+    }
+
+    /// <summary>Gets the name of the signature origin part of the package.</summary>
+    /// <returns>The name of the existing origin part, or the name a new one would get.</returns>
+    internal Uri GetSignatureOriginUri() => new PackageDigitalSignatureManager(OpenPackage()).SignatureOrigin;
+
+    /// <summary>Signs parts and relationships of the package.</summary>
+    /// <param name="parts">The names of the parts to sign.</param>
+    /// <param name="certificate">The certificate of the signer, with its private key.</param>
+    /// <param name="embedCertificate">Whether the certificate is stored in the package.</param>
+    /// <param name="relationshipSelectors">The relationships to sign.</param>
+    /// <param name="id">The identifier of the signature, or null.</param>
+    /// <returns>The package signature.</returns>
+    internal PackageDigitalSignature Sign(
+        IEnumerable<Uri> parts,
+        X509Certificate certificate,
+        bool embedCertificate,
+        IEnumerable<PackageRelationshipSelector> relationshipSelectors,
+        string? id)
+    {
+        var manager = new PackageDigitalSignatureManager(OpenPackage())
+        {
+            CertificateOption = embedCertificate ? CertificateEmbeddingOption.InCertificatePart : CertificateEmbeddingOption.NotEmbedded,
+        };
+        return id is null ? manager.Sign(parts, certificate, relationshipSelectors) : manager.Sign(parts, certificate, relationshipSelectors, id);
     }
 
     /// <summary>Names the document structure part of the document that is being written.</summary>
