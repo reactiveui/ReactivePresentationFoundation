@@ -67,43 +67,36 @@ public partial class XpsSerializationManager
     private static bool HasPlainBackground(FixedPage page) =>
         page.Background is SolidColorBrush { Color: { A: 0 } or { R: FullChannel, G: FullChannel, B: FullChannel } };
 
-    /// <summary>Writes an object of a known kind.</summary>
+    /// <summary>Gets the steps that write an object of a known kind.</summary>
     /// <param name="serializedObject">The object.</param>
     /// <param name="kind">The kind of the object.</param>
-    private void WriteObject(object serializedObject, RootKind kind)
+    /// <returns>The steps, one for each page.</returns>
+    private IEnumerator<bool> ObjectSteps(object serializedObject, RootKind kind) => kind switch
     {
-        if (kind == RootKind.Sequence)
-        {
-            WriteSequence((FixedDocumentSequence)serializedObject);
-        }
-        else if (kind == RootKind.Document)
-        {
-            WriteDocument((FixedDocument)serializedObject);
-        }
-        else if (kind == RootKind.Page)
-        {
-            WritePage((FixedPage)serializedObject);
-        }
-        else if (kind == RootKind.Paginator)
-        {
-            WritePaginator((DocumentPaginator)serializedObject);
-        }
-        else
-        {
-            _visualWriter.WriteVisual((Visual)serializedObject);
-        }
-    }
+        RootKind.Sequence => SequenceSteps((FixedDocumentSequence)serializedObject),
+        RootKind.Document => DocumentSteps((FixedDocument)serializedObject),
+        RootKind.Page => PageSteps((FixedPage)serializedObject),
+        RootKind.Paginator => PaginatorSteps((DocumentPaginator)serializedObject),
+        _ => VisualSteps((Visual)serializedObject),
+    };
 
     /// <summary>Writes a sequence with the documents its references hold.</summary>
     /// <param name="sequence">The sequence.</param>
-    private void WriteSequence(FixedDocumentSequence sequence)
+    /// <returns>The steps, one for each page.</returns>
+    private IEnumerator<bool> SequenceSteps(FixedDocumentSequence sequence)
     {
         BeginSequence(sequence.PrintTicket as PrintTicket);
         foreach (var reference in sequence.References)
         {
-            if (reference.GetDocument(false) is { } document)
+            if (reference.GetDocument(false) is not { } document)
             {
-                WriteDocument(document);
+                continue;
+            }
+
+            using var steps = DocumentSteps(document);
+            while (steps.MoveNext())
+            {
+                yield return true;
             }
         }
 
@@ -112,7 +105,8 @@ public partial class XpsSerializationManager
 
     /// <summary>Writes a document with its pages.</summary>
     /// <param name="document">The document.</param>
-    private void WriteDocument(FixedDocument document)
+    /// <returns>The steps, one for each page.</returns>
+    private IEnumerator<bool> DocumentSteps(FixedDocument document)
     {
         BeginDocument(document.PrintTicket as PrintTicket);
         foreach (var content in document.Pages)
@@ -124,9 +118,28 @@ public partial class XpsSerializationManager
 
             _pendingPageTicket = LayoutPage(page);
             WritePage(page);
+            yield return true;
         }
 
         EndDocument();
+    }
+
+    /// <summary>Writes a page that was saved on its own.</summary>
+    /// <param name="page">The page, which has been laid out.</param>
+    /// <returns>One step.</returns>
+    private IEnumerator<bool> PageSteps(FixedPage page)
+    {
+        WritePage(page);
+        yield return true;
+    }
+
+    /// <summary>Writes a visual as the content of the open page.</summary>
+    /// <param name="visual">The visual.</param>
+    /// <returns>One step.</returns>
+    private IEnumerator<bool> VisualSteps(Visual visual)
+    {
+        _visualWriter.WriteVisual(visual);
+        yield return true;
     }
 
     /// <summary>Asks for the print ticket of a page and lays the page out for it.</summary>
@@ -183,7 +196,8 @@ public partial class XpsSerializationManager
 
     /// <summary>Writes the pages of a paginator as one document.</summary>
     /// <param name="paginator">The paginator.</param>
-    private void WritePaginator(DocumentPaginator paginator)
+    /// <returns>The steps, one for each page.</returns>
+    private IEnumerator<bool> PaginatorSteps(DocumentPaginator paginator)
     {
         BeginDocument(null);
         _language = (paginator.Source as DependencyObject)?.GetValue(FrameworkContentElement.LanguageProperty) as XmlLanguage;
@@ -198,6 +212,7 @@ public partial class XpsSerializationManager
             }
 
             WriteDocumentPage(page);
+            yield return true;
         }
 
         _language = null;

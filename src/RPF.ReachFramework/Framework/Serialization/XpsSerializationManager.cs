@@ -138,6 +138,9 @@ public partial class XpsSerializationManager : PackageSerializationManager
     /// <summary>Gets the writer of the color profile parts.</summary>
     internal XpsColorContextWriter ColorContexts => _colorContexts;
 
+    /// <summary>Gets a value indicating whether the parts that wrap the saved objects are open.</summary>
+    private protected bool IsSimulating => _isSimulating;
+
     /// <summary>Completes the document and the sequence of a batch. Nothing happens outside batch mode or before the first visual is saved.</summary>
     public virtual void Commit()
     {
@@ -158,39 +161,11 @@ public partial class XpsSerializationManager : PackageSerializationManager
     /// <exception cref="XpsSerializationException">The object is of a kind that cannot be serialized.</exception>
     public override void SaveAsXaml(object serializedObject)
     {
-        ArgumentNullException.ThrowIfNull(serializedObject);
-        serializedObject = UnwrapFixedPaginator(serializedObject);
-        var kind = KindOf(serializedObject);
-        if (kind == RootKind.None)
+        using var steps = BeginSave(serializedObject);
+        while (steps.MoveNext())
         {
-            throw new XpsSerializationException(XpsSerializationMessages.NotSupported);
+            // Each step writes one page.
         }
-
-        if (!_isSimulating)
-        {
-            _root = kind;
-            BeginStructure(serializedObject);
-            _isSimulating = true;
-        }
-
-        if (_root == RootKind.Visual)
-        {
-            BeginSimulatedPage((Visual)serializedObject);
-        }
-
-        WriteObject(serializedObject, kind);
-        if (_root == RootKind.Visual)
-        {
-            EndPage();
-        }
-
-        if (IsBatchMode)
-        {
-            return;
-        }
-
-        EndStructure();
-        _isSimulating = false;
     }
 
     /// <summary>Sets the number of pages or documents after which the font subsets are committed.</summary>
@@ -210,6 +185,30 @@ public partial class XpsSerializationManager : PackageSerializationManager
     internal static XpsSerializationManager From(IServiceProvider context) =>
         context.GetService(typeof(XpsSerializationManager)) as XpsSerializationManager
         ?? throw new XpsSerializationException(XpsSerializationMessages.MustHaveSerializationManager);
+
+    /// <summary>Checks an object, opens the parts that wrap it and returns the steps that serialize it.</summary>
+    /// <param name="serializedObject">The object to serialize.</param>
+    /// <returns>The steps. Each step writes one page; the last one closes the parts that are complete.</returns>
+    /// <exception cref="XpsSerializationException">The object is of a kind that cannot be serialized.</exception>
+    private protected IEnumerator<bool> BeginSave(object serializedObject)
+    {
+        ArgumentNullException.ThrowIfNull(serializedObject);
+        serializedObject = UnwrapFixedPaginator(serializedObject);
+        var kind = KindOf(serializedObject);
+        if (kind == RootKind.None)
+        {
+            throw new XpsSerializationException(XpsSerializationMessages.NotSupported);
+        }
+
+        if (!_isSimulating)
+        {
+            _root = kind;
+            BeginStructure(serializedObject);
+            _isSimulating = true;
+        }
+
+        return SaveSteps(serializedObject, kind);
+    }
 
     /// <summary>Replaces the paginator of a fixed document or a fixed document sequence with its source, which is written with its own structure.</summary>
     /// <param name="serializedObject">The object to save.</param>
@@ -259,6 +258,39 @@ public partial class XpsSerializationManager : PackageSerializationManager
         }
 
         return serializedObject is DocumentPaginator ? RootKind.Paginator : RootKind.None;
+    }
+
+    /// <summary>Serializes an object step by step.</summary>
+    /// <param name="serializedObject">The object.</param>
+    /// <param name="kind">The kind of the object.</param>
+    /// <returns>The steps.</returns>
+    private IEnumerator<bool> SaveSteps(object serializedObject, RootKind kind)
+    {
+        if (_root == RootKind.Visual)
+        {
+            BeginSimulatedPage((Visual)serializedObject);
+        }
+
+        using (var steps = ObjectSteps(serializedObject, kind))
+        {
+            while (steps.MoveNext())
+            {
+                yield return true;
+            }
+        }
+
+        if (_root == RootKind.Visual)
+        {
+            EndPage();
+        }
+
+        if (IsBatchMode)
+        {
+            yield break;
+        }
+
+        EndStructure();
+        _isSimulating = false;
     }
 
     /// <summary>Opens the parts that wrap the saved objects.</summary>
