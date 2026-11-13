@@ -2,7 +2,6 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 // Adapted from dotnet/wpf v11.0.0, src/Microsoft.DotNet.Wpf/src/ReachFramework/Serialization/manager/XpsSerializationManager.cs.
-using System.Diagnostics.CodeAnalysis;
 using System.Printing;
 using System.Windows.Documents;
 using System.Windows.Markup;
@@ -15,16 +14,19 @@ namespace System.Windows.Xps.Serialization;
 #nullable disable annotations
 
 /// <summary>
-/// Serializes a fixed document sequence, a fixed document, a fixed page, a document paginator or a visual as XPS parts, which it writes
-/// through a packaging policy. An object below the level of a sequence is wrapped in the sequence, document and page it needs.
+/// Writes a fixed document sequence, a fixed document, a fixed page, a document paginator or a visual as XPS parts through a packaging
+/// policy, for a serialization manager. An object below the level of a sequence is wrapped in the sequence, document and page it needs.
 /// </summary>
-[SuppressMessage("Design", "SST2304", Justification = "WPF declares these events with their own delegate types.")]
-[SuppressMessage("Design", "RCS1159", Justification = "WPF declares these events with their own delegate types.")]
-public partial class XpsSerializationManager : PackageSerializationManager
+internal sealed partial class XpsDocumentSerializer : IXpsSerializationEngine
 {
+    /// <summary>The manager whose events supply print tickets and report progress.</summary>
+    private readonly XpsSerializationManager _manager;
+
     /// <summary>The policy the parts are written through.</summary>
-    [SuppressMessage("Usage", "CA2213", Justification = "The caller owns the packaging policy; as in WPF the manager only writes through it.")]
     private readonly BasePackagingPolicy _policy;
+
+    /// <summary>Whether every saved visual becomes a page of one document.</summary>
+    private readonly bool _isBatchMode;
 
     /// <summary>Writes the font parts and decides when the font subsets are complete.</summary>
     private readonly XpsFontSubsetter _fonts;
@@ -34,12 +36,6 @@ public partial class XpsSerializationManager : PackageSerializationManager
 
     /// <summary>Writes the color profile parts.</summary>
     private readonly XpsColorContextWriter _colorContexts;
-
-    /// <summary>Stores the subscribers of the print ticket event.</summary>
-    private XpsSerializationPrintTicketRequiredEventHandler _xpsSerializationPrintTicketRequired;
-
-    /// <summary>Stores the subscribers of the progress event.</summary>
-    private XpsSerializationProgressChangedEventHandler _xpsSerializationProgressChanged;
 
     /// <summary>Stores the kind of the first object saved, which decides the parts that wrap the saved objects.</summary>
     private RootKind _root;
@@ -74,31 +70,18 @@ public partial class XpsSerializationManager : PackageSerializationManager
     /// <summary>Stores the language of the pages of the paginator that is being written.</summary>
     private XmlLanguage _language;
 
-    /// <summary>Initializes a new instance of the <see cref="XpsSerializationManager"/> class.</summary>
-    /// <param name="packagingPolicy">The policy the parts are written through.</param>
-    /// <param name="batchMode">True to write every saved visual as a page of one document, which <see cref="Commit"/> completes.</param>
-    public XpsSerializationManager(BasePackagingPolicy packagingPolicy, bool batchMode)
+    /// <summary>Initializes a new instance of the <see cref="XpsDocumentSerializer"/> class.</summary>
+    /// <param name="manager">The manager whose events supply print tickets and report progress.</param>
+    /// <param name="policy">The policy the parts are written through.</param>
+    /// <param name="isBatchMode">Whether every saved visual becomes a page of one document.</param>
+    internal XpsDocumentSerializer(XpsSerializationManager manager, BasePackagingPolicy policy, bool isBatchMode)
     {
-        ArgumentNullException.ThrowIfNull(packagingPolicy);
-        _policy = packagingPolicy;
-        _images = new(packagingPolicy);
-        _fonts = new(packagingPolicy);
-        _colorContexts = new(packagingPolicy);
-        IsBatchMode = batchMode;
-    }
-
-    /// <summary>Occurs before a sequence, a document or a page is written, so a handler can supply its print ticket.</summary>
-    public event XpsSerializationPrintTicketRequiredEventHandler XpsSerializationPrintTicketRequired
-    {
-        add => _xpsSerializationPrintTicketRequired += value;
-        remove => _xpsSerializationPrintTicketRequired -= value;
-    }
-
-    /// <summary>Occurs when a page, a document or the sequence has been written.</summary>
-    public event XpsSerializationProgressChangedEventHandler XpsSerializationProgressChanged
-    {
-        add => _xpsSerializationProgressChanged += value;
-        remove => _xpsSerializationProgressChanged -= value;
+        _manager = manager;
+        _policy = policy;
+        _isBatchMode = isBatchMode;
+        _images = new(policy);
+        _fonts = new(policy);
+        _colorContexts = new(policy);
     }
 
     /// <summary>The kinds of object that can be saved.</summary>
@@ -123,11 +106,8 @@ public partial class XpsSerializationManager : PackageSerializationManager
         Visual,
     }
 
-    /// <summary>Gets a value indicating whether every saved visual becomes a page of one document.</summary>
-    public bool IsBatchMode { get; }
-
-    /// <summary>Gets the policy the parts are written through.</summary>
-    internal BasePackagingPolicy PackagingPolicy => _policy;
+    /// <inheritdoc/>
+    public bool IsSimulating => _isSimulating;
 
     /// <summary>Gets the writer of the font parts.</summary>
     internal XpsFontSubsetter Fonts => _fonts;
@@ -138,61 +118,9 @@ public partial class XpsSerializationManager : PackageSerializationManager
     /// <summary>Gets the writer of the color profile parts.</summary>
     internal XpsColorContextWriter ColorContexts => _colorContexts;
 
-    /// <summary>Gets a value indicating whether the parts that wrap the saved objects are open.</summary>
-    private protected bool IsSimulating => _isSimulating;
-
-    /// <summary>Completes the document and the sequence of a batch. Nothing happens outside batch mode or before the first visual is saved.</summary>
-    public virtual void Commit()
+    /// <inheritdoc/>
+    public IEnumerator<bool> BeginSave(object serializedObject)
     {
-        if (!IsBatchMode || !_isSimulating)
-        {
-            return;
-        }
-
-        EndStructure();
-        _isSimulating = false;
-    }
-
-    /// <summary>Serializes an object.</summary>
-    /// <param name="serializedObject">
-    /// A <see cref="FixedDocumentSequence"/>, <see cref="FixedDocument"/>, <see cref="FixedPage"/>, <see cref="DocumentPaginator"/> or
-    /// <see cref="Visual"/>; in batch mode a visual other than a fixed page.
-    /// </param>
-    /// <exception cref="XpsSerializationException">The object is of a kind that cannot be serialized.</exception>
-    public override void SaveAsXaml(object serializedObject)
-    {
-        using var steps = BeginSave(serializedObject);
-        while (steps.MoveNext())
-        {
-            // Each step writes one page.
-        }
-    }
-
-    /// <summary>Sets the number of pages or documents after which the font subsets are committed.</summary>
-    /// <param name="countPolicy">The number of pages or documents.</param>
-    /// <exception cref="ArgumentOutOfRangeException">The count is less than one, or not one while fonts are committed for the whole sequence.</exception>
-    public void SetFontSubsettingCountPolicy(int countPolicy) => _fonts.SetSubsetCommitCountPolicy(countPolicy);
-
-    /// <summary>Sets the part boundary at which the font subsets are committed.</summary>
-    /// <param name="policy">The boundary: every page, every document or the whole sequence.</param>
-    /// <exception cref="ArgumentOutOfRangeException">The whole sequence is chosen while the count is not one.</exception>
-    public void SetFontSubsettingPolicy(FontSubsetterCommitPolicies policy) => _fonts.SetSubsetCommitPolicy(policy);
-
-    /// <summary>Gets the serialization manager a type converter context provides.</summary>
-    /// <param name="context">The context.</param>
-    /// <returns>The manager.</returns>
-    /// <exception cref="XpsSerializationException">The context provides no serialization manager.</exception>
-    internal static XpsSerializationManager From(IServiceProvider context) =>
-        context.GetService(typeof(XpsSerializationManager)) as XpsSerializationManager
-        ?? throw new XpsSerializationException(XpsSerializationMessages.MustHaveSerializationManager);
-
-    /// <summary>Checks an object, opens the parts that wrap it and returns the steps that serialize it.</summary>
-    /// <param name="serializedObject">The object to serialize.</param>
-    /// <returns>The steps. Each step writes one page; the last one closes the parts that are complete.</returns>
-    /// <exception cref="XpsSerializationException">The object is of a kind that cannot be serialized.</exception>
-    private protected IEnumerator<bool> BeginSave(object serializedObject)
-    {
-        ArgumentNullException.ThrowIfNull(serializedObject);
         serializedObject = UnwrapFixedPaginator(serializedObject);
         var kind = KindOf(serializedObject);
         if (kind == RootKind.None)
@@ -209,6 +137,24 @@ public partial class XpsSerializationManager : PackageSerializationManager
 
         return SaveSteps(serializedObject, kind);
     }
+
+    /// <inheritdoc/>
+    public void Commit()
+    {
+        if (!_isBatchMode || !_isSimulating)
+        {
+            return;
+        }
+
+        EndStructure();
+        _isSimulating = false;
+    }
+
+    /// <inheritdoc/>
+    public void SetFontSubsettingCountPolicy(int countPolicy) => _fonts.SetSubsetCommitCountPolicy(countPolicy);
+
+    /// <inheritdoc/>
+    public void SetFontSubsettingPolicy(FontSubsetterCommitPolicies policy) => _fonts.SetSubsetCommitPolicy(policy);
 
     /// <summary>Replaces the paginator of a fixed document or a fixed document sequence with its source, which is written with its own structure.</summary>
     /// <param name="serializedObject">The object to save.</param>
@@ -232,7 +178,7 @@ public partial class XpsSerializationManager : PackageSerializationManager
     private RootKind KindOf(object serializedObject)
     {
         var type = serializedObject.GetType();
-        if (IsBatchMode)
+        if (_isBatchMode)
         {
             return serializedObject is Visual && type != typeof(FixedPage) ? RootKind.Visual : RootKind.None;
         }
@@ -284,7 +230,7 @@ public partial class XpsSerializationManager : PackageSerializationManager
             EndPage();
         }
 
-        if (IsBatchMode)
+        if (_isBatchMode)
         {
             yield break;
         }
@@ -466,20 +412,10 @@ public partial class XpsSerializationManager : PackageSerializationManager
         (_policy as XpsPackagingPolicy)?.InterleavingPolicy.SignalSubsetComplete();
     }
 
-    /// <summary>Asks the print ticket event for the print ticket of a part.</summary>
+    /// <summary>Asks the print ticket event of the manager for the print ticket of a part.</summary>
     /// <param name="level">The level of the part.</param>
     /// <returns>The print ticket a handler supplied, or null.</returns>
-    private PrintTicket RequestPrintTicket(PrintTicketLevel level)
-    {
-        if (_xpsSerializationPrintTicketRequired is not { } handler)
-        {
-            return null;
-        }
-
-        var e = new XpsSerializationPrintTicketRequiredEventArgs(level, 0);
-        handler(this, e);
-        return e.PrintTicket;
-    }
+    private PrintTicket RequestPrintTicket(PrintTicketLevel level) => _manager.RequestPrintTicket(level);
 
     /// <summary>Sets a print ticket on the innermost open part.</summary>
     /// <param name="printTicket">The print ticket, or null to set none.</param>
@@ -493,7 +429,7 @@ public partial class XpsSerializationManager : PackageSerializationManager
         _policy.PersistPrintTicket(printTicket);
     }
 
-    /// <summary>Raises the progress event.</summary>
+    /// <summary>Raises the progress event of the manager.</summary>
     /// <param name="level">The level of the part that was written.</param>
-    private void ReportProgress(XpsWritingProgressChangeLevel level) => _xpsSerializationProgressChanged?.Invoke(this, new(level, 0, 0, null));
+    private void ReportProgress(XpsWritingProgressChangeLevel level) => _manager.ReportProgress(level);
 }

@@ -12,8 +12,9 @@
     <!-- ReachFramework, System.Printing and PresentationFramework need each other. PresentationFramework compiles against the
          first-stage assembly built by RPF.ReachFramework; this project compiles the same sources again, with the Framework
          folder, against PresentationFramework and the complete System.Printing. Both stages share one assembly identity,
-         and this one replaces the first at run time. -->
-    <Compile Include="../RPF.ReachFramework/**/*.cs" Exclude="../RPF.ReachFramework/bin/**;../RPF.ReachFramework/obj/**" LinkBase="" />
+         and this one replaces the first at run time. The FirstStage folder holds what only the first stage needs: the parts of
+         partial types that this project implements in the Framework folder instead. -->
+    <Compile Include="../RPF.ReachFramework/**/*.cs" Exclude="../RPF.ReachFramework/bin/**;../RPF.ReachFramework/obj/**;../RPF.ReachFramework/FirstStage/**" LinkBase="" />
     <ProjectReference Include="../RPF.PresentationFramework/RPF.PresentationFramework.csproj" />
     <ProjectReference Include="../RPF.System.Printing.Full/RPF.System.Printing.Full.csproj" />
   </ItemGroup>

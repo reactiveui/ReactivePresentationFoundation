@@ -18,6 +18,9 @@ internal static class XpsSerializationMessages
     /// <summary>A page writer was requested while no page is being written.</summary>
     internal const string CurrentFixedPageWriterUninitialized = "CurrentFixedPageWriter uninitialized";
 
+    /// <summary>Serialization was asked of the first-stage assembly, which cannot write document objects.</summary>
+    internal const string CompleteAssemblyRequired = "XPS serialization needs the complete ReachFramework assembly, which is built after PresentationFramework.";
+
     /// <summary>A converter was asked to convert from a type it does not support.</summary>
     internal const string ConvertFromNotSupported = "Cannot convert from type.";
 

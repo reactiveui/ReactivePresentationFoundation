@@ -12,7 +12,7 @@ namespace System.Windows.Xps.Serialization;
 #nullable disable annotations
 
 /// <content>Writes the document objects: sequences, documents, pages, paginators and visuals.</content>
-public partial class XpsSerializationManager
+internal sealed partial class XpsDocumentSerializer
 {
     /// <summary>The width of a page whose size is not known: 8.5 inches.</summary>
     private const double DefaultPageWidth = 816;
