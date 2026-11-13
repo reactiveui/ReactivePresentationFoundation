@@ -347,6 +347,110 @@ public sealed class BitmapDecoderHttpContractTests
         await Assert.That(() => Pump(loop)).Throws<NotSupportedException>();
     }
 
+#if !WPF_ORACLE
+    /// <summary>Checks that a routed completion failure observes the private operation task.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task RoutedDelayedCloneFailureIsObserved()
+    {
+        await using var server = new ImageServer();
+        ImageServices.Decoder = new SkiaImageDecoder();
+        var dispatcher = Dispatcher.CurrentDispatcher;
+        var loop = new DispatcherFrame();
+        var observation = new FailureObservation();
+        DispatcherHookEventHandler completed = (_, args) =>
+        {
+            if (!args.Operation.Task.IsFaulted)
+            {
+                return;
+            }
+
+            observation.Task = args.Operation.Task;
+        };
+        DispatcherUnhandledExceptionEventHandler unhandled = (_, args) =>
+        {
+            observation.Failure = args.Exception;
+            args.Handled = true;
+            loop.Continue = false;
+        };
+        dispatcher.Hooks.OperationCompleted += completed;
+        dispatcher.UnhandledException += unhandled;
+        try
+        {
+            var decoder = BitmapDecoder.Create(server.UriFor(InvalidPath), BitmapCreateOptions.DelayCreation, BitmapCacheOption.OnDemand);
+            var clone = (BitmapFrame)decoder.Frames[0].Clone();
+            server.Release();
+            Pump(loop);
+            GC.KeepAlive(clone);
+        }
+        finally
+        {
+            dispatcher.Hooks.OperationCompleted -= completed;
+            dispatcher.UnhandledException -= unhandled;
+        }
+
+        await Assert.That(observation.Failure).IsTypeOf<NotSupportedException>();
+        await Assert.That(observation.Task).IsNotNull();
+        bool observed = IsTaskExceptionObserved(observation.Task!);
+        _ = observation.Task!.Exception;
+        await Assert.That(observed).IsTrue();
+    }
+
+    /// <summary>Checks that a stopped dispatcher ends transport without a faulted download task.</summary>
+    /// <param name="path">A response that reaches progress or terminal publication.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments("image")]
+    [Arguments("missing")]
+    public async Task DispatcherShutdownEndsDownloadWithoutFault(string path)
+    {
+        const int TimeoutSeconds = 10;
+        await using var server = new ImageServer();
+        ImageServices.Decoder = new SkiaImageDecoder();
+        var started = new TaskCompletionSource<Task>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var thread = new Thread(() => StartDownloadAfterShutdown(server.UriFor(path), started));
+        thread.Start();
+        var download = await started.Task.WaitAsync(TimeSpan.FromSeconds(TimeoutSeconds));
+        server.Release();
+        await download.WaitAsync(TimeSpan.FromSeconds(TimeoutSeconds));
+        await Assert.That(download.IsCompletedSuccessfully).IsTrue();
+        await Assert.That(server.RequestCount).IsEqualTo(1);
+    }
+
+    /// <summary>Checks that an unrelated operation-posted failure is not mistaken for shutdown.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task PostHookFailureIsNotTreatedAsShutdown()
+    {
+        await using var server = new ImageServer();
+        ImageServices.Decoder = new SkiaImageDecoder();
+        var decoder = BitmapDecoder.Create(server.UriFor(ImagePath), BitmapCreateOptions.None, BitmapCacheOption.None, new(RequestCacheLevel.CacheOnly));
+        var dispatcher = Dispatcher.CurrentDispatcher;
+        var expected = new InvalidOperationException("Hook failure");
+        DispatcherHookEventHandler posted = (_, _) => throw expected;
+        dispatcher.Hooks.OperationPosted += posted;
+        Exception? failure = null;
+        try
+        {
+            var method = typeof(LateBoundBitmapDecoder).GetMethod("TryPost", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!;
+            try
+            {
+                _ = method.Invoke(decoder, [(Action)(static () => { })]);
+            }
+            catch (System.Reflection.TargetInvocationException exception)
+            {
+                failure = exception.InnerException;
+            }
+        }
+        finally
+        {
+            dispatcher.Hooks.OperationPosted -= posted;
+        }
+
+        await Assert.That(failure).IsSameReferenceAs(expected);
+    }
+#endif
+
     /// <summary>Checks delayed frame realization after the placeholder is frozen.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
@@ -659,6 +763,38 @@ public sealed class BitmapDecoderHttpContractTests
         }
     }
 
+#if !WPF_ORACLE
+    /// <summary>Starts a real download against a dispatcher already shut down on its owner thread.</summary>
+    /// <param name="uri">The response URI.</param>
+    /// <param name="started">Receives the download task.</param>
+    private static void StartDownloadAfterShutdown(Uri uri, TaskCompletionSource<Task> started)
+    {
+        try
+        {
+            var decoder = BitmapDecoder.Create(uri, BitmapCreateOptions.None, BitmapCacheOption.None, new(RequestCacheLevel.CacheOnly));
+            Dispatcher.CurrentDispatcher.InvokeShutdown();
+            var method = typeof(LateBoundBitmapDecoder).GetMethod("DownloadAsync", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!;
+            started.SetResult((Task)method.Invoke(decoder, null)!);
+        }
+        catch (Exception exception)
+        {
+            started.SetException(exception);
+        }
+    }
+
+    /// <summary>Reads the runtime's exception-holder state without observing the fault under test.</summary>
+    /// <param name="task">The faulted operation task.</param>
+    /// <returns>Whether its exception was observed.</returns>
+    private static bool IsTaskExceptionObserved(Task task)
+    {
+        const System.Reflection.BindingFlags Flags = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+        var properties = typeof(Task).GetField("m_contingentProperties", Flags)!.GetValue(task)!;
+        var holder = properties.GetType().GetField("m_exceptionsHolder", Flags)!.GetValue(properties)!;
+        return (bool)holder.GetType().GetField("m_isHandled", Flags)!.GetValue(holder)!;
+    }
+
+#endif
+
     /// <summary>Pumps the owning dispatcher until the notification or timeout.</summary>
     /// <param name="frame">The frame stopped by the notification.</param>
     private static void Pump(DispatcherFrame frame)
@@ -809,4 +945,15 @@ public sealed class BitmapDecoderHttpContractTests
             await stream.WriteAsync(body, _cancellation.Token);
         }
     }
+#if !WPF_ORACLE
+    /// <summary>Captures the failure and task without observing the task exception.</summary>
+    private sealed class FailureObservation
+    {
+        /// <summary>Gets or sets the dispatcher-routed exception.</summary>
+        internal Exception? Failure { get; set; }
+
+        /// <summary>Gets or sets the operation task.</summary>
+        internal Task? Task { get; set; }
+    }
+#endif
 }

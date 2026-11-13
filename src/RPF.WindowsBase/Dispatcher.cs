@@ -365,9 +365,16 @@ public sealed partial class Dispatcher
     /// <param name="priority">The queue priority.</param>
     /// <param name="dueTimestamp">The deadline in TimeSpan ticks.</param>
     /// <param name="useUnhandledException">Whether callback failures also reach the owner-thread exception route.</param>
+    /// <param name="observeFailure">Whether the dispatcher should observe the internally owned task failure.</param>
     /// <param name="cancellationToken">Cancellation registered before the operation is published.</param>
     /// <returns>The queued operation.</returns>
-    internal DispatcherOperation Schedule(Action action, DispatcherPriority priority, long dueTimestamp, bool useUnhandledException = true, CancellationToken cancellationToken = default)
+    internal DispatcherOperation Schedule(
+        Action action,
+        DispatcherPriority priority,
+        long dueTimestamp,
+        bool useUnhandledException = true,
+        bool observeFailure = false,
+        CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(action);
         if (priority is < DispatcherPriority.Inactive or > DispatcherPriority.Send)
@@ -375,7 +382,7 @@ public sealed partial class Dispatcher
             throw new ArgumentOutOfRangeException(nameof(priority));
         }
 
-        var operation = new DispatcherOperation(this, action, priority, useUnhandledException);
+        var operation = new DispatcherOperation(this, action, priority, useUnhandledException, observeFailure);
         if (!PostOperation(operation, dueTimestamp, cancellationToken))
         {
             var exception = new InvalidOperationException(ShutdownMessage);

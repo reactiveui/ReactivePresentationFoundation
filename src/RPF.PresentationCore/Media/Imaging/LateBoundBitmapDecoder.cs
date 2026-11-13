@@ -181,7 +181,7 @@ public sealed class LateBoundBitmapDecoder : BitmapDecoder
         if (_cachePolicy?.Level == RequestCacheLevel.CacheOnly)
         {
             var cacheMiss = new WebException("No cached bitmap response is available.", WebExceptionStatus.CacheEntryNotFound);
-            _ = _dispatcher.BeginInvoke(() => Publish(null, cacheMiss));
+            Post(() => Publish(null, cacheMiss));
             return;
         }
 
@@ -192,8 +192,6 @@ public sealed class LateBoundBitmapDecoder : BitmapDecoder
     /// <returns>The asynchronous transport operation.</returns>
     private async Task DownloadAsync()
     {
-        const int BufferSize = 81_920;
-        const int CompletePercent = 100;
         byte[]? bytes = null;
         Exception? error = null;
         try
@@ -202,37 +200,11 @@ public sealed class LateBoundBitmapDecoder : BitmapDecoder
             ApplyCachePolicy(request);
             using var response = await Client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead).ConfigureAwait(false);
             _ = response.EnsureSuccessStatusCode();
-            long total = response.Content.Headers.ContentLength.GetValueOrDefault();
-            if (total > MaximumEncodedBytes)
+            bytes = await ReadContentAsync(response).ConfigureAwait(false);
+            if (bytes is null)
             {
-                throw new NotSupportedException("The bitmap response exceeds the portable decoder limit.");
+                return;
             }
-
-            await using var stream = await response.Content.ReadAsStreamAsync().ConfigureAwait(false);
-            await using var output = new MemoryStream();
-            byte[] buffer = new byte[BufferSize];
-            int lastProgress = -1;
-            int read;
-            while ((read = await stream.ReadAsync(buffer).ConfigureAwait(false)) != 0)
-            {
-                if (output.Length > MaximumEncodedBytes - read)
-                {
-                    throw new NotSupportedException("The bitmap response exceeds the portable decoder limit.");
-                }
-
-                output.Write(buffer, 0, read);
-                if (total > 0)
-                {
-                    int progress = (int)Math.Min(CompletePercent, output.Length * CompletePercent / total);
-                    if (progress != lastProgress)
-                    {
-                        lastProgress = progress;
-                        _ = _dispatcher.BeginInvoke(() => PublishProgress(progress));
-                    }
-                }
-            }
-
-            bytes = output.ToArray();
         }
         catch (HttpRequestException exception)
         {
@@ -252,7 +224,74 @@ public sealed class LateBoundBitmapDecoder : BitmapDecoder
             error = exception;
         }
 
-        _ = _dispatcher.BeginInvoke(() => Publish(bytes, error));
+        _ = TryPost(() => Publish(bytes, error));
+    }
+
+    /// <summary>Reads the bounded response and posts progress while its dispatcher remains active.</summary>
+    /// <param name="response">The successful response.</param>
+    /// <returns>The response bytes, or null if the dispatcher has shut down.</returns>
+    private async Task<byte[]?> ReadContentAsync(HttpResponseMessage response)
+    {
+        const int BufferSize = 81_920;
+        const int CompletePercent = 100;
+        long total = response.Content.Headers.ContentLength.GetValueOrDefault();
+        if (total > MaximumEncodedBytes)
+        {
+            throw new NotSupportedException("The bitmap response exceeds the portable decoder limit.");
+        }
+
+        await using var stream = await response.Content.ReadAsStreamAsync().ConfigureAwait(false);
+        await using var output = new MemoryStream();
+        byte[] buffer = new byte[BufferSize];
+        int lastProgress = -1;
+        int read;
+        while ((read = await stream.ReadAsync(buffer).ConfigureAwait(false)) != 0)
+        {
+            if (output.Length > MaximumEncodedBytes - read)
+            {
+                throw new NotSupportedException("The bitmap response exceeds the portable decoder limit.");
+            }
+
+            output.Write(buffer, 0, read);
+            if (total <= 0)
+            {
+                continue;
+            }
+
+            int progress = (int)Math.Min(CompletePercent, output.Length * CompletePercent / total);
+            if (progress == lastProgress)
+            {
+                continue;
+            }
+
+            lastProgress = progress;
+            if (!TryPost(() => PublishProgress(progress)))
+            {
+                return null;
+            }
+        }
+
+        return output.ToArray();
+    }
+
+    /// <summary>Queues a private operation while preserving dispatcher exception routing.</summary>
+    /// <param name="action">The notification to publish.</param>
+    private void Post(Action action) => _ = _dispatcher.Schedule(action, DispatcherPriority.Normal, _dispatcher.Timestamp, observeFailure: true);
+
+    /// <summary>Posts a transport notification unless the owning dispatcher has shut down.</summary>
+    /// <param name="action">The notification to publish.</param>
+    /// <returns>Whether the dispatcher accepted the notification.</returns>
+    private bool TryPost(Action action)
+    {
+        try
+        {
+            Post(action);
+            return true;
+        }
+        catch (InvalidOperationException exception) when (exception.Data[DispatcherShutdownMarker.DataKey] is true)
+        {
+            return false;
+        }
     }
 
     /// <summary>Expresses supported request policy as standard HTTP cache directives.</summary>
