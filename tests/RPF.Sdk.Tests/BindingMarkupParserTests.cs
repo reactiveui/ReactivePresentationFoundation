@@ -5,7 +5,7 @@
 namespace RPF.Sdk.Tests;
 
 /// <summary>Checks parsing and diagnostics for XAML Binding markup.</summary>
-public sealed class BindingMarkupParserTests
+public sealed partial class BindingMarkupParserTests
 {
     /// <summary>The resource lookup format used by these parser checks.</summary>
     private const string ResourceLookup = "resources[{0}]";

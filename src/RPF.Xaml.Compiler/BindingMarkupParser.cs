@@ -5,7 +5,7 @@
 namespace RPF.Xaml.Compiler;
 
 /// <summary>Parses the supported Binding markup into a C# expression.</summary>
-internal sealed class BindingMarkupParser
+internal sealed partial class BindingMarkupParser
 {
     /// <summary>The canonical ancestor mode name.</summary>
     private const string FindAncestorMode = "FindAncestor";
@@ -140,6 +140,8 @@ internal sealed class BindingMarkupParser
         AddSource(source, values, resourceLookup, properties);
         AddConverter(source, values, resourceLookup, properties);
         AddConverterParameter(source, values, properties);
+        AddValuePolicy(source, context, values, resourceLookup, properties, "FallbackValue");
+        AddValuePolicy(source, context, values, resourceLookup, properties, "TargetNullValue");
         AddStringFormat(values, properties);
         ValidateOptionNames(source, values);
         return BuildExpression(path, properties);
@@ -207,10 +209,10 @@ internal sealed class BindingMarkupParser
             throw _syntax.Error(attribute, "Binding markup contains an empty option.");
         }
 
-        var equals = option.IndexOf('=');
+        var equals = FindSeparator(attribute, option, '=');
         if (equals < 0)
         {
-            return ("Path", option);
+            return ("Path", Unquote(option));
         }
 
         var name = option[..equals].Trim();
@@ -220,7 +222,7 @@ internal sealed class BindingMarkupParser
             throw _syntax.Error(attribute, "Binding markup contains an invalid option.");
         }
 
-        return (name, value);
+        return (name, Unquote(value));
     }
 
     /// <summary>Adds a validated binding mode when present.</summary>
@@ -584,37 +586,21 @@ internal sealed class BindingMarkupParser
     {
         var result = new List<string>();
         var start = 0;
-        var depth = 0;
-        for (var index = 0; index < body.Length; index++)
+        while (start < body.Length)
         {
-            var character = body[index];
-            if (character == '{')
+            var separator = FindSeparator(attribute, body[start..], ',');
+            if (separator < 0)
             {
-                depth++;
+                result.Add(body[start..]);
+                return result;
             }
-            else if (character == '}')
-            {
-                depth--;
-                if (depth < 0)
-                {
-                    throw _syntax.Error(attribute, "Binding markup contains unbalanced braces.");
-                }
-            }
-            else if (character == ',' && depth == 0)
-            {
-                result.Add(body[start..index]);
-                start = index + 1;
-            }
-        }
 
-        if (depth != 0)
-        {
-            throw _syntax.Error(attribute, "Binding markup contains unbalanced braces.");
-        }
-
-        if (body.Length > 0)
-        {
-            result.Add(body[start..]);
+            result.Add(body[start..(start + separator)]);
+            start += separator + 1;
+            if (start == body.Length)
+            {
+                throw _syntax.Error(attribute, "Binding markup contains an empty option.");
+            }
         }
 
         return result;
