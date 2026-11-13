@@ -18,10 +18,10 @@
 | PresentationFramework.Classic | 0 missing, 5 declared only | 0 missing, 57 declared only |
 | PresentationFramework.Luna | 0 missing, 7 declared only | 0 missing, 111 declared only |
 | PresentationFramework.Royale | 0 missing, 7 declared only | 0 missing, 102 declared only |
-| UIAutomationClientSideProviders | assembly not provided | - |
-| PresentationUI | assembly not provided | - |
+| UIAutomationClientSideProviders | 1 | 0 |
+| PresentationUI | 0 | 0 |
 | WindowsFormsIntegration | out of scope | - |
-| System.Windows.Presentation | assembly not provided | - |
+| System.Windows.Presentation | 0 | 0 |
 
 The rows below `System.Xaml` and the sections from `UIAutomationTypes.dll` onward come from a member-level comparison with the WPF 11.0.0 reference assemblies on 11 November 2026. It covers nested and forwarded types, kind, base type, public interfaces and public and protected members. To repeat it, build the RPF assemblies and run `dotnet run --project tools/MissingApiInventory -- --members <rpfDir> <wpfRefDir> <fxRefDir> [assembly.dll ...]`, where the reference directories are the `ref/net11.0` folders of `Microsoft.WindowsDesktop.App.Ref` and `Microsoft.NETCore.App.Ref` 11.0.0. The first four rows still count only missing top-level types; their declared-shape differences are listed in their own section.
 
@@ -1198,9 +1198,11 @@ Every type and member below is now declared with the WPF 11.0.0 shape: dependenc
 - `Microsoft.Windows.Themes.ScrollChrome` (class) - 19 members (partial: declared; behavior not implemented)
 - `Microsoft.Windows.Themes.SystemDropShadowChrome` (class) - 8 members (partial: declared; behavior not implemented)
 
-## Assemblies not provided
+## Assemblies added but not yet shipped
 
-RPF has no assembly yet for `UIAutomationClientSideProviders`, `PresentationUI` or `System.Windows.Presentation`. A WPF project that uses a public type from one of them does not compile against RPF.
+`System.Windows.Presentation` (`DispatcherExtensions`, `TaskExtensions`), `PresentationUI` and `UIAutomationClientSideProviders` now exist as projects and match the WPF 11.0.0 declarations. They are not packable yet: they still have to be added to the release package set (`tools/Release.cs`, `tools/InspectPackages.cs`, the release tests) and to the `RPF.Sdk` package references. `RPF.Ribbon` is packaged but `RPF.Sdk` does not reference it either, so a migrated project that uses the Ribbon must add that package reference itself until the SDK does.
+
+- `UIAutomationClientsideProviders.UIAutomationClientSideProviders` (class) - 0 members (partial: `ClientSideProviderDescriptionTable` is empty because the Win32 control proxies it lists in WPF do not exist on a portable platform)
 
 `WindowsFormsIntegration` is out of scope: RPF targets pure WPF applications and does not host Windows Forms content.
 

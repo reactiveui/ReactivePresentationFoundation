@@ -4,6 +4,7 @@
   <ItemGroup>
     <ProjectReference Include="../../src/RPF.WindowsBase/RPF.WindowsBase.csproj" />
     <ProjectReference Include="../../src/RPF.PresentationFramework/RPF.PresentationFramework.csproj" />
+    <ProjectReference Include="../../src/RPF.System.Windows.Presentation/RPF.System.Windows.Presentation.csproj" />
     <PackageReference Include="TUnit" />
     <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />
     <Using Include="TUnit.Core" />

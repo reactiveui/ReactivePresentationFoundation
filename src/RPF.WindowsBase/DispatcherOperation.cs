@@ -71,7 +71,7 @@ public partial class DispatcherOperation
     }
 
     /// <summary>Gets the callback's completion task.</summary>
-    public Task Task => CompletionTask;
+    public Task Task => DispatcherOperationTasks.Track(CompletionTask, this);
 
     /// <summary>Gets the dispatcher to which this operation was posted.</summary>
 #nullable disable annotations
@@ -127,7 +127,7 @@ public partial class DispatcherOperation
     /// <returns>The completion awaiter.</returns>
     [System.ComponentModel.Browsable(false)]
     [System.ComponentModel.EditorBrowsable(System.ComponentModel.EditorBrowsableState.Never)]
-    public System.Runtime.CompilerServices.TaskAwaiter GetAwaiter() => Task.GetAwaiter();
+    public System.Runtime.CompilerServices.TaskAwaiter GetAwaiter() => CompletionTask.GetAwaiter();
 
     /// <summary>Cancels the callback if execution has not started.</summary>
     /// <returns>Whether cancellation succeeded.</returns>

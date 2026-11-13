@@ -39,10 +39,10 @@ public class DispatcherOperation<TResult> : DispatcherOperation
 #nullable disable annotations
     public new Task<TResult> Task
 #nullable restore annotations
-        => ((TaskCompletionSource<TResult>)CompletionSource).Task;
+        => (Task<TResult>)DispatcherOperationTasks.Track(((TaskCompletionSource<TResult>)CompletionSource).Task, this);
 
     /// <inheritdoc/>
-    internal override Task CompletionTask => Task;
+    internal override Task CompletionTask => ((TaskCompletionSource<TResult>)CompletionSource).Task;
 
     /// <summary>Gets an awaiter for the callback result.</summary>
     /// <returns>The typed completion awaiter.</returns>

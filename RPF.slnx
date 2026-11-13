@@ -40,6 +40,9 @@
     <Project Path="src/RPF.PresentationFramework.Luna/RPF.PresentationFramework.Luna.csproj" />
     <Project Path="src/RPF.PresentationFramework.Royale/RPF.PresentationFramework.Royale.csproj" />
     <Project Path="src/RPF.Ribbon/RPF.Ribbon.csproj" />
+    <Project Path="src/RPF.System.Windows.Presentation/RPF.System.Windows.Presentation.csproj" />
+    <Project Path="src/RPF.PresentationUI/RPF.PresentationUI.csproj" />
+    <Project Path="src/RPF.UIAutomationClientSideProviders/RPF.UIAutomationClientSideProviders.csproj" />
     <Project Path="src/RPF.UIAutomationTypes/RPF.UIAutomationTypes.csproj" />
     <Project Path="src/RPF.UIAutomationClient/RPF.UIAutomationClient.csproj" />
     <Project Path="src/RPF.UIAutomationProvider/RPF.UIAutomationProvider.csproj" />
