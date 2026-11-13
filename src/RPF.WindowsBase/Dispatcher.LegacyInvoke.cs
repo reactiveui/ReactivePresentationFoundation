@@ -158,7 +158,7 @@ public sealed partial class Dispatcher
             }
         }
 
-        var operation = new DispatcherDelegateOperation(this, () => InvokeLegacyDelegate(method, args), priority);
+        var operation = new DispatcherDelegateOperation(this, () => InvokeLegacyDelegate(method, args), priority, observeFailure: true);
         InvokeOperation(operation, timeout, throwOnTimeout: false, CancellationToken.None);
         return operation.Result;
     }

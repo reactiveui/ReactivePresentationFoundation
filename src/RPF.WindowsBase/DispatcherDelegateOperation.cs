@@ -10,8 +10,9 @@ internal sealed class DispatcherDelegateOperation : DispatcherOperation
     /// <param name="dispatcher">The owning dispatcher.</param>
     /// <param name="callback">The existing delegate invocation.</param>
     /// <param name="priority">The queue priority.</param>
-    internal DispatcherDelegateOperation(Dispatcher dispatcher, Func<object?> callback, DispatcherPriority priority)
-        : base(dispatcher, callback, priority, true, new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously))
+    /// <param name="observeFailure">Whether to observe failures on a private synchronous invocation task.</param>
+    internal DispatcherDelegateOperation(Dispatcher dispatcher, Func<object?> callback, DispatcherPriority priority, bool observeFailure = false)
+        : base(dispatcher, callback, priority, true, new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously), observeFailure)
     {
     }
 

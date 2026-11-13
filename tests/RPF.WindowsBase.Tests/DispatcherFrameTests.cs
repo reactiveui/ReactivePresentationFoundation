@@ -125,12 +125,13 @@ public sealed class DispatcherFrameTests
     public async Task ExceptionsRestoreFrameAndPumpState()
     {
         var restored = false;
+        var expected = new InvalidOperationException("frame callback");
+        var failures = new List<DispatcherOperation>();
         RunOnOwner(() =>
         {
             var dispatcher = Dispatcher.CurrentDispatcher;
-            var expected = new InvalidOperationException("frame callback");
             var frame = new DispatcherFrame();
-            _ = dispatcher.BeginInvoke(() => throw expected);
+            failures.Add(dispatcher.BeginInvoke(() => throw expected));
             try
             {
                 Dispatcher.PushFrame(frame);
@@ -138,7 +139,7 @@ public sealed class DispatcherFrameTests
             catch (InvalidOperationException exception) when (ReferenceEquals(exception, expected))
             {
                 dispatcher.UnhandledException += static (_, args) => args.Handled = true;
-                _ = dispatcher.BeginInvoke(() => throw expected);
+                failures.Add(dispatcher.BeginInvoke(() => throw expected));
                 _ = dispatcher.BeginInvoke(() => frame.Continue = false);
                 Dispatcher.PushFrame(frame);
                 _ = dispatcher.BeginInvoke(() => restored = true);
@@ -146,6 +147,10 @@ public sealed class DispatcherFrameTests
             }
         });
         await Assert.That(restored).IsTrue();
+        foreach (var operation in failures)
+        {
+            await Assert.That(operation.Task.Exception?.InnerException).IsSameReferenceAs(expected);
+        }
     }
 
     /// <summary>Ends a default frame at shutdown and rejects subsequent frames.</summary>

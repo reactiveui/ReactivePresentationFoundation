@@ -366,7 +366,7 @@ public partial class DispatcherOperation
             return;
         }
 
-        // Timer operations have no task consumer; the dispatcher still routes the original failure.
+        // Internally owned operations have no task consumer; the dispatcher still routes the original failure.
         _ = CompletionTask.Exception;
     }
 

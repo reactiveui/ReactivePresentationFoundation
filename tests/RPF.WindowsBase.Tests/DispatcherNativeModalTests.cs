@@ -227,7 +227,7 @@ public sealed class DispatcherNativeModalTests
         var expected = new InvalidOperationException("modal callback");
         Exception? observed = null;
         var after = false;
-        _ = dispatcher.BeginInvoke(() => throw expected);
+        var failedOperation = dispatcher.BeginInvoke(() => throw expected);
         _ = dispatcher.BeginInvoke(() => after = true);
         try
         {
@@ -244,6 +244,7 @@ public sealed class DispatcherNativeModalTests
         await Assert.That(observed).IsSameReferenceAs(expected);
         await Assert.That(afterException).IsFalse();
         await Assert.That(after).IsTrue();
+        await Assert.That(failedOperation.Task.Exception?.InnerException).IsSameReferenceAs(expected);
     }
 
     /// <summary>Continues within its budget when the dispatcher handles a legacy callback failure.</summary>
@@ -260,12 +261,13 @@ public sealed class DispatcherNativeModalTests
             observed = args.Exception;
             args.Handled = true;
         };
-        _ = dispatcher.BeginInvoke(() => throw expected);
+        var failedOperation = dispatcher.BeginInvoke(() => throw expected);
         _ = dispatcher.BeginInvoke(() => after = true);
         dispatcher.PumpNativeModalSlice(TwoOperationBudget);
         dispatcher.InvokeShutdown();
         await Assert.That(observed).IsSameReferenceAs(expected);
         await Assert.That(after).IsTrue();
+        await Assert.That(failedOperation.Task.Exception?.InnerException).IsSameReferenceAs(expected);
     }
 
     /// <summary>Promotes due delayed work and timer ticks before consuming the bounded priority queue.</summary>

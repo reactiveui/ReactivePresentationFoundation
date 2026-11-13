@@ -52,10 +52,11 @@ public sealed class DispatcherLegacyBeginInvokeParityFailureTests
             var routes = 0;
             dispatcher.UnhandledException += (_, _) => routes++;
             Action callback = () => throw expected;
-            _ = dispatcher.BeginInvoke((Delegate)callback);
+            var operation = dispatcher.BeginInvoke((Delegate)callback);
             var propagated = Capture(dispatcher.Pump);
             await Assert.That(propagated).IsSameReferenceAs(expected);
             await Assert.That(routes).IsEqualTo(1);
+            await Assert.That(operation.Task.Exception?.InnerException).IsSameReferenceAs(expected);
         }
         finally
         {
@@ -80,10 +81,11 @@ public sealed class DispatcherLegacyBeginInvokeParityFailureTests
                 throw handlerFailure;
             };
             Action callback = () => throw expected;
-            _ = dispatcher.BeginInvoke((Delegate)callback);
+            var operation = dispatcher.BeginInvoke((Delegate)callback);
             var propagated = Capture(dispatcher.Pump);
             await Assert.That(propagated).IsSameReferenceAs(handlerFailure);
             await Assert.That(routes).IsEqualTo(1);
+            await Assert.That(operation.Task.Exception?.InnerException).IsSameReferenceAs(handlerFailure);
         }
         finally
         {
@@ -104,10 +106,11 @@ public sealed class DispatcherLegacyBeginInvokeParityFailureTests
             dispatcher.UnhandledExceptionFilter += static (_, arguments) => arguments.RequestCatch = false;
             dispatcher.UnhandledException += (_, _) => routes++;
             Action callback = () => throw expected;
-            _ = dispatcher.BeginInvoke((Delegate)callback);
+            var operation = dispatcher.BeginInvoke((Delegate)callback);
             var propagated = Capture(dispatcher.Pump);
             await Assert.That(propagated).IsSameReferenceAs(expected);
             await Assert.That(routes).IsEqualTo(0);
+            await Assert.That(operation.Task.Exception?.InnerException).IsSameReferenceAs(expected);
         }
         finally
         {

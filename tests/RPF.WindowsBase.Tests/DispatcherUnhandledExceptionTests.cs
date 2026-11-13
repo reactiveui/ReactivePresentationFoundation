@@ -85,6 +85,7 @@ public sealed class DispatcherUnhandledExceptionTests
         await Assert.That(ReferenceEquals(published, expected)).IsTrue();
         await Assert.That(completed).IsTrue();
         await Assert.That(failed.Task.IsFaulted).IsTrue();
+        await Assert.That(failed.Task.Exception?.InnerException).IsSameReferenceAs(expected);
         await Assert.That(later.Task.IsCompletedSuccessfully).IsTrue();
     }
 
@@ -109,7 +110,7 @@ public sealed class DispatcherUnhandledExceptionTests
             handlingCalls++;
             args.Handled = true;
         };
-        _ = dispatcher.BeginInvoke(() => throw expected);
+        var failed = dispatcher.BeginInvoke(() => throw expected);
         _ = dispatcher.BeginInvoke(() => laterCompleted = true);
         Exception? propagated = null;
         try
@@ -128,6 +129,7 @@ public sealed class DispatcherUnhandledExceptionTests
         await Assert.That(refusalPreserved).IsTrue();
         await Assert.That(completedBeforeSecondPump).IsFalse();
         await Assert.That(laterCompleted).IsTrue();
+        await Assert.That(failed.Task.Exception?.InnerException).IsSameReferenceAs(expected);
     }
 
     /// <summary>InvokeAsync exposes callback failure through its task without legacy exception events.</summary>
