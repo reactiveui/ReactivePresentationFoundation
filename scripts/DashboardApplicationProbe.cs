@@ -131,6 +131,15 @@ internal static class DashboardApplicationProbe
                 return;
             }
 
+            if (Environment.GetEnvironmentVariable("RPF_DASHBOARD_PROBE_PHASE") == "routed-commands")
+            {
+                var commandValues = new List<string>();
+                RunRoutedCommands(window, commandValues);
+                window.Close();
+                System.IO.File.WriteAllLines(path, commandValues);
+                return;
+            }
+
             var model = window.ViewModel;
             var values = new List<string>
             {
@@ -298,6 +307,22 @@ internal static class DashboardApplicationProbe
         values.Add($"binding-validation-receipt={status.Text}");
         validationWindow.Close();
         values.Add($"binding-validation-close={!window.LiveViews.Contains(validationWindow)}");
+    }
+
+    private static void RunRoutedCommands(MainWindow window, List<string> values)
+    {
+        var launcher = Descendants(window).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Routed commands"));
+        launcher.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, launcher));
+        var commandWindow = window.LiveViews.OfType<RoutedCommandParitySample.MainWindow>().Single();
+        values.Add($"routed-commands-open={ReferenceEquals(commandWindow.Owner, window)}");
+        values.Add($"routed-commands-contrast={HasReadableText(commandWindow, "Run full parity scenario")}");
+        var run = Descendants(commandWindow).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Run full parity scenario"));
+        run.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, run));
+        var status = (System.Windows.Controls.TextBlock)commandWindow.FindName("FullScenarioStatus");
+        values.Add($"routed-commands-scenario={status.Text == "Full routed-command scenario: PASS | primary=True | secondary=True | isolated=True"}");
+        values.Add($"routed-commands-receipt={status.Text}");
+        commandWindow.Close();
+        values.Add($"routed-commands-close={!window.LiveViews.Contains(commandWindow)}");
     }
 
     private static async Task RunMultiBindingAsync(MainWindow window, List<string> values)

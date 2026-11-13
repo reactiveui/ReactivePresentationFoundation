@@ -118,6 +118,17 @@ public sealed partial class MainWindow : System.Windows.Window, IObserver<Teleme
         window.Show();
     }
 
+    /// <summary>Opens the routed-command compatibility laboratory.</summary>
+    /// <param name="sender">The launcher button.</param>
+    /// <param name="e">The click event.</param>
+    private void OpenRoutedCommands(object sender, System.Windows.RoutedEventArgs e)
+    {
+        var window = new RoutedCommandParitySample.MainWindow { Owner = this };
+        window.Closed += AuxiliaryClosed;
+        _views.Add(window);
+        window.Show();
+    }
+
     /// <summary>Opens the control-layout callback and resize laboratory.</summary>
     /// <param name="sender">The launcher button.</param>
     /// <param name="e">The click event.</param>

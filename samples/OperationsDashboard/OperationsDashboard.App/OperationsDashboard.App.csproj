@@ -30,6 +30,8 @@
     <Page Include="../../BindingValidationParitySample/*.xaml" Exclude="../../BindingValidationParitySample/App.xaml;../../BindingValidationParitySample/MainWindow.xaml" Link="BindingValidation/%(Filename)%(Extension)" />
     <Compile Include="../../MultiBindingParitySample/*.cs" Exclude="../../MultiBindingParitySample/App.xaml.cs" Link="MultiBinding/%(Filename)%(Extension)" />
     <Page Include="../../MultiBindingParitySample/*.xaml" Exclude="../../MultiBindingParitySample/App.xaml;../../MultiBindingParitySample/MainWindow.xaml" Link="MultiBinding/%(Filename)%(Extension)" />
+    <Compile Include="../../RoutedCommandParitySample/*.cs" Exclude="../../RoutedCommandParitySample/App.xaml.cs" Link="RoutedCommand/%(Filename)%(Extension)" />
+    <Page Include="../../RoutedCommandParitySample/*.xaml" Exclude="../../RoutedCommandParitySample/App.xaml;../../RoutedCommandParitySample/MainWindow.xaml" Link="RoutedCommand/%(Filename)%(Extension)" />
   </ItemGroup>
   <ItemGroup>
     <Using Include="System.Globalization" />

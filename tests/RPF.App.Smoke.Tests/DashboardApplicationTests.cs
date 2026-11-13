@@ -27,6 +27,13 @@ public sealed class DashboardApplicationTests
     public Task PublishedDashboardExercisesMultiBinding(CancellationToken cancellationToken) =>
         RunDashboard("multi-binding", cancellationToken);
 
+    /// <summary>Checks the routed-command workspace in a separate bounded application run.</summary>
+    /// <param name="cancellationToken">Cancellation of the test run.</param>
+    /// <returns>The asynchronous assertion task.</returns>
+    [Test]
+    public Task PublishedDashboardExercisesRoutedCommands(CancellationToken cancellationToken) =>
+        RunDashboard("routed-commands", cancellationToken);
+
     /// <summary>Starts the application and checks one selected probe phase.</summary>
     /// <param name="phase">The optional focused probe phase.</param>
     /// <param name="cancellationToken">Cancellation of the test run.</param>
@@ -52,6 +59,8 @@ public sealed class DashboardApplicationTests
         process.StartInfo.ArgumentList.Add(application);
         process.StartInfo.Environment["RPF_SMOKE_REPORT"] = report;
         _ = process.StartInfo.Environment.Remove("RPF_DASHBOARD_PROBE_PHASE");
+        _ = process.StartInfo.Environment.Remove("RPF_ROUTED_COMMAND_SCENARIO");
+        _ = process.StartInfo.Environment.Remove("RPF_ROUTED_COMMAND_RECEIPT_PATH");
         if (phase is not null)
         {
             process.StartInfo.Environment["RPF_DASHBOARD_PROBE_PHASE"] = phase;
@@ -99,6 +108,13 @@ public sealed class DashboardApplicationTests
         else if (phase == "multi-binding")
         {
             foreach (var expected in new[] { "multi-binding-open=True", "multi-binding-contrast=True", "multi-binding-scenario=True", "multi-binding-close=True" })
+            {
+                await Assert.That(contents).Contains(expected).Because(diagnostics);
+            }
+        }
+        else if (phase == "routed-commands")
+        {
+            foreach (var expected in new[] { "routed-commands-open=True", "routed-commands-contrast=True", "routed-commands-scenario=True", "routed-commands-close=True" })
             {
                 await Assert.That(contents).Contains(expected).Because(diagnostics);
             }

@@ -14,6 +14,7 @@
           <Button Content="Collection views" Style="{StaticResource Action}" Click="OpenCollectionViews" Margin="0,0,8,0" />
           <Button Content="Binding validation" Style="{StaticResource Action}" Click="OpenBindingValidation" Margin="0,0,8,0" />
           <Button Content="MultiBinding" Style="{StaticResource Action}" Click="OpenMultiBinding" Margin="0,0,8,0" />
+          <Button Content="Routed commands" Style="{StaticResource Action}" Click="OpenRoutedCommands" Margin="0,0,8,0" />
           <Button Content="Layout lab" Style="{StaticResource Action}" Click="OpenLayoutLab" Margin="0,0,8,0" />
           <Button Content="Browser laboratory" Style="{StaticResource Action}" Click="OpenBrowser" Margin="0,0,8,0" />
           <Button Content="Inspection gallery" Style="{StaticResource Action}" Click="OpenInspectionGallery" Margin="0,0,8,0" />
