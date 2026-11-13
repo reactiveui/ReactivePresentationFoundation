@@ -14,4 +14,25 @@ internal static class XpsSerializationMessages
 
     /// <summary>A page writer was requested while no page is being written.</summary>
     internal const string CurrentFixedPageWriterUninitialized = "CurrentFixedPageWriter uninitialized";
+
+    /// <summary>A document was started inside another document.</summary>
+    internal const string FixedDocumentInDocument = "FixedDocument cannot contain another FixedDocument.";
+
+    /// <summary>A document was started inside a page.</summary>
+    internal const string FixedDocumentInPage = "FixedPage cannot contain a FixedDocument.";
+
+    /// <summary>A page was started inside another page.</summary>
+    internal const string FixedPageInPage = "FixedPage cannot contain another FixedPage.";
+
+    /// <summary>A sequence ended without a document that has pages.</summary>
+    internal const string NoFixedDocuments = "FixedDocumentSequence must contain at least one FixedDocument.";
+
+    /// <summary>A document ended without a page.</summary>
+    internal const string NoFixedPages = "FixedDocument must contain at least one FixedPage.";
+
+    /// <summary>An object of a kind that cannot be serialized was passed.</summary>
+    internal const string NotSupported = "Serialization of this type of object is not supported.";
+
+    /// <summary>The whole sequence is the commit boundary while the commit count is not one.</summary>
+    internal const string SequenceCountMustBeOne = "Count must be 1 when CommitPolicies is set to CommitEntireSequence.";
 }
