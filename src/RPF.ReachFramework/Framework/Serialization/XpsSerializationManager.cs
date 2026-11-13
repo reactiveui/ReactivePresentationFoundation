@@ -26,8 +26,8 @@ public partial class XpsSerializationManager : PackageSerializationManager
     [SuppressMessage("Usage", "CA2213", Justification = "The caller owns the packaging policy; as in WPF the manager only writes through it.")]
     private readonly BasePackagingPolicy _policy;
 
-    /// <summary>Decides when the font subsets are complete.</summary>
-    private readonly XpsFontSubsetter _fonts = new();
+    /// <summary>Writes the font parts and decides when the font subsets are complete.</summary>
+    private readonly XpsFontSubsetter _fonts;
 
     /// <summary>Writes the image parts.</summary>
     private readonly XpsImageWriter _images;
@@ -79,6 +79,7 @@ public partial class XpsSerializationManager : PackageSerializationManager
         ArgumentNullException.ThrowIfNull(packagingPolicy);
         _policy = packagingPolicy;
         _images = new(packagingPolicy);
+        _fonts = new(packagingPolicy);
         IsBatchMode = batchMode;
     }
 
@@ -361,7 +362,7 @@ public partial class XpsSerializationManager : PackageSerializationManager
         _pageWriter.WriteStartElement(XpsMarkup.FixedPage, XpsNames.DocumentNamespace);
         _pageWriter.WriteAttributeString("xmlns", "x", null, XpsMarkup.ResourceDictionaryKeyNamespace);
         _pageWriter.WriteAttributeString("xml", "lang", null, language?.IetfLanguageTag is { Length: > 0 } tag ? tag : XpsMarkup.DefaultLanguage);
-        _visualWriter = new(_policy.AcquireXmlWriterForPage(), _images);
+        _visualWriter = new(_policy.AcquireXmlWriterForPage(), _images, _fonts);
     }
 
     /// <summary>Writes the size of the open page.</summary>

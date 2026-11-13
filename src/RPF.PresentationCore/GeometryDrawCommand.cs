@@ -12,6 +12,9 @@ public sealed record GeometryDrawCommand(Brush? Brush, Pen? Pen, Geometry Geomet
     /// <summary>Gets a value indicating whether the geometry represents value-based primitive arguments.</summary>
     internal bool IsGeneratedPrimitive { get; init; }
 
+    /// <summary>Gets the glyph run the geometry outlines, so a writer of text such as XPS serialization can keep the run as text.</summary>
+    internal GlyphRun? GlyphRun { get; init; }
+
     /// <summary>Gets the live clocks to preserve when producing an independent primitive drawing.</summary>
     internal IReadOnlyList<(DependencyProperty Property, AnimationClock? Clock)>? PrimitiveClocks { get; init; }
 }

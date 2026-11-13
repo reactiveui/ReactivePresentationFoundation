@@ -9,12 +9,13 @@ using RPF.Presentation;
 namespace System.Windows.Xps.Serialization;
 
 /// <summary>
-/// Writes a visual tree as fixed page markup. Every visual is replayed into a recorder and its drawing commands become paths and
-/// canvases; an offset, a transform, a clip, an opacity or an opacity mask of a visual becomes a canvas around its content.
+/// Writes a visual tree as fixed page markup. Every visual is replayed into a recorder and its drawing commands become paths, glyphs
+/// and canvases; an offset, a transform, a clip, an opacity or an opacity mask of a visual becomes a canvas around its content.
 /// </summary>
 /// <param name="writer">The writer of the page content.</param>
 /// <param name="images">The writer of the image parts.</param>
-internal sealed partial class XpsVisualWriter(XmlWriter writer, XpsImageWriter images)
+/// <param name="fonts">The writer of the font parts.</param>
+internal sealed partial class XpsVisualWriter(XmlWriter writer, XpsImageWriter images, XpsFontSubsetter fonts)
 {
     /// <summary>The visuals that are being written, which a brush or an embedded visual must not enter again.</summary>
     private readonly HashSet<Visual> _active = [with(ReferenceEqualityComparer.Instance)];

@@ -78,6 +78,36 @@ internal static class XpsSavedPackage
         return result;
     }
 
+    /// <summary>Reads the fonts every page of the first document is related to.</summary>
+    /// <param name="stream">The package data.</param>
+    /// <returns>The fonts of each page, in page order, with their data as plain font files.</returns>
+    internal static List<List<SavedFont>> ReadPageFonts(MemoryStream stream)
+    {
+        using var package = Package.Open(stream, FileMode.Open, FileAccess.Read);
+        using var document = new XpsDocument(package);
+        var result = new List<List<SavedFont>>();
+        foreach (var page in document.FixedDocumentSequenceReader.FixedDocuments[0].FixedPages)
+        {
+            var fonts = new List<SavedFont>();
+            foreach (var font in page.Fonts)
+            {
+                using var data = new MemoryStream();
+                font.GetStream().CopyTo(data);
+                var bytes = data.ToArray();
+                if (font.IsObfuscated)
+                {
+                    XpsFont.ObfuscateFontData(bytes, Guid.Parse(Path.GetFileNameWithoutExtension(font.Uri.OriginalString)));
+                }
+
+                fonts.Add(new(font.Uri.OriginalString, font.IsObfuscated, font.IsRestricted, bytes));
+            }
+
+            result.Add(fonts);
+        }
+
+        return result;
+    }
+
     /// <summary>Counts the elements of a name in page markup.</summary>
     /// <param name="page">The root element of the page.</param>
     /// <param name="name">The local name of the elements.</param>
@@ -108,4 +138,11 @@ internal static class XpsSavedPackage
     /// <param name="name">The attribute name.</param>
     /// <returns>The value, or null when the element has no such attribute.</returns>
     internal static string? Attribute(XElement element, string name) => (string?)element.Attribute(name);
+
+    /// <summary>A font part read back from a package.</summary>
+    /// <param name="Uri">The part name.</param>
+    /// <param name="IsObfuscated">Whether the part is stored obfuscated.</param>
+    /// <param name="IsRestricted">Whether the document marks the font as restricted.</param>
+    /// <param name="Data">The font data, with the obfuscation undone.</param>
+    internal sealed record SavedFont(string Uri, bool IsObfuscated, bool IsRestricted, byte[] Data);
 }
