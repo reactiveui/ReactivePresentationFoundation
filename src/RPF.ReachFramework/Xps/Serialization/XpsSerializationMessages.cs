@@ -51,6 +51,9 @@ internal static class XpsSerializationMessages
     /// <summary>The whole sequence is the commit boundary while the commit count is not one.</summary>
     internal const string SequenceCountMustBeOne = "Count must be 1 when CommitPolicies is set to CommitEntireSequence.";
 
+    /// <summary>A serializer writer was used after its package was closed.</summary>
+    internal const string WriterIsClosed = "SerializerWriter was closed.";
+
     /// <summary>The format of the message for a value of the wrong type.</summary>
     private static readonly CompositeFormat MustBeOfTypeFormat = CompositeFormat.Parse("'{0}' must be of type '{1}'.");
 
