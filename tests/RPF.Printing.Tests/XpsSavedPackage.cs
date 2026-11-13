@@ -27,6 +27,29 @@ internal static class XpsSavedPackage
         manager.SaveAsXaml(serializedObject);
     }
 
+    /// <summary>Opens a sequence, a document and a page through a packaging policy and starts their markup.</summary>
+    /// <param name="policy">The policy.</param>
+    internal static void StartPage(XpsPackagingPolicy policy)
+    {
+        policy.AcquireXmlWriterForFixedDocumentSequence().WriteStartElement("FixedDocumentSequence", Xps.NamespaceName);
+        policy.AcquireXmlWriterForFixedDocument().WriteStartElement("FixedDocument", Xps.NamespaceName);
+        var page = policy.AcquireXmlWriterForFixedPage();
+        page.WriteStartElement("FixedPage", Xps.NamespaceName);
+        page.WriteAttributeString("Width", "816");
+        page.WriteAttributeString("Height", "1056");
+        page.WriteAttributeString("xml", "lang", null, "en-US");
+    }
+
+    /// <summary>Puts the open page together and releases the page, the document and the sequence.</summary>
+    /// <param name="policy">The policy.</param>
+    internal static void FinishPage(XpsPackagingPolicy policy)
+    {
+        policy.PreCommitCurrentPage();
+        policy.ReleaseXmlWriterForFixedPage();
+        policy.ReleaseXmlWriterForFixedDocument();
+        policy.ReleaseXmlWriterForFixedDocumentSequence();
+    }
+
     /// <summary>Reads the number of pages of every document of a package.</summary>
     /// <param name="stream">The package data.</param>
     /// <returns>The page counts, in document order.</returns>

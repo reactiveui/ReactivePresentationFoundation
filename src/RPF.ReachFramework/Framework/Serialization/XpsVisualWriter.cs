@@ -15,7 +15,8 @@ namespace System.Windows.Xps.Serialization;
 /// <param name="writer">The writer of the page content.</param>
 /// <param name="images">The writer of the image parts.</param>
 /// <param name="fonts">The writer of the font parts.</param>
-internal sealed partial class XpsVisualWriter(XmlWriter writer, XpsImageWriter images, XpsFontSubsetter fonts)
+/// <param name="colorContexts">The writer of the color profile parts.</param>
+internal sealed partial class XpsVisualWriter(XmlWriter writer, XpsImageWriter images, XpsFontSubsetter fonts, XpsColorContextWriter colorContexts)
 {
     /// <summary>The visuals that are being written, which a brush or an embedded visual must not enter again.</summary>
     private readonly HashSet<Visual> _active = [with(ReferenceEqualityComparer.Instance)];

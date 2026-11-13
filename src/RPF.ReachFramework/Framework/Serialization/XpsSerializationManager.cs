@@ -32,6 +32,9 @@ public partial class XpsSerializationManager : PackageSerializationManager
     /// <summary>Writes the image parts.</summary>
     private readonly XpsImageWriter _images;
 
+    /// <summary>Writes the color profile parts.</summary>
+    private readonly XpsColorContextWriter _colorContexts;
+
     /// <summary>Stores the subscribers of the print ticket event.</summary>
     private XpsSerializationPrintTicketRequiredEventHandler _xpsSerializationPrintTicketRequired;
 
@@ -80,6 +83,7 @@ public partial class XpsSerializationManager : PackageSerializationManager
         _policy = packagingPolicy;
         _images = new(packagingPolicy);
         _fonts = new(packagingPolicy);
+        _colorContexts = new(packagingPolicy);
         IsBatchMode = batchMode;
     }
 
@@ -124,6 +128,15 @@ public partial class XpsSerializationManager : PackageSerializationManager
 
     /// <summary>Gets the policy the parts are written through.</summary>
     internal BasePackagingPolicy PackagingPolicy => _policy;
+
+    /// <summary>Gets the writer of the font parts.</summary>
+    internal XpsFontSubsetter Fonts => _fonts;
+
+    /// <summary>Gets the writer of the image parts.</summary>
+    internal XpsImageWriter Images => _images;
+
+    /// <summary>Gets the writer of the color profile parts.</summary>
+    internal XpsColorContextWriter ColorContexts => _colorContexts;
 
     /// <summary>Completes the document and the sequence of a batch. Nothing happens outside batch mode or before the first visual is saved.</summary>
     public virtual void Commit()
@@ -189,6 +202,14 @@ public partial class XpsSerializationManager : PackageSerializationManager
     /// <param name="policy">The boundary: every page, every document or the whole sequence.</param>
     /// <exception cref="ArgumentOutOfRangeException">The whole sequence is chosen while the count is not one.</exception>
     public void SetFontSubsettingPolicy(FontSubsetterCommitPolicies policy) => _fonts.SetSubsetCommitPolicy(policy);
+
+    /// <summary>Gets the serialization manager a type converter context provides.</summary>
+    /// <param name="context">The context.</param>
+    /// <returns>The manager.</returns>
+    /// <exception cref="XpsSerializationException">The context provides no serialization manager.</exception>
+    internal static XpsSerializationManager From(IServiceProvider context) =>
+        context.GetService(typeof(XpsSerializationManager)) as XpsSerializationManager
+        ?? throw new XpsSerializationException(XpsSerializationMessages.MustHaveSerializationManager);
 
     /// <summary>Replaces the paginator of a fixed document or a fixed document sequence with its source, which is written with its own structure.</summary>
     /// <param name="serializedObject">The object to save.</param>
@@ -323,6 +344,7 @@ public partial class XpsSerializationManager : PackageSerializationManager
         _isDocumentStarted = true;
         _pageNumber = 0;
         _images.BeginDocument();
+        _colorContexts.BeginDocument();
         _documentWriter = _policy.AcquireXmlWriterForFixedDocument();
         _documentWriter.WriteStartElement(XpsNames.FixedDocument, XpsNames.DocumentNamespace);
         PersistTicket(RequestPrintTicket(PrintTicketLevel.FixedDocumentPrintTicket));
@@ -358,11 +380,12 @@ public partial class XpsSerializationManager : PackageSerializationManager
         _isPageStarted = true;
         _pageNumber++;
         _images.BeginPage();
+        _colorContexts.BeginPage();
         _pageWriter = _policy.AcquireXmlWriterForFixedPage();
         _pageWriter.WriteStartElement(XpsMarkup.FixedPage, XpsNames.DocumentNamespace);
         _pageWriter.WriteAttributeString("xmlns", "x", null, XpsMarkup.ResourceDictionaryKeyNamespace);
         _pageWriter.WriteAttributeString("xml", "lang", null, language?.IetfLanguageTag is { Length: > 0 } tag ? tag : XpsMarkup.DefaultLanguage);
-        _visualWriter = new(_policy.AcquireXmlWriterForPage(), _images, _fonts);
+        _visualWriter = new(_policy.AcquireXmlWriterForPage(), _images, _fonts, _colorContexts);
     }
 
     /// <summary>Writes the size of the open page.</summary>

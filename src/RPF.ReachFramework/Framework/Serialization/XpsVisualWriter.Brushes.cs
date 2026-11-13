@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Globalization;
 using System.Text;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
@@ -76,11 +77,6 @@ internal sealed partial class XpsVisualWriter
         AlignmentX = brush.AlignmentX,
         AlignmentY = brush.AlignmentY,
     };
-
-    /// <summary>Gets the attribute text of a brush that needs no element: an opaque solid color.</summary>
-    /// <param name="brush">The brush, or null.</param>
-    /// <returns>The color text, or null for any other brush.</returns>
-    private static string? ColorText(Brush? brush) => brush is SolidColorBrush { Opacity: >= 1 } solid ? XpsMarkupText.Color(solid.Color) : null;
 
     /// <summary>Gets the transform that maps the unit square to a rectangle.</summary>
     /// <param name="bounds">The rectangle.</param>
@@ -181,6 +177,18 @@ internal sealed partial class XpsVisualWriter
 
         return text.ToString();
     }
+
+    /// <summary>Gets the attribute text of a brush that needs no element: an opaque solid color.</summary>
+    /// <param name="brush">The brush, or null.</param>
+    /// <returns>The color text, or null for any other brush.</returns>
+    private string? ColorText(Brush? brush) => brush is SolidColorBrush { Opacity: >= 1 } solid ? ColorText(solid.Color) : null;
+
+    /// <summary>Formats a color. A color with a color profile is written as a context color, and its profile becomes a part of the page.</summary>
+    /// <param name="color">The color.</param>
+    /// <returns>The text.</returns>
+    private string ColorText(Color color) => color.ColorContext is { } colorContext
+        ? XpsColorContextWriter.ContextColorText(color, XpsColorContextWriter.EscapedText(colorContexts.GetUri(colorContext)), CultureInfo.InvariantCulture)
+        : XpsMarkupText.Color(color);
 
     /// <summary>Writes a geometry as a path.</summary>
     /// <param name="geometry">The geometry, or null.</param>
@@ -299,7 +307,7 @@ internal sealed partial class XpsVisualWriter
         if (writable is SolidColorBrush solid)
         {
             writer.WriteStartElement(nameof(SolidColorBrush));
-            writer.WriteAttributeString(nameof(SolidColorBrush.Color), XpsMarkupText.Color(solid.Color));
+            writer.WriteAttributeString(nameof(SolidColorBrush.Color), ColorText(solid.Color));
             WriteBrushState(solid, null);
             writer.WriteEndElement();
         }
@@ -355,7 +363,7 @@ internal sealed partial class XpsVisualWriter
         foreach (var stop in brush.GradientStops)
         {
             writer.WriteStartElement(nameof(GradientStop));
-            writer.WriteAttributeString(nameof(GradientStop.Color), XpsMarkupText.Color(stop.Color));
+            writer.WriteAttributeString(nameof(GradientStop.Color), ColorText(stop.Color));
             writer.WriteAttributeString(nameof(GradientStop.Offset), XpsMarkupText.Number(stop.Offset));
             writer.WriteEndElement();
         }

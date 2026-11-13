@@ -4,6 +4,7 @@
 using System.IO.Packaging;
 using System.Windows;
 using System.Windows.Media;
+using System.Windows.Xps;
 using System.Windows.Xps.Packaging;
 using System.Windows.Xps.Serialization;
 using RPF.FontOracle;
@@ -167,6 +168,46 @@ public sealed class XpsGlyphRunMarkupTests
         await Assert.That(TestFont.HasOutline(perPage[1][0].Data, GlyphB)).IsTrue();
         await Assert.That(whole[0][0].Data.SequenceEqual(font.Data)).IsTrue();
         await Assert.That(whole[1].Count).IsEqualTo(1);
+    }
+
+    /// <summary>Verifies the font converter records a glyph run and returns the name of its font part.</summary>
+    /// <returns>The asynchronous test result.</returns>
+    [Test]
+    public async Task GlyphRunIsConvertedToItsFontPart()
+    {
+        var converter = new FontTypeConverter();
+        using var font = new TestFont(Editable);
+        var run = font.CreateRun("A", [GlyphA], [FontAdvance]);
+        await using var stream = new MemoryStream();
+        Uri? first;
+        Uri? second;
+        using (var package = Package.Open(stream, FileMode.Create, FileAccess.ReadWrite))
+        {
+            using var document = new XpsDocument(package);
+            var policy = new XpsPackagingPolicy(document);
+            using var manager = new XpsSerializationManager(policy, false);
+            manager.SetFontSubsettingPolicy(FontSubsetterCommitPolicies.None);
+            var context = new XpsConverterContext(manager);
+            XpsSavedPackage.StartPage(policy);
+            first = converter.ConvertTo(context, null, run, typeof(Uri)) as Uri;
+            second = converter.ConvertTo(context, null, run, typeof(Uri)) as Uri;
+
+            await Assert.That(() => converter.ConvertTo(null, null, run, typeof(Uri))).Throws<ArgumentNullException>();
+            await Assert.That(() => converter.ConvertTo(context, null, run, typeof(string))).Throws<NotSupportedException>();
+            await Assert.That(() => converter.ConvertTo(context, null, "run", typeof(Uri))).Throws<ArgumentException>();
+            await Assert.That(() => converter.ConvertTo(new XpsConverterContext(null), null, run, typeof(Uri))).Throws<XpsSerializationException>();
+            XpsSavedPackage.FinishPage(policy);
+        }
+
+        var fonts = XpsSavedPackage.ReadPageFonts(stream)[0];
+
+        await Assert.That(converter.CanConvertTo(null, typeof(Uri))).IsTrue();
+        await Assert.That(converter.CanConvertFrom(null, typeof(string))).IsFalse();
+        await Assert.That(second).IsEqualTo(first);
+        await Assert.That(fonts.Count).IsEqualTo(1);
+        await Assert.That(first!.OriginalString).IsEqualTo(fonts[0].Uri);
+        await Assert.That(fonts[0].Data.SequenceEqual(font.Data)).IsTrue();
+        await Assert.That(() => converter.ConvertFrom(null, null, first)).Throws<NotSupportedException>();
     }
 
     /// <summary>Draws glyph runs in black into a visual.</summary>
