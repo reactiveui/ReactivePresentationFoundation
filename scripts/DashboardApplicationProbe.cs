@@ -99,6 +99,15 @@ internal static class DashboardApplicationProbe
             brush.Color.R < 110 && brush.Color.G < 110 && brush.Color.B < 110));
     }
 
+    private static bool HasReadableCollectionItem(System.Windows.Window window)
+    {
+        var list = VisualDescendants(window).OfType<System.Windows.Controls.ListBox>()
+            .First(item => item.Items.Count > 0);
+        return VisualDescendants(list).OfType<System.Windows.Controls.TextBlock>().Any(item =>
+            item.Text == "Ship" && item.Foreground is System.Windows.Media.SolidColorBrush brush &&
+            brush.Color.R < 110 && brush.Color.G < 110 && brush.Color.B < 110);
+    }
+
     private static async Task RunAsync(MainWindow window)
     {
         var path = Environment.GetEnvironmentVariable("RPF_SMOKE_REPORT") ?? throw new InvalidOperationException("Missing report path.");
@@ -129,6 +138,7 @@ internal static class DashboardApplicationProbe
                 $"windows={window.LiveViews.Count + 1}",
                 $"shared-data={window.LiveViews.All(view => ReferenceEquals(view.DataContext, model))}",
             };
+            values.Add($"dashboard-dark-contrast={VisualDescendants(window).OfType<System.Windows.Controls.TextBlock>().Any(item => item.Text == "RESOURCE HISTORY / 1 SECOND SAMPLES" && item.Foreground is System.Windows.Media.SolidColorBrush brush && brush.Color.R > 160 && brush.Color.G > 160 && brush.Color.B > 160)}");
             var initialLiveViews = window.LiveViews.ToArray();
             window.OpenLiveViews();
             values.Add($"live-views-idempotent={window.LiveViews.SequenceEqual(initialLiveViews)}");
@@ -170,6 +180,7 @@ internal static class DashboardApplicationProbe
             var collectionWindow = window.LiveViews.OfType<CollectionViewWorkspaceSample.MainWindow>().Single();
             values.Add($"collection-view-open={ReferenceEquals(collectionWindow.Owner, window)}");
             values.Add($"collection-view-contrast={HasReadableText(collectionWindow, "Run full collection-view scenario")}");
+            values.Add($"collection-item-contrast={HasReadableCollectionItem(collectionWindow)}");
             await collectionWindow.RunFullScenarioAsync();
             var collectionStatus = (System.Windows.Controls.TextBlock)collectionWindow.FindName("FullScenarioStatus");
             values.Add($"collection-view-scenario={collectionStatus.Text.StartsWith("RPF_COLLECTION_VIEW_RECEIPT PASS", StringComparison.Ordinal)}");
