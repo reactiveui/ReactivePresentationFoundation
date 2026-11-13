@@ -10,7 +10,21 @@ public sealed class DashboardApplicationTests
     /// <param name="cancellationToken">Cancellation of the test run.</param>
     /// <returns>The asynchronous assertion task.</returns>
     [Test]
-    public async Task PublishedDashboardSharesLiveState(CancellationToken cancellationToken)
+    public Task PublishedDashboardSharesLiveState(CancellationToken cancellationToken) =>
+        RunDashboard(null, cancellationToken);
+
+    /// <summary>Checks the binding-validation workspace in a separate bounded application run.</summary>
+    /// <param name="cancellationToken">Cancellation of the test run.</param>
+    /// <returns>The asynchronous assertion task.</returns>
+    [Test]
+    public Task PublishedDashboardExercisesBindingValidation(CancellationToken cancellationToken) =>
+        RunDashboard("binding-validation", cancellationToken);
+
+    /// <summary>Starts the application and checks one selected probe phase.</summary>
+    /// <param name="phase">The optional focused probe phase.</param>
+    /// <param name="cancellationToken">Cancellation of the test run.</param>
+    /// <returns>The asynchronous assertion task.</returns>
+    private static async Task RunDashboard(string? phase, CancellationToken cancellationToken)
     {
         const int TimeoutSeconds = 30;
         var application = Environment.GetEnvironmentVariable("RPF_DASHBOARD_APP");
@@ -30,6 +44,12 @@ public sealed class DashboardApplicationTests
         };
         process.StartInfo.ArgumentList.Add(application);
         process.StartInfo.Environment["RPF_SMOKE_REPORT"] = report;
+        _ = process.StartInfo.Environment.Remove("RPF_DASHBOARD_PROBE_PHASE");
+        if (phase is not null)
+        {
+            process.StartInfo.Environment["RPF_DASHBOARD_PROBE_PHASE"] = phase;
+        }
+
         _ = process.Start();
         var stdout = process.StandardOutput.ReadToEndAsync(cancellationToken);
         var stderr = process.StandardError.ReadToEndAsync(cancellationToken);
@@ -52,7 +72,17 @@ public sealed class DashboardApplicationTests
         await Assert.That(process.ExitCode).IsEqualTo(0).Because(diagnostics);
         await Assert.That(File.Exists(report)).IsTrue().Because(diagnostics);
         var contents = await File.ReadAllTextAsync(report, cancellationToken);
-        await VerifyReport(contents, diagnostics);
+        if (phase == "binding-validation")
+        {
+            foreach (var expected in new[] { "binding-validation-open=True", "binding-validation-scenario=True", "binding-validation-close=True" })
+            {
+                await Assert.That(contents).Contains(expected).Because(diagnostics);
+            }
+        }
+        else
+        {
+            await VerifyReport(contents, diagnostics);
+        }
     }
 
     /// <summary>Checks the shared native and portable application capabilities.</summary>
@@ -66,7 +96,6 @@ public sealed class DashboardApplicationTests
             "live-updates=True", "windows=4", "shared-data=True", "pause=True", "operator=True", "filter=True",
             "runtime-xaml-open=True", "runtime-xaml-repeat=True", "runtime-xaml-event=True", "runtime-xaml-close=True",
             "collection-view-open=True", "collection-view-scenario=True", "collection-view-close=True",
-            "binding-validation-open=True", "binding-validation-scenario=True", "binding-validation-close=True",
             "alarms=True", "acknowledge=True", "layout=True", "catalog-editor=True", "catalog-slider=True", "catalog-pause=True", "catalog-control=True",
             "catalog-radio=True", "catalog-collapse=True", "catalog-header=True", "catalog-headered-template=True", "catalog-scroll=True",
             "catalog-listbox-selection=True", "catalog-multilist-selection=True", "catalog-listbox-live-items=True", "catalog-tabs-selection=True", "catalog-separator=True",
