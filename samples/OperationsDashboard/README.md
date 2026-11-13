@@ -6,6 +6,8 @@ The **Routed commands** workspace exercises command routing, can-execute checks,
 
 The **Trigger states** workspace exercises inherited styles, property and data triggers, precedence, binding-root replacement, two-way bindings and named template targets. Its full scenario checks each transition and displays the result; the dashboard smoke test also checks ownership, readable text and closure.
 
+The **Selector composition** workspace demonstrates shared two-way selection across lists, combo boxes and tabs in two independent workspaces. Its full scenario checks selection projections, collection changes, repeated items and isolation. The smoke test awaits the scenario receipt and verifies ownership, readable text and closure; its synthetic key events do not verify physical keyboard input.
+
 ## Run
 
 From the repository root, after building the local RPF verification packages:

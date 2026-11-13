@@ -41,6 +41,13 @@ public sealed class DashboardApplicationTests
     public Task PublishedDashboardExercisesTriggerStates(CancellationToken cancellationToken) =>
         RunDashboard("trigger-states", cancellationToken);
 
+    /// <summary>Checks selector composition and workspace isolation.</summary>
+    /// <param name="cancellationToken">Cancellation of the test run.</param>
+    /// <returns>The asynchronous assertion task.</returns>
+    [Test]
+    public Task PublishedDashboardExercisesSelectorComposition(CancellationToken cancellationToken) =>
+        RunDashboard("selector-composition", cancellationToken);
+
     /// <summary>Starts the application and checks one selected probe phase.</summary>
     /// <param name="phase">The optional focused probe phase.</param>
     /// <param name="cancellationToken">Cancellation of the test run.</param>
@@ -69,6 +76,8 @@ public sealed class DashboardApplicationTests
         _ = process.StartInfo.Environment.Remove("RPF_ROUTED_COMMAND_SCENARIO");
         _ = process.StartInfo.Environment.Remove("RPF_ROUTED_COMMAND_RECEIPT_PATH");
         _ = process.StartInfo.Environment.Remove("RPF_TRIGGER_PARITY_SCENARIO");
+        _ = process.StartInfo.Environment.Remove("RPF_SELECTOR_SCENARIO");
+        _ = process.StartInfo.Environment.Remove("RPF_SELECTOR_RECEIPT_PATH");
         if (phase is not null)
         {
             process.StartInfo.Environment["RPF_DASHBOARD_PROBE_PHASE"] = phase;
@@ -106,37 +115,16 @@ public sealed class DashboardApplicationTests
     /// <returns>The asynchronous assertion task.</returns>
     private static async Task VerifyPhase(string? phase, string contents, string diagnostics)
     {
-        if (phase == "binding-validation")
+        if (phase is null)
         {
-            foreach (var expected in new[] { "binding-validation-open=True", "binding-validation-contrast=True", "binding-validation-scenario=True", "binding-validation-close=True" })
-            {
-                await Assert.That(contents).Contains(expected).Because(diagnostics);
-            }
-        }
-        else if (phase == "multi-binding")
-        {
-            foreach (var expected in new[] { "multi-binding-open=True", "multi-binding-contrast=True", "multi-binding-scenario=True", "multi-binding-close=True" })
-            {
-                await Assert.That(contents).Contains(expected).Because(diagnostics);
-            }
-        }
-        else if (phase == "routed-commands")
-        {
-            foreach (var expected in new[] { "routed-commands-open=True", "routed-commands-contrast=True", "routed-commands-scenario=True", "routed-commands-close=True" })
-            {
-                await Assert.That(contents).Contains(expected).Because(diagnostics);
-            }
-        }
-        else if (phase == "trigger-states")
-        {
-            foreach (var expected in new[] { "trigger-states-open=True", "trigger-states-contrast=True", "trigger-states-scenario=True", "trigger-states-close=True" })
-            {
-                await Assert.That(contents).Contains(expected).Because(diagnostics);
-            }
+            await VerifyReport(contents, diagnostics);
         }
         else
         {
-            await VerifyReport(contents, diagnostics);
+            foreach (var aspect in new[] { "open", "contrast", "scenario", "close" })
+            {
+                await Assert.That(contents).Contains($"{phase}-{aspect}=True").Because(diagnostics);
+            }
         }
     }
 

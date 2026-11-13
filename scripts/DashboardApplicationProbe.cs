@@ -149,6 +149,15 @@ internal static class DashboardApplicationProbe
                 return;
             }
 
+            if (Environment.GetEnvironmentVariable("RPF_DASHBOARD_PROBE_PHASE") == "selector-composition")
+            {
+                var selectorValues = new List<string>();
+                await RunSelectorCompositionAsync(window, selectorValues);
+                window.Close();
+                System.IO.File.WriteAllLines(path, selectorValues);
+                return;
+            }
+
             var model = window.ViewModel;
             var values = new List<string>
             {
@@ -316,6 +325,28 @@ internal static class DashboardApplicationProbe
         values.Add($"binding-validation-receipt={status.Text}");
         validationWindow.Close();
         values.Add($"binding-validation-close={!window.LiveViews.Contains(validationWindow)}");
+    }
+
+    private static async Task RunSelectorCompositionAsync(MainWindow window, List<string> values)
+    {
+        var launcher = Descendants(window).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Selector composition"));
+        launcher.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, launcher));
+        var selectorWindow = window.LiveViews.OfType<SelectorCompositionSample.MainWindow>().Single();
+        values.Add($"selector-composition-open={ReferenceEquals(selectorWindow.Owner, window)}");
+        values.Add($"selector-composition-contrast={HasReadableText(selectorWindow, "Run full parity scenario")}");
+        var run = Descendants(selectorWindow).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Run full parity scenario"));
+        run.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, run));
+        var status = (System.Windows.Controls.TextBlock)selectorWindow.FindName("FullScenarioStatus");
+        var deadline = System.Diagnostics.Stopwatch.StartNew();
+        while (!status.Text.StartsWith("RPF_SELECTOR_RECEIPT", StringComparison.Ordinal) && deadline.Elapsed < TimeSpan.FromSeconds(20))
+        {
+            await Task.Delay(50);
+        }
+
+        values.Add($"selector-composition-scenario={status.Text.StartsWith("RPF_SELECTOR_RECEIPT PASS", StringComparison.Ordinal) && status.Text.Contains("isolated=True", StringComparison.Ordinal)}");
+        values.Add($"selector-composition-receipt={status.Text}");
+        selectorWindow.Close();
+        values.Add($"selector-composition-close={!window.LiveViews.Contains(selectorWindow)}");
     }
 
     private static void RunTriggerStates(MainWindow window, List<string> values)
