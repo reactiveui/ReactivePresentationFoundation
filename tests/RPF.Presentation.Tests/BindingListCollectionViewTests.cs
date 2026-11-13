@@ -94,6 +94,25 @@ public sealed class BindingListCollectionViewTests
         await Assert.That(list.Count).IsEqualTo(Three);
     }
 
+    /// <summary>Verifies that deferred refresh cannot begin during an edit or add transaction.</summary>
+    /// <returns>A task that completes when the assertions finish.</returns>
+    [Test]
+    public async Task DeferRefreshRejectsActiveTransactions()
+    {
+        var view = new BindingListCollectionView(CreateList());
+        _ = view.AddNew();
+        await Assert.That(() => view.DeferRefresh()).Throws<InvalidOperationException>();
+        await Assert.That(view.IsAddingNew).IsTrue();
+        view.CancelNew();
+
+        view.EditItem(view.GetItemAt(0));
+        await Assert.That(() => view.DeferRefresh()).Throws<InvalidOperationException>();
+        await Assert.That(view.IsEditingItem).IsTrue();
+        view.CommitEdit();
+
+        using var deferred = view.DeferRefresh();
+    }
+
     /// <summary>Verifies the placeholder is included at the requested position.</summary>
     /// <returns>A task that completes when the assertions finish.</returns>
     [Test]

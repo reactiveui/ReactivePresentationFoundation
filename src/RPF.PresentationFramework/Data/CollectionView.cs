@@ -298,6 +298,11 @@ public partial class CollectionView : DispatcherObject, ICollectionView, INotify
     /// <returns>A token that ends the cycle.</returns>
     public virtual IDisposable DeferRefresh()
     {
+        if (this is IEditableCollectionView { IsAddingNew: true } or IEditableCollectionView { IsEditingItem: true })
+        {
+            throw new InvalidOperationException("DeferRefresh is not allowed during an AddNew or EditItem transaction.");
+        }
+
         VerifyAccess();
         _deferLevel++;
         return new DeferToken(this);
