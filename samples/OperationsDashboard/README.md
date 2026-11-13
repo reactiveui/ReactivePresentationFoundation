@@ -19,6 +19,8 @@ dotnet run --project samples/OperationsDashboard/OperationsDashboard.App -f net1
 
 NuGet treats a package version as immutable. If a local RPF package is rebuilt with the same version, a previously restored copy can be used instead of the new package. This can cause missing types such as `Storyboard` even when the current package contains them. `NUGET_PACKAGES` overrides the cache location in `samples/NuGet.Config`, so check that variable as well as the configured cache. To verify the current local feed on Linux, use a new cache and matching output directory without deleting any existing cache:
 
+The same stale-cache problem can appear as a shutdown timeout: an older framework set continued measuring text after the dashboard's scenario had passed and the window had closed. Restoring a consistent, freshly packed framework set into an empty cache eliminated the reproduced timeout. Do not replace individual RPF assemblies in an existing output; restore the whole application from one matching package set.
+
 ```bash
 rpf_cache=$(mktemp -d "${TMPDIR:-/tmp}/rpf-dashboard-packages-XXXXXX")
 rpf_output=$(mktemp -d "${TMPDIR:-/tmp}/rpf-dashboard-build-XXXXXX")
