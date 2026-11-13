@@ -13,6 +13,7 @@
     <Compile Include="../RPF.PresentationFramework.Themes.Shared/SystemDropShadowChrome.cs" Link="Themes/SystemDropShadowChrome.cs" />
     <Compile Include="../RPF.PresentationFramework.Themes.Shared/Aero/ButtonChrome.cs" Link="Themes/ButtonChrome.cs" />
     <Compile Include="../RPF.PresentationFramework.Themes.Shared/Aero/ListBoxChrome.cs" Link="Themes/ListBoxChrome.cs" />
+    <Compile Include="../RPF.PresentationFramework.Themes.Shared/Aero/ScrollChrome.cs" Link="Themes/ScrollChrome.cs" />
     <Compile Include="../RPF.PresentationFramework.Themes.Shared/DataGridHeaderBorder.cs" Link="Themes/DataGridHeaderBorder.cs" />
     <Compile Include="../RPF.PresentationFramework.Themes.Shared/Aero/DataGridHeaderBorder.Aero.cs" Link="Themes/DataGridHeaderBorder.Aero.cs" />
     <Compile Include="../RPF.PresentationFramework.Themes.Shared/ProgressBarHighlightConverter.cs" Link="Themes/ProgressBarHighlightConverter.cs" />
