@@ -193,6 +193,15 @@ internal static class DashboardApplicationProbe
                 return;
             }
 
+            if (Environment.GetEnvironmentVariable("RPF_DASHBOARD_PROBE_PHASE") == "collection-view")
+            {
+                var collectionValues = new List<string>();
+                await RunCollectionViewsAsync(window, collectionValues);
+                window.Close();
+                System.IO.File.WriteAllLines(path, collectionValues);
+                return;
+            }
+
             var model = window.ViewModel;
             var values = new List<string>
             {
@@ -237,18 +246,7 @@ internal static class DashboardApplicationProbe
             values.Add($"runtime-xaml-event={runtimeStatus.Text.Contains("Activations: 1", StringComparison.Ordinal)}");
             runtimeWindow.Close();
             values.Add($"runtime-xaml-close={!window.LiveViews.Contains(runtimeWindow)}");
-            var collectionLauncher = Descendants(window).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Collection views"));
-            collectionLauncher.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, collectionLauncher));
-            var collectionWindow = window.LiveViews.OfType<CollectionViewWorkspaceSample.MainWindow>().Single();
-            values.Add($"collection-view-open={ReferenceEquals(collectionWindow.Owner, window)}");
-            values.Add($"collection-view-contrast={HasReadableText(collectionWindow, "Run full collection-view scenario")}");
-            values.Add($"collection-item-contrast={HasReadableCollectionItem(collectionWindow)}");
-            await collectionWindow.RunFullScenarioAsync();
-            var collectionStatus = (System.Windows.Controls.TextBlock)collectionWindow.FindName("FullScenarioStatus");
-            values.Add($"collection-view-scenario={collectionStatus.Text.StartsWith("RPF_COLLECTION_VIEW_RECEIPT PASS", StringComparison.Ordinal)}");
-            values.Add($"collection-view-receipt={collectionStatus.Text}");
-            collectionWindow.Close();
-            values.Add($"collection-view-close={!window.LiveViews.Contains(collectionWindow)}");
+            await RunCollectionViewsAsync(window, values);
             var streamStatus = Descendants(window).OfType<OperationsDashboard.Controls.StreamStatus>().Single();
             var heartbeatButton = (System.Windows.Controls.Primitives.ButtonBase)streamStatus.FindName("HeartbeatButton");
             var heartbeatMarker = (System.Windows.UIElement)streamStatus.FindName("HeartbeatIndicator");
@@ -360,6 +358,35 @@ internal static class DashboardApplicationProbe
         values.Add($"binding-validation-receipt={status.Text}");
         validationWindow.Close();
         values.Add($"binding-validation-close={!window.LiveViews.Contains(validationWindow)}");
+    }
+
+    private static async Task RunCollectionViewsAsync(MainWindow window, List<string> values)
+    {
+        var launcher = Descendants(window).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Collection views"));
+        launcher.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, launcher));
+        var collectionWindow = window.LiveViews.OfType<CollectionViewWorkspaceSample.MainWindow>().Single();
+        values.Add($"collection-view-open={ReferenceEquals(collectionWindow.Owner, window)}");
+        values.Add($"collection-view-contrast={HasReadableText(collectionWindow, "Run full collection-view scenario")}");
+        values.Add($"collection-item-contrast={HasReadableCollectionItem(collectionWindow)}");
+        await collectionWindow.RunFullScenarioAsync();
+        var status = (System.Windows.Controls.TextBlock)collectionWindow.FindName("FullScenarioStatus");
+        values.Add($"collection-view-scenario={status.Text.StartsWith("RPF_COLLECTION_VIEW_RECEIPT PASS", StringComparison.Ordinal)}");
+        values.Add($"collection-view-receipt={status.Text}");
+        var currency = (CollectionViewWorkspaceSample.CurrencyNavigationWorkspace)collectionWindow.FindName("CurrencyNavigationExample");
+        var state = (System.Windows.Controls.TextBlock)currency.FindName("CurrencyState");
+        var currencyStatus = (System.Windows.Controls.TextBlock)currency.FindName("ScenarioStatus");
+        var next = Descendants(currency).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Next"));
+        var reject = Descendants(currency).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Reject next move"));
+        var previous = Descendants(currency).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Previous"));
+        next.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, next));
+        var moved = state.Text.Contains("Current=Implement; Position=1", StringComparison.Ordinal);
+        reject.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, reject));
+        var guarded = currencyStatus.Text == "Guard canceled navigation: True" && state.Text.Contains("Current=Implement; Position=1", StringComparison.Ordinal);
+        previous.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, previous));
+        var returned = state.Text.Contains("Current=Design; Position=0", StringComparison.Ordinal);
+        values.Add($"collection-view-currency-actions={moved && guarded && returned}");
+        collectionWindow.Close();
+        values.Add($"collection-view-close={!window.LiveViews.Contains(collectionWindow)}");
     }
 
     private static void RunMaintenancePlanner(MainWindow window, List<string> values)

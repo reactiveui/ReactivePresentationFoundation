@@ -24,6 +24,7 @@
       <local:EditableCollectionWorkspace x:Name="EditableCollectionExample" />
       <local:XmlProviderWorkspace x:Name="XmlProviderExample" />
       <local:CompositeCollectionWorkspace x:Name="CompositeExample" />
+      <local:CurrencyNavigationWorkspace x:Name="CurrencyNavigationExample" />
     </StackPanel>
   </ScrollViewer>
 </Window>

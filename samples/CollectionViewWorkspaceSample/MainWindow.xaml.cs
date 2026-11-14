@@ -163,8 +163,9 @@ public partial class MainWindow : Window
         var editable = EditableCollectionExample.RunScenario();
         var xmlProvider = await XmlProviderExample.RunScenarioAsync();
         var composite = await CompositeExample.RunScenarioAsync();
+        var currency = CurrencyNavigationExample.RunScenario();
         var passed = classic == (true, true, true) && bound == (true, true, true) &&
-            grouping && editable && xmlProvider && composite;
+            grouping && editable && xmlProvider && composite && currency;
         return string.Join(" | ", new[]
         {
             $"RPF_COLLECTION_VIEW_RECEIPT {(passed ? "PASS" : "FAIL")}",
@@ -178,6 +179,7 @@ public partial class MainWindow : Window
             EditableCollectionExample.LastReceipt,
             XmlProviderExample.LastReceipt,
             CompositeExample.LastReceipt,
+            CurrencyNavigationExample.LastReceipt,
         });
     }
 

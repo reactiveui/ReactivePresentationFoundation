@@ -86,6 +86,8 @@ The dashboard smoke probe checks ownership, initial and repeated round trips, th
 
 **Collection views** opens an owned workspace for filtering, sorting, current-item synchronization, bound source replacement, grouping and editable transactions. **Run full collection-view scenario** exercises the workspaces and displays a detailed receipt, including add, edit, cancel and refresh behavior. The shared sources are also used by the [standalone validation](../../validation/CollectionViewWorkspaceSample/README.md), which describes the remaining grouped-presentation and live-shaping limits.
 
+**Cancelable currency navigation** demonstrates a temporary `CurrentChanging` guard, movement before and after the item range, an empty filtered view, and recovery. The dashboard's separately bounded `collection-view` smoke phase checks the full receipt and invokes the Previous, Next, and Reject next move actions. It passed on Windows WPF, Windows portable RPF, and Fedora 45 WSL in a graphical session; those automated actions do not establish physical-input parity.
+
 The dashboard smoke probe opens the workspace, runs its complete receipt and checks closure. It passes on Windows WPF, Windows portable RPF and Fedora 45 WSL in an isolated graphical session. The portable output was built on Windows from a local package feed and run on Fedora with its runtime configuration adjusted to the installed .NET 11 release candidate. The probe does not establish physical input or visual parity.
 
 ## Interaction lab
