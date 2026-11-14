@@ -151,6 +151,17 @@ public sealed partial class MainWindow : System.Windows.Window, IObserver<Teleme
         window.Show();
     }
 
+    /// <summary>Opens the interactive asset hierarchy.</summary>
+    /// <param name="sender">The launcher button.</param>
+    /// <param name="e">The click event.</param>
+    private void OpenAssetHierarchy(object sender, System.Windows.RoutedEventArgs e)
+    {
+        var window = new AssetHierarchyWindow { Owner = this };
+        window.Closed += AuxiliaryClosed;
+        _views.Add(window);
+        window.Show();
+    }
+
     /// <summary>Opens the style and template trigger workspace.</summary>
     /// <param name="sender">The launcher button.</param>
     /// <param name="e">The click event.</param>

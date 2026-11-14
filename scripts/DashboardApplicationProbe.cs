@@ -220,6 +220,15 @@ internal static class DashboardApplicationProbe
                 return;
             }
 
+            if (Environment.GetEnvironmentVariable("RPF_DASHBOARD_PROBE_PHASE") == "asset-hierarchy")
+            {
+                var hierarchyValues = new List<string>();
+                RunAssetHierarchy(window, hierarchyValues);
+                window.Close();
+                System.IO.File.WriteAllLines(path, hierarchyValues);
+                return;
+            }
+
             var model = window.ViewModel;
             var values = new List<string>
             {
@@ -405,6 +414,27 @@ internal static class DashboardApplicationProbe
         values.Add($"collection-view-currency-actions={moved && guarded && returned}");
         collectionWindow.Close();
         values.Add($"collection-view-close={!window.LiveViews.Contains(collectionWindow)}");
+    }
+
+    private static void RunAssetHierarchy(MainWindow window, List<string> values)
+    {
+        var launcher = Descendants(window).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Asset hierarchy"));
+        launcher.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, launcher));
+        var hierarchy = window.LiveViews.OfType<AssetHierarchyWindow>().Single();
+        hierarchy.UpdateLayout();
+        var run = Descendants(hierarchy).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => button.Content is System.Windows.Controls.TextBlock { Text: "Run expand / select / remove" });
+        run.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, run));
+        var result = hierarchy.LastScenarioResult ?? throw new InvalidOperationException("Hierarchy scenario did not run.");
+        run.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, run));
+        var repeat = Equals(result, hierarchy.LastScenarioResult);
+        var passed = result.SiteExpanded && result.LineExpanded && result.SensorSelected && result.SensorRemoved && result.RemainingSensors == 1 && result.DetailBeforeRemoval.Contains("Temperature", StringComparison.Ordinal) && repeat;
+        values.Add($"asset-hierarchy-open={ReferenceEquals(hierarchy.Owner, window)}");
+        values.Add($"asset-hierarchy-contrast={HasReadableText(hierarchy, "Asset hierarchy")}");
+        values.Add($"asset-hierarchy-scenario={passed}");
+        values.Add($"asset-hierarchy-state=site:{result.SiteExpanded} line:{result.LineExpanded} selected:{result.SensorSelected} removed:{result.SensorRemoved} remaining:{result.RemainingSensors} repeat:{repeat} before:{result.DetailBeforeRemoval}");
+        values.Add($"asset-hierarchy-detail=selection:{result.SelectionAfterRemoval ?? "none"} detail:{result.DetailAfterRemoval}");
+        hierarchy.Close();
+        values.Add($"asset-hierarchy-close={!window.LiveViews.Contains(hierarchy)}");
     }
 
     private static async Task RunKeyboardNavigationAsync(MainWindow window, List<string> values)

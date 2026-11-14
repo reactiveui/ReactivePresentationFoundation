@@ -12,7 +12,9 @@ The **Template selectors** workspace exercises reusable views across a headered 
 
 The **Keyboard navigation** workspace brings the focus lab into the dashboard. Its full scenario exercises focus lifecycle, tab order, focus scopes, container navigation and directional movement. The automated dashboard check invokes the scenario through a routed button event; physical keyboard input is a separate interactive check.
 
-In the control catalog, **Change shift accent** replaces a shared brush resource. A directly referenced border and a second border whose style setter uses `DynamicResource` update together; the button restores the original accent on its next activation.
+The **Asset hierarchy** workspace uses a `TreeView` to explore a site, production line and sensor nodes. Selecting a node updates its details; the scenario expands the hierarchy, selects a sensor and removes it. Reset restores the original hierarchy.
+
+In the control catalog, **Change shift accent** replaces brush resources. A directly referenced border and style setters using string and type keys update together; the button restores the original accent on its next activation.
 
 ## Run
 

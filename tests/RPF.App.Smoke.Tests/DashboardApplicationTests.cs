@@ -90,6 +90,13 @@ public sealed class DashboardApplicationTests
     public Task PublishedDashboardExercisesKeyboardNavigation(CancellationToken cancellationToken) =>
         RunDashboard("keyboard-navigation", cancellationToken);
 
+    /// <summary>Checks the asset hierarchy selection and removal scenario.</summary>
+    /// <param name="cancellationToken">Cancellation of the test run.</param>
+    /// <returns>The asynchronous assertion task.</returns>
+    [Test]
+    public Task PublishedDashboardExercisesAssetHierarchy(CancellationToken cancellationToken) =>
+        RunDashboard("asset-hierarchy", cancellationToken);
+
     /// <summary>Starts the application and checks one selected probe phase.</summary>
     /// <param name="phase">The optional focused probe phase.</param>
     /// <param name="cancellationToken">Cancellation of the test run.</param>
@@ -177,6 +184,11 @@ public sealed class DashboardApplicationTests
             if (phase == "maintenance-planner")
             {
                 await Assert.That(contents).Contains("maintenance-planner-french-date=True").Because(diagnostics);
+            }
+
+            if (phase == "asset-hierarchy")
+            {
+                await Assert.That(contents).Contains("asset-hierarchy-detail=selection:AssetLine detail:Line: Packaging 01.").Because(diagnostics);
             }
 
             if (phase == "compiled-bindings")
