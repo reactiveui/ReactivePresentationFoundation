@@ -307,6 +307,66 @@ public sealed class PopupTests
         await Assert.That(result).IsEqualTo(new(EdgeClientOrigin, WorkAreaExtent, ChildWidth, ChildHeight));
     }
 
+    /// <summary>Verifies the root of the tree an open popup shows has the popup as its logical parent, so an element inside can find its popup.</summary>
+    /// <returns>A task that completes when the assertions finish.</returns>
+    [Test]
+    public async Task RootOfAnOpenPopupHasThePopupAsItsLogicalParent()
+    {
+        var result = await OnUiThread(static _ =>
+        {
+            var target = new Border { Width = TargetExtent, Height = TargetExtent };
+            var owner = new Window { Width = TargetExtent, Height = TargetExtent, Content = target };
+            owner.Show();
+            var child = new Border { Width = ChildWidth, Height = ChildHeight };
+            var popup = new Popup { PlacementTarget = target, Child = child, IsOpen = true };
+            DependencyObject root = child;
+            while (VisualTreeHelper.GetParent(root) is { } parent)
+            {
+                root = parent;
+            }
+
+            var whileOpen = ReferenceEquals(LogicalTreeHelper.GetParent(root), popup);
+            var isOwner = ReferenceEquals(root, owner);
+            popup.IsOpen = false;
+            var afterClose = LogicalTreeHelper.GetParent(root) is null;
+            owner.Close();
+            return (WhileOpen: whileOpen, IsOwner: isOwner, AfterClose: afterClose);
+        });
+        await Assert.That(result.WhileOpen).IsTrue();
+        await Assert.That(result.IsOwner).IsFalse();
+        await Assert.That(result.AfterClose).IsTrue();
+    }
+
+    /// <summary>Verifies the empty rectangle, the default of a context menu, stands for the bounds of the placement target.</summary>
+    /// <returns>A task that completes when the assertions finish.</returns>
+    [Test]
+    public async Task EmptyPlacementRectangleStandsForTheTarget()
+    {
+        var result = await OnUiThread(static factory =>
+        {
+            var target = new Border { Width = TargetExtent, Height = TargetExtent };
+            var owner = new Window { Width = TargetExtent, Height = TargetExtent, Content = target };
+            owner.Show();
+            factory.Hosts[0].CoordinateSpace = PopupCoordinateSpace.OwnerClient;
+            var plain = new Popup { PlacementTarget = target, Child = new Border { Width = ChildWidth, Height = ChildHeight }, IsOpen = true };
+            var expected = factory.Hosts[1].PopupBounds;
+            plain.IsOpen = false;
+            var popup = new Popup
+            {
+                PlacementTarget = target,
+                PlacementRectangle = Rect.Empty,
+                Child = new Border { Width = ChildWidth, Height = ChildHeight },
+                IsOpen = true,
+            };
+            var bounds = factory.Hosts[^1].PopupBounds;
+            popup.IsOpen = false;
+            owner.Close();
+            return (Bounds: bounds, Expected: expected);
+        });
+        await Assert.That(result.Bounds).IsEqualTo(result.Expected);
+        await Assert.That(result.Bounds.Width).IsEqualTo(ChildWidth);
+    }
+
     /// <summary>Verifies every non-pointer placement mode produces owner-local coordinates.</summary>
     /// <param name="mode">The placement mode under test.</param>
     /// <param name="expectedX">The expected owner-local horizontal origin.</param>

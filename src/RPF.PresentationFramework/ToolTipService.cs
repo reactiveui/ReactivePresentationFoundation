@@ -71,13 +71,7 @@ public static partial class ToolTipService
         typeof(Rect),
         typeof(ToolTipService),
         new(default(Rect), HandleSettingChanged),
-        static value => value is Rect rectangle
-            && double.IsFinite(rectangle.X)
-            && double.IsFinite(rectangle.Y)
-            && double.IsFinite(rectangle.Right)
-            && double.IsFinite(rectangle.Bottom)
-            && rectangle.Width >= 0
-            && rectangle.Height >= 0);
+        static value => value is Rect rectangle && Primitives.Popup.IsPlacementRectangle(rectangle));
 
     /// <summary>Identifies the horizontal displacement.</summary>
     public static readonly DependencyProperty HorizontalOffsetProperty = DependencyProperty.RegisterAttached(

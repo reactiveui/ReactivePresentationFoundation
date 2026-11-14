@@ -41,13 +41,7 @@ public partial class Popup : FrameworkElement
         typeof(Rect),
         typeof(Popup),
         new(default(Rect)),
-        static value => value is Rect rectangle
-            && double.IsFinite(rectangle.X)
-            && double.IsFinite(rectangle.Y)
-            && double.IsFinite(rectangle.Right)
-            && double.IsFinite(rectangle.Bottom)
-            && rectangle.Width >= 0
-            && rectangle.Height >= 0);
+        static value => value is Rect rectangle && IsPlacementRectangle(rectangle));
 
     /// <summary>Identifies the horizontal displacement in logical screen units.</summary>
     public static readonly DependencyProperty HorizontalOffsetProperty = DependencyProperty.Register(
@@ -138,6 +132,16 @@ public partial class Popup : FrameworkElement
 
     /// <summary>Gets the screen bounds used by the presentation host.</summary>
     internal Rect PresentationBounds { get; private set; }
+
+    /// <summary>
+    /// Tells whether a rectangle can be a placement rectangle: the empty rectangle, which stands for the bounds of the target as in
+    /// WPF, or one with finite edges.
+    /// </summary>
+    /// <param name="rectangle">The rectangle.</param>
+    /// <returns>Whether the rectangle is accepted.</returns>
+    internal static bool IsPlacementRectangle(Rect rectangle) => rectangle.IsEmpty ||
+        (double.IsFinite(rectangle.X) && double.IsFinite(rectangle.Y) && double.IsFinite(rectangle.Right) && double.IsFinite(rectangle.Bottom) &&
+        rectangle.Width >= 0 && rectangle.Height >= 0);
 
     /// <summary>Closes in response to transient input dismissal.</summary>
     internal void Dismiss()
@@ -264,6 +268,9 @@ public partial class Popup : FrameworkElement
         var geometry = (RPF.Presentation.IPopupWindowHost)owner.NativeHost!;
         var window = new Window { Topmost = true };
         _window = window;
+
+        // As in WPF, the root of the tree a popup shows has the popup as its logical parent, so an element inside can find its popup.
+        AddLogicalChild(window);
         _previousFocus = Input.Keyboard.FocusedElement;
         window.Closed += HandleSurfaceClosed;
         window.KeyDown += HandleSurfaceKeyDown;
@@ -422,7 +429,7 @@ public partial class Popup : FrameworkElement
     {
         var target = PlacementTarget ?? this;
         var rectangle = PlacementRectangle;
-        if (rectangle == default)
+        if (rectangle == default || rectangle.IsEmpty)
         {
             rectangle = new(0, 0, target.RenderSize.Width, target.RenderSize.Height);
         }
@@ -516,6 +523,7 @@ public partial class Popup : FrameworkElement
     private void ReleaseSurface(Window window, bool notify)
     {
         _window = null;
+        RemoveLogicalChild(window);
         RPF.Presentation.PopupPresentationRuntime.Unregister(window);
         window.Closed -= HandleSurfaceClosed;
         window.KeyDown -= HandleSurfaceKeyDown;
