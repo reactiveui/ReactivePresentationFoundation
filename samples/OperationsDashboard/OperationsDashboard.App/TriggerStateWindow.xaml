@@ -5,6 +5,7 @@
         Width="1040"
         Height="760">
   <Window.Resources>
+    <SolidColorBrush x:Key="DisabledActionBrush" Color="#4A5568" />
     <Style TargetType="TextBlock"><Setter Property="Foreground" Value="#1A202C" /></Style>
     <Style TargetType="Button">
       <Setter Property="ContentTemplate"><Setter.Value><DataTemplate><TextBlock Text="{Binding}" Foreground="#1A202C" /></DataTemplate></Setter.Value></Setter>
@@ -69,7 +70,7 @@
             </Border>
             <ControlTemplate.Triggers>
               <Trigger Property="IsEnabled" Value="False">
-                <Setter TargetName="ActionSurface" Property="Background" Value="#4A5568" />
+                <Setter TargetName="ActionSurface" Property="Background" Value="{DynamicResource DisabledActionBrush}" />
                 <Setter TargetName="ActionSurface" Property="Opacity" Value="0.35" />
               </Trigger>
             </ControlTemplate.Triggers>
@@ -98,6 +99,7 @@
         <Button Content="Clear override" Padding="10,7" Margin="0,0,8,8" Click="OnClearOverride" />
         <Button Content="Replace context" Padding="10,7" Margin="0,0,8,8" Click="OnReplaceContext" />
         <Button Content="Toggle template state" Padding="10,7" Margin="0,0,8,8" Click="OnToggleTemplate" />
+        <Button Content="Replace disabled resource" Padding="10,7" Margin="0,0,8,8" Click="OnReplaceTemplateResource" />
         <Button Content="Run full scenario" Padding="10,7" Margin="0,0,0,8" Click="OnRunFullScenario" />
       </WrapPanel>
       <Border Margin="0,4,0,0" Padding="11" Background="#E6FFFA" BorderBrush="#319795" BorderThickness="1">
@@ -136,7 +138,7 @@
       <Border Grid.Column="2" Padding="18" Background="White" BorderBrush="#CBD5E0" BorderThickness="1">
         <StackPanel>
           <TextBlock Text="Named template target" FontSize="21" FontWeight="SemiBold" Foreground="#1A202C" />
-          <TextBlock Margin="0,5,0,14" Text="Disabling the templated control changes only ActionSurface through a ControlTemplate trigger." TextWrapping="Wrap" Foreground="#4A5568" />
+          <TextBlock Margin="0,5,0,14" Text="Disable the control, then replace its brush resource while the named ActionSurface trigger remains active. Re-enable to restore TemplateBinding." TextWrapping="Wrap" Foreground="#4A5568" />
           <Button x:Name="TemplateAction"
                   Content="Templated action surface"
                   Style="{StaticResource TemplateActionStyle}"

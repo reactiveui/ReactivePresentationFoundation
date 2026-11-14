@@ -97,6 +97,13 @@ public sealed class DashboardApplicationTests
     public Task PublishedDashboardExercisesAssetHierarchy(CancellationToken cancellationToken) =>
         RunDashboard("asset-hierarchy", cancellationToken);
 
+    /// <summary>Checks the read-only system contrast and color resources workspace.</summary>
+    /// <param name="cancellationToken">Cancellation of the test run.</param>
+    /// <returns>The asynchronous assertion task.</returns>
+    [Test]
+    public Task PublishedDashboardExercisesSystemContrast(CancellationToken cancellationToken) =>
+        RunDashboard("system-contrast", cancellationToken);
+
     /// <summary>Starts the application and checks one selected probe phase.</summary>
     /// <param name="phase">The optional focused probe phase.</param>
     /// <param name="cancellationToken">Cancellation of the test run.</param>
@@ -179,6 +186,8 @@ public sealed class DashboardApplicationTests
             if (phase == "trigger-states")
             {
                 await Assert.That(contents).Contains("trigger-states-template-contrast=True").Because(diagnostics);
+                await Assert.That(contents).Contains("trigger-states-repeat=True").Because(diagnostics);
+                await Assert.That(contents).Contains("dynamic-resource=initial:True,replacement:True,restored:True,reactivated:True").Because(diagnostics);
             }
 
             if (phase == "maintenance-planner")

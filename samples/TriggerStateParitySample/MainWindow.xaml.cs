@@ -38,6 +38,12 @@ public partial class MainWindow : Window
     /// <summary>The template enabled state expected by the current operation.</summary>
     private bool _expectedTemplateEnabled = true;
 
+    /// <summary>Whether the disabled template resource has been replaced.</summary>
+    private bool _templateResourceReplaced;
+
+    /// <summary>The result of each resource transition in the full scenario.</summary>
+    private string _templateResourceTransitions = "not-run";
+
     /// <summary>Initializes a new instance of the <see cref="MainWindow"/> class.</summary>
     public MainWindow()
     {
@@ -167,6 +173,22 @@ public partial class MainWindow : Window
         UpdateReceipt("Named template target trigger");
     }
 
+    /// <summary>Replaces the resource consumed by the disabled named-target trigger.</summary>
+    /// <param name="sender">The invoking control.</param>
+    /// <param name="e">The routed event.</param>
+    private void OnReplaceTemplateResource(object sender, RoutedEventArgs e)
+    {
+        ReplaceTemplateResource();
+        UpdateReceipt("Replaced disabled template DynamicResource");
+    }
+
+    /// <summary>Installs a distinct brush instance while preserving the resource key.</summary>
+    private void ReplaceTemplateResource()
+    {
+        Resources["DisabledActionBrush"] = new SolidColorBrush(Color.FromRgb(0x6B, 0x46, 0xC1));
+        _templateResourceReplaced = true;
+    }
+
     /// <summary>Runs every deterministic transition and leaves the final state visible.</summary>
     /// <param name="sender">The invoking control.</param>
     /// <param name="e">The routed event.</param>
@@ -210,6 +232,19 @@ public partial class MainWindow : Window
         TemplateAction.IsEnabled = false;
         _expectedTemplateEnabled = false;
         CaptureStage(failures, "template-disabled");
+        var initialResourcePass = Observe().TemplatePass;
+        ReplaceTemplateResource();
+        CaptureStage(failures, "template-resource-replaced");
+        var replacementPass = Observe().TemplatePass;
+        TemplateAction.IsEnabled = true;
+        _expectedTemplateEnabled = true;
+        CaptureStage(failures, "template-reenabled");
+        var restoredPass = Observe().TemplatePass;
+        TemplateAction.IsEnabled = false;
+        _expectedTemplateEnabled = false;
+        CaptureStage(failures, "template-reactivated");
+        var reactivatedPass = Observe().TemplatePass;
+        _templateResourceTransitions = $"initial:{initialResourcePass},replacement:{replacementPass},restored:{restoredPass},reactivated:{reactivatedPass}";
         var complete = failures.Count == 0;
         UpdateReceipt(
             complete ? "Full trigger, binding, precedence, replacement, and template scenario" : $"Full scenario mismatches: {string.Join(", ", failures)}",
@@ -224,6 +259,9 @@ public partial class MainWindow : Window
         TelemetryCard.ClearValue(Border.BackgroundProperty);
         TemplateAction.IsEnabled = true;
         _expectedTemplateEnabled = true;
+        Resources["DisabledActionBrush"] = new SolidColorBrush(Color.FromRgb(0x4A, 0x55, 0x68));
+        _templateResourceReplaced = false;
+        _templateResourceTransitions = "not-run";
         _stage = ScenarioStage.Baseline;
         UpdateReceipt("Offline baseline");
     }
@@ -284,13 +322,14 @@ public partial class MainWindow : Window
         var pass = accumulatedPass && observation.Pass;
         ResultStatus.Text = $"{operation}: {(pass ? "PASS" : "FAIL")} | stage={(int)_stage} " +
             $"| state={observation.State} | style={observation.StylePass} | bindings={observation.BindingsPass} " +
-            $"| template={observation.TemplatePass}";
+            $"| template={observation.TemplatePass} | dynamic-resource={_templateResourceTransitions}";
         TriggerStatus.Text = $"Triggers: expected={observation.ExpectedBackground} | background={observation.ActualBackground} " +
             $"| border={observation.ActualBorder} | padding={TelemetryCard.Padding} | local={_stage == ScenarioStage.LocalOverride}";
         BindingStatus.Text = $"Bindings: Online={OnlineBox.IsChecked} Alarm={AlarmBox.IsChecked} Acknowledged={AcknowledgedBox.IsChecked} " +
             $"| root={observation.BindingRoot} | nested TwoWay expressions={observation.BindingsPass}";
         TemplateStatus.Text = $"Template: named={observation.TemplateNamed} | enabled={TemplateAction.IsEnabled} " +
-            $"| surface opacity={observation.TemplateOpacity:0.00} | background={observation.TemplateBackground}";
+            $"| surface opacity={observation.TemplateOpacity:0.00} | background={observation.TemplateBackground} " +
+            $"| resource={(_templateResourceReplaced ? "replacement" : "initial")}";
     }
 
     /// <summary>Observes the current semantic state without changing it.</summary>
@@ -353,9 +392,10 @@ public partial class MainWindow : Window
     {
         var disabled = !_expectedTemplateEnabled;
         var expectedOpacity = disabled ? DisabledSurfaceOpacity : 1D;
-        var expectedBackground = disabled ? "#FF4A5568" : "#FF2B6CB0";
+        var expectedBackground = disabled ? (_templateResourceReplaced ? "#FF6B46C1" : "#FF4A5568") : "#FF2B6CB0";
         return TemplateAction.IsEnabled == _expectedTemplateEnabled && surface is not null &&
-            Math.Abs(surface.Opacity - expectedOpacity) < OpacityTolerance && templateBackground == expectedBackground;
+            Math.Abs(surface.Opacity - expectedOpacity) < OpacityTolerance && templateBackground == expectedBackground &&
+            (!disabled || ReferenceEquals(surface.Background, Resources["DisabledActionBrush"]));
     }
 
     /// <summary>Gets the expected effective card background for the current stage.</summary>

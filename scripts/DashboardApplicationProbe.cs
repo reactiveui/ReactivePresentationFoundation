@@ -229,6 +229,15 @@ internal static class DashboardApplicationProbe
                 return;
             }
 
+            if (Environment.GetEnvironmentVariable("RPF_DASHBOARD_PROBE_PHASE") == "system-contrast")
+            {
+                var contrastValues = new List<string>();
+                RunSystemContrast(window, contrastValues);
+                window.Close();
+                System.IO.File.WriteAllLines(path, contrastValues);
+                return;
+            }
+
             var model = window.ViewModel;
             var values = new List<string>
             {
@@ -416,6 +425,27 @@ internal static class DashboardApplicationProbe
         values.Add($"collection-view-close={!window.LiveViews.Contains(collectionWindow)}");
     }
 
+    private static void RunSystemContrast(MainWindow window, List<string> values)
+    {
+        var launcher = Descendants(window).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "System contrast"));
+        launcher.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, launcher));
+        var contrast = window.LiveViews.OfType<HighContrastWindow>().Single();
+        contrast.UpdateLayout();
+        const string caption = "SystemColors.WindowTextBrush on SystemColors.WindowBrush";
+        var preview = Descendants(contrast).OfType<System.Windows.Controls.Border>().Single(border => border.Child is System.Windows.Controls.TextBlock { Text: caption });
+        var label = (System.Windows.Controls.TextBlock)preview.Child;
+        var colors = preview.Background is System.Windows.Media.SolidColorBrush background && label.Foreground is System.Windows.Media.SolidColorBrush foreground &&
+            background.Color == System.Windows.SystemColors.WindowColor && foreground.Color == System.Windows.SystemColors.WindowTextColor;
+        var refresh = Descendants(contrast).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Refresh contrast status"));
+        refresh.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, refresh));
+        var state = Descendants(contrast).OfType<System.Windows.Controls.TextBlock>().Any(item => item.Text == $"SystemParameters.HighContrast: {System.Windows.SystemParameters.HighContrast}");
+        values.Add($"system-contrast-open={ReferenceEquals(contrast.Owner, window)}");
+        values.Add($"system-contrast-contrast={colors}");
+        values.Add($"system-contrast-scenario={state && colors}");
+        contrast.Close();
+        values.Add($"system-contrast-close={!window.LiveViews.Contains(contrast)}");
+    }
+
     private static void RunAssetHierarchy(MainWindow window, List<string> values)
     {
         var launcher = Descendants(window).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Asset hierarchy"));
@@ -464,14 +494,15 @@ internal static class DashboardApplicationProbe
         var direct = (System.Windows.Controls.Border)catalog.FindName("CatalogDecoratorFrame");
         var styled = (System.Windows.Controls.Border)catalog.FindName("CatalogStyledThemePreview");
         var typed = (System.Windows.Controls.Border)catalog.FindName("CatalogTypedThemePreview");
+        var directTyped = (System.Windows.Controls.Border)catalog.FindName("CatalogDirectTypedPreview");
         var change = (System.Windows.Controls.Primitives.ButtonBase)catalog.FindName("CatalogThemeButton");
         var label = (System.Windows.Controls.Label)catalog.FindName("CatalogLabel");
         var original = catalog.Theme.Accent;
-        var initial = ReferenceEquals(direct.BorderBrush, original) && ReferenceEquals(styled.BorderBrush, original) && ReferenceEquals(styled.Background, catalog.Theme.Surface) && ReferenceEquals(typed.BorderBrush, catalog.Theme.TypedAccent);
+        var initial = ReferenceEquals(direct.BorderBrush, original) && ReferenceEquals(styled.BorderBrush, original) && ReferenceEquals(styled.Background, catalog.Theme.Surface) && ReferenceEquals(typed.BorderBrush, catalog.Theme.TypedAccent) && ReferenceEquals(directTyped.BorderBrush, catalog.Theme.TypedAccent);
         change.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, change));
-        var updated = !ReferenceEquals(original, catalog.Theme.Accent) && ReferenceEquals(direct.BorderBrush, catalog.Theme.Accent) && ReferenceEquals(styled.BorderBrush, catalog.Theme.Accent) && ReferenceEquals(typed.BorderBrush, catalog.Theme.TypedAccent);
+        var updated = !ReferenceEquals(original, catalog.Theme.Accent) && ReferenceEquals(direct.BorderBrush, catalog.Theme.Accent) && ReferenceEquals(styled.BorderBrush, catalog.Theme.Accent) && ReferenceEquals(typed.BorderBrush, catalog.Theme.TypedAccent) && ReferenceEquals(directTyped.BorderBrush, catalog.Theme.TypedAccent);
         change.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, change));
-        var restored = catalog.Theme.Accent.Color == original.Color && ReferenceEquals(styled.BorderBrush, catalog.Theme.Accent) && ReferenceEquals(typed.BorderBrush, catalog.Theme.TypedAccent);
+        var restored = catalog.Theme.Accent.Color == original.Color && ReferenceEquals(styled.BorderBrush, catalog.Theme.Accent) && ReferenceEquals(typed.BorderBrush, catalog.Theme.TypedAccent) && ReferenceEquals(directTyped.BorderBrush, catalog.Theme.TypedAccent);
         values.Add($"style-resources-open={ReferenceEquals(catalogWindow.Owner, window)}");
         values.Add($"style-resources-contrast={HasLightText(catalogWindow, "Style setter follows the shift accent") && label.Foreground is System.Windows.Media.SolidColorBrush textBrush && textBrush.Color.R > 160 && textBrush.Color.G > 160 && textBrush.Color.B > 160}");
         values.Add($"style-resources-scenario={initial && updated && restored}");
@@ -621,7 +652,13 @@ internal static class DashboardApplicationProbe
         var run = Descendants(triggerWindow).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Run full scenario"));
         run.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, run));
         var status = (System.Windows.Controls.TextBlock)triggerWindow.FindName("ResultStatus");
-        values.Add($"trigger-states-scenario={status.Text.Contains(": PASS | stage=6 | state=replaced-acknowledged | style=True | bindings=True | template=True", StringComparison.Ordinal)}");
+        var first = status.Text.Contains(": PASS | stage=6 | state=replaced-acknowledged | style=True | bindings=True | template=True", StringComparison.Ordinal) &&
+            status.Text.Contains("dynamic-resource=initial:True,replacement:True,restored:True,reactivated:True", StringComparison.Ordinal);
+        run.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, run));
+        var repeat = status.Text.Contains(": PASS | stage=6 | state=replaced-acknowledged | style=True | bindings=True | template=True", StringComparison.Ordinal) &&
+            status.Text.Contains("dynamic-resource=initial:True,replacement:True,restored:True,reactivated:True", StringComparison.Ordinal);
+        values.Add($"trigger-states-scenario={first && repeat}");
+        values.Add($"trigger-states-repeat={repeat}");
         values.Add($"trigger-states-receipt={status.Text}");
         triggerWindow.Close();
         values.Add($"trigger-states-close={!window.LiveViews.Contains(triggerWindow)}");

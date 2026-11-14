@@ -6,6 +6,8 @@ The **Routed commands** workspace exercises command routing, can-execute checks,
 
 The **Trigger states** workspace exercises inherited styles, property and data triggers, precedence, binding-root replacement, two-way bindings and named template targets. Its full scenario checks each transition and displays the result; the dashboard smoke test also checks ownership, readable text and closure.
 
+Its disabled template trigger also uses a dynamic brush resource. Replace the brush while the trigger is active, then re-enable and disable the action to observe resource replacement and trigger restoration.
+
 The **Selector composition** workspace demonstrates shared two-way selection across lists, combo boxes and tabs in two independent workspaces. Its full scenario checks selection projections, collection changes, repeated items and isolation. The smoke test awaits the scenario receipt and verifies ownership, readable text and closure; its synthetic key events do not verify physical keyboard input.
 
 The **Template selectors** workspace exercises reusable views across a headered item host, list, selected preview and combo box. Its full scenario checks each host through moves, replacement, selector swaps and reset. The **Compiled bindings** workspace exercises typed `x:Bind`, including two-way updates, an explicit Apply action, nested sources, fallback values, a brush, a `Run`, and typed item templates. It also demonstrates an ordinary binding with an explicitly null source and a fallback. Native WPF uses an explicitly labelled ordinary `Binding` equivalent because `x:Bind` is an RPF extension; the smoke test checks the installed expression type as well as the shared behavior. The default editor's source update is invoked explicitly in the smoke test, so physical focus changes are not covered by that check.
@@ -14,7 +16,9 @@ The **Keyboard navigation** workspace brings the focus lab into the dashboard. I
 
 The **Asset hierarchy** workspace uses a `TreeView` to explore a site, production line and sensor nodes. Selecting a node updates its details; the scenario expands the hierarchy, selects a sensor and removes it. Reset restores the original hierarchy.
 
-In the control catalog, **Change shift accent** replaces brush resources. A directly referenced border and style setters using string and type keys update together; the button restores the original accent on its next activation.
+The **System contrast** workspace reads the desktop high-contrast setting and displays a preview using dynamic system window and text brushes. It observes setting changes while open and provides a refresh action; it does not change operating-system settings. RPF currently supplies fixed system-color defaults, so the preview does not yet prove that custom desktop palettes are followed.
+
+In the control catalog, **Change shift accent** replaces brush resources. Direct property references and style setters using string and type keys update together; the button restores the original accent on its next activation.
 
 ## Run
 

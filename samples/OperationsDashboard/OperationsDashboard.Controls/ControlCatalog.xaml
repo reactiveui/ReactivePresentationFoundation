@@ -44,6 +44,9 @@
     <Border x:Name="CatalogTypedThemePreview" Style="{StaticResource TypedShiftPreviewStyle}" Margin="0,6,0,6">
      <TextBlock Text="Type-keyed style setter follows the shift accent" Foreground="White"/>
     </Border>
+    <Border x:Name="CatalogDirectTypedPreview" Background="{DynamicResource ShiftSurface}" BorderBrush="{DynamicResource {x:Type local:ShiftThemeDictionary}}" BorderThickness="2" Padding="12" Margin="0,6,0,6">
+     <TextBlock Text="Type-keyed property follows the shift accent" Foreground="White"/>
+    </Border>
     <Button x:Name="CatalogThemeButton" Content="Change shift accent" Click="ChangeShiftAccent" Margin="0,0,0,6"/>
     <local:DashboardStatusView x:Name="CatalogUserControl" Margin="0,6,0,6">
      <local:DashboardStatusView.Template>

@@ -18,6 +18,7 @@
           <Button Content="Routed commands" Style="{StaticResource Action}" Click="OpenRoutedCommands" Margin="0,0,8,0" />
           <Button x:Name="KeyboardNavigationLauncher" Content="Keyboard navigation" Style="{StaticResource Action}" Click="OpenKeyboardNavigation" Margin="0,0,8,0" />
           <Button Content="Asset hierarchy" Style="{StaticResource Action}" Click="OpenAssetHierarchy" Margin="0,0,8,0" />
+          <Button Content="System contrast" Style="{StaticResource Action}" Click="OpenSystemContrast" Margin="0,0,8,0" />
           <Button Content="Trigger states" Style="{StaticResource Action}" Click="OpenTriggerStates" Margin="0,0,8,0" />
           <Button Content="Selector composition" Style="{StaticResource Action}" Click="OpenSelectorComposition" Margin="0,0,8,0" />
           <Button Content="Template selectors" Style="{StaticResource Action}" Click="OpenTemplateSelectors" Margin="0,0,8,0" />
