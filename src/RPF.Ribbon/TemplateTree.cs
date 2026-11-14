@@ -14,6 +14,15 @@ internal static class TemplateTree
     /// <summary>The path from an element to a property of the ribbon it belongs to.</summary>
     private const string RibbonValuePath = "(0).(1)";
 
+    /// <summary>The time in milliseconds before the tooltip of a ribbon control opens.</summary>
+    private const int ToolTipInitialShowDelay = 900;
+
+    /// <summary>The time in milliseconds the tooltip of a ribbon control stays open.</summary>
+    private const int ToolTipShowDuration = 20_000;
+
+    /// <summary>The time in milliseconds in which a second tooltip opens without a delay, which the ribbon does not use.</summary>
+    private const int ToolTipBetweenShowDelay = 0;
+
     /// <summary>Gives the root of a template tree the name scope its named elements are registered in.</summary>
     /// <param name="root">The root of the tree.</param>
     /// <returns>The name scope.</returns>
@@ -51,4 +60,13 @@ internal static class TemplateTree
     /// <returns>The binding.</returns>
     internal static Binding RibbonValue(DependencyProperty property) =>
         new() { RelativeSource = new(RelativeSourceMode.Self), Path = new(RibbonValuePath, RibbonControlService.RibbonProperty, property) };
+
+    /// <summary>Adds the setters that give a ribbon control the tooltip timing all ribbon controls share.</summary>
+    /// <param name="style">The default style of the control.</param>
+    internal static void AddToolTipTiming(Style style)
+    {
+        style.Setters.Add(new Setter(ToolTipService.InitialShowDelayProperty, ToolTipInitialShowDelay));
+        style.Setters.Add(new Setter(ToolTipService.ShowDurationProperty, ToolTipShowDuration));
+        style.Setters.Add(new Setter(ToolTipService.BetweenShowDelayProperty, ToolTipBetweenShowDelay));
+    }
 }

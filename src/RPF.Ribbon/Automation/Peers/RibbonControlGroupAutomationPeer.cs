@@ -20,10 +20,12 @@ public class RibbonControlGroupAutomationPeer : ItemsControlAutomationPeer
     /// <summary>Performs the create item automation peer operation.</summary>
     /// <param name="item">The item.</param>
     /// <returns>The item automation peer.</returns>
-    protected override ItemAutomationPeer CreateItemAutomationPeer(object item) =>
-        throw new NotSupportedException("RibbonControlGroupAutomationPeer.CreateItemAutomationPeer is not implemented by RPF yet.");
+    protected override ItemAutomationPeer CreateItemAutomationPeer(object item) => new RibbonControlDataAutomationPeer(item, this);
 
     /// <summary>Gets the class name core.</summary>
     /// <returns>The string.</returns>
-    protected override string GetClassNameCore() => "RibbonControlGroup";
+    protected override string GetClassNameCore() => Owner.GetType().Name;
+
+    /// <inheritdoc/>
+    protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Group;
 }
