@@ -22,6 +22,9 @@
     <TextBox x:Name="NameLostFocusEditor" Text="{x:Bind Name}" />
     <TextBlock Text="This editor writes on every change." Margin="0,12,0,4" />
     <TextBox x:Name="NameImmediateEditor" Text="{x:Bind Name, UpdateSourceTrigger=PropertyChanged}" />
+    <TextBlock Text="Ordinary Binding waits 600 ms after typing before updating the source." TextWrapping="Wrap" Margin="0,12,0,4" />
+    <TextBox x:Name="DelayedNoteEditor" Text="{Binding DelayedNote, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, Delay=600}" />
+    <TextBlock x:Name="DelayedNoteResult" Text="{x:Bind DelayedNote}" Margin="0,4,0,0" />
     <TextBlock x:Name="GreetingText" Text="{x:Bind DisplayName}" Margin="0,12,0,4" />
     <TextBlock x:Name="CityText" Text="{x:Bind Address.City, FallbackValue=No city, TargetNullValue=No city}" />
     <TextBlock x:Name="SessionText" Text="{x:Bind SessionLabel, Mode=OneTime}" Margin="0,4,0,12" />

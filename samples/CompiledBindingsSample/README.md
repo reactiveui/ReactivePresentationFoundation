@@ -10,6 +10,8 @@ dotnet run --project samples/CompiledBindingsSample/CompiledBindingsSample.cspro
 
 The first name editor commits on LostFocus, matching the WPF default for `TextBox.Text`. The second commits on every change. The read-only greeting updates from model notifications. Buttons replace a nested address and the entire DataContext; the city display demonstrates unavailable/null fallback handling. The item template declares its own typed source. The session label uses OneTime.
 
+The delayed note editor uses an ordinary two-way `Binding` with a 600 ms delay. Its readout shows the source value, so typing demonstrates coalesced updates alongside compiled bindings in the same workspace.
+
 The border background binds a nonvisual brush's Color to Accent. The adjacent TextBlock contains a bound Run, demonstrating inherited DataContext through inline content. Replacing the address also changes the accent color.
 
 This is an RPF extension sample, so its compiled-binding markup requires the portable backend. Existing WPF application sources can continue using ordinary `{Binding ...}`. See [compiled binding documentation](../../docs/compiled-bindings.md) for syntax and Native AOT boundaries.

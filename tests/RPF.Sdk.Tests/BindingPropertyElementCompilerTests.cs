@@ -7,6 +7,29 @@ namespace RPF.Sdk.Tests;
 /// <summary>Checks canonical Binding object elements and nested validation-rule collections.</summary>
 public sealed class BindingPropertyElementCompilerTests
 {
+    /// <summary>Emits ordinary binding transfer options through property-element assignment.</summary>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public async Task PropertyElementEmitsTransferOptions()
+    {
+        var root = Parse("""
+            <TextBox xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">
+              <TextBox.Text>
+                <Binding Path="Value" Delay="125" NotifyOnSourceUpdated="True" NotifyOnTargetUpdated="False" />
+              </TextBox.Text>
+            </TextBox>
+            """);
+        var emitter = new XamlEmitter(new("BindingTransfer.xaml"));
+
+        _ = emitter.Emit(root, null, false);
+
+        var generated = emitter.Statements.ToString();
+        await Assert.That(generated).Contains("Delay = 125");
+        await Assert.That(generated).Contains("NotifyOnSourceUpdated = true");
+        await Assert.That(generated).Contains("NotifyOnTargetUpdated = false");
+        await Assert.That(generated).Contains(".SetBinding(\"Text\",");
+    }
+
     /// <summary>Emits a dependency-property binding and preserves ordered custom rule construction.</summary>
     /// <returns>The asynchronous assertion task.</returns>
     [Test]

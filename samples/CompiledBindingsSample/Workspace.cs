@@ -11,6 +11,7 @@ namespace CompiledBindingsSample;
 public sealed class Workspace : INotifyPropertyChanged
 {
     private string _name = "Ada";
+    private string _delayedNote = "Ready";
     private Address? _address = new() { City = "London" };
     private Color _accent = Colors.PaleGoldenrod;
 
@@ -36,6 +37,22 @@ public sealed class Workspace : INotifyPropertyChanged
 
     /// <summary>Gets the read-only dependent display property.</summary>
     public string DisplayName => $"Hello, {Name}";
+
+    /// <summary>Gets or sets the text updated by the delayed ordinary binding example.</summary>
+    public string DelayedNote
+    {
+        get => _delayedNote;
+        set
+        {
+            if (_delayedNote == value)
+            {
+                return;
+            }
+
+            _delayedNote = value;
+            Notify();
+        }
+    }
 
     /// <summary>Gets a read-only value displayed with an explicit OneTime binding.</summary>
     public string SessionLabel { get; } = $"Workspace created at {DateTime.Now:T}";

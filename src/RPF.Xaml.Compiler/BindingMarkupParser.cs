@@ -132,6 +132,9 @@ internal sealed partial class BindingMarkupParser
         var properties = new List<string>();
         AddMode(source, values, properties);
         AddUpdateSourceTrigger(source, values, properties);
+        AddDelay(source, values, properties);
+        AddBooleanOption(source, values, properties, "NotifyOnSourceUpdated");
+        AddBooleanOption(source, values, properties, "NotifyOnTargetUpdated");
         AddValidationOptions(source, values, properties);
         AddBooleanOption(source, values, properties, "BindsDirectlyToSource");
         AddBindingGroupName(source, values, properties);
@@ -273,6 +276,25 @@ internal sealed partial class BindingMarkupParser
         AddBooleanOption(attribute, values, properties, "ValidatesOnDataErrors");
         AddBooleanOption(attribute, values, properties, "ValidatesOnNotifyDataErrors");
         AddBooleanOption(attribute, values, properties, "NotifyOnValidationError");
+    }
+
+    /// <summary>Adds the non-negative source-update delay shared by markup and object Binding forms.</summary>
+    /// <param name="source">The diagnostic source node.</param>
+    /// <param name="values">The remaining options.</param>
+    /// <param name="properties">The generated initializer properties.</param>
+    private void AddDelay(XamlNode source, Dictionary<string, string> values, List<string> properties)
+    {
+        if (!values.Remove("Delay", out var text))
+        {
+            return;
+        }
+
+        if (!int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out var delay) || delay < 0)
+        {
+            throw _syntax.Error(source, "Binding option 'Delay' requires a non-negative integer.");
+        }
+
+        properties.Add($"Delay = {delay.ToString(CultureInfo.InvariantCulture)}");
     }
 
     /// <summary>Adds the optional BindingGroup selector shared by markup and object Binding forms.</summary>
