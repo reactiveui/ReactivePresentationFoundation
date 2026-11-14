@@ -3,7 +3,7 @@
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
     <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
     <CentralPackageVersionOverrideEnabled>false</CentralPackageVersionOverrideEnabled>
-    <RoslynAnalyserVersion>5.1.4</RoslynAnalyserVersion>
+    <RoslynAnalyserVersion>5.2.0</RoslynAnalyserVersion>
     <!-- Keep the standalone genuine-WPF oracle reproducible when test tooling is upgraded. -->
     <RPFRelativeSourceOracle>$([System.String]::Copy('$(MSBuildProjectFullPath)').Replace('\', '/').Contains('/validation/RelativeSourceReparentingOracle/'))</RPFRelativeSourceOracle>
     <!-- Release builds select one cohort version for all first-party packages. -->
@@ -11,18 +11,18 @@
     <RPFPackageVersion Condition="'$(RPFPackageVersion)' == ''">0.1.0-preview.0.2202</RPFPackageVersion>
   </PropertyGroup>
   <ItemGroup>
-    <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="5.9.0" />
+    <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="5.12.0" />
     <PackageVersion Include="MinVer" Version="8.0.0" />
     <PackageVersion Include="StyleSharp.Analyzers" Version="$(RoslynAnalyserVersion)" />
     <PackageVersion Include="PerformanceSharp.Analyzers" Version="$(RoslynAnalyserVersion)" />
     <PackageVersion Include="SecuritySharp.Analyzers" Version="$(RoslynAnalyserVersion)" />
     <PackageVersion Include="Roslynator.Analyzers" Version="5.0.1" />
     <PackageVersion Include="ReactiveUI.Primitives" Version="9.0.0" />
-    <PackageVersion Include="AngleSharp" Version="1.10.1" />
-    <PackageVersion Include="TUnit" Version="1.81.16" Condition="'$(RPFRelativeSourceOracle)' != 'True'" />
-    <PackageVersion Include="TUnit" Version="1.76.28" Condition="'$(RPFRelativeSourceOracle)' == 'True'" />
-    <PackageVersion Include="SafeSign.Signing" Version="1.1.0" />
-    <PackageVersion Include="SafeSign.Providers" Version="1.1.0" />
+    <PackageVersion Include="AngleSharp" Version="1.10.3" />
+    <PackageVersion Include="TUnit" Version="1.84.0" Condition="'$(RPFRelativeSourceOracle)' != 'True'" />
+    <PackageVersion Include="TUnit" Version="1.84.0" Condition="'$(RPFRelativeSourceOracle)' == 'True'" />
+    <PackageVersion Include="SafeSign.Signing" Version="1.2.0" />
+    <PackageVersion Include="SafeSign.Providers" Version="1.2.0" />
     <PackageVersion Include="System.Security.Cryptography.Pkcs" Version="11.0.0" />
     <PackageVersion Include="System.Security.Cryptography.Xml" Version="11.0.0" />
     <PackageVersion Include="Tmds.DBus.Protocol" Version="0.95.2" />
