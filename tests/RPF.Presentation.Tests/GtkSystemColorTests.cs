@@ -53,6 +53,23 @@ public sealed class GtkSystemColorTests
         await Assert.That(colors["ControlColor"]).IsEqualTo(Colors.Beige);
     }
 
+    /// <summary>Window borders use the theme's focused and unfocused symbols, with a focused fallback.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task BorderRolesUseFocusedAndUnfocusedThemeColors()
+    {
+        var distinct = Capture(static name => name switch
+        {
+            "borders" => Colors.Black,
+            "unfocused_borders" => Colors.Gray,
+            _ => null,
+        });
+        var fallback = Capture(static name => name == "borders" ? Colors.Black : null);
+        await Assert.That(distinct["ActiveBorderColor"]).IsEqualTo(Colors.Black);
+        await Assert.That(distinct["InactiveBorderColor"]).IsEqualTo(Colors.Gray);
+        await Assert.That(fallback["InactiveBorderColor"]).IsEqualTo(Colors.Black);
+    }
+
     /// <summary>Invokes the internal snapshot resolver without loading GTK.</summary>
     /// <param name="lookup">The injected native symbol reader.</param>
     /// <returns>The managed role snapshot.</returns>

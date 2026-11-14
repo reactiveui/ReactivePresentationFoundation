@@ -15,6 +15,9 @@ internal static class GtkSystemColorRoles
     /// <summary>The GTK selection background symbol.</summary>
     private const string SelectionBackground = "theme_selected_bg_color";
 
+    /// <summary>The GTK focused border symbol.</summary>
+    private const string Border = "borders";
+
     /// <summary>Gets the native theme symbol candidates for each supported system role.</summary>
     internal static (string Role, string[] Symbols)[] Mappings { get; } =
     [
@@ -38,8 +41,10 @@ internal static class GtkSystemColorRoles
         ("InfoColor", ["tooltip_bg_color"]),
         ("InfoTextColor", ["tooltip_fg_color"]),
         ("HotTrackColor", ["link_color"]),
-        ("ControlDarkColor", ["borders"]),
-        ("WindowFrameColor", ["borders"]),
+        ("ActiveBorderColor", [Border]),
+        ("InactiveBorderColor", ["unfocused_borders", Border]),
+        ("ControlDarkColor", [Border]),
+        ("WindowFrameColor", [Border]),
     ];
 
     /// <summary>Resolves supported roles, leaving missing theme symbols to the system fallback.</summary>

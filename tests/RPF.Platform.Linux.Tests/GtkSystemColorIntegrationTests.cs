@@ -51,6 +51,41 @@ public sealed class GtkSystemColorIntegrationTests
         await Assert.That(result.Dynamic).IsEqualTo(result.Dark);
     }
 
+    /// <summary>Compares the focused and unfocused border colors with Breeze's GTK symbols.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task BorderColorsMatchGtkTheme()
+    {
+        if (!OperatingSystem.IsLinux() || Environment.GetEnvironmentVariable("RPF_TEST_GTK_BORDER_COLORS") != "1")
+        {
+            Skip.Test("Run in an isolated Linux desktop with RPF_TEST_GTK_BORDER_COLORS=1 and GTK_THEME=Breeze or Breeze-Dark.");
+        }
+
+        var result = await Task.Run(ProbeBorders);
+        await Assert.That(result.Active).IsEqualTo(result.NativeActive);
+        await Assert.That(result.Inactive).IsEqualTo(result.NativeInactive);
+        await Assert.That(PresentationRuntime.SystemColorSource).IsNull();
+    }
+
+    /// <summary>Captures independent native and managed border colors on the GTK owner thread.</summary>
+    /// <returns>The focused and unfocused color pairs.</returns>
+    private static (Color Active, Color NativeActive, Color Inactive, Color NativeInactive) ProbeBorders()
+    {
+        LinuxWpfBootstrap.Initialize();
+        var dispatcher = Dispatcher.CurrentDispatcher;
+        var widget = NativeMethods.CreateWindow(0);
+        try
+        {
+            var context = NativeMethods.GetStyleContext(widget);
+            return (SystemColors.ActiveBorderColor, Read(context, "borders"), SystemColors.InactiveBorderColor, Read(context, "unfocused_borders"));
+        }
+        finally
+        {
+            NativeMethods.Destroy(widget);
+            dispatcher.InvokeShutdown();
+        }
+    }
+
     /// <summary>Changes the theme only in this process and observes a live resource.</summary>
     /// <returns>The native light and dark values and final dynamic value.</returns>
     private static (Color Light, Color Dark, Color Dynamic) ProbeThemeChange()
