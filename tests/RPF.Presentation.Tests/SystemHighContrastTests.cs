@@ -52,6 +52,56 @@ public sealed class SystemHighContrastTests
         await Assert.That(resource is true).IsTrue();
     }
 
+    /// <summary>Verifies an expired getter read cannot consume the change intended for settings listeners.</summary>
+    /// <param name="initialValue">The setting before the getter observes its opposite.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task ExpiredGetterPreservesTheNextNotification(bool initialValue)
+    {
+        const long maximumCacheAge = 1000;
+        var source = new FakeSource { IsHighContrast = initialValue };
+        var readAt = typeof(SystemParameters).Assembly.GetType("System.Windows.SystemHighContrast", throwOnError: true)!
+            .GetField("_readAt", BindingFlags.Static | BindingFlags.NonPublic)!;
+        var changes = 0;
+        bool observed;
+        bool deliveredValue = initialValue;
+        void OnChanged(object? _, PropertyChangedEventArgs e)
+        {
+            if (e.PropertyName != nameof(SystemParameters.HighContrast))
+            {
+                return;
+            }
+
+            changes++;
+            deliveredValue = SystemParameters.HighContrast;
+            PresentationRuntime.NotifySystemSettingsChanged();
+        }
+
+        try
+        {
+            PresentationRuntime.HighContrastSource = source;
+            source.IsHighContrast = !initialValue;
+            readAt.SetValue(null, Environment.TickCount64 - maximumCacheAge);
+            observed = SystemParameters.HighContrast;
+
+            // Subscribe after the read so the polling timer cannot consume the transition under test.
+            SystemParameters.StaticPropertyChanged += OnChanged;
+            PresentationRuntime.NotifySystemSettingsChanged();
+            PresentationRuntime.NotifySystemSettingsChanged();
+        }
+        finally
+        {
+            SystemParameters.StaticPropertyChanged -= OnChanged;
+            PresentationRuntime.HighContrastSource = null;
+        }
+
+        await Assert.That(observed).IsEqualTo(!initialValue);
+        await Assert.That(changes).IsEqualTo(1);
+        await Assert.That(deliveredValue).IsEqualTo(!initialValue);
+    }
+
     /// <summary>Verifies a trigger of a style that binds to the parameter becomes active and inactive with it.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]

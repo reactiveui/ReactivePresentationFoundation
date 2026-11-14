@@ -26,6 +26,9 @@ internal static class SystemHighContrast
     /// <summary>The setting as it was last read.</summary>
     private static bool _value;
 
+    /// <summary>The setting last compared by a notification refresh; reading Current does not acknowledge a change.</summary>
+    private static bool _notifiedValue;
+
     /// <summary>The time the setting was last read; null before the first read and after the source changed.</summary>
     private static long? _readAt;
 
@@ -62,7 +65,7 @@ internal static class SystemHighContrast
                 }
             }
 
-            _ = Refresh();
+            _ = Read(acknowledgeChange: false);
             lock (Gate)
             {
                 return _value;
@@ -71,8 +74,13 @@ internal static class SystemHighContrast
     }
 
     /// <summary>Reads the setting now.</summary>
-    /// <returns>True when the setting differs from the one read before.</returns>
-    internal static bool Refresh()
+    /// <returns>True when the setting differs from the last notification refresh.</returns>
+    internal static bool Refresh() => Read(acknowledgeChange: true);
+
+    /// <summary>Reads the setting, optionally acknowledging it before listeners are called.</summary>
+    /// <param name="acknowledgeChange">Whether this read belongs to a notification refresh.</param>
+    /// <returns>Whether a notification refresh observed a changed setting.</returns>
+    private static bool Read(bool acknowledgeChange)
     {
         IHighContrastSource source;
         lock (Gate)
@@ -83,7 +91,12 @@ internal static class SystemHighContrast
         var value = source.IsHighContrast;
         lock (Gate)
         {
-            var changed = _readAt is not null && value != _value;
+            var changed = acknowledgeChange && _readAt is not null && value != _notifiedValue;
+            if (acknowledgeChange || _readAt is null)
+            {
+                _notifiedValue = value;
+            }
+
             _value = value;
             _readAt = Environment.TickCount64;
             return changed;
