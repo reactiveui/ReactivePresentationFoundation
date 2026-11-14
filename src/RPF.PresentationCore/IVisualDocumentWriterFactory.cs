@@ -12,4 +12,9 @@ public interface IVisualDocumentWriterFactory
     /// <param name="output">The stream the document is written to. It needs no seeking, and the writer does not close it.</param>
     /// <returns>The writer.</returns>
     IVisualDocumentWriter CreatePdf(Stream output);
+
+    /// <summary>Creates a writer of an XPS document, where the platform can write one.</summary>
+    /// <param name="output">The stream the document is written to. It needs no seeking, and the writer does not close it.</param>
+    /// <returns>The writer; null where no XPS document can be written, which is everywhere but on Windows.</returns>
+    IVisualDocumentWriter? CreateXps(Stream output) => null;
 }

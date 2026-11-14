@@ -80,6 +80,24 @@ public sealed class PdfDocumentWriterTests
         await Assert.That(static () => new SkiaVisualDocumentWriterFactory().CreatePdf(null!)).Throws<ArgumentNullException>();
     }
 
+    /// <summary>Verifies an XPS writer is offered on Windows only, where the platform writes the document, and writes a package there.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task XpsWriterIsOfferedWhereThePlatformWritesXps()
+    {
+        await using var output = new MemoryStream();
+        var factory = new SkiaVisualDocumentWriterFactory();
+        using var writer = factory.CreateXps(output);
+        writer?.AddPage(null, new(SmallWidth, SmallHeight));
+        writer?.Close();
+        var bytes = output.ToArray();
+        var isPackage = bytes is [(byte)'P', (byte)'K', ..];
+
+        await Assert.That(writer is not null).IsEqualTo(OperatingSystem.IsWindows());
+        await Assert.That(isPackage).IsEqualTo(OperatingSystem.IsWindows());
+        await Assert.That(() => factory.CreateXps(null!)).Throws<ArgumentNullException>();
+    }
+
     /// <summary>Counts how often a text occurs in another.</summary>
     /// <param name="text">The text to search.</param>
     /// <param name="value">The text to count.</param>

@@ -667,6 +667,14 @@ public partial class PrintQueue : PrintSystemObject
     /// <exception cref="ObjectDisposedException">The queue is disposed.</exception>
     internal IPrintSpoolerQueue Queue => _queue ?? throw new ObjectDisposedException(nameof(PrintQueue));
 
+    /// <summary>Gets the kind of document the queue wants its pages in when a page writer is available.</summary>
+    /// <exception cref="ObjectDisposedException">The queue is disposed.</exception>
+    internal PrintPageDocumentFormat PageDocumentFormat => Queue.PageDocumentFormat;
+
+    /// <summary>Gets a value indicating whether the print system of the queue takes an XPS document as it is, converting it for the printer itself if it must.</summary>
+    /// <exception cref="ObjectDisposedException">The queue is disposed.</exception>
+    internal bool TakesXpsDocuments => Queue.PageDocumentFormat != PrintPageDocumentFormat.Pdf;
+
     /// <summary>Writes the changed properties to the print system.</summary>
     /// <exception cref="InvalidOperationException">Another thread owns the queue.</exception>
     /// <exception cref="PrintCommitAttributesException">A property was refused; the exception lists the properties written and those not written.</exception>

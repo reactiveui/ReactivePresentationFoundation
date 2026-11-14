@@ -7,6 +7,7 @@
     <IsPackable>false</IsPackable>
     <Description>The complete System.Printing assembly: the first-stage contracts plus the members that need PresentationFramework.</Description>
     <GenerateWpfApi>false</GenerateWpfApi>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
   <Import Project="../../build/WpfAssemblyIdentity.props" />
   <Import Project="../../build/NativeAotAnalysis.props" />

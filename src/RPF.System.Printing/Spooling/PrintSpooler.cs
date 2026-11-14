@@ -2,6 +2,7 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Printing.Spooling.Ipp;
+using System.Printing.Spooling.WinSpool;
 
 namespace System.Printing.Spooling;
 
@@ -12,8 +13,8 @@ internal static class PrintSpooler
     private static IPrintSpooler? _current;
 
     /// <summary>
-    /// Gets or sets the print system in use. Until one is assigned it is the CUPS server of this machine on Linux and macOS, when
-    /// one can be found, and else a spooler inside this process with no print queues.
+    /// Gets or sets the print system in use. Until one is assigned it is the spooler of Windows, the CUPS server of this machine on
+    /// Linux and macOS when one can be found, and else a spooler inside this process with no print queues.
     /// </summary>
     internal static IPrintSpooler Current
     {
@@ -26,9 +27,14 @@ internal static class PrintSpooler
     }
 
     /// <summary>Creates the print system of this machine.</summary>
-    /// <returns>The print system for the CUPS server when the machine has one; else a spooler inside this process.</returns>
-    private static IPrintSpooler CreateDefault() =>
-        !OperatingSystem.IsWindows() && IppEndpoint.FindCups() is { } endpoint
-            ? new IppPrintSpooler(new HttpIppTransport(endpoint), Environment.MachineName)
-            : new MemoryPrintSpooler();
+    /// <returns>The spooler of Windows, the print system for the CUPS server when the machine has one, else a spooler inside this process.</returns>
+    private static IPrintSpooler CreateDefault()
+    {
+        if (OperatingSystem.IsWindows())
+        {
+            return new WinSpoolPrintSpooler(new WinSpoolNative(), Environment.MachineName);
+        }
+
+        return IppEndpoint.FindCups() is { } endpoint ? new IppPrintSpooler(new HttpIppTransport(endpoint), Environment.MachineName) : new MemoryPrintSpooler();
+    }
 }

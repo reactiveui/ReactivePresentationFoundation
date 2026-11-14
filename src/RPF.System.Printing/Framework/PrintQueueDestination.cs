@@ -4,6 +4,7 @@
 using System.IO;
 using System.IO.Packaging;
 using System.Printing;
+using System.Printing.Spooling;
 using System.Windows.Media;
 using System.Windows.Xps.Packaging;
 using System.Windows.Xps.Serialization;
@@ -43,8 +44,8 @@ internal sealed class PrintQueueDestination : IXpsWriterDestination
         _queue.IsPrintingCancelled = false;
         var stream = new PrintQueueStream(_queue, _queue.CurrentJobSettings.Description ?? DefaultJobName, false, jobPrintTicket);
         JobIdentifier = stream.JobIdentifier;
-        return !_queue.IsXpsDevice && ImageServices.VisualDocumentWriterFactory is { } factory
-            ? CreatePageManager(stream, factory.CreatePdf(stream), isBatch, isAsync)
+        return CreatePageWriter(stream) is { } writer
+            ? CreatePageManager(stream, writer, isBatch, isAsync)
             : CreatePackageManager(stream, isBatch, isAsync);
     }
 
@@ -60,7 +61,7 @@ internal sealed class PrintQueueDestination : IXpsWriterDestination
     /// <param name="documentPath">The path of the XPS file.</param>
     public void PassOn(string documentPath)
     {
-        var isCopied = _queue.IsXpsDevice || ImageServices.VisualDocumentWriterFactory is null;
+        var isCopied = _queue.TakesXpsDocuments || ImageServices.VisualDocumentWriterFactory is null;
         using var job = _queue.AddJob(_queue.CurrentJobSettings.Description, documentPath, isCopied);
         JobIdentifier = job.JobIdentifier;
     }
@@ -122,6 +123,25 @@ internal sealed class PrintQueueDestination : IXpsWriterDestination
                 stream.Close();
             }
         }
+    }
+
+    /// <summary>Creates the writer of the document the queue wants its pages in.</summary>
+    /// <param name="stream">The stream of the print job.</param>
+    /// <returns>The writer; null when the queue takes the XPS package of the print system, or no writer for its document is available.</returns>
+    private IVisualDocumentWriter CreatePageWriter(PrintQueueStream stream)
+    {
+        if (ImageServices.VisualDocumentWriterFactory is not { } factory)
+        {
+            return null;
+        }
+
+        var format = _queue.PageDocumentFormat;
+        if (format == PrintPageDocumentFormat.Pdf)
+        {
+            return factory.CreatePdf(stream);
+        }
+
+        return format == PrintPageDocumentFormat.Xps ? factory.CreateXps(stream) : null;
     }
 
     /// <summary>Creates the manager that draws the pages of a write into the document of the job.</summary>

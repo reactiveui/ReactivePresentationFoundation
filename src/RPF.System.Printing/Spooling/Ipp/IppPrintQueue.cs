@@ -53,6 +53,9 @@ internal sealed class IppPrintQueue : IPrintSpoolerQueue
     public bool IsXpsDevice => false;
 
     /// <inheritdoc/>
+    public PrintPageDocumentFormat PageDocumentFormat => PrintPageDocumentFormat.Pdf;
+
+    /// <inheritdoc/>
     public void Refresh()
     {
         _printer = null;

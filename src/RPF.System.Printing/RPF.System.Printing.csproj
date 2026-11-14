@@ -6,6 +6,7 @@
     <PackageId>RPF.System.Printing</PackageId>
     <Description>Portable System.Printing contracts with canonical System.Printing ownership.</Description>
     <GenerateWpfApi>false</GenerateWpfApi>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
   <Import Project="../../build/WpfAssemblyIdentity.props" />
   <Import Project="../../build/NativeAotAnalysis.props" />

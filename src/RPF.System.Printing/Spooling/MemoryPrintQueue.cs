@@ -30,6 +30,9 @@ internal sealed class MemoryPrintQueue : IPrintSpoolerQueue
     /// <inheritdoc/>
     public bool IsXpsDevice => true;
 
+    /// <inheritdoc/>
+    public PrintPageDocumentFormat PageDocumentFormat => PrintPageDocumentFormat.None;
+
     /// <summary>Does nothing: the handle remembers nothing.</summary>
     public void Refresh()
     {

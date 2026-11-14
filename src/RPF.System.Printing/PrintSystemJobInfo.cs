@@ -528,7 +528,7 @@ public partial class PrintSystemJobInfo : PrintSystemObject
     /// <exception cref="NotSupportedException">The queue does not take XPS documents.</exception>
     private void CopyDocumentFile(string documentPath, PrintTicket printTicket)
     {
-        if (!_hostingPrintQueue.IsXpsDevice)
+        if (!_hostingPrintQueue.TakesXpsDocuments)
         {
             throw new NotSupportedException();
         }

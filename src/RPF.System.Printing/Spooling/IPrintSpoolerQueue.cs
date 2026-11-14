@@ -13,6 +13,9 @@ internal interface IPrintSpoolerQueue : IDisposable
     /// <summary>Gets a value indicating whether the queue takes XPS documents without conversion.</summary>
     bool IsXpsDevice { get; }
 
+    /// <summary>Gets the kind of document the queue wants its pages in when a page writer is available.</summary>
+    PrintPageDocumentFormat PageDocumentFormat { get; }
+
     /// <summary>Forgets what the handle remembers of the queue and its jobs, so that the next read asks the print system.</summary>
     void Refresh();
 

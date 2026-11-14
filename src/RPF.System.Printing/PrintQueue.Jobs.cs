@@ -51,7 +51,7 @@ public partial class PrintQueue
     public PrintSystemJobInfo AddJob(string jobName, string documentPath, bool fastCopy)
     {
         VerifyAccess();
-        return new(this, jobName, documentPath, fastCopy, IsXpsDevice ? null : UserPrintTicket ?? DefaultPrintTicket);
+        return new(this, jobName, documentPath, fastCopy, TakesXpsDocuments ? null : UserPrintTicket ?? DefaultPrintTicket);
     }
 
     /// <summary>Adds a print job that prints an XPS document file with a print ticket.</summary>
