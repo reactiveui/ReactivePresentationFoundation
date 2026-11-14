@@ -29,6 +29,14 @@ public class RibbonContextMenu : ContextMenu
         get => (bool)GetValue(HasGalleryProperty);
     }
 
+    /// <summary>
+    /// Chooses the context menu a ribbon control gets when it has none of its own. The menus offer the commands of the quick access
+    /// toolbar and of the ribbon; they are built from ribbon menu items, which are not ported yet, so no control gets one for now.
+    /// </summary>
+    /// <param name="owner">The control.</param>
+    /// <returns>The context menu; null while the menu items are not ported.</returns>
+    internal static RibbonContextMenu ChooseContextMenu(DependencyObject owner) => null;
+
     /// <summary>Responds to the create automation peer notification.</summary>
     /// <returns>The automation peer.</returns>
     protected override AutomationPeer OnCreateAutomationPeer() => new RibbonContextMenuAutomationPeer(this);

@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 using System.Windows.Controls;
 using System.Windows.Controls.Ribbon;
+using System.Windows.Documents;
 using System.Windows.Media;
 using System.Windows.Shapes;
 using Microsoft.Windows.Themes;
@@ -81,6 +82,28 @@ public sealed class RibbonHighContrastTests
         await Assert.That(shadowColor).IsNotEqualTo(Colors.Transparent);
         await Assert.That(border.Background).IsSameReferenceAs(Brushes.Red);
         await Assert.That(shadow.Color).IsEqualTo(shadowColor);
+    }
+
+    /// <summary>Verifies the button drops the brushes of the application for the menu colors of the system, and grays its text when it is disabled.</summary>
+    /// <returns>The asynchronous test result.</returns>
+    [Test]
+    public async Task ButtonUsesTheSystemColors()
+    {
+        var button = Prepare(new RibbonButton { Label = Label, Background = Brushes.Red, BorderBrush = Brushes.Blue });
+        var disabled = Prepare(new RibbonButton { Label = Label, IsEnabled = false });
+        var outer = Find<Border>(button, "OuterBorder");
+        var disabledOuter = Find<Border>(disabled, "OuterBorder");
+
+        var contrasted = InHighContrast(() =>
+            (Fill: outer.Background, Edge: outer.BorderBrush, Text: TextElement.GetForeground(outer), Corner: outer.CornerRadius.TopLeft, Gray: TextElement.GetForeground(disabledOuter)));
+
+        await Assert.That(contrasted.Fill).IsSameReferenceAs(Brushes.Transparent);
+        await Assert.That(contrasted.Edge).IsSameReferenceAs(Brushes.Transparent);
+        await Assert.That(contrasted.Text).IsSameReferenceAs(SystemColors.MenuTextBrush);
+        await Assert.That(contrasted.Corner).IsEqualTo(0);
+        await Assert.That(contrasted.Gray).IsSameReferenceAs(SystemColors.GrayTextBrush);
+        await Assert.That(outer.Background).IsSameReferenceAs(Brushes.Red);
+        await Assert.That(outer.BorderBrush).IsSameReferenceAs(Brushes.Blue);
     }
 
     /// <summary>Reads values while a source reports high contrast, and returns to the setting of the desktop afterwards.</summary>

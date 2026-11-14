@@ -101,6 +101,33 @@ public sealed class RibbonToolTipWindowTests
         await Assert.That(description).IsEqualTo(Description);
     }
 
+    /// <summary>Verifies a ribbon button that takes the keyboard focus in a shown window shows the focused brushes, and gives them up with the focus.</summary>
+    /// <returns>The asynchronous test result.</returns>
+    [Test]
+    public async Task FocusedButtonShowsTheFocusedBrushes()
+    {
+        var button = new RibbonButton { Label = Title, Background = Brushes.Red, FocusedBackground = Brushes.Orange, FocusedBorderBrush = Brushes.Brown };
+        var other = new Button();
+        var panel = new StackPanel();
+        _ = panel.Children.Add(button);
+        _ = panel.Children.Add(other);
+        var window = new Window { Content = panel, Width = WindowWidth, Height = WindowHeight };
+        window.Show();
+        var outer = (Border)button.Template!.FindName("OuterBorder", button)!;
+        var unfocused = outer.Background;
+
+        var took = button.Focus();
+        var focused = (button.IsKeyboardFocused, outer.Background, outer.BorderBrush);
+        _ = other.Focus();
+        var released = outer.Background;
+        window.Close();
+
+        await Assert.That(unfocused).IsSameReferenceAs(Brushes.Red);
+        await Assert.That(took).IsTrue();
+        await Assert.That(focused).IsEqualTo((true, Brushes.Orange, Brushes.Brown));
+        await Assert.That(released).IsSameReferenceAs(Brushes.Red);
+    }
+
     /// <summary>Creates a placement target at the top left of its parent.</summary>
     /// <returns>The target.</returns>
     private static Button CreateTarget() =>

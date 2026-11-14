@@ -2,6 +2,7 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Windows.Data;
+using System.Windows.Media;
 
 namespace System.Windows.Controls.Ribbon;
 
@@ -11,8 +12,8 @@ namespace System.Windows.Controls.Ribbon;
 /// </summary>
 internal static class TemplateTree
 {
-    /// <summary>The path from an element to a property of the ribbon it belongs to.</summary>
-    private const string RibbonValuePath = "(0).(1)";
+    /// <summary>The path from an element to a property of the object one of its properties holds, such as its ribbon.</summary>
+    private const string TwoStepPath = "(0).(1)";
 
     /// <summary>The time in milliseconds before the tooltip of a ribbon control opens.</summary>
     private const int ToolTipInitialShowDelay = 900;
@@ -22,6 +23,9 @@ internal static class TemplateTree
 
     /// <summary>The time in milliseconds in which a second tooltip opens without a delay, which the ribbon does not use.</summary>
     private const int ToolTipBetweenShowDelay = 0;
+
+    /// <summary>Gets the key of the margin of the large image of a ribbon control, which each default style defines in its resources.</summary>
+    internal static ComponentResourceKey LargeImageMarginKey { get; } = new(typeof(Ribbon), "LargeImageMargin");
 
     /// <summary>Gives the root of a template tree the name scope its named elements are registered in.</summary>
     /// <param name="root">The root of the tree.</param>
@@ -86,7 +90,7 @@ internal static class TemplateTree
     /// <param name="property">The property of the ribbon.</param>
     /// <returns>The binding.</returns>
     internal static Binding RibbonValue(DependencyProperty property) =>
-        new() { RelativeSource = new(RelativeSourceMode.Self), Path = new(RibbonValuePath, RibbonControlService.RibbonProperty, property) };
+        new() { RelativeSource = new(RelativeSourceMode.Self), Path = new(TwoStepPath, RibbonControlService.RibbonProperty, property) };
 
     /// <summary>Adds the setters that give a ribbon control the tooltip timing all ribbon controls share.</summary>
     /// <param name="style">The default style of the control.</param>
@@ -95,5 +99,91 @@ internal static class TemplateTree
         style.Setters.Add(new Setter(ToolTipService.InitialShowDelayProperty, ToolTipInitialShowDelay));
         style.Setters.Add(new Setter(ToolTipService.ShowDurationProperty, ToolTipShowDuration));
         style.Setters.Add(new Setter(ToolTipService.BetweenShowDelayProperty, ToolTipBetweenShowDelay));
+    }
+
+    /// <summary>Creates a frozen brush of one color.</summary>
+    /// <param name="color">The color.</param>
+    /// <returns>The brush.</returns>
+    internal static SolidColorBrush CreateFrozenBrush(Color color)
+    {
+        var brush = new SolidColorBrush(color);
+        brush.Freeze();
+        return brush;
+    }
+
+    /// <summary>Creates a binding to a property of the element the binding is evaluated for.</summary>
+    /// <param name="property">The property.</param>
+    /// <returns>The binding.</returns>
+    internal static Binding SelfBinding(DependencyProperty property) => new() { RelativeSource = new(RelativeSourceMode.Self), Path = new(property) };
+
+    /// <summary>Creates a binding to a property of the object a property of the evaluating element holds.</summary>
+    /// <param name="property">The property of the element.</param>
+    /// <param name="innerProperty">The property of the object it holds.</param>
+    /// <returns>The binding.</returns>
+    internal static Binding SelfBinding(DependencyProperty property, DependencyProperty innerProperty) =>
+        new() { RelativeSource = new(RelativeSourceMode.Self), Path = new(TwoStepPath, property, innerProperty) };
+
+    /// <summary>Creates a binding to a property of the templated parent of the element the binding is evaluated for.</summary>
+    /// <param name="property">The property of the templated parent.</param>
+    /// <returns>The binding.</returns>
+    internal static Binding TemplatedParentBinding(DependencyProperty property) =>
+        new() { RelativeSource = new(RelativeSourceMode.TemplatedParent), Path = new(property) };
+
+    /// <summary>Creates a binding to a property of the object a property of the templated parent holds.</summary>
+    /// <param name="property">The property of the templated parent.</param>
+    /// <param name="innerProperty">The property of the object it holds.</param>
+    /// <returns>The binding.</returns>
+    internal static Binding TemplatedParentBinding(DependencyProperty property, DependencyProperty innerProperty) =>
+        new() { RelativeSource = new(RelativeSourceMode.TemplatedParent), Path = new(TwoStepPath, property, innerProperty) };
+
+    /// <summary>Creates a trigger on a property of the templated control.</summary>
+    /// <param name="property">The property.</param>
+    /// <param name="value">The value the trigger is active for.</param>
+    /// <param name="setters">The setters of the trigger.</param>
+    /// <returns>The trigger.</returns>
+    internal static Trigger CreateTrigger(DependencyProperty property, object value, params Setter[] setters)
+    {
+        var trigger = new Trigger { Property = property, Value = value };
+        AddSetters(trigger.Setters, setters);
+        return trigger;
+    }
+
+    /// <summary>Creates a trigger on the value of a binding.</summary>
+    /// <param name="binding">The binding.</param>
+    /// <param name="value">The value the trigger is active for.</param>
+    /// <param name="setters">The setters of the trigger.</param>
+    /// <returns>The trigger.</returns>
+    internal static DataTrigger CreateDataTrigger(Binding binding, object value, params Setter[] setters)
+    {
+        var trigger = new DataTrigger { Binding = binding, Value = value };
+        AddSetters(trigger.Setters, setters);
+        return trigger;
+    }
+
+    /// <summary>Creates a trigger that is active while every one of its bindings has its value.</summary>
+    /// <param name="conditions">The bindings with the values they must have.</param>
+    /// <param name="setters">The setters of the trigger.</param>
+    /// <returns>The trigger.</returns>
+    internal static MultiDataTrigger CreateMultiDataTrigger((Binding Binding, object Value)[] conditions, params Setter[] setters)
+    {
+        var trigger = new MultiDataTrigger();
+        foreach (var (binding, value) in conditions)
+        {
+            trigger.Conditions.Add(new() { Binding = binding, Value = value });
+        }
+
+        AddSetters(trigger.Setters, setters);
+        return trigger;
+    }
+
+    /// <summary>Adds setters to the collection of a trigger.</summary>
+    /// <param name="collection">The collection.</param>
+    /// <param name="setters">The setters.</param>
+    private static void AddSetters(SetterBaseCollection collection, Setter[] setters)
+    {
+        foreach (var setter in setters)
+        {
+            collection.Add(setter);
+        }
     }
 }
