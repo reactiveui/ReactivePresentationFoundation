@@ -145,9 +145,14 @@ public sealed class DashboardApplicationTests
         var stderr = process.StandardError.ReadToEndAsync(cancellationToken);
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         timeout.CancelAfter(TimeSpan.FromSeconds(TimeoutSeconds));
+        var timedOut = false;
         try
         {
             await process.WaitForExitAsync(timeout.Token);
+        }
+        catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+        {
+            timedOut = true;
         }
         finally
         {
@@ -159,6 +164,7 @@ public sealed class DashboardApplicationTests
         }
 
         var diagnostics = await stdout + await stderr;
+        await Assert.That(timedOut).IsFalse().Because($"Dashboard exceeded {TimeoutSeconds} seconds. {diagnostics}");
         await Assert.That(process.ExitCode).IsEqualTo(0).Because(diagnostics);
         await Assert.That(File.Exists(report)).IsTrue().Because(diagnostics);
         var contents = await File.ReadAllTextAsync(report, cancellationToken);
