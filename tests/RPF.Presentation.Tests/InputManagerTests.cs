@@ -184,6 +184,99 @@ public sealed class InputManagerTests
         await Assert.That(item.GetData(key)).IsNull();
     }
 
+    /// <summary>
+    /// Input that names its source is routed to that element, as in WPF, whatever element its device targets; input without a source
+    /// goes to the target of its device, and to no element when the device has none.
+    /// </summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ProcessInputRoutesToTheSourceOfTheInput()
+    {
+        var source = new Border();
+        List<object?> received = [];
+        source.PreviewKeyDown += (_, e) => received.Add(e.OriginalSource);
+        var manager = InputManager.Current;
+
+        var withSource = manager.ProcessInput(new KeyEventArgs(Key.A) { RoutedEvent = Keyboard.PreviewKeyDownEvent, Source = source });
+        var routedToSource = received.Count;
+        var withoutSource = manager.ProcessInput(new KeyEventArgs(Key.A) { RoutedEvent = Keyboard.PreviewKeyDownEvent });
+
+        await Assert.That(withSource && withoutSource).IsTrue();
+        await Assert.That(routedToSource).IsEqualTo(1);
+        await Assert.That(received[0]).IsSameReferenceAs(source);
+        await Assert.That(received.Count).IsEqualTo(1);
+    }
+
+    /// <summary>
+    /// The mouse buttons and the wheel a host reports are staged through the input manager, so the monitors of the pipeline see every one of
+    /// their routed events before the element does and can mark it handled.
+    /// </summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task HostMouseButtonsAndWheelAreStagedThroughThePipeline()
+    {
+        var element = new Border();
+        List<RoutedEvent> staged = [];
+        List<RoutedEvent> routedAfterStaging = [];
+        var wheelHandled = false;
+        var manager = InputManager.Current;
+        PreProcessInputEventHandler monitor = (_, e) =>
+        {
+            staged.Add(e.StagingItem.Input.RoutedEvent);
+            e.StagingItem.Input.Handled |= ReferenceEquals(e.StagingItem.Input.RoutedEvent, Mouse.PreviewMouseWheelEvent);
+        };
+        element.AddHandler(Mouse.PreviewMouseDownEvent, new MouseButtonEventHandler((_, e) => routedAfterStaging.Add(staged[^1])), true);
+        element.AddHandler(Mouse.MouseWheelEvent, new MouseWheelEventHandler((_, e) => wheelHandled = e.Handled), true);
+
+        manager.PreProcessInput += monitor;
+        try
+        {
+            element.DispatchPointerPressed(TargetPosition);
+            element.DispatchPointerReleased(TargetPosition);
+            element.DispatchMouseWheel(TargetPosition, 1);
+        }
+        finally
+        {
+            manager.PreProcessInput -= monitor;
+        }
+
+        RoutedEvent[] expected =
+        [
+            Mouse.PreviewMouseDownEvent, UIElement.PreviewMouseLeftButtonDownEvent, Mouse.MouseDownEvent, UIElement.MouseLeftButtonDownEvent,
+            Mouse.PreviewMouseUpEvent, UIElement.PreviewMouseLeftButtonUpEvent, Mouse.MouseUpEvent, UIElement.MouseLeftButtonUpEvent,
+            Mouse.PreviewMouseWheelEvent, Mouse.MouseWheelEvent,
+        ];
+        await Assert.That(staged.SequenceEqual(expected)).IsTrue();
+        await Assert.That(routedAfterStaging.Count).IsEqualTo(1);
+        await Assert.That(routedAfterStaging[0]).IsSameReferenceAs(Mouse.PreviewMouseDownEvent);
+        await Assert.That(wheelHandled).IsTrue();
+    }
+
+    /// <summary>The monitors of the pipeline read the modifier keys that go with a key event, before the event is routed.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task KeyboardModifiersAreThoseOfTheKeyEventBeforeItIsRouted()
+    {
+        var source = new Border();
+        List<ModifierKeys> seen = [];
+        var manager = InputManager.Current;
+        PreProcessInputEventHandler monitor = (_, _) => seen.Add(Keyboard.Modifiers);
+
+        manager.PreProcessInput += monitor;
+        try
+        {
+            _ = manager.ProcessInput(new KeyEventArgs(Key.LeftAlt, ModifierKeys.Alt) { RoutedEvent = Keyboard.PreviewKeyDownEvent, Source = source });
+            _ = manager.ProcessInput(new KeyEventArgs(Key.LeftAlt) { RoutedEvent = Keyboard.PreviewKeyUpEvent, Source = source });
+        }
+        finally
+        {
+            manager.PreProcessInput -= monitor;
+        }
+
+        ModifierKeys[] expected = [ModifierKeys.Alt, ModifierKeys.None];
+        await Assert.That(seen.SequenceEqual(expected)).IsTrue();
+    }
+
     /// <summary>Stages one follow-up input the first time an item is processed.</summary>
     /// <param name="e">The processing data.</param>
     private static void StageOnce(ProcessInputEventArgs e)

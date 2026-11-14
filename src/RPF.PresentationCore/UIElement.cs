@@ -684,9 +684,9 @@ public partial class UIElement : Media.Visual, IInputElement, IAnimatable
         Input.Keyboard.UpdateModifiers(modifiers);
         var args = new Input.MouseWheelEventArgs(delta) { RoutedEvent = PreviewMouseWheelEvent };
         args.SetNativePosition(position, horizontal);
-        RaiseEvent(args);
+        StageInput(args);
         args.RoutedEvent = MouseWheelEvent;
-        RaiseEvent(args);
+        StageInput(args);
     }
 
     /// <summary>Performs the raise event operation.</summary>

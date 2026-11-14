@@ -213,18 +213,18 @@ public partial class UIElement
         var timestamp = Environment.TickCount;
         var clickCount = Input.MouseClickTracker.Register(button, position, timestamp, pressed);
         var preview = CreateButtonArgs(mouse, timestamp, button, pressed ? Input.Mouse.PreviewMouseDownEvent : Input.Mouse.PreviewMouseUpEvent, false, clickCount);
-        RaiseEvent(preview);
+        StageInput(preview);
         var handled = preview.Handled;
         var previewButton = PreviewButtonEvent(button, pressed);
         if (previewButton is not null)
         {
             var previewButtonArgs = CreateButtonArgs(mouse, timestamp, button, previewButton, handled, clickCount);
-            RaiseEvent(previewButtonArgs);
+            StageInput(previewButtonArgs);
             handled = previewButtonArgs.Handled;
         }
 
         var bubble = CreateButtonArgs(mouse, timestamp, button, pressed ? Input.Mouse.MouseDownEvent : Input.Mouse.MouseUpEvent, handled, clickCount);
-        RaiseEvent(bubble);
+        StageInput(bubble);
         handled = bubble.Handled;
         var bubbleButton = BubbleButtonEvent(button, pressed);
         if (bubbleButton is null)
@@ -232,7 +232,7 @@ public partial class UIElement
             return;
         }
 
-        RaiseEvent(CreateButtonArgs(mouse, timestamp, button, bubbleButton, handled, clickCount));
+        StageInput(CreateButtonArgs(mouse, timestamp, button, bubbleButton, handled, clickCount));
     }
 
     /// <summary>Raises the mouse move events for a pointer motion over this element.</summary>
@@ -505,6 +505,17 @@ public partial class UIElement
         {
             OnMouseRightButtonUp(e);
         }
+    }
+
+    /// <summary>
+    /// Stages input for this element through the input manager of this thread, as WPF does, so the monitors of the input pipeline see it
+    /// before and after it is routed.
+    /// </summary>
+    /// <param name="e">The input.</param>
+    private void StageInput(InputEventArgs e)
+    {
+        e.Source = this;
+        _ = InputManager.Current.ProcessInput(e);
     }
 
     /// <summary>Invokes the pointer movement, hover and capture hook matching the routed-event identity.</summary>

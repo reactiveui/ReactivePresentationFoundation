@@ -114,6 +114,56 @@ public sealed class WindowInputDispatcherTests
         await Assert.That(text).IsEqualTo("🙂é€");
     }
 
+    /// <summary>
+    /// The keys and the text a host reports are staged through the input manager, so the monitors of the pipeline see each event before it
+    /// is routed and again after it, in the order the focused element receives them.
+    /// </summary>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public async Task KeysAndTextAreStagedThroughTheInputPipeline()
+    {
+        const uint LetterA = 65;
+        var root = new Grid();
+        var target = new UIElement { Focusable = true };
+        _ = root.Children.Add(target);
+        List<RoutedEvent> staged = [];
+        List<RoutedEvent> processed = [];
+        List<object> sources = [];
+        var manager = InputManager.Current;
+        PreProcessInputEventHandler before = (_, e) => staged.Add(e.StagingItem.Input.RoutedEvent);
+        ProcessInputEventHandler after = (_, e) =>
+        {
+            processed.Add(e.StagingItem.Input.RoutedEvent);
+            sources.Add(e.StagingItem.Input.Source);
+        };
+        _ = target.Focus();
+        var input = new WindowInputDispatcher(root);
+
+        manager.PreProcessInput += before;
+        manager.PostProcessInput += after;
+        try
+        {
+            input.Dispatch(new() { Version = 1, Kind = 1, Key = AKeyCode });
+            input.Dispatch(new() { Version = 1, Kind = CommittedText, Scalar = LetterA });
+            input.Dispatch(new() { Version = 1, Kind = KeyRelease, Key = AKeyCode });
+        }
+        finally
+        {
+            manager.PreProcessInput -= before;
+            manager.PostProcessInput -= after;
+            input.Deactivate();
+        }
+
+        RoutedEvent[] expected =
+        [
+            UIElement.PreviewKeyDownEvent, UIElement.KeyDownEvent, UIElement.PreviewTextInputEvent, UIElement.TextInputEvent,
+            UIElement.PreviewKeyUpEvent, UIElement.KeyUpEvent,
+        ];
+        await Assert.That(staged.SequenceEqual(expected)).IsTrue();
+        await Assert.That(processed.SequenceEqual(expected)).IsTrue();
+        await Assert.That(sources.TrueForAll(source => ReferenceEquals(source, target))).IsTrue();
+    }
+
     /// <summary>Associated nonvisual content receives native key packets and bubbles through its visual host.</summary>
     /// <returns>A task representing the asynchronous test.</returns>
     [Test]

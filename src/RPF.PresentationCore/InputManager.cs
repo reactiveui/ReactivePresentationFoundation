@@ -116,7 +116,7 @@ public sealed class InputManager : Threading.DispatcherObject
         return ProcessItem(new(input));
     }
 
-    /// <summary>Routes an input event to the element its device targets.</summary>
+    /// <summary>Routes an input event to the element that is its source, or else to the element its device targets, as WPF does.</summary>
     /// <param name="input">The input event to route.</param>
     private static void Route(InputEventArgs input)
     {
@@ -125,19 +125,43 @@ public sealed class InputManager : Threading.DispatcherObject
             return;
         }
 
-        if (input.Device?.Target is UIElement element)
+        var target = input.Source is UIElement or UIElement3D or ContentElement ? input.Source : input.Device?.Target;
+        if (target is UIElement element)
         {
             element.RaiseEvent(input);
             return;
         }
 
-        if (input.Device?.Target is UIElement3D element3D)
+        if (target is UIElement3D element3D)
         {
             element3D.RaiseEvent(input);
             return;
         }
 
-        (input.Device?.Target as ContentElement)?.RaiseEvent(input);
+        (target as ContentElement)?.RaiseEvent(input);
+    }
+
+    /// <summary>
+    /// Makes the modifier keys of the keyboard those of a key event before any monitor of the pipeline looks at the event. In WPF the
+    /// keyboard device is the first monitor of its own input, so the others always read the state that goes with the event.
+    /// </summary>
+    /// <param name="input">The input event that is about to be processed.</param>
+    private static void UpdateKeyboardModifiers(InputEventArgs input)
+    {
+        if (input is not KeyEventArgs keyEvent)
+        {
+            return;
+        }
+
+        var routedEvent = keyEvent.RoutedEvent;
+        var isKeyRoute = ReferenceEquals(routedEvent, Keyboard.PreviewKeyDownEvent) || ReferenceEquals(routedEvent, Keyboard.KeyDownEvent) ||
+            ReferenceEquals(routedEvent, Keyboard.PreviewKeyUpEvent) || ReferenceEquals(routedEvent, Keyboard.KeyUpEvent);
+        if (!isKeyRoute)
+        {
+            return;
+        }
+
+        Keyboard.UpdateModifiers(keyEvent.Modifiers);
     }
 
     /// <summary>Notifies observers, routes one staged item, and then processes the inputs staged behind it.</summary>
@@ -145,6 +169,7 @@ public sealed class InputManager : Threading.DispatcherObject
     /// <returns>Whether the item was processed rather than cancelled.</returns>
     private bool ProcessItem(StagingAreaInputItem item)
     {
+        UpdateKeyboardModifiers(item.Input);
         PreNotifyInput?.Invoke(this, new NotifyInputEventArgs(this, item));
         var preProcess = new PreProcessInputEventArgs(this, item);
         PreProcessInput?.Invoke(this, preProcess);

@@ -433,6 +433,24 @@ internal sealed class WindowInputDispatcher(UIElement root)
     private static bool IsTextShortcut(ModifierKeys modifiers) => (modifiers & ModifierKeys.Windows) != 0 ||
         ((modifiers & ModifierKeys.Control) != 0 && (modifiers & ModifierKeys.Alt) == 0);
 
+    /// <summary>
+    /// Stages keyboard input for its target through the input manager of this thread, as WPF does, so the monitors of the input pipeline see
+    /// it before and after it is routed.
+    /// </summary>
+    /// <param name="target">The element the input goes to, or null when there is none.</param>
+    /// <param name="args">The input.</param>
+    private static void Stage(IInputElement? target, InputEventArgs args)
+    {
+        if (target is not (UIElement or UIElement3D or ContentElement))
+        {
+            target?.RaiseEvent(args);
+            return;
+        }
+
+        args.Source = target;
+        _ = InputManager.Current.ProcessInput(args);
+    }
+
     /// <summary>Ends implicit capture before callbacks can start another gesture.</summary>
     private void CancelPointer()
     {
@@ -635,8 +653,8 @@ internal sealed class WindowInputDispatcher(UIElement root)
         var target = FocusedTarget();
         var text = new Rune((int)scalar).ToString();
         var preview = new TextCompositionEventArgs(text) { RoutedEvent = UIElement.PreviewTextInputEvent };
-        target?.RaiseEvent(preview);
-        target?.RaiseEvent(new TextCompositionEventArgs(text) { RoutedEvent = UIElement.TextInputEvent, Handled = preview.Handled });
+        Stage(target, preview);
+        Stage(target, new TextCompositionEventArgs(text) { RoutedEvent = UIElement.TextInputEvent, Handled = preview.Handled });
     }
 
     /// <summary>Moves focus through enabled visual descendants when no framework navigation service accepts the request.</summary>
@@ -671,13 +689,13 @@ internal sealed class WindowInputDispatcher(UIElement root)
         {
             RoutedEvent = input.Kind == 1 ? UIElement.PreviewKeyDownEvent : UIElement.PreviewKeyUpEvent,
         };
-        target?.RaiseEvent(preview);
+        Stage(target, preview);
         var args = new KeyEventArgs(key, (ModifierKeys)input.Modifiers, input.Repeat != 0)
         {
             RoutedEvent = input.Kind == 1 ? UIElement.KeyDownEvent : UIElement.KeyUpEvent,
             Handled = preview.Handled,
         };
-        target?.RaiseEvent(args);
+        Stage(target, args);
         if (input.Kind != 1 || key != Key.Tab || args.Handled)
         {
             return;
