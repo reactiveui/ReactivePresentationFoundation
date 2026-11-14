@@ -8,9 +8,12 @@ namespace RPF.Sdk.Tests;
 public sealed partial class ProgressBarCompilerExecutionTests
 {
     /// <summary>Resolves shared setter resources per target and observes resource replacement.</summary>
+    /// <param name="typedKey">Whether the resource is keyed by a Type rather than a string.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task DynamicResourceSettersResolvePerTargetAndObserveReplacement()
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task DynamicResourceSettersResolvePerTargetAndObserveReplacement(bool typedKey)
     {
         const string markup = """
             <UserControl Width="100">
@@ -42,6 +45,13 @@ public sealed partial class ProgressBarCompilerExecutionTests
             view.First.Resources["ShiftAccent"] = replacement;
             return ReferenceEquals(view.First.BorderBrush, replacement) && ReferenceEquals(view.Second.BorderBrush, second);
             """;
-        await Assert.That(await ExecuteAsync(markup, verify)).IsEqualTo(0);
+        var compiledMarkup = typedKey
+            ? markup.Replace("{DynamicResource ShiftAccent}", "{DynamicResource {x:Type Button}}", StringComparison.Ordinal)
+                .Replace("x:Key=\"ShiftAccent\"", "x:Key=\"{x:Type Button}\"", StringComparison.Ordinal)
+            : markup;
+        var compiledVerification = typedKey
+            ? verify.Replace("\"ShiftAccent\"", "typeof(global::System.Windows.Controls.Button)", StringComparison.Ordinal)
+            : verify;
+        await Assert.That(await ExecuteAsync(compiledMarkup, compiledVerification)).IsEqualTo(0);
     }
 }

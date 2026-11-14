@@ -261,6 +261,29 @@ internal sealed class ResourceEmitter
     private static string Key(XamlElement element, string value) =>
         value.StartsWith("{x:Type ", StringComparison.Ordinal) ? $"typeof({XamlTypes.ResolveType(element, value)})" : XamlSyntax.Quote(value);
 
+    /// <summary>Validates a simple or namespace-qualified resource key Type.</summary>
+    /// <param name="element">The namespace context.</param>
+    /// <param name="type">The Type reference.</param>
+    /// <returns>Whether the reference can safely produce a resolved Type expression.</returns>
+    private static bool IsResourceKeyType(XamlElement element, string type)
+    {
+        var parts = type.Split(':');
+        if (parts.Length > 2 || (parts.Length == 2 && element.GetNamespaceOfPrefix(parts[0]) is null))
+        {
+            return false;
+        }
+
+        foreach (var part in parts)
+        {
+            if (!XamlSyntax.IsIdentifier(part))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
     /// <summary>Rejects style writes while permitting trigger reads of computed header state.</summary>
     /// <param name="setter">The source declaration.</param>
     /// <param name="owner">The resolved dependency-property owner.</param>
@@ -384,8 +407,7 @@ internal sealed class ResourceEmitter
 
         if (literal.Value.StartsWith(DynamicPrefix, StringComparison.Ordinal))
         {
-            var key = MarkupKey(literal, DynamicPrefix);
-            return $"new global::System.Windows.DynamicResourceExtension({XamlSyntax.Quote(key)})";
+            return $"new global::System.Windows.DynamicResourceExtension({DynamicSetterKey(setter, literal)})";
         }
 
         var literalName = owner switch
@@ -740,6 +762,42 @@ internal sealed class ResourceEmitter
         }
 
         Append($"{variable}.{property} = {value};");
+    }
+
+    /// <summary>Compiles a deferred setter resource key without looking up its value.</summary>
+    /// <param name="setter">The namespace context.</param>
+    /// <param name="attribute">The markup-bearing attribute.</param>
+    /// <returns>The string or Type key expression.</returns>
+    private string DynamicSetterKey(XamlElement setter, XamlAttribute attribute)
+    {
+        if (!attribute.Value.EndsWith('}'))
+        {
+            throw _syntax.Error(attribute, "Resource markup requires a closing brace.");
+        }
+
+        var key = attribute.Value[DynamicPrefix.Length..^1].Trim();
+        const string KeyProperty = "ResourceKey";
+        if (key.StartsWith(KeyProperty, StringComparison.Ordinal) &&
+            key[KeyProperty.Length..].TrimStart().StartsWith('='))
+        {
+            key = key[(key.IndexOf('=') + 1)..].Trim();
+        }
+
+        const string TypePrefix = "{x:Type ";
+        if (key.StartsWith(TypePrefix, StringComparison.Ordinal) && key.EndsWith('}'))
+        {
+            var type = key[TypePrefix.Length..^1].Trim();
+            if (IsResourceKeyType(setter, type))
+            {
+                return $"typeof({XamlTypes.ResolveType(setter, type)})";
+            }
+
+            throw _syntax.Error(attribute, "Resource markup requires a valid x:Type key.");
+        }
+
+        return key.Length != 0 && !key.Contains('{') && !key.Contains('}')
+            ? XamlSyntax.Quote(key)
+            : throw _syntax.Error(attribute, "Resource markup requires a string key or x:Type key.");
     }
 
     /// <summary>Parses a string-key resource markup extension.</summary>
