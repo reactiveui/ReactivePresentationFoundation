@@ -15,6 +15,9 @@ internal sealed partial class BindingValueObserver
     /// <summary>Retains the weak document callback without retaining the binding target.</summary>
     private XmlNodeChangedEventHandler? _xmlDocumentHandler;
 
+    /// <summary>Gets or sets the target type used to choose XPath's implicit scalar or collection path.</summary>
+    internal Type? XmlTargetType { get; set; }
+
     /// <summary>Selects the XML nodes on which the CLR path is evaluated.</summary>
     /// <param name="source">The resolved binding source.</param>
     /// <returns>The query result or the original source when no query is configured.</returns>
@@ -46,12 +49,34 @@ internal sealed partial class BindingValueObserver
                 }
             }
 
-            return selected;
+            return !_binding.HasExplicitPath && string.IsNullOrEmpty(_binding.Path.Path)
+                ? ResolveImplicitXmlPath(selected)
+                : selected;
         }
         catch (XPathException)
         {
             return DependencyProperty.UnsetValue;
         }
+    }
+
+    /// <summary>Chooses the default collection, node or text path according to the target property.</summary>
+    /// <param name="selected">The selected XML nodes.</param>
+    /// <returns>The value transferred through the ordinary converter pipeline.</returns>
+    private object ResolveImplicitXmlPath(List<XmlNode> selected)
+    {
+        var targetType = XmlTargetType ?? typeof(object);
+        if (targetType != typeof(string) && typeof(IEnumerable).IsAssignableFrom(targetType))
+        {
+            return selected;
+        }
+
+        if (selected.Count == 0)
+        {
+            return DependencyProperty.UnsetValue;
+        }
+
+        var node = selected[0];
+        return targetType.IsInstanceOfType(node) ? node : node.InnerText;
     }
 
     /// <summary>Replaces document observation when the XML source changes or is detached.</summary>

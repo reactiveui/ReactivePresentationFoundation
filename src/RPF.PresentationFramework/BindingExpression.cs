@@ -865,6 +865,11 @@ public sealed partial class BindingExpression : BindingExpressionBase
             return BindingStatus.Unattached;
         }
 
+        if (_source.IsAsyncPending)
+        {
+            return BindingStatus.AsyncRequestPending;
+        }
+
         return _mode == BindingMode.OneWayToSource && _source.HasPathError
             ? BindingStatus.PathError
             : _transferStatus;
@@ -1148,6 +1153,12 @@ public sealed partial class BindingExpression : BindingExpressionBase
     /// <summary>Processes binding property synchronization.</summary>
     private void TransferSourceChange()
     {
+        if (_source.IsAsyncCompletion)
+        {
+            TransferAsyncSourceCompletion();
+            return;
+        }
+
         if (_readingInitialSource && IsDynamicBinding)
         {
             _initialSourceNotified = true;

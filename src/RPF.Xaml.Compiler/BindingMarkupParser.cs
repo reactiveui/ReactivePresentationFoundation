@@ -79,12 +79,15 @@ internal sealed partial class BindingMarkupParser
     }
 
     /// <summary>Builds a binding expression while preserving the legacy compact form for simple paths.</summary>
-    /// <param name="path">The binding path.</param>
+    /// <param name="path">The binding path, or null for an omitted XPath path.</param>
     /// <param name="properties">The optional binding properties.</param>
     /// <returns>The generated C# expression.</returns>
-    private static string BuildExpression(string path, List<string> properties) => properties.Count == 0
-        ? $"new global::System.Windows.Data.Binding({XamlSyntax.Quote(path)})"
-        : $"new global::System.Windows.Data.Binding({XamlSyntax.Quote(path)}) {{ {string.Join(", ", properties)} }}";
+    private static string BuildExpression(string? path, List<string> properties)
+    {
+        var argument = path is null ? string.Empty : XamlSyntax.Quote(path);
+        var constructor = $"new global::System.Windows.Data.Binding({argument})";
+        return properties.Count == 0 ? constructor : $"{constructor} {{ {string.Join(", ", properties)} }}";
+    }
 
     /// <summary>Checks each component without allocating an enumeration pipeline.</summary>
     /// <param name="parts">The identifier components.</param>
@@ -136,7 +139,13 @@ internal sealed partial class BindingMarkupParser
     /// <returns>The generated binding expression.</returns>
     private string ParseOptions(XamlNode source, XamlElement context, Dictionary<string, string> values, string resourceLookup)
     {
-        var path = values.Remove("Path", out var parsedPath) ? parsedPath : string.Empty;
+        var hasPath = values.Remove("Path", out var parsedPath);
+        var path = parsedPath;
+        if (!hasPath && !values.ContainsKey("XPath"))
+        {
+            path = string.Empty;
+        }
+
         if (values.ContainsKey(SourceOption) && (values.ContainsKey("ElementName") || values.ContainsKey(RelativeSourceOption)))
         {
             throw _syntax.Error(source, "Source cannot be combined with ElementName or RelativeSource.");
@@ -147,6 +156,7 @@ internal sealed partial class BindingMarkupParser
         AddUpdateSourceTrigger(source, values, properties);
         AddDelay(source, values, properties);
         AddXPath(values, properties);
+        AddBooleanOption(source, values, properties, "IsAsync");
         AddBooleanOption(source, values, properties, "NotifyOnSourceUpdated");
         AddBooleanOption(source, values, properties, "NotifyOnTargetUpdated");
         AddValidationOptions(source, values, properties);

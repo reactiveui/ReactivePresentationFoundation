@@ -11,6 +11,7 @@ namespace CompiledBindingsSample;
 /// <summary>Supplies the typed DataContext for the example window.</summary>
 public sealed class Workspace : INotifyPropertyChanged
 {
+    private const int BackgroundDelayMilliseconds = 350;
     private string _name = "Ada";
     private string _delayedNote = "Ready";
     private Address? _address = new() { City = "London" };
@@ -38,6 +39,16 @@ public sealed class Workspace : INotifyPropertyChanged
 
     /// <summary>Gets the read-only dependent display property.</summary>
     public string DisplayName => $"Hello, {Name}";
+
+    /// <summary>Gets a deliberately slow value for the asynchronous binding demonstration.</summary>
+    public string BackgroundStatus
+    {
+        get
+        {
+            Thread.Sleep(TimeSpan.FromMilliseconds(BackgroundDelayMilliseconds));
+            return "Background result ready";
+        }
+    }
 
     /// <summary>Gets or sets the text updated by the delayed ordinary binding example.</summary>
     public string DelayedNote

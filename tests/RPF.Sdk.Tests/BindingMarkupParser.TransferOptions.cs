@@ -38,11 +38,25 @@ public sealed partial class BindingMarkupParserTests
     [Arguments("Delay={StaticResource Delay}", "non-negative integer")]
     [Arguments("NotifyOnSourceUpdated=Sometimes", "'NotifyOnSourceUpdated' requires True or False")]
     [Arguments("NotifyOnTargetUpdated=1", "'NotifyOnTargetUpdated' requires True or False")]
+    [Arguments("IsAsync=1", "'IsAsync' requires True or False")]
     public async Task ParseInvalidTransferOptionsReportsSourceDiagnostic(string option, string detail)
     {
         var failure = await Assert.That(() => _parser.Parse(Attribute($"{{Binding Value, {option}}}"), ResourceLookup)).Throws<InvalidDataException>();
         var exception = await Assert.That(failure).IsNotNull();
         await Assert.That(exception.Message).Contains(DiagnosticPrefix);
         await Assert.That(exception.Message).Contains(detail);
+    }
+
+    /// <summary>Preserves the asynchronous binding flag in both syntaxes.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ParseAsyncOptionPreservesMarkupAndObjectForms()
+    {
+        var markup = _parser.Parse(Attribute("{Binding Value, IsAsync=True}"), ResourceLookup);
+        var element = XamlDocument.Parse("<Binding Path='Value' IsAsync='True' />");
+        var objectExpression = _parser.Parse(element, ResourceLookup, allowKey: false);
+
+        await Assert.That(markup).IsEqualTo(objectExpression);
+        await Assert.That(markup).Contains("IsAsync = true");
     }
 }

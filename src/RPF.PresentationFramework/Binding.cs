@@ -42,6 +42,7 @@ public class Binding : BindingBase
     public Binding()
         : this(string.Empty)
     {
+        HasExplicitPath = false;
     }
 
     /// <summary>Initializes a new instance of the <see cref="Binding"/> class.</summary>
@@ -56,6 +57,7 @@ public class Binding : BindingBase
         {
             CheckSealed();
             field = value;
+            HasExplicitPath = true;
         }
     }
 
@@ -283,6 +285,9 @@ public class Binding : BindingBase
             field = value;
         }
     }
+
+    /// <summary>Gets whether the caller supplied a CLR path instead of requesting XPath's implicit text path.</summary>
+    internal bool HasExplicitPath { get; private set; }
 
     /// <summary>Adds a handler for the SourceUpdated attached event.</summary>
     /// <param name="element">The element to attach the handler to.</param>

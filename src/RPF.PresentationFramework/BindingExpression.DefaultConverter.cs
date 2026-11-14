@@ -18,7 +18,11 @@ public sealed partial class BindingExpression
     private bool _failedConverterSetup;
 
     /// <summary>Installs the owning expression's optional source-type setup callback.</summary>
-    private void ConfigureDefaultConverter() => _source.PrepareValueType = PrepareDefaultConverter;
+    private void ConfigureDefaultConverter()
+    {
+        _source.XmlTargetType = TargetProperty?.PropertyType;
+        _source.PrepareValueType = PrepareDefaultConverter;
+    }
 
     /// <summary>Selects the default converter before reading a resolved source member.</summary>
     /// <param name="sourceType">The declared source member type.</param>

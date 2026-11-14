@@ -302,6 +302,7 @@ internal sealed partial class BindingValueObserver : IDisposable
             return;
         }
 
+        ResetAsyncReads();
         var previousRead = _readSourceOnlyLeaf;
         _readSourceOnlyLeaf = readSourceOnlyLeaf;
         try
@@ -379,7 +380,7 @@ internal sealed partial class BindingValueObserver : IDisposable
             return;
         }
 
-        if (!PrepareDirectRoot(current, relativeRevision))
+        if (!PrepareDirectRoot(!string.IsNullOrEmpty(_binding.XPath) ? value ?? current : current, relativeRevision))
         {
             return;
         }
@@ -434,7 +435,7 @@ internal sealed partial class BindingValueObserver : IDisposable
     /// <param name="current">The normalized candidate root.</param>
     /// <returns>Whether the existing owner and accessor should remain unchanged.</returns>
     private bool ShouldRetainSourceOnlyRoot(object? current) =>
-        _sourceOnly && _hasResolvedRoot && !IsDirectSourceChange && !_readSourceOnlyLeaf && ReferenceEquals(Root, current);
+        !_continuingAsync && _sourceOnly && _hasResolvedRoot && !IsDirectSourceChange && !_readSourceOnlyLeaf && ReferenceEquals(Root, current);
 
     /// <summary>Retires a partial or complete observer before releasing every owned subscription.</summary>
     /// <param name="failure">The original construction error or first cleanup error.</param>
@@ -566,12 +567,30 @@ internal sealed partial class BindingValueObserver : IDisposable
             return false;
         }
 
-        if (_sourceOnly && !_readSourceOnlyLeaf && index == _segments.Length - 1)
+        if (_sourceOnly && !_continuingAsync && !_readSourceOnlyLeaf && index == _segments.Length - 1)
         {
             current = DependencyProperty.UnsetValue;
             return IsCurrentRelativeSource(relativeRevision);
         }
 
+        if (UsesAsyncAccessor(current!, property))
+        {
+            current = ReadAsyncAccessor(property, current!, index);
+            return IsCurrentRelativeSource(relativeRevision);
+        }
+
+        return TryReadSynchronousAccessor(ref current, property, index, previousNextOwner, relativeRevision);
+    }
+
+    /// <summary>Invokes a synchronous accessor while preserving the source failure policy.</summary>
+    /// <param name="current">The source owner, replaced by its value.</param>
+    /// <param name="property">The resolved accessor.</param>
+    /// <param name="index">The path slot.</param>
+    /// <param name="previousNextOwner">The previous following owner.</param>
+    /// <param name="relativeRevision">The current source authority.</param>
+    /// <returns>Whether the source authority remains current.</returns>
+    private bool TryReadSynchronousAccessor(ref object? current, object property, int index, object? previousNextOwner, SourceRevision? relativeRevision)
+    {
         try
         {
             _criticalGetterFailure = null;
@@ -820,6 +839,7 @@ internal sealed partial class BindingValueObserver : IDisposable
     /// <param name="directSourceChange">Whether a path-member or currency subscription raised the notification.</param>
     private void PublishChange(bool directSourceChange)
     {
+        _asyncReads = null;
         var previous = IsDirectSourceChange;
         var previousCurrency = IsCurrencyChange;
         IsDirectSourceChange = directSourceChange;

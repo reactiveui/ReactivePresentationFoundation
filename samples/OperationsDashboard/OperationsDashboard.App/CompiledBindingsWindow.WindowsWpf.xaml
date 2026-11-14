@@ -23,6 +23,8 @@
     <TextBlock Text="Ordinary Binding waits 600 ms after typing before updating the source." TextWrapping="Wrap" Margin="0,12,0,4" />
     <TextBox x:Name="DelayedNoteEditor" Text="{Binding DelayedNote, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, Delay=600}" />
     <TextBlock x:Name="DelayedNoteResult" Text="{Binding DelayedNote}" Margin="0,4,0,0" />
+    <TextBlock Text="An asynchronous Binding loads this value without blocking the window." TextWrapping="Wrap" Margin="0,12,0,4" />
+    <TextBlock x:Name="BackgroundResult" Text="{Binding BackgroundStatus, IsAsync=True, FallbackValue=Loading...}" />
     <StackPanel DataContext="{Binding Document}" Margin="0,12,0,0">
       <TextBlock Text="XPath binding observes changes to an XML document." TextWrapping="Wrap" />
       <TextBlock x:Name="XmlMessage" Text="{Binding Path=InnerText, XPath=/root/message}" Margin="0,4,0,4" />

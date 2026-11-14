@@ -135,6 +135,18 @@ public sealed partial class BindingExpression
     /// <returns>Whether the source setter succeeded.</returns>
     private bool AttemptSourceUpdate(object? value, out ValidationError? forwardValidationError, bool retransfer = true)
     {
+        if (_source.IsAsyncPending)
+        {
+            forwardValidationError = null;
+            return false;
+        }
+
+        if (_source.TrySetAsyncValue(value, exception => CompleteAsyncSourceUpdate(value, exception, retransfer)))
+        {
+            forwardValidationError = null;
+            return false;
+        }
+
         var sourceWritten = false;
         var criticalFailure = false;
         ValidationError? sourceWriteError = null;
@@ -301,6 +313,11 @@ public sealed partial class BindingExpression
     /// <returns>Whether the source write completed.</returns>
     private bool TryWriteSource(object? value)
     {
+        if (_source.IsAsyncPending)
+        {
+            return false;
+        }
+
         try
         {
             _source.SetValue(value);

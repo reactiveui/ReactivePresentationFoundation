@@ -9,6 +9,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../../tests/RPF.Presentation.Tests/BindingXPathTests.cs" Link="BindingXPathTests.cs" />
+    <Compile Include="../../tests/RPF.Presentation.Tests/BindingXPathDefaultPathTests.cs" Link="BindingXPathDefaultPathTests.cs" />
     <Using Include="System.Windows" />
     <Using Include="System.Windows.Media" />
     <Using Include="System.Windows.Media.Media3D" />

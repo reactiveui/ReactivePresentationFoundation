@@ -29,4 +29,19 @@ public sealed partial class BindingMarkupParserTests
 
         await Assert.That(markup).Contains("XPath = \"/root/item[@id=\\u0027a,b\\u0027]\"");
     }
+
+    /// <summary>An omitted path differs from an explicitly empty path for XPath bindings.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task XPathPreservesOmittedPath()
+    {
+        var markup = _parser.Parse(Attribute("{Binding XPath=/root/item}"), ResourceLookup);
+        var element = XamlDocument.Parse("<Binding XPath='/root/item' />");
+        var objectExpression = _parser.Parse(element, ResourceLookup, allowKey: false);
+        var explicitPath = _parser.Parse(XamlDocument.Parse("<Binding Path='' XPath='/root/item' />"), ResourceLookup, allowKey: false);
+
+        await Assert.That(markup).IsEqualTo(objectExpression);
+        await Assert.That(markup).Contains("new global::System.Windows.Data.Binding()");
+        await Assert.That(explicitPath).Contains("new global::System.Windows.Data.Binding(\"\")");
+    }
 }
