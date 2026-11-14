@@ -436,12 +436,22 @@ internal static class DashboardApplicationProbe
         var label = (System.Windows.Controls.TextBlock)preview.Child;
         var colors = preview.Background is System.Windows.Media.SolidColorBrush background && label.Foreground is System.Windows.Media.SolidColorBrush foreground &&
             background.Color == System.Windows.SystemColors.WindowColor && foreground.Color == System.Windows.SystemColors.WindowTextColor;
+        bool Matches(string text, System.Windows.Media.Color expectedBackground, System.Windows.Media.Color expectedForeground)
+        {
+            var border = Descendants(contrast).OfType<System.Windows.Controls.Border>().Single(item => item.Child is System.Windows.Controls.TextBlock child && child.Text == text);
+            return border.Background is System.Windows.Media.SolidColorBrush fill && ((System.Windows.Controls.TextBlock)border.Child).Foreground is System.Windows.Media.SolidColorBrush ink &&
+                fill.Color == expectedBackground && ink.Color == expectedForeground;
+        }
+
+        var selection = Matches("SystemColors.HighlightTextBrush on SystemColors.HighlightBrush", System.Windows.SystemColors.HighlightColor, System.Windows.SystemColors.HighlightTextColor);
+        var control = Matches("SystemColors.ControlTextBrush on SystemColors.ControlBrush", System.Windows.SystemColors.ControlColor, System.Windows.SystemColors.ControlTextColor);
         var refresh = Descendants(contrast).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Refresh contrast status"));
         refresh.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, refresh));
         var state = Descendants(contrast).OfType<System.Windows.Controls.TextBlock>().Any(item => item.Text == $"SystemParameters.HighContrast: {System.Windows.SystemParameters.HighContrast}");
         values.Add($"system-contrast-open={ReferenceEquals(contrast.Owner, window)}");
         values.Add($"system-contrast-contrast={colors}");
-        values.Add($"system-contrast-scenario={state && colors}");
+        values.Add($"system-contrast-palette={selection && control}");
+        values.Add($"system-contrast-scenario={state && colors && selection && control}");
         contrast.Close();
         values.Add($"system-contrast-close={!window.LiveViews.Contains(contrast)}");
     }

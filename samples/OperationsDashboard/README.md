@@ -16,7 +16,7 @@ The **Keyboard navigation** workspace brings the focus lab into the dashboard. I
 
 The **Asset hierarchy** workspace uses a `TreeView` to explore a site, production line and sensor nodes. Selecting a node updates its details; the scenario expands the hierarchy, selects a sensor and removes it. Reset restores the original hierarchy.
 
-The **System contrast** workspace reads the desktop high-contrast setting and displays a preview using dynamic system window and text brushes. It observes setting changes while open and provides a refresh action; it does not change operating-system settings. RPF currently supplies fixed system-color defaults, so the preview does not yet prove that custom desktop palettes are followed.
+The **System contrast** workspace reads the desktop high-contrast setting and displays window, selection, and control color pairs using dynamic system brushes. It observes setting changes while open and provides a refresh action; it does not change operating-system settings. The smoke test verifies that each preview resolves to its corresponding system colors.
 
 In the control catalog, **Change shift accent** replaces brush resources. Direct property references and style setters using string and type keys update together; the button restores the original accent on its next activation.
 
