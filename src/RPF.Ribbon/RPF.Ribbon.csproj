@@ -6,6 +6,7 @@
     <AssemblyOriginatorKeyFile>$(MSBuildThisFileDirectory)../../build/keys/microsoft-ecma-public.snk</AssemblyOriginatorKeyFile>
   </PropertyGroup>
   <Import Project="../../build/WpfAssemblyIdentity.props" />
+  <Import Project="../../build/NativeAotAnalysis.props" />
   <ItemGroup>
     <ProjectReference Include="../RPF.PresentationFramework/RPF.PresentationFramework.csproj" />
     <ProjectReference Include="../RPF.PresentationCore/RPF.PresentationCore.csproj" />

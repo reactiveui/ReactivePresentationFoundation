@@ -8,6 +8,7 @@
     <Description>The complete ReachFramework assembly: the first-stage contracts plus the members that need PresentationFramework or System.Printing.</Description>
   </PropertyGroup>
   <Import Project="../../build/WpfAssemblyIdentity.props" />
+  <Import Project="../../build/NativeAotAnalysis.props" />
   <ItemGroup>
     <!-- ReachFramework, System.Printing and PresentationFramework need each other. PresentationFramework compiles against the
          first-stage assembly built by RPF.ReachFramework; this project compiles the same sources again, with the Framework

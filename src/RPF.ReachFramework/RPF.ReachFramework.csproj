@@ -7,6 +7,7 @@
     <Description>Portable printing and XPS enumeration contracts, page media and resolution value carriers, XPS resource and signature-location carriers, and packaging and serialization event data and delegates with canonical ReachFramework ownership.</Description>
   </PropertyGroup>
   <Import Project="../../build/WpfAssemblyIdentity.props" />
+  <Import Project="../../build/NativeAotAnalysis.props" />
   <PropertyGroup>
     <RPFCompleteAssemblyProject>$(MSBuildThisFileDirectory)../RPF.ReachFramework.Full/RPF.ReachFramework.Full.csproj</RPFCompleteAssemblyProject>
   </PropertyGroup>

@@ -2,6 +2,7 @@
   <PropertyGroup>
     <Description>CPU rendering of first-party presentation visuals with SkiaSharp.</Description>
   </PropertyGroup>
+  <Import Project="../../build/NativeAotAnalysis.props" />
   <ItemGroup>
     <ProjectReference Include="../RPF.PresentationFramework/RPF.PresentationFramework.csproj" />
     <PackageReference Include="SkiaSharp" />

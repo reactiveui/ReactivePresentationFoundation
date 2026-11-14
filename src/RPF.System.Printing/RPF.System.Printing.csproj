@@ -8,6 +8,7 @@
     <GenerateWpfApi>false</GenerateWpfApi>
   </PropertyGroup>
   <Import Project="../../build/WpfAssemblyIdentity.props" />
+  <Import Project="../../build/NativeAotAnalysis.props" />
   <PropertyGroup>
     <RPFCompleteAssemblyProject>$(MSBuildThisFileDirectory)../RPF.System.Printing.Full/RPF.System.Printing.Full.csproj</RPFCompleteAssemblyProject>
   </PropertyGroup>
