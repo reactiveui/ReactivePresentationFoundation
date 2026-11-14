@@ -150,6 +150,12 @@ public partial class FrameworkElement : UIElement
     /// <summary>Stores the composed trigger evaluator.</summary>
     private StyleTriggerEvaluator? _triggerEvaluator;
 
+    /// <summary>Stores the observation of the triggers of the default style; null when it has none.</summary>
+    private StyleTriggerEvaluator? _themeTriggerEvaluator;
+
+    /// <summary>Stores whether the default style was asked for its triggers, which happens once: the default style of a type does not change.</summary>
+    private bool _themeTriggersObserved;
+
     /// <summary>Tracks condition changes while style values are being applied.</summary>
     private bool _triggerRefreshPending;
 
@@ -1258,12 +1264,43 @@ public partial class FrameworkElement : UIElement
         _styleTraversal.Clear();
         _styleEventSetters.Clear();
         Controls.DefaultControlStyle.CollectValues(GetType(), _styleTraversal, _styleSetterValues, _themeStyleInitialized);
+        CollectThemeTriggerValues();
         if (_styleSetterValues.Count > 0)
         {
             (_themeStyleProperties ??= []).UnionWith(_styleSetterValues.Keys);
         }
 
         style?.CollectValues(GetType(), _styleTraversal, _styleSetterValues, _themeStyleProperties, _styleEventSetters);
+    }
+
+    /// <summary>
+    /// Adds the values of the active triggers of the default style. As in WPF they take precedence over the setters of the default style
+    /// and yield to everything the application style sets.
+    /// </summary>
+    private void CollectThemeTriggerValues()
+    {
+        if (!_themeTriggersObserved)
+        {
+            _themeTriggersObserved = true;
+            if (Controls.DefaultControlStyle.FindTriggeredStyle(GetType()) is { } style)
+            {
+                _themeTriggerEvaluator = new(this, style, RequestTriggerRefresh);
+            }
+        }
+
+        if (_themeTriggerEvaluator is not { } evaluator)
+        {
+            return;
+        }
+
+        evaluator.CollectValues(_styleSetterValues);
+        if (_themeStyleInitialized)
+        {
+            return;
+        }
+
+        // A template is activated at the theme initialization boundary, whether a setter or a trigger of the default style supplies it.
+        _ = _styleSetterValues.Remove(Control.TemplateProperty);
     }
 
     /// <summary>Updates one style precedence layer and restores inactive values.</summary>
