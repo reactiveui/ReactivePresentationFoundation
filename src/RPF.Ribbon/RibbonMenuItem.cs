@@ -265,6 +265,9 @@ public class RibbonMenuItem : MenuItem
         set => SetValue(ToolTipTitleProperty, value);
     }
 
+    /// <summary>Gets or sets the panel that hosts the items, recorded by the panel itself.</summary>
+    internal Primitives.RibbonMenuItemsPanel InternalItemsHost { get; set; }
+
     /// <summary>Responds to the activating key tip notification.</summary>
     /// <param name="e">The e.</param>
     protected virtual void OnActivatingKeyTip(ActivatingKeyTipEventArgs e) => throw new NotSupportedException("RibbonMenuItem.OnActivatingKeyTip is not implemented by RPF yet.");
