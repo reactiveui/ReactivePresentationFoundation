@@ -42,13 +42,29 @@ internal static class DefaultControlStyle
         AddContentAlignmentSetters(style, horizontalContentAlignment, verticalContentAlignment);
         AddThemeSetters(style, options.Setters);
         var hasTemplate = AddTemplateSetter(style, template);
-        style.Seal();
-        if (Styles.TryAdd(type, (style, hasTemplate, options.DeferValuesUntilInitialized)))
+        Add(type, style, hasTemplate, options.DeferValuesUntilInitialized);
+    }
+
+    /// <summary>Registers a complete default style, as a control library builds one for a control of its own.</summary>
+    /// <param name="type">The control type.</param>
+    /// <param name="style">The style, which is sealed here together with its template.</param>
+    internal static void RegisterStyle(Type type, Style style)
+    {
+        ArgumentNullException.ThrowIfNull(style);
+        var hasTemplate = SealTemplates(style.Setters);
+        foreach (var trigger in style.Triggers)
         {
-            return;
+            hasTemplate |= trigger switch
+            {
+                Trigger simple => SealTemplates(simple.Setters),
+                MultiTrigger multiple => SealTemplates(multiple.Setters),
+                DataTrigger data => SealTemplates(data.Setters),
+                MultiDataTrigger multipleData => SealTemplates(multipleData.Setters),
+                _ => false,
+            };
         }
 
-        throw new InvalidOperationException("Default control styles must be registered only once.");
+        Add(type, style, hasTemplate);
     }
 
     /// <summary>Collects the nearest control theme before application setters.</summary>
@@ -92,6 +108,73 @@ internal static class DefaultControlStyle
         }
 
         return false;
+    }
+
+    /// <summary>Finds the default style of a control type when it has triggers.</summary>
+    /// <param name="type">The control type.</param>
+    /// <returns>The style of the nearest type that has a default style; null when there is none, or it has no triggers.</returns>
+    internal static Style? FindTriggeredStyle(Type type)
+    {
+        for (var current = type; current is not null; current = current.BaseType)
+        {
+            if (Styles.TryGetValue(current, out var style))
+            {
+                return HasTriggers(style.Definition) ? style.Definition : null;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>Gets whether a style or a style it is based on has triggers.</summary>
+    /// <param name="style">The style.</param>
+    /// <returns>True when a trigger is found.</returns>
+    private static bool HasTriggers(Style style)
+    {
+        for (var current = style; current is not null; current = current.BasedOn)
+        {
+            if (current.Triggers.Count > 0)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>Seals a default style and publishes it for its control type.</summary>
+    /// <param name="type">The control type.</param>
+    /// <param name="style">The style.</param>
+    /// <param name="hasTemplate">Whether the style sets a template, which is activated at the theme initialization boundary of each control.</param>
+    /// <param name="deferValues">Whether all values wait for the theme initialization boundary.</param>
+    /// <exception cref="InvalidOperationException">The control type already has a default style.</exception>
+    private static void Add(Type type, Style style, bool hasTemplate, bool deferValues = false)
+    {
+        style.Seal();
+        if (Styles.TryAdd(type, (style, hasTemplate, deferValues)))
+        {
+            return;
+        }
+
+        throw new InvalidOperationException("Default control styles must be registered only once.");
+    }
+
+    /// <summary>Seals the templates a collection of setters gives a control.</summary>
+    /// <param name="setters">The setters.</param>
+    /// <returns>True when a setter supplies a template.</returns>
+    private static bool SealTemplates(SetterBaseCollection setters)
+    {
+        var hasTemplate = false;
+        foreach (var setter in setters)
+        {
+            if (setter is Setter { Value: ControlTemplate template } templateSetter && ReferenceEquals(templateSetter.Property, Control.TemplateProperty))
+            {
+                template.Seal();
+                hasTemplate = true;
+            }
+        }
+
+        return hasTemplate;
     }
 
     /// <summary>Adds the optional theme template to the sealed first-party definition.</summary>

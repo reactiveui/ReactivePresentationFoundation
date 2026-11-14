@@ -185,6 +185,7 @@ public partial class TextBlock
         collapsed.Y = last.Y;
         collapsed.Height = last.Height;
         collapsed.Baseline = last.Baseline;
+        collapsed.StartsParagraph = last.StartsParagraph;
         lines[visibleCount - 1] = collapsed;
     }
 
@@ -212,6 +213,7 @@ public partial class TextBlock
         result.Fragments.Add(symbol with { X = result.Width, Start = end, End = end });
         result.Width += symbol.Size.Width;
         result.Y = line.Y;
+        result.StartsParagraph = line.StartsParagraph;
         result.Height = line.Height;
         result.Baseline = line.Baseline;
         return result;

@@ -210,7 +210,7 @@ public partial class TextBlock
         return lines;
     }
 
-    /// <summary>Wraps a paragraph at word boundaries, with grapheme fallback for Wrap.</summary>
+    /// <summary>Formats the lines of a paragraph and marks the first of them, which is the only one that does not start at a wrap.</summary>
     /// <param name="text">The combined inline content.</param>
     /// <param name="start">The paragraph start.</param>
     /// <param name="end">The paragraph end.</param>
@@ -219,6 +219,26 @@ public partial class TextBlock
     /// <param name="defaultStyle">The appearance of empty lines.</param>
     /// <param name="lines">The unpublished formatted lines.</param>
     private void LayoutInlineParagraph(string text, int start, int end, double width, List<InlineLayoutRange> ranges, InlineLayoutStyle defaultStyle, List<InlineLayoutLine> lines)
+    {
+        var first = lines.Count;
+        WrapInlineParagraph(text, start, end, width, ranges, defaultStyle, lines);
+        if (first >= lines.Count)
+        {
+            return;
+        }
+
+        lines[first].StartsParagraph = true;
+    }
+
+    /// <summary>Wraps a paragraph at word boundaries, with grapheme fallback for Wrap.</summary>
+    /// <param name="text">The combined inline content.</param>
+    /// <param name="start">The paragraph start.</param>
+    /// <param name="end">The paragraph end.</param>
+    /// <param name="width">The available width.</param>
+    /// <param name="ranges">The styled ranges.</param>
+    /// <param name="defaultStyle">The appearance of empty lines.</param>
+    /// <param name="lines">The unpublished formatted lines.</param>
+    private void WrapInlineParagraph(string text, int start, int end, double width, List<InlineLayoutRange> ranges, InlineLayoutStyle defaultStyle, List<InlineLayoutLine> lines)
     {
         if (TextWrapping == TextWrapping.NoWrap || !double.IsFinite(width) || start == end)
         {
