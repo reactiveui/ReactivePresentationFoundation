@@ -32,9 +32,18 @@ public partial class RibbonSeparator
         style.Setters.Add(new Setter(FocusableProperty, false));
         style.Setters.Add(new Setter(BackgroundProperty, TemplateTree.RibbonValue(BackgroundProperty)));
         style.Setters.Add(new Setter(BorderBrushProperty, TemplateTree.RibbonValue(BorderBrushProperty)));
-        style.Setters.Add(new Setter(TemplateProperty, new ControlTemplate(typeof(RibbonSeparator)) { Factory = CreateLabelTree }));
+        var labelTemplate = new ControlTemplate(typeof(RibbonSeparator)) { Factory = CreateLabelTree };
+        labelTemplate.Triggers.Add(TemplateTree.CreateHighContrastTrigger(
+            new Setter(TextBlock.ForegroundProperty, new DynamicResourceExtension(SystemColors.MenuTextBrushKey), TextName),
+            new Setter(Border.BorderBrushProperty, new DynamicResourceExtension(SystemColors.ControlDarkBrushKey), MainBorderName),
+            new Setter(Border.BackgroundProperty, new DynamicResourceExtension(SystemColors.ControlBrushKey), MainBorderName)));
+        style.Setters.Add(new Setter(TemplateProperty, labelTemplate));
+        var lineTemplate = new ControlTemplate(typeof(RibbonSeparator)) { Factory = CreateLineTree };
+        lineTemplate.Triggers.Add(TemplateTree.CreateHighContrastTrigger(
+            new Setter(Shape.StrokeProperty, new DynamicResourceExtension(SystemColors.InfoTextBrushKey), LineName),
+            new Setter(Shape.StrokeProperty, Brushes.Transparent, HighlightLineName)));
         var withoutLabel = new Trigger { Property = LabelProperty, Value = null };
-        withoutLabel.Setters.Add(new Setter(TemplateProperty, new ControlTemplate(typeof(RibbonSeparator)) { Factory = CreateLineTree }));
+        withoutLabel.Setters.Add(new Setter(TemplateProperty, lineTemplate));
         style.Triggers.Add(withoutLabel);
         return style;
     }
@@ -66,7 +75,7 @@ public partial class RibbonSeparator
         var line = TemplateTree.Named(names, LineName, CreateLine());
         TemplateTree.Bind(line, Shape.StrokeProperty, owner, BorderBrushProperty);
         var highlight = TemplateTree.Named(names, HighlightLineName, CreateLine());
-        highlight.Stroke = Brushes.White;
+        highlight.SetTemplateValue(Shape.StrokeProperty, Brushes.White);
         _ = panel.Children.Add(line);
         _ = panel.Children.Add(highlight);
         return panel;

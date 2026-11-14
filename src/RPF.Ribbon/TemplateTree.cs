@@ -52,8 +52,35 @@ internal static class TemplateTree
     /// <param name="targetProperty">The property of the element.</param>
     /// <param name="owner">The templated control.</param>
     /// <param name="sourceProperty">The property of the control.</param>
-    internal static void Bind(DependencyObject target, DependencyProperty targetProperty, DependencyObject owner, DependencyProperty sourceProperty) =>
-        _ = BindingOperations.SetBinding(target, targetProperty, new Binding { Source = owner, Path = new(sourceProperty), Mode = BindingMode.OneWay });
+    internal static void Bind(DependencyObject target, DependencyProperty targetProperty, DependencyObject owner, DependencyProperty sourceProperty)
+    {
+        var binding = new Binding { Source = owner, Path = new(sourceProperty), Mode = BindingMode.OneWay };
+        if (target is FrameworkElement element)
+        {
+            // The value has the precedence of the template, so that a trigger of the template can replace it, as with a template binding.
+            _ = element.SetTemplateBinding(targetProperty, binding);
+            return;
+        }
+
+        _ = BindingOperations.SetBinding(target, targetProperty, binding);
+    }
+
+    /// <summary>
+    /// Creates the trigger of a default template that is active while the desktop uses high contrast. WPF's theme binds it to the
+    /// static high contrast system parameter by name; here it is bound to the property that mirrors the parameter.
+    /// </summary>
+    /// <param name="setters">The setters of the trigger.</param>
+    /// <returns>The trigger.</returns>
+    internal static DataTrigger CreateHighContrastTrigger(params Setter[] setters)
+    {
+        var trigger = new DataTrigger { Binding = SystemParametersProxy.CreateHighContrastBinding(), Value = true };
+        foreach (var setter in setters)
+        {
+            trigger.Setters.Add(setter);
+        }
+
+        return trigger;
+    }
 
     /// <summary>Creates the binding a style setter uses to take a value from the ribbon of the styled control.</summary>
     /// <param name="property">The property of the ribbon.</param>

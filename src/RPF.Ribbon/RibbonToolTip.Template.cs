@@ -124,6 +124,12 @@ public partial class RibbonToolTip
             true,
             new Setter(MarginProperty, new Thickness(0, 0, ShadowSize, ShadowSize), ShadowName),
             new Setter(SystemDropShadowChrome.ColorProperty, ShadowColor, ShadowName));
+        template.Triggers.Add(TemplateTree.CreateHighContrastTrigger(
+            new Setter(Border.BackgroundProperty, new DynamicResourceExtension(SystemColors.InfoBrushKey), BorderName),
+            new Setter(Documents.TextElement.ForegroundProperty, new DynamicResourceExtension(SystemColors.InfoTextBrushKey), BorderName),
+            new Setter(Border.BorderBrushProperty, new DynamicResourceExtension(SystemColors.InfoTextBrushKey), BorderName),
+            new Setter(Border.BackgroundProperty, Brushes.Transparent, InnerBorderName),
+            new Setter(SystemDropShadowChrome.ColorProperty, Colors.Transparent, ShadowName)));
         AddTrigger(template, IsPlacementTargetInRibbonGroupProperty, true, new Setter(PlacementProperty, PlacementMode.Custom));
 
         // A tooltip that only has a title is as small as its title.
@@ -175,13 +181,13 @@ public partial class RibbonToolTip
 
         var innerBorder = TemplateTree.Named(names, InnerBorderName, new Border
         {
-            Background = CreateHighlight(),
             BorderThickness = default,
             BorderBrush = Brushes.Transparent,
             HorizontalAlignment = HorizontalAlignment.Stretch,
             VerticalAlignment = VerticalAlignment.Stretch,
             CornerRadius = new(Corner),
         });
+        innerBorder.SetTemplateValue(Border.BackgroundProperty, CreateHighlight());
         TemplateTree.Bind(innerBorder, Border.PaddingProperty, owner, PaddingProperty);
         border.Child = innerBorder;
 

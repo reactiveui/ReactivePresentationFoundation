@@ -29,7 +29,11 @@ public partial class RibbonControlGroup
         style.Setters.Add(new Setter(BorderBrushProperty, TemplateTree.RibbonValue(BorderBrushProperty)));
         style.Setters.Add(new Setter(BackgroundProperty, Brushes.Transparent));
         TemplateTree.AddToolTipTiming(style);
-        style.Setters.Add(new Setter(TemplateProperty, new ControlTemplate(typeof(RibbonControlGroup)) { Factory = CreateTemplateTree }));
+        var template = new ControlTemplate(typeof(RibbonControlGroup)) { Factory = CreateTemplateTree };
+        template.Triggers.Add(TemplateTree.CreateHighContrastTrigger(
+            new Setter(Border.BorderBrushProperty, new DynamicResourceExtension(SystemColors.ControlLightLightBrushKey), MainBorderName),
+            new Setter(Border.CornerRadiusProperty, default(CornerRadius), MainBorderName)));
+        style.Setters.Add(new Setter(TemplateProperty, template));
         return style;
     }
 
@@ -38,7 +42,8 @@ public partial class RibbonControlGroup
     /// <returns>The root of the tree.</returns>
     private static Border CreateTemplateTree(Control owner)
     {
-        var border = new Border { BorderThickness = MainBorderThickness, CornerRadius = new(BorderCornerRadius), SnapsToDevicePixels = true, Child = new ItemsPresenter() };
+        var border = new Border { BorderThickness = MainBorderThickness, SnapsToDevicePixels = true, Child = new ItemsPresenter() };
+        border.SetTemplateValue(Border.CornerRadiusProperty, new CornerRadius(BorderCornerRadius));
         _ = TemplateTree.Named(TemplateTree.CreateNames(border), MainBorderName, border);
         TemplateTree.Bind(border, Border.BorderBrushProperty, owner, BorderBrushProperty);
         return border;
