@@ -8,6 +8,7 @@
     <ProjectReference Include="../../src/RPF.PresentationFramework.Aero/RPF.PresentationFramework.Aero.csproj" Aliases="aero" />
     <ProjectReference Include="../../src/RPF.PresentationFramework.Luna/RPF.PresentationFramework.Luna.csproj" Aliases="luna" />
     <ProjectReference Include="../../src/RPF.PresentationFramework.AeroLite/RPF.PresentationFramework.AeroLite.csproj" Aliases="aerolite" />
+    <ProjectReference Include="../../src/RPF.PresentationFramework.Classic/RPF.PresentationFramework.Classic.csproj" Aliases="classic" />
     <ProjectReference Include="../../src/RPF.PresentationFramework/RPF.PresentationFramework.csproj" />
     <PackageReference Include="TUnit" />
     <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />
