@@ -26,7 +26,7 @@ public sealed class ScrollChrome : FrameworkElement
         typeof(ScrollGlyph),
         typeof(ScrollChrome),
         new FrameworkPropertyMetadata(ScrollGlyph.None, FrameworkPropertyMetadataOptions.AffectsRender),
-        IsValidScrollGlyph);
+        ScrollChromeParts.IsValidScrollGlyph);
 
     /// <summary>Identifies the <see cref="Padding"/> dependency property.</summary>
     public static readonly DependencyProperty PaddingProperty = Control.PaddingProperty.AddOwner(typeof(ScrollChrome));
@@ -49,21 +49,6 @@ public sealed class ScrollChrome : FrameworkElement
 
     /// <summary>The corner radius of the inner line.</summary>
     private const double InnerRadius = 1.5;
-
-    /// <summary>The length a thumb must exceed along its bar to show a gripper; also the span of the gripper lines.</summary>
-    private const double GripperSpan = 8;
-
-    /// <summary>The largest length of a gripper line, with its shadow.</summary>
-    private const double GripperLength = 6;
-
-    /// <summary>The distance from the middle of the thumb to the first gripper line.</summary>
-    private const double GripperStart = 4;
-
-    /// <summary>The longer side of an arrow.</summary>
-    private const double ArrowLong = 9;
-
-    /// <summary>The shorter side of an arrow, along the direction it points in.</summary>
-    private const double ArrowShort = 8;
 
     /// <summary>The fill of a vertical thumb.</summary>
     private static readonly Brush VerticalFill = Gradient(default, new(1, 0), (Colors.White, 0), (Color.FromArgb(0xFF, 0xBD, 0xD1, 0xE9), 0.8));
@@ -117,23 +102,8 @@ public sealed class ScrollChrome : FrameworkElement
     /// <summary>The inner line of the frame.</summary>
     private static readonly Pen InnerBorder = CreatePen(Solid(Colors.White));
 
-    /// <summary>The arrow that points left.</summary>
-    private static readonly Geometry LeftArrow = CreateArrow(new(4.5, 0), new(0, 4.5), new(4.5, 9), new(6, 7.5), new(3, 4.5), new(6, 1.5));
-
-    /// <summary>The arrow that points right.</summary>
-    private static readonly Geometry RightArrow = CreateArrow(new(3.5, 0), new(8, 4.5), new(3.5, 9), new(2, 7.5), new(5, 4.5), new(2, 1.5));
-
-    /// <summary>The arrow that points up.</summary>
-    private static readonly Geometry UpArrow = CreateArrow(new(0, 4.5), new(4.5, 0), new(9, 4.5), new(7.5, 6), new(4.5, 3), new(1.5, 6));
-
-    /// <summary>The arrow that points down.</summary>
-    private static readonly Geometry DownArrow = CreateArrow(new(0, 3.5), new(4.5, 8), new(9, 3.5), new(7.5, 2), new(4.5, 5), new(1.5, 2));
-
-    /// <summary>Stores the transform that places the arrow, until the chrome is laid out again.</summary>
-    private MatrixTransform _arrowTransform;
-
-    /// <summary>Stores the glyph the arrow transform was created for.</summary>
-    private ScrollGlyph _arrowTransformGlyph;
+    /// <summary>Draws the arrow and keeps its place until the chrome is laid out again.</summary>
+    private readonly ScrollArrowPlacement _arrow = new();
 
     /// <summary>Initializes static members of the <see cref="ScrollChrome"/> class: a change of the enabled state draws the chrome again.</summary>
     static ScrollChrome() =>
@@ -195,7 +165,7 @@ public sealed class ScrollChrome : FrameworkElement
     /// <returns>An empty size.</returns>
     protected override Size MeasureOverride(Size availableSize)
     {
-        _arrowTransform = null;
+        _arrow.Reset();
         return default;
     }
 
@@ -204,7 +174,7 @@ public sealed class ScrollChrome : FrameworkElement
     /// <returns>The same size.</returns>
     protected override Size ArrangeOverride(Size finalSize)
     {
-        _arrowTransform = null;
+        _arrow.Reset();
         return finalSize;
     }
 
@@ -214,19 +184,25 @@ public sealed class ScrollChrome : FrameworkElement
     {
         ArgumentNullException.ThrowIfNull(drawingContext);
         var glyph = ScrollGlyph;
-        var bounds = DrawBorders(drawingContext, AlignToBar(GetPaddedBounds(), glyph), glyph);
+        var bounds = DrawBorders(drawingContext, ScrollChromeParts.AlignToBar(ScrollChromeParts.PaddedBounds(this, PaddingProperty), glyph), glyph);
         if (glyph == ScrollGlyph.None || bounds.Width <= 0 || bounds.Height <= 0)
         {
             return;
         }
 
-        if (IsGripper(glyph))
+        if (!ScrollChromeParts.IsGripper(glyph))
         {
-            DrawGripper(drawingContext, bounds, glyph == ScrollGlyph.HorizontalGripper);
+            _arrow.Draw(drawingContext, bounds, glyph, SelectArrowBrush());
             return;
         }
 
-        DrawArrow(drawingContext, bounds, glyph);
+        var enabled = IsEnabled;
+        ScrollChromeParts.DrawGripper(
+            drawingContext,
+            bounds,
+            glyph == ScrollGlyph.HorizontalGripper,
+            enabled ? GripperGlyph : DisabledGlyph,
+            enabled ? GripperShadow : DisabledGripperShadow);
     }
 
     /// <summary>Creates a frozen solid brush.</summary>
@@ -262,138 +238,6 @@ public sealed class ScrollChrome : FrameworkElement
         brush.GradientStops.Add(new(second.Color, second.Offset));
         brush.Freeze();
         return brush;
-    }
-
-    /// <summary>Creates a frozen arrow: a chevron with a closed outline.</summary>
-    /// <param name="start">The first corner.</param>
-    /// <param name="corners">The other corners, in order.</param>
-    /// <returns>The frozen geometry.</returns>
-    private static PathGeometry CreateArrow(Point start, params ReadOnlySpan<Point> corners)
-    {
-        var figure = new PathFigure { StartPoint = start, IsClosed = true };
-        foreach (var corner in corners)
-        {
-            figure.Segments.Add(new LineSegment(corner, true));
-        }
-
-        figure.Freeze();
-        var geometry = new PathGeometry();
-        geometry.Figures.Add(figure);
-        geometry.Freeze();
-        return geometry;
-    }
-
-    /// <summary>Determines whether a value is a glyph this theme knows.</summary>
-    /// <param name="o">The value.</param>
-    /// <returns>Whether the value can be set.</returns>
-    private static bool IsValidScrollGlyph(object o) => (ScrollGlyph)o is >= ScrollGlyph.None and <= ScrollGlyph.HorizontalGripper;
-
-    /// <summary>Determines whether a glyph is a gripper.</summary>
-    /// <param name="glyph">The glyph.</param>
-    /// <returns>Whether the chrome is a thumb.</returns>
-    private static bool IsGripper(ScrollGlyph glyph) => glyph is ScrollGlyph.HorizontalGripper or ScrollGlyph.VerticalGripper;
-
-    /// <summary>Places the frame on whole pixels and leaves a gap of one unit towards the content next to the bar.</summary>
-    /// <param name="bounds">The bounds inside the padding.</param>
-    /// <param name="glyph">The glyph, which tells the direction of the bar.</param>
-    /// <returns>The bounds of the middle of the outer line of the frame.</returns>
-    private static Rect AlignToBar(Rect bounds, ScrollGlyph glyph)
-    {
-        var (x, y, width, height) = (bounds.X, bounds.Y, bounds.Width, bounds.Height);
-        if (width >= 1 && height >= 1)
-        {
-            (x, y, width, height) = (x + Half, y + Half, width - 1, height - 1);
-        }
-
-        if (glyph is ScrollGlyph.LeftArrow or ScrollGlyph.RightArrow or ScrollGlyph.HorizontalGripper)
-        {
-            return height >= 1 ? new(x, y + 1, width, height - 1) : new(x, y, width, height);
-        }
-
-        return glyph != ScrollGlyph.None && width >= 1 ? new(x + 1, y, width - 1, height) : new(x, y, width, height);
-    }
-
-    /// <summary>Creates the transform that centers an arrow in the bounds, shrinking it when the bounds are smaller than the arrow.</summary>
-    /// <param name="bounds">The bounds inside the frame.</param>
-    /// <param name="glyphWidth">The natural width of the arrow.</param>
-    /// <param name="glyphHeight">The natural height of the arrow.</param>
-    /// <returns>The transform, or null when the bounds cannot hold a finite transform.</returns>
-    private static MatrixTransform CreateArrowTransform(Rect bounds, double glyphWidth, double glyphHeight)
-    {
-        var matrix = default(Matrix);
-        if (bounds.Width >= glyphWidth && bounds.Height >= glyphHeight)
-        {
-            matrix.Translate(bounds.X + (bounds.Width * Half) - (glyphWidth * Half), bounds.Y + (bounds.Height * Half) - (glyphHeight * Half));
-            return new(matrix);
-        }
-
-        var widthScale = Math.Min(glyphWidth, bounds.Width) / glyphWidth;
-        var heightScale = Math.Min(glyphHeight, bounds.Height) / glyphHeight;
-        var x = ((bounds.X + (bounds.Width * Half)) / widthScale) - (glyphWidth * Half);
-        var y = ((bounds.Y + (bounds.Height * Half)) / heightScale) - (glyphHeight * Half);
-        if (!double.IsFinite(widthScale) || !double.IsFinite(heightScale) || !double.IsFinite(x) || !double.IsFinite(y))
-        {
-            return null;
-        }
-
-        matrix.Translate(x, y);
-        matrix.Scale(widthScale, heightScale);
-        return new(matrix);
-    }
-
-    /// <summary>Selects the geometry of an arrow.</summary>
-    /// <param name="glyph">The arrow.</param>
-    /// <returns>The geometry.</returns>
-    private static Geometry SelectArrow(ScrollGlyph glyph)
-    {
-        if (glyph == ScrollGlyph.LeftArrow)
-        {
-            return LeftArrow;
-        }
-
-        if (glyph == ScrollGlyph.RightArrow)
-        {
-            return RightArrow;
-        }
-
-        return glyph == ScrollGlyph.UpArrow ? UpArrow : DownArrow;
-    }
-
-    /// <summary>Draws the four lines of a gripper, each with a shadow one unit down and across.</summary>
-    /// <param name="dc">The drawing context.</param>
-    /// <param name="brushes">The brush of the lines and the brush of their shadows.</param>
-    /// <param name="start">The place of the first line: along the bar, then across it.</param>
-    /// <param name="length">The length of a line.</param>
-    /// <param name="horizontal">Whether the thumb belongs to a horizontal bar.</param>
-    private static void DrawGripperLines(DrawingContext dc, (Brush Glyph, Brush Shadow) brushes, (double Along, double Across) start, double length, bool horizontal)
-    {
-        for (var offset = 0; offset < GripperSpan; offset += (int)TwoUnits)
-        {
-            var line = start.Along + offset;
-            dc.DrawRectangle(brushes.Glyph, null, horizontal ? new(line, start.Across, 1, length) : new(start.Across, line, length, 1));
-            dc.DrawRectangle(brushes.Shadow, null, horizontal ? new(line + 1, start.Across + 1, 1, length) : new(start.Across + 1, line + 1, length, 1));
-        }
-    }
-
-    /// <summary>Gets the bounds of the chrome inside its padding. Padding that nothing set is not applied; padding that does not fit leaves no room.</summary>
-    /// <returns>The bounds.</returns>
-    private Rect GetPaddedBounds()
-    {
-        var (width, height) = (ActualWidth, ActualHeight);
-        var source = DependencyPropertyHelper.GetValueSource(this, PaddingProperty);
-        if (source is { BaseValueSource: BaseValueSource.Default, IsExpression: false, IsAnimated: false, IsCoerced: false, IsCurrent: false })
-        {
-            return new(0, 0, width, height);
-        }
-
-        var padding = Padding;
-        var horizontal = padding.Left + padding.Right;
-        var vertical = padding.Top + padding.Bottom;
-        return new(
-            horizontal >= width ? 0 : padding.Left,
-            vertical >= height ? 0 : padding.Top,
-            horizontal >= width ? 0 : width - horizontal,
-            vertical >= height ? 0 : height - vertical);
     }
 
     /// <summary>Draws the two lines of the frame around the fill.</summary>
@@ -453,49 +297,6 @@ public sealed class ScrollChrome : FrameworkElement
         }
 
         return RenderMouseOver || RenderPressed ? HoverOuterBorder : OuterBorder;
-    }
-
-    /// <summary>Draws the four lines of a gripper across the middle of a thumb that is long enough for them, each with a shadow.</summary>
-    /// <param name="dc">The drawing context.</param>
-    /// <param name="bounds">The bounds inside the frame.</param>
-    /// <param name="horizontal">Whether the thumb belongs to a horizontal bar.</param>
-    private void DrawGripper(DrawingContext dc, Rect bounds, bool horizontal)
-    {
-        var along = horizontal ? bounds.Width : bounds.Height;
-        var across = horizontal ? bounds.Height : bounds.Width;
-        if (along <= GripperSpan || across <= TwoUnits)
-        {
-            return;
-        }
-
-        var length = Math.Min(GripperLength, across);
-        var alongStart = (horizontal ? bounds.X : bounds.Y) + ((along * Half) - GripperStart);
-        var acrossStart = (horizontal ? bounds.Y : bounds.X) + ((across - length) * Half);
-        var brushes = IsEnabled ? (GripperGlyph, GripperShadow) : (DisabledGlyph, DisabledGripperShadow);
-        DrawGripperLines(dc, brushes, (alongStart, acrossStart), length - 1, horizontal);
-    }
-
-    /// <summary>Draws the arrow of an arrow button in the middle of the bounds, smaller when the bounds are.</summary>
-    /// <param name="dc">The drawing context.</param>
-    /// <param name="bounds">The bounds inside the frame.</param>
-    /// <param name="glyph">The arrow.</param>
-    private void DrawArrow(DrawingContext dc, Rect bounds, ScrollGlyph glyph)
-    {
-        if (_arrowTransform is null || _arrowTransformGlyph != glyph)
-        {
-            var sideways = glyph is ScrollGlyph.LeftArrow or ScrollGlyph.RightArrow;
-            _arrowTransform = CreateArrowTransform(bounds, sideways ? ArrowShort : ArrowLong, sideways ? ArrowLong : ArrowShort);
-            _arrowTransformGlyph = glyph;
-        }
-
-        if (_arrowTransform is null)
-        {
-            return;
-        }
-
-        dc.PushTransform(_arrowTransform);
-        dc.DrawGeometry(SelectArrowBrush(), null, SelectArrow(glyph));
-        dc.Pop();
     }
 
     /// <summary>Selects the brush of the arrow for the state of the chrome.</summary>
