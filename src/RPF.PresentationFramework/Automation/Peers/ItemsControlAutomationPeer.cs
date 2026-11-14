@@ -11,11 +11,11 @@ namespace System.Windows.Automation.Peers;
 /// <see cref="FindOrCreateItemAutomationPeer"/>.
 /// </summary>
 /// <remarks>
-/// Unlike WPF this class is not abstract and <see cref="CreateItemAutomationPeer"/> returns null by default, so controls
-/// without a dedicated item peer (such as <see cref="Menu"/> and <see cref="TreeView"/>) expose the peers of their item
-/// containers instead. RPF does not virtualize items, so <see cref="IsVirtualized"/> is false and no scroll pattern is offered.
+/// Unlike WPF a peer may return null from <see cref="CreateItemAutomationPeer"/>: controls without a dedicated item peer
+/// (such as <see cref="Menu"/> and <see cref="TreeView"/>) then expose the peers of their item containers instead. RPF does
+/// not virtualize items, so <see cref="IsVirtualized"/> is false and no scroll pattern is offered.
 /// </remarks>
-public class ItemsControlAutomationPeer : FrameworkElementAutomationPeer, IItemContainerProvider
+public abstract class ItemsControlAutomationPeer : FrameworkElementAutomationPeer, IItemContainerProvider
 {
     /// <summary>The control type property identifier.</summary>
     private const int ControlTypePropertyId = 30_003;
@@ -34,7 +34,7 @@ public class ItemsControlAutomationPeer : FrameworkElementAutomationPeer, IItemC
 
     /// <summary>Initializes a new instance of the <see cref="ItemsControlAutomationPeer"/> class.</summary>
     /// <param name="owner">The items control.</param>
-    public ItemsControlAutomationPeer(ItemsControl owner)
+    protected ItemsControlAutomationPeer(ItemsControl owner)
         : base(owner)
     {
     }
@@ -93,7 +93,7 @@ public class ItemsControlAutomationPeer : FrameworkElementAutomationPeer, IItemC
     /// <summary>Creates the peer for an item.</summary>
     /// <param name="item">The data item.</param>
     /// <returns>The item peer, or null to expose the peer of the item's container instead.</returns>
-    protected virtual ItemAutomationPeer? CreateItemAutomationPeer(object item) => null;
+    protected abstract ItemAutomationPeer? CreateItemAutomationPeer(object item);
 
     /// <inheritdoc/>
     protected override List<AutomationPeer> GetChildrenCore()

@@ -32,6 +32,11 @@ public class TreeViewAutomationPeer : ItemsControlAutomationPeer, ISelectionProv
         return [.. selected];
     }
 
+    /// <summary>Creates no item peer: the peers of the item containers are exposed instead.</summary>
+    /// <param name="item">The data item.</param>
+    /// <returns>Always null.</returns>
+    protected override ItemAutomationPeer? CreateItemAutomationPeer(object item) => null;
+
     /// <inheritdoc/>
     protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Tree;
 
