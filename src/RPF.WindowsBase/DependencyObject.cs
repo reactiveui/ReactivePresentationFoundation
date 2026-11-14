@@ -1188,7 +1188,14 @@ public partial class DependencyObject : DispatcherObject
     private bool ValidateLayerValue(DependencyProperty property, object? value, bool guardParentContext, InheritedValueContext context, out CurrentValueSourceStamp source)
     {
         ArgumentNullException.ThrowIfNull(property);
-        property.EnsureWritable();
+
+        // A read-only property is written through its key by its owner alone, but the value still reaches the descendants of the element
+        // when the property is inherited: the inherited layer is filled by the framework, not by a caller without the key.
+        if (!guardParentContext)
+        {
+            property.EnsureWritable();
+        }
+
         VerifyMutationAccess();
         source = CaptureCurrentValueSource();
         if (value is not null && !property.PropertyType.IsInstanceOfType(value))
@@ -1250,7 +1257,13 @@ public partial class DependencyObject : DispatcherObject
         InheritedValueContext context = default)
     {
         ArgumentNullException.ThrowIfNull(property);
-        property.EnsureWritable();
+
+        // The inherited layer of a read-only property is emptied by the framework the way it is filled.
+        if (!guardParentContext)
+        {
+            property.EnsureWritable();
+        }
+
         VerifyMutationAccess();
         var source = CaptureCurrentValueSource();
         if (guardParentContext && !IsInheritedValueSourceCurrent(property, context))
