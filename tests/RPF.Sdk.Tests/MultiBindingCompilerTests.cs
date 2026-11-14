@@ -7,6 +7,41 @@ namespace RPF.Sdk.Tests;
 /// <summary>Checks canonical MultiBinding object-element lowering and diagnostics.</summary>
 public sealed class MultiBindingCompilerTests
 {
+    /// <summary>Emits a parent delay for coalesced MultiBinding source updates.</summary>
+    /// <returns>The asynchronous assertion task.</returns>
+    [Test]
+    public async Task PropertyElementEmitsDelay()
+    {
+        var root = Parse("""
+            <TextBox xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">
+              <TextBox.Text><MultiBinding Delay="250" Mode="TwoWay" UpdateSourceTrigger="PropertyChanged"><Binding Path="Name" /></MultiBinding></TextBox.Text>
+            </TextBox>
+            """);
+        var emitter = new XamlEmitter(new("DelayedMultiBinding.xaml"));
+        _ = emitter.Emit(root, null, false);
+        await Assert.That(emitter.Statements.ToString()).Contains("Delay = 250");
+    }
+
+    /// <summary>Rejects delays that cannot be represented by the WPF property.</summary>
+    /// <param name="delay">The invalid delay.</param>
+    /// <returns>The asynchronous assertion task.</returns>
+    [Test]
+    [Arguments("-1")]
+    [Arguments("1.5")]
+    [Arguments("2147483648")]
+    public async Task InvalidDelayReportsDiagnostic(string delay)
+    {
+        var root = Parse($$"""
+            <TextBox xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">
+              <TextBox.Text><MultiBinding Delay="{{delay}}"><Binding Path="Name" /></MultiBinding></TextBox.Text>
+            </TextBox>
+            """);
+        var emitter = new XamlEmitter(new("DelayedMultiBinding.xaml"));
+        var failure = await Assert.That(() => emitter.Emit(root, null, false)).Throws<InvalidDataException>();
+        var exception = await Assert.That(failure).IsNotNull();
+        await Assert.That(exception.Message).Contains("non-negative integer");
+    }
+
     /// <summary>Emits ordered direct Binding children, converter resources and scalar options.</summary>
     /// <returns>The asynchronous assertion task.</returns>
     [Test]

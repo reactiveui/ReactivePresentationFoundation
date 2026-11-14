@@ -195,6 +195,7 @@ internal sealed class MultiBindingElementEmitter
         "BindingGroupName" => $"BindingGroupName = {XamlSyntax.Quote(attribute.Value)}",
         "Mode" => $"Mode = global::System.Windows.Data.BindingMode.{ReadMode(attribute)}",
         "UpdateSourceTrigger" => $"UpdateSourceTrigger = global::System.Windows.Data.UpdateSourceTrigger.{ReadTrigger(attribute)}",
+        "Delay" => $"Delay = {ReadDelay(attribute)}",
         _ => throw _syntax.Error(attribute, $"Unsupported MultiBinding option '{attribute.Name.LocalName}'."),
     };
 
@@ -211,6 +212,19 @@ internal sealed class MultiBindingElementEmitter
     private string ReadTrigger(XamlAttribute attribute) => attribute.Value is "Default" or "PropertyChanged" or "LostFocus" or "Explicit"
         ? attribute.Value
         : throw _syntax.Error(attribute, $"Unsupported MultiBinding UpdateSourceTrigger '{attribute.Value}'.");
+
+    /// <summary>Parses a non-negative delay for coalesced source updates.</summary>
+    /// <param name="attribute">The Delay attribute.</param>
+    /// <returns>The normalized integer literal.</returns>
+    private string ReadDelay(XamlAttribute attribute)
+    {
+        if (!int.TryParse(attribute.Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var delay) || delay < 0)
+        {
+            throw _syntax.Error(attribute, "MultiBinding option 'Delay' requires a non-negative integer.");
+        }
+
+        return delay.ToString(CultureInfo.InvariantCulture);
+    }
 
     /// <summary>Parses a bounded literal or StaticResource target policy.</summary>
     /// <param name="attribute">The policy attribute.</param>
