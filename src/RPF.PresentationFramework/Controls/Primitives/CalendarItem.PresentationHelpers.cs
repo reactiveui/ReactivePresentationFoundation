@@ -1,7 +1,6 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
-using System.Globalization;
 
 namespace System.Windows.Controls.Primitives;
 
@@ -32,7 +31,7 @@ public sealed partial class CalendarItem
             ? new(year, MonthsPerYear, LastDecemberDay)
             : new(year, period.Month, DateTime.DaysInMonth(year, period.Month));
         button.DataContext = period.ToDateTime(TimeOnly.MinValue);
-        button.Content = owner.DisplayMode == CalendarMode.Decade ? year.ToString(CultureInfo.CurrentCulture) : CultureInfo.CurrentCulture.DateTimeFormat.AbbreviatedMonthNames[index];
+        button.Content = owner.DisplayMode == CalendarMode.Decade ? year.ToString(CalendarDateCulture.GetCulture(owner)) : CalendarDateCulture.GetDateFormat(owner).AbbreviatedMonthNames[index];
         button.Visibility = Visibility.Visible;
         button.IsEnabled = PeriodIntersectsRange(period, end, owner);
         button.SetButtonState(IsPeriodSelected(period, end, owner), owner.DisplayMode == CalendarMode.Decade && (year < decade || year > decade + LastYearOffset));

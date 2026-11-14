@@ -1,7 +1,6 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
-using System.Globalization;
 
 namespace System.Windows.Controls.Primitives;
 
@@ -283,7 +282,7 @@ public sealed partial class CalendarItem
             return;
         }
 
-        var format = CultureInfo.CurrentCulture.DateTimeFormat;
+        var format = CalendarDateCulture.GetDateFormat(owner);
         for (var column = 0; column < DaysPerWeek; column++)
         {
             if (_monthView.Children[column] is TextBlock title)
@@ -318,7 +317,7 @@ public sealed partial class CalendarItem
             var today = day == DateOnly.FromDateTime(TimeProvider.System.GetLocalNow().Date);
             var inRange = IsInRange(day, owner);
             button.DataContext = value;
-            button.Content = day.Day.ToString(CultureInfo.CurrentCulture);
+            button.Content = day.Day.ToString(CalendarDateCulture.GetCulture(owner));
             button.Visibility = inRange ? Visibility.Visible : Visibility.Hidden;
             button.IsEnabled = inRange;
             button.SetDayState(blackedOut, false, inactive, selected, today);
@@ -354,9 +353,9 @@ public sealed partial class CalendarItem
         {
             _headerButton.Content = owner.DisplayMode switch
             {
-                CalendarMode.Month => owner.DisplayDate.ToString("Y", CultureInfo.CurrentCulture),
-                CalendarMode.Year => date.Year.ToString(CultureInfo.CurrentCulture),
-                _ => string.Create(CultureInfo.CurrentCulture, $"{date.Year - (date.Year % YearsPerDecade)}-{date.Year - (date.Year % YearsPerDecade) + LastYearOffset}")
+                CalendarMode.Month => owner.DisplayDate.ToString("Y", CalendarDateCulture.GetDateFormat(owner)),
+                CalendarMode.Year => date.Year.ToString(CalendarDateCulture.GetCulture(owner)),
+                _ => string.Create(CalendarDateCulture.GetCulture(owner), $"{date.Year - (date.Year % YearsPerDecade)}-{date.Year - (date.Year % YearsPerDecade) + LastYearOffset}")
             };
             _headerButton.IsEnabled = owner.DisplayMode != CalendarMode.Decade;
         }

@@ -44,3 +44,14 @@ Verification on Windows, 14 November 2026: genuine WPF 11 passed **18/18** share
 These results cover the focused Windows run. Portable .NET 11 execution, Linux, macOS and Native AOT require their respective verification runs.
 
 The default presentation uses portable text buttons, a six-week day grid and twelve period tiles. Its colors and spacing are portable theme choices. It does not reproduce platform-specific WPF theme artwork. Drag selection, hover-range highlighting, custom weekday-title templates, complete keyboard/RTL behavior and Native AOT verification are outside these tests. The separate DatePicker presentation tests cover the host's day-mouse-release and preview-key close behavior. Passing these focused tests does not establish full Calendar parity.
+
+`CalendarVisualLanguageTests` additionally checks inherited French month headers,
+weekday headings and month tiles, German month tiles after navigation, and dynamic
+language changes with default or explicit week starts. Native WPF retains existing
+labels after a language change when the week start was set explicitly; changing
+the display date refreshes them using the new language. The portable implementation
+preserves that behavior and uses the existing Gregorian culture resolver for labels.
+On Windows, 14 November 2026, the WPF 11 project passed **21/21** tests and the RPF
+.NET 11 project passed **23/23**, with zero build warnings or errors. Before the
+label fix all three added tests failed against RPF. These cases do not establish
+exhaustive formatting parity across every culture.

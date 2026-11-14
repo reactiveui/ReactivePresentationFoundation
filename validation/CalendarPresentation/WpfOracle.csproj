@@ -8,6 +8,7 @@
     <IsPackable>false</IsPackable>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="../../tests/RPF.Presentation.Tests/CalendarVisualLanguageTests.cs" Link="CalendarVisualLanguageTests.cs" />
     <Compile Include="../../tests/RPF.Presentation.Tests/CalendarPresentationTests.cs" Link="CalendarPresentationTests.cs" />
     <Compile Include="../../tests/RPF.Presentation.Tests/FrameworkElementTemplateStyleTests.cs" Link="FrameworkElementTemplateStyleTests.cs" />
     <PackageReference Include="TUnit" />

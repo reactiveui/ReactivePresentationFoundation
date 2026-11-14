@@ -9,8 +9,8 @@ current-culture fallback, language changes, application first-day precedence,
 Gregorian formatting for Persian language, and inherited language notifications
 on previously unobserved framework elements and content elements.
 
-Calendar header, weekday and month-tile labels are not covered by this suite;
-the current portable presentation still uses the process culture for those labels.
+Calendar header, weekday and month-tile labels have separate inherited-language
+and refresh-timing coverage in `validation/CalendarPresentation`.
 Custom inherited-property tests also verify attachment and removal histories,
 local-value precedence, and promotion to self-owned inherited storage during an
 earlier property callback in the same attachment.
