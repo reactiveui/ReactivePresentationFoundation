@@ -239,17 +239,18 @@ public sealed partial class NonvisualOneTimeBindingTests
     {
         var source = new ValueSource();
         var binding = Define(source);
-        if (named)
+        var error = Capture(() =>
         {
-            binding.ElementName = "unsupported";
-        }
-        else
-        {
-            binding.RelativeSource = RelativeSource.Self;
-        }
-
-        var error = Capture(() => BindingOperations.SetBinding(new FrameworkContentElement(), PlainProperty, binding));
-        await Assert.That(error).IsTypeOf<NotSupportedException>();
+            if (named)
+            {
+                binding.ElementName = "unsupported";
+            }
+            else
+            {
+                binding.RelativeSource = RelativeSource.Self;
+            }
+        });
+        await Assert.That(error).IsTypeOf<InvalidOperationException>();
         await Assert.That(source.Reads).IsEqualTo(0);
     }
 

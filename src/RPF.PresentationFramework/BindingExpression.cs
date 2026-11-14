@@ -178,10 +178,10 @@ public sealed partial class BindingExpression : BindingExpressionBase
     /// <param name="target">The nonvisual target.</param>
     /// <param name="property">The writable target identity.</param>
     /// <param name="binding">The retained definition.</param>
-    /// <param name="source">The captured nonnull explicit source.</param>
+    /// <param name="source">The captured explicit source, including null.</param>
     /// <param name="path">The captured source path.</param>
     /// <param name="mode">The admitted mode captured before application callbacks.</param>
-    internal BindingExpression(DependencyObject target, DependencyProperty property, Binding binding, object source, string path, BindingMode mode)
+    internal BindingExpression(DependencyObject target, DependencyProperty property, Binding binding, object? source, string path, BindingMode mode)
         : base(target, property, binding)
     {
         _mode = mode;
@@ -428,7 +428,7 @@ public sealed partial class BindingExpression : BindingExpressionBase
         var path = _nonvisualPath ?? string.Empty;
         return _usesNonvisualContext
             ? new BindingExpression(target, property, ParentBinding, path, _mode)
-            : new BindingExpression(target, property, ParentBinding, _nonvisualSource!, path, _mode);
+            : new BindingExpression(target, property, ParentBinding, _nonvisualSource, path, _mode);
     }
 
     /// <inheritdoc/>

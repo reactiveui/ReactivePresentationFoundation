@@ -137,7 +137,7 @@ internal sealed partial class BindingValueObserver : IDisposable
     /// <param name="path">The path captured before application callbacks.</param>
     /// <param name="observeSource">Whether the admitted mode requires live source notifications.</param>
     /// <param name="writesSource">Whether the admitted mode writes through the source accessor.</param>
-    internal BindingValueObserver(DependencyObject target, Binding binding, Action changed, object source, string path, bool observeSource, bool writesSource = false)
+    internal BindingValueObserver(DependencyObject target, Binding binding, Action changed, object? source, string path, bool observeSource, bool writesSource = false)
         : this(target, binding, changed, path)
     {
         _nonvisualSource = source;
@@ -404,14 +404,14 @@ internal sealed partial class BindingValueObserver : IDisposable
             return;
         }
 
-        var directNull = _segments is [{ Name.Length: 0, DrillIn: PathDrillIn.Never }] && (_hasPreviousData || UsesDataContext());
+        var directNull = _segments is [{ Name.Length: 0, DrillIn: PathDrillIn.Never }] && (_hasPreviousData || UsesDataContext() || _binding.HasExplicitSource);
         HasPathError = !directNull;
         Value = directNull ? null : DependencyProperty.UnsetValue;
     }
 
     /// <summary>Checks whether the binding obtains its root from the visual data context.</summary>
     /// <returns>Whether the target's data context is the selected source.</returns>
-    private bool UsesDataContext() => _target is FrameworkElement && _binding.Source is null &&
+    private bool UsesDataContext() => _target is FrameworkElement && !_binding.HasExplicitSource &&
         string.IsNullOrEmpty(_binding.ElementName) && _binding.RelativeSource is null;
 
     /// <summary>Prepares a whole-source binding after the root path has attached.</summary>

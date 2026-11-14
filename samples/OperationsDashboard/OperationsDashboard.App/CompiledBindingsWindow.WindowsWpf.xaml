@@ -16,6 +16,8 @@
   <StackPanel Margin="20">
     <TextBlock Text="Typed bindings with WPF defaults" FontSize="24" />
     <TextBlock x:Name="BackendDescription" Text="Native WPF: ordinary Binding equivalents. Compiled x:Bind is an RPF extension; this view shares the same model and interactions." TextWrapping="Wrap" Margin="0,8,0,0" />
+    <TextBlock Text="An explicit null Binding source uses its fallback, even when the window has a data context." TextWrapping="Wrap" Margin="0,12,0,4" />
+    <TextBlock x:Name="NullSourceResult" />
     <TextBlock Text="This editor uses TextBox's default TwoWay/LostFocus policy." Margin="0,12,0,4" />
     <TextBox x:Name="NameLostFocusEditor" Text="{Binding Name}" />
     <TextBlock Text="This editor writes on every change." Margin="0,12,0,4" />

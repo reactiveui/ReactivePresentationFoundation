@@ -19,21 +19,22 @@ public sealed partial class NonvisualOneWayBindingTests
         var rejected = new NotificationSource();
         var expression = BindingOperations.SetBinding(target, ValueProperty, Define(source));
         var attempt = Define(rejected);
-        if (relative)
+        var error = Capture(() =>
         {
-            attempt.RelativeSource = RelativeSource.Self;
-        }
-        else
-        {
-            attempt.ElementName = "unresolved";
-        }
-
-        var error = Capture(() => BindingOperations.SetBinding(target, ValueProperty, attempt));
+            if (relative)
+            {
+                attempt.RelativeSource = RelativeSource.Self;
+            }
+            else
+            {
+                attempt.ElementName = "unresolved";
+            }
+        });
         source.Number = ChangedValue;
         var value = target.GetValue(ValueProperty);
         var raw = target.ReadLocalValue(ValueProperty);
         BindingOperations.ClearBinding(target, ValueProperty);
-        await Assert.That(error).IsTypeOf<NotSupportedException>();
+        await Assert.That(error).IsTypeOf<InvalidOperationException>();
         await Assert.That(value).IsEqualTo(ChangedValue);
         await Assert.That(raw).IsSameReferenceAs(expression);
         await Assert.That(rejected.Reads).IsEqualTo(0);

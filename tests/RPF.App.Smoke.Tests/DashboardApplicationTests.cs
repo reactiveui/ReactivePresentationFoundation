@@ -149,6 +149,7 @@ public sealed class DashboardApplicationTests
             if (phase == "compiled-bindings")
             {
                 await Assert.That(contents).Contains("explicit:True/True").Because(diagnostics);
+                await Assert.That(contents).Contains("null-source:True/True").Because(diagnostics);
             }
         }
     }

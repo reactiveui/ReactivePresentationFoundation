@@ -38,6 +38,9 @@ public class Binding : BindingBase
         typeof(Binding),
         new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.Inherits));
 
+    /// <summary>Tracks selector presence independently of the selected source object's value.</summary>
+    private SourceSelection _sourceSelection;
+
     /// <summary>Initializes a new instance of the <see cref="Binding"/> class.</summary>
     public Binding()
         : this(string.Empty)
@@ -48,6 +51,25 @@ public class Binding : BindingBase
     /// <summary>Initializes a new instance of the <see cref="Binding"/> class.</summary>
     /// <param name="path">The source property path, or an empty string or dot to bind the source object itself.</param>
     public Binding(string path) => Path = new(path);
+
+    /// <summary>Identifies the source selector established by the public setters.</summary>
+    private enum SourceSelection
+    {
+        /// <summary>No source selector has been assigned.</summary>
+        None,
+
+        /// <summary>An explicit object, including null, supplies the source.</summary>
+        Source,
+
+        /// <summary>A relative reference supplies the source.</summary>
+        RelativeSource,
+
+        /// <summary>A name reference supplies the source.</summary>
+        ElementName,
+
+        /// <summary>A cleared reference retains WPF's internal-source state.</summary>
+        InternalSource,
+    }
 
     /// <summary>Gets or sets the source property path. An empty path or dot selects the source object itself.</summary>
     public PropertyPath Path
@@ -68,7 +90,9 @@ public class Binding : BindingBase
         set
         {
             CheckSealed();
+            CheckSourceSelection(SourceSelection.RelativeSource);
             field = value;
+            _sourceSelection = value is null ? SourceSelection.InternalSource : SourceSelection.RelativeSource;
         }
     }
 
@@ -79,7 +103,10 @@ public class Binding : BindingBase
         set
         {
             CheckSealed();
-            field = value;
+            CheckSourceSelection(SourceSelection.Source);
+            HasExplicitSource = !ReferenceEquals(value, DependencyProperty.UnsetValue);
+            field = HasExplicitSource ? value : null;
+            _sourceSelection = HasExplicitSource ? SourceSelection.Source : SourceSelection.InternalSource;
         }
     }
 
@@ -102,7 +129,9 @@ public class Binding : BindingBase
         set
         {
             CheckSealed();
+            CheckSourceSelection(SourceSelection.ElementName);
             field = value;
+            _sourceSelection = value is null ? SourceSelection.InternalSource : SourceSelection.ElementName;
         }
     }
 
@@ -289,6 +318,9 @@ public class Binding : BindingBase
     /// <summary>Gets whether the caller supplied a CLR path instead of requesting XPath's implicit text path.</summary>
     internal bool HasExplicitPath { get; private set; }
 
+    /// <summary>Gets whether Source was assigned, including an explicit null source.</summary>
+    internal bool HasExplicitSource { get; private set; }
+
     /// <summary>Adds a handler for the SourceUpdated attached event.</summary>
     /// <param name="element">The element to attach the handler to.</param>
     /// <param name="handler">The handler.</param>
@@ -427,6 +459,18 @@ public class Binding : BindingBase
         {
             throw new ArgumentException("The element must be a UIElement, ContentElement or UIElement3D.", nameof(element));
         }
+    }
+
+    /// <summary>Rejects mutually exclusive source selectors before changing the definition.</summary>
+    /// <param name="selection">The selector being assigned.</param>
+    private void CheckSourceSelection(SourceSelection selection)
+    {
+        if (_sourceSelection == SourceSelection.None || _sourceSelection == selection)
+        {
+            return;
+        }
+
+        throw new InvalidOperationException($"Binding.{selection} cannot be set while using Binding.{_sourceSelection}.");
     }
 
     /// <summary>Preserves WPF's eager null rejection while exposing the public collection contract.</summary>

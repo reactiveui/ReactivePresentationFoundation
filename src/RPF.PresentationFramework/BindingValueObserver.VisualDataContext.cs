@@ -19,7 +19,7 @@ internal sealed partial class BindingValueObserver
     /// <param name="property">The target property.</param>
     internal void ConfigureVisualParentContext(DependencyProperty? property) =>
         _usesVisualParentContext = ReferenceEquals(property, FrameworkElement.DataContextProperty) &&
-            _binding.Source is null && _binding.RelativeSource is null && string.IsNullOrEmpty(_binding.ElementName);
+            !_binding.HasExplicitSource && _binding.RelativeSource is null && string.IsNullOrEmpty(_binding.ElementName);
 
     /// <summary>Subscribes to the appropriate source-context changes.</summary>
     private void ObserveContext()

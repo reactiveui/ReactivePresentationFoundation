@@ -12,6 +12,10 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         DataContext = new Workspace();
+        System.Windows.Data.BindingOperations.SetBinding(
+            NullSourceResult,
+            System.Windows.Controls.TextBlock.TextProperty,
+            new System.Windows.Data.Binding(nameof(Workspace.Name)) { Source = null, FallbackValue = "No source" });
     }
 
     private void OnReplaceAddress(object sender, RoutedEventArgs args)

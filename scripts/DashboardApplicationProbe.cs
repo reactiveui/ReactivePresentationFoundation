@@ -377,6 +377,8 @@ internal static class DashboardApplicationProbe
         var description = (System.Windows.Controls.TextBlock)bindingWindow.FindName("BackendDescription");
         var xmlMessage = (System.Windows.Controls.TextBlock)bindingWindow.FindName("XmlMessage");
         var changeXml = (System.Windows.Controls.Primitives.ButtonBase)bindingWindow.FindName("ChangeXmlButton");
+        var nullSource = (System.Windows.Controls.TextBlock)bindingWindow.FindName("NullSourceResult");
+        var nullSourceInitial = nullSource.Text == "No source";
         var xmlInitial = xmlMessage.Text == "Original XML message";
         changeXml.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, changeXml));
         var xmlChanged = xmlMessage.Text == "Updated XML message";
@@ -406,8 +408,9 @@ internal static class DashboardApplicationProbe
         replaceRoot.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, replaceRoot));
         var newModel = (CompiledBindingsSample.Workspace)bindingWindow.DataContext;
         var replacedRoot = !ReferenceEquals(model, newModel) && greeting.Text == "Hello, Another workspace" && city.Text == "No city" && run.Text == "Another workspace";
-        values.Add($"compiled-bindings-scenario={correctBackend && initial && xmlInitial && xmlChanged && explicitPending && explicitCommitted && delayPending && delayCommitted && waited && committed && updated && replacedAddress && replacedRoot}");
-        values.Add($"compiled-bindings-detail=typed:{typed} initial:{initial} xml:{xmlInitial}/{xmlChanged} explicit:{explicitPending}/{explicitCommitted} delay:{delayPending}/{delayCommitted} deferred:{waited}/{committed} immediate:{updated} address:{replacedAddress} root:{replacedRoot}");
+        var nullSourceAfterReplacement = nullSource.Text == "No source";
+        values.Add($"compiled-bindings-scenario={correctBackend && initial && xmlInitial && xmlChanged && nullSourceInitial && nullSourceAfterReplacement && explicitPending && explicitCommitted && delayPending && delayCommitted && waited && committed && updated && replacedAddress && replacedRoot}");
+        values.Add($"compiled-bindings-detail=typed:{typed} initial:{initial} xml:{xmlInitial}/{xmlChanged} null-source:{nullSourceInitial}/{nullSourceAfterReplacement} explicit:{explicitPending}/{explicitCommitted} delay:{delayPending}/{delayCommitted} deferred:{waited}/{committed} immediate:{updated} address:{replacedAddress} root:{replacedRoot}");
         bindingWindow.Close();
         values.Add($"compiled-bindings-close={!window.LiveViews.Contains(bindingWindow)}");
     }

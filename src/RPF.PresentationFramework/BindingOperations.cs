@@ -256,8 +256,8 @@ public static partial class BindingOperations
             throw new InvalidOperationException("A TwoWay binding requires a nonempty source path.");
         }
 
-        var expression = single.Source is { } source
-            ? new BindingExpression(owner, dp, single, source, path, mode)
+        var expression = single.HasExplicitSource
+            ? new BindingExpression(owner, dp, single, single.Source, path, mode)
             : new BindingExpression(owner, dp, single, path, mode);
         owner.AttachLocalExpression(dp, expression);
         return expression;
@@ -283,7 +283,7 @@ public static partial class BindingOperations
     private static void ValidateNonvisualSource(DependencyObject owner, Binding binding, BindingMode mode)
     {
         var supportedMode = IsSupportedNonvisualMode(owner, mode);
-        if (supportedMode && (binding.Source is not null || owner is Freezable or CollectionViewSource or FrameworkContentElement))
+        if (supportedMode && (binding.HasExplicitSource || owner is Freezable or CollectionViewSource or FrameworkContentElement))
         {
             return;
         }
