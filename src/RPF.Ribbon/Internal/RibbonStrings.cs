@@ -1,0 +1,30 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+// Adapted from dotnet/wpf v11.0.0, src/Microsoft.DotNet.Wpf/src/System.Windows.Controls.Ribbon/Resources/Strings.resx.
+namespace System.Windows.Controls.Ribbon;
+
+/// <summary>The texts of the Ribbon assembly. WPF reads them from its resources; RPF carries the neutral ones.</summary>
+internal static class RibbonStrings
+{
+    /// <summary>The text of the command that adds a control to the quick access toolbar.</summary>
+    internal const string AddToQuickAccessToolBar = "_Add to Quick Access Toolbar";
+
+    /// <summary>The text of the command that removes a control from the quick access toolbar.</summary>
+    internal const string RemoveFromQuickAccessToolBar = "_Remove from Quick Access Toolbar";
+
+    /// <summary>The text of the command that minimizes the ribbon.</summary>
+    internal const string MinimizeTheRibbon = "Mi_nimize the Ribbon";
+
+    /// <summary>The text of the command that maximizes the ribbon.</summary>
+    internal const string MaximizeTheRibbon = "Ma_ximize the Ribbon";
+
+    /// <summary>The text of the command that shows the quick access toolbar above the ribbon.</summary>
+    internal const string ShowQuickAccessToolBarAbove = "_Show Quick Access Toolbar above the Ribbon";
+
+    /// <summary>The text of the command that shows the quick access toolbar below the ribbon.</summary>
+    internal const string ShowQuickAccessToolBarBelow = "_Show Quick Access Toolbar below the Ribbon";
+
+    /// <summary>The message for a key tip offset that is no finite number.</summary>
+    internal const string InvalidKeyTipOffset = "Offset cannot be infinity or NaN.";
+}
