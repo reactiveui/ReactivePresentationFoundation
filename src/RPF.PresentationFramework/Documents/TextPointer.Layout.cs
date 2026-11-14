@@ -7,11 +7,12 @@ namespace System.Windows.Documents;
 public partial class TextPointer
 {
     /// <summary>Gets whether the position has current arranged document geometry.</summary>
-    public bool HasValidLayout => Document.FormattingOwner is RichTextBox owner && owner.HasPointerLayout(Document);
+    public bool HasValidLayout => Container.TextBlock is { } block ? block.HasPointerLayout : Document.FormattingOwner is RichTextBox owner && owner.HasPointerLayout(Document);
 
     /// <summary>Gets whether the position is at the beginning of its visual line.</summary>
-    public bool IsAtLineStartPosition => Document.FormattingOwner is RichTextBox owner
-        && owner.TryGetPointerLineStart(Document, Utf16Offset, LogicalDirection, 0, out var start, out _) && start == Utf16Offset;
+    public bool IsAtLineStartPosition => Container.TextBlock is { } block
+        ? block.TryGetPointerLineStart(this, 0, out var lineStart, out _) && lineStart.SymbolOffset == SymbolOffset
+        : Document.FormattingOwner is RichTextBox owner && owner.TryGetPointerLineStart(Document, Utf16Offset, LogicalDirection, 0, out var start, out _) && start == Utf16Offset;
 
     /// <summary>Gets the caret edge of the adjacent content.</summary>
     /// <param name="direction">The direction of adjacent content.</param>
@@ -19,6 +20,11 @@ public partial class TextPointer
     public Rect GetCharacterRect(LogicalDirection direction)
     {
         ValidateDirection(direction);
+        if (Container.TextBlock is { } block)
+        {
+            return block.GetPointerCharacterRect(this, direction);
+        }
+
         return Document.FormattingOwner is RichTextBox owner ? owner.GetPointerCharacterRect(Document, Utf16Offset, direction) : Rect.Empty;
     }
 
@@ -38,6 +44,11 @@ public partial class TextPointer
     public TextPointer GetLineStartPosition(int count, out int actualCount)
     {
         actualCount = 0;
+        if (Container.TextBlock is { } block)
+        {
+            return block.TryGetPointerLineStart(this, count, out var lineStart, out actualCount) ? lineStart : CreateSymbol(Container, SymbolOffset);
+        }
+
         return Document.FormattingOwner is RichTextBox owner
             && owner.TryGetPointerLineStart(Document, Utf16Offset, LogicalDirection, count, out var offset, out actualCount)
             ? FromTextOffset(Document, offset)

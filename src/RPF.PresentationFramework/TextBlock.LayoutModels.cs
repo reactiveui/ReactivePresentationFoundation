@@ -109,6 +109,9 @@ public partial class TextBlock
         /// <summary>Gets the exclusive source end on the uncollapsed line.</summary>
         internal int End { get; init; }
 
+        /// <summary>Gets or sets a value indicating whether the line is the first of its paragraph; any other line starts where its paragraph was wrapped.</summary>
+        internal bool StartsParagraph { get; set; }
+
         /// <summary>Gets the measured fragments.</summary>
         internal List<InlineLayoutFragment> Fragments { get; } = [];
 
