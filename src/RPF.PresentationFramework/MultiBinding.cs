@@ -130,9 +130,6 @@ public partial class MultiBinding : BindingBase, Markup.IAddChild
     /// <summary>Validates the definition-level aggregate contract.</summary>
     private void ValidateAggregateShape()
     {
-        _ = Bindings.Count != 0
-            ? true
-            : throw new InvalidOperationException("MultiBinding requires at least one child Binding.");
         _ = Converter is not null || !string.IsNullOrEmpty(StringFormat)
             ? true
             : throw new InvalidOperationException("MultiBinding requires either a Converter or a nonempty StringFormat.");
