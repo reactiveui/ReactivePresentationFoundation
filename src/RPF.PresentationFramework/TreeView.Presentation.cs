@@ -35,7 +35,7 @@ public partial class TreeView
         var top = BorderThickness.Top + Padding.Top;
         var right = BorderThickness.Right + Padding.Right;
         var bottom = BorderThickness.Bottom + Padding.Bottom;
-        ItemPresentation.Arrange(new(left, top, Math.Max(0, finalSize.Width - left - right), Math.Max(0, finalSize.Height - top - bottom)));
+        ItemsHostPanel.Arrange(new(left, top, Math.Max(0, finalSize.Width - left - right), Math.Max(0, finalSize.Height - top - bottom)));
         return finalSize;
     }
 

@@ -233,7 +233,7 @@ public partial class DataGrid : MultiSelector
         var showColumnHeaders = (HeadersVisibility & DataGridHeadersVisibility.Column) != 0;
         var headerHeight = showColumnHeaders ? Math.Min(finalSize.Height, _headers.DesiredSize.Height) : 0;
         _headers.Arrange(showColumnHeaders ? new Rect(corner, 0, Math.Max(0, finalSize.Width - corner), headerHeight) : default);
-        ItemPresentation.Arrange(new(0, headerHeight, finalSize.Width, Math.Max(0, finalSize.Height - headerHeight)));
+        ItemsHostPanel.Arrange(new(0, headerHeight, finalSize.Width, Math.Max(0, finalSize.Height - headerHeight)));
         return finalSize;
     }
 

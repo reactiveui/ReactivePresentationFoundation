@@ -7,8 +7,17 @@
 - The panel takes the place of the previous host: below the `ItemsPresenter` of the control template, or directly below the control when it has no template.
 - A default set through `ItemsPanelProperty.OverrideMetadata` for a derived control is honoured like a value that was set.
 
+## Built-in controls
+
+The items controls of RPF host their containers in the template panel as well:
+
+- `ListBox`, `ListView`, `DataGrid`, `Menu`, `ContextMenu`, `StatusBar`, `TreeView`, `HeaderedItemsControl` and `ToolBar` place the panel where their built-in host was, and keep scrolling, keyboard navigation and selection working over it.
+- `MenuItem` keeps the panel as the child of its submenu, with the data context of the menu item.
+- `TreeViewItem` shows the panel only while it is expanded.
+
 ## Not yet covered
 
-The controls of RPF that lay out, reparent or virtualize the built-in host themselves keep it, whatever `ItemsPanel` says: `HeaderedItemsControl` (and so `MenuItem`, `TreeViewItem` and `ToolBar`), `MenuBase`, `StatusBar`, `TreeView`, `Selector` (and so `ListBox`, `ListView`, `ComboBox`, `TabControl` and `DataGrid`) and the cell and column header presenters of the data grid. They will follow as each of them is moved to the host panel.
+- `TabControl` and `ComboBox` present their items without a host panel (the tab strip and the drop-down list are drawn by the control), so they ignore `ItemsPanel`.
+- The default styles of WPF give `Menu` a `WrapPanel` and `StatusBar` a `DockPanel`. RPF hosts both in a horizontal `StackPanel` until an `ItemsPanel` is set.
 
 In a Native AOT application the root type of a `FrameworkElementFactory` template has to be registered with `RPF.FrameworkElementFactoryTypeRegistry.Register`.

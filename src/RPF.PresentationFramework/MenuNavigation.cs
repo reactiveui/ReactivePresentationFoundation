@@ -314,7 +314,7 @@ internal sealed class MenuNavigation(ItemsControl owner)
     private List<MenuItem> SnapshotItems()
     {
         var items = new List<MenuItem>();
-        foreach (var child in Owner.ItemPresentation.Children)
+        foreach (var child in Owner.ItemsHostPanel.Children)
         {
             if (child is MenuItem item)
             {

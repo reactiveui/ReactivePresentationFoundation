@@ -19,6 +19,10 @@ public partial class TreeViewItem
     private readonly TreeViewExpander _expander = new();
 
     /// <inheritdoc/>
+    internal override void OnItemsHostReplaced(Panel previous, Panel current) =>
+        current.Visibility = IsExpanded ? Visibility.Visible : Visibility.Collapsed;
+
+    /// <inheritdoc/>
     internal override Size MeasureControlContent(Size availableSize)
     {
         if (Template is not null)
@@ -48,7 +52,7 @@ public partial class TreeViewItem
         var width = Math.Max(0, finalSize.Width - IndentWidth);
         HeaderPresentation.Arrange(new(IndentWidth, 0, width, headerHeight));
         _expander.Arrange(new(0, 0, Math.Min(IndentWidth, finalSize.Width), headerHeight));
-        ItemPresentation.Arrange(new(IndentWidth, headerHeight, width, Math.Max(0, finalSize.Height - headerHeight)));
+        ItemsHostPanel.Arrange(new(IndentWidth, headerHeight, width, Math.Max(0, finalSize.Height - headerHeight)));
         return finalSize;
     }
 

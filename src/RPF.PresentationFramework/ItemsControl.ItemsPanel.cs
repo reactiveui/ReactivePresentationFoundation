@@ -16,12 +16,26 @@ public partial class ItemsControl
     internal Panel ItemsHostPanel => _customItemsHost ?? _itemsHost;
 
     /// <summary>
-    /// Gets a value indicating whether <see cref="ItemsPanel"/> replaces the host of this control. The controls of this assembly that
-    /// lay out, reparent or virtualize the default host themselves keep it until they present through <see cref="ItemsHostPanel"/>.
+    /// Gets a value indicating whether <see cref="ItemsPanel"/> replaces the host of this control. The tab control and the combo box
+    /// present their items without the host panel, so they keep what they have.
     /// </summary>
-    private bool HonorsItemsPanel =>
-        this is not (HeaderedItemsControl or Primitives.MenuBase or Primitives.StatusBar or TreeView or Primitives.Selector
-            or Primitives.DataGridCellsPresenter or Primitives.DataGridColumnHeadersPresenter);
+    private bool HonorsItemsPanel => this is not (TabControl or ComboBox);
+
+    /// <summary>
+    /// Puts a new host panel where the previous one was, for a control that keeps the host somewhere else than below itself or an
+    /// items presenter, such as a menu item, whose host is the child of its submenu.
+    /// </summary>
+    /// <param name="previous">The host that is replaced.</param>
+    /// <param name="current">The host that takes its place.</param>
+    /// <returns>True when the control placed the host; false to let the items control place it.</returns>
+    internal virtual bool TryPlaceItemsHost(Panel previous, Panel current) => false;
+
+    /// <summary>Tells a control that its host panel was replaced, so that it can give the new one what it gave the previous one.</summary>
+    /// <param name="previous">The host that was replaced.</param>
+    /// <param name="current">The host that took its place.</param>
+    internal virtual void OnItemsHostReplaced(Panel previous, Panel current)
+    {
+    }
 
     /// <summary>Creates the panel an items panel template describes. The template is sealed by its first use, as every template is.</summary>
     /// <param name="template">The template.</param>
@@ -74,12 +88,13 @@ public partial class ItemsControl
             presenter.DetachItemHost(previous);
             presenter.AttachItemHost(current);
         }
-        else if (ReferenceEquals(parent, this))
+        else if (!TryPlaceItemsHost(previous, current) && ReferenceEquals(parent, this))
         {
             RemoveChildVisual(previous);
             AddChildVisual(current);
         }
 
+        OnItemsHostReplaced(previous, current);
         InvalidateItems();
     }
 }

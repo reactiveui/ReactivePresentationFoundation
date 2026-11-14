@@ -100,7 +100,7 @@ public class HeaderedItemsControl : ItemsControl
 
         var headerHeight = Math.Min(finalSize.Height, _headerPresentation.DesiredSize.Height);
         _headerPresentation.Arrange(new(0, 0, finalSize.Width, headerHeight));
-        ItemPresentation.Arrange(new(0, headerHeight, finalSize.Width, Math.Max(0, finalSize.Height - headerHeight)));
+        ItemsHostPanel.Arrange(new(0, headerHeight, finalSize.Width, Math.Max(0, finalSize.Height - headerHeight)));
         return finalSize;
     }
 
@@ -305,7 +305,7 @@ public class HeaderedItemsControl : ItemsControl
 
         if (PresentsItemsInline)
         {
-            AttachDefaultHost(ItemPresentation);
+            AttachDefaultHost(ItemsHostPanel);
         }
 
         if (version != _headerPresentationVersion)
@@ -330,7 +330,7 @@ public class HeaderedItemsControl : ItemsControl
         DetachDefaultHost(_headerPresentation, ref failure);
         if (version == _headerPresentationVersion)
         {
-            DetachDefaultHost(ItemPresentation, ref failure);
+            DetachDefaultHost(ItemsHostPanel, ref failure);
         }
 
         if (version == _headerPresentationVersion)

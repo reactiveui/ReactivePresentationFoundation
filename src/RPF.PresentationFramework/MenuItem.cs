@@ -124,8 +124,8 @@ public partial class MenuItem : HeaderedItemsControl
     {
         _navigation = new(this);
         HeaderPresentation.Focusable = false;
-        RemoveChildVisual(ItemPresentation);
-        _submenu = new() { Child = ItemPresentation, PlacementTarget = this, StaysOpen = false };
+        RemoveChildVisual(ItemsHostPanel);
+        _submenu = new() { Child = ItemsHostPanel, PlacementTarget = this, StaysOpen = false };
         _submenu.Opened += (_, _) => OnSubmenuOpened(new(SubmenuOpenedEvent) { Source = this });
         _submenu.Closed += HandleSubmenuClosed;
         Unloaded += (_, _) => CloseBranch();
@@ -437,7 +437,7 @@ public partial class MenuItem : HeaderedItemsControl
         if (e.Property == DataContextProperty && _submenu is not null)
         {
             _submenu.DataContext = DataContext;
-            ItemPresentation.DataContext = DataContext;
+            ItemsHostPanel.DataContext = DataContext;
             RefreshItemContainers();
         }
 

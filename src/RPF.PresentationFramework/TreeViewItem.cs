@@ -38,7 +38,7 @@ public partial class TreeViewItem : HeaderedItemsControl
     public TreeViewItem()
     {
         Focusable = true;
-        ItemPresentation.Visibility = Visibility.Collapsed;
+        ItemsHostPanel.Visibility = Visibility.Collapsed;
         AddChildVisual(_expander);
     }
 
@@ -86,7 +86,7 @@ public partial class TreeViewItem : HeaderedItemsControl
     {
         SetCurrentValue(IsExpandedProperty, true);
         RefreshItemContainers();
-        foreach (var child in ItemPresentation.Children)
+        foreach (var child in ItemsHostPanel.Children)
         {
             if (child is TreeViewItem container)
             {
@@ -172,7 +172,7 @@ public partial class TreeViewItem : HeaderedItemsControl
         RefreshDefaultPresentation(e.Property);
         if (e.Property == IsExpandedProperty)
         {
-            ItemPresentation.Visibility = IsExpanded ? Visibility.Visible : Visibility.Collapsed;
+            ItemsHostPanel.Visibility = IsExpanded ? Visibility.Visible : Visibility.Collapsed;
             if (IsExpanded)
             {
                 RefreshItemContainers();

@@ -51,7 +51,7 @@ public class ListView : ListBox
 
         var headerHeight = Math.Min(finalSize.Height, _header.DesiredSize.Height);
         _header.Arrange(new(0, 0, finalSize.Width, headerHeight));
-        ItemPresentation.Arrange(new(0, headerHeight, finalSize.Width, Math.Max(0, finalSize.Height - headerHeight)));
+        ItemsHostPanel.Arrange(new(0, headerHeight, finalSize.Width, Math.Max(0, finalSize.Height - headerHeight)));
         return finalSize;
     }
 

@@ -310,7 +310,7 @@ public partial class TreeView : ItemsControl
     private static void AppendVisible(ItemsControl owner, List<TreeViewItem> result)
     {
         owner.RefreshItemContainers();
-        foreach (var visual in owner.ItemPresentation.Children)
+        foreach (var visual in owner.ItemsHostPanel.Children)
         {
             if (visual is not TreeViewItem child)
             {
@@ -335,7 +335,7 @@ public partial class TreeView : ItemsControl
     /// <returns>The result of the hierarchy operation.</returns>
     private static TreeViewItem? FirstContainer(ItemsControl owner)
     {
-        foreach (var child in owner.ItemPresentation.Children)
+        foreach (var child in owner.ItemsHostPanel.Children)
         {
             if (child is TreeViewItem container)
             {

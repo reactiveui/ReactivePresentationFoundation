@@ -286,7 +286,7 @@ public partial class ListBox : Primitives.Selector
     /// <inheritdoc/>
     protected override Size MeasureCore(Size availableSize)
     {
-        var host = ItemPresentation;
+        var host = ItemsHostPanel;
         if (Template is not null)
         {
             _ = ApplyTemplate();

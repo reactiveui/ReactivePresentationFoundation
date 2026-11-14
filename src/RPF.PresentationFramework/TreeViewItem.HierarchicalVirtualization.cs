@@ -39,7 +39,7 @@ public partial class TreeViewItem : IHierarchicalVirtualizationAndScrollInfo
     }
 
     /// <inheritdoc/>
-    Panel IHierarchicalVirtualizationAndScrollInfo.ItemsHost => ItemPresentation;
+    Panel IHierarchicalVirtualizationAndScrollInfo.ItemsHost => ItemsHostPanel;
 
     /// <inheritdoc/>
     bool IHierarchicalVirtualizationAndScrollInfo.MustDisableVirtualization { get; set; }
