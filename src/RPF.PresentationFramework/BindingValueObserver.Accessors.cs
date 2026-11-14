@@ -182,6 +182,28 @@ internal sealed partial class BindingValueObserver
             : null;
     }
 
+    /// <summary>
+    /// Gets the source of a path whose first step is a static property supplied as a path parameter. Such a path needs no item: the
+    /// stand-in of the declaring type is its source, as in WPF.
+    /// </summary>
+    /// <returns>The stand-in of the type that declares the property; null for any other path.</returns>
+    private StaticPropertySource? ResolveStaticSource()
+    {
+        if (_segments.Length == 0 || _segments[0].IsIndexer ||
+            ResolveParameterAccessor(0) is not Reflection.PropertyInfo { GetMethod.IsStatic: true, DeclaringType: { } declaringType })
+        {
+            return null;
+        }
+
+        if (_target is FrameworkElement)
+        {
+            ClearNameSubscriptions();
+            ClearRelativeSubscriptions();
+        }
+
+        return StaticPropertySource.For(declaringType);
+    }
+
     /// <summary>Resolves an ordinary property while preserving the existing CLR lookup policy.</summary>
     /// <param name="ownerType">The runtime owner type.</param>
     /// <param name="name">The path member name.</param>

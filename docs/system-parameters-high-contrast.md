@@ -26,7 +26,7 @@ A listener is called on the thread it subscribed on when that thread has a dispa
 
 ## Triggers
 
-WPF's themes bind a `DataTrigger` to the static property by name, `{Binding Path=(SystemParameters.HighContrast)}`. RPF's `Binding` does not resolve static property paths yet. The default styles RPF builds in code bind to an internal object that mirrors the parameter and is registered for property lookup without reflection.
+WPF's themes bind a `DataTrigger` to the static property by name, `{Binding Path=(SystemParameters.HighContrast)}`. RPF's `Binding` resolves such a path and follows the setting; see [static-property-bindings.md](static-property-bindings.md). The default styles RPF builds in code bind to an internal object with the same value instead, which needs no reflection.
 
 ## Verification
 

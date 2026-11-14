@@ -427,7 +427,7 @@ internal sealed partial class BindingValueObserver : IDisposable
     /// <returns>Whether the caller should process the resolved root.</returns>
     private bool TryResolveNewRoot(SourceRevision? revision, out object? current)
     {
-        current = NormalizeSource(ResolveSource(), revision);
+        current = NormalizeSource(ResolveStaticSource() ?? ResolveSource(), revision);
         return IsCurrentRelativeSource(revision) && !ShouldRetainSourceOnlyRoot(current);
     }
 
