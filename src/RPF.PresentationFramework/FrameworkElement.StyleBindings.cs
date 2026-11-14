@@ -3,7 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 namespace System.Windows;
 
-/// <content>Evaluates the bindings that the setters of the styles of this element have as values.</content>
+/// <content>Evaluates the bindings and the resource references that the setters of the styles of this element have as values.</content>
 public partial class FrameworkElement
 {
     /// <summary>Stores the observation of each binding a setter of the current styles supplies; null while there is none.</summary>
@@ -21,18 +21,28 @@ public partial class FrameworkElement
         RetireStyleBindings(active);
     }
 
-    /// <summary>Replaces the bindings in one layer of style values.</summary>
+    /// <summary>Replaces the bindings and the resource references in one layer of style values.</summary>
     /// <param name="values">The collected values of the layer.</param>
     /// <param name="active">The bindings in use, which is created when the first one is found.</param>
     private void ResolveStyleBindings(Dictionary<DependencyProperty, object?> values, ref HashSet<Data.BindingBase>? active)
     {
         List<(DependencyProperty Property, Data.BindingBase Binding)>? bound = null;
+        List<(DependencyProperty Property, DynamicResourceExtension Reference)>? referenced = null;
         foreach (var item in values)
         {
             if (item.Value is Data.BindingBase binding)
             {
                 (bound ??= []).Add((item.Key, binding));
             }
+            else if (item.Value is DynamicResourceExtension reference)
+            {
+                (referenced ??= []).Add((item.Key, reference));
+            }
+        }
+
+        foreach (var (property, reference) in referenced ?? [])
+        {
+            values[property] = ReadStyleResource(property, reference);
         }
 
         if (bound is null)
@@ -64,6 +74,19 @@ public partial class FrameworkElement
 
         var value = observer.ReadValue();
         return !ReferenceEquals(value, DependencyProperty.UnsetValue) && property.IsValidValue(value) ? value : property.GetMetadata(this).DefaultValue;
+    }
+
+    /// <summary>
+    /// Finds the resource a setter refers to, from this element upwards. The style values are collected again whenever the resources
+    /// change, which keeps the value current.
+    /// </summary>
+    /// <param name="property">The property the setter sets.</param>
+    /// <param name="reference">The reference to the resource.</param>
+    /// <returns>The resource; the default value of the property when there is none the property accepts.</returns>
+    private object? ReadStyleResource(DependencyProperty property, DynamicResourceExtension reference)
+    {
+        var value = reference.ResourceKey is { } key ? TryFindResource(key) : null;
+        return value is not null && property.IsValidValue(value) ? value : property.GetMetadata(this).DefaultValue;
     }
 
     /// <summary>Stops observing the bindings no setter of the current styles supplies any more.</summary>

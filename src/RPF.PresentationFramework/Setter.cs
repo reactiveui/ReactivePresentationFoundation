@@ -193,6 +193,13 @@ public class Setter : SetterBase, ISupportInitialize
             return;
         }
 
+        if (Value is DynamicResourceExtension reference)
+        {
+            // Each element the style applies to finds the resource for itself.
+            _ = reference.ResourceKey ?? throw new InvalidOperationException("A DynamicResource setter value requires a resource key.");
+            return;
+        }
+
         if (ReferenceEquals(Value, DependencyProperty.UnsetValue) || !property.IsValidValue(Value))
         {
             throw new ArgumentException("A setter value is invalid for the dependency property.");

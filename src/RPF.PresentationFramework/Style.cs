@@ -143,7 +143,7 @@ public partial class Style : Threading.DispatcherObject
         ValidateSetterTarget(setter);
 
         var property = setter.Property ?? throw new InvalidOperationException("A setter requires a dependency property.");
-        if (setter.Value is not null and not Data.BindingBase && !property.PropertyType.IsInstanceOfType(setter.Value))
+        if (setter.Value is not null and not Data.BindingBase and not DynamicResourceExtension && !property.PropertyType.IsInstanceOfType(setter.Value))
         {
             throw new ArgumentException("A setter value does not match the dependency property type.");
         }
@@ -162,14 +162,14 @@ public partial class Style : Threading.DispatcherObject
     /// do that yet, and must not take the binding itself as the value.
     /// </summary>
     /// <param name="values">The collected setter values.</param>
-    /// <exception cref="NotSupportedException">A setter value is a binding.</exception>
+    /// <exception cref="NotSupportedException">A setter value is a binding or a resource reference.</exception>
     internal static void RejectBoundValues(Dictionary<DependencyProperty, object?> values)
     {
         foreach (var value in values.Values)
         {
-            if (value is Data.BindingBase)
+            if (value is Data.BindingBase or DynamicResourceExtension)
             {
-                throw new NotSupportedException("Binding values in the setters of a style for a content element are not supported.");
+                throw new NotSupportedException("Binding and DynamicResource values in the setters of a style for a content element are not supported.");
             }
         }
     }
@@ -400,7 +400,7 @@ public partial class Style : Threading.DispatcherObject
             Setter.ValidateExpressionSupport(setter.Value);
         }
 
-        if (setter.Value is null or Data.BindingBase || property.PropertyType.IsInstanceOfType(setter.Value))
+        if (setter.Value is null or Data.BindingBase || (!allowNamedTargets && setter.Value is DynamicResourceExtension) || property.PropertyType.IsInstanceOfType(setter.Value))
         {
             return;
         }
