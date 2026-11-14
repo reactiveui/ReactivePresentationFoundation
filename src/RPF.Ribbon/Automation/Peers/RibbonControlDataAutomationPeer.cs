@@ -16,12 +16,13 @@ public class RibbonControlDataAutomationPeer : ItemAutomationPeer
     {
     }
 
-    /// <summary>Gets the automation control type core.</summary>
-    /// <returns>The automation control type.</returns>
-    protected override AutomationControlType GetAutomationControlTypeCore() =>
-        throw new NotSupportedException("RibbonControlDataAutomationPeer.GetAutomationControlTypeCore is not implemented by RPF yet.");
+    /// <inheritdoc/>
+    public override object GetPattern(PatternInterface patternInterface) => GetWrapperPeer()?.GetPattern(patternInterface);
+
+    /// <inheritdoc/>
+    protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.ListItem;
 
     /// <summary>Gets the class name core.</summary>
     /// <returns>The string.</returns>
-    protected override string GetClassNameCore() => "RibbonControl";
+    protected override string GetClassNameCore() => GetWrapperPeer()?.GetClassName() ?? string.Empty;
 }
