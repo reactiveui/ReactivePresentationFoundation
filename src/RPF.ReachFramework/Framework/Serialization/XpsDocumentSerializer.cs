@@ -38,7 +38,7 @@ internal sealed partial class XpsDocumentSerializer : IXpsSerializationEngine
     private readonly XpsColorContextWriter _colorContexts;
 
     /// <summary>Stores the kind of the first object saved, which decides the parts that wrap the saved objects.</summary>
-    private RootKind _root;
+    private XpsRootKind _root;
 
     /// <summary>Stores whether the wrapping parts are open.</summary>
     private bool _isSimulating;
@@ -84,28 +84,6 @@ internal sealed partial class XpsDocumentSerializer : IXpsSerializationEngine
         _colorContexts = new(policy);
     }
 
-    /// <summary>The kinds of object that can be saved.</summary>
-    private enum RootKind
-    {
-        /// <summary>An object that cannot be saved.</summary>
-        None,
-
-        /// <summary>A fixed document sequence.</summary>
-        Sequence,
-
-        /// <summary>A fixed document.</summary>
-        Document,
-
-        /// <summary>A fixed page.</summary>
-        Page,
-
-        /// <summary>A document paginator.</summary>
-        Paginator,
-
-        /// <summary>A visual, which becomes the content of one page.</summary>
-        Visual,
-    }
-
     /// <inheritdoc/>
     public bool IsSimulating => _isSimulating;
 
@@ -121,9 +99,9 @@ internal sealed partial class XpsDocumentSerializer : IXpsSerializationEngine
     /// <inheritdoc/>
     public IEnumerator<bool> BeginSave(object serializedObject)
     {
-        serializedObject = UnwrapFixedPaginator(serializedObject);
-        var kind = KindOf(serializedObject);
-        if (kind == RootKind.None)
+        serializedObject = XpsSerializedObjects.UnwrapFixedPaginator(serializedObject);
+        var kind = XpsSerializedObjects.KindOf(serializedObject, _isBatchMode);
+        if (kind == XpsRootKind.None)
         {
             throw new XpsSerializationException(XpsSerializationMessages.NotSupported);
         }
@@ -156,63 +134,13 @@ internal sealed partial class XpsDocumentSerializer : IXpsSerializationEngine
     /// <inheritdoc/>
     public void SetFontSubsettingPolicy(FontSubsetterCommitPolicies policy) => _fonts.SetSubsetCommitPolicy(policy);
 
-    /// <summary>Replaces the paginator of a fixed document or a fixed document sequence with its source, which is written with its own structure.</summary>
-    /// <param name="serializedObject">The object to save.</param>
-    /// <returns>The source of a built-in fixed paginator; otherwise the object.</returns>
-    private static object UnwrapFixedPaginator(object serializedObject) => serializedObject switch
-    {
-        DocumentPaginator { Source: FixedDocument document } paginator when IsNamed(paginator, "FixedDocumentPaginator") => document,
-        DocumentPaginator { Source: FixedDocumentSequence sequence } paginator when IsNamed(paginator, "FixedDocumentSequencePaginator") => sequence,
-        _ => serializedObject,
-    };
-
-    /// <summary>Determines whether the type of a paginator has a given name.</summary>
-    /// <param name="paginator">The paginator.</param>
-    /// <param name="typeName">The type name.</param>
-    /// <returns>Whether the names match.</returns>
-    private static bool IsNamed(DocumentPaginator paginator, string typeName) => string.Equals(paginator.GetType().Name, typeName, StringComparison.Ordinal);
-
-    /// <summary>Classifies an object to save.</summary>
-    /// <param name="serializedObject">The object.</param>
-    /// <returns>The kind; <see cref="RootKind.None"/> for an object that cannot be saved in the current mode.</returns>
-    private RootKind KindOf(object serializedObject)
-    {
-        var type = serializedObject.GetType();
-        if (_isBatchMode)
-        {
-            return serializedObject is Visual && type != typeof(FixedPage) ? RootKind.Visual : RootKind.None;
-        }
-
-        if (type == typeof(FixedDocumentSequence))
-        {
-            return RootKind.Sequence;
-        }
-
-        if (type == typeof(FixedDocument))
-        {
-            return RootKind.Document;
-        }
-
-        if (type == typeof(FixedPage))
-        {
-            return RootKind.Page;
-        }
-
-        if (serializedObject is Visual)
-        {
-            return RootKind.Visual;
-        }
-
-        return serializedObject is DocumentPaginator ? RootKind.Paginator : RootKind.None;
-    }
-
     /// <summary>Serializes an object step by step.</summary>
     /// <param name="serializedObject">The object.</param>
     /// <param name="kind">The kind of the object.</param>
     /// <returns>The steps.</returns>
-    private IEnumerator<bool> SaveSteps(object serializedObject, RootKind kind)
+    private IEnumerator<bool> SaveSteps(object serializedObject, XpsRootKind kind)
     {
-        if (_root == RootKind.Visual)
+        if (_root == XpsRootKind.Visual)
         {
             BeginSimulatedPage((Visual)serializedObject);
         }
@@ -225,7 +153,7 @@ internal sealed partial class XpsDocumentSerializer : IXpsSerializationEngine
             }
         }
 
-        if (_root == RootKind.Visual)
+        if (_root == XpsRootKind.Visual)
         {
             EndPage();
         }
@@ -243,35 +171,35 @@ internal sealed partial class XpsDocumentSerializer : IXpsSerializationEngine
     /// <param name="serializedObject">The first object to save.</param>
     private void BeginStructure(object serializedObject)
     {
-        if (_root == RootKind.Sequence)
+        if (_root == XpsRootKind.Sequence)
         {
             return;
         }
 
         BeginSequence(null);
-        if (_root is RootKind.Document or RootKind.Paginator)
+        if (_root is XpsRootKind.Document or XpsRootKind.Paginator)
         {
             return;
         }
 
         BeginDocument(null);
-        if (_root != RootKind.Page)
+        if (_root != XpsRootKind.Page)
         {
             return;
         }
 
-        _pendingPageTicket = LayoutPage((FixedPage)serializedObject);
+        _pendingPageTicket = XpsSerializedObjects.LayoutPage(_manager, (FixedPage)serializedObject);
     }
 
     /// <summary>Closes the parts that wrap the saved objects.</summary>
     private void EndStructure()
     {
-        if (_root == RootKind.Sequence)
+        if (_root == XpsRootKind.Sequence)
         {
             return;
         }
 
-        if (_root is RootKind.Page or RootKind.Visual)
+        if (_root is XpsRootKind.Page or XpsRootKind.Visual)
         {
             EndDocument();
         }

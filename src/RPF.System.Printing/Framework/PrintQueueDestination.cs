@@ -4,6 +4,7 @@
 using System.IO;
 using System.IO.Packaging;
 using System.Printing;
+using System.Windows.Media;
 using System.Windows.Xps.Packaging;
 using System.Windows.Xps.Serialization;
 
@@ -11,7 +12,10 @@ namespace System.Windows.Xps;
 
 #nullable disable annotations
 
-/// <summary>Writes into a print queue: every write is a print job whose document is an XPS package.</summary>
+/// <summary>
+/// Writes into a print queue: every write is a print job. Its document is an XPS package for a queue that takes XPS. For any other queue
+/// the pages are drawn into a PDF document when the rendering host registered a writer for one; without a writer the queue gets XPS.
+/// </summary>
 internal sealed class PrintQueueDestination : IXpsWriterDestination
 {
     /// <summary>The name WPF gives a job whose settings have no description.</summary>
@@ -39,15 +43,9 @@ internal sealed class PrintQueueDestination : IXpsWriterDestination
         _queue.IsPrintingCancelled = false;
         var stream = new PrintQueueStream(_queue, _queue.CurrentJobSettings.Description ?? DefaultJobName, false, jobPrintTicket);
         JobIdentifier = stream.JobIdentifier;
-        var package = Package.Open(stream, FileMode.Create, FileAccess.ReadWrite);
-        var document = new XpsDocument(package);
-        _endWrite = abort => End(stream, package, document, abort);
-        var policy = new XpsPackagingPolicy(document, PackageInterleavingOrder.ResourceFirst);
-        policy.PackagingProgressEvent += stream.HandlePackagingProgressEvent;
-        var manager = isAsync ? new XpsSerializationManagerAsync(policy, isBatch) : new XpsSerializationManager(policy, isBatch);
-        manager.SetFontSubsettingPolicy(FontSubsetterCommitPolicies.CommitPerPage);
-        manager.SetFontSubsettingCountPolicy(FontSubsetPageCount);
-        return manager;
+        return !_queue.IsXpsDevice && ImageServices.VisualDocumentWriterFactory is { } factory
+            ? CreatePageManager(stream, factory.CreatePdf(stream), isBatch, isAsync)
+            : CreatePackageManager(stream, isBatch, isAsync);
     }
 
     /// <inheritdoc/>
@@ -58,12 +56,43 @@ internal sealed class PrintQueueDestination : IXpsWriterDestination
         end?.Invoke(abort);
     }
 
-    /// <summary>Adds the file to the queue as a job that is copied to the printer as it is.</summary>
+    /// <summary>Adds the file to the queue as a job. A queue that takes XPS gets the file as it is; for any other queue the pages of the file are drawn.</summary>
     /// <param name="documentPath">The path of the XPS file.</param>
     public void PassOn(string documentPath)
     {
-        using var job = _queue.AddJob(_queue.CurrentJobSettings.Description, documentPath, true);
+        var isCopied = _queue.IsXpsDevice || ImageServices.VisualDocumentWriterFactory is null;
+        using var job = _queue.AddJob(_queue.CurrentJobSettings.Description, documentPath, isCopied);
         JobIdentifier = job.JobIdentifier;
+    }
+
+    /// <summary>Ends a write of drawn pages: completes or gives up the document and ends or cancels its print job.</summary>
+    /// <param name="stream">The stream of the job.</param>
+    /// <param name="writer">The writer of the document.</param>
+    /// <param name="abort">True to cancel the job.</param>
+    private static void EndPages(PrintQueueStream stream, IVisualDocumentWriter writer, bool abort)
+    {
+        try
+        {
+            if (abort)
+            {
+                stream.Abort();
+            }
+            else
+            {
+                writer.Close();
+            }
+        }
+        finally
+        {
+            try
+            {
+                writer.Dispose();
+            }
+            finally
+            {
+                stream.Close();
+            }
+        }
     }
 
     /// <summary>Closes the package of a write and ends or cancels its print job.</summary>
@@ -93,5 +122,36 @@ internal sealed class PrintQueueDestination : IXpsWriterDestination
                 stream.Close();
             }
         }
+    }
+
+    /// <summary>Creates the manager that draws the pages of a write into the document of the job.</summary>
+    /// <param name="stream">The stream of the job.</param>
+    /// <param name="writer">The writer of the document.</param>
+    /// <param name="isBatch">Whether a batch of visuals is written.</param>
+    /// <param name="isAsync">Whether the write runs in the background.</param>
+    /// <returns>The manager.</returns>
+    private XpsSerializationManager CreatePageManager(PrintQueueStream stream, IVisualDocumentWriter writer, bool isBatch, bool isAsync)
+    {
+        _endWrite = abort => EndPages(stream, writer, abort);
+        var sink = new PrintQueuePageSink(stream, writer);
+        return isAsync ? new XpsSerializationManagerAsync(sink, isBatch) : new XpsSerializationManager(sink, isBatch);
+    }
+
+    /// <summary>Creates the manager that writes an XPS package into the stream of the job.</summary>
+    /// <param name="stream">The stream of the job.</param>
+    /// <param name="isBatch">Whether a batch of visuals is written.</param>
+    /// <param name="isAsync">Whether the write runs in the background.</param>
+    /// <returns>The manager.</returns>
+    private XpsSerializationManager CreatePackageManager(PrintQueueStream stream, bool isBatch, bool isAsync)
+    {
+        var package = Package.Open(stream, FileMode.Create, FileAccess.ReadWrite);
+        var document = new XpsDocument(package);
+        _endWrite = abort => End(stream, package, document, abort);
+        var policy = new XpsPackagingPolicy(document, PackageInterleavingOrder.ResourceFirst);
+        policy.PackagingProgressEvent += stream.HandlePackagingProgressEvent;
+        var manager = isAsync ? new XpsSerializationManagerAsync(policy, isBatch) : new XpsSerializationManager(policy, isBatch);
+        manager.SetFontSubsettingPolicy(FontSubsetterCommitPolicies.CommitPerPage);
+        manager.SetFontSubsettingCountPolicy(FontSubsetPageCount);
+        return manager;
     }
 }

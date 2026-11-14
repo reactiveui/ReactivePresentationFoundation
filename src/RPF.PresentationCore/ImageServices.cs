@@ -15,6 +15,16 @@ public static class ImageServices
     /// <summary>The optional visual rasterizer registered by the rendering host.</summary>
     private static IVisualRasterizer? _visualRasterizer;
 
+    /// <summary>The optional factory of document writers registered by the rendering host.</summary>
+    private static IVisualDocumentWriterFactory? _visualDocumentWriterFactory;
+
+    /// <summary>Gets or sets the optional host factory of the writers that turn visuals into documents; printing uses it for printers that take no XPS.</summary>
+    public static IVisualDocumentWriterFactory? VisualDocumentWriterFactory
+    {
+        get => Volatile.Read(ref _visualDocumentWriterFactory);
+        set => Volatile.Write(ref _visualDocumentWriterFactory, value);
+    }
+
     /// <summary>Gets or sets the optional host visual rasterizer.</summary>
     public static IVisualRasterizer? VisualRasterizer
     {

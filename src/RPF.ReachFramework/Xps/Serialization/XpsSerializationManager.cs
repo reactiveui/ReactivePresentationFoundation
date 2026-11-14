@@ -41,6 +41,16 @@ public partial class XpsSerializationManager : PackageSerializationManager
         _engine = CreateEngine();
     }
 
+    /// <summary>Initializes a new instance of the <see cref="XpsSerializationManager"/> class that hands its pages to a sink instead of writing XPS parts.</summary>
+    /// <param name="pageSink">The sink the pages go to.</param>
+    /// <param name="batchMode">Whether every saved visual becomes a page of one document.</param>
+    internal XpsSerializationManager(IPrintPageSink pageSink, bool batchMode)
+    {
+        PageSink = pageSink;
+        IsBatchMode = batchMode;
+        _engine = CreateEngine();
+    }
+
     /// <summary>Occurs before a sequence, a document or a page is written, so a handler can supply its print ticket.</summary>
     public event XpsSerializationPrintTicketRequiredEventHandler XpsSerializationPrintTicketRequired
     {
@@ -60,6 +70,9 @@ public partial class XpsSerializationManager : PackageSerializationManager
 
     /// <summary>Gets the policy the parts are written through.</summary>
     internal BasePackagingPolicy PackagingPolicy => _policy;
+
+    /// <summary>Gets the sink the pages go to; null for a manager that writes XPS parts.</summary>
+    internal IPrintPageSink PageSink { get; }
 
     /// <summary>Gets a value indicating whether the parts that wrap the saved objects are open.</summary>
     private protected bool IsSimulating => _engine?.IsSimulating == true;

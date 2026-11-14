@@ -10,6 +10,8 @@ Use RPF.Sdk to compose this renderer with the portable presentation packages and
 
 Add `<PackageReference Include="RPF.Wpf.Skia" Version="YOUR_ARTIFACT_VERSION" />` using the exact version from that feed. For ordinary XAML applications, start with RPF.Sdk so it selects a consistent backend and dependency graph.
 
+`SkiaVisualDocumentWriterFactory` writes visuals as the pages of a PDF document, with vector shapes and embedded fonts. RPF.Platform registers it in `ImageServices.VisualDocumentWriterFactory`, and printing uses it for printers that take no XPS, such as the printers of a CUPS server.
+
 ## Requirements and limits
 
 Requires SkiaSharp native runtime assets. Linux font packages or configured `RPF_FONT_*_PATH` files may be needed. Native Windows WPF uses Microsoft's renderer unless `RPFBackend=Portable` is selected.

@@ -14,52 +14,8 @@ namespace System.Windows.Xps.Serialization;
 /// <content>Writes the document objects: sequences, documents, pages, paginators and visuals.</content>
 internal sealed partial class XpsDocumentSerializer
 {
-    /// <summary>The width of a page whose size is not known: 8.5 inches.</summary>
-    private const double DefaultPageWidth = 816;
-
-    /// <summary>The height of a page whose size is not known: 11 inches.</summary>
-    private const double DefaultPageHeight = 1056;
-
     /// <summary>The value of a fully lit color channel.</summary>
     private const byte FullChannel = 255;
-
-    /// <summary>Returns a document size, or the media size of a print ticket when the size is not usable.</summary>
-    /// <param name="documentSize">The size of the document.</param>
-    /// <param name="printTicket">The print ticket of the page, or null.</param>
-    /// <returns>The size; for an empty or non-finite size the media size of the ticket turned to its orientation, else 8.5 by 11 inches.</returns>
-    private static Size ValidateDocumentSize(Size documentSize, PrintTicket printTicket)
-    {
-        if (double.IsFinite(documentSize.Width) && double.IsFinite(documentSize.Height) && documentSize.Width != 0 && documentSize.Height != 0)
-        {
-            return documentSize;
-        }
-
-        if (printTicket?.PageMediaSize is not { Width: { } across, Height: { } down })
-        {
-            return new(DefaultPageWidth, DefaultPageHeight);
-        }
-
-        return printTicket.PageOrientation is PageOrientation.Landscape or PageOrientation.ReverseLandscape ? new(down, across) : new(across, down);
-    }
-
-    /// <summary>Lays an element out at a document size, unless its layout is valid for that size.</summary>
-    /// <param name="element">The element.</param>
-    /// <param name="elementSize">The size the element has.</param>
-    /// <param name="printTicket">The print ticket of the page, or null.</param>
-    /// <returns>The size the element is laid out at.</returns>
-    private static Size Layout(UIElement element, Size elementSize, PrintTicket printTicket)
-    {
-        var size = ValidateDocumentSize(elementSize, printTicket);
-        if (element.IsArrangeValid && element.IsMeasureValid && elementSize == size)
-        {
-            return size;
-        }
-
-        element.Measure(size);
-        element.Arrange(new(default, size));
-        element.UpdateLayout();
-        return size;
-    }
 
     /// <summary>Determines whether the background of a page needs no markup: a white or fully transparent solid color.</summary>
     /// <param name="page">The page.</param>
@@ -71,12 +27,12 @@ internal sealed partial class XpsDocumentSerializer
     /// <param name="serializedObject">The object.</param>
     /// <param name="kind">The kind of the object.</param>
     /// <returns>The steps, one for each page.</returns>
-    private IEnumerator<bool> ObjectSteps(object serializedObject, RootKind kind) => kind switch
+    private IEnumerator<bool> ObjectSteps(object serializedObject, XpsRootKind kind) => kind switch
     {
-        RootKind.Sequence => SequenceSteps((FixedDocumentSequence)serializedObject),
-        RootKind.Document => DocumentSteps((FixedDocument)serializedObject),
-        RootKind.Page => PageSteps((FixedPage)serializedObject),
-        RootKind.Paginator => PaginatorSteps((DocumentPaginator)serializedObject),
+        XpsRootKind.Sequence => SequenceSteps((FixedDocumentSequence)serializedObject),
+        XpsRootKind.Document => DocumentSteps((FixedDocument)serializedObject),
+        XpsRootKind.Page => PageSteps((FixedPage)serializedObject),
+        XpsRootKind.Paginator => PaginatorSteps((DocumentPaginator)serializedObject),
         _ => VisualSteps((Visual)serializedObject),
     };
 
@@ -116,7 +72,7 @@ internal sealed partial class XpsDocumentSerializer
                 continue;
             }
 
-            _pendingPageTicket = LayoutPage(page);
+            _pendingPageTicket = XpsSerializedObjects.LayoutPage(_manager, page);
             WritePage(page);
             yield return true;
         }
@@ -140,23 +96,6 @@ internal sealed partial class XpsDocumentSerializer
     {
         _visualWriter.WriteVisual(visual);
         yield return true;
-    }
-
-    /// <summary>Asks for the print ticket of a page and lays the page out for it.</summary>
-    /// <param name="page">The page.</param>
-    /// <returns>The print ticket a handler supplied, or null.</returns>
-    private PrintTicket LayoutPage(FixedPage page)
-    {
-        var printTicket = RequestPrintTicket(PrintTicketLevel.FixedPagePrintTicket);
-        var size = new Size(page.Width, page.Height);
-        var laidOut = Layout(page, size, printTicket);
-        if (size != laidOut)
-        {
-            page.Width = laidOut.Width;
-            page.Height = laidOut.Height;
-        }
-
-        return printTicket;
     }
 
     /// <summary>Writes a fixed page: its size, boxes and name as attributes and its content as paths and canvases.</summary>
@@ -225,7 +164,7 @@ internal sealed partial class XpsDocumentSerializer
     {
         BeginPage(_language);
         var printTicket = RequestPrintTicket(PrintTicketLevel.FixedPagePrintTicket);
-        WritePageSize(ValidateDocumentSize(page.Size, printTicket));
+        WritePageSize(XpsSerializedObjects.ValidateDocumentSize(page.Size, printTicket));
         PersistTicket(printTicket);
         if (page.Visual is { } visual)
         {
@@ -244,7 +183,7 @@ internal sealed partial class XpsDocumentSerializer
         AddLinkTargets(visual);
         var printTicket = RequestPrintTicket(PrintTicketLevel.FixedPagePrintTicket);
         PersistTicket(printTicket);
-        WritePageSize(visual is UIElement element ? Layout(element, element.Bounds.Size, printTicket) : ValidateDocumentSize(default, printTicket));
+        WritePageSize(XpsSerializedObjects.SizeOf(visual, printTicket));
     }
 
     /// <summary>Adds the names of an element and of the elements below it in the logical tree to the link targets of the open page.</summary>

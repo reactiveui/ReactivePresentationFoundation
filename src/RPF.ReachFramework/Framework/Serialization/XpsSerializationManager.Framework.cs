@@ -30,5 +30,6 @@ public partial class XpsSerializationManager
 
     /// <summary>Creates the writer of the document objects.</summary>
     /// <returns>The writer.</returns>
-    private partial IXpsSerializationEngine CreateEngine() => new XpsDocumentSerializer(this, _policy, IsBatchMode);
+    private partial IXpsSerializationEngine CreateEngine() =>
+        PageSink is { } sink ? new PrintPageSerializer(this, sink, IsBatchMode) : new XpsDocumentSerializer(this, _policy, IsBatchMode);
 }

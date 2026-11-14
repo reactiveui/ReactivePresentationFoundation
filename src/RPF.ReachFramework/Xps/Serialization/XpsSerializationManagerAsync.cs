@@ -42,6 +42,14 @@ public sealed class XpsSerializationManagerAsync : XpsSerializationManager
     {
     }
 
+    /// <summary>Initializes a new instance of the <see cref="XpsSerializationManagerAsync"/> class that hands its pages to a sink instead of writing XPS parts.</summary>
+    /// <param name="pageSink">The sink the pages go to.</param>
+    /// <param name="batchMode">Whether every saved visual becomes a page of one document.</param>
+    internal XpsSerializationManagerAsync(IPrintPageSink pageSink, bool batchMode)
+        : base(pageSink, batchMode)
+    {
+    }
+
     /// <summary>Occurs on the dispatcher when the saved objects have been written, the work was canceled or it has failed.</summary>
     public event XpsSerializationCompletedEventHandler XpsSerializationCompleted
     {
