@@ -9,6 +9,9 @@ internal static class DefaultControlStyle
     /// <summary>Stores first-party theme definitions by control type.</summary>
     private static readonly System.Collections.Concurrent.ConcurrentDictionary<Type, (Style Definition, bool HasTemplate, bool DeferValues)> Styles = new();
 
+    /// <summary>The number of registered default styles that have resources; while it is zero no resource lookup asks them.</summary>
+    private static int _stylesWithResources;
+
     /// <summary>Registers default text and optional background brushes.</summary>
     /// <param name="type">The control type.</param>
     /// <param name="foreground">The default text or indicator brush.</param>
@@ -110,6 +113,32 @@ internal static class DefaultControlStyle
         return false;
     }
 
+    /// <summary>Finds a resource of the default style of a control type, which WPF looks up as a resource of the theme style.</summary>
+    /// <param name="type">The type of the element the lookup passes.</param>
+    /// <param name="resourceKey">The key of the resource.</param>
+    /// <param name="value">The resource.</param>
+    /// <param name="canCache">Whether the resource may be cached.</param>
+    /// <returns>True when the nearest default style for the type has the resource.</returns>
+    internal static bool TryFindResource(Type type, object resourceKey, out object? value, out bool canCache)
+    {
+        value = null;
+        canCache = true;
+        if (Volatile.Read(ref _stylesWithResources) == 0)
+        {
+            return false;
+        }
+
+        for (var current = type; current is not null; current = current.BaseType)
+        {
+            if (Styles.TryGetValue(current, out var style))
+            {
+                return style.Definition.TryFindResource(resourceKey, out value, out canCache);
+            }
+        }
+
+        return false;
+    }
+
     /// <summary>Finds the default style of a control type when it has triggers.</summary>
     /// <param name="type">The control type.</param>
     /// <returns>The style of the nearest type that has a default style; null when there is none, or it has no triggers.</returns>
@@ -124,6 +153,22 @@ internal static class DefaultControlStyle
         }
 
         return null;
+    }
+
+    /// <summary>Gets whether a style or a style it is based on has resources.</summary>
+    /// <param name="style">The style.</param>
+    /// <returns>True when a resource dictionary with entries is found.</returns>
+    private static bool HasResources(Style style)
+    {
+        for (var current = style; current is not null; current = current.BasedOn)
+        {
+            if (current.HasResourceEntries)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>Gets whether a style or a style it is based on has triggers.</summary>
@@ -153,6 +198,11 @@ internal static class DefaultControlStyle
         style.Seal();
         if (Styles.TryAdd(type, (style, hasTemplate, deferValues)))
         {
+            if (HasResources(style))
+            {
+                _ = Interlocked.Increment(ref _stylesWithResources);
+            }
+
             return;
         }
 

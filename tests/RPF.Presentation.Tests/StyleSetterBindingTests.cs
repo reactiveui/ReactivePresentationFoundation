@@ -105,6 +105,49 @@ public sealed class StyleSetterBindingTests
         await Assert.That(border.Background).IsSameReferenceAs(Brushes.Red);
     }
 
+    /// <summary>
+    /// Verifies the setter of a trigger of a control template can be bound: the element it targets evaluates the binding for itself,
+    /// here to a property of its templated parent, follows the source, and returns to its template value when the trigger ends.
+    /// </summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task TemplateTriggerSetterCanBeBound()
+    {
+        const string PartName = "part";
+        var template = new ControlTemplate(typeof(Control))
+        {
+            Factory = static _ =>
+            {
+                var part = new Border { Name = PartName };
+                part.SetTemplateValue(Border.BackgroundProperty, Brushes.Red);
+                return part;
+            },
+        };
+        var disabled = new Trigger { Property = UIElement.IsEnabledProperty, Value = false };
+        var parentBorderBrush = new Binding { RelativeSource = new(RelativeSourceMode.TemplatedParent), Path = new(Control.BorderBrushProperty) };
+        disabled.Setters.Add(new Setter(Border.BackgroundProperty, parentBorderBrush, PartName));
+        template.Triggers.Add(disabled);
+        var first = new Control { Template = template, BorderBrush = Brushes.Blue };
+        var second = new Control { Template = template, BorderBrush = Brushes.Green, IsEnabled = false };
+        _ = first.ApplyTemplate();
+        _ = second.ApplyTemplate();
+        var firstPart = (Border)template.FindName(PartName, first)!;
+        var secondPart = (Border)template.FindName(PartName, second)!;
+        var enabled = firstPart.Background;
+
+        first.IsEnabled = false;
+        var triggered = firstPart.Background;
+        first.BorderBrush = Brushes.Yellow;
+        var followed = firstPart.Background;
+        first.IsEnabled = true;
+
+        await Assert.That(enabled).IsSameReferenceAs(Brushes.Red);
+        await Assert.That(triggered).IsSameReferenceAs(Brushes.Blue);
+        await Assert.That(followed).IsSameReferenceAs(Brushes.Yellow);
+        await Assert.That(firstPart.Background).IsSameReferenceAs(Brushes.Red);
+        await Assert.That(secondPart.Background).IsSameReferenceAs(Brushes.Green);
+    }
+
     /// <summary>Verifies an element that loses the style loses the bound value and stops following the source of the binding.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]

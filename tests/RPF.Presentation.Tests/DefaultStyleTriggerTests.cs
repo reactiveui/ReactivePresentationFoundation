@@ -68,6 +68,32 @@ public sealed class DefaultStyleTriggerTests
         await Assert.That(TriggerProbe.UntaggedTemplate.IsSealed).IsTrue();
     }
 
+    /// <summary>
+    /// Verifies the resources of the default style take part in resource lookup for the control and the elements below it, after the
+    /// resources of the control and of its own style, as the resources of a WPF theme style do.
+    /// </summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ResourcesOfTheDefaultStyleAreFound()
+    {
+        var probe = new TriggerProbe();
+        var child = new Border();
+        probe.AddChild(child);
+        var fromTheme = (probe.TryFindResource(TriggerProbe.ResourceKey), child.TryFindResource(TriggerProbe.ResourceKey));
+
+        var style = new Style(typeof(TriggerProbe));
+        style.Resources.Add(TriggerProbe.ResourceKey, Brushes.Green);
+        probe.Style = style;
+        var fromStyle = child.TryFindResource(TriggerProbe.ResourceKey);
+        probe.Resources[TriggerProbe.ResourceKey] = Brushes.Yellow;
+
+        await Assert.That(fromTheme.Item1).IsSameReferenceAs(Brushes.Orange);
+        await Assert.That(fromTheme.Item2).IsSameReferenceAs(Brushes.Orange);
+        await Assert.That(fromStyle).IsSameReferenceAs(Brushes.Green);
+        await Assert.That(child.TryFindResource(TriggerProbe.ResourceKey)).IsSameReferenceAs(Brushes.Yellow);
+        await Assert.That(new Border().TryFindResource(TriggerProbe.ResourceKey)).IsNull();
+    }
+
     /// <summary>Verifies a control type that derives from one with a default style gets the triggers of that style.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
@@ -93,16 +119,28 @@ public sealed class DefaultStyleTriggerTests
             var untagged = new Trigger { Property = TagProperty, Value = null };
             untagged.Setters.Add(new Setter(TemplateProperty, UntaggedTemplate));
             style.Triggers.Add(untagged);
+            style.Resources.Add(ResourceKey, Brushes.Orange);
             var registry = typeof(Control).Assembly.GetType("System.Windows.Controls.DefaultControlStyle", throwOnError: true)!;
             var register = registry.GetMethod("RegisterStyle", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic)!;
             _ = register.Invoke(null, [typeof(TriggerProbe), style]);
         }
+
+        /// <summary>Gets the key of the resource the default style defines.</summary>
+        internal static object ResourceKey { get; } = new();
 
         /// <summary>Gets the template of the setter, which a control with a tag has.</summary>
         internal static ControlTemplate TaggedTemplate { get; } = new(typeof(TriggerProbe)) { VisualTree = new(typeof(Border)) };
 
         /// <summary>Gets the template of the trigger, which a control without a tag has.</summary>
         internal static ControlTemplate UntaggedTemplate { get; } = new(typeof(TriggerProbe)) { VisualTree = new(typeof(Grid)) };
+
+        /// <summary>Makes an element a logical and visual child of the control.</summary>
+        /// <param name="child">The element.</param>
+        internal void AddChild(UIElement child)
+        {
+            AddLogicalChild(child);
+            AddVisualChild(child);
+        }
     }
 
     /// <summary>A control that has no default style of its own.</summary>

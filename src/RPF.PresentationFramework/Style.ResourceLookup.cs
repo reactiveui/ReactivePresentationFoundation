@@ -9,6 +9,9 @@ namespace System.Windows;
 /// <summary>Provides resource lookup through the actual style inheritance chain.</summary>
 public partial class Style
 {
+    /// <summary>Gets a value indicating whether the style has resources of its own, without creating its dictionary.</summary>
+    internal bool HasResourceEntries => _resources is { Count: > 0 };
+
     /// <summary>Finds the first dictionary containing the key without creating resources.</summary>
     /// <param name="resourceKey">The requested key.</param>
     /// <param name="value">The stored value, including null.</param>

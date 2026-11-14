@@ -170,18 +170,6 @@ public class Setter : SetterBase, ISupportInitialize
     /// <summary>Resolves deferred property and value strings after XAML initialization.</summary>
     void ISupportInitialize.EndInit() => EndInitialization();
 
-    /// <summary>Rejects a binding as the value of a setter of a template trigger, even for object-typed properties: it would need an expression per target.</summary>
-    /// <param name="value">The captured setter value.</param>
-    internal static void ValidateExpressionSupport(object? value)
-    {
-        if (value is not Data.BindingBase)
-        {
-            return;
-        }
-
-        throw new NotSupportedException("Binding values in the setters of template triggers require unsupported per-target expressions.");
-    }
-
     /// <inheritdoc/>
     internal override void ValidateSeal()
     {

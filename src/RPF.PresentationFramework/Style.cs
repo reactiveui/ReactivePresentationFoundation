@@ -395,11 +395,6 @@ public partial class Style : Threading.DispatcherObject
         }
 
         var property = setter.Property ?? throw new InvalidOperationException("A trigger setter requires a dependency property.");
-        if (allowNamedTargets)
-        {
-            Setter.ValidateExpressionSupport(setter.Value);
-        }
-
         if (setter.Value is null or Data.BindingBase || setter.Value is DynamicResourceExtension || property.PropertyType.IsInstanceOfType(setter.Value))
         {
             return;

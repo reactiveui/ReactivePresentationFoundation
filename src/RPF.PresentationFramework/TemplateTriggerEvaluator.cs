@@ -27,6 +27,12 @@ internal sealed class TemplateTriggerEvaluator
     /// <summary>Tracks changes occurring during template trigger application.</summary>
     private bool _pending;
 
+    /// <summary>Stores the observation of each binding an active setter has as its value, by the element it is evaluated for.</summary>
+    private Dictionary<(FrameworkElement Element, Data.BindingBase Binding), ConditionBindingObserver>? _setterBindings;
+
+    /// <summary>Stores the bindings the setters that are being collected use.</summary>
+    private HashSet<(FrameworkElement Element, Data.BindingBase Binding)>? _activeSetterBindings;
+
     /// <summary>Stores whether an active setter took its value from a resource, which makes the values depend on the resources.</summary>
     private bool _usesResources;
 
@@ -129,7 +135,9 @@ internal sealed class TemplateTriggerEvaluator
         _values.Clear();
         _usesResources = false;
         _resourceVersion = ResourceDictionary.GetVersion();
+        _activeSetterBindings?.Clear();
         _conditions.CollectSetters(CollectSetter);
+        RetireSetterBindings();
         if (!EnsureCurrent())
         {
             return;
@@ -200,7 +208,6 @@ internal sealed class TemplateTriggerEvaluator
         }
 
         var value = setter.Value;
-        Setter.ValidateExpressionSupport(value);
         var element = setter.TargetName is null
             ? _control
             : _control.FindTemplateName(setter.TargetName) as FrameworkElement ?? throw new InvalidOperationException($"Template target '{setter.TargetName}' was not found.");
@@ -213,7 +220,62 @@ internal sealed class TemplateTriggerEvaluator
             value = resource is not null && property.IsValidValue(resource) ? resource : property.GetMetadata(element).DefaultValue;
         }
 
+        if (value is Data.BindingBase binding)
+        {
+            value = ReadSetterBinding(element, property, binding);
+        }
+
         _values[(element, property)] = value;
+    }
+
+    /// <summary>
+    /// Reads the value a binding of an active setter has for the element the setter targets, and starts observing the binding when it
+    /// is new. A template is shared by its controls, so each target evaluates the binding for itself.
+    /// </summary>
+    /// <param name="element">The element the setter targets.</param>
+    /// <param name="property">The property the setter sets.</param>
+    /// <param name="binding">The binding.</param>
+    /// <returns>The value; the default value of the property when the binding has no value the property accepts.</returns>
+    private object? ReadSetterBinding(FrameworkElement element, DependencyProperty property, Data.BindingBase binding)
+    {
+        var key = (element, binding);
+        _setterBindings ??= [];
+        if (!_setterBindings.TryGetValue(key, out var observer))
+        {
+            observer = new(element, binding, Refresh);
+            _setterBindings.Add(key, observer);
+            observer.Initialize();
+        }
+
+        _ = (_activeSetterBindings ??= []).Add(key);
+        var value = observer.ReadValue();
+        return !ReferenceEquals(value, DependencyProperty.UnsetValue) && property.IsValidValue(value) ? value : property.GetMetadata(element).DefaultValue;
+    }
+
+    /// <summary>Stops observing the bindings no active setter uses any more.</summary>
+    private void RetireSetterBindings()
+    {
+        if (_setterBindings is not { Count: > 0 } observed)
+        {
+            return;
+        }
+
+        List<(FrameworkElement Element, Data.BindingBase Binding)>? retired = null;
+        foreach (var key in observed.Keys)
+        {
+            if (_activeSetterBindings?.Contains(key) != true)
+            {
+                (retired ??= []).Add(key);
+            }
+        }
+
+        foreach (var key in retired ?? [])
+        {
+            if (observed.Remove(key, out var observer))
+            {
+                observer.Dispose();
+            }
+        }
     }
 
     /// <summary>Removes the appropriate template precedence layer.</summary>
@@ -236,8 +298,10 @@ internal sealed class TemplateTriggerEvaluator
         _applied.CopyTo(applied);
         _applied.Clear();
         _values.Clear();
+        _activeSetterBindings?.Clear();
         try
         {
+            RetireSetterBindings();
             _conditions.Detach();
         }
         catch (Exception exception)

@@ -343,41 +343,32 @@ public sealed class StyleSealingTests
         await Assert.That(() => style.Seal()).Throws<InvalidOperationException>();
     }
 
-    /// <summary>Mutable template definitions must recheck unsupported expressions when an inactive trigger activates.</summary>
+    /// <summary>A binding that a template trigger setter gets while its trigger is inactive is evaluated for the target when the trigger activates.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task TemplateSetterBindingMutationIsRejectedAtActivationAndCanBeRepaired()
+    public async Task TemplateSetterBindingMutationIsEvaluatedAtActivation()
     {
         const string PartName = "mutableTemplatePart";
         var property = DependencyProperty.RegisterAttached("TemplateExpressionValue", typeof(object), typeof(StyleSealingTests));
         var literal = new object();
+        var source = new object();
         var setter = new Setter(property, literal, PartName);
-        var child = new FrameworkElement { Name = PartName };
+        var child = new FrameworkElement { Name = PartName, Tag = source };
         var template = new ControlTemplate(typeof(Control)) { Factory = _ => child };
         var trigger = new Trigger { Property = FrameworkElement.HeightProperty, Value = StyledWidth };
         trigger.Setters.Add(setter);
         template.Triggers.Add(trigger);
         var control = new Control { Template = template };
         var applied = control.ApplyTemplate();
-        var binding = new Binding(nameof(FrameworkElement.Name));
-        setter.Value = binding;
-        Exception? failure = null;
-        try
-        {
-            control.Height = StyledWidth;
-        }
-        catch (NotSupportedException error)
-        {
-            failure = error;
-        }
-
-        var installedBinding = ReferenceEquals(child.GetValue(property), binding);
+        setter.Value = new Binding { RelativeSource = new(RelativeSourceMode.Self), Path = new(FrameworkElement.TagProperty) };
+        control.Height = StyledWidth;
+        var bound = child.GetValue(property);
         setter.Value = literal;
         control.Height = 0;
         control.Height = StyledWidth;
         var repaired = ReferenceEquals(child.GetValue(property), literal);
-        await Assert.That(applied && failure is not null).IsTrue();
-        await Assert.That(installedBinding).IsFalse();
+        await Assert.That(applied).IsTrue();
+        await Assert.That(ReferenceEquals(bound, source)).IsTrue();
         await Assert.That(repaired && !setter.IsSealed).IsTrue();
     }
 
