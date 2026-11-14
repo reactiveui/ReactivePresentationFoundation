@@ -27,6 +27,20 @@ internal static class DrawingProbe
     /// <returns>The bounds; empty when the drawing has no shape.</returns>
     internal static Rect BoundsOf(GeometryDrawing drawing) => drawing.Geometry?.Bounds ?? default;
 
+    /// <summary>Determines whether the shape of a drawing has the given bounds, allowing for rounding in the arithmetic that placed it.</summary>
+    /// <param name="drawing">The drawing.</param>
+    /// <param name="expected">The expected bounds.</param>
+    /// <returns>Whether every edge is within a billionth of a unit of the expected one.</returns>
+    internal static bool HasBounds(GeometryDrawing drawing, Rect expected)
+    {
+        const double Tolerance = 1e-9;
+        var actual = BoundsOf(drawing);
+        return Math.Abs(actual.X - expected.X) < Tolerance
+            && Math.Abs(actual.Y - expected.Y) < Tolerance
+            && Math.Abs(actual.Width - expected.Width) < Tolerance
+            && Math.Abs(actual.Height - expected.Height) < Tolerance;
+    }
+
     /// <summary>Gets the color a drawing is filled with.</summary>
     /// <param name="drawing">The drawing.</param>
     /// <returns>The color of a solid fill, or the first color of a gradient; transparent otherwise.</returns>
