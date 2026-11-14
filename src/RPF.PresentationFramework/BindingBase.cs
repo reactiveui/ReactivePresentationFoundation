@@ -77,6 +77,9 @@ public abstract partial class BindingBase : Markup.MarkupExtension, IXamlBinding
         }
     } = string.Empty;
 
+    /// <summary>Gets a value indicating whether the binding reads its source itself when it is the value of a setter.</summary>
+    internal virtual bool SuppliesSetterSource => false;
+
     /// <summary>Attaches this definition to an available dependency-property markup target.</summary>
     /// <param name="serviceProvider">The services supplied by the markup consumer.</param>
     /// <returns>The installed expression, or this definition when attachment must be deferred.</returns>
@@ -158,6 +161,21 @@ public abstract partial class BindingBase : Markup.MarkupExtension, IXamlBinding
     /// <param name="template">Whether the expression supplies the template layer.</param>
     /// <returns>The expression owning the binding's real source observer.</returns>
     internal abstract BindingExpressionBase CreateExpression(FrameworkElement target, DependencyProperty property, bool template);
+
+    /// <summary>Creates the source of the value of a setter, for a binding that reads its source itself.</summary>
+    /// <returns>The source; null for a binding that is evaluated through its path.</returns>
+    internal virtual ISetterBindingSource? CreateSetterSource() => null;
+
+    /// <summary>Gets how a binding with one source transfers values when it is the value of a setter.</summary>
+    /// <param name="mode">The direction of the binding.</param>
+    /// <param name="trigger">When the binding writes its source.</param>
+    /// <returns>Whether the binding has one source it can write; false for a binding with several sources.</returns>
+    internal virtual bool TryGetSetterTransfer(out BindingMode mode, out UpdateSourceTrigger trigger)
+    {
+        mode = BindingMode.OneWay;
+        trigger = UpdateSourceTrigger.Default;
+        return false;
+    }
 
     /// <summary>Creates an optional raw local expression for a nonvisual target.</summary>
     /// <param name="target">The receiving object.</param>

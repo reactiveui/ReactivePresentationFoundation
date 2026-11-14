@@ -24,6 +24,9 @@ internal sealed class ConditionBindingObserver : IDisposable
     /// <summary>Owns the canonical untargeted priority expression before observation begins.</summary>
     private Data.PriorityBindingExpression? _priority;
 
+    /// <summary>The source of a binding that reads its source itself, such as a compiled binding.</summary>
+    private Data.ISetterBindingSource? _custom;
+
     /// <summary>Tracks whether all leaf observers have been retained.</summary>
     private bool _initialized;
 
@@ -63,6 +66,9 @@ internal sealed class ConditionBindingObserver : IDisposable
         }
 
         _disposed = true;
+        var custom = _custom;
+        _custom = null;
+        custom?.Dispose();
         var priority = _priority;
         _priority = null;
         var leaves = _leaves.ToArray();
@@ -96,7 +102,7 @@ internal sealed class ConditionBindingObserver : IDisposable
     /// <param name="binding">The requested definition.</param>
     internal static void ValidateDefinition(Data.BindingBase binding)
     {
-        if (binding is Data.Binding or Data.PriorityBinding)
+        if (binding is Data.Binding or Data.PriorityBinding || binding.SuppliesSetterSource)
         {
             return;
         }
@@ -120,13 +126,48 @@ internal sealed class ConditionBindingObserver : IDisposable
     }
 
     /// <summary>
+    /// Reads the value the binding has for a property of the target: the value itself, or the value converted as a binding converts
+    /// by default, or else the default value of the property.
+    /// </summary>
+    /// <param name="property">The property the value is for.</param>
+    /// <returns>A value the property accepts.</returns>
+    internal object? ReadValueFor(DependencyProperty property)
+    {
+        var value = ReadValue();
+        if (ReferenceEquals(value, DependencyProperty.UnsetValue))
+        {
+            return property.GetMetadata(_target).DefaultValue;
+        }
+
+        if (property.IsValidValue(value))
+        {
+            return value;
+        }
+
+        var culture = (_binding as Data.Binding)?.ConverterCulture ?? Globalization.CultureInfo.CurrentCulture;
+        var converted = Data.DefaultValueConverter.Convert(value, property.PropertyType, culture);
+        return !ReferenceEquals(converted, DependencyProperty.UnsetValue) && property.IsValidValue(converted) ? converted : property.GetMetadata(_target).DefaultValue;
+    }
+
+    /// <summary>
     /// Writes a value of the target to the source of a binding with one source, through the converter of the binding when it has one.
     /// A binding with several sources, or one that is not observed, is left alone.
     /// </summary>
     /// <param name="value">The value of the target.</param>
     internal void WriteValue(object? value)
     {
-        if (_disposed || !_initialized || _binding is not Data.Binding || _leaves is not [var leaf])
+        if (_disposed || !_initialized)
+        {
+            return;
+        }
+
+        if (_custom is { } custom)
+        {
+            custom.Write(value);
+            return;
+        }
+
+        if (_binding is not Data.Binding || _leaves is not [var leaf])
         {
             return;
         }
@@ -137,6 +178,15 @@ internal sealed class ConditionBindingObserver : IDisposable
     /// <summary>Starts observations after the evaluator has retained this owner.</summary>
     internal void Initialize()
     {
+        if (_binding.CreateSetterSource() is { } custom)
+        {
+            _custom = custom;
+            custom.Changed += CustomSourceChanged;
+            custom.Attach(_target);
+            _initialized = true;
+            return;
+        }
+
         ValidateDefinition(_binding);
         if (_binding is Data.Binding single)
         {
@@ -175,6 +225,13 @@ internal sealed class ConditionBindingObserver : IDisposable
     {
         if (_disposed || _reading)
         {
+            return _value;
+        }
+
+        if (_custom is { } custom)
+        {
+            var read = custom.Read();
+            _value = ReferenceEquals(read, DependencyProperty.UnsetValue) ? _binding.FallbackValue : read;
             return _value;
         }
 
@@ -395,6 +452,11 @@ internal sealed class ConditionBindingObserver : IDisposable
         return values;
     }
 
+    /// <summary>Passes on a change of a source the binding reads itself.</summary>
+    /// <param name="sender">The source.</param>
+    /// <param name="e">The event data.</param>
+    private void CustomSourceChanged(object? sender, EventArgs e) => SourceChanged();
+
     /// <summary>Invalidates a running converter before notifying the live evaluator.</summary>
     private void SourceChanged()
     {
@@ -461,13 +523,20 @@ internal sealed class ConditionBindingObserver : IDisposable
                 return;
             }
 
+            var culture = binding.ConverterCulture ?? Globalization.CultureInfo.CurrentCulture;
             if (binding.Converter is { } converter)
             {
-                value = converter.ConvertBack(value, observer.ValueType, binding.ConverterParameter, binding.ConverterCulture ?? Globalization.CultureInfo.CurrentCulture);
-                if (ReferenceEquals(value, Data.Binding.DoNothing) || ReferenceEquals(value, DependencyProperty.UnsetValue))
-                {
-                    return;
-                }
+                value = converter.ConvertBack(value, observer.ValueType, binding.ConverterParameter, culture);
+            }
+            else if (value is not null && !observer.ValueType.IsInstanceOfType(value))
+            {
+                // The source has another type than the target: convert as a binding converts by default.
+                value = Data.DefaultValueConverter.ConvertBack(value, observer.ValueType, culture);
+            }
+
+            if (ReferenceEquals(value, Data.Binding.DoNothing) || ReferenceEquals(value, DependencyProperty.UnsetValue))
+            {
+                return;
             }
 
             observer.SetValue(value);

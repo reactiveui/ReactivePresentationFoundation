@@ -13,6 +13,12 @@ public sealed class StyleSetterTwoWayBindingTests
     /// <summary>The index of the last of the items of the list box.</summary>
     private const int Last = 2;
 
+    /// <summary>A width of a source element.</summary>
+    private const double SourceWidth = 50;
+
+    /// <summary>A width typed into a text box.</summary>
+    private const double TypedWidth = 42.5;
+
     /// <summary>A name typed into a text box.</summary>
     private const string Typed = "typed";
 
@@ -170,6 +176,27 @@ public sealed class StyleSetterTwoWayBindingTests
         await Assert.That(focused).IsTrue();
         await Assert.That(whileFocused).IsEqualTo(string.Empty);
         await Assert.That(afterFocus).IsEqualTo(Typed);
+    }
+
+    /// <summary>Verifies a value of another type is converted both ways as a binding converts by default: a number is shown as text, and typed text becomes a number.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ValuesAreConvertedByDefault()
+    {
+        var source = new FrameworkElement { Width = SourceWidth };
+        var style = new Style(typeof(TextBox));
+        style.Setters.Add(new Setter(TextBox.TextProperty, new Binding { Path = new(FrameworkElement.WidthProperty), Mode = BindingMode.TwoWay, ConverterCulture = CultureInfo.InvariantCulture }));
+        var box = new TextBox { DataContext = source, Style = style };
+        var shown = box.Text;
+
+        box.SetCurrentValue(TextBox.TextProperty, TypedWidth.ToString(CultureInfo.InvariantCulture));
+        var written = source.Width;
+        box.SetCurrentValue(TextBox.TextProperty, Typed);
+        var afterText = source.Width;
+
+        await Assert.That(shown).IsEqualTo(SourceWidth.ToString(CultureInfo.InvariantCulture));
+        await Assert.That(written).IsEqualTo(TypedWidth);
+        await Assert.That(afterText).IsEqualTo(TypedWidth);
     }
 
     /// <summary>Creates a style for a list box item that binds whether it is selected.</summary>
