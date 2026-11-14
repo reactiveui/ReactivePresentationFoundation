@@ -227,18 +227,16 @@ public partial class Application : Threading.DispatcherObject
     public object FindResource(object resourceKey)
     {
         ArgumentNullException.ThrowIfNull(resourceKey);
-        return Resources.TryGetValue(resourceKey, out var resource)
-            ? resource
-            : throw new ResourceReferenceKeyNotFoundException("The application resource key was not found.", resourceKey);
+        return TryFindResource(resourceKey) ?? throw new ResourceReferenceKeyNotFoundException("The application resource key was not found.", resourceKey);
     }
 
-    /// <summary>Finds an application or merged resource, or null. System-resource fallback is not yet implemented.</summary>
+    /// <summary>Finds an application or merged resource, else the value of a system color key, or null. The other system resource keys are not resolved yet.</summary>
     /// <param name="resourceKey">The resource key.</param>
-    /// <returns>The stored resource, or null if the key is absent.</returns>
+    /// <returns>The resource, or null if the key is absent.</returns>
     public object TryFindResource(object resourceKey)
     {
         ArgumentNullException.ThrowIfNull(resourceKey);
-        return Resources.TryGetValue(resourceKey, out var resource) ? resource : null;
+        return Resources.TryGetValue(resourceKey, out var resource) ? resource : (resourceKey as ISystemResourceKey)?.Resource;
     }
 
     /// <summary>Performs the register page operation.</summary>

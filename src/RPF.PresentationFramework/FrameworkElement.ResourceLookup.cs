@@ -64,14 +64,7 @@ public partial class FrameworkElement
             }
         }
 
-        if (InheritanceBoundary.IncludesApplicationResources(boundary))
-        {
-            return FindApplicationResource(resourceKey, scopesCanCache, out canCache, out found);
-        }
-
-        canCache = scopesCanCache;
-        found = false;
-        return null;
+        return FindBeyondTree(resourceKey, InheritanceBoundary.IncludesApplicationResources(boundary), scopesCanCache, out canCache, out found);
     }
 
     /// <summary>Selects an applicable style while excluding a starting owner's Style dependency.</summary>
@@ -110,8 +103,32 @@ public partial class FrameworkElement
             _ => Media.Visual.GetParentContext(owner),
         };
 
-    /// <summary>Resolves the application scope after preserving preceding scope cache permissions.</summary>
-    /// <param name="resourceKey">The requested key.</param>
+    /// <summary>Finds a resource past the element tree: in the resources of the application, when those count, and last among the values of the system.</summary>
+    /// <param name="resourceKey">The resource key.</param>
+    /// <param name="includeApplication">Whether the resources of the application are searched.</param>
+    /// <param name="scopesCanCache">Whether preceding scopes permit caching.</param>
+    /// <param name="canCache">Whether the result may be cached.</param>
+    /// <param name="found">Whether the key was found.</param>
+    /// <returns>The value, including a stored null.</returns>
+    private static object? FindBeyondTree(object resourceKey, bool includeApplication, bool scopesCanCache, out bool canCache, out bool found)
+    {
+        if (includeApplication)
+        {
+            var resource = FindApplicationResource(resourceKey, scopesCanCache, out canCache, out found);
+            if (found)
+            {
+                return resource;
+            }
+        }
+
+        // As in WPF the values of the system come last, whatever boundary ended the walk through the tree.
+        canCache = scopesCanCache;
+        found = resourceKey is ISystemResourceKey;
+        return (resourceKey as ISystemResourceKey)?.Resource;
+    }
+
+    /// <summary>Finds a resource in the resources of the application.</summary>
+    /// <param name="resourceKey">The resource key.</param>
     /// <param name="scopesCanCache">Whether preceding scopes permit caching.</param>
     /// <param name="canCache">Whether the result may be cached.</param>
     /// <param name="found">Whether application resources contain the key.</param>
