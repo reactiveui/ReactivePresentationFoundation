@@ -103,7 +103,8 @@ public partial class FrameworkElement
         /// <param name="property">The inherited property.</param>
         /// <returns>Whether the identity was already refreshed.</returns>
         internal static bool IsCommonContextProperty(DependencyProperty property) => ReferenceEquals(property, DataContextProperty) ||
-            ReferenceEquals(property, Controls.Control.ForegroundProperty) || ReferenceEquals(property, Controls.Control.FontSizeProperty);
+            ReferenceEquals(property, Controls.Control.ForegroundProperty) || ReferenceEquals(property, Controls.Control.FontSizeProperty) ||
+            ReferenceEquals(property, LanguageProperty);
 
         /// <summary>Captures a child-first route before any initialization callback can mutate its tree.</summary>
         /// <param name="visual">The actual retained node.</param>

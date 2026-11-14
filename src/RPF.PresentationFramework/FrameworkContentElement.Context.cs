@@ -204,9 +204,10 @@ public partial class FrameworkContentElement
         };
         Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
         RefreshContentProperty(DataContextProperty, version, parent, ref failure);
+        RefreshContentProperty(LanguageProperty, version, parent, ref failure);
         foreach (var property in properties)
         {
-            if (!ReferenceEquals(property, DataContextProperty))
+            if (!ReferenceEquals(property, DataContextProperty) && !ReferenceEquals(property, LanguageProperty))
             {
                 RefreshContentProperty(property, version, parent, ref failure);
             }
@@ -214,7 +215,7 @@ public partial class FrameworkContentElement
 
         foreach (var property in parentProperties)
         {
-            if (!ReferenceEquals(property, DataContextProperty) && Array.IndexOf(properties, property) < 0)
+            if (!ReferenceEquals(property, DataContextProperty) && !ReferenceEquals(property, LanguageProperty) && Array.IndexOf(properties, property) < 0)
             {
                 RefreshContentProperty(property, version, parent, ref failure);
             }

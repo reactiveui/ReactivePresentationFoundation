@@ -569,6 +569,35 @@ public partial class DependencyObject
             refresh.TryReadPrevious(property, out _, out _);
     }
 
+    /// <summary>Preserves the original route when an earlier attachment callback promotes inherited storage.</summary>
+    /// <param name="property">The inherited identity whose previous value is being published.</param>
+    /// <returns>Whether prior history still belongs to the captured route rather than a newly imported snapshot.</returns>
+    private bool UsesPreviousInheritedRoute(DependencyProperty property)
+    {
+        if (UsesIndirectInheritedStorage(property))
+        {
+            return true;
+        }
+
+        if (_localValues is not CurrentValueStorage { IsSelfInheritanceParent: true } ||
+            !property.GetMetadata(GetType()).IsInherited ||
+            ReadStoredBaseValueSource(property) is not (BaseValueSourceInternal.Default or BaseValueSourceInternal.Inherited) ||
+            HasAcceptedInheritanceModifier(property))
+        {
+            return false;
+        }
+
+        for (var route = _inheritedRouteSynchronization; route is not null; route = route.Previous)
+        {
+            if (ReferenceEquals(route.Owner, this))
+            {
+                return !route.WasSelfInheritanceParent;
+            }
+        }
+
+        return false;
+    }
+
     /// <summary>Reads the old native alias value only for this target's explicit parent refresh.</summary>
     /// <param name="property">The inherited identity.</param>
     /// <param name="reported">The ordinary previously reported identity.</param>
@@ -580,7 +609,7 @@ public partial class DependencyObject
             return ReadRetainedBoundaryPreviousValue(property, retained);
         }
 
-        if (!UsesIndirectInheritedStorage(property))
+        if (!UsesPreviousInheritedRoute(property))
         {
             return reported;
         }
@@ -616,7 +645,7 @@ public partial class DependencyObject
             return retained.Contribution;
         }
 
-        if (UsesIndirectInheritedStorage(property))
+        if (UsesPreviousInheritedRoute(property))
         {
             if (TryReadInheritedChildRefresh(property, out var refresh))
             {
@@ -947,6 +976,7 @@ public partial class DependencyObject
         internal InheritedRouteSynchronization(DependencyObject owner)
         {
             Owner = owner;
+            WasSelfInheritanceParent = owner._localValues is CurrentValueStorage { IsSelfInheritanceParent: true };
             Parent = owner._inheritedParentState?.Parent;
             Route = owner._inheritedParentState?.Route;
             Previous = _inheritedRouteSynchronization;
@@ -954,6 +984,9 @@ public partial class DependencyObject
 
         /// <summary>Gets the exact framework target.</summary>
         internal DependencyObject Owner { get; }
+
+        /// <summary>Gets whether the owner already retained inherited storage before this context transition.</summary>
+        internal bool WasSelfInheritanceParent { get; }
 
         /// <summary>Gets the originally synchronized ancestor.</summary>
         internal DependencyObject? Parent { get; }

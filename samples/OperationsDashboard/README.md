@@ -108,6 +108,8 @@ The **2026-10-14** SDK-only standalone lab run used local `0.1.0-preview.0.89` p
 
 **Maintenance planner** opens an owned offline planning window with WPF `Calendar`, `DatePicker`, `ListBox`, `Button`, and `ScrollViewer` controls. The scene deliberately uses the fixed November 2026 planning month, with an inclusive production blackout from 14–16 November. The date controls and list share a selection; unavailable days remain visible as disabled list items. Selecting a day updates the selection summary and reservation action.
 
+A separate French date picker inherits `fr-FR` from its containing panel, demonstrating localized date formatting and the culture's first day of the week independently of the planner selection.
+
 Reserve the selected day to add one maintenance slot, then highlight a reservation and cancel it to release the day. Duplicate reservations are disabled. Reservations remain in memory for that planner window only; no operations are sent to equipment or a service. The ordered scheduling model independently enforces range, blackout, duplicate and cancellation rules. Focused TUnit tests cover these rules on Windows and Fedora.
 
 **Next free day** moves forward from the selected day, skipping both the production outage and existing reservations, and requests that the selected item be brought into view. It stops at the end of November without wrapping. The summary shows remaining slots, and cancellation is enabled only when a reservation is highlighted. The scheduling model also supports inclusive next-free-day searches and reports no result when capacity is exhausted. These additions have Windows and Fedora 45 .NET 10/11 TUnit coverage and a clean Windows packaged portable build; fresh desktop interaction verification remains pending.

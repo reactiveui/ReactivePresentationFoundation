@@ -18,6 +18,7 @@ public partial class DatePicker
     /// <summary>Registers a deferred portable template without assigning a local template value.</summary>
     static DatePicker()
     {
+        LanguageProperty.OverrideMetadata(typeof(DatePicker), new FrameworkPropertyMetadata(OnLanguageChanged));
         RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(Border));
         RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(Grid));
         RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(ColumnDefinition));

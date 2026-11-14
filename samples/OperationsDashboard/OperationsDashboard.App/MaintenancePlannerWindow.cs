@@ -10,7 +10,7 @@ public sealed class MaintenancePlannerWindow : Window
     private readonly ListBox _days = new();
     private readonly ListBox _reservations = new();
     private readonly Calendar _calendar = new();
-    private readonly DatePicker _datePicker = new();
+    private readonly DatePicker _datePicker = new() { Tag = "PlannerDatePicker" };
     private bool _syncingDates;
     private readonly Button _next = new() { Content = new TextBlock { Text = "Next free day", Foreground = Brushes.Black }, Margin = new Thickness(0, 8, 8, 8), Padding = new Thickness(8) };
     private readonly Button _cancel = new() { Content = new TextBlock { Text = "Cancel highlighted reservation", Foreground = Brushes.Black }, Margin = new Thickness(0, 8, 0, 8), Padding = new Thickness(8) };
@@ -32,6 +32,12 @@ public sealed class MaintenancePlannerWindow : Window
         panel.Children.Add(new TextBlock { Text = "Calendar and date picker:", Foreground = Brushes.Black });
         panel.Children.Add(_calendar);
         panel.Children.Add(_datePicker);
+        var frenchDates = new StackPanel { Language = System.Windows.Markup.XmlLanguage.GetLanguage("fr-FR"), Margin = new Thickness(0, 8, 0, 8) };
+        frenchDates.Children.Add(new TextBlock { Text = "French date format (inherited language):", Foreground = Brushes.Black });
+        var frenchPicker = new DatePicker { Tag = "FrenchDatePicker" };
+        frenchDates.Children.Add(frenchPicker);
+        panel.Children.Add(frenchDates);
+        frenchPicker.SelectedDate = new DateTime(2026, 11, 12);
         panel.Children.Add(new TextBlock { Text = "Select a maintenance day:", Foreground = Brushes.Black });
         for (var date = _schedule.Start; date <= _schedule.End; date = date.AddDays(1))
         {

@@ -9,7 +9,11 @@ namespace System.Windows.Controls;
 public partial class Calendar
 {
     /// <summary>Registers the calendar's deferred first-party presentation.</summary>
-    static Calendar() => DefaultControlStyle.Register(typeof(Calendar), Brushes.Black, Brushes.White, template: CreateDefaultTemplate());
+    static Calendar()
+    {
+        LanguageProperty.OverrideMetadata(typeof(Calendar), new FrameworkPropertyMetadata(OnLanguageChanged));
+        DefaultControlStyle.Register(typeof(Calendar), Brushes.Black, Brushes.White, template: CreateDefaultTemplate());
+    }
 
     /// <summary>Occurs after an available day button is activated by the user.</summary>
     internal event EventHandler? DayButtonActivated;

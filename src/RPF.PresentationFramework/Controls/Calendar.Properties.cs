@@ -46,7 +46,7 @@ public partial class Calendar : Control
             typeof(DayOfWeek),
             typeof(Calendar),
             new(
-                CultureInfo.CurrentCulture.DateTimeFormat.FirstDayOfWeek,
+                CalendarDateCulture.GetDateFormat(CultureInfo.CurrentCulture).FirstDayOfWeek,
             OnDatePropertyChanged,
             static (owner, value) => ((Calendar)owner).CoerceDateProperty(nameof(FirstDayOfWeek), value)),
             static value => value is DayOfWeek day && day >= DayOfWeek.Sunday && day <= DayOfWeek.Saturday);

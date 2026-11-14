@@ -406,6 +406,7 @@ public partial class FrameworkElement : IParentContext, IVisualParentContext
         RefreshContextProperty(DataContextProperty, logicalVersion, visualVersion, ref failure);
         RefreshContextProperty(Controls.Control.ForegroundProperty, logicalVersion, visualVersion, ref failure);
         RefreshContextProperty(Controls.Control.FontSizeProperty, logicalVersion, visualVersion, ref failure);
+        RefreshContextProperty(LanguageProperty, logicalVersion, visualVersion, ref failure);
         RefreshTrackedContextProperties(properties, parentProperties, logicalVersion, visualVersion, ref failure);
         if (IsContextRevisionCurrent(logicalVersion, visualVersion))
         {

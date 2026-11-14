@@ -119,7 +119,7 @@ public partial class DatePicker
     }
 
     /// <inheritdoc/>
-    public override string ToString() => SelectedDate?.ToString(CultureInfo.CurrentCulture) ?? string.Empty;
+    public override string ToString() => SelectedDate?.ToString(CalendarDateCulture.GetDateFormat(this)) ?? string.Empty;
 
     /// <summary>Raises the calendar closed event.</summary>
     /// <param name="e">The e value.</param>
@@ -139,6 +139,20 @@ public partial class DatePicker
 
     /// <inheritdoc/>
     protected override AutomationPeer? OnCreateAutomationPeer() => new DatePickerAutomationPeer(this);
+
+    /// <summary>Updates the culture-derived week start without replacing application values.</summary>
+    /// <param name="owner">The picker whose language changed.</param>
+    /// <param name="e">The language change.</param>
+    private static void OnLanguageChanged(DependencyObject owner, DependencyPropertyChangedEventArgs e)
+    {
+        var picker = (DatePicker)owner;
+        if (DependencyPropertyHelper.GetValueSource(picker, FirstDayOfWeekProperty).BaseValueSource != BaseValueSource.Default)
+        {
+            return;
+        }
+
+        picker.SetCurrentValue(FirstDayOfWeekProperty, CalendarDateCulture.GetDateFormat(picker).FirstDayOfWeek);
+    }
 
     /// <summary>Provides the OnDatePropertyChanged operation or state.</summary>
     /// <param name="owner">The owner value.</param>
@@ -191,7 +205,7 @@ public partial class DatePicker
         _syncing = true;
         try
         {
-            SetCurrentValue(TextProperty, SelectedDate?.ToString(SelectedDateFormat == DatePickerFormat.Long ? "D" : "d", CultureInfo.CurrentCulture) ?? string.Empty);
+            SetCurrentValue(TextProperty, SelectedDate?.ToString(SelectedDateFormat == DatePickerFormat.Long ? "D" : "d", CalendarDateCulture.GetDateFormat(this)) ?? string.Empty);
             if (_textBox is not null)
             {
                 _textBox.Text = Text;
@@ -218,7 +232,7 @@ public partial class DatePicker
         }
 
         Exception? error = null;
-        if (!DateTime.TryParse(Text, CultureInfo.CurrentCulture, DateTimeStyles.None, out var date))
+        if (!DateTime.TryParse(Text, CalendarDateCulture.GetDateFormat(this), DateTimeStyles.None, out var date))
         {
             error = new FormatException("The text is not a valid date.");
         }

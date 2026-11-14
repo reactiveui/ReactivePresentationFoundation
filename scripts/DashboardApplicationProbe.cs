@@ -396,7 +396,8 @@ internal static class DashboardApplicationProbe
         var planner = window.LiveViews.OfType<MaintenancePlannerWindow>().Single();
         planner.UpdateLayout();
         var calendar = Descendants(planner).OfType<System.Windows.Controls.Calendar>().Single();
-        var picker = Descendants(planner).OfType<System.Windows.Controls.DatePicker>().Single();
+        var picker = Descendants(planner).OfType<System.Windows.Controls.DatePicker>().Single(item => Equals(item.Tag, "PlannerDatePicker"));
+        var frenchPicker = Descendants(planner).OfType<System.Windows.Controls.DatePicker>().Single(item => Equals(item.Tag, "FrenchDatePicker"));
         var days = Descendants(planner).OfType<System.Windows.Controls.ListBox>().Single(list => list.Items.Count == 30);
         var first = new DateTime(2026, 11, 1);
         var outage = new DateTime(2026, 11, 15);
@@ -410,6 +411,8 @@ internal static class DashboardApplicationProbe
         values.Add($"maintenance-planner-open={ReferenceEquals(planner.Owner, window)}");
         values.Add($"maintenance-planner-contrast={HasReadableText(planner, "Maintenance planning")}");
         values.Add($"maintenance-planner-scenario={initial && visual && blackout && calendarSync && pickerSync}");
+        values.Add($"maintenance-planner-french-date={string.Equals(frenchPicker.Language.IetfLanguageTag, "fr-FR", StringComparison.OrdinalIgnoreCase) && frenchPicker.Text == "12/11/2026" && frenchPicker.FirstDayOfWeek == DayOfWeek.Monday}");
+        values.Add($"maintenance-planner-french-detail=language:{frenchPicker.Language.IetfLanguageTag} text:{frenchPicker.Text} first:{frenchPicker.FirstDayOfWeek}");
         values.Add($"maintenance-planner-detail=initial:{initial} visual:{visual} blackout:{blackout} calendar:{calendarSync} picker:{pickerSync}");
         planner.Close();
         values.Add($"maintenance-planner-close={!window.LiveViews.Contains(planner)}");

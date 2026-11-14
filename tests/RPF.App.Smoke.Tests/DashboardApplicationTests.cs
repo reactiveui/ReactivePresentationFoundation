@@ -160,6 +160,11 @@ public sealed class DashboardApplicationTests
                 await Assert.That(contents).Contains("trigger-states-template-contrast=True").Because(diagnostics);
             }
 
+            if (phase == "maintenance-planner")
+            {
+                await Assert.That(contents).Contains("maintenance-planner-french-date=True").Because(diagnostics);
+            }
+
             if (phase == "compiled-bindings")
             {
                 await Assert.That(contents).Contains("explicit:True/True").Because(diagnostics);

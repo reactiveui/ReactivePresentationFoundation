@@ -1,7 +1,6 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
-using System.Globalization;
 using System.Windows.Automation.Peers;
 using System.Windows.Controls.Primitives;
 
@@ -72,7 +71,7 @@ public partial class Calendar
     }
 
     /// <inheritdoc/>
-    public override string ToString() => SelectedDate?.ToString(CultureInfo.CurrentCulture) ?? string.Empty;
+    public override string ToString() => SelectedDate?.ToString(CalendarDateCulture.GetDateFormat(this)) ?? string.Empty;
 
     /// <summary>Updates the currently owned template without changing application templates.</summary>
     internal void RefreshPresentation() => _monthControl?.UpdatePresentation();
@@ -154,6 +153,21 @@ public partial class Calendar
     /// <inheritdoc/>
     [SuppressMessage("Style", "SST1181", Justification = "Preserves the canonical Calendar override.")]
     protected override void OnKeyUp(KeyEventArgs e) => base.OnKeyUp(e);
+
+    /// <summary>Updates the culture-derived week start without replacing application values.</summary>
+    /// <param name="owner">The calendar whose language changed.</param>
+    /// <param name="e">The language change.</param>
+    private static void OnLanguageChanged(DependencyObject owner, DependencyPropertyChangedEventArgs e)
+    {
+        var calendar = (Calendar)owner;
+        if (DependencyPropertyHelper.GetValueSource(calendar, FirstDayOfWeekProperty).BaseValueSource != BaseValueSource.Default)
+        {
+            return;
+        }
+
+        calendar.SetCurrentValue(FirstDayOfWeekProperty, CalendarDateCulture.GetDateFormat(calendar).FirstDayOfWeek);
+        calendar.RefreshPresentation();
+    }
 
     /// <summary>Provides the OnDatePropertyChanged operation or state.</summary>
     /// <param name="owner">The owner value.</param>
