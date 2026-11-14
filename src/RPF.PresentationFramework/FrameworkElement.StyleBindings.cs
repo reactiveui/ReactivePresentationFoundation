@@ -242,8 +242,7 @@ public partial class FrameworkElement
             observer.Initialize();
         }
 
-        var value = observer.ReadValue();
-        return !ReferenceEquals(value, DependencyProperty.UnsetValue) && property.IsValidValue(value) ? value : property.GetMetadata(this).DefaultValue;
+        return observer.ReadValueFor(property);
     }
 
     /// <summary>

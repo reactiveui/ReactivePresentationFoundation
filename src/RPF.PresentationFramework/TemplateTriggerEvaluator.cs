@@ -248,8 +248,7 @@ internal sealed class TemplateTriggerEvaluator
         }
 
         _ = (_activeSetterBindings ??= []).Add(key);
-        var value = observer.ReadValue();
-        return !ReferenceEquals(value, DependencyProperty.UnsetValue) && property.IsValidValue(value) ? value : property.GetMetadata(element).DefaultValue;
+        return observer.ReadValueFor(property);
     }
 
     /// <summary>Stops observing the bindings no active setter uses any more.</summary>

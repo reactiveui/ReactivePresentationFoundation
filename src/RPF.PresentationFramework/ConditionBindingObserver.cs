@@ -120,6 +120,30 @@ internal sealed class ConditionBindingObserver : IDisposable
     }
 
     /// <summary>
+    /// Reads the value the binding has for a property of the target: the value itself, or the value converted as a binding converts
+    /// by default, or else the default value of the property.
+    /// </summary>
+    /// <param name="property">The property the value is for.</param>
+    /// <returns>A value the property accepts.</returns>
+    internal object? ReadValueFor(DependencyProperty property)
+    {
+        var value = ReadValue();
+        if (ReferenceEquals(value, DependencyProperty.UnsetValue))
+        {
+            return property.GetMetadata(_target).DefaultValue;
+        }
+
+        if (property.IsValidValue(value))
+        {
+            return value;
+        }
+
+        var culture = (_binding as Data.Binding)?.ConverterCulture ?? Globalization.CultureInfo.CurrentCulture;
+        var converted = Data.DefaultValueConverter.Convert(value, property.PropertyType, culture);
+        return !ReferenceEquals(converted, DependencyProperty.UnsetValue) && property.IsValidValue(converted) ? converted : property.GetMetadata(_target).DefaultValue;
+    }
+
+    /// <summary>
     /// Writes a value of the target to the source of a binding with one source, through the converter of the binding when it has one.
     /// A binding with several sources, or one that is not observed, is left alone.
     /// </summary>
@@ -461,13 +485,20 @@ internal sealed class ConditionBindingObserver : IDisposable
                 return;
             }
 
+            var culture = binding.ConverterCulture ?? Globalization.CultureInfo.CurrentCulture;
             if (binding.Converter is { } converter)
             {
-                value = converter.ConvertBack(value, observer.ValueType, binding.ConverterParameter, binding.ConverterCulture ?? Globalization.CultureInfo.CurrentCulture);
-                if (ReferenceEquals(value, Data.Binding.DoNothing) || ReferenceEquals(value, DependencyProperty.UnsetValue))
-                {
-                    return;
-                }
+                value = converter.ConvertBack(value, observer.ValueType, binding.ConverterParameter, culture);
+            }
+            else if (value is not null && !observer.ValueType.IsInstanceOfType(value))
+            {
+                // The source has another type than the target: convert as a binding converts by default.
+                value = Data.DefaultValueConverter.ConvertBack(value, observer.ValueType, culture);
+            }
+
+            if (ReferenceEquals(value, Data.Binding.DoNothing) || ReferenceEquals(value, DependencyProperty.UnsetValue))
+            {
+                return;
             }
 
             observer.SetValue(value);
