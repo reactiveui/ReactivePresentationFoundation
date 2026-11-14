@@ -21,7 +21,7 @@
     <PackageVersion Include="AngleSharp" Version="1.10.1" />
     <PackageVersion Include="TUnit" Version="1.81.16" Condition="'$(RPFRelativeSourceOracle)' != 'True'" />
     <PackageVersion Include="TUnit" Version="1.76.28" Condition="'$(RPFRelativeSourceOracle)' == 'True'" />
-    <PackageVersion Include="SafeSign.Signing" Version="1.1.0" />
+    <PackageVersion Include="SafeSign.Signing" Version="1.2.0" />
     <PackageVersion Include="SafeSign.Providers" Version="1.1.0" />
     <PackageVersion Include="System.Security.Cryptography.Pkcs" Version="11.0.0" />
     <PackageVersion Include="System.Security.Cryptography.Xml" Version="11.0.0" />
