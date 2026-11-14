@@ -78,7 +78,7 @@ internal sealed partial class BindingValueObserver
             {
                 RelativeSourceMode.Self => _target,
                 RelativeSourceMode.TemplatedParent => ContextTarget.TemplatedParent,
-                _ => ContextTarget.DataContext,
+                _ => _usesVisualParentContext ? ResolveVisualParentContext() : ContextTarget.DataContext,
             };
         }
 

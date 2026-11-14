@@ -4,6 +4,7 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using System.Windows.Media;
+using System.Xml;
 
 namespace CompiledBindingsSample;
 
@@ -91,6 +92,16 @@ public sealed class Workspace : INotifyPropertyChanged
 
     /// <summary>Gets the items whose template declares its own data type.</summary>
     public ObservableCollection<Person> People { get; } = [new() { Name = "First item" }, new() { Name = "Second item" }];
+
+    /// <summary>Gets the XML document used by the ordinary XPath binding example.</summary>
+    public XmlDocument Document { get; } = CreateDocument();
+
+    private static XmlDocument CreateDocument()
+    {
+        var document = new XmlDocument { XmlResolver = null };
+        document.LoadXml("<root><message>Original XML message</message></root>");
+        return document;
+    }
 
     private void Notify([CallerMemberName] string? property = null) =>
         PropertyChanged?.Invoke(this, new(property));

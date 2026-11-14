@@ -70,6 +70,12 @@ internal sealed partial class BindingValueObserver
     /// <returns>The source object or its configured view.</returns>
     private object? NormalizeSource(object? source, SourceRevision? revision)
     {
+        source = NormalizeDataProvider(source, revision);
+        if (!IsCurrentRelativeSource(revision))
+        {
+            return null;
+        }
+
         var viewSource = _binding.BindsDirectlyToSource ? null : source as CollectionViewSource;
         if (ReferenceEquals(_viewSource, viewSource))
         {

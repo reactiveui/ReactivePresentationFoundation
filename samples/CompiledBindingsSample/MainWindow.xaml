@@ -25,6 +25,11 @@
     <TextBlock Text="Ordinary Binding waits 600 ms after typing before updating the source." TextWrapping="Wrap" Margin="0,12,0,4" />
     <TextBox x:Name="DelayedNoteEditor" Text="{Binding DelayedNote, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, Delay=600}" />
     <TextBlock x:Name="DelayedNoteResult" Text="{x:Bind DelayedNote}" Margin="0,4,0,0" />
+    <StackPanel DataContext="{Binding Document}" Margin="0,12,0,0">
+      <TextBlock Text="XPath binding observes changes to an XML document." TextWrapping="Wrap" />
+      <TextBlock x:Name="XmlMessage" Text="{Binding Path=InnerText, XPath=/root/message}" Margin="0,4,0,4" />
+      <Button x:Name="ChangeXmlButton" Content="Change XML message" Click="OnChangeXml" />
+    </StackPanel>
     <TextBlock x:Name="GreetingText" Text="{x:Bind DisplayName}" Margin="0,12,0,4" />
     <TextBlock x:Name="CityText" Text="{x:Bind Address.City, FallbackValue=No city, TargetNullValue=No city}" />
     <TextBlock x:Name="SessionText" Text="{x:Bind SessionLabel, Mode=OneTime}" Margin="0,4,0,12" />

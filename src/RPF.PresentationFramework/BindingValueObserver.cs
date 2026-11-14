@@ -266,10 +266,7 @@ internal sealed partial class BindingValueObserver : IDisposable
         }
 
         _started = true;
-        if (_binding.RelativeSource?.Mode != RelativeSourceMode.FindAncestor)
-        {
-            ContextTarget.DataContextChanged += ContextChanged;
-        }
+        ObserveContext();
 
         _initializing = failOnRetiredRegistration;
         try
@@ -452,6 +449,7 @@ internal sealed partial class BindingValueObserver : IDisposable
         if (_target is FrameworkElement element)
         {
             element.DataContextChanged -= ContextChanged;
+            element.NameScopeParentChanged -= ContextChanged;
         }
 
         if (_usesNonvisualContext)
@@ -461,6 +459,7 @@ internal sealed partial class BindingValueObserver : IDisposable
         }
 
         _contentParentContext?.Dispose();
+        SetVisualContextParent(null);
         _contentParentContext = null;
         SetXmlDocument(null);
 
@@ -476,6 +475,10 @@ internal sealed partial class BindingValueObserver : IDisposable
         _viewSourceSubscription = null;
         _viewSource = null;
         ReleaseSubscription(viewSource, ref failure);
+        var dataProvider = _dataProviderSubscription;
+        _dataProviderSubscription = null;
+        _dataProvider = null;
+        ReleaseSubscription(dataProvider, ref failure);
         ClearSubscriptions(0, ref failure);
     }
 

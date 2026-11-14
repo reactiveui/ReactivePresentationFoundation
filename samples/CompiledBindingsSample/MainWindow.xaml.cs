@@ -25,4 +25,12 @@ public partial class MainWindow : Window
 
     private void OnReplaceWorkspace(object sender, RoutedEventArgs args) =>
         DataContext = new Workspace { Name = "Another workspace", Address = null };
+
+    private void OnChangeXml(object sender, RoutedEventArgs args)
+    {
+        if (DataContext is Workspace workspace && workspace.Document.DocumentElement?.FirstChild is { } message)
+        {
+            message.InnerText = "Updated XML message";
+        }
+    }
 }

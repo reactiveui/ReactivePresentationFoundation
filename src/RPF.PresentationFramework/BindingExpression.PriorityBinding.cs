@@ -69,6 +69,7 @@ public sealed partial class BindingExpression
         {
             _prioritySourceRetired = false;
             _source = new(TargetElement, ParentBinding, SourceChanged, true, WritesSource, observeVisualSource: ObservesVisualSource);
+            _source.ConfigureVisualParentContext(TargetProperty);
             ConfigureDefaultConverter();
             ConfigureSourceOnlyCurrency();
         }

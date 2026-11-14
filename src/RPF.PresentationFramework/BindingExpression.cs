@@ -236,6 +236,7 @@ public sealed partial class BindingExpression : BindingExpressionBase
             WritesSource,
             priorityOwner is null && IsDynamicBinding ? ExchangeNotificationTransfer : null,
             ObservesVisualSource);
+        _source.ConfigureVisualParentContext(dependencyProperty);
         ConfigureDefaultConverter();
         ConfigureSourceOnlyCurrency();
     }
