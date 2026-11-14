@@ -60,6 +60,7 @@ public sealed class PrintingAssemblyStageTests
     /// <summary>Verifies the print dialog has no queue until one is assigned and creates its ticket on demand.</summary>
     /// <returns>The asynchronous test result.</returns>
     [Test]
+    [NotInParallel(nameof(LocalPrintServerTests))]
     public async Task PrintDialogQueueAndTicketDefaults()
     {
         var dialog = new PrintDialog();

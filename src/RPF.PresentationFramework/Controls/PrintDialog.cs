@@ -1,28 +1,52 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
-// Portions adapted from .NET WPF, licensed to the .NET Foundation under the MIT license.
+// Adapted from dotnet/wpf v11.0.0, src/Microsoft.DotNet.Wpf/src/PresentationFramework/System/Windows/Controls/PrintDialog.cs.
 using System.Printing;
 using System.Windows.Documents;
 using System.Windows.Media;
 
 namespace System.Windows.Controls;
 
-/// <summary>Provides a standard print dialog and printing entry points.</summary>
+/// <summary>Holds the printer, the print ticket and the page range of a print job, and prints visuals and documents with them.</summary>
 /// <remarks>
-/// RPF has no print spooler yet, so <see cref="ShowDialog"/> never shows UI and returns false, <see cref="PrintQueue"/> is
-/// null until a queue is assigned, and <see cref="PrintVisual"/> / <see cref="PrintDocument"/> validate their arguments
-/// and complete without output. All page-range settings behave as in WPF.
+/// RPF shows no print dialog window yet, so <see cref="ShowDialog"/> returns false and changes nothing. Everything else works as
+/// in WPF: the dialog starts with the default print queue and its print ticket, and <see cref="PrintVisual"/> and
+/// <see cref="PrintDocument"/> print to <see cref="PrintQueue"/>.
 /// </remarks>
 public class PrintDialog
 {
     /// <summary>The default maximum page.</summary>
     private const uint DefaultMaxPage = 9999;
 
+    /// <summary>The width of Letter media in device-independent units, which WPF assumes when nothing states the media size.</summary>
+    private const double FallbackWidth = 816;
+
+    /// <summary>The height of Letter media in device-independent units, which WPF assumes when nothing states the media size.</summary>
+    private const double FallbackHeight = 1056;
+
+    /// <summary>The message for a page limit that is assigned while the limit is zero.</summary>
+    private const string ZeroNotAllowed = "Zero is not a valid value for this property.";
+
+    /// <summary>Stores the print ticket; null until it is assigned or first asked for.</summary>
+    private PrintTicket? _printTicket;
+
+    /// <summary>Stores the width of the printable area.</summary>
+    private double _printableAreaWidth;
+
+    /// <summary>Stores the height of the printable area.</summary>
+    private double _printableAreaHeight;
+
+    /// <summary>Stores whether the width was read since the printable area was last computed.</summary>
+    private bool _isPrintableAreaWidthUpdated;
+
+    /// <summary>Stores whether the height was read since the printable area was last computed.</summary>
+    private bool _isPrintableAreaHeightUpdated;
+
     /// <summary>Gets or sets the page range selection mode.</summary>
     public PageRangeSelection PageRangeSelection { get; set; } = PageRangeSelection.AllPages;
 
-    /// <summary>Gets or sets the range of pages to print when <see cref="PageRangeSelection"/> is user-specified.</summary>
+    /// <summary>Gets or sets the range of pages to print when <see cref="PageRangeSelection"/> is user-specified. A range given backwards is turned around.</summary>
     /// <exception cref="ArgumentException">A page is less than one.</exception>
     public PageRange PageRange
     {
@@ -31,13 +55,12 @@ public class PrintDialog
         {
             if (value.PageFrom <= 0 || value.PageTo <= 0)
             {
-                throw new ArgumentException("Page numbers must be greater than zero.", nameof(value));
+                throw new ArgumentException("Start and end pages of a page range must be greater than zero.", nameof(PageRange));
             }
 
             field = value.PageFrom > value.PageTo ? new(value.PageTo, value.PageFrom) : value;
         }
     }
-    = new(1, 1);
 
     /// <summary>Gets or sets a value indicating whether the user page range option is enabled.</summary>
     public bool UserPageRangeEnabled { get; set; }
@@ -48,49 +71,186 @@ public class PrintDialog
     /// <summary>Gets or sets a value indicating whether the current page option is enabled.</summary>
     public bool CurrentPageEnabled { get; set; }
 
-    /// <summary>Gets or sets the minimum page number the user can select.</summary>
-    public uint MinPage { get; set; } = 1;
-
-    /// <summary>Gets or sets the maximum page number the user can select.</summary>
-    public uint MaxPage { get; set; } = DefaultMaxPage;
-
-    /// <summary>Gets or sets the print queue the dialog prints to.</summary>
-    /// <remarks>WPF acquires the default queue of the local print server on first access. RPF returns null until a queue is assigned.</remarks>
-    public PrintQueue? PrintQueue { get; set; }
-
-    /// <summary>Gets or sets the print ticket; a default ticket is created on first access.</summary>
-    public PrintTicket PrintTicket
+    /// <summary>Gets or sets the lowest page number the user can select.</summary>
+    /// <exception cref="ArgumentException">The limit is zero. As in WPF the check looks at the current limit, so zero can be assigned once and fails the next assignment.</exception>
+    public uint MinPage
     {
-        get => field ??= new();
+        get;
+        set
+        {
+            if (field == 0)
+            {
+                throw new ArgumentException(ZeroNotAllowed);
+            }
+
+            field = value;
+        }
+    }
+    = 1;
+
+    /// <summary>Gets or sets the highest page number the user can select.</summary>
+    /// <exception cref="ArgumentException">The limit is zero. As in WPF the check looks at the current limit, so zero can be assigned once and fails the next assignment.</exception>
+    public uint MaxPage
+    {
+        get;
+        set
+        {
+            if (field == 0)
+            {
+                throw new ArgumentException(ZeroNotAllowed);
+            }
+
+            field = value;
+        }
+    }
+    = DefaultMaxPage;
+
+    /// <summary>Gets or sets the print queue the dialog prints to. Until one is assigned it is the default print queue of this machine; null when there is none.</summary>
+    public PrintQueue? PrintQueue
+    {
+        get => field ??= AcquireDefaultPrintQueue();
         set;
     }
 
-    /// <summary>Gets the printable area width in device-independent units; zero without a printer.</summary>
-    public double PrintableAreaWidth => 0D;
+    /// <summary>Gets or sets the print ticket. Until one is assigned it is the print ticket of the user for <see cref="PrintQueue"/>, else the defaults of the queue, else an empty ticket.</summary>
+    public PrintTicket PrintTicket
+    {
+        get => _printTicket ??= AcquireDefaultPrintTicket(PrintQueue);
+        set => _printTicket = value;
+    }
 
-    /// <summary>Gets the printable area height in device-independent units; zero without a printer.</summary>
-    public double PrintableAreaHeight => 0D;
+    /// <summary>Gets the width of the page in device-independent units, for the media size and orientation of the print ticket.</summary>
+    /// <exception cref="PrintQueueException">The printer cannot be asked.</exception>
+    public double PrintableAreaWidth
+    {
+        get
+        {
+            // The size is computed again on every read of the width that does not follow a read of the height.
+            if (!_isPrintableAreaHeightUpdated)
+            {
+                _isPrintableAreaWidthUpdated = true;
+                UpdatePrintableAreaSize();
+            }
+
+            return _printableAreaWidth;
+        }
+    }
+
+    /// <summary>Gets the height of the page in device-independent units, for the media size and orientation of the print ticket.</summary>
+    /// <exception cref="PrintQueueException">The printer cannot be asked.</exception>
+    public double PrintableAreaHeight
+    {
+        get
+        {
+            // The size is computed again on every read of the height that does not follow a read of the width.
+            if (!_isPrintableAreaWidthUpdated)
+            {
+                _isPrintableAreaHeightUpdated = true;
+                UpdatePrintableAreaSize();
+            }
+
+            return _printableAreaHeight;
+        }
+    }
 
     /// <summary>Displays the dialog.</summary>
-    /// <returns>Always false because no print UI is available.</returns>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "SST1493", Justification = "Preserves the canonical WPF method signature; no print UI exists on this platform.")]
+    /// <returns>Always false: RPF has no print dialog window yet, so nothing is shown and nothing changes.</returns>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "SST1493", Justification = "Preserves the canonical WPF method signature; no print dialog window exists yet.")]
     public bool? ShowDialog() => false;
 
-    /// <summary>Prints a visual.</summary>
+    /// <summary>Prints a visual as a one-page job on <see cref="PrintQueue"/> with <see cref="PrintTicket"/>.</summary>
     /// <param name="visual">The visual to print.</param>
-    /// <param name="description">The job description.</param>
+    /// <param name="description">The name of the job.</param>
+    /// <exception cref="ArgumentNullException">The visual is null, or there is no print queue to print to.</exception>
+    /// <exception cref="NotSupportedException">Only the first-stage System.Printing assembly is loaded.</exception>
     public void PrintVisual(Visual visual, string description)
     {
         ArgumentNullException.ThrowIfNull(visual);
-        _ = description;
+        PickPrintingEnvironment().PrintVisual(visual, _printTicket, description);
+        ResetPrintableArea();
     }
 
-    /// <summary>Prints a document.</summary>
+    /// <summary>Prints the pages of a paginator as one job on <see cref="PrintQueue"/> with <see cref="PrintTicket"/>.</summary>
     /// <param name="documentPaginator">The paginator that supplies the pages.</param>
-    /// <param name="description">The job description.</param>
+    /// <param name="description">The name of the job.</param>
+    /// <exception cref="ArgumentNullException">The paginator is null, or there is no print queue to print to.</exception>
+    /// <exception cref="NotSupportedException">Only the first-stage System.Printing assembly is loaded.</exception>
     public void PrintDocument(DocumentPaginator documentPaginator, string description)
     {
         ArgumentNullException.ThrowIfNull(documentPaginator);
-        _ = description;
+        PickPrintingEnvironment().PrintDocument(documentPaginator, _printTicket, description);
+        ResetPrintableArea();
+    }
+
+    /// <summary>Gets the default print queue of this machine.</summary>
+    /// <returns>The queue; null when the machine has none or the print system refuses.</returns>
+    private static PrintQueue? AcquireDefaultPrintQueue()
+    {
+        try
+        {
+            // The queue keeps using the server, so the server is not disposed here.
+            return new LocalPrintServer().DefaultPrintQueue;
+        }
+        catch (PrintSystemException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>Gets the print ticket a queue starts a job with.</summary>
+    /// <param name="printQueue">The queue; may be null.</param>
+    /// <returns>The print ticket of the user, else the defaults of the queue, else an empty ticket.</returns>
+    private static PrintTicket AcquireDefaultPrintTicket(PrintQueue? printQueue)
+    {
+        try
+        {
+            return printQueue?.UserPrintTicket ?? printQueue?.DefaultPrintTicket ?? new PrintTicket();
+        }
+        catch (PrintSystemException)
+        {
+            return new();
+        }
+    }
+
+    /// <summary>Makes sure the queue and the print ticket are chosen, and returns the queue to print to.</summary>
+    /// <returns>The queue.</returns>
+    /// <exception cref="ArgumentNullException">There is no print queue; WPF reports this with the parameter name of its writer.</exception>
+    private PrintQueue PickPrintingEnvironment()
+    {
+        var printQueue = PrintQueue;
+        _ = PrintTicket;
+        return printQueue ?? throw new ArgumentNullException(nameof(printQueue));
+    }
+
+    /// <summary>Forgets the printable area, which is computed again when it is next read.</summary>
+    private void ResetPrintableArea()
+    {
+        _printableAreaWidth = 0;
+        _printableAreaHeight = 0;
+        _isPrintableAreaWidthUpdated = false;
+        _isPrintableAreaHeightUpdated = false;
+    }
+
+    /// <summary>Computes the size of the page: what the printer reports for the print ticket, else the media size of the ticket turned by its orientation, else Letter.</summary>
+    private void UpdatePrintableAreaSize()
+    {
+        var printQueue = PrintQueue;
+        var printTicket = PrintTicket;
+        if (printQueue?.GetPrintCapabilities(printTicket) is { OrientedPageMediaWidth: { } width, OrientedPageMediaHeight: { } height })
+        {
+            _printableAreaWidth = width;
+            _printableAreaHeight = height;
+            return;
+        }
+
+        var hasSize = printTicket.PageMediaSize is { Width: not null, Height: not null };
+        _printableAreaWidth = hasSize ? printTicket.PageMediaSize!.Width!.Value : FallbackWidth;
+        _printableAreaHeight = hasSize ? printTicket.PageMediaSize!.Height!.Value : FallbackHeight;
+        if (printTicket.PageOrientation is not (PageOrientation.Landscape or PageOrientation.ReverseLandscape))
+        {
+            return;
+        }
+
+        (_printableAreaWidth, _printableAreaHeight) = (_printableAreaHeight, _printableAreaWidth);
     }
 }
