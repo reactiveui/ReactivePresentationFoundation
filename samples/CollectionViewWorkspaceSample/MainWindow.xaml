@@ -16,6 +16,7 @@
       <local:BoundSourceWorkspace x:Name="SecondaryBoundSourceWorkspace" />
       <local:GroupingWorkspace x:Name="GroupingExamples" />
       <local:EditableCollectionWorkspace x:Name="EditableCollectionExample" />
+      <local:XmlProviderWorkspace x:Name="XmlProviderExample" />
     </StackPanel>
   </ScrollViewer>
 </Window>

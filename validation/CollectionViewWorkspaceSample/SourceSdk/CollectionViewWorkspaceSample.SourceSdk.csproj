@@ -30,6 +30,7 @@
     <Page Include="../../../samples/CollectionViewWorkspaceSample/MembershipGroupingView.xaml" Link="MembershipGroupingView.xaml" />
     <Page Include="../../../samples/CollectionViewWorkspaceSample/GroupingWorkspace.xaml" Link="GroupingWorkspace.xaml" />
     <Page Include="../../../samples/CollectionViewWorkspaceSample/EditableCollectionWorkspace.xaml" Link="EditableCollectionWorkspace.xaml" />
+    <Page Include="../../../samples/CollectionViewWorkspaceSample/XmlProviderWorkspace.xaml" Link="XmlProviderWorkspace.xaml" />
     <Page Include="../../../samples/CollectionViewWorkspaceSample/MainWindow.xaml" Link="MainWindow.xaml" />
   </ItemGroup>
   <ItemGroup Condition="'$(RPFBackend)' == 'Portable'">
@@ -37,12 +38,13 @@
     <ProjectReference Include="../../../src/RPF.System.Xaml/RPF.System.Xaml.csproj" />
     <ProjectReference Include="../../../src/RPF.WindowsBase.Facade/RPF.WindowsBase.Facade.csproj" />
     <ProjectReference Include="../../../src/RPF.Wpf.Skia/RPF.Wpf.Skia.csproj" />
-    <ProjectReference Include="../../../src/RPF.Platform.Rust/RPF.Platform.Rust.csproj" />
+    <ProjectReference Include="../../../src/RPF.Platform/RPF.Platform.csproj" />
+    <ProjectReference Include="../../../src/RPF.Platform.Linux/RPF.Platform.Linux.csproj" />
     <ProjectReference Include="../../../src/RPF.Wpf.Compatibility/RPF.Wpf.Compatibility.csproj" />
     <ProjectReference Include="../../../src/RPF.Baml/RPF.Baml.csproj" />
   </ItemGroup>
   <Import Project="../../../src/RPF.Sdk/Sdk/Sdk.targets" />
   <ItemGroup>
-    <PackageReference Remove="RPF.PresentationFramework;RPF.Reactive;RPF.System.Xaml;RPF.WindowsBase.Facade;RPF.Wpf.Skia;RPF.Platform.Rust;RPF.Wpf.Compatibility;RPF.Baml" />
+    <PackageReference Remove="RPF.*" />
   </ItemGroup>
 </Project>

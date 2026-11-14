@@ -23,6 +23,21 @@ public partial class MainWindow : Window
         Loaded += OnLoaded;
     }
 
+    /// <summary>Runs both semantic scenarios and proves their state remains isolated.</summary>
+    /// <returns>The asynchronous operation.</returns>
+    internal async Task RunFullScenarioAsync()
+    {
+        if (_running)
+        {
+            return;
+        }
+
+        _running = true;
+        var receipt = await CreateReceiptWithFallbackAsync();
+        await PublishReceiptAsync(receipt);
+        CloseAfterReceiptIfRequested();
+    }
+
     /// <summary>Gets whether deterministic automation was requested.</summary>
     /// <returns>Whether the full scenario should run.</returns>
     private static bool ShouldRunFullScenario()
@@ -94,21 +109,6 @@ public partial class MainWindow : Window
     /// <param name="args">The routed event.</param>
     private async void OnRunFullScenario(object sender, RoutedEventArgs args) => await RunFullScenarioAsync();
 
-    /// <summary>Runs both semantic scenarios and proves their state remains isolated.</summary>
-    /// <returns>The asynchronous operation.</returns>
-    internal async Task RunFullScenarioAsync()
-    {
-        if (_running)
-        {
-            return;
-        }
-
-        _running = true;
-        var receipt = await CreateReceiptWithFallbackAsync();
-        await PublishReceiptAsync(receipt);
-        CloseAfterReceiptIfRequested();
-    }
-
     /// <summary>Closes the automation window when the caller requested a bounded run.</summary>
     private void CloseAfterReceiptIfRequested()
     {
@@ -161,8 +161,9 @@ public partial class MainWindow : Window
         var bound = await RunBoundWorkspacesAsync();
         var grouping = await GroupingExamples.RunScenarioAsync();
         var editable = EditableCollectionExample.RunScenario();
+        var xmlProvider = await XmlProviderExample.RunScenarioAsync();
         var passed = classic.Primary && classic.Secondary && classic.Isolated &&
-            bound.Primary && bound.Secondary && bound.Isolated && grouping && editable;
+            bound.Primary && bound.Secondary && bound.Isolated && grouping && editable && xmlProvider;
         return string.Join(" | ", new[]
         {
             $"RPF_COLLECTION_VIEW_RECEIPT {(passed ? "PASS" : "FAIL")}",
@@ -174,6 +175,7 @@ public partial class MainWindow : Window
             $"bound-isolated={bound.Isolated}",
             GroupingExamples.LastReceipt,
             EditableCollectionExample.LastReceipt,
+            XmlProviderExample.LastReceipt,
         });
     }
 

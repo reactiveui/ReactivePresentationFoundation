@@ -24,16 +24,22 @@ public class XmlDataProvider : DataSourceProvider, IUriContext
     private Uri _source;
 
     /// <summary>Stores the XPath query that selects the data.</summary>
-    private string _xpathExpression;
+    private string _xpathExpression = string.Empty;
 
     /// <summary>Stores the namespaces that the XPath query uses.</summary>
     private XmlNamespaceManager _namespaceManager;
 
     /// <summary>Stores whether the query runs on a thread-pool thread.</summary>
-    private bool _isAsynchronous;
+    private bool _isAsynchronous = true;
 
     /// <summary>Stores the base URI that a relative <see cref="Source"/> is resolved against.</summary>
     private Uri _baseUri;
+
+    /// <summary>Tracks the document and collection currently observing DOM changes.</summary>
+    private XmlDataProviderLiveResult _liveResult;
+
+    /// <summary>Identifies the current query and invalidates retired asynchronous completions.</summary>
+    private int _queryVersion;
 
     /// <summary>Gets or sets the XML document that the provider uses.</summary>
     public XmlDocument Document
@@ -46,6 +52,7 @@ public class XmlDataProvider : DataSourceProvider, IUriContext
                 return;
             }
 
+            DetachLiveResult();
             _document = value;
             _source = null;
             OnPropertyChanged(new(nameof(Source)));
@@ -81,6 +88,7 @@ public class XmlDataProvider : DataSourceProvider, IUriContext
                 return;
             }
 
+            DetachLiveResult();
             _source = value;
             OnPropertyChanged(new(nameof(Source)));
             RefreshWhenReady();
@@ -164,7 +172,8 @@ public class XmlDataProvider : DataSourceProvider, IUriContext
     /// <summary>Starts the query with the current settings.</summary>
     protected override void BeginQuery()
     {
-        var query = new XmlQuery(_document, _source, _xpathExpression, _namespaceManager);
+        DetachLiveResult();
+        var query = new XmlQuery(_document, _source, _xpathExpression, _namespaceManager, _queryVersion);
         if (_isAsynchronous)
         {
             _ = ThreadPool.QueueUserWorkItem(PublishQuery, (this, query), false);
@@ -179,7 +188,26 @@ public class XmlDataProvider : DataSourceProvider, IUriContext
     private static void PublishQuery((XmlDataProvider Provider, XmlQuery Query) state)
     {
         var result = Execute(state.Query);
-        state.Provider.OnQueryFinished(result.Data, result.Error, AdoptLoadedDocument, (state.Provider, result.Loaded));
+        if (state.Query.Version != Volatile.Read(ref state.Provider._queryVersion) || state.Provider.Dispatcher.HasShutdownStarted)
+        {
+            return;
+        }
+
+        if (!state.Provider.Dispatcher.CheckAccess())
+        {
+            try
+            {
+                _ = state.Provider.Dispatcher.BeginInvoke(() => state.Provider.PublishResult(result, state.Query));
+            }
+            catch (InvalidOperationException) when (state.Provider.Dispatcher.HasShutdownStarted)
+            {
+                // A completed background query has no publication target after dispatcher shutdown.
+            }
+
+            return;
+        }
+
+        state.Provider.PublishResult(result, state.Query);
     }
 
     /// <summary>Keeps a document that a query loaded from the source, so that <see cref="Document"/> reflects it.</summary>
@@ -187,13 +215,19 @@ public class XmlDataProvider : DataSourceProvider, IUriContext
     /// <returns>Always null.</returns>
     private static object AdoptLoadedDocument(object state)
     {
-        var (provider, document) = ((XmlDataProvider, XmlDocument))state;
-        if (document is null)
+        var (provider, result, query) = ((XmlDataProvider, QueryResult, XmlQuery))state;
+        if (result.Loaded is not null)
+        {
+            provider._document = result.Loaded;
+        }
+
+        if (result.Data is not XmlDataProviderLiveResult liveResult)
         {
             return null;
         }
 
-        provider._document = document;
+        provider._liveResult = liveResult;
+        liveResult.Start(provider._document, query.XPath, query.NamespaceManager);
         return null;
     }
 
@@ -223,15 +257,26 @@ public class XmlDataProvider : DataSourceProvider, IUriContext
                 return new(null, null, null);
             }
 
-            var data = string.IsNullOrEmpty(query.XPath)
-                ? (object)document
-                : document.SelectNodes(query.XPath, query.NamespaceManager);
+            var data = new XmlDataProviderLiveResult(document.SelectNodes(string.IsNullOrEmpty(query.XPath) ? "/" : query.XPath, query.NamespaceManager));
             return new(data, null, loaded);
         }
         catch (Exception exception)
         {
             return new(null, exception, null);
         }
+    }
+
+    /// <summary>Publishes only the completion belonging to the current query settings.</summary>
+    /// <param name="result">The completed selection.</param>
+    /// <param name="query">The settings captured by the query.</param>
+    private void PublishResult(QueryResult result, XmlQuery query)
+    {
+        if (query.Version != _queryVersion)
+        {
+            return;
+        }
+
+        OnQueryFinished(result.Data, result.Error, AdoptLoadedDocument, (this, result, query));
     }
 
     /// <summary>Refreshes changed query settings when initialization is not deferred.</summary>
@@ -243,6 +288,14 @@ public class XmlDataProvider : DataSourceProvider, IUriContext
         }
 
         Refresh();
+    }
+
+    /// <summary>Retires event subscriptions before the provider changes its active input.</summary>
+    private void DetachLiveResult()
+    {
+        ++_queryVersion;
+        _liveResult?.Stop();
+        _liveResult = null;
     }
 
     /// <summary>Carries the outcome of one query.</summary>
@@ -278,7 +331,8 @@ public class XmlDataProvider : DataSourceProvider, IUriContext
     /// <param name="Source">The location to load the document from.</param>
     /// <param name="XPath">The XPath query.</param>
     /// <param name="NamespaceManager">The namespaces that the query uses.</param>
-    private sealed record XmlQuery(XmlDocument Document, Uri Source, string XPath, XmlNamespaceManager NamespaceManager);
+    /// <param name="Version">The generation identifying the active query.</param>
+    private sealed record XmlQuery(XmlDocument Document, Uri Source, string XPath, XmlNamespaceManager NamespaceManager, int Version);
 }
 
 #nullable restore

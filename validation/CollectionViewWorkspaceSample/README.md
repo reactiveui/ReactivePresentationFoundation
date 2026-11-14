@@ -2,7 +2,7 @@
 
 The SourceSdk project links the exact sample XAML and C# so Windows WPF and every Portable RPF route execute unchanged application sources. Build and run one route at a time.
 
-All routes use `--full --receipt=<path> --exit-after-receipt`. Acceptance requires the receipt to begin `RPF_COLLECTION_VIEW_RECEIPT PASS`, contain `isolated=True`, `bound-isolated=True`, both `primary-bound[True]` and `secondary-bound[True]`, `grouping[True]`, and `editable[True]`. Each bound-source workspace must report `bound-source`, `bound-view`, `direct-source-binding`, `initial-detail`, `initial-currency`, `currency-next`, `source-replacement`, `view-reattachment`, and `detached-isolation` as `True`. The editable segment must report `capabilities`, `placeholder-begin`, `pending-visible`, `refresh-blocked`, `commit-filter`, `add-supplied`, `commit-sort`, `cancel-new`, `cancel-edit`, `commit-edit`, `view-remove`, and `placeholder-end` as `True`. Expected final snapshots are:
+All routes use `--full --receipt=<path> --exit-after-receipt`. Acceptance requires the receipt to begin `RPF_COLLECTION_VIEW_RECEIPT PASS`, contain `isolated=True`, `bound-isolated=True`, both `primary-bound[True]` and `secondary-bound[True]`, `grouping[True]`, `editable[True]`, and `xml-provider[True]`. The XML provider segment checks initial rows, insertion, removal and stable result identity. Each bound-source workspace must report `bound-source`, `bound-view`, `direct-source-binding`, `initial-detail`, `initial-currency`, `currency-next`, `source-replacement`, `view-reattachment`, and `detached-isolation` as `True`. The editable segment must report `capabilities`, `placeholder-begin`, `pending-visible`, `refresh-blocked`, `commit-filter`, `add-supplied`, `commit-sort`, `cancel-new`, `cancel-edit`, `commit-edit`, `view-remove`, and `placeholder-end` as `True`. Expected final snapshots are:
 
 ```text
 owners=Engineering[Design,Implement]|Quality[Review]
@@ -11,7 +11,7 @@ memberships=Planning[Design]|Shared[Design,Implement]|Delivery[Implement,Review]
 final=Committed,Complete,<placeholder>
 ```
 
-All four routes below passed on 2026-10-19 with the same deterministic receipt. The strict Windows builds reported 0 warnings and 0 errors; the strict Linux publish exited 0 without compiler or analyzer warnings or errors. The prior grouping and binding results are in the [master-detail evidence record](../../docs/validation/collection-view-master-detail-2026-10-19/README.md), and the new transaction results are in the [editable collection evidence](../../docs/validation/editable-collection-view-2026-10-19/README.md).
+All four routes below passed on 2026-10-19 with the same deterministic receipt, before the XML-provider workspace was added. The strict Windows builds reported 0 warnings and 0 errors; the strict Linux publish exited 0 without compiler or analyzer warnings or errors. The prior grouping and binding results are in the [master-detail evidence record](../../docs/validation/collection-view-master-detail-2026-10-19/README.md), and the transaction results are in the [editable collection evidence](../../docs/validation/editable-collection-view-2026-10-19/README.md).
 
 ## Windows WPF
 

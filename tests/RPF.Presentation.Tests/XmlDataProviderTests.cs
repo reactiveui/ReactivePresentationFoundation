@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Collections;
 using System.ComponentModel;
 using System.IO;
 using System.Windows.Data;
@@ -28,11 +29,11 @@ public sealed class XmlDataProviderTests
     public async Task DocumentIsPublishedWithoutXPath()
     {
         var document = Load(Xml);
-        var provider = new XmlDataProvider { Document = document };
+        var provider = new XmlDataProvider { IsAsynchronous = false, Document = document };
 
         provider.Refresh();
 
-        await Assert.That(provider.Data).IsSameReferenceAs(document);
+        await Assert.That(((IList)provider.Data)[0]).IsSameReferenceAs(document);
         await Assert.That(provider.Error).IsNull();
     }
 
@@ -41,12 +42,12 @@ public sealed class XmlDataProviderTests
     [Test]
     public async Task XPathSelectsTheMatchingNodes()
     {
-        var provider = new XmlDataProvider { Document = Load(Xml), XPath = "/root/item" };
+        var provider = new XmlDataProvider { IsAsynchronous = false, Document = Load(Xml), XPath = "/root/item" };
 
         provider.Refresh();
 
-        await Assert.That(provider.Data).IsTypeOf<XmlNodeList>();
-        await Assert.That(((XmlNodeList)provider.Data).Count).IsEqualTo(ItemCount);
+        await Assert.That(provider.Data is IList).IsTrue();
+        await Assert.That(((IList)provider.Data).Count).IsEqualTo(ItemCount);
     }
 
     /// <summary>The namespace manager resolves the prefixes that the XPath query uses.</summary>
@@ -59,6 +60,7 @@ public sealed class XmlDataProviderTests
         namespaces.AddNamespace("p", "urn:rpf-test");
         var provider = new XmlDataProvider
         {
+            IsAsynchronous = false,
             Document = document,
             XmlNamespaceManager = namespaces,
             XPath = "/p:root/p:item",
@@ -66,7 +68,7 @@ public sealed class XmlDataProviderTests
 
         provider.Refresh();
 
-        await Assert.That(((XmlNodeList)provider.Data).Count).IsEqualTo(1);
+        await Assert.That(((IList)provider.Data).Count).IsEqualTo(1);
     }
 
     /// <summary>A source file is loaded into the document, which the provider then holds.</summary>
@@ -78,12 +80,12 @@ public sealed class XmlDataProviderTests
         await File.WriteAllTextAsync(path, Xml);
         try
         {
-            var provider = new XmlDataProvider { Source = new(path) };
+            var provider = new XmlDataProvider { IsAsynchronous = false, Source = new(path) };
 
             provider.Refresh();
 
-            await Assert.That(provider.Data).IsTypeOf<XmlDocument>();
-            await Assert.That(provider.Document).IsSameReferenceAs(provider.Data);
+            await Assert.That(((IList)provider.Data).Count).IsEqualTo(1);
+            await Assert.That(provider.Document).IsSameReferenceAs(((IList)provider.Data)[0]);
             await Assert.That(provider.Document.DocumentElement?.Name).IsEqualTo("root");
         }
         finally
@@ -98,7 +100,7 @@ public sealed class XmlDataProviderTests
     public async Task MissingSourcePublishesAnError()
     {
         var path = Path.Combine(Path.GetTempPath(), $"rpf-missing-{Guid.NewGuid():N}.xml");
-        var provider = new XmlDataProvider { Source = new(path) };
+        var provider = new XmlDataProvider { IsAsynchronous = false, Source = new(path) };
 
         provider.Refresh();
 
@@ -117,7 +119,7 @@ public sealed class XmlDataProviderTests
         await File.WriteAllTextAsync(Path.Combine(directory, fileName), Xml);
         try
         {
-            var provider = new XmlDataProvider { Source = new(fileName, UriKind.Relative) };
+            var provider = new XmlDataProvider { IsAsynchronous = false, Source = new(fileName, UriKind.Relative) };
             ((IUriContext)provider).BaseUri = new(directory + Path.DirectorySeparatorChar);
 
             ((ISupportInitialize)provider).BeginInit();
@@ -125,7 +127,7 @@ public sealed class XmlDataProviderTests
 
             await Assert.That(provider.Source.IsAbsoluteUri).IsTrue();
             await Assert.That(provider.Source.LocalPath.EndsWith(fileName, StringComparison.Ordinal)).IsTrue();
-            await Assert.That(provider.Data).IsTypeOf<XmlDocument>();
+            await Assert.That(((IList)provider.Data).Count).IsEqualTo(1);
         }
         finally
         {
@@ -138,7 +140,7 @@ public sealed class XmlDataProviderTests
     [Test]
     public async Task ShouldSerializeReportsOnlySetMembers()
     {
-        var provider = new XmlDataProvider();
+        var provider = new XmlDataProvider { IsAsynchronous = false };
 
         await Assert.That(provider.ShouldSerializeSource()).IsFalse();
         await Assert.That(provider.ShouldSerializeXPath()).IsFalse();

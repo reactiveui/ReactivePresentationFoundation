@@ -102,24 +102,6 @@ internal static class WpfBootstrap
 #endif
     }
 
-    /// <summary>Installs the window, input, clipboard and text services of the operating system the app runs on.</summary>
-    private static void InitializePlatform()
-    {
-        if (RPF.Platform.PlatformBootstrap.TryInitialize())
-        {
-            return;
-        }
-
-#if RPF_PLATFORM_LINUX
-        if (OperatingSystem.IsLinux())
-        {
-            RPF.Platform.Linux.LinuxWpfBootstrap.Initialize();
-            return;
-        }
-#endif
-        throw new PlatformNotSupportedException("No RPF window backend is available for this operating system.");
-    }
-
     /// <summary>Runs a real generated application and preserves its first error through all mandatory cleanup paths.</summary>
     /// <param name="create">The actual generated application constructor.</param>
     /// <param name="initialize">The actual generated markup initializer.</param>
@@ -164,6 +146,24 @@ internal static class WpfBootstrap
 
         failure?.Throw();
         return exitCode;
+    }
+
+    /// <summary>Installs the window, input, clipboard and text services of the operating system the app runs on.</summary>
+    private static void InitializePlatform()
+    {
+        if (RPF.Platform.PlatformBootstrap.TryInitialize())
+        {
+            return;
+        }
+
+#if RPF_PLATFORM_LINUX
+        if (OperatingSystem.IsLinux())
+        {
+            RPF.Platform.Linux.LinuxWpfBootstrap.Initialize();
+            return;
+        }
+#endif
+        throw new PlatformNotSupportedException("No RPF window backend is available for this operating system.");
     }
 
     /// <summary>Starts owner-safe retirement at dispatcher shutdown without joining native work.</summary>
