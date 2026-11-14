@@ -115,6 +115,19 @@ internal sealed partial class BindingMarkupParser
         properties.Add($"StringFormat = {XamlSyntax.Quote(format)}");
     }
 
+    /// <summary>Adds the XPath expression used to select XML source nodes.</summary>
+    /// <param name="values">The remaining binding options.</param>
+    /// <param name="properties">The generated initializer properties.</param>
+    private static void AddXPath(Dictionary<string, string> values, List<string> properties)
+    {
+        if (!values.Remove("XPath", out var xpath))
+        {
+            return;
+        }
+
+        properties.Add($"XPath = {XamlSyntax.Quote(xpath)}");
+    }
+
     /// <summary>Validates normalized Binding options and builds their shared initializer.</summary>
     /// <param name="source">The source node used for diagnostics.</param>
     /// <param name="context">The namespace context used for nested type references.</param>
@@ -133,6 +146,7 @@ internal sealed partial class BindingMarkupParser
         AddMode(source, values, properties);
         AddUpdateSourceTrigger(source, values, properties);
         AddDelay(source, values, properties);
+        AddXPath(values, properties);
         AddBooleanOption(source, values, properties, "NotifyOnSourceUpdated");
         AddBooleanOption(source, values, properties, "NotifyOnTargetUpdated");
         AddValidationOptions(source, values, properties);

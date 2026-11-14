@@ -20,4 +20,6 @@ The grouping grammar supports keyed `GroupStyle`, header templates and selectors
 
 Ordinary `Binding` markup and object attributes also accept a non-negative `Delay` in milliseconds and the Boolean `NotifyOnSourceUpdated` and `NotifyOnTargetUpdated` options. Delay coalesces property-changed source updates; the notification options request the corresponding routed transfer events.
 
+`Binding` markup and object attributes accept an `XPath` expression. Portable runtime support currently covers selecting XML nodes before an explicit CLR property path, including namespace resolution and document change notifications; provider and default-path behavior have additional limitations.
+
 Unsupported declarative forms receive source-located diagnostics. `ItemsPanelTemplate`, `GroupStyle.Panel`, `GroupStyle.AlternationCount`, arbitrary group-name object values and custom group-description resource subclasses remain outside this bounded grammar. Group alternation is portable compatibility work rather than a Windows-only limitation. See the [shared collection-view sample](../../samples/CollectionViewWorkspaceSample/README.md), [platform receipt routes](../../validation/CollectionViewWorkspaceSample/README.md), and [four-route evidence](../../docs/validation/collection-view-master-detail-2026-10-19/README.md).
