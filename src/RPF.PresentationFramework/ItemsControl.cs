@@ -152,23 +152,23 @@ public partial class ItemsControl : Control, Markup.IAddChild
     /// <param name="presenter">The active items presenter.</param>
     internal void TransferItemPresentation(ItemsPresenter presenter)
     {
-        if (ReferenceEquals(_itemsHost.VisualParent, presenter))
+        if (ReferenceEquals(ItemsHostPanel.VisualParent, presenter))
         {
             return;
         }
 
-        var parent = _itemsHost.VisualParent;
+        var parent = ItemsHostPanel.VisualParent;
         if (ReferenceEquals(parent, this))
         {
-            RemoveChildVisual(_itemsHost);
+            RemoveChildVisual(ItemsHostPanel);
         }
 
         if (parent is ItemsPresenter previous)
         {
-            previous.DetachItemHost(_itemsHost);
+            previous.DetachItemHost(ItemsHostPanel);
         }
 
-        presenter.AttachItemHost(_itemsHost);
+        presenter.AttachItemHost(ItemsHostPanel);
     }
 
     /// <summary>Reclaims the generated host when an items presenter retires.</summary>
@@ -176,11 +176,11 @@ public partial class ItemsControl : Control, Markup.IAddChild
     internal void ReleaseItemPresentation(ItemsPresenter presenter)
     {
         ExceptionDispatchInfo? failure = null;
-        if (ReferenceEquals(_itemsHost.VisualParent, presenter))
+        if (ReferenceEquals(ItemsHostPanel.VisualParent, presenter))
         {
             try
             {
-                presenter.DetachItemHost(_itemsHost);
+                presenter.DetachItemHost(ItemsHostPanel);
             }
             catch (Exception exception)
             {
@@ -251,7 +251,7 @@ public partial class ItemsControl : Control, Markup.IAddChild
     /// <summary>Identifies this control's actual container host.</summary>
     /// <param name="host">The candidate parent of an item container.</param>
     /// <returns>Whether the host contains this control's item containers.</returns>
-    internal virtual bool IsRelativeSourceHost(DependencyObject host) => ReferenceEquals(host, _itemsHost);
+    internal virtual bool IsRelativeSourceHost(DependencyObject host) => ReferenceEquals(host, ItemsHostPanel);
 
     /// <summary>Marks realized containers as needing preparation again.</summary>
     internal void InvalidateItemContainers()
@@ -269,8 +269,9 @@ public partial class ItemsControl : Control, Markup.IAddChild
             return;
         }
 
+        UpdateItemsHost();
         _itemsDirty = false;
-        _containers ??= new(this, _itemsHost, GetContainerForItemOverride, IsItemItsOwnContainerOverride, PrepareContainerForItemOverride, ClearContainerForItemOverride);
+        _containers ??= new(this, ItemsHostPanel, GetContainerForItemOverride, IsItemItsOwnContainerOverride, PrepareContainerForItemOverride, ClearContainerForItemOverride);
         try
         {
             var revision = _itemPresentationRevision;
@@ -322,7 +323,7 @@ public partial class ItemsControl : Control, Markup.IAddChild
             return finalSize;
         }
 
-        _itemsHost.Arrange(new(0, 0, finalSize.Width, finalSize.Height));
+        ItemsHostPanel.Arrange(new(0, 0, finalSize.Width, finalSize.Height));
         return finalSize;
     }
 
@@ -332,8 +333,8 @@ public partial class ItemsControl : Control, Markup.IAddChild
     internal Size MeasureItemPresentation(Size availableSize)
     {
         RefreshItemContainers();
-        _itemsHost.Measure(availableSize);
-        return _itemsHost.DesiredSize;
+        ItemsHostPanel.Measure(availableSize);
+        return ItemsHostPanel.DesiredSize;
     }
 
     /// <inheritdoc/>
@@ -482,7 +483,7 @@ public partial class ItemsControl : Control, Markup.IAddChild
     {
         if (Template is not null)
         {
-            RemoveChildVisual(_itemsHost);
+            RemoveChildVisual(ItemsHostPanel);
             return;
         }
 
@@ -492,12 +493,12 @@ public partial class ItemsControl : Control, Markup.IAddChild
     /// <summary>Restores the generated host only when no explicit template owns presentation.</summary>
     private void RestoreDefaultItemPresentation()
     {
-        if (Template is not null || _itemsHost.VisualParent is not null)
+        if (Template is not null || ItemsHostPanel.VisualParent is not null)
         {
             return;
         }
 
-        AddChildVisual(_itemsHost);
+        AddChildVisual(ItemsHostPanel);
     }
 
     /// <summary>Rejects mutually exclusive WPF item-presentation sources.</summary>
@@ -558,7 +559,7 @@ public partial class ItemsControl : Control, Markup.IAddChild
         VerifyAccess();
         _itemPresentationRevision++;
         _itemsDirty = true;
-        if (_itemsHost.VisualParent is ItemsPresenter presenter)
+        if (ItemsHostPanel.VisualParent is ItemsPresenter presenter)
         {
             presenter.InvalidateMeasureForLayoutChange();
         }

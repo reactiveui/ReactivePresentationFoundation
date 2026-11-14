@@ -255,8 +255,12 @@ public partial class ItemsControl
     /// <summary>Forwards an items panel change to the owner.</summary>
     /// <param name="d">The items control.</param>
     /// <param name="e">The change.</param>
-    private static void OnItemsPanelChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) =>
-        ((ItemsControl)d).OnItemsPanelChanged((ItemsPanelTemplate)e.OldValue!, (ItemsPanelTemplate)e.NewValue!);
+    private static void OnItemsPanelChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        var control = (ItemsControl)d;
+        control.UpdateItemsHost();
+        control.OnItemsPanelChanged((ItemsPanelTemplate)e.OldValue!, (ItemsPanelTemplate)e.NewValue!);
+    }
 
     /// <summary>Forwards an item string format change to the owner.</summary>
     /// <param name="d">The items control.</param>

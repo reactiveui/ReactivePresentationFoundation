@@ -13,7 +13,7 @@ internal sealed class ItemContainerCoordinator
     private static readonly object NullItem = new();
 
     /// <summary>Stores the visual host.</summary>
-    private readonly StackPanel _host;
+    private readonly Panel _host;
 
     /// <summary>Stores the container factory.</summary>
     private readonly Func<DependencyObject> _create;
@@ -45,7 +45,7 @@ internal sealed class ItemContainerCoordinator
     /// <param name="clear">The clearing callback.</param>
     internal ItemContainerCoordinator(
         ItemsControl owner,
-        StackPanel host,
+        Panel host,
         Func<DependencyObject> create,
         Func<object, bool> isOwn,
         Action<DependencyObject, object> prepare,

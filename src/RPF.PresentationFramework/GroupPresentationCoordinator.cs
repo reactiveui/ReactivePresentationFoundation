@@ -42,7 +42,7 @@ internal sealed class GroupPresentationCoordinator
             ClearChildren(group.ItemsHost, ref failure);
         }
 
-        var host = _owner.ItemPresentation;
+        var host = _owner.ItemsHostPanel;
         ClearChildren(host, ref failure);
         foreach (var container in containers?.SnapshotContainers() ?? [])
         {
@@ -103,13 +103,13 @@ internal sealed class GroupPresentationCoordinator
             return;
         }
 
-        _owner.ItemPresentation.Children.ClearInternal();
+        _owner.ItemsHostPanel.Children.ClearInternal();
         _groups = next;
         _grouped = true;
         foreach (var root in roots)
         {
             CommitGroup(root);
-            _ = _owner.ItemPresentation.Children.AddInternal(root.Container);
+            _ = _owner.ItemsHostPanel.Children.AddInternal(root.Container);
         }
     }
 
@@ -133,7 +133,7 @@ internal sealed class GroupPresentationCoordinator
     /// <summary>Completes independent detach operations before preserving the original observer failure.</summary>
     /// <param name="host">The visual host to clear.</param>
     /// <param name="failure">The first observer failure.</param>
-    private static void ClearChildren(StackPanel host, ref Runtime.ExceptionServices.ExceptionDispatchInfo? failure)
+    private static void ClearChildren(Panel host, ref Runtime.ExceptionServices.ExceptionDispatchInfo? failure)
     {
         try
         {
