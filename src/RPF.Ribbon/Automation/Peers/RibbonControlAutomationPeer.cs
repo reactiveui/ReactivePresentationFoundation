@@ -17,5 +17,5 @@ public class RibbonControlAutomationPeer : FrameworkElementAutomationPeer
 
     /// <summary>Gets the class name core.</summary>
     /// <returns>The string.</returns>
-    protected override string GetClassNameCore() => "RibbonControl";
+    protected override string GetClassNameCore() => Owner.GetType().Name;
 }
