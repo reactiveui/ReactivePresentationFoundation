@@ -382,6 +382,12 @@ internal sealed class ResourceEmitter
             return EmitValue(_syntax.SingleChild(valueProperty, "Setter.Value requires one value."), dictionary);
         }
 
+        if (literal.Value.StartsWith(DynamicPrefix, StringComparison.Ordinal))
+        {
+            var key = MarkupKey(literal, DynamicPrefix);
+            return $"new global::System.Windows.DynamicResourceExtension({XamlSyntax.Quote(key)})";
+        }
+
         var literalName = owner switch
         {
             "global::System.Windows.Input.KeyboardNavigation" => $"KeyboardNavigation.{name}",
@@ -750,7 +756,7 @@ internal sealed class ResourceEmitter
         var key = attribute.Value[prefix.Length..^1].Trim();
         return key.Length != 0 && !key.StartsWith('{')
             ? key
-            : throw _syntax.Error(attribute, "GradientStop resource markup requires a string key.");
+            : throw _syntax.Error(attribute, "Resource markup requires a string key.");
     }
 
     /// <summary>Compiles a finite two-component Point literal.</summary>
