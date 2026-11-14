@@ -41,13 +41,16 @@ public class XmlDataProvider : DataSourceProvider, IUriContext
         get => _document;
         set
         {
-            if (ReferenceEquals(_document, value))
+            if (ReferenceEquals(_document, value) && _source is null)
             {
                 return;
             }
 
             _document = value;
+            _source = null;
+            OnPropertyChanged(new(nameof(Source)));
             OnPropertyChanged(new(nameof(Document)));
+            RefreshWhenReady();
         }
     }
 
@@ -80,6 +83,7 @@ public class XmlDataProvider : DataSourceProvider, IUriContext
 
             _source = value;
             OnPropertyChanged(new(nameof(Source)));
+            RefreshWhenReady();
         }
     }
 
@@ -115,6 +119,7 @@ public class XmlDataProvider : DataSourceProvider, IUriContext
 
             _xpathExpression = value;
             OnPropertyChanged(new(nameof(XPath)));
+            RefreshWhenReady();
         }
     }
 
@@ -226,6 +231,17 @@ public class XmlDataProvider : DataSourceProvider, IUriContext
         {
             return new(null, exception, null);
         }
+    }
+
+    /// <summary>Refreshes changed query settings when initialization is not deferred.</summary>
+    private void RefreshWhenReady()
+    {
+        if (IsRefreshDeferred)
+        {
+            return;
+        }
+
+        Refresh();
     }
 
     /// <summary>Carries the outcome of one query.</summary>

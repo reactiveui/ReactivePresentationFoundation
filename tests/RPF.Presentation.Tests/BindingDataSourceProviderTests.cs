@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.IO;
 using System.Windows.Controls;
 using System.Windows.Data;
 using System.Windows.Threading;
@@ -21,6 +22,12 @@ public sealed class BindingDataSourceProviderTests
     /// <summary>The latest provider result.</summary>
     private const string Latest = "latest";
 
+    /// <summary>The simple XML document used by provider refresh cases.</summary>
+    private const string FirstXml = "<root><item>first</item></root>";
+
+    /// <summary>The query selecting the example's items.</summary>
+    private const string ItemXPath = "/root/item";
+
     /// <summary>The maximum wait for the owner thread.</summary>
     private static readonly TimeSpan OwnerTimeout = TimeSpan.FromSeconds(15);
 
@@ -33,13 +40,151 @@ public sealed class BindingDataSourceProviderTests
         {
             var document = new XmlDocument { XmlResolver = null };
             document.LoadXml("<root><item>first</item><item>second</item></root>");
-            var provider = new XmlDataProvider { Document = document, XPath = "/root/item", IsAsynchronous = false };
+            var provider = new XmlDataProvider { IsAsynchronous = false, Document = document, XPath = ItemXPath };
             var target = new TextBlock();
             _ = BindingOperations.SetBinding(target, TextBlock.TextProperty, new Binding(nameof(XmlNode.InnerText)) { Source = provider });
             Pump();
             return target.Text;
         });
         await Assert.That(result).IsEqualTo(First);
+    }
+
+    /// <summary>Changing a provider's XPath republishes the newly selected node.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task XmlProviderRefreshesAfterXPathChanges()
+    {
+        var result = await OnOwner(static () =>
+        {
+            var document = new XmlDocument { XmlResolver = null };
+            document.LoadXml("<root><item>first</item><item>second</item></root>");
+            var provider = new XmlDataProvider { IsAsynchronous = false, Document = document, XPath = "/root/item[1]" };
+            var target = new TextBlock();
+            _ = BindingOperations.SetBinding(target, TextBlock.TextProperty, new Binding(nameof(XmlNode.InnerText)) { Source = provider });
+            Pump();
+            var initial = target.Text;
+            provider.XPath = "/root/item[2]";
+            Pump();
+            return (initial, target.Text);
+        });
+        await Assert.That(result.initial).IsEqualTo(First);
+        await Assert.That(result.Text).IsEqualTo(Second);
+    }
+
+    /// <summary>Replacing the XML document republishes the selected data.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task XmlProviderRefreshesAfterDocumentChanges()
+    {
+        var result = await OnOwner(static () =>
+        {
+            var first = new XmlDocument { XmlResolver = null };
+            first.LoadXml(FirstXml);
+            var second = new XmlDocument { XmlResolver = null };
+            second.LoadXml("<root><item>second</item></root>");
+            var provider = new XmlDataProvider { IsAsynchronous = false, Document = first, XPath = ItemXPath };
+            var target = new TextBlock();
+            _ = BindingOperations.SetBinding(target, TextBlock.TextProperty, new Binding(nameof(XmlNode.InnerText)) { Source = provider });
+            Pump();
+            var initial = target.Text;
+            provider.Document = second;
+            Pump();
+            return (initial, target.Text);
+        });
+        await Assert.That(result.initial).IsEqualTo(First);
+        await Assert.That(result.Text).IsEqualTo(Second);
+    }
+
+    /// <summary>Setting a document initiates a query when automatic refresh is enabled.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task XmlProviderLoadsDocumentWhenSet()
+    {
+        var loaded = await OnOwner(static () =>
+        {
+            var document = new XmlDocument { XmlResolver = null };
+            document.LoadXml(FirstXml);
+            var provider = new XmlDataProvider { IsAsynchronous = false };
+            provider.Document = document;
+            Pump();
+            return provider.Data is not null;
+        });
+        await Assert.That(loaded).IsTrue();
+    }
+
+    /// <summary>Disabled initial loading defers automatic queries until an explicit refresh.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task XmlProviderDefersChangesWhenInitialLoadDisabled()
+    {
+        var result = await OnOwner(static () =>
+        {
+            var document = new XmlDocument { XmlResolver = null };
+            document.LoadXml(FirstXml);
+            var provider = new XmlDataProvider { IsInitialLoadEnabled = false, IsAsynchronous = false, Document = document, XPath = ItemXPath };
+            var before = provider.Data;
+            provider.Refresh();
+            Pump();
+            return (Before: before, After: provider.Data);
+        });
+        await Assert.That(result.Before).IsNull();
+        await Assert.That(result.After).IsNotNull();
+    }
+
+    /// <summary>Switching between a URI and an explicit document refreshes the provider.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task XmlProviderSwitchesBetweenSourceAndDocument()
+    {
+        var path = Path.Combine(Path.GetTempPath(), $"rpf-provider-{Guid.NewGuid():N}.xml");
+        await File.WriteAllTextAsync(path, "<root><item>second</item></root>");
+        try
+        {
+            var result = await OnOwner(() =>
+            {
+                var document = new XmlDocument { XmlResolver = null };
+                document.LoadXml(FirstXml);
+                var provider = new XmlDataProvider { IsAsynchronous = false, Document = document, XPath = ItemXPath };
+                var target = new TextBlock();
+                _ = BindingOperations.SetBinding(target, TextBlock.TextProperty, new Binding(nameof(XmlNode.InnerText)) { Source = provider });
+                provider.Source = new(path);
+                Pump();
+                var fromSource = target.Text;
+                provider.Document = document;
+                Pump();
+                return (fromSource, fromDocument: target.Text, sourceCleared: provider.Source is null);
+            });
+            await Assert.That(result.fromSource).IsEqualTo(Second);
+            await Assert.That(result.fromDocument).IsEqualTo(First);
+            await Assert.That(result.sourceCleared).IsTrue();
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
+    /// <summary>Reassigning the current document clears a deferred source change.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task XmlProviderReassignsDocumentDuringDeferral()
+    {
+        var result = await OnOwner(static () =>
+        {
+            var document = new XmlDocument { XmlResolver = null };
+            document.LoadXml(FirstXml);
+            var provider = new XmlDataProvider { IsAsynchronous = false, Document = document, XPath = ItemXPath };
+            using (provider.DeferRefresh())
+            {
+                provider.Source = new("file:///not-loaded.xml");
+                provider.Document = document;
+            }
+
+            Pump();
+            return (SourceCleared: provider.Source is null, provider.Error);
+        });
+        await Assert.That(result.SourceCleared).IsTrue();
+        await Assert.That(result.Error).IsNull();
     }
 
     /// <summary>Initial attachment loads once and exposes the result as the binding root.</summary>
