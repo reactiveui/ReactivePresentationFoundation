@@ -54,19 +54,8 @@ internal static class DefaultControlStyle
     internal static void RegisterStyle(Type type, Style style)
     {
         ArgumentNullException.ThrowIfNull(style);
-        var hasTemplate = SealTemplates(style.Setters);
-        foreach (var trigger in style.Triggers)
-        {
-            hasTemplate |= trigger switch
-            {
-                Trigger simple => SealTemplates(simple.Setters),
-                MultiTrigger multiple => SealTemplates(multiple.Setters),
-                DataTrigger data => SealTemplates(data.Setters),
-                MultiDataTrigger multipleData => SealTemplates(multipleData.Setters),
-                _ => false,
-            };
-        }
-
+        var hasTemplate = SealStyleTemplates(style);
+        SealResources(style);
         Add(type, style, hasTemplate);
     }
 
@@ -207,6 +196,54 @@ internal static class DefaultControlStyle
         }
 
         throw new InvalidOperationException("Default control styles must be registered only once.");
+    }
+
+    /// <summary>Seals the templates the setters and the triggers of a style give a control.</summary>
+    /// <param name="style">The style.</param>
+    /// <returns>True when a setter supplies a template.</returns>
+    private static bool SealStyleTemplates(Style style)
+    {
+        var hasTemplate = SealTemplates(style.Setters);
+        foreach (var trigger in style.Triggers)
+        {
+            hasTemplate |= trigger switch
+            {
+                Trigger simple => SealTemplates(simple.Setters),
+                MultiTrigger multiple => SealTemplates(multiple.Setters),
+                DataTrigger data => SealTemplates(data.Setters),
+                MultiDataTrigger multipleData => SealTemplates(multipleData.Setters),
+                _ => false,
+            };
+        }
+
+        return hasTemplate;
+    }
+
+    /// <summary>
+    /// Seals the styles and the templates among the resources of a default style, as WPF seals the values of the dictionary of a sealed
+    /// style. A default style is shared by every thread, so the elements below a control can only use sealed ones.
+    /// </summary>
+    /// <param name="style">The default style.</param>
+    private static void SealResources(Style style)
+    {
+        if (!style.HasResourceEntries)
+        {
+            return;
+        }
+
+        foreach (var value in style.Resources.Values)
+        {
+            if (value is Style nested)
+            {
+                _ = SealStyleTemplates(nested);
+                SealResources(nested);
+                nested.Seal();
+            }
+            else if (value is FrameworkTemplate template)
+            {
+                template.Seal();
+            }
+        }
     }
 
     /// <summary>Seals the templates a collection of setters gives a control.</summary>

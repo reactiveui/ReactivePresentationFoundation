@@ -107,9 +107,9 @@ public class RibbonMenuButton : Menu
     /// <summary>Identifies the tool tip title dependency property.</summary>
     public static readonly DependencyProperty ToolTipTitleProperty = DependencyProperty.Register(nameof(ToolTipTitle), typeof(string), typeof(RibbonMenuButton));
 
-    /// <summary>Stores the key that writes the has gallery dependency property.</summary>
-    private static readonly DependencyPropertyKey HasGalleryPropertyKey =
-        DependencyProperty.RegisterReadOnly(nameof(HasGallery), typeof(bool), typeof(RibbonMenuButton), new(default(bool)));
+    /// <summary>The key that writes the has gallery dependency property, shared by the ribbon menus.</summary>
+    internal static readonly DependencyPropertyKey HasGalleryPropertyKey =
+        DependencyProperty.RegisterReadOnly(nameof(HasGallery), typeof(bool), typeof(RibbonMenuButton), new FrameworkPropertyMetadata(false));
 
     /// <summary>Stores the key that writes the is drop down positioned above dependency property.</summary>
     private static readonly DependencyPropertyKey IsDropDownPositionedAbovePropertyKey =

@@ -10,6 +10,13 @@ internal static class RibbonStrings
     /// <summary>The text of the command that adds a control to the quick access toolbar.</summary>
     internal const string AddToQuickAccessToolBar = "_Add to Quick Access Toolbar";
 
+    /// <summary>The text of the command that adds a gallery to the quick access toolbar.</summary>
+    internal const string AddGalleryToQuickAccessToolBar = "_Add gallery to Quick Access Toolbar";
+
+    /// <summary>The message for a container template whose root cannot be the container of a ribbon menu.</summary>
+    internal const string InvalidMenuButtonOrItemContainer =
+        "'{0}' can only host a RibbonMenuItem, RibbonSplitMenuItem, RibbonGallery or RibbonSeparator. '{1}' is an invalid container.";
+
     /// <summary>The text of the command that removes a control from the quick access toolbar.</summary>
     internal const string RemoveFromQuickAccessToolBar = "_Remove from Quick Access Toolbar";
 

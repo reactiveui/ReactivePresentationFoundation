@@ -84,6 +84,27 @@ public sealed class RibbonHighContrastTests
         await Assert.That(shadow.Color).IsEqualTo(shadowColor);
     }
 
+    /// <summary>Verifies the context menu takes the menu colors of the system and drops the background it keeps behind its items.</summary>
+    /// <returns>The asynchronous test result.</returns>
+    [Test]
+    public async Task ContextMenuUsesTheSystemColors()
+    {
+        var menu = Prepare(new RibbonContextMenu());
+        var border = Find<Border>(menu, "PART_ResizeBorder");
+        var inner = Find<Border>(menu, "SubMenuInnerBorder");
+        var canvas = Find<Canvas>(menu, "BackgroundCanvas");
+        var visible = canvas.Visibility;
+
+        var contrasted = InHighContrast(() => (Fill: border.Background, Edge: border.BorderBrush, Inner: inner.Background, Canvas: canvas.Visibility));
+
+        await Assert.That(visible).IsEqualTo(Visibility.Visible);
+        await Assert.That(contrasted.Fill).IsSameReferenceAs(SystemColors.MenuBrush);
+        await Assert.That(contrasted.Edge).IsSameReferenceAs(SystemColors.ControlTextBrush);
+        await Assert.That(contrasted.Inner).IsSameReferenceAs(Brushes.Transparent);
+        await Assert.That(contrasted.Canvas).IsEqualTo(Visibility.Collapsed);
+        await Assert.That(canvas.Visibility).IsEqualTo(Visibility.Visible);
+    }
+
     /// <summary>Verifies the button drops the brushes of the application for the menu colors of the system, and grays its text when it is disabled.</summary>
     /// <returns>The asynchronous test result.</returns>
     [Test]

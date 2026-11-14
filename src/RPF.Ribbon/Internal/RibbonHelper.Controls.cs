@@ -129,4 +129,28 @@ internal static partial class RibbonHelper
 
         e.PlacementTarget = mediumPlacementTarget;
     }
+
+    /// <summary>Takes the keyboard focus from an element that has it within, and releases a mouse capture inside an element.</summary>
+    /// <param name="targetCapture">The element whose subtree gives up the mouse capture, or null.</param>
+    /// <param name="targetFocus">The element that gives up the keyboard focus, or null.</param>
+    internal static void RestoreFocusAndCapture(UIElement targetCapture, UIElement targetFocus)
+    {
+        if (targetFocus is { IsKeyboardFocusWithin: true })
+        {
+            _ = Keyboard.Focus(null);
+        }
+
+        if (targetCapture is null || Mouse.Captured is null || !IsCaptureInSubtree(targetCapture))
+        {
+            return;
+        }
+
+        _ = Mouse.Capture(null);
+    }
+
+    /// <summary>Tells whether an element or one of its descendants has the mouse capture.</summary>
+    /// <param name="element">The element.</param>
+    /// <returns>Whether the capture is in the subtree of the element.</returns>
+    internal static bool IsCaptureInSubtree(UIElement element) =>
+        ReferenceEquals(Mouse.Captured, element) || IsAncestorOf(element, Mouse.Captured as DependencyObject);
 }

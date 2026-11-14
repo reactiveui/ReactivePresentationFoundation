@@ -110,6 +110,9 @@ public class Ribbon : Selector
     static Ribbon()
     {
         IsHostedInRibbonWindowProperty = IsHostedInRibbonWindowPropertyKey.DependencyProperty;
+        var ownerType = typeof(Ribbon);
+        EventManager.RegisterClassHandler(ownerType, ContextMenuOpeningEvent, new ContextMenuEventHandler(OnContextMenuOpeningThunk), true);
+        EventManager.RegisterClassHandler(ownerType, ContextMenuClosingEvent, new ContextMenuEventHandler(OnContextMenuClosingThunk), true);
     }
 
     /// <summary>Occurs when the collapsed event is raised.</summary>
@@ -303,7 +306,43 @@ public class Ribbon : Selector
         set => SetValue(WindowIconVisibilityProperty, value);
     }
 
+    /// <summary>Gets the element the context menu that is open was opened on.</summary>
+    internal UIElement ContextMenuOriginalSource { get; private set; }
+
+    /// <summary>Gives up the keyboard focus and the mouse capture of the ribbon, unless key tips are shown.</summary>
+    /// <param name="force">Whether to give them up while key tips are shown as well.</param>
+    internal void RestoreFocusAndCapture(bool force)
+    {
+        if (!force && KeyTipService.Current.State != KeyTipService.KeyTipState.None)
+        {
+            return;
+        }
+
+        RibbonHelper.RestoreFocusAndCapture(this, this);
+    }
+
+    /// <summary>Gives up the keyboard focus and the mouse capture when a context menu closed and the ribbon shows no drop down.</summary>
+    internal void RestoreFocusOnContextMenuClose()
+    {
+        if (IsDropDownOpen)
+        {
+            return;
+        }
+
+        RestoreFocusAndCapture(false);
+    }
+
     /// <summary>Responds to the create automation peer notification.</summary>
     /// <returns>The automation peer.</returns>
     protected override AutomationPeer OnCreateAutomationPeer() => new RibbonAutomationPeer(this);
+
+    /// <summary>Remembers the element a context menu is opened on.</summary>
+    /// <param name="sender">The ribbon.</param>
+    /// <param name="e">The event data.</param>
+    private static void OnContextMenuOpeningThunk(object sender, ContextMenuEventArgs e) => ((Ribbon)sender).ContextMenuOriginalSource = e.OriginalSource as UIElement;
+
+    /// <summary>Forgets the element a context menu was opened on.</summary>
+    /// <param name="sender">The ribbon.</param>
+    /// <param name="e">The event data.</param>
+    private static void OnContextMenuClosingThunk(object sender, ContextMenuEventArgs e) => ((Ribbon)sender).ContextMenuOriginalSource = null;
 }
