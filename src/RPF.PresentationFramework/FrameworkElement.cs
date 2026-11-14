@@ -571,15 +571,25 @@ public partial class FrameworkElement : UIElement
     {
         ArgumentNullException.ThrowIfNull(dp);
         VerifyAccess();
-        EnsureResourceSubscription();
-        if (!_admittingResourceStyle && !_publishingLocalStyle && (!_resourcesResolved || _resourceVersion != ResourceDictionary.GetVersion() || HasInvalidResourceExpression))
-        {
-            RefreshResources(false);
-        }
-
+        RefreshStaleResources();
         return _bindings.GetValueOrDefault(dp) is Data.BindingExpression binding && binding.TryGetSourceOnlyActivationValue(dp, out var pending)
             ? pending!
             : base.GetValueCore(dp);
+    }
+
+    /// <summary>
+    /// Gives a property a current value. A stale style is evaluated first: evaluated while the current value is being set, it would
+    /// take the value away again, although its own value did not change.
+    /// </summary>
+    /// <param name="dp">The dependency property.</param>
+    /// <param name="value">The current value.</param>
+#nullable disable annotations
+    protected override void SetCurrentValueCore(DependencyProperty dp, object value)
+#nullable restore annotations
+    {
+        VerifyAccess();
+        RefreshStaleResources();
+        base.SetCurrentValueCore(dp, value);
     }
 
     /// <summary>Assigns a local value and replaces any dynamic resource expression.</summary>
@@ -755,6 +765,7 @@ public partial class FrameworkElement : UIElement
         if (e.IsValueChange)
         {
             InvalidatePropertyLayout(e);
+            UpdateStyleBindingSource(e);
         }
 
         if (e.Property.GetMetadata(GetType()) is FrameworkPropertyMetadata { Inherits: true })

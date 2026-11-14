@@ -119,6 +119,21 @@ internal sealed class ConditionBindingObserver : IDisposable
         ValidateChildren(multi);
     }
 
+    /// <summary>
+    /// Writes a value of the target to the source of a binding with one source, through the converter of the binding when it has one.
+    /// A binding with several sources, or one that is not observed, is left alone.
+    /// </summary>
+    /// <param name="value">The value of the target.</param>
+    internal void WriteValue(object? value)
+    {
+        if (_disposed || !_initialized || _binding is not Data.Binding || _leaves is not [var leaf])
+        {
+            return;
+        }
+
+        leaf.WriteValue(value);
+    }
+
     /// <summary>Starts observations after the evaluator has retained this owner.</summary>
     internal void Initialize()
     {
@@ -435,6 +450,27 @@ internal sealed class ConditionBindingObserver : IDisposable
             }
 
             _observer = observer;
+        }
+
+        /// <summary>Writes a value of the target to the source, through the converter of the binding when it has one.</summary>
+        /// <param name="value">The value of the target.</param>
+        internal void WriteValue(object? value)
+        {
+            if (_observer is not { } observer)
+            {
+                return;
+            }
+
+            if (binding.Converter is { } converter)
+            {
+                value = converter.ConvertBack(value, observer.ValueType, binding.ConverterParameter, binding.ConverterCulture ?? Globalization.CultureInfo.CurrentCulture);
+                if (ReferenceEquals(value, Data.Binding.DoNothing) || ReferenceEquals(value, DependencyProperty.UnsetValue))
+                {
+                    return;
+                }
+            }
+
+            observer.SetValue(value);
         }
 
         /// <summary>Applies leaf converters, fallback and null replacement before aggregation.</summary>

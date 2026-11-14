@@ -330,6 +330,16 @@ public partial class DependencyObject
         _ = storage.CurrentValues.Remove(property);
     }
 
+    /// <summary>
+    /// Tells whether a property has a current value, or is being given one right now. An element with stale resources evaluates its
+    /// style again in the middle of such a write, before the write is recorded.
+    /// </summary>
+    /// <param name="property">The target identity.</param>
+    /// <returns>Whether a current value exists or is being set for the property.</returns>
+    private bool HasCurrentValueRequest(DependencyProperty property) =>
+        (ReferenceEquals(_currentValueWrite.Owner, this) && ReferenceEquals(_currentValueWrite.Property, property)) ||
+        (_localValues is CurrentValueStorage storage && storage.CurrentValues.GetValueOrDefault(property) is not null);
+
     /// <summary>Finds the accepted modifier below any unaccepted nested reservations.</summary>
     /// <param name="property">The target identity.</param>
     /// <returns>The actual modifier, or null.</returns>

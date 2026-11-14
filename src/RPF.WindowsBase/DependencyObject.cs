@@ -177,8 +177,10 @@ public partial class DependencyObject : DispatcherObject
 #nullable restore annotations
     {
         var previous = _activeTrackedCurrentWrite;
+        var previousWrite = _currentValueWrite;
         _activeTrackedCurrentWrite = _pendingTrackedCurrentWrite;
         _pendingTrackedCurrentWrite = null;
+        _currentValueWrite = (this, dp);
         try
         {
             SetCurrentValueCore(dp, value);
@@ -186,6 +188,7 @@ public partial class DependencyObject : DispatcherObject
         finally
         {
             _activeTrackedCurrentWrite = previous;
+            _currentValueWrite = previousWrite;
         }
     }
 
@@ -1107,7 +1110,10 @@ public partial class DependencyObject : DispatcherObject
         return _properties ??= new(AcceptPropertyStorage);
     }
 
-    /// <summary>Validates and assigns one precedence layer.</summary>
+    /// <summary>
+    /// Stores a layer value unless it would change nothing under a current value. As in WPF, a value given with SetCurrentValue lasts
+    /// until its base value changes: evaluating a style or a trigger again to the value it already gave leaves it in place.
+    /// </summary>
     /// <param name="layer">The value layer.</param>
     /// <param name="property">The property identity.</param>
     /// <param name="value">The layer value.</param>
@@ -1116,6 +1122,31 @@ public partial class DependencyObject : DispatcherObject
     /// <param name="context">The reserved ancestor request.</param>
     /// <param name="styleSource">The certified producer when writing the style layer.</param>
     private void SetLayerValue(
+        ref Dictionary<DependencyProperty, object?>? layer,
+        DependencyProperty property,
+        object? value,
+        ExpressionValuePriority priority,
+        bool guardParentContext = false,
+        InheritedValueContext context = default,
+        StyleValueProducer styleSource = default)
+    {
+        if (!guardParentContext && layer?.TryGetValue(property, out var unchanged) == true && Equals(unchanged, value) && HasCurrentValueRequest(property))
+        {
+            return;
+        }
+
+        SetLayerValueCore(ref layer, property, value, priority, guardParentContext, context, styleSource);
+    }
+
+    /// <summary>Validates and assigns one precedence layer.</summary>
+    /// <param name="layer">The value layer.</param>
+    /// <param name="property">The property identity.</param>
+    /// <param name="value">The layer value.</param>
+    /// <param name="priority">The assigned layer's priority.</param>
+    /// <param name="guardParentContext">Whether this is a parent-dependent assignment.</param>
+    /// <param name="context">The reserved ancestor request.</param>
+    /// <param name="styleSource">The certified producer when writing the style layer.</param>
+    private void SetLayerValueCore(
         ref Dictionary<DependencyProperty, object?>? layer,
         DependencyProperty property,
         object? value,

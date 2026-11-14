@@ -9,9 +9,27 @@ public partial class FrameworkElement
     /// <summary>Stores the observation of each binding a setter of the current styles supplies; null while there is none.</summary>
     private Dictionary<Data.BindingBase, ConditionBindingObserver>? _styleBindings;
 
+    /// <summary>
+    /// The properties a setter of the style binds two-way, each with its binding and the value last read from the source. A value the
+    /// element is given on top of the style, as a control gives itself with SetCurrentValue, is written back to the source.
+    /// </summary>
+    private Dictionary<DependencyProperty, StyleBindingTarget>? _styleBindingTargets;
+
     /// <summary>Lets the triggers of the template of a control take the resources their setters refer to again after the resources changed.</summary>
     internal virtual void RefreshTemplateTriggerResources()
     {
+    }
+
+    /// <summary>Evaluates the style and the resources of the element again when they are stale.</summary>
+    private void RefreshStaleResources()
+    {
+        EnsureResourceSubscription();
+        if (_admittingResourceStyle || _publishingLocalStyle || (_resourcesResolved && _resourceVersion == ResourceDictionary.GetVersion() && !HasInvalidResourceExpression))
+        {
+            return;
+        }
+
+        RefreshResources(false);
     }
 
     /// <summary>
@@ -51,6 +69,7 @@ public partial class FrameworkElement
     private void ResolveStyleBindings()
     {
         HashSet<Data.BindingBase>? active = null;
+        _styleBindingTargets?.Clear();
         ResolveStyleBindings(_styleSetterValues, ref active);
         ResolveStyleBindings(_styleTriggerValues, ref active);
         RetireStyleBindings(active);
@@ -89,8 +108,124 @@ public partial class FrameworkElement
         foreach (var (property, binding) in bound)
         {
             _ = active.Add(binding);
-            values[property] = ReadStyleBinding(property, binding);
+            var value = ReadStyleBinding(property, binding);
+            values[property] = value;
+            TrackStyleBindingTarget(property, binding, value);
         }
+    }
+
+    /// <summary>Remembers a property a setter binds two-way, so that a value given on top of the style reaches the source.</summary>
+    /// <param name="property">The property the setter sets.</param>
+    /// <param name="binding">The binding of the setter.</param>
+    /// <param name="value">The value read from the source.</param>
+    private void TrackStyleBindingTarget(DependencyProperty property, Data.BindingBase binding, object? value)
+    {
+        if (binding is not Data.Binding single || !WritesStyleBindingSource(property, single, out var onLostFocus))
+        {
+            _ = _styleBindingTargets?.Remove(property);
+            return;
+        }
+
+        (_styleBindingTargets ??= [])[property] = new(single, value, onLostFocus);
+    }
+
+    /// <summary>Tells whether a setter binding writes the value of the target back to its source, and when.</summary>
+    /// <param name="property">The property the setter sets.</param>
+    /// <param name="binding">The binding of the setter.</param>
+    /// <param name="onLostFocus">Whether the source is written when the element loses the keyboard focus instead of with each change.</param>
+    /// <returns>Whether the binding writes its source.</returns>
+    private bool WritesStyleBindingSource(DependencyProperty property, Data.Binding binding, out bool onLostFocus)
+    {
+        var metadata = property.GetMetadata(this) as FrameworkPropertyMetadata;
+        var trigger = binding.UpdateSourceTrigger == Data.UpdateSourceTrigger.Default
+            ? metadata?.DefaultUpdateSourceTrigger ?? Data.UpdateSourceTrigger.PropertyChanged
+            : binding.UpdateSourceTrigger;
+        onLostFocus = trigger == Data.UpdateSourceTrigger.LostFocus;
+        return trigger != Data.UpdateSourceTrigger.Explicit && binding.Mode switch
+        {
+            Data.BindingMode.TwoWay or Data.BindingMode.OneWayToSource => true,
+            Data.BindingMode.Default => metadata is { BindsTwoWayByDefault: true },
+            _ => false,
+        };
+    }
+
+    /// <summary>
+    /// Writes the value of a property a setter binds two-way back to the source of the binding, when the value was given on top of the
+    /// style and not by a local value, which takes the place of the binding as in WPF.
+    /// </summary>
+    /// <param name="e">The change of the property.</param>
+    private void UpdateStyleBindingSource(DependencyPropertyChangedEventArgs e)
+    {
+        if (_styleBindingTargets is not { Count: > 0 } targets)
+        {
+            return;
+        }
+
+        if (ReferenceEquals(e.Property, IsKeyboardFocusWithinProperty) && e.NewValue is false)
+        {
+            WritePendingStyleBindingSources(targets);
+            return;
+        }
+
+        if (!targets.TryGetValue(e.Property, out var target) || Equals(e.NewValue, target.LastRead) || !IsCurrentValueOverStyle(e.Property))
+        {
+            return;
+        }
+
+        if (target.OnLostFocus && IsKeyboardFocusWithin)
+        {
+            targets[e.Property] = target with { Pending = true };
+            return;
+        }
+
+        WriteStyleBindingSource(target.Binding, e.NewValue);
+    }
+
+    /// <summary>Tells whether the effective value of a property is a current value on top of a value of a style.</summary>
+    /// <param name="property">The property.</param>
+    /// <returns>Whether a current value covers a style value.</returns>
+    private bool IsCurrentValueOverStyle(DependencyProperty property)
+    {
+        var source = DependencyPropertyHelper.GetValueSource(this, property);
+        return source.IsCurrent && source.BaseValueSource is BaseValueSource.Style or BaseValueSource.StyleTrigger or BaseValueSource.DefaultStyle or
+            BaseValueSource.DefaultStyleTrigger;
+    }
+
+    /// <summary>Writes the values that waited for the element to lose the keyboard focus.</summary>
+    /// <param name="targets">The properties bound two-way.</param>
+    private void WritePendingStyleBindingSources(Dictionary<DependencyProperty, StyleBindingTarget> targets)
+    {
+        List<DependencyProperty>? pending = null;
+        foreach (var item in targets)
+        {
+            if (item.Value.Pending)
+            {
+                (pending ??= []).Add(item.Key);
+            }
+        }
+
+        foreach (var property in pending ?? [])
+        {
+            var target = targets[property];
+            targets[property] = target with { Pending = false };
+            if (IsCurrentValueOverStyle(property))
+            {
+                WriteStyleBindingSource(target.Binding, GetValue(property));
+            }
+        }
+    }
+
+    /// <summary>Writes a value to the source of a setter binding.</summary>
+    /// <param name="binding">The binding.</param>
+    /// <param name="value">The value of the target.</param>
+    private void WriteStyleBindingSource(Data.Binding binding, object? value)
+    {
+        if (_styleBindings is null || !_styleBindings.TryGetValue(binding, out var observer))
+        {
+            return;
+        }
+
+        observer.WriteValue(value);
     }
 
     /// <summary>Reads the value a binding of a setter has for this element, and starts observing the binding when it is new.</summary>
@@ -155,4 +290,11 @@ public partial class FrameworkElement
             }
         }
     }
+
+    /// <summary>A property a setter binds two-way.</summary>
+    /// <param name="Binding">The binding of the setter.</param>
+    /// <param name="LastRead">The value last read from the source.</param>
+    /// <param name="OnLostFocus">Whether the source is written when the element loses the keyboard focus.</param>
+    /// <param name="Pending">Whether a value waits for the element to lose the keyboard focus.</param>
+    private readonly record struct StyleBindingTarget(Data.Binding Binding, object? LastRead, bool OnLostFocus, bool Pending = false);
 }

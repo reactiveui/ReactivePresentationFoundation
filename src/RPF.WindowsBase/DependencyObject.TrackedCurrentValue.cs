@@ -14,6 +14,10 @@ public partial class DependencyObject
     [ThreadStatic]
     private static TrackedCurrentWrite? _activeTrackedCurrentWrite;
 
+    /// <summary>The object and the property a current value is being set on, on this thread.</summary>
+    [ThreadStatic]
+    private static (DependencyObject? Owner, DependencyProperty? Property) _currentValueWrite;
+
     /// <summary>Calls the ordinary virtual path while capturing this exact accepted write.</summary>
     /// <param name="property">The property identity.</param>
     /// <param name="value">The requested value.</param>
