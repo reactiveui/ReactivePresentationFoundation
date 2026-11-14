@@ -29,6 +29,9 @@ public partial class RibbonControl : ContentControl
     public static readonly DependencyProperty IsInQuickAccessToolBarProperty =
         RibbonControlService.IsInQuickAccessToolBarProperty.AddOwner(typeof(RibbonControl));
 
+    /// <summary>Identifies the property that holds the item this container was generated for.</summary>
+    internal static readonly DependencyProperty ItemForItemContainerProperty = ItemContainerGenerator.ItemForItemContainerProperty.AddOwner(typeof(RibbonControl));
+
     /// <summary>The name of the template part that presents the content.</summary>
     private const string ContentPresenterPart = "PART_ContentPresenter";
 
@@ -50,6 +53,7 @@ public partial class RibbonControl : ContentControl
             new FrameworkPropertyMetadata(OnPseudoInheritedPropertyChanged),
             RibbonControlService.IsInControlGroupPropertyKey);
         ControlSizeDefinitionProperty.OverrideMetadata(ownerType, new FrameworkPropertyMetadata(OnControlSizeDefinitionChanged, CoerceControlSizeDefinition));
+        ItemForItemContainerProperty.OverrideMetadata(ownerType, new FrameworkPropertyMetadata(OnItemForItemContainerChanged));
         AutomationProperties.IsOffscreenBehaviorProperty.OverrideMetadata(ownerType, new FrameworkPropertyMetadata(IsOffscreenBehavior.FromClip));
         DefaultControlStyle.RegisterStyle(ownerType, CreateDefaultStyle());
     }
@@ -117,6 +121,27 @@ public partial class RibbonControl : ContentControl
 
     /// <inheritdoc/>
     protected override AutomationPeer OnCreateAutomationPeer() => new RibbonControlAutomationPeer(this);
+
+    /// <summary>
+    /// Makes this container answer for the position of its item in the set of items, and for the size of that set, when the item is an
+    /// element: UI Automation finds the item, which is shown inside the container, and asks the container.
+    /// </summary>
+    /// <param name="d">The container.</param>
+    /// <param name="e">The change of the item.</param>
+    private static void OnItemForItemContainerChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        if (e.OldValue is UIElement previous)
+        {
+            previous.PositionAndSizeOfSetController = null;
+        }
+
+        if (e.NewValue is not UIElement current)
+        {
+            return;
+        }
+
+        current.PositionAndSizeOfSetController = (RibbonControl)d;
+    }
 
     /// <summary>Hands the size down and makes sure the next layout reaches every element the new size affects.</summary>
     /// <param name="d">The control.</param>

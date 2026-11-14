@@ -90,25 +90,13 @@ public class RibbonContentPresenter : ContentPresenter
         TransferPseudoInheritedProperties();
     }
 
-    /// <inheritdoc/>
-    protected override void OnTemplateChanged(DataTemplate oldTemplate, DataTemplate newTemplate)
-    {
-        base.OnTemplateChanged(oldTemplate, newTemplate);
-        if (oldTemplate is null)
-        {
-            return;
-        }
-
-        ReleaseTemplateRoot();
-    }
-
     /// <summary>
     /// Follows the element that shows the content. WPF learns about it when the data template is applied; RPF also presents content that
     /// is an element without a template, so the element is taken when it becomes the visual child and released when it stops being it.
     /// </summary>
     /// <param name="visualAdded">The visual that was added; null when one was removed.</param>
     /// <param name="visualRemoved">The visual that was removed; null when one was added.</param>
-    protected override void OnVisualChildrenChanged(DependencyObject visualAdded, DependencyObject visualRemoved)
+    protected internal override void OnVisualChildrenChanged(DependencyObject visualAdded, DependencyObject visualRemoved)
     {
         base.OnVisualChildrenChanged(visualAdded, visualRemoved);
         if (visualRemoved is not null && ReferenceEquals(visualRemoved, _templateRoot))
@@ -123,6 +111,18 @@ public class RibbonContentPresenter : ContentPresenter
 
         _templateRoot = root;
         TransferPseudoInheritedProperties();
+    }
+
+    /// <inheritdoc/>
+    protected override void OnTemplateChanged(DataTemplate oldTemplate, DataTemplate newTemplate)
+    {
+        base.OnTemplateChanged(oldTemplate, newTemplate);
+        if (oldTemplate is null)
+        {
+            return;
+        }
+
+        ReleaseTemplateRoot();
     }
 
     /// <summary>Hands the settings down again when one of them changes.</summary>

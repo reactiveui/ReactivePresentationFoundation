@@ -8,6 +8,10 @@ namespace System.Windows.Controls;
 /// <summary>Parity members for the item container generator.</summary>
 public sealed partial class ItemContainerGenerator
 {
+    /// <summary>Identifies the attached property a container has while it is linked to an item: the item it was generated or accepted for.</summary>
+    internal static readonly DependencyProperty ItemForItemContainerProperty =
+        DependencyProperty.RegisterAttached("ItemForItemContainer", typeof(object), typeof(ItemContainerGenerator), new FrameworkPropertyMetadata((object?)null));
+
     /// <summary>The number of open batches deferring status notifications.</summary>
     private int _batchDepth;
 

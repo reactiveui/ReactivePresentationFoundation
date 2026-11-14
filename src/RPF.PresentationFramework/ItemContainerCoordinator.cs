@@ -508,6 +508,7 @@ internal sealed class ItemContainerCoordinator
     /// <param name="retained">Whether the entry is committed.</param>
     private void PrepareEntry(Entry entry, bool retained)
     {
+        entry.Container.SetValue(ItemContainerGenerator.ItemForItemContainerProperty, entry.Item);
         if (!ReferenceEquals(entry.Item, entry.Container) && entry.Container is FrameworkElement element)
         {
             if (element is ContentControl contentContainer)
@@ -552,6 +553,7 @@ internal sealed class ItemContainerCoordinator
         var version = _version;
         try
         {
+            entry.Container.ClearValue(ItemContainerGenerator.ItemForItemContainerProperty);
             _clear(entry.Container, entry.Item!);
         }
         finally

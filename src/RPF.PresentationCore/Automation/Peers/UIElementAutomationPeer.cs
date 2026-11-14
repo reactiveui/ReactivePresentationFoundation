@@ -12,6 +12,9 @@ public class UIElementAutomationPeer : AutomationPeer
     /// <summary>Scales a size to its midpoint.</summary>
     private const double Half = 0.5;
 
+    /// <summary>The value of a position in a set, and of the size of a set, that was not given.</summary>
+    private const int UnsetSetValue = -1;
+
     /// <summary>Remembers, for each peer type, whether its children come from the default walk.</summary>
     private static readonly ConcurrentDictionary<Type, bool> DefaultChildrenByType = new();
 
@@ -150,10 +153,18 @@ public class UIElementAutomationPeer : AutomationPeer
     protected override AutomationOrientation GetOrientationCore() => AutomationOrientation.None;
 
     /// <inheritdoc/>
-    protected override int GetPositionInSetCore() => AutomationProperties.GetPositionInSet(Owner);
+    protected override int GetPositionInSetCore()
+    {
+        var position = AutomationProperties.GetPositionInSet(Owner);
+        return position == UnsetSetValue && GetSetControllerPeer() is { } controller ? controller.GetPositionInSet() : position;
+    }
 
     /// <inheritdoc/>
-    protected override int GetSizeOfSetCore() => AutomationProperties.GetSizeOfSet(Owner);
+    protected override int GetSizeOfSetCore()
+    {
+        var size = AutomationProperties.GetSizeOfSet(Owner);
+        return size == UnsetSetValue && GetSetControllerPeer() is { } controller ? controller.GetSizeOfSet() : size;
+    }
 
     /// <inheritdoc/>
     protected override bool HasKeyboardFocusCore() => Owner.IsKeyboardFocused;
@@ -225,6 +236,10 @@ public class UIElementAutomationPeer : AutomationPeer
             }
         }
     }
+
+    /// <summary>Gets the peer of the element that answers for the position of the owner in its set.</summary>
+    /// <returns>The peer; null when the owner names no such element.</returns>
+    private AutomationPeer? GetSetControllerPeer() => Owner.PositionAndSizeOfSetController is { } controller ? CreatePeerForElement(controller) : null;
 
     /// <summary>Checks whether this peer's children come from the default walk, which is true unless a derived peer overrides <c>GetChildrenCore</c>.</summary>
     /// <returns>True when the default walk supplies the children.</returns>

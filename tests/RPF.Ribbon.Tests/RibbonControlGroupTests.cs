@@ -2,6 +2,7 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Reflection;
+using System.Windows.Automation;
 using System.Windows.Automation.Peers;
 using System.Windows.Controls;
 using System.Windows.Controls.Ribbon;
@@ -23,6 +24,12 @@ public sealed class RibbonControlGroupTests
 
     /// <summary>The radius of the corners of the border of the group.</summary>
     private const double CornerRadius = 2;
+
+    /// <summary>A position in a set.</summary>
+    private const int Position = 2;
+
+    /// <summary>The value of a position in a set that was not given.</summary>
+    private const int Unset = -1;
 
     /// <summary>A label.</summary>
     private const string Label = "Paste";
@@ -173,6 +180,27 @@ public sealed class RibbonControlGroupTests
         await Assert.That(children![0]).IsTypeOf<RibbonControlDataAutomationPeer>();
         await Assert.That(children[0].GetAutomationControlType()).IsEqualTo(AutomationControlType.ListItem);
         await Assert.That(children[0].GetClassName()).IsEqualTo(nameof(RibbonControl));
+    }
+
+    /// <summary>Verifies the container answers UI Automation for the position of its item in the set, until the item leaves the group.</summary>
+    /// <returns>The asynchronous test result.</returns>
+    [Test]
+    public async Task ContainerAnswersForThePositionOfItsItem()
+    {
+        var button = new Button();
+        var group = new RibbonControlGroup();
+        _ = group.Items.Add(button);
+        _ = Create(group);
+        var container = (RibbonControl)group.ItemContainerGenerator.ContainerFromIndex(0)!;
+        AutomationProperties.SetPositionInSet(container, Position);
+        var peer = UIElementAutomationPeer.CreatePeerForElement(button)!;
+        var inGroup = peer.GetPositionInSet();
+
+        group.Items.Remove(button);
+        Layout(group);
+
+        await Assert.That(inGroup).IsEqualTo(Position);
+        await Assert.That(peer.GetPositionInSet()).IsEqualTo(Unset);
     }
 
     /// <summary>Activates the default style of a group, applies its template and lays it out, which creates its containers.</summary>
