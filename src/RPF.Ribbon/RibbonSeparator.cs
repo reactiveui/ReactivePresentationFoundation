@@ -11,7 +11,7 @@ namespace System.Windows.Controls.Ribbon;
 #nullable disable annotations
 
 /// <summary>A separator between the controls of a ribbon or the items of a ribbon menu, which may carry a label.</summary>
-public class RibbonSeparator : Separator
+public partial class RibbonSeparator : Separator
 {
     /// <summary>Identifies the <see cref="Label"/> dependency property.</summary>
     public static readonly DependencyProperty LabelProperty = RibbonControlService.LabelProperty.AddOwner(typeof(RibbonSeparator));
@@ -20,8 +20,11 @@ public class RibbonSeparator : Separator
     public static readonly DependencyProperty RibbonProperty = RibbonControlService.RibbonProperty.AddOwner(typeof(RibbonSeparator));
 
     /// <summary>Initializes static members of the <see cref="RibbonSeparator"/> class: the separator has a default style of its own.</summary>
-    static RibbonSeparator() =>
+    static RibbonSeparator()
+    {
         DefaultStyleKeyProperty.OverrideMetadata(typeof(RibbonSeparator), new FrameworkPropertyMetadata(typeof(RibbonSeparator)));
+        DefaultControlStyle.RegisterStyle(typeof(RibbonSeparator), CreateDefaultStyle());
+    }
 
     /// <summary>Gets or sets the label of the separator.</summary>
     public string Label

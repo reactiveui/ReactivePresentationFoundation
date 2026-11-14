@@ -64,9 +64,9 @@ public partial class RibbonTwoLineText
         _ = root.Children.Add(firstLine);
 
         var path = new Path { Name = PathPart, VerticalAlignment = VerticalAlignment.Center };
-        Bind(path, Path.DataProperty, owner, PathDataProperty);
-        Bind(path, Shape.FillProperty, owner, PathFillProperty);
-        Bind(path, Shape.StrokeProperty, owner, PathStrokeProperty);
+        TemplateTree.Bind(path, Path.DataProperty, owner, PathDataProperty);
+        TemplateTree.Bind(path, Shape.FillProperty, owner, PathFillProperty);
+        TemplateTree.Bind(path, Shape.StrokeProperty, owner, PathStrokeProperty);
         names.RegisterName(PathPart, path);
         var pathGrid = new Grid { Name = PathGridName, Margin = new(PathGap, 0, 0, 0) };
         _ = BindingOperations.SetBinding(
@@ -79,11 +79,11 @@ public partial class RibbonTwoLineText
 
         var secondLine = CreateLine(owner, SecondLinePart, names);
         secondLine.Margin = new(0, 0, PathGap, 0);
-        Bind(secondLine, TextBlock.TextTrimmingProperty, owner, TextTrimmingProperty);
+        TemplateTree.Bind(secondLine, TextBlock.TextTrimmingProperty, owner, TextTrimmingProperty);
         DockPanel.SetDock(secondLine, Dock.Left);
 
         var lastRow = new DockPanel();
-        Bind(lastRow, HorizontalAlignmentProperty, owner, HorizontalAlignmentProperty);
+        TemplateTree.Bind(lastRow, HorizontalAlignmentProperty, owner, HorizontalAlignmentProperty);
         Grid.SetRow(lastRow, 1);
         _ = lastRow.Children.Add(pathGrid);
         _ = lastRow.Children.Add(secondLine);
@@ -99,25 +99,17 @@ public partial class RibbonTwoLineText
     private static TextBlock CreateLine(RibbonTwoLineText owner, string name, NameScope names)
     {
         var line = new TextBlock { Name = name, TextWrapping = TextWrapping.NoWrap };
-        Bind(line, TextBlock.BaselineOffsetProperty, owner, BaselineOffsetProperty);
-        Bind(line, TextBlock.LineHeightProperty, owner, LineHeightProperty);
-        Bind(line, TextBlock.LineStackingStrategyProperty, owner, LineStackingStrategyProperty);
-        Bind(line, TextBlock.PaddingProperty, owner, PaddingProperty);
-        Bind(line, TextBlock.TextAlignmentProperty, owner, TextAlignmentProperty);
-        Bind(line, TextBlock.TextDecorationsProperty, owner, TextDecorationsProperty);
-        Bind(line, TextBlock.TextEffectsProperty, owner, TextEffectsProperty);
-        Bind(line, VerticalAlignmentProperty, owner, VerticalAlignmentProperty);
+        TemplateTree.Bind(line, TextBlock.BaselineOffsetProperty, owner, BaselineOffsetProperty);
+        TemplateTree.Bind(line, TextBlock.LineHeightProperty, owner, LineHeightProperty);
+        TemplateTree.Bind(line, TextBlock.LineStackingStrategyProperty, owner, LineStackingStrategyProperty);
+        TemplateTree.Bind(line, TextBlock.PaddingProperty, owner, PaddingProperty);
+        TemplateTree.Bind(line, TextBlock.TextAlignmentProperty, owner, TextAlignmentProperty);
+        TemplateTree.Bind(line, TextBlock.TextDecorationsProperty, owner, TextDecorationsProperty);
+        TemplateTree.Bind(line, TextBlock.TextEffectsProperty, owner, TextEffectsProperty);
+        TemplateTree.Bind(line, VerticalAlignmentProperty, owner, VerticalAlignmentProperty);
         names.RegisterName(name, line);
         return line;
     }
-
-    /// <summary>Has a property of a template element follow a property of the label, as a template binding does.</summary>
-    /// <param name="target">The template element.</param>
-    /// <param name="targetProperty">The property of the template element.</param>
-    /// <param name="owner">The label.</param>
-    /// <param name="sourceProperty">The property of the label.</param>
-    private static void Bind(DependencyObject target, DependencyProperty targetProperty, RibbonTwoLineText owner, DependencyProperty sourceProperty) =>
-        _ = BindingOperations.SetBinding(target, targetProperty, new Binding { Source = owner, Path = new(sourceProperty), Mode = BindingMode.OneWay });
 
     /// <summary>Turns the line height of the label into the least height of the shape; an automatic line height asks for none.</summary>
     private sealed class LineHeightToMinimum : IValueConverter
