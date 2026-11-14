@@ -237,7 +237,7 @@ public abstract class VirtualizingPanel : Panel
     /// <param name="args">The change description.</param>
     internal static void OnVirtualizationPropertyChanged(DependencyObject target, DependencyPropertyChangedEventArgs args)
     {
-        if (target is not ItemsControl { ItemPresentation: { } host })
+        if (target is not ItemsControl { ItemsHostPanel: { } host })
         {
             return;
         }

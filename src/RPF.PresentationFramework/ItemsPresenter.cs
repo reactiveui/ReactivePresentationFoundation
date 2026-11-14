@@ -87,7 +87,7 @@ public class ItemsPresenter : FrameworkElement
     protected override Size MeasureCore(Size availableSize)
     {
         _owner?.RefreshItemContainers();
-        var host = _owner?.ItemPresentation ?? _groupOwner?.ItemsHost;
+        var host = _owner?.ItemsHostPanel ?? _groupOwner?.ItemsHost;
         host?.Measure(availableSize);
         return host?.DesiredSize ?? default;
     }
@@ -95,6 +95,6 @@ public class ItemsPresenter : FrameworkElement
     /// <inheritdoc/>
     protected override void ArrangeCore(Size finalSize)
     {
-        (_owner?.ItemPresentation ?? _groupOwner?.ItemsHost)?.Arrange(new(0, 0, finalSize.Width, finalSize.Height));
+        (_owner?.ItemsHostPanel ?? _groupOwner?.ItemsHost)?.Arrange(new(0, 0, finalSize.Width, finalSize.Height));
     }
 }

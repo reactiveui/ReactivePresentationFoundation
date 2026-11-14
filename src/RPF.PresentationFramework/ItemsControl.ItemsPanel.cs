@@ -1,0 +1,85 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+namespace System.Windows.Controls;
+
+/// <content>Hosts the item containers in the panel that <see cref="ItemsPanel"/> describes.</content>
+public partial class ItemsControl
+{
+    /// <summary>Stores the panel created from <see cref="ItemsPanel"/>; null while the default host is used.</summary>
+    private Panel? _customItemsHost;
+
+    /// <summary>Stores the template the custom host was created from.</summary>
+    private ItemsPanelTemplate? _customItemsPanel;
+
+    /// <summary>Gets the panel that hosts the item containers: the one <see cref="ItemsPanel"/> describes, else the default stack panel.</summary>
+    internal Panel ItemsHostPanel => _customItemsHost ?? _itemsHost;
+
+    /// <summary>
+    /// Gets a value indicating whether <see cref="ItemsPanel"/> replaces the host of this control. The controls of this assembly that
+    /// lay out, reparent or virtualize the default host themselves keep it until they present through <see cref="ItemsHostPanel"/>.
+    /// </summary>
+    private bool HonorsItemsPanel =>
+        this is not (HeaderedItemsControl or Primitives.MenuBase or Primitives.StatusBar or TreeView or Primitives.Selector
+            or Primitives.DataGridCellsPresenter or Primitives.DataGridColumnHeadersPresenter);
+
+    /// <summary>Creates the panel an items panel template describes. The template is sealed by its first use, as every template is.</summary>
+    /// <param name="template">The template.</param>
+    /// <returns>The panel.</returns>
+    /// <exception cref="InvalidOperationException">The root of the template is not a panel.</exception>
+    private static Panel CreateItemsHost(ItemsPanelTemplate template)
+    {
+        template.Seal();
+        return template.LoadContent() as Panel ?? throw new InvalidOperationException("VisualTree of ItemsPanelTemplate must contain a Panel.");
+    }
+
+    /// <summary>Makes the host the panel the current <see cref="ItemsPanel"/> describes, and moves the containers into it at the next refresh.</summary>
+    private void UpdateItemsHost()
+    {
+        var template = HonorsItemsPanel ? ItemsPanel : null;
+        if (ReferenceEquals(template, ItemsPanelProperty.DefaultMetadata.DefaultValue))
+        {
+            template = null;
+        }
+
+        if (ReferenceEquals(template, _customItemsPanel))
+        {
+            return;
+        }
+
+        var host = template is null ? null : CreateItemsHost(template);
+        ReplaceItemsHost(host);
+        _customItemsPanel = template;
+    }
+
+    /// <summary>Releases the containers of the current host and puts another host in its place in the visual tree.</summary>
+    /// <param name="host">The new custom host; null to return to the default host.</param>
+    private void ReplaceItemsHost(Panel? host)
+    {
+        var previous = ItemsHostPanel;
+        var parent = previous.VisualParent;
+        if (_containers is { } containers)
+        {
+            _groupPresentation?.Flatten(containers);
+            containers.RemoveMissing([]);
+            containers.Update([], false);
+            _containers = null;
+        }
+
+        previous.RegisterGeneratedItemsHost(null);
+        _customItemsHost = host;
+        var current = ItemsHostPanel;
+        if (parent is ItemsPresenter presenter)
+        {
+            presenter.DetachItemHost(previous);
+            presenter.AttachItemHost(current);
+        }
+        else if (ReferenceEquals(parent, this))
+        {
+            RemoveChildVisual(previous);
+            AddChildVisual(current);
+        }
+
+        InvalidateItems();
+    }
+}
