@@ -5,7 +5,8 @@
 namespace RPF.Platform.Linux;
 
 /// <summary>Provides the host's window services over a pure managed Wayland client.</summary>
-internal sealed class WaylandNativeWindowBackend : INativeWindowBackend, IWaylandDialogParentBackend, IDialogOwnerFocusBackend, IInputSuppressionBackend, IDialogModalBackend, IDisposable
+internal sealed class WaylandNativeWindowBackend : INativeWindowBackend, INativeWindowSizeConstraintsBackend, IWaylandDialogParentBackend,
+    IDialogOwnerFocusBackend, IInputSuppressionBackend, IDialogModalBackend, IDisposable
 {
     /// <summary>The status for an unknown window handle.</summary>
     private const int InvalidHandle = -1;
@@ -75,6 +76,17 @@ internal sealed class WaylandNativeWindowBackend : INativeWindowBackend, IWaylan
         }
 
         window.SetInputSuppressed(suppressed);
+    }
+
+    /// <inheritdoc />
+    public void SetSizeConstraints(ulong handle, double minWidth, double minHeight, double maxWidth, double maxHeight)
+    {
+        if (!_windows.TryGetValue(handle, out var window))
+        {
+            return;
+        }
+
+        window.SetSizeConstraints(minWidth, minHeight, maxWidth, maxHeight);
     }
 
     /// <inheritdoc />

@@ -124,6 +124,9 @@ public sealed class PlatformWpfWindow : IPopupWindowHost, IWin32WindowHost, IWin
     /// <summary>Records whether the native client has supplied an initial layout slot.</summary>
     private bool _hasClientLayout;
 
+    /// <summary>The last size constraints sent to this native window.</summary>
+    private (double MinWidth, double MinHeight, double MaxWidth, double MaxHeight)? _nativeSizeConstraints;
+
     /// <summary>Tracks activation transitions for popup dismissal.</summary>
     private bool _wasActive;
 
@@ -358,12 +361,10 @@ public sealed class PlatformWpfWindow : IPopupWindowHost, IWin32WindowHost, IWin
 
         if (_prepared)
         {
-            if (((IHiddenNativeWindowBackend)_backend).ShowPrepared(_handle) != 0)
+            if (!ShowPreparedWindow())
             {
-                throw new InvalidOperationException("The prepared native window could not be shown.");
+                return;
             }
-
-            _prepared = false;
         }
         else
         {
@@ -381,6 +382,12 @@ public sealed class PlatformWpfWindow : IPopupWindowHost, IWin32WindowHost, IWin
 
         _hasClientLayout = false;
         IsOpen = true;
+        SynchronizeSizeConstraints();
+        if (!CanPump)
+        {
+            return;
+        }
+
         SynchronizeInputSuppression();
         ApplyApplicationIcon();
         Topmost = _window.Topmost;
@@ -391,6 +398,12 @@ public sealed class PlatformWpfWindow : IPopupWindowHost, IWin32WindowHost, IWin
     public void Pump()
     {
         VerifyAccess();
+        if (!CanPump)
+        {
+            return;
+        }
+
+        SynchronizeSizeConstraints();
         if (!CanPump)
         {
             return;
@@ -537,9 +550,11 @@ public sealed class PlatformWpfWindow : IPopupWindowHost, IWin32WindowHost, IWin
 
         var title = Encoding.UTF8.GetBytes(_window.Title ?? string.Empty);
         _nativeOwner = owner;
+        var width = ConstrainedDimension(_window.Width, _window.MinWidth, _window.MaxWidth);
+        var height = ConstrainedDimension(_window.Height, _window.MinHeight, _window.MaxHeight);
         _handle = owner != 0 && _backend is IWin32OwnedHiddenWindowBackend owned
-            ? owned.CreateHiddenOwned(title, Dimension(_window.Width), Dimension(_window.Height), owner)
-            : hidden.CreateHidden(title, Dimension(_window.Width), Dimension(_window.Height));
+            ? owned.CreateHiddenOwned(title, width, height, owner)
+            : hidden.CreateHidden(title, width, height);
         if (_handle == 0)
         {
             throw new InvalidOperationException("The hidden native window could not be created.");
@@ -547,6 +562,7 @@ public sealed class PlatformWpfWindow : IPopupWindowHost, IWin32WindowHost, IWin
 
         _prepared = true;
         IsOpen = true;
+        SynchronizeSizeConstraints();
         SynchronizeInputSuppression();
     }
 
@@ -614,6 +630,19 @@ public sealed class PlatformWpfWindow : IPopupWindowHost, IWin32WindowHost, IWin
     /// <returns>The operation result.</returns>
     private static uint Dimension(double value) => checked((uint)Math.Clamp(double.IsFinite(value) ? value : DefaultWindowDimension, 1, MaximumWindowDimension));
 
+    /// <summary>Constrains an initial dimension before creating the native window.</summary>
+    /// <param name="value">The requested dimension.</param>
+    /// <param name="minimum">The managed minimum.</param>
+    /// <param name="maximum">The managed maximum.</param>
+    /// <returns>The bounded native dimension.</returns>
+    private static uint ConstrainedDimension(double value, double minimum, double maximum)
+    {
+        var requested = double.IsFinite(value) ? value : DefaultWindowDimension;
+        var lower = Math.Clamp(Math.Ceiling(minimum), 1, MaximumWindowDimension);
+        var upper = Math.Clamp(Math.Floor(maximum), lower, MaximumWindowDimension);
+        return Dimension(Math.Clamp(requested, lower, upper));
+    }
+
     /// <summary>Builds a validated versioned popup configuration packet.</summary>
     /// <param name="bounds">The logical screen client bounds.</param>
     /// <param name="activate">Whether native activation is requested.</param>
@@ -629,6 +658,25 @@ public sealed class PlatformWpfWindow : IPopupWindowHost, IWin32WindowHost, IWin
         return new() { Version = 1, Activate = activate ? 1U : 0U, X = bounds.X, Y = bounds.Y, Width = bounds.Width, Height = bounds.Height, Reserved = 0 };
     }
 
+    /// <summary>Shows a prepared native window after applying its latest constraints.</summary>
+    /// <returns>Whether the window is still available to show.</returns>
+    private bool ShowPreparedWindow()
+    {
+        SynchronizeSizeConstraints();
+        if (!IsOpen || _handle == 0)
+        {
+            return false;
+        }
+
+        if (((IHiddenNativeWindowBackend)_backend).ShowPrepared(_handle) != 0)
+        {
+            throw new InvalidOperationException("The prepared native window could not be shown.");
+        }
+
+        _prepared = false;
+        return true;
+    }
+
     /// <summary>Creates regular or registered popup windows with their initial native policy.</summary>
     /// <returns>The private native window identity.</returns>
     private ulong CreateNativeWindow()
@@ -636,7 +684,10 @@ public sealed class PlatformWpfWindow : IPopupWindowHost, IWin32WindowHost, IWin
         var title = Encoding.UTF8.GetBytes(_window.Title ?? string.Empty);
         if (!PopupPresentationRuntime.TryGetPopupBounds(_window, out var bounds))
         {
-            return _backend.Create(title, Dimension(_window.Width), Dimension(_window.Height));
+            return _backend.Create(
+                title,
+                ConstrainedDimension(_window.Width, _window.MinWidth, _window.MaxWidth),
+                ConstrainedDimension(_window.Height, _window.MinHeight, _window.MaxHeight));
         }
 
         var configuration = _popupConfiguration ?? CreatePopupConfiguration(bounds, false);
@@ -659,6 +710,25 @@ public sealed class PlatformWpfWindow : IPopupWindowHost, IWin32WindowHost, IWin
         }
 
         _ = ownerBackend.SetOwner(_handle, _nativeOwner);
+    }
+
+    /// <summary>Forwards changed managed limits before native input is processed.</summary>
+    private void SynchronizeSizeConstraints()
+    {
+        if (_handle == 0 || _backend is not INativeWindowSizeConstraintsBackend backend ||
+            PopupPresentationRuntime.TryGetPopupBounds(_window, out _))
+        {
+            return;
+        }
+
+        var current = (_window.MinWidth, _window.MinHeight, _window.MaxWidth, _window.MaxHeight);
+        if (_nativeSizeConstraints == current)
+        {
+            return;
+        }
+
+        backend.SetSizeConstraints(_handle, current.MinWidth, current.MinHeight, current.MaxWidth, current.MaxHeight);
+        _nativeSizeConstraints = current;
     }
 
     /// <summary>Updates logical layout dimensions from native geometry and framebuffer pixels.</summary>

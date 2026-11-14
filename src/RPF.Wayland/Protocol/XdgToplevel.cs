@@ -13,6 +13,12 @@ internal sealed class XdgToplevel : WaylandObject
     /// <summary>The state value for the focused window.</summary>
     internal const uint StateActivated = 4;
 
+    /// <summary>The state value for a maximized top-level.</summary>
+    private const uint StateMaximized = 1;
+
+    /// <summary>The state value for a fullscreen top-level.</summary>
+    private const uint StateFullscreen = 2;
+
     /// <summary>The destroy request opcode.</summary>
     private const int DestroyRequest = 0;
 
@@ -21,6 +27,12 @@ internal sealed class XdgToplevel : WaylandObject
 
     /// <summary>The set_app_id request opcode.</summary>
     private const int SetAppIdRequest = 3;
+
+    /// <summary>The set_max_size request opcode.</summary>
+    private const int SetMaxSizeRequest = 7;
+
+    /// <summary>The set_min_size request opcode.</summary>
+    private const int SetMinSizeRequest = 8;
 
     /// <summary>The configure event opcode.</summary>
     private const int ConfigureEvent = 0;
@@ -38,8 +50,8 @@ internal sealed class XdgToplevel : WaylandObject
     {
     }
 
-    /// <summary>Gets or sets the handler called when the compositor proposes a size (zero means choose your own) and activation.</summary>
-    internal Action<int, int, bool>? Configured { get; set; }
+    /// <summary>Gets or sets the handler for size, activation and compositor-controlled sizing.</summary>
+    internal Action<int, int, bool, bool>? Configured { get; set; }
 
     /// <summary>Gets or sets the handler called when the user asks to close the window.</summary>
     internal Action? CloseRequested { get; set; }
@@ -59,6 +71,28 @@ internal sealed class XdgToplevel : WaylandObject
     {
         var writer = Request(SetAppIdRequest);
         writer.WriteString(appId);
+        writer.End();
+    }
+
+    /// <summary>Sets the maximum window size in surface coordinates; zero removes a constraint.</summary>
+    /// <param name="width">The maximum width.</param>
+    /// <param name="height">The maximum height.</param>
+    internal void SetMaxSize(int width, int height)
+    {
+        var writer = Request(SetMaxSizeRequest);
+        writer.WriteInt(width);
+        writer.WriteInt(height);
+        writer.End();
+    }
+
+    /// <summary>Sets the minimum window size in surface coordinates; zero removes a constraint.</summary>
+    /// <param name="width">The minimum width.</param>
+    /// <param name="height">The minimum height.</param>
+    internal void SetMinSize(int width, int height)
+    {
+        var writer = Request(SetMinSizeRequest);
+        writer.WriteInt(width);
+        writer.WriteInt(height);
         writer.End();
     }
 
@@ -112,8 +146,10 @@ internal sealed class XdgToplevel : WaylandObject
     {
         var width = body.ReadInt();
         var height = body.ReadInt();
-        var activated = ContainsState(body.ReadArray(), StateActivated);
-        Configured?.Invoke(width, height, activated);
+        var states = body.ReadArray();
+        var activated = ContainsState(states, StateActivated);
+        var compositorSized = ContainsState(states, StateMaximized) || ContainsState(states, StateFullscreen);
+        Configured?.Invoke(width, height, activated, compositorSized);
         return true;
     }
 }

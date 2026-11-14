@@ -61,6 +61,9 @@ internal sealed unsafe class WaylandWindow : IDisposable
     /// <summary>Exported references which must retire before the surface.</summary>
     private readonly HashSet<XdgExported> _exports = [];
 
+    /// <summary>The last size limits committed to the compositor.</summary>
+    private readonly WaylandSizeConstraints _sizeConstraints = new();
+
     /// <summary>The fractional scroll carried between events, per axis.</summary>
     private readonly double[] _scrollRemainder = new double[AxisCount];
 
@@ -84,6 +87,12 @@ internal sealed unsafe class WaylandWindow : IDisposable
 
     /// <summary>The height proposed by the latest top-level configure, or zero.</summary>
     private int _proposedHeight;
+
+    /// <summary>Whether the compositor proposes a maximized or fullscreen size.</summary>
+    private bool _proposedCompositorSized;
+
+    /// <summary>Whether the current size is controlled by the compositor.</summary>
+    private bool _compositorSized;
 
     /// <summary>Whether the latest configure reported activation.</summary>
     private bool _proposedActive;
@@ -251,6 +260,28 @@ internal sealed unsafe class WaylandWindow : IDisposable
         Array.Clear(_pendingWheel);
         Array.Clear(_pendingScroll);
         Array.Clear(_scrollRemainder);
+    }
+
+    /// <summary>Applies top-level size limits in logical window-geometry units.</summary>
+    /// <remarks>Wayland limits apply to xdg window geometry; compositor-owned decorations are outside those extents.</remarks>
+    /// <param name="minWidth">Minimum width.</param>
+    /// <param name="minHeight">Minimum height.</param>
+    /// <param name="maxWidth">Maximum width, or positive infinity for no limit.</param>
+    /// <param name="maxHeight">Maximum height, or positive infinity for no limit.</param>
+    internal void SetSizeConstraints(double minWidth, double minHeight, double maxWidth, double maxHeight)
+    {
+        if (!IsOpen || _toplevel is null || !_sizeConstraints.Apply(_toplevel, _surface, minWidth, minHeight, maxWidth, maxHeight))
+        {
+            return;
+        }
+
+        if (!_compositorSized)
+        {
+            Width = _sizeConstraints.ConstrainWidth(Width);
+            Height = _sizeConstraints.ConstrainHeight(Height);
+        }
+
+        _client.Connection.Flush();
     }
 
     /// <summary>Starts exporting this live top-level surface without waiting for the compositor.</summary>
@@ -598,11 +629,13 @@ internal sealed unsafe class WaylandWindow : IDisposable
     /// <param name="width">The proposed width, or zero.</param>
     /// <param name="height">The proposed height, or zero.</param>
     /// <param name="active">Whether the window is activated.</param>
-    private void OnToplevelConfigured(int width, int height, bool active)
+    /// <param name="compositorSized">Whether the compositor controls the maximized or fullscreen size.</param>
+    private void OnToplevelConfigured(int width, int height, bool active, bool compositorSized)
     {
         _proposedWidth = width;
         _proposedHeight = height;
         _proposedActive = active;
+        _proposedCompositorSized = compositorSized;
     }
 
     /// <summary>Acknowledges a configure batch and applies the proposed size and activation.</summary>
@@ -612,12 +645,12 @@ internal sealed unsafe class WaylandWindow : IDisposable
         _xdgSurface.AckConfigure(serial);
         if (_proposedWidth > 0)
         {
-            Width = _proposedWidth;
+            Width = _toplevel is null || _proposedCompositorSized ? _proposedWidth : _sizeConstraints.ConstrainWidth(_proposedWidth);
         }
 
         if (_proposedHeight > 0)
         {
-            Height = _proposedHeight;
+            Height = _toplevel is null || _proposedCompositorSized ? _proposedHeight : _sizeConstraints.ConstrainHeight(_proposedHeight);
         }
 
         if (IsActive && !_proposedActive)
@@ -631,6 +664,7 @@ internal sealed unsafe class WaylandWindow : IDisposable
         }
 
         IsActive = _proposedActive;
+        _compositorSized = _proposedCompositorSized;
         _configured = true;
     }
 

@@ -88,6 +88,18 @@ internal sealed unsafe class WindowsWindow : IDisposable
     /// <summary>The first failure thrown by the window procedure, rethrown on the next pump.</summary>
     private Exception? _failure;
 
+    /// <summary>The logical minimum outer-window width.</summary>
+    private double _minWidth;
+
+    /// <summary>The logical minimum outer-window height.</summary>
+    private double _minHeight;
+
+    /// <summary>The logical maximum outer-window width.</summary>
+    private double _maxWidth = double.PositiveInfinity;
+
+    /// <summary>The logical maximum outer-window height.</summary>
+    private double _maxHeight = double.PositiveInfinity;
+
     /// <summary>Initializes a new instance of the <see cref="WindowsWindow"/> class.</summary>
     /// <param name="isPopup">Whether the window is a non-activating popup.</param>
     private WindowsWindow(bool isPopup) => _isPopup = isPopup;
@@ -136,6 +148,27 @@ internal sealed unsafe class WindowsWindow : IDisposable
         IsOpen = false;
         _ = UnsafeNativeMethods.DestroyWindow(handle);
         _ = Windows.Remove(handle);
+    }
+
+    /// <summary>Combines one dimension's native and requested tracking sizes.</summary>
+    /// <param name="minimum">The native minimum.</param>
+    /// <param name="maximum">The native maximum.</param>
+    /// <param name="requestedMinimum">The logical minimum.</param>
+    /// <param name="requestedMaximum">The logical maximum.</param>
+    /// <param name="scale">Physical pixels per device-independent unit.</param>
+    internal static void ApplyTrackSize(ref int minimum, ref int maximum, double requestedMinimum, double requestedMaximum, double scale)
+    {
+        if (requestedMinimum > 0)
+        {
+            minimum = Math.Max(minimum, (int)Math.Clamp(Math.Ceiling(requestedMinimum * scale), 0, int.MaxValue));
+        }
+
+        if (double.IsFinite(requestedMaximum))
+        {
+            maximum = (int)Math.Clamp(Math.Floor(requestedMaximum * scale), 0, int.MaxValue);
+        }
+
+        maximum = Math.Max(minimum, maximum);
     }
 
     /// <summary>Creates a top-level window.</summary>
@@ -246,6 +279,20 @@ internal sealed unsafe class WindowsWindow : IDisposable
 
     /// <summary>Shows this window.</summary>
     internal void Show() => _ = UnsafeNativeMethods.ShowWindow(Handle, Win32.ShowNormal);
+
+    /// <summary>Updates the logical outer-window tracking constraints.</summary>
+    /// <param name="minWidth">Minimum width in device-independent units.</param>
+    /// <param name="minHeight">Minimum height in device-independent units.</param>
+    /// <param name="maxWidth">Maximum width in device-independent units.</param>
+    /// <param name="maxHeight">Maximum height in device-independent units.</param>
+    internal void SetSizeConstraints(double minWidth, double minHeight, double maxWidth, double maxHeight)
+    {
+        _minWidth = minWidth;
+        _minHeight = minHeight;
+        _maxWidth = maxWidth;
+        _maxHeight = maxHeight;
+        ConstrainCurrentSize();
+    }
 
     /// <summary>Reads the client size.</summary>
     /// <param name="width">Receives the width in pixels.</param>
@@ -449,6 +496,37 @@ internal sealed unsafe class WindowsWindow : IDisposable
         return true;
     }
 
+    /// <summary>Constrains the current outer size without moving or activating a normal window.</summary>
+    private void ConstrainCurrentSize()
+    {
+        if (Handle == 0 || UnsafeNativeMethods.IsIconic(Handle) != 0 || UnsafeNativeMethods.IsZoomed(Handle) != 0)
+        {
+            return;
+        }
+
+        NativeRect rect = default;
+        if (UnsafeNativeMethods.GetWindowRect(Handle, &rect) == 0)
+        {
+            return;
+        }
+
+        var scale = Scale;
+        var minWidth = 0;
+        var minHeight = 0;
+        var maxWidth = int.MaxValue;
+        var maxHeight = int.MaxValue;
+        ApplyTrackSize(ref minWidth, ref maxWidth, _minWidth, _maxWidth, scale);
+        ApplyTrackSize(ref minHeight, ref maxHeight, _minHeight, _maxHeight, scale);
+        var width = Math.Clamp(rect.Width, minWidth, maxWidth);
+        var height = Math.Clamp(rect.Height, minHeight, maxHeight);
+        if (width == rect.Width && height == rect.Height)
+        {
+            return;
+        }
+
+        _ = UnsafeNativeMethods.SetWindowPos(Handle, 0, 0, 0, width, height, Win32.SwpNoMove | Win32.SwpNoZOrder | Win32.SwpNoActivate);
+    }
+
     /// <summary>Rethrows a failure recorded in the window procedure.</summary>
     private void RethrowFailure()
     {
@@ -483,6 +561,7 @@ internal sealed unsafe class WindowsWindow : IDisposable
     {
         Win32.WmSysColorChange or Win32.WmSettingChange or Win32.WmThemeChanged or Win32.WmDwmColorizationColorChanged => SettingsChanged(window, message, wordParameter, longParameter),
         Win32.WmClose => Close(),
+        Win32.WmGetMinMaxInfo => GetMinMaxInfo(window, message, wordParameter, longParameter),
         Win32.WmActivate => Activate(wordParameter),
         Win32.WmEraseBackground => 1,
         Win32.WmPaint => RepaintRequested(),
@@ -505,6 +584,35 @@ internal sealed unsafe class WindowsWindow : IDisposable
         Win32.WmNonClientDestroy => Destroyed(window, message, wordParameter, longParameter),
         _ => Default(window, message, wordParameter, longParameter),
     };
+
+    /// <summary>Applies logical constraints to the tracking sizes supplied by Windows.</summary>
+    /// <param name="window">The native window.</param>
+    /// <param name="message">The message identifier.</param>
+    /// <param name="wordParameter">The first message parameter.</param>
+    /// <param name="longParameter">A pointer to the native tracking information.</param>
+    /// <returns>The default message result.</returns>
+    private nint GetMinMaxInfo(nint window, uint message, nuint wordParameter, nint longParameter)
+    {
+        var result = Default(window, message, wordParameter, longParameter);
+        if (longParameter == 0)
+        {
+            return result;
+        }
+
+        var info = (NativeMinMaxInfo*)longParameter;
+        var scale = Scale;
+        var minimum = info->MinTrackSize;
+        var maximum = info->MaxTrackSize;
+        var minWidth = minimum.X;
+        var minHeight = minimum.Y;
+        var maxWidth = maximum.X;
+        var maxHeight = maximum.Y;
+        ApplyTrackSize(ref minWidth, ref maxWidth, _minWidth, _maxWidth, scale);
+        ApplyTrackSize(ref minHeight, ref maxHeight, _minHeight, _maxHeight, scale);
+        info->MinTrackSize = new NativePoint { X = minWidth, Y = minHeight };
+        info->MaxTrackSize = new NativePoint { X = maxWidth, Y = maxHeight };
+        return result;
+    }
 
     /// <summary>Marks the window closed; the host destroys it.</summary>
     /// <returns>Zero.</returns>

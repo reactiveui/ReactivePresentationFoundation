@@ -31,6 +31,9 @@ internal static class Win32
     /// <summary>The WM_CLOSE constant.</summary>
     internal const uint WmClose = 0x0010;
 
+    /// <summary>The WM_GETMINMAXINFO constant.</summary>
+    internal const uint WmGetMinMaxInfo = 0x0024;
+
     /// <summary>The WM_ERASEBKGND constant.</summary>
     internal const uint WmEraseBackground = 0x0014;
 

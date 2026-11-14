@@ -87,6 +87,34 @@ internal static unsafe partial class UnsafeNativeMethods
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     internal static partial int ShowWindow(nint window, int command);
 
+    /// <summary>Gets whether a window is minimized.</summary>
+    /// <param name="window">The window.</param>
+    /// <returns>Nonzero when minimized.</returns>
+    [LibraryImport("user32.dll", EntryPoint = "IsIconic")]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    internal static partial int IsIconic(nint window);
+
+    /// <summary>Gets whether a window is maximized.</summary>
+    /// <param name="window">The window.</param>
+    /// <returns>Nonzero when maximized.</returns>
+    [LibraryImport("user32.dll", EntryPoint = "IsZoomed")]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    internal static partial int IsZoomed(nint window);
+
+    /// <summary>Gets the active window on the calling thread.</summary>
+    /// <returns>The active window, or zero.</returns>
+    [LibraryImport("user32.dll", EntryPoint = "GetActiveWindow")]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    internal static partial nint GetActiveWindow();
+
+    /// <summary>Gets a window related to the specified window.</summary>
+    /// <param name="window">The window.</param>
+    /// <param name="command">The relationship to query.</param>
+    /// <returns>The related window, or zero.</returns>
+    [LibraryImport("user32.dll", EntryPoint = "GetWindow")]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    internal static partial nint GetWindow(nint window, uint command);
+
     /// <summary>Moves, sizes or reorders a window.</summary>
     /// <param name="window">The window.</param>
     /// <param name="insertAfter">The window to place it after, or a special value.</param>

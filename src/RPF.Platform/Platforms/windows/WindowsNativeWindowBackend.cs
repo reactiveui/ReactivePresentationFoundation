@@ -8,7 +8,8 @@ using RPF.Platform.Windows.Interop;
 namespace RPF.Platform.Windows;
 
 /// <summary>Provides the host's window services over Win32.</summary>
-internal sealed class WindowsNativeWindowBackend : INativeWindowBackend, IHiddenNativeWindowBackend, IWin32OwnedHiddenWindowBackend, IWin32WindowHandleProvider, IWin32WindowOwnerBackend, IDisposable
+internal sealed class WindowsNativeWindowBackend : INativeWindowBackend, IHiddenNativeWindowBackend, IWin32OwnedHiddenWindowBackend,
+    IWin32WindowHandleProvider, IWin32WindowOwnerBackend, INativeWindowSizeConstraintsBackend, IDisposable
 {
     /// <summary>The status for an unknown window handle.</summary>
     private const int InvalidHandle = -1;
@@ -63,6 +64,17 @@ internal sealed class WindowsNativeWindowBackend : INativeWindowBackend, IHidden
     /// <inheritdoc />
     public IntPtr GetWindowHandle(ulong handle) =>
         _windows.TryGetValue(handle, out var window) && window.IsOpen ? window.Handle : IntPtr.Zero;
+
+    /// <inheritdoc />
+    public void SetSizeConstraints(ulong handle, double minWidth, double minHeight, double maxWidth, double maxHeight)
+    {
+        if (!_windows.TryGetValue(handle, out var window) || !window.IsOpen)
+        {
+            return;
+        }
+
+        window.SetSizeConstraints(minWidth, minHeight, maxWidth, maxHeight);
+    }
 
     /// <inheritdoc />
     public int SetOwner(ulong identity, nint owner)
