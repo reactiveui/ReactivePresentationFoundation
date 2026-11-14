@@ -202,6 +202,24 @@ internal static class DashboardApplicationProbe
                 return;
             }
 
+            if (Environment.GetEnvironmentVariable("RPF_DASHBOARD_PROBE_PHASE") == "style-resources")
+            {
+                var resourceValues = new List<string>();
+                RunStyleResources(window, resourceValues);
+                window.Close();
+                System.IO.File.WriteAllLines(path, resourceValues);
+                return;
+            }
+
+            if (Environment.GetEnvironmentVariable("RPF_DASHBOARD_PROBE_PHASE") == "keyboard-navigation")
+            {
+                var keyboardValues = new List<string>();
+                await RunKeyboardNavigationAsync(window, keyboardValues);
+                window.Close();
+                System.IO.File.WriteAllLines(path, keyboardValues);
+                return;
+            }
+
             var model = window.ViewModel;
             var values = new List<string>
             {
@@ -387,6 +405,48 @@ internal static class DashboardApplicationProbe
         values.Add($"collection-view-currency-actions={moved && guarded && returned}");
         collectionWindow.Close();
         values.Add($"collection-view-close={!window.LiveViews.Contains(collectionWindow)}");
+    }
+
+    private static async Task RunKeyboardNavigationAsync(MainWindow window, List<string> values)
+    {
+        var launcher = Descendants(window).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Keyboard navigation"));
+        launcher.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, launcher));
+        var keyboard = window.LiveViews.OfType<KeyboardFocusSample.MainWindow>().Single();
+        await Task.Yield();
+        keyboard.UpdateLayout();
+        var run = Descendants(keyboard).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Run full parity scenario"));
+        run.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, run));
+        var receipt = ((System.Windows.Controls.TextBlock)keyboard.FindName("FullScenarioStatus")).Text;
+        values.Add($"keyboard-navigation-open={ReferenceEquals(keyboard.Owner, window)}");
+        values.Add($"keyboard-navigation-contrast={HasLightText(keyboard, "Advanced keyboard navigation compatibility")}");
+        values.Add($"keyboard-navigation-scenario={receipt.Contains("scenario: PASS", StringComparison.Ordinal)}");
+        values.Add($"keyboard-navigation-detail={receipt}");
+        keyboard.Close();
+        values.Add($"keyboard-navigation-close={!window.LiveViews.Contains(keyboard)}");
+    }
+
+    private static void RunStyleResources(MainWindow window, List<string> values)
+    {
+        var catalogWindow = new ControlCatalogWindow { Owner = window, DataContext = window.ViewModel };
+        catalogWindow.Show();
+        catalogWindow.UpdateLayout();
+        var catalog = (OperationsDashboard.Controls.ControlCatalog)catalogWindow.FindName("Catalog");
+        var direct = (System.Windows.Controls.Border)catalog.FindName("CatalogDecoratorFrame");
+        var styled = (System.Windows.Controls.Border)catalog.FindName("CatalogStyledThemePreview");
+        var change = (System.Windows.Controls.Primitives.ButtonBase)catalog.FindName("CatalogThemeButton");
+        var label = (System.Windows.Controls.Label)catalog.FindName("CatalogLabel");
+        var original = catalog.Theme.Accent;
+        var initial = ReferenceEquals(direct.BorderBrush, original) && ReferenceEquals(styled.BorderBrush, original) && ReferenceEquals(styled.Background, catalog.Theme.Surface);
+        change.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, change));
+        var updated = !ReferenceEquals(original, catalog.Theme.Accent) && ReferenceEquals(direct.BorderBrush, catalog.Theme.Accent) && ReferenceEquals(styled.BorderBrush, catalog.Theme.Accent);
+        change.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, change));
+        var restored = catalog.Theme.Accent.Color == original.Color && ReferenceEquals(styled.BorderBrush, catalog.Theme.Accent);
+        values.Add($"style-resources-open={ReferenceEquals(catalogWindow.Owner, window)}");
+        values.Add($"style-resources-contrast={HasLightText(catalogWindow, "Style setter follows the shift accent") && label.Foreground is System.Windows.Media.SolidColorBrush textBrush && textBrush.Color.R > 160 && textBrush.Color.G > 160 && textBrush.Color.B > 160}");
+        values.Add($"style-resources-scenario={initial && updated && restored}");
+        values.Add($"style-resources-detail=initial:{initial} updated:{updated} restored:{restored}");
+        catalogWindow.Close();
+        values.Add($"style-resources-close={!catalogWindow.IsVisible}");
     }
 
     private static void RunMaintenancePlanner(MainWindow window, List<string> values)

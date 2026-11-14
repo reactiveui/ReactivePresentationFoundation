@@ -10,6 +10,10 @@ The **Selector composition** workspace demonstrates shared two-way selection acr
 
 The **Template selectors** workspace exercises reusable views across a headered item host, list, selected preview and combo box. Its full scenario checks each host through moves, replacement, selector swaps and reset. The **Compiled bindings** workspace exercises typed `x:Bind`, including two-way updates, an explicit Apply action, nested sources, fallback values, a brush, a `Run`, and typed item templates. It also demonstrates an ordinary binding with an explicitly null source and a fallback. Native WPF uses an explicitly labelled ordinary `Binding` equivalent because `x:Bind` is an RPF extension; the smoke test checks the installed expression type as well as the shared behavior. The default editor's source update is invoked explicitly in the smoke test, so physical focus changes are not covered by that check.
 
+The **Keyboard navigation** workspace brings the focus lab into the dashboard. Its full scenario exercises focus lifecycle, tab order, focus scopes, container navigation and directional movement. The automated dashboard check invokes the scenario through a routed button event; physical keyboard input is a separate interactive check.
+
+In the control catalog, **Change shift accent** replaces a shared brush resource. A directly referenced border and a second border whose style setter uses `DynamicResource` update together; the button restores the original accent on its next activation.
+
 ## Run
 
 From the repository root, after building the local RPF verification packages:

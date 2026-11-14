@@ -5,6 +5,14 @@
  xmlns:p="clr-namespace:System.Windows.Controls.Primitives;assembly=PresentationFramework"
  xmlns:local="clr-namespace:OperationsDashboard.Controls"
  x:Name="CatalogRoot" Foreground="#CAD3E8">
+ <UserControl.Resources>
+  <Style x:Key="ShiftPreviewStyle" TargetType="Border">
+   <Setter Property="Background" Value="{DynamicResource ShiftSurface}"/>
+   <Setter Property="BorderBrush" Value="{DynamicResource ShiftAccent}"/>
+   <Setter Property="BorderThickness" Value="2"/>
+   <Setter Property="Padding" Value="12"/>
+  </Style>
+ </UserControl.Resources>
  <Grid x:Name="CatalogGrid" Background="#10172D">
   <Border x:Name="CatalogBorder" Padding="20" BorderThickness="1" BorderBrush="#334163">
    <StackPanel x:Name="CatalogStack">
@@ -18,12 +26,16 @@
       </StackPanel>
      </GroupBox>
     </Expander>
-    <Label x:Name="CatalogLabel" Content="{Binding OperatorSummary}"/>
+    <Label x:Name="CatalogLabel" Content="{Binding OperatorSummary}" Foreground="#CAD3E8"/>
     <Decorator x:Name="CatalogDecorator" Margin="0,6,0,6">
      <Border x:Name="CatalogDecoratorFrame" Padding="12" Background="{DynamicResource ShiftSurface}" BorderThickness="1" BorderBrush="{DynamicResource ShiftAccent}">
       <TextBlock x:Name="CatalogDecoratorContext" Text="{Binding Text, ElementName=CatalogUserControlContext}" Foreground="White"/>
      </Border>
     </Decorator>
+    <Border x:Name="CatalogStyledThemePreview" Style="{StaticResource ShiftPreviewStyle}" Margin="0,6,0,6">
+     <TextBlock Text="Style setter follows the shift accent" Foreground="White"/>
+    </Border>
+    <Button x:Name="CatalogThemeButton" Content="Change shift accent" Click="ChangeShiftAccent" Margin="0,0,0,6"/>
     <local:DashboardStatusView x:Name="CatalogUserControl" Margin="0,6,0,6">
      <local:DashboardStatusView.Template>
       <ControlTemplate TargetType="{x:Type local:DashboardStatusView}">

@@ -24,7 +24,7 @@
     <Page Include="../../../samples/KeyboardFocusSample/ContainerNavigationView.xaml" Link="ContainerNavigationView.xaml" />
     <Page Include="../../../samples/KeyboardFocusSample/DirectionalNavigationView.xaml" Link="DirectionalNavigationView.xaml" />
     <Page Include="../../../samples/KeyboardFocusSample/FocusScopeNavigationView.xaml" Link="FocusScopeNavigationView.xaml" />
-    <Page Include="../../../samples/KeyboardFocusSample/MainWindow.xaml" Link="MainWindow.xaml" />
+    <Page Include="../../../samples/KeyboardFocusSample/KeyboardNavigationWindow.xaml" Link="KeyboardNavigationWindow.xaml" />
     <Page Include="../../../samples/KeyboardFocusSample/TabOrderNavigationView.xaml" Link="TabOrderNavigationView.xaml" />
   </ItemGroup>
   <ItemGroup Condition="'$(RPFBackend)' == 'Portable'">

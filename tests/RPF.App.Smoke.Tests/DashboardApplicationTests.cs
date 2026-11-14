@@ -76,6 +76,20 @@ public sealed class DashboardApplicationTests
     public Task PublishedDashboardExercisesCollectionViews(CancellationToken cancellationToken) =>
         RunDashboard("collection-view", cancellationToken);
 
+    /// <summary>Checks live resource replacement through local values and style setters.</summary>
+    /// <param name="cancellationToken">Cancellation of the test run.</param>
+    /// <returns>The asynchronous assertion task.</returns>
+    [Test]
+    public Task PublishedDashboardExercisesStyleResources(CancellationToken cancellationToken) =>
+        RunDashboard("style-resources", cancellationToken);
+
+    /// <summary>Checks the keyboard focus and navigation workspace scenario.</summary>
+    /// <param name="cancellationToken">Cancellation of the test run.</param>
+    /// <returns>The asynchronous assertion task.</returns>
+    [Test]
+    public Task PublishedDashboardExercisesKeyboardNavigation(CancellationToken cancellationToken) =>
+        RunDashboard("keyboard-navigation", cancellationToken);
+
     /// <summary>Starts the application and checks one selected probe phase.</summary>
     /// <param name="phase">The optional focused probe phase.</param>
     /// <param name="cancellationToken">Cancellation of the test run.</param>
