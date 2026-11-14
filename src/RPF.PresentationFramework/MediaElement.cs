@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 using System.Windows.Markup;
 using RPF.Presentation;
+using WpfMediaPlayer = System.Windows.Media.MediaPlayer;
 
 namespace System.Windows.Controls;
 
@@ -88,7 +89,7 @@ public class MediaElement : FrameworkElement, IUriContext
     private const int CenteringDivisor = 2;
 
     /// <summary>The independently owned media player whose weak controller forwards native events.</summary>
-    private readonly MediaPlayer _player = new();
+    private readonly WpfMediaPlayer _player = new();
 
     /// <summary>The absolute content base for relative source resolution.</summary>
     private Uri? _baseUri;
