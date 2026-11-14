@@ -18,8 +18,14 @@ internal sealed partial class BindingValueObserver
     /// <summary>Gets whether a source accessor is awaiting a worker result.</summary>
     internal bool IsAsyncPending => _asyncReads is not null && Array.Exists(_asyncReads, static read => read is { Complete: false });
 
+    /// <summary>Gets whether an unresolved intermediate owner prevents a source write.</summary>
+    internal bool IsAsyncIntermediatePending => IsAsyncPending && !IsAsyncLeafPending;
+
     /// <summary>Gets whether an admitted worker result is being transferred.</summary>
     internal bool IsAsyncCompletion => _continuingAsync;
+
+    /// <summary>Gets whether the pending request is the resolved writable leaf rather than an intermediate owner.</summary>
+    private bool IsAsyncLeafPending => _asyncReads is { Length: > 0 } && _asyncReads[^1] is { Complete: false } && _owner is not null && _leaf is not null;
 
     /// <summary>Schedules a CLR source write and returns its result to the dispatcher.</summary>
     /// <param name="value">The converted proposal.</param>

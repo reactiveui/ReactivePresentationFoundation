@@ -135,7 +135,7 @@ public sealed partial class BindingExpression
     /// <returns>Whether the source setter succeeded.</returns>
     private bool AttemptSourceUpdate(object? value, out ValidationError? forwardValidationError, bool retransfer = true)
     {
-        if (_source.IsAsyncPending)
+        if (_source.IsAsyncIntermediatePending)
         {
             forwardValidationError = null;
             return false;

@@ -17,6 +17,9 @@ public sealed class BindingAsyncTests
     /// <summary>The source write proposal.</summary>
     private const string Written = "written";
 
+    /// <summary>The two-segment source path.</summary>
+    private const string ChildValuePath = "Child.Value";
+
     /// <summary>The worker deadline in seconds.</summary>
     private const int WorkerTimeoutSeconds = 10;
 
@@ -147,6 +150,47 @@ public sealed class BindingAsyncTests
         await Assert.That(hasError).IsEqualTo(fails);
     }
 
+    /// <summary>A resolved source setter can run before its asynchronous getter completes.</summary>
+    /// <param name="dotted">Whether the leaf follows an asynchronously read intermediate owner.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task ExplicitUpdateWritesWhileLeafGetterIsPending(bool dotted)
+    {
+        var setterBeforeRelease = false;
+        string? stored = null;
+        string? displayed = null;
+        var dirty = true;
+        ManualDispatcher.Run((_, dispatcher) =>
+        {
+            using var source = new Source();
+            source.SetRelease.Set();
+            var target = new TextBox();
+            using var expression = target.SetBinding(TextBox.TextProperty, new Binding(dotted ? ChildValuePath : nameof(Source.Value))
+            {
+                Source = dotted ? new Parent(source) : source,
+                IsAsync = true,
+                Mode = BindingMode.TwoWay,
+                UpdateSourceTrigger = UpdateSourceTrigger.Explicit,
+            });
+            WaitFor(dispatcher, () => source.Entered.IsSet);
+            target.Text = Written;
+            expression.UpdateSource();
+            WaitFor(dispatcher, () => source.SetEntered.IsSet);
+            setterBeforeRelease = !source.Release.IsSet;
+            source.Release.Set();
+            WaitFor(dispatcher, () => source.Stored == Written && !expression.IsDirty && target.Text == Written);
+            stored = source.Stored;
+            displayed = target.Text;
+            dirty = expression.IsDirty;
+        });
+        await Assert.That(setterBeforeRelease).IsTrue();
+        await Assert.That(stored).IsEqualTo(Written);
+        await Assert.That(displayed).IsEqualTo(Written);
+        await Assert.That(dirty).IsFalse();
+    }
+
     /// <summary>Checks WPF's pending fallback after an asynchronous getter fails.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
@@ -217,7 +261,7 @@ public sealed class BindingAsyncTests
         {
             using var source = new Source();
             var target = new TextBlock();
-            using var expression = target.SetBinding(TextBlock.TextProperty, new Binding("Child.Value")
+            using var expression = target.SetBinding(TextBlock.TextProperty, new Binding(ChildValuePath)
             {
                 Source = new Parent(source),
                 IsAsync = true,
@@ -270,7 +314,7 @@ public sealed class BindingAsyncTests
             source.Release.Set();
             source.SetRelease.Set();
             var target = new TextBox { Text = Written };
-            using var expression = target.SetBinding(TextBox.TextProperty, new Binding(dotted ? "Child.Value" : nameof(Source.Value))
+            using var expression = target.SetBinding(TextBox.TextProperty, new Binding(dotted ? ChildValuePath : nameof(Source.Value))
             {
                 Source = dotted ? new Parent(source) : source,
                 Mode = BindingMode.OneWayToSource,
