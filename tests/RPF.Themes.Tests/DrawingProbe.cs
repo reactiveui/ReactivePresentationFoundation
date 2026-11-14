@@ -22,6 +22,16 @@ internal static class DrawingProbe
         return found;
     }
 
+    /// <summary>Lists the transforms an element drew its shapes through the last time it was drawn, from the outermost to the innermost.</summary>
+    /// <param name="element">The element.</param>
+    /// <returns>The matrices of the transforms; empty when the element drew without a transform.</returns>
+    internal static List<Matrix> TransformsOf(UIElement element)
+    {
+        List<Matrix> found = [];
+        CollectTransforms(VisualTreeHelper.GetDrawing(element), found);
+        return found;
+    }
+
     /// <summary>Gets the bounds of the shape of a drawing, without its outline and before any transform.</summary>
     /// <param name="drawing">The drawing.</param>
     /// <returns>The bounds; empty when the drawing has no shape.</returns>
@@ -34,11 +44,21 @@ internal static class DrawingProbe
     internal static bool HasBounds(GeometryDrawing drawing, Rect expected)
     {
         const double Tolerance = 1e-9;
+        return HasBounds(drawing, expected, Tolerance);
+    }
+
+    /// <summary>Determines whether the shape of a drawing has the given bounds within a tolerance, for shapes that keep their points in single precision.</summary>
+    /// <param name="drawing">The drawing.</param>
+    /// <param name="expected">The expected bounds.</param>
+    /// <param name="tolerance">The largest difference allowed for an edge.</param>
+    /// <returns>Whether every edge is within the tolerance of the expected one.</returns>
+    internal static bool HasBounds(GeometryDrawing drawing, Rect expected, double tolerance)
+    {
         var actual = BoundsOf(drawing);
-        return Math.Abs(actual.X - expected.X) < Tolerance
-            && Math.Abs(actual.Y - expected.Y) < Tolerance
-            && Math.Abs(actual.Width - expected.Width) < Tolerance
-            && Math.Abs(actual.Height - expected.Height) < Tolerance;
+        return Math.Abs(actual.X - expected.X) < tolerance
+            && Math.Abs(actual.Y - expected.Y) < tolerance
+            && Math.Abs(actual.Width - expected.Width) < tolerance
+            && Math.Abs(actual.Height - expected.Height) < tolerance;
     }
 
     /// <summary>Gets the color a drawing is filled with.</summary>
@@ -73,6 +93,27 @@ internal static class DrawingProbe
         }
 
         return stops[stop < 0 ? stops.Count - 1 : stop].Color;
+    }
+
+    /// <summary>Adds the transforms of the groups of a drawing to a list.</summary>
+    /// <param name="drawing">The drawing; may be null.</param>
+    /// <param name="found">The list.</param>
+    private static void CollectTransforms(Drawing? drawing, List<Matrix> found)
+    {
+        if (drawing is not DrawingGroup group)
+        {
+            return;
+        }
+
+        if (group.Transform is { } transform)
+        {
+            found.Add(transform.Value);
+        }
+
+        foreach (var child in group.Children)
+        {
+            CollectTransforms(child, found);
+        }
     }
 
     /// <summary>Adds the geometry drawings of a drawing to a list.</summary>

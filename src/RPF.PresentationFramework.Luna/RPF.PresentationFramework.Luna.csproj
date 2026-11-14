@@ -14,6 +14,7 @@
     <Compile Include="../RPF.PresentationFramework.Themes.Shared/ProgressBarBrushConverter.cs" Link="Themes/ProgressBarBrushConverter.cs" />
     <Compile Include="../RPF.PresentationFramework.Themes.Shared/DataGridHeaderBorder.cs" Link="Themes/DataGridHeaderBorder.Shared.cs" />
     <Compile Include="../RPF.PresentationFramework.Themes.Shared/Xp/DataGridHeaderBorder.Xp.cs" Link="Themes/DataGridHeaderBorder.Xp.cs" />
+    <Compile Include="../RPF.PresentationFramework.Themes.Shared/Xp/BulletChrome.cs" Link="Themes/BulletChrome.cs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../RPF.PresentationFramework/RPF.PresentationFramework.csproj" />
